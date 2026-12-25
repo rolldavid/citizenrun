@@ -132,6 +132,7 @@ function expectedOffices(county: string, districts: number): Row[] {
     [`${county} Assessor`, 'county-assessor', 1, false],
     [`${county} Circuit Clerk`, 'county-row-other', 1, false],
     [`${county} Clerk`, 'county-clerk', 1, true],
+    [`${county} Constable`, 'county-row-other', 1, false],
     [`${county} Coroner`, 'county-row-other', 1, false],
     [`${county} Judge`, 'county-executive', 1, false],
     [`${county} Sheriff`, 'sheriff', 1, false],

@@ -366,7 +366,9 @@ export async function readIlCountyBookPartyLookup(
   const parsed = parseIlCountyBookPartyRows(streamed.pages, {
     sourceUrl: streamed.finalUrl,
     checkedAt: ctx.now.toISOString(),
-    turnoverOfficesOnly: opts.turnoverOfficesOnly,
+    ...(opts.turnoverOfficesOnly === undefined
+      ? {}
+      : { turnoverOfficesOnly: opts.turnoverOfficesOnly }),
   });
 
   if (parsed.partyRows.length === 0) {

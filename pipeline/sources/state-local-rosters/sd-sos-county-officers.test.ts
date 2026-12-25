@@ -139,7 +139,7 @@ describe('South Dakota county auditors JSON and registers of deeds PDF readers',
 
     const unchanged = await readSdSosAuditors(ctxOk, {
       previousRows: first.rows,
-      previousHash: first.contentHash,
+      previousHash: first.contentHash ?? null,
     });
     expect(unchanged.kind).toBe('ok');
     if (unchanged.kind === 'ok') expect(unchanged.changed).toBe(false);
@@ -153,7 +153,7 @@ describe('South Dakota county auditors JSON and registers of deeds PDF readers',
     });
     const fallback = await readSdSosAuditors(ctxFail, {
       previousRows: first.rows,
-      previousHash: first.contentHash,
+      previousHash: first.contentHash ?? null,
     });
     expect(fallback.kind).toBe('ok');
     if (fallback.kind === 'ok') {

@@ -692,10 +692,10 @@ describe('statuteApplies', () => {
  * template named its criminal district attorneys, county attorneys and county surveyors.
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
-  la: [laRules, 80, 'fa1894c8f9baf81bdcda200cbfcec7bd3c2ffa7aec6c0ac5176756006a87eec8'],
+  la: [laRules, 87, '68a2b3555f334a323cbe05648099e8eb945c10c0492ad3a13fa5adac90280c1f'],
   va: [vaRules, 45, 'fe4605151073a06611d7a9f610c794cb4e62c271d43aa026de20994381bc3925'],
-  nc: [ncRules, 38, '5234428b2682e0e16f2bef38d067ebde0f715e624df4e2fa92e958191320a948'],
-  tx: [txRules, 329, 'e3224208b51fdb27a661b733cfa5c56bbaf26ecc055b0c5a65b9b47337f2dc2d'],
+  nc: [ncRules, 38, '9b876adef0668a7ced715aa01c757899a3157920db8ab9c1715d0742df125194'],
+  tx: [txRules, 331, 'b2668bb92bd3dcd9d4ac4839381aafcc8f4b14c7a92ce2d27c2634fa4a1e31db'],
   wa: [waRules, 150, '139a4f71351b26f3ea50d7960d5f049df424e459eadc2783b19531950748ec48'],
 };
 

@@ -63015,3 +63015,309 @@
   cadence: monthly
   schedule:
     { none: 'Zero-request official contact-points parser over already-stored unit home pages.' }
+
+- id: ar-open-municipal-filings
+  kind: crawl_host
+  name: 'Arkansas Open Municipal Candidate Filing Lists'
+  publisher: 'Open-access Arkansas local newsrooms and county clerks'
+  url: https://jonesbororightnow.com/news/268862-candidates-continue-filing-for-craighead-county-municipal-races/
+  terms_url: null
+  terms_read_on: 2026-12-25
+  basis: 'Open-access published Arkansas municipal filing lists for seats below mayor under Ark. Code 7-5-207; explicitly refuses paywalled/subscriber-only hosts and strips all personal contact data in memory.'
+  licence_spdx: null
+  attribution: 'Arkansas local election filing notices'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: AR
+  hosts:
+    [
+      jonesbororightnow.com,
+      www.mysaline.com,
+      www.deltaplexnews.com,
+      baxterbulletin.com,
+      harrisondaily.com,
+      southwestarkansasradio.com,
+      arkadelphian.com,
+      hopeprescott.com,
+      www.kvom.com,
+      www.magnoliareporter.com,
+    ]
+  fetch_class: adapter
+  notes: 'Reads openly published Arkansas municipal filing lists for seats below mayor, subtracting certified contested ballots by canonical seat key, dropping home addresses on read, and holding new winners until January 1.'
+  cadence: weekly
+  schedule: { none: 'Read by the Arkansas open municipal filings adapter.' }
+
+- id: ar-open-county-filings
+  kind: crawl_host
+  name: 'Arkansas Open County, Justice of the Peace, and Constable Filing Guides'
+  publisher: 'Open-access Arkansas local election guides and county clerks'
+  url: https://wreg.com/news/your-local-election-headquarters/election-guide-nov-3-2026-tn-ms-and-ar/
+  terms_url: null
+  terms_read_on: 2026-12-25
+  basis: 'Open-access published Arkansas county, quorum court justice-of-the-peace, surveyor, and constable filing guides; skips circuit clerks printed on ballots and strips all personal contact data in memory.'
+  licence_spdx: null
+  attribution: 'Arkansas county election filing guides'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: AR
+  hosts: [wreg.com, jonesbororightnow.com, www.deltaplexnews.com, hopeprescott.com]
+  fetch_class: adapter
+  notes: 'Reads openly published Arkansas county, quorum court justice-of-the-peace, surveyor, and township constable guides, holding early lists that lack post-deadline confirmation.'
+  cadence: weekly
+  schedule: { none: 'Read by the Arkansas open county filings adapter.' }
+
+- id: fl-enr-party-rosters
+  kind: crawl_host
+  name: 'Florida County Election Night Reporting — Party Committee Rosters'
+  publisher: 'Florida County Supervisors of Elections'
+  url: https://enr.electionsfl.org/ALA/3617/Summary/
+  terms_url: null
+  terms_read_on: 2026-12-25
+  basis: 'Public Florida county election results published by county supervisors of elections under Fla. Stat. 103.091 for four-year party executive and precinct committee terms; no personal contact fields retained.'
+  licence_spdx: null
+  attribution: 'Florida County Supervisors of Elections'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: FL
+  hosts: [enr.electionsfl.org]
+  fetch_class: adapter
+  notes: 'Reads August primary party committee contests across verified Florida county enr.electionsfl.org summary pages supporting both standard table and ResultsRow card layouts.'
+  cadence: monthly
+  schedule: { none: 'Read by the Florida ENR party committee roster adapter.' }
+
+- id: il-county-party-lookup
+  kind: crawl_host
+  name: 'Illinois State Board of Elections — County Officers Book Party Lookup'
+  publisher: 'Illinois State Board of Elections'
+  url: https://www.elections.il.gov/Downloads/ElectionOperations/PDF/coofficers.pdf
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-25
+  basis: 'Public records of the Illinois State Board of Elections (10 ILCS 5/7-9 and 5 ILCS 140); feeds the shared official party lookup table only and streams strictly in memory while dropping street addresses, phones, and emails.'
+  licence_spdx: null
+  attribution: 'Illinois State Board of Elections'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: IL
+  hosts: [www.elections.il.gov]
+  fetch_class: adapter
+  notes: 'Streams coofficers.pdf in memory to populate official party affiliations for Illinois county officers without emitting officeholder seating rows.'
+  cadence: weekly
+  schedule: { none: 'Read by the Illinois county officers party-lookup adapter.' }
+
+- id: il-iaccr-clerks
+  kind: crawl_host
+  name: 'Illinois Association of County Clerks and Recorders — County Clerk Directory'
+  publisher: 'Illinois Association of County Clerks and Recorders'
+  url: https://iaccr.net/Illinois-Clerks-&-Recorders
+  terms_url: null
+  terms_read_on: 2026-12-25
+  basis: 'Public directory of Illinois county clerks and recorders; reads only county name and official name while discarding phone, email, and address columns and enforcing the eleven dual-clerk/recorder county guard.'
+  licence_spdx: null
+  attribution: 'Illinois Association of County Clerks and Recorders'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: IL
+  hosts: [iaccr.net]
+  fetch_class: adapter
+  notes: 'Reads the IACCR public member directory across all 102 Illinois counties, holding ambiguous two-row clerk/recorder counties unless disambiguated by confirmed winner or recorder elimination.'
+  cadence: weekly
+  schedule: { none: 'Read by the Wild Apricot county roster adapter for Illinois clerks.' }
+
+- id: in-party-lookup
+  kind: crawl_host
+  name: 'Indiana Election Division — Local Election Winner Party Lookup (AllOfficeResults.csv)'
+  publisher: 'Indiana Election Division'
+  url: https://enr.indianavoters.in.gov/archive/2023General/download/AllOfficeResults.csv
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-12-25
+  basis: 'Official Indiana Election Division archived AllOfficeResults.csv local election winners; in.gov terms restrict automated collection, so only verified archived packages are parsed to populate the shared party lookup table.'
+  licence_spdx: null
+  attribution: 'Indiana Election Division'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: IN
+  hosts: [enr.indianavoters.in.gov]
+  fetch_class: adapter
+  notes: 'Parses archived Indiana 2022/2023/2024 AllOfficeResults.csv exports, deduplicating multi-county municipalities and mapping Non Partisan entries to null for the shared party lookup table.'
+  cadence: on_publication
+  publication:
+    {
+      name: 'Official Indiana Election Division AllOfficeResults.csv local election results',
+      every_days: 730,
+    }
+  schedule:
+    {
+      none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived AllOfficeResults.csv exports.',
+    }
+
+- id: ks-kcdaa-attorneys
+  kind: crawl_host
+  name: 'Kansas County and District Attorneys Association — Public Member Directory'
+  publisher: 'Kansas County and District Attorneys Association'
+  url: https://www.kcdaa.org/memberdirectory
+  terms_url: null
+  terms_read_on: 2026-12-25
+  basis: 'Public directory of Kansas county and district attorneys; reads only county/district and attorney name while excluding assistants/secretaries and discarding phone, email, and address columns.'
+  licence_spdx: null
+  attribution: 'Kansas County and District Attorneys Association'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: KS
+  hosts: [www.kcdaa.org]
+  fetch_class: adapter
+  notes: 'Reads the KCDAA public member directory for Kansas county and district attorneys with SHA-256 change detection and last-good preservation.'
+  cadence: weekly
+  schedule: { none: 'Read by the Wild Apricot county roster adapter for Kansas attorneys.' }
+
+- id: mo-public-notices
+  kind: crawl_host
+  name: 'Missouri Public Notices — Local Election Filing Notices'
+  publisher: 'Missouri Press Service and Column Public Notice Network'
+  url: https://www.mopublicnotices.com/default.aspx
+  terms_url: null
+  terms_read_on: 2026-12-25
+  basis: 'Public statutory election filing notices under RSMo 115.127.5; reads only public search-result list HTML and Column JSON full-text hits without loading CAPTCHA-gated detail pages, stripping all personal contact data in memory.'
+  licence_spdx: null
+  attribution: 'Missouri Public Notices'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: MO
+  hosts: [www.mopublicnotices.com, api.column.us]
+  fetch_class: adapter
+  notes: 'Extracts seats up, ward/district labels, term lengths, filing hours, and non-default opening dates from Missouri municipal, school, township, and special-district public notices matched strictly against Census units.'
+  cadence: weekly
+  schedule: { none: 'Read by the Missouri public notices extractor.' }
+
+- id: mo-st-charles-results
+  kind: crawl_host
+  name: 'St. Charles County Missouri — SmartResults Election Summary XML'
+  publisher: 'St. Charles County Election Authority'
+  url: https://www.livevoterturnout.com/ENR/stcharlesmoenr/32/summary_32.xml
+  terms_url: null
+  terms_read_on: 2026-12-25
+  basis: 'Public county election summary XML published by the St. Charles County Election Authority; derives winners strictly from candidate vote totals and drops write-in and personal-contact rows.'
+  licence_spdx: null
+  attribution: 'St. Charles County Election Authority'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: MO
+  hosts: [www.livevoterturnout.com]
+  fetch_class: adapter
+  notes: 'Parses SmartResults summary XML for St. Charles County, Missouri, ignoring the constant ContestantWinner=N flag and computing winners from summed vote totals with tie and write-in guards.'
+  cadence: on_publication
+  publication: { name: 'St. Charles County Election Authority Summary XML', every_days: 365 }
+  schedule: { none: 'Read by the St. Charles County election results adapter.' }
+
+- id: openelections-county-officers
+  kind: crawl_host
+  name: 'OpenElections County Officer Election Results (KS, CA, MO, NY)'
+  publisher: 'OpenElections'
+  url: https://raw.githubusercontent.com/openelections/openelections-data-ks/master/2024/20241105__ks__general__precinct.csv
+  terms_url: https://openelections.net/about/
+  terms_read_on: 2026-12-25
+  basis: 'OpenElections public county and precinct CSV conversions of official election results across KS, CA, MO, and NY; sums candidate votes (including NY fusion party lines) with strict tie, write-in, and contact-data guards.'
+  licence_spdx: null
+  attribution: 'OpenElections'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: US
+  hosts: [raw.githubusercontent.com]
+  fetch_class: adapter
+  notes: 'Extracts multi-cycle county officer election winners from pinned OpenElections repository commits for KS (2024+2026), CA (2026), MO (2024), and NY (2026 with fusion-line summing).'
+  cadence: monthly
+  schedule: { none: 'Read by the OpenElections county officers adapter.' }
+
+- id: sd-sos-auditors
+  kind: crawl_host
+  name: 'South Dakota Voter Information Portal — County Auditors Directory'
+  publisher: 'South Dakota Secretary of State'
+  url: https://sd-prd-publicportalapi.totalvote.com/api/Location/GetCountyClerkContactInfo
+  terms_url: https://sdsos.gov/general-information/privacy-policy.aspx
+  terms_read_on: 2026-12-25
+  basis: 'Public South Dakota Secretary of State county auditor directory JSON endpoint; reads only county, firstName, and lastName while discarding all phone, email, and street address fields.'
+  licence_spdx: null
+  attribution: 'South Dakota Secretary of State'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: SD
+  hosts: [sd-prd-publicportalapi.totalvote.com]
+  fetch_class: api
+  notes: 'Reads all 66 South Dakota county auditors in one JSON call while holding combined Finance Office counties (Brookings and Perkins) from standalone auditor placement.'
+  cadence: weekly
+  schedule: { none: 'Read by the South Dakota county auditors adapter.' }
+
+- id: sd-sos-registers-of-deeds
+  kind: crawl_host
+  name: 'South Dakota Secretary of State — County Registers of Deeds Directory'
+  publisher: 'South Dakota Secretary of State'
+  url: https://sdsos.gov/contacts/assets/SDCountyROD.pdf
+  terms_url: https://sdsos.gov/general-information/privacy-policy.aspx
+  terms_read_on: 2026-12-25
+  basis: 'Public South Dakota Secretary of State Registers of Deeds directory PDF; streamed strictly in memory keeping only county and official name while discarding phone, email, and address lines.'
+  licence_spdx: null
+  attribution: 'South Dakota Secretary of State'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: SD
+  hosts: [sdsos.gov]
+  fetch_class: adapter
+  notes: 'Streams SDCountyROD.pdf strictly in memory and holds undated entries that disagree with confirmed November winners during the January turnover window.'
+  cadence: weekly
+  schedule: { none: 'Read by the South Dakota Registers of Deeds adapter.' }
+
+- id: tn-local-boards
+  kind: crawl_host
+  name: 'Tennessee County Election Commissions — Local Board, Constable, and Road Results'
+  publisher: 'Tennessee County Election Commissions and verified local election reports'
+  url: https://hickmancountytn.gov/images/uploads/portal_files/Precinct_Results-8-7-2026_09-22-51_AM.pdf
+  terms_url: null
+  terms_read_on: 2026-12-25
+  basis: 'Public Tennessee county August local election results for verified counties (Hickman, Haywood, Carroll); preserves unofficial status tags for partial counts and strips all personal contact data in memory.'
+  licence_spdx: null
+  attribution: 'Tennessee County Election Commissions'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: TN
+  hosts: [hickmancountytn.gov, haywoodvotes.com, carrollobserver.com]
+  fetch_class: adapter
+  notes: 'Parses local school board, constable, and road commissioner election results for verified Tennessee counties without guessing unproven counties.'
+  cadence: monthly
+  schedule: { none: 'Read by the Tennessee local boards adapter.' }
+
+- id: wi-wrda-registers
+  kind: crawl_host
+  name: 'Wisconsin Register of Deeds Association — County Registers Directory'
+  publisher: 'Wisconsin Register of Deeds Association'
+  url: https://wrdaonline.org/find-your-rod
+  terms_url: null
+  terms_read_on: 2026-12-25
+  basis: 'Public county Register of Deeds directory across all 72 Wisconsin counties; extracts only county name, official name, and optional serving-since year while stripping all phone numbers, emails, and street addresses in memory.'
+  licence_spdx: null
+  attribution: 'Wisconsin Register of Deeds Association'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: WI
+  hosts: [wrdaonline.org]
+  fetch_class: adapter
+  notes: 'Reads the 72 Wisconsin county Register of Deeds pages in two balanced 36-county daily batches to stay under the host daily cap while preserving last-good rows for counties outside the active batch.'
+  cadence: daily
+  schedule: { none: 'Read by the Wisconsin WRDA county Registers of Deeds adapter.' }
+
+- id: wikipedia-statewide-officials
+  kind: crawl_host
+  name: 'Wikipedia List of U.S. Statewide Elected Officials'
+  publisher: 'Wikipedia contributors'
+  url: https://en.wikipedia.org/wiki/List_of_U.S._statewide_elected_officials
+  terms_url: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+  terms_read_on: 2026-12-25
+  basis: 'Public reference tables licensed under CC BY-SA 4.0 used strictly as a second source for sitting and incoming statewide elected officers; never blindly overwrites sitting holders and refuses unlabelled multi-seat board rows.'
+  licence_spdx: CC-BY-SA-4.0
+  attribution: 'Wikipedia contributors'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: US
+  hosts: [en.wikipedia.org]
+  fetch_class: adapter
+  notes: 'Second-source reader for sitting and incoming U.S. statewide elected officials via MediaWiki API and wikitext/HTML parsing, with statutory term-start precedence and handover conflict flagging.'
+  cadence: daily
+  schedule: { none: 'Read by the statewide-elected-list second-source reader.' }

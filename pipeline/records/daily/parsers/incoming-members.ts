@@ -220,7 +220,8 @@ export function buildIncomingRoster(input: BuildIncomingRosterInput): BuildIncom
 
   const seenKeys = new Set(
     existing.map(
-      (m) => `${m.orgId ?? ''}\u0000${m.personId}\u0000${m.start ?? ''}\u0000${foldForMatch(m.name)}`,
+      (m) =>
+        `${m.orgId ?? ''}\u0000${m.personId}\u0000${m.start ?? ''}\u0000${foldForMatch(m.name)}`,
     ),
   );
   const out = [...existing];

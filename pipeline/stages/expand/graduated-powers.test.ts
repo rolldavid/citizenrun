@@ -78,19 +78,19 @@ function makeRef(overrides: Partial<OfficeRefRow>): OfficeRefRow {
 }
 
 function makeTemplate(entries: readonly OfficeEntry[]): TemplateOutput {
-  const template: StateTemplate = {
-    schema_version: 1,
+  const template = {
+    schema_version: 1 as const,
     state: 'ZZ',
     name: 'Fixture',
-    rules_module: null,
-    county_pay: 'local',
+    rules_module: 'zz',
+    county_pay: 'local' as const,
     calendar_pages: [],
     parties_with_primaries: [],
     county_sets: [],
     government_types: [
       {
         key: 'city',
-        kind: 'city',
+        kind: 'city' as const,
         unit_type_codes: [2],
         school_levels: null,
         elected: {
@@ -104,13 +104,30 @@ function makeTemplate(entries: readonly OfficeEntry[]): TemplateOutput {
     ],
     special_districts: [],
     statewide: [],
+    legislature: [],
+    federal: { us_house: {}, us_senate: {} },
     party_committee: {
-      level: 'county',
-      selection: null,
+      unit: 'county' as const,
+      selection: {
+        value: 'none' as const,
+        source_url: 'https://example.test/party',
+        quote: 'none',
+        citation: 'Fixture Code 2',
+      },
+      seats_rule: {
+        value: 'none',
+        source_url: 'https://example.test/party',
+        quote: 'none',
+        citation: 'Fixture Code 2',
+      },
+      term_years: null,
+      parties: ['democratic'],
       offices: [],
     },
-  };
+    notes: null,
+  } as unknown as StateTemplate;
   return {
+    schema_version: 1,
     state: 'ZZ',
     template,
     grounded: {
@@ -121,7 +138,7 @@ function makeTemplate(entries: readonly OfficeEntry[]): TemplateOutput {
         text_sha256: 'a'.repeat(64),
       },
     },
-    counts: {},
+    checked_at: CHECKED_AT,
   };
 }
 
@@ -136,8 +153,9 @@ const COUNCIL_ENTRY: OfficeEntry = {
   term_years: null,
   term_limit_terms: null,
   term_start: null,
-  schedule: null,
-  track_set: null,
+  retention: null,
+  schedule: 'zz_general',
+  track_set: 'zz_default',
   partisan: null,
   powers: [
     {
@@ -162,12 +180,12 @@ const COUNCIL_ENTRY: OfficeEntry = {
 const DEFAULTS: RelevanceDefaults = new Map([
   [
     'city-council',
-    [
+    new Map<string, 1 | 2 | 3>([
       ['zoning-land-use', 3],
       ['property-tax-levy', 2],
-    ],
+    ]),
   ],
-  ['mayor', [['police-jail-budget', 2]]],
+  ['mayor', new Map<string, 1 | 2 | 3>([['police-jail-budget', 2]])],
 ]);
 
 describe('attachGraduatedPowers', () => {

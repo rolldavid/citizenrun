@@ -19,7 +19,6 @@
 //      empties or clears a sitting holder.
 //   5. Failed second-source reads preserve all last-good officeholders unchanged.
 import { looksPersonal, parseName } from '@citizenrun/shared';
-import type { ConflictRow } from '../../lib/conflicts.ts';
 import type {
   StatewideAssociationHolder,
   StatewideParty,
@@ -30,6 +29,16 @@ import type {
 } from '../../sources/statewide-elected-list.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
 import { termEndFor, termStartDate } from '../../templates/term-start.ts';
+
+export type StatewideConflictRow = {
+  readonly entity_key: string;
+  readonly field: string;
+  readonly source_a: string;
+  readonly value_a: string;
+  readonly source_b: string;
+  readonly value_b: string;
+  readonly chosen: string;
+};
 
 const MS_PER_DAY = 86_400_000;
 
@@ -169,7 +178,7 @@ export type IncomingOfficeholderRecord = {
 export type HandoverDecision =
   | { readonly status: 'upcoming'; readonly daysUntilStart: number }
   | { readonly status: 'ready_to_seat' }
-  | { readonly status: 'held_pending_office_page'; readonly conflict: ConflictRow }
+  | { readonly status: 'held_pending_office_page'; readonly conflict: StatewideConflictRow }
   | { readonly status: 'missing_start_date' };
 
 /**
@@ -227,11 +236,11 @@ export function buildIncomingStatewideRecords(input: {
   >;
 }): {
   readonly records: readonly IncomingOfficeholderRecord[];
-  readonly dateDiscrepancies: readonly ConflictRow[];
+  readonly dateDiscrepancies: readonly StatewideConflictRow[];
 } {
   const stateUpper = input.state.toUpperCase();
   const records: IncomingOfficeholderRecord[] = [];
-  const dateDiscrepancies: ConflictRow[] = [];
+  const dateDiscrepancies: StatewideConflictRow[] = [];
 
   for (const officer of input.incoming) {
     if (officer.state.toUpperCase() !== stateUpper) continue;
@@ -306,7 +315,7 @@ export type SecondSourceReconciliationResult = {
   readonly seats: readonly PrimaryStatewideSeatState[];
   readonly filledHolders: number;
   readonly filledCells: number;
-  readonly conflicts: readonly ConflictRow[];
+  readonly conflicts: readonly StatewideConflictRow[];
 };
 
 const ROLE_TO_OFFICE_KEY: Readonly<Record<StatewideAssociationHolder['role'], string>> = {
@@ -380,7 +389,7 @@ export function reconcileStatewideSecondSource(input: {
 
   let filledHolders = 0;
   let filledCells = 0;
-  const conflicts: ConflictRow[] = [];
+  const conflicts: StatewideConflictRow[] = [];
 
   for (const item of evidence) {
     const key = `${item.state}:${item.officeKey}`;

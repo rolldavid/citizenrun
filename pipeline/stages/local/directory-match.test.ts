@@ -682,10 +682,34 @@ describe('governing-body role classification and canonical row-officer matching'
     // Unsized precinct row officers (e.g. Texas Constable) preserve their precinct seat label;
     // Illinois Coroner, Illinois Circuit Clerk, and Louisiana Chief of Police / Marshal match cleanly.
     const expandedOffices: BodyOffice[] = [
-      { slug: 'tx-travis-constable', officeTypeId: 'county-row-other', seats: 1, label: null },
-      { slug: 'il-dekalb-coroner', officeTypeId: 'county-row-other', seats: 1, label: null },
-      { slug: 'il-dekalb-circuit-clerk', officeTypeId: 'county-row-other', seats: 1, label: null },
-      { slug: 'la-central-police-chief', officeTypeId: 'city-officer', seats: 1, label: null },
+      {
+        slug: 'tx-travis-constable',
+        jurisdictionKey: 'county:48453',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'il-dekalb-coroner',
+        jurisdictionKey: 'county:17037',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'il-dekalb-circuit-clerk',
+        jurisdictionKey: 'county:17037',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'la-central-police-chief',
+        jurisdictionKey: 'census:2213965',
+        officeTypeId: 'city-officer',
+        seats: 1,
+        label: null,
+      },
     ];
     const expandedRecords = new Map<string, DirectoryOfficeRecord>([
       [

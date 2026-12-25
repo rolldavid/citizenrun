@@ -1120,7 +1120,7 @@ export async function readArOpenFilingPage(
     finalDeadlineDate: opts.finalDeadlineDate,
     termStartDate: opts.termStartDate,
     today: ctx.today,
-    needsSecondProof: opts.needsSecondProof,
+    ...(opts.needsSecondProof === undefined ? {} : { needsSecondProof: opts.needsSecondProof }),
     parsedRows: parsed.rows,
     ballotContests: opts.ballotContests,
   });

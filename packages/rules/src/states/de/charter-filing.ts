@@ -46,7 +46,7 @@ export type DeCharterDeadlineFormula =
       readonly month: number;
       readonly weekday: 0 | 1 | 2 | 3 | 4 | 5 | 6;
       /** Positive (1 = first, 2 = second, ...) or -1 for last. */
-      readonly nth: number;
+      readonly nth: 1 | 2 | 3 | 4 | 5 | -1;
       /** Offset in years relative to the election year (0 for same year, -1 for prior year). */
       readonly yearOffset?: number;
     }

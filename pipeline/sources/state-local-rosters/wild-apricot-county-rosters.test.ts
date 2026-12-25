@@ -95,7 +95,7 @@ describe('Wild Apricot public member directory county readers (IL clerks & KS at
 
     const ilUnchanged = await readIlIaccrClerks(ctxOk, {
       previousRows: ilFirst.rows,
-      previousHash: ilFirst.contentHash,
+      previousHash: ilFirst.contentHash ?? null,
     });
     expect(ilUnchanged.kind).toBe('ok');
     if (ilUnchanged.kind === 'ok') expect(ilUnchanged.changed).toBe(false);
@@ -113,7 +113,7 @@ describe('Wild Apricot public member directory county readers (IL clerks & KS at
     });
     const fallback = await readIlIaccrClerks(ctxFail, {
       previousRows: ilFirst.rows,
-      previousHash: ilFirst.contentHash,
+      previousHash: ilFirst.contentHash ?? null,
     });
     expect(fallback.kind).toBe('ok');
     if (fallback.kind === 'ok') {

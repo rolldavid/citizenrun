@@ -319,6 +319,7 @@ export function parseStCharlesSummaryXml(
       const acc =
         byRace.get(raceId) ??
         new ContestAccumulator(contestName, {
+          districtText: null,
           partyText: null,
           electionLabel: electionName,
         });
@@ -462,7 +463,10 @@ export async function readStCharlesSummary(
   }
 
   try {
-    const parsed = parseStCharlesSummaryXml(fetched.bytes, { electionDate: opts.electionDate });
+    const parsed = parseStCharlesSummaryXml(
+      fetched.bytes,
+      opts.electionDate === undefined ? {} : { electionDate: opts.electionDate },
+    );
     return {
       kind: 'ok',
       result: parsed,
