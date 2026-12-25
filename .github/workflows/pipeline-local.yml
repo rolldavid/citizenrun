@@ -37,8 +37,8 @@ concurrency:
 # Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
 # The plan job lists the states stage 4 wrote (a dispatch, the states it names) and splits the
 # day's 700 Legistar requests evenly across them, so the matrix together stays inside D-770's
-# budget. Each state has its own process (D-1016 ruling 1). Keep the existing four-state
-# host bound. Only the serial charter pass gets a Corpus Law key and writes its monthly
+# budget. Each state runs in its own process, with up to twelve states concurrently.
+# Only the serial charter pass gets a Corpus Law key and writes its monthly
 # ledger (D-1025 item 3). Skip this pass on scheduled Sundays, while the weekly collect
 # owns the ledger, and on exhausted or explicitly reused runs. A failed charter pass
 # remains visible and the keyless matrix can still use the last good evidence.
@@ -81,7 +81,7 @@ jobs:
           if [ "$CORPUS_KEY_SET" = "true" ]; then corpus=true; fi
           if [ "$EVENT" = "schedule" ] && [ "$(date -u +%u)" = "7" ]; then corpus=false; fi
           if [ "${REUSE_CHARTERS:-false}" = "true" ] || jq -e '.corpusPaused == true' "$RUNNER_TEMP/local-plan.json" >/dev/null; then corpus=false; fi
-          parallel=4
+          parallel=12
           echo "corpus=$corpus" >> "$GITHUB_OUTPUT"
           echo "parallel=$parallel" >> "$GITHUB_OUTPUT"
 

@@ -308,6 +308,78 @@ describe('parseCitiesText', () => {
       expect(looksPersonal(row.quote)).toBe(false);
     }
   });
+
+  it('starts a new city block for headings without "City of" (such as Oakland and Calistoga) so members are never filed under the preceding city', () => {
+    const sample = [
+      'City of Oakdale',
+      '(County of Stanislaus)',
+      'Mayor: Cherilyn Bairos',
+      'City Council: Christopher Smith, Fred Smith',
+      'Oakland',
+      '(County of Alameda)',
+      'Mayor: Barbara Lee',
+      'City Council: Zac Unger, District 1; Charlene Wang, District 2',
+      'City of Calipatria',
+      '(County of Imperial)',
+      'Mayor: Sylvia Chavez',
+      'City Council: Javier Amezcua, Michael Luellen',
+      'Calistoga',
+      '(County of Napa)',
+      'Mayor: Donald Williams',
+      'City Council: Lisa Gift, Kevin Eisenberg',
+    ].join('\n');
+
+    const { rows, unread } = parseCitiesText(sample, source);
+    expect(unread).toEqual([]);
+    expect(holders(rows, 'Oakdale', 'Mayor')).toEqual([[null, 'Cherilyn Bairos', null]]);
+    expect(holders(rows, 'Oakdale', 'City Council')).toEqual([
+      [null, 'Christopher Smith', null],
+      [null, 'Fred Smith', null],
+    ]);
+    expect(holders(rows, 'Oakland', 'Mayor')).toEqual([[null, 'Barbara Lee', null]]);
+    expect(holders(rows, 'Oakland', 'City Council')).toEqual([
+      ['District 1', 'Zac Unger', null],
+      ['District 2', 'Charlene Wang', null],
+    ]);
+    expect(rows.find((r) => r.unit.name === 'Oakland')?.unit).toEqual({
+      state: 'CA',
+      name: 'Oakland',
+      kind: 'city',
+      county: 'Alameda',
+    });
+    expect(
+      rows.some(
+        (r) =>
+          r.unit.name === 'Oakdale' &&
+          (r.holder?.full === 'Barbara Lee' || r.holder?.full === 'Zac Unger'),
+      ),
+    ).toBe(false);
+    expect(holders(rows, 'Calipatria', 'Mayor')).toEqual([[null, 'Sylvia Chavez', null]]);
+    expect(holders(rows, 'Calistoga', 'Mayor')).toEqual([[null, 'Donald Williams', null]]);
+    expect(holders(rows, 'Calistoga', 'City Council')).toEqual([
+      [null, 'Lisa Gift', null],
+      [null, 'Kevin Eisenberg', null],
+    ]);
+  });
+
+  it('holds a city block when two Mayor lines appear inside the same block', () => {
+    const corrupted = [
+      'City of Oakdale',
+      '(County of Stanislaus)',
+      'Mayor: Cherilyn Bairos',
+      'City Council: Christopher Smith',
+      'Mayor: Barbara Lee',
+      'City Council: Zac Unger',
+      'City of Calipatria',
+      '(County of Imperial)',
+      'Mayor: Sylvia Chavez',
+    ].join('\n');
+
+    const { rows, unread } = parseCitiesText(corrupted, source);
+    expect(rows.filter((r) => r.unit.name === 'Oakdale')).toEqual([]);
+    expect(unread.some((line) => line.includes('Oakdale') && line.includes('2 mayors'))).toBe(true);
+    expect(holders(rows, 'Calipatria', 'Mayor')).toEqual([[null, 'Sylvia Chavez', null]]);
+  });
 });
 
 describe('readCaliforniaRoster', () => {

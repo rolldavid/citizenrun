@@ -436,7 +436,7 @@ export function splitCouncil(lines: readonly string[]): CouncilMember[] {
   return merged.map((piece) => memberOf(piece, null));
 }
 
-const CITY_START = /^(City|Town) of (.+)$/u;
+const CITY_START = /^(?:(City|Town) of (.+)|([\p{Lu}][\p{L} .’'-]{1,60}))$/u;
 const CITY_COUNTY = /^\((?:City and )?County of (.+)\)$/u;
 
 /** The "Incorporated Cities and Town Officials" section's text (pages joined with a form feed). */
@@ -446,9 +446,22 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
   const unread: string[] = [];
   let unit: DirectoryUnit | null = null;
   let unitSite: string | null = null;
+  let unitRows: DirectoryRow[] = [];
+  let unitMayorCount = 0;
   let field: { label: string; lines: string[]; meeting: string[] } | null = null;
 
   const base = (u: DirectoryUnit) => ({ directory: CA_ROSTER.key, unit: u, ...source });
+
+  const commitUnit = () => {
+    if (unit === null) return;
+    if (unitMayorCount > 1) {
+      unread.push(`${unit.name}: held block with ${String(unitMayorCount)} mayors`);
+    } else {
+      rows.push(...unitRows);
+    }
+    unitRows = [];
+    unitMayorCount = 0;
+  };
 
   const flush = () => {
     if (field === null || unit === null) {
@@ -465,7 +478,7 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
           unread.push(member.written);
           continue;
         }
-        rows.push(
+        unitRows.push(
           directoryRow({
             ...base(unit),
             officeTitle: label,
@@ -479,7 +492,7 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
         );
       }
       if (meeting !== '') {
-        rows.push(
+        unitRows.push(
           directoryRow({
             ...base(unit),
             bodyName: label,
@@ -490,11 +503,12 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
       }
     } else if (label === MEETING_LABEL) {
       if (value !== '') {
-        rows.push(
+        unitRows.push(
           directoryRow({ ...base(unit), meetingSchedule: value, quote: `${label}: ${value}` }),
         );
       }
     } else {
+      if (label === 'Mayor') unitMayorCount += 1;
       const quote = `${label}: ${value}`;
       for (const part of value.split(';')) {
         const { name, rest } = nameAndRest(part);
@@ -514,7 +528,7 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
           continue;
         }
         const vice = label === VICE_MAYOR;
-        rows.push(
+        unitRows.push(
           directoryRow({
             ...base(unit),
             officeTitle: vice ? 'City Council' : label,
@@ -536,9 +550,10 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
     const county = CITY_COUNTY.exec(lines[i + 1] ?? '');
     if (start !== null && county !== null) {
       flush();
+      commitUnit();
       unit = {
         state: 'CA',
-        name: words(start[2] ?? ''),
+        name: words(start[2] ?? start[3] ?? ''),
         kind: start[1] === 'Town' ? 'town' : 'city',
         county: words(county[1] ?? ''),
       };
@@ -559,7 +574,8 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
       flush();
       if (parsed.label === 'Website') {
         unitSite = officialUrl(parsed.value);
-        if (unitSite !== null) rows.push(directoryRow({ ...base(unit), unitSite, quote: line }));
+        if (unitSite !== null)
+          unitRows.push(directoryRow({ ...base(unit), unitSite, quote: line }));
         continue;
       }
       if (CITY_DROPPED.has(parsed.label)) continue;
@@ -572,6 +588,7 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
     } else field.lines.push(line);
   }
   flush();
+  commitUnit();
   return { rows, unread };
 }
 

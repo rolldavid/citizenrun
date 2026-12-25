@@ -146,4 +146,43 @@ describe('Georgia Ethics Commission PeachFile local filings reader', () => {
     const result = await readGaEthicsLocalFilings(ctx, { filingYear: 2026 });
     expect(result.kind).toBe('refused');
   });
+
+  it('keeps 2026 filings on Jan 1 rollover until 2027 reaches at least 80% as many filers', async () => {
+    const sparse2027Csv = [
+      SAMPLE_GA_CSV,
+      'Early Filer,Personal Financial Disclosure Statement,PFDS,City of Warner Robbins Clerk,Mayor,01/02/2027,123 Main St,early@example.org',
+    ].join('\n');
+    const bucket1 = createMemoryBucket();
+    const ctxSparse = fixtureContext({
+      bucket: bucket1,
+      fetcher: streamFetcher(bucket1, { body: sparse2027Csv }),
+      now: new Date('2027-01-02T12:00:00Z'),
+    });
+    // 1 filer in 2027 vs 5 filers in 2026 (20% < 80%) -> keeps 2026 filings.
+    const keptPrior = await readGaEthicsLocalFilings(ctxSparse);
+    expect(keptPrior.kind).toBe('ok');
+    if (keptPrior.kind !== 'ok') return;
+    expect(keptPrior.rows).toHaveLength(5);
+    expect(keptPrior.rows.every((r) => r.asOf?.startsWith('2026-'))).toBe(true);
+
+    const populated2027Csv = [
+      SAMPLE_GA_CSV,
+      'LaRhonda Patrick,Personal Financial Disclosure Statement,PFDS,City of Warner Robbins Clerk,Mayor,04/12/2027,123 Main St,mayor@example.org',
+      'Keith Lauritsen,Personal Financial Disclosure Statement,PFDS,City of Warner Robbins Clerk,City Council,03/15/2027,456 Oak St,council@example.org',
+      'Misty Pirkle,Personal Financial Disclosure Statement,PFDS,City of Camilia City Clerk,City Council,04/05/2027,10 Elm St,misty@example.org',
+      'Donald Durrence,Personal Financial Disclosure Statement,PFDS,Tattnall County - Glennville City,City Council,04/01/2027,20 Maple St,don@example.org',
+    ].join('\n');
+    const bucket2 = createMemoryBucket();
+    const ctxPopulated = fixtureContext({
+      bucket: bucket2,
+      fetcher: streamFetcher(bucket2, { body: populated2027Csv }),
+      now: new Date('2027-04-20T12:00:00Z'),
+    });
+    // 4 filers in 2027 vs 5 filers in 2026 (80% >= 80%) -> switches to 2027 filings.
+    const rolledOver = await readGaEthicsLocalFilings(ctxPopulated);
+    expect(rolledOver.kind).toBe('ok');
+    if (rolledOver.kind !== 'ok') return;
+    expect(rolledOver.rows).toHaveLength(4);
+    expect(rolledOver.rows.every((r) => r.asOf?.startsWith('2027-'))).toBe(true);
+  });
 });

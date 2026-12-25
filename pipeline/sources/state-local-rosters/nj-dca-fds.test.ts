@@ -187,4 +187,67 @@ describe('New Jersey DCA Local Finance Board FDS reader', () => {
     ]);
     expect(res.rows.every((r) => r.asOf === '2026-04-30')).toBe(true);
   });
+
+  it('keeps 2026 filings on Jan 1 rollover until 2027 reaches at least 80% as many filers', async () => {
+    const empty2027Html = `<!doctype html><html><body>
+      <form method="post" action="fdssearch.aspx">
+        <input type="hidden" name="__VIEWSTATE" value="VS_2027" />
+        <span>Showing Records 1 to 1 of 1</span>
+        <table id="ContentPlaceHolder1_gvFDSSearch">
+          <tr><th>Name</th><th>Agency</th><th>Board</th><th>Position</th><th>Year</th></tr>
+          <tr><td>Early Filer</td><td>Westfield Town</td><td>Governing Body</td><td>Mayor</td><td>2027</td></tr>
+        </table>
+      </form>
+    </body></html>`;
+    const full2027Html = PAGE_1_HTML.replaceAll('2026', '2027');
+    const makeCtx = (html2027: string) => {
+      const bucket = createMemoryBucket();
+      const fetcher: Fetcher = {
+        ...fakeFetcher(bucket, {}),
+        async stream(req, consume) {
+          const method = req.method ?? 'GET';
+          const bodyText = req.body ? Buffer.from(req.body).toString('utf8') : '';
+          let html = LANDING_HTML;
+          if (method === 'POST' && bodyText.includes('ddYear=2027')) {
+            html = bodyText.includes('Page%242')
+              ? PAGE_2_HTML.replaceAll('2026', '2027')
+              : html2027;
+          } else if (method === 'POST' && bodyText.includes('ddYear=2026')) {
+            html = bodyText.includes('Page%242') ? PAGE_2_HTML : PAGE_1_HTML;
+          }
+          const bytes = Buffer.from(html, 'utf8');
+          await consume(Readable.from([bytes]), {
+            status: 200,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: bytes.length,
+          });
+          return {
+            kind: 'streamed',
+            finalUrl: req.url,
+            status: 200,
+            bytes: bytes.length,
+            aborted: false,
+          };
+        },
+      };
+      return fixtureContext({ bucket, fetcher, now: new Date('2027-01-01T12:00:00Z') });
+    };
+
+    // 1 filer in 2027 vs 6 filers in 2026 (< 80%) -> keeps 2026 filings.
+    const keptPrior = await readNjDcaFds(makeCtx(empty2027Html), { agencyQueries: ['W'] });
+    expect(keptPrior.kind).toBe('ok');
+    if (keptPrior.kind !== 'ok') return;
+    expect(keptPrior.rows).toHaveLength(6);
+    expect(keptPrior.rows.every((r) => r.asOf === '2026-04-30')).toBe(true);
+
+    // 6 filers in 2027 vs 6 filers in 2026 (>= 80%) -> switches to 2027 filings.
+    const rolledOver = await readNjDcaFds(makeCtx(full2027Html), { agencyQueries: ['W'] });
+    expect(rolledOver.kind).toBe('ok');
+    if (rolledOver.kind !== 'ok') return;
+    expect(rolledOver.rows).toHaveLength(6);
+    expect(rolledOver.rows.every((r) => r.asOf === '2027-04-30')).toBe(true);
+  });
 });

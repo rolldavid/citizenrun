@@ -582,8 +582,15 @@ async function streamHtml(
   return { kind: 'ok', url: res.finalUrl, html: Buffer.concat(chunks).toString('utf8') };
 }
 
+export const FILING_YEAR_ROLLOVER_MIN_SHARE = 0.8;
+
+/** Returns true when the prior filing year should be retained because the new year has fewer than 80% as many filers. */
+export function shouldKeepPriorFilingYear(currentCount: number, priorCount: number): boolean {
+  return priorCount > 0 && currentCount < priorCount * FILING_YEAR_ROLLOVER_MIN_SHARE;
+}
+
 export type NjDcaFdsOptions = {
-  /** Target disclosure filing year (defaults to `ctx.today` year). */
+  /** Target disclosure filing year (defaults to `ctx.today` year, falling back to prior year until >=80% populated). */
   readonly filingYear?: number;
   /** Agency search prefix queries (defaults to A–Z). */
   readonly agencyQueries?: readonly string[];
@@ -591,28 +598,23 @@ export type NjDcaFdsOptions = {
   readonly maxPagesPerQuery?: number;
 };
 
-/**
- * Streams paginated NJ Local Finance Board Financial Disclosure search results in memory.
- * Verifies pagination totals via the grid's "Showing Records" banner and never opens statement links.
- */
-export async function readNjDcaFds(
+async function readNjDcaFdsYear(
   ctx: RunContext,
-  options: NjDcaFdsOptions = {},
-): Promise<DirectoryRead> {
-  const directory = NJ_DCA_FDS.key;
-  const filingYear = options.filingYear ?? Number(ctx.today.slice(0, 4));
-  const queries = options.agencyQueries ?? DEFAULT_AGENCY_QUERIES;
-  const maxPages = options.maxPagesPerQuery ?? MAX_PAGES_PER_QUERY;
-
-  const landing = await streamHtml(ctx, NJ_DCA_FDS_URL);
-  if (landing.kind !== 'ok') return readFailure(directory, landing);
-
-  let hidden = extractWebFormsHiddenFields(landing.html);
-  if (!hidden['__VIEWSTATE']) {
-    return { kind: 'format', directory, url: NJ_DCA_FDS_URL };
-  }
-
-  let documents = 1;
+  initialHidden: Record<string, string>,
+  filingYear: number,
+  queries: readonly string[],
+  maxPages: number,
+): Promise<{
+  readonly hidden: Record<string, string>;
+  readonly rows: DirectoryRow[];
+  readonly droppedContact: number;
+  readonly unreadLines: string[];
+  readonly refused: string[];
+  readonly failed: string[];
+  readonly documents: number;
+}> {
+  let hidden = initialHidden;
+  let documents = 0;
   const collected: NjFdsGridRecord[] = [];
   const refused: string[] = [];
   const failed: string[] = [];
@@ -694,11 +696,58 @@ export async function readNjDcaFds(
     readOn: ctx.today,
     filingYear,
   });
-  const allUnread = [...unreadLines, ...built.unread];
   const cleaned = cleanRows(built.rows);
+  return {
+    hidden,
+    rows: cleaned.rows,
+    droppedContact: cleaned.droppedContact,
+    unreadLines: [...unreadLines, ...built.unread],
+    refused,
+    failed,
+    documents,
+  };
+}
 
-  if (cleaned.rows.length === 0) {
-    return refused.length > 0
+/**
+ * Streams paginated NJ Local Finance Board Financial Disclosure search results in memory.
+ * Verifies pagination totals via the grid's "Showing Records" banner and never opens statement links.
+ */
+export async function readNjDcaFds(
+  ctx: RunContext,
+  options: NjDcaFdsOptions = {},
+): Promise<DirectoryRead> {
+  const directory = NJ_DCA_FDS.key;
+  const currentYear = options.filingYear ?? Number(ctx.today.slice(0, 4));
+  const queries = options.agencyQueries ?? DEFAULT_AGENCY_QUERIES;
+  const maxPages = options.maxPagesPerQuery ?? MAX_PAGES_PER_QUERY;
+
+  const landing = await streamHtml(ctx, NJ_DCA_FDS_URL);
+  if (landing.kind !== 'ok') return readFailure(directory, landing);
+
+  const initialHidden = extractWebFormsHiddenFields(landing.html);
+  if (!initialHidden['__VIEWSTATE']) {
+    return { kind: 'format', directory, url: NJ_DCA_FDS_URL };
+  }
+
+  const primary = await readNjDcaFdsYear(ctx, initialHidden, currentYear, queries, maxPages);
+  let chosen = primary;
+  let totalDocuments = 1 + primary.documents;
+  let allRefused = primary.refused;
+  let allFailed = primary.failed;
+
+  // On calendar rollover, keep reading the prior filing year until the new year has at least 80% as many filers.
+  if (options.filingYear === undefined && primary.refused.length === 0) {
+    const prior = await readNjDcaFdsYear(ctx, primary.hidden, currentYear - 1, queries, maxPages);
+    totalDocuments += prior.documents;
+    if (shouldKeepPriorFilingYear(primary.rows.length, prior.rows.length)) {
+      chosen = prior;
+      allRefused = prior.refused;
+      allFailed = prior.failed;
+    }
+  }
+
+  if (chosen.rows.length === 0) {
+    return allRefused.length > 0
       ? { kind: 'refused', directory, url: NJ_DCA_FDS_URL, status: 403 }
       : { kind: 'format', directory, url: NJ_DCA_FDS_URL };
   }
@@ -706,10 +755,10 @@ export async function readNjDcaFds(
   return {
     kind: 'ok',
     directory,
-    rows: cleaned.rows,
-    counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, allUnread.length),
-    refused,
-    failed,
-    unreadLines: allUnread,
+    rows: chosen.rows,
+    counts: countsOf(chosen.rows, totalDocuments, chosen.droppedContact, chosen.unreadLines.length),
+    refused: allRefused,
+    failed: allFailed,
+    unreadLines: chosen.unreadLines,
   };
 }
