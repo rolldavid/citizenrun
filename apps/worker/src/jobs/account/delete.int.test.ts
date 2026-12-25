@@ -1,6 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { recordReports } from '@citizenrun/db/records';
 import {
+  AUTOMATIC_ADMIN_ID,
   adminActions,
   appEvents,
   attachReportContext,
@@ -2649,8 +2650,29 @@ describe('J-account.delete', () => {
     expect(await signInsOf(again)).toHaveLength(signIns.length);
     expect(await peekQueue('notify.email')).toHaveLength(mailBefore);
     expect(await peekQueue('notify.event')).toEqual([]);
+    // The audit row says that it is a late ban, and names no other account.
+    const audit = await suspensionsOf(again);
+    expect(audit).toEqual([
+      {
+        id: expect.any(String),
+        adminId: AUTOMATIC_ADMIN_ID,
+        target: {
+          type: 'user',
+          id: again,
+          reason: 'content_policy',
+          note: null,
+          late_ban: true,
+          suspended_at: clock.now().toISOString(),
+        },
+      },
+    ]);
     expect((await peekQueue('replay.log')).map((job) => job.data)).toEqual([
-      { kind: 'user_suspended', targetId: again, adminActionId: null, reason: 'content_policy' },
+      {
+        kind: 'user_suspended',
+        targetId: again,
+        adminActionId: audit[0]?.id,
+        reason: 'content_policy',
+      },
     ]);
     // The log says how many, and names nobody.
     expect(lines('account.deleted')).toEqual([expect.objectContaining({ bannedAccounts: 1 })]);
@@ -2678,19 +2700,113 @@ describe('J-account.delete', () => {
     expect((await accountOf(legalAgain))?.status).toBe('active');
   });
 
-  it('a late under-18 ban suspends and deletes the account made in between', async () => {
+  // The `user.suspend` audit rows about an account.
+  async function suspensionsOf(userId: string) {
+    return getTestDb()
+      .select({ id: adminActions.id, adminId: adminActions.adminId, target: adminActions.target })
+      .from(adminActions)
+      .where(
+        and(
+          eq(adminActions.action, 'user.suspend'),
+          sql`${adminActions.target} ->> 'type' = 'user'`,
+          sql`${adminActions.target} ->> 'id' = ${userId}`,
+        ),
+      );
+  }
+
+  it('a late under-18 ban suspends the account made in between and never deletes it', async () => {
+    const clock = new FakeClock();
+    // A child signs up with a parent's address and deletes; the parent then signs up with it.
+    const { kind, signIns } = await heldForChildSafety(clock);
+    const parent = await signUpAgain(getTestDb(), kind.user.email, signIns);
+    const child = kind.user.id;
+    await suspendDeleting(child, 'under_18', clock.now());
+    await getTestDb().update(users).set({ under13: true }).where(eq(users.id, child));
+    await run(child, clock);
+
+    expect(await accountOf(parent)).toEqual({
+      status: 'suspended',
+      suspendedAt: clock.now(),
+      suspendedReason: 'under_18',
+    });
+    const [row] = await getTestDb()
+      .select({ under13: users.under13, requestedAt: users.deletionRequestedAt })
+      .from(users)
+      .where(eq(users.id, parent));
+    expect(row).toEqual({ under13: false, requestedAt: null });
+    expect(await queuedDeletionsOf(parent)).toEqual([]);
+    const audit = await suspensionsOf(parent);
+    expect(audit).toHaveLength(1);
+    expect(audit[0]?.target).not.toHaveProperty('under_13');
+    expect((await peekQueue('replay.log')).map((job) => job.data)).toEqual([
+      {
+        kind: 'user_suspended',
+        targetId: parent,
+        adminActionId: audit[0]?.id,
+        reason: 'under_18',
+      },
+    ]);
+  });
+
+  it('a late ban leaves the other sign-ins of the newer account free', async () => {
+    const clock = new FakeClock();
+    const { kind, signIns } = await heldForChildSafety(clock);
+    const other = { provider: 'google', subject: `fixture-other-${newId()}` } as const;
+    const shared = signIns.filter(({ provider }) => provider !== 'google');
+    const again = await signUpAgain(getTestDb(), kind.user.email, [...shared, other]);
+    await suspendDeleting(kind.user.id, 'under_18', clock.now());
+    await run(kind.user.id, clock);
+    const otherHash = keyedHash(testKeys(), { kind: 'subject', ...other });
+    const hashes = async (): Promise<string[]> =>
+      (await bansStored()).map((ban) => ban.identityHash);
+    const before = await hashes();
+    expect(before).not.toContain(otherHash);
+    // Nor does its own deletion ban them.
+    await markDeleting(again);
+    await run(again, clock);
+    expect(await userCount(again)).toBe(0);
+    expect((await hashes()).sort()).toEqual([...before].sort());
+  });
+
+  it.each(['a suspension of its own', 'a legal hold of its own'])(
+    'an account a late ban suspended is banned for %s',
+    async (cause) => {
+      const clock = new FakeClock();
+      const { kind, signIns } = await heldForChildSafety(clock);
+      const other = { provider: 'google', subject: `fixture-other-${newId()}` } as const;
+      const shared = signIns.filter(({ provider }) => provider !== 'google');
+      const again = await signUpAgain(getTestDb(), kind.user.email, [...shared, other]);
+      await suspendDeleting(kind.user.id, 'spam', clock.now());
+      await run(kind.user.id, clock);
+      await markDeleting(again);
+      if (cause === 'a legal hold of its own') {
+        await insertLegalHold(getTestDb(), { userId: again });
+      } else {
+        // Restored, and suspended again by an admin for the same reason.
+        clock.advance(DAY_MS);
+        await suspendDeleting(again, 'spam', clock.now());
+      }
+      await run(again, clock);
+      expect((await bansStored()).map((ban) => ban.identityHash)).toContain(
+        keyedHash(testKeys(), { kind: 'subject', ...other }),
+      );
+    },
+  );
+
+  it('a late ban leaves an account that is being deleted as it is', async () => {
     const clock = new FakeClock();
     const { kind, signIns } = await heldForChildSafety(clock);
     const again = await signUpAgain(getTestDb(), kind.user.email, signIns);
+    await markDeleting(again);
     await suspendDeleting(kind.user.id, 'under_18', clock.now());
     await run(kind.user.id, clock);
-    expect(await accountOf(again)).toMatchObject({
+    expect(await accountOf(again)).toEqual({
       status: 'deleting',
-      suspendedReason: 'under_18',
+      suspendedAt: null,
+      suspendedReason: null,
     });
-    expect((await queuedDeletionsOf(again)).map((job) => job.data)).toEqual([
-      { userId: again, skipDeferral: false },
-    ]);
+    expect(await suspensionsOf(again)).toEqual([]);
+    expect(await peekQueue('replay.log')).toEqual([]);
   });
 
   it('an older account, and an admin, are left alone by a late ban', async () => {

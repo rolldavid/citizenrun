@@ -238,6 +238,36 @@ describe('J-replay.log', () => {
     expect(await found(true, 'admin', 'user_restored')).toBeUndefined();
   });
 
+  it('a suspension says whether it is a late ban', async () => {
+    const user = await insertUser(getTestDb());
+    const lateBan = async (
+      late: boolean,
+      kind: 'user_suspended' | 'user_restored',
+    ): Promise<unknown> => {
+      const target = { type: 'user', id: user.id, reason: 'under_18' };
+      const action = await insertAdminAction(getTestDb(), {
+        action: 'user.suspend',
+        target: late ? { ...target, late_ban: true } : target,
+        createdAt: NOW,
+      });
+      const jobId = newId();
+      const payload: JobPayload<'replay.log'> = {
+        kind,
+        targetId: user.id,
+        adminActionId: action.id,
+        reason: 'under_18',
+      };
+      const result = await runJob(replayLogJob, payload, { job: { id: jobId, createdOn: NOW } });
+      expect(result.outcome).toBe('completed');
+      const { entry } = await readEntry(`replay/moderation/2027-03-05/${jobId}.json`);
+      expect(ModerationReplayEntrySchema.safeParse(entry).success).toBe(true);
+      return (entry as Record<string, unknown>)['lateBan'];
+    };
+    expect(await lateBan(true, 'user_suspended')).toBe(true);
+    expect(await lateBan(false, 'user_suspended')).toBeUndefined();
+    expect(await lateBan(true, 'user_restored')).toBeUndefined();
+  });
+
   it('a store that refuses the write is retried', async () => {
     const backups = await getTestBucket('backups');
     const result = await runJob(

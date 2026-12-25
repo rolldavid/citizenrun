@@ -3,7 +3,6 @@ import {
   bannedIdentities,
   legalHolds,
   lockIdentityHashes,
-  markAccountDeleting,
   notifyCounterparts,
   plainIdentity,
   users,
@@ -14,7 +13,7 @@ import type { SuspendedReason } from '@citizenrun/shared';
 import { keyedHash, keyedHashCandidates } from '@citizenrun/shared/crypto';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { isUnderThirteen } from '../../lib/under-thirteen.ts';
+import { isLateBan, recordLateBan } from '../../lib/late-ban.ts';
 import { PermanentJobError } from '../types.ts';
 
 // Step 7 of J-account.delete (R-134): what keeps a suspended or legally held identity from signing
@@ -56,22 +55,21 @@ async function identitiesOf(tx: Tx, userId: string): Promise<Identity[]> {
   return identities;
 }
 
-type Ban = { reason: SuspendedReason; under13: boolean; requestedAt: Date | null };
+type Ban = { reason: SuspendedReason; requestedAt: Date | null };
 
 // Why the account's identity is banned; null when it is not. A suspension carries its reason, one
-// without is recorded as `other`. A legal hold suspends an active account for `legal`; it leaves a
-// `deleting` one to this job (D-407), so the hold itself bans here. The row is locked, so a
-// suspension being written is waited for and one after this finds no account.
+// without is recorded as `other`; one that is itself a late ban bans nothing. A legal hold suspends
+// an active account for `legal`; it leaves a `deleting` one to this job (D-407), so the hold itself
+// bans here. The row is locked, so a suspension being written is waited for and one after this
+// finds no account.
 async function banOf(tx: Tx, userId: string): Promise<Ban | null> {
   // index: users_pkey
   const [user] = await tx.execute<{
-    suspended: boolean;
+    suspended_at: string | Date | null;
     suspended_reason: string | null;
-    under_13: boolean;
     requested_at: string | Date | null;
   }>(
-    sql`select u.suspended_at is not null as suspended, u.suspended_reason,
-               ${isUnderThirteen()} as under_13, u.deletion_requested_at as requested_at
+    sql`select u.suspended_at, u.suspended_reason, u.deletion_requested_at as requested_at
         from users u where u.id = ${userId}::uuid for update of u`,
     'objects',
   );
@@ -79,9 +77,11 @@ async function banOf(tx: Tx, userId: string): Promise<Ban | null> {
     return null;
   }
   const requestedAt = user.requested_at === null ? null : new Date(user.requested_at);
-  if (user.suspended) {
+  if (user.suspended_at !== null) {
     const reason = SuspendedReasonSchema.parse(user.suspended_reason ?? 'other');
-    return { reason, under13: user.under_13, requestedAt };
+    if (!(await isLateBan(tx, { userId, reason, at: new Date(user.suspended_at) }))) {
+      return { reason, requestedAt };
+    }
   }
   // index: legal_holds_user
   const [hold] = await tx
@@ -89,7 +89,7 @@ async function banOf(tx: Tx, userId: string): Promise<Ban | null> {
     .from(legalHolds)
     .where(and(eq(legalHolds.userId, userId), eq(legalHolds.status, 'active')))
     .limit(1);
-  return hold === undefined ? null : { reason: 'legal', under13: false, requestedAt };
+  return hold === undefined ? null : { reason: 'legal', requestedAt };
 }
 
 // The identities a ban named before, under any key of the ring.
@@ -113,20 +113,21 @@ async function bannedBefore(
 
 // The accounts made with these identities since the deletion was asked for, which the ban would
 // have refused. A held identity is free for a new account (D-1079), so there can be one. An older
-// account is not theirs to lose, and an admin's is an admin's to decide.
+// account is not theirs to lose, an admin's is an admin's to decide, and one that is being deleted
+// goes as it is.
 async function newerAccounts(
   tx: Tx,
   userId: string,
   identities: readonly Identity[],
   requestedAt: Date,
-): Promise<{ id: string; status: string }[]> {
+): Promise<{ id: string }[]> {
   const subjects = identities.filter((identity) => identity.kind === 'subject');
   const emails = identities.flatMap((identity) =>
     identity.kind === 'email' ? [identity.email] : [],
   );
   // index: users_email_key, auth_identities_pkey, users_pkey
-  return tx.execute<{ id: string; status: string }>(
-    sql`select u.id, u.status from users u
+  return tx.execute<{ id: string }>(
+    sql`select u.id from users u
         where u.id in (
             select id from users where email = any(${sql.param(emails)}::text[])
             union
@@ -134,58 +135,40 @@ async function newerAccounts(
             join unnest(${sql.param(subjects.map(({ provider }) => provider))}::text[],
                         ${sql.param(subjects.map(({ subject }) => subject))}::text[])
               as k (provider, subject) on k.provider = ai.provider and k.subject = ai.subject)
-          and u.id <> ${userId}::uuid and u.role = 'user' and u.suspended_at is null
+          and u.id <> ${userId}::uuid and u.role = 'user' and u.status = 'active'
           and u.created_at >= ${requestedAt.toISOString()}::timestamptz
         order by u.id for update of u`,
     'objects',
   );
 }
 
-// Suspends one of them for the ban's reason, as its own suspension would have, and says nothing to
-// it: no notice is queued, and it reads its state as any suspended account does. No admin acted on
-// it, so the replay entry names no action (D-469). One already being deleted keeps its deletion,
-// which then bans what else it signs in with.
+// Suspends one of them for the ban's reason and does nothing else to it, whatever the reason: the
+// address may be another person's by now. No notice is queued; it reads its state as any suspended
+// account does, and an admin can restore it.
 async function suspendNewer(
   ctx: JobContext,
   tx: Tx,
-  account: { id: string; status: string },
-  ban: Ban,
+  userId: string,
+  reason: SuspendedReason,
 ): Promise<void> {
-  const deletes = ban.reason === 'under_18' && account.status !== 'deleting';
-  const stays = account.status === 'deleting' || deletes;
+  const at = ctx.now();
   // index: users_pkey
   await tx
     .update(users)
-    .set({
-      ...(stays ? {} : { status: 'suspended' }),
-      suspendedAt: ctx.now(),
-      suspendedReason: ban.reason,
-      ...(ban.under13 ? { under13: true } : {}),
-    })
-    .where(eq(users.id, account.id));
-  if (deletes) {
-    // An under-18 finding deletes the account it is made on (D-350, D-492).
-    await markAccountDeleting(tx, account.id);
-    await ctx.enqueue('account.delete', { userId: account.id, skipDeferral: ban.under13 }, { tx });
-  } else if (!stays) {
-    await notifyCounterparts(tx, account.id);
-  }
+    .set({ status: 'suspended', suspendedAt: at, suspendedReason: reason })
+    .where(eq(users.id, userId));
+  const adminActionId = await recordLateBan(tx, { userId, reason, at });
+  await notifyCounterparts(tx, userId);
   await ctx.enqueue(
     'replay.log',
-    {
-      kind: 'user_suspended',
-      targetId: account.id,
-      adminActionId: null,
-      reason: ban.reason,
-      ...(ban.under13 ? { under13: true as const } : {}),
-    },
+    { kind: 'user_suspended', targetId: userId, adminActionId, reason },
     { tx },
   );
 }
 
 /**
  * Bans the identities of a suspended or legally held account in the transaction that deletes it:
- * the keyed hash of each sign-in identity and of the address, nothing in clear, and then every
+ * the keyed hash of each sign-in identity and of the address, nothing in clear. Then suspends every
  * account made with one of them since the deletion was asked for. Call it before the account's rows
  * go and before any other `users` row is locked. Counts only; nothing is logged here.
  */
@@ -220,7 +203,7 @@ export async function banIdentities(ctx: JobContext, tx: Tx, userId: string): Pr
   const newer =
     ban.requestedAt === null ? [] : await newerAccounts(tx, userId, fresh, ban.requestedAt);
   for (const account of newer) {
-    await suspendNewer(ctx, tx, account, ban);
+    await suspendNewer(ctx, tx, account.id, ban.reason);
   }
   return { banned: inserted.length, bannedAccounts: newer.length };
 }
