@@ -52,7 +52,7 @@ export const NC_SALARY_ISSUE =
 // Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
 // apply for one fiscal year. Conn. Gen. Stat. § 2-9c adjusts salaries every
 // two years on the Wednesday following the first Monday of January.
-type PayPeriod = { from: string; through: string | null; series?: string };
+type PayPeriod = { from: string; through: string | null; holdThrough?: string; series?: string };
 export const KY_CLERKS_FY27 =
   'https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf';
 
@@ -92,13 +92,16 @@ const SCHEDULES = new Map<string, PayPeriod>([
   // these bases to the reviewed period, before each adjustment.
   [
     'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-2',
-    { from: '2026-01-01', through: '2027-01-03' },
+    { from: '2026-01-01', through: '2027-01-03', holdThrough: '2027-03-31' },
   ],
   [
     'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-3',
     { from: '2026-01-01', through: '2028-12-31' },
   ],
-  ['https://www.leg.state.nv.us/NRS/NRS-003.html', { from: '2026-01-01', through: '2027-01-03' }],
+  [
+    'https://www.leg.state.nv.us/NRS/NRS-003.html',
+    { from: '2026-01-01', through: '2027-01-03', holdThrough: '2027-03-31' },
+  ],
   ['https://www.leg.state.nv.us/NRS/NRS-002A.html', { from: '2026-01-01', through: '2028-12-31' }],
   // D.C. Code § 1-611.09(a-1), (b-1) and § 1-204.03(d): emergency amendment effective
   // January 2, 2027 through March 16, 2027 raises the Mayor's annual salary to $288,000
@@ -199,7 +202,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // Calvert school board terms are staggered. Section 2 of chapter 574
   // excludes prior terms from the higher 2027 amount except for replacements.
-  [MD_CALVERT_BOARD, { from: '2026-01-01', through: '2026-12-31' }],
+  [MD_CALVERT_BOARD, { from: '2026-01-01', through: '2026-12-31', holdThrough: '2027-03-31' }],
   // Calvert county commissioners take office on the third Tuesday of December.
   [
     'https://mgaleg.maryland.gov/2026rs/Chapters_noln/CH_574_hb1514t.pdf',
@@ -248,13 +251,18 @@ const SCHEDULES = new Map<string, PayPeriod>([
   // briefing book reports current dollars, including for its 2027 edition.
   [UT_BUDGET, { from: '2026-07-01', through: '2027-06-30' }],
   [UT_JUDGES, { from: '2026-07-01', through: '2027-06-30' }],
-  [KS_BRIEF, { from: '2026-01-01', through: '2026-12-31' }],
-  [KS_JUDICIARY, { from: '2026-01-01', through: '2026-12-31' }],
-  // The July LCC minutes identify the current base. Withhold the 2027
-  // adjustment pending confirmation of its effective date.
+  [KS_BRIEF, { from: '2026-01-01', through: '2026-12-31', holdThrough: '2027-03-31' }],
+  [KS_JUDICIARY, { from: '2026-01-01', through: '2026-12-31', holdThrough: '2027-03-31' }],
+  // The July LCC minutes identify the current base. Hold the last published figure
+  // until the 2027 adjustment's effective date is confirmed.
   [
     'https://www.ksrevisor.gov/docs/LCC_Packet20260817/Item%201%20PROPOSED%20MINUTES%20July%2030,%202026.pdf',
-    { from: '2026-07-30', through: '2026-12-31', series: 'ks-legislature' },
+    {
+      from: '2026-07-30',
+      through: '2026-12-31',
+      holdThrough: '2027-03-31',
+      series: 'ks-legislature',
+    },
   ],
   // Kentucky Acts 2026, ch. 183, Part I, and the Court of Justice FY2027 column.
   [
@@ -391,7 +399,14 @@ const SCHEDULES = new Map<string, PayPeriod>([
 // cycle. Utah's report labels the higher 2027 amount as a recommendation.
 const DAILY_MEMBER_RATES = new Map<
   string,
-  { state: string; cents: number; from: string; through: string; phrase: string }
+  {
+    state: string;
+    cents: number;
+    from: string;
+    through: string;
+    holdThrough?: string;
+    phrase: string;
+  }
 >([
   [
     'https://wyoleg.gov/statutes/compress/title28.pdf',
@@ -411,6 +426,7 @@ const DAILY_MEMBER_RATES = new Map<
       phrase: 'daily salary of $301 per day for all authorized legislative days',
       from: '2026-01-01',
       through: '2026-12-31',
+      holdThrough: '2027-03-31',
     },
   ],
 ]);
@@ -480,10 +496,11 @@ export function payInForce(
   if (source === FL_EDR_FY27) return countyCacheInForce(source, undefined, officeType, today);
   const daily = source ? DAILY_MEMBER_RATES.get(source) : undefined;
   if (daily) {
+    const effectiveEnd = daily.holdThrough ?? daily.through;
     return (
       (officeType === 'state-house' || officeType === 'state-senate') &&
       daily.from <= today &&
-      today <= daily.through
+      today <= effectiveEnd
     );
   }
   if (source === GA_FY27) {
@@ -492,10 +509,25 @@ export function payInForce(
     } else if (officeType !== 'trial-judge' && officeType !== 'state-appellate-judge') return false;
   }
   const period = source ? SCHEDULES.get(source) : undefined;
-  return (
-    period === undefined ||
-    (period.from <= today && (period.through === null || today <= period.through))
-  );
+  if (period === undefined) return true;
+  if (today < period.from) return false;
+  if (period.through === null || today <= period.through) return true;
+  if (period.holdThrough !== undefined && today <= period.holdThrough) {
+    if (period.series !== undefined) {
+      for (const [otherUrl, other] of SCHEDULES) {
+        if (
+          otherUrl !== source &&
+          other.series === period.series &&
+          other.from <= today &&
+          (other.through === null || today <= other.through)
+        ) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+  return false;
 }
 
 const OHIO_COUNTY_PAY = new Set([
@@ -548,6 +580,14 @@ export function cachedPayInForce(
     );
   // Reject pre-correction rows that had no salary year as well as prior terms.
   if (meta?.source_url && OHIO_COUNTY_PAY.has(meta.source_url) && today >= '2026-01-01') {
+    if (
+      today >= '2027-03-08' &&
+      today <= '2027-12-31' &&
+      meta.rule_citation?.includes('R.C. 325.03,') === true &&
+      meta.source_url === 'https://codes.ohio.gov/ohio-revised-code/section-325.18/12-27-2018'
+    ) {
+      return false;
+    }
     return (
       today <= '2029-12-31' &&
       meta.rule_citation?.startsWith('Ohio county base ' + today.slice(0, 4) + ',') === true
@@ -595,7 +635,7 @@ export function cachedPayInForce(
   }
   // Legacy cached Nevada Supreme Court rows that predate the subsection fragment.
   if (meta?.source_url === 'https://www.leg.state.nv.us/NRS/NRS-002.html') {
-    if (meta.quote?.includes('January 2027')) return today >= '2026-01-01' && today <= '2027-01-03';
+    if (meta.quote?.includes('January 2027')) return today >= '2026-01-01' && today <= '2027-03-31';
     if (meta.quote?.includes('January 2029')) return today >= '2026-01-01' && today <= '2028-12-31';
   }
   return payInForce(meta?.source_url, today, officeType);

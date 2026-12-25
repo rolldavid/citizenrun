@@ -1422,7 +1422,7 @@ export const ohBaseRules: StateRules = {
   contests: ({ office, year }) => ohContests(office, year),
   filingTracks: ({ office, contest: contestRef }) => ohFilingTracks(office, contestRef),
   certificationDate: ({ office, contest: contestRef }) => ohCertification(office, contestRef),
-  countyPay: ({ office, year }) => countyPay(office, year),
+  countyPay: ({ office, year, asOf }) => countyPay(office, year, asOf),
   runPlan: (officeTypeId, track, on) => selectRunPlan(OH_RUN_PLANS, officeTypeId, track, on),
 };
 
@@ -1556,10 +1556,11 @@ function countySchedule(key: string): CountySchedule | null {
   }
 }
 
-/** One rate only where it applies throughout the year to every regular seat. */
+/** One rate only where it applies to every regular seat during the valid window. */
 function regularCountyPay(
   office: OfficeRef,
   year: number,
+  asOf?: IsoDate,
 ): Computed<{ amountCents: number; period: 'year' }> | null {
   const key = office.templateKey;
   const geoid = office.countyGeoid;
@@ -1575,11 +1576,12 @@ function regularCountyPay(
   const schedule = countySchedule(key);
   if (population === undefined || schedule === null || schedule.type !== office.officeTypeId)
     return null;
-  // The three seats have different terms from January 2027 through January
-  // 3, 2029. Auditor and treasurer change terms within the years shown.
+  // County commissioners hold staggered terms with different schedules from 2027 through
+  // January 3, 2029, so leave commissioners withheld. County auditors continue on the 2027
+  // step of the prior 1.75% schedule until the new term begins on the second Monday in March
+  // (R.C. 319.01: 2027-03-08).
   if (
     (key === 'county-commissioner' && year !== 2026) ||
-    (key === 'county-auditor' && year === 2027) ||
     (key === 'county-treasurer' && year === 2029)
   )
     return null;
@@ -1587,6 +1589,10 @@ function regularCountyPay(
   const initial = schedule.base[index];
   if (initial === undefined) return null;
   const newTerm = year === 2029 || (key === 'county-auditor' && year === 2028);
+  const yearText = String(year);
+  const validFrom = yearText + '-01-01';
+  const validTo = key === 'county-auditor' && year === 2027 ? '2027-03-07' : yearText + '-12-31';
+  if (asOf !== undefined && (asOf < validFrom || asOf > validTo)) return null;
   // The current schedule compounds each 5% increase since 2026 at the
   // next term. For protected terms the former 1.75% schedule continues.
   // Round each year's amount to whole dollars, as in the published tables.
@@ -1604,15 +1610,14 @@ function regularCountyPay(
     sheriff && !newTerm
       ? 'Beginning in calendar year 2020 and in each calendar year thereafter through calendar year 2028, the salary amounts under sections 325.06 and 325.11 of the Revised Code shall be increased by one and three-quarters per cent.'
       : law.quote;
-  const yearText = String(year);
   return {
     value: { amountCents: dollars * 100, period: 'year' },
     citation: cite(
       `Ohio county base ${yearText}, regular terms only, excluding supplements. R.C. ${schedule.section}, 325.18(${subsection})${newTerm ? '(2)' : ' (2018)'}, Ohio Const. II §20. R.C. 1.59(D), 2020 Census ${geoid}, class ${String(index + 1)}. CCAO 2025-14, table ${table}`,
       law.sourceUrl,
       quote,
-      yearText + '-01-01',
-      yearText + '-12-31',
+      validFrom,
+      validTo,
     ),
   };
 }
@@ -1620,9 +1625,10 @@ function regularCountyPay(
 function countyPay(
   office: OfficeRef,
   year: number,
+  asOf?: IsoDate,
 ): Computed<{ amountCents: number; period: 'year' | 'month' }> | null {
   if (!Number.isInteger(year) || year < SALARY_BASE_YEAR || year > LAST_INCREASE_YEAR) return null;
-  if (year > LAST_SMALL_INCREASE_YEAR) return regularCountyPay(office, year);
+  if (year > LAST_SMALL_INCREASE_YEAR) return regularCountyPay(office, year, asOf);
   // Retain the original historical calculations through 2025.
   const table = SALARY_TABLES.find((t) => t.templateKey === office.templateKey);
   const population = office.population;

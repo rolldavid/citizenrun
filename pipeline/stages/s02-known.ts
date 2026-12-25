@@ -78,18 +78,29 @@ import {
   DatasetUnavailableError,
   datasetEntry,
 } from '../sources/dataset.ts';
-import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
-import { legislatorTerms, loadLegislature } from '../sources/openstates-legislature.ts';
-import type { LegislatorRoles } from '../sources/openstates-legislature.ts';
+import {
+  OPENSTATES_PEOPLE_DATASET,
+  isCurrentRole,
+  isLegislativeRole,
+  isWithinRoleHold,
+  loadExecutives,
+} from '../sources/openstates-executive.ts';
+import {
+  ROLE_GAP_DAYS,
+  legislatorTerms,
+  loadLegislature,
+} from '../sources/openstates-legislature.ts';
+import type { LegislatorRole, LegislatorRoles } from '../sources/openstates-legislature.ts';
 import { mapperFor } from '../sources/openstates-districts/index.ts';
 import type { DistrictMapper } from '../sources/openstates-districts/index.ts';
 import {
+  evaluateOpenStatesStaleness,
   loadOpenStates,
   officialWebsite,
   parseOpenStatesCsv,
   wikipediaUrls,
 } from '../sources/openstates.ts';
-import type { OpenStatesPerson } from '../sources/openstates.ts';
+import type { OpenStatesChamber, OpenStatesPerson } from '../sources/openstates.ts';
 import { matchWaHouse, readWaHouse } from '../sources/wa-house.ts';
 import type { WaHouseSeat } from '../sources/wa-house.ts';
 import type { CitedNode } from '../templates/cited.ts';
@@ -179,6 +190,9 @@ export type HolderFile<T> = { readonly rows: T; readonly checkedAt: string };
 export const KNOWN_COUNTS = [
   'legislators',
   'legislator_unmapped',
+  'legislator_seat_corrected',
+  'legislator_held_past_term_end',
+  'legislator_archive_only_current',
   'members',
   'member_unmapped',
   'holder_position_unknown',
@@ -191,6 +205,133 @@ export const KNOWN_COUNTS = [
   'holders_term_end_conflict',
 ] as const;
 export type KnownCount = (typeof KNOWN_COUNTS)[number];
+
+/** Days to hold an ended state legislative term when no successor is yet active in the archive. */
+export const LEGISLATOR_HOLD_DAYS = 60;
+
+export type ArchiveLegislatorSeat =
+  | {
+      readonly kind: 'current';
+      readonly chamber: OpenStatesChamber;
+      readonly district: string;
+      readonly since: string | null;
+      readonly termEnd: string | null;
+    }
+  | {
+      readonly kind: 'held';
+      readonly chamber: OpenStatesChamber;
+      readonly district: string;
+      readonly since: string | null;
+      readonly termEnd: string | null;
+      readonly termEndedOn: string;
+    }
+  | { readonly kind: 'expired' };
+
+const MS_PER_DAY = 86_400_000;
+
+function isoDayNumber(date: string): number {
+  return Date.parse(`${date}T00:00:00.000Z`) / MS_PER_DAY;
+}
+
+function archiveChamber(type: string): OpenStatesChamber | null {
+  if (type === 'upper' || type === 'lower' || type === 'legislature') return type;
+  return null;
+}
+
+function unbrokenSinceAt(ordered: readonly LegislatorRole[], at: number): string | null {
+  const target = ordered[at];
+  if (target === undefined) return null;
+  let first = target;
+  for (let i = at - 1; i >= 0; i -= 1) {
+    const previous = ordered[i];
+    if (
+      previous === undefined ||
+      previous.type !== target.type ||
+      previous.district !== target.district ||
+      previous.endDate === null ||
+      first.startDate === null ||
+      isoDayNumber(first.startDate) - isoDayNumber(previous.endDate) > ROLE_GAP_DAYS
+    ) {
+      break;
+    }
+    first = previous;
+  }
+  return first.startDate;
+}
+
+/**
+ * Resolves a legislator's true chamber and district from the publisher's YAML archive rather
+ * than trusting the generated CSV's `current_chamber` / `current_district`. Holds recently ended
+ * terms for up to `holdDays` calendar days with `termEndedOn` set.
+ */
+export function resolveLegislatorArchiveSeat(
+  person: LegislatorRoles,
+  today: string,
+  holdDays: number = LEGISLATOR_HOLD_DAYS,
+): ArchiveLegislatorSeat | null {
+  const legislative = person.roles
+    .filter(
+      (role) => isLegislativeRole(role.type) && role.district !== null && role.district !== '',
+    )
+    .sort((a, b) => {
+      const left = a.startDate ?? '';
+      const right = b.startDate ?? '';
+      return left < right ? -1 : left > right ? 1 : 0;
+    });
+  if (legislative.length === 0) return null;
+
+  let currentAt = -1;
+  for (let i = 0; i < legislative.length; i += 1) {
+    const role = legislative[i];
+    if (role !== undefined && isCurrentRole(role, today)) {
+      currentAt = i;
+    }
+  }
+  if (currentAt >= 0) {
+    const role = legislative[currentAt];
+    const chamber = role ? archiveChamber(role.type) : null;
+    if (role !== undefined && chamber !== null && role.district !== null) {
+      return {
+        kind: 'current',
+        chamber,
+        district: role.district,
+        since: unbrokenSinceAt(legislative, currentAt),
+        termEnd: role.endDate,
+      };
+    }
+  }
+
+  let heldAt = -1;
+  let latestEnd: string | null = null;
+  for (let i = 0; i < legislative.length; i += 1) {
+    const role = legislative[i];
+    if (
+      role !== undefined &&
+      role.endDate !== null &&
+      isWithinRoleHold(role, today, holdDays) &&
+      (latestEnd === null || role.endDate >= latestEnd)
+    ) {
+      heldAt = i;
+      latestEnd = role.endDate;
+    }
+  }
+  if (heldAt >= 0 && latestEnd !== null) {
+    const role = legislative[heldAt];
+    const chamber = role ? archiveChamber(role.type) : null;
+    if (role !== undefined && chamber !== null && role.district !== null) {
+      return {
+        kind: 'held',
+        chamber,
+        district: role.district,
+        since: unbrokenSinceAt(legislative, heldAt),
+        termEnd: role.endDate,
+        termEndedOn: latestEnd,
+      };
+    }
+  }
+
+  return { kind: 'expired' };
+}
 
 export type KnownOutput = {
   readonly offices: readonly BOffice[];
@@ -270,6 +411,9 @@ type Holding =
       readonly id: string;
       readonly chamber: string;
       readonly district: string;
+      readonly archiveSince?: string | null;
+      readonly archiveTermEnd?: string | null;
+      readonly termEndedOn?: string | null;
     };
 
 type PayColumns = {
@@ -743,20 +887,25 @@ function datasetDates(holding: Holding | undefined, input: KnownInput): HolderDa
     };
   }
   const file = input.legislature ?? null;
-  const person = file?.rows.get(holding.id);
+  if (file === null) {
+    return null;
+  }
+  const person = file.rows.get(holding.id);
   const terms =
     person === undefined || person.state !== input.state
       ? null
       : legislatorTerms(person, holding.chamber, holding.district, input.today);
-  if (file === null || terms === null) {
+  const since = terms !== null ? terms.since : (holding.archiveSince ?? null);
+  const termEnd = terms !== null ? terms.termEnd : (holding.archiveTermEnd ?? null);
+  if (terms === null && holding.termEndedOn === undefined) {
     return null;
   }
   return {
-    since: terms.since,
-    termEnd: terms.termEnd,
+    since,
+    termEnd,
     sourceUrl: `${OPENSTATES_PEOPLE_TREE}/${input.state.toLowerCase()}/legislature`,
-    sinceQuote: `${holding.id}, start_date ${terms.since ?? ''}`,
-    termEndQuote: `${holding.id}, end_date ${terms.termEnd ?? ''}`,
+    sinceQuote: `${holding.id}, start_date ${since ?? ''}`,
+    termEndQuote: `${holding.id}, end_date ${termEnd ?? ''}`,
     checkedAt: file.checkedAt,
   };
 }
@@ -895,6 +1044,9 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
   const counts: Record<KnownCount, number> = {
     legislators: 0,
     legislator_unmapped: 0,
+    legislator_seat_corrected: 0,
+    legislator_held_past_term_end: 0,
+    legislator_archive_only_current: 0,
     members: 0,
     member_unmapped: 0,
     holder_position_unknown: 0,
@@ -965,13 +1117,19 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
   const personSources = new Map<string, PersonSourceRow>();
   const mappedTo = new Map<string, string[]>(); // district key to person keys
   const mapper = input.mapper ?? mapperFor(state, stateFips);
+  const csvIds = new Set<string>();
   for (const person of input.openStates) {
     const key = `openstates:${person.id}`;
     if (people.has(key)) {
       continue;
     }
+    csvIds.add(person.id);
     counts.legislators += 1;
     const legRecord = input.legislature?.rows.get(person.id);
+    const archiveSeat =
+      legRecord !== undefined && legRecord.state === state
+        ? resolveLegislatorArchiveSeat(legRecord, input.today)
+        : null;
     const website = officialWebsite([...person.links, ...(legRecord?.links ?? [])]);
     people.set(key, {
       source_key: key,
@@ -986,12 +1144,6 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       roster_only: false,
       origin: { created_by: 'bundle', key, datasets: ['openstates'] },
     });
-    holdings.set(key, {
-      kind: 'openstates',
-      id: person.id,
-      chamber: person.currentChamber,
-      district: person.currentDistrict,
-    });
     const otherNames = (legRecord?.otherNames ?? []).filter((n) => n !== '');
     personSources.set(key, {
       person_key: key,
@@ -1001,9 +1153,38 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       nickname_alias: null,
       ...(otherNames.length > 0 ? { other_names: otherNames.slice(0, 50) } : {}),
     });
-    const chamber = person.currentChamber === 'lower' ? 'lower' : 'upper';
+    if (archiveSeat?.kind === 'expired') {
+      continue;
+    }
+    const effectiveChamber: OpenStatesChamber =
+      archiveSeat !== null ? archiveSeat.chamber : person.currentChamber;
+    const effectiveDistrict = archiveSeat !== null ? archiveSeat.district : person.currentDistrict;
+    if (
+      archiveSeat !== null &&
+      (effectiveChamber !== person.currentChamber ||
+        effectiveDistrict.trim() !== person.currentDistrict.trim())
+    ) {
+      counts.legislator_seat_corrected += 1;
+    }
+    if (archiveSeat?.kind === 'held') {
+      counts.legislator_held_past_term_end += 1;
+    }
+    holdings.set(key, {
+      kind: 'openstates',
+      id: person.id,
+      chamber: effectiveChamber,
+      district: effectiveDistrict,
+      ...(archiveSeat !== null
+        ? {
+            archiveSince: archiveSeat.since,
+            archiveTermEnd: archiveSeat.termEnd,
+            ...(archiveSeat.kind === 'held' ? { termEndedOn: archiveSeat.termEndedOn } : {}),
+          }
+        : {}),
+    });
+    const chamber = effectiveChamber === 'lower' ? 'lower' : 'upper';
     const layer = chamber === 'lower' ? 'sldl' : 'sldu';
-    const mapped = mapper(chamber, person.currentDistrict);
+    const mapped = mapper(chamber, effectiveDistrict);
     // A floterial district's key is the district key itself (PIPE-known-bodies step 2).
     const districtKey =
       mapped === null
@@ -1016,6 +1197,14 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       continue;
     }
     mappedTo.set(districtKey, [...(mappedTo.get(districtKey) ?? []), key]);
+  }
+  if (input.legislature !== null && input.legislature !== undefined) {
+    for (const record of input.legislature.rows.values()) {
+      if (record.state !== state || csvIds.has(record.id)) continue;
+      if (resolveLegislatorArchiveSeat(record, input.today)?.kind === 'current') {
+        counts.legislator_archive_only_current += 1;
+      }
+    }
   }
 
   // The legislative offices.
@@ -1497,12 +1686,8 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         (draft.holders.length <= draft.seats ? proofs.get(personKey) : undefined);
       // The officeholder key keeps its empty third part when `since` is known (02 1.3).
       const sourceKey = `${slug}|${personKey}|`;
-      const dates = holderDates(
-        sourceKey,
-        datasetDates(holdings.get(personKey), input),
-        rule,
-        input.now,
-      );
+      const holding = holdings.get(personKey);
+      const dates = holderDates(sourceKey, datasetDates(holding, input), rule, input.now);
       if (dates.since !== null) counts.holders_since_known += 1;
       if (dates.term_end !== null) counts.holders_term_end_known += 1;
       if (dates.agree) counts.holders_term_end_agree += 1;
@@ -1510,6 +1695,24 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         counts.holders_term_end_conflict += 1;
         conflicts.push(dates.conflict);
       }
+      const termEndedOn =
+        holding !== undefined && holding.kind === 'openstates'
+          ? (holding.termEndedOn ?? null)
+          : null;
+      const termEndedMeta: FieldMetaRow | null =
+        termEndedOn !== null && holding !== undefined && holding.kind === 'openstates'
+          ? {
+              source_url: `${OPENSTATES_PEOPLE_TREE}/${state.toLowerCase()}/legislature`,
+              quote: `${holding.id}, end_date ${termEndedOn}`,
+              confidence: 'medium',
+              checked_at: input.legislature?.checkedAt ?? input.now.toISOString(),
+            }
+          : null;
+      const fieldMeta: FieldMetaMap = {
+        ...dates.field_meta,
+        ...(rosterProof ? { person: rosterProof } : {}),
+        ...(termEndedMeta !== null ? { term_ended_on: termEndedMeta } : {}),
+      };
       officeholders.push(
         BOfficeholderSchema.parse({
           source_key: sourceKey,
@@ -1519,13 +1722,14 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           since: dates.since,
           until: null,
           term_end: dates.term_end,
+          ...(termEndedOn !== null && termEndedMeta !== null ? { term_ended_on: termEndedOn } : {}),
           seat_up_next: next === null ? null : true,
           term_limited: null,
           not_running: null,
           cash_on_hand_cents: null,
           cash_as_of: null,
           cash_source_url: null,
-          field_meta: rosterProof ? { ...dates.field_meta, person: rosterProof } : dates.field_meta,
+          field_meta: fieldMeta,
         } satisfies BOfficeholder),
       );
     }
@@ -1851,10 +2055,10 @@ export function makeS02Known(deps: {
       const payInputs = await payStamps(ctx.bucket, state, true);
       const template = await readTemplateOutput(ctx, state);
 
-      let openStatesText: string;
+      let openStatesFile: { key: string; text: string; lastModified: string | null };
       let legislators: ParsedLegislators;
       try {
-        openStatesText = (await loadOpenStates(ctx, state)).text;
+        openStatesFile = await loadOpenStates(ctx, state);
         legislators = await legislatorsOf(ctx);
       } catch (error) {
         if (error instanceof DatasetUnavailableError) {
@@ -1862,7 +2066,7 @@ export function makeS02Known(deps: {
         }
         throw error;
       }
-      const openStates = await parseOpenStatesCsv(openStatesText);
+      const openStates = await parseOpenStatesCsv(openStatesFile.text);
       if (!openStates.ok) {
         return failed('openstates_header', `missing=${openStates.missing.join(',')}`);
       }
@@ -1963,6 +2167,31 @@ export function makeS02Known(deps: {
       if (!opts.dryRun) {
         await replaceConflicts(ctx, 's02-known', state, output.conflicts);
       }
+      const extraChecks: StageResult['checks'][number][] = [...holderFiles.checks];
+      if (holderFiles.legislature !== null) {
+        const archiveCommitDate = (await loadExecutives(ctx).catch(() => null))?.commitDate ?? null;
+        const staleness = evaluateOpenStatesStaleness({
+          csvLastModified: openStatesFile.lastModified,
+          archiveCommitDate,
+          archiveOnlyCurrent: output.counts.legislator_archive_only_current,
+          seatMismatches: output.counts.legislator_seat_corrected,
+        });
+        if (staleness.stale) {
+          ctx.log.warn('openstates.csv_stale_alarm', {
+            state,
+            reasons: staleness.reasons,
+            csvLastModified: staleness.csvLastModified,
+            archiveCommitDate: staleness.archiveCommitDate,
+            archiveOnlyCurrent: staleness.archiveOnlyCurrent,
+            seatMismatches: staleness.seatMismatches,
+          });
+          extraChecks.push({
+            name: 'openstates_csv_freshness',
+            passed: false,
+            detail: `reasons=${staleness.reasons.join(',')} archive_only=${String(staleness.archiveOnlyCurrent)} seat_mismatches=${String(staleness.seatMismatches)}`,
+          });
+        }
+      }
       ctx.log.info('known.counts', { state, ...output.counts });
       const datasets: Record<string, StageResult['datasets'][string]> = {
         openstates: datasetEntry(ctx, 'openstates', ctx.today),
@@ -2006,7 +2235,7 @@ export function makeS02Known(deps: {
               legislature_files_invalid: holderFiles.legislature?.invalid ?? 0,
             }),
           },
-          ...holderFiles.checks,
+          ...extraChecks,
         ],
         datasets,
       };

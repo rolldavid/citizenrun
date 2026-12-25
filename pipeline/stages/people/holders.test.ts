@@ -558,7 +558,7 @@ describe('Open States municipalities, committees, and aliases', () => {
       [{ ...role, startDate: '2025-02-30' }],
       [{ ...role, jurisdictionId: role.jurisdictionId.replace('state:zz', 'state:xx') }],
       [{ ...otherCity, placeName: 'Oakville' }],
-      [{ ...role, endDate: '2026-11-25' }],
+      [{ ...role, endDate: '2026-09-01' }],
       [{ ...role, startDate: '2026-11-27' }],
     ]) {
       const out = municipal({ municipalities: [{ ...current, roles }] });
@@ -654,6 +654,108 @@ describe('Open States municipalities, committees, and aliases', () => {
         role: 'chair',
       },
     ]);
+  });
+
+  it('holds statewide executives past archive end date and prefers cited template term_start', async () => {
+    const citedTemplate = withGroundedTermStart(await zzTemplateOutput());
+    // zzTemplate governor term_start is second Monday in January -> 2027-01-11.
+    // Archive ends the governor early on 2027-01-04 (like IL): stay current through 2027-01-10,
+    // then hold with term_ended_on = 2027-01-11 within the 60-day window.
+    const outgoingGov: ExecutivePerson = {
+      ...GOVERNOR,
+      roles: [{ type: 'governor', startDate: '2023-01-09', endDate: '2027-01-04' }],
+    };
+    const stillCurrent = buildHolders(
+      input({
+        today: '2027-01-08',
+        now: new Date('2027-01-08T15:00:00.000Z'),
+        template: citedTemplate,
+        rules: ZZ_RULES,
+        officeRefs: [zzStatewideRef('governor', 'governor')],
+        executives: [outgoingGov],
+        wikidata: new Map(),
+      }),
+    );
+    const jan8Row = stillCurrent.officeholders.find((h) => h.office_key === 'zz-governor');
+    expect(jan8Row).toBeDefined();
+    expect(jan8Row?.term_ended_on).toBeUndefined();
+
+    const held = buildHolders(
+      input({
+        today: '2027-01-15',
+        now: new Date('2027-01-15T15:00:00.000Z'),
+        template: citedTemplate,
+        rules: ZZ_RULES,
+        officeRefs: [zzStatewideRef('governor', 'governor')],
+        executives: [outgoingGov],
+        wikidata: new Map(),
+      }),
+    );
+    const jan15Row = held.officeholders.find((h) => h.office_key === 'zz-governor');
+    expect(jan15Row?.term_ended_on).toBe('2027-01-11');
+    expect(jan15Row?.field_meta['term_ended_on']?.source_url).toBe('https://example.test/zz/code');
+    expect(held.counts.executives_held).toBe(1);
+
+    // Past the 60-day hold window (2027-01-11 + 61 days = 2027-03-13), the ended holder expires.
+    const expired = buildHolders(
+      input({
+        today: '2027-03-13',
+        now: new Date('2027-03-13T15:00:00.000Z'),
+        template: citedTemplate,
+        rules: ZZ_RULES,
+        officeRefs: [zzStatewideRef('governor', 'governor')],
+        executives: [outgoingGov],
+        wikidata: new Map(),
+      }),
+    );
+    expect(expired.officeholders.find((h) => h.office_key === 'zz-governor')).toBeUndefined();
+  });
+
+  it('holds archive mayors past term end within 60 days and yields to a current successor', () => {
+    const outgoingMayor: MunicipalityPerson = {
+      ...current,
+      roles: [{ ...role, startDate: '2023-01-01', endDate: '2026-12-31' }],
+    };
+    const heldJan10 = municipal({
+      today: '2027-01-10',
+      now: new Date('2027-01-10T15:00:00.000Z'),
+      municipalities: [outgoingMayor],
+    });
+    expect(heldJan10.officeholders).toHaveLength(1);
+    expect(heldJan10.officeholders[0]).toMatchObject({
+      office_key: 'zz-oakville-mayor',
+      term_ended_on: '2026-12-31',
+    });
+    expect(heldJan10.officeholders[0]?.field_meta['term_ended_on']?.source_url).toBe(
+      'https://github.com/openstates/people/tree/main/data/zz/municipalities',
+    );
+    expect(heldJan10.counts.municipal_mayors_held).toBe(1);
+
+    // When a successor is current, the successor wins and the outgoing mayor is not held.
+    const successor: MunicipalityPerson = {
+      ...current,
+      id: 'ocd-person/00000000-0000-4000-8000-000000000098',
+      name: 'New Oakville Mayor',
+      givenName: 'New',
+      familyName: 'Mayor',
+      roles: [{ ...role, startDate: '2027-01-01', endDate: '2030-12-31' }],
+    };
+    const replaced = municipal({
+      today: '2027-01-10',
+      now: new Date('2027-01-10T15:00:00.000Z'),
+      municipalities: [outgoingMayor, successor],
+    });
+    expect(replaced.officeholders).toHaveLength(1);
+    expect(replaced.officeholders[0]?.person_key).toBe(`openstates:${successor.id}`);
+    expect(replaced.officeholders[0]?.term_ended_on).toBeUndefined();
+
+    // Past 60 days after 2026-12-31 (2027-03-02), the hold expires.
+    const expired = municipal({
+      today: '2027-03-02',
+      now: new Date('2027-03-02T15:00:00.000Z'),
+      municipalities: [outgoingMayor],
+    });
+    expect(expired.officeholders).toEqual([]);
   });
 });
 

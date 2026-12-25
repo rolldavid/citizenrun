@@ -32,7 +32,7 @@ const ut = {
 describe('daily state legislative salary', () => {
   it.each([
     ['WY', '56', wy, '2027-12-31', '2028-01-01'],
-    ['UT', '49', ut, '2026-12-31', '2027-01-01'],
+    ['UT', '49', ut, '2027-03-31', '2027-04-01'],
   ] as const)(
     'requires current exact chamber proof for %s without annualizing',
     async (state, fips, schedule, last, after) => {

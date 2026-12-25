@@ -25,6 +25,7 @@ import type {
   BOfficeholder,
   BPerson,
   BPersonAlias,
+  FieldMetaRow,
 } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { HolderRow } from '../../extract/stage6-files.ts';
@@ -46,8 +47,10 @@ import { officialWebsite } from '../../sources/openstates.ts';
 import type { CommitteeEntry } from '../../sources/openstates-committees.ts';
 import { mapperFor } from '../../sources/openstates-districts/index.ts';
 import {
+  EXECUTIVE_HOLD_DAYS,
   executiveOfficeType,
   isCurrentRole,
+  isWithinRoleHold,
   pastLegislativeRoles,
 } from '../../sources/openstates-executive.ts';
 import type {
@@ -60,6 +63,7 @@ import type { WikidataHolder } from '../../sources/wikidata.ts';
 import { wikipediaTitle } from '../../sources/wikimedia.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
+import { termEndFor } from '../../templates/term-start.ts';
 import { holderDates, successorYearOf } from '../s02-known.ts';
 import type { HolderDateRule, HolderDateSource, HolderDates } from '../s02-known.ts';
 import { contestsInWindow } from '../shared/contests.ts';
@@ -149,11 +153,99 @@ function dayNumber(date: string): number {
   return Date.parse(`${date}T00:00:00.000Z`) / MS_PER_DAY;
 }
 
+/** Maximum days between an archive role end date and a cited statutory term start to treat them as the same handover. */
+const CITED_HANDOVER_TOLERANCE_DAYS = 35;
+
+type CitedHandover = {
+  readonly date: string;
+  readonly meta: FieldMetaRow;
+};
+
 /**
- * The person's current holding of an executive role (PIPE-people-photos holders rule 2): `since`
- * the earliest `start_date` of the unbroken run of that role ending with the current one, and
- * `termEnd` the current role's `end_date`. Another role, or a gap of more than 31 days, breaks the
- * run. Null when no role of that kind is current on `today`.
+ * Resolves the cited handover date from `entry.term_start` when it corresponds to an archive
+ * role's `endDate`. Prefers the cited statutory day over the archive's date when they differ.
+ */
+function citedHandoverForEnd(
+  input: PeopleInput,
+  entry: OfficeEntry,
+  archiveEndDate: string | null,
+): CitedHandover | null {
+  if (archiveEndDate === null || entry.term_start === null || input.template === null) {
+    return null;
+  }
+  const index = input.template.template.statewide.indexOf(entry);
+  const mark =
+    index >= 0 ? input.template.grounded[`statewide.${String(index)}.term_start`] : undefined;
+  const endYear = Number(archiveEndDate.slice(0, 4));
+  let bestDate: string | null = null;
+  let bestDelta = Infinity;
+  for (const electionYear of [endYear - 1, endYear]) {
+    let candidate: string;
+    try {
+      candidate = termEndFor(entry.term_start.value, electionYear);
+    } catch (error) {
+      if (error instanceof RangeError) continue;
+      throw error;
+    }
+    const delta = Math.abs(dayNumber(candidate) - dayNumber(archiveEndDate));
+    if (delta <= CITED_HANDOVER_TOLERANCE_DAYS && delta < bestDelta) {
+      bestDate = candidate;
+      bestDelta = delta;
+    }
+  }
+  if (bestDate === null) {
+    return null;
+  }
+  return {
+    date: bestDate,
+    meta: {
+      source_url: entry.term_start.source_url,
+      quote: entry.term_start.quote,
+      confidence: mark?.grounded === true ? 'medium' : 'low',
+      checked_at: mark?.checked_at ?? input.now.toISOString(),
+      rule_citation: entry.term_start.citation,
+    },
+  };
+}
+
+/**
+ * Computes the unbroken run ending at `at` in `ordered` roles for `role`, returning `since` and
+ * `termEnd` (or the cited handover date when `effectiveEnd` overrides the archive's end date).
+ */
+function executiveRunAt(
+  ordered: readonly ExecutivePerson['roles'][number][],
+  at: number,
+  role: ExecutiveOfficeType,
+  effectiveEnd?: string | null,
+): { since: string | null; termEnd: string | null } | null {
+  const current = ordered[at];
+  if (current === undefined) {
+    return null;
+  }
+  const holds = (r: ExecutivePerson['roles'][number]): boolean =>
+    executiveOfficeType(r.type) === role;
+  let first = current;
+  for (let i = at - 1; i >= 0; i -= 1) {
+    const previous = ordered[i];
+    if (
+      previous === undefined ||
+      !holds(previous) ||
+      previous.endDate === null ||
+      first.startDate === null ||
+      dayNumber(first.startDate) - dayNumber(previous.endDate) > ROLE_GAP_DAYS
+    ) {
+      break;
+    }
+    first = previous;
+  }
+  return { since: first.startDate, termEnd: effectiveEnd ?? current.endDate };
+}
+
+/**
+ * The person's current holding of an executive role: `since` the earliest `start_date` of the
+ * unbroken run of that role ending with the current one, and `termEnd` the current role's
+ * `end_date`. Another role, or a gap of more than 31 days, breaks the run. Null when no role
+ * of that kind is current on `today`.
  */
 export function executiveTerms(
   person: ExecutivePerson,
@@ -173,34 +265,18 @@ export function executiveTerms(
       at = i;
     }
   });
-  const current = ordered[at];
-  if (current === undefined) {
-    return null;
-  }
-  let first = current;
-  for (let i = at - 1; i >= 0; i -= 1) {
-    const previous = ordered[i];
-    if (
-      previous === undefined ||
-      !holds(previous) ||
-      previous.endDate === null ||
-      first.startDate === null ||
-      dayNumber(first.startDate) - dayNumber(previous.endDate) > ROLE_GAP_DAYS
-    ) {
-      break;
-    }
-    first = previous;
-  }
-  return { since: first.startDate, termEnd: current.endDate };
+  return at < 0 ? null : executiveRunAt(ordered, at, role);
 }
 
-/** An executive's dates with the executive files' proof, or null when no role of the kind is current. */
+/** An executive's dates with the executive files' proof, or null when no role of the kind matches. */
 function executiveSource(
   person: ExecutivePerson,
   role: ExecutiveOfficeType,
   input: PeopleInput,
+  overrideTerms?: { since: string | null; termEnd: string | null } | null,
 ): HolderDateSource | null {
-  const terms = executiveTerms(person, role, input.today);
+  const terms =
+    overrideTerms !== undefined ? overrideTerms : executiveTerms(person, role, input.today);
   if (terms === null) {
     return null;
   }
@@ -430,7 +506,12 @@ function officeholder(
   ref: OfficeRefRow,
   personKey: string,
   dates: HolderDates | null = null,
+  termEnded: { readonly date: string; readonly meta: FieldMetaRow } | null = null,
 ): BOfficeholder {
+  const fieldMeta =
+    termEnded === null
+      ? (dates?.field_meta ?? {})
+      : { ...(dates?.field_meta ?? {}), term_ended_on: termEnded.meta };
   return BOfficeholderSchema.parse({
     source_key: `${ref.slug}|${personKey}|`,
     office_key: ref.slug,
@@ -439,13 +520,14 @@ function officeholder(
     since: dates?.since ?? null,
     until: null,
     term_end: dates?.term_end ?? null,
+    ...(termEnded === null ? {} : { term_ended_on: termEnded.date }),
     seat_up_next: null,
     term_limited: null,
     not_running: null,
     cash_on_hand_cents: null,
     cash_as_of: null,
     cash_source_url: null,
-    field_meta: dates?.field_meta ?? {},
+    field_meta: fieldMeta,
   });
 }
 
@@ -803,37 +885,120 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
       person: BPerson;
       titles: readonly string[];
       source: HolderDateSource | null;
+      termEnded: { readonly date: string; readonly meta: FieldMetaRow } | null;
     }[] = [];
     let matchedExecutive = false;
     if (role !== null) {
-      const holders = input.executives.filter((person) =>
-        person.roles.some(
-          (r) => executiveOfficeType(r.type) === role && isCurrentRole(r, input.today),
-        ),
-      );
-      if (holders.length > ref.seats) {
+      const execSourceUrl = `${OPENSTATES_PEOPLE_TREE}/${input.state.toLowerCase()}/executive`;
+      const resolveExecutive = (person: ExecutivePerson) => {
+        const ordered = [...person.roles].sort((a, b) => {
+          const left = a.startDate ?? '';
+          const right = b.startDate ?? '';
+          return left < right ? -1 : left > right ? 1 : 0;
+        });
+        let currentAt = -1;
+        let currentEffectiveEnd: string | null = null;
+        let holdAt = -1;
+        let holdEndDate: string | null = null;
+        let holdMeta: FieldMetaRow | null = null;
+        for (let i = 0; i < ordered.length; i += 1) {
+          const r = ordered[i];
+          if (r === undefined) continue;
+          if (executiveOfficeType(r.type) !== role) continue;
+          if (r.startDate !== null && r.startDate > input.today) continue;
+          const cited = citedHandoverForEnd(input, entry, r.endDate);
+          const effectiveEnd = cited?.date ?? r.endDate;
+          // When the template cites a start day, the outgoing term is current before that day
+          // and ended on or after it; otherwise the archive end_date is inclusive.
+          if (
+            effectiveEnd === null ||
+            (cited !== null ? input.today < effectiveEnd : effectiveEnd >= input.today)
+          ) {
+            currentAt = i;
+            // Preserve the archive end_date on current rows so holderDates still checks
+            // disagreements against the rule for future terms, while overriding only when
+            // the cited handover kept an already-past archive date current.
+            currentEffectiveEnd =
+              r.endDate !== null && r.endDate < input.today ? effectiveEnd : r.endDate;
+          } else if (
+            effectiveEnd === input.today ||
+            isWithinRoleHold(r, input.today, EXECUTIVE_HOLD_DAYS, effectiveEnd)
+          ) {
+            if (holdEndDate === null || effectiveEnd >= holdEndDate) {
+              holdAt = i;
+              holdEndDate = effectiveEnd;
+              holdMeta = cited?.meta ?? {
+                source_url: execSourceUrl,
+                quote: `${person.id}, end_date ${effectiveEnd}`,
+                confidence: 'medium',
+                checked_at: input.now.toISOString(),
+              };
+            }
+          }
+        }
+        if (currentAt >= 0) {
+          return {
+            kind: 'current' as const,
+            person,
+            terms: executiveRunAt(ordered, currentAt, role, currentEffectiveEnd),
+            termEnded: null,
+          };
+        }
+        if (holdAt >= 0 && holdEndDate !== null && holdMeta !== null) {
+          return {
+            kind: 'held' as const,
+            person,
+            terms: executiveRunAt(ordered, holdAt, role, holdEndDate),
+            termEnded: { date: holdEndDate, meta: holdMeta },
+          };
+        }
+        return null;
+      };
+
+      const resolved = input.executives
+        .map(resolveExecutive)
+        .filter((item): item is NonNullable<typeof item> => item !== null);
+      const currentExecs = resolved.filter((item) => item.kind === 'current');
+      let selectedExecs: typeof resolved = currentExecs;
+      if (selectedExecs.length === 0) {
+        const heldExecs = resolved.filter((item) => item.kind === 'held');
+        let latestEnd: string | null = null;
+        for (const item of heldExecs) {
+          if (latestEnd === null || item.termEnded.date > latestEnd) {
+            latestEnd = item.termEnded.date;
+          }
+        }
+        if (latestEnd !== null) {
+          selectedExecs = heldExecs.filter((item) => item.termEnded.date === latestEnd);
+        }
+      }
+      if (selectedExecs.length > ref.seats) {
         counts.executive_ambiguous = (counts.executive_ambiguous ?? 0) + 1;
         continue;
       }
-      if (holders.length > 0) {
+      if (selectedExecs.length > 0) {
         matchedExecutive = true;
-        for (const person of holders) {
-          const row = executivePerson(person, input.parties);
+        for (const item of selectedExecs) {
+          const row = executivePerson(item.person, input.parties);
           held.push({
             person: row,
-            titles: titlesOf([...person.links, ...person.sources]),
-            source: executiveSource(person, role, input),
+            titles: titlesOf([...item.person.links, ...item.person.sources]),
+            source: executiveSource(item.person, role, input, item.terms),
+            termEnded: item.termEnded,
           });
-          const item = executivePartyEvidence(person, {
+          const partyItem = executivePartyEvidence(item.person, {
             state: input.state,
             checkedAt: input.now.toISOString(),
             parties: input.parties,
           });
-          if (item !== null && !partyEvidence.has(row.source_key)) {
-            partyEvidence.set(row.source_key, [item]);
+          if (partyItem !== null && !partyEvidence.has(row.source_key)) {
+            partyEvidence.set(row.source_key, [partyItem]);
+          }
+          if (item.kind === 'held') {
+            counts.executives_held = (counts.executives_held ?? 0) + 1;
           }
         }
-        counts.executives = (counts.executives ?? 0) + holders.length;
+        counts.executives = (counts.executives ?? 0) + selectedExecs.length;
       }
     }
     if (!matchedExecutive && entry.wikidata_position !== null) {
@@ -850,12 +1015,13 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
           person: wikidataPerson(holder),
           titles: holder.enwikiTitle === null ? [] : [holder.enwikiTitle],
           source: null,
+          termEnded: null,
         });
       }
       counts.wikidata = (counts.wikidata ?? 0) + holders.length;
     }
     const rule = !matchedExecutive ? null : statewideRule(input, entry, ref);
-    for (const { person, titles, source } of held) {
+    for (const { person, titles, source, termEnded } of held) {
       if (!people.has(person.source_key)) {
         people.set(person.source_key, person);
       }
@@ -864,7 +1030,7 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
         source === null
           ? null
           : holderDates(`${ref.slug}|${person.source_key}|`, source, rule, input.now);
-      const row = officeholder(ref, person.source_key, dates);
+      const row = officeholder(ref, person.source_key, dates, termEnded);
       if (!officeholders.has(row.source_key)) {
         if (dates !== null) {
           if (dates.since !== null)
@@ -900,60 +1066,134 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     }
     const mayorRefByJurisdiction = mayorRefs(input);
     const ambiguousCities = new Set<string>();
-    const holdersByOffice = new Map<
-      string,
-      {
-        ref: OfficeRefRow;
-        person: MunicipalityPerson;
-        startDate: string | null;
-        endDate: string | null;
-      }[]
-    >();
+    type MayorCandidate = {
+      ref: OfficeRefRow;
+      person: MunicipalityPerson;
+      startDate: string | null;
+      endDate: string | null;
+      heldTermEndedOn: string | null;
+    };
+    const holdersByOffice = new Map<string, MayorCandidate[]>();
+    const heldByOffice = new Map<string, MayorCandidate[]>();
     for (const person of municipalities) {
       if (person.state !== input.state) continue;
+      const badDates = person.roles.some(
+        ({ startDate, endDate }) =>
+          (startDate !== null && !municipalDate.safeParse(startDate).success) ||
+          (endDate !== null && !municipalDate.safeParse(endDate).success) ||
+          (startDate !== null && endDate !== null && startDate > endDate),
+      );
       const current = person.roles.filter((role) => isCurrentRole(role, input.today));
       const first = current[0];
-      if (first === undefined) continue;
-      // Only identical copies of a single current assignment can share the proof.
-      const ambiguous =
-        current.some(
-          (other) =>
-            other.type !== first.type ||
-            other.jurisdictionId !== first.jurisdictionId ||
-            other.startDate !== first.startDate ||
-            other.endDate !== first.endDate,
-        ) ||
-        person.roles.some(
-          ({ startDate, endDate }) =>
-            (startDate !== null && !municipalDate.safeParse(startDate).success) ||
-            (endDate !== null && !municipalDate.safeParse(endDate).success) ||
-            (startDate !== null && endDate !== null && startDate > endDate),
-        );
-      for (const role of current) {
-        if (role.type !== 'mayor' || role.placeSlug === null) continue;
+      if (first !== undefined) {
+        // Only identical copies of a single current assignment can share the proof.
+        const ambiguous =
+          current.some(
+            (other) =>
+              other.type !== first.type ||
+              other.jurisdictionId !== first.jurisdictionId ||
+              other.startDate !== first.startDate ||
+              other.endDate !== first.endDate,
+          ) || badDates;
+        for (const role of current) {
+          if (role.type !== 'mayor' || role.placeSlug === null) continue;
+          const norm = normalizePlaceName(role.placeName ?? role.placeSlug);
+          const jKey = cityByNorm.get(norm);
+          if (jKey === undefined || jKey === null) continue;
+          const ref = mayorRefByJurisdiction.get(jKey);
+          if (ref === undefined) continue;
+          if (
+            ref === null ||
+            ambiguous ||
+            role.jurisdictionId.toLowerCase() !==
+              `ocd-jurisdiction/country:us/state:${input.state.toLowerCase()}/place:${role.placeSlug}/government` ||
+            normalizePlaceName(role.placeSlug) !== norm
+          ) {
+            ambiguousCities.add(jKey);
+            continue;
+          }
+          const list = holdersByOffice.get(ref.slug) ?? [];
+          const previous = list.find((item) => item.person.id === person.id);
+          if (previous === undefined) {
+            list.push({
+              ref,
+              person,
+              startDate: role.startDate,
+              endDate: role.endDate,
+              heldTermEndedOn: null,
+            });
+            holdersByOffice.set(ref.slug, list);
+          } else if (previous.person !== person) {
+            ambiguousCities.add(jKey);
+          }
+        }
+        continue;
+      }
+      // No current role for this person: retain recently ended mayor roles within the hold window.
+      if (badDates) continue;
+      const recentlyEnded = person.roles.filter(
+        (role) => role.type === 'mayor' && isWithinRoleHold(role, input.today, EXECUTIVE_HOLD_DAYS),
+      );
+      if (recentlyEnded.length === 0) continue;
+      let latestEnd: string | null = null;
+      for (const role of recentlyEnded) {
+        if (role.endDate !== null && (latestEnd === null || role.endDate > latestEnd)) {
+          latestEnd = role.endDate;
+        }
+      }
+      const latestRoles = recentlyEnded.filter((role) => role.endDate === latestEnd);
+      const firstHeld = latestRoles[0];
+      if (firstHeld === undefined || latestEnd === null) continue;
+      const heldAmbiguous = latestRoles.some(
+        (other) =>
+          other.jurisdictionId !== firstHeld.jurisdictionId ||
+          other.startDate !== firstHeld.startDate ||
+          other.endDate !== firstHeld.endDate,
+      );
+      if (heldAmbiguous) continue;
+      for (const role of latestRoles) {
+        if (role.placeSlug === null) continue;
         const norm = normalizePlaceName(role.placeName ?? role.placeSlug);
         const jKey = cityByNorm.get(norm);
         if (jKey === undefined || jKey === null) continue;
         const ref = mayorRefByJurisdiction.get(jKey);
-        if (ref === undefined) continue;
+        if (ref === undefined || ref === null) continue;
         if (
-          ref === null ||
-          ambiguous ||
           role.jurisdictionId.toLowerCase() !==
             `ocd-jurisdiction/country:us/state:${input.state.toLowerCase()}/place:${role.placeSlug}/government` ||
           normalizePlaceName(role.placeSlug) !== norm
         ) {
-          ambiguousCities.add(jKey);
           continue;
         }
-        const list = holdersByOffice.get(ref.slug) ?? [];
-        const previous = list.find((item) => item.person.id === person.id);
-        if (previous === undefined) {
-          list.push({ ref, person, startDate: role.startDate, endDate: role.endDate });
-          holdersByOffice.set(ref.slug, list);
-        } else if (previous.person !== person) {
-          ambiguousCities.add(jKey);
+        const list = heldByOffice.get(ref.slug) ?? [];
+        if (!list.some((item) => item.person.id === person.id)) {
+          list.push({
+            ref,
+            person,
+            startDate: role.startDate,
+            endDate: role.endDate,
+            heldTermEndedOn: latestEnd,
+          });
+          heldByOffice.set(ref.slug, list);
         }
+      }
+    }
+    for (const [slug, candidates] of heldByOffice) {
+      if (holdersByOffice.has(slug)) continue;
+      let latestEnd: string | null = null;
+      for (const item of candidates) {
+        if (
+          item.heldTermEndedOn !== null &&
+          (latestEnd === null || item.heldTermEndedOn > latestEnd)
+        ) {
+          latestEnd = item.heldTermEndedOn;
+        }
+      }
+      if (latestEnd !== null) {
+        holdersByOffice.set(
+          slug,
+          candidates.filter((item) => item.heldTermEndedOn === latestEnd),
+        );
       }
     }
     counts.municipal_ambiguous += ambiguousCities.size;
@@ -999,9 +1239,24 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
           input.now,
           reviewed ?? undefined,
         );
-        const row = officeholder(ref, personRow.source_key, dates);
+        const termEnded =
+          item.heldTermEndedOn === null
+            ? null
+            : {
+                date: item.heldTermEndedOn,
+                meta: {
+                  source_url: muniSourceUrl,
+                  quote: `${item.person.id}, end_date ${item.heldTermEndedOn}`,
+                  confidence: 'medium' as const,
+                  checked_at: input.now.toISOString(),
+                },
+              };
+        const row = officeholder(ref, personRow.source_key, dates, termEnded);
         if (!officeholders.has(row.source_key)) {
           officeholders.set(row.source_key, row);
+          if (item.heldTermEndedOn !== null) {
+            counts.municipal_mayors_held = (counts.municipal_mayors_held ?? 0) + 1;
+          }
           if (reviewed) {
             counts.municipal_terms_verified = 1;
             if (dates.conflict !== null) {

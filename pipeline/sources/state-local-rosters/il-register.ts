@@ -26,11 +26,15 @@ export const rockIsland = {
   date: '8/28/2026',
   asOf: '2026-08-28',
   first: '2026-12-21',
-  until: '2027-01-01',
+  until: '2027-05-01',
 };
 export type IllinoisRegister = typeof rockIsland;
-export const registerPeriod = (book: IllinoisRegister, day: string) =>
-  day >= book.first && day < book.until;
+export const registerPeriod = (book: IllinoisRegister, day: string, termEnd?: string | null) => {
+  if (day < book.first) return false;
+  if (termEnd === '2029') return day <= '2029-04-30';
+  if (termEnd === '2027') return day <= '2027-04-30';
+  return day < book.until;
+};
 
 const rules = [
   ['Twp', 'Supervisor', 'township-supervisor', 'township-board', 'Supervisor', 1],
@@ -76,7 +80,7 @@ export function registerOfficer(
   const holder = holderName(name);
   if (
     !rule ||
-    !registerPeriod(book, day) ||
+    !registerPeriod(book, day, end) ||
     !holder?.first ||
     !holder.last ||
     holder.full !== name ||

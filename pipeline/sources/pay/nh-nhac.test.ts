@@ -200,8 +200,8 @@ describe('NHAC annual elected county salaries', () => {
     read.mockResolvedValueOnce('broken');
     expect(await run('2026-12-19')).toEqual(rows);
     expect(stage.countsOf('NH')?.['register_failed:' + nhSurveys[0].id]).toBe(1);
-    expect(await run('2027-01-05')).toEqual(rows);
-    expect(read).toHaveBeenCalledTimes(2);
+    expect(await run('2027-01-05')).toHaveLength(41);
+    expect(read).toHaveBeenCalledTimes(3);
     expect(await run('2027-01-06')).toHaveLength(82);
     const all = await run('2028-01-01');
     expect(all).toHaveLength(123);
@@ -231,8 +231,8 @@ describe('NHAC annual elected county salaries', () => {
       });
     for (const [date, cents] of [
       ['2026-12-31', 6100000],
-      ['2027-01-01', null],
-      ['2027-01-05', null],
+      ['2027-01-01', 6100000],
+      ['2027-01-05', 6100000],
       ['2027-01-06', 6211773],
       ['2027-12-31', 6211773],
       ['2028-01-01', 6217900],

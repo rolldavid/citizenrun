@@ -6,6 +6,7 @@
 // regular meeting time and the city's site). Addresses, phones, faxes, emails, office hours and
 // populations are dropped at parse (D-084). The roster page is read each run for the current
 // year's files, never written here.
+import { nameKey, parseName } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { extractPdfText } from '../../crawlers/text-pdf.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -715,5 +716,127 @@ export async function readCaliforniaRoster(
     refused,
     failed,
     unreadLines: withoutContact(unread),
+  };
+}
+
+export type CaliforniaCouncilHolding = {
+  readonly kind: string;
+  readonly directory?: string;
+  readonly officeKey: string;
+  readonly name: string;
+  readonly first: string | null;
+  readonly last: string | null;
+};
+
+export type CaliforniaOfficeInfo = {
+  readonly jurisdictionKey: string;
+  readonly jurisdictionKind: string;
+  readonly officeTypeId: string;
+};
+
+export type CaliforniaExistingHolder = {
+  readonly officeKey: string;
+  readonly nameKey: string;
+};
+
+function councilNameKey(holding: CaliforniaCouncilHolding): string | null {
+  if (holding.first !== null || holding.last !== null) {
+    return nameKey(holding.first, holding.last);
+  }
+  const parts = parseName(holding.name, 'auto');
+  return nameKey(parts.first, parts.last);
+}
+
+function isCaliforniaCityCouncil(info: CaliforniaOfficeInfo | undefined): boolean {
+  return (
+    info !== undefined &&
+    info.jurisdictionKind === 'city' &&
+    (info.officeTypeId === 'city-council' || info.officeTypeId === 'county-commission')
+  );
+}
+
+/**
+ * Holds back a California city's entire `ca-roster` council block when half or more of its
+ * roster council members differ from newer sources (official city pages, Legistar, city-specific
+ * directories, or prior-stage officeholders) so newer council members win.
+ */
+export function holdStaleCaliforniaCityBlocks<T extends CaliforniaCouncilHolding>(input: {
+  readonly holdings: readonly T[];
+  readonly existingHolders: readonly CaliforniaExistingHolder[];
+  readonly offices: ReadonlyMap<string, CaliforniaOfficeInfo>;
+}): {
+  readonly holdings: T[];
+  readonly heldCities: readonly string[];
+  readonly heldRows: number;
+} {
+  const rosterByCity = new Map<string, Set<string>>();
+  const newerByCity = new Map<string, Set<string>>();
+
+  for (const holding of input.holdings) {
+    const info = input.offices.get(holding.officeKey);
+    if (!isCaliforniaCityCouncil(info) || info === undefined) continue;
+    const key = councilNameKey(holding);
+    if (key === null) continue;
+    const target =
+      holding.kind === 'directory' && holding.directory === CA_ROSTER.key
+        ? rosterByCity
+        : newerByCity;
+    let names = target.get(info.jurisdictionKey);
+    if (names === undefined) {
+      names = new Set<string>();
+      target.set(info.jurisdictionKey, names);
+    }
+    names.add(key);
+  }
+
+  for (const holder of input.existingHolders) {
+    const info = input.offices.get(holder.officeKey);
+    if (!isCaliforniaCityCouncil(info) || info === undefined) continue;
+    let names = newerByCity.get(info.jurisdictionKey);
+    if (names === undefined) {
+      names = new Set<string>();
+      newerByCity.set(info.jurisdictionKey, names);
+    }
+    names.add(holder.nameKey);
+  }
+
+  const staleCities = new Set<string>();
+  for (const [city, rosterNames] of rosterByCity) {
+    const newerNames = newerByCity.get(city);
+    if (newerNames === undefined || newerNames.size === 0 || rosterNames.size === 0) continue;
+    let differing = 0;
+    for (const name of newerNames) {
+      if (!rosterNames.has(name)) differing += 1;
+    }
+    if (differing * 2 >= rosterNames.size) {
+      staleCities.add(city);
+    }
+  }
+
+  if (staleCities.size === 0) {
+    return { holdings: [...input.holdings], heldCities: [], heldRows: 0 };
+  }
+
+  const kept: T[] = [];
+  let heldRows = 0;
+  for (const holding of input.holdings) {
+    if (holding.kind === 'directory' && holding.directory === CA_ROSTER.key) {
+      const info = input.offices.get(holding.officeKey);
+      if (
+        isCaliforniaCityCouncil(info) &&
+        info !== undefined &&
+        staleCities.has(info.jurisdictionKey)
+      ) {
+        heldRows += 1;
+        continue;
+      }
+    }
+    kept.push(holding);
+  }
+
+  return {
+    holdings: kept,
+    heldCities: [...staleCities].sort(),
+    heldRows,
   };
 }
