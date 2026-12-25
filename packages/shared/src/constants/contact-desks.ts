@@ -1,0 +1,170 @@
+// The desks an official contact point may belong to (T-contact_points, D-1125). The app shows the
+// catalog's own word for a desk (desks:name.<contactDeskName>) and never a text of the file: a label is
+// only matched against the names of a desk (bundle/contact-desks.ts). The list grows by review; an
+// app that does not know a code yet shows the contact without a desk.
+
+export const CONTACT_DESKS = [
+  'main_office',
+  'mailing_address',
+  'street_address',
+  'payments',
+  'deliveries',
+  'accounts_receivable',
+  'accounting',
+  'administration',
+  'adult_education',
+  'aging_services',
+  'agriculture_extension',
+  'airport',
+  'animal_control',
+  'animal_shelter',
+  'appraisal',
+  'assessor',
+  'athletics',
+  'attendance',
+  'auditor',
+  'board_office',
+  'budget',
+  'building_permits',
+  'bus_garage',
+  'business_licenses',
+  'cemetery',
+  'clerk',
+  'code_enforcement',
+  'communications',
+  'community_center',
+  'community_development',
+  'conservation',
+  'controller',
+  'coroner',
+  'council_office',
+  'court_administration',
+  'court_clerk',
+  'curriculum',
+  'customer_service',
+  'dispatch_non_emergency',
+  'dog_licenses',
+  'drainage',
+  'economic_development',
+  'elections',
+  'electric_utility',
+  'emergency_management',
+  'emergency_medical_services',
+  'engineering',
+  'environmental_health',
+  'executive_office',
+  'facilities',
+  'finance',
+  'fire_non_emergency',
+  'fleet',
+  'food_service',
+  'garage',
+  'gas_utility',
+  'golf_course',
+  'grants',
+  'guidance',
+  'harbor',
+  'health_department',
+  'historic_preservation',
+  'housing',
+  'human_resources',
+  'human_services',
+  'immunizations',
+  'information_technology',
+  'inspections',
+  'irrigation',
+  'jail',
+  'land_records',
+  'legislative_office',
+  'library',
+  'licenses',
+  'manager',
+  'mapping',
+  'marriage_licenses',
+  'mayor_office',
+  'mosquito_control',
+  'motor_vehicles',
+  'museum',
+  'parking',
+  'parks_recreation',
+  'passports',
+  'payroll',
+  'planning_zoning',
+  'police_non_emergency',
+  'police_records',
+  'pool',
+  'preschool',
+  'probate',
+  'property_tax',
+  'public_information',
+  'public_records',
+  'public_safety',
+  'public_works',
+  'purchasing',
+  'recycling_trash',
+  'relay_service',
+  'rentals',
+  'risk_management',
+  'roads',
+  'schools_office',
+  'senior_center',
+  'septic_permits',
+  'sheriff_civil',
+  'sheriff_office',
+  'social_services',
+  'soil_water',
+  'spanish_line',
+  'special_education',
+  'stormwater',
+  'street_lights',
+  'superintendent',
+  'supervisor_office',
+  'tax_collector',
+  'tourism',
+  'traffic_violations',
+  'transit',
+  'transportation',
+  'treasurer',
+  'utilities',
+  'utility_billing',
+  'utility_outage',
+  'veterans_services',
+  'visitor_center',
+  'vital_records',
+  'wastewater',
+  'water',
+  'weed_control',
+  'youth_services',
+] as const;
+export type ContactDesk = (typeof CONTACT_DESKS)[number];
+
+type CamelCase<Code extends string> = Code extends `${infer Head}_${infer Tail}`
+  ? `${Head}${Capitalize<CamelCase<Tail>>}`
+  : Code;
+
+/** A desk as the catalog names it (desks:name.<name>); `other` for one this version does not know. */
+export type ContactDeskName = CamelCase<ContactDesk> | 'other';
+
+const NAMES: ReadonlyMap<string, ContactDeskName> = new Map(
+  CONTACT_DESKS.map((desk) => [
+    desk,
+    desk.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase()) as ContactDeskName,
+  ]),
+);
+
+/** The catalog's name of a desk's code. */
+export function contactDeskName(code: string): ContactDeskName {
+  return NAMES.get(code) ?? 'other';
+}
+
+/** The desks that are a government's own front door and not one of its departments. */
+const MAIN_DESKS: ReadonlySet<string> = new Set<ContactDesk>([
+  'main_office',
+  'mailing_address',
+  'street_address',
+]);
+
+/** True for the code of a desk that answers for the whole of its owner. */
+export function isMainContactDesk(code: string): boolean {
+  return MAIN_DESKS.has(code);
+}

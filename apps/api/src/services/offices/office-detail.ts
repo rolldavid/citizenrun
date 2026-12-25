@@ -5,6 +5,7 @@ import {
   EffortSchema,
   fieldFamily,
   fieldMetaEntries,
+  mayLinkContact,
   NOT_KNOWN_TRACK_RECORD,
   relevanceBasis,
   termPayCents,
@@ -27,7 +28,7 @@ import type {
   ResultView,
   TrackRecord,
 } from '@citizenrun/shared';
-import { mayLinkContact, provenLink } from './official-links.ts';
+import { provenLink } from './official-links.ts';
 import { buildWinPath } from './win-path.ts';
 import type { WinPathInput, WinPathRow } from './win-path.ts';
 

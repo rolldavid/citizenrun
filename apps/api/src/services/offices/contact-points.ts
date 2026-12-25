@@ -1,8 +1,12 @@
 import type { Db } from '@citizenrun/db';
-import { CONTACT_POINTS_MAX, parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
+import {
+  CONTACT_POINTS_MAX,
+  mayLinkContact,
+  parseSafeUrl,
+  SOURCE_URL_MAX,
+} from '@citizenrun/shared';
 import type { ContactPointView, OfficeSummary } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import { mayLinkContact } from './official-links.ts';
 
 // L-contact-points (D-1125): the official contact points on an office's page. They belong to the
 // office, to its body (the offices of its type in its unit) or to its unit, never to a person. No
@@ -41,7 +45,7 @@ export function contactPointViews(rows: readonly ContactPointView[]): ContactPoi
 
 /**
  * The contact points of one office: its own, its body's, its unit's, and in each the ways to reach it
- * before the pages about it, the confirmed first. Null for a judge or a prosecutor, whose page offers
+ * before the pages about it, the main office first. Null for a judge or a prosecutor, whose page offers
  * no way to write to them (D-1110), and from the last day of the office's government on (D-1111):
  * nothing is read.
  */
@@ -61,15 +65,15 @@ export async function loadContactPoints(
   }
   // index: contact_points_office; contact_points_jurisdiction
   const rows = await db.execute<ContactPointView>(
-    sql`select r.owner_kind as "ownerKind", r.official_role as "officialRole", r.kind, r.value,
-               r.label, r.source_url as "sourceUrl", r.checked_at::text as "checkedOn", r.confirmation
+    sql`select r.owner_kind as "ownerKind", r.kind, r.value, r.desk,
+               r.source_url as "sourceUrl", r.checked_at::text as "checkedOn"
         from (
           select c.*,
                  array_position(array['office', 'body', 'unit'], c.owner_kind) as nearest,
                  array_position(array['phone', 'office_mailbox', 'postal_address', 'hours',
                                       'contact_page', 'meeting_link', 'social_account'], c.kind) as sort,
                  row_number() over (partition by c.owner_kind, c.kind
-                                    order by c.confirmation, c.label, c.source_key) as n
+                                    order by c.desk <> 'main_office', c.desk, c.source_key) as n
           from (
             select * from contact_points
             where office_id = ${office.id}::uuid and retired_at is null

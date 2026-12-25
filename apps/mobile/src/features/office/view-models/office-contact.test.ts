@@ -20,22 +20,22 @@ function contactOf(vm: OfficeViewModel): OfficeContact | null {
 
 const PHONE: ContactPointView = {
   ownerKind: 'unit',
-  officialRole: null,
   kind: 'phone',
   value: '(336) 555-2368',
-  label: 'main office',
+  desk: 'main_office',
   sourceUrl: 'https://www.wrentown.example/contact',
   checkedOn: '2026-12-20',
-  confirmation: 'confirmed',
 };
 
+const NOW = new Date('2027-01-15T17:00:00.000Z');
+
 const only = (point: Partial<ContactPointView>) =>
-  officeContactOf({ contactPoints: [{ ...PHONE, ...point }] })?.groups[0]?.entries[0];
+  officeContactOf({ contactPoints: [{ ...PHONE, ...point }] }, NOW)?.groups[0]?.entries[0];
 
 describe('the contact block of an office', () => {
   it('is none where the answer has none: an older server, a judge', () => {
-    expect(officeContactOf({})).toBeNull();
-    expect(officeContactOf({ contactPoints: null })).toBeNull();
+    expect(officeContactOf({}, NOW)).toBeNull();
+    expect(officeContactOf({ contactPoints: null }, NOW)).toBeNull();
     expect(contactOf(officeReady)).toBeNull();
   });
 
@@ -68,15 +68,15 @@ describe('the contact block of an office', () => {
             {
               key: 'unit:phone:(336) 555-2368',
               owner: 'unit',
-              role: null,
-              label: 'main office',
+              desk: 'mainOffice',
+              mainLine: true,
               lines: ['(336) 555-2368'],
               target: { kind: 'phone' },
               href: null,
               host: null,
               sourceUrl: 'https://www.wrentown.example/contact',
               sourceHost: 'wrentown.example',
-              checkedOn: '2026-12-20',
+              checkedOn: '2026-11-10',
               confirmed: true,
             },
           ],
@@ -117,6 +117,25 @@ describe('the contact block of an office', () => {
       target: null,
       href: null,
     });
+  });
+
+  it('names a desk by its code, and one this version does not know by a plain word', () => {
+    expect(only({ desk: 'elections' })?.desk).toBe('elections');
+    expect(only({ desk: 'parks_recreation' })?.desk).toBe('parksRecreation');
+    expect(only({ desk: 'desk_of_a_later_version' })?.desk).toBe('other');
+  });
+
+  it('tells the main line of a government from a part of it', () => {
+    expect(only({ desk: 'mailing_address' })?.mainLine).toBe(true);
+    expect(only({ desk: 'water' })?.mainLine).toBe(false);
+    expect(only({ desk: 'desk_of_a_later_version' })?.mainLine).toBe(false);
+  });
+
+  it('counts a contact as confirmed for a year from the day its source was read', () => {
+    expect(only({ checkedOn: '2026-01-15' })?.confirmed).toBe(true);
+    expect(only({ checkedOn: '2026-01-14' })?.confirmed).toBe(false);
+    const phones = contactOf(officeContactPoints)?.groups[0]?.entries;
+    expect(phones?.map((entry) => entry.confirmed)).toEqual([true, false]);
   });
 
   it('leaves out what has no safe source or nothing to open', () => {

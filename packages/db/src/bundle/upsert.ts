@@ -27,7 +27,8 @@ import {
   seatsOverridden,
 } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
-import { contactTakedownKeySql } from './contact-takedown.ts';
+import { markRefusedContactPoints } from './contact-points.ts';
+import { dropTakenDownContactPoints } from './contact-takedown.ts';
 import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
 import { applyTakedowns } from './takedown.ts';
 import type { FullFile } from './tables.ts';
@@ -529,10 +530,17 @@ async function officePayYearsStep(tx: Tx, bound: Bound): Promise<void> {
 
 /**
  * B-contact_points (D-1125): upsert by id; a row the full file lacks is retired. One a takedown names
- * is never written, and applyContactTakedowns retires it at the end of the load. A contact point is
- * no material change of an office (T-offices `changed_at`).
+ * is never written, and applyTakedowns retires it at the end of the load; one the rules refused is
+ * marked, so that no revert brings it back. A contact point is no material change of an office
+ * (T-offices `changed_at`).
  */
-async function contactPointsStep(tx: Tx, bound: Bound): Promise<void> {
+async function contactPointsStep(
+  tx: Tx,
+  bound: Bound,
+  { bundleId, now }: { readonly bundleId: string; readonly now: Date },
+): Promise<void> {
+  await markRefusedContactPoints(tx, bundleId, now);
+  await dropTakenDownContactPoints(tx, bundleId);
   const { b } = bound;
   const owner = sql`s.data ->> 'owner_kind'`;
   const key = sql`s.data ->> 'owner_key'`;
@@ -546,12 +554,7 @@ async function contactPointsStep(tx: Tx, bound: Bound): Promise<void> {
     left join jurisdictions j on ${owner} in ('unit', 'body')
                              and j.source_key = split_part(${key}, '|', 1)
     left join offices o on ${owner} = 'office' and o.source_key = ${key}
-    left join jurisdictions u on u.id = coalesce(j.id, o.jurisdiction_id)
-    where s.bundle_id = ${b} and s.file = 'contact_points'
-      and not ${rowSuppressed(
-        'contact_points',
-        contactTakedownKeySql(sql`u.source_key`, sql`s.data ->> 'kind'`, sql`s.source_key`),
-      )}`;
+    where s.bundle_id = ${b} and s.file = 'contact_points'`;
   await run(
     tx,
     upsertWithChanges(bound, {
@@ -1319,7 +1322,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     await officePayYearsStep(tx, bound);
   }
   if (has('contact_points')) {
-    await contactPointsStep(tx, bound);
+    await contactPointsStep(tx, bound, ctx);
   }
   if (has('elections')) {
     await nearElectionsStep(tx, bound, has('filing_tracks'));

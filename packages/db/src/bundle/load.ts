@@ -24,7 +24,7 @@ import { BundleAssetError, copyAssets } from './copy-assets.ts';
 import { markFieldReportsFixed } from './field-reports.ts';
 import { applyForms } from './forms.ts';
 import { applyGeometry } from './geometry.ts';
-import { applyContactTakedowns } from './contact-takedown.ts';
+import { retireTakenDownContactPoints } from './contact-takedown.ts';
 import { HOLD_TODAY_ZONE, evaluateHolds } from './holds.ts';
 import { deferredCounts, prepareLoad, recordRejection, stagedCounts } from './prepare.ts';
 import type { PreparedLoad } from './prepare.ts';
@@ -483,7 +483,7 @@ export async function loadBundle(
       const labels = await writeCompleteness(tx, bundleId, opts.now);
       progress('completeness_complete', { targets: labels.offices, written: labels.changed });
     }
-    await applyContactTakedowns(tx, { now: opts.now });
+    await retireTakenDownContactPoints(tx, sql`${opts.now.toISOString()}::timestamptz`);
     // After the last upsert, so the notices commit exactly when the changed rows do.
     await enqueueDeadlineNotices(tx, opts.enqueue, bundleId, notices);
     await recordDeadlineNoticeCount(tx, bundleId, notices.length, prepared.stats);

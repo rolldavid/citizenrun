@@ -910,15 +910,16 @@ export function fixturePhotoRecord(asset: string, today: string): Record<string,
 export function zzContactPoint(
   change: Partial<Omit<BContactPoint, 'source_key'>> & Pick<BContactPoint, 'owner_key'>,
 ): BContactPoint {
+  const value = change.value ?? '(336) 555-2368';
   const row: Omit<BContactPoint, 'source_key'> = {
     owner_kind: 'unit',
     official_role: null,
     kind: 'phone',
-    value: '(336) 555-2368',
+    value,
     label: 'main office',
     source_id: 'zz-fixture-home-page',
     source_url: 'https://unit.example.test/contact',
-    quote: 'Fixture quote.',
+    quote: `Town Hall: ${value}`,
     checked_at: '2027-01-10',
     confirmation: 'confirmed',
     agreeing_sources: [],

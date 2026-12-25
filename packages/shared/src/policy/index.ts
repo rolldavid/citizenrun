@@ -41,3 +41,4 @@ export { canSeePost } from './post-visibility.ts';
 export type { AuthorStatus, OriginalPost, PostStatus, ViewerRelation } from './post-visibility.ts';
 export { MAX_TAGS_PER_POST, canTagUser } from './tags.ts';
 export type { TagUserInput } from './tags.ts';
+export * from './withheld-offices.ts';

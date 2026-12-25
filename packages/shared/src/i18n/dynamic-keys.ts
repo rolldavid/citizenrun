@@ -1,6 +1,7 @@
 import { STATE_CODES } from '../constants/geo.ts';
 import { FEED_REASON_LABEL_KEYS } from '../feed/reasons.ts';
 import { cards } from './en/cards.ts';
+import { desks } from './en/desks.ts';
 import { funding } from './en/funding.ts';
 import { method } from './en/method.ts';
 import { record } from './en/record.ts';
@@ -203,6 +204,7 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   ...family('record', 'ui.countedAs', record.ui.countedAs, ENUMERATED),
   ...family('record', 'ui.bodyCoverage', record.ui.bodyCoverage, ENUMERATED),
   ...family('record', 'ui.stage', record.ui.stage, ENUMERATED),
+  ...family('desks', 'name', desks.name, ENUMERATED),
   ...family('method', 'channel', method.channel, ENUMERATED),
   ...family('method', 'channelSource', method.channelSource, ENUMERATED),
   ...family('method', 'statusName', method.statusName, ENUMERATED),

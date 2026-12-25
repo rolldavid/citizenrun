@@ -8,11 +8,7 @@ import {
   TurnoutClassSchema,
 } from '../bundle/common.ts';
 import type { MeetingTime } from '../bundle/fits-day-job.ts';
-import {
-  CONTACT_CONFIRMATIONS,
-  CONTACT_KINDS,
-  CONTACT_OWNER_KINDS,
-} from '../constants/contact-points.ts';
+import { CONTACT_KINDS, CONTACT_OWNER_KINDS } from '../constants/contact-points.ts';
 import { PartyLabelSchema } from '../party/label.ts';
 import { LIMITS } from '../policy/limits.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
@@ -1276,22 +1272,20 @@ export type WinPath = z.infer<typeof WinPathSchema>;
 
 /**
  * One official phone, address, mailbox, hours, account, meeting link or contact page (T-contact_points,
- * D-1125): what it is, whom it belongs to, its source and the day it was checked. Never a person's.
+ * D-1125): its value written from its parts, whom it belongs to, its source and the day it was
+ * checked. No part of it is a text of the source, and none is a person's.
  */
 export const ContactPointViewSchema = z
   .object({
     /** The office itself, the body it sits on, or the unit of government. */
     ownerKind: z.enum(CONTACT_OWNER_KINDS),
-    /** The official role it is for, as text; never a name. */
-    officialRole: nullableText,
     kind: z.enum(CONTACT_KINDS),
-    /** A phone as (336) 555-2368, a mailbox, an https link, or the source's own words. */
+    /** A phone as (336) 555-2368, an address, a mailbox, hours, or an https link. */
     value: z.string(),
-    /** What it is: "main office", "water office". */
-    label: z.string(),
+    /** The desk, a code of CONTACT_DESKS; a client that does not know it shows a plain word. */
+    desk: z.string(),
     sourceUrl: z.string(),
     checkedOn: IsoDateSchema,
-    confirmation: z.enum(CONTACT_CONFIRMATIONS),
   })
   .meta({ id: 'ContactPointView' });
 

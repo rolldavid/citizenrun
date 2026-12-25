@@ -1,4 +1,4 @@
-import { civicId, contactBodyKey, contactTakedownKey } from '@citizenrun/shared';
+import { civicId, contactBodyKey, contactTakedownKeys } from '@citizenrun/shared';
 import type { BContactPoint } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -14,10 +14,11 @@ import {
   zzGeometry,
 } from '../testing/index.ts';
 import type { FixtureBundleInput, FixtureRows } from '../testing/index.ts';
-import { applyContactTakedowns, contactTakedownKeyOf } from './contact-takedown.ts';
+import { contactTakedownKeysOf } from './contact-takedown.ts';
 import { CONTACT_POINTS_REFUSED_MIN, CONTACT_POINTS_RETIRED_MIN } from './holds.ts';
 import { revertBundle } from './revert.ts';
 import { clearStaging } from './stage.ts';
+import { applyTakedowns, takeDown } from './takedown.ts';
 
 // B-contact_points through loadBundle and revertBundle (T-contact_points, D-1125).
 
@@ -45,6 +46,9 @@ const UNIT = String(rowOf('offices', 0).jurisdiction_key);
 const OTHER_UNIT = String(
   FILES.jurisdictions?.find((row) => row.source_key !== UNIT && row.kind !== 'state')?.source_key,
 );
+const TOWN_IN_UNIT = String(
+  FILES.jurisdictions?.find((row) => row.kind === 'city' && row.parent_key === UNIT)?.source_key,
+);
 const BODY = contactBodyKey(UNIT, 'county-commission');
 
 function input(
@@ -64,16 +68,30 @@ function input(
   };
 }
 
+const REAL = 'census:37001';
+const OTHER_REAL = 'census:37003';
+
+/** Two counties and a town of a real state, for the addresses. */
+function withTown(files: FixtureRows): void {
+  const county = files.jurisdictions?.find((row) => row.source_key === UNIT);
+  for (const [source_key, name, kind] of [
+    [REAL, 'Fixture Elder County', 'county'],
+    [OTHER_REAL, 'Fixture Fern County', 'county'],
+    ['census:3700001', 'Fixture Falls', 'city'],
+  ] as const) {
+    files.jurisdictions?.push({ ...county, source_key, name, kind, state: 'NC', parent_key: null });
+  }
+}
+
 type Stored = {
   source_key: string;
   owner_kind: string;
   unit: string | null;
   office_type_id: string | null;
   office: string | null;
-  official_role: string | null;
   kind: string;
   value: string;
-  label: string;
+  desk: string;
   checked_at: string;
   confirmation: string;
   retired: boolean;
@@ -82,7 +100,7 @@ type Stored = {
 async function stored(): Promise<Stored[]> {
   return getTestDb().execute<Stored>(
     sql`select c.source_key, c.owner_kind, j.source_key as unit, c.office_type_id,
-               o.source_key as office, c.official_role, c.kind, c.value, c.label,
+               o.source_key as office, c.kind, c.value, c.desk,
                c.checked_at::text as checked_at, c.confirmation, c.retired_at is not null as retired
         from contact_points c
         left join jurisdictions j on j.id = c.jurisdiction_id
@@ -93,7 +111,7 @@ async function stored(): Promise<Stored[]> {
 }
 
 async function live(): Promise<string[]> {
-  return (await stored()).filter((row) => !row.retired).map((row) => `${row.label}: ${row.value}`);
+  return (await stored()).filter((row) => !row.retired).map((row) => `${row.desk}: ${row.value}`);
 }
 
 const unitPhone = zzContactPoint({ owner_key: UNIT });
@@ -108,7 +126,7 @@ const bodyPage = zzContactPoint({
 const officeBox = zzContactPoint({
   owner_kind: 'office',
   owner_key: OFFICE,
-  official_role: 'Clerk to the Commission',
+  official_role: 'County clerk',
   kind: 'office_mailbox',
   value: 'commission@unit.example.test',
   label: 'office mailbox',
@@ -130,21 +148,21 @@ describe('contact points in a full bundle', () => {
       updated: 0,
       retired: 0,
     });
-    const none = { unit: null, office_type_id: null, office: null, official_role: null };
+    const none = { unit: null, office_type_id: null, office: null };
     const of = (point: BContactPoint) => ({
       ...none,
       source_key: point.source_key,
       owner_kind: point.owner_kind,
       kind: point.kind,
       value: point.value,
-      label: point.label,
+      desk: 'main_office',
       checked_at: '2027-01-10',
       confirmation: point.confirmation,
       retired: false,
     });
     expect(await stored()).toEqual([
       { ...of(bodyPage), unit: UNIT, office_type_id: 'county-commission' },
-      { ...of(officeBox), office: OFFICE, official_role: 'Clerk to the Commission' },
+      { ...of(officeBox), office: OFFICE, desk: 'clerk' },
       { ...of(unitPhone), unit: UNIT },
     ]);
     const ids = await getTestDb().execute<{ id: string }>(
@@ -187,7 +205,7 @@ describe('contact points in a full bundle', () => {
     const db = getTestDb();
     await loadFixture(db, input(0, ALL), { now: NOW });
     const before = await stored();
-    const relabelled = { ...unitPhone, label: 'town hall', checked_at: '2027-01-14' };
+    const relabelled = { ...unitPhone, label: 'dispatch', checked_at: '2027-01-14' };
     const second = zzContactPoint({
       owner_key: UNIT,
       value: '(336) 555-7000',
@@ -202,14 +220,10 @@ describe('contact points in a full bundle', () => {
       updated: 1,
       retired: 1,
     });
-    expect(await live()).toEqual([
-      'office mailbox: commission@unit.example.test',
-      ...['town hall: (336) 555-2368', 'water office: (336) 555-7000'].sort((a, b) =>
-        (a.startsWith('town') ? unitPhone : second).source_key <
-        (b.startsWith('town') ? unitPhone : second).source_key
-          ? -1
-          : 1,
-      ),
+    expect((await live()).sort()).toEqual([
+      'clerk: commission@unit.example.test',
+      'dispatch_non_emergency: (336) 555-2368',
+      'water: (336) 555-7000',
     ]);
 
     await revertBundle(db, bundleId, REVERTED_AT);
@@ -220,8 +234,8 @@ describe('contact points in a full bundle', () => {
 
   it('two loads reverted one after the other leave what was there before each', async () => {
     const db = getTestDb();
-    const first = { ...unitPhone, label: 'town hall' };
-    const second = zzContactPoint({ owner_key: UNIT, value: '(336) 555-7000', label: 'dispatch' });
+    const first = { ...unitPhone, label: 'dispatch' };
+    const second = zzContactPoint({ owner_key: UNIT, value: '(336) 555-7000', label: 'jail' });
     await loadFixture(db, input(0, [unitPhone, bodyPage]), { now: NOW });
     const start = await live();
     const one = await loadFixture(db, input(1, [first, second]), { now: LATER });
@@ -232,17 +246,20 @@ describe('contact points in a full bundle', () => {
       { now: LATEST },
     );
     expect(two.result.stats.refused_rows).toEqual({ contact_points: { home_line: 1 } });
+    // What a load refused stays out; everything else is as it was before each.
+    const without = (lines: readonly string[]): string[] =>
+      lines.filter((line) => !line.endsWith('(336) 555-2368'));
     await revertBundle(db, two.bundleId, REVERTED_AT);
-    expect(await live()).toEqual(between);
+    expect(await live()).toEqual(without(between));
     await revertBundle(db, one.bundleId, REVERTED_AT);
-    expect(await live()).toEqual(start);
+    expect(await live()).toEqual(without(start));
   });
 
   it('a retired contact point comes back with a file that has it again', async () => {
     const db = getTestDb();
     await loadFixture(db, input(0, ALL), { now: NOW });
     await loadFixture(db, input(1, [unitPhone]), { now: LATER });
-    expect(await live()).toEqual(['main office: (336) 555-2368']);
+    expect(await live()).toEqual(['main_office: (336) 555-2368']);
     await loadFixture(db, input(2, ALL), { now: LATEST });
     expect(await live()).toHaveLength(3);
   });
@@ -258,85 +275,179 @@ describe('contact points in a full bundle', () => {
 });
 
 describe('a contact point taken down', () => {
-  const suppress = (point: BContactPoint, unit = UNIT) =>
-    insertSuppression(getTestDb(), {
-      targetTable: 'contact_points',
-      targetKey: contactTakedownKey(unit, point),
-      field: '*',
-      reason: 'address_removal',
+  /** An admin's decision: the takedown's keys, then what they name goes, in one transaction. */
+  const decide = (point: BContactPoint, now = LATER) =>
+    getTestDb().transaction(async (tx) => {
+      const keys = await contactTakedownKeysOf(tx, civicId('contact_points', point.source_key));
+      for (const targetKey of keys ?? []) {
+        await tx.execute(
+          sql`insert into suppressions (id, target_table, target_key, field, reason)
+              values (gen_random_uuid(), 'contact_points', ${targetKey}, '*', 'address_removal')`,
+        );
+      }
+      return takeDown(tx, { table: 'contact_points', keys: keys ?? [], now });
     });
-  const officePhone = zzContactPoint({ owner_kind: 'office', owner_key: OFFICE, label: 'desk' });
+  const officePhone = zzContactPoint({ owner_kind: 'office', owner_key: OFFICE, label: 'jail' });
   const bodyPhone = zzContactPoint({ owner_kind: 'body', owner_key: BODY, label: 'council' });
+  const street = (value: string, change: Partial<BContactPoint> = {}): BContactPoint =>
+    zzContactPoint({
+      owner_key: REAL,
+      kind: 'postal_address',
+      label: 'mailing address',
+      value,
+      quote: `County Courthouse, ${value}`,
+      ...change,
+    });
 
-  it('goes at once, under every owner of the unit, and other units keep the number', async () => {
+  it('goes at once, under every owner of the unit and its county, and other units keep the number', async () => {
     const db = getTestDb();
-    const other = zzContactPoint({ owner_key: OTHER_UNIT, label: 'town hall' });
-    await loadFixture(db, input(0, [unitPhone, officePhone, bodyPhone, other, officeBox]), {
+    const town = zzContactPoint({ owner_key: TOWN_IN_UNIT, label: 'police' });
+    const other = zzContactPoint({ owner_key: OTHER_UNIT, label: 'dispatch' });
+    await loadFixture(db, input(0, [unitPhone, officePhone, bodyPhone, town, other, officeBox]), {
       now: NOW,
     });
-    const gone = await db.transaction(async (tx) => {
-      const key = await contactTakedownKeyOf(tx, civicId('contact_points', officePhone.source_key));
-      expect(key).toBe(contactTakedownKey(UNIT, unitPhone));
-      await suppress(unitPhone);
-      return applyContactTakedowns(tx, { now: LATER });
+    expect(await decide(officePhone)).toEqual({
+      people: 0,
+      candidacies: 0,
+      officeholders: 0,
+      contact_points: 4,
     });
-    expect(gone).toBe(3);
     expect((await live()).sort()).toEqual([
-      'office mailbox: commission@unit.example.test',
-      'town hall: (336) 555-2368',
+      'clerk: commission@unit.example.test',
+      'dispatch_non_emergency: (336) 555-2368',
     ]);
-    expect(await db.transaction((tx) => applyContactTakedowns(tx, { now: LATEST }))).toBe(0);
+    const again = await db.transaction((tx) => applyTakedowns(tx, { now: LATEST }));
+    expect(again.contact_points).toBe(0);
   });
 
-  it('has no key when it is not on file', async () => {
-    const key = await getTestDb().transaction((tx) =>
-      contactTakedownKeyOf(tx, civicId('contact_points', unitPhone.source_key)),
+  it('has no keys when it is not on file', async () => {
+    const keys = await getTestDb().transaction((tx) =>
+      contactTakedownKeysOf(tx, civicId('contact_points', unitPhone.source_key)),
     );
-    expect(key).toBeNull();
+    expect(keys).toBeNull();
   });
 
-  it('is retired by the next load and never comes back, under any label or owner', async () => {
+  it('never comes back under another desk, another owner or a load without the file', async () => {
     const db = getTestDb();
     await loadFixture(db, input(0, ALL), { now: NOW });
-    await suppress(unitPhone);
-    await loadFixture(
-      db,
-      input(1, [{ ...unitPhone, label: 'town hall' }, bodyPhone, officePhone, bodyPage, officeBox]),
-      { now: LATER },
-    );
-    expect(await live()).toHaveLength(2);
-    expect((await stored()).filter((row) => row.kind === 'phone')).toHaveLength(1);
-    await loadFixture(db, input(2, ALL), { now: LATEST });
-    expect(await live()).toHaveLength(2);
-  });
-
-  it('is retired by a load without the file', async () => {
-    const db = getTestDb();
-    await loadFixture(db, input(0, ALL), { now: NOW });
-    await suppress(unitPhone);
+    await decide(unitPhone);
     await loadFixture(db, input(1, null), { now: LATER });
     expect(await live()).toHaveLength(2);
+    const { result } = await loadFixture(
+      db,
+      input(2, [{ ...unitPhone, label: 'dispatch' }, bodyPhone, officePhone, bodyPage, officeBox]),
+      { now: LATEST },
+    );
+    expect(result.status).toBe('loaded');
+    expect(await live()).toHaveLength(2);
+    expect((await stored()).filter((row) => row.kind === 'phone')).toHaveLength(1);
+  });
+
+  it('never comes back in another spelling, nor its street beside a box', async () => {
+    const db = getTestDb();
+    const was = street('14 Elm St, Fixture Falls, NC 27000');
+    const page = zzContactPoint({
+      owner_key: REAL,
+      kind: 'contact_page',
+      value: 'https://unit.example.test/council/contact',
+      label: 'contact page',
+    });
+    const first = await loadFixture(db, input(0, [was, page], withTown), { now: NOW });
+    expect(first.result.stats.gates.filter((gate) => !gate.passed)).toEqual([]);
+    expect(first.result.status).toBe('loaded');
+    expect(first.result.stats.refused_rows).toEqual({ contact_points: {} });
+    await decide(was);
+    await decide(page);
+    expect(await live()).toEqual([]);
+    const spelled = [
+      street('14 Elm Street, Suite 2, Fixture Falls, NC'),
+      street('PO Box 9, 14 ELM ST, Fixture Falls, NC 27001'),
+      zzContactPoint({
+        owner_key: REAL,
+        kind: 'contact_page',
+        value: 'https://www.unit.example.test/Council/Contact/?id=7',
+        label: 'contact page',
+      }),
+      zzContactPoint({
+        owner_key: REAL,
+        kind: 'contact_page',
+        value: 'https://www.unit.example.test/Council/Contact/',
+        label: 'contact page',
+      }),
+    ];
+    const { result } = await loadFixture(db, input(1, spelled, withTown), { now: LATER });
+    expect(result.stats.refused_rows).toEqual({ contact_points: {} });
+    expect(result.stats.gates.filter((gate) => !gate.passed)).toEqual([]);
+    expect(result.status).toBe('loaded');
+    // A page of another number is another page.
+    expect(await live()).toEqual([
+      'main_office: https://www.unit.example.test/Council/Contact/?id=7',
+    ]);
+  });
+
+  it('holds for an office that moved to another unit and for a unit whose key changed', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, [unitPhone, officePhone]), { now: NOW });
+    await decide(officePhone);
+    const moved = await loadFixture(
+      db,
+      input(1, [officePhone], (files) => {
+        for (const row of files.offices ?? []) {
+          row.jurisdiction_key = row.source_key === OFFICE ? OTHER_UNIT : row.jurisdiction_key;
+        }
+      }),
+      { now: LATER, approved: true },
+    );
+    expect(moved.result.stats.refused_rows).toEqual({ contact_points: {} });
+    expect(await live()).toEqual([]);
+    const NEW_KEY = 'census:999999';
+    const rekeyed = input(2, null);
+    rekeyed.files = JSON.parse(
+      JSON.stringify(rekeyed.files)
+        .replaceAll(JSON.stringify(UNIT), JSON.stringify(NEW_KEY))
+        .replaceAll(`${UNIT}|`, `${NEW_KEY}|`),
+    ) as FixtureRows;
+    rekeyed.files.contact_points = [{ ...zzContactPoint({ owner_key: NEW_KEY }) }];
+    const again = await loadFixture(db, rekeyed, { now: LATEST, approved: true });
+    expect(again.result.status).toBe('loaded');
+    expect(await live()).toEqual([]);
   });
 
   it('is not written by the first load that carries it', async () => {
-    await suppress(unitPhone);
+    for (const targetKey of contactTakedownKeys(UNIT, { ...unitPhone, value_keys: [] })) {
+      await insertSuppression(getTestDb(), {
+        targetTable: 'contact_points',
+        targetKey,
+        field: '*',
+        reason: 'address_removal',
+      });
+    }
     await loadFixture(getTestDb(), input(0, ALL), { now: NOW });
     expect((await stored()).map((row) => row.source_key)).not.toContain(unitPhone.source_key);
   });
 
-  it('stays down when the load that retired it is reverted', async () => {
+  it('stays down through the reverts of every load that wrote it', async () => {
     const db = getTestDb();
-    await loadFixture(db, input(0, ALL), { now: NOW });
-    const { bundleId } = await loadFixture(db, input(1, [bodyPage, officeBox]), { now: LATER });
-    await suppress(unitPhone);
-    await revertBundle(db, bundleId, REVERTED_AT);
-    expect(await live()).toHaveLength(2);
+    const first = await loadFixture(db, input(0, ALL), { now: NOW });
+    const second = await loadFixture(
+      db,
+      input(1, [{ ...unitPhone, label: 'dispatch' }, bodyPage, officeBox]),
+      { now: NOW },
+    );
+    const third = await loadFixture(db, input(2, [bodyPage, officeBox]), { now: LATER });
+    await decide(unitPhone);
+    for (const { bundleId } of [third, second]) {
+      await revertBundle(db, bundleId, REVERTED_AT);
+      expect(await live()).toHaveLength(2);
+    }
+    await revertBundle(db, first.bundleId, REVERTED_AT);
+    expect(await live()).toEqual([]);
   });
 
   it('comes back with the next load once the takedown is lifted', async () => {
     const db = getTestDb();
     await loadFixture(db, input(0, ALL), { now: NOW });
-    await suppress(unitPhone);
+    await decide(unitPhone);
     await loadFixture(db, input(1, ALL), { now: LATER });
     await db.execute(sql`delete from suppressions`);
     await loadFixture(db, input(2, ALL), { now: LATEST });
@@ -358,14 +469,14 @@ describe('a refused contact point', () => {
       now: NOW,
     });
     expect(result.status).toBe('loaded');
-    expect(result.stats.refused_rows).toEqual(REASONS({ home_line: 1, host_not_official: 1 }));
+    expect(result.stats.refused_rows).toEqual(REASONS({ home_line: 1, mailbox_not_official: 1 }));
     expect(result.stats.counts.contact_points).toMatchObject({ rows: 5, inserted: 3 });
     expect(await live()).toHaveLength(3);
     const [kept] = await getTestDb().execute<{ stats: string }>(
       sql`select stats::text as stats from data_bundles`,
       'objects',
     );
-    expect(kept?.stats).toContain('"host_not_official"');
+    expect(kept?.stats).toContain('"mailbox_not_official"');
     expect(kept?.stats).not.toContain('fixtureunit');
     expect(kept?.stats).not.toContain('555');
   });
@@ -378,25 +489,47 @@ describe('a refused contact point', () => {
     expect(without.stats.refused_rows).toBeUndefined();
   });
 
-  it('retires the live row an earlier load wrote, and a revert puts it back', async () => {
+  it('retires the live row an earlier load wrote, and no revert puts it back', async () => {
     const db = getTestDb();
-    await loadFixture(db, input(0, ALL), { now: NOW });
-    const before = await stored();
+    const one = await loadFixture(db, input(0, ALL), { now: NOW });
     const { result, bundleId } = await loadFixture(
       db,
       input(1, [{ ...unitPhone, label: 'office of Jane Q. Roe' }, bodyPage, officeBox]),
       { now: LATER },
     );
     expect(result.status).toBe('loaded');
-    expect(result.stats.refused_rows).toEqual(REASONS({ words_not_official: 1 }));
+    expect(result.stats.refused_rows).toEqual(REASONS({ desk_not_known: 1 }));
     expect(result.stats.counts.contact_points?.retired).toBe(1);
-    expect((await stored()).find((row) => row.retired)).toMatchObject({
-      source_key: unitPhone.source_key,
-      label: 'main office',
-    });
+    expect((await stored()).find((row) => row.retired)?.source_key).toBe(unitPhone.source_key);
     expect(JSON.stringify(result.stats)).not.toContain('Roe');
     await revertBundle(db, bundleId, REVERTED_AT);
-    expect(await stored()).toEqual(before);
+    expect(await live()).toHaveLength(2);
+    // A file that proves it again brings it back, and only then.
+    const good = await loadFixture(db, input(2, ALL), { now: REVERTED_AT });
+    expect(await live()).toHaveLength(3);
+    await revertBundle(db, good.bundleId, REVERTED_AT);
+    expect(await live()).toHaveLength(2);
+    await revertBundle(db, one.bundleId, REVERTED_AT);
+    expect(await live()).toEqual([]);
+  });
+
+  it('retires a private value under every owner of its unit, for good', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, ALL), { now: NOW });
+    const home = zzContactPoint({
+      owner_kind: 'office',
+      owner_key: OFFICE,
+      label: 'clerk',
+      quote: 'Clerk, home 336-555-2368',
+    });
+    const gone = await loadFixture(db, input(1, [bodyPage, officeBox]), { now: LATER });
+    const { result, bundleId } = await loadFixture(db, input(2, [home, bodyPage, officeBox]), {
+      now: LATEST,
+    });
+    expect(result.stats.refused_rows).toEqual(REASONS({ home_line: 1 }));
+    await revertBundle(db, bundleId, REVERTED_AT);
+    await revertBundle(db, gone.bundleId, REVERTED_AT);
+    expect(await live()).toHaveLength(2);
   });
 
   it('does not come back with a revert when the rules refuse it by now', async () => {
@@ -404,52 +537,96 @@ describe('a refused contact point', () => {
     const { bundleId: first } = await loadFixture(db, input(0, ALL), { now: NOW });
     // As an earlier rule would have let it in.
     await db.execute(
-      sql`update contact_points set label = 'office of Jane Roe'
+      sql`update contact_points set source_url = 'https://people.example.test/roe'
           where source_key = ${unitPhone.source_key}`,
     );
     const { bundleId } = await loadFixture(db, input(1, [bodyPage]), { now: LATER });
     await revertBundle(db, bundleId, REVERTED_AT);
     expect((await live()).sort()).toEqual([
-      'contact page: https://unit.example.test/council/contact',
-      'office mailbox: commission@unit.example.test',
+      'clerk: commission@unit.example.test',
+      'main_office: https://unit.example.test/council/contact',
     ]);
     await revertBundle(db, first, REVERTED_AT);
     expect(await live()).toEqual([]);
   });
 
-  it('is a street two units use, and a street of a unit without a website', async () => {
-    const db = getTestDb();
-    const street = (owner_key: string, recipient_title: string | null, label = 'mailing address') =>
-      zzContactPoint({
-        owner_key,
-        recipient_title,
-        kind: 'postal_address',
-        value: '12 Fixture Street, Fixture, NC 27000',
-        label,
-      });
-    const load = async (minute: number, points: BContactPoint[], website = false) =>
-      (
-        await loadFixture(
-          db,
-          input(minute, points, (files) => {
-            for (const row of website ? [] : (files.jurisdictions ?? [])) {
-              row.website = null;
+  it('is one whose quote names a holder or a candidate of the unit in the bundle', async () => {
+    const named = (value: string, name: string): BContactPoint =>
+      zzContactPoint({ owner_key: UNIT, value, label: 'clerk', quote: `Clerk, ${name}, ${value}` });
+    const points = [
+      named('(336) 555-7001', 'Jordan Fixwell'),
+      named('(336) 555-7002', 'Avery Fixmore'),
+      named('(336) 555-7003', 'Town Hall'),
+    ];
+    const { result } = await loadFixture(
+      getTestDb(),
+      input(0, points, (files) => {
+        const holder = files.officeholders?.find((row) => row.office_key === OFFICE);
+        const person = files.people?.find((row) => row.source_key === holder?.person_key);
+        if (person === undefined) {
+          throw new Error('The office has no holder.');
+        }
+        person.name = 'Jordan Fixwell';
+        const past = zzBundle({ today: TODAY, offices: 2, results: 1 }).results ?? [];
+        files.results = past.map((row) => ({
+          ...row,
+          candidates: [
+            { name: 'Avery Fixmore', party: null, votes: 600, winner: true },
+            { name: 'Fixture Runner', party: null, votes: 400, winner: false },
+          ],
+          total_votes: 1000,
+          winner_votes: 600,
+          margin_votes: 200,
+        }));
+      }),
+      { now: NOW },
+    );
+    expect(result.stats.gates.filter((gate) => !gate.passed)).toEqual([]);
+    expect(result.stats.refused_rows).toEqual(REASONS({ person_named: 2 }));
+    expect(await live()).toEqual(['clerk: (336) 555-7003']);
+  });
+
+  it('is one of an office of a judge, a prosecutor or a public defender', async () => {
+    for (const [minute, title] of [
+      [0, 'County Attorney'],
+      [1, 'Public Defender'],
+      [2, 'Chancellor'],
+    ] as const) {
+      const { result } = await loadFixture(
+        getTestDb(),
+        input(
+          minute,
+          [unitPhone, zzContactPoint({ owner_kind: 'office', owner_key: OFFICE })],
+          (files) => {
+            for (const row of files.offices ?? []) {
+              row.title = row.source_key === OFFICE ? title : row.title;
             }
-          }),
-          { now: NOW },
-        )
-      ).result.stats.refused_rows;
-    const manager = 'County manager';
-    expect(await load(0, [street(UNIT, manager), street(OTHER_UNIT, manager)])).toEqual(
+          },
+        ),
+        { now: NOW, approved: true },
+      );
+      expect(result.stats.refused_rows).toEqual(REASONS({ office_withheld: 1 }));
+    }
+  });
+
+  it('is a street two units use, and a street with no public building', async () => {
+    const db = getTestDb();
+    const value = '12 Fixture Street, Fixture Falls, NC 27000';
+    const street = (owner_key: string, quote = `County Courthouse, ${value}`) =>
+      zzContactPoint({ owner_key, kind: 'postal_address', value, label: 'mailing address', quote });
+    const load = async (minute: number, points: BContactPoint[]) =>
+      (await loadFixture(db, input(minute, points, withTown), { now: NOW, approved: true })).result
+        .stats.refused_rows;
+    expect(await load(0, [street(REAL), street(OTHER_REAL)])).toEqual(
       REASONS({ shared_street: 2 }),
     );
     // A row refused for its own words still shares its street.
-    expect(
-      await load(1, [street(UNIT, manager), street(OTHER_UNIT, manager, 'home address')]),
-    ).toEqual(REASONS({ home_line: 1, shared_street: 1 }));
-    expect(await load(2, [street(UNIT, 'Board chair')])).toEqual(REASONS({ home_street: 1 }));
-    expect(await load(3, [street(UNIT, null)], true)).toEqual(REASONS({}));
-    expect(await live()).toHaveLength(1);
+    expect(await load(1, [street(REAL), street(OTHER_REAL, `Home: ${value}`)])).toEqual(
+      REASONS({ home_line: 1, shared_street: 1 }),
+    );
+    expect(await load(2, [street(REAL, value)])).toEqual(REASONS({ no_public_building: 1 }));
+    expect(await load(3, [street(REAL)])).toEqual(REASONS({}));
+    expect(await live()).toEqual(['mailing_address: 12 Fixture St, Fixture Falls, NC 27000']);
   });
 
   it('is judged by its unit on file when the bundle has only the contact points', async () => {
@@ -483,9 +660,10 @@ describe('a refused contact point', () => {
       bad({ checked_at: '0000-01-01' }),
       bad({ checked_at: '2026-02-30' }),
       bad({ label: 'half \ud800 pair' }),
+      bad({ label: 'main\u0000office' }),
+      bad({ source_key: '__proto__' }),
       bad({ extra: true }),
       bad({ owner_key: `${UNIT}|county-commission` }),
-      page({ value: 'HTTPS://unit.example.test/contact' }),
       page({ checked_at: '2027-01-16' }),
       zzContactPoint({ owner_key: 'census:999999' }),
       zzContactPoint({ owner_kind: 'office', owner_key: 'no-such-office' }),
@@ -495,7 +673,7 @@ describe('a refused contact point', () => {
     const { result } = await loadFixture(getTestDb(), input(0, rows), { now: NOW });
     expect(result.status).toBe('loaded');
     const reasons = result.stats.refused_rows?.contact_points ?? {};
-    expect(reasons).toMatchObject({ day_not_past: 2, owner_not_found: 3, repeated: 1 });
+    expect(reasons).toMatchObject({ day_not_past: 2, owner_not_found: 3, repeated: 2 });
     expect(Object.values(reasons).reduce((sum, n) => sum + n, 0)).toBe(rows.length - ALL.length);
     expect(result.stats.counts.contact_points).toMatchObject({ rows: rows.length, inserted: 3 });
     expect(await live()).toHaveLength(3);
@@ -529,8 +707,9 @@ describe('the contact_points_refused hold', () => {
       zzContactPoint({
         owner_key: UNIT,
         kind: 'contact_page',
-        value: `https://unit.example.test/department/${String(at)}`,
-        label: at < bad ? 'home address' : 'contact page',
+        value: `https://unit.example.test/departments/${String(at)}`,
+        label: 'contact page',
+        quote: at < bad ? 'Home address' : 'Contact page',
       }),
     );
   const BAD = CONTACT_POINTS_REFUSED_MIN + 1;
@@ -566,7 +745,7 @@ describe('the contact_points_retired hold', () => {
       zzContactPoint({
         owner_key: UNIT,
         kind: 'contact_page',
-        value: `https://unit.example.test/department/${String(at)}`,
+        value: `https://unit.example.test/departments/${String(at)}`,
         label: 'contact page',
       }),
     );
@@ -595,7 +774,7 @@ describe('the contact_points_retired hold', () => {
     await loadFixture(db, input(0, [unitPhone]), { now: NOW });
     for (const [minute, points] of [
       [1, []],
-      [2, [{ ...unitPhone, label: 'cell phone' }]],
+      [2, [{ ...unitPhone, quote: 'Cell 336-555-2368' }]],
     ] as const) {
       const { result } = await loadFixture(db, input(minute, points), { now: LATER });
       expect(result.status).toBe('held');

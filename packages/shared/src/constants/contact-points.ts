@@ -16,9 +16,15 @@ export const CONTACT_KINDS = [
 ] as const;
 export type ContactKind = (typeof CONTACT_KINDS)[number];
 
-/** `confirmed`: two independent sources, or one and the unit's own page. */
+/** `confirmed`: two independent sources, or one and the unit's own page. Kept, and never sent. */
 export const CONTACT_CONFIRMATIONS = ['confirmed', 'single_source'] as const;
 export type ContactConfirmation = (typeof CONTACT_CONFIRMATIONS)[number];
+
+/**
+ * How long a contact point counts as confirmed after the day its source was read (D-1125): an older
+ * one is shown with a word that it may have changed.
+ */
+export const CONTACT_CONFIRMED_DAYS = 365;
 
 /** The most contact points an office's answer carries (L-contact-points). */
 export const CONTACT_POINTS_MAX = 30;

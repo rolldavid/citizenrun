@@ -782,7 +782,7 @@ function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewM
       // The depth facts, the win block and the rows' positions and links are always those of the
       // fixture's own office, as the page builds them.
       depth,
-      contact: officeContactOf(data.office),
+      contact: officeContactOf(data.office, FIXTURE_PARTY_NOW),
       ...winPath,
       sections: officeSectionsOf({
         office: data.office,
@@ -1418,50 +1418,50 @@ export const officeTermEnded: OfficeViewModel = (() => {
 
 const townContact = (point: Partial<ContactPointView>): ContactPointView => ({
   ownerKind: 'unit',
-  officialRole: null,
   kind: 'phone',
   value: '(336) 555-2368',
-  label: 'main office',
+  desk: 'main_office',
   sourceUrl: TOWN_CONTACT,
-  checkedOn: '2026-12-20',
-  confirmation: 'confirmed',
+  checkedOn: '2026-11-10',
   ...point,
 });
 
 const townOffice = (contactPoints: readonly ContactPointView[]): OfficeViewModel =>
   ready(withOffice({ jurisdiction: TOWN, contactPoints: [...contactPoints] }));
 
-/** Every kind of contact point: the council's own number and clerk before the town's. */
+/**
+ * Every kind of contact point: the council's own number and clerk before the town's, whose water
+ * office was last checked more than a year ago.
+ */
 export const officeContactPoints: OfficeViewModel = townOffice([
   townContact({
     ownerKind: 'office',
-    officialRole: 'Town clerk',
     kind: 'office_mailbox',
     value: 'clerk@wrentown.example',
-    label: 'office mailbox',
+    desk: 'clerk',
   }),
-  townContact({ ownerKind: 'body', value: '(336) 555-7001', label: 'council office' }),
-  townContact({ confirmation: 'single_source', label: 'water office' }),
+  townContact({ ownerKind: 'body', value: '(336) 555-7001', desk: 'council_office' }),
+  townContact({ desk: 'water', checkedOn: '2025-11-01' }),
   townContact({
     kind: 'postal_address',
     value: 'PO Box 12, Fixture Wren, NC 27000',
-    label: 'mailing address',
+    desk: 'mailing_address',
   }),
   townContact({
     kind: 'hours',
-    value: 'Monday - Thursday 8:00 a.m. - 5:00 p.m.; Friday 8:00 a.m. - 12:00 p.m.',
-    label: 'office hours',
+    value: 'Monday - Thursday 8:00 AM - 5:00 PM; Friday 8:00 AM - 12:00 PM',
+    desk: 'main_office',
   }),
-  townContact({ kind: 'contact_page', value: TOWN_CONTACT, label: 'contact page' }),
+  townContact({ kind: 'contact_page', value: TOWN_CONTACT, desk: 'main_office' }),
   townContact({
     kind: 'meeting_link',
     value: 'https://www.wrentown.example/agendas',
-    label: 'meetings and agendas',
+    desk: 'main_office',
   }),
   townContact({
     kind: 'social_account',
     value: 'https://www.facebook.com/fixturewrentown',
-    label: 'Facebook',
+    desk: 'main_office',
   }),
 ]);
 
@@ -1473,8 +1473,7 @@ export const officeContactLinkOnly: OfficeViewModel = townOffice([
   townContact({
     kind: 'contact_page',
     value: TOWN_CONTACT,
-    label: 'contact page',
-    confirmation: 'single_source',
+    desk: 'main_office',
   }),
 ]);
 

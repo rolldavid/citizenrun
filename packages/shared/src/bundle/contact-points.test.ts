@@ -1,231 +1,351 @@
 import { describe, expect, it } from 'vitest';
+import { deskNamed } from './contact-desks.ts';
+import { hoursText } from './contact-hours.ts';
+import { siteOf, sourceOf } from './contact-hosts.ts';
 import {
   BContactPointSchema,
   contactBodyKey,
   contactPointKey,
-  contactPointProblem,
   contactPointSet,
-  contactTakedownKey,
+  contactTakedownKeys,
+  isRefusedContactPoint,
 } from './contact-points.ts';
 import type { BContactPoint, ContactPointProblem, ContactUnit } from './contact-points.ts';
-import { SHARED_HOSTS } from './contact-links.ts';
-import { RULES, TOWN, UNIT_KEY as UNIT, point, unitOf } from './contact-rows.fixtures.ts';
-import { unitCore } from './contact-words.ts';
+import { RULES, TOWN, UNIT_KEY, point, readRow, unitOf } from './contact-rows.fixtures.ts';
+import type { PointChange } from './contact-rows.fixtures.ts';
+import { unitCore, unitWords } from './contact-text.ts';
 
-const parses = (row: unknown): boolean => BContactPointSchema.safeParse(row).success;
+const OTHER = unitOf({ key: 'census:654321', name: 'Other Town' });
+const THEIRS = { owner_key: OTHER.key };
+
+/** What a file of these rows gives: the reason, or the stored value, of each. */
+function together(rows: readonly (readonly [PointChange, ContactUnit?])[]): string[] {
+  const set = contactPointSet<number>(RULES);
+  rows.forEach(([change, unit = TOWN], at) => {
+    set.add(at, point(change), unit);
+  });
+  const said = new Map<number, string>([
+    ...set.problems().map(({ ref, problem }) => [ref, problem] as const),
+    ...set.points().map(({ ref, point: read }) => [ref, read.value] as const),
+  ]);
+  return rows.map((_, at) => said.get(at) ?? 'neither');
+}
+
+const read = (change: PointChange, unit?: Partial<ContactUnit>) => readRow(['', change, unit]);
+const value = (change: PointChange, unit?: Partial<ContactUnit>): string => {
+  const row = read(change, unit);
+  return typeof row === 'string' ? row : row.value;
+};
+const desk = (change: PointChange): string => {
+  const row = read(change);
+  return typeof row === 'string' ? row : row.desk;
+};
+const HALL = 'Town Hall, 201 S. Main Street, Suite B, Fixture, NC 27000';
+const address = (text: string, quote = text): PointChange => ({
+  kind: 'postal_address',
+  label: 'mailing address',
+  value: text,
+  quote,
+});
 
 describe('B-contact_points', () => {
   it('takes each kind for a unit, a body and an office', () => {
-    const rows = [
-      point(),
-      point({ kind: 'postal_address', value: 'PO Box 12, Fixture, NC 27000' }),
-      point({ kind: 'office_mailbox', value: 'clerk@town.example.test' }),
-      point({ kind: 'hours', value: 'Monday - Friday 8:00 a.m. - 5:00 p.m.' }),
-      point({ kind: 'social_account', value: 'https://www.facebook.com/fixturetown' }),
-      point({ kind: 'meeting_link', value: 'https://town.example.test/agendas' }),
-      point({ kind: 'contact_page', value: 'https://town.example.test/contact' }),
-      point({ owner_kind: 'body', owner_key: contactBodyKey(UNIT, 'council-member') }),
-      point({ owner_kind: 'office', owner_key: 'fixture-town-mayor', official_role: 'Mayor' }),
-    ];
-    for (const row of rows) {
-      expect(BContactPointSchema.parse(row)).toEqual(row);
-      expect(contactPointProblem(row, TOWN, RULES), row.kind).toBeNull();
+    for (const [kind, text] of [
+      ['phone', '(336) 555-2368'],
+      ['postal_address', 'PO Box 12, Fixture, NC 27000'],
+      ['office_mailbox', 'clerk@town.example.test'],
+      ['hours', 'Mon-Fri 8 am - 5 pm'],
+      ['social_account', 'https://www.facebook.com/fixturetown'],
+      ['meeting_link', 'https://town.example.test/meetings'],
+      ['contact_page', 'https://town.example.test/contact'],
+    ] as const) {
+      for (const [owner_kind, owner_key] of [
+        ['unit', UNIT_KEY],
+        ['body', contactBodyKey(UNIT_KEY, 'city-council')],
+        ['office', 'fixture-town-mayor'],
+      ] as const) {
+        const row = point({ kind, value: text, owner_kind, owner_key });
+        expect(BContactPointSchema.safeParse(row).success, `${kind} ${owner_kind}`).toBe(true);
+      }
     }
-  });
-
-  it('needs neither a role nor a recipient', () => {
-    const { official_role, recipient_title, ...rest } = point();
-    expect([official_role, recipient_title]).toEqual([null, null]);
-    expect(BContactPointSchema.parse(rest)).toEqual(point());
   });
 
   it('never takes a person, a held row, or a row without its proof', () => {
-    expect(parses({ ...point(), owner_kind: 'person' })).toBe(false);
-    expect(parses({ ...point(), confirmation: 'held' })).toBe(false);
-    for (const field of ['source_id', 'source_url', 'quote', 'checked_at', 'label', 'value']) {
-      expect(parses({ ...point(), [field]: null }), field).toBe(false);
-      expect(parses({ ...point(), [field]: '' }), field).toBe(false);
+    const wrong: Record<string, unknown>[] = [
+      { person_name: 'Jane Roe' },
+      { owner_kind: 'person' },
+      { confirmation: 'held' },
+      { quote: '' },
+      { source_url: 'http://town.example.test/' },
+      { source_url: 'https://town.example.test/?to=jane%40town.example.test' },
+      { source_url: 'https://jane@town.example.test/' },
+      { checked_at: '2026-02-30' },
+      { owner_key: 'census:123456|mayor' },
+      { label: 'main \ud800 office' },
+      { source_key: 'unit|census:123456|phone|1' },
+    ];
+    for (const change of wrong) {
+      expect(BContactPointSchema.safeParse({ ...point(), ...change }).success).toBe(false);
     }
-    expect(parses({ ...point(), source_url: 'http://town.example.test/' })).toBe(false);
-    expect(parses({ ...point(), checked_at: '2026-02-30' })).toBe(false);
-    expect(parses({ ...point(), checked_at: '2026-12-20T00:00:00.000Z' })).toBe(false);
-    expect(parses({ ...point(), person_name: 'x' })).toBe(false);
-    expect(parses(point({ owner_kind: 'body', owner_key: UNIT }))).toBe(false);
-    expect(parses(point({ owner_key: `${UNIT}|council-member` }))).toBe(false);
-    expect(parses(point({ source_url: 'HTTPS://town.example.test/' }))).toBe(false);
-    expect(parses(point({ source_url: 'https://town.example.test/?to=a%40b.example' }))).toBe(
-      false,
-    );
-    expect(parses(point({ label: 'half \ud800 pair' }))).toBe(false);
   });
 
   it('is keyed by owner, kind and value: not by the label or by how the value is written', () => {
-    const key = contactPointKey(point());
-    expect(key).toMatch(/^unit\|census:123456\|phone\|[0-9a-f]{32}$/);
-    expect(contactPointKey(point({ label: 'water office' }))).toBe(key);
-    expect(contactPointKey(point({ value: '336.555.2368' }))).toBe(key);
-    expect(contactPointKey(point({ value: '(336) 555-2369' }))).not.toBe(key);
-    expect(contactPointKey(point({ owner_key: 'census:654321' }))).not.toBe(key);
-    const address = (value: string): string =>
-      contactPointKey(point({ kind: 'postal_address', value }));
-    expect(address('12 Main St., Fixture')).toBe(address('12 MAIN ST FIXTURE'));
-    const page = (value: string): string => contactPointKey(point({ kind: 'contact_page', value }));
-    expect(page('https://Town.example.test/a/')).toBe(page('https://town.example.test/a'));
-    expect(page('https://town.example.test/A')).not.toBe(page('https://town.example.test/a'));
-    expect(parses({ ...point(), source_key: 'unit|census:123456|phone|0' })).toBe(false);
+    const key = (change: PointChange): string => contactPointKey(point(change));
+    expect(key({ value: '336.555.2368' })).toBe(key({ label: 'clerk' }));
+    expect(key(address('201 South Main Street, Suite B, Fixture, NC 27000'))).toBe(
+      key(address('201 S. Main St., Ste. B, Fixture, NC 27000')),
+    );
+    expect(
+      key({ kind: 'social_account', value: 'https://m.facebook.com/FixtureTown/?ref=1' }),
+    ).toBe(key({ kind: 'social_account', value: 'https://www.facebook.com/fixturetown' }));
+    expect(key({ owner_kind: 'office', owner_key: 'mayor' })).not.toBe(key({}));
+    expect(key({ value: '(336) 555-2369' })).not.toBe(key({}));
   });
 });
 
-describe('why a contact point is refused', () => {
-  const cases: [string, Partial<BContactPoint>, ContactPointProblem][] = [
-    ['a number that is none', { value: '911' }, 'phone_not_valid'],
-    ['a number that bills the caller', { value: '(900) 555-2368' }, 'phone_not_valid'],
-    ['a cell phone by its label', { label: 'cell phone' }, 'home_line'],
-    ['a home phone by its quote', { quote: 'Home phone 336-555-2368' }, 'home_line'],
-    ['a person', { label: 'Roe, Jane' }, 'words_not_official'],
-    ['an address in the label', { label: '12 Main Street' }, 'contact_in_text'],
-    ['a number in the role', { official_role: 'Clerk 336-555-7000' }, 'contact_in_text'],
-    ['a campaign', { label: 'campaign office' }, 'campaign'],
-    ['no mailbox', { kind: 'office_mailbox', value: 'clerk at town' }, 'mailbox_not_valid'],
-    [
-      'another host',
-      { kind: 'office_mailbox', value: 'clerk@law.example.test' },
-      'host_not_official',
-    ],
-    ['another word', { kind: 'office_mailbox', value: 'roe@fixture.gov' }, 'words_not_official'],
-    [
-      'no safe link',
-      { kind: 'contact_page', value: 'http://town.example.test/' },
-      'link_not_valid',
-    ],
-    [
-      'a link elsewhere',
-      { kind: 'contact_page', value: 'https://a.example.test/' },
-      'host_not_official',
-    ],
-    ['a number in the hours', { kind: 'hours', value: 'Call 336-555-7000' }, 'hours_not_plain'],
-    [
-      'a name in an address',
-      { kind: 'postal_address', value: 'Roe, PO Box 12, Fixture' },
-      'address_not_plain',
-    ],
-    ['a rural box', { kind: 'postal_address', value: 'RR 2 Box 14, Fixture' }, 'home_street'],
-    ['a day to come', { checked_at: '2027-01-16' }, 'day_not_past'],
-  ];
-  it.each(cases)('%s', (_name, change, problem) => {
-    expect(contactPointProblem(point(change), TOWN, RULES)).toBe(problem);
+describe('what is stored of a contact point', () => {
+  it('is a desk of the catalog, by the label or the role', () => {
+    expect(desk({ label: 'Accounts receivable' })).toBe('accounts_receivable');
+    expect(desk({ label: 'office phone (site footer)' })).toBe('main_office');
+    expect(desk({ label: 'Fixture Town Hall' })).toBe('main_office');
+    expect(desk({ label: 'phone', official_role: 'Town Clerk' })).toBe('clerk');
+    expect(desk({ label: 'water billing', official_role: 'Town Clerk' })).toBe('utility_billing');
+    expect(desk({ label: 'Finance, Payroll' })).toBe('finance');
+    expect(desk({ label: 'Jane Roe' })).toBe('desk_not_known');
+    expect(desk({ label: 'Power, Town Clerk' })).toBe('desk_not_known');
+    expect(desk({ label: 'clerk', official_role: 'Mayor Hall' })).toBe('desk_not_known');
   });
 
-  it('is free mail at a provider, whatever the website on file is', () => {
-    const [host] = [...SHARED_HOSTS];
-    const unit = unitOf({ website: `https://${String(host)}/fixture` });
-    const row = point({ kind: 'office_mailbox', value: `clerk@${String(host)}` });
-    expect(contactPointProblem(row, unit, RULES)).toBe('free_mailbox');
+  it('is a value written again from its parts', () => {
+    expect(value({ value: '336.555.2368' })).toBe('(336) 555-2368');
+    expect(value(address(HALL))).toBe('201 S Main St, Ste B, Fixture, NC 27000');
+    expect(value(address('City of Fixture, P.O. BOX 40, FIXTURE, NORTH CAROLINA 27000-0040'))).toBe(
+      'PO Box 40, Fixture, NC 27000-0040',
+    );
+    expect(value(address('Jane Roe Town Hall, 14 Elm St, Fixture, NC 27000'))).toBe(
+      '14 Elm St, Fixture, NC 27000',
+    );
+    expect(
+      value({
+        kind: 'office_mailbox',
+        value: 'Clerk@Town.Example.Test',
+        quote: 'clerk@town.example.test',
+      }),
+    ).toBe('clerk@town.example.test');
+    expect(
+      value({ kind: 'social_account', value: 'https://twitter.com/FixtureTown?lang=en' }),
+    ).toBe('https://x.com/FixtureTown');
   });
 
-  it('reads a row back from the table without its quote and its recipient', () => {
-    const back = (change: Partial<BContactPoint>, unit: ContactUnit = TOWN) =>
-      contactPointProblem({ ...point(change), quote: null, recipient_title: null }, unit, RULES);
-    expect(back({ label: 'Robert Byrd Annex' })).toBeNull();
-    expect(back({ label: 'office of Jane Roe' })).toBe('words_not_official');
-    const street = { kind: 'postal_address', value: '12 Main St, Fixture, NC 27000' } as const;
-    expect(back(street, unitOf({ website: null }))).toBeNull();
-    expect(back({ ...street, label: 'home address' })).toBe('home_line');
+  it('is hours with every day and time spelled the same way', () => {
+    expect(hoursText('Mon. - Fri. 8:00am-4:30 p.m.; closed 12-1 for lunch')).toBe(
+      'Monday - Friday 8:00 AM - 4:30 PM; closed 12:00 - 1:00 for lunch',
+    );
+    expect(hoursText('M-Th 9-5')).toBe('Monday - Thursday 9:00 - 5:00');
+    expect(hoursText('1st and 3rd Monday, 5:30 pm')).toBe('1st and 3rd Monday, 5:30 PM');
+    expect(hoursText('By appointment')).toBe('By appointment');
+    for (const no of ['Call after 5', 'Mon 9-5 Jane', '336 555 2368', 'Monday', '25-26', 'open']) {
+      expect(hoursText(no), no).toBeNull();
+    }
   });
 });
 
-describe('the own part of a unit’s name', () => {
-  it.each([
-    ['Town of Fixture', 'fixture'],
-    ['Fixture Oak County', 'fixture oak'],
-    ['Fixture Fire Protection District No 3', 'fixture'],
-    ['City of Council Bluffs', 'council bluffs'],
-    ['Fixture Independent School District', 'fixture'],
-    ['Water District 3', ''],
-  ])('%s', (name, core) => {
-    expect(unitCore(name).join(' ')).toBe(core);
+describe('what proves a contact point', () => {
+  it('is a page of the unit, its state, its county or a national directory', () => {
+    const from = (url: string, unit: Partial<ContactUnit> = {}): string | null =>
+      sourceOf(new URL(url), unitOf(unit));
+    expect(from('https://town.example.test/contact')).toBe('own');
+    expect(from('https://water.town.example.test/')).toBe('own');
+    expect(from('https://www.townoffixturenc.gov/')).toBe('own');
+    expect(from('https://www.sos.nc.gov/divisions')).toBe('government');
+    expect(from('https://www.census.gov/governments')).toBe('government');
+    const county = { countyWebsite: 'https://www.county.example.test/' };
+    expect(from('https://county.example.test/towns', county)).toBe('government');
+    expect(from('https://county.example.test/towns')).toBeNull();
+    expect(from('https://www.othertown.gov/')).toBeNull();
+    expect(from('https://sos.va.gov/')).toBeNull();
+    expect(from('https://town.example.test.evil.example/')).toBeNull();
+    const below = { website: 'https://villages.example.test/fixture/' };
+    expect(from('https://villages.example.test/fixture/contact', below)).toBe('own');
+    expect(from('https://villages.example.test/fixtures/contact', below)).toBeNull();
+    expect(from('https://mail.villages.example.test/fixture/', below)).toBeNull();
+    expect(siteOf('https://www.facebook.com/fixturetown')).toBeNull();
   });
-});
 
-describe('the key of a takedown', () => {
-  it('is the same for one value whoever in the unit it is given to', () => {
-    const key = contactTakedownKey(UNIT, point());
-    expect(key).toMatch(/^census:123456\|phone\|[0-9a-f]{32}$/);
-    const body = point({ owner_kind: 'body', owner_key: contactBodyKey(UNIT, 'council-member') });
-    const office = point({ owner_kind: 'office', owner_key: 'fixture-town-mayor' });
-    expect([body, office].map((row) => contactTakedownKey(UNIT, row))).toEqual([key, key]);
-    expect(contactTakedownKey(UNIT, point({ value: '(336) 555-7000' }))).not.toBe(key);
-    expect(contactTakedownKey('census:654321', point())).not.toBe(key);
+  it('is a quote that holds the value', () => {
+    const quoted = (quote: string): string => value({ quote });
+    expect(quoted('Contact us')).toBe('quote_without_value');
+    expect(quoted('Clerk 336 / 555 / 2368')).toBe('(336) 555-2368');
+    expect(quoted('Clerk 555-2368')).toBe('(336) 555-2368');
+    expect(quoted('Clerk 919-555-2368')).toBe('quote_without_value');
+    expect(quoted('Main office 336-555-2368, clerk 336-555-7000')).toBe('(336) 555-2368');
+    expect(quoted('Clerk 336-555-2368, main office 336-555-7000')).toBe('several_numbers');
+    expect(quoted('Town Hall 336-555-2368 Fax 336-555-2369')).toBe('(336) 555-2368');
+    expect(value(address('PO Box 12, Fixture, NC 27000', 'PO Box 120, Fixture'))).toBe(
+      'quote_without_value',
+    );
+    expect(value({ kind: 'hours', value: 'Mon-Fri 9-5', quote: 'Open Mon-Fri 9-4' })).toBe(
+      'quote_without_value',
+    );
+  });
+
+  it('is an area code that another row of the unit proves', () => {
+    const short: PointChange = { value: '(336) 555-7000', quote: 'Clerk 555-7000' };
+    expect(together([[short]])).toEqual(['quote_without_value']);
+    expect(together([[short], [{}]])).toEqual(['(336) 555-7000', '(336) 555-2368']);
+    expect(together([[short], [{}, OTHER]])[0]).toBe('quote_without_value');
+  });
+
+  it('is a public building beside a street', () => {
+    const at = (quote: string): string => value(address('14 Elm St, Fixture, NC 27000', quote));
+    expect(at('Town Hall, 14 Elm Street, Fixture')).toBe('14 Elm St, Fixture, NC 27000');
+    expect(at('Town office: 14 Elm Street, Fixture')).toBe('14 Elm St, Fixture, NC 27000');
+    expect(at('14 Elm Street, Fixture')).toBe('no_public_building');
+    expect(at('Mail for Town Hall: 14 Elm Street')).toBe('no_public_building');
+    const directory = { website: null };
+    const source_url = 'https://www.census.gov/governments';
+    const listed = (quote: string): string =>
+      value({ ...address('14 Elm St, Fixture, NC 27000', quote), source_url }, directory);
+    expect(listed('Town office, 14 Elm St')).toBe('no_public_building');
+    expect(listed('Town Hall, 14 Elm St')).toBe('14 Elm St, Fixture, NC 27000');
+  });
+
+  it('never names a holder or a candidate the bundle knows', () => {
+    const unit = { people: ['Marina Wells', 'Dale J. Tibbets'] };
+    expect(value({ quote: 'Tibbets, clerk 336-555-2368' }, unit)).toBe('person_named');
+    expect(value({ source_url: 'https://town.example.test/tibbets' }, unit)).toBe('person_named');
+    expect(value({ quote: 'Wells and septic 336-555-2368' }, unit)).toBe('(336) 555-2368');
+    expect(value({ quote: 'Clerk Wells 336-555-2368' }, unit)).toBe('person_named');
   });
 });
 
 describe('the contact points of a file together', () => {
-  const small = unitOf({ key: 'census:654321', name: 'Fixture Oak Township', website: null });
-  const street = (change: Partial<BContactPoint> = {}): BContactPoint =>
-    point({ kind: 'postal_address', value: '12 Main St, Fixture, NC 27000', ...change });
-
-  function problems(
-    rows: readonly [BContactPoint, ContactUnit][],
-  ): Record<number, ContactPointProblem> {
-    const set = contactPointSet<number>(RULES);
-    rows.forEach(([row, unit], at) => {
-      set.add(at, row, unit);
-    });
-    return Object.fromEntries(set.problems().map(({ ref, problem }) => [ref, problem]));
-  }
-
-  it('refuses a street two units use, and not one a unit and its own office use', () => {
-    const office = street({ owner_kind: 'office', owner_key: 'fixture-town-mayor' });
-    expect(
-      problems([
-        [street(), TOWN],
-        [office, TOWN],
-      ]),
-    ).toEqual({});
-    const other = street({
-      owner_key: small.key,
-      recipient_title: 'Town manager',
-      value: '12 MAIN STREET, Suite 4, Fixture NC',
-    });
-    const box = { value: 'PO Box 12, Fixture' };
-    const elsewhere = { value: '12 Main St, Raleigh, NC 27601', owner_key: small.key };
-    expect(
-      problems([
-        [street(), TOWN],
-        [other, small],
-        [street(box), TOWN],
-        [street({ ...box, owner_key: small.key }), small],
-        [street({ ...elsewhere, recipient_title: 'Town manager' }), small],
-      ]),
-    ).toEqual({ 0: 'shared_street', 1: 'shared_street' });
+  it('refuse a street two units use, and not one a unit and its own office use', () => {
+    const office = { owner_kind: 'office', owner_key: 'fixture-town-mayor' } as const;
+    const stored = '201 S Main St, Ste B, Fixture, NC 27000';
+    expect(together([[address(HALL)], [{ ...address(HALL), ...office }]])).toEqual([
+      stored,
+      stored,
+    ]);
+    expect(together([[address(HALL)], [{ ...address(HALL), ...THEIRS }, OTHER]])).toEqual([
+      'shared_street',
+      'shared_street',
+    ]);
+    // The other unit's row is refused itself, and still shows the street to be somebody's.
+    const bare = address('201 S Main St, Fixture, NC 27000');
+    expect(together([[address(HALL)], [{ ...bare, ...THEIRS }, OTHER]])).toEqual([
+      'shared_street',
+      'no_public_building',
+    ]);
   });
 
-  it('counts a refused row’s street, and keeps the row’s own reason', () => {
-    expect(
-      problems([
-        [street({ label: 'Jane Roe' }), TOWN],
-        [street({ owner_key: small.key, recipient_title: 'Town manager' }), small],
-      ]),
-    ).toEqual({ 0: 'words_not_official', 1: 'shared_street' });
+  it('refuse a value everywhere in the unit once one row shows it to be private', () => {
+    const home: PointChange = {
+      quote: 'Clerk, home 336-555-2368',
+      owner_kind: 'office',
+      owner_key: 'fixture-town-clerk',
+    };
+    expect(together([[{}], [home]])).toEqual(['home_line', 'home_line']);
+    expect(together([[{}, OTHER], [home]])[0]).toBe('(336) 555-2368');
   });
 
-  it('refuses a street of a unit without a website unless it goes to an office', () => {
-    const of = (recipient_title: string | null): [BContactPoint, ContactUnit][] => [
-      [street({ owner_key: small.key, recipient_title }), small],
-    ];
-    expect(problems(of(null))).toEqual({ 0: 'home_street' });
-    expect(problems(of('TOWNSHIP CLERK'))).toEqual({ 0: 'home_street' });
-    expect(problems(of('Township manager'))).toEqual({});
-    expect(problems([[street({ recipient_title: 'Mayor' }), TOWN]])).toEqual({});
+  it('refuse the second row of one key', () => {
+    expect(together([[{}], [{ label: 'clerk' }]])).toEqual(['(336) 555-2368', 'repeated']);
   });
+});
 
-  it('refuses the second row of one key', () => {
-    expect(
-      problems([
-        [point(), TOWN],
-        [point({ value: '336 555 2368', label: 'cell phone' }), TOWN],
-        [point({ label: 'water office' }), TOWN],
-      ]),
-    ).toEqual({ 1: 'home_line', 2: 'repeated' });
+describe('the keys of a takedown', () => {
+  const keys = (change: PointChange, row: Partial<BContactPoint> = {}): string[] => {
+    const full = point({ ...change, ...row });
+    const stored = read(change);
+    if (typeof stored === 'string') {
+      throw new Error(stored);
+    }
+    return contactTakedownKeys(UNIT_KEY, { ...full, value_keys: stored.value_keys });
+  };
+
+  it('are the row’s own and one for each part of its value, in its unit', () => {
+    const [own, ...parts] = keys(address('PO Box 88, Town Hall, 201 S Main St, Fixture, NC 27000'));
+    expect(own).toMatch(/^unit\|census:123456\|postal_address\|[0-9a-f]{32}$/);
+    expect(parts).toHaveLength(2);
+    expect(parts).toContain(keys(address(HALL))[1]);
+    expect(parts).toContain(keys(address('PO Box 88, Fixture, NC 27000'))[1]);
+    expect(parts.join()).not.toContain('Main');
   });
+});
+
+describe('a stored contact point', () => {
+  it('is refused by the rules of today for its value or its source', () => {
+    const refusedNow = (row: Partial<Parameters<typeof isRefusedContactPoint>[0]>): boolean =>
+      isRefusedContactPoint(
+        {
+          kind: 'phone',
+          value: '(336) 555-2368',
+          source_url: 'https://town.example.test/',
+          ...row,
+        },
+        TOWN,
+        RULES,
+      );
+    expect(refusedNow({})).toBe(false);
+    expect(refusedNow({ source_url: 'https://people.example.test/' })).toBe(true);
+    expect(refusedNow({ kind: 'office_mailbox', value: 'jane@town.example.test' })).toBe(true);
+    expect(refusedNow({ kind: 'postal_address', value: 'PO Box 12, Fixture, NC 27000' })).toBe(
+      false,
+    );
+    expect(refusedNow({ kind: 'postal_address', value: 'PO Box 12, Roe, NC 27000' })).toBe(true);
+    expect(refusedNow({ kind: 'hours', value: 'Monday - Friday 9:00 - 5:00' })).toBe(false);
+    expect(refusedNow({ kind: 'meeting_link', value: 'https://meet.example.test/roe' })).toBe(true);
+  });
+});
+
+describe('the desks', () => {
+  it('are found by their name alone', () => {
+    expect(deskNamed('Judge', null)).toBeNull();
+    expect(deskNamed('Prosecutor', null)).toBeNull();
+    expect(deskNamed('Hall', null)).toBeNull();
+  });
+});
+
+describe('the own part of a unit’s name', () => {
+  it('is without its kind and what a district is for', () => {
+    expect(unitCore('Town of Fixture').join(' ')).toBe('fixture');
+    expect(unitCore('Fixture city').join(' ')).toBe('fixture');
+    expect(unitCore('Fixture Fire Protection District No 3').join(' ')).toBe('fixture');
+    expect(unitCore('Lincoln Park city').join(' ')).toBe('lincoln park');
+    expect(unitCore('Water District 3')).toEqual([]);
+    expect(unitWords('City of Saint Clair').names).toContainEqual(['st', 'clair']);
+  });
+});
+
+/** Every reason there is, so that a new one is added to the counts' readers on purpose. */
+const REASONS: Record<ContactPointProblem, true> = {
+  row_not_valid: true,
+  owner_not_found: true,
+  office_withheld: true,
+  repeated: true,
+  day_not_past: true,
+  desk_not_known: true,
+  source_not_official: true,
+  quote_not_plain: true,
+  quote_without_value: true,
+  several_numbers: true,
+  words_beside_value: true,
+  person_named: true,
+  office_not_named: true,
+  home_line: true,
+  campaign: true,
+  phone_not_valid: true,
+  address_not_plain: true,
+  no_public_building: true,
+  shared_street: true,
+  mailbox_not_official: true,
+  hours_not_plain: true,
+  link_not_official: true,
+  account_not_official: true,
+};
+it('has a day in the past', () => {
+  expect(read({ checked_at: '2027-01-16' })).toBe('day_not_past');
+  expect(read({ checked_at: '1999-12-31' })).toBe('day_not_past');
+  expect(Object.keys(REASONS)).toHaveLength(23);
 });

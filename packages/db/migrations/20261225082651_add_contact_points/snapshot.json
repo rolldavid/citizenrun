@@ -2,9 +2,9 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "d114eec0-be7b-48c7-89b7-b8cacf26a113",
+  "id": "dd95af37-500c-4d69-b8af-6f3f0938c3de",
   "prevIds": [
-    "2bec6a38-290c-4c53-808a-e52d56b85beb"
+    "a6a9ca0f-9908-4a33-bb77-5a92bd515386"
   ],
   "footprints": [
     {
@@ -267,22 +267,6 @@
       "row": {
         "schema": "public",
         "table": "contact_points",
-        "name": "official_role",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": false,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "contact_points",
         "name": "kind",
         "type": "text",
         "typeSchema": null,
@@ -315,7 +299,23 @@
       "row": {
         "schema": "public",
         "table": "contact_points",
-        "name": "label",
+        "name": "value_keys",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "desk",
         "type": "text",
         "typeSchema": null,
         "notNull": true,
@@ -367,6 +367,22 @@
         "type": "text",
         "typeSchema": null,
         "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "refused_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
         "dimensions": 0,
         "default": null,
         "generated": null,
@@ -575,6 +591,16 @@
         "table": "contact_points",
         "name": "contact_points_confirmation_check",
         "value": "\"confirmation\" in ('confirmed', 'single_source')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contact_points",
+        "name": "contact_points_desk_check",
+        "value": "\"desk\" ~ '^[a-z]+(_[a-z]+)*$'",
         "entityType": "checks"
       }
     },

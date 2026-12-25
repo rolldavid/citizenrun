@@ -6,13 +6,14 @@ CREATE TABLE "contact_points" (
 	"jurisdiction_id" uuid,
 	"office_type_id" text,
 	"office_id" uuid,
-	"official_role" text,
 	"kind" text NOT NULL,
 	"value" text NOT NULL,
-	"label" text NOT NULL,
+	"value_keys" text[] NOT NULL,
+	"desk" text NOT NULL,
 	"source_url" text NOT NULL,
 	"checked_at" date NOT NULL,
 	"confirmation" text NOT NULL,
+	"refused_at" timestamp with time zone,
 	"retired_at" timestamp with time zone,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "contact_points_owner_check" CHECK (case "owner_kind"
@@ -23,6 +24,7 @@ CREATE TABLE "contact_points" (
 	CONSTRAINT "contact_points_kind_check" CHECK ("kind" in (
     'phone', 'postal_address', 'office_mailbox', 'hours', 'social_account', 'meeting_link', 'contact_page')),
 	CONSTRAINT "contact_points_confirmation_check" CHECK ("confirmation" in ('confirmed', 'single_source')),
+	CONSTRAINT "contact_points_desk_check" CHECK ("desk" ~ '^[a-z]+(_[a-z]+)*$'),
 	CONSTRAINT "contact_points_source_url_check" CHECK ("source_url" like 'https://%')
 );
 --> statement-breakpoint

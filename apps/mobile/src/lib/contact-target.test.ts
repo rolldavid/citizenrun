@@ -6,13 +6,11 @@ import type { ContactTarget } from './contact-target';
 
 const PHONE: ContactPointView = {
   ownerKind: 'unit',
-  officialRole: null,
   kind: 'phone',
   value: '(336) 555-2368',
-  label: 'main office',
+  desk: 'main_office',
   sourceUrl: 'https://www.wrentown.example/contact',
   checkedOn: '2026-12-20',
-  confirmation: 'confirmed',
 };
 const MAILBOX: ContactPointView = {
   ...PHONE,

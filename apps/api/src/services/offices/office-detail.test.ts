@@ -860,13 +860,11 @@ describe('buildOfficeDetail', () => {
     const contactPoints: OfficeDetailInput['contactPoints'] = [
       {
         ownerKind: 'unit',
-        officialRole: null,
         kind: 'phone',
         value: '(336) 555-2368',
-        label: 'main office',
+        desk: 'main_office',
         sourceUrl: 'https://city.example.test/contact',
         checkedOn: '2027-01-10',
-        confirmation: 'confirmed',
       },
     ];
     expect(buildOfficeDetail(input({ contactPoints })).contactPoints).toEqual(contactPoints);

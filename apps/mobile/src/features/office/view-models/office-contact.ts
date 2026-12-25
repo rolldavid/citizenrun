@@ -1,7 +1,11 @@
 import { contactTargetOf } from '@/lib/contact-target';
 import {
+  CONTACT_CONFIRMED_DAYS,
   CONTACT_KINDS,
+  contactDeskName,
+  daysUntil,
   formatUsPhone,
+  isMainContactDesk,
   officeHoursLines,
   parseSafeUrl,
   SOURCE_URL_MAX,
@@ -34,7 +38,7 @@ function drawn(
   }
 }
 
-function entryOf(point: ContactPointView): OfficeContactEntry | null {
+function entryOf(point: ContactPointView, now: Date): OfficeContactEntry | null {
   const parts = drawn(point);
   const source = parseSafeUrl(point.sourceUrl, SOURCE_URL_MAX);
   // Nothing is shown that has no source or nothing to read or open.
@@ -44,23 +48,24 @@ function entryOf(point: ContactPointView): OfficeContactEntry | null {
   return {
     key: `${point.ownerKind}:${point.kind}:${point.value}`,
     owner: point.ownerKind,
-    role: point.officialRole,
-    label: point.label,
+    desk: contactDeskName(point.desk),
+    mainLine: isMainContactDesk(point.desk),
     ...parts,
     sourceUrl: source.url,
     sourceHost: source.domain,
     checkedOn: point.checkedOn,
-    confirmed: point.confirmation === 'confirmed',
+    confirmed: daysUntil(point.checkedOn, null, now) >= -CONTACT_CONFIRMED_DAYS,
   };
 }
 
 /**
  * The contact points of the office page by kind, each kind's nearest owner first. Null draws no block:
  * the answer has none to give (a judge, a prosecutor) or came from an older server or its cache. No
- * groups means none is known, which the block says once.
+ * groups means none is known, which the block says once. `now` tells the ones checked long ago.
  */
 export function officeContactOf(
   office: Partial<Pick<OfficeDetail, 'contactPoints'>>,
+  now: Date,
 ): OfficeContact | null {
   const points = office.contactPoints ?? null;
   if (points === null) {
@@ -70,7 +75,7 @@ export function officeContactOf(
     kind,
     entries: points
       .filter((point) => point.kind === kind)
-      .map(entryOf)
+      .map((point) => entryOf(point, now))
       .filter((entry) => entry !== null),
   });
   return { groups: CONTACT_KINDS.map(groupOf).filter((group) => group.entries.length > 0) };
