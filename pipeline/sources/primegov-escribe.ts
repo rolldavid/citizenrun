@@ -26,9 +26,14 @@ import { load } from 'cheerio';
 import type { Cheerio, CheerioAPI } from 'cheerio';
 import { assertNever, looksPersonal } from '@citizenrun/shared';
 import { z } from 'zod';
+import { extractPdfText } from '../crawlers/text-pdf.ts';
 import type { FetchClass } from '../lib/fetch/types.ts';
 import { dataDir } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { parseRollCallsFromText, tallyCountAgrees } from '../records/roll-call-text.ts';
+import type { PrintedRollCall } from '../records/roll-call-text.ts';
+import { LocalSourceItemRowSchema, LocalSourceVoteRowSchema } from '../records/rows.ts';
+import type { LocalSourceItemRow, LocalSourceVoteRow } from '../records/rows.ts';
 import type { StoredEvent } from '../stages/local/state.ts';
 import type { LocalItem, LocalMatterText, LocalVoteRow } from './legistar-model.ts';
 import { LocalSourceError, apiUrl, fetchLocalJson } from './legistar.ts';
@@ -123,6 +128,17 @@ export function primegovDocumentUrl(client: string, templateId: string): string 
     throw new PlatformRequestError('a PrimeGov template id is digits');
   }
   return primegovUrl(client, 'Portal/Meeting', { meetingTemplateId: templateId });
+}
+
+/** The PrimeGov compiled PDF endpoint for a meeting template id (`compileOutputType=1`). */
+export function primegovCompiledPdfUrl(client: string, templateId: string): string {
+  if (!DIGITS.test(templateId)) {
+    throw new PlatformRequestError('a PrimeGov template id is digits');
+  }
+  return primegovUrl(client, 'Public/CompiledDocument', {
+    meetingTemplateId: templateId,
+    compileOutputType: '1',
+  });
 }
 
 /** The eScribe document kinds a reader opens. */
@@ -353,21 +369,34 @@ export function parsePrimegovMeetings(json: unknown, client: string): PlatformMe
     const id = String(row.data.id);
     const documents: PlatformDocument[] = [];
     let cancelled = false;
-    for (const rawDocument of row.data.documentList ?? []) {
-      const document = PrimegovDocumentSchema.safeParse(rawDocument);
-      if (!document.success) continue;
-      const name = clean(document.data.templateName);
+    const parsedDocuments = (row.data.documentList ?? [])
+      .map((rawDocument) => PrimegovDocumentSchema.safeParse(rawDocument))
+      .filter((parsed) => parsed.success)
+      .map((parsed) => parsed.data);
+    const htmlTemplateIds = new Set(
+      parsedDocuments
+        .filter((doc) => doc.compileOutputType === PRIMEGOV_HTML)
+        .map((doc) => String(doc.templateId)),
+    );
+    for (const docData of parsedDocuments) {
+      const name = clean(docData.templateName);
       if (/cancel/i.test(name)) cancelled = true;
-      const templateId = String(document.data.templateId);
-      if (document.data.compileOutputType === PRIMEGOV_HTML) {
+      const templateId = String(docData.templateId);
+      if (docData.compileOutputType === PRIMEGOV_HTML) {
         documents.push({
           kind: documentKind(name),
           name,
           format: 'html',
           url: primegovDocumentUrl(client, templateId),
         });
-      } else if (document.data.compileOutputType === PRIMEGOV_PDF) {
-        const url = httpsOnHost(document.data.link ?? undefined, `https://${host}/`, host);
+      } else if (docData.compileOutputType === PRIMEGOV_PDF) {
+        const rawLink = docData.link?.trim() ?? '';
+        const url =
+          rawLink !== ''
+            ? httpsOnHost(rawLink, `https://${host}/`, host)
+            : htmlTemplateIds.has(templateId)
+              ? null
+              : primegovCompiledPdfUrl(client, templateId);
         if (url !== null) documents.push({ kind: documentKind(name), name, format: 'pdf', url });
       }
     }
@@ -623,7 +652,7 @@ export type DocumentMeeting = {
 };
 
 const MEMBER_TITLES =
-  'Mayor Pro Tem(?:pore)?|Deputy Mayor|Vice Mayor|Mayor|Council President|Council Vice President|President|Vice President|Vice Chair(?:man|woman|person)?|Chair(?:man|woman|person)?|Deputy Reeve|Reeve|Council ?(?:member|woman|man)|Councillor|Councilor|Alder(?:man|woman|person)?|Commissioner|Supervisor|Trustee|Selectman|Selectwoman|Selectperson|Freeholder|Legislator';
+  'Mayor Pro Tem(?:pore)?|Deputy Mayor|Vice Mayor|Mayor|Council President|Council Vice President|President|Vice President|Vice Chair(?:man|woman|person)?|Chair(?:man|woman|person)?|Deputy Reeve|Reeve|Council ?(?:member|woman|man|person)|Councillor|Councilor|Alder(?:man|woman|person)?|Commissioner|Supervisor|Representatives?|Board Member|Director|Trustee|Selectman|Selectwoman|Selectperson|Freeholder|Legislator';
 /** Titles that name a leadership role on the body, not the seat. */
 const LEADERSHIP =
   /^(?:Mayor Pro Tem(?:pore)?|Deputy Mayor|Vice Mayor|Council President|Council Vice President|President|Vice President|Vice Chair(?:man|woman|person)?|Chair(?:man|woman|person)?|Deputy Reeve)$/i;
@@ -775,6 +804,16 @@ function rollCalls(
       voiceVotes += 1;
       continue;
     }
+    const distinctVoters = new Set<string>();
+    for (const row of call.rows) {
+      for (const personName of row.names) {
+        distinctVoters.add(personName.toLowerCase());
+      }
+    }
+    if (distinctVoters.size < 2) {
+      unread += 1;
+      continue;
+    }
     const place = places.get(call.item.itemId) ?? 0;
     places.set(call.item.itemId, place + 1);
     const itemId = platformDigits(
@@ -864,7 +903,37 @@ function tallyTable($: CheerioAPI, table: El): TallyRow[] | null {
     if (names === null) return null;
     rows.push({ label: cells[0] ?? '', count, names });
   }
-  return rows.length >= 2 ? rows : null;
+  if (rows.length >= 2) return rows;
+  if (
+    rows.length === 1 &&
+    (rows[0]?.names.length ?? 0) >= 2 &&
+    /^(?:yes|ayes?|yeas?|in favou?r|for)\b/i.test(rows[0]?.label ?? '')
+  ) {
+    return rows;
+  }
+  return null;
+}
+
+function printedRollToTallyRows(roll: PrintedRollCall): TallyRow[] {
+  const rows: TallyRow[] = [];
+  const specs: readonly (readonly [
+    string,
+    keyof PrintedRollCall & ('yes' | 'no' | 'absent' | 'abstain' | 'recused'),
+  ])[] = [
+    ['Yes', 'yes'],
+    ['No', 'no'],
+    ['Absent', 'absent'],
+    ['Abstain', 'abstain'],
+    ['Recused', 'recused'],
+  ];
+  for (const [label, bucket] of specs) {
+    const names = [...roll[bucket]];
+    const count = roll.stated[bucket] ?? null;
+    if (names.length > 0 || count !== null) {
+      rows.push({ label, count, names });
+    }
+  }
+  return rows;
 }
 
 function primegovItem($: CheerioAPI, client: string, node: El): PlatformAgendaItem | null {
@@ -972,21 +1041,61 @@ export function parsePrimegovDocument(
   let current: PlatformAgendaItem | null = null;
   let seenStructure = false;
   let sentence: string | null = null;
+  let currentHasTally = false;
+  let currentLines: string[] = [];
+
+  const flushTextRollCalls = (): void => {
+    if (current === null || currentHasTally || currentLines.length === 0) return;
+    const textBody = currentLines.join('\n');
+    const extracted = parseRollCallsFromText(textBody);
+    for (const rc of extracted) {
+      if (tallyCountAgrees(rc) === false) {
+        unplaced += 1;
+        continue;
+      }
+      const contextBefore = textBody.slice(Math.max(0, rc.pos - 300), rc.pos);
+      const motionLine =
+        contextBefore
+          .split('\n')
+          .reverse()
+          .find((line) =>
+            /\bmotion|moved|carried|passed|failed|adopted|approved|defeated\b/i.test(line),
+          ) ??
+        sentence ??
+        '';
+      calls.push({
+        item: current,
+        motion: {
+          actionName: movedAction(motionLine) ?? keptText(motionLine),
+          ...outcome(motionLine),
+        },
+        rows: printedRollToTallyRows(rc),
+      });
+    }
+  };
+
   for (const block of blocks) {
     switch (block.kind) {
       case 'item':
+        flushTextRollCalls();
         seenStructure = true;
         current = block.item;
+        currentHasTally = false;
+        currentLines = [];
         agendaItems.push(block.item);
         sentence = null;
         break;
       case 'section':
+        flushTextRollCalls();
         seenStructure = true;
         current = null;
+        currentHasTally = false;
+        currentLines = [];
         sentence = null;
         break;
       case 'text':
         if (!seenStructure) header.push(block.text);
+        if (current !== null) currentLines.push(block.text);
         if (/\bmotion\b/i.test(block.text)) sentence = block.text;
         break;
       case 'tally': {
@@ -994,6 +1103,7 @@ export function parsePrimegovDocument(
           unplaced += 1;
           break;
         }
+        currentHasTally = true;
         const said = sentence ?? '';
         calls.push({
           item: current,
@@ -1007,6 +1117,7 @@ export function parsePrimegovDocument(
         assertNever(block);
     }
   }
+  flushTextRollCalls();
   const title = keptText($('#MeetingContents title').first().text());
   const read = rollCalls(meeting, calls);
   return {
@@ -1021,6 +1132,123 @@ export function parsePrimegovDocument(
     votes: read.votes,
     texts: [],
     unread: read.unread + unplaced,
+    voiceVotes: read.voiceVotes,
+  };
+}
+
+const MINUTES_ITEM_HEADING_RE =
+  /^\s*(?:(?:Item|Agenda Item|Consent Item|Docket|File|Council File)\s+(?:No\.?\s*)?([A-Z0-9][A-Z0-9.-]{0,16})|([IVX]{1,5}\.[A-Z0-9]+|[A-Z]\.\d+(?:\.[a-z0-9]+)?|\d{1,3}\.[A-Z0-9]+|\d{1,3}\.))\s+(.{4,300})$/i;
+const MATTER_FILE_TOKEN_RE = /\b([A-Z]{1,4}-?\d{2,4}-\d{2,6}|\d{2,4}-\d{3,6})\b/;
+
+/**
+ * Parses compiled plain-text or PDF minutes (for PrimeGov portals such as Oklahoma City or
+ * Los Angeles whose minutes/journal are published as compiled PDFs rather than structured HTML
+ * tables), extracting roster lines, agenda items, and every individual member vote.
+ */
+export function parsePrimegovMinutesText(
+  text: string,
+  meeting: DocumentMeeting,
+  sourceUrl: string,
+): PlatformDocumentRead {
+  const normalized = text.replace(/\r\n?/g, '\n').replace(/\f/g, '\n');
+  const lines = normalized.split('\n');
+  const headerLines: string[] = [];
+  const headings: { pos: number; item: PlatformAgendaItem }[] = [];
+  let offset = 0;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const rawLine = lines[i] ?? '';
+    const trimmed = clean(rawLine);
+    if (i < 60 && trimmed !== '') {
+      headerLines.push(trimmed);
+    }
+    const headingMatch = MINUTES_ITEM_HEADING_RE.exec(rawLine);
+    if (headingMatch !== null) {
+      const number = keptText(headingMatch[1] ?? headingMatch[2] ?? null);
+      const rawTitle = headingMatch[3] ?? '';
+      const matterFile = MATTER_FILE_TOKEN_RE.exec(rawTitle)?.[1] ?? null;
+      const title = keptText(rawTitle);
+      if (number !== null || title !== null) {
+        const itemId = platformDigits(
+          'primegov',
+          `${meeting.client}:${meeting.id}:pdf-item:${String(headings.length + 1)}`,
+        );
+        headings.push({
+          pos: offset,
+          item: { itemId, number, matterFile, title },
+        });
+      }
+    }
+    offset += rawLine.length + 1;
+  }
+
+  const extracted = parseRollCallsFromText(normalized);
+  const calls: { item: PlatformAgendaItem; motion: Motion; rows: readonly TallyRow[] }[] = [];
+  let unread = 0;
+  const fallbackItems: PlatformAgendaItem[] = [];
+
+  for (let idx = 0; idx < extracted.length; idx += 1) {
+    const rc = extracted[idx];
+    if (rc === undefined) continue;
+    if (tallyCountAgrees(rc) === false) {
+      unread += 1;
+      continue;
+    }
+    let item: PlatformAgendaItem | null = null;
+    for (let h = headings.length - 1; h >= 0; h -= 1) {
+      const candidate = headings[h];
+      if (candidate !== undefined && candidate.pos <= rc.pos) {
+        item = candidate.item;
+        break;
+      }
+    }
+    const before = normalized.slice(Math.max(0, rc.pos - 350), rc.pos);
+    const contextLines = before
+      .split('\n')
+      .map((l) => clean(l))
+      .filter((l) => l !== '');
+    const motionLine =
+      [...contextLines]
+        .reverse()
+        .find((l) =>
+          /\b(?:motion|moved|carried|passed|failed|adopted|approved|defeated)\b/i.test(l),
+        ) ??
+      contextLines.at(-1) ??
+      '';
+    if (item === null) {
+      const fallbackItem: PlatformAgendaItem = {
+        itemId: platformDigits('primegov', `${meeting.client}:${meeting.id}:rc:${String(idx + 1)}`),
+        number: String(idx + 1),
+        matterFile: MATTER_FILE_TOKEN_RE.exec(before)?.[1] ?? null,
+        title: keptText(contextLines.at(-2) ?? contextLines.at(-1) ?? null),
+      };
+      fallbackItems.push(fallbackItem);
+      item = fallbackItem;
+    }
+    calls.push({
+      item,
+      motion: {
+        actionName: movedAction(motionLine) ?? keptText(motionLine),
+        ...outcome(motionLine),
+      },
+      rows: printedRollToTallyRows(rc),
+    });
+  }
+
+  const read = rollCalls(meeting, calls);
+  const agendaItems = headings.length > 0 ? headings.map((h) => h.item) : fallbackItems;
+  return {
+    platform: 'primegov',
+    sourceUrl,
+    date: writtenDate(headerLines.join(' ')),
+    title: keptText(headerLines[0] ?? null),
+    published: clean(normalized) !== '',
+    roster: dedupeRoster(headerLines.map((line) => rosterLine(line, sourceUrl))),
+    agendaItems,
+    items: read.items,
+    votes: read.votes,
+    texts: [],
+    unread: read.unread + unread,
     voiceVotes: read.voiceVotes,
   };
 }
@@ -1121,6 +1349,32 @@ export function parseEscribeMeeting(
         continue;
       }
       if (rows.length === 0) {
+        const proseText = [
+          clean(motion.find('.MotionText').first().text()),
+          clean(motion.find('.PostMotionText').first().text()),
+          result,
+        ]
+          .filter((part) => part !== '')
+          .join('\n');
+        const proseRolls = parseRollCallsFromText(proseText);
+        if (proseRolls.length > 0) {
+          for (const rc of proseRolls) {
+            if (tallyCountAgrees(rc) === false) {
+              unread += 1;
+              continue;
+            }
+            hasVote = true;
+            calls.push({
+              item,
+              motion: {
+                actionName: keptText(motion.find('.MotionText').first().text()),
+                ...outcome(result !== '' ? result : proseText),
+              },
+              rows: printedRollToTallyRows(rc),
+            });
+          }
+          continue;
+        }
         if (result !== '')
           calls.push({ item, motion: { actionName: null, ...outcome(result) }, rows: [] });
         continue;
@@ -1134,6 +1388,31 @@ export function parseEscribeMeeting(
         },
         rows,
       });
+    }
+    if (!hasVote) {
+      const minutesProse = own('.AgendaItemMinutes')
+        .toArray()
+        .map((el) => $(el).text())
+        .join('\n');
+      if (clean(minutesProse) !== '') {
+        for (const rc of parseRollCallsFromText(minutesProse)) {
+          if (tallyCountAgrees(rc) === false) {
+            unread += 1;
+            continue;
+          }
+          hasVote = true;
+          const before = minutesProse.slice(Math.max(0, rc.pos - 250), rc.pos);
+          const motionLine = clean(before.split('\n').at(-1) ?? '');
+          calls.push({
+            item,
+            motion: {
+              actionName: movedAction(motionLine) ?? keptText(motionLine),
+              ...outcome(before),
+            },
+            rows: printedRollToTallyRows(rc),
+          });
+        }
+      }
     }
     if (hasVote) {
       texts.push({ matterId: item.itemId, version: null, text: description, sourceUrl });
@@ -1212,24 +1491,407 @@ function documentMeeting(meeting: PlatformMeeting): DocumentMeeting {
 }
 
 /**
- * A PrimeGov meeting's document: its HTML minutes when listed, else its HTML agenda (members and
- * items, no votes); null when it lists neither as HTML.
+ * A PrimeGov meeting's document: its HTML minutes when listed, else its compiled PDF minutes
+ * when `includePdf` is true, else its HTML agenda (members and items, no votes); null when none
+ * is available.
  */
 export async function readPrimegovMeeting(
   ctx: RunContext,
   meeting: PlatformMeeting,
   state: string,
+  opts: { readonly includePdf?: boolean } = {},
 ): Promise<PlatformDocumentRead | null> {
   if (meeting.platform !== 'primegov') {
     throw new PlatformRequestError('not a PrimeGov meeting');
   }
   const html = meeting.documents.filter((document) => document.format === 'html');
-  const chosen =
-    html.find((document) => document.kind === 'minutes') ??
-    html.find((document) => document.kind === 'agenda');
-  if (chosen === undefined) return null;
-  const page = await fetchPlatformHtml(ctx, chosen.url, 'primegov', state);
-  return parsePrimegovDocument(page, documentMeeting(meeting), chosen.url);
+  const htmlMinutes = html.find((document) => document.kind === 'minutes');
+  if (htmlMinutes !== undefined) {
+    const page = await fetchPlatformHtml(ctx, htmlMinutes.url, 'primegov', state);
+    return parsePrimegovDocument(page, documentMeeting(meeting), htmlMinutes.url);
+  }
+  if (opts.includePdf === true) {
+    const pdfMinutes = meeting.documents.find(
+      (document) => document.format === 'pdf' && document.kind === 'minutes',
+    );
+    if (pdfMinutes !== undefined) {
+      const host = new URL(pdfMinutes.url).hostname;
+      const fetched = await ctx.fetcher.fetch({
+        url: pdfMinutes.url,
+        class: PLATFORM_FETCH_CLASS.primegov,
+        maxBytes: PLATFORM_PAGE_MAX_BYTES,
+        state,
+        headers: { Accept: 'application/pdf' },
+      });
+      if (fetched.kind !== 'ok') {
+        throw new LocalSourceError(
+          host,
+          fetched.kind === 'error' || fetched.kind === 'challenge' ? fetched.status : null,
+          fetched.kind === 'not_modified'
+            ? 'not_modified'
+            : fetched.kind === 'challenge'
+              ? 'challenge'
+              : fetched.reason,
+        );
+      }
+      const bytes = await ctx.bucket.getBytes(fetched.cacheKey);
+      if (bytes === null) {
+        throw new LocalSourceError(host, fetched.status, 'not_cached');
+      }
+      const pdf = await extractPdfText(bytes, pdfMinutes.url);
+      return parsePrimegovMinutesText(pdf.text, documentMeeting(meeting), pdfMinutes.url);
+    }
+  }
+  const htmlAgenda = html.find((document) => document.kind === 'agenda');
+  if (htmlAgenda === undefined) return null;
+  const page = await fetchPlatformHtml(ctx, htmlAgenda.url, 'primegov', state);
+  return parsePrimegovDocument(page, documentMeeting(meeting), htmlAgenda.url);
+}
+
+const EscribeCalendarEntrySchema = z.object({
+  ID: z.string().regex(GUID),
+  MeetingName: z.string().nullish(),
+  MeetingType: z.string().nullish(),
+  StartDate: z.string().nullish(),
+  HasAgenda: z.boolean().nullish(),
+  HasMinutes: z.boolean().nullish(),
+  MeetingCancelled: z.boolean().nullish(),
+});
+
+/**
+ * Parses the JSON response from eScribe's `MeetingsCalendarView.aspx/GetCalendarMeetings` endpoint.
+ * Always links HTML `PostMinutes` / `Agenda` pages (never PDF downloads, which trigger bot checks).
+ */
+export function parseEscribeCalendarMeetings(json: unknown, client: string): PlatformMeeting[] {
+  const host = escribeHost(client);
+  const rawList = Array.isArray(json)
+    ? json
+    : typeof json === 'object' &&
+        json !== null &&
+        Array.isArray((json as Record<string, unknown>)['d'])
+      ? ((json as Record<string, unknown>)['d'] as unknown[])
+      : null;
+  if (rawList === null) {
+    throw new LocalSourceError(host, 200, 'invalid_shape');
+  }
+  const out: PlatformMeeting[] = [];
+  const seen = new Set<string>();
+  for (const raw of rawList) {
+    const parsed = EscribeCalendarEntrySchema.safeParse(raw);
+    if (!parsed.success) continue;
+    const id = parsed.data.ID.toLowerCase();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const startRaw = clean(parsed.data.StartDate);
+    const isoDate =
+      /^(\d{4}-\d{2}-\d{2})/.exec(startRaw)?.[1] ??
+      (() => {
+        const slash = /^(\d{4})\/(\d{2})\/(\d{2})/.exec(startRaw);
+        return slash === null ? null : `${slash[1] ?? ''}-${slash[2] ?? ''}-${slash[3] ?? ''}`;
+      })() ??
+      writtenDate(startRaw);
+    if (isoDate === null || !validDate(isoDate)) continue;
+    const title = keptText(parsed.data.MeetingName ?? parsed.data.MeetingType);
+    const bodyName = keptText(parsed.data.MeetingType) ?? bodyOfTitle(title);
+    const documents: PlatformDocument[] = [];
+    if (parsed.data.HasAgenda !== false) {
+      documents.push({
+        kind: 'agenda',
+        name: 'Agenda',
+        format: 'html',
+        url: escribeMeetingUrl(client, id, 'agenda'),
+      });
+    }
+    if (parsed.data.HasMinutes !== false) {
+      documents.push({
+        kind: 'minutes',
+        name: 'PostMinutes',
+        format: 'html',
+        url: escribeMeetingUrl(client, id, 'minutes'),
+      });
+    }
+    out.push({
+      platform: 'escribe',
+      client,
+      id,
+      eventId: platformDigits('escribe', id),
+      date: isoDate,
+      time: writtenTime(startRaw),
+      title,
+      bodyName,
+      bodyId: bodyName === null ? null : platformDigits('escribe', `body:${bodyName}`),
+      cancelled: parsed.data.MeetingCancelled === true || /cancel/i.test(title ?? ''),
+      documents,
+      url: escribeMeetingPage(client, id),
+    });
+  }
+  return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+/**
+ * Fetches eScribe meetings for a date range via POST `/MeetingsCalendarView.aspx/GetCalendarMeetings`.
+ */
+export async function escribeCalendarMeetings(
+  ctx: RunContext,
+  client: string,
+  range: { readonly startDate: string; readonly endDate: string },
+  state: string,
+): Promise<PlatformMeeting[]> {
+  if (!validDate(range.startDate) || !validDate(range.endDate)) {
+    throw new PlatformRequestError('eScribe calendar dates must be YYYY-MM-DD');
+  }
+  const host = escribeHost(client);
+  const url = `https://${host}/MeetingsCalendarView.aspx/GetCalendarMeetings`;
+  const payload = Buffer.from(
+    JSON.stringify({ calendarStartDate: range.startDate, calendarEndDate: range.endDate }),
+    'utf8',
+  );
+  const fetched = await ctx.fetcher.fetch({
+    url,
+    class: PLATFORM_FETCH_CLASS.escribe,
+    method: 'POST',
+    body: payload,
+    state,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      Accept: 'application/json',
+    },
+  });
+  if (fetched.kind !== 'ok') {
+    throw new LocalSourceError(
+      host,
+      fetched.kind === 'error' || fetched.kind === 'challenge' ? fetched.status : null,
+      fetched.kind === 'not_modified'
+        ? 'not_modified'
+        : fetched.kind === 'challenge'
+          ? 'challenge'
+          : fetched.reason,
+    );
+  }
+  const bytes = await ctx.bucket.getBytes(fetched.cacheKey);
+  if (bytes === null) {
+    throw new LocalSourceError(host, fetched.status, 'not_cached');
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(Buffer.from(bytes).toString('utf8'));
+  } catch {
+    throw new LocalSourceError(host, fetched.status, 'invalid_json');
+  }
+  return parseEscribeCalendarMeetings(parsed, client);
+}
+
+/** Snapshot of member votes and roll-call items produced by PrimeGov or eScribe. */
+export type PlatformVotesSnapshot = {
+  readonly items: readonly LocalItem[];
+  readonly votes: readonly LocalVoteRow[];
+  readonly texts: readonly LocalMatterText[];
+  readonly sourceItems: readonly LocalSourceItemRow[];
+  readonly sourceVotes: readonly LocalSourceVoteRow[];
+  readonly contentSha256: string;
+  readonly cursor: {
+    readonly newestMeetingDate: string | null;
+    readonly seenMeetingIds: readonly string[];
+  };
+};
+
+export type PlatformVotesReadResult =
+  | { readonly kind: 'ok'; readonly snapshot: PlatformVotesSnapshot; readonly meetingsRead: number }
+  | { readonly kind: 'unchanged'; readonly snapshot: PlatformVotesSnapshot }
+  | {
+      readonly kind: 'failed' | 'refused';
+      readonly reason: string;
+      readonly snapshot: PlatformVotesSnapshot;
+    };
+
+export type PlatformVotesTarget = {
+  readonly platform: MeetingPlatform;
+  readonly client: string;
+  readonly state: string;
+  readonly clientSlug: string;
+  readonly year?: number;
+  readonly dateRange?: { readonly startDate: string; readonly endDate: string };
+  readonly bodyPattern?: RegExp;
+  readonly includePdf?: boolean;
+};
+
+const EMPTY_PLATFORM_VOTES: PlatformVotesSnapshot = Object.freeze({
+  items: [],
+  votes: [],
+  texts: [],
+  sourceItems: [],
+  sourceVotes: [],
+  contentSha256: createHash('sha256').update('').digest('hex'),
+  cursor: { newestMeetingDate: null, seenMeetingIds: [] },
+});
+
+function toCanonicalSourceRows(
+  clientSlug: string,
+  items: readonly LocalItem[],
+  votes: readonly LocalVoteRow[],
+  fetchedAt: string,
+): { sourceItems: LocalSourceItemRow[]; sourceVotes: LocalSourceVoteRow[] } {
+  const sourceItems = items.map((item) =>
+    LocalSourceItemRowSchema.parse({
+      client: clientSlug,
+      source: 'socrata',
+      item_id: item.itemId,
+      event_id: item.eventId,
+      event_date: item.eventDate,
+      body_id: item.bodyId,
+      action_name: item.actionName,
+      passed: item.passed,
+      result_text: item.resultText,
+      matter_id: item.matterId,
+      matter_file: item.matterFile,
+      matter_title: item.matterTitle,
+      matter_version: item.matterVersion,
+      agenda_number: item.agendaNumber,
+      event_url: item.eventUrl,
+      last_modified: item.lastModified,
+      fetched_at: fetchedAt,
+    }),
+  );
+  const sourceVotes = votes.map((vote) =>
+    LocalSourceVoteRowSchema.parse({
+      client: clientSlug,
+      item_id: vote.itemId,
+      person_id: vote.personId,
+      person_name: vote.personName,
+      value: vote.value,
+    }),
+  );
+  return { sourceItems, sourceVotes };
+}
+
+/**
+ * Reads governing-body roll calls and individual member votes from a PrimeGov or eScribe portal
+ * with change detection (`contentSha256` and meeting-id cursor) and last-good preservation on error.
+ */
+export async function readPlatformVotes(
+  ctx: RunContext,
+  target: PlatformVotesTarget,
+  previous: PlatformVotesSnapshot = EMPTY_PLATFORM_VOTES,
+): Promise<PlatformVotesReadResult> {
+  let meetings: PlatformMeeting[];
+  try {
+    if (target.platform === 'primegov') {
+      const year = target.year ?? Number(ctx.today.slice(0, 4));
+      meetings = await primegovMeetings(ctx, target.client, { year });
+    } else if (target.dateRange !== undefined) {
+      meetings = await escribeCalendarMeetings(ctx, target.client, target.dateRange, target.state);
+    } else {
+      meetings = await escribeMeetingList(ctx, target.client, target.state);
+    }
+  } catch (error) {
+    if (error instanceof LocalSourceError) {
+      const refused =
+        error.status === 403 ||
+        error.reason === 'challenge' ||
+        error.reason === 'blocked_host' ||
+        error.reason === 'local_only';
+      return { kind: refused ? 'refused' : 'failed', reason: error.reason, snapshot: previous };
+    }
+    throw error;
+  }
+
+  const governing = meetings.filter((m) => {
+    if (m.cancelled) return false;
+    if (!isGoverningMeetingBody(m.bodyName)) return false;
+    if (
+      target.bodyPattern !== undefined &&
+      (m.bodyName === null || !target.bodyPattern.test(m.bodyName))
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  const knownIds = new Set(previous.cursor.seenMeetingIds);
+  const freshMeetings = governing.filter((m) => !knownIds.has(m.id));
+  if (freshMeetings.length === 0 && previous.items.length > 0) {
+    return { kind: 'unchanged', snapshot: previous };
+  }
+
+  const newItems: LocalItem[] = [];
+  const newVotes: LocalVoteRow[] = [];
+  const newTexts: LocalMatterText[] = [];
+  const seenIds = new Set(knownIds);
+  let meetingsRead = 0;
+
+  for (const meeting of freshMeetings) {
+    try {
+      const doc =
+        target.platform === 'primegov'
+          ? await readPrimegovMeeting(ctx, meeting, target.state, {
+              includePdf: target.includePdf ?? true,
+            })
+          : await readEscribeMeeting(ctx, meeting, 'minutes', target.state);
+      if (doc !== null && doc.published) {
+        newItems.push(...doc.items);
+        newVotes.push(...doc.votes);
+        newTexts.push(...doc.texts);
+        seenIds.add(meeting.id);
+        meetingsRead += 1;
+      }
+    } catch (error) {
+      if (error instanceof LocalSourceError) {
+        const refused =
+          error.status === 403 || error.reason === 'challenge' || error.reason === 'blocked_host';
+        return { kind: refused ? 'refused' : 'failed', reason: error.reason, snapshot: previous };
+      }
+      throw error;
+    }
+  }
+
+  const mergedItemsMap = new Map<string, LocalItem>();
+  for (const item of [...previous.items, ...newItems]) {
+    mergedItemsMap.set(item.itemId, item);
+  }
+  const items = [...mergedItemsMap.values()];
+  const freshItemIds = new Set(newItems.map((i) => i.itemId));
+  const votes = [...previous.votes.filter((v) => !freshItemIds.has(v.itemId)), ...newVotes];
+  const mergedTextsMap = new Map<string, LocalMatterText>();
+  for (const text of [...previous.texts, ...newTexts]) {
+    mergedTextsMap.set(`${text.matterId}|${text.version ?? ''}`, text);
+  }
+  const texts = [...mergedTextsMap.values()];
+
+  const contentSha256 = createHash('sha256').update(JSON.stringify({ items, votes })).digest('hex');
+
+  if (contentSha256 === previous.contentSha256 && previous.items.length > 0) {
+    return { kind: 'unchanged', snapshot: previous };
+  }
+
+  const newestMeetingDate =
+    governing
+      .map((m) => m.date)
+      .sort()
+      .at(-1) ?? previous.cursor.newestMeetingDate;
+  const fetchedAt = ctx.now.toISOString();
+  const { sourceItems, sourceVotes } = toCanonicalSourceRows(
+    target.clientSlug,
+    items,
+    votes,
+    fetchedAt,
+  );
+
+  return {
+    kind: 'ok',
+    meetingsRead,
+    snapshot: {
+      items,
+      votes,
+      texts,
+      sourceItems,
+      sourceVotes,
+      contentSha256,
+      cursor: {
+        newestMeetingDate,
+        seenMeetingIds: [...seenIds].sort(),
+      },
+    },
+  };
 }
 
 /** An eScribe meeting's agenda or minutes page, read and parsed. */
