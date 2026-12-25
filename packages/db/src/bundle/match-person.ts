@@ -9,6 +9,7 @@ import {
 import type { MatchCandidate, NicknamePairs, Suffix } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { personTakenDown } from '../sql/civic.ts';
 import type { StagedFiling } from './match-staged.ts';
 
 // L-filing-match-pool and the candidates of L-filing-match-decision: who in the filing office's
@@ -121,6 +122,7 @@ export async function poolCandidates(
 ): Promise<readonly MatchCandidate[]> {
   const { officeId, name, pairs } = input;
   const poolRows = await db.execute<Omit<PoolRow, 'same_jurisdiction'>>(
+    // Someone a takedown keeps out is still known here, so that a filing of theirs makes nobody new.
     sql`-- L-filing-match-pool
         with j as (select jurisdiction_id from offices where id = ${officeId}::uuid),
         pool as (
@@ -142,7 +144,8 @@ export async function poolCandidates(
                p.first_name, p.middle_name, p.last_name, p.suffix, p.party
         from pool
         join people p on p.id = pool.person_id
-        where p.retired_at is null and p.merged_into is null
+        where p.merged_into is null
+          and (p.retired_at is null or ${personTakenDown(sql`p.id`)})
         group by p.id
         order by p.id
         -- index: offices_jurisdiction, elections_contest_key, candidacies_election, officeholders_office`,

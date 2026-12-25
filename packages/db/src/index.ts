@@ -125,6 +125,7 @@ export {
   officeListSetPage,
   officeSummaryRows,
   officesWithLiveRecords,
+  personTakenDown,
   PLACE_SET_MAX,
   placeOfficeCounts,
   SET_PATH_MAX,

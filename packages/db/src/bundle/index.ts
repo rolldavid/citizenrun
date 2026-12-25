@@ -37,6 +37,8 @@ export {
   rebuildDisplayBands,
 } from './geometry.ts';
 export { ID_CHUNK, chunk } from './chunk.ts';
+export { takeDown } from './takedown.ts';
+export type { Takedowns } from './takedown.ts';
 export {
   FUTURE_DEADLINES_MIN,
   FUTURE_DEADLINES_PERCENT,

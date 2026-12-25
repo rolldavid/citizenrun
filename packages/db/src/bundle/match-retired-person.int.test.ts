@@ -211,6 +211,29 @@ describe('a filing whose person is retired', () => {
   const suppress = (targetKey: string) =>
     insertSuppression(db, { targetTable: 'people', targetKey, field: '*' });
 
+  it('takes down one a filing made, and brings them back once the takedown is lifted', async () => {
+    await matched(NOW);
+    const suppression = await suppress(`filing:${row.filing_key}`);
+    expect((await matched()).counts).toMatchObject({ known: 1, created: 0, queued: 0 });
+    // Their candidacy stays theirs, so that no later filing makes them a second page.
+    expect(await state()).toEqual({ live: false, runner: personId, waits: null });
+    const first = row;
+    row = { ...first, source_key: `${first.source_key}2`, filing_key: `${first.filing_key}2` };
+    expect((await matched(REVERTED_AGAIN)).counts).toMatchObject({
+      created: 0,
+      queued: 0,
+      skipped: 1,
+    });
+    expect(
+      await count(sql`select count(*)::int as n from people where name = ${row.raw.name}`),
+    ).toBe(1);
+
+    await db.execute(sql`delete from suppressions where id = ${suppression.id}::uuid`);
+    row = first;
+    expect((await matched(new Date('2027-01-20T18:00:00Z'))).counts).toMatchObject({ known: 1 });
+    expect(await state()).toEqual({ live: true, runner: personId, waits: null });
+  });
+
   it('keeps out a live person under a takedown whom a merge leads to', async () => {
     const { bundleId } = await matched(NOW);
     const survivor = await merge();

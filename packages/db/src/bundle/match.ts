@@ -21,6 +21,7 @@ import {
   insertAliases,
   insertFilingPerson,
   personAfterMoves,
+  reviveNamed,
   wholeRowSuppressed,
 } from './match-candidacy.ts';
 import type { NamedPerson } from './match-candidacy.ts';
@@ -35,6 +36,7 @@ import { readStagedFilings } from './match-staged.ts';
 import type { StagedFiling } from './match-staged.ts';
 import { candidacyStatusFromFilings } from './match-status.ts';
 import { closeFromResults } from './results-close.ts';
+import { applyTakedowns } from './takedown.ts';
 
 // PIPE-filing-match with J-filings.match's specifics (D-493): the bundle's filings become
 // candidacies, filings, unmatched rows and aliases, one transaction per state, every write recorded
@@ -734,6 +736,9 @@ async function matchState(
     knownKeys.add(k.filing_key);
     work.touched.add(k.candidacy_id);
   }
+  for (const ids of chunk([...work.touched].sort(), ID_CHUNK)) {
+    await reviveNamed(tx, ids, record);
+  }
   work.counts.known += knownFilings.length;
   const unmatched = await knownUnmatched(tx, ctx, state);
   const seen = new Set<string>();
@@ -851,6 +856,7 @@ export async function matchFilings(
   const holds: string[] = [];
   const failedGates: string[] = [];
   let notified = 0;
+  await db.transaction((tx) => applyTakedowns(tx, { now: opts.now }));
   const baselines = await stateBaselines(db, ctx, states);
   for (const state of states) {
     try {

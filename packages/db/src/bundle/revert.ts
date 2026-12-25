@@ -20,7 +20,8 @@ import type { LoaderTable, RevertTable } from './columns.ts';
 import { BundleUndoLostError } from './errors.ts';
 import { seatsOverridden } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
-import { columnSuppressed, rowSuppressed } from './suppressions.ts';
+import { columnSuppressed } from './suppressions.ts';
+import { applyTakedowns } from './takedown.ts';
 import { officesKept, peopleKept } from './upsert.ts';
 
 // revertBundle of PIPE-loader-hold-revert and J-bundle.revert: one transaction that
@@ -270,13 +271,13 @@ function runsOf(changes: readonly Change[]): Run[] {
 }
 
 /**
- * After the walk, among the rows the bundles' changes name: writes null to every suppressed column,
- * retires every '*'-suppressed person and deletes every '*'-suppressed officeholder, so a revert
- * never brings back a removed photo, address or row (PIPE-loader-suppressions).
+ * After the walk: writes null to every suppressed column of the rows the bundles' changes name, and
+ * takes down every row a '*' suppression names, so a revert never brings back a removed photo,
+ * address or row (PIPE-loader-suppressions).
  */
-async function keepSuppressedDown(tx: Tx, bundles: SQL, at: SQL): Promise<void> {
+async function keepSuppressedDown(tx: Tx, bundles: SQL, now: Date): Promise<void> {
   // index: bundle_changes_bundle
-  const restored = (table: 'people' | 'offices' | 'officeholders'): SQL =>
+  const restored = (table: 'people' | 'offices'): SQL =>
     sql`select (c.row_key ->> 'id')::uuid from bundle_changes c
         where c.bundle_id = any(${bundles}) and c.table_name = ${table}`;
   for (const table of ['people', 'offices'] as const) {
@@ -301,18 +302,7 @@ async function keepSuppressedDown(tx: Tx, bundles: SQL, at: SQL): Promise<void> 
       );
     }
   }
-  // index: people_pkey; suppressions_target_key
-  await tx.execute(
-    sql`update people t set retired_at = ${at}
-        where t.id in (${restored('people')}) and t.retired_at is null
-          and ${rowSuppressed('people', sql`t.source_key`)}`,
-  );
-  // index: officeholders_pkey; suppressions_target_key
-  await tx.execute(
-    sql`delete from officeholders t
-        where t.id in (${restored('officeholders')})
-          and ${rowSuppressed('officeholders', sql`t.source_key`)}`,
-  );
+  await applyTakedowns(tx, { now });
 }
 
 async function readIds(tx: Tx, table: 'revert_elections' | 'revert_offices'): Promise<string[]> {
@@ -388,7 +378,7 @@ export async function revertTogether(
       }
       below = page.at(-1)?.id ?? null;
     }
-    await keepSuppressedDown(tx, bundles, at);
+    await keepSuppressedDown(tx, bundles, now);
     for (const piece of chunk(await readIds(tx, 'revert_elections'), ID_CHUNK)) {
       await recomputeHeadlineDeadlines(tx, piece);
     }
