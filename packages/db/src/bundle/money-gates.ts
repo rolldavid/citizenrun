@@ -763,19 +763,25 @@ export async function moneyGate13(c: MoneyGateContext): Promise<MoneyGateResult>
     await comparisonSets(tx, c);
     const failing = await campaignComparisonFailures(tx, c);
     const { keys, ids } = personArrays(c.persons);
+    await makeSet(
+      tx,
+      'gate_links',
+      sql`select distinct l.data ->> 'fec_committee_id' as committee, (l.data ->> 'cycle')::int as cycle,
+                 l.data ->> 'person_key' as person_key
+          from ${rows(c, 'finance_filer_links')} l
+          where l.data ->> 'filer_kind' = 'fec_committee' and l.data ->> 'fec_designation' in ('P', 'A')`,
+    );
     // The members of Congress in office a committee's money of a cycle reaches, each chamber once.
     // index: officeholders_office (the join), offices pkey
     await makeSet(
       tx,
       'gate_members',
-      sql`select distinct l.data ->> 'fec_committee_id' as committee, (l.data ->> 'cycle')::int as cycle,
-                 oh.person_id, o.office_type_id
-          from ${rows(c, 'finance_filer_links')} l
-          join unnest(${keys}::text[], ${ids}::uuid[]) as pm(key, id) on pm.key = l.data ->> 'person_key'
+      sql`select distinct l.committee, l.cycle, oh.person_id, o.office_type_id
+          from gate_links l
+          join unnest(${keys}::text[], ${ids}::uuid[]) as pm(key, id) on pm.key = l.person_key
           join officeholders oh on oh.person_id = pm.id and oh.until is null
           join offices o on o.id = oh.office_id and o.retired_at is null
-            and o.office_type_id in ('us-house', 'us-senate')
-          where l.data ->> 'filer_kind' = 'fec_committee' and l.data ->> 'fec_designation' in ('P', 'A')`,
+            and o.office_type_id in ('us-house', 'us-senate')`,
     );
     const reach = sql`
       select 'money_comparisons' as file, c.line
@@ -1436,17 +1442,21 @@ const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateR
 
 /**
  * Runs every gate of MONEY_GATE_ORDER, all of them, in order, each statement of a gate for at most
- * `limitMs`; a gate that reaches it throws a MoneyGateTimeoutError.
+ * `limitMs`; a gate that reaches it throws a MoneyGateTimeoutError. `onResult` gets each result as its
+ * gate ends, so the ones before such a gate are not lost.
  */
 export async function runMoneyGates(
   c: MoneyGateContext,
   limitMs: number = MONEY_GATE_LIMIT_MS,
+  onResult: (result: MoneyGateResult) => void = () => undefined,
 ): Promise<MoneyGateResult[]> {
   const results: MoneyGateResult[] = [];
   for (const name of MONEY_GATE_ORDER) {
     const gate = GATES[name];
     if (gate !== undefined) {
-      results.push(await withGateLimit(c.db, name, limitMs, (tx) => gate({ ...c, db: tx })));
+      const result = await withGateLimit(c.db, name, limitMs, (tx) => gate({ ...c, db: tx }));
+      results.push(result);
+      onResult(result);
     }
   }
   return results;

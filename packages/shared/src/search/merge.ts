@@ -12,7 +12,8 @@ export type SearchHit = {
 /**
  * The ordered, de-duplicated hits of one search; a null best power score never puts power first. The
  * offices of `exactOffices`, whose whole title is the query, come before every other hit and keep
- * the order the branches give them.
+ * the order the branches give them. Those of `guessedOffices`, found by a corrected word or by some
+ * of the words, come after the offices of the powers.
  */
 export function mergeSearch(input: {
   type: SearchType;
@@ -21,6 +22,7 @@ export function mergeSearch(input: {
   powerOffices: readonly string[];
   nameOffices: readonly string[];
   exactOffices?: ReadonlySet<string>;
+  guessedOffices?: ReadonlySet<string>;
   people: readonly string[];
   users: readonly string[];
 }): { hits: SearchHit[]; powerFirst: boolean } {
@@ -39,13 +41,19 @@ export function mergeSearch(input: {
     id,
     branch: 'name',
   }));
+  const isLate = (hit: SearchHit): boolean =>
+    powerOffices.length > 0 && input.guessedOffices?.has(hit.id) === true;
+  const namedOffices = nameOffices.filter((hit) => !isLate(hit));
+  const lateOffices = nameOffices.filter(isLate);
   const people = input.people.map((id): SearchHit => ({ type: 'person', id, branch: 'name' }));
   // L-search-merge: users are left out of `all` when the query starts with a question word.
   const users = input.users.map((id): SearchHit => ({ type: 'user', id, branch: 'name' }));
   let ordered: SearchHit[];
   switch (input.type) {
     case 'office':
-      ordered = powerFirst ? [...powerOffices, ...nameOffices] : [...nameOffices, ...powerOffices];
+      ordered = powerFirst
+        ? [...powerOffices, ...nameOffices]
+        : [...namedOffices, ...powerOffices, ...lateOffices];
       break;
     case 'person':
       ordered = people;
@@ -57,7 +65,7 @@ export function mergeSearch(input: {
       const allUsers = question ? [] : users;
       ordered = powerFirst
         ? [...powerOffices, ...nameOffices, ...people, ...allUsers]
-        : [...nameOffices, ...people, ...powerOffices, ...allUsers];
+        : [...namedOffices, ...people, ...powerOffices, ...lateOffices, ...allUsers];
       break;
     }
     default:

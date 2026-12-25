@@ -101,6 +101,7 @@ const CIVIC_TABLES = [
   'forms',
   'given_name_aliases',
   'jurisdictions',
+  'office_power_tops',
   'office_powers',
   'officeholders',
   'offices',
@@ -108,6 +109,7 @@ const CIVIC_TABLES = [
   'person_aliases',
   'results',
   'search_synonyms',
+  'search_words',
   'unmatched_filings',
   'zip_centroids',
 ];

@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
+import { addOfficeWords } from '../sql/office-search.ts';
 import type { MediaAssetWriter } from './assets.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
 import {
@@ -458,13 +459,14 @@ export async function loadBundle(
   let pendingLinks: number | null = null;
   await db.transaction(async (tx) => {
     await forgetUndoneLoad(tx, bundleId);
-    ({ pendingLinks } = await applyUpsert(tx, {
+    const upserted = await applyUpsert(tx, {
       bundleId,
       now: opts.now,
       files,
       photos,
       progress,
-    }));
+    });
+    ({ pendingLinks } = upserted);
     if (files.has('forms')) {
       await applyForms(tx, bundleId);
     }
@@ -487,6 +489,8 @@ export async function loadBundle(
     // After the last upsert, so the notices commit exactly when the changed rows do.
     await enqueueDeadlineNotices(tx, opts.enqueue, bundleId, notices);
     await recordDeadlineNoticeCount(tx, bundleId, notices.length, prepared.stats);
+    // After the last write of an office: a title correction locks its office first, then its words.
+    await addOfficeWords(tx, upserted.searched);
     // Written with the rows, so it tells that they are in place however the load ends (D-1115).
     await tx.execute(
       sql`update data_bundles set loaded_at = ${opts.now.toISOString()}::timestamptz

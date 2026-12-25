@@ -1,4 +1,6 @@
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import { getTestDb, insertOffice } from '../testing/index.ts';
@@ -72,6 +74,64 @@ describe('refreshOfficeSearch', () => {
     expect(await refreshOfficeSearch(db, [office.id], later)).toBe(1);
     expect(await matches(office.id, 'lighthouse:A')).toBe(true);
     expect(await refreshOfficeSearch(db, [office.id], later)).toBe(0);
+  });
+
+  it('adds the words of every given office to search_words, also of one whose vector was right', async () => {
+    const db = getTestDb();
+    const at = new Date('2026-12-20T05:17:11.123Z');
+    const office = await insertOffice(db, { title: 'Quarrelsome Brothers, Ward 12b of Ox' });
+    await refreshOfficeSearch(db, [office.id], at);
+    const words = async (): Promise<string[]> => {
+      const rows = await db.execute<{ word: string }>(
+        sql`select word from search_words where word in ('quarrelsom', 'brother', 'ward', '12b', 'ox')
+            order by word`,
+        'objects',
+      );
+      return rows.map((row) => row.word);
+    };
+    // As the text search stores them.
+    expect(await words()).toEqual(['12b', 'brother', 'ox', 'quarrelsom', 'ward']);
+    await db.execute(sql`delete from search_words`);
+    expect(await refreshOfficeSearch(db, [office.id], at)).toBe(0);
+    expect(await words()).toEqual(['12b', 'brother', 'ox', 'quarrelsom', 'ward']);
+  });
+
+  it('writes the words of one call in one statement, so two writers never wait in a circle', async () => {
+    const db = getTestDb();
+    const { jurisdictionId, districtId } = await insertOffice(db);
+    // More offices than one statement rewrites: the first holds the last word, the last the first.
+    const rows = await db.execute<{ id: string }>(
+      sql`insert into offices (id, source_key, slug, jurisdiction_id, district_id, office_type_id, state, title)
+          select ('00000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid, 'fixture:order:' || n,
+                 'fixture-order-' || n, ${jurisdictionId}, ${districtId}, 'mayor', 'ZZ',
+                 case n when 1 then 'Zephyrine' when 5001 then 'Abelard' else 'Dock' end
+          from generate_series(1, 5001) as n
+          returning id`,
+      'objects',
+    );
+    const inserts: unknown[][] = [];
+    const watched = new Proxy(db, {
+      get(target, key) {
+        if (key !== 'execute') {
+          return Reflect.get(target, key) as unknown;
+        }
+        return async (query: SQL, mode: 'objects') => {
+          const { sql: text, params } = new PgDialect().sqlToQuery(query);
+          if (text.includes('insert into search_words')) {
+            expect(text).toContain('order by word');
+            inserts.push(params);
+          }
+          return target.execute(query, mode);
+        };
+      },
+    });
+    const ids = rows.map((row) => row.id).sort();
+    expect(await refreshOfficeSearch(watched, ids)).toBe(5001);
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0]?.[0]).toEqual(expect.arrayContaining(['zephyrin', 'abelard']));
+    // All of them are there now, so the next call writes none.
+    expect(await refreshOfficeSearch(watched, ids)).toBe(5001);
+    expect(inserts).toHaveLength(1);
   });
 
   it('never takes the write time back, and leaves an unchanged row written later alone', async () => {

@@ -39,6 +39,17 @@ async function connections(waiting = false): Promise<number> {
   return rows[0]?.n ?? 0;
 }
 
+/** The backend of the read's search that waits for a lock, null when none does. */
+async function waitingBackend(): Promise<number | null> {
+  const rows = await getTestDb().execute<{ pid: number }>(
+    sql`select pid from pg_stat_activity
+        where datname = current_database() and application_name = ${WARM_UP_APPLICATION}
+          and wait_event_type = 'Lock'`,
+    'objects',
+  );
+  return rows[0]?.pid ?? null;
+}
+
 /** Runs `during` while no other connection can read the table. */
 async function withLocked(table: 'offices' | 'people', during: () => Promise<void>): Promise<void> {
   await getTestDb().transaction(async (tx) => {
@@ -77,6 +88,23 @@ describe('startSearchWarmUp', () => {
       await expect.poll(() => connections()).toBe(0);
     },
   );
+
+  it('runs the searches after one that fails', async () => {
+    // The first search waits for a lock until its limit; the lock is gone before the others run.
+    let warmUp: ReturnType<typeof startSearchWarmUp> | undefined;
+    await withLocked('offices', async () => {
+      warmUp = startSearchWarmUp(app.deps, { eachMs: 5_000, allMs: 60_000 });
+      await expect.poll(() => waitingBackend()).not.toBeNull();
+      const backend = await waitingBackend();
+      // The next search has a connection of its own.
+      await expect
+        .poll(async () => [null, backend].includes(await waitingBackend()), { timeout: 15_000 })
+        .toBe(false);
+    });
+    await warmUp?.done;
+    expect(logged()).toEqual([{ outcome: 'failed', timed: true, searches: 7 }]);
+    await expect.poll(() => connections()).toBe(0);
+  });
 
   it('all searches together have a limit too', async () => {
     await withLocked('offices', async () => {
