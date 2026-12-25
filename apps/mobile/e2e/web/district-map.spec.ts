@@ -86,7 +86,9 @@ test.describe('District maps', () => {
     await card.click();
     await selected(page, districtHolder.office);
     // The map stands over the page it was opened from, with a way back to it.
-    await page.getByTestId(shell.appBarBack).click();
+    // The page under it has a back button of its own, out of reach of a reader and of Tab.
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCount(1);
+    await page.getByTestId(explore.screen).getByTestId(shell.appBarBack).click();
     await expect(card).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(`/c/${districtHolder.person}`);
   });
