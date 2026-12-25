@@ -15,7 +15,9 @@ import {
   filingRow,
   personCycle,
 } from './__fixtures__/money/build.ts';
-import { moneyGate13 } from './money-gates.ts';
+import { MoneyAssertionError, assertLiveMoney } from './load-money-after.ts';
+import { skipPendingRows } from './load-money-resolve.ts';
+import { moneyGate01, moneyGate12, moneyGate13 } from './money-gates.ts';
 import type { MoneyGateContext } from './money-gates.ts';
 
 // The checks that join the receipts of a bundle, over 30,000 receipts and 3,000 comparisons. Each is
@@ -129,19 +131,91 @@ async function change(file: MoneyKindFileName, line: number, fields: Row): Promi
   );
 }
 
-describe('the money checks over many receipts', () => {
-  it(
-    'money_gate_13 recomputes 3,000 comparisons within the limit',
-    { timeout: 60_000 },
-    async () => {
-      const startedAt = performance.now();
-      expect(await moneyGate13(c)).toMatchObject({ passed: true, detail: null });
-      expect(performance.now() - startedAt).toBeLessThan(LIMIT_MS);
-      await change('money_comparisons', 2999, { campaigns_count: 1 });
-      await change('money_comparisons', 3000, { officeholders_house: 1 });
-      expect((await moneyGate13(c)).detail).toBe(
-        '2 failing rows: money_comparisons:2999, money_comparisons:3000',
-      );
-    },
+/** Runs a check that must answer within the limit. */
+async function timed<T>(check: () => Promise<T>): Promise<T> {
+  const startedAt = performance.now();
+  const answer = await check();
+  expect(performance.now() - startedAt).toBeLessThan(LIMIT_MS);
+  return answer;
+}
+
+/** The staged lines of a file whose row carries every one of `fields`. */
+async function linesOf(file: MoneyKindFileName, fields: Row): Promise<number[]> {
+  const rows = await c.db.execute<{ line: number }>(
+    sql`select line from staging.money_records_rows
+        where bundle_id = ${c.bundleId}::uuid and file = ${file}
+          and data @> ${JSON.stringify(fields)}::jsonb
+        order by line`,
+    'objects',
   );
+  return rows.map(({ line }) => line);
+}
+
+describe('the money checks over many receipts', { timeout: 60_000 }, () => {
+  it('money_gate_01 finds the link of every receipt within the limit', async () => {
+    expect(await timed(() => moneyGate01(c))).toMatchObject({ passed: true, detail: null });
+    await change('money_receipts', 30_000, { recipient_committee_id: committee(9, 1) });
+    expect((await moneyGate01(c)).detail).toBe('1 failing rows: money_receipts:30000');
+  });
+
+  it('money_gate_12 finds the person cycle of every receipt within the limit', async () => {
+    expect(await timed(() => moneyGate12(c))).toMatchObject({ passed: true, detail: null });
+    // The last person's 2026 cycle, line 600, now belongs to a person with no links.
+    const last = committee(8, PEOPLE - 1);
+    await change('money_person_cycles', 600, { person_key: 'fixture:scale:none' });
+    const lines = await linesOf('money_receipts', { recipient_committee_id: last, cycle: 2026 });
+    expect(lines.length).toBeGreaterThan(20);
+    const { failures } = await moneyGate12(c);
+    expect(failures).toEqual(lines.slice(0, 20).map((line) => ({ file: 'money_receipts', line })));
+  });
+
+  it('money_gate_13 recomputes 3,000 comparisons within the limit', async () => {
+    expect(await timed(() => moneyGate13(c))).toMatchObject({ passed: true, detail: null });
+    await change('money_comparisons', 2999, { campaigns_count: 1 });
+    await change('money_comparisons', 3000, { officeholders_house: 1 });
+    expect((await moneyGate13(c)).detail).toBe(
+      '2 failing rows: money_comparisons:2999, money_comparisons:3000',
+    );
+  });
+
+  it('the rows of 100 pending people are skipped within the limit', async () => {
+    const pending = Array.from({ length: 100 }, (_, n) => n);
+    let given = 0;
+    for (const n of pending) {
+      given += (await linesOf('money_receipts', { recipient_committee_id: committee(8, n) }))
+        .length;
+    }
+    expect(given).toBeGreaterThan(5000);
+    const skipped = await timed(() =>
+      skipPendingRows(c.db, c.bundleId, new Set(pending.map(personKey))),
+    );
+    // Beside the receipts: two links and one person cycle of each person and cycle.
+    expect(skipped).toBe(given + 100 * CYCLES.length * 3);
+    expect(await linesOf('money_receipts', { recipient_committee_id: committee(8, 0) })).toEqual(
+      [],
+    );
+    expect(await linesOf('money_receipts', {})).toHaveLength(30_000 - given);
+  });
+
+  it('the live check finds the link of every receipt within the limit', async () => {
+    await c.db.transaction(async (tx) => {
+      // Temporary tables of the same names stand in for the live ones, which need a whole load.
+      await tx.execute(sql`
+        create temporary table finance_filer_links on commit drop as
+        select 'federal' as scope, 2024 + 2 * (n % 2) as cycle, 'fec_committee' as filer_kind,
+               'C' || n as fec_committee_id, null::text as fec_candidate_id, null::text as state_filer_id
+        from generate_series(1, 10000) n`);
+      await tx.execute(sql`
+        create temporary table money_receipts on commit drop as
+        select 'federal' as scope, 2024 + 2 * (k.n % 2) as cycle, 'C' || k.n as recipient_committee_id,
+               null::text as candidate_id, null::text as state_filer_id, false as small_group,
+               null::text as committee_id, '' as source_url
+        from generate_series(1, 300000) g cross join lateral (select 1 + g % 10000 as n) k`);
+      await timed(() => assertLiveMoney(tx));
+      await tx.execute(sql`delete from finance_filer_links where fec_committee_id = 'C7'`);
+      await expect(assertLiveMoney(tx)).rejects.toEqual(
+        new MoneyAssertionError('money_gate_01', 30),
+      );
+    });
+  });
 });
