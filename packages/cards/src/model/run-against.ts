@@ -218,7 +218,7 @@ export function titleAltSentence(office: OfficeSummary, t: TFunction): string {
 }
 
 /** Sentence 1 of this card's data. */
-export function titleSentence(data: RunAgainstData, t: TFunction): string {
+function titleSentence(data: RunAgainstData, t: TFunction): string {
   return titleAltSentence(data.office, t);
 }
 
