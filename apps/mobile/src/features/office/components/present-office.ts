@@ -101,6 +101,7 @@ export type OfficeBlockId =
   | 'results'
   | 'lean'
   | 'holders'
+  | 'contact'
   | 'links'
   | 'board'
   | 'filing'
@@ -2238,11 +2239,13 @@ export type OfficialLink = {
  * The official pages of the office's governing body (D-1110): its own page, then its contact page
  * under words that name the government, never the person who holds the office. The API sends each
  * with its proof only, and no contact page for a judge or a prosecutor. [] where it sends neither.
+ * Where the page has the contact block (D-1125), that block holds the contact page.
  */
 export function presentOfficialLinks(
   office: OfficeDetail,
   t: TFunction,
   ctx: CardContext,
+  hasContactBlock = false,
 ): OfficialLink[] {
   const links: OfficialLink[] = [];
   const add = (
@@ -2272,7 +2275,7 @@ export function presentOfficialLinks(
   );
   add(
     'contact',
-    sentOrNull(office.contactUrl),
+    hasContactBlock ? null : sentOrNull(office.contactUrl),
     fieldMeta.contactUrl,
     contactLinkLabel(office.jurisdiction, t),
   );

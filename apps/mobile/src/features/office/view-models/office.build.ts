@@ -62,6 +62,7 @@ export type OfficeBuildInput = {
     onShowAll: () => void;
     onSelectIssue: (issueId: string) => void;
     onOpenSource: (url: string) => void;
+    onOpenContact: OfficeReadyData['onOpenContact'];
     onSignInToReport: () => void;
     onRefresh: () => void;
     onOpenMap: (slug: string) => void; // MAP-mini-map: opens Explore's map on the office's district
@@ -323,6 +324,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
     onSignInToReport:
       signedIn || sentOrNull(office.endedOn) !== null ? null : callbacks.onSignInToReport,
     onOpenSource: callbacks.onOpenSource,
+    onOpenContact: callbacks.onOpenContact,
     onRefresh: callbacks.onRefresh,
   };
 }

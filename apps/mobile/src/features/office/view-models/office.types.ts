@@ -1,4 +1,5 @@
 import type { ContactTarget } from '@/lib/contact-target';
+import type { OpenOutcome } from '@/platform/links';
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
 import type {
@@ -80,6 +81,7 @@ export type OfficeReadyData = {
   userContentPending: boolean; // true while the screen shows the page's placeholder data; declaredRunners is then empty and office.declaredRunners is not read
   repostFlow: RepostFlow | null; // SCR-office-slug: the office-share dialog; null when logged out
   onOpenSource: (url: string) => void; // links.openExternal
+  onOpenContact: (target: ContactTarget) => Promise<OpenOutcome>; // links.openContact (D-1125)
   onRefresh: () => void;
 };
 

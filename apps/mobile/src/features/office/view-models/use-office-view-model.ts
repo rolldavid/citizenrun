@@ -250,6 +250,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
     onOpenSource: (url: string) => {
       void links.openExternal(url);
     },
+    onOpenContact: links.openContact,
     onRefresh: () => {
       void office.refetch();
       void postPages.source.refetch();

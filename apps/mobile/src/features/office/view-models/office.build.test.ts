@@ -70,6 +70,7 @@ function input(overrides: Partial<OfficeBuildInput> = {}): OfficeBuildInput {
       onShowAll: noop,
       onSelectIssue: noop,
       onOpenSource: noop,
+      onOpenContact: () => Promise.resolve('opened'),
       onSignInToReport: noop,
       onRefresh: noop,
       onOpenMap: noop,

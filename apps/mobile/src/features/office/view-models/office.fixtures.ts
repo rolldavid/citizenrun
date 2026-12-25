@@ -760,6 +760,7 @@ const officeReadyData: OfficeReadyData = {
   publicPage: null,
   userContentPending: false,
   onOpenSource: noop,
+  onOpenContact: () => Promise.resolve('opened'),
   onRefresh: noop,
 };
 
@@ -1474,6 +1475,58 @@ export const officeContactPoints: OfficeViewModel = townOffice([
     label: 'Facebook',
   }),
 ]);
+
+/** Contact points of three owners read on several pages, some long, and the town's own contact link. */
+export const officeContactMany: OfficeViewModel = ready(
+  withOffice({
+    jurisdiction: TOWN,
+    contactUrl: TOWN_CONTACT,
+    fieldMeta: { ...OFFICE.fieldMeta, contactUrl: proof(TOWN_CONTACT, 'Contact us') },
+    contactPoints: [
+      townContact({
+        ownerKind: 'office',
+        value: '(336) 555-7010',
+        label: 'office line',
+        sourceUrl: TOWN_PAGE,
+        confirmation: 'single_source',
+      }),
+      townContact({
+        ownerKind: 'body',
+        officialRole: 'Clerk of the select board and supervisor of elections',
+        kind: 'office_mailbox',
+        value: 'select-board-and-elections-office@wrentown.example',
+        label: 'office mailbox',
+        sourceUrl: TOWN_PAGE,
+        checkedOn: '2026-11-30',
+      }),
+      townContact({}),
+      townContact({
+        value: '(336) 555-7044',
+        label: 'non-emergency police dispatch and animal control desk',
+        confirmation: 'single_source',
+      }),
+      townContact({ officialRole: 'Town clerk', value: '(336) 555-7055', label: 'records desk' }),
+      townContact({
+        kind: 'postal_address',
+        value:
+          'Fixture Wren Municipal Building, 1200 North Main Street, Second Floor, Suite 210, Fixture Wren, NC 27000-0012',
+        label: 'street address',
+      }),
+      townContact({
+        kind: 'hours',
+        value:
+          'Monday - Thursday 8:00 a.m. - 5:00 p.m.; Friday 8:00 a.m. - 12:00 p.m.; By appointment',
+        label: 'office hours',
+      }),
+      townContact({
+        kind: 'meeting_link',
+        value: 'https://www.wrentown.example/agendas',
+        label: 'meetings and agendas',
+        sourceUrl: 'https://www.wrentown.example/agendas',
+      }),
+    ],
+  }),
+);
 
 /** Only the town's own number is known. */
 export const officeContactPhoneOnly: OfficeViewModel = townOffice([townContact({})]);

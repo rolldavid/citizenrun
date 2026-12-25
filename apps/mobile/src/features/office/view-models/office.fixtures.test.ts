@@ -57,6 +57,7 @@ describe('the office fixtures', () => {
         'officeNobodyKnown',
         'officeHoldersNotKnown',
         'officeContactPoints',
+        'officeContactMany',
         'officeContactPhoneOnly',
         'officeContactLinkOnly',
         'officeContactNotKnown',

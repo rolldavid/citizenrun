@@ -33,6 +33,7 @@ import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack, setRoute } from '@/test/router-mock';
+import { ToastHost } from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
 import { layoutFor } from '@/ui/shells/use-breakpoint';
 import { color, rule, size, space } from '@/ui/tokens';
@@ -981,6 +982,131 @@ describe('OfficeScreenView', () => {
     // An office with neither link has no block for them.
     draw(fixtures.officeReady);
     expect(screen.queryByTestId('office.official-link-bodyPage')).toBeNull();
+    expect(screen.queryByText('Official pages')).toBeNull();
+  });
+
+  it('the contact points stand after the holders and before what the office controls', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeContactPoints);
+    const block = sectionOf(screen.getByTestId('office.contact'));
+    const holders = sectionOf(screen.getByRole('heading', { name: 'Who holds it' }));
+    const controls = sectionOf(screen.getByRole('heading', { name: 'What it controls' }));
+    const order = [...(block.parentElement?.children ?? [])];
+    expect(order.indexOf(block)).toBeGreaterThan(order.indexOf(holders));
+    expect(order.indexOf(block)).toBeLessThan(order.indexOf(controls));
+    expect(screen.getByRole('heading', { name: 'Contact this office' })).toBeTruthy();
+    // Nobody who holds the office or runs for it is named in the block.
+    for (const { holder } of dataOf(fixtures.officeContactPoints).officeholders) {
+      expect(block.textContent).not.toContain(holder.person.name);
+    }
+  });
+
+  it('a number is text to copy with a button that calls, a mailbox one that writes', async () => {
+    setViewport(...COMPACT);
+    const opened: string[] = [];
+    const data = dataOf(fixtures.officeContactPoints);
+    let outcome: 'opened' | 'failed' = 'opened';
+    const vm: OfficeViewModel = {
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: {
+        ...data,
+        onOpenContact: (target) => {
+          opened.push(target.kind);
+          return Promise.resolve(outcome);
+        },
+      },
+    };
+    cleanup();
+    renderWithProviders(
+      <NowOverrideContext.Provider value={NOW}>
+        <ToastHost>
+          <OfficeScreenView vm={vm} />
+        </ToastHost>
+      </NowOverrideContext.Provider>,
+    );
+    const row = screen.getByTestId('office.contact-phone-1');
+    expect(row.getAttribute('role')).toBe('listitem');
+    const number = within(row).getByText('(336) 555-7001');
+    expect(getComputedStyle(number).userSelect).not.toBe('none');
+    const call = screen.getByTestId('office.contact-open-phone-1');
+    expect(nameOf(call)).toBe('Call the council office, 336 555 7001');
+    expect(call.getAttribute('role')).toBe('button');
+    fireEvent.click(call);
+    const write = screen.getByTestId('office.contact-open-office-mailbox-1');
+    expect(nameOf(write)).toBe("Email the town clerk's office, clerk@wrentown.example");
+    fireEvent.click(write);
+    expect(opened).toEqual(['phone', 'office_mailbox']);
+    const page = screen.getByTestId('office.contact-open-contact-page-1');
+    expect(page.getAttribute('href')).toBe('https://www.wrentown.example/contact');
+    expect(page.getAttribute('target')).toBe('_blank');
+    // An address has nothing to press.
+    expect(
+      within(screen.getByTestId('office.contact-postal-address-1')).queryByRole('button'),
+    ).toBeNull();
+    const source = screen.getByTestId('office.contact-source');
+    expect(source.textContent).toBe('All from wrentown.example. Checked Dec 20.');
+    expect(source.getAttribute('href')).toBe('https://www.wrentown.example/contact');
+
+    await act(async () => Promise.resolve());
+    expect(screen.queryByText(/No app on this device/u)).toBeNull();
+    outcome = 'failed';
+    fireEvent.click(call);
+    expect(await screen.findByText(/No app on this device can open this/u)).toBeTruthy();
+  });
+
+  it('a few contacts stand open, and one button shows the rest', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeContactPoints);
+    const rows = (): number =>
+      within(screen.getByTestId('office.contact')).getAllByRole('listitem').length;
+    expect(rows()).toBe(4);
+    const more = screen.getByTestId('office.contact-show-all');
+    expect(nameOf(more)).toBe('Show all 8 contacts');
+    fireEvent.click(more);
+    expect(rows()).toBe(8);
+    expect(screen.getByTestId('office.contact-phone-2').textContent).toContain(
+      'Not confirmed: one source only.',
+    );
+    expect(nameOf(more)).toBe('Show fewer contacts');
+    fireEvent.click(more);
+    expect(rows()).toBe(4);
+    draw(fixtures.officeContactPhoneOnly);
+    expect(rows()).toBe(1);
+    expect(screen.queryByTestId('office.contact-show-all')).toBeNull();
+  });
+
+  it('nothing on file is said once, and an office with no contacts has no block', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeContactNotKnown);
+    const block = screen.getByTestId('office.contact');
+    expect(block.textContent.match(/not known yet/gu)).toHaveLength(1);
+    expect(screen.getByTestId('office.contact-not-known').textContent).toBe(
+      'How to reach this office is not known yet.',
+    );
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId('office.contact')).toBeNull();
+    expect(screen.queryByText('Contact this office')).toBeNull();
+  });
+
+  it("the government's contact page stands in the contact block and nowhere else", () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.officeTermEnded;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    draw({ ...vm, data: { ...vm.data, contact: { groups: [] } } });
+    expect(screen.queryByTestId('office.official-link-contact')).toBeNull();
+    expect(screen.getByTestId('office.official-link-bodyPage')).toBeTruthy();
+    expect(screen.queryByTestId('office.contact-not-known')).toBeNull();
+    expect(nameOf(screen.getByTestId('office.contact-open-contact-page-1'))).toContain(
+      'Contact the town',
+    );
+    // With that page alone no block of official pages is left.
+    const { office } = vm.data;
+    draw({
+      ...vm,
+      data: { ...vm.data, contact: { groups: [] }, office: { ...office, bodyPageUrl: null } },
+    });
     expect(screen.queryByText('Official pages')).toBeNull();
   });
 

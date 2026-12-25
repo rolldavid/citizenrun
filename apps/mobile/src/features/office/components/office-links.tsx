@@ -29,11 +29,11 @@ const ITEM: ViewStyle = {
 /**
  * The official pages of the body the office belongs to (D-1110): its own page and its contact page,
  * each a plain outside link with the site it was read on and the day under it. The contact link names
- * the government, never the person who holds the office. The page draws the block only where there is
- * a link.
+ * the government, never the person who holds the office, and stands in the contact block where the
+ * page has one (D-1125). The page draws the block only where there is a link.
  */
 export function OfficeLinks({ data, t, ctx }: OfficeBlockProps): JSX.Element {
-  const links = presentOfficialLinks(data.office, t, ctx);
+  const links = presentOfficialLinks(data.office, t, ctx, data.contact !== null);
   return (
     <View>
       <SectionHeader label={t('office:links.title')} />
