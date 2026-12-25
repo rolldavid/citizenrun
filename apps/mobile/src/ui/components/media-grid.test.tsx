@@ -422,9 +422,7 @@ describe('MediaGrid', () => {
         expect(dropped).toBeDefined();
         const grid = draw({ ...state, ...given }, width);
         const line = within(grid).getByRole('alert').parentElement;
-        expect(line?.style.paddingLeft, JSON.stringify([width, given])).toBe(
-          `${String(side)}px`,
-        );
+        expect(line?.style.paddingLeft, JSON.stringify([width, given])).toBe(`${String(side)}px`);
       }
     } finally {
       setViewport(1024, 768);
