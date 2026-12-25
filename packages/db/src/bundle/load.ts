@@ -440,7 +440,9 @@ export async function loadBundle(
       if (prepared.manifest.files.some((file) => file.name === 'field_report_resolutions')) {
         await markFieldReportsFixed(tx, bundleId, opts.now); // PIPE-loader-field-reports
       }
-      await writeCompleteness(tx, bundleId, opts.now); // PIPE-loader-completeness
+      // PIPE-loader-completeness
+      const labels = await writeCompleteness(tx, bundleId, opts.now);
+      progress('completeness_complete', { targets: labels.offices, written: labels.changed });
     }
     // After the last upsert, so the notices commit exactly when the changed rows do.
     await enqueueDeadlineNotices(tx, opts.enqueue, bundleId, notices);
