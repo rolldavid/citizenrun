@@ -4,7 +4,7 @@ import type { BodyMemberRow, PriorMembershipRow, RecordBodyRow } from '@citizenr
 import { displayPersonName } from '@citizenrun/shared';
 import type { PersonRecordCoverage } from '@citizenrun/shared';
 import { bodyStageShown, personCoverage, recordShownForScope } from '@citizenrun/shared/record';
-import type { RecordContext } from '@citizenrun/shared/record';
+import type { ClaimKind, RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { recordScopesWithBodiesOf } from './record-scope.ts';
@@ -24,14 +24,14 @@ export type RecordSection = {
     toolsState: string | null;
   };
   /**
-   * The scope of the person's seat or candidacy, shown or not; null for a person with neither. An
-   * earlier office never gives it, so own words, replies, topic lines and executive acts do not
-   * show by one: such a person's section holds the earlier votes and nothing else.
+   * The scope of the person's seat or candidacy, shown or not (`ownScopeOf` is the scope that
+   * shows); null for a person with neither. An earlier office never gives it.
    */
   scope: PersonRecordScope | null;
   /**
    * True when the person has a seat or candidacy whose own record does not show, so that only the
-   * earlier offices do: nothing here says a word about the current one.
+   * earlier offices' votes do: nothing here says a word about the current one, and own words,
+   * replies, topic lines and executive acts do not show.
    */
   currentWithheld: boolean;
   /** Current seat bodies with coverage `votes` shown `listed` or `directed`, in body order. */
@@ -71,7 +71,10 @@ export function memberCoverageOf(
   return row.complete ? 'covered' : 'incomplete';
 }
 
-/** The people's own facts and the state whose candidate tools apply to each (L-person-resolve rule 4). */
+/**
+ * The people's own facts and the state whose candidate tools apply to each (L-person-resolve rule
+ * 4). A roster-only person has no profile (D-316), so none is returned.
+ */
 async function peopleFacts(tx: Db | Tx, ids: readonly string[]): Promise<Map<string, PersonDbRow>> {
   // PB-13, as toolsStateOf: the latest candidacy's office, else a current seat's, first by `since`.
   // index: people_pkey, candidacies_person_election_key (person prefix), officeholders_person
@@ -92,7 +95,7 @@ async function peopleFacts(tx: Db | Tx, ids: readonly string[]): Promise<Map<str
                   order by oh.since nulls last, oh.id
                   limit 1)) as tools_state
         from people p
-        where p.id = any(${sql.param([...ids])}::uuid[])`,
+        where p.id = any(${sql.param([...ids])}::uuid[]) and not p.roster_only`,
     'objects',
   );
   return new Map(rows.map((row) => [row.id, row]));
@@ -102,21 +105,60 @@ function shownVotesBody(ctx: RecordContext, body: RecordBodyRow | undefined): bo
   return body !== undefined && body.coverage === 'votes' && bodyStageShown(ctx, body) !== 'off';
 }
 
-/** The scope own words, replies and topic lines follow: the seat's or candidacy's, else null. */
-export function ownScopeOf(section: RecordSection): string | null {
-  return section.scope?.scope ?? null;
-}
-
 /** Whether the section shows the person's seat or candidacy, not an earlier office alone. */
 export function currentOfficeShown(section: RecordSection): boolean {
   return section.scope !== null && !section.currentWithheld;
 }
 
 /**
+ * The scope own words, replies, topic lines and executive acts follow: the seat's or candidacy's
+ * while the section shows it, else null. An earlier office gives votes and nothing else.
+ */
+export function ownScopeOf(section: RecordSection): string | null {
+  return currentOfficeShown(section) ? (section.scope?.scope ?? null) : null;
+}
+
+/**
+ * Whether the section's lists hold a vote of the person: one in a current body or an earlier
+ * office's, inside the days of a membership that has ended (as `personLabelledVotes` reads them).
+ */
+export function voteInSection(
+  section: RecordSection,
+  vote: { bodyId: string; voteDate: string },
+): boolean {
+  const prior = section.priorBodies.find(({ body }) => body.id === vote.bodyId);
+  if (prior === undefined && !section.bodies.some((body) => body.id === vote.bodyId)) {
+    return false;
+  }
+  const member = prior?.member ?? section.members.get(vote.bodyId);
+  return (
+    member === undefined ||
+    member.isCurrent ||
+    (member.lastDay !== null && vote.voteDate >= member.firstDay && vote.voteDate <= member.lastDay)
+  );
+}
+
+/**
+ * Whether a claim's body is one the section shows for its kind: a current body, or an earlier
+ * office's for a claim on votes. Sponsored measures of an earlier office are not shown.
+ */
+export function claimInSection(
+  section: RecordSection,
+  claim: { bodyKey: string; kind: ClaimKind },
+): boolean {
+  return (
+    section.bodies.some((body) => body.sourceKey === claim.bodyKey) ||
+    (claim.kind !== 'sponsorship' &&
+      section.priorBodies.some(({ body }) => body.sourceKey === claim.bodyKey))
+  );
+}
+
+/**
  * The Record sections of the people who have one. A person has a section by a current seat or a
  * candidacy whose scope's record shows and that leaves a coverage (a sitting member whose `votes`
  * bodies are all shown `off` has none), or by an earlier office's body, which shows by its own
- * scope and stage whatever the person does now. No statement while `records_on` is off.
+ * scope and stage whatever the person does now. A roster-only person has none, as their Record
+ * is not found. No statement while `records_on` is off.
  */
 export async function recordSectionsOf(
   tx: Db | Tx,

@@ -21,7 +21,7 @@ import {
 import type { LabelChangeRefs, RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { topicListsPublished } from './context.ts';
-import { currentOfficeShown, ownScopeOf, recordSectionsOf } from './section-gate.ts';
+import { claimInSection, ownScopeOf, recordSectionsOf, voteInSection } from './section-gate.ts';
 import type { RecordSection } from './section-gate.ts';
 
 // The change-log items: logged label changes and the corrections in force, for the money feature,
@@ -207,9 +207,9 @@ async function measuresOf(
   );
 }
 
-type RollCallPlace = { bodyId: string; issueId: string | null };
+type RollCallPlace = { bodyId: string; voteDate: string; issueId: string | null };
 
-/** Each roll call's body and the issue of its measure, the first label's by issues.sort. */
+/** Each roll call's body, day and the issue of its measure, the first label's by issues.sort. */
 async function rollCallPlaces(
   tx: Db | Tx,
   rollCallKeys: readonly string[],
@@ -218,8 +218,13 @@ async function rollCallPlaces(
     return new Map();
   }
   // index: roll_calls_source_key_key, measure_labels_measure
-  const rows = await tx.execute<{ source_key: string; body_id: string; issue_id: string | null }>(
-    sql`select rc.source_key, rc.body_id,
+  const rows = await tx.execute<{
+    source_key: string;
+    body_id: string;
+    vote_date: string;
+    issue_id: string | null;
+  }>(
+    sql`select rc.source_key, rc.body_id, rc.vote_date::text as vote_date,
                (select l.issue_id from measure_labels l join issues i on i.id = l.issue_id
                 where l.measure_id = rc.measure_id
                 order by i.sort, l.source_key limit 1) as issue_id
@@ -228,7 +233,10 @@ async function rollCallPlaces(
     'objects',
   );
   return new Map(
-    rows.map((row) => [row.source_key, { bodyId: row.body_id, issueId: row.issue_id }]),
+    rows.map((row) => [
+      row.source_key,
+      { bodyId: row.body_id, voteDate: row.vote_date, issueId: row.issue_id },
+    ]),
   );
 }
 
@@ -328,9 +336,8 @@ function recordIssueOf(
 }
 
 /**
- * Whether the person's Record section shows the part a correction is on. Only a section of earlier
- * offices alone needs the question: its votes and claims show in those bodies, and the rest
- * follows the scope of the person's seat or candidacy.
+ * Whether the person's Record section shows the part a correction is on: a vote or a claim by its
+ * own body (a vote by its day too), and the rest by the scope of the person's seat or candidacy.
  */
 function shownInSection(
   ctx: RecordContext,
@@ -338,18 +345,14 @@ function shownInSection(
   row: ActiveOverrideRow,
   votePlaces: ReadonlyMap<string, RollCallPlace>,
 ): boolean {
-  if (currentOfficeShown(section)) {
-    return true;
-  }
-  const earlier = section.priorBodies.map(({ body }) => body);
   if (row.targetType === 'member_vote') {
     const parts = memberVoteParts(row.targetKey);
-    const bodyId = parts === null ? undefined : votePlaces.get(parts.rollCallKey)?.bodyId;
-    return earlier.some((body) => body.id === bodyId);
+    const place = parts === null ? undefined : votePlaces.get(parts.rollCallKey);
+    return place !== undefined && voteInSection(section, place);
   }
   if (row.targetType === 'claim') {
-    const bodyKey = parseClaimKey(row.targetKey)?.bodyKey;
-    return earlier.some((body) => body.sourceKey === bodyKey);
+    const parts = parseClaimKey(row.targetKey);
+    return parts !== null && claimInSection(section, parts);
   }
   return recordShownForScope(ctx, ownScopeOf(section));
 }

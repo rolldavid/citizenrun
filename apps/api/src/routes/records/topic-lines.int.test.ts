@@ -14,6 +14,7 @@ import {
   insertOfficeholder,
   insertPerson,
   insertPersonQuote,
+  insertPersonReply,
   insertRecordBody,
   insertRecordBodyMember,
   insertRecordHold,
@@ -24,12 +25,19 @@ import {
   OfficeDetailSchema,
   PersonDetailSchema,
   PersonRecordSchema,
+  newId,
 } from '@citizenrun/shared';
 import type { PersonRecord, TopicMoneyLine } from '@citizenrun/shared';
 import { topicLineToRendered } from '@citizenrun/shared/funding';
+import { topicLineKey } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { earlyInMinute, keysOf, okBody } from '../../services/funding/testing/routes.ts';
+import {
+  earlyInMinute,
+  keysOf,
+  okBody,
+  viewerAuth,
+} from '../../services/funding/testing/routes.ts';
 import {
   insertCandidateLink,
   insertCoveredCycle,
@@ -43,12 +51,14 @@ import type {
   CampaignFixture,
   FixtureCommittee,
 } from '../../services/funding/testing/worked-examples.ts';
-import { resetRecordContextCache } from '../../services/records/context.ts';
+import { resetRecordContextCache, resolveRecordContext } from '../../services/records/context.ts';
 import { insertM16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
 import type { M16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
+import { resolveRecordTarget } from '../../services/records/targets.ts';
 import { turnRecordSwitches } from '../../services/records/testing/record-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import type { TestAuth } from '../../testing/request.ts';
 
 // TEST-topic-lines, the API half: L-money-topic-line through E-REC-01. The rows are rebuilt from
 // the proposal's worked examples with no individual named; every FEC committee id (C990000nn),
@@ -634,6 +644,105 @@ describe('topic lines of a state official (TEST-topic-lines, INV-78)', () => {
     const body = await record(official.id);
     expect(body.topics.map((topic) => topic.issueId)).toEqual([issue(ISSUE_A)]);
     expect(statuses(body)).toEqual(['not_live']);
+  });
+
+  it('two members of one body shown off differ by the earlier votes alone', async () => {
+    const issueId = issue(ISSUE_A);
+    const senator = await member('Fixture Former Senator', 'fixture-former-senator');
+    const colleague = await member('Fixture Colleague', 'fixture-colleague');
+    const senate = await insertRecordBody(db, {
+      stage: 'listed',
+      listedOn: '2026-06-01',
+      asOf: '2026-11-01',
+    });
+    await db.execute(
+      sql`insert into record_scope_rules (scope, lists, directions)
+          values (${senate.scope}, 'on', 'off')
+          on conflict (scope) do update set lists = 'on', directions = 'off'`,
+    );
+    await insertRecordBodyMember(db, {
+      body: { id: senate.id, sourceKey: senate.sourceKey },
+      person: senator.ref,
+      firstDay: '2019-01-14',
+      lastDay: '2022-12-31',
+      isCurrent: false,
+    });
+    await db.execute(
+      sql`insert into state_rules (state, candidate_tools)
+          select distinct state, true from offices where state is not null
+          on conflict (state) do update set candidate_tools = true`,
+    );
+    const owners = new Map<string, TestAuth>();
+    for (const [index, person] of [senator, colleague].entries()) {
+      await insertDirect(db, w.aipac, person.link.fecCommitteeId ?? '', 1_000_000);
+      await insertPersonQuote(db, { person: person.ref, issueId, pageDate: '2026-02-01' });
+      const viewer = await viewerAuth(testApp);
+      owners.set(person.person.id, viewer.auth);
+      await db.execute(
+        sql`update people set claimed_by = ${viewer.userId}::uuid
+            where id = ${person.person.id}::uuid`,
+      );
+      await insertPersonReply(db, { person: person.ref, issueId, authorId: viewer.userId });
+      await db.execute(
+        sql`insert into executive_actions (
+              id, source_key, kind, scope, office_id, person_id, holder_basis, holder_conflict,
+              title, action_date, action_text, source_url, checked_at)
+            values (${newId()}::uuid, ${`exec:US:executive_order:9400${String(index)}`},
+              'executive_order', 'US', ${person.officeId}::uuid, ${person.person.id}::uuid,
+              'term_dates', false, 'Fixture act', '2025-02-01', 'Fixture words',
+              'https://fixture.example.gov/actions/', '2026-12-01T12:00:00Z')`,
+      );
+    }
+    await on();
+    const read = (id: string, path: string) => testApp.request.get(`/v1/people/${id}${path}`);
+    const reply = (id: string) => {
+      const auth = owners.get(id);
+      return testApp.request.put(`/v1/people/${id}/replies/${issueId}`, {
+        body: { text: 'Fixture reply.' },
+        ...(auth === undefined ? {} : { auth }),
+      });
+    };
+    const topicLine = (person: PersonRef) =>
+      resolveRecordContext(testApp.deps, testApp.deps.clock.now()).then((ctx) =>
+        resolveRecordTarget(db, ctx, {
+          targetType: 'topic_line',
+          targetKey: topicLineKey(person.sourceKey, issueId),
+        }),
+      );
+    // While the House shows, both have every part.
+    for (const { person, ref: key } of [senator, colleague]) {
+      const body = await record(person.id);
+      const topic = body.topics.find((item) => item.issueId === issueId);
+      expect(topic?.ownWords).not.toBeNull();
+      expect(topic?.reply).not.toBeNull();
+      expect(topic?.moneyLine.status).toBe('names');
+      expect(body.executive?.total).toBe(1);
+      expect((await read(person.id, '/quotes')).status).toBe(200);
+      expect((await reply(person.id)).status).toBe(200);
+      expect((await topicLine(key))?.shows).toBe(true);
+    }
+    // The House is shown off; its scope's lists stay on.
+    await db.execute(sql`update record_bodies set stage = 'off' where source_key = 'us-house'`);
+    const body = await record(senator.person.id);
+    expect(body.coverage).toBe('prior_office_only');
+    expect(body.bodies.map((item) => [item.bodyKey, item.relation])).toEqual([
+      [senate.sourceKey, 'prior_office'],
+    ]);
+    expect(body.topics).toEqual([]);
+    expect(body.executive).toBeNull();
+    expect((await read(colleague.person.id, '/record')).status).toBe(404);
+    const details = [];
+    for (const { person, ref: key } of [senator, colleague]) {
+      expect((await read(person.id, '/quotes')).status).toBe(404);
+      expect((await reply(person.id)).status).toBe(404);
+      expect((await topicLine(key))?.shows).toBe(false);
+      details.push(PersonDetailSchema.parse(await (await read(person.id, '')).json()));
+    }
+    expect(details.map((detail) => detail.positions)).toEqual([null, null]);
+    expect(details.map((detail) => detail.trackRecord.votes.status)).toEqual([
+      'known',
+      'not_known',
+    ]);
   });
 
   it('a former member and a rival in one uncovered race get the same kinds of lines', async () => {

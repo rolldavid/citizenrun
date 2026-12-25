@@ -26,7 +26,7 @@ import {
 } from './correction-items.ts';
 import type { CorrectionSource, LabelChangeSource } from './correction-items.ts';
 import { insertM16RecordFixture, insertRecordFixture } from './testing/record-fixture.ts';
-import type { RecordFixture } from './testing/record-fixture.ts';
+import type { M16RecordFixture, RecordFixture } from './testing/record-fixture.ts';
 
 const ON: RecordContext = {
   switches: { fundingOn: true, recordsOn: false, topicLinesOn: false },
@@ -660,5 +660,78 @@ describe('the corrections of a person with an earlier office', () => {
     };
     const items = await correctionItems(db, houseOff, sources);
     expect(items.map((item) => item.id)).toEqual([sources[1]?.row.id]);
+  });
+
+  /** A correction on one vote of the member in the present body, then in the earlier one. */
+  async function voteCorrections(m: M16RecordFixture): Promise<CorrectionSource[]> {
+    const out: CorrectionSource[] = [];
+    for (const found of [m.measures[0], m.earlierMeasures[0]]) {
+      const key = `${found?.rollCallKey ?? ''}|${m.member.key}`;
+      await insertRecordOverride(db, {
+        targetType: 'member_vote',
+        targetKey: key,
+        targetId: found?.id ?? '',
+        personId: m.member.id,
+        measureId: found?.id ?? '',
+        action: 'set',
+        value: { target_type: 'member_vote', action: 'set', option: 'no' },
+      });
+      out.push(await correction('member_vote', key));
+    }
+    return out;
+  }
+
+  const BOTH: RecordContext = {
+    ...RECORD_ON,
+    scopeRules: new Map([
+      ['US', { lists: 'on', directions: 'on' }],
+      ['ZZ', { lists: 'on', directions: 'on' }],
+    ]),
+  };
+
+  it("an earlier body shown off keeps its votes out of a sitting member's log", async () => {
+    const m = await insertM16RecordFixture(db);
+    const sources = await voteCorrections(m);
+    const ids = sources.map((source) => source.row.id);
+    const shown = async (ctx: RecordContext) =>
+      (await correctionItems(db, ctx, sources)).map((item) => item.id);
+    expect(await shown(BOTH)).toEqual(ids);
+    const senateOff: RecordContext = {
+      ...BOTH,
+      scopeRules: new Map([
+        ['US', { lists: 'on', directions: 'on' }],
+        ['ZZ', { lists: 'off', directions: 'off' }],
+      ]),
+    };
+    expect(await shown(senateOff)).toEqual(ids.slice(0, 1));
+    await db.execute(
+      sql`update record_bodies set stage = 'off' where id = ${m.earlierBodyId}::uuid`,
+    );
+    expect(await shown(BOTH)).toEqual(ids.slice(0, 1));
+  });
+
+  it("a vote outside the ended membership's days is left out, as the Record leaves it out", async () => {
+    const m = await insertM16RecordFixture(db);
+    const [, earlierVote] = await voteCorrections(m);
+    if (earlierVote === undefined) {
+      throw new Error('no earlier vote');
+    }
+    const days = (first: string, last: string) =>
+      db.execute(
+        sql`update record_body_members set first_day = ${first}::date, last_day = ${last}::date
+            where body_id = ${m.earlierBodyId}::uuid and person_id = ${m.member.id}::uuid`,
+      );
+    // The vote is on 2021-03-10: both end days count, the day before and the day after do not.
+    for (const [first, last, count] of [
+      ['2021-03-10', '2024-12-31', 1],
+      ['2019-01-14', '2021-03-10', 1],
+      ['2021-03-11', '2024-12-31', 0],
+      ['2019-01-14', '2021-03-09', 0],
+    ] as const) {
+      await days(first, last);
+      expect(await correctionItems(db, BOTH, [earlierVote]), `${first} ${last}`).toHaveLength(
+        count,
+      );
+    }
   });
 });

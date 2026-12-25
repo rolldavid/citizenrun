@@ -14,6 +14,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { resetRecordContextCache, resolveRecordContext } from './context.ts';
 import {
+  claimInSection,
   currentOfficeShown,
   memberCoverageOf,
   ownScopeOf,
@@ -424,8 +425,9 @@ describe('recordSectionsOf: earlier offices and the fixed states', () => {
     const section = await sectionOf(ctx, m.member.id);
     expect(section.coverage).toBe('prior_office_only');
     expect(section.currentWithheld).toBe(true);
-    // The person's own scope still decides own words, replies and topic lines.
+    // The seat's scope stays known, and no part follows it while the seat does not show.
     expect(section.scope).toMatchObject({ scope: 'US', via: 'seat' });
+    expect(ownScopeOf(section)).toBeNull();
     expect(section.bodies).toEqual([]);
     expect(section.members.size).toBe(0);
     expect(section.priorBodies.map(({ body }) => body.sourceKey)).toEqual(['zz-senate']);
@@ -438,6 +440,39 @@ describe('recordSectionsOf: earlier offices and the fixed states', () => {
     expect(section.coverage).toBe('prior_office_only');
     expect(section.currentWithheld).toBe(true);
     expect(section.bodies).toEqual([]);
+    // The seat's own lists are on: its body is what does not show, and nothing follows the seat.
+    expect(currentOfficeShown(section)).toBe(false);
+    expect(ownScopeOf(section)).toBeNull();
+  });
+
+  it('a claim is in the section by its body, and one on sponsored measures by a present body', async () => {
+    const ctx = await zzOn();
+    const shown = async () => {
+      const section = await sectionOf(ctx, m.member.id);
+      return [m.bodyKey, m.earlierBodyKey].flatMap((bodyKey) =>
+        (['votes', 'prior_office_votes', 'sponsorship'] as const)
+          .filter((kind) => claimInSection(section, { bodyKey, kind }))
+          .map((kind) => `${bodyKey} ${kind}`),
+      );
+    };
+    const house = ['us-house votes', 'us-house prior_office_votes', 'us-house sponsorship'];
+    expect(await shown()).toEqual([...house, 'zz-senate votes', 'zz-senate prior_office_votes']);
+    // An earlier body shown off holds none, though the present office shows.
+    await db.execute(
+      sql`update record_bodies set stage = 'off' where id = ${m.earlierBodyId}::uuid`,
+    );
+    expect(await shown()).toEqual(house);
+  });
+
+  it('a roster-only person has no section, by a seat or by an earlier office', async () => {
+    const ctx = await zzOn();
+    const former = await insertFormerSenator(db, m, 'Former Senator');
+    expect((await recordSectionsOf(db, ctx, [m.member.id, former.id])).size).toBe(2);
+    await db.execute(
+      sql`update people set roster_only = true where id in (${m.member.id}::uuid, ${former.id}::uuid)`,
+    );
+    expect((await recordSectionsOf(db, ctx, [m.member.id, former.id])).size).toBe(0);
+    expect(await resolveRecordSection(db, ctx, m.member.id)).toBe('not_found');
   });
 
   it("a fixed state is not told where its scope's lists are off", async () => {

@@ -171,6 +171,24 @@ describe('track records of the people an office lists', () => {
     expect(hidden?.trackRecord).toEqual(NOT_KNOWN);
   });
 
+  it('a roster-only holder reads not known, as their Record is not found', async () => {
+    const { m } = await race();
+    await turnRecordSwitches(db, testApp.deps.clock, {
+      records: true,
+      lists: { US: 'on', ZZ: 'on' },
+    });
+    const holder = async () =>
+      (await detailOf(m.officeId))?.officeholders.find((item) => item.person.id === m.member.id);
+    expect((await holder())?.trackRecord.votes.status).toBe('known');
+    await db.execute(sql`update people set roster_only = true where id = ${m.member.id}::uuid`);
+    const roster = await holder();
+    expect(roster?.person.rosterOnly).toBe(true);
+    expect(roster?.trackRecord).toEqual(NOT_KNOWN);
+    expect(roster?.recordPointer).toBeNull();
+    expect(roster?.positions).toBeNull();
+    expect((await testApp.request.get(`/v1/people/${m.member.id}/record`)).status).toBe(404);
+  });
+
   it('the sections of the people listed are read once for every part that needs them', async () => {
     const { m } = await race();
     await turnRecordSwitches(db, testApp.deps.clock, {
