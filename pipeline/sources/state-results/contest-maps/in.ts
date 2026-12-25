@@ -204,12 +204,18 @@ function inTownship(
 }
 
 const SCHOOL_SUFFIX =
-  /\s+(?:consolidated school corporation|community school corporation|school corporation|community schools|metropolitan school district|consolidated schools|public schools|school district|schools|csc|msd)$/u;
+  /\s+(?:consolidated school corporation|community school corporation|community school corp|school corporation|school corp|community schools|comm schools|metropolitan school district|consolidated schools|public schools|school district|schools|csc|msd|corp)$/u;
 const SCHOOL_PREFIX = /^(?:(?:the )?(?:metropolitan school district|msd) of )\s*/u;
+const SCHOOL_AREA_TAIL =
+  /\s+(?:[a-z]+ township|(?:district|dist|seat|area|zone)\s+\d{1,2}|at[- ]large|[a-z])$/u;
 
 function schoolBase(name: string): string {
   const norm = normaliseOfficeText(name).trim();
-  const stripped = norm.replace(SCHOOL_PREFIX, '').replace(SCHOOL_SUFFIX, '').trim();
+  const stripped = norm
+    .replace(SCHOOL_PREFIX, '')
+    .replace(SCHOOL_AREA_TAIL, '')
+    .replace(SCHOOL_SUFFIX, '')
+    .trim();
   return stripped !== '' ? stripped : norm;
 }
 
@@ -588,7 +594,7 @@ export const IN_RESULTS_CONTEST_RULES: readonly InResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:(?<school1>[a-z0-9 .'-]+?) (?:school board(?: members?| trustees?)?|board of school trustees|board of education(?: members?)?)|(?:school board(?: members?| trustees?)?|board of school trustees) (?<school2>[a-z0-9 .'-]+?))(?: (?<atlarge>at[- ]large)| (?:district|dist|seat|area) (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<school1>[a-z0-9 .'-]+?) (?:school board(?: members?| trustees?)?|board of school trustees|board of education(?: members?)?)|(?:school board(?: members?| trustees?)?|board of school trustees) (?<school2>[a-z0-9 .'-]+?))(?: (?<atlarge>at[- ]large)| (?:district|dist|seat|area|zone) (?<n>\d{1,2})| [a-z]+ township| [a-z])?`,
     ),
     resolve: (m, row, parse) => {
       const district = inSchoolDistrict(
