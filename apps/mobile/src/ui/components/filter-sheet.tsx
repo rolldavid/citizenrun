@@ -12,6 +12,7 @@ import { Popover } from './popover';
 import { SectionHeader } from './section-header';
 import { Sheet } from './sheet';
 import { StickyFooter } from './sticky-footer';
+import { useKeptForm } from './use-kept-form';
 
 export type FilterSheetProps = {
   open: boolean;
@@ -119,9 +120,10 @@ export function FilterSheet({
   testID,
 }: FilterSheetProps): JSX.Element {
   const theme = useTheme();
-  const { breakpoint, freeHeight, gutter } = useBreakpoint();
+  const { freeHeight, gutter } = useBreakpoint();
+  const inSheet = useKeptForm(open);
 
-  if (breakpoint !== 'compact') {
+  if (!inSheet) {
     return (
       <Popover
         open={open}

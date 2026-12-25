@@ -3,7 +3,6 @@ import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { FieldFrame } from './field-frame';
@@ -17,6 +16,7 @@ import { Pressable } from './pressable';
 import { RadioGroup } from './radio-group';
 import { Sheet } from './sheet';
 import { Text } from './text';
+import { useKeptForm } from './use-kept-form';
 
 export type SelectProps = {
   label: string;
@@ -112,7 +112,6 @@ function Control({
   disabled,
   testID,
 }: ControlProps): JSX.Element {
-  const layout = useBreakpoint();
   const named = useFieldA11y();
   const trigger = useRef<ViewInstance>(null);
   const rows = useRef<(ViewInstance | null)[]>([]);
@@ -139,7 +138,7 @@ function Control({
 
   const chosenIndex = options.findIndex((option) => option.value === value);
   const chosen = options[chosenIndex];
-  const compact = layout.breakpoint === 'compact';
+  const compact = useKeptForm(open);
 
   // Focus goes to the list's row once the list is up, and follows the keys from there. This runs
   // after the popover's own effects, so what the popover hands the focus back to when it closes is

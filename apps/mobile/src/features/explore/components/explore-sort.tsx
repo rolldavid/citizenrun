@@ -9,7 +9,7 @@ import { Popover } from '@/ui/components/popover';
 import { Pressable } from '@/ui/components/pressable';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useKeptForm } from '@/ui/components/use-kept-form';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
@@ -125,9 +125,9 @@ export function ExploreSort({
   form: 'labeled' | 'icon';
 }): JSX.Element {
   const { t } = useExploreT();
-  const compact = useBreakpoint().breakpoint === 'compact';
   const anchor = useRef<ViewInstance>(null);
   const [open, setOpen] = useState(false);
+  const compact = useKeptForm(open);
   const hasIssues = data.viewerIssueIds.length > 0;
   const { sort } = data.filters;
   const close = (): void => {
