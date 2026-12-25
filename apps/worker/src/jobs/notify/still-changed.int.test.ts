@@ -32,6 +32,7 @@ const closes = (places: DeadlineChange['places']): DeadlineChange => ({
   field: 'closes_on',
   old: '2027-01-05',
   new: '2027-01-08',
+  formId: null,
   places,
 });
 const HOLDS = closes([{ at: 'nonpartisan', old: '2027-01-05', new: '2027-01-10' }]);
@@ -50,6 +51,7 @@ describe('stillChanged', () => {
       field: 'fee_cents',
       old: 4_000,
       new: 5_000,
+      formId: null,
       places: [{ at: 'office', old: 4_000, new: 5_000 }],
     };
     expect(await stillChanged(getTestDb(), { ...at, changes: [UNDONE, fee], now: NOW })).toEqual({
@@ -73,6 +75,7 @@ describe('stillChanged', () => {
       field: 'election_date',
       old: '2027-11-02',
       new: '2027-01-14',
+      formId: null,
       places: [{ at: 'election', old: '2027-11-02', new: '2027-01-14' }],
     };
     expect(await stillChanged(getTestDb(), { ...at, changes: [HOLDS], now: NOW })).toEqual({
