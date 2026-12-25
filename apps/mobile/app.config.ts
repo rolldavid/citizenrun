@@ -461,6 +461,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       'react-native-compressor',
       './newest-link.config.ts',
       './backup-off.config.ts',
+      './optional-features.config.ts',
     ],
   };
 }

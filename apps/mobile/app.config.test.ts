@@ -11,6 +11,7 @@ import { buildConfig, googleIosUrlScheme } from './app.config.ts';
 import type { BrandJson, BuildInput } from './app.config.ts';
 import { keepBackupSetting } from './backup-off.config.ts';
 import { addNewestLink } from './newest-link.config.ts';
+import { makeFeaturesOptional } from './optional-features.config.ts';
 
 const MOBILE_DIR = import.meta.dirname;
 const ROOT_DIR = resolve(MOBILE_DIR, '../..');
@@ -126,6 +127,17 @@ const PLUGIN_ORDER = [
   'react-native-compressor',
   './newest-link.config.ts',
   './backup-off.config.ts',
+  './optional-features.config.ts',
+];
+
+// What Google Play infers from the camera, microphone and location permissions.
+const OPTIONAL_FEATURES = [
+  'android.hardware.camera',
+  'android.hardware.camera.autofocus',
+  'android.hardware.microphone',
+  'android.hardware.location',
+  'android.hardware.location.gps',
+  'android.hardware.location.network',
 ];
 
 // The Google sign-in library's pods that need module maps, while its own plugin entry is omitted.
@@ -301,6 +313,28 @@ describe('buildConfig', () => {
     expect(other.manifest.application?.[0]?.$['tools:replace']).toBe(
       'android:label,android:allowBackup',
     );
+  });
+
+  it('a feature an Android library calls required is not, and is named once', () => {
+    const manifest = {
+      manifest: {
+        $: { 'xmlns:android': 'http://schemas.android.com/apk/res/android' },
+        queries: [],
+        'uses-feature': [
+          { $: { 'android:name': 'android.hardware.camera', 'android:required': 'true' as const } },
+          { $: { 'android:name': 'android.hardware.wifi', 'android:required': 'true' as const } },
+        ],
+      },
+    };
+    const required = (changed: ReturnType<typeof makeFeaturesOptional>) =>
+      changed.manifest['uses-feature']?.map(({ $ }) => [$['android:name'], $['android:required']]);
+    const changed = makeFeaturesOptional(manifest);
+    expect(required(changed)).toEqual([
+      ['android.hardware.camera', 'false'],
+      ['android.hardware.wifi', 'true'], // no feature this app declares: left as it was
+      ...OPTIONAL_FEATURES.slice(1).map((name) => [name, 'false']),
+    ]);
+    expect(required(makeFeaturesOptional(changed))).toEqual(required(changed));
   });
 
   it('development uses the development identifiers', () => {
@@ -873,6 +907,7 @@ const NativeSchema = z.object({
         manifest: z.object({
           manifest: z.object({
             'uses-permission': z.array(z.object({ $: z.record(z.string(), z.string()) })),
+            'uses-feature': z.array(z.object({ $: z.record(z.string(), z.string()) })).default([]),
           }),
         }),
       }),
@@ -955,6 +990,13 @@ describe('the native settings of the store build', () => {
       'android:name': 'android.permission.SYSTEM_ALERT_WINDOW',
       'tools:node': 'remove',
     });
+  });
+
+  it('requires no camera, microphone or location of an Android device', () => {
+    // Google Play reads a feature out of each of these permissions, as required, where none is declared.
+    expect(android.manifest.manifest['uses-feature'].map(({ $ }) => $)).toEqual(
+      OPTIONAL_FEATURES.map((name) => ({ 'android:name': name, 'android:required': 'false' })),
+    );
   });
 });
 

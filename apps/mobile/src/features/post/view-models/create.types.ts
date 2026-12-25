@@ -41,6 +41,7 @@ export type CreateFailure =
   | 'photos_blocked'
   | 'camera_denied'
   | 'camera_blocked'
+  | 'camera_failed' // the camera did not open, as on a device without one
   | 'unsupported_format'
   | 'photo_too_large'
   | 'video_too_long'
