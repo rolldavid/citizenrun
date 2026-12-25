@@ -5,6 +5,7 @@ import type { TrackRecordFunding } from '@citizenrun/shared';
 import { giftFigures, smallDonorFigures } from '@citizenrun/shared/funding';
 import { fundingShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
+import { loadDisputedPeriods, withoutDisputedFigures } from './disputed.ts';
 import { coverageOf } from './figures.ts';
 import { compareHistory } from './history.ts';
 import { applyRaceRule } from './race.ts';
@@ -20,7 +21,7 @@ const OFF: TrackRecordFunding = { status: 'off', period: null };
 /**
  * One person's money from their periods over all levels. The period is the newest the campaign has
  * reported on. When that period has no total to show, or two that disagree, the answer is not
- * known: an older period never stands in for it.
+ * known: an older period never stands in for it. A period whose campaign link is in dispute has none.
  */
 export function trackFundingOf(cycles: readonly MoneyPersonCycleRow[]): TrackRecordFunding {
   const [pc] = cycles.filter((c) => c.campaignReportFiled).sort(compareHistory);
@@ -52,7 +53,7 @@ export function trackFundingOf(cycles: readonly MoneyPersonCycleRow[]): TrackRec
 
 /**
  * Each listed person's money, by person id (every id given has an entry): `off` for everyone while
- * `funding_on` is off, with no statement. Two statements whatever the number of people and levels.
+ * `funding_on` is off, with no statement. Three statements whatever the number of people and levels.
  */
 export async function trackRecordFunding(
   tx: Db | Tx,
@@ -67,7 +68,11 @@ export async function trackRecordFunding(
     ? [...ctx.moneyScopes.keys()].filter((scope) => fundingShown(ctx, scope))
     : [];
   const byPerson = new Map<string, MoneyPersonCycleRow[]>();
-  for (const row of await applyRaceRule(tx, await peopleCyclesInScopes(tx, personIds, scopes))) {
+  const [stored, disputed] = await Promise.all([
+    peopleCyclesInScopes(tx, personIds, scopes),
+    loadDisputedPeriods(tx, { personIds, scopes }),
+  ]);
+  for (const row of withoutDisputedFigures(await applyRaceRule(tx, stored), disputed)) {
     byPerson.set(row.personId, [...(byPerson.get(row.personId) ?? []), row]);
   }
   return new Map(personIds.map((id) => [id, trackFundingOf(byPerson.get(id) ?? [])]));

@@ -346,6 +346,42 @@ describe('renderLine', () => {
     );
   });
 
+  it("a state's outside totals and itemized contributions claim no more than was identified", () => {
+    const window = { from: '2025-01-01', to: '2026-12-31' };
+    const amountCents = 70_000;
+    expect(
+      render('money.outside_state_oppose', { name: 'Fixture Person', amountCents, ...window }),
+    ).toMatch(
+      /^Independent spending opposing Fixture Person, .*\$700, from the spenders identified so far\.$/,
+    );
+    expect(render('money.race_outside_state_support', { amountCents, ...window })).toMatch(
+      /^Independent spending supporting the candidates listed here, .*identified so far\.$/,
+    );
+    expect(
+      render('money.state_total', {
+        ...window,
+        name: 'Fixture Person',
+        totalCents: 500_000,
+        agency: 'Fixture Agency',
+      }),
+    ).toContain('reported $5,000 in itemized contributions to Fixture Agency.');
+  });
+
+  it('what individuals gave reads whole without its unitemized amount', () => {
+    expect(render('money.individuals_itemized', { itemizedCents: 300_000, cycle: 2026 })).toBe(
+      'Individuals gave $3,000 in itemized contributions in 2025-26, as the campaign reported them.',
+    );
+  });
+
+  it("a race's totals name the period, never the election", () => {
+    expect(render('money.race_outside_support', { amountCents: 70_000, cycle: 2026 })).toBe(
+      'Independent spending supporting the candidates listed here in 2025-26: $700.',
+    );
+    expect(render('money.race_outside_counted_review', { counted: 1, listed: 3 })).toBe(
+      'Counted in full for 1 of 3 candidates. At least one row about the others is under review.',
+    );
+  });
+
   it('own spending lines read their purpose as its phrase', () => {
     expect(
       render('money.own_spending_line', { purpose: 'advertising', cents: 1_500_000, count: 2 }),

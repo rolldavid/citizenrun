@@ -593,6 +593,24 @@ describe('presentFundingPeriod', () => {
     expect(empty.props.groups.map((each) => each.id)).toEqual(['campaign']);
     expect(JSON.stringify(empty.props)).not.toContain('No independent spending');
 
+    // Rows too small for the short list: the group stands, with the way to them.
+    const small = presentFundingPeriod(
+      period({
+        groups: [
+          group('others', [], {
+            rowCount: 2,
+            showAll: { channels: ['state_ie'], recipientKind: 'campaign' },
+          }),
+        ],
+      }),
+      t,
+      ctx,
+      bind(),
+    );
+    expect(small.props.groups.map((each) => [each.id, each.showAll?.label])).toEqual([
+      ['others', 'Show all 2 rows'],
+    ]);
+
     // A check that could not be made: the unchecked line, no none line and no report control.
     const noneReport = vi.fn<(which: 'ie' | 'committeeMoney') => ReportControl>(() => ({
       label: 'Report a problem',

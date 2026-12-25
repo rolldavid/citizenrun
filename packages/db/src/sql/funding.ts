@@ -514,6 +514,46 @@ export async function stateReceiptsThroughLinks(
   }));
 }
 
+/** A period in which a link to one of the person's own campaign filers is held or withdrawn. */
+export type DisputedPeriodRow = {
+  personId: string;
+  scope: string;
+  cycle: number;
+  /** True when it is a link outside spending is found through: a candidate's or a state filer's. */
+  outside: boolean;
+};
+
+/**
+ * The periods of the people in the scopes whose own campaign links are in dispute: a candidate, a
+ * campaign committee or a state filer link under a hold or an override in force. One statement
+ * whatever the number of people, scopes and periods.
+ */
+export async function disputedMoneyPeriods(
+  db: Db | Tx,
+  q: { personIds: readonly string[]; scopes: readonly string[] },
+): Promise<DisputedPeriodRow[]> {
+  if (q.personIds.length === 0 || q.scopes.length === 0) {
+    return [];
+  }
+  // index: finance_filer_links_person, record_holds_one_target, record_overrides_one_target
+  return db.execute<DisputedPeriodRow>(
+    sql`select l.person_id as "personId", l.scope, l.cycle,
+               bool_or(l.filer_kind <> 'fec_committee') as outside
+        from finance_filer_links l
+        where l.person_id = any(${sql.param([...new Set(q.personIds)])}::uuid[])
+          and l.scope = any(${sql.param([...new Set(q.scopes)])}::text[])
+          and (l.filer_kind <> 'fec_committee' or l.link_kind = 'campaign')
+          and (exists (select 1 from record_holds h
+                       where h.status = 'active' and h.target_type = 'finance_link'
+                         and h.target_key = l.source_key)
+            or exists (select 1 from record_overrides o
+                       where o.status = 'active' and o.target_type = 'finance_link'
+                         and o.target_key = l.source_key))
+        group by l.person_id, l.scope, l.cycle`,
+    'objects',
+  );
+}
+
 /** An outside spending row for or against a person, with the first link it was found through. */
 export type OutsideSpendingRow = {
   personId: string;
@@ -528,6 +568,8 @@ export type OutsideSpendingRow = {
   count: number | null;
   countKind: string;
   smallGroup: boolean;
+  /** The FEC candidate id a federal row names; null for a state row. */
+  candidateId: string | null;
 };
 
 /**
@@ -578,7 +620,8 @@ export async function outsideSpendingRows(
                f.person_id as "personId", f.scope, f.cycle, f.source_key as key, f.channel,
                f.position, e.source_key as "entityKey", f.link_key as "linkKey",
                f.amount_net_cents::float8 as "amountNetCents", f.count,
-               f.count_kind as "countKind", f.small_group as "smallGroup"
+               f.count_kind as "countKind", f.small_group as "smallGroup",
+               f.candidate_id as "candidateId"
         from found f
         join donor_entities e on e.id = f.entity_id
         order by f.person_id, f.id, f.link_key collate "C"`,

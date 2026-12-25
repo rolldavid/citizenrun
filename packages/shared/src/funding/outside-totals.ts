@@ -4,7 +4,6 @@ import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
 import type { OUTSIDE_CHANNELS } from './channels.ts';
 import { sumLikeRows } from './channels.ts';
-import { ROW_FLOOR_CENTS } from './constants.ts';
 import { applyMoneyChanges } from './recompute.ts';
 import type { MoneyChanges } from './recompute.ts';
 import { isListed } from './row-order.ts';
@@ -104,12 +103,16 @@ export function outsideTotals(
   };
 }
 
-/** A total's line. A state's rows are stored from ROW_FLOOR_CENTS, so its line says so. */
+/** The period a total is of: a federal line names the cycle, a state's its window. */
+export type OutsidePeriod = { cycle: number; windowFrom: string | null; windowTo: string | null };
+
+/** A total's line. Not every spender in a state's file is identified, so its line says so. */
 export function outsideTotalLine(
   total: OutsideTotal,
   personName: string,
-  cycle: number,
+  period: OutsidePeriod,
 ): RenderedLine {
+  const { cycle } = period;
   const values = { name: personName, amountCents: total.cents };
   switch (total.channel) {
     case 'ie_support':
@@ -125,7 +128,7 @@ export function outsideTotalLine(
     case 'state_ie':
       return line(
         total.position === 'support' ? 'money.outside_state_support' : 'money.outside_state_oppose',
-        { ...values, floorCents: ROW_FLOOR_CENTS },
+        { ...values, from: period.windowFrom, to: period.windowTo },
       );
   }
 }

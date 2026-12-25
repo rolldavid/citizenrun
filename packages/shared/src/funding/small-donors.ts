@@ -3,7 +3,7 @@
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
 import { shareBp } from './category-shares.ts';
-import { SMALL_DONOR_LIMIT_CENTS } from './constants.ts';
+import { SMALL_DONOR_FEW_PEOPLE_CENTS, SMALL_DONOR_LIMIT_CENTS } from './constants.ts';
 
 const FEDERAL = 'federal';
 
@@ -23,11 +23,19 @@ export type SmallDonorFigures = {
   shareBp: number | null;
 };
 
+/**
+ * Small-donor money as it may be shown: null when it may come from fewer than five people (INV-75).
+ * The federal unitemised figure is the same money, so every line that prints it goes through here.
+ */
+export function shownSmallDonorCents(cents: number | null): number | null {
+  return cents === 0 || (cents !== null && cents > SMALL_DONOR_FEW_PEOPLE_CENTS) ? cents : null;
+}
+
 /** A federal campaign's small-donor money: the unitemised figure as reported, nothing added. */
 export function federalSmallDonorCents(
   i: Pick<SmallDonorInput, 'scope' | 'individualUnitemisedCents'>,
 ): number | null {
-  return i.scope === FEDERAL ? i.individualUnitemisedCents : null;
+  return i.scope === FEDERAL ? shownSmallDonorCents(i.individualUnitemisedCents) : null;
 }
 
 /**
@@ -48,8 +56,9 @@ function individualsCents(i: SmallDonorInput): number | null {
 
 /** The period's small-donor money and its share of the money from individuals; null when not known. */
 export function smallDonorFigures(i: SmallDonorInput): SmallDonorFigures | null {
-  const cents = i.scope === FEDERAL ? federalSmallDonorCents(i) : i.smallDonorCents;
-  if (cents === null || cents < 0) {
+  const cents =
+    i.scope === FEDERAL ? federalSmallDonorCents(i) : shownSmallDonorCents(i.smallDonorCents);
+  if (cents === null) {
     return null;
   }
   const base = individualsCents(i);

@@ -5,13 +5,14 @@ import {
   ieNoneLine,
   noneLineHeld,
   outsideTotals,
-  ROW_FLOOR_CENTS,
   SPENDING_CHANNELS,
 } from '@citizenrun/shared/funding';
 import type { MoneyChanges, OutsideTotals } from '@citizenrun/shared/funding';
 import { fundingNoneKey, line } from '@citizenrun/shared/record';
 import type { NoneLine } from '@citizenrun/shared/record';
 import { loadMoneyChanges } from './changes.ts';
+import { periodKeyOf } from './disputed.ts';
+import type { DisputedPeriods, PeriodKey } from './disputed.ts';
 
 // Outside spending by person and period, in one read for every person, scope and period asked for,
 // with the holds and overrides in force. The Funding section, its history and a race's totals all
@@ -19,7 +20,13 @@ import { loadMoneyChanges } from './changes.ts';
 
 const FEDERAL = 'federal';
 const NONE_LINES: readonly NoneLine[] = ['ie_none', 'no_committee_money'];
-const NONE: OutsideTotals = { totals: [], listedRows: 0, heldRows: 0 };
+const NONE: PeriodOutside = {
+  totals: [],
+  listedRows: 0,
+  heldRows: 0,
+  withheld: false,
+  otherOffice: false,
+};
 
 /** The `funding_none` keys of the person's periods, both lines each; a key the person's key cannot hold is left out. */
 export function noneKeysOf(personKey: string, cycles: readonly number[]): Map<string, string> {
@@ -36,16 +43,18 @@ export function noneKeysOf(personKey: string, cycles: readonly number[]): Map<st
   return keys;
 }
 
-export type PeriodKey = { personId: string; scope: string; cycle: number };
-
-function keyOf(p: PeriodKey): string {
-  return `${p.personId}|${p.scope}|${String(p.cycle)}`;
-}
+/** A period's totals, with what they may leave out. */
+export type PeriodOutside = OutsideTotals & {
+  /** The link the spending was found through is in dispute: no total is shown and none is denied. */
+  withheld: boolean;
+  /** Spending about the person's candidacy for another office, left out as asked. */
+  otherOffice: boolean;
+};
 
 export type OutsideSpending = {
   changes: MoneyChanges;
   /** The totals of a period; a period with no row has none, which alone says nothing about it. */
-  of: (p: PeriodKey) => OutsideTotals;
+  of: (p: PeriodKey) => PeriodOutside;
 };
 
 /**
@@ -56,14 +65,26 @@ export function shownOutside(
   spending: OutsideSpending,
   p: PeriodKey,
   coverage: MoneyCoverage,
-): OutsideTotals {
+): PeriodOutside {
   return coverage === 'covered' || coverage === 'no_report' ? spending.of(p) : NONE;
+}
+
+/** The rows that keep a period from saying there is none: those under review, or all of them. */
+export function heldRowsOf(outside: PeriodOutside): number {
+  return outside.withheld ? Math.max(outside.heldRows, 1) : outside.heldRows;
 }
 
 /** The outside totals of the people in the scopes: one statement for the rows, two for the changes. */
 export async function loadOutsideSpending(
   tx: Db | Tx,
-  q: { personIds: readonly string[]; scopes: readonly string[]; noneKeys?: readonly string[] },
+  q: {
+    personIds: readonly string[];
+    scopes: readonly string[];
+    noneKeys?: readonly string[];
+    disputed: DisputedPeriods;
+    /** Only federal rows about a candidacy for this office: the first letter of its candidate ids. */
+    candidateLetter?: string | null;
+  },
 ): Promise<OutsideSpending> {
   const rows = await outsideSpendingRows(tx, {
     personIds: q.personIds,
@@ -80,33 +101,47 @@ export async function loadOutsideSpending(
   });
   const byPeriod = new Map<string, typeof rows>();
   for (const row of rows) {
-    const key = keyOf(row);
+    const key = periodKeyOf(row);
     byPeriod.set(key, [...(byPeriod.get(key) ?? []), row]);
   }
-  const totals = new Map<string, OutsideTotals>();
+  const letter = q.candidateLetter ?? null;
+  const asked = (row: (typeof rows)[number]) =>
+    letter === null || row.candidateId === null || row.candidateId.startsWith(letter);
+  const totals = new Map<string, PeriodOutside>();
   for (const [key, ofPeriod] of byPeriod) {
-    totals.set(
-      key,
-      outsideTotals(
-        ofPeriod.map((row) => ({ ...row, financeLinkKey: row.linkKey })),
+    const kept = ofPeriod.filter(asked);
+    totals.set(key, {
+      ...outsideTotals(
+        kept.map((row) => ({ ...row, financeLinkKey: row.linkKey })),
         changes,
       ),
-    );
+      withheld: false,
+      otherOffice: kept.length < ofPeriod.length,
+    });
   }
-  return { changes, of: (p) => totals.get(keyOf(p)) ?? NONE };
+  return {
+    changes,
+    of: (p) => {
+      const found = totals.get(periodKeyOf(p)) ?? NONE;
+      return q.disputed.outside(p)
+        ? { ...found, totals: [], listedRows: 0, withheld: true }
+        : found;
+    },
+  };
 }
 
 /**
  * What a period with no outside total says: that none is reported, only when its coverage and its
- * spending file prove it (INV-81), else that it could not be checked yet. Null with a total, and for
- * a period whose own line already says why nothing is known.
+ * spending file prove it (INV-81), else that it could not be checked yet. A state never says none:
+ * a spender in its file that is not identified has no row. Null with a total, and for a period whose
+ * own line already says why nothing is known.
  */
 export function outsideNoneLine(
   p: {
     scope: string;
     coverage: MoneyCoverage;
     spendingThrough: string | null;
-    outside: OutsideTotals;
+    outside: PeriodOutside;
     /** The key of the federal "none" line; null when it has none. */
     noneKey: string | null;
   },
@@ -118,7 +153,7 @@ export function outsideNoneLine(
       {
         coverage: p.coverage,
         listedSpendingRows: p.outside.listedRows,
-        heldSpendingRows: p.outside.heldRows,
+        heldSpendingRows: heldRowsOf(p.outside),
         spendingThrough: p.spendingThrough,
         ieLineHeld: p.noneKey !== null && noneLineHeld(p.noneKey, changes),
       },
@@ -128,11 +163,5 @@ export function outsideNoneLine(
   if (p.coverage !== 'covered' || p.outside.listedRows > 0) {
     return null;
   }
-  return p.spendingThrough === null || p.outside.heldRows > 0
-    ? line('money.ie_unchecked', {})
-    : line('money.outside_state_none', {
-        name: personName,
-        floorCents: ROW_FLOOR_CENTS,
-        through: p.spendingThrough,
-      });
+  return line('money.ie_unchecked', {});
 }

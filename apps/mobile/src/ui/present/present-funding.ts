@@ -585,8 +585,15 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
         uncheckedLine = text(period.ieNone);
       }
     }
-    // A heading with nothing under it says nothing: no "none" is ever made from an empty list.
-    if (rows.length === 0 && noneLine === null && uncheckedLine === null && !topicReplacing) {
+    // A heading with nothing under it says nothing: no "none" is ever made from an empty list. Rows
+    // too small for the short list are still behind "Show all".
+    if (
+      rows.length === 0 &&
+      noneLine === null &&
+      uncheckedLine === null &&
+      !topicReplacing &&
+      group.showAll === null
+    ) {
       continue;
     }
 

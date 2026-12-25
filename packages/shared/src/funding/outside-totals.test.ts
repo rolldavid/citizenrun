@@ -22,6 +22,8 @@ function row(
   };
 }
 
+const PERIOD = { cycle: 2026, windowFrom: '2025-01-01', windowTo: '2026-12-31' };
+
 const ROWS = [
   row('a', 'ie_oppose', 700),
   row('b', 'ie_support', 100),
@@ -102,9 +104,23 @@ describe('outsideTotals', () => {
       row('i', 'state_ie', 1, 'oppose'),
     ].flatMap((one) =>
       outsideTotals([one], NO_CHANGES).totals.map(
-        (total) => outsideTotalLine(total, 'Fixture Person', 2026).template,
+        (total) => outsideTotalLine(total, 'Fixture Person', PERIOD).template,
       ),
     );
     expect(new Set(templates).size).toBe(7);
+  });
+
+  it("a state's line names its window and claims no floor and no complete list", () => {
+    const [total] = outsideTotals([row('a', 'state_ie', 70_000, 'support')], NO_CHANGES).totals;
+    if (total === undefined) throw new Error('no total');
+    expect(outsideTotalLine(total, 'Fixture Person', PERIOD)).toEqual({
+      template: 'money.outside_state_support',
+      values: {
+        name: 'Fixture Person',
+        amountCents: 70_000,
+        from: '2025-01-01',
+        to: '2026-12-31',
+      },
+    });
   });
 });

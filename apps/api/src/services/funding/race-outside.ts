@@ -1,26 +1,47 @@
 import type { Db, Tx } from '@citizenrun/db';
 import { peopleCyclesInScopes } from '@citizenrun/db/records';
 import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
-import type { MoneyOutsideTotal, RaceOutsideMoney } from '@citizenrun/shared';
+import type { MoneyOutsideTotal, RaceOutsideMoney, RenderedLine } from '@citizenrun/shared';
 import { sumLikeRows } from '@citizenrun/shared/funding';
 import { fundingShown, line } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
+import { loadDisputedPeriods } from './disputed.ts';
 import { coverageOf, outsideWire } from './figures.ts';
 import { loadOutsideSpending, noneKeysOf, outsideNoneLine, shownOutside } from './outside.ts';
-import type { OutsideSpending } from './outside.ts';
+import type { OutsideSpending, PeriodOutside } from './outside.ts';
 import { applyRaceRule } from './race.ts';
 import { scopeFacts } from './scopes.ts';
 import type { ScopeFacts } from './scopes.ts';
 
 // Outside spending in the race for an office (D-1117, L-29): every listed candidate in the order
-// given, in the period of the election, and the race's independent spending for and against.
+// given, in the period of the election, and the race's independent spending for and against. A
+// special and a regular election of one seat in one period cannot be told apart, so every line names
+// the period and none says the money was spent on this election.
 
 const FEDERAL = 'federal';
 
-export type RaceElection = { id: string; officeId: string; date: string };
+export type RaceElection = { id: string; officeId: string; officeTypeId: string; date: string };
 /** A candidate as the office page lists them. */
 export type RaceCandidate = { personId: string; name: string };
+
+/** The first letter of the FEC candidate ids of each federal office. */
+const CANDIDATE_LETTERS: Readonly<Record<string, string>> = {
+  'us-house': 'H',
+  'us-senate': 'S',
+  'us-president': 'P',
+};
+
+/** The letter a race's federal spending rows are kept by; null for a state's race. */
+export function candidateLetterOf(scope: string, officeTypeId: string): string | null {
+  return scope === FEDERAL ? (CANDIDATE_LETTERS[officeTypeId] ?? '-') : null;
+}
+
+type RacePeriod = Pick<MoneyPersonCycleRow, 'scope' | 'cycle' | 'windowFrom' | 'windowTo'>;
+
+function samePeriod(a: RacePeriod, b: RacePeriod): boolean {
+  return a.cycle === b.cycle && a.windowFrom === b.windowFrom && a.windowTo === b.windowTo;
+}
 
 type Totals = Pick<RaceOutsideMoney, 'support' | 'oppose' | 'counted'>;
 const NO_TOTALS: Totals = { support: null, oppose: null, counted: null };
@@ -37,7 +58,7 @@ function federalPeriod(date: string): number {
  */
 export function periodOfElection(
   cycles: readonly MoneyPersonCycleRow[],
-  election: RaceElection,
+  election: Omit<RaceElection, 'officeTypeId'>,
 ): MoneyPersonCycleRow | null {
   const newest = [...cycles].sort((a, b) => b.cycle - a.cycle);
   const named = newest.find((pc) => pc.electionId === election.id);
@@ -63,6 +84,7 @@ export function periodOfElection(
 function sideOf(
   totals: readonly MoneyOutsideTotal[],
   position: 'support' | 'oppose',
+  period: RacePeriod,
 ): RaceOutsideMoney['support'] {
   const ofSide = totals.filter(
     (total) =>
@@ -75,33 +97,75 @@ function sideOf(
   const cents = sumLikeRows(
     ofSide.map((total) => ({ channel: total.channel, amountNetCents: total.cents })),
   );
-  return {
-    cents,
-    line: line(
-      position === 'support' ? 'money.race_outside_support' : 'money.race_outside_oppose',
-      { amountCents: cents },
-    ),
-  };
+  const side =
+    period.scope === FEDERAL
+      ? line(`money.race_outside_${position}`, { amountCents: cents, cycle: period.cycle })
+      : line(`money.race_outside_state_${position}`, {
+          amountCents: cents,
+          from: period.windowFrom,
+          to: period.windowTo,
+        });
+  return { cents, line: side };
+}
+
+/** What a candidate with no total says; null with one. */
+function noneOf(
+  candidate: RaceCandidate & { key: string },
+  pc: MoneyPersonCycleRow,
+  outside: PeriodOutside,
+  read: { spendingThrough: string | null; proven: boolean },
+  spending: OutsideSpending,
+): RenderedLine | null {
+  if (outside.listedRows > 0) {
+    return null;
+  }
+  if (outside.otherOffice && read.proven) {
+    // Spending names them as a candidate for another office, so "none" is said of this one only.
+    return line('money.race_outside_none', {
+      name: candidate.name,
+      through: read.spendingThrough,
+    });
+  }
+  const noneKey = noneKeysOf(candidate.key, [pc.cycle]).get(`${String(pc.cycle)}|ie_none`) ?? null;
+  const said = outsideNoneLine(
+    {
+      scope: pc.scope,
+      coverage: coverageOf(pc.coverage),
+      // With no candidate id for this office nothing was looked for, so nothing is denied.
+      spendingThrough: read.proven ? read.spendingThrough : null,
+      outside,
+      noneKey,
+    },
+    candidate.name,
+    spending.changes,
+  );
+  return said ?? line('money.ie_unchecked', {});
 }
 
 /**
  * The race from its candidates' periods, after the race rule. A candidate with no row says that none
  * is reported only when their period and its spending file prove it; any other says it is not
- * checked, and the totals say how many candidates they count.
+ * checked. The totals are of one period, and say how many candidates they count in full.
  */
 export function raceOutsideOf(
   input: {
     candidates: readonly (RaceCandidate & { key: string })[];
     periods: ReadonlyMap<string, MoneyPersonCycleRow>;
     scope: ScopeFacts;
+    /** The first letter of the office's FEC candidate ids; null for a state's race. */
+    candidateLetter: string | null;
   },
   spending: OutsideSpending,
 ): RaceOutsideMoney {
+  const { candidateLetter: letter } = input;
+  const [period] = [...input.periods.values()].sort((a, b) => b.cycle - a.cycle);
   const read = input.candidates.map((candidate) => {
-    const pc = input.periods.get(candidate.personId) ?? null;
-    if (pc === null) {
+    const pc = input.periods.get(candidate.personId);
+    if (pc === undefined || period === undefined) {
       return {
-        known: false,
+        full: false,
+        held: false,
+        counts: false,
         view: {
           personId: candidate.personId,
           cycle: null,
@@ -114,51 +178,52 @@ export function raceOutsideOf(
     const coverage = coverageOf(pc.coverage);
     const outside = shownOutside(spending, pc, coverage);
     const spendingThrough =
-      input.scope.periods.find((period) => period.cycle === pc.cycle)?.spendingThrough ?? null;
-    const proven = coverage === 'covered' && outside.heldRows === 0 && spendingThrough !== null;
+      input.scope.periods.find((each) => each.cycle === pc.cycle)?.spendingThrough ?? null;
+    // Only a federal file proves that nobody spent (INV-81), and only for an id it was read by.
+    const proven =
+      pc.scope === FEDERAL &&
+      coverage === 'covered' &&
+      spendingThrough !== null &&
+      !outside.withheld &&
+      outside.heldRows === 0 &&
+      (letter === null || pc.candidateIds.some((id) => id.startsWith(letter)));
+    const counts = samePeriod(pc, period);
+    const listed = outside.listedRows > 0;
     return {
-      known: outside.listedRows > 0 || proven,
+      full: counts && outside.heldRows === 0 && (listed || proven),
+      held: outside.heldRows > 0,
+      counts: counts && (listed || proven),
       view: {
         personId: candidate.personId,
         cycle: pc.cycle,
         through: spendingThrough,
-        totals: outsideWire(outside, candidate.name, pc.cycle),
-        none:
-          outside.listedRows > 0
-            ? null
-            : (outsideNoneLine(
-                {
-                  scope: pc.scope,
-                  coverage,
-                  spendingThrough,
-                  outside,
-                  noneKey:
-                    noneKeysOf(candidate.key, [pc.cycle]).get(`${String(pc.cycle)}|ie_none`) ??
-                    null,
-                },
-                candidate.name,
-                spending.changes,
-              ) ?? line('money.ie_unchecked', {})),
+        totals: outsideWire(outside, candidate.name, pc),
+        none: noneOf(candidate, pc, outside, { spendingThrough, proven }, spending),
       },
     };
   });
   const candidates = read.map((each) => each.view);
-  const counted = read.filter((each) => each.known).length;
-  const totals = candidates.flatMap((candidate) => candidate.totals);
-  const support = sideOf(totals, 'support');
-  const oppose = sideOf(totals, 'oppose');
-  const summed: Totals =
-    support === null && oppose === null
-      ? NO_TOTALS
-      : {
-          support,
-          oppose,
-          counted:
-            counted === candidates.length
-              ? null
-              : line('money.race_outside_counted', { counted, listed: candidates.length }),
-        };
-  return { status: counted === 0 ? 'not_known' : 'known', candidates, ...summed };
+  const counting = read.filter((each) => each.counts);
+  if (period === undefined || counting.length === 0) {
+    return { status: 'not_known', candidates, ...NO_TOTALS };
+  }
+  const totals = counting.flatMap((each) => each.view.totals);
+  const counted = read.filter((each) => each.full).length;
+  return {
+    status: 'known',
+    candidates,
+    support: sideOf(totals, 'support', period),
+    oppose: sideOf(totals, 'oppose', period),
+    counted:
+      counted === candidates.length
+        ? null
+        : line(
+            read.some((each) => each.held)
+              ? 'money.race_outside_counted_review'
+              : 'money.race_outside_counted',
+            { counted, listed: candidates.length },
+          ),
+  };
 }
 
 /**
@@ -181,8 +246,9 @@ export async function raceOutsideMoney(
     return { status: 'not_known', ...empty };
   }
   const personIds = candidates.map((c) => c.personId);
-  const [scope, cycles, keys] = await Promise.all([
+  const [scope, disputed, cycles, keys] = await Promise.all([
     scopeFacts(tx, input.scope),
+    loadDisputedPeriods(tx, { personIds, scopes: [input.scope] }),
     peopleCyclesInScopes(tx, personIds, [input.scope]),
     // index: people_pkey
     tx.execute<{ id: string; key: string }>(
@@ -206,13 +272,16 @@ export async function raceOutsideMoney(
   }
   const keyOf = new Map(keys.map((row) => [row.id, row.key]));
   const named = candidates.map((c) => ({ ...c, key: keyOf.get(c.personId) ?? '' }));
+  const candidateLetter = candidateLetterOf(input.scope, input.election.officeTypeId);
   const spending = await loadOutsideSpending(tx, {
     personIds,
     scopes: [input.scope],
+    disputed,
+    candidateLetter,
     noneKeys: named.flatMap((c) => {
       const pc = periods.get(c.personId);
       return pc?.scope === FEDERAL ? [...noneKeysOf(c.key, [pc.cycle]).values()] : [];
     }),
   });
-  return raceOutsideOf({ candidates: named, periods, scope }, spending);
+  return raceOutsideOf({ candidates: named, periods, scope, candidateLetter }, spending);
 }

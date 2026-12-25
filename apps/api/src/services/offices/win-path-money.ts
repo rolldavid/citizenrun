@@ -37,6 +37,7 @@ import type { RecordContext } from '@citizenrun/shared/record';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { loadMoneyChanges } from '../funding/changes.ts';
+import { loadDisputedPeriods, withoutDisputedFigures } from '../funding/disputed.ts';
 import { coverageOf, httpsOrNull, periodSourceUrl } from '../funding/figures.ts';
 import { applyRaceRule } from '../funding/race.ts';
 import { resolveRecordContext } from '../records/context.ts';
@@ -281,13 +282,23 @@ function benchmarkOf(row: WinBenchmarkRead | undefined): WinBenchmark | null {
   };
 }
 
-/** The person-cycles of each person in a scope, after the read-time race rule, newest first. */
+/**
+ * The person-cycles of each person in a scope, newest first, after the read-time race rule and with
+ * no figure of a period whose campaign link is in dispute.
+ */
 async function cyclesByPerson(
   db: Db,
   rows: readonly WinPathPersonCycleRow[],
 ): Promise<Map<string, WinPathPersonCycleRow[]>> {
   const byPerson = new Map<string, WinPathPersonCycleRow[]>();
-  for (const row of await applyRaceRule(db, rows)) {
+  const [ruled, disputed] = await Promise.all([
+    applyRaceRule(db, rows),
+    loadDisputedPeriods(db, {
+      personIds: rows.map((row) => row.personId),
+      scopes: rows.map((row) => row.scope),
+    }),
+  ]);
+  for (const row of withoutDisputedFigures(ruled, disputed)) {
     const key = `${row.personId}|${row.scope}`;
     byPerson.set(key, [...(byPerson.get(key) ?? []), row]);
   }

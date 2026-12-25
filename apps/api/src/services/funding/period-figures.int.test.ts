@@ -12,6 +12,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { resetRecordContextCache, resolveRecordContext } from '../records/context.ts';
+import { loadDisputedPeriods } from './disputed.ts';
+import { buildMoneyRowPage } from './money-rows.ts';
 import { loadOutsideSpending } from './outside.ts';
 import { buildPersonMoney } from './person-money.ts';
 import type { FundingReadContext } from './rows.ts';
@@ -231,15 +233,15 @@ describe('small-donor money', () => {
   it('a state is its own figure, with a share only where every gift is itemised', async () => {
     const set = async (threshold: number | null) => {
       await db.execute(
-        sql`update money_person_cycles set small_donor_cents = 60000,
+        sql`update money_person_cycles set small_donor_cents = 90000,
               itemisation_threshold_cents = ${threshold}
             where person_id = ${m.waLegislator.id}::uuid and cycle = 2026`,
       );
       return periodOf(await moneyOf(m.waLegislator.id), 2026).smallDonors;
     };
-    expect(await set(0)).toMatchObject({ cents: 60_000, baseCents: 300_000, shareBp: 2_000 });
-    expect(await set(10_000)).toMatchObject({ cents: 60_000, baseCents: null, shareBp: null });
-    expect(await set(null)).toMatchObject({ cents: 60_000, baseCents: null, shareBp: null });
+    expect(await set(0)).toMatchObject({ cents: 90_000, baseCents: 300_000, shareBp: 3_000 });
+    expect(await set(10_000)).toMatchObject({ cents: 90_000, baseCents: null, shareBp: null });
+    expect(await set(null)).toMatchObject({ cents: 90_000, baseCents: null, shareBp: null });
   });
 });
 
@@ -335,7 +337,7 @@ describe('outside totals', () => {
     expect(short(money.history[0]?.outside ?? [])).toEqual(expected);
   });
 
-  it('a state period says none only when its spending file was read', async () => {
+  it('a state never says there is none, whether or not its spending file was read', async () => {
     const none = async () =>
       (await moneyOf(m.waLegislator.id)).history.find((entry) => entry.cycle === 2025)?.outsideNone;
     expect(await none()).toEqual({ template: 'money.ie_unchecked', values: {} });
@@ -345,9 +347,137 @@ describe('outside totals', () => {
               {"cycle":2026,"summary_through":"2026-06-30","spending_through":null}]'::jsonb
           where scope = 'WA'`,
     );
-    expect(await none()).toEqual({
-      template: 'money.outside_state_none',
-      values: { name: 'Fixture WA Legislator', floorCents: 100_000, through: '2024-12-31' },
+    expect(await none()).toEqual({ template: 'money.ie_unchecked', values: {} });
+  });
+
+  it('with no report of its own the rows behind the total are sent, and no money received', async () => {
+    const person = await candidate({
+      coverage: 'no_report',
+      noReportReason: 'none_on_file',
+      noReportThresholdCents: 500_000,
+      noReportUrl: 'https://law.example.test/1',
+    });
+    expect(periodOf(await moneyOf(person.person.id), 2026).groups).toEqual([]);
+    const large = await spend('ie_oppose', 2_000_000);
+    const small = await spend('ie_support', 600_000);
+    // Spending names a candidate, so it is listed with no campaign committee on file.
+    await db.execute(
+      sql`delete from finance_filer_links where source_key = ${person.link.sourceKey}`,
+    );
+    const [group, ...others] = periodOf(await moneyOf(person.person.id), 2026).groups;
+    expect(others).toEqual([]);
+    expect(group).toMatchObject({ group: 'others', rowCount: 2 });
+    expect(group?.rows.map((row) => row.key)).toEqual([large]);
+    expect(group?.rows[0]?.recipientCommittee).toEqual({ fecId: CANDIDATE, name: 'Fixture Depth' });
+    const page = await buildMoneyRowPage(db, await readContext(), person.person.id, {
+      cycle: 2026,
+      channels: ['direct', 'ie_support', 'ie_oppose'],
+      recipientKind: 'campaign',
+      committees: null,
+      cursor: null,
+      limit: 20,
+    });
+    if (page === 'not_found') throw new Error('not found');
+    expect(page.items.map((row) => row.key).sort()).toEqual([large, small].sort());
+  });
+});
+
+describe('a campaign link in dispute', () => {
+  const FIGURES = {
+    ...GIFTS,
+    totalReceiptsCents: 70_000_000,
+    individualItemisedCents: 60_000_000,
+    individualUnitemisedCents: 20_000_000,
+  } as const;
+  const dispute = {
+    held: (personId: string, targetKey: string) =>
+      insertRecordHold(db, { targetType: 'finance_link', targetKey, personId }),
+    withdrawn: (personId: string, targetKey: string) =>
+      insertRecordOverride(db, {
+        targetType: 'finance_link',
+        targetKey,
+        personId,
+        value: { target_type: 'finance_link', action: 'withdraw' },
+      }),
+  };
+
+  it.each(['held', 'withdrawn'] as const)(
+    'a %s committee link leaves no figure in the period or the history, and keeps the spending',
+    async (how) => {
+      const person = await candidate(FIGURES);
+      await spend('ie_support', 2_000_000);
+      expect(periodOf(await moneyOf(person.person.id), 2026).raised).not.toBeNull();
+      await dispute[how](person.person.id, person.link.sourceKey);
+      const money = await moneyOf(person.person.id);
+      const period = periodOf(money, 2026);
+      expect(period).toMatchObject({
+        coverage: 'covered',
+        raised: null,
+        noCommitteeMoney: null,
+        typeBreakdown: null,
+        individualsTotal: null,
+        gifts: null,
+        smallDonors: null,
+        sources: null,
+        ownSpending: null,
+      });
+      expect(money.history[0]).toMatchObject({
+        raisedCents: null,
+        raisedNotKnown: { template: 'money.total_not_known' },
+        gifts: null,
+        smallDonors: null,
+      });
+      expect(JSON.stringify(money)).not.toContain('70000000');
+      expect(short(period.outside)).toEqual([['ie_support', 'support', 2_000_000]]);
+    },
+  );
+
+  it.each(['held', 'withdrawn'] as const)(
+    'a %s candidate link leaves no outside total either, and never says there is none',
+    async (how) => {
+      const person = await candidate(FIGURES);
+      await spend('ie_support', 2_000_000);
+      const [link] = await db.execute<{ key: string }>(
+        sql`select source_key as key from finance_filer_links
+            where person_id = ${person.person.id}::uuid and filer_kind = 'fec_candidate'`,
+        'objects',
+      );
+      await dispute[how](person.person.id, link?.key ?? '');
+      const money = await moneyOf(person.person.id);
+      const period = periodOf(money, 2026);
+      expect([period.raised, period.outside, money.history[0]?.outside]).toEqual([null, [], []]);
+      expect(period.ieNone?.template).toBe('money.ie_unchecked');
+      expect(money.history[0]?.outsideNone?.template).toBe('money.ie_unchecked');
+    },
+  );
+
+  it("a state filer's link leaves no summary, total or outside spending", async () => {
+    const hold = async (personId: string, cycle: number) => {
+      const [link] = await db.execute<{ key: string }>(
+        sql`select source_key as key from finance_filer_links
+            where person_id = ${personId}::uuid and cycle = ${cycle}`,
+        'objects',
+      );
+      await dispute.held(personId, link?.key ?? '');
+    };
+    // With the real credits, which name the state's agency.
+    const louisiana = async () => {
+      const money = await buildPersonMoney(db, await readContext(), m.laLegislator.id, {});
+      if (money === 'not_found') throw new Error('not found');
+      return [money.stateSummary?.template ?? null, money.history[0]?.raisedCents];
+    };
+    expect(await louisiana()).toEqual(['money.state_total', 800_000]);
+    await hold(m.laLegislator.id, 2024);
+    expect(await louisiana()).toEqual([null, null]);
+
+    expect(periodOf(await moneyOf(m.waLegislator.id), 2026).outside).toHaveLength(1);
+    await hold(m.waLegislator.id, 2026);
+    const wa = await moneyOf(m.waLegislator.id);
+    expect(periodOf(wa, 2026).outside).toEqual([]);
+    expect(wa.history.find((e) => e.cycle === 2026)).toMatchObject({
+      raisedCents: null,
+      outside: [],
+      outsideNone: { template: 'money.ie_unchecked' },
     });
   });
 });
@@ -468,11 +598,14 @@ it('the outside totals of many people and scopes are one read, each to its own p
   const person = await candidate();
   await spend('ie_support', 2_000_000);
   testApp.resetStatementCount();
-  const spending = await loadOutsideSpending(db, {
+  const read = {
     personIds: [person.person.id, m.waLegislator.id, m.laLegislator.id],
     scopes: ['federal', 'WA', 'LA'],
-  });
-  expect(testApp.statementCount()).toBeLessThanOrEqual(3);
+  };
+  const disputed = await loadDisputedPeriods(db, read);
+  expect(testApp.statementCount()).toBe(1);
+  const spending = await loadOutsideSpending(db, { ...read, disputed });
+  expect(testApp.statementCount()).toBeLessThanOrEqual(4);
   const of = (personId: string, scope: string, cycle: number) =>
     short(spending.of({ personId, scope, cycle }).totals);
   expect(of(person.person.id, 'federal', 2026)).toEqual([['ie_support', 'support', 2_000_000]]);

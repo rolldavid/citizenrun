@@ -1,5 +1,10 @@
 import type { Db } from '@citizenrun/db';
-import { insertMoneyPersonCycle, insertPerson, insertRecordHold } from '@citizenrun/db/testing';
+import {
+  insertMoneyPersonCycle,
+  insertPerson,
+  insertRecordHold,
+  insertRecordOverride,
+} from '@citizenrun/db/testing';
 import { civicId, RaceOutsideMoneySchema, TrackRecordFundingSchema } from '@citizenrun/shared';
 import type { RaceOutsideMoney } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -7,11 +12,19 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { resetRecordContextCache, resolveRecordContext } from '../records/context.ts';
+import { buildPersonMoney } from './person-money.ts';
 import { raceOutsideMoney } from './race-outside.ts';
 import type { RaceCandidate } from './race-outside.ts';
 import { insertM16FundingFixture } from './testing/m16-funding-fixture.ts';
 import { earlyInMinute } from './testing/routes.ts';
-import { insertWorkedExamples, turnFundingOn } from './testing/worked-examples.ts';
+import {
+  insertCandidateLink,
+  insertFiling,
+  insertGiver,
+  insertSpending,
+  insertWorkedExamples,
+  turnFundingOn,
+} from './testing/worked-examples.ts';
 import type { WorkedExamples } from './testing/worked-examples.ts';
 import { trackRecordFunding } from './track-record.ts';
 
@@ -42,6 +55,7 @@ async function race(candidates: readonly RaceCandidate[]): Promise<RaceOutsideMo
   const election = {
     id: w.offices.primary.id,
     officeId: w.offices.ky4.id,
+    officeTypeId: 'us-house',
     date: w.offices.primary.electionDate,
   };
   return RaceOutsideMoneySchema.parse(
@@ -94,12 +108,48 @@ describe('raceOutsideMoney', () => {
     expect(found.counted?.values).toEqual({ counted: 1, listed: 2 });
   });
 
+  it("spending on the candidate's other race is not in this race's total", async () => {
+    await turnFundingOn(testApp);
+    const { person, ref } = w.people.massie;
+    const other = 'S9ZZ00077';
+    await insertCandidateLink(db, ref, other);
+    const spender = await insertGiver(db, {
+      fecId: 'C99007701',
+      name: 'FIXTURE OTHER RACE PAC',
+      type: 'O',
+    });
+    await insertFiling(db, 9_977_001, 'C99007701');
+    await insertSpending(db, spender, other, 'ie_oppose', 9_900_000, { files: [9_977_001] });
+    const [massie, gallrein] = (await race([w.people.massie, w.people.gallrein].map(listed)))
+      .candidates;
+    const found = await race([listed(w.people.massie)]);
+    expect(found.oppose?.cents).toBe(w.rows.massieOppose.amountNetCents);
+    expect(massie?.totals.map((t) => t.cents)).toEqual([w.rows.massieOppose.amountNetCents]);
+    expect(gallrein?.personId).toBe(w.people.gallrein.person.id);
+    // His own Funding section still holds both.
+    const both = await buildPersonMoney(
+      db,
+      { ...(await context()), log: testApp.deps.logger },
+      person.id,
+      {},
+    );
+    if (both === 'not_found') throw new Error('not found');
+    expect(both.history[0]?.outside.find((t) => t.channel === 'ie_oppose')?.cents).toBe(
+      (w.rows.massieOppose.amountNetCents ?? 0) + 9_900_000,
+    );
+  });
+
   it('is off with no statement while the switch is off', async () => {
     const ctx = await context();
     testApp.resetStatementCount();
     const found = await raceOutsideMoney(db, ctx, {
       scope: 'federal',
-      election: { id: w.offices.primary.id, officeId: w.offices.ky4.id, date: '2026-05-19' },
+      election: {
+        id: w.offices.primary.id,
+        officeId: w.offices.ky4.id,
+        officeTypeId: 'us-house',
+        date: '2026-05-19',
+      },
       candidates: [listed(w.people.massie)],
     });
     expect(found).toEqual({
@@ -118,6 +168,7 @@ describe('raceOutsideMoney', () => {
     const election = {
       id: w.offices.primary.id,
       officeId: w.offices.ky4.id,
+      officeTypeId: 'us-house',
       date: w.offices.primary.electionDate,
     };
     const count = async (candidates: RaceCandidate[]) => {
@@ -140,7 +191,7 @@ describe('trackRecordFunding', () => {
     const ids = [w.people.gottheimer.person.id, m.waLegislator.id, m.laLegislator.id, none.id];
     testApp.resetStatementCount();
     const found = await trackRecordFunding(db, ctx, ids);
-    expect(testApp.statementCount()).toBeLessThanOrEqual(2);
+    expect(testApp.statementCount()).toBeLessThanOrEqual(3);
     expect([...found.keys()]).toEqual(ids);
     for (const value of found.values()) TrackRecordFundingSchema.parse(value);
     expect(ids.map((id) => found.get(id)?.period?.scope ?? null)).toEqual([
@@ -177,6 +228,33 @@ describe('trackRecordFunding', () => {
           where person_id = ${person.id}::uuid and cycle = 2028`,
     );
     expect((await read())?.period?.cycle).toBe(2026);
+  });
+
+  it('a campaign link held or withdrawn leaves the person not known, and nobody else', async () => {
+    await turnFundingOn(testApp);
+    const { gottheimer, massie } = w.people;
+    const read = async () =>
+      (await trackRecordFunding(db, await context(), [gottheimer.person.id, massie.person.id])).get(
+        gottheimer.person.id,
+      );
+    expect((await read())?.status).toBe('known');
+    const target = {
+      targetType: 'finance_link',
+      targetKey: gottheimer.link.sourceKey,
+      personId: gottheimer.person.id,
+    } as const;
+    const hold = await insertRecordHold(db, target);
+    expect(await read()).toEqual({ status: 'not_known', period: null });
+    await db.execute(
+      sql`update record_holds set status = 'released', released_at = now(), release_reason = 'rejected'
+          where id = ${hold.id}::uuid`,
+    );
+    expect((await read())?.status).toBe('known');
+    await insertRecordOverride(db, {
+      ...target,
+      value: { target_type: 'finance_link', action: 'withdraw' },
+    });
+    expect(await read()).toEqual({ status: 'not_known', period: null });
   });
 
   it('is off for everyone while the switch is off, with no statement', async () => {

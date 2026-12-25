@@ -9,6 +9,7 @@ import { PLATFORM_GIFTS_MIN_CENTS, ROW_FLOOR_CENTS } from './constants.ts';
 import { limitLine } from './limit.ts';
 import { medianLine } from './median.ts';
 import { ieNoneSafe, noCommitteeMoneySafe } from './none.ts';
+import { shownSmallDonorCents } from './small-donors.ts';
 import { mayCountPeople } from './small-group.ts';
 import type { MoneyRowInput, PeriodInput, RowContext } from './types.ts';
 
@@ -564,6 +565,18 @@ function platformTotalLines(p: PeriodInput): RenderedLine[] {
     });
 }
 
+/** What individuals gave; the itemised amount alone when the unitemised one is not known or not shown. */
+function individualsLine(p: PeriodInput): RenderedLine | null {
+  const itemizedCents = p.individualItemisedCents;
+  const unitemizedCents = shownSmallDonorCents(p.individualUnitemisedCents);
+  if (unitemizedCents !== null) {
+    return line('money.individuals_total', { itemizedCents, unitemizedCents, cycle: p.cycle });
+  }
+  return itemizedCents === null
+    ? null
+    : line('money.individuals_itemized', { itemizedCents, cycle: p.cycle });
+}
+
 /** Every line of one period. */
 export function periodLines(
   p: PeriodInput,
@@ -603,14 +616,7 @@ export function periodLines(
       p.lobbyistPacCents !== null && p.lobbyistPacCents > 0
         ? line('money.registrant_total', { amountCents: p.lobbyistPacCents, cycle: p.cycle })
         : null,
-    individualsTotal:
-      covered && (p.individualItemisedCents !== null || p.individualUnitemisedCents !== null)
-        ? line('money.individuals_total', {
-            itemizedCents: p.individualItemisedCents,
-            unitemizedCents: p.individualUnitemisedCents,
-            cycle: p.cycle,
-          })
-        : null,
+    individualsTotal: covered ? individualsLine(p) : null,
     ieNone: ieNoneLine(p, personName),
     platformTotals: platformTotalLines(p),
   };

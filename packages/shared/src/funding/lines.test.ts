@@ -744,18 +744,26 @@ describe('periodLines', () => {
     expect(period({ lobbyistPacCents: null }).registrantTotal).toBeNull();
   });
 
-  it('individuals total: sends a missing total as null', () => {
+  it('individuals total: a missing unitemised total leaves the itemised one alone', () => {
     expect(period({ individualUnitemisedCents: null }).individualsTotal).toEqual(
-      line('money.individuals_total', {
-        itemizedCents: 300_000_000,
-        unitemizedCents: null,
-        cycle: 2026,
-      }),
+      line('money.individuals_itemized', { itemizedCents: 300_000_000, cycle: 2026 }),
     );
     expect(
       period({ individualItemisedCents: null, individualUnitemisedCents: null }).individualsTotal,
     ).toBeNull();
     expect(period({ coverage: 'no_committee_link' }).individualsTotal).toBeNull();
+  });
+
+  it('individuals total: an unitemised amount fewer than five people may have given is not said', () => {
+    const said = (cents: number) =>
+      period({ individualUnitemisedCents: cents }).individualsTotal?.values['unitemizedCents'];
+    expect([1, 80_000, 80_001, 0].map(said)).toEqual([undefined, undefined, 80_001, 0]);
+    expect(period({ individualUnitemisedCents: 80_000 }).individualsTotal?.template).toBe(
+      'money.individuals_itemized',
+    );
+    expect(
+      period({ individualItemisedCents: null, individualUnitemisedCents: 80_000 }).individualsTotal,
+    ).toBeNull();
   });
 
   it('a covered period with spending not loaded is unchecked', () => {

@@ -45,6 +45,11 @@ export function isSpendingChannel(c: MoneyChannel): boolean {
   return SPENDING.has(c);
 }
 
+/** True for every channel of the `others` group, federal or a state's. */
+export function isOutsideChannel(c: MoneyChannel): boolean {
+  return OUTSIDE.has(c);
+}
+
 /** Position of a channel in the published order. */
 export function channelIndex(c: MoneyChannel): number {
   const order: readonly MoneyChannel[] = MONEY_CHANNELS;

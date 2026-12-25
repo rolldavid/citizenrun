@@ -153,8 +153,8 @@ async function spend(channel: 'ie_support' | 'ie_oppose', cents: number): Promis
   return sourceKey;
 }
 
-async function link(p: Person): Promise<void> {
-  await insertFinanceFilerLink(db, { person: p, fecCandidateId: CANDIDATE });
+async function link(p: Person): Promise<string> {
+  return (await insertFinanceFilerLink(db, { person: p, fecCandidateId: CANDIDATE })).sourceKey;
 }
 
 describe('buildWinPathMoney', () => {
@@ -288,6 +288,34 @@ describe('buildWinPathMoney', () => {
       input(o, 'us-house', [holderOf(p, 'Fixture Holder')]),
     );
     expect(part.holders[0]?.kinds?.outside).toEqual([{ channel: 'ie_support', cents: 100 }]);
+  });
+
+  it('a candidate link in dispute leaves no money under the name, on the page or its card', async () => {
+    await fundingOn();
+    const o = await office('us-house');
+    const p = await person('Fixture Holder');
+    await w9Cycle(p);
+    const key = await link(p);
+    const holder = holderOf(p, 'Fixture Holder');
+    const line = async () =>
+      (
+        await buildWinLineMoney(testApp.deps, {
+          offices: [{ officeId: o.id, state: o.state, officeTypeId: 'us-house', holder }],
+          publicPage: false,
+          now: now(),
+        })
+      ).get(o.id);
+    expect((await line())?.totalReceiptsCents).toBe(152_000_000);
+    await insertRecordHold(db, { targetType: 'finance_link', targetKey: key, personId: p.id });
+    expect(await line()).toBeNull();
+    const part = await buildWinPathMoney(testApp.deps, input(o, 'us-house', [holder]));
+    expect(part.holders[0]?.kinds).toMatchObject({
+      totalReceiptsCents: null,
+      smallDonorsCents: null,
+      itemisedIndividualsCents: null,
+      committees: [],
+      partyCents: null,
+    });
   });
 
   it('industries from the category breakdowns, top three by share', async () => {

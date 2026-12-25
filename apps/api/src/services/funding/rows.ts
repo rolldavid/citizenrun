@@ -406,7 +406,11 @@ export async function buildPeriodRows(
       continue;
     }
     const spending = isSpendingChannel(r.channel);
-    const recipientCommittee = spending ? principal : r.recipientCommittee;
+    // Spending by others is not received by a committee: with none on file it names the candidate.
+    const recipientCommittee = spending
+      ? (principal ??
+        (r.candidateFecId === null ? null : { fecId: r.candidateFecId, name: person.name }))
+      : r.recipientCommittee;
     if (recipientCommittee === null) {
       ctx.log.warn('funding.no_campaign_committee', { key: r.key });
       continue;

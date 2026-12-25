@@ -16,7 +16,7 @@ import {
   smallDonorFigures,
   smallDonorLine,
 } from '@citizenrun/shared/funding';
-import type { NoReport, OutsideTotals } from '@citizenrun/shared/funding';
+import type { NoReport, OutsidePeriod, OutsideTotals } from '@citizenrun/shared/funding';
 
 // The figures of one stored period, read the same way for every person, scope and page (INV-76):
 // its coverage and the reason behind it, its source page, its gift figures, its small-donor money
@@ -101,10 +101,10 @@ export function smallDonorsOf(pc: MoneyPersonCycleRow): MoneySmallDonors | null 
 export function outsideWire(
   outside: OutsideTotals,
   personName: string,
-  cycle: number,
+  period: OutsidePeriod,
 ): MoneyOutsideTotal[] {
   return outside.totals.map((total) => ({
     ...total,
-    line: outsideTotalLine(total, personName, cycle),
+    line: outsideTotalLine(total, personName, period),
   }));
 }

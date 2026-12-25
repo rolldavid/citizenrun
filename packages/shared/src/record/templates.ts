@@ -190,7 +190,6 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.outside_ec',
   'money.outside_state_support',
   'money.outside_state_oppose',
-  'money.outside_state_none',
   'money.state_total',
   'money.total_not_known',
   'money.no_report_exempt',
@@ -201,6 +200,11 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.race_outside_oppose',
   'money.race_outside_counted',
   'money.platform_total_gifts',
+  'money.race_outside_state_support',
+  'money.race_outside_state_oppose',
+  'money.race_outside_counted_review',
+  'money.race_outside_none',
+  'money.individuals_itemized',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -237,9 +241,8 @@ const LOBBY_PARTIES = ['organization', 'person', 'period'] as const;
 const SHARE_ONLY = ['shareBp'] as const;
 const SMALL_DONORS = ['amountCents', 'limitCents'] as const;
 const OUTSIDE = ['name', 'amountCents', 'cycle'] as const;
-const OUTSIDE_STATE = ['name', 'amountCents', 'floorCents'] as const;
+const OUTSIDE_STATE = ['name', 'amountCents', 'from', 'to'] as const;
 const THRESHOLD_ONLY = ['thresholdCents'] as const;
-const AMOUNT_ONLY = ['amountCents'] as const;
 
 /**
  * The keys of `RenderedLine.values` each template carries on the wire. A nested phrase travels as
@@ -477,7 +480,6 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.outside_ec': OUTSIDE,
   'money.outside_state_support': OUTSIDE_STATE,
   'money.outside_state_oppose': OUTSIDE_STATE,
-  'money.outside_state_none': ['name', 'floorCents', 'through'],
   'money.state_total': ['from', 'to', 'name', 'totalCents', 'agency'],
   'money.total_not_known': NONE,
   // D-1110: why no campaign report is on file.
@@ -485,9 +487,14 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.no_report_declared': THRESHOLD_ONLY,
   'money.no_report_none_listed': NONE,
   'money.no_report_none_on_file': THRESHOLD_ONLY,
-  'money.race_outside_support': AMOUNT_ONLY,
-  'money.race_outside_oppose': AMOUNT_ONLY,
+  'money.race_outside_support': ['amountCents', 'cycle'],
+  'money.race_outside_oppose': ['amountCents', 'cycle'],
+  'money.race_outside_state_support': ['amountCents', 'from', 'to'],
+  'money.race_outside_state_oppose': ['amountCents', 'from', 'to'],
   'money.race_outside_counted': ['counted', 'listed'],
+  'money.race_outside_counted_review': ['counted', 'listed'],
+  'money.race_outside_none': ['name', 'through'],
+  'money.individuals_itemized': ['itemizedCents', 'cycle'],
 };
 
 /** A rendered line; throws `RangeError` when the value keys are not exactly the template's. */

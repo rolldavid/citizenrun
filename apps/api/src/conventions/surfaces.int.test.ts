@@ -450,7 +450,6 @@ const M16_TEMPLATES = [
   'money.small_donors_share',
   'money.outside_state_support',
   'money.outside_state_oppose',
-  'money.outside_state_none',
   'money.state_total',
   'record.documents_only',
   'record.no_recorded_votes',

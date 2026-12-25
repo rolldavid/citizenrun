@@ -61,6 +61,21 @@ describe('smallDonorFigures', () => {
     ).toMatchObject({ baseCents: 1_250_000, shareBp: 2_000 });
   });
 
+  it('money that fewer than five people may have given is not shown, federal or state', () => {
+    // Four donors at $200 each.
+    for (const cents of [1, 20_000, 80_000]) {
+      expect(smallDonorFigures({ ...FEDERAL, individualUnitemisedCents: cents })).toBeNull();
+      expect(federalSmallDonorCents({ ...FEDERAL, individualUnitemisedCents: cents })).toBeNull();
+      expect(smallDonorFigures({ ...STATE, smallDonorCents: cents })).toBeNull();
+    }
+    for (const cents of [0, 80_001]) {
+      expect(smallDonorFigures({ ...FEDERAL, individualUnitemisedCents: cents })?.cents).toBe(
+        cents,
+      );
+      expect(smallDonorFigures({ ...STATE, smallDonorCents: cents })?.cents).toBe(cents);
+    }
+  });
+
   it('no share is made of a base that is missing, empty or smaller than the part', () => {
     for (const individualItemisedCents of [null, 0, 249_999]) {
       expect(smallDonorFigures({ ...STATE, individualItemisedCents })).toMatchObject({
