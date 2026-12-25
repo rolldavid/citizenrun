@@ -1,3 +1,4 @@
+import { formatNumber } from '@citizenrun/shared';
 import { createContext, isValidElement, useContext, useEffect, useState } from 'react';
 import type { Dispatch, JSX, ReactElement, ReactNode, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,7 +27,7 @@ export type ListRowProps = {
   title: string;
   /** After the title on its line: a handle in meta after a name. */
   titleSuffix?: ReactNode;
-  /** A caption line: a string, cut at one line, or C-Text nodes, drawn as given. */
+  /** A caption line: a string, cut at one line unless the text is larger, or C-Text nodes, drawn as given. */
   subtitle?: ReactNode;
   trailing?:
     | { kind: 'chevron' }
@@ -225,7 +226,7 @@ function ListRowParts({
   given,
 }: ListRowProps & { given: string | null }): JSX.Element {
   const theme = useTheme();
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   // A row card that draws an avatar over its target moves as one with it when pressed.
   const [touch, tell] = useState(UNTOUCHED);
   const press = usePressMotion('control', touch.pressed);
@@ -266,7 +267,7 @@ function ListRowParts({
     trailing?.kind === 'value'
       ? trailing.text
       : trailing?.kind === 'count'
-        ? String(trailing.value)
+        ? formatNumber(trailing.value, i18n.language)
         : null;
   const said = printed === null ? worded : `${worded}. ${printed}`;
   const name = unread ? t('ui.row.unread', { label: said }) : said;
@@ -286,12 +287,13 @@ function ListRowParts({
   const room = initialed === null ? leading : <View style={{ width: side, height: side }} />;
 
   // An action takes its width off the words, so beside one the title is never cut: it wraps and
-  // the row grows with it. Any other row cuts a long title at two lines.
+  // the row grows with it. Any other row cuts a long title at two lines and a caption at one, and
+  // neither where the text is larger: at 130% no text is cut.
   const titleText = (
     <Text
       role="label"
       tone={destructive ? 'danger' : 'primary'}
-      {...(action === null ? { numberOfLines: 2 } : {})}
+      {...(action === null && !larger ? { numberOfLines: 2 } : {})}
     >
       {title}
     </Text>
@@ -310,7 +312,7 @@ function ListRowParts({
       {typeof subtitle === 'string' ? (
         <>
           <WordSpace />
-          <Text role="caption" tone="secondary" numberOfLines={1}>
+          <Text role="caption" tone="secondary" {...(larger ? {} : { numberOfLines: 1 })}>
             {subtitle}
           </Text>
         </>
@@ -364,7 +366,7 @@ function ListRowParts({
       </Text>
     ) : trailing.kind === 'count' ? (
       <Text role="label" tabular={true}>
-        {String(trailing.value)}
+        {printed}
       </Text>
     ) : (
       trailing.node

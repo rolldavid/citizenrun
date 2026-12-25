@@ -10,6 +10,7 @@ import {
   boundsInside,
   cameraPadding,
   legendLift,
+  noticeRoom,
   decideCameraRequest,
   durationOf,
   regionAtOpen,
@@ -77,6 +78,22 @@ describe('legendLift', () => {
     // The map pane beside the open filter panel.
     expect(legendLift(196, 184)).toBe(52);
     expect(legendLift(390, 280)).toBe(52);
+  });
+});
+
+describe('noticeRoom', () => {
+  const padding = { top: 68, right: 12, bottom: 60, left: 12 };
+
+  it('keeps a notice clear of the controls on a narrow map', () => {
+    // 12 + 110 + 8: the inset, the widest control and a gap.
+    expect(noticeRoom(padding, 320, 110)).toEqual({ ...padding, right: 130 });
+    expect(noticeRoom(padding, 430, 110)).toEqual({ ...padding, right: 130 });
+  });
+
+  it('centres it in the free area where the widest notice stands between two such columns', () => {
+    expect(noticeRoom(padding, 540, 110)).toBe(padding);
+    // Nothing is measured yet.
+    expect(noticeRoom(padding, 320, 0)).toBe(padding);
   });
 });
 

@@ -189,6 +189,38 @@ describe('the labels', () => {
     });
   });
 
+  it('names a city that is its own county once, by its short name, and the county around it too', async () => {
+    const jurisdiction = await insertJurisdiction(db(), { state: 'ZZ' });
+    const made: [string, string, string, LngLatBounds][] = [
+      ['tiger:county:99510', 'county', 'Harbor city', BOX],
+      ['tiger:place:9900001', 'local', 'Harbor city', BOX],
+      ['tiger:county:99059', 'county', 'Harbor County', [-100, 40, -99.5, 40.5]],
+      // Of the same name, on other ground.
+      ['tiger:county:99600', 'county', 'Mill city', [-101, 40, -100.8, 40.2]],
+      ['tiger:place:9900002', 'local', 'Mill city', [-102, 40, -101.8, 40.2]],
+    ];
+    for (const [sourceKey, level, name, box] of made) {
+      await insertDistrict(db(), {
+        sourceKey,
+        level,
+        name,
+        population: 150_000,
+        jurisdictionId: jurisdiction.id,
+        wkt: wktOf(box),
+      });
+    }
+    await refreshDistrictLabels(db());
+    const names = Object.fromEntries(
+      Object.entries(await labels()).map(([key, [name]]) => [key, name]),
+    );
+    expect(names).toEqual({
+      'tiger:place:9900001': 'Harbor',
+      'tiger:county:99059': 'Harbor County',
+      'tiger:county:99600': 'Mill city',
+      'tiger:place:9900002': 'Mill',
+    });
+  });
+
   it('drops the word a Massachusetts city keeps from its days as a town, and no other', async () => {
     const made: [string, string, string, string][] = [
       ['tiger:place:2581005', 'MA', 'Winthrop Town city', 'Winthrop'],

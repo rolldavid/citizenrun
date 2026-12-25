@@ -364,6 +364,10 @@ export function MediaGrid({
   // to draw it in, so the list keeps a ring's room at each side; a phone's grid runs to the
   // window's edges, where there is none.
   const ringRoom = layout.breakpoint === 'compact' ? 0 : RING_ROOM;
+  // Only a grid at the window's edges keeps the gutter for its failed line: any other stands inside
+  // the page's, and its row skeletons and that line are as wide as its cells.
+  const atEdges = layout.breakpoint === 'compact' && (square || gapName === 'pip');
+  const inset = atEdges ? layout.gutter : gap / 2;
   const onLayout = (event: LayoutChangeEvent): void => {
     const measured = event.nativeEvent.layout.width;
     // A grid hidden under a pushed screen measures nothing: it keeps its width, so it comes back
@@ -431,6 +435,7 @@ export function MediaGrid({
             spanOf={(item) => (item.type === 'row' ? columns : 1)}
             separator="none"
             loadingShape={rows ? 'row' : 'cell'}
+            inset={inset}
             status={status}
             renderItem={(item, index) => (
               <View style={slot}>

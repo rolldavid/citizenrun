@@ -526,9 +526,10 @@ describe('main', () => {
     expect(lines.filter((l) => l.startsWith('shell input swipe'))).toHaveLength(20);
     const taps = h.calls.filter((c) => c[0] === 'shell' && c[1]?.startsWith('input tap'));
     expect(taps).toHaveLength(10);
-    // Both taps of a double tap go in one shell session, one argument.
+    // Both taps of a double tap go in one shell session, one argument, and the second does not wait
+    // for the first to be handled: on a busy device that alone can pass the 300 ms window.
     for (const tap of taps) {
-      expect(tap).toEqual(['shell', 'input tap 540 1250 && input tap 540 1250']);
+      expect(tap).toEqual(['shell', 'input tap 540 1250 & sleep 0.1; input tap 540 1250; wait']);
     }
     expect(
       lines.filter((l) => l.startsWith('shell dumpsys SurfaceFlinger --latency-clear')),
@@ -555,6 +556,21 @@ describe('main', () => {
       doubleTaps: 10,
       doubleTapsMissed: 2,
     });
+  });
+
+  it('gestures that leave the map stop the run', async () => {
+    // A tap that opened an office: the screen after the gestures is another one.
+    const office =
+      '<hierarchy><node text="" resource-id="office.page" bounds="[0,0][1080,2400]" /></hierarchy>';
+    const h = fakeAdb({ dump: (index) => (index === 0 ? READY_DUMP : office) });
+    expect(await main(MAP_ARGS, h.deps)).toBe(4);
+    expect(h.printed.at(-1)).toBe('perf:android: the gestures left the Explore map');
+    expect(h.written.size).toBe(0);
+    // The screen is read after the frame figures, so the dump is not counted in them.
+    const lines = h.joined();
+    expect(lines.findLastIndex((l) => l.startsWith('shell uiautomator dump'))).toBeGreaterThan(
+      lines.lastIndexOf(`shell dumpsys gfxinfo ${PKG}`),
+    );
   });
 
   it('a map that is not ready stops the run', async () => {
@@ -649,7 +665,7 @@ describe('main', () => {
     // The band of a 1080 by 2400 screen is [0, 720, 1080, 2112]; its centre is (540, 1416).
     expect(h.calls.find((c) => c[1]?.startsWith('input tap'))).toEqual([
       'shell',
-      'input tap 540 1416 && input tap 540 1416',
+      'input tap 540 1416 & sleep 0.1; input tap 540 1416; wait',
     ]);
   });
 

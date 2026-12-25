@@ -842,13 +842,15 @@ describe('OwnProfileScreenView', () => {
       expect(screen.getByTestId('profile.header-link').textContent, String(scale)).toBe(
         'example.test',
       );
-      // A long office title takes two lines at most; its line and its date stay.
+      // A long office title takes two lines, and all it needs with larger text; its date stays.
       const rows = screen.getAllByTestId('profile.running-row');
       expect(rows, String(scale)).toHaveLength(2);
       for (const [index, row] of rows.entries()) {
         const title = vm.data.running.items[index]?.declaration.office.title ?? '';
         expect(title, String(scale)).toHaveLength(120);
-        expect(within(row).getByText(title).style.webkitLineClamp, String(scale)).toBe('2');
+        expect(within(row).getByText(title).style.webkitLineClamp, String(scale)).toBe(
+          scale === 1 ? '2' : '',
+        );
         expect(nameOf(row), String(scale)).toMatch(MONTH_DAY);
       }
     }

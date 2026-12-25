@@ -22,6 +22,8 @@ export type EligibilityRowProps = {
   statusLabel: string;
   /** Opens the requirement's source: the cited rule and its quote. */
   onPress: () => void;
+  /** The last row of its card: no line is drawn under it. Default false. */
+  last?: boolean;
   testID: string;
 };
 
@@ -57,6 +59,7 @@ export function EligibilityRow({
   status,
   statusLabel,
   onPress,
+  last = false,
   testID,
 }: EligibilityRowProps): JSX.Element {
   const theme = useTheme();
@@ -115,7 +118,7 @@ export function EligibilityRow({
           </View>
         </Pressable>
       </View>
-      <Rule variant="soft" />
+      {last ? null : <Rule variant="soft" />}
     </View>
   );
 }

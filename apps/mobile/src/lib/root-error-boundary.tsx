@@ -25,6 +25,8 @@ export class RootErrorBoundary extends Component<RootErrorBoundaryProps, RootErr
   override state: RootErrorBoundaryState = { phase: 'ok' };
   /** The page the error took away, and whether it was a code file that did not come. */
   private failed: { path: string; code: boolean } | null = null;
+  /** Lets the router write the address again. */
+  private releaseAddress: (() => void) | null = null;
 
   static getDerivedStateFromError(): RootErrorBoundaryState {
     return { phase: 'caught' };
@@ -44,7 +46,18 @@ export class RootErrorBoundary extends Component<RootErrorBoundaryProps, RootErr
     }
     this.failed = { path: safeInternalPath(currentPath()), code };
     links.removePublicHero(); // the page the server drew would cover the fallback
+    // The router goes back to its first route without the navigator; a reload opens what the address says.
+    this.releaseAddress ??= links.keepAddress();
     this.setState({ phase: 'failed' });
+  }
+
+  override componentWillUnmount(): void {
+    this.letAddressGo();
+  }
+
+  private letAddressGo(): void {
+    this.releaseAddress?.();
+    this.releaseAddress = null;
   }
 
   /**
@@ -56,6 +69,7 @@ export class RootErrorBoundary extends Component<RootErrorBoundaryProps, RootErr
     if (failed?.code === true && links.loadAgain(failed.path)) {
       return;
     }
+    this.letAddressGo();
     this.setState({ phase: 'ok' }, () => {
       if (failed !== null && currentPath() !== failed.path) {
         replaceWith(failed.path);

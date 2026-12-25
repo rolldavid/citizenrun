@@ -2,8 +2,7 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import type { RenderResult } from '@testing-library/react';
 import { useEffect } from 'react';
 import type { JSX } from 'react';
-import { Keyboard, TextInput, View } from 'react-native';
-import type { KeyboardEvent, KeyboardEventName } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { linksFake } from '@/test/platform/links';
@@ -16,6 +15,7 @@ import { color, gutter, radius, rule, size, space, z } from '@/ui/tokens';
 import { HeroSourceView, HeroTransitionProvider, useHeroSource } from '@/ui/transition';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
+import { fakeKeyboard, windowRoot } from './__fixtures__/on-screen-keyboard';
 import { Dialog } from './dialog';
 import type { DialogProps } from './dialog';
 import { RadioGroup } from './radio-group';
@@ -875,53 +875,11 @@ describe('Dialog as the host of a shared transition', () => {
 });
 
 describe('over the on-screen keyboard', () => {
-  type Listener = (event: KeyboardEvent) => void;
-  const listeners = new Map<KeyboardEventName, Set<Listener>>();
-
-  beforeEach(() => {
-    listeners.clear();
-    vi.spyOn(Keyboard, 'addListener').mockImplementation((name, listener) => {
-      const named = listeners.get(name) ?? new Set<Listener>();
-      named.add(listener);
-      listeners.set(name, named);
-      const remove = (): void => {
-        named.delete(listener);
-      };
-      return { remove };
-    });
-  });
-
+  const keyboard = fakeKeyboard();
+  beforeEach(keyboard.install);
   afterEach(() => {
     vi.restoreAllMocks();
   });
-
-  /** The phone tells of its keyboard: how far down the window its upper edge is. */
-  function keyboard(name: KeyboardEventName, screenY: number, height: number): void {
-    const event: KeyboardEvent = {
-      duration: 0,
-      easing: 'keyboard',
-      startCoordinates: { screenX: 0, screenY: 0, width: 0, height: 0 },
-      endCoordinates: { screenX: 0, screenY, width: 320, height },
-      isEventFromThisApp: true,
-    };
-    act(() => {
-      for (const listener of listeners.get(name) ?? []) listener(event);
-    });
-  }
-
-  /** The view the frame stands in, told its height as the first layout does. */
-  function windowRoot(frame: HTMLElement, height: number): HTMLElement {
-    const root = frame.parentElement;
-    if (root === null) throw new Error('the frame stands in no view');
-    const handler: unknown = Reflect.get(root, '__reactLayoutHandler');
-    if (typeof handler !== 'function') throw new Error('the view reports no layout');
-    act(() => {
-      Reflect.apply(handler, root, [
-        { nativeEvent: { layout: { x: 0, y: 0, width: 320, height } } },
-      ]);
-    });
-    return root;
-  }
 
   const withField = (given: Partial<DialogProps> = {}): DialogProps =>
     probe({
@@ -936,18 +894,18 @@ describe('over the on-screen keyboard', () => {
     setViewport(320, 640);
     const root = windowRoot(draw(withField()), 640);
     const usual = root.style.paddingBottom;
-    keyboard('keyboardWillShow', 357, 283);
+    keyboard.tell('keyboardWillShow', 357, 283);
     expect(root.style.paddingBottom).toBe(`${String(283 + gutter.narrow)}px`);
     // The scrim still covers the whole window.
     expect(scrimOf(screen.getByTestId(PROBE)).parentElement).toBe(root);
-    keyboard('keyboardWillHide', 640, 283);
+    keyboard.tell('keyboardWillHide', 640, 283);
     expect(root.style.paddingBottom).toBe(usual);
   });
 
   it('knows a keyboard that gives its height and no place', () => {
     setViewport(320, 640);
     const root = windowRoot(draw(withField()), 640);
-    keyboard('keyboardDidShow', 0, 283);
+    keyboard.tell('keyboardDidShow', 0, 283);
     expect(root.style.paddingBottom).toBe(`${String(283 + gutter.narrow)}px`);
   });
 
@@ -961,6 +919,25 @@ describe('over the on-screen keyboard', () => {
     expect(getComputedStyle(scroller).overflowY).toBe('auto');
     expect(getComputedStyle(scroller).flexShrink).toBe('1');
     expect(scroller.contains(button)).toBe(false);
+  });
+
+  it('keeps what is written in it when the phone is turned', () => {
+    setViewport(360, 740);
+    const frame = draw(withField());
+    const field = within(frame).getByTestId('probe.field');
+    act(() => {
+      setViewport(740, 360);
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(within(screen.getByTestId(PROBE)).getByTestId('probe.field')).toBe(field);
+  });
+
+  it('leaves what scrolls by itself alone', () => {
+    setViewport(320, 640);
+    const frame = draw(withField({ ownScroll: true }));
+    const field = within(frame).getByTestId('probe.field');
+    const holder = [...frame.children].find((part) => part.contains(field));
+    expect(holder === undefined ? '' : getComputedStyle(holder).overflowY).not.toBe('auto');
   });
 
   it('leaves room for the focus ring of the last field that scrolls', () => {
@@ -978,6 +955,6 @@ describe('over the on-screen keyboard', () => {
 
   it('listens only while it is open', () => {
     renderWithProviders(<Dialog {...withField({ open: false })} />);
-    expect([...listeners.values()].reduce((sum, named) => sum + named.size, 0)).toBe(0);
+    expect(keyboard.listening()).toBe(0);
   });
 });

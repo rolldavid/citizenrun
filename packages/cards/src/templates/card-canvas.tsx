@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { JSX } from 'react';
 import { Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { CANVAS, round1 } from '../canvas.ts';
@@ -50,9 +51,12 @@ const TEMPLATES: Readonly<
     isHeadlineModel(model) ? <HeadlineCanvas model={model} colors={colors} width={width} /> : null,
 };
 
-/** One page as a 4:5 canvas `width` wide. It takes no locale and no handler: a canvas is a still. */
-export function CardCanvas(props: CardCanvasProps): JSX.Element {
+/**
+ * One page as a 4:5 canvas `width` wide. It takes no locale and no handler: a canvas is a still, so
+ * the same page, colors and width are not drawn again when the card around it is.
+ */
+export const CardCanvas = memo(function CardCanvas(props: CardCanvasProps): JSX.Element {
   return (
     TEMPLATES[props.page.template](props) ?? <Ground colors={props.colors} width={props.width} />
   );
-}
+});

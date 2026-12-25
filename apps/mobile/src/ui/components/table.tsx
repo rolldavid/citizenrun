@@ -88,6 +88,9 @@ const CELL: ViewStyle = { justifyContent: 'center', paddingHorizontal: space.x2 
 // With larger text the words of a cell wrap and its row grows: the words keep room above and
 // below them, so two lines never touch the rows on either side.
 const CELL_WRAPS: ViewStyle = { paddingVertical: space.x1 };
+// A column head wraps at any text size. Its first and last lines stand clear of the card's corners,
+// which would cut the first letter of a head that fills its row.
+const HEAD_WRAPS: ViewStyle = { paddingVertical: space.x2 };
 // A column with no width of its own shares the room the others leave, and is never narrower than
 // two targets and the room between them. The width is what the row is measured with before the
 // room is shared, so a cell's own content never widens the table.
@@ -135,10 +138,10 @@ function endAligned(column: Column): boolean {
   return column.numeric === true || column.align === 'end';
 }
 
-function boxOf(column: Column, wraps: boolean): ViewStyle {
+function boxOf(column: Column, wraps: boolean, head: boolean): ViewStyle {
   return {
     ...CELL,
-    ...(wraps ? CELL_WRAPS : {}),
+    ...(head ? HEAD_WRAPS : wraps ? CELL_WRAPS : {}),
     ...(column.width === undefined ? SHARED : { width: column.width }),
     ...(endAligned(column) ? END : START),
   };
@@ -318,7 +321,7 @@ export function Table({
           <View
             key={column.id}
             role={role ?? undefined}
-            style={boxOf(column, larger && column.singleLine !== true)}
+            style={boxOf(column, larger && column.singleLine !== true, role === 'columnheader')}
           >
             {/* In a row that is one target, a space keeps its text reading as its name does. */}
             {role === null ? <WordSpace /> : null}
@@ -331,7 +334,7 @@ export function Table({
           key={column.id}
           role={role ?? undefined}
           style={[
-            boxOf(column, larger && column.singleLine !== true),
+            boxOf(column, larger && column.singleLine !== true, role === 'columnheader'),
             HELD,
             { backgroundColor: ground },
             held,

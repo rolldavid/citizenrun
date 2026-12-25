@@ -493,6 +493,34 @@ describe('ListRow', () => {
     expect(screen.getByText('Filing closes Fri, Nov 27')).toBeTruthy();
   });
 
+  it('with larger text neither the title nor the subtitle is cut', () => {
+    const restore = viewportNow();
+    const long = STATES.longTitle;
+    const lines = (words: string): unknown =>
+      texts.props.find((props) => props['children'] === words)?.['numberOfLines'];
+    try {
+      for (const [width, height] of [
+        [360, 740],
+        [1440, 900],
+      ] as const) {
+        setViewport(width, height);
+        for (const [scale, title, subtitle] of [
+          [1, 2, 1],
+          [1.3, undefined, undefined],
+        ] as const) {
+          texts.props = [];
+          drawState('longTitle', { textScale: scale });
+          const where = `${String(width)} at ${String(scale)}`;
+          expect(screen.getByText(long.title), where).toBeTruthy();
+          expect(lines(long.title), where).toBe(title);
+          expect(lines(long.subtitle), where).toBe(subtitle);
+        }
+      }
+    } finally {
+      restore();
+    }
+  });
+
   it('beside an action the title is never cut', () => {
     const long = STATES.longTitle.title;
     const title = (): Record<string, unknown> | undefined =>
@@ -717,6 +745,10 @@ describe('ListRow', () => {
     expect(setting.getAttribute('aria-label')).toBe('Notifications. System');
     const counted = draw({ onPress: () => undefined, trailing: { kind: 'count', value: 128 } });
     expect(counted.getAttribute('aria-label')).toBe('Notifications. 128');
+    // A long count is grouped, as it is spoken and as it is drawn.
+    const many = draw({ onPress: () => undefined, trailing: { kind: 'count', value: 1_234_567 } });
+    expect(many.getAttribute('aria-label')).toBe('Notifications. 1,234,567');
+    expect(many.textContent).toBe('Notifications 1,234,567');
     const both = draw({
       href: '/dev/gallery',
       subtitle: 'Mentions and replies',

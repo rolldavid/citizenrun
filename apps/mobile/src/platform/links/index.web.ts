@@ -293,6 +293,21 @@ function takeHeldStep(event: PopStateEvent): boolean {
   return true;
 }
 
+function keepAddress(): Unsubscribe {
+  const { history } = window;
+  const write = history.replaceState.bind(history);
+  // the state still goes in: the router finds its place by it. With no address the entry keeps its own
+  const keeping = (state: unknown, unused: string): void => {
+    write(state, unused);
+  };
+  history.replaceState = keeping;
+  return () => {
+    if (history.replaceState === keeping) {
+      history.replaceState = write;
+    }
+  };
+}
+
 function holdBack(onBack: () => void): Unsubscribe {
   window.addEventListener('popstate', onHistoryStep, true);
   const hold: BackHold = { onBack, pathname: window.location.pathname, index: historyIndex() };
@@ -455,6 +470,7 @@ export const links: Links = {
   removePublicHero: () => {
     document.getElementById('os-hero')?.remove();
   },
+  keepAddress,
   sendBeacon: beacon,
   get viewTransitionsSupported() {
     return hasViewTransitions();

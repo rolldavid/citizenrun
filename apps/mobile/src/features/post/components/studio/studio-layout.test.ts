@@ -57,6 +57,33 @@ describe('studioLayout', () => {
   });
 });
 
+describe('a phone held sideways', () => {
+  const SIDEWAYS: readonly StudioRoom[] = [
+    { breakpoint: 'medium', width: 740, height: 360, insets: NONE },
+    { breakpoint: 'medium', width: 932, height: 430, insets: NONE },
+    // Turned while the screen was open, which keeps its frame.
+    { breakpoint: 'compact', width: 740, height: 360, insets: NONE },
+  ];
+
+  it('stands the tools beside the slide, so the slide can be seen and pressed', () => {
+    for (const room of SIDEWAYS) {
+      for (const stage of ['edit', 'details'] as const) {
+        const { mode, canvas, stage: ground } = studioLayout(room, stage, 'portrait');
+        const where = `${room.breakpoint} ${String(room.width)} ${stage}`;
+        expect(mode, where).toBe('expanded');
+        expect(canvas.height, where).toBeGreaterThan(room.height / 2);
+        expect(canvas.height, where).toBeLessThanOrEqual(ground.height);
+      }
+    }
+  });
+
+  it('upright, the tools stay under the slide', () => {
+    for (const room of ROOMS.filter((one) => one.height > one.width)) {
+      expect(studioLayout(room, 'edit', 'portrait').mode).toBe(room.breakpoint);
+    }
+  });
+});
+
 describe('the amounts of a slider', () => {
   it('a place gives back the size and the zoom it stands for', () => {
     for (const place of [0, 25, 50, 75, 100]) {

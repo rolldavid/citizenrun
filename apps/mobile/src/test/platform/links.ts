@@ -28,6 +28,8 @@ export type LinksFakeCall =
   | { op: 'followAppTarget'; href: string }
   | { op: 'sendBeacon'; nudgeId: NudgeId; target: BeaconTarget | null }
   | { op: 'removePublicHero' }
+  | { op: 'keepAddress' }
+  | { op: 'releaseAddress' }
   | { op: 'runViewTransition'; name: string | null }
   | { op: 'subscribeHistoryStep' };
 
@@ -136,6 +138,12 @@ export const links: Links = {
   readPublicPageData: () => state.publicPageData,
   removePublicHero: () => {
     calls.push({ op: 'removePublicHero' });
+  },
+  keepAddress: () => {
+    calls.push({ op: 'keepAddress' });
+    return () => {
+      calls.push({ op: 'releaseAddress' });
+    };
   },
   sendBeacon: (nudgeId, target) => {
     calls.push({ op: 'sendBeacon', nudgeId, target });

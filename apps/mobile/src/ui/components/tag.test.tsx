@@ -190,4 +190,10 @@ describe('Tag', () => {
     expect(window.getComputedStyle(words).whiteSpace).toBe('nowrap');
     expect(view.container.textContent).toBe(STATES.long.label);
   });
+
+  it('is never cut with larger text: its words wrap in the pill', () => {
+    const larger = draw(STATES.long, { textScale: 1.3 });
+    expect(window.getComputedStyle(larger.words).whiteSpace).not.toBe('nowrap');
+    expect(larger.box.style.maxWidth).toBe('100%');
+  });
 });
