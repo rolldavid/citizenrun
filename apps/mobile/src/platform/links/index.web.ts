@@ -1,4 +1,5 @@
 import {
+  appOfferedTo,
   BRAND,
   brandVariant,
   goHost,
@@ -99,18 +100,9 @@ function deviceClass(): BeaconTarget {
  * the page it stands on, and a desktop's code to a website.
  */
 function appOfferedHere(): boolean {
-  if (brandVariant(variantName()).host === null) {
-    return true; // the local and end-to-end builds, whose suites press the offers
-  }
   const { appStoreUrl, playStoreUrl } = getAppEnv();
-  switch (deviceClass()) {
-    case 'ios':
-      return appStoreUrl !== null;
-    case 'android':
-      return playStoreUrl !== null;
-    case 'desktop':
-      return appStoreUrl !== null || playStoreUrl !== null;
-  }
+  const { host } = brandVariant(variantName());
+  return appOfferedTo(deviceClass(), { host, appStoreUrl, playStoreUrl });
 }
 
 /** PM-links-handoff: the open-in-app target of a path of this app. */

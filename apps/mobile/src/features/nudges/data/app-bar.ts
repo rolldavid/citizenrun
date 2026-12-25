@@ -5,7 +5,7 @@ import { storage } from '@/platform/storage';
 import { readStored } from './storage-read';
 import { notifyVisit, visit } from './visit-state';
 
-/** The page data routes of a taken-over public page; the landing page has no hero. */
+/** The page data routes whose page keeps the place of a closed bar; the landing page does not. */
 const TAKEN_OVER_ROUTES: ReadonlySet<string> = new Set(['office', 'person', 'user', 'post']);
 
 function hydrated(): boolean {
@@ -36,8 +36,8 @@ function fixBarAtLoad(pathname: string): void {
   }
 }
 
-/** True on the first path of a taken-over public page whose bar does not stand at load: closed
- *  before, or nothing to offer (PC6B-37). */
+/** True on the first path of a taken-over public page whose bar was closed before this load. Where the
+ *  app is not offered the server's page has no place for a bar, so none is kept (PC6B-37). */
 export function appBarReserveSlot(pathname: string): boolean {
   if (!hydrated()) {
     return false;
@@ -47,6 +47,7 @@ export function appBarReserveSlot(pathname: string): boolean {
   const route = publicPageDataRoute();
   return (
     links.appPromotionSupported &&
+    links.appOffered &&
     bar.closedAtLoad === true &&
     route !== null &&
     TAKEN_OVER_ROUTES.has(route) &&

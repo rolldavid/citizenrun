@@ -36,6 +36,8 @@ export {
   parseAndroidCertFingerprints,
 } from './app-links.ts';
 export type { AppleLinkComponent } from './app-links.ts';
+export { appOfferedTo } from './app-offer.ts';
+export type { AppOfferPlaces } from './app-offer.ts';
 export { safeInternalPath, signInPath } from './sign-in-path.ts';
 export { contactLinkLabel, contactPlaceOf } from './contact-place.ts';
 export type { ContactPlace } from './contact-place.ts';
