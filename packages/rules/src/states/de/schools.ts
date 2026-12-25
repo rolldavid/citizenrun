@@ -5,7 +5,6 @@
 // statewide education office is elected, so the family has one schedule and one track set. The run
 // plan of a school board filer.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
-import { openingNotSet } from '../../opening.ts';
 import { deSchoolCertification } from '../statutory-certification.ts';
 import { FRIDAY, TUESDAY, nthWeekdayOfMonth, roll } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -98,7 +97,7 @@ function noticeOfCandidacy(year: number, holidays: StateHolidays): TrackOut {
   const closes = roll(nthWeekdayOfMonth(year, 3, FRIDAY, 1), 'next_business_day', holidays(year));
   return {
     track: 'nonpartisan',
-    opensOn: openingNotSet(FILING_DAY, '2026-12-24', [FILING_DAY.citation]),
+    opensOn: null,
     closesOn: computed(closes, FILING_DAY),
     closesTime: computed(HALF_FOUR, FILING_DAY),
     petitionOpens: null,

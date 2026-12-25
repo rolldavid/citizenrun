@@ -28,7 +28,7 @@ import type { BMoneyReceipt } from './types.ts';
 const PersonKeyRowSchema = z.object({ source_key: SourceKeySchema }).transform((r) => r.source_key);
 const FederalOfficeRowSchema = z
   .object({ source_key: SourceKeySchema, office_type_id: z.string() })
-  .transform((r) =>
+  .transform((r): { officeKey: string; officeType: 'us-house' | 'us-senate' } | null =>
     r.office_type_id === 'us-house' || r.office_type_id === 'us-senate'
       ? { officeKey: r.source_key, officeType: r.office_type_id }
       : null,

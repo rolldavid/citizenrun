@@ -11,7 +11,6 @@
 // unaffiliated candidates file a declaration and petitions by September 1 (15 Del. C. § 3002(b));
 // write-in candidates declare by 4:30 p.m. on September 20 (15 Del. C. § 3402(c)).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
-import { openingNotSet } from '../../opening.ts';
 import {
   FRIDAY,
   MONDAY,
@@ -208,7 +207,8 @@ function partyPrimaryTrack(year: number, holidays: StateHolidays): TrackOut {
   const notice = noticeDay(year);
   return {
     track: 'party_primary',
-    opensOn: openingNotSet(NOTICE_DUE, '2026-12-24', [NOTICE_DUE.citation]),
+    // No section read sets a first day to give notice of candidacy.
+    opensOn: null,
     closesOn: computed(notice, NOTICE_DUE),
     closesTime: computed('12:00', NOTICE_DUE),
     petitionOpens: null,
@@ -240,7 +240,7 @@ function unaffiliatedTrack(year: number, holidays: StateHolidays): TrackOut {
   const due = computed(nextBusinessDay(`${String(year)}-09-01`, holidays), UNAFFILIATED_DUE);
   return {
     track: 'independent',
-    opensOn: openingNotSet(UNAFFILIATED_DUE, '2026-12-24', [UNAFFILIATED_DUE.citation]),
+    opensOn: null,
     closesOn: due,
     // "The close of the official business day": the section states no hour.
     closesTime: null,
@@ -261,7 +261,7 @@ function unaffiliatedTrack(year: number, holidays: StateHolidays): TrackOut {
 function writeInTrack(year: number, general: IsoDate, holidays: StateHolidays): TrackOut {
   return {
     track: 'write_in',
-    opensOn: openingNotSet(WRITE_IN_DUE, '2026-12-24', [WRITE_IN_DUE.citation]),
+    opensOn: null,
     closesOn: computed(nextBusinessDay(`${String(year)}-09-20`, holidays), WRITE_IN_DUE),
     closesTime: computed('16:30', WRITE_IN_DUE),
     petitionOpens: null,
