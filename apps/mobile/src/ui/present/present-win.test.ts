@@ -280,7 +280,7 @@ describe('presentWinPath', () => {
       present(fixtureWinPathAllKnown, {}, { ...DEADLINE_PROOF, stale: true }),
       'ballot',
     );
-    expect(stale.mark).toEqual({ kind: 'stale', text: 'Last checked Nov 9.' });
+    expect(stale.mark).toEqual({ kind: 'stale', text: 'Checked Nov 9.' });
     expect(stale.proof?.stale).toContain('Nov 9, 2026');
     // A second source disagrees on the deadline: each is named in the sheet.
     const disputed = partOf(

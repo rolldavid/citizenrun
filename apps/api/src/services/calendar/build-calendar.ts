@@ -1,5 +1,5 @@
 import type { Db } from '@citizenrun/db';
-import { createI18n } from '@citizenrun/shared';
+import { FALLBACK_TIME_ZONE, createI18n } from '@citizenrun/shared';
 import type { ElectionView, FieldMeta, FilingTrack } from '@citizenrun/shared';
 import { buildCalendar } from '@citizenrun/shared/calendar';
 import type {
@@ -8,6 +8,7 @@ import type {
   CalendarDeclaration,
 } from '@citizenrun/shared/calendar';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import { loadElectionViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { loadBallotContexts, selectBallot } from '../run/ballot-select.ts';
@@ -24,6 +25,7 @@ type OfficeRow = {
   title: string;
   place: string;
   timezone: string | null;
+  changedAt: string;
 };
 
 // One instance per process, made on the first build: importing this file creates nothing.
@@ -45,12 +47,12 @@ function compareText(a: string, b: string): number {
   return a > b ? 1 : 0;
 }
 
-/** A date with its proof's source and check time; both null when the proof is null. */
+/** A date with its proof's source, null when the proof is null. */
 function dated(date: string | null, proof: FieldMeta | null | undefined): CalendarDate | null {
   if (date === null) {
     return null;
   }
-  return { date, sourceUrl: proof?.sourceUrl ?? null, checkedAt: proof?.checkedAt ?? null };
+  return { date, sourceUrl: proof?.sourceUrl ?? null };
 }
 
 /**
@@ -115,6 +117,22 @@ function datesFromHeadline(election: ElectionView): Dates {
   };
 }
 
+/**
+ * When the dates a calendar shows of office `o` in jurisdiction `j` last changed: the write time of
+ * the office, which every load, revert and scoring that changes them moves on, its change time,
+ * which keeps a correction made while a load ran, or the midnight after its latest election day that
+ * has passed, when a ballot line moves on to the next election with nothing written.
+ */
+function datesChangedAt(now: Date): SQL {
+  const zone = sql`coalesce(j.timezone, ${FALLBACK_TIME_ZONE})`;
+  const dayAfter = sql`((e.election_date + 1)::timestamp at time zone ${zone})`;
+  // index: elections_contest_key (office_id prefix)
+  return sql`greatest(o.updated_at, o.changed_at, (
+    select max(${dayAfter}) from elections e
+    where e.office_id = o.id and e.retired_at is null
+      and ${dayAfter} <= ${now.toISOString()}::timestamptz))`;
+}
+
 /** One calendar holding the events of the given declarations of one user, built by L-ics in that user's locale. */
 export async function buildCalendarBody(
   db: Db,
@@ -133,7 +151,9 @@ export async function buildCalendarBody(
   if (officeIds.length > 0) {
     // index: offices_pkey, jurisdictions_pkey
     const rows = await db.execute<OfficeRow>(
-      sql`select o.id, o.slug, o.title, j.name as place, j.timezone
+      sql`select o.id, o.slug, o.title, j.name as place, j.timezone,
+                 to_char(${datesChangedAt(input.now)} at time zone 'UTC',
+                         'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "changedAt"
           from offices o join jurisdictions j on j.id = o.jurisdiction_id
           where o.id = any(${sql.param(officeIds)}::uuid[])`,
       'objects',
@@ -184,6 +204,7 @@ export async function buildCalendarBody(
       officeSlug: office.slug,
       placeName: office.place,
       zone: office.timezone,
+      changedAt: office.changedAt,
       ...dates,
     });
   }

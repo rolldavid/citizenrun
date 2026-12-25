@@ -240,7 +240,7 @@ describe('loadOfficeSummaries', () => {
     });
     expect(summary.filingDeadline).toEqual({ date: '2027-04-01', time: '12:00', timezone: ZONE });
     expect(summary.filingStatus).toBe('open');
-    // Checked a month before the read: past the 24 hours of an official page (D-945).
+    // Checked a month before the read: past the 24 hours of an official page (D-945) and the lag (D-1119).
     expect(summary.fieldMeta.filingDeadline).toEqual({
       sourceUrl: 'https://example.test/fixture-calendar',
       quote: 'Fixture calendar quote.',
@@ -252,6 +252,46 @@ describe('loadOfficeSummaries', () => {
       secondSourceUrl: null,
       conflict: null,
     });
+  });
+
+  it('a deadline checked two days ago is stale when its track is near, and not when it may lag', async () => {
+    const checkedAt = new Date('2027-03-03T12:00:00.000Z');
+    const staleOf = async (opensOn: string, closesOn: string, checked = checkedAt) => {
+      const office = await chicagoOffice({
+        filingFeeCents: 5000,
+        fieldMeta: { filing_fee_cents: { ...PROOF, checked_at: checked.toISOString() } },
+      });
+      await electionWithTrack(office.id, { opensOn, closesOn, checkedAt: checked });
+      const { fieldMeta } = await summaryOf(office.id);
+      return [fieldMeta.filingDeadline?.stale, fieldMeta.filingFeeCents?.stale];
+    };
+    // The office's own value may lag either way (D-1119).
+    expect(await staleOf('2027-03-20', '2027-04-04')).toEqual([true, false]);
+    expect(await staleOf('2027-03-01', '2027-05-20')).toEqual([true, false]);
+    expect(await staleOf('2027-04-20', '2027-05-20')).toEqual([false, false]);
+    const today = new Date('2027-03-05T06:00:00.000Z');
+    expect(await staleOf('2027-03-01', '2027-04-01', today)).toEqual([false, false]);
+  });
+
+  it("the headline track's own opening day decides, not an earlier one of another track", async () => {
+    const office = await chicagoOffice();
+    const checkedAt = new Date('2027-03-03T12:00:00.000Z');
+    const election = await electionWithTrack(office.id, {
+      track: 'independent',
+      opensOn: '2027-04-20',
+      closesOn: '2027-05-20',
+      closesTime: '12:00',
+      checkedAt,
+    });
+    await insertFilingTrack(testApp.deps.db, {
+      electionId: election.id,
+      track: 'write_in',
+      opensOn: '2027-03-01',
+      closesOn: '2027-05-20',
+      closesTime: '17:00',
+      checkedAt,
+    });
+    expect((await summaryOf(office.id)).fieldMeta.filingDeadline?.stale).toBe(false);
   });
 
   it('a headline track with no rule citation still gives fieldMeta.filingDeadline', async () => {
@@ -846,7 +886,7 @@ describe('term end and its proof', () => {
     source_url: 'https://example.test/fixture-roster',
     quote: 'Fixture roster quote.',
     confidence: 'medium',
-    checked_at: '2027-03-03T12:00:00.000Z',
+    checked_at: '2027-02-28T12:00:00.000Z',
     conflict: [
       {
         value: '2027-01-11',
@@ -871,9 +911,9 @@ describe('term end and its proof', () => {
     sourceUrl: 'https://example.test/fixture-roster',
     quote: 'Fixture roster quote.',
     confidence: 'medium',
-    checkedAt: '2027-03-03T12:00:00.000Z',
+    checkedAt: '2027-02-28T12:00:00.000Z',
     ruleCitation: null,
-    asOf: '2027-03-03',
+    asOf: '2027-02-28',
     stale: true,
     secondSourceUrl: null,
     conflict: [
@@ -1157,6 +1197,42 @@ describe('person summaries', () => {
 });
 
 describe('loadElectionViews', () => {
+  it('the proofs of a near track and of its election get no allowance; those of others do', async () => {
+    const db = testApp.deps.db;
+    const checkedAt = new Date('2027-03-03T12:00:00.000Z');
+    const electionOf = async () => {
+      const office = await chicagoOffice();
+      return insertElection(db, {
+        officeId: office.id,
+        electionDate: '2027-08-01',
+        fieldMeta: { election_date: { ...PROOF, checked_at: checkedAt.toISOString() } },
+      });
+    };
+    const far = { opensOn: '2027-04-20', closesOn: '2027-05-20', checkedAt } as const;
+    const mixed = await electionOf();
+    const feeEntry = { ...PROOF, checked_at: checkedAt.toISOString() };
+    await insertFilingTrack(db, {
+      electionId: mixed.id,
+      track: 'party_primary',
+      opensOn: '2027-03-01',
+      closesOn: '2027-05-01',
+      feeCents: 2500,
+      fieldMeta: { fee_cents: feeEntry },
+      checkedAt,
+    });
+    await insertFilingTrack(db, { electionId: mixed.id, track: 'independent', ...far });
+    const later = await electionOf();
+    await insertFilingTrack(db, { electionId: later.id, track: 'party_primary', ...far });
+    const views = await loadElectionViews(db, { ids: [mixed.id, later.id], now: NOW, ctx: ctx() });
+    const staleOf = (id: string) => ({
+      election: views.get(id)?.electionDateMeta?.stale,
+      tracks: views.get(id)?.tracks.map(({ fieldMeta }) => fieldMeta.closesOn?.stale),
+    });
+    expect(staleOf(mixed.id)).toEqual({ election: true, tracks: [true, false] });
+    expect(views.get(mixed.id)?.tracks[0]?.fieldMeta.feeCents?.stale).toBe(true);
+    expect(staleOf(later.id)).toEqual({ election: false, tracks: [false] });
+  });
+
   it('election views order tracks and carry their proof', async () => {
     const db = testApp.deps.db;
     const office = await chicagoOffice();
@@ -1542,12 +1618,12 @@ describe('party labels', () => {
   });
 
   it('a conflict sets the flag', async () => {
-    // Two days old, past the holders family's target, and disagreeing with the results.
+    // Five days old, past the holders family's target and the lag of a stored check, and disagreeing with the results.
     const conflicted = {
       source_url: 'https://example.test/fixture-roster',
       quote: 'Fixture roster party quote.',
       confidence: 'medium',
-      checked_at: '2027-03-03T12:00:00.000Z',
+      checked_at: '2027-02-28T12:00:00.000Z',
       conflict: [
         {
           value: 'working_families',
@@ -1646,6 +1722,27 @@ describe('party labels', () => {
       lines,
     });
     expect(views.get(alone.id)?.partyLabel).toMatchObject({ kind: 'party', lines: [] });
+  });
+
+  it("a candidacy's party is stale 24 hours after its list was last read", async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice({ partisan: true });
+    const election = await insertElection(db, { officeId: office.id, electionDate: '2027-06-01' });
+    const filed = await insertCandidacy(db, {
+      electionId: election.id,
+      party: 'democratic',
+      sourceUrl: 'https://example.test/fixture-list',
+    });
+    const staleAt = async (lastSeenAt: string) => {
+      await db
+        .update(candidacyFilings)
+        .set({ lastSeenAt: new Date(lastSeenAt) })
+        .where(inArray(candidacyFilings.candidacyId, [filed.id]));
+      const read = { ids: [filed.id], viewerId: null, now: NOW, ctx: ctx() };
+      return (await loadCandidacyViews(db, read)).get(filed.id)?.partyLabel.stale;
+    };
+    expect(await staleAt('2027-03-04T18:00:00.000Z')).toBe(false);
+    expect(await staleAt('2027-03-04T17:00:00.000Z')).toBe(true);
   });
 
   it('a candidacy in a nonpartisan race is nonpartisan; one with no party is unknown', async () => {
@@ -1850,7 +1947,7 @@ describe('the national offices', () => {
             quote: 'Fixture ballot access quote.',
             rule_citation: 'Fixture Code 1-1',
             confidence: 'high',
-            checked_at: '2027-02-01T08:00:00.000Z',
+            checked_at: '2027-03-03T12:00:00.000Z',
           },
         ],
       },
@@ -2023,6 +2120,8 @@ describe('the national offices', () => {
       signatures: 1000,
       sourceUrl: 'https://example.test/fixture-ballot-access',
     });
+    // Checked two days before the read, and a contest's row is written with its last check.
+    expect(za?.ballotAccess?.[0]?.fieldMeta.closesOn?.stale).toBe(true);
     // No rules module defines the ballot tracks: not known yet.
     expect(contests[0]?.ballotAccess).toBeNull();
     expect(contests[0]?.candidates).toBeNull();
