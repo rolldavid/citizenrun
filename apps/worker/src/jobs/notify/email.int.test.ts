@@ -30,7 +30,7 @@ import type * as Shared from '@citizenrun/shared';
 import type { DeadlineChangeField } from '@citizenrun/shared';
 import { loadKeyRing, verifyToken } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { testWorkerEnv } from '../../testing/env.ts';
 import { CaptureMailer } from '../../testing/fakes/mailer.ts';
@@ -665,6 +665,54 @@ describe('J-notify.email deadline emails', () => {
     const mailer = new CaptureMailer();
     await runJob(notifyEmail, reminderPayload(scenario), deadlineRun(mailer));
     expect(mailer.sent).toHaveLength(1);
+  });
+
+  it('an email whose send fails while another is capped goes out on its next try', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS };
+    const scenario = await reminderScenario();
+    const cap = { key: `u:${scenario.userId}:email:1d`, windowStart: DEADLINE_DAY };
+    await insertRateCounter(getTestDb(), { ...cap, count: 4 });
+    const mailer = new CaptureMailer();
+    const jobId = newId();
+    const send = mailer.sendEmail.bind(mailer);
+    // The fifth email of the day: a sixth is capped while the provider still holds it, then it fails.
+    mailer.sendEmail = async (message) => {
+      mailer.sendEmail = send;
+      await runJob(notifyEmail, reminderPayload(scenario), deadlineRun(mailer));
+      mailer.failNext('5xx');
+      return send(message);
+    };
+    const first = await runJob(notifyEmail, reminderPayload(scenario), {
+      ...deadlineRun(mailer, DEADLINE_NOW, jobId),
+    });
+    expect(first.outcome).toBe('failed');
+    expect(skipsOf('deadline_reminder')).toEqual(['cap']);
+
+    await runJob(notifyEmail, reminderPayload(scenario), {
+      ...deadlineRun(mailer, DEADLINE_NOW, jobId),
+      job: { id: jobId, retryCount: 1 },
+    });
+    expect(mailer.sent.map((email) => email.idempotencyKey)).toEqual([`job:${jobId}`]);
+    expect(await capRows()).toEqual([
+      { key: cap.key, windowStart: DEADLINE_DAY.toISOString(), count: 5 },
+    ]);
+  });
+
+  it('an email the cap skips never writes the count, not even for a moment', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS };
+    const scenario = await reminderScenario();
+    const cap = { key: `u:${scenario.userId}:email:1d`, windowStart: DEADLINE_DAY };
+    await insertRateCounter(getTestDb(), { ...cap, count: 5 });
+    // A row's version changes with every write to it, a write that is taken back included.
+    const version = () =>
+      getTestDb().execute<{ version: string }>(
+        sql`select ctid::text as version from rate_limits where key = ${cap.key}`,
+        'objects',
+      );
+    const before = await version();
+    await runJob(notifyEmail, reminderPayload(scenario), deadlineRun(new CaptureMailer()));
+    expect(skipsOf('deadline_reminder')).toEqual(['cap']);
+    expect(await version()).toEqual(before);
   });
 
   it('opted out is skipped', async () => {
