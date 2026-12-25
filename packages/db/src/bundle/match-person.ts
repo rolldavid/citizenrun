@@ -123,8 +123,24 @@ export async function poolCandidates(
   const { officeId, name, pairs } = input;
   const poolRows = await db.execute<Omit<PoolRow, 'same_jurisdiction'>>(
     // Someone a takedown keeps out is still known here, so that a filing of theirs makes nobody new.
+    // A revert may have deleted the candidacies that say where they ran: `kept_out` then knows them by
+    // the state of the filing that made them, or, with nothing left at all, by the whole name. Such a
+    // person is never of the same office, so a name like theirs waits for an admin.
     sql`-- L-filing-match-pool
-        with j as (select jurisdiction_id from offices where id = ${officeId}::uuid),
+        with j as (select jurisdiction_id, state from offices where id = ${officeId}::uuid),
+        kept_out as (
+          select p.id
+          from suppressions x
+          join people p on p.source_key = x.target_key
+          where x.target_table = 'people' and x.field = '*' and p.merged_into is null
+            and (starts_with(p.source_key, 'filing:' || (select state from j) || '|')
+                 or exists (select 1 from person_merges g join people m on m.id = g.from_person_id
+                            where g.to_person_id = p.id and m.merged_into is not null
+                              and starts_with(m.source_key, 'filing:' || (select state from j) || '|'))
+                 or (p.name_key = ${name.key}::text
+                     and not exists (select 1 from candidacies c where c.person_id = p.id)
+                     and not exists (select 1 from officeholders oh where oh.person_id = p.id)))
+        ),
         pool as (
           select c.person_id, (e.office_id = ${officeId}::uuid) as same_office
           from candidacies c
@@ -136,6 +152,8 @@ export async function poolCandidates(
           from officeholders oh
           join offices o on o.id = oh.office_id
           where o.jurisdiction_id = (select jurisdiction_id from j)
+          union all
+          select id, false from kept_out
         )
         select p.id, bool_or(pool.same_office) as same_office,
                similarity(p.name_key, ${name.key}::text) as name_sim,
@@ -148,7 +166,9 @@ export async function poolCandidates(
           and (p.retired_at is null or ${personTakenDown(sql`p.id`)})
         group by p.id
         order by p.id
-        -- index: offices_jurisdiction, elections_contest_key, candidacies_election, officeholders_office`,
+        -- index: offices_jurisdiction, elections_contest_key, candidacies_election, officeholders_office,
+        -- suppressions_target_key, people_source_key_key, candidacies_person_election_key, officeholders_person,
+        -- person_merges_to`,
     'objects',
   );
   const pool: PoolRow[] = poolRows.map((p) => ({ ...p, same_jurisdiction: true }));

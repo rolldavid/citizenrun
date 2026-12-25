@@ -22,7 +22,7 @@ import {
   insertFilingPerson,
   personAfterMoves,
   reviveNamed,
-  wholeRowSuppressed,
+  ownPersonKeptOut,
 } from './match-candidacy.ts';
 import type { NamedPerson } from './match-candidacy.ts';
 import { changeRecorderFor } from './match-changes.ts';
@@ -403,7 +403,23 @@ async function matchNewKey(
     }
     return;
   }
+  // A filing of someone a takedown keeps out is nothing, whoever else has the name.
+  const keptOut = await ownPersonKeptOut(tx, row.filing_key);
+  if (keptOut === 'out') {
+    work.counts.skipped += 1;
+    return;
+  }
   const name = await filingName(tx, row);
+  if (keptOut === 'moved') {
+    const own = civicId('people', `filing:${row.filing_key}`);
+    const named = await personAfterMoves(tx, own, row.filing_key, record);
+    if (named.id !== null) {
+      await attach(tx, ctx, row, named.id, election.electionId, null, name.nickname, work, record);
+    } else if (await insertUnmatched(tx, row, 'person_retired', null, record)) {
+      work.counts.queued += 1;
+    }
+    return;
+  }
   const candidates = await poolCandidates(tx, {
     officeId: office.officeId,
     name,
@@ -426,8 +442,6 @@ async function matchNewKey(
   let named: NamedPerson;
   if (decision.decision === 'match') {
     named = await personAfterMoves(tx, decision.personId, row.filing_key, record);
-  } else if (await wholeRowSuppressed(tx, 'people', `filing:${row.filing_key}`)) {
-    named = { id: null, why: 'takedown' };
   } else {
     named = await insertFilingPerson(tx, {
       filingKey: row.filing_key,
@@ -443,7 +457,21 @@ async function matchNewKey(
     });
   }
   if (named.id === null) {
-    if (named.why === 'takedown') {
+    if (named.why === 'takedown' && decision.decision === 'match') {
+      // The filing is not one of theirs, so it may be of someone else with the name: an admin says.
+      const suggested = [
+        {
+          person_id: decision.personId,
+          office_id: office.officeId,
+          election_id: election.electionId,
+          score: decision.confidence,
+          reasons: ['name_similar_in_jurisdiction'],
+        },
+      ];
+      if (await insertUnmatched(tx, row, 'queue', suggested, record)) {
+        work.counts.queued += 1;
+      }
+    } else if (named.why === 'takedown') {
       work.counts.skipped += 1;
     } else if (await insertUnmatched(tx, row, 'person_retired', null, record)) {
       // Why the person is retired is not known, so an admin decides.

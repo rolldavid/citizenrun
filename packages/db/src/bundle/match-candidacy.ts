@@ -75,21 +75,6 @@ function unless<T>(suppressed: ReadonlySet<Column>, column: Column, value: T): T
   return suppressed.has(column) ? null : value;
 }
 
-/** True when a '*' suppression names the row of `table` whose key is `targetKey` (D-354). */
-export async function wholeRowSuppressed(
-  tx: Db | Tx,
-  table: 'candidacies' | 'people',
-  targetKey: string,
-): Promise<boolean> {
-  // index: suppressions_target_key
-  const [found] = await tx.execute<{ one: number }>(
-    sql`select 1 as one from suppressions
-        where target_table = ${table} and target_key = ${targetKey} and field = '*'`,
-    'objects',
-  );
-  return found !== undefined;
-}
-
 /** Whom a filing may name; or why nobody: a takedown keeps them out, or nothing says why they are retired. */
 export type NamedPerson =
   { readonly id: string } | { readonly id: null; readonly why: 'takedown' | 'unknown' };
@@ -151,6 +136,16 @@ export async function personAfterMoves(
   filingKey: string,
   record: ChangeRecorder | null,
 ): Promise<NamedPerson> {
+  const id = await holderAfterMoves(tx, personId, filingKey);
+  return id === null ? { id: null, why: 'unknown' } : livePersonFor(tx, id, record);
+}
+
+/** The person the moves of personAfterMoves lead to; null when they never end. */
+async function holderAfterMoves(
+  tx: Db | Tx,
+  personId: string,
+  filingKey: string,
+): Promise<string | null> {
   const candidacyId = civicId('candidacies', filingKey);
   let id = personId;
   let after = sql`true`;
@@ -165,14 +160,57 @@ export async function personAfterMoves(
       'objects',
     );
     if (move === undefined) {
-      return livePersonFor(tx, id, record);
+      return id;
     }
     id = move.to;
     // The instant is compared in the database, which keeps more digits of it than a Date.
     after = sql`(m.created_at, m.id) > (select d.created_at, d.id from person_merges d
                                         where d.id = ${move.id}::uuid)`;
   }
-  return { id: null, why: 'unknown' };
+  return null;
+}
+
+/**
+ * What the takedowns make of a filing never matched, by the person its own key made: `out` when they,
+ * or whoever has their filing now, stay out; `moved` when they do and the filing is someone else's by
+ * an admin's split; else null. Writes nothing.
+ */
+export async function ownPersonKeptOut(
+  tx: Db | Tx,
+  filingKey: string,
+): Promise<'out' | 'moved' | null> {
+  const sourceKey = `filing:${filingKey}`;
+  const ownId = civicId('people', sourceKey);
+  // index: people_pkey; suppressions_target_key
+  const [own] = await tx.execute<{ made: boolean; suppressed: boolean }>(
+    sql`select exists (select 1 from people p where p.id = ${ownId}::uuid) as made,
+               ${rowSuppressed('people', sql`${sourceKey}::text`)} as suppressed`,
+    'objects',
+  );
+  const suppressed = own?.suppressed === true;
+  if (own?.made !== true) {
+    return suppressed ? 'out' : null;
+  }
+  const holder = await holderAfterMoves(tx, ownId, filingKey);
+  if (holder === null) {
+    return null;
+  }
+  // index: people_pkey; suppressions_target_key
+  const [end] = await tx.execute<{ taken_down: boolean }>(
+    sql`with recursive chain (id, depth) as (
+          select ${holder}::uuid, 0
+          union all
+          select p.merged_into, c.depth + 1 from chain c join people p on p.id = c.id
+          where p.merged_into is not null and c.depth < ${MOVES_MAX}
+        )
+        select ${rowSuppressed('people', sql`p.source_key`)} as taken_down
+        from chain c join people p on p.id = c.id where p.merged_into is null`,
+    'objects',
+  );
+  if (end?.taken_down === true) {
+    return 'out';
+  }
+  return suppressed ? 'moved' : null;
 }
 
 /** Makes live again the people of these candidacies whom only a lifted takedown still keeps retired. */

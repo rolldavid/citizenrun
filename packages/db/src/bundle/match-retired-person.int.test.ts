@@ -49,9 +49,12 @@ beforeEach(async () => {
 });
 
 /** The filing matched under a new loaded bundle. */
-async function matched(now = AGAIN): Promise<{ bundleId: string; counts: MatchCounts }> {
+async function matched(
+  now = AGAIN,
+  rows: readonly BFiling[] = [row],
+): Promise<{ bundleId: string; counts: MatchCounts }> {
   const bundle = await insertDataBundle(db, { kind: 'filings', status: 'loaded', loadedAt: now });
-  await stageFilings(db, bundle.id, [row], []);
+  await stageFilings(db, bundle.id, rows, []);
   const outcome = await matchFilings(db, bundle.id, {
     approved: true,
     now,
@@ -215,14 +218,15 @@ describe('a filing whose person is retired', () => {
     await matched(NOW);
     const suppression = await suppress(`filing:${row.filing_key}`);
     expect((await matched()).counts).toMatchObject({ known: 1, created: 0, queued: 0 });
-    // Their candidacy stays theirs, so that no later filing makes them a second page.
+    // Their candidacy stays theirs, so that no later filing makes them a second page. Another source's
+    // filing may be of someone else with the name, so an admin decides.
     expect(await state()).toEqual({ live: false, runner: personId, waits: null });
     const first = row;
     row = { ...first, source_key: `${first.source_key}2`, filing_key: `${first.filing_key}2` };
     expect((await matched(REVERTED_AGAIN)).counts).toMatchObject({
       created: 0,
-      queued: 0,
-      skipped: 1,
+      queued: 1,
+      skipped: 0,
     });
     expect(
       await count(sql`select count(*)::int as n from people where name = ${row.raw.name}`),
@@ -255,6 +259,107 @@ describe('a filing whose person is retired', () => {
         sql`select count(*)::int as n from people where id = ${survivor}::uuid and retired_at is null`,
       ),
     ).toBe(1);
+  });
+
+  describe('when a revert deleted the candidacies of someone a takedown keeps out', () => {
+    let second: BFiling;
+
+    beforeEach(() => {
+      second = { ...row, source: 'zz-other', filing_key: `${row.filing_key}|other` };
+      second.source_key = second.filing_key;
+    });
+
+    const people = () =>
+      count(sql`select count(*)::int as n from people where name = ${row.raw.name}`);
+    const waiting = async () =>
+      db.execute<{ key: string; reason: string; person: string | null }>(
+        sql`select filing_key as key, reason, suggested -> 0 ->> 'person_id' as person
+            from unmatched_filings order by filing_key`,
+        'objects',
+      );
+
+    it.each([
+      ['their own filing and then another source', () => [row, second]],
+      ['another source and then their own filing', () => [second, row]],
+      ['another source alone', () => [second]],
+    ])('makes nobody of %s, and asks an admin about the other', async (_, rows) => {
+      await matchedAndReverted();
+      await suppress(`filing:${row.filing_key}`);
+      const { counts } = await matched(AGAIN, rows());
+      expect(counts).toMatchObject({ created: 0, queued: 1, skipped: rows().length - 1 });
+      expect(await people()).toBe(1);
+      expect(await waiting()).toEqual([
+        { key: second.filing_key, reason: 'queue', person: personId },
+      ]);
+      expect(await state()).toMatchObject({ live: false });
+    });
+
+    it('makes nobody when only the older of two bundles is reverted', async () => {
+      const { bundleId } = await matched(NOW);
+      await matched(new Date('2027-01-15T20:00:00Z'), [second]);
+      await suppress(`filing:${row.filing_key}`);
+      await revertBundle(db, bundleId, REVERTED_AT);
+      const { counts } = await matched(AGAIN, [row, second]);
+      expect(counts).toMatchObject({ created: 0, queued: 1, skipped: 1 });
+      expect(await people()).toBe(1);
+    });
+
+    it('knows someone a bundle made by the whole name, and one merged into them by their filing', async () => {
+      const { bundleId } = await matched(NOW);
+      const survivor = await insertPerson(db, {
+        name: row.raw.name,
+        firstName: row.raw.first_name,
+        lastName: row.raw.last_name,
+        sourceKey: 'fixture:made-by-a-bundle',
+      });
+      await suppress('fixture:made-by-a-bundle');
+      await revertBundle(db, bundleId, REVERTED_AT);
+      expect((await matched(AGAIN, [second])).counts).toMatchObject({ created: 0, queued: 1 });
+
+      await db.execute(sql`delete from unmatched_filings`);
+      await db.execute(
+        sql`update people set name = 'Fixture Newcomers', last_name = 'Newcomers'
+            where id = ${survivor.id}::uuid`,
+      );
+      await db.execute(
+        sql`update people set merged_into = ${survivor.id}::uuid, reverted_at = null
+            where id = ${personId}::uuid`,
+      );
+      await moved('merge', personId, survivor.id, REVERTED_AT);
+      expect((await matched(AGAIN, [second])).counts).toMatchObject({ created: 0, queued: 1 });
+    });
+
+    it('leaves a filing of another name, or one in another state, alone', async () => {
+      await matchedAndReverted();
+      await suppress(`filing:${row.filing_key}`);
+      const stranger = fixtureFilingRow({
+        officeHint: zz.officeSlug,
+        raw: { name: 'Zelda Quux', first_name: 'Zelda', last_name: 'Quux' },
+      });
+      expect((await matched(AGAIN, [stranger])).counts).toMatchObject({ created: 1, queued: 0 });
+      await db.execute(
+        sql`update people set source_key = replace(source_key, 'filing:ZZ|', 'filing:YY|')
+            where id = ${personId}::uuid`,
+      );
+      await db.execute(
+        sql`update suppressions set target_key = replace(target_key, 'filing:ZZ|', 'filing:YY|')`,
+      );
+      await db.execute(sql`update people set name = 'Fixture Newcome', last_name = 'Newcome'
+                           where id = ${personId}::uuid`);
+      expect((await matched(REVERTED_AGAIN, [second])).counts).toMatchObject({
+        created: 1,
+        queued: 0,
+      });
+    });
+
+    it('gives the filing to the live person a split gave it to', async () => {
+      const { bundleId } = await matched(NOW);
+      const target = await split(personId, new Date('2027-01-15T19:00:00Z'));
+      await suppress(`filing:${row.filing_key}`);
+      await revertBundle(db, bundleId, REVERTED_AT);
+      expect((await matched()).counts).toMatchObject({ queued: 0, skipped: 0 });
+      expect(await state()).toMatchObject({ live: false, runner: target });
+    });
   });
 
   it('counts a filing whose own candidacy a takedown keeps down', async () => {
