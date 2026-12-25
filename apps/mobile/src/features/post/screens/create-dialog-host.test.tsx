@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { JSX } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
@@ -56,14 +56,16 @@ vi.mock('@/lib/on-demand', async (importOriginal) => {
 // What the code draws: a dialog of the app in the same frame.
 vi.mock('./create-dialog', () => ({
   CreateDialog: ({
+    behind,
     onClose,
     takesOver,
   }: {
+    behind: boolean;
     onClose: () => void;
     takesOver: boolean;
   }): JSX.Element => (
     <Dialog
-      open={true}
+      open={!behind}
       takesOver={takesOver}
       size="media"
       title="Create"
@@ -136,4 +138,16 @@ it('says that the code did not come, and tries again', async () => {
     await Promise.resolve();
   });
   expect(await screen.findByTestId('probe.create')).toBeDefined();
+});
+
+it('steps behind another page while its code loads, and closes nothing', async () => {
+  const onClose = vi.fn<() => void>();
+  const { rerender } = renderWithProviders(<CreateDialogHost onClose={onClose} />);
+  rerender(<CreateDialogHost behind={true} onClose={onClose} />);
+  await waitFor(() => {
+    expect(screen.queryByTestId('post.create-dialog')).toBeNull();
+  });
+  rerender(<CreateDialogHost onClose={onClose} />);
+  expect(screen.getByTestId('post.create-dialog')).toBeDefined();
+  expect(onClose).not.toHaveBeenCalled();
 });

@@ -382,7 +382,7 @@ export function DialogFrame({
  */
 export function Dialog(props: DialogProps): JSX.Element {
   useOverlay('dialog', props.open, props.onClose);
-  // The media size is Create's, which stands over the app and not over one page of it.
+  // The media size is Create's, which keeps what is being made and waits behind the page.
   const ofPage = props.size !== 'media' && props.dismissible !== false;
   usePageOverlay(props.open, props.onClose, ofPage);
   return <DialogFrame {...props} />;

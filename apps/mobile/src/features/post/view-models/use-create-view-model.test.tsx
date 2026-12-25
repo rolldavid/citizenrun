@@ -474,6 +474,22 @@ describe('useCreateViewModel', () => {
     expect(hook.result.current.draftCaption).toBe('The failed one');
   });
 
+  it('a dialog that waited behind a page still has its slides and the caption as typed', async () => {
+    let inFront = true;
+    const hook = mount({ presentation: 'dialog', inFront: () => inFront });
+    await toDetails(hook);
+    act(() => {
+      hook.result.current.onCaptionChange('Half a sen');
+    });
+    inFront = false;
+    hook.rerender();
+    inFront = true;
+    hook.rerender();
+    expect(hook.result.current.studio.stage).toBe('details');
+    expect(hook.result.current.draftCaption).toBe('Half a sen');
+    expect(ops('release')).toHaveLength(0);
+  });
+
   it('leaving without posting releases the picks and keeps the draft', async () => {
     storageFake.seed({ 'draft:post': { text: 'A kept caption', savedAt: NOW.toISOString() } });
     const hook = mount();

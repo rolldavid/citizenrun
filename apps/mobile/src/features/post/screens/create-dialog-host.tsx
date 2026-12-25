@@ -14,13 +14,20 @@ const dialogCode = onDemand(() => import('./create-dialog'));
  * SCR-create over the app, for as long as it is open. Its frame stands at the press, with Create's
  * own loading blocks until the code arrives, or with another try where it does not.
  */
-export function CreateDialogHost({ onClose }: { onClose: () => void }): JSX.Element {
+export function CreateDialogHost({
+  behind = false,
+  onClose,
+}: {
+  /** Another page is in front: the dialog is not seen and keeps what is being made. */
+  behind?: boolean;
+  onClose: () => void;
+}): JSX.Element {
   const { t } = usePostT();
   const { parts, failed, retry } = dialogCode.useParts();
   // Create fades in by itself only where nothing stood in its place.
   const [waited] = useState(parts === null);
   if (parts !== null) {
-    return <parts.CreateDialog onClose={onClose} takesOver={waited} />;
+    return <parts.CreateDialog behind={behind} onClose={onClose} takesOver={waited} />;
   }
   const arrival: ArrivalModel = {
     presentation: 'dialog',
@@ -29,7 +36,7 @@ export function CreateDialogHost({ onClose }: { onClose: () => void }): JSX.Elem
   };
   return (
     <Dialog
-      open={true}
+      open={!behind}
       size="media"
       title={t('post:create.title')}
       onClose={onClose}
