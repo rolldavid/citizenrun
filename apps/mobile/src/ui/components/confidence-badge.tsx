@@ -97,8 +97,8 @@ export function useConfidenceWords(level: Level): string {
 }
 
 /**
- * C-ConfidenceBadge: how sure a source is, or how complete a record is, as three dots and the
- * level in words. The words carry the meaning: the dots are decoration, the same for every level
+ * C-ConfidenceBadge: how sure a source is, or how many of an office's key facts are known, as three
+ * dots and the level in words. The words carry the meaning: the dots are decoration, the same for every level
  * but in how many are lit, and there is no box. It opens a source line and never stands apart from one.
  */
 export function ConfidenceBadge({ level }: ConfidenceBadgeProps): JSX.Element {
