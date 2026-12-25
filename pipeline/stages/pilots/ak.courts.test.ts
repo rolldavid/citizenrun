@@ -248,7 +248,13 @@ describe('Alaska courts family', () => {
     expect(
       rules
         .filingTracks({ office, contest: { date: '2026-11-03', kind: 'retention', party: null } })
-        .map((t) => [t.track, t.opensOn, t.closesOn.value, t.fee?.value, t.closesTime]),
+        .map((t) => [
+          t.track,
+          t.opensOn?.value ?? null,
+          t.closesOn.value,
+          t.fee?.value,
+          t.closesTime,
+        ]),
     ).toEqual([['incumbent', null, '2026-08-01', { kind: 'fixed', cents: 10_000 }, null]]);
   });
 });

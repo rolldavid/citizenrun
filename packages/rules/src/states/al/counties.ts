@@ -11,6 +11,7 @@
 // for the counties, so the template's `county_pay` is local and this part gives no `countyPay`
 // (D-317).
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -268,7 +269,6 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 }
 
 const NO_TRACK_FIELDS = {
-  opensOn: null,
   petitionOpens: null,
   petitionDue: null,
   alternatives: [],
@@ -285,6 +285,7 @@ function partyPrimaryTrack(primaryDate: IsoDate, circuit: boolean): TrackOut {
   return {
     ...NO_TRACK_FIELDS,
     track: 'party_primary',
+    opensOn: openingNotSet(DECLARATION, '2026-12-24', [DECLARATION.citation]),
     closesOn: computed(daysBefore(primaryDate, DECLARATION_DAYS_BEFORE), DECLARATION),
     closesTime: computed('17:00', DECLARATION),
     fee: null,
@@ -311,6 +312,7 @@ function independentTrack(primaryDate: IsoDate, generalDate: IsoDate, circuit: b
   return {
     ...NO_TRACK_FIELDS,
     track: 'independent',
+    opensOn: openingNotSet(INDEPENDENT_PETITION, '2026-12-24', [INDEPENDENT_PETITION.citation]),
     closesOn: due,
     closesTime: computed('17:00', INDEPENDENT_PETITION),
     petitionDue: due,

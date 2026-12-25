@@ -142,7 +142,22 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -209,7 +224,22 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -280,7 +310,22 @@ government_types:
           quote: 'Jolene Garty Term began: 2026 : Term expires: 2030 Nikkie Gullickson Term began: 2024 : Term expires: 2028'
           citation: 'Fargo Public Schools, FY2026-2027 Final Budget Book, p. 16; N.D.C.C. § 15.1-09-03'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -351,7 +396,22 @@ government_types:
           quote: 'Minot Public Schools has five school board members who are elected for four-year terms.'
           citation: 'Minot Public Schools, MPS School Board Information; N.D.C.C. § 15.1-09-03'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -418,7 +478,22 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -490,7 +565,22 @@ government_types:
           quote: 'The term of each elected member of a school board is three years, except when the member is completing the unexpired term of another.'
           citation: 'N.D.C.C. § 15.1-09-02'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -561,7 +651,22 @@ government_types:
           quote: 'Dickinson Public Schools is governed by a school board of education, comprising five members who serve four-year terms.'
           citation: 'Dickinson Public Schools, DPS School Board; N.D.C.C. § 15.1-09-03'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -628,7 +733,22 @@ government_types:
           quote: 'The term of each elected member of a school board is three years, except when the member is completing the unexpired term of another.'
           citation: 'N.D.C.C. § 15.1-09-02'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 7
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 7
+              day: 31
+              year_offset: 0
+          source_url: https://ndlegis.gov/cencode/t15-1c09.pdf
+          quote: The term of office for a school board member begins at the annual meeting in July following the member's election
+          citation: N.D.C.C. 15.1-09-02
         schedule: 'nd_school_board'
         track_set: 'nd_school_board'
         partisan:
@@ -673,4 +793,4 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false

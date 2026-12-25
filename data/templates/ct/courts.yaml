@@ -50,6 +50,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -116,6 +126,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -182,6 +202,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -248,6 +278,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -314,6 +354,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -380,6 +430,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -446,6 +506,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -512,6 +582,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -578,6 +658,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -644,6 +734,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -710,6 +810,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -776,6 +886,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -842,6 +962,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -908,6 +1038,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -974,6 +1114,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1040,6 +1190,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1106,6 +1266,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1172,6 +1342,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1238,6 +1418,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1304,6 +1494,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1370,6 +1570,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1436,6 +1646,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1502,6 +1722,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1568,6 +1798,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1634,6 +1874,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1700,6 +1950,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1766,6 +2026,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1832,6 +2102,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1898,6 +2178,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -1964,6 +2254,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -2030,6 +2330,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -2096,6 +2406,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -2162,6 +2482,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -2228,6 +2558,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -2294,6 +2634,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -2360,6 +2710,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -2426,6 +2786,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -2492,6 +2862,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -2558,6 +2938,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -2624,6 +3014,16 @@ statewide:
       quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
       citation: 'Conn. Gen. Stat. § 45a-18(b)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: wed
+        year_offset: 1
+      source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+      quote: Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.
+      citation: Conn. Gen. Stat. § 45a-18(b)
     schedule: 'ct_court_probate'
     track_set: 'ct_court_probate_district'
     partisan:
@@ -3094,15 +3494,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -3173,15 +3572,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -3252,15 +3650,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -3331,15 +3728,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -3410,15 +3806,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -3489,15 +3884,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -3570,15 +3964,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -3649,15 +4042,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -3728,15 +4120,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -3807,15 +4198,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -3886,15 +4276,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -3965,15 +4354,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -4044,15 +4432,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:
@@ -4123,15 +4510,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
-          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
-          quote: 'beginning on the Wednesday after the first Monday in January'
-          citation: 'Conn. Gen. Stat. 45a-18(b)'
+          source_url: https://www.cga.ct.gov/current/pub/chap_801.htm
+          quote: beginning on the Wednesday after the first Monday in January
+          citation: Conn. Gen. Stat. 45a-18(b)
         schedule: 'ct_court_probate'
         track_set: 'ct_court_probate_town'
         partisan:

@@ -35,7 +35,7 @@ function flushQueue(): void {
   post(events, false);
 }
 
-/** Queues a shown or dismissed event for a signed-in viewer; nothing is recorded for anyone else (R-029). */
+/** Queues a shown or dismissed event for a signed-in viewer; nothing is recorded for anyone else. */
 export function queueNudgeEvent(name: 'nudge_shown' | 'nudge_dismissed', nudge: NudgeId): void {
   if (getViewerPresence() !== 'signedIn') {
     return;

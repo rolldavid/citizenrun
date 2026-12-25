@@ -747,12 +747,34 @@ describe('Alabama statute pass, court', () => {
     }
   });
 
-  it('term starts the schema cannot state stay unset', () => {
-    // 12-2-1(a), 12-13-30 and Const. 153: terms run from the first Monday after the second
-    // Tuesday in January, a day the rule's shape cannot state. No court entry has a rule.
+  it('terms start as the law says', () => {
+    // Probate and district judges start on the first Monday after the second Tuesday in January
+    // (Ala. Code 36-3-2: on or after January 14); appellate and circuit judges stay null.
+    const firstMonAfterSecondTue = {
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 14,
+      weekday: 'mon',
+      year_offset: 1,
+    };
+    const datedKeys = new Set([
+      'probate-judge',
+      'district-judge',
+      'district-judge-two-judges',
+      'district-judge-three-judges',
+      'district-judge-jefferson-bessemer',
+      'district-judge-jefferson-birmingham',
+      'district-judge-madison',
+      'district-judge-mobile',
+    ]);
     expect(familyEntries()).toHaveLength(53);
     for (const entry of familyEntries()) {
-      expect(entry.term_start, entry.key).toBeNull();
+      if (datedKeys.has(entry.key)) {
+        expect(entry.term_start?.value, entry.key).toEqual(firstMonAfterSecondTue);
+        expect(entry.term_start?.citation, entry.key).toBe('Ala. Code 36-3-2');
+      } else {
+        expect(entry.term_start, entry.key).toBeNull();
+      }
     }
   });
 

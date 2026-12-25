@@ -117,7 +117,7 @@ export function useFeed({ enabled = true }: { enabled?: boolean } = {}): FeedQue
     [client],
   );
 
-  // R-050, D-533: the only request that sends refresh=1.
+  // D-533: the only request that sends refresh=1.
   const pullRefresh = useCallback(() => {
     void loadFirstPage((signal) => firstPage(signal, { refresh: '1' }), setRefreshing);
   }, [loadFirstPage]);

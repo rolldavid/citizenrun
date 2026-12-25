@@ -642,8 +642,9 @@ describe('Oregon statute pass, special-district', () => {
       expect(termStartDate(pud.value, 2028)).toBe('2029-01-01');
       expect(termStartDate(library.value, 2027)).toBe('2027-07-01');
     }
-    // The fire, water, sanitary authority, health, port and transportation acts state a term and
-    // the expiry of first terms on June 30, but no day a term begins.
+    // ORS 255.335(4): regular May special district board members take office on July 1 next
+    // following the election.
+    const julyFirstSameYear = { month: 7, day: 1, nth_weekday: null, year_offset: 0 };
     for (const key of [
       'rural-fire-protection-district-directors',
       'domestic-water-supply-district-commissioners',
@@ -652,7 +653,8 @@ describe('Oregon statute pass, special-district', () => {
       'port-commissioners',
       'transportation-district-board',
     ]) {
-      expect(entry(key).term_start, key).toBeNull();
+      expect(entry(key).term_start?.value, key).toEqual(julyFirstSameYear);
+      expect(entry(key).term_start?.citation, key).toBe('ORS 255.335(4)');
     }
   });
 

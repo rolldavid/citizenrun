@@ -447,6 +447,11 @@ export async function loadBundle(
     // After the last upsert, so the notices commit exactly when the changed rows do.
     await enqueueDeadlineNotices(tx, opts.enqueue, bundleId, notices);
     await recordDeadlineNoticeCount(tx, bundleId, notices.length, prepared.stats);
+    // Written with the rows, so it tells that they are in place however the load ends (D-1115).
+    await tx.execute(
+      sql`update data_bundles set loaded_at = ${opts.now.toISOString()}::timestamptz
+          where id = ${bundleId}::uuid`,
+    );
   });
 
   progress('merge_committed');

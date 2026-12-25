@@ -13,6 +13,7 @@
 // state ballot counting review ends on no day the code fixes (AS 15.15.440, 15.15.450), so no
 // certification date is computed (D-322).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   SUNDAY,
   TUESDAY,
@@ -260,10 +261,11 @@ function feeOf(officeTypeId: string): Computed<FeeRule> | null {
 /** The one declaration every candidate files for the top-four primary, whatever their party. */
 function declarationTrack(office: OfficeRef, c: ContestRef, holidays: StateHolidays): TrackOut {
   const year = yearOf(c.date);
+  const closesOn = akDeclarationDeadline(year, holidays);
   return {
     track: 'nonpartisan',
-    opensOn: null,
-    closesOn: akDeclarationDeadline(year, holidays),
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
+    closesOn,
     closesTime: { value: FIVE_PM, citation: AK_JUNE_FIRST },
     petitionOpens: null,
     petitionDue: null,
@@ -283,10 +285,11 @@ function declarationTrack(office: OfficeRef, c: ContestRef, holidays: StateHolid
 
 /** A write-in candidate's letter of intent for the general election (AS 15.25.105). */
 function writeInTrack(c: ContestRef): TrackOut {
+  const closesOn = akWriteInDeadline(c.date);
   return {
     track: 'write_in',
-    opensOn: null,
-    closesOn: akWriteInDeadline(c.date),
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
+    closesOn,
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,

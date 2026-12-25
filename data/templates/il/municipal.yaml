@@ -318,6 +318,20 @@ government_types:
           quote: The chief executive officer shall hold office for 4 years and until a successor is elected and has qualified,
           citation: 65 ILCS 5/3.1-15-10
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -384,6 +398,20 @@ government_types:
           quote: The term of office of the trustees shall be 4 years and until their successors are elected and have qualified.
           citation: 65 ILCS 5/3.1-25-5
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -477,6 +505,20 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -529,6 +571,20 @@ government_types:
           quote: The chief executive officer shall hold office for 4 years and until a successor is elected and has qualified,
           citation: 65 ILCS 5/3.1-15-10
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -587,6 +643,20 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -637,6 +707,20 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -743,6 +827,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -844,6 +942,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -945,6 +1057,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -1046,6 +1172,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -1147,6 +1287,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -1248,6 +1402,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -1349,6 +1517,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -1450,6 +1632,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -1551,6 +1747,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -1652,6 +1862,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -1753,6 +1977,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -1854,6 +2092,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -1955,6 +2207,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -2056,6 +2322,20 @@ government_types:
           quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
           citation: 65 ILCS 5/3.1-20-35(a)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -2153,6 +2433,20 @@ government_types:
           quote: The chief executive officer shall hold office for 4 years and until a successor is elected and has qualified,
           citation: 65 ILCS 5/3.1-15-10
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -2211,6 +2505,20 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
@@ -2255,6 +2563,20 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null

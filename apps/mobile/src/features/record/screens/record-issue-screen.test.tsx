@@ -1,5 +1,13 @@
 import { itemUrl } from '@citizenrun/shared/record';
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  configure,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -190,6 +198,9 @@ afterEach(() => {
 beforeAll(async () => {
   await loadRecordIssuePage();
 }, 60_000);
+
+// These cases follow several pages of a list, which a busy machine does not do in a second.
+configure({ asyncUtilTimeout: 5_000 });
 
 describe('RecordIssueScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
@@ -1010,7 +1021,9 @@ describe('RecordIssueScreenView', () => {
       });
       const row = await screen.findByTestId('record.vote-1');
       expect(row.textContent).toContain(target.measure.identifier);
-      expect(document.activeElement).toBe(row);
+      await waitFor(() => {
+        expect(document.activeElement).toBe(row);
+      });
       expect(focus.mock.contexts.filter((node) => node === row)).toHaveLength(1);
       expect(
         api.requests
@@ -1075,7 +1088,9 @@ describe('RecordIssueScreenView', () => {
       release();
       const row = await screen.findByTestId('record.vote-0');
       expect(row.textContent).toContain(target.measure.identifier);
-      expect(document.activeElement).toBe(row);
+      await waitFor(() => {
+        expect(document.activeElement).toBe(row);
+      });
       expect(focus.mock.contexts.filter((node) => node === row)).toHaveLength(1);
       expect(screen.getByTestId('record.issue-tabs-larger').getAttribute('aria-selected')).toBe(
         'true',

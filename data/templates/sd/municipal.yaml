@@ -471,7 +471,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   - key: township
     kind: township
     unit_type_codes:
@@ -510,6 +510,20 @@ government_types:
           quote: 'There shall be elected at such annual township meeting one supervisor, who shall hold his office for the term of three years and until his successor is elected and qualified, the senior member of the board of supervisors to be chairman thereof.'
           citation: SDCL 8-3-12
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 3
+              day: 31
+              year_offset: 0
+          source_url: https://sdlegislature.gov/api/Statutes/8-4-3.html
+          quote: within ten days after receiving notice of election or appointment and before entering upon the discharge of the officer's duties, take and subscribe an oath
+          citation: SDCL 8-3-1, 8-4-3
         schedule: sd_muni_township_meeting
         track_set: sd_muni_meeting
         partisan: null
@@ -541,6 +555,10 @@ government_types:
             citation: SDCL 8-3-21
         pay:
           local: true
+          set_by: voters
+          source_url: 'https://sdlegislature.gov/api/Statutes/8-4-8.html'
+          quote: 'The voters of each township shall establish the annual salary and the hourly or daily rate of compensation at the annual township meeting'
+          citation: 'SDCL § 8-4-8'
         pay_range: null
         benefits: null
         eligibility:
@@ -584,6 +602,20 @@ government_types:
           quote: All township officers, except as otherwise expressly provided, shall hold their offices for the term of one year and until their successors are elected or appointed and qualified.
           citation: SDCL 8-4-7
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 3
+              day: 31
+              year_offset: 0
+          source_url: https://sdlegislature.gov/api/Statutes/8-4-3.html
+          quote: within ten days after receiving notice of election or appointment and before entering upon the discharge of the officer's duties, take and subscribe an oath
+          citation: SDCL 8-3-1, 8-4-3
         schedule: sd_muni_township_meeting
         track_set: sd_muni_meeting
         partisan: null
@@ -595,6 +627,10 @@ government_types:
             citation: SDCL 8-3-17
         pay:
           local: true
+          set_by: voters
+          source_url: 'https://sdlegislature.gov/api/Statutes/8-4-8.html'
+          quote: 'The voters of each township shall establish the annual salary and the hourly or daily rate of compensation at the annual township meeting'
+          citation: 'SDCL § 8-4-8'
         pay_range: null
         benefits: null
         eligibility:
@@ -633,6 +669,20 @@ government_types:
           quote: All township officers, except as otherwise expressly provided, shall hold their offices for the term of one year and until their successors are elected or appointed and qualified.
           citation: SDCL 8-4-7
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 3
+              day: 31
+              year_offset: 0
+          source_url: https://sdlegislature.gov/api/Statutes/8-4-3.html
+          quote: within ten days after receiving notice of election or appointment and before entering upon the discharge of the officer's duties, take and subscribe an oath
+          citation: SDCL 8-3-1, 8-4-3
         schedule: sd_muni_township_meeting
         track_set: sd_muni_meeting
         partisan: null
@@ -644,6 +694,10 @@ government_types:
             citation: SDCL 8-7-2
         pay:
           local: true
+          set_by: voters
+          source_url: 'https://sdlegislature.gov/api/Statutes/8-4-8.html'
+          quote: 'The voters of each township shall establish the annual salary and the hourly or daily rate of compensation at the annual township meeting'
+          citation: 'SDCL § 8-4-8'
         pay_range: null
         benefits: null
         eligibility:

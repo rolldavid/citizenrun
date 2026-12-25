@@ -304,6 +304,27 @@ describe('J-money.load', () => {
     expect(await alerts()).toEqual([]);
   });
 
+  it('a superseded bundle that had loaded keeps the ids its waiting notices read', async () => {
+    const db = getTestDb();
+    await insertDataBundle(db, {
+      version: version(5),
+      kind: 'money',
+      status: 'loaded',
+      loadedAt: MONEY_LOAD_NOW,
+    });
+    const v1 = await publish(baseMoneyRows(world), 1);
+    const ids = { federal: ['00000000-0000-4000-8000-000000000001'] };
+    await db.execute(
+      sql`update data_bundles set stats = ${JSON.stringify({ new_money_people: ids })}::jsonb
+          where id = ${v1}::uuid`,
+    );
+    expect((await run(v1, 'approved')).outcome).toBe('completed');
+    expect(await row(v1)).toEqual({
+      status: 'rejected',
+      stats: { ...SUPERSEDED_STATS, new_money_people: ids },
+    });
+  });
+
   it('a loaded sample version supersedes nothing', async () => {
     await insertDataBundle(getTestDb(), {
       version: 'sample-20991231T000000Z-money',

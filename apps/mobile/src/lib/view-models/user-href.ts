@@ -2,7 +2,7 @@ import type { UserSummary } from '@citizenrun/shared';
 
 import type { Href, UserEntry } from '@/lib/view-models/common.types';
 
-/** Where a user's name leads: the person they own when there is one (R-158), else their profile. */
+/** Where a user's name leads: the person they own when there is one, else their profile. */
 export function userHref(user: Pick<UserSummary, 'handle' | 'claimedPerson'>): Href {
   return user.claimedPerson === null ? `/u/${user.handle}` : `/c/${user.claimedPerson.slug}`;
 }

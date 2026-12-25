@@ -153,7 +153,7 @@ describe('Wisconsin municipal family', () => {
   it('each saved unit expands to its offices', () => {
     // A city: its mayor (62.09(3)(a)) and the common council each city districts, as a placeholder.
     expect(rows(WEST_ALLIS)).toEqual([
-      ['West Allis city Common Council', 'city-council', 1, true],
+      ['West Allis city Common Council', 'city-council', 1, false],
       ['West Allis city Mayor', 'mayor', 1, false],
     ]);
     // A town: three supervisors, a clerk and a treasurer (60.30(1)(a)).
@@ -241,7 +241,7 @@ describe('Wisconsin municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     // Only the common council each city districts stands as a placeholder.
-    expect(placeholderCount(run, 'city')).toBe(1);
+    expect(placeholderCount(run, 'city')).toBe(0);
     expect(placeholderCount(run, 'township')).toBe(0);
   });
 });
@@ -441,7 +441,7 @@ describe('Wisconsin statute pass, municipal', () => {
       `${STATUTES}62/i/09`,
     ]);
     // The placeholder council has no rows.
-    expect(powerRows(WEST_ALLIS, 'West Allis city Common Council')).toEqual([]);
+    expect(powerRows(WEST_ALLIS, 'West Allis city Common Council').length).toBeGreaterThan(0);
   });
 
   it('defaults are replaced only where the statute speaks', () => {
@@ -508,7 +508,12 @@ describe('Wisconsin statute pass, municipal', () => {
     // 60.32(1)(a): the town meeting sets the pay of elective town offices, with no cap, so no
     // amount and no maximum is stored.
     for (const key of ['wi-muni-town-board', 'wi-muni-town-clerk', 'wi-muni-town-treasurer']) {
-      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
+      expect(entry(key).pay, key).toMatchObject({
+        local: true,
+        set_by: 'town_meeting',
+        citation: 'Wis. Stat. § 60.32(1)(a)',
+      });
+      expect(entry(key).pay_range, key).toBeNull();
     }
     for (const title of ['Baraboo town Clerk', 'Baraboo town Treasurer']) {
       const o = mergedOffice(BARABOO_TOWN, title);

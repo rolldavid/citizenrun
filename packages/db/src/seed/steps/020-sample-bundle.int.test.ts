@@ -111,7 +111,7 @@ describe('020-sample-bundle', () => {
     expect(await count(sql`select count(*)::int as n from offices`)).toBeGreaterThan(0);
   });
 
-  // Milestone 8: the sample's filings become candidacies through the match core. Nothing here names
+  // The sample's filings become candidacies through the match core. Nothing here names
   // a count, slug or name of the sample: every expectation comes from its manifest.
   describe('filings', () => {
     async function sampleManifest() {

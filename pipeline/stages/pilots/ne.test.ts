@@ -313,12 +313,12 @@ describe('Nebraska, the merged template', () => {
     // A second-class city: its mayor, and a council whose size each city's ordinance sets (the
     // council's placeholder office), nominated at the statewide primary (32-557).
     expect(rows(r, WYMORE_CITY)).toEqual([
-      ['Wymore city City Council', 'city-council', 1, true, 'tiger:place:3153835'],
+      ['Wymore city City Council', 'city-council', 1, false, 'tiger:place:3153835'],
       ['Wymore city Mayor', 'mayor', 1, false, 'tiger:place:3153835'],
     ]);
     // Lincoln's charter, which sets its council and election days, was not read: no contest.
     expect(rows(r, LINCOLN_CITY)).toEqual([
-      ['Lincoln city City Council', 'city-council', 1, true, 'tiger:place:3128000'],
+      ['Lincoln city City Council', 'city-council', 1, false, 'tiger:place:3128000'],
       ['Lincoln city Mayor', 'mayor', 1, false, 'tiger:place:3128000'],
     ]);
     expect(datesOf(r, LINCOLN_CITY, 'Lincoln city Mayor')).toEqual([]);

@@ -3,6 +3,7 @@ import {
   authChallenges,
   bannedIdentities,
   bundleChanges,
+  dataBundles,
   dataExports,
   dataOpsRuns,
   dataOpsSnapshots,
@@ -1282,6 +1283,44 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['N8']).toBe(3);
   });
 
+  it('N8 keeps the changes of a held bundle, and once it settles treats it like any other', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const now = clock.now();
+    // Seven newer loads of its kind: the held bundle is not among the newest seven.
+    const loaded: string[] = [];
+    for (let index = 0; index < 7; index += 1) {
+      const bundle = await insertDataBundle(db, {
+        status: 'loaded',
+        loadedAt: shift(now, -(7 - index) * DAY_MS),
+      });
+      loaded.push(bundle.id);
+      await insertBundleChange(db, { bundleId: bundle.id });
+    }
+    const heldAt = shift(now, -30 * DAY_MS);
+    const approved = await insertDataBundle(db, { status: 'held', loadedAt: heldAt });
+    const rejected = await insertDataBundle(db, { status: 'held', loadedAt: heldAt });
+    await insertBundleChange(db, { bundleId: approved.id });
+    await insertBundleChange(db, { bundleId: rejected.id });
+    await runScope('nightly', clock);
+    for (const id of [approved.id, rejected.id, ...loaded]) {
+      expect((await bundleChangeIds(id)).length, id).toBe(1);
+    }
+
+    await db
+      .update(dataBundles)
+      .set({ status: 'loaded', loadedAt: now })
+      .where(eq(dataBundles.id, approved.id));
+    await db.update(dataBundles).set({ status: 'rejected' }).where(eq(dataBundles.id, rejected.id));
+    await runScope('nightly', clock);
+    const [oldest, ...newest] = loaded;
+    for (const id of [approved.id, ...newest]) {
+      expect((await bundleChangeIds(id)).length, id).toBe(1);
+    }
+    expect(await bundleChangeIds(oldest ?? '')).toEqual([]);
+    expect(await bundleChangeIds(rejected.id)).toEqual([]);
+  });
+
   it(RULE_CASES.N9, async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -2475,6 +2514,8 @@ describe('J-cleanup.retention', () => {
       completed: { object: true, failedReason: null },
       copied: { object: true, failedReason: null },
     });
+    // Deleted through the media trash (OPS-media-trash).
+    expect(await objectExists(`trash/${isoDay(now)}/${stale.mediaKey}`)).toBe(true);
     expect(ruleRows()['H10']).toBe(1);
   });
 

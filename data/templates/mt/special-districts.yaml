@@ -41,6 +41,14 @@ special_districts:
           quote: 'Upon expiration of the terms provided in subsection (1)(b), each subsequent trustee shall serve a 3-year term of office.'
           citation: 'MCA 7-33-2106(1)(c)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 0
+            nth_weekday: null
+          source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0060/0070-0330-0210-0060.html
+          quote: A term of office begins on the date of the trustee's election or appointment.
+          citation: MCA 7-33-2106(1)(d)
         schedule: 'mt_district_may'
         track_set: 'mt_district_may'
         partisan: null

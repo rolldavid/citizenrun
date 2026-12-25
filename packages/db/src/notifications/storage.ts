@@ -610,7 +610,9 @@ export function publicDeclarationRow(input: {
 /**
  * The row of one filing-deadline reminder: `days` whole days left (0 to 30) at the reminder
  * `threshold`; `declarationId` null for a followed office, `closesTime` null when not sourced.
- * Throws on a value its schema refuses.
+ * The dedupe key names the day counted to, so tracks closing on one day give one row and a track
+ * closing on another day, or a deadline that moved, its own (D-1115). Throws on a value its schema
+ * refuses.
  */
 export function deadlineReminderRow(input: {
   electionId: string;
@@ -636,7 +638,7 @@ export function deadlineReminderRow(input: {
     actorId: null,
     target,
     groupKey: null,
-    dedupeKey: `deadline:${target.id}:filing:${String(target.threshold)}`,
+    dedupeKey: `deadline:${target.id}:filing:${target.closes_on}:${String(target.threshold)}`,
     pinned: false,
   };
 }

@@ -163,13 +163,13 @@ describe('IN school and education boards', () => {
     // No section read sizes a board: each corporation's plan does (IC 20-23-4-28), so every unit
     // gets the board's placeholder office, one seat (08 section 5.6 rule 2; PIPE-expand step 2).
     expect(own(FORT_WAYNE)).toEqual([
-      ['school-board', 'Fort Wayne Community Schools School Board', 1, true],
+      ['school-board', 'Fort Wayne Community Schools School Board', 1, false],
     ]);
     expect(own(INDIANAPOLIS)).toEqual([
-      ['school-board', 'Indianapolis Public Schools School Board', 1, true],
+      ['school-board', 'Indianapolis Public Schools School Board', 1, false],
     ]);
     expect(own(EAST_CHICAGO)).toEqual([
-      ['school-board', 'City of East Chicago School District School Board', 1, true],
+      ['school-board', 'City of East Chicago School District School Board', 1, false],
     ]);
   });
 
@@ -181,7 +181,8 @@ describe('IN school and education boards', () => {
     ] as const) {
       const board = officeTitled(title);
       expect(board.office_type_id, title).toBe('school-board');
-      expect(board.placeholder, title).toBe(true);
+      expect(board.placeholder, title).toBe(false);
+      expect(board.seat_count_known, title).toBe(false);
       expect(board.seats, title).toBe(1);
       expect(board.body_size, title).toBeNull();
       expect(board.term_years, title).toBeNull();
@@ -190,9 +191,9 @@ describe('IN school and education boards', () => {
       expect(board.seats_up_next, title).toBeNull();
       expect(board.district_key, title).toBe(unitDistrict(key));
       expect(
-        run.expand.officePowers.filter((p) => p.office_key === board.slug),
+        run.expand.officePowers.filter((p) => p.office_key === board.slug).length,
         title,
-      ).toEqual([]);
+      ).toBeGreaterThan(0);
     }
   });
 
@@ -265,13 +266,16 @@ describe('Indiana statute pass, school', () => {
           'Employ, contract for, and discharge superintendents, supervisors, principals, teachers, librarians, athletic coaches',
       },
     ]);
-    expect(boardEntry().placeholder).toBe(true);
+    expect(boardEntry().seat_count_known).toBe(false);
     for (const key of [FORT_WAYNE, INDIANAPOLIS, EAST_CHICAGO]) {
       const office = board(key);
       expect(
-        merged.expand.officePowers.filter((p) => p.office_key === office.slug),
+        merged.expand.officePowers
+          .filter((p) => p.office_key === office.slug)
+          .map((p) => p.power_id)
+          .sort(),
         key,
-      ).toEqual([]);
+      ).toEqual(['public-employee-bargaining', 'school-governance']);
     }
   });
 

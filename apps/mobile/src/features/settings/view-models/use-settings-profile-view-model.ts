@@ -50,7 +50,7 @@ function isRefusal(failure: ApiFailure, code: string): boolean {
   return failure.kind === 'api' && failure.code === code;
 }
 
-// E-ME-02's keyword refusal: on the field the answer names, name or bio (R-128)
+// E-ME-02's keyword refusal: on the field the answer names, name or bio
 function textRefusalFields(failure: ApiFailure): Save['fields'] {
   if (failure.kind !== 'api') return {};
   const fields: Save['fields'] = {};

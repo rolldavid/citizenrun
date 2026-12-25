@@ -101,6 +101,115 @@ const COUNTY_TITLES: ReadonlyMap<string, string> = new Map([
   ['county surveyor', 'County Surveyor'],
 ]);
 
+// Non-charter first- and second-class counties elect treasurers in presidential years
+// (RSMo 54.010.2); third- and fourth-class counties elect them in midterm years (RSMo 54.010.3).
+const PRESIDENTIAL_TREASURER_COUNTIES: ReadonlySet<string> = new Set([
+  'Boone County',
+  'Buchanan County',
+  'Callaway County',
+  'Camden County',
+  'Cape Girardeau County',
+  'Cass County',
+  'Christian County',
+  'Cole County',
+  'Franklin County',
+  'Greene County',
+  'Jasper County',
+  'Lincoln County',
+  'Newton County',
+  'Platte County',
+  'St. Francois County',
+  'Taney County',
+]);
+
+const PRESIDENTIAL_COUNTY_TITLES: ReadonlySet<string> = new Set([
+  'Sheriff',
+  'Coroner',
+  'County Surveyor',
+  'Public Administrator',
+  'Commissioner, District 1',
+  'Commissioner, District 2',
+  'Commissioner, Eastern District',
+  'Commissioner, Western District',
+  'Commissioner, Northern District',
+  'Commissioner, Southern District',
+]);
+
+const MIDTERM_COUNTY_TITLES: ReadonlySet<string> = new Set([
+  'Circuit Clerk',
+  'Clerk of the County Commission',
+  'Presiding Commissioner',
+  'Recorder of Deeds',
+]);
+
+/** Extracts the edition end year from a Missouri Roster PDF URL (defaults to 2026). */
+export function rosterEditionEndYear(sourceUrl: string): number {
+  const span = /(20\d\d)-(20\d\d)/u.exec(sourceUrl);
+  if (span?.[2]) return Number.parseInt(span[2], 10);
+  const years = [...sourceUrl.matchAll(/(20\d\d)/gu)].map((m) => Number.parseInt(m[1] ?? '0', 10));
+  return years.length > 0 ? Math.max(...years) : 2026;
+}
+
+/**
+ * Returns the latest date on which a row from a Missouri Roster PDF edition may be emitted as
+ * current, matching Missouri statutory county, statewide, and judicial term cycles so outgoing
+ * officials are never stamped as current after their term ends.
+ */
+export function rosterRoleStop(
+  officeTitle: string,
+  county: string | null,
+  editionEndYear: number,
+): string | null {
+  if (editionEndYear !== 2026) {
+    return editionEndYear > 2026 ? `${String(editionEndYear)}-12-31` : null;
+  }
+  if (officeTitle === 'Assessor') return '2029-08-31';
+  if (PRESIDENTIAL_COUNTY_TITLES.has(officeTitle)) return '2028-12-31';
+  if (officeTitle === 'Treasurer') {
+    return county !== null && PRESIDENTIAL_TREASURER_COUNTIES.has(county)
+      ? '2028-12-31'
+      : '2026-12-31';
+  }
+  if (officeTitle === 'Prosecuting Attorney') {
+    return county === 'Jackson County' ? '2028-12-31' : '2026-12-31';
+  }
+  if (officeTitle === 'Collector of Revenue' || officeTitle === 'Collector-Treasurer') {
+    return '2027-02-28';
+  }
+  if (officeTitle === 'Auditor') return '2027-01-03';
+  if (MIDTERM_COUNTY_TITLES.has(officeTitle)) return '2026-12-31';
+  if (officeTitle === 'State Auditor') return '2027-01-11';
+  if (
+    officeTitle === 'Governor' ||
+    officeTitle === 'Lieutenant Governor' ||
+    officeTitle === 'Secretary of State' ||
+    officeTitle === 'State Treasurer' ||
+    officeTitle === 'Attorney General'
+  ) {
+    return '2029-01-08';
+  }
+  if (
+    officeTitle.startsWith('Judge, ') ||
+    officeTitle.startsWith('Circuit Judge, ') ||
+    officeTitle.startsWith('Associate Circuit Judge, ')
+  ) {
+    return '2026-12-31';
+  }
+  return null;
+}
+
+/** True when `day` falls within the valid active window of the given Missouri Roster row. */
+export function inRosterPeriod(
+  day: string,
+  officeTitle: string,
+  county: string | null,
+  editionEndYear: number,
+): boolean {
+  if (editionEndYear === 2026 && day < '2025-01-01') return false;
+  const stop = rosterRoleStop(officeTitle, county, editionEndYear);
+  return stop !== null && day <= stop;
+}
+
 const PARTY_TAG_RE = /\(([DRI])\)\s*$/u;
 const CIRCUIT_PREFIX_RE = /^No\.\s*(\d+),\s*(.+)$/u;
 const CIRCUIT_ENTRY_RE = /^([^,(]+?)(?:,\s*Div\.\s*(\d+))?,\s*\(([A-Za-z][^)]*)\)/u;
@@ -265,6 +374,7 @@ export function parseMoSosRosterPages(
 ): { readonly rows: readonly DirectoryRow[]; readonly unread: readonly string[] } | null {
   if (!IsoDateSchema.safeParse(source.readOn).success || pages.length === 0) return null;
 
+  const editionEndYear = rosterEditionEndYear(source.sourceUrl);
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const seen = new Set<string>();
@@ -275,9 +385,12 @@ export function parseMoSosRosterPages(
   let currentCounty: { readonly name: string; readonly isCity: boolean } | null = null;
 
   const pushUnique = (row: DirectoryRow): void => {
+    const title = row.officeTitle ?? '';
+    const countyName = row.unit.kind === 'county' ? row.unit.name : null;
+    if (!inRosterPeriod(source.readOn, title, countyName, editionEndYear)) return;
     const key = [
       row.unit.name.toLowerCase(),
-      (row.officeTitle ?? '').toLowerCase(),
+      title.toLowerCase(),
       (row.holder?.full ?? '').toLowerCase(),
     ].join('|');
     if (seen.has(key)) return;

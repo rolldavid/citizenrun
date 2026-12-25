@@ -18,7 +18,7 @@ export type SourceProof = Pick<
 > & { stale?: boolean };
 
 type Confidence = FieldMeta['confidence'];
-type CanvasLine = { field: 'pay' | 'filing' | 'votes'; line: string };
+type CanvasLine = { field: 'pay' | 'payLaw' | 'filing' | 'votes'; line: string };
 
 /** One field of a sheet that has a proof. */
 type Row = { field: string; label: string; meta: SourceProof };
@@ -180,12 +180,15 @@ export function presentSources(
     Object.hasOwn(fieldMeta, field) ? fieldMeta[field] : undefined;
   // The field whose proof stands behind the pay a canvas prints.
   const payField = proofOf('payAnnualCents') === undefined ? 'payAmountCents' : 'payAnnualCents';
-  const canvasFieldOf = (field: string): 'pay' | 'filing' | null => {
+  const canvasFieldOf = (field: string): 'pay' | 'payLaw' | 'filing' | null => {
     if (canvasLines === undefined) {
       return null;
     }
     if (field === payField) {
       return 'pay';
+    }
+    if (field === 'payMinCents') {
+      return 'payLaw';
     }
     return field === 'filingDeadline' ? 'filing' : null;
   };
