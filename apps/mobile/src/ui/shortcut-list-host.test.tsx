@@ -1,4 +1,5 @@
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import type { JSX } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { linksFake } from '@/test/platform/links';
@@ -174,3 +175,35 @@ it('closes when another page opens, also while it waits for its code', async () 
   openPage('/activity');
   expect(screen.queryByTestId('shortcuts.dialog')).toBeNull();
 });
+
+/** Two pages, of which the first stays under the second, as the navigator keeps it. */
+function Pages(): JSX.Element {
+  const covered = routerModule.usePathname() !== '/';
+  return (
+    <>
+      <div style={covered ? { display: 'none' } : {}}>
+        <h1 tabIndex={-1}>Fixture home</h1>
+      </div>
+      {covered ? <h1 tabIndex={-1}>Fixture office</h1> : null}
+      <ShortcutListSlot />
+    </>
+  );
+}
+
+it.each(['waiting', 'open'] as const)(
+  'closed by a link while it is %s, it leaves the focus on the page that opened',
+  async (stage) => {
+    renderWithProviders(<Pages />);
+    press('?');
+    if (stage === 'open') {
+      await answer(0, 'come');
+      await screen.findByTestId('shortcuts.dialog-row');
+    }
+    expect(document.activeElement).toBe(screen.getByTestId('shortcuts.dialog-close'));
+    openPage('/office/fixture');
+    expect(screen.queryByTestId('shortcuts.dialog')).toBeNull();
+    await waitFor(() => {
+      expect(document.activeElement?.textContent).toBe('Fixture office');
+    });
+  },
+);

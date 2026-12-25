@@ -3,6 +3,7 @@ import type { JSX } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
+import { resetRouterMock, routerModule } from '@/test/router-mock';
 import { linksFake } from '@/test/platform/links';
 import { Dialog } from '@/ui/components/dialog';
 
@@ -78,6 +79,7 @@ vi.mock('./create-dialog', () => ({
 }));
 
 beforeEach(() => {
+  resetRouterMock();
   // Each case starts with none of the dialog's code loaded.
   code.forget();
   code.asked = [];
@@ -151,3 +153,55 @@ it('steps behind another page while its code loads, and closes nothing', async (
   expect(screen.getByTestId('post.create-dialog')).toBeDefined();
   expect(onClose).not.toHaveBeenCalled();
 });
+
+it.each(['waiting', 'open'] as const)(
+  'behind a page a link opened while it is %s, it leaves the focus there and takes it back',
+  async (stage) => {
+    function Pages(): JSX.Element {
+      const covered = routerModule.usePathname() !== '/';
+      return (
+        <>
+          <div style={covered ? { display: 'none' } : {}}>
+            <h1 tabIndex={-1}>Fixture home</h1>
+          </div>
+          {covered ? <h1 tabIndex={-1}>Fixture office</h1> : null}
+          <CreateDialogHost behind={covered} onClose={() => undefined} />
+        </>
+      );
+    }
+    const go = (path: string): void => {
+      act(() => {
+        routerModule.router.push(path);
+      });
+    };
+    const come = async (): Promise<void> => {
+      await act(async () => {
+        code.asked[0]?.come();
+        await Promise.resolve();
+      });
+    };
+    renderWithProviders(<Pages />);
+    if (stage === 'open') {
+      await come();
+      await screen.findByTestId('probe.create');
+    }
+    go('/office/fixture');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    await waitFor(() => {
+      expect(document.activeElement?.textContent).toBe('Fixture office');
+    });
+    // Its code may come while it waits there: nothing stands over the page, and nothing takes the focus.
+    if (stage === 'waiting') {
+      await come();
+    }
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement?.textContent).toBe('Fixture office');
+    go('/');
+    const back = await screen.findByTestId('probe.create');
+    await waitFor(() => {
+      expect(back.contains(document.activeElement)).toBe(true);
+    });
+  },
+);
