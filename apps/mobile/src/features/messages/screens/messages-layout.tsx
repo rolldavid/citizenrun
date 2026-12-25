@@ -7,6 +7,7 @@ import { MessagesSplitView } from '../components/messages-split';
 import { NewMessageContext } from '../components/new-message';
 import { useMessagePanes } from '../components/use-message-panes';
 import { inboxRouteInputFor } from '../view-models/inbox.build';
+import { PickerHoldContext, usePickers } from '../view-models/picker-hold';
 import { useInboxViewModel } from '../view-models/use-inbox-view-model';
 
 /**
@@ -51,10 +52,12 @@ export function MessagesLayout({ children }: { children: ReactNode }): JSX.Eleme
     setNewMessage((known) => (known.start === start ? known : { start }));
   }, []);
   return (
-    <NewMessageContext.Provider value={newMessage.start}>
-      <MessagesSplitView list={panes === null ? null : <ConnectedListPane onNewMessage={tell} />}>
-        {children}
-      </MessagesSplitView>
-    </NewMessageContext.Provider>
+    <PickerHoldContext.Provider value={usePickers()}>
+      <NewMessageContext.Provider value={newMessage.start}>
+        <MessagesSplitView list={panes === null ? null : <ConnectedListPane onNewMessage={tell} />}>
+          {children}
+        </MessagesSplitView>
+      </NewMessageContext.Provider>
+    </PickerHoldContext.Provider>
   );
 }

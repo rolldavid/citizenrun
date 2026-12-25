@@ -21,6 +21,7 @@ export type InboxViewModel = ViewState<{
     recent: readonly UserEntry[]; // the other members of the newest 10 active conversations
     results: readonly UserEntry[];
     status: 'idle' | 'loading' | 'ready' | 'empty';
+    text?: string; // what is typed in an open picker, for a list that is drawn anew under it
     onQueryChange: (text: string) => void; // E-EXP-04 type=user
     onPick: (userId: string) => void; // E-MSG-13, then the thread (with the shared item attached when `sharing` is set)
     onClose: () => void;
