@@ -1032,21 +1032,26 @@ describe('J-score.offices', () => {
       await insertOfficePower(db, { officeId, powerId, relevance: 3 });
     }
     const tops = () =>
-      db.execute<{ scope: string; office_id: string; same: boolean }>(
-        sql`select p.scope, p.office_id, p.rank_base is not distinct from o.rank_base as same
+      db.execute<{ scope: string; office_id: string; place: number }>(
+        sql`select p.scope, p.office_id, p.rank_base::int as place
             from office_power_tops p join offices o on o.id = p.office_id
             where p.power_id = ${powerId}
-            order by p.scope collate "C", p.office_id`,
+            order by p.scope collate "C", o.rank_base desc, o.id`,
         'objects',
       );
     const inBothScopes = (ids: string[]) =>
       ['ZZ', 'nation'].flatMap((scope) =>
-        [...ids].sort().map((id) => ({ scope, office_id: id, same: true })),
+        ids.map((id, index) => ({ scope, office_id: id, place: -1 - index })),
       );
     expect(await tops()).toEqual([]);
     await runJob(scoreOffices, NIGHTLY, { clock });
     expect((await storedScores(kept)).rank_base).not.toBeNull();
-    expect(await tops()).toEqual(inBothScopes([kept, retired]));
+    // In the order of the Impact this run stored, equal ones by id.
+    const byImpact = await db.execute<{ id: string }>(
+      sql`select id from offices where id in (${kept}, ${retired}) order by rank_base desc, id`,
+      'objects',
+    );
+    expect(await tops()).toEqual(inBothScopes(byImpact.map((row) => row.id)));
     await db.execute(sql`update offices set retired_at = now() where id = ${retired}::uuid`);
     await runJob(scoreOffices, NIGHTLY, { clock });
     expect(await tops()).toEqual(inBothScopes([kept]));

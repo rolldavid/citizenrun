@@ -32,6 +32,8 @@ describe('stateInQuery', () => {
     'affordable housing near me',
     'who can help me',
     'which district am i in',
+    'voter id',
+    'photo id',
   ])('%s names none', (query) => {
     expect(stateInQuery(query)).toBeNull();
   });
@@ -67,10 +69,14 @@ describe('stateOfPowers', () => {
     expect(stateOfPowers(raw, normalizeQuery(raw) ?? '')).toMatchObject({ state, rest });
   });
 
-  it.each(['school taxes in', 'electric rates or', 'SCHOOL TAXES IN', 'housing near ME', 'zoning'])(
-    '%s asks for those of no state',
-    (raw) => {
-      expect(stateOfPowers(raw, normalizeQuery(raw) ?? '')).toBeNull();
-    },
-  );
+  it.each([
+    'voter ID',
+    'school taxes in',
+    'electric rates or',
+    'SCHOOL TAXES IN',
+    'housing near ME',
+    'zoning',
+  ])('%s asks for those of no state', (raw) => {
+    expect(stateOfPowers(raw, normalizeQuery(raw) ?? '')).toBeNull();
+  });
 });
