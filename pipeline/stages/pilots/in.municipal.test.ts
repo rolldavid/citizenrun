@@ -234,8 +234,10 @@ describe('Indiana municipal family', () => {
       expect(office(key, `${name} Council`).term_years).toBe(4);
       expect(office(key, `${name} Council`).seat_count_known).toBe(false);
     }
-    // 3,500 or more, or in Marion County: the municipal primary (IC 3-8-5-2).
-    expect(dates(HUNTERTOWN, 'Huntertown town Council')).toEqual(MUNICIPAL_2027);
+    // 3,500 or more, or in Marion County: the partisan primary (IC 3-8-5-2). Huntertown elected to
+    // move its town council to the even-year general election cycle (2026/2030, IC 3-10-7-2.7).
+    const GENERAL_2026 = primaryAndGeneral('2026-05-05', '2026-11-03');
+    expect(dates(HUNTERTOWN, 'Huntertown town Council')).toEqual(GENERAL_2026);
     expect(dates(ROCKY_RIPPLE, 'Rocky Ripple town Council')).toEqual(MUNICIPAL_2027);
     // Fewer: town conventions, on declarations filed by noon, August 1 (August 2 in 2027).
     expect(dates(GRABILL, 'Grabill town Clerk-Treasurer')).toEqual([
@@ -253,9 +255,10 @@ describe('Indiana municipal family', () => {
     // Indianapolis has its own sourced council entry, so the city-council placeholder entry gives it
     // nothing; Fort Wayne and the towns have no sourced count and get one office from it.
     expect(rows(INDIANAPOLIS).filter((r) => r[3])).toEqual([]);
-    for (const [key, title, place, termYears] of [
-      [FORT_WAYNE, 'Fort Wayne city Common Council', 'tiger:place:1825000', null],
-      [HUNTERTOWN, 'Huntertown town Council', 'tiger:place:1835266', 4],
+    const GENERAL_2026 = primaryAndGeneral('2026-05-05', '2026-11-03');
+    for (const [key, title, place, termYears, expectedDates] of [
+      [FORT_WAYNE, 'Fort Wayne city Common Council', 'tiger:place:1825000', null, MUNICIPAL_2027],
+      [HUNTERTOWN, 'Huntertown town Council', 'tiger:place:1835266', 4, GENERAL_2026],
     ] as const) {
       const council = office(key, title);
       expect(council.office_type_id, title).toBe('city-council');
@@ -274,7 +277,7 @@ describe('Indiana municipal family', () => {
         run.expand.officePowers.filter((p) => p.office_key === council.slug).length,
         title,
       ).toBeGreaterThan(0);
-      expect(dates(key, title), title).toEqual(MUNICIPAL_2027);
+      expect(dates(key, title), title).toEqual(expectedDates);
     }
   });
 
