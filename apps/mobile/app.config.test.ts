@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { APPLE_APP_LINK_COMPONENTS, color, FONT_FILES, fixed, goHost } from '@citizenrun/shared';
@@ -343,7 +344,9 @@ describe('buildConfig', () => {
     for (const variant of ['staging', 'production'] as const) {
       const config = build(variant);
       expect(config.name).toBe(brand.variants[variant].displayName);
-      expect(config.ios?.infoPlist).not.toHaveProperty('NSAppTransportSecurity');
+      expect(config.ios?.infoPlist?.NSAppTransportSecurity).toEqual({
+        NSAllowsArbitraryLoads: false,
+      });
       expect(plugin(config, 'expo-build-properties')).toEqual([
         'expo-build-properties',
         {
@@ -682,13 +685,20 @@ describe('buildConfig', () => {
       'expo-location',
       {
         locationWhenInUsePermission: text('NSLocationWhenInUseUsageDescription'),
+        locationAlwaysAndWhenInUsePermission: false,
+        locationAlwaysPermission: false,
+        locationFullAccuracyPermission: false,
+        motionUsagePermission: false,
         isIosBackgroundLocationEnabled: false,
         isAndroidBackgroundLocationEnabled: false,
       },
     ]);
     expect(plugin(config, 'expo-calendar')).toEqual([
       'expo-calendar',
-      { calendarPermission: text('NSCalendarsFullAccessUsageDescription') },
+      {
+        calendarPermission: text('NSCalendarsFullAccessUsageDescription'),
+        remindersPermission: false,
+      },
     ]);
     expect(text('NSCalendarsFullAccessUsageDescription')).toBe(text('NSCalendarsUsageDescription'));
     expect(plugin(config, 'expo-image-picker')).toEqual([
@@ -846,6 +856,105 @@ describe('the app.config.ts default export', () => {
   it('refuses an unknown APP_VARIANT, naming the variable', () => {
     vi.stubEnv('APP_VARIANT', 'fixture-variant');
     expect(() => getConfig(MOBILE_DIR, { skipSDKVersionRequirement: true })).toThrow('APP_VARIANT');
+  });
+});
+
+// What Expo and every plugin write in the end, which no single option shows.
+const NativeSchema = z.object({
+  _internal: z.object({
+    modResults: z.object({
+      ios: z.object({
+        infoPlist: z.looseObject({
+          CFBundleURLTypes: z.array(z.object({ CFBundleURLSchemes: z.array(z.string()) })),
+        }),
+        entitlements: z.record(z.string(), z.unknown()),
+      }),
+      android: z.object({
+        manifest: z.object({
+          manifest: z.object({
+            'uses-permission': z.array(z.object({ $: z.record(z.string(), z.string()) })),
+          }),
+        }),
+      }),
+    }),
+  }),
+});
+
+function nativeResult(variant: BuildInput['variant']) {
+  const expo = resolve(MOBILE_DIR, 'node_modules/expo/bin/cli');
+  const output = execFileSync(
+    process.execPath,
+    [expo, 'config', '--type', 'introspect', '--json'],
+    {
+      cwd: MOBILE_DIR,
+      encoding: 'utf8',
+      env: {
+        PATH: process.env.PATH,
+        HOME: process.env.HOME,
+        APP_VARIANT: variant,
+        EXPO_NO_DOTENV: '1',
+        EXPO_NO_TELEMETRY: '1',
+        EXPO_OFFLINE: '1',
+      },
+    },
+  );
+  return NativeSchema.parse(JSON.parse(output))._internal.modResults;
+}
+
+describe('the native settings of the store build', () => {
+  const { ios, android } = nativeResult('production');
+
+  it('asks an iPhone only for what the app uses, in the catalog’s words', () => {
+    const texts = Object.entries(ios.infoPlist).filter(([key]) => key.includes('UsageDescription'));
+    // The local network text is the development launcher's; its build step takes it out of a release.
+    const asked = texts.filter(([key]) => key !== 'NSLocalNetworkUsageDescription');
+    expect(Object.fromEntries(asked)).toEqual(strings.ios);
+    expect(ios.infoPlist).not.toHaveProperty('NSLocationTemporaryUsageDescriptionDictionary');
+  });
+
+  it('opens only the store app’s own links and runs nothing in the background', () => {
+    const { iosBundleId, scheme } = brand.variants.production;
+    expect(ios.infoPlist.CFBundleURLTypes.flatMap((type) => type.CFBundleURLSchemes)).toEqual([
+      scheme,
+      iosBundleId,
+    ]);
+    expect(ios.infoPlist.UIBackgroundModes ?? []).toEqual([]);
+  });
+
+  it('claims sign-in, the age range, push and its own web hosts', () => {
+    const host = brand.variants.production.host ?? '';
+    expect(ios.entitlements).toEqual({
+      'com.apple.developer.applesignin': ['Default'],
+      'com.apple.developer.associated-domains': [`applinks:${host}`, `applinks:go.${host}`],
+      'com.apple.developer.declared-age-range': true,
+      'aps-environment': 'development', // signing for the store writes production
+    });
+  });
+
+  it('asks Android for no overlay, background location, contacts, advertising id or media', () => {
+    const permissions = android.manifest.manifest['uses-permission'];
+    const kept = permissions.filter(({ $ }) => $['tools:node'] !== 'remove');
+    expect(
+      kept.map(({ $ }) => $['android:name']?.replace('android.permission.', '')).sort(),
+    ).toEqual([
+      'ACCESS_COARSE_LOCATION',
+      'ACCESS_FINE_LOCATION',
+      'INTERNET',
+      'READ_CALENDAR',
+      // Up to Android 12 only. The camera of Android 9 and older needs the right to write.
+      'READ_EXTERNAL_STORAGE',
+      'RECORD_AUDIO',
+      'VIBRATE',
+      'WRITE_CALENDAR',
+      'WRITE_EXTERNAL_STORAGE',
+    ]);
+    for (const { $ } of kept.filter(({ $ }) => $['android:name']?.includes('STORAGE'))) {
+      expect($['android:maxSdkVersion']).toBe('32');
+    }
+    expect(permissions.map(({ $ }) => $)).toContainEqual({
+      'android:name': 'android.permission.SYSTEM_ALERT_WINDOW',
+      'tools:node': 'remove',
+    });
   });
 });
 
