@@ -2,7 +2,7 @@ import { motion } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { useContext, useRef } from 'react';
 import type { JSX, ReactElement } from 'react';
-import { ScrollView, View } from 'react-native';
+import { AccessibilityInfo, ScrollView, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1443,10 +1443,21 @@ describe('a hero at the top of a screen (C-Hero)', () => {
 
 describe('the focus as a screen opens', () => {
   let told: (boolean | undefined)[];
+  let readerListener: ((on: boolean) => void) | null;
+  let readerIsOn: boolean;
 
   beforeEach(() => {
     vi.useFakeTimers();
     told = [];
+    readerListener = null;
+    readerIsOn = false;
+    vi.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockImplementation(() =>
+      Promise.resolve(readerIsOn),
+    );
+    vi.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation((name, listener) => {
+      if (name === 'screenReaderChanged') readerListener = listener;
+      return { remove: vi.fn() };
+    });
   });
 
   afterEach(() => {
@@ -1466,7 +1477,7 @@ describe('the focus as a screen opens', () => {
     );
   }
 
-  /** Opens a page with a scroll area of its own. */
+  /** Opens a page with a scroll area of its own, and hears whether a screen reader is on. */
   async function open(): Promise<void> {
     draw(
       <Screen testID="probe.screen" appBar={null} scroll={false}>
@@ -1540,6 +1551,28 @@ describe('the focus as a screen opens', () => {
     wait(1000);
     expect(told.at(-1)).toBe(true);
     expect(area.scrollTop).toBe(0);
+  });
+
+  it('the page follows the focus after five seconds where none ever comes', async () => {
+    await open();
+    wait(4999);
+    expect(told.at(-1)).toBe(false);
+    wait(1);
+    expect(told.at(-1)).toBe(true);
+  });
+
+  it('the page keeps no place with a screen reader on, or once one is turned on', async () => {
+    readerIsOn = true;
+    await open();
+    expect(told.at(-1)).toBe(true);
+    cleanup();
+    readerIsOn = false;
+    await open();
+    expect(told.at(-1)).toBe(false);
+    act(() => {
+      readerListener?.(true);
+    });
+    expect(told.at(-1)).toBe(true);
   });
 });
 
