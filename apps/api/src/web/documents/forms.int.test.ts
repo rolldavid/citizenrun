@@ -519,8 +519,9 @@ describe('the public forms', () => {
     await setDailyCount(pendingApp, 500);
     const pending = await submitSupport(pendingApp);
     expect(pending.status).toBe(503);
-    expect(pending.text).toContain('We cannot take more requests through this form today.');
-    expect(pending.text).toContain(PENDING);
+    expect(pending.text).toContain(
+      '<p role="status">We cannot take more requests through this form today.</p>',
+    );
     expect(await requests(pendingApp)).toEqual([]);
     expect(await dailyCount(pendingApp)).toBe(500);
 

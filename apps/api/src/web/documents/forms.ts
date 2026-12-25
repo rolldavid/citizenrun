@@ -469,15 +469,15 @@ export function renderReceived(form: PublicFormName, number: number | null, t: T
 }
 
 /**
- * The daily ceiling's notice: requests are taken by email at the support address, or the pending
- * sentence while no address is published.
+ * The daily ceiling's notice: requests are taken by email at the support address. While no address
+ * is published it says only that the form is closed for the day.
  */
 export function renderCeilingNotice(supportEmail: string | null, t: TFunction): string {
   const email =
     supportEmail === null
-      ? t('common:legalPages.contactPending')
-      : t('common:legalPages.formCeilingEmail', { email: supportEmail });
-  return `<p role="status">${escapeHtml(`${t('common:legalPages.formCeiling')} ${email}`)}</p>`;
+      ? ''
+      : ` ${t('common:legalPages.formCeilingEmail', { email: supportEmail })}`;
+  return `<p role="status">${escapeHtml(t('common:legalPages.formCeiling') + email)}</p>`;
 }
 
 // ---------------------------------------------------------------------------------------------

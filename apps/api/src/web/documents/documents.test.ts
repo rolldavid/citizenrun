@@ -177,6 +177,14 @@ function render(body: string, overrides: Partial<PlaceholderValues> = {}): strin
   return renderDocument(src, { values: values(overrides), pendingText: PENDING }).bodyHtml;
 }
 
+/** The body rendered while no contact is given. */
+function renderWithout(body: string): string {
+  return render(
+    body,
+    placeholderValues({ appName: APP_NAME, publicUrl: PUBLIC_URL, contacts: NULL_CONTACTS }),
+  );
+}
+
 function reasonOf(run: () => unknown): string | null {
   try {
     run();
@@ -390,12 +398,92 @@ describe('placeholders', () => {
 });
 
 describe('contacts', () => {
-  it('every contact null renders the pending sentence at each contact spot', () => {
+  it('a sentence that needs a missing contact is left out, and the ones beside it stay', () => {
+    expect(renderWithout('One. Write to {{supportEmail}} today. Two.')).toBe('<p>One. Two.</p>');
+    expect(renderWithout('See [Support](/support). Write to {{supportEmail}}!')).toBe(
+      '<p>See <a href="/support">Support</a>.</p>',
+    );
+    expect(renderWithout('Before.\n\nWrite to {{supportEmail}}.\n\nAfter.')).toBe(
+      '<p>Before.</p>\n<p>After.</p>',
+    );
+    // In a list the item goes; a list with no item left goes with it.
+    expect(renderWithout('- One\n- Write to {{supportEmail}} or {{postalAddress}}\n- Two')).toBe(
+      '<ul><li>One</li><li>Two</li></ul>',
+    );
+    expect(renderWithout('- Write to {{supportEmail}} first')).toBe('');
+    // With the contact given every sentence is there.
+    expect(render('One. Write to {{supportEmail}}. Two.', { supportEmail: 'a@example.test' })).toBe(
+      '<p>One. Write to a@example.test. Two.</p>',
+    );
+  });
+
+  it('a section left with nothing goes with its heading, and only then', () => {
+    expect(
+      renderWithout('## A\n\nText.\n\n## B\n\nWrite to {{supportEmail}}.\n\n## C\n\nText.'),
+    ).toBe('<h2>A</h2>\n<p>Text.</p>\n<h2>C</h2>\n<p>Text.</p>');
+    expect(renderWithout('## A\n\nWrite to {{supportEmail}}.\n\n### B\n\nText.')).toBe(
+      '<h2>A</h2>\n<h3>B</h3>\n<p>Text.</p>',
+    );
+    // A heading the document itself leaves empty stays.
+    expect(renderWithout('## A\n\n## B')).toBe('<h2>A</h2>\n<h2>B</h2>');
+  });
+
+  it('a missing contact on a line of its own says so', () => {
+    expect(renderWithout('- Email: {{supportEmail}}\n- {{dmcaAgentAddress}}')).toBe(
+      `<ul><li>Email: ${PENDING}</li><li>${PENDING}</li></ul>`,
+    );
+  });
+
+  it('a heading, a title and a description hold no contact, given or not', () => {
+    for (const supportEmail of [null, 'a@example.test']) {
+      expect(reasonOf(() => render('## Write to {{supportEmail}}', { supportEmail }))).toBe(
+        'contact_in_heading',
+      );
+      for (const [title, description] of [
+        ['{{supportEmail}}', 'D'],
+        ['T', 'At {{postalAddress}}.'],
+      ] as const) {
+        const src = `---\nversion: 2026-01-02\ntitle: ${title}\ndescription: ${description}\n---\nx`;
+        expect(
+          reasonOf(() =>
+            renderDocument(src, { values: values({ supportEmail }), pendingText: PENDING }),
+          ),
+        ).toBe('contact_in_heading');
+      }
+    }
+  });
+
+  it('no page prints the pending sentence inside a sentence, whichever contacts are missing', () => {
+    const { dmcaAgent, childSafetyContact } = FIXTURE_CONTACTS;
+    const missing: BrandContacts[] = [
+      NULL_CONTACTS,
+      { ...FIXTURE_CONTACTS, supportEmail: null },
+      { ...FIXTURE_CONTACTS, postalAddress: null },
+      { ...FIXTURE_CONTACTS, dmcaAgent: NULL_CONTACTS.dmcaAgent },
+      { ...FIXTURE_CONTACTS, childSafetyContact: NULL_CONTACTS.childSafetyContact },
+      { ...NULL_CONTACTS, dmcaAgent, childSafetyContact },
+    ];
+    for (const contacts of missing) {
+      const pages = loadWith(contacts);
+      const written = LEGAL_PAGES.map((page) => [page.file, pages.html[page.id]] as const);
+      const ceiling = pages.withForm('support', renderCeilingNotice(contacts.supportEmail, t));
+      for (const [file, html] of [...written, ['ceiling', ceiling] as const]) {
+        // Only as a list line of its own: alone, or after a label and its colon.
+        const lines = [...html.matchAll(/<li>(?:[A-Z][A-Za-z ]*: )?Not published yet\.<\/li>/g)];
+        expect(count(html, PENDING.replace('.', '')), file).toBe(lines.length);
+      }
+    }
+  });
+
+  it('every contact null renders the pending sentence at each contact line', () => {
     const pages = loadWith(NULL_CONTACTS);
     for (const page of LEGAL_PAGES) {
       const src = draft(page.file);
-      const spots = CONTACT_PLACEHOLDERS.reduce((sum, name) => sum + count(src, `{{${name}}}`), 0);
-      expect(count(pages.html[page.id], PENDING), page.file).toBe(spots);
+      const spots = src
+        .split('\n')
+        .filter((line) => /^- (?:[^.{]*: )?\{\{[A-Za-z]+\}\}$/.test(line))
+        .filter((line) => CONTACT_PLACEHOLDERS.some((name) => line.includes(`{{${name}}}`)));
+      expect(count(pages.html[page.id], PENDING), page.file).toBe(spots.length);
     }
     expect(count(draft('privacy.md'), '{{supportEmail}}')).toBeGreaterThan(0);
     // The agent's and the child-safety contact's names fall back to the app name.
@@ -1208,7 +1296,8 @@ describe('the information pages', () => {
     const pending = loadWith(NULL_CONTACTS).html['child-safety'];
     expect(pending).toContain(`<li>${APP_NAME}</li>`);
     expect(pending).toContain(`<li>Email: ${PENDING}</li>`);
-    expect(pending).toContain(`You can also email ${PENDING}`);
+    expect(pending).not.toContain('You can also email');
+    expect(pending).toContain('A child safety report goes to our reviewers at once');
   });
 
   it('delete account links to sign-in then deletion', () => {
@@ -1221,7 +1310,8 @@ describe('the information pages', () => {
     expect(page).toContain('27 days');
     expect(page).toContain('35 days');
     const pending = loadWith(NULL_CONTACTS).html['delete-account'];
-    expect(pending).toContain(`If you cannot sign in, email ${PENDING} from the address`);
+    expect(pending).not.toContain('If you cannot sign in');
+    expect(pending).toContain('is deleted within 7 days.');
   });
 
   it('dmca shows the agent once given', () => {
@@ -1502,9 +1592,9 @@ describe('the public forms', () => {
     expect(given).toContain('Please send your request by email to support@example.test.');
     expect(given.startsWith('<p role="status">')).toBe(true);
     const pending = renderCeilingNotice(null, t);
-    expect(pending).toContain('We cannot take more requests through this form today.');
-    expect(pending).toContain(PENDING);
-    expect(pending).not.toContain('Please send your request by email');
+    expect(pending).toBe(
+      '<p role="status">We cannot take more requests through this form today.</p>',
+    );
   });
 
   it('the fields follow L-public-forms', () => {
