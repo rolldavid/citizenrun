@@ -1,14 +1,4 @@
 # Ward and council-district boundary layers from outside TIGER/Line, each with its licence.
-- key: ar-county-quorum-court-districts
-  state_fips: '05'
-  voters: district
-  url: https://www2.census.gov/geo/tiger/TIGER2025/COUSUB/tl_2025_05_cousub.zip
-  publisher: U.S. Census Bureau
-  licence_text: Copyright protection is not available for any work of the United States Government (Title 17 U.S.C., Section 105).
-  retrieved_on: 2026-12-24
-  label_field: NAME
-  label_prefix: 'District '
-  format: tiger_cousub
 - key: az-mesa-council-districts
   place_geoid: '0446000'
   url: https://data.mesaaz.gov/resource/5vaz-jjz4.geojson
@@ -240,23 +230,6 @@
   label_field: WARD
   label_prefix: 'Ward '
   format: geojson
-- key: ms-county-supervisor-districts
-  state_fips: '28'
-  voters: district
-  exclude_geoids:
-    - '28001'
-    - '28027'
-    - '28051'
-    - '28109'
-    - '28119'
-    - '28157'
-  url: https://www2.census.gov/geo/tiger/TIGER2025/COUSUB/tl_2025_28_cousub.zip
-  publisher: U.S. Census Bureau
-  licence_text: Copyright protection is not available for any work of the United States Government (Title 17 U.S.C., Section 105).
-  retrieved_on: 2026-12-24
-  label_field: NAME
-  label_prefix: 'District '
-  format: tiger_cousub
 - key: mt-butte-silver-bow-commissioner-districts
   place_geoid: '3011390'
   url: https://services.arcgis.com/fx7Bgf8S8sf5BcNs/arcgis/rest/services/Commissioner_Districts/FeatureServer/0/query?where=1%3D1&outFields=District&f=geojson
