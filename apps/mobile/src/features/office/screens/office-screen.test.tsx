@@ -1031,11 +1031,11 @@ describe('OfficeScreenView', () => {
     const number = within(row).getByText('(336) 555-7001');
     expect(getComputedStyle(number).userSelect).not.toBe('none');
     const call = screen.getByTestId('office.contact-open-phone-1');
-    expect(nameOf(call)).toBe('Call the council office, 336 555 7001');
+    expect(nameOf(call)).toBe('Call Council office, 336 555 7001');
     expect(call.getAttribute('role')).toBe('button');
     fireEvent.click(call);
     const write = screen.getByTestId('office.contact-open-office-mailbox-1');
-    expect(nameOf(write)).toBe("Email the town clerk's office, clerk@wrentown.example");
+    expect(nameOf(write)).toBe("Email Clerk's office, clerk@wrentown.example");
     fireEvent.click(write);
     expect(opened).toEqual(['phone', 'office_mailbox']);
     const page = screen.getByTestId('office.contact-open-contact-page-1');
@@ -1045,8 +1045,8 @@ describe('OfficeScreenView', () => {
     expect(
       within(screen.getByTestId('office.contact-postal-address-1')).queryByRole('button'),
     ).toBeNull();
-    const source = screen.getByTestId('office.contact-source');
-    expect(source.textContent).toBe('All from wrentown.example. Checked Dec 20.');
+    const source = screen.getByTestId('office.contact-source-phone-1');
+    expect(source.textContent).toBe('wrentown.example. Checked Nov 10.');
     expect(source.getAttribute('href')).toBe('https://www.wrentown.example/contact');
 
     await act(async () => Promise.resolve());
@@ -1067,7 +1067,7 @@ describe('OfficeScreenView', () => {
     fireEvent.click(more);
     expect(rows()).toBe(8);
     expect(screen.getByTestId('office.contact-phone-2').textContent).toContain(
-      'Not confirmed: one source only.',
+      'Part of the town governmentMay be out of date.',
     );
     expect(nameOf(more)).toBe('Show fewer contacts');
     fireEvent.click(more);
@@ -1075,6 +1075,21 @@ describe('OfficeScreenView', () => {
     draw(fixtures.officeContactPhoneOnly);
     expect(rows()).toBe(1);
     expect(screen.queryByTestId('office.contact-show-all')).toBeNull();
+  });
+
+  it('a source that is the same for every contact is named once, under them all', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.officeContactPoints;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const groups = (vm.data.contact?.groups ?? []).map((group) => ({
+      ...group,
+      entries: group.entries.map((entry) => ({ ...entry, checkedOn: '2026-11-10' })),
+    }));
+    draw({ ...vm, data: { ...vm.data, contact: { groups } } });
+    const sources = screen.getAllByTestId(/^office\.contact-source/u);
+    expect(sources.map((source) => source.textContent)).toEqual([
+      'All from wrentown.example. Checked Nov 10.',
+    ]);
   });
 
   it('nothing on file is said once, and an office with no contacts has no block', () => {

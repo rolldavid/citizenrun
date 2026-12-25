@@ -23,7 +23,7 @@ export type ContactSource = { text: string; url: string };
 /** What the button of a row does: it calls, it writes, or it opens a page outside the app. */
 export type ContactAction = {
   label: string;
-  /** "Call the town clerk's office, 336 555 2368". */
+  /** "Call Clerk's office, 336 555 2368". */
   name: string;
   open: { target: ContactTarget } | { href: string };
 };
@@ -31,15 +31,15 @@ export type ContactAction = {
 /** One contact point as the page words it. */
 export type ContactRow = {
   key: string;
-  /** What it is: "Main office". */
+  /** The desk: "Main office", "Main office: hours". */
   title: string;
   /** The number, the address, the hours a line each, or the site a link opens. */
   lines: readonly string[];
   /** A number or a mailbox, which a person copies as it stands: drawn stronger than an address or hours. */
   dialled: boolean;
-  /** Whose it is: "Town clerk's office", "The whole town government". */
+  /** Whose it is: "The whole town government", "Part of the town government". */
   whose: string;
-  /** Said of a value that one source alone gives. */
+  /** Said of a value whose source was read long ago. */
   note: string | null;
   /** Null for what is only read. */
   action: ContactAction | null;
@@ -72,57 +72,47 @@ const KIND_ORDER: readonly ContactKind[] = [
 /** How many rows stand open; one more is drawn too, since a button would take its place. */
 const FIRST = 4;
 
-/** A role that names a place of work already: "Clerk's office". */
-const NAMES_A_DESK = /\b(?:office|department|division|bureau|desk|board|commission|council)$/iu;
-
-const capitalised = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
-
-/** The words as they stand inside a sentence; "DMV desk" keeps its capitals. */
-const inSentence = (words: string): string =>
-  /^\p{Lu}\p{Lu}/u.test(words) ? words : words.charAt(0).toLowerCase() + words.slice(1);
-
-function roleOffice(role: string, t: TFunction): string {
-  const name = capitalised(role);
-  if (NAMES_A_DESK.test(name)) {
-    return name;
-  }
-  return /s$/iu.test(name)
-    ? t('office:contact.roleOfficePlural', { role: name })
-    : t('office:contact.roleOffice', { role: name });
-}
-
 type Office = OfficeReadyData['office'];
 
-/** The whole government an office belongs to; by its own name where its kind has no plain word. */
-function wholeGovernment(jurisdiction: Office['jurisdiction'], t: TFunction): string {
+/**
+ * The government an office belongs to, all of it or a part; by its own name where its kind has no
+ * plain word.
+ */
+function governmentOf(jurisdiction: Office['jurisdiction'], whole: boolean, t: TFunction): string {
   const place = contactPlaceOf(jurisdiction);
   switch (place) {
     case 'state':
-      return t('office:contact.ownerState');
+      return whole ? t('office:contact.whole.state') : t('office:contact.part.state');
     case 'county':
-      return t('office:contact.ownerCounty');
+      return whole ? t('office:contact.whole.county') : t('office:contact.part.county');
     case 'parish':
-      return t('office:contact.ownerParish');
+      return whole ? t('office:contact.whole.parish') : t('office:contact.part.parish');
     case 'city':
-      return t('office:contact.ownerCity');
+      return whole ? t('office:contact.whole.city') : t('office:contact.part.city');
     case 'town':
-      return t('office:contact.ownerTown');
+      return whole ? t('office:contact.whole.town') : t('office:contact.part.town');
     case 'township':
-      return t('office:contact.ownerTownship');
+      return whole ? t('office:contact.whole.township') : t('office:contact.part.township');
     case 'village':
-      return t('office:contact.ownerVillage');
+      return whole ? t('office:contact.whole.village') : t('office:contact.part.village');
     case 'borough':
-      return t('office:contact.ownerBorough');
+      return whole ? t('office:contact.whole.borough') : t('office:contact.part.borough');
     case 'school_district':
-      return t('office:contact.ownerSchoolDistrict');
+      return whole
+        ? t('office:contact.whole.schoolDistrict')
+        : t('office:contact.part.schoolDistrict');
     case 'district':
-      return t('office:contact.ownerDistrict');
+      return whole ? t('office:contact.whole.district') : t('office:contact.part.district');
     case 'cooperative':
-      return t('office:contact.ownerCooperative');
+      return whole ? t('office:contact.whole.cooperative') : t('office:contact.part.cooperative');
     case 'party':
-      return t('office:contact.ownerParty');
-    case 'other':
-      return t('office:contact.ownerOther', { name: jurisdiction.name });
+      return whole ? t('office:contact.whole.party') : t('office:contact.part.party');
+    case 'other': {
+      const { name } = jurisdiction;
+      return whole
+        ? t('office:contact.whole.other', { name })
+        : t('office:contact.part.other', { name });
+    }
     default:
       return assertNever(place);
   }
@@ -130,25 +120,44 @@ function wholeGovernment(jurisdiction: Office['jurisdiction'], t: TFunction): st
 
 /** Whose the contact point is. A general line is never read as the line of the person in office. */
 function whoseOf(
-  entry: Pick<OfficeContactEntry, 'owner' | 'role'>,
+  entry: Pick<OfficeContactEntry, 'owner' | 'mainLine'>,
   office: Office,
   t: TFunction,
 ): string {
-  if (entry.role !== null) {
-    return roleOffice(entry.role, t);
-  }
   switch (entry.owner) {
-    case 'office':
-      return t('office:contact.ownerOffice');
-    case 'body':
-      // The body of a single seat is the office itself.
-      return office.seats === 1 && !seatsNotKnown(office)
-        ? t('office:contact.ownerOffice')
-        : t('office:contact.ownerBody');
     case 'unit':
-      return wholeGovernment(office.jurisdiction, t);
+      return governmentOf(office.jurisdiction, entry.mainLine, t);
+    case 'body':
+      if (office.seats !== 1 || seatsNotKnown(office)) {
+        return t('office:contact.ownerBody');
+      }
+      break; // the body of a single seat is the office itself
+    case 'office':
+      break;
     default:
       return assertNever(entry.owner);
+  }
+  // A clerk's mailbox listed for an office is not the office's own.
+  return entry.mainLine ? t('office:contact.ownerOffice') : t('office:contact.ownerOfficeDesk');
+}
+
+/** The desk's word first, then what its row holds where the value alone does not tell. */
+function titleOf(kind: ContactKind, desk: string, t: TFunction): string {
+  switch (kind) {
+    case 'phone':
+    case 'office_mailbox':
+    case 'postal_address':
+      return desk;
+    case 'hours':
+      return t('office:contact.hours', { desk });
+    case 'contact_page':
+      return t('office:contact.page', { desk });
+    case 'meeting_link':
+      return t('office:contact.meetings', { desk });
+    case 'social_account':
+      return t('office:contact.account', { desk });
+    default:
+      return assertNever(kind);
   }
 }
 
@@ -156,20 +165,20 @@ function actionOf(entry: OfficeContactEntry, title: string, t: TFunction): Conta
   const { target, href, host } = entry;
   const [value = ''] = entry.lines;
   if (target !== null) {
-    const desk = inSentence(entry.role === null ? entry.label : roleOffice(entry.role, t));
+    // A phone's and a mailbox's title is the desk's word alone.
     return target.kind === 'phone'
       ? {
           label: t('office:contact.call'),
           // The digits alone, in their groups: a screen reader says the marks of a written number.
           name: t('office:contact.callName', {
-            desk,
+            desk: title,
             number: value.replace(/\D+/gu, ' ').trim(),
           }),
           open: { target },
         }
       : {
           label: t('office:contact.email'),
-          name: t('office:contact.emailName', { desk, address: value }),
+          name: t('office:contact.emailName', { desk: title, address: value }),
           open: { target },
         };
   }
@@ -215,8 +224,8 @@ function firstOf(rows: readonly { kind: ContactKind; row: ContactRow }[]): Conta
 
 /**
  * The official contact points of the office, its body and its government in words (D-1125): what
- * each is, whose it is, its source with the day of the check, and in words that a value is not
- * confirmed. The government's contact page (D-1110) is a row like the others, once. Null where the
+ * each is, whose it is, its source with the day of the check, and in words that a value may have
+ * changed since. The government's contact page (D-1110) is a row like the others, once. Null where the
  * page has no contact block; no rows where nothing is known.
  */
 export function presentContact(
@@ -237,14 +246,14 @@ export function presentContact(
       rows.push({ kind, row: { ...row, id: `${kind.replaceAll('_', '-')}-${String(place)}` } });
     };
     for (const entry of entries) {
-      const title = t('office:contact.what', { what: capitalised(entry.label) });
+      const title = titleOf(kind, t(`desks:name.${entry.desk}`), t);
       add({
         key: entry.key,
         title,
         lines: entry.host === null ? entry.lines : [entry.host],
         dialled: kind === 'phone' || kind === 'office_mailbox',
         whose: whoseOf(entry, office, t),
-        note: entry.confirmed ? null : t('office:contact.unconfirmed'),
+        note: entry.confirmed ? null : t('office:contact.old'),
         action: actionOf(entry, title, t),
         source: {
           text: sourceLine(
@@ -271,7 +280,7 @@ export function presentContact(
         title,
         lines: [host],
         dialled: false,
-        whose: wholeGovernment(office.jurisdiction, t),
+        whose: governmentOf(office.jurisdiction, true, t),
         note: null,
         action: {
           label: t('office:contact.open'),

@@ -120,7 +120,7 @@ function Row({
 
 /**
  * The official ways to reach the office (D-1125): its own, those of the body it sits on and those
- * of its whole government, the most useful first. Every row says what it is and whose, so nobody
+ * of its whole government, the most useful first. Every row says which desk it is and whose, so nobody
  * takes a general line for the holder's own, and no person is ever named. A number and a mailbox
  * are text to read and copy, with a button that calls or writes; a page has one that opens it; an
  * address and hours are text alone. The page a value was read on and the day it was checked are
