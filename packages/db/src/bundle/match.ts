@@ -20,6 +20,7 @@ import {
   attachFiling,
   insertAliases,
   insertFilingPerson,
+  livePersonFor,
   wholeRowSuppressed,
 } from './match-candidacy.ts';
 import { changeRecorderFor } from './match-changes.ts';
@@ -53,6 +54,11 @@ export type MatchCounts = {
   queued: number;
   gone: number;
   results_closed: number;
+  /**
+   * Filings that became nothing: a takedown keeps the candidacy or its person down, or a stored
+   * decision (counted in `known` too) could not be applied again.
+   */
+  skipped: number;
 };
 export type MatchResult = {
   readonly status: 'matched' | 'held';
@@ -194,26 +200,6 @@ async function knownUnmatched(
   return new Map(rows.map((r) => [r.filing_key, r]));
 }
 
-// The end of a person's merged_into chain, or null when it is retired or missing.
-async function livePersonAtEnd(tx: Tx, personId: string): Promise<string | null> {
-  let id = personId;
-  const seen = new Set<string>();
-  for (;;) {
-    const [person] = await tx.execute<{ merged_into: string | null; retired: boolean }>(
-      sql`select merged_into, retired_at is not null as retired from people where id = ${id}::uuid`,
-      'objects',
-    );
-    if (person === undefined || seen.has(id)) {
-      return null;
-    }
-    if (person.merged_into === null) {
-      return person.retired ? null : id;
-    }
-    seen.add(id);
-    id = person.merged_into;
-  }
-}
-
 async function insertUnmatched(
   tx: Tx,
   row: StagedFiling,
@@ -300,15 +286,20 @@ async function reapply(
     return;
   }
   if (known.person_id === null || known.office_id === null) {
-    return;
-  }
-  const personId = await livePersonAtEnd(tx, known.person_id);
-  if (personId === null) {
+    work.counts.skipped += 1;
     return;
   }
   const election = await electionFor(tx, known.office_id, row, caches);
   if (!('electionId' in election)) {
+    work.counts.skipped += 1;
     ctx.log?.info('filing.reapply_no_election', { state: row.state });
+    return;
+  }
+  // Last, so that nobody comes back for a filing that then becomes nothing.
+  const personId = await livePersonFor(tx, known.person_id, record);
+  if (personId === null) {
+    work.counts.skipped += 1;
+    ctx.log?.info('filing.reapply_no_person', { state: row.state });
     return;
   }
   try {
@@ -333,6 +324,7 @@ async function reapply(
     }
   } catch (error) {
     if (error instanceof FilingDecisionError) {
+      work.counts.skipped += 1;
       ctx.log?.info('filing.reapply_refused', { state: row.state, reason: error.code });
       return;
     }
@@ -427,6 +419,7 @@ async function matchNewKey(
     confidence = decision.confidence;
   } else {
     if (await wholeRowSuppressed(tx, 'people', `filing:${row.filing_key}`)) {
+      work.counts.skipped += 1;
       return;
     }
     const created = await insertFilingPerson(tx, {
@@ -442,6 +435,10 @@ async function matchNewKey(
       ...(ctx.log === undefined ? {} : { log: ctx.log }),
     });
     if (created === null) {
+      // Why the person is retired is not known, so an admin decides.
+      if (await insertUnmatched(tx, row, 'person_retired', null, record)) {
+        work.counts.queued += 1;
+      }
       return;
     }
     personId = created;
@@ -728,7 +725,7 @@ async function matchState(
   const record = changeRecorderFor(tx, ctx.bundleId);
   const caches: Caches = { offices: new Map(), elections: new Map() };
   const work: StateWork = {
-    counts: { known: 0, matched: 0, created: 0, queued: 0, gone: 0 },
+    counts: { known: 0, matched: 0, created: 0, queued: 0, gone: 0, skipped: 0 },
     touched: new Set(),
     created: new Set(),
     createdByMatch: 0,
@@ -759,7 +756,11 @@ async function matchState(
       continue;
     }
     seen.add(row.filing_key);
-    if (suppressed.has(row.filing_key) || knownKeys.has(row.filing_key)) {
+    if (knownKeys.has(row.filing_key)) {
+      continue;
+    }
+    if (suppressed.has(row.filing_key)) {
+      work.counts.skipped += 1;
       continue;
     }
     const known = unmatched.get(row.filing_key);
@@ -848,6 +849,7 @@ export async function matchFilings(
     queued: 0,
     gone: 0,
     results_closed: 0,
+    skipped: 0,
   };
   const holds: string[] = [];
   const failedGates: string[] = [];
@@ -870,6 +872,7 @@ export async function matchFilings(
       totals.created += outcome.counts.created;
       totals.queued += outcome.counts.queued;
       totals.gone += outcome.counts.gone;
+      totals.skipped += outcome.counts.skipped;
       notified += outcome.notified;
     } catch (error) {
       if (!(error instanceof StateRollback)) {

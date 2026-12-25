@@ -67,7 +67,14 @@ function undoUpdate(run: Run, now: SQL): SQL {
       keeps === null
         ? sql`c.before ? ${nameLiteral(name)}`
         : sql`c.before ? ${nameLiteral(name)} and not (${keeps})`;
-    const value = sql`case when ${restore} then r.${id(name)} else t.${id(name)} end`;
+    // A person a revert had retired had no candidacy: one that names them now was kept (insertKept).
+    // index: candidacies_person_election_key
+    const stays =
+      run.table === 'people' && name === 'retired_at'
+        ? sql` and not (r.retired_at is not distinct from t.reverted_at and r.retired_at is not null
+                        and exists (select 1 from candidacies k where k.person_id = t.id))`
+        : sql``;
+    const value = sql`case when ${restore}${stays} then r.${id(name)} else t.${id(name)} end`;
     // A number of seats an admin stated is known, whatever the load before said (D-1111).
     return run.table === 'offices' && name === 'seats_known'
       ? sql`${id(name)} = (${seatsOverridden('t')} or ${value})`
@@ -118,10 +125,19 @@ function undoInsert(run: Run<LoaderTable>, now: SQL): SQL {
   const kept = insertKept(run.table);
   const unlessKept = kept === null ? sql`` : sql` and not ${kept}`;
   if (RETIRING_TABLES.includes(run.table)) {
-    const alsoSet = run.table === 'offices' ? sql`, updated_at = ${now}` : sql``;
+    // The mark by which a filing that names the person again brings them back (livePersonFor). Someone
+    // already retired by a merge or a takedown keeps that and gets no mark.
+    const people = run.table === 'people';
+    const alsoSet =
+      run.table === 'offices'
+        ? sql`, updated_at = ${now}`
+        : people
+          ? sql`, reverted_at = ${now}`
+          : sql``;
+    const stillLive = people ? sql` and t.retired_at is null` : sql``;
     return sql`update ${id(run.table)} t set retired_at = ${now}${alsoSet}
       from bundle_changes c
-      where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${unlessKept}`;
+      where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${stillLive}${unlessKept}`;
   }
   return sql`delete from ${id(run.table)} t using bundle_changes c
     where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${unlessKept}`;

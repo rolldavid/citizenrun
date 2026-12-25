@@ -3,6 +3,7 @@ import type { AllowedFilingRow, Logger } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { ChangeRecorder } from './match-changes.ts';
+import { rowSuppressed } from './suppressions.ts';
 
 // The writes a resolved filing makes (T-candidacy_filings rules 2 and 3, T-people, T-person_aliases),
 // shared by the match core and the filing decision core. Field suppressions (D-354) write null into
@@ -90,9 +91,73 @@ export async function wholeRowSuppressed(
 }
 
 /**
+ * The end of a person's merged_into chain, when that person is live; one a revert retired, and
+ * nothing else did, is made live again first (T-people `reverted_at`). Null when the end is missing,
+ * suppressed or retired for another reason or an unknown one. `anyReason` brings the person back
+ * also from an unknown one: an admin's decision that names them. A merged person is never made live,
+ * and the person they were merged into only after a revert.
+ */
+export async function livePersonFor(
+  tx: Db | Tx,
+  personId: string,
+  record: ChangeRecorder | null,
+  anyReason = false,
+): Promise<string | null> {
+  let id = personId;
+  const seen = new Set<string>();
+  for (;;) {
+    // index: people_pkey
+    const [person] = await tx.execute<{ merged_into: string | null; retired: boolean }>(
+      sql`select merged_into, retired_at is not null as retired from people where id = ${id}::uuid`,
+      'objects',
+    );
+    if (person === undefined || seen.has(id)) {
+      return null;
+    }
+    if (person.merged_into === null) {
+      return !person.retired || (await revive(tx, id, record, anyReason && id === personId))
+        ? id
+        : null;
+    }
+    seen.add(id);
+    id = person.merged_into;
+  }
+}
+
+async function revive(
+  tx: Db | Tx,
+  id: string,
+  record: ChangeRecorder | null,
+  anyReason: boolean,
+): Promise<boolean> {
+  const reason = anyReason ? sql`true` : sql`p.reverted_at = p.retired_at`;
+  // index: people_pkey; suppressions_target_key
+  const [revived] = await tx.execute<{ retired_at: string }>(
+    sql`with prior as (
+          select p.id, to_jsonb(p.retired_at) #>> '{}' as retired_at from people p
+          where p.id = ${id}::uuid and p.retired_at is not null and p.merged_into is null
+            and ${reason} and not ${rowSuppressed('people', sql`p.source_key`)}
+          for update)
+        update people t set retired_at = null from prior where t.id = prior.id
+        returning prior.retired_at`,
+    'objects',
+  );
+  if (revived === undefined) {
+    return false;
+  }
+  await record?.({
+    table: 'people',
+    rowKey: { id },
+    op: 'update',
+    before: { retired_at: revived.retired_at },
+  });
+  return true;
+}
+
+/**
  * Inserts the person `filing:<key>` (PC-01) with `slug = personSlug(name, source_key)` and the
- * given origin, recording the insert. When that person already exists, returns it if it is live,
- * else null. Returns the person's id.
+ * given origin, recording the insert. When that person already exists, returns livePersonFor of
+ * them: the person, the one they were merged into, or null when neither may be named.
  */
 export async function insertFilingPerson(
   tx: Db | Tx,
@@ -131,11 +196,7 @@ export async function insertFilingPerson(
     await input.record?.({ table: 'people', rowKey: { id }, op: 'insert', before: null });
     return id;
   }
-  const [existing] = await tx.execute<{ live: boolean }>(
-    sql`select (retired_at is null and merged_into is null) as live from people where id = ${id}::uuid`,
-    'objects',
-  );
-  return existing?.live === true ? id : null;
+  return livePersonFor(tx, id, input.record, input.createdBy === 'admin');
 }
 
 /**

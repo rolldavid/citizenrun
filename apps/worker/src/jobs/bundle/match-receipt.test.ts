@@ -3,7 +3,15 @@ import type { MatchResult } from '@citizenrun/db';
 import type { JobContext } from '../../context.ts';
 import { recordMatchReceipt } from './match-receipt.ts';
 
-const match = { known: 1, matched: 0, created: 0, queued: 0, gone: 0, results_closed: 0 };
+const match = {
+  known: 1,
+  matched: 0,
+  created: 0,
+  queued: 0,
+  gone: 0,
+  results_closed: 0,
+  skipped: 0,
+};
 const result: MatchResult = {
   status: 'matched',
   holds: [],
