@@ -317,5 +317,6 @@ describe('Indiana ENR results parser', () => {
 
     await expect(SOURCE.parse(uncertifiedBytes, '2024-11-05')).rejects.toThrow(ResultsFormatError);
     expect(await SOURCE.certifiedStored?.(stored, uncertifiedBytes)).toBe(false);
+    expect(SOURCE.status).toBe('export');
   });
 });

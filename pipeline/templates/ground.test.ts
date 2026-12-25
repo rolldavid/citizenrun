@@ -12,7 +12,9 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { fakeFetcher, fixtureContext } from './__fixtures__/zz-fake-fetcher.ts';
 import type { FakeAnswer } from './__fixtures__/zz-fake-fetcher.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
+import { storedZip } from '../lib/zip.fixtures.ts';
 import { AL_GRAPHQL_URL } from './al-law.ts';
+import { NJ_STATUTES_ZIP_URL } from './nj-law.ts';
 import { LARGE_DOCUMENT_MAX_BYTES, TEMPLATE_PDF_MAX_BYTES, groundCited } from './ground.ts';
 import type { GroundItem, PreviousMarks } from './ground.ts';
 
@@ -483,5 +485,78 @@ describe('groundCited', () => {
     });
     const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });
     expect(marks['a']?.reason).toBe('grounded');
+  });
+
+  it('grounds multiple New Jersey gateway URLs with a single fetch of STATUTES-TEXT.zip', async () => {
+    const njUrl1 =
+      'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38549?f=templates$fn=document-frame.htm$3.0';
+    const njUrl2 =
+      'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0';
+    const archive = storedZip([
+      {
+        name: 'STATUTES.TXT',
+        data: Buffer.from(
+          [
+            'New Jersey Permanent Statutes through P.L.2026 c.90',
+            `19:13-5. ${CODE_QUOTE}.`,
+            '40:20-20. The board of county commissioners shall consist of five members.',
+          ].join('\n'),
+          'utf8',
+        ),
+      },
+    ]);
+    const { ctx, fetcher } = setup({
+      [NJ_STATUTES_ZIP_URL]: { body: new Uint8Array(archive), contentType: 'application/zip' },
+    });
+    const marks = await groundCited(
+      ctx,
+      [
+        item('nj.a', CODE_QUOTE, njUrl1),
+        item('nj.b', 'The board of county commissioners shall consist of five members.', njUrl2),
+      ],
+      { state: 'NJ', previous: null },
+    );
+    expect(marks['nj.a']).toMatchObject({ grounded: true, reason: 'grounded' });
+    expect(marks['nj.b']).toMatchObject({ grounded: true, reason: 'grounded' });
+    expect(fetcher.requests).toHaveLength(1);
+    expect(fetcher.requests[0]?.url).toBe(NJ_STATUTES_ZIP_URL);
+  });
+
+  it('grounds www.nysenate.gov citations via the open public PDF endpoint without an API key', async () => {
+    const nyHtmlUrl = 'https://www.nysenate.gov/legislation/laws/PBO/3';
+    const nyOpenPdf = 'https://legislation.nysenate.gov/pdf/laws/PBO3';
+    const { ctx, fetcher } = setup({
+      [nyOpenPdf]: { body: pdf, contentType: 'application/pdf' },
+    });
+    const marks = await groundCited(ctx, [item('ny.pbo', CODE_QUOTE, nyHtmlUrl)], {
+      state: 'NY',
+      previous: null,
+    });
+    expect(marks['ny.pbo']).toMatchObject({ grounded: true, reason: 'grounded' });
+    expect(fetcher.requests).toEqual([
+      {
+        url: nyOpenPdf,
+        class: 'crawl',
+        method: 'GET',
+        maxBytes: TEMPLATE_PDF_MAX_BYTES,
+        state: 'NY',
+      },
+    ]);
+  });
+
+  it('falls back to the Augusta GA official charter PDF when Municode is challenged or refused', async () => {
+    const columbusMunicode =
+      'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH';
+    const augustaColumbusPdf = 'https://www.augustaga.gov/DocumentCenter/View/19614';
+    const { ctx, fetcher } = setup({
+      [columbusMunicode]: { kind: 'challenge', status: 403 },
+      [augustaColumbusPdf]: { body: pdf, contentType: 'application/pdf' },
+    });
+    const marks = await groundCited(ctx, [item('ga.columbus', CODE_QUOTE, columbusMunicode)], {
+      state: 'GA',
+      previous: null,
+    });
+    expect(marks['ga.columbus']).toMatchObject({ grounded: true, reason: 'grounded' });
+    expect(fetcher.requests.map((r) => r.url)).toEqual([columbusMunicode, augustaColumbusPdf]);
   });
 });

@@ -55,7 +55,7 @@ function recordingFetcher(): Fetcher & { calls: FetchRequest[] } {
 }
 
 describe('fl-dos-results', () => {
-  it('a terms source makes no request', async () => {
+  it('ships with export status while listDates and fetchDate stay no-op stubs', async () => {
     const fetcher = recordingFetcher();
     const ctx = createRunContext({
       env: ENV,
@@ -67,7 +67,7 @@ describe('fl-dos-results', () => {
     expect(SOURCE).toMatchObject({
       id: 'fl-dos-results',
       state: 'FL',
-      status: 'terms',
+      status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
       parserVersion: 2,

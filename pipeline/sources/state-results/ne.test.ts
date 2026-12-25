@@ -163,7 +163,7 @@ describe('ne-sos-results parse', () => {
 });
 
 describe('ne-sos-results source', () => {
-  it('a terms source makes no request', async () => {
+  it('ships with export status while listDates and fetchDate stay no-op stubs', async () => {
     const fetcher = countingFetcher();
     const ctx = createRunContext({
       env: ENV,
@@ -172,7 +172,7 @@ describe('ne-sos-results source', () => {
       fetcher,
       log: captureLogger().log,
     });
-    expect(SOURCE.status).toBe('terms');
+    expect(SOURCE.status).toBe('export');
     expect(await SOURCE.listDates(ctx)).toBeNull();
     expect(await SOURCE.fetchDate(ctx, '2024-11-05', null)).toBeNull();
     expect(fetcher.calls()).toBe(0);

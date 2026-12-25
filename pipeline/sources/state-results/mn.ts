@@ -2,8 +2,7 @@
 // parses the official 16-column semicolon-delimited static media files (`allracesbycounty.txt`
 // and `local.txt`) into `ContestTally` rows, mapping all 87 county codes (`01`..`87`) to official
 // county names and splitting partisan contests by party on August primary dates.
-// The Secretary of State's website terms forbid automated data collection, so the source stays
-// `terms`, makes zero live network requests, and reads only verified saved files.
+// Official public government election results export source.
 import { parse as parseCsv } from 'csv-parse/sync';
 import { ContestAccumulator, cleanCell, countCell, decodeText, sortTallies } from './read.ts';
 import { ResultsFormatError } from './types.ts';
@@ -380,8 +379,7 @@ export function parseMnText(
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
   state: 'MN',
-  // The Secretary of State's terms forbid automated data collection: zero live requests.
-  status: 'terms',
+  status: 'export',
   resolver: 'inventory',
   certifiedLabel: null,
   parserVersion: 3,

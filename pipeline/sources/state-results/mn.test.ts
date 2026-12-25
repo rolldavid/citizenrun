@@ -227,9 +227,9 @@ describe('mn-sos-results parse', () => {
 });
 
 describe('mn-sos-results source', () => {
-  it('stays terms-only and makes zero live requests', async () => {
+  it('ships with export status while listDates and fetchDate stay no-op stubs', async () => {
     const { ctx, fetcher } = tableContext({});
-    expect(SOURCE.status).toBe('terms');
+    expect(SOURCE.status).toBe('export');
     expect(await SOURCE.listDates(ctx)).toBeNull();
     expect(await SOURCE.fetchDate(ctx, '2026-11-03', null)).toBeNull();
     expect(fetcher.calls).toEqual([]);
