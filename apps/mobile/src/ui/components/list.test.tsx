@@ -304,6 +304,28 @@ function scrollTo(offset: number, height: number = COMPACT[1]): void {
   });
 }
 
+/** A scroll of a thread: where it stands, how high it is drawn and how high its messages are. */
+function scrollThread(offset: number, height: number, content: number): void {
+  const event = {
+    nativeEvent: {
+      contentOffset: { x: 0, y: offset },
+      layoutMeasurement: { width: COMPACT[0], height },
+      contentSize: { width: COMPACT[0], height: content },
+    },
+  };
+  act(() => {
+    // The list reads the offset and the two heights.
+    handed().onScroll?.(event as ScrollEvent);
+  });
+}
+
+/** The messages of a thread are as high as given from now on. */
+function contentGrows(content: number): void {
+  act(() => {
+    handed().onContentSizeChange?.(COMPACT[0], content);
+  });
+}
+
 /** Lays the list's own box out at the height given: 0 while it is not displayed. */
 function layOut(testID: string, height: number): void {
   const onLayout = views.props.findLast(
@@ -1169,6 +1191,143 @@ describe('List', () => {
     const plain = renderWithProviders(thread(undefined));
     plain.rerender(thread(undefined, rows.slice(0, 21)));
     expect(flash.scrollToEnd).not.toHaveBeenCalled();
+  });
+
+  it('a list anchored to its bottom stays at its end while the reader is there', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const { testID } = STATES.anchoredBottom;
+    const open = (options: RenderWithProvidersOptions = {}): void => {
+      cleanup();
+      renderWithProviders(<List<Row> {...STATES.anchoredBottom} scrollToEndRequest={0} />, options);
+      layOut(testID, 500);
+      flash.scrollToEnd.mockClear();
+    };
+    const drawn = (): void => {
+      act(() => {
+        handed().onLoad?.({ elapsedTimeInMs: 1 });
+      });
+    };
+
+    // Until its first items are drawn, the library alone puts it at its end.
+    open();
+    contentGrows(900);
+    layOut(testID, 480);
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+    drawn();
+
+    // At the end, whatever is drawn under the last item is brought into view.
+    scrollThread(400, 500, 900);
+    contentGrows(992);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+    expect(flash.scrollToEnd).toHaveBeenLastCalledWith({ animated: true });
+    // Still on its way there, far above the new end, when the answer follows: it goes on to it.
+    scrollThread(405, 500, 992);
+    contentGrows(1260);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+    scrollThread(420, 500, 1260);
+    contentGrows(1300);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(3);
+
+    // The keyboard takes half of the list: the last item stays in view.
+    scrollThread(800, 500, 1300);
+    layOut(testID, 250);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(4);
+    // Laid out again at the height it has, it has nothing to follow.
+    layOut(testID, 250);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(4);
+
+    // A little above the end, an older item that takes another height moves nothing.
+    scrollThread(1050, 250, 1300);
+    scrollThread(1005, 250, 1300);
+    contentGrows(1340);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(4);
+    // The keyboard takes them to the last item from there too.
+    layOut(testID, 240);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(5);
+    // Further up the reader is reading, and is left there.
+    scrollThread(900, 240, 1340);
+    contentGrows(1400);
+    layOut(testID, 500);
+    scrollThread(910, 500, 1600);
+    contentGrows(1700);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(5);
+    // Back at the end, it stays there again.
+    scrollThread(1200, 500, 1700);
+    contentGrows(1800);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(6);
+
+    // A list that is not displayed measures nothing and goes nowhere.
+    layOut(testID, 0);
+    scrollThread(0, 0, 0);
+    contentGrows(0);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(6);
+
+    // Under reduced motion it jumps.
+    open({ reducedMotion: true });
+    drawn();
+    contentGrows(992);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+    expect(flash.scrollToEnd).toHaveBeenLastCalledWith({ animated: false });
+
+    // A list that starts at its top follows nothing.
+    draw(<List<Row> {...STATES.ready} />);
+    flash.scrollToEnd.mockClear();
+    drawn();
+    contentGrows(992);
+    layOut(STATES.ready.testID, 300);
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+  });
+
+  it('an item that arrives takes a reader a little above the end to it, and no one from further up', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const rows = STATES.anchoredBottom.items;
+    const thread = (count: number): JSX.Element => (
+      <List<Row> {...STATES.anchoredBottom} items={rows.slice(0, count)} />
+    );
+    cleanup();
+    const view = renderWithProviders(thread(20));
+    act(() => {
+      handed().onLoad?.({ elapsedTimeInMs: 1 });
+    });
+    scrollThread(400, 500, 900);
+    scrollThread(340, 500, 900);
+    flash.scrollToEnd.mockClear();
+    view.rerender(thread(21));
+    contentGrows(1100);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+    // Measured, it is higher than it was taken for: the list is still on its way to its end.
+    contentGrows(1160);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+    scrollThread(660, 500, 1160);
+    scrollThread(500, 500, 1160);
+    view.rerender(thread(22));
+    contentGrows(1300);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+  });
+
+  it('a reader far up who asks for the last item is at the end again', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const thread = (request: number): JSX.Element => (
+      <List<Row> {...STATES.anchoredBottom} scrollToEndRequest={request} />
+    );
+    cleanup();
+    const view = renderWithProviders(thread(0));
+    act(() => {
+      handed().onLoad?.({ elapsedTimeInMs: 1 });
+    });
+    scrollThread(400, 500, 900);
+    scrollThread(100, 500, 900);
+    flash.scrollToEnd.mockClear();
+    contentGrows(992);
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+    // Their own message: what follows it before the list has arrived is shown too.
+    view.rerender(thread(1));
+    flash.scrollToEnd.mockClear();
+    contentGrows(1060);
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
   });
 
   it('remembers and recalls an offset by key', () => {
