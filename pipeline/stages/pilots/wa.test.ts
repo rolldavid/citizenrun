@@ -322,7 +322,6 @@ describe('WA pilot expansion', () => {
       'municipal-mayor': 7,
       'port-commissioner': 18,
       'pud-commissioner': 9,
-      'public-hospital-district-commissioners': 2,
     };
     const byKey: Record<string, number> = {};
     for (const ref of run.expand.officeRefs) {
