@@ -4,7 +4,15 @@ import { loadSources } from '../../lib/data-files.ts';
 import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import type { PdfItem } from './va.ts';
-import { SC_DIRECTORY, scPair, scPrint, scPeriod } from './sc-county.ts';
+import {
+  SC_DIRECTORY,
+  parseScCouncilMeets,
+  scCouncilMeetingFact,
+  scPair,
+  scPairMeeting,
+  scPeriod,
+  scPrint,
+} from './sc-county.ts';
 const day = '2026-12-20',
   area = 'Abbeville County',
   name = 'Taylor Example';
@@ -173,5 +181,58 @@ describe('South Carolina county directory', () => {
       ].map((p) => ({ rows: [{ ...r, ...p }] })),
     ])
       expect(placeDirectoryRows({ ...input, rows: [r], ...patch }).holdings).toEqual([]);
+  });
+
+  it('extracts and classifies the Council Meets line from SC county pages', () => {
+    const drupalHtml =
+      '<link rel="canonical" href="' +
+      url +
+      '"><main><h1>' +
+      area +
+      '</h1><div class="field"><div class="field__label">Council Meets</div><div class="field__item">1st and 3rd Mondays at 6:00 p.m.</div></div><table><tr><th>Name</th><th>Position</th><th>Phone</th><th>Address</th></tr>' +
+      tr(name, 'Auditor') +
+      '</table></main>';
+
+    expect(parseScCouncilMeets(drupalHtml)).toEqual({
+      classes: ['evenings'],
+      quote: 'Council Meets: 1st and 3rd Mondays at 6:00 p.m.',
+    });
+
+    const inlineHtml =
+      '<main><h1>Richland County</h1><p><strong>Council Meets:</strong> 1st and 3rd Tuesdays, 2:00 PM</p></main>';
+    expect(parseScCouncilMeets(inlineHtml)).toEqual({
+      classes: ['daytime'],
+      quote: 'Council Meets: 1st and 3rd Tuesdays, 2:00 PM',
+    });
+
+    const placeholderHtml =
+      '<main><h1>Abbeville County</h1><p><strong>Council Meets:</strong> TBD / as needed</p></main>';
+    expect(parseScCouncilMeets(placeholderHtml)).toBeNull();
+
+    const page = scPrint(print);
+    if (!page) throw new Error('expected page');
+    const meeting = scPairMeeting(page, drupalHtml, day);
+    expect(meeting).toEqual({
+      area,
+      fips: '45001',
+      sourceUrl: url,
+      meetingTimes: ['evenings'],
+      quote: 'Council Meets: 1st and 3rd Mondays at 6:00 p.m.',
+      readOn: day,
+    });
+    if (!meeting) throw new Error('expected meeting');
+    expect(
+      scCouncilMeetingFact(meeting, 'sc-abbeville-county-council', day + 'T12:00:00.000Z'),
+    ).toMatchObject({
+      table: 'offices',
+      key: 'sc-abbeville-county-council',
+      field: 'meeting_times',
+      value: ['evenings'],
+      evidence: {
+        source_url: url,
+        quote: 'Council Meets: 1st and 3rd Mondays at 6:00 p.m.',
+        confidence: 'medium',
+      },
+    });
   });
 });

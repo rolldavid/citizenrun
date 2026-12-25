@@ -435,4 +435,54 @@ describe('Colorado transparency notices', () => {
     expect(called).toBe(true);
     expect(result.kind).toBe('stop');
   });
+
+  it('keeps regular meeting day/time classes while dropping TBD, no regular meetings, and as-needed placeholders', async () => {
+    const withEveningMeeting =
+      notice +
+      card(
+        'Date and Time of Regular Board Meetings',
+        row('Day(s)', 'Second Tuesday of each month') + row('Time', '6:00 PM'),
+      );
+    const parsedEvening = parseCoNotice(withEveningMeeting, link, 'Adams', today);
+    expect(parsedEvening.kind).toBe('ok');
+    if (parsedEvening.kind !== 'ok') throw new Error('expected ok');
+    expect(parsedEvening.data.meetingTimes).toEqual(['evenings']);
+    expect(parsedEvening.data.meetingSchedule).toBe('Second Tuesday of each month, 6:00 PM');
+
+    const withDaytimeMeeting =
+      notice +
+      card(
+        'Regular Board Meetings',
+        row('Schedule', 'Third Wednesday of each month at 10:00 a.m.'),
+      );
+    const parsedDaytime = parseCoNotice(withDaytimeMeeting, link, 'Adams', today);
+    expect(parsedDaytime.kind).toBe('ok');
+    if (parsedDaytime.kind !== 'ok') throw new Error('expected ok');
+    expect(parsedDaytime.data.meetingTimes).toEqual(['daytime']);
+
+    for (const placeholder of ['TBD', 'No regular meetings', 'As needed', 'On call / varies']) {
+      const withPlaceholder =
+        notice + card('Regular Board Meetings', row('Date and Time', placeholder));
+      const res = parseCoNotice(withPlaceholder, link, 'Adams', today);
+      expect(res.kind).toBe('ok');
+      if (res.kind !== 'ok') throw new Error('expected ok');
+      expect(res.data.meetingTimes).toBeUndefined();
+      expect(res.data.meetingSchedule).toBeUndefined();
+    }
+
+    const { ctx } = harness({}, new Date(at));
+    const run = await coloradoNotices(ctx, input, false, page(withEveningMeeting));
+    expect(run.counts.meetings).toBe(1);
+    expect(run.facts).toHaveLength(1);
+    expect(run.facts[0]).toMatchObject({
+      table: 'offices',
+      key: board.slug,
+      field: 'meeting_times',
+      value: ['evenings'],
+      evidence: {
+        source_url: noticeUrl(link.id),
+        confidence: 'medium',
+      },
+    });
+  });
 });

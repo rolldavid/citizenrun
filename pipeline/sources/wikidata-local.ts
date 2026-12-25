@@ -110,7 +110,7 @@ export function localHoldersQuery(stateFips: string): string {
     '  OPTIONAL { ?st pqv:P580 ?startValue . ?startValue wikibase:timeValue ?start ; wikibase:timePrecision ?startPrecision . }',
     '  FILTER(!BOUND(?start) || ?start <= NOW())',
     '  OPTIONAL { ?person wdt:P18 ?image }',
-    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }',
+    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". }',
     '}',
   ].join('\n');
 }
@@ -133,7 +133,7 @@ export function localPastHoldersQuery(stateFips: string): string {
     'SELECT ?unit ?kind ?code ?position ?role ?st ?person ?personLabel ?start ?startPrecision ?end ?endPrecision ?refUrl ?statedIn WHERE {',
     ...unitPositionClauses(stateFips),
     ...pastStatementClauses(),
-    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }',
+    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". }',
     '}',
   ].join('\n');
 }
@@ -393,4 +393,184 @@ export async function wikidataLocalHolders(
     onPastFailure(error);
     return current;
   }
+}
+
+/** A current head of government (`P6`) of a U.S. place (`P774`) from the national mayor query. */
+export type NationalMayorHolder = {
+  readonly unitQid: string;
+  readonly unitFips: string;
+  readonly personQid: string;
+  readonly label: string;
+  readonly start: string | null;
+  readonly photoFile: string | null;
+  readonly website: string | null;
+};
+
+const SAFE_WEBSITE = /^https?:\/\/\S+$/;
+
+/**
+ * The national (or single-state) SPARQL query for current heads of government (`P6`) of places
+ * carrying a 7-digit FIPS 55 place code (`P774`). Runs beside `localHoldersQuery` (which reads
+ * `P39` mayor and county executive positions) without replacing it so county executives are kept.
+ */
+export function nationalMayorsQuery(stateFips?: string): string {
+  if (stateFips !== undefined && !STATE_FIPS.test(stateFips)) {
+    throw new WikidataStateFipsError();
+  }
+  const fipsFilter =
+    stateFips === undefined
+      ? [
+          `  ?unit wdt:${PLACE_FIPS_PROPERTY} ?raw .`,
+          '  BIND(REPLACE(?raw, "-", "") AS ?fips)',
+          '  FILTER(REGEX(?fips, "^[0-9]{7}$"))',
+        ]
+      : [
+          `  ?unit wdt:${PLACE_FIPS_PROPERTY} ?raw . FILTER(STRSTARTS(?raw, "${stateFips}"))`,
+          '  BIND(REPLACE(?raw, "-", "") AS ?fips)',
+          `  FILTER(REGEX(?fips, "^${stateFips}[0-9]{5}$"))`,
+        ];
+  return [
+    'SELECT ?unit ?fips ?person ?personLabel ?start ?startPrecision ?image ?site WHERE {',
+    '  hint:Query hint:optimizer "None" .',
+    '  ?unit p:P6 ?st .',
+    ...fipsFilter,
+    '  ?st ps:P6 ?person .',
+    '  ?st wikibase:rank ?rank .',
+    '  FILTER(?rank != wikibase:DeprecatedRank)',
+    '  FILTER NOT EXISTS { ?st pq:P582 ?e }',
+    '  FILTER NOT EXISTS { ?person wdt:P570 ?d }',
+    '  OPTIONAL { ?st pqv:P580 ?startValue . ?startValue wikibase:timeValue ?start ; wikibase:timePrecision ?startPrecision . }',
+    '  FILTER(!BOUND(?start) || ?start <= NOW())',
+    '  OPTIONAL { ?person wdt:P18 ?image }',
+    '  OPTIONAL { ?person wdt:P856 ?site }',
+    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". }',
+    '}',
+  ].join('\n');
+}
+
+/** The request URL of the national (or single-state) `P6` mayors query. */
+export function nationalMayorsUrl(stateFips?: string): string {
+  return `${WIKIDATA_SPARQL}?format=json&query=${encodeURIComponent(nationalMayorsQuery(stateFips))}`;
+}
+
+const NationalMayorSparqlSchema = z.object({
+  results: z.object({
+    bindings: z.array(
+      z.object({
+        unit: BindingValue.optional(),
+        fips: BindingValue.optional(),
+        person: BindingValue.optional(),
+        personLabel: BindingValue.optional(),
+        start: BindingValue.optional(),
+        startPrecision: BindingValue.optional(),
+        image: BindingValue.optional(),
+        site: BindingValue.optional(),
+      }),
+    ),
+  }),
+});
+
+/**
+ * Parses `nationalMayorsQuery` results into one-holder-per-place mayor leads. Places with more
+ * than one current `P6` person or people whose label is empty or only a Q-id are dropped.
+ */
+export function parseNationalMayors(json: unknown): readonly NationalMayorHolder[] {
+  const parsed = NationalMayorSparqlSchema.safeParse(json);
+  if (!parsed.success) {
+    throw new WikidataQueryError('invalid_shape');
+  }
+  type Acc = {
+    unitQid: string;
+    unitFips: string;
+    personQid: string;
+    label: string;
+    starts: Set<string>;
+    photos: Set<string>;
+    sites: Set<string>;
+  };
+  const rows = new Map<string, Acc>();
+  const personsByFips = new Map<string, Set<string>>();
+  for (const binding of parsed.data.results.bindings) {
+    const unitQid = entityQid(binding.unit?.value);
+    const personQid = entityQid(binding.person?.value);
+    const fips = (binding.fips?.value ?? '').replace(/-/g, '').trim();
+    if (unitQid === undefined || personQid === undefined || !PLACE_CODE.test(fips)) {
+      continue;
+    }
+    const persons = personsByFips.get(fips) ?? new Set<string>();
+    persons.add(personQid);
+    personsByFips.set(fips, persons);
+    const key = `${fips}|${personQid}`;
+    const acc = rows.get(key) ?? {
+      unitQid,
+      unitFips: fips,
+      personQid,
+      label: binding.personLabel?.value.replace(/\s+/g, ' ').trim() ?? '',
+      starts: new Set<string>(),
+      photos: new Set<string>(),
+      sites: new Set<string>(),
+    };
+    const start = dayOf(binding.start, binding.startPrecision);
+    if (start !== null) acc.starts.add(start);
+    const photo = photoFile(binding.image);
+    if (photo !== null) acc.photos.add(photo);
+    const site = binding.site?.value.trim() ?? '';
+    if (site !== '' && site.length <= 500 && SAFE_WEBSITE.test(site)) acc.sites.add(site);
+    rows.set(key, acc);
+  }
+  const out: NationalMayorHolder[] = [];
+  for (const acc of rows.values()) {
+    if ((personsByFips.get(acc.unitFips)?.size ?? 0) !== 1) continue;
+    if (acc.label === '' || QID.test(acc.label)) continue;
+    out.push({
+      unitQid: acc.unitQid,
+      unitFips: acc.unitFips,
+      personQid: acc.personQid,
+      label: acc.label,
+      start: acc.starts.size === 1 ? ([...acc.starts][0] ?? null) : null,
+      photoFile: [...acc.photos].sort(byText)[0] ?? null,
+      website: [...acc.sites].sort(byText)[0] ?? null,
+    });
+  }
+  return out.sort((a, b) => byText(a.unitFips, b.unitFips) || byText(a.personQid, b.personQid));
+}
+
+/** Fetches the national (or single-state) `P6` heads of government for U.S. places. */
+export async function wikidataNationalMayors(
+  ctx: RunContext,
+  stateFips?: string,
+): Promise<readonly NationalMayorHolder[]> {
+  return parseNationalMayors(await sparqlAnswer(ctx, nationalMayorsQuery(stateFips)));
+}
+
+/**
+ * Merges `P6` national mayor leads beside existing `P39` position holders without replacing any
+ * existing `P39` mayor or county executive holder.
+ */
+export function mergeNationalMayorsWithPositionHolders(
+  positionHolders: readonly LocalPositionHolder[],
+  nationalMayors: readonly NationalMayorHolder[],
+): readonly LocalPositionHolder[] {
+  const coveredCurrentMayorPlaces = new Set(
+    positionHolders
+      .filter((h) => h.end === null && h.unitKind === 'place' && h.role === 'mayor')
+      .map((h) => h.unitFips),
+  );
+  const additions: LocalPositionHolder[] = [];
+  for (const mayor of nationalMayors) {
+    if (coveredCurrentMayorPlaces.has(mayor.unitFips)) continue;
+    additions.push({
+      unitFips: mayor.unitFips,
+      unitKind: 'place',
+      positionQid: mayor.unitQid,
+      role: 'mayor',
+      personQid: mayor.personQid,
+      label: mayor.label,
+      start: mayor.start,
+      end: null,
+      reference: null,
+      photoFile: mayor.photoFile,
+    });
+  }
+  return [...positionHolders, ...additions];
 }

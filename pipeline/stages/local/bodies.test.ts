@@ -18,6 +18,7 @@ import { writeStageOutput } from '../../testing/filings.ts';
 import {
   BodyMemberRowSchema,
   ListedMemberRowSchema,
+  boardGovernmentKindOf,
   bodyFacts,
   bodyOfficeOf,
   linkProof,
@@ -26,6 +27,7 @@ import {
   placeMember,
   readBodyPages,
   resolveBodyOffices,
+  winnerKeyForBody,
 } from './bodies.ts';
 import type { BodyOffice, StoredBodyPage } from './bodies.ts';
 
@@ -1316,5 +1318,68 @@ describe('the loaders', () => {
       slug: 'zz-hosp',
       seat: 'Position 2',
     });
+  });
+
+  it('passes winnerKey to readBodyPage and places verified winner_key members', () => {
+    expect(boardGovernmentKindOf(['city-council'])).toBe('city');
+    expect(boardGovernmentKindOf(['county-commission'])).toBe('county');
+    expect(boardGovernmentKindOf(['township-board'])).toBe('township');
+    expect(boardGovernmentKindOf(['school-board'])).toBe('school');
+    expect(boardGovernmentKindOf(['fire-district-board'])).toBe('special');
+    expect(boardGovernmentKindOf(['city-council', 'school-board'])).toBeNull();
+
+    const council = office('zz-wk-council', CITY, 'city-council', 'Fixture City Council', 3);
+    const url = 'https://www.fixture.example.gov/city-council';
+    const b = body(
+      CITY,
+      ['city-council'],
+      'Fixture City Council',
+      'https://www.fixture.example.gov/',
+      [{ url, role: 'members' }],
+    );
+    const html = [
+      '<html><head><title>Fixture City Council</title></head><body><main>',
+      '<h1>Fixture City Council</h1>',
+      '<div class="roster-grid">',
+      '  <div class="person-box"><span class="nm">Alice Alvarez</span><span class="rl">Council Member</span></div>',
+      '  <div class="person-box"><span class="nm">Bernard Brooks</span><span class="rl">Council Member</span></div>',
+      '  <div class="person-box"><span class="nm">Carmen Chavez</span><span class="rl">Council Member</span></div>',
+      '</div>',
+      '</main></body></html>',
+    ].join('\n');
+    const pages = new Map<string, StoredBodyPage>([[url, { url, html, checkedAt: CHECKED }]]);
+
+    const resolved = winnerKeyForBody(
+      b,
+      [council],
+      new Map([[council.slug, { winners: ['Alice Alvarez', 'Bernard Brooks', 'Carmen Chavez'] }]]),
+    );
+    expect(resolved).toEqual({
+      kind: 'city',
+      winners: ['Alice Alvarez', 'Bernard Brooks', 'Carmen Chavez'],
+    });
+
+    const withoutKey = bodyFacts({
+      bodies: [b],
+      offices: [council],
+      pages,
+      today: TODAY,
+    });
+    const withKey = bodyFacts({
+      bodies: [b],
+      offices: [council],
+      pages,
+      today: TODAY,
+      winnerKeys: new Map([
+        [CITY, { winners: ['Alice Alvarez', 'Bernard Brooks', 'Carmen Chavez'] }],
+      ]),
+    });
+    expect(withoutKey.members.length).toBeLessThan(3);
+    expect(withKey.members.map((m) => m.name).sort()).toEqual([
+      'Alice Alvarez',
+      'Bernard Brooks',
+      'Carmen Chavez',
+    ]);
+    expect(withKey.members.every((m) => m.office_key === council.slug)).toBe(true);
   });
 });

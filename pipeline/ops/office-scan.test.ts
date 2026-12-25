@@ -1026,6 +1026,64 @@ describe('scheduled office evidence', () => {
     expect(result.markdown).toContain('ky-county-clerks (format), ky-municipal-roster (not_found)');
     expect(result.markdown).not.toMatch(/https?:|fixture:|Fixture Candidate/u);
   });
+  it('accepts opening_basis not_set_by_law with citation and verified date for filing basics, cutoff time, and calendar claims', async () => {
+    const bucket = createMemoryBucket();
+    const base = editionRows('before');
+    const proof = {
+      source_url: 'https://example.gov/statutes/filing',
+      rule_citation: 'Stat. § 10-1',
+      quote: 'Nomination papers shall be filed by 5:00 p.m.',
+      confidence: 'high' as const,
+      checked_at: BEFORE_AS_OF,
+    };
+    const elections = (base.elections ?? []).map((e) => ({
+      ...e,
+      field_meta: {
+        ...(typeof e['field_meta'] === 'object' && e['field_meta'] !== null
+          ? (e['field_meta'] as Record<string, unknown>)
+          : {}),
+        election_date: proof,
+      },
+    }));
+    const tracks = (base.filing_tracks ?? []).map((t) => ({
+      ...t,
+      opens_on: null,
+      opening_basis: 'not_set_by_law' as const,
+      closes_time: t['closes_on'] ? '17:00' : null,
+      basis: 'computed' as const,
+      source_url: proof.source_url,
+      rule_citation: proof.rule_citation,
+      quote: proof.quote,
+      checked_at: BEFORE_AS_OF,
+      field_meta: {
+        ...(typeof t['field_meta'] === 'object' && t['field_meta'] !== null
+          ? (t['field_meta'] as Record<string, unknown>)
+          : {}),
+        opens_on: proof,
+        ...(t['closes_on'] ? { closes_on: proof, closes_time: proof } : {}),
+        ...(t['where_to_file'] ? { where_to_file: proof } : {}),
+      },
+    }));
+    await writeBundle(bucket, {
+      version,
+      createdAt: BEFORE_AS_OF,
+      rows: { ...base, elections, filing_tracks: tracks, office_powers: [], results: [] },
+    });
+    const scanned = await scanOffices(bucket, version, day);
+    const ky = scanned.states.get('KY');
+    expect(ky?.closing).toBeGreaterThan(0);
+    expect(ky?.needsBasics).toBe(0);
+    const kyObs = scanned.observations.get('KY');
+    const houseObs = kyObs?.get('ky-fixture-house-1');
+    expect(houseObs).toBeDefined();
+    expect(Boolean((houseObs?.hits ?? 0) & bit('cutoffTime'))).toBe(true);
+    expect(Boolean((houseObs?.hits ?? 0) & bit('filingDestination'))).toBe(true);
+    expect(Boolean((houseObs?.hits ?? 0) & bit('filingBasics'))).toBe(true);
+    const houseClaims = scanned.claims.get('KY')?.get('ky-fixture-house-1');
+    expect(houseClaims?.track).toBeDefined();
+    expect(houseClaims?.filingDestination).toBeDefined();
+    expect(houseClaims?.cutoffTime).toBeDefined();
+  });
 });
 
 it('rounds each 95% workload up and keeps a missing denominator distinct from success', () => {
