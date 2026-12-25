@@ -496,6 +496,8 @@ const TERM_STARTS: Record<string, readonly [unknown, string] | null> = {
   'harbor-or-port-district-board': null,
   'levee-district-board': null,
   'library-district-board': null,
+  'california-water-district-resident-director-5': null,
+  'california-water-district-resident-director-7': null,
   'water-conservation-district-board': null,
 };
 
@@ -752,5 +754,48 @@ describe('California statute pass, special-district', () => {
     // A board that sets its own pay within a cap its principal act lets it raise (Water Code
     // §§ 20201, 20202): pay left to the body, and no maximum stated.
     expect(pay('Alameda County Water District')).toEqual([[null, null, null, null, null, null]]);
+  });
+
+  it('resident-voted California water districts are elected with 49 verified seats', () => {
+    const landownerBlock = template.special_districts.find(
+      (b) => b.key === 'california-water-district',
+    );
+    const residentBlock = template.special_districts.find(
+      (b) => b.key === 'california-water-district-resident-voter',
+    );
+    expect(landownerBlock).toBeDefined();
+    expect(residentBlock).toBeDefined();
+    expect(landownerBlock?.elected.value).toBe(false);
+    expect(residentBlock?.elected.value).toBe(true);
+
+    const expectedResidentKeys = [
+      'census:100906',
+      'census:123410',
+      'census:123448',
+      'census:142587',
+      'census:142601',
+      'census:143236',
+      'census:198608',
+      'census:204067',
+      'census:211278',
+    ];
+    for (const key of expectedResidentKeys) {
+      expect(landownerBlock?.classifier.unit_keys ?? []).not.toContain(key);
+      expect(residentBlock?.classifier.unit_keys ?? []).toContain(key);
+    }
+    const fiveSeat = residentBlock?.offices.find(
+      (o) => o.key === 'california-water-district-resident-director-5',
+    );
+    const sevenSeat = residentBlock?.offices.find(
+      (o) => o.key === 'california-water-district-resident-director-7',
+    );
+    expect(fiveSeat?.seats.count?.value).toBe(5);
+    expect(fiveSeat?.applies_to?.unit_keys).toHaveLength(7);
+    expect(sevenSeat?.seats.count?.value).toBe(7);
+    expect(sevenSeat?.applies_to?.unit_keys).toHaveLength(2);
+    const totalSeats =
+      (fiveSeat?.seats.count?.value ?? 0) * (fiveSeat?.applies_to?.unit_keys?.length ?? 0) +
+      (sevenSeat?.seats.count?.value ?? 0) * (sevenSeat?.applies_to?.unit_keys?.length ?? 0);
+    expect(totalSeats).toBe(49);
   });
 });

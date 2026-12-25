@@ -61,6 +61,7 @@ import {
   personCycleKeys,
   readCategoriesOutput,
   withCategorySplit,
+  withGiftFigures,
 } from './bundle-categories.ts';
 import type { CategoriesOutput, CategoryRows } from './bundle-categories.ts';
 import { changeCauses, labelChanges } from './bundle-labels.ts';
@@ -925,7 +926,10 @@ export async function runMoneyBundle(
   // 4 to 7: the dispute loop, the overrides, the label changes, the cited filings and the checks,
   // over the federal rows (the federal scope with its category split) with each carried state's
   // rows after them.
-  const federalWithSplit = withCategorySplit(funding.rows, categories?.split ?? null);
+  const federalWithSplit = withGiftFigures(
+    withCategorySplit(funding.rows, categories?.split ?? null),
+    categories?.giftFigures ?? null,
+  );
   const recovered = await recoverFilingForms(
     ctx,
     funding.facts,

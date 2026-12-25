@@ -62423,3 +62423,176 @@
   notes: 'Covers 111 Missouri counties (96 standalone Recorders of Deeds and 15 combined Circuit Clerk & Ex-Officio Recorders). Undated directory; retains zero personal contact data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-tea-school-boards
+  kind: crawl_host
+  name: 'Texas Education Agency AskTED — Public School Board Trustees'
+  publisher: 'Texas Education Agency'
+  url: https://tealprod.tea.state.tx.us/Tea.AskTed.Web/Forms/DownloadFile2.aspx
+  terms_url: https://tea.texas.gov/about-tea/welcome-and-overview/site-policies
+  terms_read_on: 2026-12-24
+  basis: 'Public Texas Education Agency AskTED personnel directory download streamed in memory. Retains only district number, county, board role, term dates, and trustee name; drops all personal contact columns.'
+  licence_spdx: null
+  attribution: 'Texas Education Agency'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: TX
+  hosts: [tealprod.tea.state.tx.us]
+  fetch_class: adapter
+  notes: 'Statewide Texas independent school district trustee directory with charter, excluded-district, and expired-term filters.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-sos-school-boards
+  kind: crawl_host
+  name: 'Minnesota Secretary of State — School District Election Results (sdrace.txt)'
+  publisher: 'Minnesota Secretary of State'
+  url: https://electionresultsfiles.sos.mn.gov/
+  terms_url: https://www.sos.mn.gov/about-the-office/about-the-office/web-site-terms-and-conditions-of-use/
+  terms_read_on: 2026-12-24
+  basis: 'Official Minnesota school district general election results files (sdrace.txt). Subject to Minnesota Secretary of State automated collection rules; parses verified copies when live requests are refused.'
+  licence_spdx: null
+  attribution: 'Minnesota Secretary of State'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MN
+  hosts: [electionresultsfiles.sos.mn.gov]
+  fetch_class: adapter
+  notes: 'Derives sitting Minnesota school board members from multi-cycle sdrace.txt files matched by ISD/SSD district number.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-clarity-school-boards
+  kind: crawl_host
+  name: 'Iowa Secretary of State — Odd-Year School Board Election Results'
+  publisher: 'Iowa Secretary of State'
+  url: https://electionresults.iowa.gov/IA/
+  terms_url: https://results.enr.clarityelections.com/IA/
+  terms_read_on: 2026-12-24
+  basis: 'Official statewide Iowa odd-year school board election results published on Clarity ENR with no terms or licence restrictions on public result exports.'
+  licence_spdx: null
+  attribution: 'Iowa Secretary of State'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: IA
+  hosts: [electionresults.iowa.gov, results.enr.clarityelections.com]
+  fetch_class: adapter
+  notes: 'Reads odd-year Clarity summary.json files for Iowa school board directors.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-special-district-notices
+  kind: crawl_host
+  name: 'Florida Division of Elections — County Notices of General Election (Special Districts)'
+  publisher: 'Florida Department of State, Division of Elections'
+  url: https://dos.fl.gov/elections/for-voters/special-district-notices/
+  terms_url: https://dos.fl.gov/about-the-department/privacy-policy/
+  terms_read_on: 2026-12-24
+  basis: 'Official Florida Division of Elections county Notices of General Election published as public records with no automated reading restriction.'
+  licence_spdx: null
+  attribution: 'Florida Department of State, Division of Elections'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: FL
+  hosts: [dos.fl.gov, electionfiles.floridados.gov, files.floridados.gov]
+  fetch_class: adapter
+  notes: 'Parses 2024 and 2026 county Notice of General Election PDFs into voter-chosen special district seat plans.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-tceq-water-reports
+  kind: crawl_host
+  name: 'Texas TCEQ Water Utility Database — Per-District Director Reports'
+  publisher: 'Texas Commission on Environmental Quality'
+  url: https://www14.tceq.texas.gov/iwud/reports/index.cfm
+  terms_url: https://www.tceq.texas.gov/about/policies
+  terms_read_on: 2026-12-24
+  basis: 'Public Texas Commission on Environmental Quality IWUD per-district information reports streamed in memory. Extracts board size and directors with explicit future term end dates and drops all personal contact fields.'
+  licence_spdx: null
+  attribution: 'Texas Commission on Environmental Quality'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: TX
+  hosts: [www14.tceq.texas.gov]
+  fetch_class: adapter
+  notes: 'Per-district IWUD HTML reports supplying board sizes and sitting elected/appointed directors with verified term end dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-dca-county-salaries-2022
+  kind: dataset
+  name: '2022 County Government Elected Officials Wage and Salary Survey'
+  publisher: 'Georgia Department of Community Affairs'
+  url: https://dca.georgia.gov/document/reports/2022surveycountyelectedofficialsfinalpdf/download
+  terms_url: https://dca.georgia.gov/about-dca/website-policies
+  terms_read_on: 2026-12-24
+  basis: 'Public state agency salary survey PDF published by the Georgia Department of Community Affairs for public reference; retains only jurisdiction, office title, and reported annual pay.'
+  licence_spdx: null
+  attribution: 'Georgia Department of Community Affairs'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: GA
+  hosts: [dca.georgia.gov]
+  cadence: monthly
+  fetch_class: dataset
+  fields: [County, Position, Salary, Unit]
+  notes: 'Historical 2022 Georgia DCA county elected officials wage and salary survey PDF; drops hourly/per-occurrence entries and stores zero personal names.'
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ga-dca-municipal-salaries-2022
+  kind: dataset
+  name: '2022 Municipal Government Elected Officials Wage and Salary Survey'
+  publisher: 'Georgia Department of Community Affairs'
+  url: https://dca.georgia.gov/document/reports/2022surveymunicipalelectedofficialsfinalpdf/download
+  terms_url: https://dca.georgia.gov/about-dca/website-policies
+  terms_read_on: 2026-12-24
+  basis: 'Public state agency salary survey PDF published by the Georgia Department of Community Affairs for public reference; retains only municipality, office title, and reported annual pay.'
+  licence_spdx: null
+  attribution: 'Georgia Department of Community Affairs'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: GA
+  hosts: [dca.georgia.gov]
+  cadence: monthly
+  fetch_class: dataset
+  fields: [Municipality, Position, Salary, Unit]
+  notes: 'Historical 2022 Georgia DCA municipal elected officials wage and salary survey PDF; drops hourly/per-occurrence entries and stores zero personal names.'
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: la-parish
+  kind: adapter
+  name: 'Louisiana Candidate Inquiry — Local Parish Races'
+  publisher: 'Louisiana Secretary of State'
+  url: https://voterportal.sos.la.gov/CandidateInquiry/LocalCandidate/Export
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-24
+  basis: 'Public local candidate qualifying exports published by the Louisiana Secretary of State across all 64 parishes; strips address, phone, email, race, and gender columns at parse time.'
+  licence_spdx: null
+  attribution: 'Louisiana Secretary of State'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: LA
+  list_format: csv_export
+  export_control: Export to CSV
+  notes: 'Plain HTTP parish-by-parish export across parishes 2 through 65; covers parish, municipal, and local district offices.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ok-filings
+  kind: adapter
+  adapter: none
+  reason: blocked
+  name: 'Oklahoma State Election Board — Candidate Filing Extract'
+  publisher: 'Oklahoma State Election Board'
+  url: https://filings.okelections.gov/ViewCandidates
+  terms_url: https://oklahoma.gov/elections.html
+  terms_read_on: 2026-12-24
+  basis: 'Public Oklahoma candidate filing extract ZIP archive. Host refused plain HTTP client with 403, so adapter remains opt-in and non-scheduled.'
+  licence_spdx: null
+  attribution: 'Oklahoma State Election Board'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: OK
+  notes: 'Opt-in non-scheduled adapter registered in OPT_IN_FILING_ADAPTERS only; never scheduled while host refuses automated HTTP requests.'
+  cadence: daily
+  schedule: { none: 'Opt-in non-scheduled adapter; host refused plain HTTP client with 403.' }

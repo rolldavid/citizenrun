@@ -4,6 +4,7 @@ import { buildUnitIndex } from '../../pay/units.ts';
 import type { ParsedListingRow } from '../census-gus.ts';
 import { filingsRunContext } from '../../testing/filings.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { PAY_REGISTER_ENTRIES } from './index.ts';
 import {
   GA_DCA_COUNTY_SOURCE_ID,
   GA_DCA_COUNTY_URL,
@@ -306,5 +307,11 @@ describe('ga-dca: headings, currency and 2-up layout parsing', () => {
     expect(() => gaDcaRecords('Mayor\nAtlanta $100,000 Yrly', flUnits, MUNI_SPEC)).toThrow(
       GaDcaSurveyError,
     );
+  });
+
+  it('registers both Georgia DCA surveys in PAY_REGISTER_ENTRIES', () => {
+    const registeredIds = PAY_REGISTER_ENTRIES.map((entry) => entry.register.id);
+    expect(registeredIds).toContain(GA_DCA_COUNTY_SOURCE_ID);
+    expect(registeredIds).toContain(GA_DCA_MUNICIPAL_SOURCE_ID);
   });
 });

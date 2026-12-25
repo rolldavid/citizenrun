@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readBodyPage } from '../../crawlers/parsers/bodies/index.ts';
 import { parseSchoolBoardLines, schoolBoardLinesToDirectoryRows } from './school-board-lines.ts';
 import { rowCarriesContact } from './types.ts';
 
@@ -64,5 +65,24 @@ describe('Winner-free school board visible-line HTML parser', () => {
       (_, i) => `<p>Alex Sample${String.fromCharCode(65 + i)}</p><p>Trustee</p>`,
     ).join('\n');
     expect(parseSchoolBoardLines(tooMany).status).toBe('mixed_page');
+  });
+
+  it('wires winner-free visible-line fallback into readBodyPage for school boards', () => {
+    const html = `
+      <html><body><main>
+        <p>President: Ann Example</p>
+        <p>Vice President: Bo Sample</p>
+        <p>Board Member, District 4: Cy Test</p>
+      </main></body></html>
+    `;
+    const read = readBodyPage({
+      url: 'https://www.oakvalleyusd.org/board',
+      html,
+      role: 'members',
+      today: '2026-12-25',
+      schoolBoard: { seats: 3, districtNumber: false },
+    });
+    expect(read.family).toBe('school_board');
+    expect(read.members.map((m) => m.name.full)).toEqual(['Ann Example', 'Bo Sample', 'Cy Test']);
   });
 });

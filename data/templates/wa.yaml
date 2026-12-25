@@ -6139,37 +6139,6 @@ special_districts:
       name_patterns:
         - \bhospital district\b
     offices:
-      - key: public-hospital-district-commissioners
-        office_type: special-district-other
-        applies_to: null
-        title: "{jurisdiction}"
-        seats:
-          arrangement: at_large
-          count: null
-          district_count: null
-          label_pattern: null
-        body_size: null
-        stagger: []
-        term_years: null
-        term_limit_terms: null
-        schedule: wa_local_odd_year
-        track_set: wa_filing_week
-        partisan:
-          value: false
-          source_url: https://apps.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
-          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
-          citation: RCW 29A.52.231
-        powers: []
-        pay:
-          local: true
-        pay_range: null
-        benefits: null
-        eligibility: []
-        job_restrictions: []
-        district: null
-        wikidata_position: null
-        roster_url: null
-        placeholder: true
       - key: public-hospital-district-board
         office_type: hospital-district-board
         applies_to: null
@@ -6189,9 +6158,14 @@ special_districts:
         term_limit_terms: null
         schedule: wa_local_odd_year
         track_set: wa_filing_week
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://apps.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

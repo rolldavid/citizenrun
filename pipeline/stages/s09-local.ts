@@ -2801,6 +2801,28 @@ import {
   readMoRecorders,
 } from '../sources/state-local-rosters/mo-recorders.ts';
 import {
+  TX_TEA_SCHOOL_BOARDS,
+  readTxTeaSchoolBoards,
+} from '../sources/state-local-rosters/tx-tea-school-boards.ts';
+import {
+  MN_SOS_SCHOOL_BOARDS,
+  readMnSosSchoolBoards,
+} from '../sources/state-local-rosters/mn-sos-school-boards.ts';
+import {
+  IA_CLARITY_SCHOOL_BOARDS,
+  readIaClaritySchoolBoards,
+} from '../sources/state-local-rosters/ia-clarity-school-boards.ts';
+import {
+  FL_SPECIAL_DISTRICT_NOTICES,
+  readFlSpecialDistrictNotices,
+} from '../sources/state-local-rosters/fl-special-district-notices.ts';
+import {
+  TX_TCEQ_WATER_REPORTS,
+  readTxTceqWaterReports,
+} from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
+import type { TxTceqWaterDistrictTarget } from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
+export { schoolBoardLinesToDirectoryRows } from '../sources/state-local-rosters/school-board-lines.ts';
+import {
   IL_SBE_OFFICIALS,
   readIlSbeOfficials,
 } from '../sources/state-local-rosters/il-sbe-officials.ts';
@@ -3976,6 +3998,7 @@ export type LocalRosterDeps = {
     taxTargets?: readonly TaxTarget[],
     michigan?: readonly MtaTarget[],
     league?: readonly LeagueTarget[],
+    txWaterTargets?: readonly TxTceqWaterDistrictTarget[],
   ) => Promise<readonly DirectoryRead[]>;
   readonly specialDistricts: (ctx: RunContext, state: string) => Promise<StateDistricts | null>;
   readonly bodies: (ctx: RunContext, state: string) => Promise<StateBodies>;
@@ -7742,6 +7765,7 @@ async function runRosters(
   // Keep the authority on district class distinct from the people in the
   // Comptroller attachment. Expansion needs both dated inputs.
   const water = deps.texasWater;
+  let txWaterTargets: TxTceqWaterDistrictTarget[] = [];
   if (state === 'TX' && water) {
     const check = await refreshed(
       ctx,
@@ -7755,6 +7779,13 @@ async function runRosters(
     if (check.read) {
       record(TX_WATER_SOURCE, check.read, TX_WATER_PAGE);
       add('tx_water_', { districts: check.read.payload.length, refreshed: Number(check.fresh) });
+      txWaterTargets = check.read.payload
+        .filter((row) => row.activity_status === 'Active')
+        .map((row) => ({
+          districtNumber: row.district_number,
+          districtName: row.distict_name,
+          county: row.county ?? null,
+        }));
     }
     if (!check.fresh && weekly(check.read)) ctx.log.warn('local.tx_water_unverified', { state });
   }
@@ -8389,6 +8420,7 @@ async function runRosters(
         state === 'IA' || state === 'SC'
           ? municipalMayorTargets({ units, refs: input.refs, records: titles }, state)
           : [],
+        state === 'TX' ? txWaterTargets : [],
       );
       // A host stop may leave some groups unread. Keep their old receipts,
       // including the original dates, without marking them attempted today.
@@ -9763,6 +9795,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_2CIR_JUDGES.key, (ctx) => readFl2CirJudges(ctx)],
     [FL_VOTER_FOCUS_KEY, (ctx) => readFlVoterFocus(ctx)],
     [FL_FAC_COUNTIES.key, (ctx) => readFlFacCounties(ctx)],
+    [FL_SPECIAL_DISTRICT_NOTICES.key, (ctx) => readFlSpecialDistrictNotices(ctx)],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -9807,6 +9840,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readIaDemocraticStateCentralCommittee(ctx),
     ],
     [IA_DEMOCRATIC_COUNTY_CHAIRS.key, (ctx) => readIaDemocraticCountyChairs(ctx)],
+    [IA_CLARITY_SCHOOL_BOARDS.key, (ctx) => readIaClaritySchoolBoards(ctx)],
   ],
   LA: [
     ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
@@ -9940,6 +9974,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MN_MASWCD_SWCD_WEBSITES.key, readMnMaswcdSwcdWebsites],
     ...MN_BATCH23_READERS,
     [MN_CFB_OFFICIALS.key, (ctx) => readMnCfbOfficials(ctx)],
+    [MN_SOS_SCHOOL_BOARDS.key, (ctx) => readMnSosSchoolBoards(ctx)],
   ],
   MO: [
     [MO_MANUAL.key, readMissouriManual],
@@ -10514,6 +10549,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_JP.key, (ctx) => readTexasJusticesOfThePeace(ctx)],
     [TX_CONSTABLES.key, (ctx) => readTexasConstables(ctx)],
     [TX_TML_MUNICIPAL.key, (ctx) => readTexasTmlMunicipal(ctx)],
+    [TX_TEA_SCHOOL_BOARDS.key, (ctx) => readTxTeaSchoolBoards(ctx)],
   ],
   UT: [
     [UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)],
@@ -10731,6 +10767,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     taxTargets = [],
     michigan = [],
     league = [],
+    txWaterTargets = [],
   ) {
     const browser = browsers.get(ctx) ?? null;
     const reads: DirectoryRead[] = [];
@@ -10761,6 +10798,18 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       appendAll(reads, await readMtaGroups(ctx, michigan, skip));
     if (state === 'TX' && taxTargets.length)
       appendAll(reads, await readTexasTaxGroups(ctx, taxTargets, skip));
+    if (state === 'TX' && txWaterTargets.length > 0 && !skip.has(TX_TCEQ_WATER_REPORTS.key)) {
+      try {
+        reads.push(await readTxTceqWaterReports(ctx, txWaterTargets));
+      } catch (error) {
+        ctx.log.warn('local.directory_failed', {
+          state,
+          directory: TX_TCEQ_WATER_REPORTS.key,
+          errorClass: errorClassOf(error),
+        });
+        reads.push({ kind: 'failed', directory: TX_TCEQ_WATER_REPORTS.key });
+      }
+    }
     if (sitesFor(state).length && units.length) {
       const rules = await loadBodiesRegisters();
       const due = siteDay(state, ctx.today);

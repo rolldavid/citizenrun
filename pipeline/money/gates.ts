@@ -682,12 +682,20 @@ export function gate12(rows: MoneyRows): GateResult {
       )
       .map((l) => `${l.person_key}|${String(l.cycle)}`),
   );
+  const scopeByName = new Map(rows.money_scopes.map((s) => [s.scope, s]));
   const byElection = new Map<string, string[]>();
   for (const cycle of rows.money_person_cycles) {
     if (
       cycle.scope === 'federal' &&
       cycle.coverage === 'covered' &&
       !campaignLinks.has(`${cycle.person_key}|${String(cycle.cycle)}`)
+    ) {
+      failing.push(cycle.source_key);
+    }
+    if (
+      cycle.itemisation_threshold_cents !== undefined &&
+      cycle.itemisation_threshold_cents !== null &&
+      (scopeByName.get(cycle.scope)?.itemisation_rule_url ?? null) === null
     ) {
       failing.push(cycle.source_key);
     }
@@ -701,7 +709,7 @@ export function gate12(rows: MoneyRows): GateResult {
     const coverages = cycle.election_key === null ? [] : (byElection.get(cycle.election_key) ?? []);
     if (
       coverages.includes('covered') &&
-      coverages.some((c) => c !== 'covered' && c !== 'no_registration')
+      coverages.some((c) => c !== 'covered' && c !== 'no_registration' && c !== 'no_report')
     ) {
       failing.push(cycle.source_key);
     }
