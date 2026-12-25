@@ -4246,9 +4246,13 @@ describe('the approved facts migrations', () => {
     const db = getTestDb();
     const { id } = await insertResult(db);
     const refused = async (values: SQL, constraint: string): Promise<void> => {
-      expect(
-        await violation(db.execute(sql`update results set ${values} where id = ${id}::uuid`)),
-      ).toMatchObject({ code: '23514', constraint });
+      const caught = await db
+        .execute(sql`update results set ${values} where id = ${id}::uuid`)
+        .then(
+          () => null,
+          (error: unknown) => error,
+        );
+      expect(databaseError(caught)).toMatchObject({ code: '23514', constraint });
     };
     await refused(sql`takes_office_basis = 'guessed'`, 'results_takes_office_basis_check');
     await refused(sql`takes_office_on = '2027-01-05'`, 'results_takes_office_on_check');
