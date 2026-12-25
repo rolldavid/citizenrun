@@ -9,7 +9,7 @@ import {
   newVoteSentence,
   notificationDeepLink,
 } from '@citizenrun/shared';
-import type { SuspendedReason } from '@citizenrun/shared';
+import type { TFunction as FormatT, SuspendedReason } from '@citizenrun/shared';
 import type { NotificationsT } from '../email/render.ts';
 import type { PushMessage } from '../push.ts';
 import { PUSH_DELIVERY } from './delivery.ts';
@@ -194,6 +194,12 @@ type NewMoneyRow = Extract<PushRow, { type: 'new_money' }>;
 // Push text is plain text: i18next escapes nothing. Spread into each call's options, so the
 // catalog check reads only the interpolated values.
 const PLAIN_TEXT = { interpolation: { escapeValue: false } } as const;
+
+// The shared alert sentences take a plain translate function; the text stays unescaped as above.
+function formatT(t: NotificationsT): FormatT {
+  const loose = t as unknown as (key: string, options: Readonly<Record<string, unknown>>) => string;
+  return (key, vars) => loose(key, { ...vars, ...PLAIN_TEXT });
+}
 
 // The path of a push about several offices: it names none, since one may be a private declaration.
 const MANY_OFFICES_PATH = '/activity';
@@ -450,6 +456,7 @@ function newRegistrationText(rows: readonly NewRegistrationRow[], t: Notificatio
 // vote or the number of the holder's votes over `rows`, with the follower's matching issues.
 function newVoteBody(newest: NewVoteRow, rows: readonly NewVoteRow[], ctx: RenderContext): string {
   const locale = localeOf(ctx);
+  const t = formatT(ctx.t);
   const issues = [...new Set(rows.flatMap((row) => row.issueNames))];
   const said = newVoteSentence(
     {
@@ -458,7 +465,7 @@ function newVoteBody(newest: NewVoteRow, rows: readonly NewVoteRow[], ctx: Rende
       measureNumber: newest.vote.measureIdentifier,
       measureTitle: newest.vote.measureTitle,
     },
-    ctx.t,
+    t,
   );
   const note = newVoteNote(
     {
@@ -467,7 +474,7 @@ function newVoteBody(newest: NewVoteRow, rows: readonly NewVoteRow[], ctx: Rende
       votes: rows.reduce((votes, row) => votes + row.rollCallCount, 0),
       issues: issuesText(issues, locale),
     },
-    ctx.t,
+    t,
     locale,
   );
   return `${said} ${note}`;
@@ -514,10 +521,11 @@ function newMoneyText(rows: readonly NewMoneyRow[], ctx: RenderContext): PushTex
       url: MANY_OFFICES_PATH,
     };
   }
-  const said = newMoneySentence({ ...newest, person: newest.personName }, ctx.t, localeOf(ctx));
+  const t = formatT(ctx.t);
+  const said = newMoneySentence({ ...newest, person: newest.personName }, t, localeOf(ctx));
   return {
     title: null,
-    body: `${said} ${alertOfficeNote(newest.office.title, ctx.t)}`,
+    body: `${said} ${alertOfficeNote(newest.office.title, t)}`,
     url: notificationDeepLink({ type: 'new_money', personSlug: newest.personSlug }),
   };
 }

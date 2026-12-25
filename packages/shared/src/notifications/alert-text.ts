@@ -8,8 +8,6 @@ import type { TFunction } from '../i18n/format/t-function.ts';
 const MEASURE_TITLE_MAX = 120;
 const ELLIPSIS = '…';
 const CENTS_PER_DOLLAR = 100;
-// The sentences are drawn as plain text, never as markup.
-const PLAIN_TEXT = { interpolation: { escapeValue: false } } as const;
 
 function cutTitle(title: string): string {
   const points = Array.from(title);
@@ -30,7 +28,6 @@ export function newVoteSentence(
     person: vote.person,
     identifier: vote.measureNumber,
     title: cutTitle(vote.measureTitle),
-    ...PLAIN_TEXT,
   };
   switch (vote.option) {
     case 'yes':
@@ -58,7 +55,7 @@ export function newVoteSentence(
 
 /** The office the news is about: after the sentence, so no title cuts off what is new. */
 export function alertOfficeNote(office: string, t: TFunction): string {
-  return t('notifications:rowOffice', { office, ...PLAIN_TEXT });
+  return t('notifications:rowOffice', { office });
 }
 
 /**
@@ -77,7 +74,7 @@ export function newVoteNote(
       ? t('notifications:newVote.rowDay', { date: formatDate(note.voteDate, locale, 'medium') })
       : issues === ''
         ? t('notifications:newVote.rowMore', { count: note.votes - 1 })
-        : t('notifications:newVote.allIssues', { count: note.votes, issues, ...PLAIN_TEXT });
+        : t('notifications:newVote.allIssues', { count: note.votes, issues });
   return `${alertOfficeNote(note.office, t)} ${rest}`;
 }
 
@@ -93,6 +90,5 @@ export function newMoneySentence(
     amount: formatMoney(dollars, locale),
     cycle: total.cycle,
     date: formatDate(total.asOf, locale, 'medium'),
-    ...PLAIN_TEXT,
   });
 }

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createI18n } from '../i18n/index.ts';
+import { englishT } from '../i18n/format/english-t.fixtures.ts';
 import { newMoneySentence, newVoteNote, newVoteSentence } from './alert-text.ts';
 
-const { t } = createI18n();
+const t = englishT();
 
 function voted(option: string, measureTitle = 'Fixture Measure Act'): string {
   return newVoteSentence(
