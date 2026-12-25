@@ -15,45 +15,123 @@ export type UndoBundle = {
   readonly last: bigint | null;
 };
 
+export type UndoPlan = {
+  /** The bundles to undo, the one asked for last. */
+  readonly bundles: UndoBundle[];
+  /** Older bundles that wrote after the first write to be undone: a revert would take their rows. */
+  readonly older: string[];
+};
+
+type LiveBundle = UndoBundle & { readonly firstAt: number | null; readonly loadedAt: number };
+
+/** The first write a revert undoes: its record and its moment. */
+type Start = { readonly id: bigint; readonly at: number };
+
+function startOf(bundles: readonly LiveBundle[]): Start | null {
+  let start: Start | null = null;
+  for (const { first, firstAt } of bundles) {
+    if (first !== null && firstAt !== null && (start === null || first < start.id)) {
+      start = { id: first, at: firstAt };
+    }
+  }
+  return start;
+}
+
+/**
+ * True unless every write of the bundle came before `start`. Without its records that is known from
+ * its last load, which came before every write that followed it.
+ */
+function wroteSince(bundle: LiveBundle, start: Start): boolean {
+  return (
+    (bundle.last !== null && bundle.last > start.id) || (bundle.lost && bundle.loadedAt >= start.at)
+  );
+}
+
+// A bundle `b` whose rows are in place; the seed's sample- version is no load of the kind (D-458).
+const rowsInPlace = sql`b.version not like 'sample-%'
+  and (b.status = 'loaded' or (b.status <> 'reverted' and b.loaded_at is not null))`;
+
+/** wroteSince of the bundles of the kind that are not newer than the given one, by the same rule. */
+async function olderSince(db: Db, bundleId: string, start: Start): Promise<string[]> {
+  // index: data_bundles_pkey; bundle_changes_pkey
+  const rows = await db.execute<{ id: string }>(
+    sql`select b.id from data_bundles t
+        join data_bundles b on b.kind = t.kind and b.id <> t.id and b.created_at <= t.created_at
+          and ${rowsInPlace}
+        where t.id = ${bundleId}::uuid
+          and (b.id in (select c.bundle_id from bundle_changes c where c.id > ${start.id.toString()}::bigint)
+               or (b.changes_purged_at is not null
+                   and b.loaded_at >= ${new Date(start.at).toISOString()}::timestamptz))
+        order by b.created_at, b.id`,
+    'objects',
+  );
+  return rows.map((row) => row.id);
+}
+
 /**
  * The given bundle, last, after every bundle of its kind created later whose rows are in place, the
- * newest first. A held or rejected one that made all its writes before the given bundle's first one
- * is left out: it is part of the state the revert restores.
+ * newest first. A held or rejected one that made all its writes before the first one undone is left
+ * out: it is part of the state the revert restores.
  */
-export async function bundlesToUndo(db: Db, bundleId: string): Promise<UndoBundle[]> {
+export async function bundlesToUndo(db: Db, bundleId: string): Promise<UndoPlan> {
   // index: data_bundles_pkey; bundle_changes_bundle
   const rows = await db.execute<{
     id: string;
     status: string;
     lost: boolean;
+    loaded_at: number;
     first: string | null;
+    first_at: number | null;
     last: string | null;
   }>(
-    sql`with undone as (
-          select b.id, b.status, b.created_at, b.changes_purged_at is not null as lost
+    sql`with newer as (
+          select b.id, b.status, b.created_at, b.changes_purged_at is not null as lost,
+                 coalesce(extract(epoch from b.loaded_at) * 1000, 0)::float8 as loaded_at
           from data_bundles t
           join data_bundles b on b.id = t.id
-            or (b.kind = t.kind and b.created_at > t.created_at and b.version not like 'sample-%'
-                and (b.status = 'loaded' or (b.status <> 'reverted' and b.loaded_at is not null)))
+            or (b.kind = t.kind and b.created_at > t.created_at and ${rowsInPlace})
           where t.id = ${bundleId}::uuid),
         spans as (
-          select c.bundle_id, min(c.id) as first, max(c.id) as last from bundle_changes c
-          where c.bundle_id in (select id from undone) group by c.bundle_id)
-        select u.id, u.status, u.lost, s.first::text as first, s.last::text as last
-        from undone u left join spans s on s.bundle_id = u.id
-        order by (u.id = ${bundleId}::uuid), u.created_at desc`,
+          select c.bundle_id, min(c.id) as first, max(c.id) as last,
+                 (extract(epoch from min(c.created_at)) * 1000)::float8 as first_at
+          from bundle_changes c
+          where c.bundle_id in (select id from newer) group by c.bundle_id)
+        select n.id, n.status, n.lost, n.loaded_at,
+               s.first::text as first, s.last::text as last, s.first_at
+        from newer n left join spans s on s.bundle_id = n.id
+        order by (n.id = ${bundleId}::uuid), n.created_at desc`,
     'objects',
   );
-  const bundles = rows.map((row) => ({
-    ...row,
+  const newer: LiveBundle[] = rows.map((row) => ({
+    id: row.id,
+    status: row.status,
+    lost: row.lost,
     first: row.first === null ? null : BigInt(row.first),
     last: row.last === null ? null : BigInt(row.last),
+    firstAt: row.first_at,
+    loadedAt: row.loaded_at,
   }));
-  const start = bundles.at(-1)?.first ?? null;
-  return bundles.filter(
-    ({ status, lost, last }) =>
-      status === 'loaded' || lost || last === null || start === null || last >= start,
-  );
+  let undone = newer.filter(({ id, status }) => id === bundleId || status === 'loaded');
+  // Each one taken in may have written earlier, over which another one wrote.
+  for (;;) {
+    const start = startOf(undone);
+    const next = newer.filter(
+      (bundle) =>
+        undone.includes(bundle) ||
+        start === null ||
+        (bundle.last === null && !bundle.lost) ||
+        wroteSince(bundle, start),
+    );
+    if (next.length === undone.length) {
+      break;
+    }
+    undone = next;
+  }
+  const start = startOf(undone);
+  return {
+    bundles: undone.map(({ id, status, lost, first, last }) => ({ id, status, lost, first, last })),
+    older: start === null ? [] : await olderSince(db, bundleId, start),
+  };
 }
 
 /**

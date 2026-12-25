@@ -150,7 +150,12 @@ async function liveTitle(
 function refusals(): unknown[] {
   return captureLogs()
     .lines.filter((line) => line.parsed.event === 'bundle.revert_refused')
-    .map(({ parsed }) => [parsed.level, parsed.bundleId, parsed.reason, parsed.missing]);
+    .map(({ parsed }) => [
+      parsed.level,
+      parsed.bundleId,
+      parsed.reason,
+      parsed.missing ?? parsed.older,
+    ]);
 }
 
 beforeEach(async () => {
@@ -385,6 +390,75 @@ describe('J-bundle.revert', () => {
     expect(await statusOf(bad)).toBe('reverted');
   });
 
+  it('refuses when an older bundle was loaded again over the one to be reverted', async () => {
+    const older = await loadThroughJob(input(0, titled('Fixture Older')), NOW);
+    const target = await loadThroughJob(input(1, titled('Fixture Target')), NOW);
+    await setStatus(target, 'held');
+    await loadAgain(older, LATER);
+    await loadAgain(target, LATER);
+    expect(await liveTitle()).toBe('Fixture Target');
+    const before = await snapshotCivic(getTestDb());
+
+    expect((await revert(target)).outcome).toBe('permanent');
+    expect(refusals()).toEqual([['warn', target, 'older_bundle_loaded_since', [older]]]);
+    expect(await snapshotCivic(getTestDb())).toEqual(before);
+    expect(await statusOf(target)).toBe('loaded');
+    expect(await revertScoringJobs()).toEqual([]);
+    // The older one takes the newer one with it.
+    expect((await revert(older)).outcome).toBe('completed');
+    expect(await statusOf(older)).toBe('reverted');
+    expect(await statusOf(target)).toBe('reverted');
+    expect(await count('offices', sql`where retired_at is null`)).toBe(0);
+  });
+
+  it('refuses when the older bundle wrote only over a later one that is undone with it', async () => {
+    const older = await loadThroughJob(input(0, titled('Fixture Older')), NOW);
+    // The target changes nothing.
+    const target = await loadThroughJob(input(1, titled('Fixture Older')), NOW);
+    const later = await loadThroughJob(input(2, titled('Fixture Later')), NOW);
+    await setStatus(target, 'held');
+    await setStatus(later, 'held');
+    await loadAgain(older, LATER);
+    await loadAgain(target, LATER);
+
+    expect((await revert(target)).outcome).toBe('permanent');
+    expect(refusals()).toEqual([['warn', target, 'older_bundle_loaded_since', [older]]]);
+    expect(await liveTitle()).toBe('Fixture Older');
+  });
+
+  it('leaves alone a later rejected bundle without its records that last loaded before', async () => {
+    await loadThroughJob(input(0, titled('Fixture Base')), NOW);
+    const target = await insertDataBundle(getTestDb(), {
+      version: version(1),
+      status: 'rejected',
+      loadedAt: null,
+    });
+    await writeFixtureBundle(input(1, titled('Fixture Target')));
+    const before = await loadThroughJob(input(2, titled('Fixture Before')), NOW);
+    await loadAgain(before, NOW);
+    await setStatus(before, 'rejected');
+    // Its load was an hour ago by the clock that dates the records, which are gone.
+    await getTestDb().execute(
+      sql`update data_bundles set loaded_at = now() - interval '1 hour', changes_purged_at = now()
+          where id = ${before}::uuid`,
+    );
+    await getTestDb().execute(sql`delete from bundle_changes where bundle_id = ${before}::uuid`);
+    await loadAgain(target.id, LATER);
+
+    expect((await revert(target.id)).outcome).toBe('completed');
+    expect(await liveTitle()).toBe('Fixture Before');
+    expect(await statusOf(before)).toBe('rejected');
+
+    // Loaded again since the target wrote, it may have written over it.
+    await loadAgain(target.id, LATER);
+    await getTestDb().execute(
+      sql`update data_bundles set loaded_at = now() where id = ${before}::uuid`,
+    );
+    expect((await revert(target.id)).outcome).toBe('permanent');
+    expect(refusals()).toEqual([['warn', target.id, 'undo_records_deleted', [before]]]);
+    expect(await liveTitle()).toBe('Fixture Target');
+  });
+
   it('undoes the writes of two bundles in the order they were made when they took turns', async () => {
     await loadThroughJob(input(0, titled('Fixture Base')), NOW);
     // The target changes another title at first; loaded again, it puts the first one back over the
@@ -435,10 +509,12 @@ describe('J-bundle.revert', () => {
       const target = await loadThroughJob(input(0, titled('Fixture Target')), NOW);
       const later = await loadThroughJob(input(1, titled('Fixture Later')), NOW);
       await setStatus(later, status);
-      const newest = await loadThroughJob(input(2, titled('Fixture Newest')), LATER);
+      // Loaded now, by the clock that dates the records, and before the newest.
       await getTestDb().execute(
-        sql`update data_bundles set changes_purged_at = now() where id = ${later}::uuid`,
+        sql`update data_bundles set loaded_at = now(), changes_purged_at = now()
+            where id = ${later}::uuid`,
       );
+      const newest = await loadThroughJob(input(2, titled('Fixture Newest')), LATER);
       const before = await snapshotCivic(getTestDb());
 
       const result = await revert(target);

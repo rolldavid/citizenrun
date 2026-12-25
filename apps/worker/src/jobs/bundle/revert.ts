@@ -34,14 +34,15 @@ async function isRevertable(ctx: JobContext, row: BundleRow): Promise<boolean> {
 
 /**
  * Reverts this bundle after every bundle of its kind created after it whose rows are in place,
- * loaded, held or rejected, or refuses when undo records of any of them were deleted; returns the
- * count and the candidacy inserts the keep rule left live.
+ * loaded, held or rejected; returns the count and the candidacy inserts the keep rule left live.
+ * Refuses when undo records of any of them were deleted, and when an older bundle was loaded again
+ * since the first write to be undone: reverting that older one undoes them all in order.
  */
 async function revertFrom(
   ctx: JobContext,
   row: BundleRow,
 ): Promise<{ count: number; keptCandidacies: number }> {
-  const undone = await bundlesToUndo(ctx.db, row.id);
+  const { bundles: undone, older } = await bundlesToUndo(ctx.db, row.id);
   const missing = undone.filter((bundle) => bundle.lost).map((bundle) => bundle.id);
   if (missing.length > 0) {
     // Refused before the first one is reverted, so nothing is half undone.
@@ -51,6 +52,14 @@ async function revertFrom(
       missing,
     });
     throw new PermanentJobError('undo records deleted');
+  }
+  if (older.length > 0) {
+    ctx.log.warn('bundle.revert_refused', {
+      bundleId: row.id,
+      reason: 'older_bundle_loaded_since',
+      older,
+    });
+    throw new PermanentJobError('older bundle loaded since');
   }
   // Each group is its own transaction inside the core; a retry skips the ones already reverted.
   let keptCandidacies = 0;
