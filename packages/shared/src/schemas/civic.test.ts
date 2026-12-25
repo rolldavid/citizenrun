@@ -1143,6 +1143,15 @@ describe('PersonPosition', () => {
     expect(Object.keys(CandidacyViewSchema.shape)).not.toContain('positions');
   });
 
+  it("a track record has its money half, and an office page the race's outside spending", () => {
+    expect(TrackRecordSchema.safeParse(without(NOT_KNOWN_TRACK_RECORD, 'funding')).success).toBe(
+      false,
+    );
+    expect(
+      OfficeDetailSchema.safeParse(without(officeDetailWithTermEnd, 'raceOutside')).success,
+    ).toBe(false);
+  });
+
   it('a track record is on every listed person and the person page, and known only with a body', () => {
     const [holder] = officeDetailWithTermEnd.officeholders;
     expect(
@@ -1162,7 +1171,7 @@ describe('PersonPosition', () => {
       votesCast: null,
     };
     const parse = (status: string, bodies: unknown[]) =>
-      TrackRecordSchema.safeParse({ votes: { status, bodies } }).success;
+      TrackRecordSchema.safeParse({ ...NOT_KNOWN_TRACK_RECORD, votes: { status, bodies } }).success;
     expect(parse('known', [body])).toBe(true);
     expect(parse('known', [])).toBe(false);
     expect(parse('not_known', [])).toBe(true);

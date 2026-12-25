@@ -11,6 +11,7 @@ import {
   insertCandidacy,
   insertDataBundle,
   insertElection,
+  insertFinanceFilerLink,
   insertJurisdiction,
   insertMeasure,
   insertMeasureVersion,
@@ -21,6 +22,7 @@ import {
   insertPerson,
   insertRecordBody,
   insertRecordHold,
+  insertRecordOverride,
   insertRollCall,
   insertUser,
 } from '@citizenrun/db/testing';
@@ -253,6 +255,52 @@ describe('hydration of registrations, votes and money', () => {
     );
     const [view] = await items(me.auth);
     expect(view).toMatchObject({ type: 'new_money', totalReceiptsCents: null, asOf: null });
+  });
+
+  it("a withdrawn finance link nulls its own period's money values, and no other", async () => {
+    const me = await viewer();
+    await setFlag('funding_on', true);
+    await insertMoneyScope(db());
+    const bundle = await insertDataBundle(db(), { kind: 'money' });
+    const totals = new Map<string, number | null>();
+    // One link of the period the row names, and one of an earlier period.
+    for (const linkCycle of [2026, 2024]) {
+      // Rows of one office are one entry, so each person has an office of their own.
+      const office = await houseOffice();
+      const holder = await insertPerson(db(), { name: 'Fixture Moneyholder' });
+      const person = { id: holder.id, sourceKey: holder.sourceKey };
+      await insertMoneyPersonCycle(db(), {
+        person,
+        cycle: 2026,
+        coverage: 'covered',
+        totalReceiptsCents: 4_321_000,
+      });
+      const link = await insertFinanceFilerLink(db(), {
+        person,
+        cycle: linkCycle,
+        fecCandidateId: 'H6ZZ00001',
+      });
+      await insertRecordOverride(db(), {
+        targetType: 'finance_link',
+        targetKey: link.sourceKey,
+        value: { target_type: 'finance_link', action: 'withdraw' },
+      });
+      await write(
+        me.id,
+        newMoneyRow({
+          officeId: office.id,
+          personId: holder.id,
+          bundleId: bundle.id,
+          scope: 'federal',
+          cycle: 2026,
+        }),
+      );
+      totals.set(holder.id, linkCycle === 2026 ? null : 4_321_000);
+    }
+    const found = (await items(me.auth)).flatMap((view) =>
+      view.type === 'new_money' ? [[view.person.id, view.totalReceiptsCents] as const] : [],
+    );
+    expect(new Map(found)).toEqual(totals);
   });
 
   it('a row whose person or office is gone is left out', async () => {

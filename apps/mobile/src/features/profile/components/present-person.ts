@@ -1,10 +1,16 @@
-import { SOURCE_URL_MAX, formatDate, parseSafeUrl, termHasRun } from '@citizenrun/shared';
+import {
+  SOURCE_URL_MAX,
+  formatDate,
+  parseSafeUrl,
+  termHasRun,
+  sentOrNull,
+} from '@citizenrun/shared';
 import type { CandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { currentRace } from '@/features/profile/view-models/person.build';
-import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
+import { DEPTH_TEST_IDS, proofOf } from '@/lib/view-models/depth';
 import type { PersonDepth, Proof } from '@/lib/view-models/depth.types';
 import type { SupportLink } from '@/lib/view-models/win.types';
 import type { CandidateHeaderProps } from '@/ui/components/candidate-header';
@@ -25,6 +31,7 @@ import { sourceLine } from '@/ui/present/present-sources';
 
 import { candidacyTagFor, timelineStatusLabel } from './candidacy-status';
 import type { CandidacyTag } from './candidacy-status';
+import type { PersonPhotoProps } from './person-photo';
 import { PERSON_TEST_IDS } from './person-test-ids';
 
 export { candidacyTagFor } from './candidacy-status';
@@ -104,6 +111,32 @@ function photoCreditText(person: PersonDetail, t: TFunction): string {
   return t('profile:photo.credit', { credit: person.photoCredit, license: person.photoLicense });
 }
 
+/**
+ * The whole photo under the header, for a licence that keeps it there (D-1111): with its credit,
+ * the licence by the name people read, and where it came from. Null for every other person.
+ */
+export function presentWholePhoto(person: PersonDetail, t: TFunction): PersonPhotoProps | null {
+  const profilePhoto = sentOrNull(person.profilePhoto);
+  if (profilePhoto === null) {
+    return null;
+  }
+  const { media, credit, licenseName, licenseUrl, sourceUrl } = profilePhoto;
+  const source = parseSafeUrl(sourceUrl, SOURCE_URL_MAX);
+  return {
+    image: media,
+    alt: t('profile:publicPage.photoAlt', { name: person.name }),
+    credit: {
+      text: t('profile:photo.creditNoLicense', { credit }),
+      license: { name: licenseName, url: licenseUrl },
+      source:
+        source === null
+          ? null
+          : { name: t('profile:photo.source', { domain: source.domain }), url: source.url },
+    },
+    testID: PERSON_TEST_IDS.photo,
+  };
+}
+
 /** The header's one link: the campaign's website where there is one, else the owner's own link. */
 function headerLink(data: PersonReadyData): { href: string; domain: string } | null {
   const { person, claimedProfile } = data;
@@ -179,7 +212,7 @@ function tagOf(data: PersonReadyData, t: TFunction, now: Date): CandidacyTag | n
   if (race !== null) {
     return candidacyTagFor(race.status, t);
   }
-  if (data.seats.some((each) => each.seat.current && each.seat.termEndedOn === null)) {
+  if (data.seats.some((each) => each.seat.current && sentOrNull(each.seat.termEndedOn) === null)) {
     return { label: t('profile:person.inOffice'), variant: 'solid' };
   }
   if (data.seats.some((each) => each.seat.current)) {
@@ -332,9 +365,9 @@ function dateNote(proof: Proof | null, t: TFunction, ctx: PresentCtx): string | 
  * and its term. A seat held now says the year it began and the day its term ends, as far as each
  * is known, with a note under a date that was worked out (D-942); a term end that is past by the
  * office's own calendar says the day the term ran to (D-1111). A seat that ended says the year it
- * ended; one whose term ended with no successor on file says so, and after the days its holder is
- * still shown, that the holder is not known. The row opens the office. `facts` are the seat's depth
- * facts, null where none came.
+ * ended, or the day where its government ended (D-1111); one whose term ended with no successor on
+ * file says so, and after the days its holder is still shown, that the holder is not known. The row
+ * opens the office. `facts` are the seat's depth facts, null where none came.
  */
 export function presentSeat(
   item: PersonReadyData['seats'][number],
@@ -346,12 +379,15 @@ export function presentSeat(
   const office = seat.office.title;
   const since = seat.since === null ? null : yearOf(seat.since);
   const end = seat.termEnd === null ? null : formatDate(seat.termEnd, ctx.locale, 'medium');
-  const over = seat.termEnd !== null && termHasRun(seat.termEnd, seat.timezone, ctx.now);
+  const over =
+    seat.termEnd !== null && termHasRun(seat.termEnd, sentOrNull(seat.timezone), ctx.now);
+  const endedOn = sentOrNull(seat.termEndedOn);
+  const closedOn = sentOrNull(seat.governmentEndedOn);
   let subtitle: string;
   let line: string | null = null;
-  if (seat.termEndedOn !== null) {
+  if (endedOn !== null) {
     // Within the days a holder is still shown the mark stands; after them nobody is named (D-1111).
-    const day = formatDate(seat.termEndedOn, ctx.locale, 'medium');
+    const day = formatDate(endedOn, ctx.locale, 'medium');
     subtitle = seat.current ? t('common:termEnded') : t('profile:seat.endedNotKnown', { end: day });
     line = seat.current ? t('profile:seat.ended', { office }) : null;
   } else if (seat.current && since !== null && end !== null) {
@@ -369,6 +405,10 @@ export function presentSeat(
     line = over
       ? t('profile:seat.termRan', { office, end })
       : t('profile:seat.termEnds', { office, end });
+  } else if (closedOn !== null) {
+    subtitle = t('profile:seat.governmentEnded', {
+      end: formatDate(closedOn, ctx.locale, 'medium'),
+    });
   } else if (!seat.current && seat.until !== null) {
     subtitle = t('profile:person.until', { year: yearOf(seat.until) });
   } else {
@@ -379,8 +419,8 @@ export function presentSeat(
   const note =
     line === null
       ? null
-      : seat.termEndedOn !== null
-        ? t('profile:seat.ran', { end: formatDate(seat.termEndedOn, ctx.locale, 'medium') })
+      : endedOn !== null
+        ? t('profile:seat.ran', { end: formatDate(endedOn, ctx.locale, 'medium') })
         : (dateNote(end === null ? null : (facts?.termEndsOn.proof ?? null), t, ctx) ??
           dateNote(since === null ? null : (facts?.since.proof ?? null), t, ctx));
   return {
@@ -404,8 +444,8 @@ export type SeatSource = Pick<SourceLinkProps, 'confidence' | 'text' | 'testID'>
 };
 
 /**
- * The source of the day a term ended with no successor on file (D-1114); null for every other
- * seat, and for a day with no stored source.
+ * The source of the day a term ended with no successor on file (D-1114), or of the day the seat's
+ * government ended (D-1111); null for every other seat, and for a day with no stored source.
  */
 export function presentSeatSource(
   item: PersonReadyData['seats'][number],
@@ -414,7 +454,12 @@ export function presentSeatSource(
   ctx: PresentCtx,
   bind: FieldProofBind,
 ): SeatSource | null {
-  const { value = null, proof = null } = facts?.termEndedOn ?? {};
+  const { fieldMeta } = item.seat;
+  const governmentEndedOn = sentOrNull(item.seat.governmentEndedOn);
+  const { value = null, proof = null } =
+    governmentEndedOn === null
+      ? (facts?.termEndedOn ?? {})
+      : { value: governmentEndedOn, proof: proofOf(fieldMeta.governmentEndedOn) };
   const meta = proof?.meta ?? null;
   if (value === null || proof === null || meta === null) {
     return null;
@@ -424,7 +469,14 @@ export function presentSeatSource(
     confidence: meta.confidence,
     text: sourceLine(meta, t, ctx),
     testID: `${PERSON_TEST_IDS.seatSource}-${item.seat.office.slug}`,
-    proof: presentFieldProof(t('profile:facts.termRan'), day, proof, t, ctx, bind),
+    proof: presentFieldProof(
+      governmentEndedOn === null ? t('profile:facts.termRan') : t('profile:facts.governmentEnded'),
+      day,
+      proof,
+      t,
+      ctx,
+      bind,
+    ),
   };
 }
 
@@ -451,7 +503,7 @@ export function presentPersonOfficeRow(
   if (seat !== undefined) {
     const presented = presentSeat(seat, data.depth.seats[held] ?? null, t, ctx);
     subtitle = presented.row.subtitle;
-    note = seat.seat.termEndedOn === null ? null : presented.note;
+    note = sentOrNull(seat.seat.termEndedOn) === null ? null : presented.note;
   } else {
     subtitle =
       newest === undefined

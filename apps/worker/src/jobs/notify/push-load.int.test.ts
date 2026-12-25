@@ -3,20 +3,26 @@ import {
   createPool,
   followRow,
   likeRow,
+  newMoneyRow,
   replyRow,
   reportOutcomeRow,
   tagRow,
   users,
 } from '@citizenrun/db';
-import type { NotificationRowInput } from '@citizenrun/db';
+import type { FlagReader, NotificationRowInput } from '@citizenrun/db';
 import {
   captureLogs,
   getTestDatabaseUrl,
   getTestDb,
+  insertDataBundle,
   insertDeclaration,
+  insertFinanceFilerLink,
   insertJurisdiction,
+  insertMoneyPersonCycle,
+  insertMoneyScope,
   insertOffice,
   insertPerson,
+  insertRecordOverride,
   insertUser,
 } from '@citizenrun/db/testing';
 import { createLogger, newId } from '@citizenrun/shared';
@@ -489,5 +495,42 @@ describe('loadPushRows, the social and account notice types', () => {
         person: { slug: person.slug, name: 'Fixture Candidate' },
       },
     ]);
+  });
+
+  it('a money row is pushed until the finance link of its period is withdrawn', async () => {
+    const db = getTestDb();
+    const recipient = await insertUser(db);
+    const holder = await insertPerson(db, { name: 'Fixture Holder' });
+    const person = { id: holder.id, sourceKey: holder.sourceKey };
+    await insertMoneyScope(db);
+    await insertMoneyPersonCycle(db, {
+      person,
+      cycle: 2026,
+      coverage: 'covered',
+      totalReceiptsCents: 1_000_000,
+    });
+    const link = await insertFinanceFilerLink(db, {
+      person,
+      cycle: 2026,
+      fecCandidateId: 'H6ZZ00001',
+    });
+    const row = newMoneyRow({
+      officeId: (await office()).id,
+      personId: holder.id,
+      bundleId: (await insertDataBundle(db, { kind: 'money' })).id,
+      scope: 'federal',
+      cycle: 2026,
+    });
+    const stored = [{ id: newId(), ...row }] as StoredNotification[];
+    const flags = { isOn: () => Promise.resolve(true) } as unknown as FlagReader;
+    const read = async () =>
+      (await loadPushRows(db, recipient.id, stored, log, NOW, flags)).map((each) => each.type);
+    expect(await read()).toEqual(['new_money']);
+    await insertRecordOverride(db, {
+      targetType: 'finance_link',
+      targetKey: link.sourceKey,
+      value: { target_type: 'finance_link', action: 'withdraw' },
+    });
+    expect(await read()).toEqual([]);
   });
 });

@@ -1,3 +1,4 @@
+import { electionStandsAloneSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -6,9 +7,9 @@ import type { HomeDistricts } from './home-districts.ts';
 
 // L-explore-mix's candidate stream for E-EXP-03: per person, the newest candidacy that is still
 // running (not withdrawn, disqualified, won or lost) for an election on or after today in
-// Pago Pago, of a non-retired office in the phase's scope and the issue set, by a person who is
-// not roster-only, retired or merged, with no open `candidacy` report (D-356). Newest first, ties
-// by id ascending. Writes nothing and logs nothing.
+// Pago Pago that its government will still hold (D-1111), of a non-retired office in the phase's
+// scope and the issue set, by a person who is not roster-only, retired or merged, with no open
+// `candidacy` report (D-356). Newest first, ties by id ascending. Writes nothing and logs nothing.
 
 /** The keyset place of the candidate stream: the last candidacy's created_at, in full precision, and its id. */
 export type CandidateStreamCursor = { k: string; id: string };
@@ -104,7 +105,7 @@ export async function candidateStreamPage(
     sql`select c.id, c.office_id,
                to_char(c.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as k
         from (
-          select c.id, c.person_id, c.created_at, e.office_id
+          select c.id, c.person_id, c.created_at, e.office_id, e.election_date
           from candidacies c
           join elections e on e.id = c.election_id
           where ${isRunning(c, e, todayPagoPago)} ${after}
@@ -113,7 +114,7 @@ export async function candidateStreamPage(
         join offices o on o.id = c.office_id
         join people p on p.id = c.person_id
         where p.retired_at is null and p.merged_into is null and not p.roster_only
-          and ${isShown(c, o, home, phase)}
+          and ${isShown(c, o, home, phase)} and ${electionStandsAloneSql('c')}
           and not exists (
             select 1 from candidacies n
             join elections ne on ne.id = n.election_id
@@ -121,7 +122,7 @@ export async function candidateStreamPage(
             where n.person_id = c.person_id
               and (n.created_at > c.created_at or (n.created_at = c.created_at and n.id < c.id))
               and ${isRunning(n, ne, todayPagoPago)}
-              and ${isShown(n, no, home, phase)})
+              and ${isShown(n, no, home, phase)} and ${electionStandsAloneSql('ne')})
         order by c.created_at desc, c.id
         limit ${take}`,
     'objects',

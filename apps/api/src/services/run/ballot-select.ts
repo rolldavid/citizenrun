@@ -1,3 +1,4 @@
+import { electionStandsSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import {
   ApiError,
@@ -118,6 +119,7 @@ export async function loadBallotContexts(
         join jurisdictions j on j.id = o.jurisdiction_id
         left join elections e on e.office_id = o.id and e.retired_at is null
                               and e.election_date >= ${earliestToday}::date
+                              and ${electionStandsSql('e', 'j')}
         where o.id = any(${sql.param(ids)}::uuid[])`,
     'objects',
   );

@@ -27,11 +27,27 @@ export const SPENDING_CHANNELS = [
   'ec',
 ] as const satisfies readonly MoneyChannel[];
 
-const SPENDING: ReadonlySet<MoneyChannel> = new Set(SPENDING_CHANNELS);
+/**
+ * The channels of the `others` group (D-1117): the federal spending channels and a state's
+ * independent spending. A state row has a state filer as its recipient and no filer or comparison
+ * row, so the two lists are never exchanged.
+ */
+export const OUTSIDE_CHANNELS = [
+  ...SPENDING_CHANNELS,
+  'state_ie',
+] as const satisfies readonly MoneyChannel[];
 
-/** True for the channels of spending by others. */
+const SPENDING: ReadonlySet<MoneyChannel> = new Set(SPENDING_CHANNELS);
+const OUTSIDE: ReadonlySet<MoneyChannel> = new Set(OUTSIDE_CHANNELS);
+
+/** True for the federal channels of spending by others. */
 export function isSpendingChannel(c: MoneyChannel): boolean {
   return SPENDING.has(c);
+}
+
+/** True for every channel of the `others` group, federal or a state's. */
+export function isOutsideChannel(c: MoneyChannel): boolean {
+  return OUTSIDE.has(c);
 }
 
 /** Position of a channel in the published order. */
@@ -46,11 +62,8 @@ export function channelIndex(c: MoneyChannel): number {
 
 /** The group a row is shown under. */
 export function groupOf(channel: MoneyChannel, recipientKind: RecipientKind): MoneyGroupName {
-  if (SPENDING.has(channel)) {
+  if (OUTSIDE.has(channel)) {
     return 'others';
-  }
-  if (channel === 'state_ie') {
-    return 'state';
   }
   if (channel === 'direct' || channel === 'earmarked_through') {
     if (recipientKind === 'campaign') {
@@ -141,7 +154,7 @@ export function showAllQuery(group: MoneyGroupName): {
     case 'earmarked':
       return { channels: ['earmarked_through'], recipientKind: 'campaign' };
     case 'others':
-      return { channels: [...SPENDING_CHANNELS], recipientKind: 'campaign' };
+      return { channels: [...OUTSIDE_CHANNELS], recipientKind: 'campaign' };
     case 'leadership':
       return { channels: ['direct', 'earmarked_through'], recipientKind: 'leadership_pac' };
     case 'jfc':
@@ -149,7 +162,7 @@ export function showAllQuery(group: MoneyGroupName): {
     case 'bundled':
       return { channels: ['bundled_3l'], recipientKind: 'campaign' };
     case 'state':
-      return { channels: ['state_direct', 'state_ie'], recipientKind: 'campaign' };
+      return { channels: ['state_direct'], recipientKind: 'campaign' };
     default:
       return assertNever(group);
   }

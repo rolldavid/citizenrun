@@ -7,6 +7,7 @@ import {
 } from '../schemas/funding.ts';
 import {
   MONEY_CHANNELS,
+  OUTSIDE_CHANNELS,
   SPENDING_CHANNELS,
   channelIndex,
   groupOf,
@@ -60,7 +61,7 @@ describe('L-money-channels', () => {
     ['ec', 'campaign', 'others'],
     ['bundled_3l', 'campaign', 'bundled'],
     ['state_direct', 'campaign', 'state'],
-    ['state_ie', 'campaign', 'state'],
+    ['state_ie', 'campaign', 'others'],
   ])('each channel and recipient kind lands in its group: %s to %s is %s', (c, k, g) => {
     expect(groupOf(c, k)).toBe(g);
   });
@@ -118,7 +119,14 @@ describe('L-money-channels', () => {
       recipientKind: 'campaign',
     });
     expect(showAllQuery('others')).toEqual({
-      channels: ['ie_support', 'ie_oppose', 'comm_cost_support', 'comm_cost_oppose', 'ec'],
+      channels: [
+        'ie_support',
+        'ie_oppose',
+        'comm_cost_support',
+        'comm_cost_oppose',
+        'ec',
+        'state_ie',
+      ],
       recipientKind: 'campaign',
     });
     expect(showAllQuery('leadership')).toEqual({
@@ -134,7 +142,7 @@ describe('L-money-channels', () => {
       recipientKind: 'campaign',
     });
     expect(showAllQuery('state')).toEqual({
-      channels: ['state_direct', 'state_ie'],
+      channels: ['state_direct'],
       recipientKind: 'campaign',
     });
   });
@@ -159,10 +167,10 @@ describe('L-money-channels', () => {
     expect(() => groupOf('bundled_3l', 'jfc')).toThrow(RangeError);
   });
 
-  it('state rows are in the state group, spending included', () => {
+  it('a state contribution is in the state group and state spending is with spending by others', () => {
     expect(groupOf('state_direct', 'campaign')).toBe('state');
     for (const kind of ['campaign', 'leadership_pac', 'jfc'] as const) {
-      expect(groupOf('state_ie', kind)).toBe('state');
+      expect(groupOf('state_ie', kind)).toBe('others');
     }
     expect(() => groupOf('state_direct', 'leadership_pac')).toThrow(RangeError);
   });
@@ -170,7 +178,7 @@ describe('L-money-channels', () => {
   it('a state spending row reads as a campaign row', () => {
     expect(rowRecipientKind('state_ie', null)).toBe('campaign');
     expect(listRecipientKind('state_ie', null)).toBe('campaign');
-    expect(groupOf('state_ie', rowRecipientKind('state_ie', null))).toBe('state');
+    expect(groupOf('state_ie', rowRecipientKind('state_ie', null))).toBe('others');
     expect(rowRecipientKind('state_direct', 'campaign')).toBe('campaign');
     expect(listRecipientKind('state_direct', 'campaign')).toBe('campaign');
     // A state contribution row stores its kind.
@@ -181,13 +189,49 @@ describe('L-money-channels', () => {
     const rows: Array<[MoneyChannel, RecipientKind | null, MoneyGroupName]> = [
       ['bundled_3l', 'campaign', 'bundled'],
       ['state_direct', 'campaign', 'state'],
-      ['state_ie', null, 'state'],
+      ['state_ie', null, 'others'],
     ];
     for (const [c, stored, group] of rows) {
       const q = showAllQuery(group);
       expect(q.channels).toContain(c);
       expect(listRecipientKind(c, stored)).toBe(q.recipientKind);
       expect(groupOf(c, rowRecipientKind(c, stored))).toBe(group);
+    }
+  });
+
+  it('every channel is in exactly one show-all query of its recipient kind, so no row is lost or sent twice', () => {
+    const groups: MoneyGroupName[] = [
+      'campaign',
+      'earmarked',
+      'others',
+      'leadership',
+      'jfc',
+      'bundled',
+      'state',
+    ];
+    const rows: Array<[MoneyChannel, RecipientKind | null]> = [
+      ['direct', 'campaign'],
+      ['direct', 'leadership_pac'],
+      ['earmarked_through', 'campaign'],
+      ['earmarked_through', 'leadership_pac'],
+      ['earmarked_through', 'jfc'],
+      ['via_jfc', 'campaign'],
+      ['jfc_transfer', 'campaign'],
+      ['bundled_3l', 'campaign'],
+      ['state_direct', 'campaign'],
+      ...OUTSIDE_CHANNELS.map((c): [MoneyChannel, null] => [c, null]),
+    ];
+    expect(new Set(rows.map(([c]) => c))).toEqual(new Set(MONEY_CHANNELS));
+    for (const [channel, stored] of rows) {
+      const holding = groups.filter((group) => {
+        const q = showAllQuery(group);
+        return (
+          q.channels.includes(channel) && listRecipientKind(channel, stored) === q.recipientKind
+        );
+      });
+      expect(holding, `${channel} ${String(stored)}`).toEqual([
+        groupOf(channel, rowRecipientKind(channel, stored)),
+      ]);
     }
   });
 

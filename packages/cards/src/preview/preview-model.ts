@@ -109,8 +109,16 @@ export function previewDealSentences(
   };
 }
 
-/** The deal: the sentences that are known, one space apart; '' when none is. */
+/**
+ * The deal: the sentences that are known, one space apart; '' when none is. For an office whose
+ * government ended, that it ended (D-1111).
+ */
 function dealText(data: RunAgainstData, t: TFunction, ctx: CardContext): string {
+  if (data.office.endedOn !== null) {
+    return t('cards:preview.governmentEnded', {
+      date: formatDate(data.office.endedOn, ctx.locale, 'medium'),
+    });
+  }
   const { pay, votes, closes } = previewDealSentences(data, t, ctx);
   return [pay, votes, closes].filter((sentence) => sentence !== null).join(' ');
 }
@@ -184,7 +192,7 @@ function partsOf(
         title: canvas.top.title,
         second: { text: canvas.top.place, face: 'regular' },
         third: dealText(input.data, t, ctx),
-        caution: true,
+        caution: input.data.office.endedOn === null,
         alt: altText(input.data, t, ctx),
       };
     }
@@ -204,7 +212,7 @@ function partsOf(
           ...(ended ? [t('cards:preview.notConfirmed'), `${line}.`] : []),
           ...(input.officeCard === null ? [] : [dealText(input.officeCard, t, ctx)]),
         ].join(' '),
-        caution: canvas !== null,
+        caution: canvas !== null && input.officeCard?.office.endedOn === null,
         // The name and the office as written, never folded (D-271).
         alt: t('cards:alt.previewPerson', {
           name: input.name,

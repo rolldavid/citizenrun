@@ -583,4 +583,36 @@ describe('the depth cases', () => {
     expect(runAgainstFitProblems(president)).toEqual([]);
     expect(sentencesOf(runAgainstPresident)).toContain('Votes to win not known yet.');
   });
+
+  it('an answer without the last day of the government draws the card of an office that stands', () => {
+    const standing = dataOf(officeWith({}));
+    const older = structuredClone(standing);
+    Reflect.deleteProperty(older.office, 'endedOn');
+    expect(modelOf(older)).toEqual(modelOf(standing));
+    expect(altTextSentences(older, t, FIXTURE_CTX)).toEqual(
+      altTextSentences(standing, t, FIXTURE_CTX),
+    );
+  });
+
+  it('an office whose government has ended invites nobody to run', () => {
+    // Everything that would sell it is still on the row: a margin, a pay, votes and a deadline.
+    const ended = dataOf(officeWith({ endedOn: '2026-06-30', openSeat: 'vacant' }));
+    const model = modelOf(ended);
+    expect(model.top.electionLine).toBe('Ended Jun 30, 2026');
+    expect(model.top.sticker).toBeNull();
+    expect(model.big).toEqual({
+      kind: 'unknown',
+      phrase: 'Ended',
+      caption: 'this government no longer exists',
+    });
+    expect(model.facts.map((fact) => fact.kind)).toEqual(['phrase', 'phrase']);
+    expect(model.facts.map((fact) => fact.label)).toEqual(['Filing', 'Next election']);
+    expect(model.sources).toEqual([]);
+    expect(model.winLine).toBeNull();
+    expect(runAgainstFitProblems(model)).toEqual([]);
+    expect(altTextSentences(ended, t, FIXTURE_CTX)).toEqual([
+      'County Treasurer, Fixture Wren County, ZZ.',
+      'This government ended on June 30, 2026. No one can run for this office.',
+    ]);
+  });
 });

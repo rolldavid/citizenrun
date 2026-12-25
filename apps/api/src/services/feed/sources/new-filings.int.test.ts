@@ -69,6 +69,23 @@ function keysOf(cards: readonly FeedCandidate[]): string[] {
 }
 
 describe('newFilingCards', () => {
+  it('no card for an election after the last day of its government', async () => {
+    const now = new Date();
+    const { viewerId, districtId } = await viewerWithDistrict();
+    const made = async (endedOn: string) => {
+      const place = await insertJurisdiction(db, { state: 'ZZ', endedOn });
+      const office = await insertOffice(db, { jurisdictionId: place.id, districtId });
+      const election = await insertElection(db, {
+        officeId: office.id,
+        electionDate: '2099-11-03',
+      });
+      return insertCandidacy(db, { electionId: election.id, createdAt: daysAgo(now, 1) });
+    };
+    const held = await made('2099-11-03');
+    await made('2099-11-02');
+    expect(keysOf(await cardsFor(viewerId, now))).toEqual([candidacyItemKey(held.id)]);
+  });
+
   it('last 7 days of candidacies in districts and followed or declared offices', async () => {
     const now = new Date();
     const { viewerId, districtId } = await viewerWithDistrict();

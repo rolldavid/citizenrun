@@ -250,12 +250,20 @@ export const fixtureRunOffice = {
   electorContests: [],
   officeholders: [],
   holdersNotKnown: 0,
+  raceOutside: {
+    status: 'not_known',
+    candidates: [],
+    support: null,
+    oppose: null,
+    counted: null,
+  },
   boardControl: null,
   candidates: [],
   candidatesCount: 0,
   declaredRunners: [],
   declaredRunnersCount: 0,
   financeReports: [],
+  ended: null,
   winPath: fixtureWinPathNotKnown,
   changedAt: FIXTURE_RUN_CHECKED_AT,
 } satisfies OfficeDetail;
@@ -338,6 +346,7 @@ export const fixtureRunDetail = {
     phase: 'open',
     eligibility: { checks: ELIGIBILITY_CHECKS, hatchActNotice: false },
     steps: [...fixtureRunSteps],
+    governmentEndsOn: { value: null, meta: null },
     whereToFile: {
       value: WHERE_TO_FILE,
       meta: fixtureRunProof('File with the county board of elections.'),

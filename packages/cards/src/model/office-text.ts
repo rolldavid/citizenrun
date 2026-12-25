@@ -1,4 +1,4 @@
-import { assertNever, formatDate, isIssueId, partyLabel } from '@citizenrun/shared';
+import { assertNever, formatDate, isIssueId, partyLabel, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSummary, PartyLabel, TFunction } from '@citizenrun/shared';
 import { hasOfficeType } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
@@ -85,9 +85,14 @@ export function placeAltText(office: OfficeSummary, t: TFunction): string {
 /**
  * The election line: the next election by its kind with its date. With no election it says why
  * only where the office does: none is scheduled, or filing has closed. Every other office with no
- * election gets '', and the canvas draws no line: a reason with no source is never stated.
+ * election gets '', and the canvas draws no line: a reason with no source is never stated. An
+ * office whose government ended has the day it ended in this line's place (D-1111).
  */
 export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
+  const endedOn = sentOrNull(office.endedOn);
+  if (endedOn !== null) {
+    return t('cards:election.ended', { date: formatDate(endedOn, ctx.locale, 'medium') });
+  }
   const election = office.nextElection;
   if (election === null) {
     switch (office.filingStatus) {
@@ -206,7 +211,7 @@ export function holderLine(
     return null;
   }
   const { office } = data;
-  if (office.featuredHolderTermEndedOn !== null) {
+  if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
     return { text: t('cards:holder.notConfirmed'), party: null };
   }
   const year = office.featuredHolderSince === null ? null : office.featuredHolderSince.slice(0, 4);
@@ -257,7 +262,7 @@ export function holderModel(
   if (featuredPerson === null) {
     return null;
   }
-  if (office.featuredHolderTermEndedOn !== null) {
+  if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
     return {
       line1: t('cards:holder.ended'),
       line2: t('cards:holder.notConfirmed'),

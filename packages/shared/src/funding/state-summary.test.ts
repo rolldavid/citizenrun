@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { line } from '../record/templates.ts';
-import { stateSummaryLine, type StateSummaryInput } from './state-summary.ts';
+import { stateSummaryLine, stateTotalLine, type StateSummaryInput } from './state-summary.ts';
 
 const BASE: StateSummaryInput = {
   personName: 'Fixture Person',
@@ -106,5 +106,33 @@ describe('stateSummaryLine', () => {
   it('a total of zero gives no line', () => {
     expect(summary({ totalReceiptsCents: 0 })).toBeNull();
     expect(summary({ totalReceiptsCents: -100 })).toBeNull();
+  });
+});
+
+describe('stateTotalLine', () => {
+  it('says the total alone where the state files no party category', () => {
+    expect(summary({ typeBreakdown: null })).toBeNull();
+    expect(stateTotalLine(BASE)).toEqual(
+      line('money.state_total', {
+        from: '2025-01-01',
+        to: '2026-06-30',
+        name: 'Fixture Person',
+        totalCents: 1_000_000,
+        agency: 'Fixture State Ethics Agency',
+      }),
+    );
+  });
+
+  it('a missing fact, or a total of zero, gives no line', () => {
+    for (const over of [
+      { agency: null },
+      { windowFrom: null },
+      { windowTo: null },
+      { totalReceiptsCents: null },
+      { totalReceiptsCents: 0 },
+      { totalReceiptsCents: -1 },
+    ]) {
+      expect(stateTotalLine({ ...BASE, ...over })).toBeNull();
+    }
   });
 });

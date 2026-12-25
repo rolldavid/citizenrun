@@ -103,6 +103,25 @@ describe('the office facts', () => {
     );
   });
 
+  it('speaks of an ended office in the past, and of nothing as still looked for (D-1111)', () => {
+    const who = (over: Partial<OfficeDetail>) =>
+      fact('Who held it last', {
+        endedOn: '2026-06-30',
+        ended: { on: '2026-06-30', successor: null, fieldMeta: {} },
+        holdersNotKnown: 2,
+        ...over,
+      });
+    expect(who({ seatsKnown: false, officeholders: [holderFixture(personSummaryFixture)] })).toBe(
+      'Fixture Person. How many people held this office is not known.',
+    );
+    expect(who({ seatsKnown: true, officeholders: [holderFixture(personSummaryFixture)] })).toBe(
+      'Fixture Person',
+    );
+    expect(who({ seatsKnown: false })).toBe(
+      'None listed. How many people held this office is not known.',
+    );
+  });
+
   it('names each election kind with a long date', () => {
     const election = (
       kind: 'primary' | 'primary_runoff' | 'general' | 'general_runoff' | 'special' | 'retention',

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { electionStandsSql } from '../sql/ended-government.ts';
 import type { StagedFiling } from './match-staged.ts';
 
 // PIPE-filing-match: the office and the election a new filing key names. Every
@@ -17,14 +18,35 @@ function folded(expr: SQL): SQL {
   return sql`btrim(regexp_replace(os_unaccent(lower(${expr})), '[[:space:]]+', ' ', 'g'))`;
 }
 
-async function hintedOffice(db: Db | Tx, row: StagedFiling): Promise<string | null> {
+/**
+ * Which offices a filing may name: the live ones, or those retired with their government (D-1111)
+ * that held an election of the filing's day and kind by its last day. A late filing or a corrected
+ * result of such an election still belongs to its office. The government has ended on the day
+ * `endedBy`: an office that only went missing from an edition is none of these.
+ */
+type Reach = 'live' | { readonly endedBy: string };
+
+function reachable(reach: Reach, row: StagedFiling): SQL {
+  if (reach === 'live') {
+    return sql`o.retired_at is null`;
+  }
+  // index: jurisdictions_pkey; elections_contest_key
+  return sql`o.retired_at is not null
+    and exists (select 1 from jurisdictions oj join elections oe on oe.office_id = o.id
+                where oj.id = o.jurisdiction_id and ${electionStandsSql('oe', 'oj')}
+                  and oj.ended_on <= ${reach.endedBy}::date and oe.retired_at is null
+                  and oe.election_date = ${row.raw.election_date}::date
+                  and oe.kind = ${row.election_kind})`;
+}
+
+async function hintedOffice(db: Db | Tx, row: StagedFiling, reach: Reach): Promise<string | null> {
   if (row.office_hint === null) {
     return null;
   }
   // index: offices_slug_key
   const [found] = await db.execute<{ id: string }>(
-    sql`select id from offices
-        where slug = ${row.office_hint} and state = ${row.state} and retired_at is null`,
+    sql`select o.id from offices o
+        where o.slug = ${row.office_hint} and o.state = ${row.state} and ${reachable(reach, row)}`,
     'objects',
   );
   return found?.id ?? null;
@@ -67,6 +89,7 @@ async function officeIn(
   db: Db | Tx,
   jurisdictionId: string,
   row: StagedFiling,
+  reach: Reach,
 ): Promise<OfficeResolution> {
   const officeText = row.raw.office_text;
   const districtText = row.raw.district_text;
@@ -88,7 +111,7 @@ async function officeIn(
         from offices o
         join office_types t on t.id = o.office_type_id
         left join districts d on d.id = o.district_id
-        where o.jurisdiction_id = ${jurisdictionId}::uuid and o.retired_at is null
+        where o.jurisdiction_id = ${jurisdictionId}::uuid and ${reachable(reach, row)}
           and (similarity(o.title, ${officeText}) >= ${OFFICE_TITLE_SIM_MIN} or ${aliasHit})
         order by o.id`,
     'objects',
@@ -111,12 +134,12 @@ async function officeIn(
     : { reason: 'ambiguous_office' };
 }
 
-/** The office a new filing names: its live hint, else the jurisdiction and title match (J-filings.match). */
-export async function resolveOffice(db: Db | Tx, row: StagedFiling): Promise<OfficeResolution> {
-  const hinted = await hintedOffice(db, row);
-  if (hinted !== null) {
-    return { officeId: hinted };
-  }
+/** The one office of the reach that the filing's jurisdiction and office texts name. */
+async function namedByText(
+  db: Db | Tx,
+  row: StagedFiling,
+  reach: Reach,
+): Promise<OfficeResolution> {
   const text = row.raw.jurisdiction_text;
   if (text === null) {
     return { reason: 'no_jurisdiction' };
@@ -127,7 +150,7 @@ export async function resolveOffice(db: Db | Tx, row: StagedFiling): Promise<Off
   }
   const tried: OfficeResolution[] = [];
   for (const jurisdictionId of named) {
-    tried.push(await officeIn(db, jurisdictionId, row));
+    tried.push(await officeIn(db, jurisdictionId, row, reach));
   }
   if (named.length === 1) {
     return tried[0] ?? { reason: 'no_jurisdiction' };
@@ -136,6 +159,64 @@ export async function resolveOffice(db: Db | Tx, row: StagedFiling): Promise<Off
   const won = tried.filter((r): r is { officeId: string } => 'officeId' in r);
   const [winner] = won;
   return won.length === 1 && winner !== undefined ? winner : { reason: 'ambiguous_office' };
+}
+
+/** Whether the office has a live election on the filing's date and kind, whatever its party. */
+async function heldElection(db: Db | Tx, officeId: string, row: StagedFiling): Promise<boolean> {
+  // index: elections_contest_key
+  const found = await db.execute<{ id: string }>(
+    sql`select id from elections
+        where office_id = ${officeId}::uuid and retired_at is null
+          and election_date = ${row.raw.election_date}::date and kind = ${row.election_kind}
+        limit 1`,
+    'objects',
+  );
+  return found.length > 0;
+}
+
+/** Whether a government of the state that has ended still stood on the filing's election day. */
+async function endedAfter(db: Db | Tx, row: StagedFiling, today: string): Promise<boolean> {
+  // index: jurisdictions_state
+  const found = await db.execute<{ id: string }>(
+    sql`select id from jurisdictions
+        where state = ${row.state} and retired_at is null
+          and ended_on between ${row.raw.election_date}::date and ${today}::date
+        limit 1`,
+    'objects',
+  );
+  return found.length > 0;
+}
+
+/**
+ * The office a new filing names on the day `today`: its live hint, else the jurisdiction and title
+ * match (J-filings.match). A late filing may name an office retired with its government instead
+ * (D-1111), where no live office that the text names held its election. A live hint and a tie of live
+ * offices are never settled by an ended one, and where both held the election an admin says which.
+ */
+export async function resolveOffice(
+  db: Db | Tx,
+  row: StagedFiling,
+  today: string,
+): Promise<OfficeResolution> {
+  const hinted = await hintedOffice(db, row, 'live');
+  if (hinted !== null) {
+    return { officeId: hinted };
+  }
+  const live = await namedByText(db, row, 'live');
+  if (
+    ('reason' in live && live.reason === 'ambiguous_office') ||
+    !(await endedAfter(db, row, today))
+  ) {
+    return live;
+  }
+  const reach: Reach = { endedBy: today };
+  const endedHint = await hintedOffice(db, row, reach);
+  const ended = endedHint === null ? await namedByText(db, row, reach) : { officeId: endedHint };
+  if ('officeId' in live && (await heldElection(db, live.officeId, row))) {
+    const alone = 'reason' in ended && ended.reason !== 'ambiguous_office';
+    return alone ? live : { reason: 'ambiguous_office' };
+  }
+  return 'officeId' in ended ? ended : live;
 }
 
 /** The office's live election on the filing's date and kind: the filing's party first, then the null-party election. */

@@ -476,6 +476,16 @@ describe('FundingSectionScreenView', () => {
     draw(fixtures.fundingReady);
     expect(screen.queryByTestId('funding.sources')).toBeNull();
     expect(screen.getByTestId(SECTION).textContent).not.toContain('Where the money comes from');
+
+    // Nor from an answer that does not have the field.
+    const ready = fixtures.fundingReady;
+    if (ready?.status !== 'ready') throw new Error('the fixture is ready');
+    const money = structuredClone(ready.data.money);
+    for (const period of money.periods) {
+      Reflect.deleteProperty(period, 'sourceLines');
+    }
+    draw({ ...ready, data: { ...ready.data, money } });
+    expect(screen.queryByTestId('funding.sources')).toBeNull();
   });
 
   it('a Washington section', () => {
@@ -499,7 +509,13 @@ describe('FundingSectionScreenView', () => {
       '$184,500 in contributions to the Fixture Disclosure Commission',
     );
     expect(screen.getByTestId('funding.raised').textContent).not.toMatch(/raised/iu);
-    expect(screen.queryByTestId('funding.group-others')).toBeNull();
+    // What others spent stands in a group of its own, never among the contributions.
+    const others = within(screen.getByTestId('funding.group-others')).getAllByRole('listitem');
+    expect(others.map(saidBy)).toEqual([
+      expect.stringContaining(
+        'Fixture Voters Alliance reported spending $25,000 supporting Dana Fixture',
+      ),
+    ]);
     expect(period.textContent).not.toContain('Totals for this state are shown as filed.');
     expect(period.textContent).not.toContain('Matched to this person');
     const state = screen.getByTestId('funding.group-state');
@@ -509,9 +525,6 @@ describe('FundingSectionScreenView', () => {
       'Fixture Growers Council $8,000 (5 contributions)',
       'Fixture Nurses Union $15,000 (9 contributions)',
       'Fixture Utility Company $5,500 (5 contributions)',
-      expect.stringContaining(
-        'Fixture Voters Alliance reported spending $25,000 supporting Dana Fixture',
-      ),
     ]);
     const link = within(state).getByTestId('funding.state-see-all');
     expect(link.textContent).toContain('disclosure.example.org');

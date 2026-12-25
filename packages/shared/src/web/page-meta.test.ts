@@ -197,6 +197,7 @@ const OFFICE: OfficeMetaInput = {
   title: 'County Clerk',
   jurisdiction: { name: 'Fixture County', state: 'ZZ' },
   retiredAt: null,
+  endedOn: null,
 };
 const SENTENCES = [
   'County Clerk, Fixture County.',
@@ -257,6 +258,11 @@ describe('the public page heads', () => {
       SENTENCES,
       ctx(),
     );
+    expect(meta.robots).toBe('noindex');
+  });
+
+  it('an office whose government has ended is noindex', () => {
+    const meta = officePageMeta({ ...OFFICE, endedOn: '2026-06-30' }, SENTENCES, ctx());
     expect(meta.robots).toBe('noindex');
   });
 
@@ -345,6 +351,15 @@ describe('the public page heads', () => {
     [person('withdrawn'), 'Fixture Person, from public records.'],
     [person(null), 'Fixture Person, from public records.'],
   ];
+
+  it('a seat with no word on the end of its term is held', () => {
+    const seat = { current: true, termEndedOn: null, office: HOLDER_OFFICE };
+    const older = structuredClone(seat);
+    Reflect.deleteProperty(older, 'termEndedOn');
+    expect(personPageMeta(person(null, [older]), ctx())).toEqual(
+      personPageMeta(person(null, [seat]), ctx()),
+    );
+  });
 
   it('person descriptions follow the newest candidacy', () => {
     for (const [input, expected] of PERSON_CASES) {

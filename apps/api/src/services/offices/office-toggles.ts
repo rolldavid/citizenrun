@@ -5,7 +5,7 @@ import type { OfficeBookmarkState, OfficeFollowState } from '@citizenrun/shared'
 import { and, eq } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { checkDailyLimit } from '../limits/daily-limits.ts';
-import { resolveOfficeById } from './resolve-office.ts';
+import { governmentHasEnded, resolveOfficeById } from './resolve-office.ts';
 
 // E-OFF-04 to E-OFF-07: follow and bookmark, idempotent by primary key. No
 // notification and no job. Rows carry the request's `now`, the clock the daily count reads.
@@ -13,13 +13,16 @@ import { resolveOfficeById } from './resolve-office.ts';
 /** The follower and the account age the follow limit reads. */
 export type ToggleViewer = { userId: string; createdAt: Date };
 
-/** A new follow, bookmark or report needs an office that exists (404) and is not retired (422). */
-export async function liveOffice(tx: Db | Tx, officeId: string): Promise<void> {
+/**
+ * A new follow, bookmark or report needs an office that exists (404), is not retired and whose
+ * government has not ended (422, D-1111).
+ */
+export async function liveOffice(tx: Db | Tx, officeId: string, now: Date): Promise<void> {
   const office = await resolveOfficeById(tx, officeId);
   if (office === null) {
     throw new ApiError('not_found');
   }
-  if (office.retiredAt !== null) {
+  if (office.retiredAt !== null || governmentHasEnded(office, now)) {
     throw new ApiError('office_retired');
   }
 }
@@ -31,7 +34,7 @@ export function followOffice(
 ): Promise<OfficeFollowState> {
   const { viewer, officeId, now } = input;
   return deps.db.transaction(async (tx) => {
-    await liveOffice(tx, officeId);
+    await liveOffice(tx, officeId, now);
     // index: follows_pkey
     const [existing] = await tx
       .select({ followerId: follows.followerId })
@@ -87,7 +90,7 @@ export function bookmarkOffice(
   input: { userId: string; officeId: string; now: Date },
 ): Promise<OfficeBookmarkState> {
   return deps.db.transaction(async (tx) => {
-    await liveOffice(tx, input.officeId);
+    await liveOffice(tx, input.officeId, input.now);
     // index: bookmarks_pkey
     await tx
       .insert(bookmarks)

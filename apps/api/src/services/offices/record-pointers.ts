@@ -1,4 +1,4 @@
-import { endedTermSql } from '@citizenrun/db';
+import { electionStandsAloneSql, endedTermSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { peopleCycles } from '@citizenrun/db/records';
 import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
@@ -31,6 +31,7 @@ async function listedPeople(tx: Db | Tx, officeId: string, today: string): Promi
         where e.office_id = ${officeId}::uuid
           and e.retired_at is null
           and e.election_date >= ${today}::date
+          and ${electionStandsAloneSql('e')}
           and c.status <> 'withdrawn'
           and not p.roster_only`,
     'objects',

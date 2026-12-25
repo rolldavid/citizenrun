@@ -2036,7 +2036,7 @@ describe('loadBundle with an ended government', () => {
     await loadFixture(db, input(0, cityBundle()), { now: NOW });
     const second = await loadFixture(db, input(1, cityEnded(cityBundle())), { now: LATER });
     expect(second.result.status).toBe('loaded');
-    expect(await cityOffice()).toMatchObject({ retired: false, until: LAST_CITY_DAY });
+    expect(await cityOffice()).toMatchObject({ retired: true, until: LAST_CITY_DAY });
     const changed = (await office(officeSlug(1))).changed_at;
     expect(changed).toBe(LATER.toISOString());
 
@@ -2229,6 +2229,7 @@ describe('loadBundle with an ended government', () => {
         powers: 1,
         pay_years: 1,
       });
+      expect((await office(officeSlug(1))).changed_at).toBe(LATER.toISOString());
     },
   );
 

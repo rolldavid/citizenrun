@@ -129,6 +129,7 @@ export function makeHolder(overrides: Partial<Holder> = {}): Holder {
     partyLabel: { kind: 'nonpartisan', key: null, name: null, lines: [], sourceUrl: null, asOf: null, stale: false, conflict: false },
     seatLabel: null,
     since: '2024-01-01',
+    until: null,
     termEnd: '2028-01-01',
     termEndedOn: null,
     fieldMeta: { since: makeMeta(), termEnd: makeMeta() },
@@ -141,7 +142,10 @@ export function makeHolder(overrides: Partial<Holder> = {}): Holder {
     recordPointer: { countedVotes: 12, issuesCounted: null },
     fundingPointer: { cycle: 2026 },
     positions: null,
-    trackRecord: { votes: { status: 'not_known', bodies: [] } },
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
     ...overrides,
   });
 }

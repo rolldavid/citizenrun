@@ -1,3 +1,4 @@
+import { electionStandsSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { FALLBACK_TIME_ZONE } from '@citizenrun/shared';
 import type { ElectionKind, FinanceReportView } from '@citizenrun/shared';
@@ -44,6 +45,7 @@ export async function loadRunPlanFinanceReports(
                            where e.office_id = o.id
                              and e.retired_at is null
                              and e.kind = 'general'
+                             and ${electionStandsSql('e', 'j')}
                              and e.election_date >= ${election.electionDate}::date),
                           ${election.electionDate}::date) as bound
           from offices o

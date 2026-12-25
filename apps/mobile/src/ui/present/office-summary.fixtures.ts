@@ -119,6 +119,7 @@ const KNOWN: OfficeSummary = {
   },
   fieldMeta: { payAnnualCents: HIGH_PROOF },
   retiredAt: null,
+  endedOn: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
 };
 

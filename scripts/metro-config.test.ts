@@ -9,7 +9,8 @@ import { repoRoot } from './lib/repo-root.ts';
 // resolves each `@citizenrun/shared/api/<name>` request that babel.config.cjs writes to the one
 // generated file that defines the name, so the web bundle carries only the operations it calls, and
 // each `<entry>/root/<name>` request to the module that defines the name: the shared package's, the
-// card package's, the list package's, uuid's, a feature's or the presenters'.
+// card package's, the list package's, uuid's, a feature's or the presenters'. The plural rules the
+// entry installs for Hermes stay out of the web build.
 
 type Resolution = { type: string; filePath?: string };
 type ResolveContext = {
@@ -123,6 +124,28 @@ describe('metro.config.cjs', () => {
       expect(readFileSync(join(ZOD, entry), 'utf8')).toContain(
         `export * as locales from "${LOCALES_REQUEST}";`,
       );
+    }
+  });
+
+  it('leaves the plural rules installed for Hermes out of the web build alone', () => {
+    const resolve = resolveRequest();
+    const entry = join(APP, 'index.ts');
+    const requests = [
+      ...readFileSync(entry, 'utf8').matchAll(/^import '(@formatjs\/[^']+)';/gm),
+    ].map((match) => match[1] ?? '');
+    expect(requests).toEqual([
+      '@formatjs/intl-pluralrules/polyfill.js',
+      '@formatjs/intl-pluralrules/locale-data/en.js',
+    ]);
+    for (const request of requests) {
+      const web = contextFrom(entry);
+      expect(resolve(web, request, 'web')).toEqual({ type: 'empty' });
+      expect(web.resolveRequest).not.toHaveBeenCalled();
+      for (const platform of ['ios', 'android']) {
+        const phone = contextFrom(entry);
+        expect(resolve(phone, request, platform)).toEqual(METRO_ANSWER);
+        expect(phone.resolveRequest).toHaveBeenCalledWith(phone, request, platform);
+      }
     }
   });
 

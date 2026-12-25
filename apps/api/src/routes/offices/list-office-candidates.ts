@@ -56,7 +56,7 @@ type ListOfficeCandidatesInput = {
 
 /**
  * The handler of E-OFF-02. A logged-out answer is private to the browser (L-cache-headers); one
- * that sends any person's positions or known votes is no-store (PC12C-01).
+ * that sends any person's positions, known votes or known money is no-store (PC12C-01).
  */
 export function listOfficeCandidatesHandler(
   deps: Deps,

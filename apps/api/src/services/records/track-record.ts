@@ -1,11 +1,14 @@
 import type { PersonPosition, TrackRecord } from '@citizenrun/shared';
+import type { Db, Tx } from '@citizenrun/db';
 import type { BodyMemberRow, RecordBodyRow } from '@citizenrun/db/records';
 import type { RecordContext } from '@citizenrun/shared/record';
+import { trackRecordFunding } from '../funding/track-record.ts';
 import { memberCoverageOf } from './section-gate.ts';
 import type { RecordSection } from './section-gate.ts';
 
-// The track record of a listed person: the votes part. One rule and one shape for every person
-// (INV-76), from the Record sections the caller has already read; no statement of its own.
+// The track record of a listed person: the votes and the campaign money. One rule and one shape for
+// every person (INV-76). The votes come from the Record sections the caller has already read; the
+// money is one read for everyone listed.
 
 type TrackRecordBody = TrackRecord['votes']['bodies'][number];
 
@@ -43,14 +46,18 @@ function trackBodyOf(
 }
 
 /**
- * Whether a person's row carries something of the Record, which a hold or a switch must take back
- * at once: an answer with one is never kept by a cache (PC12C-01).
+ * Whether a person's row carries something of the Record or of Funding, which a hold or a switch
+ * must take back at once: an answer with one is never kept by a cache (PC12C-01).
  */
 export function sendsRecord(row: {
   positions: PersonPosition[] | null;
   trackRecord: TrackRecord;
 }): boolean {
-  return row.positions !== null || row.trackRecord.votes.status === 'known';
+  return (
+    row.positions !== null ||
+    row.trackRecord.votes.status === 'known' ||
+    row.trackRecord.funding.status === 'known'
+  );
 }
 
 /** The bodies the section shows, current first, then earlier offices, newest first. */
@@ -65,23 +72,43 @@ function trackBodiesOf(section: RecordSection): TrackRecordBody[] {
   return [...current, ...earlier].filter((body) => body !== null);
 }
 
+function votesOf(ctx: RecordContext, section: RecordSection | undefined): TrackRecord['votes'] {
+  if (!ctx.switches.recordsOn) {
+    return { status: 'off', bodies: [] };
+  }
+  const bodies = section === undefined ? [] : trackBodiesOf(section);
+  return { status: bodies.length === 0 ? 'not_known' : 'known', bodies };
+}
+
+/** The money of a person none was read for: `off` while `funding_on` is off, else not known. */
+function fundingWithout(ctx: RecordContext): TrackRecord['funding'] {
+  return { status: ctx.switches.fundingOn ? 'not_known' : 'off', period: null };
+}
+
 /**
- * Each person's track record, by person id (every id given has an entry): `off` for everyone while
- * `records_on` is off, `not_known` for a person with no body to show.
+ * Each person's track record, by person id (every id given has an entry): a half is `off` for
+ * everyone while its switch is off, and `not_known` for a person with nothing to show. A person on a
+ * board roster only has no Funding section, so none is read for them.
  */
-export function trackRecordsOf(
+export async function loadTrackRecords(
+  tx: Db | Tx,
   ctx: RecordContext,
-  sections: ReadonlyMap<string, RecordSection>,
-  personIds: readonly string[],
-): Map<string, TrackRecord> {
+  input: {
+    people: readonly { personId: string; rosterOnly: boolean }[];
+    sections: ReadonlyMap<string, RecordSection>;
+  },
+): Promise<Map<string, TrackRecord>> {
+  const withFunding = input.people.filter((person) => !person.rosterOnly);
+  const funding = await trackRecordFunding(tx, ctx, [
+    ...new Set(withFunding.map((person) => person.personId)),
+  ]);
   return new Map(
-    personIds.map((id): [string, TrackRecord] => {
-      if (!ctx.switches.recordsOn) {
-        return [id, { votes: { status: 'off', bodies: [] } }];
-      }
-      const section = sections.get(id);
-      const bodies = section === undefined ? [] : trackBodiesOf(section);
-      return [id, { votes: { status: bodies.length === 0 ? 'not_known' : 'known', bodies } }];
-    }),
+    input.people.map(({ personId }): [string, TrackRecord] => [
+      personId,
+      {
+        votes: votesOf(ctx, input.sections.get(personId)),
+        funding: funding.get(personId) ?? fundingWithout(ctx),
+      },
+    ]),
   );
 }

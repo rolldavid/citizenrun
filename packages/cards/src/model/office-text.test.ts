@@ -344,6 +344,17 @@ describe('the holder line names the party', () => {
     expect(photoOf(null)).toBe('photo');
   });
 
+  it('an answer with no word on the end of a term draws the holder as one in office', () => {
+    const data = { ...held(partyOf('green'), {}), lastResult: null };
+    const older = structuredClone(data);
+    Reflect.deleteProperty(older.office, 'featuredHolderTermEndedOn');
+    expect(holderLine(older, t)).toEqual(holderLine(data, t));
+    expect(holderModel(older, t)).toEqual(holderModel(data, t));
+    expect(holderSentence(older, t)).toBe(holderSentence(data, t));
+    const options = { stickerAllowed: false, photoHrefFor: () => 'photo' };
+    expect(buildRunAgainstModel(older, t, FIXTURE_CTX, options).top.photoHref).toBe('photo');
+  });
+
   it('a featured person who is not the holder of record', () => {
     const { office } = runAgainstHolderParty;
     const other = {
