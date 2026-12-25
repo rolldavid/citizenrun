@@ -83,6 +83,8 @@ function preloadHeroRoute(kind: HeroKind): void {
 }
 
 export default function RootLayout() {
+  // Before the first hook that takes words: a hook finds the instance only once it is made.
+  const i18n = getI18n();
   const segments = useSegments();
   const pathname = usePathname();
   const router = useRouter();
@@ -122,7 +124,7 @@ export default function RootLayout() {
       route={route}
       fallback={({ onRetry }) => <ErrorFallback onRetry={onRetry} />}
     >
-      <I18nextProvider i18n={getI18n()}>
+      <I18nextProvider i18n={i18n}>
         <QueryClientProvider client={queryClient.get()}>
           <ThemeProvider choice={vm.themeChoice}>
             <FontsProvider ready={vm.fontsReady}>
