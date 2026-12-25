@@ -8,11 +8,13 @@ import {
   LISTING_TABS,
   ListingHeaderError,
   PENSION_TAB,
+  extractCensusGusAddresses,
+  extractCensusGusAddressesFromWorkbook,
   readListing,
   readParsedListing,
   writeParsedListing,
 } from './census-gus.ts';
-import type { ParsedListingRow } from './census-gus.ts';
+import type { CensusGusRawAddressRow, ParsedListingRow } from './census-gus.ts';
 import { s01Sample, scriptedRun } from './dataset.fixtures.ts';
 
 const SAMPLE = 'census-gus/govt-units-2026-first50.xlsx';
@@ -265,5 +267,162 @@ describe('census-gus readListing', () => {
     expect(back).toEqual(rows);
     const missing = readParsedListing(ctx, '2025')[Symbol.asyncIterator]();
     await expect(missing.next()).rejects.toMatchObject({ name: 'DatasetFileMissingError' });
+  });
+});
+
+function rawAddressRow(overrides: Partial<CensusGusRawAddressRow> = {}): CensusGusRawAddressRow {
+  return {
+    tab: 'Special District',
+    pid6: '300001',
+    unit_name: 'EXAMPLE WATER DISTRICT',
+    title: 'TREASURER',
+    address1: '415 OAK LN',
+    address2: null,
+    city: 'SPRINGFIELD',
+    state: 'IL',
+    zip: '62701',
+    web_address: null,
+    active: true,
+    ...overrides,
+  };
+}
+
+describe('census-gus extractCensusGusAddresses (rev-35 rules)', () => {
+  it('refuses unlisted elected street addresses and plain non-building streets, keeping PO boxes and public-building/public-street addresses', () => {
+    const contacts = extractCensusGusAddresses(
+      [
+        rawAddressRow({
+          pid6: '300001',
+          title: 'TREASURER',
+          address1: '415 OAK LN',
+          web_address: null,
+        }),
+        rawAddressRow({
+          pid6: '300002',
+          title: 'TREASURER',
+          address1: '100 CITY HALL PLAZA',
+          web_address: 'https://www.springfield.il.us',
+        }),
+        rawAddressRow({
+          pid6: '300003',
+          title: 'TREASURER',
+          address1: 'PO BOX 88',
+          web_address: null,
+        }),
+        rawAddressRow({
+          pid6: '300004',
+          title: 'DISTRICT MANAGER',
+          address1: 'TOWN HALL',
+          address2: '200 ELM ST',
+          web_address: null,
+        }),
+      ],
+      { checkedAt: '2026-12-24' },
+    );
+
+    const byKey = new Map(contacts.map((c) => [c.owner_key, c]));
+    // Unlisted unit + elected title + street -> refused (never held).
+    expect(byKey.has('census:300001')).toBe(false);
+    // Unit with official website + public street -> published single_source.
+    expect(byKey.get('census:300002')?.confirmation).toBe('single_source');
+    expect(byKey.get('census:300002')?.source_key).toMatch(
+      /^unit\|census:300002\|postal_address\|/,
+    );
+    // Unlisted unit + elected title + PO Box -> published single_source.
+    expect(byKey.get('census:300003')?.confirmation).toBe('single_source');
+    // Public building line directly before street -> published with newline preserved in quote.
+    expect(byKey.get('census:300004')?.confirmation).toBe('single_source');
+    expect(byKey.get('census:300004')?.quote).toBe('TOWN HALL\n200 ELM ST, SPRINGFIELD, IL 62701');
+  });
+
+  it('refuses every street address shared by 2 or more units (both small and large clusters)', () => {
+    const sharedSmall = '100 CITY HALL PLAZA';
+    const smallRows: CensusGusRawAddressRow[] = [
+      rawAddressRow({
+        pid6: '400001',
+        title: 'TREASURER',
+        address1: sharedSmall,
+        web_address: 'https://district1.example.gov',
+      }),
+      rawAddressRow({
+        pid6: '400002',
+        title: 'SECRETARY-TREASURER',
+        address1: sharedSmall,
+        web_address: 'https://district2.example.gov',
+      }),
+      rawAddressRow({
+        pid6: '400003',
+        title: 'CLERK',
+        address1: sharedSmall,
+        web_address: 'https://district3.example.gov',
+      }),
+    ];
+
+    expect(extractCensusGusAddresses(smallRows, { checkedAt: '2026-12-24' })).toEqual([]);
+
+    const largeRows: CensusGusRawAddressRow[] = Array.from({ length: 8 }, (_, index) =>
+      rawAddressRow({
+        pid6: String(500001 + index),
+        title: 'BOARD PRESIDENT',
+        address1: 'C/O DISTRICT MANAGEMENT LLC',
+        address2: '1700 BROADWAY STE 2000',
+        city: 'DENVER',
+        state: 'CO',
+        zip: '80290',
+        web_address: null,
+      }),
+    );
+
+    expect(extractCensusGusAddresses(largeRows, { checkedAt: '2026-12-24' })).toEqual([]);
+  });
+
+  it('never emits withheld judicial/prosecutor recipients or shows the recipient title as a personal address', () => {
+    const contacts = extractCensusGusAddresses(
+      [
+        rawAddressRow({
+          pid6: '600001',
+          title: 'MAYOR',
+          address1: 'CITY HALL',
+          address2: '100 MAIN ST',
+          city: 'PRATTVILLE',
+          state: 'AL',
+          zip: '36067',
+          web_address: 'https://www.prattvilleal.gov',
+        }),
+        rawAddressRow({
+          pid6: '600002',
+          title: 'DISTRICT ATTORNEY',
+          address1: 'PO BOX 12',
+          city: 'PRATTVILLE',
+          state: 'AL',
+          zip: '36067',
+        }),
+      ],
+      { checkedAt: '2026-12-24' },
+    );
+
+    expect(contacts).toHaveLength(1);
+    const contact = contacts[0];
+    expect(contact?.owner_kind).toBe('unit');
+    expect(contact?.owner_key).toBe('census:600001');
+    expect(contact?.value).toBe('CITY HALL, 100 MAIN ST, PRATTVILLE, AL 36067');
+    expect(contact?.value).not.toMatch(/MAYOR/i);
+    expect(contact?.label).toBe('mailing address');
+    expect(contact?.quote).not.toMatch(/MAYOR/i);
+  });
+
+  it('streams safe PO Box and public-building addresses opt-in from the saved workbook sample while skipping inactive and unsafe rows', async () => {
+    const contacts = await extractCensusGusAddressesFromWorkbook(
+      Readable.from([Buffer.from(await s01Sample(SAMPLE))]),
+      { checkedAt: '2026-12-24' },
+    );
+    expect(contacts.length).toBeGreaterThan(20);
+    for (const contact of contacts) {
+      expect(contact.owner_kind).toBe('unit');
+      expect(contact.kind).toBe('postal_address');
+      expect(contact.source_id).toBe('census-gus');
+      expect(contact.confirmation).toBe('single_source');
+      expect(contact.source_key).toMatch(/^unit\|census:\d{6}\|postal_address\|/);
+    }
   });
 });

@@ -2,6 +2,7 @@
 import {
   BCampaignLinkSchema,
   BCommitteeMembershipSchema,
+  BContactPointSchema,
   BDistrictFallbackSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
@@ -29,6 +30,7 @@ import {
 import type {
   BCampaignLink,
   BCommitteeMembership,
+  BContactPoint,
   BDistrict,
   BDistrictFallback,
   BDistrictRegistration,
@@ -81,6 +83,7 @@ import { appendAll } from '../lib/arrays.ts';
 import { RECORDS_STAGE } from '../records/bundle-rows.ts';
 import { LISTING_DATASET, PARSED_LISTING_FILE, readParsedListing } from '../sources/census-gus.ts';
 import { CAMPAIGN_LINKS_FILE } from '../campaign/stage.ts';
+import { CONTACT_POINTS_FILE, CONTACT_POINTS_STAGE } from '../contacts/filter.ts';
 import { S05_FINANCE_FILES } from '../stages/s05-finance-reports.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
@@ -256,6 +259,11 @@ export type StateInputs = {
   readonly campaignLinks?: {
     readonly meta: StageMeta | null;
     readonly campaign_links: readonly BCampaignLink[];
+  };
+  /** Official contact points collected for the state; none without an output. */
+  readonly contactPoints?: {
+    readonly meta: StageMeta | null;
+    readonly contact_points: readonly BContactPoint[];
   };
   /** Stage 8's carried filing sources and their facts; read only by a writer whose revision carries filings. */
   readonly filings?: StateFilings;
@@ -444,6 +452,7 @@ async function readState(
   const forms = await stageReader(ctx, 's12-forms', state);
   const financeReports = await stageReader(ctx, 's05-finance-reports', state);
   const campaignLinks = await stageReader(ctx, 's08-campaign-links', state);
+  const contactPoints = await stageReader(ctx, CONTACT_POINTS_STAGE, state);
   const districts = await base.rows('districts', BDistrictSchema);
   const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
   const quotes = await templates.rows(S03_FILES.quotes, QuoteRowSchema);
@@ -576,6 +585,10 @@ async function readState(
     campaignLinks: {
       meta: campaignLinks.meta,
       campaign_links: await campaignLinks.rows(CAMPAIGN_LINKS_FILE, BCampaignLinkSchema),
+    },
+    contactPoints: {
+      meta: contactPoints.meta,
+      contact_points: await contactPoints.rows(CONTACT_POINTS_FILE, BContactPointSchema),
     },
   };
 }
