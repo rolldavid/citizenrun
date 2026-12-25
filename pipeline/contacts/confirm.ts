@@ -1,10 +1,21 @@
 // Cross-source confirmation for official-office telephone numbers. Normalises U.S. numbers to
-// 10 NANP digits, confirms numbers supported by two or more independent sources or by one source
-// plus the unit's official home page, keeps single-source numbers with their explicit source
-// label, and resolves disagreements by keeping the newest state-register value while queueing a
-// home-page verification check.
-import { IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
-import { formatUsPhone, normaliseUsPhone } from './schema.ts';
+// 10 NANP digits (corroborating 7-digit local numbers only when another unit observation proves
+// the area code), confirms numbers supported by two or more independent sources or by one source
+// plus the unit's official home page, keeps single-source numbers with plain desk labels, drops
+// held/unpublishable or withheld-office observations, and queues disagreements for home-page
+// verification.
+import { IsoDateSchema } from '@citizenrun/shared';
+import {
+  buildContactPoint,
+  canonicalHttpsUrl,
+  extractSevenDigitPhone,
+  formatUsPhone,
+  isPlainLatinText,
+  isPrivateOrCampaignPath,
+  isWithheldContactRole,
+  normaliseUsPhone,
+  privateOrCampaignProblem,
+} from './schema.ts';
 import type { ContactOwnerKind, ContactPoint } from './schema.ts';
 
 export type PhoneSourceTier =
@@ -18,18 +29,19 @@ export type PhoneObservation = {
   readonly source_url: string;
   readonly quote: string;
   readonly checked_at: string;
-  /** Label shown when the phone is backed by only one source (e.g., "water office"). */
+  /** Plain desk label when backed by only one source (e.g., "Water department"). */
   readonly label: string;
   readonly source_tier: PhoneSourceTier;
-  /**
-   * Optional lineage identifier so two feeds that copy the same upstream file count as a single
-   * independent source rather than falsely confirming each other.
-   */
+  /** Optional official role matched to a desk in the closed catalog (e.g., "Town clerk"). */
+  readonly official_role?: string | null;
+  /** Optional lineage identifier so two feeds sharing one upstream file count as one source. */
   readonly independence_group?: string;
   /** Official unit home page URL, carried onto the verification queue when sources disagree. */
   readonly homepage_url?: string | null;
-  /** Set false for sources that must not publish alone and only serve as a corroborating proof. */
+  /** Set false for sources that must not publish alone and only serve as corroborating proof. */
   readonly publish_alone?: boolean;
+  /** Optional unit name for withheld-role disambiguation (e.g., "Justice village"). */
+  readonly unit_name?: string;
 };
 
 export type CompetingPhoneCandidate = {
@@ -53,9 +65,13 @@ export type PhoneConfirmationResult = {
   readonly contacts: readonly ContactPoint[];
   readonly verificationQueue: readonly HomepageVerificationItem[];
   readonly rejectedCount: number;
+  readonly heldCount: number;
 };
 
-type ValidObservation = PhoneObservation & { readonly normalized_phone: string };
+type ValidObservation = PhoneObservation & {
+  readonly normalized_phone: string;
+  readonly canonical_source_url: string;
+};
 
 type PhoneCandidateGroup = {
   readonly normalized_phone: string;
@@ -78,8 +94,20 @@ const TIER_PRIORITY: Readonly<Record<PhoneSourceTier, number>> = {
   utility_register: 4,
 };
 
+const ALLOWED_OWNER_KINDS: ReadonlySet<string> = new Set(['unit', 'body', 'office']);
+
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function isRealCalendarDay(day: string): boolean {
+  if (!IsoDateSchema.safeParse(day).success) return false;
+  const parsed = new Date(`${day}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(day);
+}
+
+function unitKeyOf(obs: Pick<PhoneObservation, 'owner_kind' | 'owner_key'>): string {
+  return obs.owner_kind === 'body' ? (obs.owner_key.split('|')[0] ?? obs.owner_key) : obs.owner_key;
 }
 
 function compareRepresentative(a: ValidObservation, b: ValidObservation): number {
@@ -175,56 +203,124 @@ function pickRepresentative(group: PhoneCandidateGroup, preferState: boolean): V
 
 function findHomepageUrl(observations: readonly ValidObservation[]): string | null {
   for (const obs of observations) {
-    if (obs.source_tier === 'official_homepage') return obs.source_url;
+    if (obs.source_tier === 'official_homepage') return obs.canonical_source_url;
   }
   for (const obs of observations) {
-    if (
-      obs.homepage_url !== undefined &&
-      obs.homepage_url !== null &&
-      SafeUrlSchema.safeParse(obs.homepage_url).success
-    ) {
-      return obs.homepage_url;
+    if (obs.homepage_url !== undefined && obs.homepage_url !== null) {
+      const canonical = canonicalHttpsUrl(obs.homepage_url);
+      if (canonical !== null) return canonical;
     }
   }
   return null;
 }
 
+function isSafeObservation(obs: PhoneObservation): string | null {
+  if (!ALLOWED_OWNER_KINDS.has(obs.owner_kind)) return null;
+  const canonicalUrl = canonicalHttpsUrl(obs.source_url);
+  if (canonicalUrl === null || !isRealCalendarDay(obs.checked_at)) return null;
+  const quote = obs.quote.trim();
+  if (quote === '' || !isPlainLatinText(quote) || !isPlainLatinText(obs.label)) return null;
+  if (
+    obs.official_role !== undefined &&
+    obs.official_role !== null &&
+    !isPlainLatinText(obs.official_role)
+  ) {
+    return null;
+  }
+  if (
+    isWithheldContactRole(obs.label, obs.unit_name) ||
+    isWithheldContactRole(obs.official_role, obs.unit_name) ||
+    isWithheldContactRole(quote, obs.unit_name)
+  ) {
+    return null;
+  }
+  if (
+    privateOrCampaignProblem(quote, obs.unit_name) !== null ||
+    privateOrCampaignProblem(obs.label, obs.unit_name) !== null ||
+    (obs.official_role !== undefined &&
+      obs.official_role !== null &&
+      privateOrCampaignProblem(obs.official_role, obs.unit_name) !== null)
+  ) {
+    return null;
+  }
+  const isElections = /\belections?|voter\s+reg/i.test(`${obs.label} ${obs.official_role ?? ''}`);
+  if (isPrivateOrCampaignPath(canonicalUrl, isElections)) return null;
+  return canonicalUrl;
+}
+
 /**
  * Reconciles telephone observations across sources for each owner.
  *
- * - Normalises every U.S. phone to 10 digits and drops invalid / emergency numbers.
+ * - Normalises every U.S. phone to 10 digits, drops invalid / emergency numbers, private or
+ *   campaign quotes, and withheld judicial/prosecutorial roles.
+ * - Accepts 7-digit local phones ONLY when another 10-digit observation for the same unit proves
+ *   a single unambiguous area code.
  * - Marks a phone `confirmed` with label `'office phone'` when at least two independent sources
  *   agree, or when one source agrees with the unit's official home page.
- * - Keeps a single-source phone as `single_source` with its explicit label (or `held` when the
- *   source has `publish_alone: false`).
- * - On disagreement across sources for the same owner, keeps the newest state-register value
- *   (falling back to highest-evidence / newest source when no state register exists) and emits a
- *   home-page verification queue item.
+ * - Keeps a single-source phone as `single_source` with its plain desk label, and drops any
+ *   unconfirmed `publish_alone: false` observation rather than emitting a `held` row.
+ * - Populates `source_key`, `official_role`, and `recipient_title` matching schema revision 35.
  */
 export function confirmPhoneContacts(
   observations: readonly PhoneObservation[],
 ): PhoneConfirmationResult {
+  const provenAreaCodes = new Map<string, Set<string>>();
+  const pendingSevenDigit: {
+    readonly obs: PhoneObservation;
+    readonly local7: string;
+    readonly canonicalUrl: string;
+  }[] = [];
   const byOwner = new Map<string, ValidObservation[]>();
   let rejectedCount = 0;
 
   for (const obs of observations) {
+    const canonicalUrl = isSafeObservation(obs);
+    if (canonicalUrl === null) {
+      rejectedCount += 1;
+      continue;
+    }
     const normalized = normaliseUsPhone(obs.raw_phone);
-    if (
-      normalized === null ||
-      !SafeUrlSchema.safeParse(obs.source_url).success ||
-      !IsoDateSchema.safeParse(obs.checked_at).success
-    ) {
+    if (normalized !== null) {
+      const unitKey = unitKeyOf(obs);
+      const codes = provenAreaCodes.get(unitKey) ?? new Set<string>();
+      codes.add(normalized.slice(0, 3));
+      provenAreaCodes.set(unitKey, codes);
+
+      const ownerKey = `${obs.owner_kind}\0${obs.owner_key}`;
+      const list = byOwner.get(ownerKey) ?? [];
+      list.push({ ...obs, normalized_phone: normalized, canonical_source_url: canonicalUrl });
+      byOwner.set(ownerKey, list);
+      continue;
+    }
+    const local7 = extractSevenDigitPhone(obs.raw_phone);
+    if (local7 !== null) {
+      pendingSevenDigit.push({ obs, local7, canonicalUrl });
+      continue;
+    }
+    rejectedCount += 1;
+  }
+
+  for (const { obs, local7, canonicalUrl } of pendingSevenDigit) {
+    const codes = provenAreaCodes.get(unitKeyOf(obs));
+    if (codes === undefined || codes.size !== 1) {
+      rejectedCount += 1;
+      continue;
+    }
+    const areaCode = [...codes][0];
+    const resolved = areaCode === undefined ? null : normaliseUsPhone(`${areaCode}${local7}`);
+    if (resolved === null) {
       rejectedCount += 1;
       continue;
     }
     const ownerKey = `${obs.owner_kind}\0${obs.owner_key}`;
     const list = byOwner.get(ownerKey) ?? [];
-    list.push({ ...obs, normalized_phone: normalized });
+    list.push({ ...obs, normalized_phone: resolved, canonical_source_url: canonicalUrl });
     byOwner.set(ownerKey, list);
   }
 
   const contacts: ContactPoint[] = [];
   const verificationQueue: HomepageVerificationItem[] = [];
+  let heldCount = 0;
 
   const ownerKeys = [...byOwner.keys()].sort(byteOrder);
   for (const compositeKey of ownerKeys) {
@@ -252,28 +348,36 @@ export function confirmPhoneContacts(
     );
     const formattedPhone = formatUsPhone(winner.normalized_phone);
 
-    const confirmation = winner.isConfirmed
+    // Never emit held rows: if a single-source winner is marked publish_alone=false, drop it.
+    if (!winner.isConfirmed && !winner.canPublishAlone) {
+      heldCount += 1;
+      continue;
+    }
+
+    const confirmation: ContactPoint['confirmation'] = winner.isConfirmed
       ? 'confirmed'
-      : winner.canPublishAlone
-        ? 'single_source'
-        : 'held';
+      : 'single_source';
     const explicitLabel =
       representative.label.trim() === '' ? 'contact on file' : representative.label.trim();
     const label = confirmation === 'confirmed' ? 'office phone' : explicitLabel;
 
-    contacts.push({
-      owner_kind: representative.owner_kind,
-      owner_key: representative.owner_key,
-      kind: 'phone',
-      value: formattedPhone,
-      label,
-      source_id: representative.source_id,
-      source_url: representative.source_url,
-      quote: representative.quote,
-      checked_at: representative.checked_at,
-      confirmation,
-      agreeing_sources: [...winner.sourceIds],
-    });
+    contacts.push(
+      buildContactPoint({
+        owner_kind: representative.owner_kind,
+        owner_key: representative.owner_key,
+        official_role: representative.official_role ?? null,
+        kind: 'phone',
+        value: formattedPhone,
+        label,
+        source_id: representative.source_id,
+        source_url: representative.canonical_source_url,
+        quote: representative.quote,
+        checked_at: representative.checked_at,
+        confirmation,
+        agreeing_sources: [...winner.sourceIds],
+        recipient_title: null,
+      }),
+    );
 
     if (hasDisagreement) {
       verificationQueue.push({
@@ -293,5 +397,5 @@ export function confirmPhoneContacts(
     }
   }
 
-  return { contacts, verificationQueue, rejectedCount };
+  return { contacts, verificationQueue, rejectedCount, heldCount };
 }

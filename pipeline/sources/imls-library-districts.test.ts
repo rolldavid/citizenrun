@@ -148,10 +148,13 @@ describe('imls-library-districts', () => {
       owner_key: 'census:170901',
       kind: 'phone',
       value: '(630) 555-2100',
-      label: 'library district office',
+      label: 'public library',
       source_id: 'imls-library-districts',
       confirmation: 'single_source',
+      official_role: null,
+      recipient_title: null,
     });
+    expect(matched.contacts[0]?.source_key).toMatch(/^unit\|census:170901\|phone\|/);
     expect(matched.phoneObservations).toHaveLength(1);
   });
 

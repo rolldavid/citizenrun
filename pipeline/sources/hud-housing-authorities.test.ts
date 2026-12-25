@@ -213,9 +213,12 @@ describe('hud-housing-authorities', () => {
       source_tier: 'federal_register',
     });
     expect(matched.contacts).toHaveLength(2);
-    expect(matched.contacts.find((c) => c.kind === 'phone')?.value).toBe('(512) 477-4488');
-    expect(matched.contacts.find((c) => c.kind === 'postal_address')?.value).toBe(
-      '1124 S IH 35, AUSTIN, TX 78704',
-    );
+    const phone = matched.contacts.find((c) => c.kind === 'phone');
+    const postal = matched.contacts.find((c) => c.kind === 'postal_address');
+    expect(phone?.value).toBe('(512) 477-4488');
+    expect(phone?.source_key).toMatch(/^unit\|census:100501\|phone\|/);
+    expect(phone?.official_role).toBeNull();
+    expect(postal?.value).toBe('1124 S IH 35, AUSTIN, TX 78704');
+    expect(postal?.source_key).toMatch(/^unit\|census:100501\|postal_address\|/);
   });
 });

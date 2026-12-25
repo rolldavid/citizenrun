@@ -6,7 +6,13 @@ import type { Readable } from 'node:stream';
 import { IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { PhoneObservation } from '../contacts/confirm.ts';
-import { formatUsPhone, normaliseUsPhone } from '../contacts/schema.ts';
+import {
+  buildContactPoint,
+  formatUsPhone,
+  isWithheldContactRole,
+  normaliseUsPhone,
+  privateOrCampaignProblem,
+} from '../contacts/schema.ts';
 import type { ContactPoint } from '../contacts/schema.ts';
 import { readDelimited } from '../lib/csv.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -282,22 +288,32 @@ export function matchImlsToCensusLibraryDistricts(
     matchedPids.add(unit.pid6);
 
     const ownerKey = `census:${unit.pid6}`;
+    if (
+      isWithheldContactRole(row.libname, unit.unit_name) ||
+      privateOrCampaignProblem(row.libname, unit.unit_name) !== null
+    ) {
+      continue;
+    }
     const formatted = formatUsPhone(row.phone);
-    const quote = `${row.libname} (${row.stabr} ${row.zip ?? ''}): ${formatted}`.trim();
+    const quote = `${row.libname}, ${formatted}`.trim();
 
-    contacts.push({
-      owner_kind: 'unit',
-      owner_key: ownerKey,
-      kind: 'phone',
-      value: formatted,
-      label: 'library district office',
-      source_id: IMLS_PLS_SOURCE_ID,
-      source_url: sourceUrl,
-      quote,
-      checked_at: options.checkedAt,
-      confirmation: 'single_source',
-      agreeing_sources: [IMLS_PLS_SOURCE_ID],
-    });
+    contacts.push(
+      buildContactPoint({
+        owner_kind: 'unit',
+        owner_key: ownerKey,
+        official_role: null,
+        kind: 'phone',
+        value: formatted,
+        label: 'public library',
+        source_id: IMLS_PLS_SOURCE_ID,
+        source_url: sourceUrl,
+        quote,
+        checked_at: options.checkedAt,
+        confirmation: 'single_source',
+        agreeing_sources: [IMLS_PLS_SOURCE_ID],
+        recipient_title: null,
+      }),
+    );
     phoneObservations.push({
       owner_kind: 'unit',
       owner_key: ownerKey,
@@ -306,8 +322,9 @@ export function matchImlsToCensusLibraryDistricts(
       source_url: sourceUrl,
       quote,
       checked_at: options.checkedAt,
-      label: 'library district office',
+      label: 'public library',
       source_tier: 'federal_register',
+      unit_name: unit.unit_name,
     });
   }
 

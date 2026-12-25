@@ -3,7 +3,15 @@
 import type { Readable } from 'node:stream';
 import { IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
 import { z } from 'zod';
-import { isElectedRecipientTitle, isPoBoxAddress } from '../contacts/schema.ts';
+import {
+  buildContactPoint,
+  canonicalHttpsUrl,
+  hasPublicBuildingBeforeStreet,
+  isElectedRecipientTitle,
+  isPoBoxAddress,
+  isWithheldContactRole,
+  privateOrCampaignProblem,
+} from '../contacts/schema.ts';
 import type { ContactPoint } from '../contacts/schema.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { readXlsxSheets } from '../lib/xlsx.ts';
@@ -538,15 +546,14 @@ export type CensusGusAddressOptions = {
 };
 
 /**
- * Extracts official unit postal addresses from Census GUS rows while enforcing all address-safety
- * limits:
+ * Extracts official unit postal addresses from Census GUS rows aligned with schema revision 35:
  *
- * 1. Holds street addresses on units with no official website when addressed to an elected title.
- * 2. Holds street addresses shared by only 2 to 4 units when addressed to an elected title.
- * 3. Labels street addresses shared by 8 or more units (managers, law firms) as
- *    `'mailing address, care of'`.
- * 4. Emits addresses strictly on the unit (`owner_kind: 'unit'`) and never includes or displays
- *    the recipient title as an officer's personal address.
+ * 1. Emits P.O. Box mailing addresses cleanly (never requiring a public building).
+ * 2. Refuses EVERY street address shared by 2 or more units (potential manager/home clusters).
+ * 3. Refuses street addresses on units with no official website addressed to an elected title.
+ * 4. Refuses street addresses that neither sit on a public street nor name a public building
+ *    directly before the street (preserving line breaks in the quote).
+ * 5. Refuses rows addressed to withheld judicial/prosecutorial roles and never emits `held` rows.
  */
 export function extractCensusGusAddresses(
   rows: Iterable<CensusGusRawAddressRow>,
@@ -555,8 +562,8 @@ export function extractCensusGusAddresses(
   if (!IsoDateSchema.safeParse(options.checkedAt).success) {
     throw new RangeError('checkedAt must be an ISO date (YYYY-MM-DD)');
   }
-  const sourceUrl = options.sourceUrl ?? LISTING_URL;
-  if (!SafeUrlSchema.safeParse(sourceUrl).success) {
+  const sourceUrl = canonicalHttpsUrl(options.sourceUrl ?? LISTING_URL);
+  if (sourceUrl === null || !SafeUrlSchema.safeParse(sourceUrl).success) {
     throw new RangeError('sourceUrl must be a safe https URL');
   }
 
@@ -607,44 +614,52 @@ export function extractCensusGusAddresses(
   const out: ContactPoint[] = [];
   for (const item of prepared) {
     const { row } = item;
+    if (isWithheldContactRole(row.title, row.unit_name)) continue;
+
     const formatted = formatPostalAddress(item.addressLines, item.city, item.state, item.zip);
+    const quote =
+      item.addressLines.length > 1
+        ? `${item.addressLines.join('\n')}, ${item.city}, ${item.state} ${item.zip}`
+        : formatted;
+    if (privateOrCampaignProblem(quote, row.unit_name) !== null) continue;
+
     const hasOfficialSite =
       (row.web_address !== null && row.web_address.trim() !== '') ||
       (options.knownSitePid6s?.has(row.pid6) ?? false);
     const electedTitle = isElectedRecipientTitle(row.title);
     const shareCount = item.streetKey === null ? 0 : (streetUnits.get(item.streetKey)?.size ?? 0);
 
-    let label = 'mailing address';
-    let confirmation: ContactPoint['confirmation'] = 'single_source';
-
     if (!item.isPoBox) {
-      if (shareCount >= CENSUS_CARE_OF_MIN_SHARED) {
-        label = 'mailing address, care of';
-        confirmation = 'single_source';
-      } else if (
-        electedTitle &&
-        shareCount >= CENSUS_SMALL_SHARED_MIN &&
-        shareCount <= CENSUS_SMALL_SHARED_MAX
-      ) {
-        confirmation = 'held';
-      } else if (electedTitle && !hasOfficialSite) {
-        confirmation = 'held';
-      }
+      // Every street shared by two or more units is refused.
+      if (shareCount >= 2) continue;
+      // Refuse street addresses on unlisted units addressed to an elected title.
+      if (electedTitle && !hasOfficialSite) continue;
+      // Street addresses from a government directory require a public street or public building
+      // directly before the street (separated by a comma or newline).
+      const streetPart =
+        item.addressLines.length > 1
+          ? `${item.addressLines.at(-1) ?? ''}, ${item.city}, ${item.state} ${item.zip}`
+          : formatted;
+      if (!hasPublicBuildingBeforeStreet(quote, streetPart, 'government')) continue;
     }
 
-    out.push({
-      owner_kind: 'unit',
-      owner_key: `census:${row.pid6}`,
-      kind: 'postal_address',
-      value: formatted,
-      label,
-      source_id: LISTING_DATASET,
-      source_url: sourceUrl,
-      quote: `PID6 ${row.pid6}: ${formatted}`,
-      checked_at: options.checkedAt,
-      confirmation,
-      agreeing_sources: [LISTING_DATASET],
-    });
+    out.push(
+      buildContactPoint({
+        owner_kind: 'unit',
+        owner_key: `census:${row.pid6}`,
+        official_role: null,
+        kind: 'postal_address',
+        value: formatted,
+        label: 'mailing address',
+        source_id: LISTING_DATASET,
+        source_url: sourceUrl,
+        quote,
+        checked_at: options.checkedAt,
+        confirmation: 'single_source',
+        agreeing_sources: [LISTING_DATASET],
+        recipient_title: null,
+      }),
+    );
   }
 
   return out;

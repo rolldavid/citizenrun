@@ -287,8 +287,8 @@ function rawAddressRow(overrides: Partial<CensusGusRawAddressRow> = {}): CensusG
   };
 }
 
-describe('census-gus extractCensusGusAddresses', () => {
-  it('holds street addresses on units with no official site addressed to an elected title', () => {
+describe('census-gus extractCensusGusAddresses (rev-35 rules)', () => {
+  it('refuses unlisted elected street addresses and plain non-building streets, keeping PO boxes and public-building/public-street addresses', () => {
     const contacts = extractCensusGusAddresses(
       [
         rawAddressRow({
@@ -312,7 +312,8 @@ describe('census-gus extractCensusGusAddresses', () => {
         rawAddressRow({
           pid6: '300004',
           title: 'DISTRICT MANAGER',
-          address1: '200 OFFICE PARK DR',
+          address1: 'TOWN HALL',
+          address2: '200 ELM ST',
           web_address: null,
         }),
       ],
@@ -320,49 +321,46 @@ describe('census-gus extractCensusGusAddresses', () => {
     );
 
     const byKey = new Map(contacts.map((c) => [c.owner_key, c]));
-    // Unlisted unit + elected title + street -> held (possible home address).
-    expect(byKey.get('census:300001')?.confirmation).toBe('held');
-    // Unit with official website + elected title -> published single_source.
+    // Unlisted unit + elected title + street -> refused (never held).
+    expect(byKey.has('census:300001')).toBe(false);
+    // Unit with official website + public street -> published single_source.
     expect(byKey.get('census:300002')?.confirmation).toBe('single_source');
+    expect(byKey.get('census:300002')?.source_key).toMatch(
+      /^unit\|census:300002\|postal_address\|/,
+    );
     // Unlisted unit + elected title + PO Box -> published single_source.
     expect(byKey.get('census:300003')?.confirmation).toBe('single_source');
-    // Unlisted unit + staff title -> published single_source.
+    // Public building line directly before street -> published with newline preserved in quote.
     expect(byKey.get('census:300004')?.confirmation).toBe('single_source');
+    expect(byKey.get('census:300004')?.quote).toBe('TOWN HALL\n200 ELM ST, SPRINGFIELD, IL 62701');
   });
 
-  it('holds street addresses shared by only 2 to 4 units when sent to an elected title', () => {
-    const sharedStreet = '712 ELM ST';
-    const rows: CensusGusRawAddressRow[] = [
+  it('refuses every street address shared by 2 or more units (both small and large clusters)', () => {
+    const sharedSmall = '100 CITY HALL PLAZA';
+    const smallRows: CensusGusRawAddressRow[] = [
       rawAddressRow({
         pid6: '400001',
         title: 'TREASURER',
-        address1: sharedStreet,
+        address1: sharedSmall,
         web_address: 'https://district1.example.gov',
       }),
       rawAddressRow({
         pid6: '400002',
         title: 'SECRETARY-TREASURER',
-        address1: sharedStreet,
+        address1: sharedSmall,
         web_address: 'https://district2.example.gov',
       }),
       rawAddressRow({
         pid6: '400003',
         title: 'CLERK',
-        address1: sharedStreet,
+        address1: sharedSmall,
         web_address: 'https://district3.example.gov',
       }),
     ];
 
-    const contacts = extractCensusGusAddresses(rows, { checkedAt: '2026-12-24' });
-    expect(contacts).toHaveLength(3);
-    for (const contact of contacts) {
-      expect(contact.confirmation).toBe('held');
-      expect(contact.label).toBe('mailing address');
-    }
-  });
+    expect(extractCensusGusAddresses(smallRows, { checkedAt: '2026-12-24' })).toEqual([]);
 
-  it('labels streets shared by 8 or more units as "mailing address, care of"', () => {
-    const rows: CensusGusRawAddressRow[] = Array.from({ length: 8 }, (_, index) =>
+    const largeRows: CensusGusRawAddressRow[] = Array.from({ length: 8 }, (_, index) =>
       rawAddressRow({
         pid6: String(500001 + index),
         title: 'BOARD PRESIDENT',
@@ -375,25 +373,29 @@ describe('census-gus extractCensusGusAddresses', () => {
       }),
     );
 
-    const contacts = extractCensusGusAddresses(rows, { checkedAt: '2026-12-24' });
-    expect(contacts).toHaveLength(8);
-    for (const contact of contacts) {
-      expect(contact.label).toBe('mailing address, care of');
-      expect(contact.confirmation).toBe('single_source');
-    }
+    expect(extractCensusGusAddresses(largeRows, { checkedAt: '2026-12-24' })).toEqual([]);
   });
 
-  it('never shows the recipient title as the officer personal address', () => {
+  it('never emits withheld judicial/prosecutor recipients or shows the recipient title as a personal address', () => {
     const contacts = extractCensusGusAddresses(
       [
         rawAddressRow({
           pid6: '600001',
           title: 'MAYOR',
-          address1: '100 MAIN ST',
+          address1: 'CITY HALL',
+          address2: '100 MAIN ST',
           city: 'PRATTVILLE',
           state: 'AL',
           zip: '36067',
           web_address: 'https://www.prattvilleal.gov',
+        }),
+        rawAddressRow({
+          pid6: '600002',
+          title: 'DISTRICT ATTORNEY',
+          address1: 'PO BOX 12',
+          city: 'PRATTVILLE',
+          state: 'AL',
+          zip: '36067',
         }),
       ],
       { checkedAt: '2026-12-24' },
@@ -403,26 +405,24 @@ describe('census-gus extractCensusGusAddresses', () => {
     const contact = contacts[0];
     expect(contact?.owner_kind).toBe('unit');
     expect(contact?.owner_key).toBe('census:600001');
-    expect(contact?.value).toBe('100 MAIN ST, PRATTVILLE, AL 36067');
+    expect(contact?.value).toBe('CITY HALL, 100 MAIN ST, PRATTVILLE, AL 36067');
     expect(contact?.value).not.toMatch(/MAYOR/i);
-    expect(contact?.label).not.toMatch(/MAYOR|personal|officer/i);
+    expect(contact?.label).toBe('mailing address');
     expect(contact?.quote).not.toMatch(/MAYOR/i);
   });
 
-  it('streams addresses opt-in from the saved workbook sample while skipping inactive rows', async () => {
+  it('streams safe PO Box and public-building addresses opt-in from the saved workbook sample while skipping inactive and unsafe rows', async () => {
     const contacts = await extractCensusGusAddressesFromWorkbook(
       Readable.from([Buffer.from(await s01Sample(SAMPLE))]),
       { checkedAt: '2026-12-24' },
     );
-    expect(contacts.length).toBeGreaterThan(150);
-    const autauga = contacts.find((c) => c.owner_key === 'census:100001');
-    expect(autauga).toMatchObject({
-      owner_kind: 'unit',
-      kind: 'postal_address',
-      source_id: 'census-gus',
-      confirmation: 'single_source',
-    });
-    expect(autauga?.value).toMatch(/135 N COURT ST/i);
-    expect(autauga?.value).toContain('PRATTVILLE, AL 36067');
+    expect(contacts.length).toBeGreaterThan(20);
+    for (const contact of contacts) {
+      expect(contact.owner_kind).toBe('unit');
+      expect(contact.kind).toBe('postal_address');
+      expect(contact.source_id).toBe('census-gus');
+      expect(contact.confirmation).toBe('single_source');
+      expect(contact.source_key).toMatch(/^unit\|census:\d{6}\|postal_address\|/);
+    }
   });
 });

@@ -106,6 +106,7 @@ export function usedHosts(
     for (const row of rows[table]) metas(row.field_meta);
   }
   for (const year of rows.office_pay_years) add(year.source_url);
+  for (const point of rows.contact_points ?? []) add(point.source_url);
   for (const power of rows.office_powers) add(power.source_url);
   for (const track of rows.filing_tracks) add(track.source_url);
   for (const office of rows.offices) {

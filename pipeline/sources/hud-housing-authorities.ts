@@ -4,7 +4,13 @@
 import { IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { PhoneObservation } from '../contacts/confirm.ts';
-import { formatUsPhone, normaliseUsPhone } from '../contacts/schema.ts';
+import {
+  buildContactPoint,
+  formatUsPhone,
+  isWithheldContactRole,
+  normaliseUsPhone,
+  privateOrCampaignProblem,
+} from '../contacts/schema.ts';
 import type { ContactPoint } from '../contacts/schema.ts';
 import type { RunContext } from '../lib/runner.ts';
 
@@ -298,22 +304,32 @@ export function matchHudHousingAuthorities(
     matchedPids.add(unit.pid6);
 
     const ownerKey = `census:${unit.pid6}`;
+    if (
+      isWithheldContactRole(row.name, unit.unit_name) ||
+      privateOrCampaignProblem(row.name, unit.unit_name) !== null
+    ) {
+      continue;
+    }
     if (row.phone !== null) {
       const formatted = formatUsPhone(row.phone);
-      const quote = `${row.name}: ${formatted}`;
-      contacts.push({
-        owner_kind: 'unit',
-        owner_key: ownerKey,
-        kind: 'phone',
-        value: formatted,
-        label: 'housing authority office',
-        source_id: HUD_PHA_SOURCE_ID,
-        source_url: sourceUrl,
-        quote,
-        checked_at: options.checkedAt,
-        confirmation: 'single_source',
-        agreeing_sources: [HUD_PHA_SOURCE_ID],
-      });
+      const quote = `${row.name}, ${formatted}`;
+      contacts.push(
+        buildContactPoint({
+          owner_kind: 'unit',
+          owner_key: ownerKey,
+          official_role: null,
+          kind: 'phone',
+          value: formatted,
+          label: 'housing authority office',
+          source_id: HUD_PHA_SOURCE_ID,
+          source_url: sourceUrl,
+          quote,
+          checked_at: options.checkedAt,
+          confirmation: 'single_source',
+          agreeing_sources: [HUD_PHA_SOURCE_ID],
+          recipient_title: null,
+        }),
+      );
       phoneObservations.push({
         owner_kind: 'unit',
         owner_key: ownerKey,
@@ -324,24 +340,29 @@ export function matchHudHousingAuthorities(
         checked_at: options.checkedAt,
         label: 'housing authority office',
         source_tier: 'federal_register',
+        unit_name: unit.unit_name,
       });
     }
 
     if (row.address !== null && row.city !== null && row.zip !== null) {
       const formattedAddress = `${row.address}, ${row.city}, ${row.state} ${row.zip}`;
-      contacts.push({
-        owner_kind: 'unit',
-        owner_key: ownerKey,
-        kind: 'postal_address',
-        value: formattedAddress,
-        label: 'housing authority office',
-        source_id: HUD_PHA_SOURCE_ID,
-        source_url: sourceUrl,
-        quote: `${row.name}: ${formattedAddress}`,
-        checked_at: options.checkedAt,
-        confirmation: 'single_source',
-        agreeing_sources: [HUD_PHA_SOURCE_ID],
-      });
+      contacts.push(
+        buildContactPoint({
+          owner_kind: 'unit',
+          owner_key: ownerKey,
+          official_role: null,
+          kind: 'postal_address',
+          value: formattedAddress,
+          label: 'housing authority office',
+          source_id: HUD_PHA_SOURCE_ID,
+          source_url: sourceUrl,
+          quote: `${row.name}, ${formattedAddress}`,
+          checked_at: options.checkedAt,
+          confirmation: 'single_source',
+          agreeing_sources: [HUD_PHA_SOURCE_ID],
+          recipient_title: null,
+        }),
+      );
     }
   }
 

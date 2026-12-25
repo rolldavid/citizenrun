@@ -10,6 +10,7 @@ import {
   BDistrictFallbackSchema,
   BCampaignLinkSchema,
   BCommitteeMembershipSchema,
+  BContactPointSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
@@ -59,6 +60,7 @@ import {
 } from '../lib/data-files.ts';
 import type { BundleWithhold } from '../lib/data-files.ts';
 import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
+import { filterContactPoints } from '../contacts/filter.ts';
 import { readPublished, writePublished } from '../filings/state-files.ts';
 import type { PublishedFile } from '../filings/state-files.ts';
 import { repoRoot } from '../lib/paths.ts';
@@ -474,6 +476,7 @@ function stageMetas(inputs: BundleInputs): (StageMeta | null)[] {
       s.money?.meta ?? null,
       s.lean?.meta ?? null,
       s.registration?.meta ?? null,
+      s.contactPoints?.meta ?? null,
     ]),
     inputs.zipMeta,
     inputs.givenNameMeta,
@@ -715,6 +718,8 @@ export async function runBundle(
       states: missingHistory.map((input) => input.state),
     });
   }
+  const wantsContactPoints =
+    opts.kind === 'full' && FILE_FIRST_REVISION.contact_points <= deps.writerRevision;
   const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
   // From revision 5, the correction loop's evidence joins the merge (PIPE-field-report-loop).
   const withResolutions =
@@ -759,6 +764,7 @@ export async function runBundle(
       results: kept.results,
       ...(withHistory ? {} : { office_pay_years: [] }),
       ...(withRegistrations ? {} : { district_registrations: [] }),
+      ...(wantsContactPoints ? {} : { contact_points: [] }),
     };
     return { state: state.state, rows, counts };
   });
@@ -836,7 +842,30 @@ export async function runBundle(
     for (const row of list) geometryIndex.set(row.source_key, row);
   }
   const withForms = opts.kind === 'full' && fullFiles.includes('forms');
-  const officeTypeIds = withForms ? (await loadReferenceIds(root)).officeTypeIds : null;
+  const officeTypeIds =
+    withForms || wantsContactPoints ? (await loadReferenceIds(root)).officeTypeIds : null;
+  if (wantsContactPoints && (rows.contact_points?.length ?? 0) > 0) {
+    const candidateCount = rows.contact_points?.length ?? 0;
+    const filtered = filterContactPoints(rows.contact_points ?? [], {
+      today: ctx.today,
+      jurisdictions: rows.jurisdictions,
+      offices: rows.offices,
+      people: rows.people,
+      officeholders: rows.officeholders,
+      results: rows.results,
+      electorContests: electorContests.contests,
+      officeTypeIds,
+    });
+    rows.contact_points = filtered.kept;
+    ctx.log.info('bundle.contact_points_filtered', {
+      candidates: candidateCount,
+      kept: filtered.kept.length,
+      refused: filtered.refusedCount,
+      refusedByReason: filtered.refusedByReason,
+    });
+  } else {
+    rows.contact_points = [];
+  }
   const withElectorContests = FILE_FIRST_REVISION.elector_contests <= deps.writerRevision;
   const nationCheck = nationGeometryCheck(inputs);
   const stepChecks = [
@@ -1128,6 +1157,23 @@ export async function runBundle(
       const name = 'office_pay_years';
       const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
       const path = 'office_pay_years.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name,
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows[name] = encoded.rows;
+    }
+    // From revision 35, official contact points; omit cleanly when no rows exist so an empty file
+    // is never written (an empty contact_points file triggers a loader hold).
+    if (wantsContactPoints && rows.contact_points.length > 0) {
+      const name = 'contact_points';
+      const encoded = await encodeFileAsync(rows.contact_points, BContactPointSchema, name);
+      const path = 'contact_points.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({
         name,
