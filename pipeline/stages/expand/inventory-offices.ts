@@ -5,6 +5,7 @@
 // contest and every other fact is null, with no schedule, so no election is generated.
 import { BOfficeSchema, kebab, officeSlugBase } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
+import type { OfficeSlugRequest } from '../../lib/slug.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { pickBoardSizeFromInventory } from '../contests/inventory.ts';
 import type { InventoryRow } from '../contests/inventory.ts';
@@ -21,6 +22,7 @@ export type InventoryUnitOffice = {
   /** True for the office of a template `placeholder: true` entry (step 2). */
   readonly fromPlaceholderEntry: boolean;
   readonly slug: string;
+  readonly identity?: string;
   /** Template properties inherited when a template `placeholder: true` office is replaced. */
   readonly templateKey?: string | null;
   readonly termYears?: number | null;
@@ -58,7 +60,8 @@ export type InventoryOfficesInput = {
   /** Stage 1's ward district keys (`ward:<place GEOID>:<label>`). */
   readonly wards: ReadonlySet<string>;
   readonly assignSlugs: (
-    requests: readonly { identity: string; base: string }[],
+    requests: readonly OfficeSlugRequest[],
+    options?: { readonly retiredIdentities?: ReadonlySet<string> },
   ) => ReadonlyMap<string, string>;
 };
 
@@ -161,11 +164,47 @@ function chooseRows(input: InventoryOfficesInput): {
 /** PIPE-expand step 3a over a state's inventory rows. Pure. */
 export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficePlan {
   const { chosen, replaced, unitMissing } = chooseRows(input);
+  const replacedSet = new Set(replaced);
+  const retiredIdentities = new Set<string>();
+  for (const list of input.unitOffices.values()) {
+    for (const office of list) {
+      if (replacedSet.has(office.slug) && office.identity !== undefined) {
+        retiredIdentities.add(office.identity);
+      }
+    }
+  }
+  const placed = chosen.map((item) => {
+    const { row, unit } = item;
+    let districtKey = unit.ownDistrictKey;
+    let fallback: FallbackPlan | null = null;
+    if (row.label !== null) {
+      const labelKey = kebab(row.label);
+      const ward = unit.placeGeoid === null ? null : `ward:${unit.placeGeoid}:${labelKey}`;
+      if (ward !== null && input.wards.has(ward)) {
+        districtKey = ward;
+      } else {
+        districtKey = `parent_fallback:${unit.key}:${labelKey}`;
+        fallback = {
+          key: districtKey,
+          jurisdictionKey: unit.key,
+          name: `${unit.name} ${titleCaseLabel(row.label)}`,
+          ownDistrictKey: unit.ownDistrictKey,
+          viaKeys: unit.exactViaKeys,
+        };
+      }
+    }
+    return { ...item, districtKey, fallback };
+  });
   const assigned = input.assignSlugs(
-    chosen.map(({ row, unit }) => ({
+    placed.map(({ row, unit, districtKey }) => ({
       identity: inventoryIdentity(row.key),
       base: officeSlugBase(input.state, unit.name, row.title),
+      officeTypeId: row.office_type_id,
+      jurisdictionKey: unit.key,
+      jurisdictionKind: unit.kind,
+      districtKey,
     })),
+    { retiredIdentities },
   );
   const rowsByUnitType = new Map<string, InventoryRow[]>();
   for (const { row } of chosen) {
@@ -179,32 +218,16 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
   const fallbackPlans: FallbackPlan[] = [];
   const planned = new Set<string>();
   const unassigned: string[] = [];
-  for (const { row, unit, replacedEntry } of chosen) {
+  for (const { row, unit, replacedEntry, districtKey, fallback } of placed) {
     const identity = inventoryIdentity(row.key);
     const slug = assigned.get(identity);
     if (slug === undefined) {
       unassigned.push(identity);
       continue;
     }
-    let districtKey = unit.ownDistrictKey;
-    if (row.label !== null) {
-      const labelKey = kebab(row.label);
-      const ward = unit.placeGeoid === null ? null : `ward:${unit.placeGeoid}:${labelKey}`;
-      if (ward !== null && input.wards.has(ward)) {
-        districtKey = ward;
-      } else {
-        districtKey = `parent_fallback:${unit.key}:${labelKey}`;
-        if (!planned.has(districtKey)) {
-          planned.add(districtKey);
-          fallbackPlans.push({
-            key: districtKey,
-            jurisdictionKey: unit.key,
-            name: `${unit.name} ${titleCaseLabel(row.label)}`,
-            ownDistrictKey: unit.ownDistrictKey,
-            viaKeys: unit.exactViaKeys,
-          });
-        }
-      }
+    if (fallback !== null && !planned.has(fallback.key)) {
+      planned.add(fallback.key);
+      fallbackPlans.push(fallback);
     }
     // The contests are newest first: the first is the title's proof.
     const newest = row.contests[0];

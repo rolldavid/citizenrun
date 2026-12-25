@@ -1,14 +1,18 @@
-import { gunzipSync } from 'node:zlib';
-import { personSlug } from '@citizenrun/shared';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { BundleManifestSchema, BundlePointerSchema, personSlug } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { bucketKeys } from './bucket.ts';
 import {
   SlugRegistryError,
+  applyOfficeSlugTransfers,
+  assignOfficeSlugs,
   assignSlugs,
   keepRegisteredSlugs,
+  loadPublishedOffices,
   loadSlugRegistry,
   officeIdentity,
+  planOfficeSlugTransfers,
   saveSlugRegistry,
 } from './slug.ts';
 
@@ -153,5 +157,542 @@ describe('the registry in the bucket', () => {
       'application/gzip',
     );
     await expect(loadSlugRegistry(bucket, 'offices')).rejects.toThrow(SlugRegistryError);
+  });
+});
+
+describe('1-to-1 office slug preservation', () => {
+  it('preserves the original slug across named template-key renames', () => {
+    const registry = new Map([
+      [
+        'census:160771|second-class-city-council|tiger:place:0201090',
+        'ak-akhiok-city-city-council',
+      ],
+      ['census:162918|township-clerk|tiger:cousub:1706143666', 'il-linder-township-clerk'],
+      ['census:162918|township-assessor|tiger:cousub:1706143666', 'il-linder-township-assessor'],
+      ['census:200001|ky-muni-mayor|tiger:place:2123456', 'ky-eddyville-city-mayor'],
+      [
+        'census:200001|ky-muni-legislative-body|tiger:place:2123456',
+        'ky-eddyville-city-city-council',
+      ],
+    ]);
+    const result = assignOfficeSlugs(registry, [
+      {
+        identity: 'census:160771|second-class-city-council-small-a-k|tiger:place:0201090',
+        base: 'ak-akhiok-city-city-council',
+        officeTypeId: 'city-council',
+        jurisdictionKey: 'census:160771',
+        jurisdictionKind: 'city',
+        districtKey: 'tiger:place:0201090',
+      },
+      {
+        identity: 'census:162918|township-clerk|tiger:cousub:1706143666',
+        base: 'il-linder-township-clerk',
+        officeTypeId: 'township-officer',
+        jurisdictionKey: 'census:162918',
+        jurisdictionKind: 'township',
+        districtKey: 'tiger:cousub:1706143666',
+      },
+      {
+        identity: 'census:162918|township-assessor-single|tiger:cousub:1706143666',
+        base: 'il-linder-township-assessor',
+        officeTypeId: 'township-officer',
+        jurisdictionKey: 'census:162918',
+        jurisdictionKind: 'township',
+        districtKey: 'tiger:cousub:1706143666',
+      },
+      {
+        identity: 'census:200001|ky-muni-mayor-nonpartisan-june|tiger:place:2123456',
+        base: 'ky-eddyville-city-mayor',
+        officeTypeId: 'mayor',
+        jurisdictionKey: 'census:200001',
+        jurisdictionKind: 'city',
+        districtKey: 'tiger:place:2123456',
+      },
+      {
+        identity: 'census:200001|ky-muni-legislative-body-nonpartisan-june|tiger:place:2123456',
+        base: 'ky-eddyville-city-city-council',
+        officeTypeId: 'city-council',
+        jurisdictionKey: 'census:200001',
+        jurisdictionKind: 'city',
+        districtKey: 'tiger:place:2123456',
+      },
+    ]);
+    expect(result.failures).toEqual([]);
+    expect(
+      result.assigned.get('census:160771|second-class-city-council-small-a-k|tiger:place:0201090'),
+    ).toBe('ak-akhiok-city-city-council');
+    expect(
+      result.assigned.get('census:162918|township-assessor-single|tiger:cousub:1706143666'),
+    ).toBe('il-linder-township-assessor');
+    expect(
+      result.assigned.get('census:200001|ky-muni-mayor-nonpartisan-june|tiger:place:2123456'),
+    ).toBe('ky-eddyville-city-mayor');
+    expect(
+      result.assigned.get(
+        'census:200001|ky-muni-legislative-body-nonpartisan-june|tiger:place:2123456',
+      ),
+    ).toBe('ky-eddyville-city-city-council');
+    // Old retired keys are released from the updated registry.
+    expect(result.registry.has('census:160771|second-class-city-council|tiger:place:0201090')).toBe(
+      false,
+    );
+    expect(result.registry.has('census:162918|township-assessor|tiger:cousub:1706143666')).toBe(
+      false,
+    );
+    expect(result.registry.has('census:200001|ky-muni-mayor|tiger:place:2123456')).toBe(false);
+    expect(result.registry.get('census:162918|township-clerk|tiger:cousub:1706143666')).toBe(
+      'il-linder-township-clerk',
+    );
+  });
+
+  it('preserves collision-suffixed slugs when a named template key changes', () => {
+    const registry = new Map([
+      ['census:100|township-assessor|tiger:cousub:1700001', 'il-oak-township-assessor'],
+      ['census:200|township-assessor|tiger:cousub:1700002', 'il-oak-township-assessor-2'],
+    ]);
+    const result = assignOfficeSlugs(registry, [
+      {
+        identity: 'census:100|township-assessor|tiger:cousub:1700001',
+        base: 'il-oak-township-assessor',
+        officeTypeId: 'township-officer',
+        jurisdictionKey: 'census:100',
+        jurisdictionKind: 'township',
+        districtKey: 'tiger:cousub:1700001',
+      },
+      {
+        identity: 'census:200|township-assessor-new|tiger:cousub:1700002',
+        base: 'il-oak-township-assessor',
+        officeTypeId: 'township-officer',
+        jurisdictionKey: 'census:200',
+        jurisdictionKind: 'township',
+        districtKey: 'tiger:cousub:1700002',
+      },
+    ]);
+    expect(result.assigned.get('census:200|township-assessor-new|tiger:cousub:1700002')).toBe(
+      'il-oak-township-assessor-2',
+    );
+    expect(result.registry.has('census:200|township-assessor|tiger:cousub:1700002')).toBe(false);
+  });
+
+  it('preserves the original slug across blank-to-named board transitions', () => {
+    const registry = new Map([
+      ['census:184558|placeholder|tiger:elsd:0635610', 'ca-santee-school-district'],
+      ['census:204228|placeholder|tiger:place:1375160', 'ga-sylvester-city'],
+      ['census:220671|placeholder|county_approx:census:220671', 'az-goldfield-ranch-fire-district'],
+      ['census:300001|placeholder|county_approx:census:300001', 'ct-canaan-fire-district-2'],
+      ['census:400001|tx-school-placeholder|tiger:unsd:4800001', 'tx-sample-isd'],
+    ]);
+    const priorOffices = new Map([
+      [
+        'ca-santee-school-district',
+        {
+          jurisdiction_key: 'census:184558',
+          district_key: 'tiger:elsd:0635610',
+          office_type_id: 'school-board',
+          placeholder: true,
+        },
+      ],
+      [
+        'ga-sylvester-city',
+        {
+          jurisdiction_key: 'census:204228',
+          district_key: 'tiger:place:1375160',
+          office_type_id: 'city-council',
+          placeholder: true,
+        },
+      ],
+      [
+        'az-goldfield-ranch-fire-district',
+        {
+          jurisdiction_key: 'census:220671',
+          district_key: 'county_approx:census:220671',
+          office_type_id: 'special-district-other',
+          placeholder: true,
+        },
+      ],
+      [
+        'ct-canaan-fire-district-2',
+        {
+          jurisdiction_key: 'census:300001',
+          district_key: 'county_approx:census:300001',
+          office_type_id: 'special-district-other',
+          placeholder: true,
+        },
+      ],
+      [
+        'tx-sample-isd',
+        {
+          jurisdiction_key: 'census:400001',
+          district_key: 'tiger:unsd:4800001',
+          office_type_id: 'school-board',
+          placeholder: true,
+        },
+      ],
+    ]);
+    const result = assignOfficeSlugs(
+      registry,
+      [
+        {
+          identity: 'census:184558|elementary-school-board|tiger:elsd:0635610',
+          base: 'ca-santee-school-district',
+          officeTypeId: 'school-board',
+          jurisdictionKey: 'census:184558',
+          jurisdictionKind: 'school_district',
+          districtKey: 'tiger:elsd:0635610',
+        },
+        {
+          identity: 'census:204228|city-council|tiger:place:1375160',
+          base: 'ga-sylvester-city-city-council',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:204228',
+          jurisdictionKind: 'city',
+          districtKey: 'tiger:place:1375160',
+        },
+        {
+          identity: 'census:220671|fire-district-board|county_approx:census:220671',
+          base: 'az-goldfield-ranch-fire-district-board',
+          officeTypeId: 'fire-district-board',
+          jurisdictionKey: 'census:220671',
+          jurisdictionKind: 'special_district',
+          districtKey: 'county_approx:census:220671',
+        },
+        {
+          identity: 'census:300001|fire-district-board|county_approx:census:300001',
+          base: 'ct-canaan-fire-district-board',
+          officeTypeId: 'fire-district-board',
+          jurisdictionKey: 'census:300001',
+          jurisdictionKind: 'special_district',
+          districtKey: 'county_approx:census:300001',
+        },
+        {
+          identity: 'census:400001|school-board-trustees|tiger:unsd:4800001',
+          base: 'tx-sample-isd-board-of-trustees',
+          officeTypeId: 'school-board',
+          jurisdictionKey: 'census:400001',
+          jurisdictionKind: 'school_district',
+          districtKey: 'tiger:unsd:4800001',
+        },
+      ],
+      { priorOffices },
+    );
+    expect(result.assigned.get('census:184558|elementary-school-board|tiger:elsd:0635610')).toBe(
+      'ca-santee-school-district',
+    );
+    expect(result.assigned.get('census:204228|city-council|tiger:place:1375160')).toBe(
+      'ga-sylvester-city',
+    );
+    expect(
+      result.assigned.get('census:220671|fire-district-board|county_approx:census:220671'),
+    ).toBe('az-goldfield-ranch-fire-district');
+    expect(
+      result.assigned.get('census:300001|fire-district-board|county_approx:census:300001'),
+    ).toBe('ct-canaan-fire-district-2');
+    expect(result.assigned.get('census:400001|school-board-trustees|tiger:unsd:4800001')).toBe(
+      'tx-sample-isd',
+    );
+    expect(result.transfers).toHaveLength(5);
+  });
+
+  it('does not transfer when 2 offices are lost and 1 is gained', () => {
+    const registry = new Map([
+      ['census:1|council-a|tiger:place:1', 'zz-alpha-city-council'],
+      ['census:1|council-b|tiger:place:1', 'zz-alpha-city-council-2'],
+    ]);
+    const transfers = planOfficeSlugTransfers(registry, [
+      {
+        identity: 'census:1|council-c|tiger:place:1',
+        base: 'zz-alpha-city-council',
+        officeTypeId: 'city-council',
+        jurisdictionKey: 'census:1',
+        jurisdictionKind: 'city',
+        districtKey: 'tiger:place:1',
+      },
+    ]);
+    expect(transfers).toEqual([]);
+  });
+
+  it('does not transfer when 1 office is lost and 2 are gained', () => {
+    const registry = new Map([['census:1|placeholder|tiger:place:1', 'zz-alpha-city']]);
+    const transfers = planOfficeSlugTransfers(registry, [
+      {
+        identity: 'census:1|council-a|tiger:place:1',
+        base: 'zz-alpha-city-council-a',
+        officeTypeId: 'city-council',
+        jurisdictionKey: 'census:1',
+        jurisdictionKind: 'city',
+        districtKey: 'tiger:place:1',
+      },
+      {
+        identity: 'census:1|council-b|tiger:place:1',
+        base: 'zz-alpha-city-council-b',
+        officeTypeId: 'city-council',
+        jurisdictionKey: 'census:1',
+        jurisdictionKind: 'city',
+        districtKey: 'tiger:place:1',
+      },
+    ]);
+    expect(transfers).toEqual([]);
+  });
+
+  it('does not transfer across different districts or wards', () => {
+    const registry = new Map([['census:1|council|ward:100:ward-1', 'zz-alpha-council-ward-1']]);
+    const transfers = planOfficeSlugTransfers(registry, [
+      {
+        identity: 'census:1|council-new|ward:100:ward-2',
+        base: 'zz-alpha-council-ward-1',
+        officeTypeId: 'city-council',
+        jurisdictionKey: 'census:1',
+        jurisdictionKind: 'city',
+        districtKey: 'ward:100:ward-2',
+      },
+    ]);
+    expect(transfers).toEqual([]);
+  });
+
+  it('does not transfer across incompatible office types or distinct named offices', () => {
+    const registry = new Map([
+      ['census:1|mayor|tiger:place:1', 'zz-alpha-mayor'],
+      ['census:2|placeholder|tiger:place:2', 'zz-beta-city'],
+      ['census:3|township-collector|tiger:cousub:3', 'zz-gamma-township-collector'],
+    ]);
+    const priorOffices = new Map([
+      [
+        'zz-alpha-mayor',
+        {
+          jurisdiction_key: 'census:1',
+          district_key: 'tiger:place:1',
+          office_type_id: 'mayor',
+          placeholder: false,
+        },
+      ],
+      [
+        'zz-beta-city',
+        {
+          jurisdiction_key: 'census:2',
+          district_key: 'tiger:place:2',
+          office_type_id: 'city-council',
+          placeholder: true,
+        },
+      ],
+      [
+        'zz-gamma-township-collector',
+        {
+          jurisdiction_key: 'census:3',
+          district_key: 'tiger:cousub:3',
+          office_type_id: 'township-officer',
+          placeholder: false,
+        },
+      ],
+    ]);
+    const transfers = planOfficeSlugTransfers(
+      registry,
+      [
+        {
+          identity: 'census:1|sheriff|tiger:place:1',
+          base: 'zz-alpha-sheriff',
+          officeTypeId: 'sheriff',
+          jurisdictionKey: 'census:1',
+          jurisdictionKind: 'city',
+          districtKey: 'tiger:place:1',
+        },
+        {
+          identity: 'census:2|mayor|tiger:place:2',
+          base: 'zz-beta-city-mayor',
+          officeTypeId: 'mayor',
+          jurisdictionKey: 'census:2',
+          jurisdictionKind: 'city',
+          districtKey: 'tiger:place:2',
+        },
+        {
+          identity: 'census:3|township-assessor|tiger:cousub:3',
+          base: 'zz-gamma-township-assessor',
+          officeTypeId: 'township-officer',
+          jurisdictionKey: 'census:3',
+          jurisdictionKind: 'township',
+          districtKey: 'tiger:cousub:3',
+        },
+      ],
+      { priorOffices },
+    );
+    expect(transfers).toEqual([]);
+  });
+
+  it('never steals a slug still used by an active office or duplicated in the registry', () => {
+    const activeRegistry = new Map([['census:1|council-old|tiger:place:1', 'zz-alpha-council']]);
+    expect(
+      planOfficeSlugTransfers(
+        activeRegistry,
+        [
+          {
+            identity: 'census:1|council-new|tiger:place:1',
+            base: 'zz-alpha-council',
+            officeTypeId: 'city-council',
+            jurisdictionKey: 'census:1',
+            jurisdictionKind: 'city',
+            districtKey: 'tiger:place:1',
+          },
+        ],
+        { activeIdentities: new Set(['census:1|council-old|tiger:place:1']) },
+      ),
+    ).toEqual([]);
+    expect(
+      planOfficeSlugTransfers(
+        activeRegistry,
+        [
+          {
+            identity: 'census:1|council-new|tiger:place:1',
+            base: 'zz-alpha-council',
+            officeTypeId: 'city-council',
+            jurisdictionKey: 'census:1',
+            jurisdictionKind: 'city',
+            districtKey: 'tiger:place:1',
+          },
+        ],
+        { activeSlugs: new Set(['zz-alpha-council']) },
+      ),
+    ).toEqual([]);
+
+    const duplicateRegistry = new Map([
+      ['census:1|council-old|tiger:place:1', 'zz-alpha-council'],
+      ['census:9|other|tiger:place:9', 'zz-alpha-council'],
+    ]);
+    expect(
+      planOfficeSlugTransfers(duplicateRegistry, [
+        {
+          identity: 'census:1|council-new|tiger:place:1',
+          base: 'zz-alpha-council',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:1',
+          jurisdictionKind: 'city',
+          districtKey: 'tiger:place:1',
+        },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('ignores older retired registry entries that were absent from the prior published bundle', () => {
+    const registry = new Map([
+      ['census:1|council-v1|tiger:place:1', 'zz-alpha-council-old'],
+      ['census:1|council-v2|tiger:place:1', 'zz-alpha-council'],
+    ]);
+    const priorOffices = new Map([
+      [
+        'zz-alpha-council',
+        {
+          jurisdiction_key: 'census:1',
+          district_key: 'tiger:place:1',
+          office_type_id: 'city-council',
+          placeholder: false,
+        },
+      ],
+    ]);
+    const transfers = planOfficeSlugTransfers(
+      registry,
+      [
+        {
+          identity: 'census:1|council-v3|tiger:place:1',
+          base: 'zz-alpha-council',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:1',
+          jurisdictionKind: 'city',
+          districtKey: 'tiger:place:1',
+        },
+      ],
+      { priorOffices },
+    );
+    expect(transfers).toEqual([
+      {
+        fromIdentity: 'census:1|council-v2|tiger:place:1',
+        toIdentity: 'census:1|council-v3|tiger:place:1',
+        slug: 'zz-alpha-council',
+      },
+    ]);
+    const updated = applyOfficeSlugTransfers(registry, transfers);
+    expect(updated.get('census:1|council-v3|tiger:place:1')).toBe('zz-alpha-council');
+    expect(updated.has('census:1|council-v2|tiger:place:1')).toBe(false);
+    expect(updated.get('census:1|council-v1|tiger:place:1')).toBe('zz-alpha-council-old');
+  });
+
+  it('loads prior published offices from the full bundle pointer', async () => {
+    const bucket = createMemoryBucket();
+    const version = '20261224T120000Z-full';
+    const officesPath = 'offices.ndjson.gz';
+    const ndjson = [
+      JSON.stringify({
+        slug: 'ak-akhiok-city-city-council',
+        jurisdiction_key: 'census:160771',
+        district_key: 'tiger:place:0201090',
+        office_type_id: 'city-council',
+        placeholder: false,
+      }),
+      JSON.stringify({
+        slug: 'ga-sylvester-city',
+        jurisdiction_key: 'census:204228',
+        district_key: 'tiger:place:1375160',
+        office_type_id: 'city-council',
+        placeholder: true,
+      }),
+    ].join('\n');
+    const compressed = gzipSync(ndjson);
+    await bucket.putBytes(
+      bucketKeys.bundleFile(version, officesPath),
+      new Uint8Array(compressed.buffer, compressed.byteOffset, compressed.byteLength),
+      'application/gzip',
+    );
+    await bucket.putJson(
+      bucketKeys.bundleFile(version, 'manifest.json'),
+      {
+        format: 'citizenrun-bundle',
+        kind: 'full',
+        version,
+        schema_version: 1,
+        schema_revision: 1,
+        created_at: '2026-12-24T12:00:00.000Z',
+        git_sha: 'a'.repeat(40),
+        geometry_version: '20261224T120000Z-geometry',
+        tiger_vintage: '2024',
+        states: ['AK', 'GA'],
+        files: [
+          {
+            name: 'offices',
+            state: null,
+            path: officesPath,
+            sha256: 'b'.repeat(64),
+            bytes: compressed.byteLength,
+            rows: 2,
+          },
+        ],
+        assets: [],
+        datasets: {},
+        checks: [],
+        filing_sources: [],
+        two_source_fields: 0,
+        coverage_path: null,
+        attribution_path: 'ATTRIBUTION.md',
+      },
+      BundleManifestSchema,
+    );
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: bucketKeys.bundleFile(version, 'manifest.json'),
+        published_at: '2026-12-24T12:00:00.000Z',
+      },
+      BundlePointerSchema,
+    );
+
+    const akOnly = await loadPublishedOffices(bucket, 'AK');
+    expect(akOnly?.size).toBe(1);
+    expect(akOnly?.get('ak-akhiok-city-city-council')).toEqual({
+      jurisdiction_key: 'census:160771',
+      district_key: 'tiger:place:0201090',
+      office_type_id: 'city-council',
+      placeholder: false,
+    });
+    const all = await loadPublishedOffices(bucket);
+    expect(all?.size).toBe(2);
+    expect(all?.get('ga-sylvester-city')?.placeholder).toBe(true);
   });
 });
