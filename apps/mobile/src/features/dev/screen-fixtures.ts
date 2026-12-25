@@ -136,6 +136,7 @@ import { withDistrictStyle, withLiveExploreMap, withLiveRevealMap } from './live
 import { RootLayoutFixtureView } from './screens/fixture-screen';
 import { SafetyPreviewScreenView } from './screens/safety-preview-screen';
 import type { SafetyPreviewViewModel } from './screens/safety-preview-screen';
+import { exploreMapStore, officeStore, runPlanStore } from './view-models/store.fixtures';
 
 /** What stands around a fixture: the app's shell, nothing, or a shell the view draws itself. */
 export type ScreenShell =
@@ -415,7 +416,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   // A fixture with a sentinel tile version draws the running stack's map.
   explore: defineScreen(
     withLiveExploreMap(ExploreScreenView),
-    exploreFixtures,
+    { ...exploreFixtures, exploreMapStore },
     { mode: 'app', active: 'explore' },
     { now: OFFICE_FIXTURE_TIME },
   ),
@@ -440,7 +441,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
           ? { ...vm, data: { ...vm.data, where: { ...vm.data.where, style } } }
           : vm,
     ),
-    officeFixtures,
+    { ...officeFixtures, officeStore },
     { mode: 'app', active: null },
     { now: OFFICE_FIXTURE_TIME },
   ),
@@ -449,7 +450,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   // store art's, which stands on the office page's day.
   'office-slug-run': defineScreen(
     RunPlanScreenView,
-    runPlanFixtures,
+    { ...runPlanFixtures, runPlanStore },
     { mode: 'app', active: null },
     { now: { runPlanStore: OFFICE_FIXTURE_TIME } },
   ),

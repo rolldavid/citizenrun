@@ -2,7 +2,6 @@ import type { DeclarationView, OfficeDetail, RunPlan, RunPlanStep } from '@citiz
 
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
-import { inStoreNames, withTexts } from '@/lib/view-models/__fixtures__/store-names';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import { calendarEventsOf } from '../data/calendar-events';
@@ -303,27 +302,6 @@ export const runPlanOpen = ready({
   }),
   declaration: { ...BASE_DECLARATION, stepsDone: 1 },
 }) satisfies RunPlanViewModel;
-
-/** The day the store art's fixtures are written at: twelve days before their filing deadline. */
-const STORE_TODAY = '2026-11-15';
-const STORE_SHIFT_MS = Date.parse(STORE_TODAY) - Date.parse(fixtureDate(0));
-
-/** A text with each day in it moved with the store's day; the election and the closing hour are the office page's. */
-function onStoreDays(text: string): string {
-  if (text === '12:00') {
-    return '17:00';
-  }
-  return text
-    .replace('by noon', 'by 5:00 pm')
-    .replace(/\d{4}-\d{2}-\d{2}/g, (day) =>
-      day === fixtureDate(120)
-        ? '2027-04-06'
-        : new Date(Date.parse(day) + STORE_SHIFT_MS).toISOString().slice(0, 10),
-    );
-}
-
-// DS-store-assets: runPlanOpen for the office of officeStore, on its days and under its names.
-export const runPlanStore = inStoreNames(withTexts(runPlanOpen, onStoreDays));
 
 export const runPlanSoon = ready(
   withPlan(closingOn(BASE_PLAN, fixtureDate(5))),
