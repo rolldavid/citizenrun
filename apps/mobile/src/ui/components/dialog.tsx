@@ -310,6 +310,7 @@ export function DialogFrame({
                 contentContainerStyle={SCROLLED}
                 keyboardShouldPersistTaps="handled"
                 alwaysBounceVertical={false}
+                showsVerticalScrollIndicator={false}
               >
                 {words}
               </ScrollView>
