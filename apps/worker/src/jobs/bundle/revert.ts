@@ -33,27 +33,37 @@ async function isRevertable(ctx: JobContext, row: BundleRow): Promise<boolean> {
 }
 
 /**
- * Reverts every loaded bundle of the kind created after this one, newest first, then this one;
- * returns the count and the candidacy inserts the keep rule left live.
+ * Reverts every loaded bundle of the kind created after this one, newest first, then this one, or
+ * refuses when undo records of any of them were deleted; returns the count and the candidacy inserts the keep rule left live.
  */
 async function revertFrom(
   ctx: JobContext,
   row: BundleRow,
 ): Promise<{ count: number; keptCandidacies: number }> {
-  const later = await ctx.db.execute<{ id: string }>(
-    sql`select id from data_bundles
-        where kind = ${row.kind} and status = 'loaded' and version not like 'sample-%'
-          and created_at > (select created_at from data_bundles where id = ${row.id}::uuid)
+  const undone = await ctx.db.execute<{ id: string; lost: boolean }>(
+    sql`select id, changes_purged_at is not null as lost from data_bundles
+        where (kind = ${row.kind} and status = 'loaded' and version not like 'sample-%'
+               and created_at > (select created_at from data_bundles where id = ${row.id}::uuid))
+           or id = ${row.id}::uuid
         order by created_at desc`,
     'objects',
   );
+  const missing = undone.filter((bundle) => bundle.lost).map((bundle) => bundle.id);
+  if (missing.length > 0) {
+    // Refused before the first one is reverted, so nothing is half undone.
+    ctx.log.warn('bundle.revert_refused', {
+      bundleId: row.id,
+      reason: 'undo_records_deleted',
+      missing,
+    });
+    throw new PermanentJobError('undo records deleted');
+  }
   // Each revert is its own transaction inside the core; a retry skips the ones already reverted.
   let keptCandidacies = 0;
-  for (const bundle of later) {
+  for (const bundle of undone) {
     keptCandidacies += (await revertBundle(ctx.db, bundle.id, ctx.now())).keptCandidacies;
   }
-  keptCandidacies += (await revertBundle(ctx.db, row.id, ctx.now())).keptCandidacies;
-  return { count: later.length + 1, keptCandidacies };
+  return { count: undone.length, keptCandidacies };
 }
 
 export const bundleRevert: JobDefinition<'bundle.revert'> = {

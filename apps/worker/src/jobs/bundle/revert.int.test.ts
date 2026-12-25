@@ -107,6 +107,40 @@ async function eightLoads(): Promise<string[]> {
   return ids;
 }
 
+async function setStatus(bundleId: string, status: string): Promise<void> {
+  await getTestDb().execute(
+    sql`update data_bundles set status = ${status} where id = ${bundleId}::uuid`,
+  );
+}
+
+/** The fixture files with the first office titled `title`. */
+function titled(title: string): FixtureRows {
+  const files = zzBundle({ today: TODAY });
+  const office = files.offices?.[0];
+  if (office === undefined) {
+    throw new Error('No office.');
+  }
+  office.title = title;
+  return files;
+}
+
+/** An office's title now: the first one's unless a key is given. */
+async function liveTitle(
+  key = String(titled('').offices?.[0]?.source_key),
+): Promise<string | undefined> {
+  const [found] = await getTestDb().execute<{ title: string }>(
+    sql`select title from offices where source_key = ${key}`,
+    'objects',
+  );
+  return found?.title;
+}
+
+function refusals(): unknown[] {
+  return captureLogs()
+    .lines.filter((line) => line.parsed.event === 'bundle.revert_refused')
+    .map(({ parsed }) => [parsed.level, parsed.bundleId, parsed.reason, parsed.missing]);
+}
+
 beforeEach(async () => {
   await resetStorage();
 });
@@ -291,4 +325,31 @@ describe('J-bundle.revert', () => {
     expect(await scoreAllJobs()).toEqual([]);
     expect(await revertScoringJobs()).toEqual([]);
   });
+
+  it.each(['loaded'])(
+    'refuses, and undoes nothing, when undo records of a later %s bundle were deleted',
+    async (status) => {
+      const target = await loadThroughJob(input(0, titled('Fixture Target')), NOW);
+      const later = await loadThroughJob(input(1, titled('Fixture Later')), NOW);
+      await setStatus(later, status);
+      const newest = await loadThroughJob(input(2, titled('Fixture Newest')), LATER);
+      await getTestDb().execute(
+        sql`update data_bundles set changes_purged_at = now() where id = ${later}::uuid`,
+      );
+      const before = await snapshotCivic(getTestDb());
+
+      const result = await revert(target);
+      expect(result.outcome).toBe('permanent');
+      expect(refusals()).toEqual([['warn', target, 'undo_records_deleted', [later]]]);
+      expect(await snapshotCivic(getTestDb())).toEqual(before);
+      expect(await statusOf(target)).toBe('loaded');
+      expect(await statusOf(newest)).toBe('loaded');
+      expect(await revertScoringJobs()).toEqual([]);
+      // It is refused itself too; the one after it is whole.
+      await setStatus(later, 'loaded');
+      expect((await revert(later)).outcome).toBe('permanent');
+      expect((await revert(newest)).outcome).toBe('completed');
+      expect(await liveTitle()).toBe('Fixture Later');
+    },
+  );
 });

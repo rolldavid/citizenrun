@@ -17,6 +17,7 @@ import {
   rowKeyMatch,
 } from './columns.ts';
 import type { LoaderTable, RevertTable } from './columns.ts';
+import { BundleUndoLostError } from './errors.ts';
 import { seatsOverridden } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
 import { columnSuppressed, rowSuppressed } from './suppressions.ts';
@@ -313,14 +314,16 @@ export type RevertOutcome = { readonly keptCandidacies: number };
  * Restores a bundle's load, and the filing match recorded under it, from its bundle_changes in one
  * transaction, newest first, so children are undone before parents; then recomputes the headline
  * deadline and the search vector of what it touched, and marks the bundle `reverted`, with no
- * `loaded_at`. A bundle already `reverted` is left as it is.
+ * `loaded_at`. A bundle already `reverted` is left as it is. One whose undo records were deleted is
+ * refused with BundleUndoLostError before anything is undone.
  */
 export async function revertBundle(db: Db, bundleId: string, now: Date): Promise<RevertOutcome> {
   const b = sql`${bundleId}::uuid`;
   const at = sql`${now.toISOString()}::timestamptz`;
   return db.transaction(async (tx) => {
-    const [bundle] = await tx.execute<{ status: string }>(
-      sql`select status from data_bundles where id = ${b} for update`,
+    const [bundle] = await tx.execute<{ status: string; lost: boolean }>(
+      sql`select status, changes_purged_at is not null as lost
+          from data_bundles where id = ${b} for update`,
       'objects',
     );
     if (bundle === undefined) {
@@ -328,6 +331,9 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
     }
     if (bundle.status === 'reverted') {
       return { keptCandidacies: 0 };
+    }
+    if (bundle.lost) {
+      throw new BundleUndoLostError();
     }
     await tx.execute(sql`create temp table revert_elections (id uuid primary key) on commit drop`);
     await tx.execute(sql`create temp table revert_offices (id uuid primary key) on commit drop`);
