@@ -971,6 +971,7 @@ describe('the gift figures, small-donor money and history', () => {
     const period = {
       scope: 'federal',
       level: 'federal' as const,
+      scopeName: null,
       cycle: 2026,
       from: null,
       to: null,

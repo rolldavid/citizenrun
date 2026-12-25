@@ -274,7 +274,7 @@ export const officeDetailFixture: OfficeDetail = {
     candidates: [],
     support: null,
     oppose: null,
-    counted: null,
+    counted: null, sourceUrl: null,
   },
   boardControl: null,
   candidates: [],

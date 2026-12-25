@@ -1970,7 +1970,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['money:periods', 'money:rows', 'money:coverage'],
     freshness: 'money',
     dimensions: ['funding'],
-    note: 'Outside spending about everyone in the race, whether or not the page lists them; for and against stand apart, a line says how many of the race they count, and a status says off or not known.',
+    note: 'Outside spending about everyone in the race, whether or not the page lists them; for and against stand apart, a line says how many of the race they count, a status says off or not known, and the page of the election or the state’s site is its source.',
   }),
   entry('funding.history', 'derived', ['MoneyHistoryEntry#**'], {
     ...MONEY,
