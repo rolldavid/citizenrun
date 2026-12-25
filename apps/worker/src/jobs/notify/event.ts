@@ -5,8 +5,10 @@ import {
   claimPromptRow,
   commentRow,
   deadlineChangedRow,
+  electionStandsSql,
   emitEvent,
   followRow,
+  governmentEndedOnSql,
   helpOfferRow,
   insertNotificationRows,
   likeRow,
@@ -14,6 +16,7 @@ import {
   newMoneyRow,
   newRegistrationRow,
   newVoteRow,
+  officeTodaySql,
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
@@ -276,6 +279,8 @@ type ChangedSubject = {
   status: string;
   notification_settings: unknown;
   next_election_id: string | null;
+  /** False once the government has ended, and for an election after its last day (D-1111). */
+  stands: boolean;
 };
 
 async function deadlineChanged(
@@ -286,10 +291,15 @@ async function deadlineChanged(
   const { event } = payload;
   const [subject] = await ctx.db.execute<ChangedSubject>(
     sql`select d.id, d.user_id, d.office_id, d.election_id, d.ended_at,
-               u.status, u.notification_settings, o.next_election_id
+               u.status, u.notification_settings, o.next_election_id,
+               (${governmentEndedOnSql('j', officeTodaySql(sql`j.timezone`, now))}) is null
+                 and (e.id is null or ${electionStandsSql('e', 'j')}) as stands
         from declarations d
         join users u on u.id = d.user_id
         join offices o on o.id = d.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        left join elections e
+          on e.id = coalesce(${payload.electionId}::uuid, d.election_id, o.next_election_id)
         where d.id = ${payload.declarationId}::uuid`,
     'objects',
   );
@@ -307,6 +317,10 @@ async function deadlineChanged(
   }
   if (subject.status !== 'active') {
     drop(ctx, event, 'recipient_inactive');
+    return;
+  }
+  if (!subject.stands) {
+    drop(ctx, event, 'contest_passed');
     return;
   }
   // A bundle's notice can be days old when it is sent, so it says what still holds (D-1115).

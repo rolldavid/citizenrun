@@ -475,6 +475,34 @@ describe('J-notify.event deadline_changed', () => {
     ]);
   });
 
+  it.each([
+    ['a bundle', 'the government has ended', '2027-03-01', 'bundle'],
+    ['an admin correction', 'the government has ended', '2027-03-01', null],
+    ['a bundle', 'the election comes after the last day', '2027-04-01', 'bundle'],
+  ])('a notice of %s is dropped once %s', async (_from, _name, lastDay, from) => {
+    const db = getTestDb();
+    const { officeId, election, declaration } = await scene();
+    await db.execute(
+      sql`update jurisdictions set ended_on = ${lastDay}::date
+          where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+    );
+    const bundle = from === null ? null : await insertDataBundle(db, { status: 'loaded' });
+    await run({
+      event: 'deadline_changed',
+      declarationId: declaration.id,
+      officeId,
+      electionId: election?.id ?? null,
+      bundleId: bundle?.id ?? null,
+      changes: CHANGES,
+    });
+    expect(await rows()).toEqual([]);
+    expect(await peekQueue('notify.push')).toEqual([]);
+    expect(await peekQueue('notify.email')).toEqual([]);
+    expect(logLines('notify.event.dropped')).toEqual([
+      expect.objectContaining({ notifyEvent: 'deadline_changed', reason: 'contest_passed' }),
+    ]);
+  });
+
   it('a notice for another office is dropped', async () => {
     const { election, declaration } = await scene();
     const { id: otherOffice } = await office();

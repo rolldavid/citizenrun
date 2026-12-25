@@ -33,6 +33,7 @@ import { readStagedFilings } from './match-staged.ts';
 import type { StagedFiling } from './match-staged.ts';
 import { candidacyStatusFromFilings } from './match-status.ts';
 import { closeFromResults } from './results-close.ts';
+import { electionStandsSql } from '../sql/ended-government.ts';
 
 // PIPE-filing-match with J-filings.match's specifics (D-493): the bundle's filings become
 // candidacies, filings, unmatched rows and aliases, one transaction per state, every write recorded
@@ -260,6 +261,8 @@ async function officeFor(tx: Tx, row: StagedFiling, caches: Caches): Promise<Off
     row.raw.jurisdiction_text,
     row.raw.office_text,
     row.raw.district_text,
+    row.raw.election_date,
+    row.election_kind,
   ]);
   let found = caches.offices.get(key);
   if (found === undefined) {
@@ -690,6 +693,7 @@ async function enqueueNotices(
               join jurisdictions j on j.id = o.jurisdiction_id
              where c.id = any(${sql.param(ids)}::uuid[])
                and e.retired_at is null and o.retired_at is null and j.retired_at is null
+               and ${electionStandsSql('e', 'j')}
                and e.election_date >= (${ctx.now.toISOString()}::timestamptz
                     at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date
           ), changed as (
