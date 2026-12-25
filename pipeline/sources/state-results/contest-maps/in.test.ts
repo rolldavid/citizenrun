@@ -434,6 +434,9 @@ describe('IN results contest map', () => {
     expect(
       resolveOffice(row('Fort Wayne Community Schools School Board Member, District 2'), PARSE),
     ).toBe('in-fwcs-board-2');
+    expect(
+      resolveOffice(row('Fort Wayne Comm Schools School Board Member Wayne Township'), PARSE),
+    ).toBe('in-fwcs-board');
     expect(resolveOffice(row('School Board Member, Fort Wayne Community Schools'), PARSE)).toBe(
       'in-fwcs-board',
     );

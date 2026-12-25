@@ -4,7 +4,22 @@ import { describe, expect, it } from 'vitest';
 import { FIXTURE_LAYOUT } from '../../__fixtures__/state-results/mn/zz-layout.fixtures.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
-import { MN_RESULTS_LAYOUTS, SOURCE, SOURCE_IDS, mnCountyName, parseMnText } from './mn.ts';
+import {
+  MN_MEDIA_FILES,
+  MN_RESULTS_LAYOUTS,
+  SOURCE,
+  SOURCE_IDS,
+  extractMnLocalityFromTitle,
+  extractMnMagnitude,
+  mnContestWinners,
+  mnCountyName,
+  mnDateFolderUrls,
+  parseMnElectionFolder,
+  parseMnMediaFile,
+  parseMnPrecinctStats,
+  parseMnText,
+  summarizeMnTurnout,
+} from './mn.ts';
 import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixtures.ts';
 import { decodeText } from './read.ts';
 import { ResultsFormatError } from './types.ts';
@@ -227,9 +242,9 @@ describe('mn-sos-results parse', () => {
 });
 
 describe('mn-sos-results source', () => {
-  it('stays terms-only and makes zero live requests', async () => {
+  it('ships with export status while listDates and fetchDate stay no-op stubs', async () => {
     const { ctx, fetcher } = tableContext({});
-    expect(SOURCE.status).toBe('terms');
+    expect(SOURCE.status).toBe('export');
     expect(await SOURCE.listDates(ctx)).toBeNull();
     expect(await SOURCE.fetchDate(ctx, '2026-11-03', null)).toBeNull();
     expect(fetcher.calls).toEqual([]);
@@ -242,5 +257,213 @@ describe('mn-sos-results source', () => {
     const entry = (await loadSources()).find((source) => source.id === SOURCE.id);
     expect(entry).toMatchObject({ state: 'MN', results_host: true });
     expect(SOURCE.certifiedLabel).toBe(entry?.certified_label ?? null);
+  });
+});
+
+describe('mn-sos-results local, county, school, and precinct files', () => {
+  it('builds official Minnesota date folder URLs and lists all four static media files', () => {
+    expect(MN_MEDIA_FILES).toEqual(['local.txt', 'cntyRaces.txt', 'SDRace.txt', 'PctStats.txt']);
+    expect(mnDateFolderUrls('2022-11-08')).toEqual({
+      local: 'https://electionresultsfiles.sos.mn.gov/20221108/local.txt',
+      cntyRaces: 'https://electionresultsfiles.sos.mn.gov/20221108/cntyRaces.txt',
+      sdRace: 'https://electionresultsfiles.sos.mn.gov/20221108/SDRace.txt',
+      pctStats: 'https://electionresultsfiles.sos.mn.gov/20221108/PctStats.txt',
+    });
+    expect(() => mnDateFolderUrls('20221108')).toThrow(ResultsFormatError);
+  });
+
+  it('extracts (Elect N) seat magnitudes and locality labels without misreading districts', () => {
+    expect(extractMnMagnitude('School Board Member (ISD #625) (Elect 4)')).toBe(4);
+    expect(extractMnMagnitude('City Council Member At Large (Elect up to 3)')).toBe(3);
+    expect(extractMnMagnitude('Town Supervisor (Oak Grove Twp) (Elect 2)')).toBe(2);
+    expect(extractMnMagnitude('County Commissioner District 5')).toBeNull();
+    expect(extractMnMagnitude('Mayor (City of Duluth)')).toBeNull();
+    expect(extractMnLocalityFromTitle('Mayor (City of Duluth)')).toBe('City of Duluth');
+    expect(extractMnLocalityFromTitle('Town Supervisor Seat A (Oak Grove Twp)')).toBe(
+      'Oak Grove Twp',
+    );
+    expect(extractMnLocalityFromTitle('County Sheriff')).toBeNull();
+  });
+
+  it('parses local.txt with city/town MCD code placement and multi-county city aggregation', () => {
+    const localTxt = [
+      // Multi-county city (same 5-digit MCD code across two counties -> one contest)
+      'MN;73;;5001;Mayor (City of St. Cloud);56896;1001;Elena Navarro;;;NP;20;20;9400;58.75;16000',
+      'MN;73;;5001;Mayor (City of St. Cloud);56896;2001;Owen Halvorsen;;;NP;20;20;6600;41.25;16000',
+      'MN;05;;5001;Mayor (City of St. Cloud);56896;1001;Elena Navarro;;;NP;4;4;1200;60.00;2000',
+      'MN;05;;5001;Mayor (City of St. Cloud);56896;2001;Owen Halvorsen;;;NP;4;4;800;40.00;2000',
+      // City council multi-seat placed by 5-digit MCD code lookup
+      'MN;69;;5011;Council Member At Large (Elect 2);17000;1001;Priya Deshmukh;;;NP;35;35;14200;36.00;39400',
+      'MN;69;;5011;Council Member At Large (Elect 2);17000;1002;Marcus Lindqvist;;;NP;35;35;13100;33.25;39400',
+      'MN;69;;5011;Council Member At Large (Elect 2);17000;1003;Hannah Okafor;;;NP;35;35;11900;30.20;39400',
+      'MN;69;;5011;Council Member At Large (Elect 2);17000;9901;WRITE-IN**;;;WI;35;35;200;0.51;39400',
+      // Small township race led by aggregate write-in (no printed winner name)
+      'MN;01;;5101;Town Supervisor Seat B (Aitkin Twp);00478;1001;Caleb Solberg;;;NP;1;1;12;24.00;50',
+      'MN;01;;5101;Town Supervisor Seat B (Aitkin Twp);00478;9901;WRITE-IN**;;;WI;1;1;38;76.00;50',
+      // Local ballot question is skipped
+      'MN;69;;5900;City Question 1;17000;1001;YES;;;NP;35;35;21000;55.26;38000',
+      'MN;69;;5900;City Question 1;17000;2001;NO;;;NP;35;35;17000;44.74;38000',
+    ].join('\n');
+
+    const unitNames = new Map<string, string>([
+      ['17000', 'Duluth city'],
+      ['56896', 'St. Cloud city'],
+      ['01:00478', 'Aitkin township'],
+    ]);
+    const tallies = parseMnMediaFile(localTxt, {
+      date: '2022-11-08',
+      fileKind: 'local',
+      unitNames,
+    });
+
+    expect(
+      tallies.map((t) => [t.contestName, t.jurisdictionText, t.districtText, t.magnitude]),
+    ).toEqual([
+      ['Council Member At Large (Elect 2)', 'Duluth city', '17000', 2],
+      ['Mayor (City of St. Cloud)', 'St. Cloud city', '56896', null],
+      ['Town Supervisor Seat B (Aitkin Twp)', 'Aitkin township', '00478', null],
+    ]);
+
+    const mayor = contest(tallies, 'Mayor (City of St. Cloud)', 'St. Cloud city');
+    expect(mayor.candidates).toEqual([
+      { name: 'Elena Navarro', partyText: null, votes: 10600, writeIn: false },
+      { name: 'Owen Halvorsen', partyText: null, votes: 7400, writeIn: false },
+    ]);
+
+    const town = contest(tallies, 'Town Supervisor Seat B (Aitkin Twp)', 'Aitkin township');
+    expect(town.writeInTotal).toBe(38);
+    expect(mnContestWinners(town)).toEqual({
+      winners: [],
+      openWriteInSeats: 1,
+      tieAtCutoff: false,
+      writeInLead: true,
+    });
+
+    const council = contest(tallies, 'Council Member At Large (Elect 2)', 'Duluth city');
+    expect(mnContestWinners(council).winners.map((c) => c.name)).toEqual([
+      'Priya Deshmukh',
+      'Marcus Lindqvist',
+    ]);
+  });
+
+  it('parses cntyRaces.txt and SDRace.txt, scoping county races and aggregating multi-county school districts', () => {
+    const cntyTxt = [
+      'MN;27;;0410;County Sheriff;;1001;Nadia Al-Mansoor;;;NP;410;410;320000;61.54;520000',
+      'MN;27;;0410;County Sheriff;;2001;Trevor Bakke;;;NP;410;410;200000;38.46;520000',
+      'MN;62;;0410;County Sheriff;;1001;Sonia Delgado;;;NP;180;180;145000;100.00;145000',
+      'MN;27;;0501;Soil and Water Supervisor District 2;02;1001;Kieran Walsh;;;NP;50;50;41000;100.00;41000',
+    ].join('\n');
+
+    const sdTxt = [
+      // Multi-county school district ISD #196 spanning Dakota (19) and Scott (70)
+      'MN;19;;6003;School Board Member (ISD #196) (Elect 3);0196;1001;Miriam Kovacs;;;NP;40;40;28000;26.00;107000',
+      'MN;19;;6003;School Board Member (ISD #196) (Elect 3);0196;1002;Devon Alvarez;;;NP;40;40;26000;24.00;107000',
+      'MN;19;;6003;School Board Member (ISD #196) (Elect 3);0196;1003;Grace Osei;;;NP;40;40;24000;22.00;107000',
+      'MN;19;;6003;School Board Member (ISD #196) (Elect 3);0196;1004;Liam Sorensen;;;NP;40;40;22000;20.00;107000',
+      'MN;70;;6003;School Board Member (ISD #196) (Elect 3);0196;1001;Miriam Kovacs;;;NP;2;2;1100;27.50;4000',
+      'MN;70;;6003;School Board Member (ISD #196) (Elect 3);0196;1002;Devon Alvarez;;;NP;2;2;1000;25.00;4000',
+      'MN;70;;6003;School Board Member (ISD #196) (Elect 3);0196;1003;Grace Osei;;;NP;2;2;950;23.75;4000',
+      'MN;70;;6003;School Board Member (ISD #196) (Elect 3);0196;1004;Liam Sorensen;;;NP;2;2;950;23.75;4000',
+    ].join('\n');
+
+    const pctStats = [
+      'MN;19;0010;APPLE VALLEY P-01;2400;120;1310;590;4;0;1904',
+      'MN;19;0015;EAGAN P-01;1800;80;980;420;2;0;1402',
+      'MN;27;0005;MINNEAPOLIS W-1 P-01;3000;200;1750;810;6;2;2568',
+    ].join('\n');
+
+    const folder = parseMnElectionFolder({
+      date: '2022-11-08',
+      cntyRaces: cntyTxt,
+      sdRace: sdTxt,
+      pctStats,
+      unitNames: new Map([['0196', 'Rosemount-Apple Valley-Eagan ISD 196']]),
+    });
+
+    expect(
+      folder.tallies.map((t) => [t.contestName, t.jurisdictionText, t.districtText, t.magnitude]),
+    ).toEqual([
+      ['County Sheriff', 'Hennepin County', null, null],
+      ['County Sheriff', 'Ramsey County', null, null],
+      [
+        'School Board Member (ISD #196) (Elect 3)',
+        'Rosemount-Apple Valley-Eagan ISD 196',
+        '0196',
+        3,
+      ],
+      ['Soil and Water Supervisor District 2', 'Hennepin County', '02', null],
+    ]);
+
+    const sd = contest(
+      folder.tallies,
+      'School Board Member (ISD #196) (Elect 3)',
+      'Rosemount-Apple Valley-Eagan ISD 196',
+    );
+    expect(sd.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Devon Alvarez', 27000],
+      ['Grace Osei', 24950],
+      ['Liam Sorensen', 22950],
+      ['Miriam Kovacs', 29100],
+    ]);
+
+    expect(folder.precinctStats).toHaveLength(3);
+    expect(folder.countyTurnout.get('Dakota County')).toEqual({
+      precincts: 2,
+      registered7am: 4200,
+      electionDayRegistrations: 200,
+      totalRegistered: 4400,
+      pollingPlaceSignatures: 2290,
+      acceptedAbsentee: 1010,
+      totalBallotsCast: 3306,
+      turnoutPercent: 75.14,
+    });
+    expect(folder.statewideTurnout).toEqual({
+      precincts: 3,
+      registered7am: 7200,
+      electionDayRegistrations: 400,
+      totalRegistered: 7600,
+      pollingPlaceSignatures: 4040,
+      acceptedAbsentee: 1820,
+      totalBallotsCast: 5874,
+      turnoutPercent: 77.29,
+    });
+  });
+
+  it('guards multi-seat ties and rejects malformed PctStats.txt files', () => {
+    const tied: ContestTally = {
+      contestName: 'Town Supervisor (Elect 2)',
+      jurisdictionText: 'Aitkin township',
+      districtText: '00478',
+      partyText: null,
+      electionLabel: 'General Election',
+      magnitude: 2,
+      candidates: [
+        { name: 'First Leader', partyText: null, votes: 250, writeIn: false },
+        { name: 'Second Tied', partyText: null, votes: 140, writeIn: false },
+        { name: 'Third Tied', partyText: null, votes: 140, writeIn: false },
+      ],
+      writeInTotal: 5,
+    };
+    expect(mnContestWinners(tied)).toEqual({
+      winners: [{ name: 'First Leader', partyText: null, votes: 250, writeIn: false }],
+      openWriteInSeats: 0,
+      tieAtCutoff: true,
+      writeInLead: false,
+    });
+
+    const stats = parseMnPrecinctStats('MN;01;0005;AITKIN;1000;50;600;200;0;0;800;');
+    expect(stats).toHaveLength(1);
+    expect(summarizeMnTurnout(stats).statewide.totalBallotsCast).toBe(800);
+
+    expect(() => parseMnPrecinctStats('<html>blocked</html>')).toThrow(ResultsFormatError);
+    expect(() => parseMnPrecinctStats('WI;01;0005;AITKIN;1000;50;600;200;0;0;800')).toThrow(
+      ResultsFormatError,
+    );
+    expect(() => parseMnPrecinctStats('MN;99;0005;AITKIN;1000;50;600;200;0;0;800')).toThrow(
+      ResultsFormatError,
+    );
+    expect(() => parseMnPrecinctStats('MN;01;0005;AITKIN;bad;50;600;200;0;0;800')).toThrow(
+      ResultsFormatError,
+    );
   });
 });

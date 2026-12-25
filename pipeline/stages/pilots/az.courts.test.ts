@@ -367,6 +367,11 @@ describe('Arizona courts family', () => {
       expect(electionView(officeSlug(key, title)), title).toEqual([
         ...PRIMARIES_2026,
         ['2026-11-03', 'general', null],
+        ['2030-07-23', 'primary', 'democratic'],
+        ['2030-07-23', 'primary', 'green'],
+        ['2030-07-23', 'primary', 'libertarian'],
+        ['2030-07-23', 'primary', 'no_labels'],
+        ['2030-07-23', 'primary', 'republican'],
         ['2030-11-05', 'general', null],
       ]);
     }
@@ -389,7 +394,11 @@ describe('Arizona courts family', () => {
       run,
       officeSlug(GREENLEE, 'Judge of the Superior Court, Greenlee County'),
     );
-    const primary = only(elections.filter((e) => e.kind === 'primary' && e.party === 'green'));
+    const primary = only(
+      elections.filter(
+        (e) => e.kind === 'primary' && e.party === 'green' && e.election_date.startsWith('2026-'),
+      ),
+    );
     expect(
       tracksOf(run, primary.source_key)
         .map((t) => [t.track, t.opens_on, t.closes_on, t.closes_time, t.where_to_file])

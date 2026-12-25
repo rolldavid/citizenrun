@@ -343,14 +343,19 @@ describe('Delaware, the merged template', () => {
     // The Governor every fourth year from 2024 (art. III, § 5): 2028 in the window; the Attorney
     // General from 2022 (art. III, § 21): 2026.
     expect(datesOf(family('statewide'), STATE, 'Governor of Delaware')).toEqual(ELECTED_2028);
+    const elected2030 = [
+      '2030-09-10 primary democratic',
+      '2030-09-10 primary republican',
+      '2030-11-05 general',
+    ];
     expect(datesOf(family('statewide'), STATE, 'Attorney General of Delaware')).toEqual([
       ...ELECTED_2026,
-      '2030-11-05 general',
+      ...elected2030,
     ]);
     // County offices in the midterm or the presidential years, at the state primary and election.
     expect(datesOf(family('counties'), NEW_CASTLE, 'New Castle County Sheriff')).toEqual([
       ...ELECTED_2026,
-      '2030-11-05 general',
+      ...elected2030,
     ]);
     expect(datesOf(family('counties'), NEW_CASTLE, 'New Castle County Executive')).toEqual(
       ELECTED_2028,

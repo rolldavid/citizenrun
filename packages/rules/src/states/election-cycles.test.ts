@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { rulesFor } from '../index.ts';
 import type { OfficeRef } from '../types.ts';
+import { MN_NOVEMBER_TOWNS } from './mn/november-towns.ts';
 
 function baseOffice(overrides: Partial<OfficeRef>): OfficeRef {
   return {
@@ -46,6 +47,12 @@ describe('verified local election-year schedules', () => {
     });
     // 112 to 98 days before 2028-11-07 -> July/August window, not January.
     expect(tracks?.[0]?.closesOn.value.slice(0, 7)).toBe('2028-08');
+    // Expanded verified set of Minnesota November-even towns (Aitkin Township, etc.).
+    expect(MN_NOVEMBER_TOWNS.size).toBe(715);
+    expect(MN_NOVEMBER_TOWNS.has('census:128796')).toBe(true);
+    const aitkin = { ...novTown, jurisdictionKey: 'census:128796' };
+    expect(mn?.contests({ office: aitkin, year: 2027 })).toEqual([]);
+    expect(mn?.contests({ office: aitkin, year: 2028 }).map((c) => c.date)).toEqual(['2028-11-07']);
   });
 
   it('fixes Indiana town clerk-treasurer even-year general cycles and dates prosecutors and county officers', () => {

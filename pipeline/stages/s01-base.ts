@@ -73,7 +73,12 @@ import {
 } from '../sources/dataset.ts';
 import { DOTGOV_DATASET, DotgovFormatError, loadDotgov } from '../sources/dotgov.ts';
 import type { DotgovEdition, DotgovRow } from '../sources/dotgov.ts';
-import { UNIT_FILE_LAYOUT, readGovFinance, totalThousands } from '../sources/gov-finance.ts';
+import {
+  UNIT_FILE_LAYOUT,
+  isUnitImputed,
+  readGovFinance,
+  totalThousands,
+} from '../sources/gov-finance.ts';
 import type { GovFinanceInputs } from '../sources/gov-finance.ts';
 import { CCD_LEA, F33, loadNces, ncesWebsite, schoolCrosswalk } from '../sources/nces-edge.ts';
 import type { CcdLea, NcesWebsite } from '../sources/nces-edge.ts';
@@ -1446,7 +1451,7 @@ export function stateGovernmentBudget(
     );
     if (governments.length > 1) return null;
     const [unit] = governments;
-    if (unit === undefined || unit.expenditureItems === 0) continue;
+    if (unit === undefined || unit.expenditureItems === 0 || isUnitImputed(unit)) continue;
     const thousands = totalThousands(unit);
     // Expenditure is net of recoveries; a net negative total is no budget.
     if (thousands < 0) return null;

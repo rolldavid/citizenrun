@@ -241,7 +241,14 @@ describe('SC statewide family', () => {
       if (title.startsWith('Lieutenant')) {
         continue;
       }
-      expect(dates(stateOffice(title).slug), title).toEqual([...Y2026, '2030-11-05 general']);
+      expect(dates(stateOffice(title).slug), title).toEqual([
+        ...Y2026,
+        '2030-06-11 primary democratic',
+        '2030-06-11 primary republican',
+        '2030-06-25 primary_runoff democratic',
+        '2030-06-25 primary_runoff republican',
+        '2030-11-05 general',
+      ]);
     }
     // The Lieutenant Governor is elected jointly with the Governor at the general only.
     expect(dates(stateOffice('Lieutenant Governor of South Carolina').slug)).toEqual([

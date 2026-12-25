@@ -450,6 +450,8 @@ describe('MA statewide family', () => {
         '2026-09-01 primary democratic',
         '2026-09-01 primary republican',
         '2026-11-03 general',
+        '2030-09-17 primary democratic',
+        '2030-09-17 primary republican',
         '2030-11-05 general',
       ]);
     }

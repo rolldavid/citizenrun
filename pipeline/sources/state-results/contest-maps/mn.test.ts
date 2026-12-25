@@ -34,6 +34,18 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
     name: 'Minneapolis Public School District',
     parentKey: null,
   },
+  {
+    key: 'census:270201',
+    kind: 'school_district',
+    name: 'Aitkin Independent School District No. 1',
+    parentKey: null,
+  },
+  {
+    key: 'census:270202',
+    kind: 'school_district',
+    name: 'South St. Paul Special School District No. 6',
+    parentKey: null,
+  },
   { key: 'census:270300', kind: 'township', name: 'Acoma township', parentKey: null },
   {
     key: 'census:270400',
@@ -234,6 +246,24 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'mn-isd1-sb',
+    title: 'Aitkin Independent School District No. 1 School Board',
+    jurisdictionKey: 'census:270201',
+    districtKey: 'census:270201',
+    officeTypeId: 'school-board',
+    seats: 7,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-ssd6-sb',
+    title: 'South St. Paul Special School District No. 6 School Board',
+    jurisdictionKey: 'census:270202',
+    districtKey: 'census:270202',
+    officeTypeId: 'school-board',
+    seats: 7,
+    placeholder: false,
+  },
+  {
     slug: 'mn-henn-aud',
     title: 'Hennepin County Auditor',
     jurisdictionKey: 'census:270001',
@@ -341,6 +371,8 @@ describe('MN results contest map', () => {
     expect(resolveOffice(row('Council Member Ward 9 (Minneapolis)'), PARSE)).toBe('mn-mpls-w9');
     expect(resolveOffice(row('Minneapolis School Board District 4'), PARSE)).toBe('mn-mpls-sb-d4');
     expect(resolveOffice(row('Minneapolis School Board At-Large'), PARSE)).toBe('mn-mpls-sb-al');
+    expect(resolveOffice(row('School Board Member (ISD #1) (Elect 4)'), PARSE)).toBe('mn-isd1-sb');
+    expect(resolveOffice(row('School Board Member (SSD #6) (Elect 3)'), PARSE)).toBe('mn-ssd6-sb');
     expect(resolveOffice(row('Mayor (Minneapolis)'), PARSE)).toBe('mn-mpls-mayor');
     expect(resolveOffice(row('Council Member Ward 9 (Minneapolis) (Elect 1)'), PARSE)).toBe(
       'mn-mpls-w9',

@@ -369,6 +369,7 @@ describe('Nevada counties fragment', () => {
       expect(electionDates(large, CARSON_CITY, title), title).toEqual([
         ...NONPARTISAN_2026,
         ['2030-06-11', 'primary', null],
+        ['2030-11-05', 'general', null],
       ]);
     }
   });
@@ -383,12 +384,15 @@ describe('Nevada counties fragment', () => {
     ]) {
       expect(electionDates(large, CLARK, title), title).toEqual([
         ...PARTISAN_2026,
+        ['2030-06-11', 'primary', 'democratic'],
+        ['2030-06-11', 'primary', 'republican'],
         ['2030-11-05', 'general', null],
       ]);
     }
     expect(electionDates(large, CLARK, 'Clark County Sheriff')).toEqual([
       ...NONPARTISAN_2026,
       ['2030-06-11', 'primary', null],
+      ['2030-11-05', 'general', null],
     ]);
     expect(officeByTitle(large, CLARK, 'Clark County Sheriff').partisan).toBe(false);
     // 244.025: part of the three-member board at each general election.

@@ -149,15 +149,39 @@ describe('the office top', () => {
     const model = modelOf(RUN_AGAINST_FIXTURES.longTitle);
     expect(model.top.holder).not.toBeNull();
     const layout = layoutOfficeTop(model.top, layoutBigNumber(model.big).capTop);
-    expect(layout.title.size).toBe(64);
+    expect(layout.title.size).toBe(50);
     expect(layout.title.lines).toHaveLength(4);
-    expect(layout.title.lines.at(-1)?.endsWith('…')).toBe(true);
-    expect(layout.title.cut).toBe(true);
+    expect(layout.title.cut).toBe(false);
     expect(layout.holder).toEqual({ line1: null, line2: null });
     // The election line still clears the figure tile.
     expect(layout.bottom).toBeLessThanOrEqual(620 - 40);
     // With nothing below to give way to, four lines still drop it.
     expect(layoutOfficeTop(model.top, Infinity).holder).toEqual({ line1: null, line2: null });
+  });
+
+  it('a title of three lines at 60 keeps the holder', () => {
+    const layout = layoutOfficeTop(
+      { ...known.top, title: 'State Representative, District 22' },
+      knownCapTop,
+    );
+    expect(layout.title).toMatchObject({ size: 60, cut: false });
+    expect(layout.title.lines).toEqual(['State', 'Representative,', 'District 22']);
+    expect(layout.holder.line1?.text).toBe('Carol Wynn');
+  });
+
+  it('a title too long for five lines ends in an ellipsis over the figure tile', () => {
+    const title =
+      'Fixture Regional Water and Sanitation District Board Members, Seat Elected by the Whole District at Large';
+    const top = { ...known.top, title, place: 'Fixture Northern Regional Water District, ZZ' };
+    const layout = layoutOfficeTop(top, knownCapTop);
+    expect(layout.title.size).toBe(50);
+    expect(layout.title.lines).toHaveLength(5);
+    expect(layout.title.lines.at(-1)?.endsWith('…')).toBe(true);
+    expect(layout.title.cut).toBe(true);
+    // Two place lines under it, and the election line still clears the figure tile.
+    expect(layout.place.lines).toHaveLength(2);
+    expect(layout.bottom).toBeLessThanOrEqual(620 - 40);
+    expect(layout.holder).toEqual({ line1: null, line2: null });
   });
 
   it("holderTop is the holder block's top", () => {
@@ -170,8 +194,8 @@ describe('the office top', () => {
     // Under a longer text column it follows the election line, 34 units below it.
     const long = modelOf(RUN_AGAINST_FIXTURES.longTitle);
     const pushed = layoutOfficeTop(long.top, Infinity);
-    expect(pushed.election.baseline).toBe(519.7);
-    expect(pushed.holderTop).toBe(553.7);
+    expect(pushed.election.baseline).toBe(467.3);
+    expect(pushed.holderTop).toBe(501.3);
     // It is where the block would start, whether or not the block is drawn.
     expect(pushed.holder).toEqual({ line1: null, line2: null });
     expect(layoutOfficeTop({ ...known.top, holder: null }, knownCapTop).holderTop).toBe(476);

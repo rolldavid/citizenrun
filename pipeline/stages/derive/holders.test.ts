@@ -1335,4 +1335,50 @@ describe('derived holders', () => {
     expect(unseeded.officeholders[0]?.since).toBeNull();
     expect(unseeded.officeholders[0]?.term_end).toBeNull();
   });
+
+  it('fills blank party via the single party-fill helper on CT multi-seat boards and special-only offices', () => {
+    const ctBoardSlug = 'ct-hartford-board-of-education';
+    const ctOffice = office(ctBoardSlug, { seats: 5, term_years: 4, partisan: true });
+    const ctPerson = person('roster:ct:morgan-lee', {
+      name: 'Morgan Lee',
+      first_name: 'Morgan',
+      last_name: 'Lee',
+      party: null,
+    });
+    const ctHolder = holder(ctBoardSlug, ctPerson.source_key);
+    const ctResult = result(ctBoardSlug, '2025-11-04', {
+      candidates: [{ name: 'Morgan Lee', party: 'democratic', votes: 3200, winner: true }],
+    });
+
+    const specialSlug = 'zz-county-special-seat';
+    const specialOffice = office(specialSlug, { seats: 1, term_years: 4, partisan: true });
+    const specialPerson = person('roster:zz:quinn-hart', {
+      name: 'Quinn Hart',
+      first_name: 'Quinn',
+      last_name: 'Hart',
+      party: null,
+    });
+    const specialHolder = holder(specialSlug, specialPerson.source_key);
+    const specialResult = result(specialSlug, '2025-05-06', {
+      kind: 'special',
+      candidates: [{ name: 'Quinn Hart', party: 'republican', votes: 950, winner: true }],
+    });
+
+    const out = deriveHolders(
+      input({
+        state: 'CT',
+        today: '2026-12-20',
+        offices: [ctOffice, specialOffice],
+        results: [ctResult, specialResult],
+        holders: [ctHolder, specialHolder],
+        people: peopleOf(ctPerson, specialPerson),
+      }),
+    );
+
+    expect(out.counts['derived_holder_party_filled']).toBe(2);
+    expect(out.partyFacts.map((f) => [f.key, f.value])).toEqual([
+      ['roster:ct:morgan-lee', 'democratic'],
+      ['roster:zz:quinn-hart', 'republican'],
+    ]);
+  });
 });

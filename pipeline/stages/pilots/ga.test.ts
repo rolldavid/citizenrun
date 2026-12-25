@@ -510,21 +510,28 @@ describe('Georgia, the merged template', () => {
   });
 
   it('elections follow the schedules', () => {
-    const general2030 = (writeIn: boolean): ElectionRow => [
-      '2030-11-05',
-      'general',
-      null,
-      writeIn
-        ? [
-            ['independent', '2030-03-04', '2030-03-08'],
-            ['write_in', '2030-01-01', '2030-09-03'],
-          ]
-        : [['independent', '2030-03-04', '2030-03-08']],
+    const y2030 = (writeIn: boolean): ElectionRow[] => [
+      ['2030-05-21', 'primary', 'democratic', [['party_primary', '2030-03-04', '2030-03-08']]],
+      ['2030-05-21', 'primary', 'republican', [['party_primary', '2030-03-04', '2030-03-08']]],
+      ['2030-06-18', 'primary_runoff', 'democratic', []],
+      ['2030-06-18', 'primary_runoff', 'republican', []],
+      [
+        '2030-11-05',
+        'general',
+        null,
+        writeIn
+          ? [
+              ['independent', '2030-03-04', '2030-03-08'],
+              ['write_in', '2030-01-01', '2030-09-03'],
+            ]
+          : [['independent', '2030-03-04', '2030-03-08']],
+      ],
+      ['2030-12-03', 'general_runoff', null, []],
     ];
     // The Governor: 2026 (Const. art. V, § I, ¶ I; elected every fourth year from 2022).
     expect(elections(capture('statewide'), STATE, 'Governor of Georgia')).toEqual([
       ...Y2026(true),
-      general2030(true),
+      ...y2030(true),
     ]);
     // The State School Superintendent: 2026 as the sample ballots list it, with no write-in track.
     expect(elections(capture('statewide'), STATE, 'State School Superintendent')).toEqual(
@@ -538,7 +545,7 @@ describe('Georgia, the merged template', () => {
     // fourth year), its state court on the nonpartisan ballot.
     expect(
       elections(capture('counties'), FULTON, 'Fulton County Board of Commissioners, Chairman'),
-    ).toEqual([...Y2026(true), general2030(true)]);
+    ).toEqual([...Y2026(true), ...y2030(true)]);
     expect(elections(capture('counties'), FULTON, 'Fulton County Sheriff')).toEqual(Y2028(true));
     expect(
       elections(capture('counties'), FULTON, 'Judge of the State Court of Fulton County'),

@@ -204,6 +204,10 @@ export const RecordsRollCallRowSchema = z.strictObject({
   contest: ContestSchema,
   version_key: MeasureVersionKeySchema.nullable(),
   not_counted_reason: RollCallReasonSchema.nullable(),
+  /** True when the roll call is stored for review/retry but withheld from publication. */
+  held_back: z.boolean().optional(),
+  /** Reason the roll call is held back (for example, listed member names do not match the stated tally). */
+  held_back_reason: z.enum(['tally_mismatch']).nullable().optional(),
 });
 export type RecordsRollCallRow = z.infer<typeof RecordsRollCallRowSchema>;
 
@@ -374,6 +378,7 @@ export const DumpCursorSchema = z.strictObject({
       dump_month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
       last_modified: z.string().max(64),
       finished_at: IsoInstantSchema,
+      window_from: IsoDateSchema.optional(),
     }),
   ),
 });
