@@ -152,6 +152,15 @@ describe('LandingScreenView', () => {
     expect(screen.queryByTestId('landing.explore-all')).toBeNull();
   });
 
+  it('the row scrolls once it holds offices, and not while it holds placeholders', () => {
+    const across = (): string =>
+      getComputedStyle(screen.getByTestId('landing.soon-scroll')).overflowX;
+    draw(landingLoading, PHONE);
+    expect(across()).toBe('hidden');
+    draw(landingSample, PHONE);
+    expect(across()).toBe('auto');
+  });
+
   it('links the pages about the numbers only while they are open', () => {
     draw({ ...landingSample, methodLinks: false }, DESKTOP);
     for (const id of [
