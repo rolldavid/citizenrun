@@ -122,8 +122,26 @@ describe('tallyToResult', () => {
     expect(result.winner_votes).toBe(50);
   });
 
-  it('write-ins count only in the total', () => {
-    const result = row(
+  it('write-ins count in the total and occupy a winning rank when they outpoll named candidates', () => {
+    const trailing = row(
+      build(
+        tally(
+          [
+            ['A', 50],
+            ['B', 40],
+          ],
+          5,
+        ),
+      ),
+    );
+    expect(trailing.total_votes).toBe(95);
+    expect(trailing.candidates?.map((c) => c.name)).toEqual(['A', 'B']);
+    expect(trailing.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual(['A']);
+    expect(trailing.winner_votes).toBe(50);
+    expect(trailing.margin_votes).toBe(10);
+
+    // Aggregate write-in leads a 1-seat race: no named candidate is marked winner, votes preserved.
+    const writeInLed = row(
       build(
         tally(
           [
@@ -134,9 +152,50 @@ describe('tallyToResult', () => {
         ),
       ),
     );
-    expect(result.total_votes).toBe(595);
-    expect(result.candidates?.map((c) => c.name)).toEqual(['A', 'B']);
-    expect(result.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual(['A']);
+    expect(writeInLed.total_votes).toBe(595);
+    expect(writeInLed.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['A', false],
+      ['B', false],
+    ]);
+    expect(writeInLed.winner_votes).toBeNull();
+    expect(writeInLed.margin_votes).toBeNull();
+
+    // Multi-seat race where aggregate write-in ranks second: first-place named candidate wins,
+    // trailing named candidate is not falsely promoted into the write-in seat.
+    const multiSeat = row(
+      build(
+        tally(
+          [
+            ['A', 500],
+            ['B', 40],
+          ],
+          300,
+        ),
+        2,
+      ),
+    );
+    expect(multiSeat.total_votes).toBe(840);
+    expect(multiSeat.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['A', true],
+      ['B', false],
+    ]);
+    expect(multiSeat.winner_votes).toBe(500);
+    expect(multiSeat.margin_votes).toBeNull();
+
+    // Underfilled multi-seat race (fewer named candidates than seats) with smaller write-in line:
+    // named candidate still ranks inside the seats and wins cleanly.
+    const underfilled = row(build(tally([['A', 50]], 10), 2));
+    expect(underfilled.candidates).toEqual([{ name: 'A', party: null, votes: 50, winner: true }]);
+    expect(underfilled.winner_votes).toBe(50);
+    expect(underfilled.margin_votes).toBeNull();
+
+    // Exact tie between candidate and aggregate write-in at the seat cutoff skips the contest.
+    expect(build(tally([['A', 50]], 50), 1)).toEqual({ skipped: 'tie' });
+
+    // Zero-vote contest marks no winner.
+    const zeroVotes = row(build(tally([['A', 0]], 0), 1));
+    expect(zeroVotes.candidates).toEqual([{ name: 'A', party: null, votes: 0, winner: false }]);
+    expect(zeroVotes.winner_votes).toBeNull();
   });
 
   it('a named write-in who wins is listed and one who loses is not', () => {

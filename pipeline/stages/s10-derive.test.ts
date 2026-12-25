@@ -319,4 +319,77 @@ describe('s10-derive', () => {
     expect(resolved.get(senateSlug)).toEqual(chamberRule);
     expect(resolved.has(noRuleSlug)).toBe(false);
   });
+
+  it('merges verified uncontested winners through the unified winner writer while respecting ballot precedence', async () => {
+    const bucket = createMemoryBucket();
+    await seedDeriveInputs(bucket);
+    const withUncontested = makeS10Derive({
+      ...DEPS,
+      uncontestedWinners: () =>
+        Promise.resolve([
+          // Uncontested winner for an office with NO s07-results row -> merged & seated when term started.
+          {
+            officeSlug: HOUSE_1,
+            kind: 'general',
+            winner: {
+              path: 'explicit_status_flag',
+              state: STATE,
+              jurisdiction: 'Fixture County',
+              officeTitle: 'U.S. Representative, District 1',
+              seat: null,
+              electionDate: '2024-11-05',
+              candidateName: 'Unopposed Winner',
+              holder: {
+                full: 'Unopposed Winner',
+                first: 'Unopposed',
+                middle: null,
+                last: 'Winner',
+                suffix: null,
+              },
+              party: 'democratic',
+              magnitude: 1,
+              statusFlag: 'ELECTED_UNOPPOSED',
+              sourceFormat: 'fl-unopposed',
+              statutoryBasis: 'Fixture Stat. § 1-1',
+              sourceUrl: 'https://example.test/unopposed.csv',
+              quote: 'Fixture unopposed certified winner.',
+            },
+          },
+          // Attempted off-ballot override on DISTRICT_1 where s07-results already has a ballot result -> skipped!
+          {
+            officeSlug: DISTRICT_1,
+            kind: 'general',
+            winner: {
+              path: 'explicit_status_flag',
+              state: STATE,
+              jurisdiction: 'Fixture County',
+              officeTitle: 'County Commission, District 1',
+              seat: null,
+              electionDate: '2024-11-05',
+              candidateName: 'Shadowed Name',
+              holder: {
+                full: 'Shadowed Name',
+                first: 'Shadowed',
+                middle: null,
+                last: 'Name',
+                suffix: null,
+              },
+              party: null,
+              magnitude: 1,
+              statusFlag: 'ELECTED_UNOPPOSED',
+              sourceFormat: 'fl-unopposed',
+              statutoryBasis: 'Fixture Stat. § 1-1',
+              sourceUrl: 'https://example.test/unopposed.csv',
+              quote: 'Fixture unopposed certified winner.',
+            },
+          },
+        ]),
+    });
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    expect((await runStage(withUncontested, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(await counts(bucket)).toMatchObject({
+      uncontested_winners_merged: 1,
+      uncontested_winners_skipped: 1,
+    });
+  });
 });

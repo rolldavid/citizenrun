@@ -2,11 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import {
+  MT_COUNTIES,
   MT_DEFAULT_URL,
   MT_RESULT_CATEGORIES,
   SOURCE,
   SOURCE_IDS,
   mtCategoryUrl,
+  mtCountyNameFromStored,
+  mtCountyResults,
+  mtCountyUrl,
+  parseMtCountyHtml,
   parseMtElectionDate,
   parseMtHtml,
 } from './mt.ts';
@@ -84,10 +89,14 @@ const SYNTHETIC_FED_HTML = `<!DOCTYPE html>
 
 describe('mt-results', () => {
   it('registers as an active multi-page export matching sources.yaml', async () => {
-    expect(SOURCE_IDS).toEqual(['mt-results']);
-    const entry = (await loadSources()).find((s) => s.id === SOURCE.id);
+    expect(SOURCE_IDS).toEqual(['mt-results', 'mt-county-results']);
+    const sources = await loadSources();
+    const entry = sources.find((s) => s.id === SOURCE.id);
     expect(entry).toMatchObject({ state: 'MT', results_host: true });
     expect(entry?.hosts).toContain('electionresults.mt.gov');
+    const countyEntry = sources.find((s) => s.id === mtCountyResults.id);
+    expect(countyEntry).toMatchObject({ state: 'MT', results_host: true });
+    expect(countyEntry?.hosts).toContain('electionresults.mt.gov');
     expect(SOURCE).toMatchObject({
       id: 'mt-results',
       state: 'MT',
@@ -96,6 +105,14 @@ describe('mt-results', () => {
       certifiedLabel: null,
       severalPerDate: true,
       parserVersion: 2,
+    });
+    expect(mtCountyResults).toMatchObject({
+      id: 'mt-county-results',
+      state: 'MT',
+      status: 'export',
+      resolver: 'inventory',
+      severalPerDate: true,
+      countyScoped: true,
     });
   });
 
@@ -159,5 +176,67 @@ describe('mt-results', () => {
     await expect(
       SOURCE.parse(new TextEncoder().encode('<html><body>Unrelated</body></html>'), '2026-11-03'),
     ).rejects.toThrow(ResultsFormatError);
+  });
+
+  it('covers all 56 Montana counties, scopes local contests by county, and skips retention and study questions', async () => {
+    expect(MT_COUNTIES).toHaveLength(56);
+    expect(MT_COUNTIES[27]).toEqual({ code: '28', name: 'Madison County' });
+    expect(MT_COUNTIES[28]).toEqual({ code: '29', name: 'McCone County' });
+    expect(MT_COUNTIES[55]).toEqual({ code: '56', name: 'Yellowstone County' });
+    expect(mtCountyUrl('56')).toBe(
+      'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=56&map=CTY',
+    );
+    expect(
+      mtCountyNameFromStored({
+        url: mtCountyUrl('56'),
+        objectKey: 'results/mt-county-results/2026-11-03/mt-cty-56.html',
+      }),
+    ).toBe('Yellowstone County');
+
+    const countyHtml = `<!DOCTYPE html>
+<html lang="en">
+<body>
+  <input type="hidden" id="hidElectionType" value="General" />
+  <input type="hidden" id="hidElectionDate" value="11/3/2026" />
+  <div class="header-title"><h1>2026</h1><h2>General Election - November 3, 2026</h2></div>
+  <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>COUNTY COMMISSIONER DISTRICT 1</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>CANDIDATE ONE</h1><h2>Republican</h2></div><div class="col display-results-box-f"><h1>42,100</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>CANDIDATE TWO</h1><h2>Democrat</h2></div><div class="col display-results-box-f"><h1>31,500</h1></div></div>
+  <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>DISTRICT COURT JUDGE RETENTION</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>YES</h1><h2>Non-Partisan</h2></div><div class="col display-results-box-f"><h1>55,000</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>NO</h1><h2>Non-Partisan</h2></div><div class="col display-results-box-f"><h1>12,000</h1></div></div>
+  <div class="display-results-box-wrapper"><div class="display-results-box-a"><h1>LOCAL GOVERNMENT REVIEW STUDY COMMISSION</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>FOR</h1><h2>Non-Partisan</h2></div><div class="col display-results-box-f"><h1>38,000</h1></div></div>
+  <div class="section group"><div class="col display-results-box-d"><h1>AGAINST</h1><h2>Non-Partisan</h2></div><div class="col display-results-box-f"><h1>30,000</h1></div></div>
+</body>
+</html>`;
+
+    const tallies = parseMtCountyHtml(countyHtml, 'Yellowstone County');
+    expect(tallies).toHaveLength(1);
+    expect(tallies[0]).toMatchObject({
+      contestName: 'COUNTY COMMISSIONER DISTRICT 1',
+      jurisdictionText: 'Yellowstone County',
+      candidates: [
+        { name: 'CANDIDATE ONE', partyText: 'Republican', votes: 42100, writeIn: false },
+        { name: 'CANDIDATE TWO', partyText: 'Democrat', votes: 31500, writeIn: false },
+      ],
+    });
+    expect(mtCountyResults.expectedExportUrls?.('2026-11-03')).toHaveLength(56);
+    const parsedStored = await mtCountyResults.parseStored?.(
+      {
+        source: 'mt-county-results',
+        date: '2026-11-03',
+        url: mtCountyUrl('56'),
+        objectKey: 'results/mt-county-results/2026-11-03/mt-cty-56.html',
+        fetchedAt: '2026-11-10T00:00:00.000Z',
+        sha256: '0'.repeat(64),
+        etag: null,
+        lastModified: null,
+        size: countyHtml.length,
+      },
+      new TextEncoder().encode(countyHtml),
+    );
+    expect(parsedStored).toHaveLength(1);
+    expect(parsedStored?.[0]?.jurisdictionText).toBe('Yellowstone County');
   });
 });

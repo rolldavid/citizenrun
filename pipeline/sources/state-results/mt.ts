@@ -19,10 +19,94 @@ import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
 const SOURCE_ID = 'mt-results' as const;
-export const SOURCE_IDS = [SOURCE_ID] as const;
+const COUNTY_SOURCE_ID = 'mt-county-results' as const;
+export const SOURCE_IDS = [SOURCE_ID, COUNTY_SOURCE_ID] as const;
 
 export const MT_HOST = 'https://electionresults.mt.gov';
 export const MT_DEFAULT_URL = `${MT_HOST}/default.aspx`;
+
+/** All 56 Montana counties in the portal's alphabetical `cty` numbering (`01`..`56`). */
+export const MT_COUNTIES: readonly { readonly code: string; readonly name: string }[] =
+  Object.freeze([
+    { code: '01', name: 'Beaverhead County' },
+    { code: '02', name: 'Big Horn County' },
+    { code: '03', name: 'Blaine County' },
+    { code: '04', name: 'Broadwater County' },
+    { code: '05', name: 'Carbon County' },
+    { code: '06', name: 'Carter County' },
+    { code: '07', name: 'Cascade County' },
+    { code: '08', name: 'Chouteau County' },
+    { code: '09', name: 'Custer County' },
+    { code: '10', name: 'Daniels County' },
+    { code: '11', name: 'Dawson County' },
+    { code: '12', name: 'Deer Lodge County' },
+    { code: '13', name: 'Fallon County' },
+    { code: '14', name: 'Fergus County' },
+    { code: '15', name: 'Flathead County' },
+    { code: '16', name: 'Gallatin County' },
+    { code: '17', name: 'Garfield County' },
+    { code: '18', name: 'Glacier County' },
+    { code: '19', name: 'Golden Valley County' },
+    { code: '20', name: 'Granite County' },
+    { code: '21', name: 'Hill County' },
+    { code: '22', name: 'Jefferson County' },
+    { code: '23', name: 'Judith Basin County' },
+    { code: '24', name: 'Lake County' },
+    { code: '25', name: 'Lewis and Clark County' },
+    { code: '26', name: 'Liberty County' },
+    { code: '27', name: 'Lincoln County' },
+    { code: '28', name: 'Madison County' },
+    { code: '29', name: 'McCone County' },
+    { code: '30', name: 'Meagher County' },
+    { code: '31', name: 'Mineral County' },
+    { code: '32', name: 'Missoula County' },
+    { code: '33', name: 'Musselshell County' },
+    { code: '34', name: 'Park County' },
+    { code: '35', name: 'Petroleum County' },
+    { code: '36', name: 'Phillips County' },
+    { code: '37', name: 'Pondera County' },
+    { code: '38', name: 'Powder River County' },
+    { code: '39', name: 'Powell County' },
+    { code: '40', name: 'Prairie County' },
+    { code: '41', name: 'Ravalli County' },
+    { code: '42', name: 'Richland County' },
+    { code: '43', name: 'Roosevelt County' },
+    { code: '44', name: 'Rosebud County' },
+    { code: '45', name: 'Sanders County' },
+    { code: '46', name: 'Sheridan County' },
+    { code: '47', name: 'Silver Bow County' },
+    { code: '48', name: 'Stillwater County' },
+    { code: '49', name: 'Sweet Grass County' },
+    { code: '50', name: 'Teton County' },
+    { code: '51', name: 'Toole County' },
+    { code: '52', name: 'Treasure County' },
+    { code: '53', name: 'Valley County' },
+    { code: '54', name: 'Wheatland County' },
+    { code: '55', name: 'Wibaux County' },
+    { code: '56', name: 'Yellowstone County' },
+  ]);
+
+const MT_COUNTY_BY_CODE = new Map<string, string>(MT_COUNTIES.map((c) => [c.code, c.name]));
+
+const MT_NON_SEAT_CHOICE = /^(?:yes|no|for|against|retain|do not retain)$/iu;
+const MT_QUESTION_HEADING =
+  /\b(?:ballot\s+issue|constitutional|initiative|referendum|mill\s+levy|levy|bond|study\s+commission|local\s+government\s+review|shall\s+|question\b)\b/iu;
+
+/** The county-all results URL for one Montana county (`cty=01`..`56`). */
+export function mtCountyUrl(code: string): string {
+  return `${MT_HOST}/ResultsSW.aspx?type=CTYALL&cty=${code}&map=CTY`;
+}
+
+/** Extracts the Montana county name from a stored county results URL or file name. */
+export function mtCountyNameFromStored(
+  stored: Pick<StoredExport, 'url' | 'objectKey'>,
+): string | null {
+  const fromUrl = /[?&]cty=(\d{2})\b/iu.exec(stored.url)?.[1];
+  if (fromUrl !== undefined) return MT_COUNTY_BY_CODE.get(fromUrl) ?? null;
+  const fromKey = /mt-cty-(\d{2})\.html$/iu.exec(stored.objectKey)?.[1];
+  if (fromKey !== undefined) return MT_COUNTY_BY_CODE.get(fromKey) ?? null;
+  return null;
+}
 
 export const MT_RESULT_CATEGORIES: readonly {
   readonly code: string;
@@ -52,12 +136,22 @@ export function parseMtElectionDate(html: string): string | null {
 }
 
 /** Parses one Montana `resultsSW.aspx` HTML page into contest tallies. */
-export function parseMtHtml(html: string): readonly ContestTally[] {
+export function parseMtHtml(
+  html: string,
+  options?: {
+    readonly sourceId?: string;
+    readonly countyName?: string | null;
+    readonly skipQuestionsAndRetention?: boolean;
+  },
+): readonly ContestTally[] {
+  const sourceId = options?.sourceId ?? SOURCE_ID;
+  const countyName = options?.countyName ?? null;
+  const skipQuestions = options?.skipQuestionsAndRetention ?? false;
   const $ = load(html);
   const boxes = $('.display-results-box-wrapper');
   const hasElectionDate = parseMtElectionDate(html) !== null;
   if (!hasElectionDate && boxes.length === 0) {
-    throw new ResultsFormatError(SOURCE_ID, 'the export is not a Montana election results page');
+    throw new ResultsFormatError(sourceId, 'the export is not a Montana election results page');
   }
   const electionType = cleanCell($('#hidElectionType').attr('value'));
   const headerYear = cleanCell($('.header-title h1').first().text());
@@ -74,7 +168,10 @@ export function parseMtHtml(html: string): readonly ContestTally[] {
       ' ',
     );
     if (contestName === '') {
-      throw new ResultsFormatError(SOURCE_ID, 'a contest block has no heading');
+      throw new ResultsFormatError(sourceId, 'a contest block has no heading');
+    }
+    if (skipQuestions && MT_QUESTION_HEADING.test(contestName)) {
+      return;
     }
     const nestedRows = $(box)
       .find('.section.group')
@@ -89,17 +186,19 @@ export function parseMtHtml(html: string): readonly ContestTally[] {
                 $(el).is('.section.group') && $(el).find('.display-results-box-d').length > 0,
             );
     const byParty = new Map<string, ContestAccumulator>();
+    const rawChoices = new Set<string>();
     rows.each((__, row) => {
       const candidateName = cleanCell($(row).find('.display-results-box-d h1').first().text());
       const rawParty = cleanCell($(row).find('.display-results-box-d h2').first().text());
       const votesText = cleanCell($(row).find('.display-results-box-f h1').first().text());
       if (candidateName === '' || votesText === '') {
-        throw new ResultsFormatError(SOURCE_ID, 'a candidate row is missing name or vote total');
+        throw new ResultsFormatError(sourceId, 'a candidate row is missing name or vote total');
       }
-      const votes = countCell(SOURCE_ID, votesText.replaceAll(',', ''));
+      const votes = countCell(sourceId, votesText.replaceAll(',', ''));
       if (votes === null) {
-        throw new ResultsFormatError(SOURCE_ID, 'a candidate row has no vote count');
+        throw new ResultsFormatError(sourceId, 'a candidate row has no vote count');
       }
+      rawChoices.add(candidateName);
       const partyText = rawParty === '' || /^non-?partisan$/iu.test(rawParty) ? null : rawParty;
       const contestParty = isPrimary ? partyText : null;
       const key = contestParty ?? '';
@@ -117,15 +216,31 @@ export function parseMtHtml(html: string): readonly ContestTally[] {
         namedWriteIn: null,
         partyText,
         votes,
-        place: null,
+        place: countyName,
         magnitude: null,
       });
     });
+    if (
+      skipQuestions &&
+      rawChoices.size > 0 &&
+      [...rawChoices].every((choice) => MT_NON_SEAT_CHOICE.test(choice))
+    ) {
+      return;
+    }
     for (const contest of byParty.values()) {
-      tallies.push(contest.tally(SOURCE_ID, null));
+      tallies.push(contest.tally(sourceId, countyName));
     }
   });
   return sortTallies(tallies);
+}
+
+/** Parses one Montana county `CTYALL` results page, scoping contests to that county and skipping judge retention and ballot questions. */
+export function parseMtCountyHtml(html: string, countyName: string): readonly ContestTally[] {
+  return parseMtHtml(html, {
+    sourceId: COUNTY_SOURCE_ID,
+    countyName,
+    skipQuestionsAndRetention: true,
+  });
 }
 
 const activeDateByRun = new WeakMap<RunContext, Promise<string | null>>();
@@ -195,3 +310,79 @@ export const SOURCE: StateResultsSource = {
 };
 
 export const mtResults: StateResultsSource = SOURCE;
+
+/** County-level results across all 56 Montana counties (`ResultsSW.aspx?type=CTYALL&cty=01..56`). */
+export const mtCountyResults: StateResultsSource = {
+  id: COUNTY_SOURCE_ID,
+  state: 'MT',
+  status: 'export',
+  resolver: 'inventory',
+  certifiedLabel: null,
+  severalPerDate: true,
+  countyScoped: true,
+  parserVersion: 1,
+
+  expectedExportUrls(): readonly string[] {
+    return MT_COUNTIES.map((county) => mtCountyUrl(county.code));
+  },
+
+  async listDates(ctx: RunContext): Promise<readonly string[] | null> {
+    try {
+      const date = await runActiveDate(ctx);
+      return date === null ? null : [date];
+    } catch (error) {
+      if (!(error instanceof ResultsFetchError)) throw error;
+      ctx.log.warn('results_export.listing_failed', {
+        state: 'MT',
+        source: COUNTY_SOURCE_ID,
+        error: error.name,
+      });
+      return null;
+    }
+  },
+
+  async fetchDate(
+    ctx: RunContext,
+    date: string,
+    previous: StoredExport | null,
+  ): Promise<StoredExport | null> {
+    const active = await runActiveDate(ctx);
+    if (active !== date) return null;
+    let first: StoredExport | null = null;
+    for (const county of MT_COUNTIES) {
+      const stored = await downloadExport(ctx, mtCountyResults, {
+        date,
+        url: mtCountyUrl(county.code),
+        fileName: `mt-cty-${county.code}.html`,
+        previous,
+      });
+      first ??= stored;
+    }
+    return first;
+  },
+
+  parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+    return Promise.resolve().then(() => {
+      const countyName = mtCountyNameFromStored(stored);
+      if (countyName === null) {
+        throw new ResultsFormatError(
+          COUNTY_SOURCE_ID,
+          'cannot determine Montana county for export',
+        );
+      }
+      return parseMtCountyHtml(decodeText(raw), countyName);
+    });
+  },
+
+  parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
+    return Promise.resolve().then(() =>
+      parseMtHtml(decodeText(raw), {
+        sourceId: COUNTY_SOURCE_ID,
+        countyName: null,
+        skipQuestionsAndRetention: true,
+      }),
+    );
+  },
+};
+
+export const MT_SOURCES: readonly StateResultsSource[] = [mtResults, mtCountyResults];
