@@ -254,6 +254,15 @@ describe('EligibilityRow', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('draws a line under itself, and none on the last row of its card', () => {
+    const drawn = (last: boolean): number => {
+      const row = draw({ ...STATES.meets, last });
+      return row.parentElement?.parentElement?.childElementCount ?? 0;
+    };
+    expect(drawn(false)).toBe(2);
+    expect(drawn(true)).toBe(1);
+  });
+
   it('no verdict', () => {
     for (const state of STATE_NAMES) {
       const row = drawState(state);
