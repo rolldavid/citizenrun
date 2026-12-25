@@ -7313,6 +7313,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'create-create-failed-camera-failed',
+    path: '/dev/screens/create/createFailedCameraFailed',
+    auth: 'none',
+  },
+  {
     id: 'create-create-failed-unsupported-format',
     path: '/dev/screens/create/createFailedUnsupportedFormat',
     auth: 'none',

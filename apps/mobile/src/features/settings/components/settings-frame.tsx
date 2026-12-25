@@ -1,6 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import { useRef } from 'react';
-import type { JSX, ReactNode } from 'react';
+import type { JSX, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
@@ -35,6 +35,8 @@ export type SettingsFrameProps<T> = {
   title: string | null;
   /** Where the back control leads when there is nothing to go back to. */
   parentHref: string;
+  /** What the back control does in place of that. */
+  onBack?: (() => void) | undefined;
   /** Default 'column'. */
   width?: 'column' | 'longForm';
   /** The label drawn above the loading rows; null where the screen starts with no group. */
@@ -55,7 +57,8 @@ const LOADING_ROWS = 3;
 
 const CONTENT: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 // A list fills the screen under the bar and brings its own end.
-const LIST_CONTENT: ViewStyle = { flex: 1, minHeight: 0, paddingTop: space.x4 };
+const FILLED: ViewStyle = { flex: 1, minHeight: 0 };
+const LIST_CONTENT: ViewStyle = { ...FILLED, paddingTop: space.x4 };
 const GROUP_AFTER: ViewStyle = { marginTop: space.x6 };
 
 /** Out of a screen reader's way: every loading row after the first, which says nothing new. */
@@ -75,9 +78,12 @@ const PANE_CONTENT: ViewStyle = { marginTop: space.x4 };
 const PANE_CONTENT_FILLED: ViewStyle = { ...PANE_CONTENT, flex: 1, minHeight: 0 };
 const PANE_FOOT: ViewStyle = { marginTop: space.x6 };
 
-export type SettingsPaneProps = {
-  /** The page's name: the pane's heading, which takes the focus when the page opens. */
+export type SettingsPageProps = {
+  /** The page's name: its heading, in the app bar or in the card beside the list. */
   title: string | null;
+  onBack: () => void;
+  /** Default 'column'. */
+  width?: 'column' | 'longForm';
   offline: boolean;
   /** The content is one list that scrolls itself. Default false. */
   fills?: boolean;
@@ -88,44 +94,81 @@ export type SettingsPaneProps = {
 };
 
 /**
- * A settings page beside the list: one card with the page's title, its content and, at its end,
- * the button that saves it. The list is the way to every other page, so it has no way back.
+ * A settings page. Where it stands alone it is one column under an app bar with a way back, over
+ * its foot. Beside the settings list it is one card with the page's title, its content and, at its
+ * end, the button that saves it; the list is the way to every other page, so it has no way back.
+ * The content has the same views round it in both, so a window that crosses from one to the other
+ * keeps what is typed and open in it.
  */
-export function SettingsPane({
+export function SettingsPage({
   title,
+  onBack,
+  width = 'column',
   offline,
   fills = false,
   unsaved = false,
   footer,
   testID,
   children,
-}: SettingsPaneProps): JSX.Element {
+}: SettingsPageProps): JSX.Element {
   const theme = useTheme();
+  const inPane = useSettingsPanes() !== null;
   const heading = useRef<TextInstance>(null);
-  useFocusOnMount(heading);
   usePaneReport(heading, unsaved);
+  const content = inPane
+    ? title === null
+      ? null
+      : fills
+        ? PANE_CONTENT_FILLED
+        : PANE_CONTENT
+    : fills
+      ? LIST_CONTENT
+      : CONTENT;
   return (
-    <Screen width="full" appBar={null} offline={offline} scroll={!fills} testID={testID}>
-      <View style={fills ? PANE_FILLED : PANE}>
+    <Screen
+      width={inPane ? 'full' : width}
+      appBar={inPane ? null : { variant: 'screen', title, onBack }}
+      offline={offline}
+      footer={inPane ? null : footer}
+      scroll={!fills}
+      testID={testID}
+    >
+      <View style={inPane ? (fills ? PANE_FILLED : PANE) : fills ? FILLED : null}>
         <View
-          style={[
-            fills ? PANE_CARD_FILLED : PANE_CARD,
-            elevationStyle(theme.name, 'card'),
-            { backgroundColor: theme.color.surface },
-          ]}
+          style={
+            inPane
+              ? [
+                  fills ? PANE_CARD_FILLED : PANE_CARD,
+                  elevationStyle(theme.name, 'card'),
+                  { backgroundColor: theme.color.surface },
+                ]
+              : fills
+                ? FILLED
+                : null
+          }
         >
-          {title === null ? null : (
-            <Text ref={heading} role="heading" heading={2} focusTarget>
-              {title}
-            </Text>
-          )}
-          <View style={title === null ? null : fills ? PANE_CONTENT_FILLED : PANE_CONTENT}>
-            {children}
-          </View>
-          {footer === null ? null : <View style={PANE_FOOT}>{footer}</View>}
+          {inPane && title !== null ? <PaneTitle target={heading}>{title}</PaneTitle> : null}
+          <View style={content}>{children}</View>
+          {inPane && footer !== null ? <View style={PANE_FOOT}>{footer}</View> : null}
         </View>
       </View>
     </Screen>
+  );
+}
+
+/** The heading of a page beside the list, which takes the focus when the page opens. */
+function PaneTitle({
+  target,
+  children,
+}: {
+  target: RefObject<TextInstance | null>;
+  children: string;
+}): JSX.Element {
+  useFocusOnMount(target);
+  return (
+    <Text ref={target} role="heading" heading={2} focusTarget>
+      {children}
+    </Text>
   );
 }
 
@@ -139,6 +182,7 @@ export function SettingsFrame<T>({
   state,
   title,
   parentHref,
+  onBack,
   width = 'column',
   firstGroup,
   marked = false,
@@ -149,7 +193,8 @@ export function SettingsFrame<T>({
   children,
 }: SettingsFrameProps<T>): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
-  const onBack = useSettingsBack(parentHref);
+  const leave = useSettingsBack(parentHref);
+  const back = onBack ?? leave;
   const panes = useSettingsPanes();
   // Beside the list a state draws no chair.
   const art = panes === null ? 'chair' : 'none';
@@ -210,31 +255,19 @@ export function SettingsFrame<T>({
   const offline = state.status === 'ready' && state.stale;
   const foot =
     state.status === 'ready' && footer !== undefined ? footer(state.data, state.stale) : null;
-  if (panes !== null) {
-    return (
-      <SettingsPane
-        title={title}
-        offline={offline}
-        fills={fills}
-        unsaved={unsaved}
-        footer={foot}
-        testID={testID}
-      >
-        {bodyOf()}
-      </SettingsPane>
-    );
-  }
   return (
-    <Screen
+    <SettingsPage
+      title={title}
+      onBack={back}
       width={width}
-      appBar={{ variant: 'screen', title, onBack }}
       offline={offline}
+      fills={fills}
+      unsaved={unsaved}
       footer={foot}
-      scroll={!fills}
       testID={testID}
     >
-      <View style={fills ? LIST_CONTENT : CONTENT}>{bodyOf()}</View>
-    </Screen>
+      {bodyOf()}
+    </SettingsPage>
   );
 }
 

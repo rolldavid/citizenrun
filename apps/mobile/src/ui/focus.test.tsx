@@ -3,14 +3,21 @@ import { StrictMode, act, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 import type { HostInstance } from 'react-native';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { noteOpener } from '@/lib/opener';
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 
 import { setPageLoad } from './first-screen';
-import { focusRingStyle, useCountedHeading, useFocusOnMount } from './focus';
+import {
+  DrawnWidthContext,
+  focusRingStyle,
+  useCountedHeading,
+  useDrawnWidth,
+  useFocusOnMount,
+} from './focus';
 import { useFocusBackOnLeave } from './focus-back';
+import { useBreakpoint } from './shells/use-breakpoint';
 import type { Theme } from './theme';
 import { color, gradient, radius, shadow } from './tokens';
 
@@ -187,6 +194,43 @@ describe('focus', () => {
       expect(document.activeElement).toBe(elsewhere);
     } finally {
       vi.useRealTimers();
+    }
+  });
+});
+
+describe('a heading and a window that changes its width', () => {
+  /** A screen that draws its heading in another place where the window is wide. */
+  function Turning(): ReactElement {
+    const drawnWidth = useDrawnWidth();
+    const wide = useBreakpoint().breakpoint !== 'compact';
+    return (
+      <DrawnWidthContext.Provider value={drawnWidth}>
+        <View testID="fixture.field" tabIndex={0} />
+        {wide ? <Heading key="wide" /> : <Heading key="narrow" />}
+      </DrawnWidthContext.Provider>
+    );
+  }
+
+  afterEach(() => {
+    setViewport(1024, 768);
+  });
+
+  it('takes the focus as the screen opens, and leaves it when the window is turned', () => {
+    setPageLoad('behind');
+    setViewport(390, 844);
+    renderWithProviders(<Turning />);
+    expect(document.activeElement).toBe(screen.getByTestId('fixture.heading'));
+
+    const field = screen.getByTestId('fixture.field');
+    field.focus();
+    for (const [width, height] of [
+      [844, 390],
+      [390, 844],
+    ] as const) {
+      const before = screen.getByTestId('fixture.heading');
+      setViewport(width, height);
+      expect(screen.getByTestId('fixture.heading')).not.toBe(before);
+      expect(document.activeElement).toBe(field);
     }
   });
 });

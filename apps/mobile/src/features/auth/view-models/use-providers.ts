@@ -1,6 +1,6 @@
 import { ERROR_CODES, NONCE_TTL_MS } from '@citizenrun/shared';
 import type { ErrorCode, NonceResult, SessionInfo } from '@citizenrun/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ComponentType } from 'react';
 
 import { failureCode, subscribeAppFocus, useIsOnline } from '@/lib/view-models/query';
@@ -315,11 +315,15 @@ function createController(
 export function useProviders(options: ProvidersOptions): {
   appleButton: ComponentType<ScreenButtonProps> | null;
   googleButton: ComponentType<ScreenButtonProps> | null;
+  drawn: boolean;
   busy: boolean;
 } {
   const [busy, setBusy] = useState(false);
   const [controller] = useState(() => createController(options, setBusy));
   const [availability, setAvailability] = useState<ProviderAvailability | null>(null);
+  // Both are bound together, by the server's first answer; one that has been drawn stays.
+  const { subscribe, isBound } = controller.apple;
+  const drawn = useSyncExternalStore(subscribe, isBound, isBound);
   const online = useIsOnline();
   const { enabled, disabled } = options;
 
@@ -351,6 +355,7 @@ export function useProviders(options: ProvidersOptions): {
   return {
     appleButton: availability?.apple === true ? controller.apple.Button : null,
     googleButton: availability?.google === true ? controller.google.Button : null,
+    drawn,
     busy,
   };
 }

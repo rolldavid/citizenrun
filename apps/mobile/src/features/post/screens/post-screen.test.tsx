@@ -21,6 +21,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack, setScreenFocused } from '@/test/router-mock';
 import { ToastHost } from '@/ui/components/toast';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { motion } from '@/ui/motion';
 import { useActiveShortcuts } from '@/ui/shortcuts';
 import { color, radius, size, space } from '@/ui/tokens';
@@ -2247,5 +2248,91 @@ describe('the post as the place a grid photo lands', () => {
         .getState()
         .records.map((record) => record.phase),
     ).toEqual(['waiting']);
+  });
+});
+
+describe('a window that changes its width', () => {
+  /** The view-model's own answer: over the page it was opened from in a wide window only. */
+  function Opened({ vm, over }: { vm: PostViewModel; over: boolean }): JSX.Element {
+    const wide = useBreakpoint().breakpoint === 'expanded';
+    return <Page vm={withData(vm, { presentation: over && wide ? 'dialog' : 'page' })} />;
+  }
+
+  const TURNS = [
+    [MEDIUM, EXPANDED, MEDIUM],
+    [EXPANDED, COMPACT, EXPANDED],
+  ] as const;
+
+  it('keeps the comment that is being typed, and the focus in its field', () => {
+    for (const over of [false, true]) {
+      for (const [first, ...rest] of TURNS) {
+        cleanup();
+        setViewport(first[0], first[1]);
+        renderWithProviders(<Opened vm={fixtures.postComments} over={over} />);
+        const field = (): HTMLTextAreaElement => screen.getByTestId('post.comment-field');
+        fireEvent.change(field(), { target: { value: 'A comment not sent yet' } });
+        act(() => {
+          field().focus();
+        });
+        for (const [width, height] of rest) {
+          setViewport(width, height);
+          expect(field().value, String(width)).toBe('A comment not sent yet');
+          expect(document.activeElement, String(width)).toBe(field());
+        }
+        // A field that lost the focus does not take it back.
+        act(() => {
+          field().blur();
+        });
+        setViewport(first[0] === EXPANDED[0] ? MEDIUM[0] : EXPANDED[0], 900);
+        expect(field().value).toBe('A comment not sent yet');
+        expect(document.activeElement).not.toBe(field());
+      }
+    }
+  });
+
+  it('keeps the line of a repost, and the focus in it', () => {
+    for (const over of [false, true]) {
+      for (const [first, ...rest] of TURNS) {
+        cleanup();
+        setViewport(first[0], first[1]);
+        renderWithProviders(<Opened vm={fixtures.postRepostDialog} over={over} />);
+        const field = (): HTMLTextAreaElement => screen.getByTestId('post.repost-note');
+        fireEvent.change(field(), { target: { value: 'Worth reading' } });
+        for (const [width, height] of rest) {
+          setViewport(width, height);
+          expect(field().value, String(width)).toBe('Worth reading');
+          expect(document.activeElement, String(width)).toBe(field());
+        }
+      }
+    }
+  });
+
+  it('keeps the reason and the details of a report, and the focus in the details', async () => {
+    for (const over of [false, true]) {
+      for (const [first, ...rest] of TURNS) {
+        cleanup();
+        setViewport(first[0], first[1]);
+        renderWithProviders(<Opened vm={fixtures.postReportSheet} over={over} />);
+        const field = (): HTMLTextAreaElement => screen.getByTestId('safety.report-sheet-detail');
+        const reason = (): HTMLElement => screen.getByTestId('safety.report-sheet-reason-spam');
+        // The sheet starts in its first reason, and not in the details.
+        expect(document.activeElement).not.toBe(field());
+        fireEvent.click(reason());
+        fireEvent.change(field(), { target: { value: 'The same link five times' } });
+        act(() => {
+          field().focus();
+        });
+        for (const [width, height] of rest) {
+          setViewport(width, height);
+          // The details have the focus once the layers of the change have placed theirs.
+          await act(async () => {
+            await new Promise((resolve) => setTimeout(resolve, 5));
+          });
+          expect(reason().getAttribute('aria-checked'), String(width)).toBe('true');
+          expect(field().value, String(width)).toBe('The same link five times');
+          expect(document.activeElement, String(width)).toBe(field());
+        }
+      }
+    }
   });
 });

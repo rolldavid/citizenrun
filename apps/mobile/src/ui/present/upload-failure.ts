@@ -8,6 +8,7 @@ export type UploadFailureCode =
   | 'photos_blocked'
   | 'camera_denied'
   | 'camera_blocked'
+  | 'camera_failed'
   | 'unsupported_format'
   | 'photo_too_large'
   | 'video_too_long'
@@ -41,6 +42,8 @@ export function uploadFailureText(failure: UploadFailureCode, t: TFunction): str
       return t('common:device.camera.denied');
     case 'camera_blocked':
       return t('common:device.camera.blocked');
+    case 'camera_failed':
+      return t('common:device.camera.failed');
     case 'unsupported_format':
       return t('common:device.upload.unsupportedFormat');
     case 'photo_too_large':
