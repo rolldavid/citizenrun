@@ -15,6 +15,7 @@ export const auth = {
   email: {
     label: 'Email',
     invalid: 'Enter an email address, like name@example.com.',
+    refused: "That email can't be used here.",
     continue: 'Continue',
     needAddress: 'Enter your email',
     code: {

@@ -159,9 +159,11 @@ describe('AddEmailSheet', () => {
     expect(sheet().textContent).toContain('That code did not match. Try again or send a new one.');
   });
 
-  it('an address that belongs to another account is said on the field', () => {
-    draw({ ...AT_EMAIL, email: { ...EMAIL, errorCode: 'email_in_use' } });
-    const sentence = 'That email belongs to another account.';
+  it.each([
+    ['email_in_use', 'That email belongs to another account.'],
+    ['account_banned', "That email can't be used here."],
+  ] as const)('an address that cannot be added is said on the field: %s', (errorCode, sentence) => {
+    draw({ ...AT_EMAIL, email: { ...EMAIL, errorCode } });
     expect(within(sheet()).getByRole('alert').textContent).toBe(sentence);
     // On the field: the address is still asked for, and nothing else says it.
     expect(within(sheet()).getAllByText(sentence)).toHaveLength(1);

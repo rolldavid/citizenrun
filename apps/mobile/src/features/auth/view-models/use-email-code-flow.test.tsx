@@ -87,15 +87,18 @@ describe('useEmailCodeFlow', () => {
     ]);
   });
 
-  it('returns to the email when the address belongs to another account', async () => {
-    answerVerify(apiError(409, 'email_in_use'));
+  it.each([
+    [409, 'email_in_use'],
+    [403, 'account_banned'],
+  ] as const)('returns to the email when it cannot be added: %s %s', async (status, code) => {
+    answerVerify(apiError(status, code));
     const hook = render('add_email');
     await toCode(hook);
     submit(hook);
     await waitFor(() => {
       expect(hook.result.current.stage).toBe('email');
     });
-    expect(hook.result.current.email.errorCode).toBe('email_in_use');
+    expect(hook.result.current.email.errorCode).toBe(code);
     expect(hook.result.current.code).toBeNull();
     expect(hook.result.current.refusal).toBeNull();
     expect(onVerified).not.toHaveBeenCalled();
