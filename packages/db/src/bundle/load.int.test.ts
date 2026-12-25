@@ -3412,10 +3412,9 @@ describe('loadBundle with body pages', () => {
     expect((await bodyPagesOf(officeSlug(1))).body_page_url).toBe(moved);
     const updates = (await changesOf(bundleId)).filter((change) => change.table_name === 'offices');
     expect(updates).toHaveLength(1);
-    expect(updates[0]?.before).toMatchObject({
-      body_page_url: BODY_PAGE_URL,
-      contact_url: CONTACT_URL,
-    });
+    // The contact link did not change, so it is not recorded.
+    expect(updates[0]?.before).toMatchObject({ body_page_url: BODY_PAGE_URL });
+    expect(updates[0]?.before).not.toHaveProperty('contact_url');
 
     await revertBundle(db, bundleId, THIRD);
     expect((await bodyPagesOf(officeSlug(1))).body_page_url).toBe(BODY_PAGE_URL);
@@ -3540,10 +3539,9 @@ describe('loadBundle with government employment', () => {
       (change) => change.table_name === 'jurisdictions',
     );
     expect(updates).toHaveLength(1);
-    expect(updates[0]?.before).toMatchObject({
-      government_employees_fte: 293,
-      government_employees_year: 2018,
-    });
+    // The year did not change, so it is not recorded.
+    expect(updates[0]?.before).toMatchObject({ government_employees_fte: 293 });
+    expect(updates[0]?.before).not.toHaveProperty('government_employees_year');
     await revertBundle(db, bundleId, THIRD);
     expect((await employeesOf('Fixture Alder County')).government_employees_fte).toBe(293);
   });
