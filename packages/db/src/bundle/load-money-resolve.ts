@@ -1,7 +1,7 @@
 import type { MoneyKindFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import type { Db } from '../client.ts';
+import type { Db, Tx } from '../client.ts';
 import { MONEY_FAILURES_KEPT } from './load-money-stage.ts';
 import type { GateFailure, ReferenceFailureSummary } from './load-money-stage.ts';
 
@@ -172,7 +172,7 @@ export function personArrays(persons: ReadonlyMap<string, string>): { keys: SQL;
 
 /** The first MONEY_FAILURES_KEPT `(file, line)` pairs a query yields, in file and line order, and the total. */
 export async function firstFailures(
-  db: Db,
+  db: Db | Tx,
   query: SQL,
 ): Promise<{ failures: GateFailure[]; total: number }> {
   const rows = await db.execute<{ file: MoneyKindFileName; line: number; total: number }>(

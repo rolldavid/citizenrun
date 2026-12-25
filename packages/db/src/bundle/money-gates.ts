@@ -28,7 +28,8 @@ import {
 import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import type { Db } from '../client.ts';
+import type { Db, Tx } from '../client.ts';
+import { inCheck, makeSet } from './money-gate-sets.ts';
 import { MONEY_FAILURES_KEPT, MONEY_TOPICS_REVISION, failureDetail } from './load-money-stage.ts';
 import type { GateFailure } from './load-money-stage.ts';
 import { RECEIPT_LINK_MATCH, firstFailures, personArrays, staged } from './load-money-resolve.ts';
@@ -48,7 +49,7 @@ export type MoneyGateResult = {
   readonly failures: readonly GateFailure[];
 };
 export type MoneyGateContext = {
-  readonly db: Db;
+  readonly db: Db | Tx;
   readonly bundleId: string;
   readonly manifest: KindManifest;
   readonly now: Date;
@@ -624,41 +625,70 @@ export async function moneyGate12(c: MoneyGateContext): Promise<MoneyGateResult>
   return sqlGate(c, 'money_gate_12', query);
 }
 
-/** The qualifying receipts of a comparison `c`: its entity, cycle and channel, not a small group, at least ROW_FLOOR_CENTS. */
-const QUALIFYING = sql`
-  r.data ->> 'entity_key' = c.data ->> 'entity_key'
-  and (r.data ->> 'cycle')::int = (c.data ->> 'cycle')::int
-  and r.data ->> 'channel' = c.data ->> 'channel'
-  and not (r.data ->> 'small_group')::boolean
-  and (r.data ->> 'amount_net_cents')::numeric >= ${ROW_FLOOR_CENTS}`;
-
 const sameNumber = (stored: number | null, computed: number | null): boolean => stored === computed;
 
-/** money_gate_13: every comparison equals its recomputation from the bundle's receipts and the live officeholders. */
-export async function moneyGate13(c: MoneyGateContext): Promise<MoneyGateResult> {
-  const groups = await c.db.execute<{
+/**
+ * The sets money_gate_13 joins: the staged comparisons (`gate_comparisons`), and what each recipient
+ * committee got from an entity in a cycle over a channel (`gate_given`), summed over the receipts
+ * that count: not a small group, at least ROW_FLOOR_CENTS.
+ */
+async function comparisonSets(tx: Tx, c: MoneyGateContext): Promise<void> {
+  await makeSet(
+    tx,
+    'gate_comparisons',
+    sql`select c.line, c.data ->> 'entity_key' as entity_key, (c.data ->> 'cycle')::int as cycle,
+               c.data ->> 'channel' as channel, c.data ->> 'campaign_group' as campaign_group,
+               (c.data ->> 'campaigns_count')::int as campaigns_count,
+               c.data ->> 'median_cents' as median_cents,
+               (c.data ->> 'officeholders_house')::int as officeholders_house,
+               (c.data ->> 'officeholders_senate')::int as officeholders_senate,
+               (c.data ->> 'spender_total_cents')::numeric as spender_total_cents,
+               (c.data ->> 'spender_candidate_count')::int as spender_candidate_count
+        from ${rows(c, 'money_comparisons')} c`,
+  );
+  await makeSet(
+    tx,
+    'gate_given',
+    sql`select r.entity_key, r.cycle, r.channel, r.committee, sum(r.amount) as amount
+        from (select r.data ->> 'entity_key' as entity_key, (r.data ->> 'cycle')::int as cycle,
+                     r.data ->> 'channel' as channel,
+                     r.data ->> 'recipient_committee_id' as committee,
+                     (r.data ->> 'amount_net_cents')::numeric as amount
+              from ${rows(c, 'money_receipts')} r
+              where not (r.data ->> 'small_group')::boolean
+                and (r.data ->> 'amount_net_cents')::numeric >= ${ROW_FLOOR_CENTS}
+                and r.data ->> 'recipient_committee_id' is not null) r
+        group by r.entity_key, r.cycle, r.channel, r.committee`,
+  );
+}
+
+/** The lines of the comparisons with a campaign group whose count or median is not the recomputed one. */
+async function campaignComparisonFailures(tx: Tx, c: MoneyGateContext): Promise<number[]> {
+  await makeSet(
+    tx,
+    'gate_campaigns',
+    sql`select distinct l.data ->> 'campaign_group' as campaign_group,
+               l.data ->> 'fec_committee_id' as committee, (l.data ->> 'cycle')::int as cycle
+        from ${rows(c, 'finance_filer_links')} l
+        where l.data ->> 'filer_kind' = 'fec_committee' and l.data ->> 'link_kind' = 'campaign'`,
+  );
+  const groups = await tx.execute<{
     line: number;
     campaigns_count: number | null;
     median_cents: string | null;
     amounts: string[];
   }>(
-    sql`select c.line, (c.data ->> 'campaigns_count')::int as campaigns_count,
-               c.data ->> 'median_cents' as median_cents,
-               coalesce((
-                 select array_agg(a.amount::text order by a.amount) from (
-                   select sum((r.data ->> 'amount_net_cents')::numeric) as amount
-                   from ${rows(c, 'money_receipts')} r
-                   where ${QUALIFYING}
-                     and exists (
-                       select 1 from ${rows(c, 'finance_filer_links')} l
-                       where l.data ->> 'filer_kind' = 'fec_committee'
-                         and l.data ->> 'link_kind' = 'campaign'
-                         and l.data ->> 'campaign_group' = c.data ->> 'campaign_group'
-                         and l.data ->> 'fec_committee_id' = r.data ->> 'recipient_committee_id'
-                         and (l.data ->> 'cycle')::int = (c.data ->> 'cycle')::int)
-                   group by r.data ->> 'recipient_committee_id') a), '{}') as amounts
-        from ${rows(c, 'money_comparisons')} c
-        where c.data ->> 'campaign_group' <> 'all'
+    sql`select c.line, c.campaigns_count, c.median_cents, coalesce(a.amounts, '{}') as amounts
+        from gate_comparisons c
+        left join (
+          select g.entity_key, g.cycle, g.channel, l.campaign_group,
+                 array_agg(g.amount::text order by g.amount) as amounts
+          from gate_given g
+          join gate_campaigns l on l.committee = g.committee and l.cycle = g.cycle
+          group by g.entity_key, g.cycle, g.channel, l.campaign_group) a
+          on a.entity_key = c.entity_key and a.cycle = c.cycle and a.channel = c.channel
+         and a.campaign_group = c.campaign_group
+        where c.campaign_group <> 'all'
         order by c.line`,
     'objects',
   );
@@ -673,42 +703,56 @@ export async function moneyGate13(c: MoneyGateContext): Promise<MoneyGateResult>
       failing.push(group.line);
     }
   }
-  const { keys, ids } = personArrays(c.persons);
-  // index: officeholders_office (the join), offices pkey
-  const reach = sql`
-    with pm as (select * from unnest(${keys}::text[], ${ids}::uuid[]) as pm(key, id))
-    select 'money_comparisons' as file, c.line from ${rows(c, 'money_comparisons')} c
-    cross join lateral (
-      select
-        count(distinct oh.person_id) filter (where o.office_type_id = 'us-house')::int as house,
-        count(distinct oh.person_id) filter (where o.office_type_id = 'us-senate')::int as senate
-      from officeholders oh
-      join offices o on o.id = oh.office_id and o.retired_at is null
-        and o.office_type_id in ('us-house', 'us-senate')
-      where oh.until is null
-        and oh.person_id in (
-          select pm.id from ${rows(c, 'finance_filer_links')} l
-          join pm on pm.key = l.data ->> 'person_key'
-          where l.data ->> 'filer_kind' = 'fec_committee'
-            and l.data ->> 'fec_designation' in ('P', 'A')
-            and (l.data ->> 'cycle')::int = (c.data ->> 'cycle')::int
-            and exists (select 1 from ${rows(c, 'money_receipts')} r
-                        where ${QUALIFYING}
-                          and r.data ->> 'recipient_committee_id' = l.data ->> 'fec_committee_id'))) n
-    left join ${rows(c, 'money_filers')} f
-      on f.data ->> 'entity_key' = c.data ->> 'entity_key'
-     and (f.data ->> 'cycle')::int = (c.data ->> 'cycle')::int
-    where c.data ->> 'campaign_group' = 'all'
-      and ((c.data ->> 'officeholders_house')::int is distinct from n.house
-           or (c.data ->> 'officeholders_senate')::int is distinct from n.senate
-           or (c.data ->> 'channel' in ('ie_support', 'ie_oppose')
-               and ((c.data ->> 'spender_total_cents')::numeric
-                      is distinct from (f.data ->> 'ie_summary_cents')::numeric
-                    or (c.data ->> 'spender_candidate_count')::int
-                      is distinct from (f.data ->> 'ie_candidate_count')::int)))
-    union all
-    select 'money_comparisons', g.line from unnest(${sql.param(failing)}::int[]) as g(line)`;
-  return sqlGate(c, 'money_gate_13', reach);
+  return failing;
+}
+
+/** money_gate_13: every comparison equals its recomputation from the bundle's receipts and the live officeholders. */
+export async function moneyGate13(c: MoneyGateContext): Promise<MoneyGateResult> {
+  return inCheck(c.db, async (tx) => {
+    await comparisonSets(tx, c);
+    const failing = await campaignComparisonFailures(tx, c);
+    const { keys, ids } = personArrays(c.persons);
+    // The members of Congress in office a committee's money of a cycle reaches, each chamber once.
+    // index: officeholders_office (the join), offices pkey
+    await makeSet(
+      tx,
+      'gate_members',
+      sql`select distinct l.data ->> 'fec_committee_id' as committee, (l.data ->> 'cycle')::int as cycle,
+                 oh.person_id, o.office_type_id
+          from ${rows(c, 'finance_filer_links')} l
+          join unnest(${keys}::text[], ${ids}::uuid[]) as pm(key, id) on pm.key = l.data ->> 'person_key'
+          join officeholders oh on oh.person_id = pm.id and oh.until is null
+          join offices o on o.id = oh.office_id and o.retired_at is null
+            and o.office_type_id in ('us-house', 'us-senate')
+          where l.data ->> 'filer_kind' = 'fec_committee' and l.data ->> 'fec_designation' in ('P', 'A')`,
+    );
+    const reach = sql`
+      select 'money_comparisons' as file, c.line
+      from gate_comparisons c
+      left join (
+        select g.entity_key, g.cycle, g.channel,
+               count(distinct m.person_id) filter (where m.office_type_id = 'us-house')::int as house,
+               count(distinct m.person_id) filter (where m.office_type_id = 'us-senate')::int as senate
+        from gate_given g
+        join gate_members m on m.committee = g.committee and m.cycle = g.cycle
+        group by g.entity_key, g.cycle, g.channel) n
+        on n.entity_key = c.entity_key and n.cycle = c.cycle and n.channel = c.channel
+      left join (
+        select f.data ->> 'entity_key' as entity_key, (f.data ->> 'cycle')::int as cycle,
+               (f.data ->> 'ie_summary_cents')::numeric as ie_summary_cents,
+               (f.data ->> 'ie_candidate_count')::int as ie_candidate_count
+        from ${rows(c, 'money_filers')} f) f
+        on f.entity_key = c.entity_key and f.cycle = c.cycle
+      where c.campaign_group = 'all'
+        and (c.officeholders_house is distinct from coalesce(n.house, 0)
+             or c.officeholders_senate is distinct from coalesce(n.senate, 0)
+             or (c.channel in ('ie_support', 'ie_oppose')
+                 and (c.spender_total_cents is distinct from f.ie_summary_cents
+                      or c.spender_candidate_count is distinct from f.ie_candidate_count)))
+      union all
+      select 'money_comparisons', g.line from unnest(${sql.param(failing)}::int[]) as g(line)`;
+    return sqlGate({ ...c, db: tx }, 'money_gate_13', reach);
+  });
 }
 
 /** Every string value of a JSON value, at any depth; object keys are not values. */
