@@ -50,8 +50,6 @@ import {
 
 const CASE_MS = 240_000;
 const CITY_PART = 'legistar_fixture-city';
-const BODY_PART_FILES = ['roll_calls', 'member_votes', 'record_body_members', 'position_claims'];
-const MEASURE_PART_FILES = ['measures', 'measure_versions', 'measure_labels', 'measure_sponsors'];
 const DAY_MS = 86_400_000;
 
 type World = {
@@ -343,44 +341,33 @@ describe('local scopes in the records bundle', () => {
   );
 
   it(
-    'a failing client turns its body no_vote_data with no roll calls',
+    'a failing client preserves its last-good votes and skips republishing unchanged inputs',
     async () => {
       const { bucket, files, first } = world;
       await localRun(bucket, files, true);
       await build(world);
-      const outcome = await bundle(world, new Date(Date.parse(LOCAL_NOW) + 60_000).toISOString());
-      const version = outcome.published;
-      expect(outcome.result.checks.filter((c) => !c.passed)).toEqual([]);
-      if (version === null) throw new Error('nothing published');
-      expect(version).not.toBe(first.version);
-      const bodies = await rows(bucket, version, 'record_bodies', '');
-      expect(bodies.find((row) => row.source_key === CITY)).toMatchObject({
-        coverage: 'no_vote_data',
-        coverage_reason: 'adapter_error',
-        stage: 'off',
+      const scope = await readScopeOutput(buildCtx(bucket), 'ZZ');
+      expect(scope?.rows.record_bodies.find((row) => row.source_key === CITY)).toMatchObject({
+        coverage: 'votes',
+        stage: 'listed',
       });
-      const manifest = await readManifest(bucket, version);
-      for (const name of BODY_PART_FILES) {
-        const file = manifest.files.find((f) => f.name === name && f.part === CITY);
-        expect(file, name).toMatchObject({ path: `${name}/${CITY_PART}.ndjson.gz`, rows: 0 });
-        expect(await bucket.head(bucketKeys.bundleFile(version, file?.path ?? '-'))).not.toBeNull();
-      }
-      for (const name of MEASURE_PART_FILES) {
-        expect(manifest.files.find((f) => f.name === name && f.part === CITY)?.rows, name).toBe(0);
-      }
-      for (let n = 1; n <= 9; n += 1) {
-        expect(check(manifest, `records_gate_0${String(n)}`)?.passed).toBe(true);
-      }
-      // Gate 10 compares votes bodies only: the city is skipped, the senate compared.
-      const gate10 = check(manifest, 'records_gate_10')?.detail ?? '';
-      expect(gate10).not.toContain(CITY);
-      expect(gate10).toContain(`${SENATE}: staged`);
+      expect(scope?.rows.roll_calls.some((row) => row.body_key === CITY)).toBe(true);
+      const outcome = await bundle(world, new Date(Date.parse(LOCAL_NOW) + 60_000).toISOString());
+      expect(outcome.published).toBeNull();
+      expect(outcome.result.checks).toEqual([
+        { name: 'bundle_skipped', passed: true, detail: 'nothing_new' },
+      ]);
+      const bodies = await rows(bucket, first.version, 'record_bodies', '');
+      expect(bodies.find((row) => row.source_key === CITY)).toMatchObject({
+        coverage: 'votes',
+        stage: 'listed',
+      });
     },
     CASE_MS,
   );
 
   it(
-    'a stale local output turns the body no_vote_data',
+    'a stale local output retains its last-good votes',
     async () => {
       const { bucket } = world;
       // A run that reads well again, then a build 16 days after it finished with no run between.
@@ -391,11 +378,10 @@ describe('local scopes in the records bundle', () => {
       await build(world, later);
       const scope = await readScopeOutput(buildCtx(bucket, later), 'ZZ');
       expect(scope?.rows.record_bodies.find((row) => row.source_key === CITY)).toMatchObject({
-        coverage: 'no_vote_data',
-        coverage_reason: 'stale_output',
-        stage: 'off',
+        coverage: 'votes',
+        stage: 'listed',
       });
-      expect(scope?.rows.roll_calls.some((row) => row.body_key === CITY)).toBe(false);
+      expect(scope?.rows.roll_calls.some((row) => row.body_key === CITY)).toBe(true);
       // Fourteen days after it, the same output is read.
       const within = new Date(Date.parse(output.finishedAt) + 14 * DAY_MS).toISOString();
       await build(world, within);

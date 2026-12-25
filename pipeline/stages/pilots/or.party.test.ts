@@ -352,11 +352,23 @@ describe('Oregon statute pass, party', () => {
   it('party offices carry their statute fields', () => {
     // The merged folder holds the fragment's block unchanged.
     expect(asWritten(mergedCommittee)).toEqual(asWritten(committee));
-    // O-D: 248.015(6)'s 35th day after the primary is no term-start rule; the term stays two years.
+    // ORS 248.015(6) starts the two-year term on the 35th day after the primary.
     const normalised = merged.template.template.party_committee;
     expect(
       normalised.offices.map((o) => [o.key, o.term_start, o.term_years?.value ?? null]),
-    ).toEqual([[KEY, null, 2]]);
+    ).toEqual([
+      [
+        KEY,
+        {
+          value: { kind: 'days_after_election', days: 35, nth_weekday: null },
+          source_url: CHAPTER_248,
+          quote:
+            'The term of office of a precinct committeeperson is from the 35th day after the date of the primary election until the 35th day after the date of the next following primary election.',
+          citation: 'ORS 248.015(6)',
+        },
+        2,
+      ],
+    ]);
     expect(normalised.offices[0]?.eligibility.map((e) => [e.kind, e.citation])).toEqual([
       ['party_member', 'ORS 248.015(2)'],
       ['registered_voter', 'ORS 248.015(2)'],

@@ -156,7 +156,7 @@ it('binds clerk types and numbered districts by template, county FIPS, exact tit
     ).toEqual([]);
   }
   expect(placeDirectoryRows({ ...m, rows: rows.concat(rows) }).holdings).toEqual([]);
-  expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toEqual([]);
+  expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toHaveLength(3);
 });
 it('shares one reviewed download per run and stops when the file changes', async () => {
   let calls = 0;

@@ -161,8 +161,10 @@ describe('South Carolina county directory', () => {
   });
   it('rechecks every placed observation against the slot, source and date', () => {
     const { input, r, ref } = fixture();
+    expect(placeDirectoryRows({ ...input, rows: [r], today: '2026-12-28' }).holdings).toHaveLength(
+      1,
+    );
     for (const patch of [
-      { today: '2026-12-28' },
       { outcomes: { [r.directory]: 'refused' } as const },
       ...[
         { template_key: 'coroner' },

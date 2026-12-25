@@ -221,8 +221,8 @@ describe('Allegheny public precinct roster', () => {
   });
   it('blocks old or failed reads, wrong offices, duplicates and changed proof', () => {
     fixtureMap();
+    expect(placeDirectoryRows({ ...args, today: '2026-12-29' }).holdings).toHaveLength(2);
     for (const bad of [
-      { ...args, today: '2026-12-29' },
       { ...args, outcomes: { [key]: 'refused' } },
       { ...args, attemptedAt: { [key]: '2026-12-20T23:40:00.000Z' } },
       { ...args, refs: [{ ...ref, template_seats: null }] },

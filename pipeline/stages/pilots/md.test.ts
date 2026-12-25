@@ -539,12 +539,13 @@ describe('Maryland, the merged template', () => {
       ],
     ]);
     // Montgomery County circuit judges derive their even-year elections from stored odd term ends
-    // (Md. Const. art. IV, § 5): 2026 primary/general and 2032 general (2028 remains held).
+    // (Md. Const. art. IV, § 5): 2026 and 2032 primary/general (2028 remains held).
     expect(
       datesOf(counties, MONTGOMERY, 'Judge of the Circuit Court for Montgomery County'),
     ).toEqual([
       ['2026-06-23', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2032-04-27', 'primary', null],
       ['2032-11-02', 'general', null],
     ]);
     // Baltimore City's charter offices at the presidential elections of 2028 (the 95th day before

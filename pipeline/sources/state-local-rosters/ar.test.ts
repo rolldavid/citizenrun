@@ -141,11 +141,11 @@ it('binds exact titles to a single active county and refuses stale, mismatched o
       placeDirectoryRows({ ...m, rows: rows.map((r) => ({ ...r, ...change })) }).holdings,
     ).toEqual([]);
   }
+  expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toHaveLength(2);
   for (const change of [
     { rows: rows.concat(rows) },
     { units: [unit, unit] },
     { refs: refs.concat(refs) },
-    { today: '2026-12-28' },
     { today: '2027-01-01' },
   ])
     expect(placeDirectoryRows({ ...m, ...change }).holdings).toEqual([]);

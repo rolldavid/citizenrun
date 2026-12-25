@@ -191,6 +191,7 @@ describe('California single county offices', () => {
   it('rejects ambiguous or changed evidence when reusing stored rows', () => {
     for (const s of caCountySources) {
       const { input, r, u, o, ref } = fixture(s);
+      expect(placeDirectoryRows({ ...input, today: '2026-12-28' }).holdings).toHaveLength(1);
       for (const override of [
         { rows: [r, r] },
         { units: [u, u] },
@@ -198,7 +199,6 @@ describe('California single county offices', () => {
         { refs: [ref, ref] },
         { outcomes: { [s.key]: 'refused' } as const },
         { checkedAt: '2026-12-19T11:00:00.000Z' },
-        { today: '2026-12-28' },
         ...[
           { term_start: '2023-01-01' },
           { office_title: 'Treasurer' },

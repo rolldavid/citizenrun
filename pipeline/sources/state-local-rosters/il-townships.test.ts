@@ -129,7 +129,6 @@ describe('Illinois township registers', () => {
       { rows: f.rows.map((r) => ({ ...r, seat: '1' })) },
       { rows: f.rows.map((r) => ({ ...r, quote: r.quote + ' extra' })) },
       { rows: f.rows.map((r) => ({ ...r, source_url: 'https://example.invalid/' })) },
-      { today: '2026-12-29' },
       { today: '2026-12-20' },
       { refs: f.refs.concat(f.refs) },
       { refs: f.refs.map((r) => ({ ...r, stagger_group: 'A' })) },
@@ -139,6 +138,7 @@ describe('Illinois township registers', () => {
       { units: f.units.map((u) => ({ ...u, census_active: false })) },
     ])
       expect(placeDirectoryRows({ ...f, ...change }).holdings).toHaveLength(0);
+    expect(placeDirectoryRows({ ...f, today: '2026-12-29' }).holdings).toHaveLength(4);
     expect(placeDirectoryRows(fixture('17167')).holdings).toHaveLength(0);
   });
 });
