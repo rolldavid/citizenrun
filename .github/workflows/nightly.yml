@@ -260,8 +260,8 @@ jobs:
             fi
           fi
           adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
-          jq -e 'has("claimedPerson") and .claimedPerson == null' apps/mobile/e2e/.stack/seed-facts.json > /dev/null && echo 'candidate.yaml not run: the sample holds no candidacy (OI-local-fetches): seed step 080-candidates wrote no claim' || true
           flows() {
+            jq -e 'has("claimedPerson") and .claimedPerson == null' apps/mobile/e2e/.stack/seed-facts.json > /dev/null && echo 'candidate.yaml not run: the sample holds no candidacy (OI-local-fetches): seed step 080-candidates wrote no claim' || true
             maestro test --exclude-tags text-scale \$(jq -r 'if has("claimedPerson") and .claimedPerson == null then "--exclude-tags candidate" else empty end' apps/mobile/e2e/.stack/seed-facts.json) apps/mobile/.maestro "\${args[@]}"
           }
           if ! flows | tee "$RUNNER_TEMP/flows.txt"; then
