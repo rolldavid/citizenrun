@@ -1005,6 +1005,14 @@ describe('nameOffices', () => {
             cross join (select * from offices limit 1) o`,
       );
       await tx.execute(sql`analyze offices`);
+      // The same holds for the words, and the server may measure their table at any moment. Words
+      // that still wait to enter the index make it look dear, so they enter it first.
+      await tx.execute(
+        sql`insert into search_words (word) select 'dock' || n from generate_series(1, 5000) as n
+            on conflict do nothing`,
+      );
+      await tx.execute(sql`select gin_clean_pending_list('search_words_near')`);
+      await tx.execute(sql`analyze search_words`);
       const explained = new Proxy(tx, {
         get(target, key) {
           if (key !== 'execute') {
