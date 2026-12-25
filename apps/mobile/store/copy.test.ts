@@ -145,6 +145,13 @@ describe('the store listing copy', () => {
     }
   });
 
+  // Funding and Record start switched off, and the listing says only what a new person finds.
+  it('nothing promises votes, campaign money or written summaries', () => {
+    for (const { field, text } of EVERY_VALUE) {
+      expect(text, field).not.toMatch(/recorded votes|campaign money|donor|funding|\bAI\b/i);
+    }
+  });
+
   it('no endorsement words', () => {
     for (const { field, text } of EVERY_VALUE) {
       expect(text, field).not.toMatch(/\b(endorse|best candidate|vote for|vote against)\b/i);
