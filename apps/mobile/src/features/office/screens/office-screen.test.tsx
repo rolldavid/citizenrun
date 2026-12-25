@@ -1326,6 +1326,17 @@ describe('OfficeScreenView', () => {
     expect(still.closest('a')).toBeNull();
   });
 
+  it("the credit's place is held before the map is drawn, so nothing under it moves", () => {
+    setViewport(...COMPACT);
+    const { where } = dataOf(fixtures.officeReady);
+    expect(where.outline).not.toBeNull();
+    draw(readyWith({ where }));
+    expect(screen.getByText('Map data').closest('[aria-hidden="true"]')).toBeTruthy();
+    // With no shape there is no map to come, and nothing to hold a place for.
+    draw(readyWith({ where: { ...where, outline: null } }));
+    expect(screen.queryByText('Map data')).toBeNull();
+  });
+
   it('a figure of the deal opens the panel its score is worked out in', () => {
     setViewport(...COMPACT);
     // A page with no "What it takes to win" block: every part of it is switched off.

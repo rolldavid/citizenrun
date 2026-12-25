@@ -407,3 +407,20 @@ it('shows the credit with a live map on a card that opens nothing', () => {
   // Beside the card, never inside the box that carries its id.
   expect(card.contains(screen.getByText('Source links'))).toBe(false);
 });
+
+it("holds the credit's place until the map is drawn, so nothing under the card moves", () => {
+  for (const state of [STATES.pressable, STATES.exact]) {
+    const props = {
+      ...state,
+      map: <span>Preview</span>,
+      credit: <span>Source links</span>,
+      creditRoom: <span>Held place</span>,
+    };
+    const card = draw({ ...props, mapReady: false });
+    expect(card.contains(screen.getByText('Held place'))).toBe(false);
+    expect(screen.queryByText('Source links')).toBeNull();
+    draw({ ...props, mapReady: true });
+    expect(screen.getByText('Source links')).toBeTruthy();
+    expect(screen.queryByText('Held place')).toBeNull();
+  }
+});
