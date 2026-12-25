@@ -6,7 +6,7 @@ import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
 import type { CivicTable } from '@citizenrun/shared';
 import { entitySpellingKey, labelChangeKey, topicLinkKey } from '@citizenrun/shared/funding';
 import { sql } from 'drizzle-orm';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Db } from '../client.ts';
 import type { Enqueue, EnqueueOptions } from '../queue/enqueue.ts';
 import {
@@ -1438,6 +1438,44 @@ describe('the time limit of a gate', () => {
     expect(again.stopped).toBeNull();
   });
 
+  it('keeps the failures found before it, which come first', async () => {
+    const gateCase = MONEY_GATE_CASES.find((entry) => entry.gate === 'money_gate_01');
+    if (gateCase === undefined) {
+      throw new Error('money_gate_01 has no case.');
+    }
+    const { bundleId, path } = await prepared(gateCase.build(world).rows);
+    // money_gate_11 is the first check that reads the live scopes.
+    const stopped = await db.transaction(async (tx) => {
+      await tx.execute(sql`lock table money_scopes in access exclusive mode`);
+      return loadMoneyBundle(db, diskReader(path), path, {
+        bundleId,
+        approved: false,
+        now: MONEY_LOAD_NOW,
+        enqueue,
+        gateLimitMs: 2_000,
+      });
+    });
+    expect(stopped.status).toBe('rejected');
+    expect(stopped.stopped).toEqual({ gate: 'money_gate_11', limitMs: 2_000 });
+    const { gates } = stopped.stats;
+    expect(gates.filter((gate) => !gate.passed)).toEqual([
+      {
+        name: 'money_gate_01',
+        passed: false,
+        detail: expect.stringMatching(/^\d+ failing rows: /) as string,
+      },
+      // A reload would not help this edition, so nothing asks for one.
+      {
+        name: 'money_gate_11',
+        passed: false,
+        detail: 'not judged: the check was stopped after 0.03 minutes',
+      },
+    ]);
+    expect(gates.filter((gate) => gate.passed).map(({ name }) => name)).toEqual(
+      expect.arrayContaining(['references', 'money_gate_02', 'money_gate_10']),
+    );
+  });
+
   it('covers the live check of the load transaction, which rolls back', async () => {
     const { bundleId, path } = await prepared();
     const before = await snapshotMoney(db);
@@ -1481,6 +1519,19 @@ describe('the time limit of a gate', () => {
       tx.execute(sql`select pg_cancel_backend(pg_backend_pid())`),
     );
     await expect(canceled).rejects.not.toBeInstanceOf(MoneyGateTimeoutError);
+    // The database's clock and this one can differ by a few milliseconds.
+    const endedAfter = async (ms: number): Promise<unknown> => {
+      const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(ms);
+      try {
+        return await withGateLimit(db, 'money_gate_13', 1_000, (tx) =>
+          tx.execute(sql`select pg_cancel_backend(pg_backend_pid())`),
+        ).catch((error: unknown) => error);
+      } finally {
+        now.mockRestore();
+      }
+    };
+    expect(await endedAfter(995)).toBeInstanceOf(MoneyGateTimeoutError);
+    expect(await endedAfter(980)).not.toBeInstanceOf(MoneyGateTimeoutError);
     await db.transaction(async (tx) => {
       const setting = async (): Promise<string | undefined> =>
         (
@@ -1500,9 +1551,11 @@ describe('the time limit of a gate', () => {
   });
 });
 
-/** The base bundle on disk and its `loading` row, ready for loadMoneyBundle. */
-async function prepared(): Promise<{ bundleId: string; path: string }> {
-  const fx = buildMoneyFixture(baseMoneyRows(world), { version: nextVersion() });
+/** A bundle on disk, of the base rows by default, and its `loading` row, ready for loadMoneyBundle. */
+async function prepared(
+  rows: MoneyFixtureRows = baseMoneyRows(world),
+): Promise<{ bundleId: string; path: string }> {
+  const fx = buildMoneyFixture(rows, { version: nextVersion() });
   return {
     path: await writeMoneyFixture(fx, dir),
     bundleId: await insertLoadingMoneyBundle(db, fx.version),
