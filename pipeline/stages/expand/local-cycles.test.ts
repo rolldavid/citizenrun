@@ -1,8 +1,12 @@
+import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { indexCitationPages } from '../../collect/citation-pages.ts';
+import { isQuoteGrounded, textKeys } from '../../extract/grounding.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import { DataFileError } from '../../lib/yaml.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
@@ -433,6 +437,81 @@ describe('mergeCycles', () => {
       page_cycle_offices: 1,
       page_cycle_agreed: 0,
       cycle_conflicts: 0,
+    });
+  });
+
+  it('parses all 69 California local-cycle rows and grounds cleaned multi-column PDF quotes', async () => {
+    const caRows = await readLocalCycles('CA');
+    expect(caRows).toHaveLength(69);
+
+    const laD2 = caRows.find(
+      (r) =>
+        r.unit_key === 'census:123085' &&
+        r.office_type_id === 'county-commission' &&
+        r.seat_label === 'District 2',
+    );
+    expect(laD2?.quote).toBe('County Supervisor, 2nd District');
+    // Multi-column PDF text where page headers and incumbent column text appear between the title and row.
+    const laMultiColumnText =
+      'PRESIDENTIAL PRIMARY ELECTION – MARCH 5, 2024\nOFFICE\nINCUMBENT\nPARTY\nLOS ANGELES COUNTY\nDistrict Attorney\nCounty Supervisor, 2nd District\nHolly Mitchell\nCounty Supervisor, 4th District\nJanice Hahn';
+    expect(isQuoteGrounded(laD2?.quote ?? '', textKeys(laMultiColumnText))).toBe(true);
+
+    const elDoradoRows = caRows.filter((r) => r.unit_key === 'census:183752');
+    expect(elDoradoRows).toHaveLength(2);
+    for (const rowItem of elDoradoRows) {
+      expect(rowItem.quote).toBe('BOARD OF SUPERVISORS - District IV - District V');
+      const elDoradoMultiColumnText =
+        'PRIMARY ELECTION JUNE 2, 2026\nCOUNTY OFFICES\nASSESSOR\nBOARD OF SUPERVISORS - District IV - District V\nSHERIFF';
+      expect(isQuoteGrounded(rowItem.quote, textKeys(elDoradoMultiColumnText))).toBe(true);
+    }
+  });
+
+  it('recovers challenged CA local-cycle rows via verified saved citations', async () => {
+    const laUrl =
+      'https://content.lavote.gov/docs/rrcc/documents/office-to-be-elected-primary-2026-v-5.pdf';
+    const quote = 'Supervisor (1st and 3rd Districts)';
+    const savedAt = '2026-12-13T12:00:00.000Z';
+    const bucket = createMemoryBucket();
+    const htmlBytes = new TextEncoder().encode(
+      `<html><body><p>County of Los Angeles Primary 2026: ${quote}</p></body></html>`,
+    );
+    const sha256 = createHash('sha256').update(htmlBytes).digest('hex');
+    const key = bucketKeys.rawCache(sha256, 'html');
+    await bucket.putBytes(key, htmlBytes, 'text/html');
+    await indexCitationPages(bucket, [
+      {
+        run_id: 'local-ca',
+        source_id: null,
+        url: laUrl,
+        final_url: laUrl,
+        via: 'browser_local',
+        user_agent: 'FixtureBrowser/0.0.0',
+        status: 200,
+        content_type: 'text/html',
+        bytes: htmlBytes.byteLength,
+        sha256,
+        key,
+        capture: null,
+        fetched_at: savedAt,
+      },
+    ]);
+    const fetcher = fakeFetcher(bucket, { [laUrl]: { kind: 'challenge', status: 403 } });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    const result = await checkLocalCycles(ctx, 'CA', [
+      row({
+        unit_key: 'census:123085',
+        seat_label: 'District 1',
+        first: 2026,
+        source_url: laUrl,
+        quote,
+      }),
+    ]);
+    expect(result).toMatchObject({ rows: 1, grounded: 1, failed: [], unchecked: [] });
+    const checks = await readLocalCycleChecks(ctx, 'CA');
+    expect(checks?.rows['census:123085|county-commission|district-1']).toMatchObject({
+      grounded: true,
+      reason: 'grounded',
+      checked_at: savedAt,
     });
   });
 });

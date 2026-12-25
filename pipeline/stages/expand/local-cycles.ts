@@ -223,7 +223,7 @@ export async function checkLocalCycles(
       path: localCycleKey(row),
       node: { source_url: row.source_url, quote: row.quote, citation: localCycleKey(row) },
     })),
-    { state, previous },
+    { state, previous, allowSavedCitation: true },
   );
   const out: Record<string, LocalCycleCheck> = {};
   const failed: { key: string; reason: string }[] = [];

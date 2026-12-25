@@ -3,6 +3,7 @@
 // (P8-18).
 import { citationText } from '../collect/citation-pages.ts';
 import { AL_GRAPHQL_URL, alabamaCodeSection, fetchAlabamaSection } from './al-law.ts';
+import { groundCaliforniaCodeItems, isCaliforniaCodeUrl } from './ca-code-zip.ts';
 import { templateTransport } from './transport.ts';
 import { statuteHtml } from './il-law.ts';
 import { assertNever } from '@citizenrun/shared';
@@ -229,10 +230,26 @@ export async function groundCited(
     readonly browserRules?: Map<GroundItem, GroundedMark>;
     /** A policy refusal, redirect, missing page or unreadable response never qualifies. */
     readonly outages?: Set<string>;
+    /**
+     * When true, allows falling back to verified saved citations or owner saves for any state
+     * when the live source cannot be read directly from CI.
+     */
+    readonly allowSavedCitation?: boolean;
   },
 ): Promise<Record<string, GroundedMark>> {
+  const marks: Record<string, GroundedMark> = {};
+  const transport =
+    ctx.isCi && opts.rulePaths && opts.outages
+      ? templateTransport(ctx.now, opts.previous, opts.rulePaths)
+      : null;
+
   const byUrl = new Map<string, GroundItem[]>();
+  const caCodeItems: GroundItem[] = [];
   for (const item of items) {
+    if (isCaliforniaCodeUrl(item.node.source_url)) {
+      caCodeItems.push(item);
+      continue;
+    }
     const list = byUrl.get(item.node.source_url);
     if (list === undefined) {
       byUrl.set(item.node.source_url, [item]);
@@ -240,11 +257,33 @@ export async function groundCited(
       list.push(item);
     }
   }
-  const marks: Record<string, GroundedMark> = {};
-  const transport =
-    ctx.isCi && opts.rulePaths && opts.outages
-      ? templateTransport(ctx.now, opts.previous, opts.rulePaths)
-      : null;
+  if (caCodeItems.length > 0) {
+    const caToGround: GroundItem[] = [];
+    const caByUrl = new Map<string, GroundItem[]>();
+    for (const item of caCodeItems) {
+      const list = caByUrl.get(item.node.source_url);
+      if (list === undefined) {
+        caByUrl.set(item.node.source_url, [item]);
+      } else {
+        list.push(item);
+      }
+    }
+    for (const [url, group] of caByUrl) {
+      if (transport?.retain(url, group, marks)) continue;
+      caToGround.push(...group);
+    }
+    if (caToGround.length > 0) {
+      Object.assign(
+        marks,
+        await groundCaliforniaCodeItems(ctx, caToGround, {
+          state: opts.state,
+          previous: opts.previous,
+          ...(opts.rulePaths === undefined ? {} : { rulePaths: opts.rulePaths }),
+          ...(opts.outages === undefined ? {} : { outages: opts.outages }),
+        }),
+      );
+    }
+  }
   const report =
     opts.state === 'HI' && [...byUrl.keys()].some(isHawaiiReport)
       ? await readHawaiiSalaryPages(ctx)
@@ -307,7 +346,9 @@ export async function groundCited(
               }
             : {}),
           ...(senate ? { followRedirect: () => false } : {}),
-          ...(opts.state === 'NV' ? { checkCitation: true as const } : {}),
+          ...(opts.state === 'NV' || opts.allowSavedCitation
+            ? { checkCitation: true as const }
+            : {}),
           ...(opts.state === null ? {} : { state: opts.state }),
         });
       } catch (error) {
@@ -416,11 +457,19 @@ export async function groundCited(
       }
     } else {
       page = { kind: 'none', reason: refusalReason(result) };
-      if (
+      const allowSavedCitation = opts.allowSavedCitation === true;
+      const localBrowser =
         result.kind === 'disallowed' &&
         result.reason === 'local_only' &&
-        (url === MO_SALARY_ISSUE || result.localBrowser)
-      ) {
+        result.localBrowser === true;
+      const canFallbackToSaved = allowSavedCitation
+        ? (result.kind === 'disallowed' &&
+            (result.reason === 'local_only' || result.reason === 'blocked_host')) ||
+          result.kind === 'challenge'
+        : result.kind === 'disallowed' &&
+          result.reason === 'local_only' &&
+          (url === MO_SALARY_ISSUE || localBrowser);
+      if (canFallbackToSaved) {
         const earlier = Object.values(opts.previous ?? {}).filter(
           (mark) => mark.source_url === url,
         );
@@ -432,15 +481,21 @@ export async function groundCited(
         const unreadable = earlier.some((mark) =>
           ['unsupported_type', 'no_text_layer', 'pdf_unreadable'].includes(mark.reason),
         );
-        const saved = unreadable
-          ? null
-          : result.localBrowser && opts.state === 'NV'
-            ? await citationText(ctx, opts.state, url, lastRead ?? null)
-            : await savedSalaryText(ctx, opts.state, url, lastRead ?? null);
+        let saved: { readonly text: string; readonly savedAt: string } | null = null;
+        if (!unreadable) {
+          if (localBrowser || allowSavedCitation) {
+            saved = await citationText(ctx, opts.state, url, lastRead ?? null, {
+              allowSavedCitation,
+            });
+          }
+          if (saved === null && (url === MO_SALARY_ISSUE || allowSavedCitation)) {
+            saved = await savedSalaryText(ctx, opts.state, url, lastRead ?? null);
+          }
+        }
         if (saved) {
           page = { kind: 'text', text: saved.text };
           checkedAt = saved.savedAt;
-          localDirect = opts.state === 'NV' && result.localBrowser === true;
+          localDirect = localBrowser;
         }
       }
     }
