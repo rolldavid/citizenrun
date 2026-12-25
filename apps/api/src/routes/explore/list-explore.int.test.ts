@@ -1,4 +1,4 @@
-import { reports } from '@citizenrun/db';
+import { refreshOfficeOpeningOrder, reports } from '@citizenrun/db';
 import {
   insertBlock,
   insertCandidacy,
@@ -325,6 +325,69 @@ describe(`GET /v1/explore (seed ${String(RANKED_SEED)})`, () => {
     const grid = await pageOf(auth, { limit: '48' });
     const nation = await officeOrder(auth, { scope: 'nation' });
     expect(idsOf(grid)).toEqual(nation.slice(0, 48));
+  });
+
+  it('with nothing chosen it begins with the opening order; every other grid is as before', async () => {
+    const { db } = testApp.deps;
+    // Fifteen more states of one office each, so that a page can be mixed.
+    const rows = await db.execute<{ state: string }>(
+      sql`select state::text as state from state_rules where state not in ('ZX', 'ZY', 'ZZ') order by state limit 15`,
+      'objects',
+    );
+    const types = await db.execute<{ id: string }>(
+      sql`select id from office_types where id not in ('trial-judge', 'state-appellate-judge', 'district-attorney', 'attorney-general') order by id limit 15`,
+      'objects',
+    );
+    for (const [n, { state }] of rows.entries()) {
+      for (const at of [n, n + 1]) {
+        await insertOffice(db, {
+          state,
+          title: 'Fixture Seat',
+          officeTypeId: types[at % types.length]?.id ?? '',
+          scale: '0.001',
+          pivot: '1',
+          termFactor: '1',
+          ease: '1',
+          rankBase: '0.00001',
+        });
+      }
+    }
+    const { auth: plain } = await viewer();
+    const { auth: placed } = await viewer(await fixtureDistricts(['ZX']));
+    const visitor = async (query: Record<string, string>): Promise<string[]> => {
+      const ids: string[] = [];
+      let cursor: string | null = null;
+      do {
+        const response = await explore(null, { ...query, ...(cursor === null ? {} : { cursor }) });
+        expect(response.status).toBe(200);
+        const page: ExploreItemPage = ExploreItemPageSchema.parse(await response.json());
+        ids.push(...idsOf(page));
+        cursor = page.nextCursor;
+      } while (cursor !== null);
+      return ids;
+    };
+    const others = async () => [
+      (await allPages(await fixtureViewer(), {})).flat(),
+      (await allPages(plain, { scope: 'nation' })).flat(),
+      (await allPages(placed, {})).flat(),
+      await visitor({ scope: 'state', state: 'ZX' }),
+      await visitor({ issue: fixture.issueIds[0] ?? '' }),
+    ];
+    const before = await others();
+    const byOpportunity = await visitor({});
+    expect(await refreshOfficeOpeningOrder(db, '2027-03-05')).toBeGreaterThanOrEqual(24);
+    expect(await others()).toEqual(before);
+    const opening = (
+      await db.execute<{ id: string }>(
+        sql`select office_id as id from office_opening_order order by place`,
+        'objects',
+      )
+    ).map((row) => row.id);
+    for (const ids of [await visitor({}), (await allPages(plain, { limit: '17' })).flat()]) {
+      expect(ids.slice(0, opening.length)).toEqual(opening);
+      expect(ids).toHaveLength(byOpportunity.length);
+      expect([...ids].sort()).toEqual([...byOpportunity].sort());
+    }
   });
 
   it('phases', async () => {

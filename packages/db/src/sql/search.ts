@@ -9,6 +9,8 @@ import { NATION_SCOPE, titleWordsSql } from '../schema/civic.ts';
 import { personalImpactSql } from './impact.ts';
 import { NATION_STATE, SEARCH_HITS, searchNames, typedSql } from './office-names.ts';
 import type { SearchHits } from './office-names.ts';
+import { BODY_SEATS, bodySql, powerOfficesOfPlaces } from './search-places.ts';
+import type { OfficeOfBody } from './search-places.ts';
 import { visibleUser } from './visibility.ts';
 
 // L-search-power-sql, L-search-office-sql and L-search-name-sql: the statements of the power and
@@ -76,13 +78,6 @@ select coalesce(
   return row?.state ?? null;
 }
 
-/** An office and the body it is a seat of: the offices of one type of one place, in one state. */
-export type OfficeOfBody = { officeId: string; body: string };
-
-function bodySql(o: SQL): SQL {
-  return sql`concat_ws(':', ${o}.jurisdiction_id, ${o}.office_type_id, ${o}.state)`;
-}
-
 export type PowerOfficeRow = OfficeOfBody & { relevance: number; level: Level };
 
 type PowerOfficeDbRow = { id: string; body: string; relevance: NumberText; level: Level };
@@ -126,8 +121,6 @@ const TOPS_KEPT = SEARCH_MAX_OFFICES + 10;
 
 /** The offices of every kept power that are read, whatever the power before it holds. */
 const OF_EACH_POWER = 5;
-/** The seats of one body that go before the seats of the others of its state. */
-const BODY_SEATS = 2;
 
 /** The order of a state after the relevance: level, rank_base, id. */
 function topOrder(level: SQL, rankBase: SQL, id: SQL): SQL {
@@ -318,15 +311,25 @@ order by s.seat > ${BODY_SEATS}, s.indirect, s.nth, s.n`,
  * L-search-office-sql: at most SEARCH_MAX_OFFICES offices in tier order (tier 1 is read whole and may
  * pass it); [] when no power is kept. A visitor (null) has the nation's tier alone. With `state`, the
  * one a text names, every tier is of that state and of the offices of the nation, which serve it too.
- * `keptPowerIds` has the power that the text matches best first.
+ * `keptPowerIds` has the power that the text matches best first. With `places`, those a text names, the
+ * offices of the places come before their states'.
  */
 export async function powerOfficesOfBodies(
   db: Db | Tx,
-  input: { keptPowerIds: readonly string[]; viewerId: string | null; state?: string | null },
+  input: {
+    keptPowerIds: readonly string[];
+    viewerId: string | null;
+    state?: string | null;
+    /** The jurisdictions, the largest first, and the states they are in. */
+    places?: { ids: readonly string[]; states: readonly string[] } | null;
+  },
 ): Promise<OfficeOfBody[]> {
   const { keptPowerIds, viewerId } = input;
   if (keptPowerIds.length === 0) {
     return [];
+  }
+  if (input.places !== undefined && input.places !== null) {
+    return officesFromPlaces(db, keptPowerIds, viewerId, input.places);
   }
   const named = typeof input.state === 'string' ? [input.state, NATION_STATE] : null;
   const tier1 =
@@ -352,6 +355,39 @@ export async function powerOfficesOfBodies(
   return [...first, ...rest];
 }
 
+/**
+ * The offices of the places and of all that covers them, the viewer's own seats first; the offices of
+ * their states when none of those holds a kept power.
+ */
+async function officesFromPlaces(
+  db: Db | Tx,
+  keptPowerIds: readonly string[],
+  viewerId: string | null,
+  places: { ids: readonly string[]; states: readonly string[] },
+): Promise<OfficeOfBody[]> {
+  const found = await powerOfficesOfPlaces(db, keptPowerIds, places.ids);
+  const own = new Set(
+    viewerId === null
+      ? []
+      : (await powerOfficesInViewerDistricts(db, keptPowerIds, viewerId, places.states)).map(
+          (row) => row.officeId,
+        ),
+  );
+  const rows = [
+    ...found.filter((row) => own.has(row.officeId)),
+    ...found.filter((row) => !own.has(row.officeId)),
+  ];
+  if (rows.length > 0) {
+    return rows.slice(0, SEARCH_MAX_OFFICES);
+  }
+  const scopes = [...places.states, NATION_STATE];
+  const others =
+    (await topPowerOffices(db, keptPowerIds, scopes, [], SEARCH_MAX_OFFICES)) ??
+    (await topPowerOffices(db, keptPowerIds, scopes, [], SEARCH_MAX_OFFICES, true)) ??
+    [];
+  return others.map((row) => ({ ...row, elsewhere: true }));
+}
+
 /** The ids of `powerOfficesOfBodies`. */
 export async function powerOffices(
   db: Db | Tx,
@@ -369,6 +405,7 @@ export async function powerOffices(
  */
 export type NameOfficeRow = {
   officeId: string;
+  state: string;
   score: number;
   exact: boolean;
   guessed: boolean;
@@ -433,6 +470,7 @@ export async function nameOffices(
   const rows = await withBoundedReads(db, (tx) => searchNames(tx, normalized, most), TEXT_READS);
   return rows.map((row) => ({
     officeId: row.id,
+    state: row.state,
     score: toNumber(row.score),
     exact: normalizeQuery(row.title) === normalized,
     guessed: row.guessed,

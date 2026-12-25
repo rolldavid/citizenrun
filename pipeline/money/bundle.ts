@@ -29,6 +29,7 @@ import { z } from 'zod';
 import { AttributionSourceMissing } from '../bundle/attribution.ts';
 import { BundleRowInvalid, encodeFile } from '../bundle/files.ts';
 import { requiredKindKeys, writeArtifact } from '../bundle/promote-artifact.ts';
+import { currentLoads } from '../bundle/load-status.ts';
 import { checkoutGitSha, readLoader, versionStamp } from '../bundle/publish.ts';
 import { runDisputeLoop } from '../disputes/resolutions.ts';
 import type { TopicDisputeInput } from '../disputes/topics-check.ts';
@@ -72,6 +73,7 @@ import {
   filterMoneyRowsByAcceptedPeople,
   filterSpendingByAcceptedPeople,
   loadAcceptedDirectory,
+  shouldRetryRejectedMoney,
   totalSetAside,
 } from './bundle-references.ts';
 import type { AcceptedDirectory, AcceptedFilterCounts } from './bundle-references.ts';
@@ -268,6 +270,10 @@ async function nothingNew(
   ctx: RunContext,
   funding: StageMeta,
   inputs: Readonly<Record<string, string>>,
+  retryContext?: {
+    readonly loaderUpdatedAt: string | null;
+    readonly clock?: () => Date;
+  },
 ): Promise<string | null> {
   const outage = await newestFailure(ctx, BULK_STAGE_ID, MONEY_SCOPE);
   if (
@@ -286,6 +292,20 @@ async function nothingNew(
       Object.keys(inputs).length === Object.keys(last.inputs).length &&
       Object.entries(inputs).every(([name, sha]) => last.inputs[name] === sha);
     if (same) {
+      const clock = retryContext?.clock ?? (() => ctx.now);
+      const loads = await currentLoads(ctx.bucket, clock);
+      if (
+        loads.status === 'ok' &&
+        shouldRetryRejectedMoney({
+          loads: loads.report,
+          last,
+          loaderUpdatedAt: retryContext?.loaderUpdatedAt ?? null,
+          now: clock(),
+        })
+      ) {
+        ctx.log.info('money.bundle_retry_rejected', { rejectedVersion: last.version });
+        return null;
+      }
       return 'nothing_new';
     }
   }
@@ -721,6 +741,7 @@ async function prepare(
       rows.entity_topic_links,
       topicOverrides,
       ctx.today,
+      previous?.rows.label_changes ?? [],
     ),
   ];
   rows.override_resolutions = loop.overrideResolutions;
@@ -871,7 +892,10 @@ export async function runMoneyBundle(
     categoriesMeta,
     accepted?.manifestSha256 ?? null,
   );
-  const skip = await nothingNew(ctx, fundingMeta, inputs);
+  const skip = await nothingNew(ctx, fundingMeta, inputs, {
+    loaderUpdatedAt: loader.updatedAt,
+    ...(opts.clock === undefined ? {} : { clock: opts.clock }),
+  });
   if (skip !== null) {
     ctx.log.info('money.bundle_skipped', { reason: skip });
     return outcome([{ name: 'bundle_skipped', passed: true, detail: skip }], null);
@@ -924,84 +948,146 @@ export async function runMoneyBundle(
   // 4 to 7: the dispute loop, the overrides, the label changes, the cited filings and the checks,
   // over the federal rows (the federal scope with its category split) with each carried state's
   // rows after them.
-  const built = withStateRows(withCategorySplit(funding.rows, categories?.split ?? null), states);
+  const federalWithSplit = withCategorySplit(funding.rows, categories?.split ?? null);
   const recovered = await recoverFilingForms(
     ctx,
     funding.facts,
-    citedFileNumbers({ receipts: built.money_receipts, filers: built.money_filers }),
+    citedFileNumbers({
+      receipts: federalWithSplit.money_receipts,
+      filers: federalWithSplit.money_filers,
+    }),
     opts.backfillForms ? MANUAL_FORM_LIMIT : undefined,
   );
   if (!recovered.complete)
     return refused(ctx, 'unresolved_filing_forms', JSON.stringify(recovered.counts));
-  const prepared = await prepare(
-    ctx,
-    { rows: built, facts: recovered.rows },
-    topics,
-    previous,
-    raw.lines,
-    files,
-    topicFiles,
-    opts.exportsDir,
-    holders,
-    stateDonorDecisions(states),
-    lobbyingRows,
-    accepted?.people ?? null,
-    accepted?.federalHolders !== null && accepted?.federalHolders !== undefined,
-  );
+  type ScopeEvaluation = {
+    readonly built: MoneyRows;
+    readonly prepared: Prepared;
+    readonly benchmarks: unknown[] | null;
+    readonly benchmarkWinnersDropped: number;
+    readonly spending: SpendingFiles | null;
+    readonly spendingLinesDropped: number;
+    readonly spendingPayeesDropped: number;
+    readonly category: {
+      rows: CategoryRows | null;
+      checks: GateResult[];
+      leftOutByAccepted: number;
+    };
+    readonly checks: GateResult[];
+    readonly failed: GateResult[];
+  };
 
-  // The winners' benchmark, over the person cycles left after overrides and accepted filtering,
-  // and money_gate_17.
-  const preAcceptedBenchmarks =
-    accepted === null
-      ? null
-      : benchmarksOf(funding.winBenchmarks, prepared.postOverridePersonCycles);
-  const benchmarks = benchmarksOf(funding.winBenchmarks, prepared.rows.money_person_cycles);
-  const benchmarkWinnersDropped =
-    accepted === null
-      ? 0
-      : Math.max(0, benchmarkWinnerCount(preAcceptedBenchmarks) - benchmarkWinnerCount(benchmarks));
-  // A campaign's own spending: the federal lines with each carried state's, and
-  // money_gate_18 when the bundle lists them.
-  // A filer whose own link an override or accepted-directory filter left out loses its lines.
-  const listed = spendingFiles(
-    { lines: funding.spendingLines, payees: funding.spendingPayees },
-    states,
-    previous?.manifest.files.some((file) => file.name === 'money_spending_lines') ?? false,
-  );
-  let spending: SpendingFiles | null = null;
-  let spendingLinesDropped = 0;
-  let spendingPayeesDropped = 0;
-  if (listed !== null) {
-    const afterOverrides = withoutWithdrawnFilers(
-      listed,
-      built.finance_filer_links,
-      prepared.postOverrideLinks,
+  const evaluateScopes = async (
+    candidateStates: readonly StateInput[],
+  ): Promise<ScopeEvaluation> => {
+    const built = withStateRows(federalWithSplit, candidateStates);
+    const prepared = await prepare(
+      ctx,
+      { rows: built, facts: recovered.rows },
+      topics,
+      previous,
+      raw.lines,
+      files,
+      topicFiles,
+      opts.exportsDir,
+      holders,
+      stateDonorDecisions(candidateStates),
+      lobbyingRows,
+      accepted?.people ?? null,
+      accepted?.federalHolders !== null && accepted?.federalHolders !== undefined,
     );
-    if (accepted === null) {
-      spending = afterOverrides;
-    } else {
-      const afterAccepted = filterSpendingByAcceptedPeople(
-        afterOverrides,
+    const preAcceptedBenchmarks =
+      accepted === null
+        ? null
+        : benchmarksOf(funding.winBenchmarks, prepared.postOverridePersonCycles);
+    const benchmarks = benchmarksOf(funding.winBenchmarks, prepared.rows.money_person_cycles);
+    const benchmarkWinnersDropped =
+      accepted === null
+        ? 0
+        : Math.max(
+            0,
+            benchmarkWinnerCount(preAcceptedBenchmarks) - benchmarkWinnerCount(benchmarks),
+          );
+    const listed = spendingFiles(
+      { lines: funding.spendingLines, payees: funding.spendingPayees },
+      candidateStates,
+      previous?.manifest.files.some((file) => file.name === 'money_spending_lines') ?? false,
+    );
+    let spending: SpendingFiles | null = null;
+    let spendingLinesDropped = 0;
+    let spendingPayeesDropped = 0;
+    if (listed !== null) {
+      const afterOverrides = withoutWithdrawnFilers(
+        listed,
+        built.finance_filer_links,
         prepared.postOverrideLinks,
-        prepared.rows.finance_filer_links,
       );
-      spending = afterAccepted.files;
-      spendingLinesDropped = afterAccepted.linesDropped;
-      spendingPayeesDropped = afterAccepted.payeesDropped;
+      if (accepted === null) {
+        spending = afterOverrides;
+      } else {
+        const afterAccepted = filterSpendingByAcceptedPeople(
+          afterOverrides,
+          prepared.postOverrideLinks,
+          prepared.rows.finance_filer_links,
+        );
+        spending = afterAccepted.files;
+        spendingLinesDropped = afterAccepted.linesDropped;
+        spendingPayeesDropped = afterAccepted.payeesDropped;
+      }
     }
-  }
-  const benchmarkChecks =
-    benchmarks === null ? [] : [gate17(benchmarks, prepared.rows.money_person_cycles)];
-  const spendingChecks = spending === null ? [] : [gate18(spending, prepared.rows)];
+    const benchmarkChecks =
+      benchmarks === null ? [] : [gate17(benchmarks, prepared.rows.money_person_cycles)];
+    const spendingChecks = spending === null ? [] : [gate18(spending, prepared.rows)];
+    const cheapChecks = [...prepared.checks, ...benchmarkChecks, ...spendingChecks];
+    const cheapFailed = cheapChecks.filter(blocking);
+    if (cheapFailed.length > 0) {
+      return {
+        built,
+        prepared,
+        benchmarks,
+        benchmarkWinnersDropped,
+        spending,
+        spendingLinesDropped,
+        spendingPayeesDropped,
+        category: { rows: null, checks: [], leftOutByAccepted: 0 },
+        checks: cheapChecks,
+        failed: cheapFailed,
+      };
+    }
+    const category = await categoryChecks(ctx, opts, {
+      output: categories,
+      states: candidateStates,
+      previous,
+      built,
+      rows: prepared.rows,
+      acceptedPeople: accepted?.people ?? null,
+    });
+    const checks = [...prepared.checks, ...category.checks, ...benchmarkChecks, ...spendingChecks];
+    return {
+      built,
+      prepared,
+      benchmarks,
+      benchmarkWinnersDropped,
+      spending,
+      spendingLinesDropped,
+      spendingPayeesDropped,
+      category,
+      checks,
+      failed: checks.filter(blocking),
+    };
+  };
 
-  // 8. The reports and the topic queues, before the gates decide, so a refused bundle still
-  // leaves them.
+  let activeStates: readonly StateInput[] = states;
+  let evaluation = await evaluateScopes(activeStates);
+
+  // 8. The reports and the topic queues, before the gates decide, so a refused bundle or a
+  // held-back state scope still leaves them for inspection.
   const reports = await copyReports(
     ctx,
     version,
     funding.reports,
     topics.queues,
-    prepared.disputeCounts,
+    evaluation.prepared.disputeCounts,
     lobbying,
   );
   const stateReports = await copyStateReports(ctx, version, states);
@@ -1011,27 +1097,47 @@ export async function runMoneyBundle(
     files: reports + stateReports + categoryReports,
   });
 
-  // Stop on cheap gate failures before scanning donor category partials in categoryChecks.
-  const cheapChecks = [...prepared.checks, ...benchmarkChecks, ...spendingChecks];
-  const cheapFailed = cheapChecks.filter(blocking);
-  if (cheapFailed.length > 0) {
-    ctx.log.warn('money.bundle_refused', {
-      reason: 'gates',
-      gates: cheapFailed.map((check) => check.name),
-    });
-    return outcome(cheapChecks, null);
+  // Per-scope holdback: if one or more state scopes fail a gate while the federal scope passes,
+  // hold back only the failing state scopes and publish federal with the remaining clean scopes.
+  if (evaluation.failed.length > 0 && states.length > 0) {
+    const federalOnly = await evaluateScopes([]);
+    if (federalOnly.failed.length === 0) {
+      const keptStates: StateInput[] = [];
+      const heldBack: { state: string; gates: string[] }[] = [];
+      for (const state of states) {
+        const single = await evaluateScopes([state]);
+        if (single.failed.length === 0) {
+          keptStates.push(state);
+        } else {
+          heldBack.push({ state: state.state, gates: single.failed.map((check) => check.name) });
+        }
+      }
+      if (heldBack.length > 0) {
+        const narrowed = keptStates.length === 0 ? federalOnly : await evaluateScopes(keptStates);
+        if (narrowed.failed.length === 0) {
+          for (const item of heldBack) {
+            ctx.log.warn('money.state_scope_held_back', {
+              state: item.state,
+              gates: item.gates,
+            });
+          }
+          activeStates = keptStates;
+          evaluation = narrowed;
+        }
+      }
+    }
   }
 
-  // The donor categories: the scheme, the federal and state breakdowns, money_gate_16
-  // and the five rule from the partials.
-  const category = await categoryChecks(ctx, opts, {
-    output: categories,
-    states,
-    previous,
-    built,
-    rows: prepared.rows,
-    acceptedPeople: accepted?.people ?? null,
-  });
+  const {
+    prepared,
+    benchmarks,
+    benchmarkWinnersDropped,
+    spending,
+    spendingLinesDropped,
+    spendingPayeesDropped,
+    category,
+    failed,
+  } = evaluation;
   const acceptedChecks: GateResult[] = [];
   if (accepted !== null) {
     const counts: AcceptedFilterCounts = {
@@ -1065,15 +1171,7 @@ export async function runMoneyBundle(
       ),
     });
   }
-  const checks = [
-    ...prepared.checks,
-    ...acceptedChecks,
-    ...category.checks,
-    ...benchmarkChecks,
-    ...spendingChecks,
-  ];
-
-  const failed = checks.filter(blocking);
+  const checks = [...evaluation.checks, ...acceptedChecks];
   if (failed.length > 0) {
     ctx.log.warn('money.bundle_refused', {
       reason: 'gates',
@@ -1097,8 +1195,8 @@ export async function runMoneyBundle(
     const datasets = {
       ...(await moneyDatasets(ctx, fundingMeta, raw.meta, funding.facts, prepared.rows, lobbying)),
     };
-    // Every state dataset used, with its edition and download date (CTL-81).
-    for (const state of states) {
+    // Every carried state dataset used, with its edition and download date.
+    for (const state of activeStates) {
       Object.assign(datasets, state.meta.datasets);
     }
     manifest = KindManifestSchema.parse({
@@ -1109,7 +1207,7 @@ export async function runMoneyBundle(
       schema_revision: BUNDLE_SCHEMA_REVISION,
       created_at: ctx.now.toISOString(),
       git_sha: gitSha,
-      scopes: ['federal', ...states.map((state) => state.state)],
+      scopes: ['federal', ...activeStates.map((state) => state.state)],
       bodies: [],
       rule_version: null,
       rubric_version:

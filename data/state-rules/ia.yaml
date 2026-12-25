@@ -1,0 +1,43 @@
+schema_version: 1
+state: IA
+rules:
+  - field: sore_loser_rule
+    applies_to: all
+    value: may not file for a party and by petition for one office
+    citation: '43.17'
+    source_url: https://www.legis.iowa.gov/docs/code/2026/43.pdf
+    quote: A person shall not file nomination papers under this chapter on behalf of a candidate if nomination papers have been filed pursuant to section 44.4 on behalf of the candidate for the same office and election year .
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: by lot
+    citation: '50.44'
+    source_url: https://www.legis.iowa.gov/docs/code/2026/50.pdf
+    quote: If more than the requisite number of persons, including presidential electors, are found to have an equal and the highest number of votes, the election of one of them shall be determined by lot.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: council
+    value: appointment or special election
+    citation: '372.13'
+    source_url: https://www.legis.iowa.gov/docs/code/2026/372.pdf
+    quote: 'A vacancy in an elective city office during a term of office shall be filled, at the council’s option, by one of the two following procedures: a.'
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county offices
+    value: county board or the set body appoints
+    citation: '69.8'
+    source_url: https://www.legis.iowa.gov/docs/code/2026/69.pdf
+    quote: In county offices, by the board of supervisors, unless an election is called as provided in section 69.14A .
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: board appoints within 30 days, or a special election
+    citation: '279.6'
+    source_url: https://www.legis.iowa.gov/docs/code/2026/279.pdf
+    quote: Except as provided in paragraph “b” and subsection 2 , vacancies occurring among the officers or members of a school board shall be filled by the board by appointment.
+    valid_from: null
+    valid_to: null

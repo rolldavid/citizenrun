@@ -11,6 +11,10 @@ openstates:
       name: '2025-2026 Regular Session'
       start: 2025-01-13
       end: 2026-04-10
+    - id: '2027-2028'
+      name: '2027-2028 Regular Session'
+      start: 2027-01-11
+      end: 2028-05-01
 own_source:
   host: www.kslegislature.gov
   listing_url: 'https://www.kslegislature.gov/b2025_26/votes/'

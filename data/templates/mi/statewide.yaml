@@ -464,7 +464,11 @@ legislature:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-2'
       quote: 'The senate shall consist of 38 members to be elected from single member districts at the same election as the governor for four-year terms concurrent with the term of office of the governor.'
       citation: 'Mich. Const. 1963, art. IV, § 2'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 3
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-54'
+      quote: 'A person may not be elected to the office of state representative or state senator for terms or partial terms that combined total more than 12 years.'
+      citation: 'Mich. Const. 1963, art. IV, § 54(1)'
     term_start:
       value:
         month: 1
@@ -556,7 +560,11 @@ legislature:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-3'
       quote: 'The house of representatives shall consist of 110 members elected for two-year terms from single member districts apportioned on a basis of population as provided in this article.'
       citation: 'Mich. Const. 1963, art. IV, § 3'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 6
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-54'
+      quote: 'A person may not be elected to the office of state representative or state senator for terms or partial terms that combined total more than 12 years.'
+      citation: 'Mich. Const. 1963, art. IV, § 54(1)'
     term_start:
       value:
         month: 1

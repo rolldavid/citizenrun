@@ -691,19 +691,32 @@ const valueOf = (row: BEntityTopicLink | undefined): LinkValue | null =>
 
 /**
  * One `label_changes` row per topic link key whose issue, status or basis changed between the
- * previous and the next rows (§4.4.6): `dispute_upheld` with the report id when an active override
- * with a report id targets the key, else `owner_review`.
+ * previous and the next rows: `dispute_upheld` with the report id when an active override
+ * with a report id targets the key, else `owner_review`. Counts any carried rows already logged
+ * on `today` so multiple editions on one day never collide on `source_key`.
  */
 export function topicLabelChanges(
   previous: readonly BEntityTopicLink[],
   next: readonly BEntityTopicLink[],
   overrides: ReadonlyArray<{ targetKey: string; reportId: string | null }>,
   today: string,
+  carried: readonly BLabelChange[] = [],
 ): BLabelChange[] {
   const before = new Map(previous.map((row) => [row.source_key, row]));
   const after = new Map(next.map((row) => [row.source_key, row]));
   const keys = [...new Set([...before.keys(), ...after.keys()])].sort(byteOrder);
   const counter = new Map<string, number>();
+  for (const row of carried) {
+    if (row.subject_type === 'entity_topic_link' && row.changed_on === today) {
+      const at = row.source_key.lastIndexOf('|');
+      const tail = Number(row.source_key.slice(at + 1));
+      const seen = counter.get(row.subject_key) ?? 0;
+      const nextCount = Number.isInteger(tail) && tail > 0 ? tail : seen + 1;
+      if (nextCount > seen) {
+        counter.set(row.subject_key, nextCount);
+      }
+    }
+  }
   const out: BLabelChange[] = [];
   for (const key of keys) {
     const oldValue = valueOf(before.get(key));

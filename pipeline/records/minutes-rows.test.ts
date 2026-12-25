@@ -149,4 +149,52 @@ describe('minutes links to local officeholders', () => {
       expect(MinutesPersonLinkRowSchema.shape.person_key.safeParse(key).success).toBe(false);
     }
   });
+
+  it('accepts result: holder keys and holds back an invalid person key without aborting other rows', () => {
+    const resultHolder: MinutesHolder = {
+      person: 'result:fixture-city-council-1:fixture-alpha',
+      office: 'fixture-city-council-1',
+      name: 'Fixture Alpha',
+      lastName: 'Alpha',
+      since: '2024-01-01',
+    };
+    const badHolder: MinutesHolder = {
+      person: 'unknown:bad-key',
+      office: 'fixture-city-council-2',
+      name: 'Fixture Beta',
+      lastName: 'Beta',
+      since: '2024-01-01',
+    };
+    const original = agreed();
+    const row = {
+      ...original,
+      votes: original.votes.map((vote, idx) =>
+        idx === 0
+          ? { ...vote, name: 'Fixture Alpha' }
+          : idx === 1
+            ? { ...vote, name: 'Fixture Beta' }
+            : vote,
+      ),
+    };
+    const badEvents: { kind: string; personKey: string; prefix: string }[] = [];
+    const out = buildMinutesBodyRows({
+      bodyKey: 'legistar:minutes-fixture-town-zz-city-council',
+      scope: 'ZZ',
+      units: [{ textSha256: '1'.repeat(64), documentUrl: DOCUMENT_URL, items: [row] }],
+      holders: [resultHolder, badHolder],
+      aliases: null,
+      salience: [],
+      checkedAt: '2026-03-01T12:00:00.000Z',
+      today: OPTIONS.today,
+      onBadRow(detail) {
+        badEvents.push({ kind: detail.kind, personKey: detail.personKey, prefix: detail.prefix });
+      },
+    });
+    expect(out.memberVotes).toMatchObject([{ person_key: resultHolder.person, option: 'yes' }]);
+    expect(out.personLinks).toMatchObject([{ person_key: resultHolder.person, votes: 1 }]);
+    expect(out.counts['held_back_bad_person_key']).toBe(1);
+    expect(badEvents).toEqual([
+      { kind: 'member_vote', personKey: 'unknown:bad-key', prefix: 'unknown:' },
+    ]);
+  });
 });

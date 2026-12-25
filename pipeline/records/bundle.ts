@@ -125,7 +125,7 @@ import { loadHolderIndex } from './executive-holders.ts';
 import { ruleLabels } from './executive-labels.ts';
 import type { HolderIndex } from './executive-holders.ts';
 import { EXECUTIVE_STAGE, latestExecutiveOutput } from './executive-io.ts';
-import { activeReferenceFailure, retryReferences } from './bundle-references.ts';
+import { resolveActiveReferences, retryReferences } from './bundle-references.ts';
 import { applyVisibility } from './bundle-visibility.ts';
 import {
   POSITION_SUMMARIES_FILE,
@@ -994,8 +994,16 @@ export async function runRecordsBundle(
     ctx.log.warn('records.load_status_unavailable', { reason: loadStatus.status });
   }
   const loads = loadStatus.report;
+  const activeFull = loads?.loads.find((r) => r.kind === 'full')?.active?.version;
+  const effectiveFingerprint =
+    last !== null &&
+    'active_full' in last.inputs &&
+    activeFull !== undefined &&
+    activeFull !== loaded.people.fullVersion
+      ? { ...fingerprint, active_full: sha256Hex(Buffer.from(activeFull, 'utf8')) }
+      : fingerprint;
   if (
-    sameInputs(last, fingerprint) &&
+    sameInputs(last, effectiveFingerprint) &&
     !retryReferences(loads, loaded.people.fullVersion, last, clock())
   ) {
     ctx.log.info('records.bundle_skipped', { reason: 'nothing_new' });
@@ -1186,6 +1194,39 @@ export async function runRecordsBundle(
       },
     ]);
     texts = encodeDocumentTexts(documents.rows, documents.texts);
+    const publishLoadStatus = await currentLoads(ctx.bucket, clock);
+    if (publishLoadStatus.status !== 'ok') {
+      ctx.log.warn('records.load_status_unavailable', { reason: publishLoadStatus.status });
+    }
+    const resolution = await resolveActiveReferences(
+      ctx.bucket,
+      publishLoadStatus.report,
+      loaded.people.fullVersion,
+      [...encoded, ...executiveFiles],
+    );
+    ctx.log.info('records.active_references', {
+      exit: resolution.exit,
+      filesChecked: resolution.filesChecked,
+    });
+    if (resolution.kind === 'refused') {
+      ctx.log.warn('records.full_dependency', { detail: resolution.detail });
+      return refused(ctx, 'active_full_references', resolution.detail);
+    }
+    let heldBackActiveFull: string | null = null;
+    if (resolution.kind === 'held_back') {
+      heldBackActiveFull = resolution.active;
+      const encodedCount = encoded.length;
+      encoded = resolution.files.slice(0, encodedCount) as EncodedFile[];
+      executiveFiles = resolution.files.slice(encodedCount) as typeof executiveFiles;
+      ctx.log.warn('records.references_held_back', {
+        active: resolution.active,
+        published: resolution.published,
+        missingPeople: resolution.missingPeople,
+        heldBackRows: resolution.heldBackRows,
+        totalRows: resolution.totalRows,
+        byFile: resolution.byFile,
+      });
+    }
     const written = recordsManifest({
       version,
       createdAt: ctx.now.toISOString(),
@@ -1224,6 +1265,59 @@ export async function runRecordsBundle(
       ),
     });
     attribution = renderRecordsAttribution(manifest, sources, local.credits);
+    for (const file of executiveFiles) {
+      await ctx.bucket.putBytes(
+        bucketKeys.bundleFile(version, file.path),
+        file.bytes,
+        'application/gzip',
+      );
+    }
+    await publish(ctx, version, encoded, texts, manifest, attribution);
+    await writeLabelsPublished(ctx, assembled.labelState);
+    ctx.log.info('records.bundle_published', {
+      version,
+      files: encoded.length + executiveFiles.length,
+      rows: [...encoded, ...executiveFiles].reduce((sum, file) => sum + file.rows, 0),
+    });
+    const result = {
+      files: [...encoded, ...executiveFiles].map((file) => ({
+        name: file.part === '' ? file.name : `${file.name}:${file.part}`,
+        rows: file.rows,
+        sha256: file.sha256,
+      })),
+      datasets: manifest.datasets,
+    };
+
+    // 16. The promotion artifact of the bundle just published.
+    if (opts.artifactDir !== null) {
+      try {
+        await writeRecordsArtifact(ctx, { dir: opts.artifactDir, version, manifest });
+      } catch (error) {
+        ctx.log.error('records.artifact_failed', {
+          version,
+          error: error instanceof Error ? error.name : 'unknown',
+        });
+        await rm(opts.artifactDir, { recursive: true, force: true });
+        // last-bundle.json is left as it was, so the next run publishes again with a new artifact.
+        return outcome(
+          [...checks, { name: 'promotion_artifact', passed: false, detail: 'not written' }],
+          version,
+          result,
+        );
+      }
+    }
+
+    // Last: the inputs this bundle was built from, for the next run's nothing-new rule.
+    const savedInputs =
+      heldBackActiveFull === null
+        ? fingerprint
+        : { ...fingerprint, active_full: sha256Hex(Buffer.from(heldBackActiveFull, 'utf8')) };
+    await ctx.bucket.putJson(
+      lastBundleKey(),
+      { version, inputs: savedInputs, published_at: ctx.now.toISOString() },
+      LastRecordsBundleSchema,
+    );
+    return outcome(checks, version, result);
   } catch (error) {
     if (
       error instanceof BundleRowInvalid ||
@@ -1234,67 +1328,4 @@ export async function runRecordsBundle(
     }
     throw error;
   }
-  const publishLoadStatus = await currentLoads(ctx.bucket, clock);
-  if (publishLoadStatus.status !== 'ok') {
-    ctx.log.warn('records.load_status_unavailable', { reason: publishLoadStatus.status });
-  }
-  const failure = await activeReferenceFailure(
-    ctx.bucket,
-    publishLoadStatus.report,
-    loaded.people.fullVersion,
-    [...encoded, ...executiveFiles],
-  );
-  if (failure) {
-    ctx.log.warn('records.full_dependency', { detail: failure });
-    return refused(ctx, 'active_full_references', failure);
-  }
-  for (const file of executiveFiles) {
-    await ctx.bucket.putBytes(
-      bucketKeys.bundleFile(version, file.path),
-      file.bytes,
-      'application/gzip',
-    );
-  }
-  await publish(ctx, version, encoded, texts, manifest, attribution);
-  await writeLabelsPublished(ctx, assembled.labelState);
-  ctx.log.info('records.bundle_published', {
-    version,
-    files: encoded.length + executiveFiles.length,
-    rows: [...encoded, ...executiveFiles].reduce((sum, file) => sum + file.rows, 0),
-  });
-  const result = {
-    files: [...encoded, ...executiveFiles].map((file) => ({
-      name: file.part === '' ? file.name : `${file.name}:${file.part}`,
-      rows: file.rows,
-      sha256: file.sha256,
-    })),
-    datasets: manifest.datasets,
-  };
-
-  // 16. The promotion artifact of the bundle just published.
-  if (opts.artifactDir !== null) {
-    try {
-      await writeRecordsArtifact(ctx, { dir: opts.artifactDir, version, manifest });
-    } catch (error) {
-      ctx.log.error('records.artifact_failed', {
-        version,
-        error: error instanceof Error ? error.name : 'unknown',
-      });
-      await rm(opts.artifactDir, { recursive: true, force: true });
-      // last-bundle.json is left as it was, so the next run publishes again with a new artifact.
-      return outcome(
-        [...checks, { name: 'promotion_artifact', passed: false, detail: 'not written' }],
-        version,
-        result,
-      );
-    }
-  }
-
-  // Last: the inputs this bundle was built from, for the next run's nothing-new rule.
-  await ctx.bucket.putJson(
-    lastBundleKey(),
-    { version, inputs: fingerprint, published_at: ctx.now.toISOString() },
-    LastRecordsBundleSchema,
-  );
-  return outcome(checks, version, result);
 }

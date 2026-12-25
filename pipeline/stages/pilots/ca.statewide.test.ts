@@ -180,7 +180,16 @@ describe('CA statewide family', () => {
     const legislature = asWritten(
       StateTemplateSchema.shape.legislature.parse(own['legislature']),
     ).map(withoutStatutePass);
-    expect(legislature).toEqual(single.legislature);
+    // Cal. Const. art. IV, § 2(a)(4): 12-year lifetime limit (3 Senate / 6 Assembly terms).
+    expect(
+      legislature.map((entry) => [entry.office_type, entry.term_limit_terms?.value ?? null]),
+    ).toEqual([
+      ['state-senate', 3],
+      ['state-house', 6],
+    ]);
+    expect(legislature.map((entry) => ({ ...entry, term_limit_terms: null }))).toEqual(
+      single.legislature,
+    );
     expect(own['federal']).toEqual(single.federal);
     expect(own['parties_with_primaries']).toEqual(single.parties_with_primaries);
     expect(own['calendar_pages']).toEqual(single.calendar_pages);

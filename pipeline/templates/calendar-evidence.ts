@@ -2,7 +2,7 @@
 // independently reduce each complete field to the same order-insensitive claim.
 // Keep private receipts small. They contain no names, addresses or raw citations.
 import { createHash } from 'node:crypto';
-import { IsoInstantSchema, SlugSchema } from '@citizenrun/shared';
+import { IsoInstantSchema, SlugSchema, openingKnown } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import { canonicalJson } from '../lib/confidence.ts';
@@ -98,7 +98,7 @@ export function calendarClaims(day: string, input?: Input) {
     if (e.date < day) return;
     const items = group(e.office);
     const close = t.closes_on;
-    const valid = !!close && close <= e.date && !!t.opens_on && t.opens_on <= close;
+    const valid = !!close && close <= e.date && openingKnown(t);
     const digest =
       valid && e.context && t.basis === 'computed' ? hash([e.context, canonicalJson(t)]) : null;
     // S05 computed tracks use the row itself for the closing citation. An

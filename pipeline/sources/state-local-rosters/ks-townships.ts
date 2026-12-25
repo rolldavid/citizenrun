@@ -46,11 +46,12 @@ type Source = (typeof ksTownships)[number];
 type Entry = { town: string; title: string; name: string; end: string | null };
 type Page = readonly PdfItem[];
 const roles = ['Clerk', 'Treasurer', 'Trustee'];
-// Under K.S.A. 80-104, township clerks were on the 2026 ballot and turn over in
-// January 2027, while trustees and treasurers (elected 2024) serve through January 2029.
+// Under K.S.A. 80-104, township clerks were on the 2026 ballot and take office on the
+// second Monday in January (2027-01-11, so prior terms run through 2027-01-10), while
+// trustees and treasurers (elected 2024) serve through January 2029.
 export function ksPeriod(day: string, title?: string): boolean {
   if (day < '2026-12-20') return false;
-  if (title === 'Clerk') return day < '2027-01-01';
+  if (title === 'Clerk') return day <= '2027-01-10';
   return day < '2029-01-01';
 }
 

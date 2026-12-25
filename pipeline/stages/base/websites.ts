@@ -11,6 +11,11 @@ import {
 } from '../../crawlers/website-confirm.ts';
 import { websiteRequestUrl } from '../../crawlers/website-validate.ts';
 import type { WebsiteVerdict } from '../../crawlers/website-validate.ts';
+import {
+  CIVICPATCH_SOURCE_URL,
+  isOfficialPlaceHost,
+  type CivicPatchWebsiteCandidate,
+} from '../../sources/civicpatch.ts';
 import type { DotgovRow } from '../../sources/dotgov.ts';
 import type { OfficialWebsite } from '../../sources/wikidata-websites.ts';
 import type { UnitKind } from './listing.ts';
@@ -18,6 +23,7 @@ import type { UnitKind } from './listing.ts';
 export const DISCOVERY_COUNTERS = [
   'website_discovered:dotgov',
   'website_discovered:wikidata',
+  'website_discovered:civicpatch',
   'website_discovery_unconfirmed',
 ] as const;
 export type DiscoveryCounter = (typeof DISCOVERY_COUNTERS)[number];
@@ -55,6 +61,8 @@ export type DiscoveryInput = {
   readonly dotgov: { readonly sourceUrl: string; readonly rows: readonly DotgovRow[] } | null;
   /** The state's items with one official website; null when the query failed. */
   readonly wikidata: readonly OfficialWebsite[] | null;
+  /** Verified CivicPatch website candidates for local governments; optional. */
+  readonly civicpatch?: readonly CivicPatchWebsiteCandidate[] | null;
   /** Validates a candidate exactly as a listed address (PIPE-base-load step 10). */
   readonly validate: (address: string) => Promise<WebsiteVerdict>;
   /** The home page body the validation of `address` fetched, or null when it cannot be read. */
@@ -67,7 +75,7 @@ export type DiscoveryInput = {
 
 type Candidate = {
   readonly address: string;
-  readonly source: 'dotgov' | 'wikidata';
+  readonly source: 'dotgov' | 'wikidata' | 'civicpatch';
   readonly meta: (checkedAt: string) => FieldMetaRow;
 };
 
@@ -395,6 +403,58 @@ function candidatesOf(input: DiscoveryInput): Map<string, Candidate[]> {
         meta: (checkedAt) => ({
           source_url: `https://www.wikidata.org/wiki/${item.qid}`,
           quote: `${item.qid} P856 ${item.site}`,
+          confidence: 'low',
+          checked_at: checkedAt,
+        }),
+      });
+    }
+  }
+
+  // (c) CivicPatch: verified municipal/county website candidates whose host matches the place.
+  if (input.civicpatch && input.civicpatch.length > 0) {
+    const unitsByPid6 = new Map(input.units.map((u) => [u.pid6, u]));
+    const rows = input.civicpatch
+      .filter((row) => row.state === input.state)
+      .sort((a, b) => byText(a.site, b.site));
+    for (const row of rows) {
+      const normalized = normalizeLabel(row.unit);
+      const county = extractCountyDesignator(normalized);
+      const family: DomainFamily =
+        county !== null && county.designator !== 'borough' ? 'County' : 'City';
+      const rowId = typedIdentity(family, row.unit);
+      let pid6: string | undefined;
+      if (rowId.typedKey !== null) {
+        const typedMatches = byTypedKey.get(rowId.typedKey) ?? [];
+        if (typedMatches.length > 1) continue;
+        if (typedMatches.length === 1) [pid6] = typedMatches;
+      }
+      if (pid6 === undefined) {
+        const key = unitNameKey(row.unit);
+        if (key === '') continue;
+        const matched = [
+          ...(byFamilyAndKey.get(`${family}:${key}`) ?? []),
+          ...(byUnknownFamilyKey.get(key) ?? []),
+        ];
+        const [only] = matched;
+        if (matched.length !== 1 || only === undefined) continue;
+        if (designatorsConflict(rowId.designator, unitDesignators.get(only) ?? null)) continue;
+        pid6 = only;
+      }
+      if (!wanted.has(pid6)) continue;
+      const unit = unitsByPid6.get(pid6);
+      if (
+        unit === undefined ||
+        row.site.length > SITE_MAX ||
+        !isOfficialPlaceHost(row.site, unit.name, input.state)
+      ) {
+        continue;
+      }
+      pushTo(out, pid6, {
+        address: row.site,
+        source: 'civicpatch',
+        meta: (checkedAt) => ({
+          source_url: CIVICPATCH_SOURCE_URL,
+          quote: `CivicPatch | ${row.unit} | ${row.site}`,
           confidence: 'low',
           checked_at: checkedAt,
         }),

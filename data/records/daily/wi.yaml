@@ -16,6 +16,10 @@ openstates:
       name: 'May 2026 Special Session'
       start: 2026-05-13
       end: 2026-05-25
+    - id: '2027'
+      name: '2027-2028 Regular Session'
+      start: 2027-01-04
+      end: 2028-05-25
 own_source:
   host: docs.legis.wisconsin.gov
   listing_url: 'https://docs.legis.wisconsin.gov/2025/related/votes'

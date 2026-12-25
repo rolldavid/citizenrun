@@ -1,9 +1,11 @@
 // Read the March directory and the current county pages as two observations
 // from one publisher. Neither supplies an individual's term or party.
 import { createHash } from 'node:crypto';
-import { nameKey } from '@citizenrun/shared';
+import { looksPersonal, nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { getDocumentProxy } from 'unpdf';
+import { meetingClassesOf } from '../../crawlers/parsers/bodies/sentences.ts';
+import type { Fact } from '../../lib/facts.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   countsOf,
@@ -42,18 +44,21 @@ const offices = [
   ['Treasurer', 'treasurer', 'county-treasurer'],
 ] as const;
 const byTitle = new Map<string, (typeof offices)[number]>(offices.map((s) => [s[0], s]));
-export const scPeriod = (day: string) => day >= '2026-12-20' && day < '2027-01-01';
+export const scRoleStop = (role?: string): string =>
+  role === 'Treasurer' ? '2027-06-30' : '2026-12-31';
+export const scPeriod = (day: string, role?: string) =>
+  day >= '2026-12-20' && day <= (role === undefined ? '2027-06-30' : scRoleStop(role));
 const urlFor = (area: string) =>
   host + '/county/' + area.toLowerCase().replace(' ', '-') + '/directory';
 
 function fact(parts: readonly string[], day: string) {
   const [file, area, role, name] = parts;
   if (
-    !scPeriod(day) ||
+    !role ||
+    !scPeriod(day, role) ||
     parts.length !== 4 ||
     file !== SC_DIRECTORY.pdf ||
     !area ||
-    !role ||
     !name ||
     !byTitle.has(role)
   )
@@ -84,7 +89,9 @@ function fact(parts: readonly string[], day: string) {
 }
 export function scRule(title: string) {
   const spec = byTitle.get(title);
-  return spec ? { template: spec[1], type: spec[2], period: scPeriod, fact } : null;
+  return spec
+    ? { template: spec[1], type: spec[2], period: (day: string) => scPeriod(day, title), fact }
+    : null;
 }
 
 export type ScPage = { area: string; names: ReadonlyMap<string, string> };
@@ -101,6 +108,132 @@ export function scPrint(page: readonly PdfItem[]): ScPage | null {
     if (cells.length === 1 && cell?.x === 60) names.set(title, cell.str);
   }
   return { area, names };
+}
+
+export type ScMeetingClass = 'daytime' | 'evenings' | 'weekends';
+
+export type ScCouncilMeeting = {
+  readonly area: string;
+  readonly fips: string;
+  readonly sourceUrl: string;
+  readonly meetingTimes: readonly ScMeetingClass[];
+  readonly quote: string;
+  readonly readOn: string;
+};
+
+const SC_MEETING_CLASSES = new Set<string>(['daytime', 'evenings', 'weekends']);
+const SC_MEETING_PLACEHOLDER =
+  /\b(?:tbd|to be determined|to be announced|tba|no regular meetings?|none|n\/?a|as needed|on call|varies|variable|unknown)\b/iu;
+
+/**
+ * Extracts and classifies the "Council Meets" regular meeting line from a South Carolina
+ * Association of Counties county directory page.
+ */
+export function parseScCouncilMeets(html: string): {
+  readonly classes: readonly ScMeetingClass[];
+  readonly quote: string;
+} | null {
+  const $ = load(html);
+  const candidates: string[] = [];
+
+  // Label/value sibling blocks (Drupal field divs, definition lists, or table header/cell pairs).
+  $('.field__label, dt, th, strong, b, span').each((_, el) => {
+    const label = words($(el).text()).replace(/:$/u, '');
+    if (!/^council\s+meets$/iu.test(label)) return;
+    const next = $(el).next();
+    if (next.length === 1) {
+      const sibling = words(next.text());
+      if (sibling) candidates.push(sibling);
+    }
+    const parentText = words($(el).parent().text());
+    const afterLabel = /^council\s+meets\s*:?\s*(.+)$/iu.exec(parentText)?.[1]?.trim();
+    if (afterLabel) candidates.push(afterLabel);
+  });
+
+  // Fallback: inline line in paragraphs, list items, or divs.
+  $('p, li, div').each((_, el) => {
+    if ($(el).children('p, li, div, table').length > 0) return;
+    const text = words($(el).text());
+    const m = /^council\s+meets\s*:\s*(.+)$/iu.exec(text);
+    if (m?.[1]) candidates.push(m[1].trim());
+  });
+
+  for (const raw of candidates) {
+    const schedule = raw.replace(/\s+/gu, ' ').trim();
+    if (
+      schedule.length < 3 ||
+      schedule.length > 220 ||
+      SC_MEETING_PLACEHOLDER.test(schedule) ||
+      looksPersonal(schedule)
+    ) {
+      continue;
+    }
+    const classified = meetingClassesOf(schedule);
+    if (!('classes' in classified)) continue;
+    const classes = classified.classes
+      .split(',')
+      .map((c) => c.trim())
+      .filter((c): c is ScMeetingClass => SC_MEETING_CLASSES.has(c));
+    if (classes.length === 0) continue;
+    const quote = `Council Meets: ${schedule}`;
+    if (looksPersonal(quote)) continue;
+    return { classes, quote };
+  }
+  return null;
+}
+
+/**
+ * Extracts a validated county council meeting schedule from a South Carolina county directory page.
+ */
+export function scPairMeeting(page: ScPage, html: string, day: string): ScCouncilMeeting | null {
+  if (!scPeriod(day)) return null;
+  const idx = scCounties.indexOf(page.area);
+  if (idx < 0) return null;
+  const $ = load(html);
+  const head = $('h1');
+  const url = $('link[rel=canonical]');
+  if (
+    head.length !== 1 ||
+    words(head.text()) !== page.area ||
+    url.length !== 1 ||
+    url.attr('href') !== urlFor(page.area)
+  ) {
+    return null;
+  }
+  const parsed = parseScCouncilMeets(html);
+  if (parsed === null) return null;
+  return {
+    area: page.area,
+    fips: String(45001 + 2 * idx),
+    sourceUrl: urlFor(page.area),
+    meetingTimes: parsed.classes,
+    quote: parsed.quote,
+    readOn: day,
+  };
+}
+
+/** Converts a parsed South Carolina county council meeting into a grounded `meeting_times` fact. */
+export function scCouncilMeetingFact(
+  meeting: ScCouncilMeeting,
+  officeSlug: string,
+  checkedAt: string,
+): Fact {
+  const value = [...meeting.meetingTimes];
+  return {
+    table: 'offices',
+    key: officeSlug,
+    field: 'meeting_times',
+    value,
+    evidence: {
+      kind: 'page',
+      value,
+      rule_citation: null,
+      source_url: meeting.sourceUrl,
+      quote: meeting.quote,
+      checked_at: checkedAt,
+    },
+    origin: 's09-local',
+  };
 }
 
 export function scPair(page: ScPage, html: string, day: string) {

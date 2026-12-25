@@ -477,7 +477,16 @@ export async function scanOffices(
     office.attributes |= bit('track');
     if (!close || close < today || close > date) continue;
     // Never join fees, deadlines, or destinations across alternative filing paths.
-    const timelyCited = openingKnown(t) && (t.source_url?.trim() || t.rule_citation?.trim());
+    const rowCited = Boolean(t.source_url?.trim() || t.rule_citation?.trim());
+    const openingProof = t.field_meta.opens_on;
+    const openingNotSetCited = Boolean(
+      (openingProof &&
+        (openingProof.source_url?.trim() || openingProof.rule_citation?.trim()) &&
+        openingProof.checked_at) ||
+      (rowCited && t.checked_at),
+    );
+    const timelyCited =
+      openingKnown(t) && (t.opening_basis === 'not_set_by_law' ? openingNotSetCited : rowCited);
     const destination = timelyCited && t.where_to_file?.trim();
     const basics = Boolean(destination && !office.placeholder && office.eligibility);
     const threshold = t.fee_cents !== null || t.signatures !== null;

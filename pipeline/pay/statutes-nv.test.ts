@@ -80,24 +80,27 @@ describe('Nevada district and appellate bases', () => {
   });
 
   it.each([
-    ['district-court-judge-2-department-1', 'trial-judge', '2027-01-03', '2027-01-04'],
+    ['district-court-judge-2-department-1', 'trial-judge', '2027-03-31', '2027-04-01'],
     ['court-of-appeals-department-1', 'state-appellate-judge', '2028-12-31', '2029-01-01'],
-  ])('expires fresh and cached %s pay on the first Monday', (key, type, last, next) => {
-    const { columns, meta } = rate(key, type, last);
-    const proof = meta['pay_annual_cents'];
-    expect(columns.pay_annual_cents).not.toBeNull();
-    expect(cachedPayInForce(proof, last, columns.pay_annual_cents, type)).toBe(true);
-    expect(cachedPayInForce(proof, next, columns.pay_annual_cents, type)).toBe(false);
-    expect(rate(key, type, next).columns.pay_kind).toBeNull();
-    expect(rate(key, type, '2025-12-31').columns.pay_kind).toBeNull();
-    expect(rate(key, type, last, { placeholder: true }).columns.pay_kind).toBeNull();
-    expect(
-      rate(key, type, last, { jurisdiction_kind: 'county', jurisdiction_key: 'census:fixture' })
-        .columns.pay_kind,
-    ).toBeNull();
-    const unproved = rows.map((row) => ({ ...row, grounded: {} }));
-    expect(rate(key, type, last, {}, unproved).columns.pay_kind).toBeNull();
-  });
+  ])(
+    'holds %s pay until replacement and expires after the hold window',
+    (key, type, last, next) => {
+      const { columns, meta } = rate(key, type, last);
+      const proof = meta['pay_annual_cents'];
+      expect(columns.pay_annual_cents).not.toBeNull();
+      expect(cachedPayInForce(proof, last, columns.pay_annual_cents, type)).toBe(true);
+      expect(cachedPayInForce(proof, next, columns.pay_annual_cents, type)).toBe(false);
+      expect(rate(key, type, next).columns.pay_kind).toBeNull();
+      expect(rate(key, type, '2025-12-31').columns.pay_kind).toBeNull();
+      expect(rate(key, type, last, { placeholder: true }).columns.pay_kind).toBeNull();
+      expect(
+        rate(key, type, last, { jurisdiction_kind: 'county', jurisdiction_key: 'census:fixture' })
+          .columns.pay_kind,
+      ).toBeNull();
+      const unproved = rows.map((row) => ({ ...row, grounded: {} }));
+      expect(rate(key, type, last, {}, unproved).columns.pay_kind).toBeNull();
+    },
+  );
 
   it('does not expand a new department, local court or mismatched role', () => {
     for (const key of [
@@ -116,7 +119,7 @@ describe('Nevada district and appellate bases', () => {
     expect(rate('district-court-judges-1', 'state-appellate-judge').columns.pay_kind).toBeNull();
   });
 
-  it('expires Supreme Court Seats B and D on 2027-01-04 while keeping Seats A and E through 2028-12-31', async () => {
+  it('holds Supreme Court Seats B and D past 2027-01-04 until replacement while keeping Seats A and E through 2028-12-31', async () => {
     const { template } = await fragmentTemplateForTest(
       join(import.meta.dirname, '../../data/templates/nv/courts.yaml'),
     );
@@ -128,12 +131,23 @@ describe('Nevada district and appellate bases', () => {
         true,
       );
       expect(cachedPayInForce(pay, '2027-01-04', pay.amount_cents, 'state-appellate-judge')).toBe(
+        true,
+      );
+      expect(cachedPayInForce(pay, '2027-04-01', pay.amount_cents, 'state-appellate-judge')).toBe(
         false,
       );
       expect(
         cachedPayInForce(
           { ...pay, source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html' },
           '2027-01-04',
+          pay.amount_cents,
+          'state-appellate-judge',
+        ),
+      ).toBe(true);
+      expect(
+        cachedPayInForce(
+          { ...pay, source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html' },
+          '2027-04-01',
           pay.amount_cents,
           'state-appellate-judge',
         ),

@@ -5,6 +5,8 @@ import { captureLogger } from '../../testing/capture-log.ts';
 import { HostRegistrySchema } from './hosts.ts';
 import {
   HostModesFileSchema,
+  STRIKE_BASIS,
+  liftReenabledHostModes,
   readHostModes,
   recordHostResult,
   repairHostState,
@@ -33,19 +35,20 @@ describe('host modes (PIPE-host-registry)', () => {
       last_result: 'challenge',
       last_checked_at: T2,
       since: T2,
-      next_probe_at: '2026-12-22T02:37:00.000Z',
+      next_probe_at: '2026-12-09T02:37:00.000Z',
     });
-    await recordHostResult(bucket, HOST, 'ok', T3);
+    const beforeProbe = '2026-12-08T12:00:00.000Z';
+    await recordHostResult(bucket, HOST, 'ok', beforeProbe);
     expect((await readHostModes(bucket))[HOST]).toMatchObject({
       mode: 'browser-local',
       consecutive_challenges: 0,
       last_result: 'ok',
-      last_checked_at: T3,
+      last_checked_at: beforeProbe,
       since: T2,
-      next_probe_at: '2026-12-22T02:37:00.000Z',
+      next_probe_at: '2026-12-09T02:37:00.000Z',
     });
-    // A clean ok after the 14-day next_probe_at clears the browser-local entry completely.
-    await recordHostResult(bucket, HOST, 'ok', '2026-12-22T02:37:00.000Z');
+    // A clean ok after the 1-day next_probe_at clears the browser-local entry completely.
+    await recordHostResult(bucket, HOST, 'ok', '2026-12-09T02:37:00.000Z');
     expect((await readHostModes(bucket))[HOST]).toBeUndefined();
   });
 
@@ -170,5 +173,47 @@ describe('the repair after the strike rule (D-1005)', () => {
 
   it('an absent file is nothing to repair', async () => {
     expect(await repairHostState(createMemoryBucket(), captureLogger().log)).toBeNull();
+  });
+
+  it('lifts stale browser-local marks on plain-GET reenabled hosts while keeping fresh marks', async () => {
+    const bucket = createMemoryBucket();
+    const stale = '2026-12-22T00:00:00.000Z';
+    const fresh = '2026-12-25T10:00:00.000Z';
+    await bucket.putJson(
+      bucketKeys.browserHostModes(),
+      {
+        'www.cga.ct.gov': {
+          mode: 'browser-local',
+          consecutive_challenges: 2,
+          last_result: 'challenge',
+          last_checked_at: stale,
+          since: stale,
+          strike_basis: STRIKE_BASIS,
+        },
+        'www.miamidade.gov': {
+          mode: 'browser-local',
+          consecutive_challenges: 2,
+          last_result: 'challenge',
+          last_checked_at: fresh,
+          since: fresh,
+          strike_basis: STRIKE_BASIS,
+        },
+        'other.example.gov': {
+          mode: 'browser-local',
+          consecutive_challenges: 2,
+          last_result: 'challenge',
+          last_checked_at: stale,
+          since: stale,
+          strike_basis: STRIKE_BASIS,
+        },
+      },
+      HostModesFileSchema,
+    );
+    const { log } = captureLogger();
+    expect(await liftReenabledHostModes(bucket, log)).toEqual(['www.cga.ct.gov']);
+    expect(Object.keys(await readHostModes(bucket)).sort()).toEqual([
+      'other.example.gov',
+      'www.miamidade.gov',
+    ]);
   });
 });

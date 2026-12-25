@@ -10,6 +10,10 @@ openstates:
       name: '2026 Regular Session'
       start: 2026-01-21
       end: 2026-05-08
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-01-20
+      end: 2027-05-06
 own_source:
   host: data.capitol.hawaii.gov
   listing_url: 'https://data.capitol.hawaii.gov/sessions/session2026/rss/'

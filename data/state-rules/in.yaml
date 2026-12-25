@@ -1,0 +1,43 @@
+schema_version: 1
+state: IN
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: candidate committees
+    value: allowed
+    citation: Indiana Election Commission Advisory Opinion 2024-1, sections 1 to 3
+    source_url: https://www.in.gov/sos/elections/files/Advisory-Opinion-2024-1.pdf
+    quote: "Indiana Code 3-9-3-4(b) permits contributions to a candidate's committee to be used to pay for the following childcare expenses that are: (1) a direct result of the candidate's campaign activities;"
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request by petition
+    citation: 3-12-6-2
+    source_url: https://iga.in.gov/ic/2026/Title_3.pdf
+    quote: (a) A candidate who desires a recount of votes must file a verified petition no later than noon fourteen (14) days after election day.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: city office held by a major party
+    value: party caucus
+    citation: 3-13-8-1
+    source_url: https://iga.in.gov/ic/2026/Title_3.pdf
+    quote: A vacancy in a city office (other than judge of a city court) that was last held by a person elected or selected as a candidate of a major political party of the state shall be filled by a caucus under IC 3-13-11.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: town
+    value: town council fills
+    citation: 3-13-9-2
+    source_url: https://iga.in.gov/ic/2026/Title_3.pdf
+    quote: (b) A vacancy shall be filled by the town council at a regular or special meeting.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county offices held by a major party
+    value: party caucus
+    citation: 3-13-7-1
+    source_url: https://iga.in.gov/ic/2026/Title_3.pdf
+    quote: A vacancy in a county office that was last held by a person elected or selected as a candidate of a major political party of the state shall be filled by a caucus under IC 3-13-11.
+    valid_from: null
+    valid_to: null

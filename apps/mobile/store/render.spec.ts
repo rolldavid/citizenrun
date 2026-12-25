@@ -22,6 +22,8 @@ import {
 import { expect, test } from '@playwright/test';
 import type { Browser, Page } from '@playwright/test';
 
+import { storeText } from '../src/lib/view-models/__fixtures__/store-names.ts';
+
 import { CAPTURE_SIZES, STORE_SHOTS, captureFileName } from './shots.ts';
 import type { StoreShot, StoreTheme } from './shots.ts';
 import { govSourceUrls, loadStoreCopy, renderStoreCopy } from './src/copy.ts';
@@ -320,7 +322,7 @@ test('the Play icon at 512', async ({ browser }) => {
 
 test('the feature graphic at 1024 by 500', async ({ browser }) => {
   const size = STORE_SIZES.featureGraphic;
-  const canvasSvg = readFileSync(CANVAS_GOLDEN, 'utf8');
+  const canvasSvg = storeText(readFileSync(CANVAS_GOLDEN, 'utf8'));
   const html = featureGraphicHtml({
     css: CSS,
     canvasSvg,
@@ -362,7 +364,7 @@ test('the feature graphic at 1024 by 500', async ({ browser }) => {
     FEATURE_GLOW.textLimitRadius,
   );
 
-  // Every text of the canvas is the committed drawing's, unchanged and in its own face.
+  // Every text of the canvas is the committed drawing's, under the store's place names and in its own face.
   const goldenTexts = [...canvasSvg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((match) =>
     decodeEntities(match[1] ?? ''),
   );

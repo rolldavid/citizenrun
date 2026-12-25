@@ -8,10 +8,23 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import { FontsProvider } from '@/ui/fonts';
 import { pressOrder } from '@/ui/components/__fixtures__/following-link';
 import {
+  homeAllUnknown,
+  homeConfirmDistricts,
   homeFeed,
   homeFeedOfficeSuggestion,
+  homeItemDeadline,
+  homeItemIssueSpotlight,
+  homeItemNationwideStory,
+  homeItemNewFiling,
+  homeItemOfficeShare,
+  homeItemPaidOffices,
+  homeItemRepost,
   homeItemResults,
+  homeItemRunAgainst,
+  homeItemSleeperWin,
   homeItemSuggestions,
+  homeItemVideo,
+  homeLongText,
   homeNoLocation,
   homeSuggestionsPerson,
 } from '../view-models/home.fixtures';
@@ -129,6 +142,97 @@ it('draws each populated feed row and device prompt without leaking interpolatio
       expect(screen.getAllByTestId('feed.item').length).toBeGreaterThan(0);
   }
 });
+
+/** The words of a text, one space before and after each, so a run of whole words can be found. */
+function wordsOf(text: string): string {
+  return ` ${text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')} `.replace(/ +/g, ' ');
+}
+
+/** A post that tags an office, and an office and two accounts. */
+function taggedPosts(): Row[] {
+  const row = data.items.find((item) => item.kind === 'post');
+  if (row?.kind !== 'post') throw new Error('missing post');
+  const account = {
+    targetType: 'user' as const,
+    label: 'test_fixture',
+    slug: null,
+    handle: 'test_fixture',
+  };
+  const office = {
+    targetType: 'office' as const,
+    id: 'fixture-office',
+    label: 'Fixture County Board of Commissioners, Fixture District 2',
+    slug: 'fixture-county-board-2',
+    handle: null,
+  };
+  return [
+    [office],
+    [office, { ...account, id: 'fixture-account-1' }, { ...account, id: 'fixture-account-2' }],
+  ].map((tags) => ({ ...row, post: { ...row.post, post: { ...row.post.post, tags } } }));
+}
+
+/** The links and buttons of a card. */
+const CONTROLS = 'a[href], button, [role="link"], [role="button"]';
+
+it.each([
+  [360, 740],
+  [1440, 900],
+])(
+  'every link and button of every card is named by the words it shows at %i x %i',
+  (width, height) => {
+    const rows: Row[] = [
+      ...taggedPosts(),
+      ...[
+        homeFeed,
+        homeLongText,
+        homeAllUnknown,
+        homeNoLocation,
+        homeConfirmDistricts,
+        homeItemVideo,
+        homeItemRepost,
+        homeItemOfficeShare,
+        homeItemRunAgainst,
+        homeItemSleeperWin,
+        homeItemResults,
+        homeItemDeadline,
+        homeItemNewFiling,
+        homeItemIssueSpotlight,
+        homeItemPaidOffices,
+        homeItemNationwideStory,
+        homeItemSuggestions,
+        homeFeedOfficeSuggestion,
+      ].flatMap((state) => state.data.items),
+    ];
+    setViewport(width, height);
+    // One cell takes one row after another, as the list hands a cell on.
+    const view = renderWithProviders(<Item row={rows[0] as Row} />);
+    let spaces = 0;
+    let tagged = 0;
+    for (const row of rows) {
+      view.rerender(<Item row={row} />);
+      // Found by selector: a search by role reads the style of every element, for every row.
+      for (const control of view.container.querySelectorAll(CONTROLS)) {
+        if (control.closest('[aria-hidden="true"]') !== null) continue;
+        const name = control.getAttribute('aria-label') ?? control.textContent;
+        expect(wordsOf(name), row.kind).toContain(wordsOf(control.textContent));
+        // A space between two parts is as high as the box they share: a card scrolled part-way
+        // never shows two parts without it.
+        for (const hidden of control.querySelectorAll('[aria-hidden="true"]')) {
+          if (hidden.textContent !== ' ') continue;
+          const { position, top, bottom } = (hidden.parentElement as HTMLElement).style;
+          expect([position, top, bottom], name).toEqual(['absolute', '0px', '0px']);
+          spaces += 1;
+        }
+      }
+      if (screen.queryByTestId('feed.item-office')?.textContent.includes('and 2 more tags')) {
+        tagged += 1;
+      }
+    }
+    expect(spaces).toBeGreaterThan(0);
+    expect(tagged).toBe(1);
+  },
+);
+
 it('exposes the visibility controls in order and closes the menu before acting', () => {
   const row = data.items.find((item) => item.kind === 'office');
   if (!row) throw new Error('Missing office fixture');

@@ -398,6 +398,9 @@ export function executiveOfficeType(roleType: string): ExecutiveOfficeType | nul
   }
 }
 
+/** Default days to hold an executive or municipal role past its end date when no successor is current. */
+export const EXECUTIVE_HOLD_DAYS = 60;
+
 /** A role is current when it has not ended before `today` and has started by `today`. */
 export function isCurrentRole(
   role: { startDate: string | null; endDate: string | null },
@@ -409,13 +412,42 @@ export function isCurrentRole(
   );
 }
 
-const CommitSchema = z.object({ sha: z.string().regex(COMMIT) });
+/**
+ * True when a role has ended before `today` (or before `effectiveEndDate` if supplied),
+ * has started by `today`, and is still within `holdDays` calendar days of its end date.
+ */
+export function isWithinRoleHold(
+  role: { startDate: string | null; endDate: string | null },
+  today: string,
+  holdDays: number = EXECUTIVE_HOLD_DAYS,
+  effectiveEndDate?: string | null,
+): boolean {
+  const endDate = effectiveEndDate ?? role.endDate;
+  if (endDate === null || endDate >= today) {
+    return false;
+  }
+  if (role.startDate !== null && role.startDate > today) {
+    return false;
+  }
+  const elapsed = roleDay(today) - roleDay(endDate);
+  return elapsed > 0 && elapsed <= holdDays;
+}
+
+const CommitSchema = z.object({
+  sha: z.string().regex(COMMIT),
+  commit: z
+    .object({
+      committer: z.object({ date: z.string().optional() }).optional(),
+      author: z.object({ date: z.string().optional() }).optional(),
+    })
+    .optional(),
+});
 
 /** Only a failed revision lookup permits checking a previous approved archive.
  * A successful lookup naming a different edition must never fall back. */
 export class PeopleRevisionUnavailable extends DatasetUnavailableError {}
 
-async function headCommit(ctx: RunContext): Promise<string> {
+async function headCommit(ctx: RunContext): Promise<{ sha: string; commitDate: string | null }> {
   const result = await ctx.fetcher.fetch({ url: OPENSTATES_PEOPLE_COMMIT_URL, class: 'api' });
   if (result.kind !== 'ok') {
     if (
@@ -432,10 +464,15 @@ async function headCommit(ctx: RunContext): Promise<string> {
   }
   const bytes = await ctx.bucket.getBytes(result.cacheKey);
   let sha: string | null = null;
+  let commitDate: string | null = null;
   if (bytes !== null) {
     try {
       const parsed = CommitSchema.safeParse(JSON.parse(Buffer.from(bytes).toString('utf8')));
-      sha = parsed.success ? parsed.data.sha : null;
+      if (parsed.success) {
+        sha = parsed.data.sha;
+        commitDate =
+          parsed.data.commit?.committer?.date ?? parsed.data.commit?.author?.date ?? null;
+      }
     } catch {
       sha = null;
     }
@@ -443,7 +480,7 @@ async function headCommit(ctx: RunContext): Promise<string> {
   if (sha === null) {
     throw new DatasetUnavailableError(OPENSTATES_PEOPLE_DATASET, 'commit_unreadable');
   }
-  return sha;
+  return { sha, commitDate };
 }
 
 export type Executives = {
@@ -452,6 +489,8 @@ export type Executives = {
   readonly edition: string;
   /** The commit the tarball holds: its pax global `comment`, else the edition. */
   readonly commit: string;
+  /** Timestamp of the head commit from the GitHub API, when present. */
+  readonly commitDate?: string | null;
   readonly people: readonly ExecutivePerson[];
   /** Executive files that did not parse or match. */
   readonly invalid: number;
@@ -461,7 +500,7 @@ export type Executives = {
 const memo = new WeakMap<object, Map<string, Promise<Executives>>>();
 
 async function load(ctx: RunContext): Promise<Executives> {
-  const edition = await headCommit(ctx);
+  const { sha: edition, commitDate } = await headCommit(ctx);
   const key = await requireDatasetFile(ctx, {
     dataset: OPENSTATES_PEOPLE_DATASET,
     edition,
@@ -492,7 +531,14 @@ async function load(ctx: RunContext): Promise<Executives> {
     commit = named;
   }
   people.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  return { key, edition, commit, people, invalid };
+  return {
+    key,
+    edition,
+    commit,
+    ...(commitDate === null ? {} : { commitDate }),
+    people,
+    invalid,
+  };
 }
 
 /**

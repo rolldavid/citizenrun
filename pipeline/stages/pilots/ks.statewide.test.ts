@@ -305,7 +305,7 @@ describe('KS statewide family', () => {
     ]);
   });
 
-  it('binds the current annual member rate to each verified chamber only through 2026', async () => {
+  it('binds the current annual member rate to each verified chamber through the 2027 Q1 continuity hold', async () => {
     const districts = (await readFile(LEGISLATIVE_DISTRICTS, 'utf8'))
       .trim()
       .split('\n')
@@ -332,8 +332,9 @@ describe('KS statewide family', () => {
       ['2026-07-30', true, true],
       ['2026-12-20', false, true],
       ['2026-12-31', true, true],
-      ['2027-01-01', true, false],
-      ['2027-01-11', true, false],
+      ['2027-01-01', true, true],
+      ['2027-03-31', true, true],
+      ['2027-04-01', true, false],
     ] as const) {
       const grounded = {
         'legislature.1.pay': proof,

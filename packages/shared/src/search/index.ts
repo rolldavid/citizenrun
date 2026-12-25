@@ -1,4 +1,5 @@
 export * from './normalize.ts';
+export * from './place-words.ts';
 export * from './state-words.ts';
 export * from './title-words.ts';
 export * from './synonyms.ts';

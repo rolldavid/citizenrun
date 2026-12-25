@@ -1,0 +1,74 @@
+schema_version: 1
+state: GA
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed when it is a direct result of the campaign
+    citation: Commission Advisory Opinion 2023-01
+    source_url: https://house-press.com/wp-content/uploads/2023/06/4.11.23-AO-Childcare-and-Dependent-Expenditures-1.pdf
+    quote: the Commission advises that caregiving expenses for a child or other person with a disability or a medical condition for which a candidate has direct caregiving responsibility incurred as a direct result of campaign activity or holding public is an ordinary and necessary expense under O.C.G.A. § 21-5-3(18).
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: all
+    value: 15% of registered voters statewide, 30% for others
+    citation: 21-4-4
+    source_url: https://raw.githubusercontent.com/unicourt/cic-code-ga/master/transforms/ga/ocga/r86/gov.ga.ocga.title.21.html
+    quote: In the case of a state officer whose electoral district encompasses the entire state, the number of electors necessary to petition the recall of the officer shall be equal to at least 15 percent of the number of electors who were registered and qualified to vote at the last preceding election for any candidate offering for the office held by the officer.
+    valid_from: null
+    valid_to: null
+    note: text from a fixed copy on GitHub, confirm on the official page
+  - field: recount_rule
+    applies_to: all
+    value: on request at 0.5% or less
+    citation: 21-2-495
+    source_url: https://raw.githubusercontent.com/unicourt/cic-code-ga/master/transforms/ga/ocga/r86/gov.ga.ocga.title.21.html
+    quote: es received by any other candidate or candidates not declared so nominated or elected or eligible for a runoff shall be not more than one-half of 1 percent of the total votes which were cast for such office therein, any such candidate or candidates receiving a sufficient number of votes so that the difference between his or her vote and that of a candidate declared nominated, e
+    valid_from: null
+    valid_to: null
+    note: text from a fixed copy on GitHub, confirm on the official page
+  - field: sore_loser_rule
+    applies_to: all
+    value: may not qualify with two parties or as an independent after a party
+    citation: 21-2-137
+    source_url: https://raw.githubusercontent.com/unicourt/cic-code-ga/master/transforms/ga/ocga/r86/gov.ga.ocga.title.21.html
+    quote: No person shall qualify with any political party as a candidate for nomination to any public office when such person has qualified for the same primary with another political party as a candidate for nomination by that party for any public office;
+    valid_from: null
+    valid_to: null
+    note: text from a fixed copy on GitHub, confirm on the official page
+  - field: vacancy_city
+    applies_to: city with no charter rule
+    value: special election
+    citation: 21-2-504
+    source_url: https://raw.githubusercontent.com/unicourt/cic-code-ga/master/transforms/ga/ocga/r86/gov.ga.ocga.title.21.html
+    quote: Whenever any person elected to municipal public office shall, after taking office, die, withdraw, or for any other reason create a vacancy in his or her office and the municipal charter fails to provide a method for the filling of such vacancy, the governing authority shall thereupon call a special election to fill such vacancy.
+    valid_from: null
+    valid_to: null
+    note: text from a fixed copy on GitHub, confirm on the official page
+  - field: vacancy_county
+    applies_to: county board with no local rule
+    value: special election called by the probate judge
+    citation: 36-5-21
+    source_url: https://raw.githubusercontent.com/unicourt/cic-code-ga/master/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html
+    quote: When a vacancy occurs in the office of a county governing authority in any county in which the local Act creating that governing authority for the county makes no provision for succession to fill the vacancy and the unexpired term of office exceeds six months in duration, it shall be the duty of the judge of the probate court of the county to call a special election to elect a successor and fill the vacancy in not less than 30 nor more than 60 days.
+    valid_from: null
+    valid_to: null
+    note: text from a fixed copy on GitHub, confirm on the official page
+  - field: vacancy_county
+    applies_to: sheriff
+    value: chief deputy, or probate judge appoints
+    citation: 15-16-8
+    source_url: https://raw.githubusercontent.com/unicourt/cic-code-ga/master/transforms/ga/ocga/r86/gov.ga.ocga.title.15.html
+    quote: vacancies in the office of sheriff shall be filled by the chief deputy sheriff if a chief deputy has been appointed. In any county in which a chief deputy sheriff has not been appointed, the probate judge shall, within three days of the vacancy, appoint a qualified person to serve as the interim sheriff.
+    valid_from: null
+    valid_to: null
+    note: text from a fixed copy on GitHub, confirm on the official page
+  - field: vacancy_school
+    applies_to: all
+    value: remaining members appoint or special election
+    citation: 20-2-54.1
+    source_url: https://raw.githubusercontent.com/unicourt/cic-code-ga/master/transforms/ga/ocga/r86/gov.ga.ocga.title.20.html
+    quote: If the vacancy occurs more than 90 days prior to the date of a general election preceding the general election at which a successor will be elected to a new full term of office, then such vacancy shall be filled for the unexpired term of office at a special election to be held on the same date as said general election preceding the general election at which a successor will be
+    valid_from: null
+    valid_to: null
+    note: text from a fixed copy on GitHub, confirm on the official page

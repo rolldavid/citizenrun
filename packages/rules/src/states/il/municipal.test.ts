@@ -254,11 +254,24 @@ describe('Illinois municipal family', () => {
     expect(writeIn('2031-02-25')).toBe('2030-12-26');
   });
 
-  it('the runoff is certified 21 days after it', () => {
-    const at = (kind: ContestRef['kind'], date: string) =>
-      rules.certificationDate({ office: MAYOR, contest: { date, kind, party: null } })?.value ??
-      null;
-    expect(at('general', '2027-04-06')).toBe('2027-04-27');
-    expect(at('primary', '2027-02-23')).toBeNull();
+  it('the runoff and consolidated municipal elections are certified 21 days after close', () => {
+    const at = (target: OfficeRef, kind: ContestRef['kind'], date: string) =>
+      rules.certificationDate({ office: target, contest: { date, kind, party: null } });
+    expect(at(MAYOR, 'general', '2027-04-06')?.value).toBe('2027-04-27');
+    expect(at(MAYOR, 'general', '2027-04-06')?.citation.citation).toBe('10 ILCS 5/22-17');
+    expect(at(MAYOR, 'primary', '2027-02-23')).toBeNull();
+    const village = office({ schedule: 'il_consolidated', templateKey: 'village-trustee' });
+    const villageCert = ilMunicipalPart.certificationDate(
+      { office: village, contest: { date: '2025-04-01', kind: 'general', party: null } },
+      (year) => ilBaseRules.holidays(year),
+    );
+    expect(villageCert?.value).toBe('2025-04-22');
+    expect(villageCert?.citation.citation).toBe('10 ILCS 5/22-17');
+    const township = office({ schedule: 'il_township', templateKey: 'township-supervisor' });
+    const townshipCert = ilMunicipalPart.certificationDate(
+      { office: township, contest: { date: '2025-04-01', kind: 'general', party: null } },
+      (year) => ilBaseRules.holidays(year),
+    );
+    expect(townshipCert?.value).toBe('2025-04-22');
   });
 });

@@ -65,8 +65,10 @@ const presidentialTreasurerCounties = new Set([
 //   County Charter art. V, § 1) serve through 2028-12-31.
 // - County assessors (RSMo 53.010.1) are elected in presidential years and enter
 //   office on September 1 following the election, so 2024 terms run through 2029-08-31.
-function manualRoleStop(role: string, county?: string): string | null {
+export function manualRoleStop(role: string, county?: string): string | null {
   if (role === 'Assessor') return '2029-08-31';
+  if (role === 'Collector of Revenue') return '2027-02-28';
+  if (role === 'Auditor') return '2027-01-03';
   if (
     role === 'Sheriff' ||
     role === 'Coroner' ||
@@ -83,10 +85,8 @@ function manualRoleStop(role: string, county?: string): string | null {
   if (role === 'Prosecuting Attorney')
     return county === 'Jackson County' ? '2028-12-31' : '2026-12-31';
   if (
-    role === 'Auditor' ||
     role === 'Clerk Circuit Court' ||
     role === 'Clerk County Commission' ||
-    role === 'Collector of Revenue' ||
     role === 'Presiding Commissioner' ||
     role === 'Recorder of Deeds'
   )

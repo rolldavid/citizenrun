@@ -9,6 +9,7 @@ import {
   type BOffice,
 } from '@citizenrun/shared';
 import { z } from 'zod';
+import type { Fact } from '../../lib/facts.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   NoticeEvidence,
@@ -251,6 +252,41 @@ export function coNoticeHoldings(target: Target, row: Entry, day: string): Roste
   return out;
 }
 
+export function coNoticeMeetingFact(target: Target, row: Entry, day: string): Fact | null {
+  const n = row.evidence;
+  const read = row.checked.slice(0, 10);
+  if (
+    !n?.meetingSchedule ||
+    !n.meetingTimes ||
+    n.meetingTimes.length === 0 ||
+    !matches(target, row, day) ||
+    Date.parse(day) - Date.parse(read) >= 10 * DAY ||
+    !isCurrentNotice(n, row.link, target.county, read) ||
+    !isCurrentNotice(n, row.link, target.county, day)
+  ) {
+    return null;
+  }
+  const url = noticeUrl(row.link.id);
+  const quote = [n.district, n.meetingSchedule, n.dated].join(' … ');
+  if (looksPersonal(quote) || looksPersonal(url)) return null;
+  const value = [...n.meetingTimes];
+  return {
+    table: 'offices',
+    key: target.office,
+    field: 'meeting_times',
+    value,
+    evidence: {
+      kind: 'page',
+      value,
+      rule_citation: null,
+      source_url: url,
+      quote,
+      checked_at: row.checked,
+    },
+    origin: 's09-local',
+  };
+}
+
 // Two bounded serial passes can cover the 1,744 matched districts.
 // Keep the weekly per-notice cadence and each notice's own checked_at.
 // Interrupted runs reuse completed checkpoints, including negative reads.
@@ -282,9 +318,11 @@ export async function coloradoNotices(
     offices: 0,
     holders: 0,
     next: 0,
+    meetings: 0,
   };
   const holdings: RosterHolding[] = [];
-  if (!targets.size) return { counts, holdings };
+  const facts: Fact[] = [];
+  if (!targets.size) return { counts, holdings, facts };
   const previous = await readRosterState(ctx, state, source, saved);
   const old = new Map<string, Entry>();
   const unread = new Set<string>();
@@ -410,8 +448,13 @@ export async function coloradoNotices(
     counts.offices++;
     if (row.checked !== now) counts.prior++;
     counts.next += members.filter((m) => m.seatUpNext !== undefined).length;
+    const meetingFact = coNoticeMeetingFact(target, row, ctx.today);
+    if (meetingFact) {
+      counts.meetings++;
+      facts.push(meetingFact);
+    }
     holdings.push(...members);
   }
   counts.holders = holdings.length;
-  return { counts, holdings };
+  return { counts, holdings, facts };
 }

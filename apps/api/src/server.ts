@@ -84,7 +84,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
   const app = createApp(appDeps, { devMailbox: devMailboxEnabled(env) });
   // The web export is read once, before serving (D-163); without one the API still runs.
   try {
-    await webAssetsFor(runtime);
+    await webAssetsFor(appDeps);
   } catch (error) {
     if (error instanceof WebShellInvalidError) {
       // A broken build must not serve.
@@ -114,7 +114,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     () => {
       logger.info('api.started', { port: env.PORT });
       // Requests are answered from here on, whatever becomes of these searches (D-1102).
-      searchWarmUp = startSearchWarmUp(runtime);
+      searchWarmUp = startSearchWarmUp(appDeps);
     },
   );
   outlastProxy(server);

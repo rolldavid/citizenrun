@@ -11,6 +11,10 @@ openstates:
       name: '2025-2026 Regular Session'
       start: 2025-01-13
       end: 2026-05-03
+    - id: '2027-2028'
+      name: '2027-2028 Regular Session'
+      start: 2027-01-11
+      end: 2028-05-02
 own_source:
   host: www.legis.iowa.gov
   listing_url: 'https://www.legis.iowa.gov/legislation/findLegislation/floorVotes?chamberID=H'

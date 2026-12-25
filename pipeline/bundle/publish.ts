@@ -76,7 +76,8 @@ export function versionStamp(now: Date): string {
     .replace(/\.\d{3}Z$/, 'Z');
 }
 
-export type LoaderState = { kind: 'ok' } | { kind: 'missing' } | { kind: 'too_old' };
+export type LoaderState =
+  { kind: 'ok'; updatedAt: string } | { kind: 'missing' } | { kind: 'too_old' };
 
 /**
  * `bundles/index/loader.json` against a writer of `writerRevision`: `missing` when absent or
@@ -105,5 +106,7 @@ export async function readLoader(ctx: RunContext, writerRevision: number): Promi
     ctx.log.warn('index_file.invalid', { objectKey: key });
     return { kind: 'missing' };
   }
-  return info.data.schema_revision < writerRevision ? { kind: 'too_old' } : { kind: 'ok' };
+  return info.data.schema_revision < writerRevision
+    ? { kind: 'too_old' }
+    : { kind: 'ok', updatedAt: info.data.updated_at };
 }

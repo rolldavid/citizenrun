@@ -12,6 +12,10 @@ openstates:
       name: '136th Legislature (2025-2026)'
       start: 2025-01-06
       end: 2026-12-31
+    - id: '137'
+      name: '137th Legislature (2027-2028)'
+      start: 2027-01-04
+      end: 2028-12-31
 own_source:
   host: search-prod.lis.state.oh.us
   listing_url: 'https://search-prod.lis.state.oh.us/api/v2/general_assembly_136/legislation/'

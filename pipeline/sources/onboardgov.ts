@@ -164,15 +164,18 @@ type ColumnMap = {
 
 const CONTACT_HEADER_RE = /\b(?:e-?mail|phone|tel(?:ephone)?|fax|address|contact|mobile|cell)\b/iu;
 const PAST_SECTION_RE = /\b(?:past|former|expired|historical|previous|archived)\s+members?\b/iu;
+const ACTUAL_END_HEADER_RE = /\bactual\s+end\b/iu;
 
 const INACTIVE_STATUS_RE =
-  /\b(?:expired|inactive|past|former|resigned|removed|deceased|vacant|terminated|ended|pending)\b/iu;
+  /\b(?:inactive|past|former|resigned|removed|deceased|vacant|terminated|ended|pending)\b/iu;
 
 const VACANT_NAME_RE =
   /^(?:vacant|vacancy|open|open\s+seat|unfilled|tbd|tba|to\s+be\s+(?:filled|elected|determined)|none|n\/a)$/iu;
 
 const STAFF_OR_NON_VOTING_RE =
-  /\b(?:staff\s+liaison|city\s+staff|town\s+staff|county\s+staff|clerk\b|city\s+manager|town\s+manager|county\s+manager|administrator|attorney|counsel|solicitor|recording\s+secretary|assistant|aide|liaison|ex[- ]?officio|non[- ]?voting|alternate|student|youth|intern|executive\s+director)\b/iu;
+  /\b(?:staff\s+liaison|city\s+staff|town\s+staff|county\s+staff|(?:deputy|assistant|board|committee)\s+clerk|clerk\s+to\s+(?:the\s+)?board|city\s+manager|town\s+manager|county\s+manager|administrator|attorney|counsel|solicitor|recording\s+secretary|assistant|aide|liaison|ex[- ]?officio|non[- ]?voting|alternate|student|youth|intern|executive\s+director)\b/iu;
+
+const INHERITED_SEAT_NOTE_RE = /\s*This\s+seat\s+is\s+inherited\s+by\b[\s\S]*$/iu;
 
 const HONORIFIC_RE = /^(?:Hon\.?|Honorable|Dr\.?|Rev\.?|Prof\.?|Mr\.?|Mrs\.?|Ms\.?)\s+/iu;
 const CREDENTIAL_RE = /(?:,?\s+(?:Ph\.?D\.?|M\.?D\.?|J\.?D\.?|Esq\.?|CPA|MBA|MPA|PE))+$/iu;
@@ -256,7 +259,10 @@ function isAfterDate(value: string | null, reference: string): boolean {
 }
 
 function parseCleanName(rawName: string): HolderName | null {
-  let cleaned = words(rawName).replace(HONORIFIC_RE, '').replace(CREDENTIAL_RE, '').trim();
+  let cleaned = words(rawName.replace(INHERITED_SEAT_NOTE_RE, ''))
+    .replace(HONORIFIC_RE, '')
+    .replace(CREDENTIAL_RE, '')
+    .trim();
   if (cleaned === '' || VACANT_NAME_RE.test(cleaned)) return null;
 
   const commaParts = cleaned.split(',').map(words);
@@ -281,6 +287,16 @@ function isPastMembersTable($: CheerioAPI, table: Parameters<CheerioAPI>[0]): bo
   if (PAST_SECTION_RE.test(caption)) return true;
   const idAndClass = `${$table.attr('id') ?? ''} ${$table.attr('class') ?? ''}`;
   if (/\b(?:past|former|expired|history)\b/iu.test(idAndClass)) return true;
+
+  const headerRow =
+    $table.find('thead tr').first().length > 0
+      ? $table.find('thead tr').first()
+      : $table.find('tr').first();
+  const headers = headerRow
+    .children('th, td')
+    .toArray()
+    .map((cell) => words($(cell).text()));
+  if (headers.some((h) => ACTUAL_END_HEADER_RE.test(h))) return true;
 
   const prevHeading = $table
     .prevAll('h1, h2, h3, h4, h5, h6, .section-title, .card-header')

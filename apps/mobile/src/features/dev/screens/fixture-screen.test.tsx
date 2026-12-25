@@ -307,9 +307,10 @@ describe('the registry', () => {
     const listed = Object.fromEntries(
       Object.entries(SCREEN_FIXTURES).map(([id, entry]) => [id, [...entry.fixtures].sort()]),
     );
+    // The store art's view-models are no state of their screens, so only the gallery holds them.
     expect(listed).toEqual({
       home: Object.keys(homeFixtures).sort(),
-      explore: Object.keys(exploreFixtures).sort(),
+      explore: [...Object.keys(exploreFixtures), 'exploreMapStore'].sort(),
       'root-layout': Object.keys(rootFixtures).sort(),
       activity: Object.keys(activityFixtures).sort(),
       profile: Object.keys(ownProfileFixtures).sort(),
@@ -339,8 +340,8 @@ describe('the registry', () => {
       'settings-location': Object.keys(settingsLocationFixtures).sort(),
       'settings-notifications': Object.keys(settingsNotificationsFixtures).sort(),
       'settings-calendar': Object.keys(settingsCalendarFixtures).sort(),
-      'office-slug': Object.keys(officeFixtures).sort(),
-      'office-slug-run': Object.keys(runPlanFixtures).sort(),
+      'office-slug': [...Object.keys(officeFixtures), 'officeStore'].sort(),
+      'office-slug-run': [...Object.keys(runPlanFixtures), 'runPlanStore'].sort(),
       'c-slug': Object.keys({ ...personFixtures, ...personSectionFixtures }).sort(),
       'how-we-count': Object.keys(howWeCountFixtures).sort(),
       corrections: Object.keys(correctionsFixtures).sort(),

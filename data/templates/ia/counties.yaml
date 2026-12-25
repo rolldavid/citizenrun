@@ -39,7 +39,11 @@ government_types:
           quote: 'The board shall consist of three members unless the membership is increased to five'
           citation: 'Iowa Code § 331.201(1)'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
         term_limit_terms: null
         term_start:
           value:

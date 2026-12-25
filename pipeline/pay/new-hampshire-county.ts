@@ -13,7 +13,7 @@ export const nhSurveys = [
     year: 2026,
     edition: '2026',
     from: '2026-01-01',
-    through: '2026-12-31',
+    through: '2027-01-05',
   },
   // RSA 653:10, first Wednesday after the first Tuesday in January.
   {

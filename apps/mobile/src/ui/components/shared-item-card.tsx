@@ -16,6 +16,7 @@ import { OverTarget, printsInitials, TouchTold, UNTOUCHED } from './list-row';
 import { MediaImage } from './media-tap-layer';
 import { Pressable } from './pressable';
 import { Text } from './text';
+import { WordSpace } from './word-space';
 
 export type SharedItemCardProps = {
   kind: 'office' | 'post' | 'person' | 'user';
@@ -44,8 +45,6 @@ const CARD_SLOT: ViewStyle = { alignSelf: 'stretch' };
 const CAPTION_LINES = 2;
 const WORDS: ViewStyle = { flex: 1, minWidth: 0, marginLeft: space.x3 };
 const CHEVRON: ViewStyle = { marginLeft: space.x2 };
-// Out of the card's layout, so a word space takes no room in it.
-const WORD_SPACE: ViewStyle = { position: 'absolute' };
 const UNAVAILABLE: ViewStyle = {
   alignSelf: 'stretch',
   borderRadius: radius.row,
@@ -97,21 +96,6 @@ export function SharedItemThumb({
           style={THUMB_FILL}
         />
       </Suspense>
-    </View>
-  );
-}
-
-/**
- * A space between two parts of what the card says. Each part stands in a box of its own with
- * nothing between them in the page's text, where the last word of one would run into the first
- * word of the next. It draws nothing and no screen reader meets it.
- */
-function WordSpace(): JSX.Element {
-  return (
-    <View style={WORD_SPACE}>
-      <Text role="caption" hidden={true}>
-        {' '}
-      </Text>
     </View>
   );
 }

@@ -321,5 +321,13 @@ describe('host-shadowing policy resolution', () => {
     );
     expect(vaCf.mode).toBe('http');
     expect(vaCf.termsUnread).toBe(false);
+
+    const dcResults = resolveModePolicy(
+      'https://electionresults.dcboe.org/Downloads/Reports/November_3_2026_General_Election_Certified_Results.csv',
+      modeRules,
+      unread,
+    );
+    expect(dcResults.mode).toBe('http');
+    expect(dcResults.termsUnread).toBe(false);
   });
 });

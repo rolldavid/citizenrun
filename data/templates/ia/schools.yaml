@@ -304,7 +304,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+          quote: 'The term of a member of the board of directors is four years and commences at the organizational meeting.'
+          citation: 'Iowa Code § 260C.11(1)'
         term_limit_terms: null
         term_start:
           value:

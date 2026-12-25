@@ -11,9 +11,14 @@ import {
   localHoldersUrl,
   localPastHoldersQuery,
   localPastHoldersUrl,
+  mergeNationalMayorsWithPositionHolders,
+  nationalMayorsQuery,
+  nationalMayorsUrl,
   parseLocalHolders,
   parseLocalPastHolders,
+  parseNationalMayors,
   wikidataLocalHolders,
+  wikidataNationalMayors,
 } from './wikidata-local.ts';
 import type { LocalPositionHolder } from './wikidata-local.ts';
 
@@ -212,7 +217,8 @@ describe('wikidataLocalHolders', () => {
     const captured = localHoldersQuery('53')
       .replaceAll(' FILTER(STRSTARTS(?raw, "53"))', '')
       .replace(joinClauses, '')
-      .replace('  ?st wikibase:rank', joinClauses + '  ?st wikibase:rank');
+      .replace('  ?st wikibase:rank', joinClauses + '  ?st wikibase:rank')
+      .replace('wikibase:language "en,mul"', 'wikibase:language "en"');
     expect(sample.meta.url).toBe(
       'https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(captured),
     );
@@ -589,6 +595,140 @@ describe('wikidataLocalHolders', () => {
       await expect(wikidataLocalHolders(ctx, bad)).rejects.toBeInstanceOf(WikidataStateFipsError);
     }
     expect(fetcher.requests).toHaveLength(0);
+  });
+
+  it('requests en,mul labels on local queries and provides national P6 mayor query beside P39 positions', async () => {
+    expect(localHoldersQuery('53')).toContain('wikibase:language "en,mul"');
+    expect(localPastHoldersQuery('53')).toContain('wikibase:language "en,mul"');
+
+    const national = nationalMayorsQuery();
+    expect(national).toContain('?unit p:P6 ?st .');
+    expect(national).toContain('?unit wdt:P774 ?raw .');
+    expect(national).toContain('wikibase:language "en,mul"');
+    expect(nationalMayorsUrl()).toContain(encodeURIComponent('?unit p:P6 ?st .'));
+
+    const stateOnly = nationalMayorsQuery('53');
+    expect(stateOnly).toContain('FILTER(STRSTARTS(?raw, "53"))');
+    expect(stateOnly).toContain('FILTER(REGEX(?fips, "^53[0-9]{5}$"))');
+    expect(() => nationalMayorsQuery('WA')).toThrow(WikidataStateFipsError);
+
+    const parsed = parseNationalMayors({
+      head: { vars: [] },
+      results: {
+        bindings: [
+          {
+            unit: { type: 'uri', value: `${ENTITY}Q1001` },
+            fips: { type: 'literal', value: '53-63000' },
+            person: { type: 'uri', value: `${ENTITY}Q2001` },
+            personLabel: { type: 'literal', value: 'Jordan Example' },
+            start: { type: 'literal', value: '2024-01-01T00:00:00Z' },
+            startPrecision: { type: 'literal', value: '11' },
+            image: {
+              type: 'uri',
+              value: 'http://commons.wikimedia.org/wiki/Special:FilePath/Jordan_Example.jpg',
+            },
+            site: { type: 'uri', value: 'https://seattle.gov/mayor' },
+          },
+          // Q-id-only label dropped
+          {
+            unit: { type: 'uri', value: `${ENTITY}Q1002` },
+            fips: { type: 'literal', value: '5305210' },
+            person: { type: 'uri', value: `${ENTITY}Q2002` },
+            personLabel: { type: 'literal', value: 'Q2002' },
+          },
+          // Ambiguous place with two current P6 holders dropped
+          {
+            unit: { type: 'uri', value: `${ENTITY}Q1003` },
+            fips: { type: 'literal', value: '5370000' },
+            person: { type: 'uri', value: `${ENTITY}Q2003` },
+            personLabel: { type: 'literal', value: 'First Mayor' },
+          },
+          {
+            unit: { type: 'uri', value: `${ENTITY}Q1003` },
+            fips: { type: 'literal', value: '5370000' },
+            person: { type: 'uri', value: `${ENTITY}Q2004` },
+            personLabel: { type: 'literal', value: 'Second Mayor' },
+          },
+        ],
+      },
+    });
+    expect(parsed).toEqual([
+      {
+        unitQid: 'Q1001',
+        unitFips: '5363000',
+        personQid: 'Q2001',
+        label: 'Jordan Example',
+        start: '2024-01-01',
+        photoFile: 'Jordan Example.jpg',
+        website: 'https://seattle.gov/mayor',
+      },
+    ]);
+
+    // Merging keeps existing P39 mayors and county executives and adds only uncovered P6 places.
+    const existing: LocalPositionHolder[] = [
+      {
+        unitFips: '53033',
+        unitKind: 'county',
+        positionQid: 'Q9001',
+        role: 'county_executive',
+        personQid: 'Q9101',
+        label: 'County Exec Sample',
+        start: '2025-01-01',
+        end: null,
+        reference: null,
+        photoFile: null,
+      },
+      {
+        unitFips: '5305210',
+        unitKind: 'place',
+        positionQid: 'Q9002',
+        role: 'mayor',
+        personQid: 'Q9102',
+        label: 'Existing P39 Mayor',
+        start: '2024-01-01',
+        end: null,
+        reference: null,
+        photoFile: null,
+      },
+    ];
+    const merged = mergeNationalMayorsWithPositionHolders(existing, [
+      ...parsed,
+      {
+        unitQid: 'Q1009',
+        unitFips: '5305210',
+        personQid: 'Q2009',
+        label: 'Duplicate P6 Mayor',
+        start: null,
+        photoFile: null,
+        website: null,
+      },
+    ]);
+    expect(merged.map((h) => [h.unitFips, h.role, h.label])).toEqual([
+      ['53033', 'county_executive', 'County Exec Sample'],
+      ['5305210', 'mayor', 'Existing P39 Mayor'],
+      ['5363000', 'mayor', 'Jordan Example'],
+    ]);
+
+    const bucket = createMemoryBucket();
+    const fetcher = scriptFetcher(bucket, () => ({
+      body: JSON.stringify({
+        head: { vars: [] },
+        results: {
+          bindings: [
+            {
+              unit: { type: 'uri', value: `${ENTITY}Q1001` },
+              fips: { type: 'literal', value: '5363000' },
+              person: { type: 'uri', value: `${ENTITY}Q2001` },
+              personLabel: { type: 'literal', value: 'Jordan Example' },
+            },
+          ],
+        },
+      }),
+      contentType: 'application/sparql-results+json',
+    }));
+    const fetched = await wikidataNationalMayors(s09Context(bucket, fetcher), '53');
+    expect(fetched).toHaveLength(1);
+    expect(fetched[0]?.label).toBe('Jordan Example');
   });
 
   it('a refused query throws WikidataQueryError', async () => {

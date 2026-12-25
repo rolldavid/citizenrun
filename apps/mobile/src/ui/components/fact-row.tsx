@@ -12,6 +12,9 @@ import { Icon } from './icon';
 import { Pressable } from './pressable';
 import { Tag } from './tag';
 import { Text } from './text';
+import { WordSpace } from './word-space';
+
+export { WordSpace } from './word-space';
 
 export type FactRowProps = {
   label: string;
@@ -41,23 +44,6 @@ const VALUE_END: ViewStyle = { flexGrow: 1, flexShrink: 1, alignItems: 'flex-end
 const VALUE_START: ViewStyle = { alignItems: 'flex-start' };
 const WITH_CHEVRON: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
-// Out of the row's layout, so a word space takes no room in it.
-const WORD_SPACE: ViewStyle = { position: 'absolute' };
-
-/**
- * A space between the label and the value. Each stands in a box of its own with nothing between
- * them in the page's text, where the label's last word would run into the value's first word and
- * the row's text would not read as its name does. It draws nothing and no screen reader meets it.
- */
-export function WordSpace(): JSX.Element {
-  return (
-    <View style={WORD_SPACE}>
-      <Text role="caption" hidden={true}>
-        {' '}
-      </Text>
-    </View>
-  );
-}
 
 /**
  * C-FactRow: a label and its value, with no rule. The row itself says "about" before an

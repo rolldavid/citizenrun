@@ -131,7 +131,11 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
       quote: 'A Lieutenant Governor shall be elected at the same time and places and in the same manner as the Governor and his term of Office, and his eligibility, shall also be the same.'
       citation: 'Nev. Const. art. 5, § 17'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'A Lieutenant-Governor shall be elected at the same time and places, and in the same manner as the Governor, and his term of office, and his eligibility shall also be the same.'
+      citation: 'Nev. Const. art. 5, §§ 3, 17'
     term_start:
       value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-224.html'

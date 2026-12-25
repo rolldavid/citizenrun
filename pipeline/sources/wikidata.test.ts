@@ -281,6 +281,11 @@ describe('pastHoldings', () => {
     expect(() => parsePastHoldings({ results: {} }, GOVERNOR)).toThrow(WikidataQueryError);
   });
 
+  it('requests en,mul labels so items with only a shared mul label are kept', () => {
+    expect(holdersQuery(GOVERNOR)).toContain('wikibase:language "en,mul"');
+    expect(pastHoldingsQuery(GOVERNOR)).toContain('wikibase:language "en,mul"');
+  });
+
   it("a statement's reference is its URL, else its stated-in item, else none", () => {
     expect(
       statementReference(

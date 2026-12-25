@@ -201,6 +201,62 @@ describe('the committed daily files', () => {
       OPENSTATES_ACCOUNT_DAILY_LIMIT,
     );
   });
+
+  it('plans CA, ME, and MS in late December 2026 and covers all 51 jurisdictions in 2027', () => {
+    const lateDec = planDailyStates({ files, bodies, today: '2026-12-28', changed: new Set() });
+    for (const state of ['CA', 'ME', 'MS']) {
+      expect(lateDec, state).toContain(state);
+    }
+
+    const jan20 = planDailyStates({ files, bodies, today: '2027-01-20', changed: new Set() });
+    for (const state of [
+      'AK',
+      'AL',
+      'CA',
+      'CO',
+      'CT',
+      'DC',
+      'GA',
+      'HI',
+      'IA',
+      'IL',
+      'KS',
+      'KY',
+      'MA',
+      'ME',
+      'MI',
+      'MO',
+      'MS',
+      'NC',
+      'NE',
+      'NM',
+      'NY',
+      'OH',
+      'OR',
+      'PA',
+      'RI',
+      'VT',
+      'WI',
+      'WV',
+    ]) {
+      expect(jan20, state).toContain(state);
+    }
+
+    expect(planDailyStates({ files, bodies, today: '2027-02-02', changed: new Set() })).toContain(
+      'AL',
+    );
+    expect(planDailyStates({ files, bodies, today: '2027-04-12', changed: new Set() })).toContain(
+      'LA',
+    );
+
+    const plannedAnyDay2027 = new Set<string>();
+    for (const today of days('2027-01-01', '2027-12-31')) {
+      for (const state of planDailyStates({ files, bodies, today, changed: new Set() })) {
+        plannedAnyDay2027.add(state);
+      }
+    }
+    expect(plannedAnyDay2027.size).toBe(51);
+  });
 });
 
 // --- The records workflows (PIPE-wf-records) ---

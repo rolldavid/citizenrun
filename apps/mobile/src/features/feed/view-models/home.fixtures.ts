@@ -764,9 +764,10 @@ function inWrenCounty(summary: OfficeSummary): OfficeSummary {
 
 const IN_WREN_COUNTY = reasonOf('district', 'feed:why.district', { place: 'Wren County' });
 
-// The count and range `officeReady` shows for the same office.
+// The count, the range and the deadline `officeReady` shows for the same office.
 const WREN_TREASURER: OfficeSummary = {
   ...inWrenCounty(TREASURER),
+  filingDeadline: { date: '2026-11-27', time: '17:00', timezone: 'America/New_York' },
   votesToWin: 2100,
   votesLow: 1050,
   votesHigh: 3150,

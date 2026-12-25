@@ -1,4 +1,4 @@
-import { posts, users, visiblePost } from '@citizenrun/db';
+import { LICENCE_WORDS, posts, users, visiblePost } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { LANDING_OFFICES_MAX, LANDING_STRIP_MAX, localDateTimeIn } from '@citizenrun/shared';
 import type { LandingHighlights, LandingStripItem, OfficeSummary } from '@citizenrun/shared';
@@ -13,7 +13,7 @@ import { isDatabaseBusy } from '../../lib/sql-state.ts';
 import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../civic/loaders.ts';
 import { loadPostViews } from '../posts/post-view.ts';
 import { degradedReadsOf } from '../usage/degraded-reads.ts';
-import { candidateStreamPage } from './candidate-stream.ts';
+import { mixedCandidatePage } from './candidate-stream.ts';
 import { NO_HOME } from './home-districts.ts';
 import { officeToKeep } from './kept-office.ts';
 import { postStreamPage } from './post-stream.ts';
@@ -70,10 +70,6 @@ const LANDING_NEVER_TYPES = [
   'us-president',
   'us-vice-president',
 ] as const;
-
-/** A stored requirement that names a licence, a bar admission or a certificate leaves the office out. */
-const LICENCE_WORDS =
-  '(licen[sc]|attorney|lawyer|admitted to (the )?(practice|bar)|state bar|certifi)';
 
 type Pick = { id: string; state: string; officeTypeId: string };
 
@@ -164,9 +160,8 @@ type StripIds = { posts: string[]; candidates: { id: string; officeId: string }[
 async function stripIds(deps: Deps, now: Date): Promise<StripIds> {
   const nation = { scope: 'nation' as const, state: null, issueIds: [] };
   const found = await postStreamPage(deps.db, null, NO_HOME, nation, null, LANDING_STRIP_MAX, now);
-  const candidates = await candidateStreamPage(
+  const candidates = await mixedCandidatePage(
     deps.db,
-    NO_HOME,
     { ...nation, excludeViewerDistricts: false, excludeStates: [] },
     null,
     LANDING_STRIP_MAX,
@@ -174,7 +169,9 @@ async function stripIds(deps: Deps, now: Date): Promise<StripIds> {
   );
   return {
     posts: found.map((row) => row.id),
-    candidates: candidates.map(({ id, officeId }) => ({ id, officeId })),
+    candidates: candidates.rows
+      .slice(0, LANDING_STRIP_MAX)
+      .map(({ id, officeId }) => ({ id, officeId })),
   };
 }
 

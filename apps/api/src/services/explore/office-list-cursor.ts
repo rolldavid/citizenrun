@@ -6,6 +6,7 @@ import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 /**
  * The cursor of the office list (L-office-list step 5, L-cursor): the sort, the last row's key (a
  * number, a `YYYY-MM-DD` date or null), its id, and its placeholder flag (false on the ranked path).
+ * `w`, only on a list that began with the opening order: the last row's place there, or `past` after it.
  */
 export const OfficeListCursorSchema = z.object({
   v: z.literal(1),
@@ -13,6 +14,7 @@ export const OfficeListCursorSchema = z.object({
   k: z.union([z.number(), z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.null()]),
   id: z.uuid(),
   p: z.boolean(),
+  w: z.union([z.int().positive(), z.literal('past')]).optional(),
 });
 
 export type OfficeListCursor = z.infer<typeof OfficeListCursorSchema>;
@@ -67,7 +69,8 @@ export function checkOfficeListCursor(
   cursor: OfficeListCursor,
   sort: OfficeSort,
 ): OfficeListCursor {
-  if (cursor.s !== sort || !keyFitsSort(cursor.k, sort)) {
+  const opened = cursor.w === undefined || sort === 'opportunity';
+  if (cursor.s !== sort || !keyFitsSort(cursor.k, sort) || !opened) {
     throw new ApiError('invalid_cursor');
   }
   return cursor;
@@ -76,7 +79,14 @@ export function checkOfficeListCursor(
 /** The cursor after the given row of a page of `sort`. */
 export function officeListCursorOf(
   sort: OfficeSort,
-  row: { k: number | string | null; id: string; p: boolean },
+  row: Pick<OfficeListCursor, 'k' | 'id' | 'p' | 'w'>,
 ): string {
-  return encodeCursor(OfficeListCursorSchema, { v: 1, s: sort, k: row.k, id: row.id, p: row.p });
+  return encodeCursor(OfficeListCursorSchema, {
+    v: 1,
+    s: sort,
+    k: row.k,
+    id: row.id,
+    p: row.p,
+    ...(row.w === undefined ? {} : { w: row.w }),
+  });
 }

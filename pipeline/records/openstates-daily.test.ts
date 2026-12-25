@@ -36,6 +36,7 @@ import {
   DAILY_FIRST_SINCE_DAYS,
   apiTableRows,
   apiTables,
+  orderDailySessions,
   pgTextArray,
   readApiCursor,
   readDailyBills,
@@ -592,6 +593,33 @@ describe('readDailyBills', () => {
     expect(fetcher.requests).toHaveLength(1);
     expect(new URL(fetcher.requests[0]?.req.url ?? '').searchParams.get('session')).toBe('2026');
     expect(read.nextCursor).toBe(read.since);
+  });
+
+  it('orders the newest open session first and skips sessions ended more than 60 days ago within the 2-request budget', async () => {
+    const sessions = [
+      { id: '2023', start: '2023-01-10', end: '2023-05-15' },
+      { id: '2025', start: '2025-01-14', end: '2025-05-20' },
+      { id: '2026S1', start: '2026-10-01', end: '2026-11-20' }, // ended 19 days before 2026-12-09
+      { id: '2026', start: '2026-01-12', end: null },
+      { id: '2027', start: '2027-01-11', end: null }, // listed last in file, must be polled first
+    ];
+
+    expect(orderDailySessions(sessions, '2026-12-09')).toEqual(['2027', '2026', '2026S1']);
+
+    const { ctx, fetcher } = context(() => page([], 1, 1));
+    const read = await readDailyBills(ctx, {
+      state: 'ZZ',
+      jurisdiction: JURISDICTION,
+      sessions,
+      budget: 2,
+    });
+    if (read.skipped !== null) throw new Error('read skipped');
+    const requestedSessions = fetcher.requests.map((r) =>
+      new URL(r.req.url).searchParams.get('session'),
+    );
+    expect(requestedSessions).toEqual(['2027', '2026']);
+    expect(read.requests).toBe(2);
+    expect(read.stop).toBe('budget');
   });
 });
 

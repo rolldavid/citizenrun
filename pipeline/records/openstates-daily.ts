@@ -273,15 +273,64 @@ export async function writeApiCursor(
 
 // --- One state's daily read ---
 
+/** Skip sessions whose end date is more than this many days before today. */
+export const DAILY_SESSION_ENDED_MAX_DAYS = 60;
+
+export type DailySessionRef = {
+  readonly id: string;
+  readonly start: string;
+  readonly end: string | null;
+};
+
 export type DailyStateInput = {
   readonly state: string;
   /** `ocd-jurisdiction/country:us/state:<st>/government`. */
   readonly jurisdiction: string;
-  /** The session identifiers of the state's daily records file. */
-  readonly sessions: readonly string[];
+  /** The sessions (or bare session identifiers) of the state's daily records file. */
+  readonly sessions: readonly (string | DailySessionRef)[];
   /** Requests for the whole state; OPENSTATES_DAILY_BUDGET when absent. */
   readonly budget?: number;
 };
+
+function isoDateOffset(today: string, deltaDays: number): string {
+  const ms = Date.parse(`${today}T00:00:00.000Z`);
+  if (!Number.isFinite(ms)) return today;
+  return new Date(ms + deltaDays * DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * Orders sessions so the newest open session is queried first and skips sessions that ended more
+ * than DAILY_SESSION_ENDED_MAX_DAYS days ago. Bare session id strings preserve caller order.
+ */
+export function orderDailySessions(
+  sessions: readonly (string | DailySessionRef)[],
+  today: string,
+): string[] {
+  if (sessions.every((entry): entry is string => typeof entry === 'string')) {
+    return [...sessions];
+  }
+  const cutoff = isoDateOffset(today, -DAILY_SESSION_ENDED_MAX_DAYS);
+  const indexed = sessions
+    .map((entry, index) => ({
+      entry:
+        typeof entry === 'string' ? { id: entry, start: '', end: null as string | null } : entry,
+      index,
+    }))
+    .filter(({ entry }) => entry.end === null || entry.end >= cutoff);
+  indexed.sort((a, b) => {
+    const aOpen = a.entry.end === null || a.entry.end >= today;
+    const bOpen = b.entry.end === null || b.entry.end >= today;
+    if (aOpen !== bOpen) return aOpen ? -1 : 1;
+    if (!aOpen && !bOpen && a.entry.end !== b.entry.end) {
+      return (b.entry.end ?? '').localeCompare(a.entry.end ?? '');
+    }
+    if (a.entry.start !== b.entry.start) {
+      return b.entry.start.localeCompare(a.entry.start);
+    }
+    return b.index - a.index;
+  });
+  return indexed.map(({ entry }) => entry.id);
+}
 
 export type DailyRead =
   | { readonly skipped: 'no_key' }
@@ -331,7 +380,9 @@ export async function readDailyBills(ctx: RunContext, input: DailyStateInput): P
   let stop: UpdatedBillsStop | null = null;
   let nextMs = Number.POSITIVE_INFINITY;
 
-  for (const session of input.sessions) {
+  const orderedSessions = orderDailySessions(input.sessions, ctx.today);
+
+  for (const session of orderedSessions) {
     if (stop !== null) {
       nextMs = Math.min(nextMs, sinceMs);
       continue;
@@ -359,7 +410,7 @@ export async function readDailyBills(ctx: RunContext, input: DailyStateInput): P
     nextMs = Math.min(nextMs, Number.isFinite(last) ? last : sinceMs);
   }
   if (!Number.isFinite(nextMs)) {
-    nextMs = input.sessions.length === 0 ? sinceMs : finishedMs;
+    nextMs = orderedSessions.length === 0 ? sinceMs : finishedMs;
   }
   const tables = apiTables(bills);
   for (const [name, value] of Object.entries(tables.counts)) bump(counts, name, value);
