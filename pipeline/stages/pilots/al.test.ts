@@ -132,6 +132,7 @@ const MUNICIPAL_2025: ElectionRow[] = [
   ['2025-08-26', 'general', null, [['nonpartisan', '2025-06-10', '2025-06-24']]],
   ['2025-09-23', 'general_runoff', null, []],
   ['2029-08-28', 'general', null, [['nonpartisan', '2029-06-12', '2029-06-26']]],
+  ['2029-09-25', 'general_runoff', null, []],
 ];
 
 describe('Alabama, the merged template', () => {
@@ -476,6 +477,10 @@ describe('Alabama, the merged template', () => {
       [],
     );
     expect(elections(capture('counties'), MOBILE, 'Mobile County Circuit Clerk')).toEqual([
+      ['2030-05-21', 'primary', 'democratic', [['party_primary', null, '2030-01-25']]],
+      ['2030-05-21', 'primary', 'republican', [['party_primary', null, '2030-01-25']]],
+      ['2030-06-18', 'primary_runoff', 'democratic', []],
+      ['2030-06-18', 'primary_runoff', 'republican', []],
       ['2030-11-05', 'general', null, [['independent', null, '2030-05-21']]],
     ]);
   });

@@ -25,6 +25,7 @@ import { idSos } from './id-sos/adapter.ts';
 import { ksSos } from './ks-sos/adapter.ts';
 import { kySos } from './ky-sos/adapter.ts';
 import { kySosStatewide } from './ky-sos-statewide/adapter.ts';
+import { laParish } from './la-parish/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
 import { mdSbeLocal } from './md-sbe-local/adapter.ts';
 import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
@@ -36,6 +37,7 @@ import { neSos } from './ne-sos/adapter.ts';
 import { nhSos } from './nh-sos/adapter.ts';
 import { njSos } from './nj-sos/adapter.ts';
 import { nmSos } from './nm-sos/adapter.ts';
+import { okFilings } from './ok-filings/adapter.ts';
 import { okSbe } from './ok-sbe/adapter.ts';
 import { makeTableAdapter } from './table/adapter.ts';
 import { loadTableAdapterConfigs } from './table/config.ts';
@@ -84,6 +86,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   ksSos,
   kySos,
   kySosStatewide,
+  laParish,
   laSos,
   mdSbeLocal,
   mdSbeStatewide,
@@ -124,9 +127,20 @@ export const FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set([
   'wa-finance',
 ]);
 
+/**
+ * Opt-in, non-scheduled filing adapters that require an explicit caller or saved session
+ * (for example when the upstream host refuses plain HTTP requests).
+ */
+export const OPT_IN_FILING_ADAPTERS: readonly FilingAdapter[] = [okFilings];
+
 /** The registered adapter with this id, or null. */
 export function adapterById(id: string): FilingAdapter | null {
   return FILING_ADAPTERS.find((adapter) => adapter.id === id) ?? null;
+}
+
+/** An opt-in, non-scheduled filing adapter with this id, or null. */
+export function optInAdapterById(id: string): FilingAdapter | null {
+  return OPT_IN_FILING_ADAPTERS.find((adapter) => adapter.id === id) ?? null;
 }
 
 /** Every adapter of a run: the coded ones and one per table configuration. */

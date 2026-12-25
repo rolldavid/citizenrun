@@ -240,12 +240,15 @@ describe('AK statewide family', () => {
     // The Governor and the Lieutenant Governor: every fourth year from 2022, so 2026 only in the
     // window.
     for (const [, title] of EXECUTIVES) {
-      expect(dates(stateOffice(title)), title).toEqual([...Y2026, '2030-11-05 general']);
+      expect(dates(stateOffice(title)), title).toEqual([
+        ...Y2026,
+        ...cycle('2030-08-20', '2030-11-05'),
+      ]);
     }
     // Senate District A (group B) in 2026; Senate District T (group A, elected in 2024) in 2028.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:0200A').slug)).toEqual([
       ...Y2026,
-      '2030-11-05 general',
+      ...cycle('2030-08-20', '2030-11-05'),
     ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:0200T').slug)).toEqual(Y2028);
     // The House and the U.S. House: every even year.
@@ -261,7 +264,7 @@ describe('AK statewide family', () => {
     // seat of the class elected in 2028 has its 2028 cycle.
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2026).slug),
-    ).toEqual([...Y2026, '2032-11-02 general']);
+    ).toEqual([...Y2026, ...cycle('2032-08-17', '2032-11-02')]);
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2028).slug),
     ).toEqual(Y2028);

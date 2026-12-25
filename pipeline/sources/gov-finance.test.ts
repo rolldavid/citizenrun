@@ -13,7 +13,10 @@ import {
   SUMMARY_2022,
   SummaryLayoutError,
   UNIT_FILES,
+  isImputedFlag,
+  isUnitImputed,
   localDirectThousands,
+  mergeUnitFunctionSpending,
   readGovFinance,
   readItemLines,
   readSchoolTotals2022,
@@ -22,6 +25,7 @@ import {
   readSummaryLocalDirect,
   readUnitList,
   schoolKey,
+  sumFunctionSpending,
   sumUnitFile,
   sumUnitFileZip,
   totalThousands,
@@ -65,8 +69,8 @@ async function fixtureBytes(): Promise<Uint8Array> {
 const body = (text: string) => Readable.from([Buffer.from(text)]);
 
 /** A one-line data record: ID, item code, the amount right-aligned in 12, the year and a flag. */
-const record = (id: string, item: string, amount: number, year = 2022) =>
-  `${id}${item}${String(amount).padStart(12)}${String(year)}R`;
+const record = (id: string, item: string, amount: number, year = 2022, flag = 'R') =>
+  `${id}${item}${String(amount).padStart(12)}${String(year)}${flag}`;
 
 type Cell = string | number | null;
 
@@ -160,6 +164,64 @@ describe('gov-finance: the unit file', () => {
       intergovernmentalThousands: 2369,
     });
     expect(localDirectThousands(units)).toBe(91_020 + 145_388 + 2);
+    // Character 32 distinguishes reported ('R') from Census-imputed ('I') units while keeping all
+    // units in the state local direct total.
+    expect(kent).toBeDefined();
+    expect(caesar).toBeDefined();
+    if (kent !== undefined && caesar !== undefined) {
+      expect(kent.imputedThousands).toBe(91_020);
+      expect(kent.imputedItems).toBe(17);
+      expect(isUnitImputed(kent)).toBe(true);
+      expect(caesar.imputedThousands).toBe(0);
+      expect(caesar.imputedItems).toBe(0);
+      expect(isUnitImputed(caesar)).toBe(false);
+    }
+  });
+
+  it('reads character 32 reported vs imputed flags and handles two-character flags', async () => {
+    const lines = [
+      record('101001111111', 'E89', 500, 2024, 'R'),
+      record('101001111111', 'F89', 100, 2024, 'RR'),
+      record('101001222222', 'E89', 700, 2024, 'I'),
+      record('101001222222', 'F89', 300, 2024, 'IM'),
+      record('101001333333', 'E89', 600, 2024, 'I'),
+      record('101001333333', 'F89', 400, 2024, 'R'),
+      record('101001444444', 'E89', 400, 2024, 'I'),
+      record('101001444444', 'F89', 600, 2024, 'R'),
+      record('101001555555', 'E89', 250, 2024, 'A'),
+    ];
+    const parsed = [];
+    for await (const line of readItemLines(body(lines.join('\r\n')))) parsed.push(line);
+    expect(parsed.map((line) => line.flag)).toEqual([
+      'R',
+      'RR',
+      'I',
+      'IM',
+      'I',
+      'R',
+      'I',
+      'R',
+      'A',
+    ]);
+    expect(isImputedFlag('R')).toBe(false);
+    expect(isImputedFlag('A')).toBe(false);
+    expect(isImputedFlag('I')).toBe(true);
+    expect(isImputedFlag('IM')).toBe(true);
+
+    const sums = await sumUnitFile(readItemLines(body(lines.join('\n'))), null);
+    const de = sums.units.get('10');
+    const reported = de?.get('111111');
+    const allImputed = de?.get('222222');
+    const mostlyImputed = de?.get('333333');
+    const mostlyReported = de?.get('444444');
+    const analyst = de?.get('555555');
+    expect(reported !== undefined && isUnitImputed(reported)).toBe(false);
+    expect(allImputed !== undefined && isUnitImputed(allImputed)).toBe(true);
+    expect(mostlyImputed !== undefined && isUnitImputed(mostlyImputed)).toBe(true);
+    expect(mostlyReported !== undefined && isUnitImputed(mostlyReported)).toBe(false);
+    expect(analyst !== undefined && isUnitImputed(analyst)).toBe(false);
+    // State local direct sum still includes all units for the aggregate check.
+    expect(localDirectThousands(de)).toBe(600 + 1000 + 1000 + 1000 + 250);
   });
 
   it('amounts are signed thousands of dollars, and a blank line is passed over', async () => {
@@ -217,6 +279,145 @@ describe('gov-finance: the unit file', () => {
       ['gov-finance-2024', 2024],
       ['gov-finance-2023', 2023],
       ['gov-finance', 2022],
+    ]);
+  });
+
+  it('keeps the 2-digit function code and sums E, F and G spending per unit with imputed flags', async () => {
+    const temp = await toTempFile(Readable.from([Buffer.from(await fixtureBytes())]), '.zip');
+    let sums;
+    try {
+      sums = await sumUnitFileZip(temp.path);
+    } finally {
+      await temp.remove();
+    }
+    const kent = sums.units.get('10')?.get('124143');
+    // Kent County (all 2022 fixture lines carry flag I): E80 14671 + F80 18186 = 32857 sewerage; E62 12401 police.
+    expect(kent?.functions?.get('80')).toEqual({
+      functionCode: '80',
+      amountThousands: 32_857,
+      amountCents: 3_285_700_000,
+      imputed: true,
+    });
+    expect(kent?.functions?.get('62')).toEqual({
+      functionCode: '62',
+      amountThousands: 12_401,
+      amountCents: 1_240_100_000,
+      imputed: true,
+    });
+    // General NEC (E89/F89) and interest (I89) are not tracked office functions.
+    expect(kent?.functions?.has('89')).toBe(false);
+
+    // Direct E + F + G summation via sumFunctionSpending, including imputed propagation.
+    const rawLines = [
+      record('101001124143', 'E62', 100, 2022, 'R'),
+      record('101001124143', 'F62', 25, 2022, 'R'),
+      record('101001124143', 'G62', 15, 2022, 'R'),
+      record('101001124143', 'E24', 50, 2022, 'R'),
+      record('101001124143', 'F24', 10, 2022, 'I'),
+      record('101001124143', 'M62', 999, 2022, 'R'),
+      record('101001124143', 'E44', -5, 2022, 'R'),
+    ];
+    const parsed = [];
+    for await (const line of readItemLines(body(rawLines.join('\n')))) parsed.push(line);
+    expect(parsed[0]).toMatchObject({ functionCode: '62', flag: 'R', imputed: false });
+    expect(parsed[4]).toMatchObject({ functionCode: '24', flag: 'I', imputed: true });
+
+    const fnSums = await sumFunctionSpending(readItemLines(body(rawLines.join('\n'))), null);
+    const countyFns = fnSums.get('10124143');
+    expect(countyFns?.get('62')).toEqual({
+      functionCode: '62',
+      amountThousands: 140,
+      amountCents: 14_000_000,
+      imputed: false,
+    });
+    expect(countyFns?.get('24')).toEqual({
+      functionCode: '24',
+      amountThousands: 60,
+      amountCents: 6_000_000,
+      imputed: true,
+    });
+    expect(countyFns?.has('44')).toBe(false);
+  });
+
+  it('merges FY2022 and FY2024 function spending so newest reported year wins while keeping trend history', async () => {
+    const spec2024 = UNIT_FILES.find((f) => f.year === 2024);
+    const spec2022 = UNIT_FILES.find((f) => f.year === 2022);
+    if (spec2024 === undefined || spec2022 === undefined) throw new Error('missing specs');
+
+    const fy2022 = await sumUnitFile(
+      readItemLines(
+        body(
+          [
+            // County reported in both 2022 and 2024
+            record('101001124143', 'E62', 12_000, 2022, 'R'),
+            record('101001124143', 'F62', 400, 2022, 'R'),
+            // County fire: reported in 2022, imputed in 2024 -> 2022 must win
+            record('101001124143', 'E24', 3_000, 2022, 'R'),
+            // Small town: present only in 2022 census (absent in 2024 survey) -> preserved
+            record('102001101812', 'E44', 250, 2022, 'R'),
+            // State government (type 0): skipped by localOnly default
+            record('100000227523', 'E62', 99_000, 2022, 'R'),
+          ].join('\n'),
+        ),
+      ),
+      null,
+    );
+    const fy2024 = await sumUnitFile(
+      readItemLines(
+        body(
+          [
+            record('101001124143', 'E62', 14_500, 2024, 'R'),
+            record('101001124143', 'E24', 3_200, 2024, 'I'),
+          ].join('\n'),
+        ),
+      ),
+      null,
+    );
+
+    const merged = mergeUnitFunctionSpending([
+      { spec: spec2022, sums: fy2022, checkedAt: '2026-11-01T00:00:00.000Z' },
+      { spec: spec2024, sums: fy2024, checkedAt: '2026-12-01T00:00:00.000Z' },
+    ]);
+
+    // State government excluded by default
+    expect(merged.has('10227523')).toBe(false);
+
+    // County police: FY2024 wins, both FY2024 and FY2022 kept in history
+    const police = merged.get('10124143')?.get('62');
+    expect(police?.current).toMatchObject({
+      year: 2024,
+      amountThousands: 14_500,
+      amountCents: 1_450_000_000,
+      imputed: false,
+      dataset: 'gov-finance-2024',
+    });
+    expect(police?.history.map((h) => [h.year, h.amountThousands])).toEqual([
+      [2024, 14_500],
+      [2022, 12_400],
+    ]);
+
+    // County fire: imputed 2024 skipped, reported 2022 wins
+    const fire = merged.get('10124143')?.get('24');
+    expect(fire?.current).toMatchObject({ year: 2022, amountThousands: 3_000, imputed: false });
+    expect(fire?.history.map((h) => h.year)).toEqual([2022]);
+
+    // Small town absent from FY2024 survey keeps FY2022 census figure
+    const townRoads = merged.get('10101812')?.get('44');
+    expect(townRoads?.current).toMatchObject({ year: 2022, amountThousands: 250, imputed: false });
+
+    // With includeImputed: true, history includes 2024 imputed while current still prefers reported 2022
+    const withImputed = mergeUnitFunctionSpending(
+      [
+        { spec: spec2022, sums: fy2022, checkedAt: '2026-11-01T00:00:00.000Z' },
+        { spec: spec2024, sums: fy2024, checkedAt: '2026-12-01T00:00:00.000Z' },
+      ],
+      { includeImputed: true },
+    );
+    const fireAll = withImputed.get('10124143')?.get('24');
+    expect(fireAll?.current.year).toBe(2022);
+    expect(fireAll?.history.map((h) => [h.year, h.imputed])).toEqual([
+      [2024, true],
+      [2022, false],
     ]);
   });
 });

@@ -184,6 +184,125 @@ describe('buildElections beyond the window', () => {
     // Unscheduled office stays undated.
     expect(out.contestsBySlug.get(unscheduled.slug)).toEqual([]);
   });
+
+  it('emits primary and general contests beyond the window so partisan and nonpartisan primary filing tracks are generated', () => {
+    const today = '2026-12-24';
+    const now = new Date('2026-12-24T12:00:00.000Z');
+    const partisanCounty = {
+      ...COUNTY,
+      slug: 'zz-four-year-sheriff',
+      template_key: 'sheriff',
+      office_type_id: 'sheriff',
+      stagger: [{ group: 'A', seats: 1, every: 4, first: 2026 }],
+      term_years: 4,
+    };
+    const zzOut = buildElections({
+      refs: [{ ref: partisanCounty, statewide: false }],
+      rules: ZZ_RULES,
+      state: 'ZZ',
+      today,
+      now,
+      newestRetrievedOn: null,
+    });
+    const zz2030 = zzOut.elections.filter((e) => e.election_date.startsWith('2030-'));
+    expect(zz2030.map((e) => [e.election_date, e.kind, e.party])).toEqual([
+      ['2030-05-07', 'primary', 'democratic'],
+      ['2030-05-07', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ]);
+    const zzDeadlines = deadlinesState({
+      state: 'ZZ',
+      today,
+      now,
+      elections: zz2030,
+      refs: [partisanCounty],
+      placeholders: new Set(),
+      rules: ZZ_RULES,
+      newestRetrievedOn: null,
+    });
+    expect(zzDeadlines.tracks.map((t) => [t.election_key, t.track])).toEqual([
+      ['zz-four-year-sheriff|2030-05-07|primary|democratic', 'party_primary'],
+      ['zz-four-year-sheriff|2030-05-07|primary|republican', 'party_primary'],
+      ['zz-four-year-sheriff|2030-11-05|general|', 'independent'],
+    ]);
+
+    // Minnesota and North Dakota county officers file for their primary election; both keep their
+    // primary-anchored tracks when their next cycle lies beyond 1,095 days.
+    const mn = rulesFor('MN');
+    const nd = rulesFor('ND');
+    if (mn === null || nd === null) {
+      throw new Error('MN and ND rules modules must be registered');
+    }
+    const mnOfficer = {
+      ...COUNTY,
+      slug: 'mn-county-recorder',
+      template_key: 'county-recorder',
+      office_type_id: 'county-row-other',
+      partisan: false,
+      schedule: 'mn_county_officers',
+      track_set: 'mn_county_nonpartisan',
+      stagger: [],
+      term_years: 4,
+    };
+    const mnElections = buildElections({
+      refs: [{ ref: mnOfficer, statewide: false }],
+      rules: mn,
+      state: 'MN',
+      today,
+      now,
+      newestRetrievedOn: null,
+    }).elections.filter((e) => e.election_date.startsWith('2030-'));
+    expect(mnElections.map((e) => [e.election_date, e.kind])).toEqual([
+      ['2030-08-13', 'primary'],
+      ['2030-11-05', 'general'],
+    ]);
+    const mnDeadlines = deadlinesState({
+      state: 'MN',
+      today,
+      now,
+      elections: mnElections,
+      refs: [mnOfficer],
+      placeholders: new Set(),
+      rules: mn,
+      newestRetrievedOn: null,
+    });
+    expect(mnDeadlines.tracks.map((t) => t.track)).toContain('nonpartisan');
+
+    const ndOfficer = {
+      ...COUNTY,
+      slug: 'nd-county-sheriff',
+      template_key: 'sheriff',
+      office_type_id: 'sheriff',
+      partisan: false,
+      schedule: 'nd_county_nonpartisan',
+      track_set: 'nd_county_nonpartisan',
+      stagger: [{ group: 'A', seats: 1, every: 4, first: 2026 }],
+      term_years: 4,
+    };
+    const ndElections = buildElections({
+      refs: [{ ref: ndOfficer, statewide: false }],
+      rules: nd,
+      state: 'ND',
+      today,
+      now,
+      newestRetrievedOn: null,
+    }).elections.filter((e) => e.election_date.startsWith('2030-'));
+    expect(ndElections.map((e) => [e.election_date, e.kind])).toEqual([
+      ['2030-06-11', 'primary'],
+      ['2030-11-05', 'general'],
+    ]);
+    const ndDeadlines = deadlinesState({
+      state: 'ND',
+      today,
+      now,
+      elections: ndElections,
+      refs: [ndOfficer],
+      placeholders: new Set(),
+      rules: nd,
+      newestRetrievedOn: null,
+    });
+    expect(ndDeadlines.tracks.map((t) => t.track)).toEqual(['nonpartisan']);
+  });
 });
 
 describe('buildElections for a retention office', () => {

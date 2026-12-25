@@ -257,6 +257,7 @@ describe('CA school and education boards', () => {
       '2026-06-02 primary',
       '2026-11-03 general',
       '2030-06-04 primary',
+      '2030-11-05 general',
     ]);
     expect(spi.partisan).toBe(false);
     expect(spi.term_years).toBe(4);
@@ -301,6 +302,7 @@ describe('CA school and education boards', () => {
       '2026-06-02 primary',
       '2026-11-03 general',
       '2030-06-04 primary',
+      '2030-11-05 general',
     ]);
   });
 

@@ -269,6 +269,8 @@ describe('Maryland, the merged template', () => {
     ]);
     expect(datesOf(statewide, STATE, 'Governor of Maryland')).toEqual([
       ...GUBERNATORIAL_2026,
+      ['2030-06-25', 'primary', 'democratic'],
+      ['2030-06-25', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
 
@@ -525,6 +527,8 @@ describe('Maryland, the merged template', () => {
           ['write_in', '2026-10-15'],
         ],
       ],
+      ['2030-06-25', 'primary', [['party_primary', '2030-02-26']]],
+      ['2030-06-25', 'primary', [['party_primary', '2030-02-26']]],
       [
         '2030-11-05',
         'general',
@@ -555,6 +559,8 @@ describe('Maryland, the merged template', () => {
     ]);
     expect(datesOf(municipal, BALTIMORE_CITY, 'Sheriff of Baltimore City')).toEqual([
       ...GUBERNATORIAL_2026,
+      ['2030-06-25', 'primary', 'democratic'],
+      ['2030-06-25', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     // A charter municipality's own election days are left to its charter (D-330): none.

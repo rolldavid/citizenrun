@@ -204,15 +204,57 @@ function mnSwcd(
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
+const MN_SCHOOL_NUM_RE =
+  /\b(?<kind>isd|independent school district|ssd|special school district)\s*(?:no\.?\s*|#\s*)?0*(?<num>\d{1,4})\b/u;
+const MN_UNIT_NUM_RE =
+  /\b(?:(?<kind>isd|independent school district|ssd|special school district)|(?:public )?school district)\s*(?:no\.?\s*|#\s*)?0*(?<num>\d{1,4})\b|\bno\.?\s*0*(?<num2>\d{1,4})\b/u;
+
+function mnSchoolIdOf(
+  raw: string,
+): { readonly kind: 'isd' | 'ssd' | null; readonly num: number } | null {
+  const norm = normaliseOfficeText(raw);
+  const m = MN_SCHOOL_NUM_RE.exec(norm) ?? MN_UNIT_NUM_RE.exec(norm);
+  if (m === null) return null;
+  const numStr = m.groups?.['num'] ?? m.groups?.['num2'];
+  if (!numStr) return null;
+  const num = Number(numStr);
+  if (!Number.isSafeInteger(num) || num <= 0) return null;
+  const rawKind = m.groups?.['kind'] ?? '';
+  const kind: 'isd' | 'ssd' | null = rawKind.startsWith('s')
+    ? 'ssd'
+    : rawKind.startsWith('i')
+      ? 'isd'
+      : null;
+  return { kind, num };
+}
+
 function mnSchool(
   named: string,
   row: AllowedFilingRow,
   parse: ParseContext,
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  // Match by ISD/SSD number first: official sdrace.txt titles identify districts by "(ISD #N)" or "(SSD #N)".
+  const wantedId = mnSchoolIdOf(raw) ?? mnSchoolIdOf(row.jurisdiction_text ?? '');
+  if (wantedId !== null) {
+    const byNum = parse.jurisdictions.filter((unit) => {
+      if (unit.kind !== 'school_district') return false;
+      const unitId = mnSchoolIdOf(unit.name);
+      if (unitId === null || unitId.num !== wantedId.num) return false;
+      if (wantedId.kind !== null && unitId.kind !== null && wantedId.kind !== unitId.kind) {
+        return false;
+      }
+      return true;
+    });
+    if (byNum.length === 1) return byNum[0] ?? null;
+  }
+
   const norm = normaliseOfficeText(raw)
-    .replace(/\b(?:independent school district|isd|public school district|school district)\b/gu, '')
-    .replace(/\bno\.?\s*\d{1,4}\b/gu, '')
+    .replace(
+      /\b(?:independent school district|special school district|isd|ssd|public school district|school district)\b/gu,
+      '',
+    )
+    .replace(/(?:no\.?\s*|#\s*)\d{1,4}\b/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
   if (norm === '') return null;
@@ -221,10 +263,10 @@ function mnSchool(
     const uNorm = normaliseOfficeText(unit.name);
     const uBase = uNorm
       .replace(
-        /\b(?:independent school district|isd|public school district|school district)\b/gu,
+        /\b(?:independent school district|special school district|isd|ssd|public school district|school district)\b/gu,
         '',
       )
-      .replace(/\bno\.?\s*\d{1,4}\b/gu, '')
+      .replace(/(?:no\.?\s*|#\s*)\d{1,4}\b/gu, '')
       .replace(/\s+/gu, ' ')
       .trim();
     return uNorm === normaliseOfficeText(raw) || uBase === norm;
@@ -600,7 +642,7 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:(?<school1>[a-z0-9 .'-]+?) )?school board(?: member)?(?: (?<atlarge>at[- ]large)| district (?<n>[1-6]))?(?: \((?<school2>[^)]+)\))?`,
+      String.raw`(?:(?<school1>[a-z0-9 .'-]+?) )?school board(?: member)?(?: (?<atlarge>at[- ]large)| (?:sub)?district (?<n>\d{1,2}))?(?: \((?<school2>[^)]+)\))?`,
     ),
     resolve: (m, row, parse) => {
       const school = mnSchool(m.groups?.['school1'] || m.groups?.['school2'] || '', row, parse);

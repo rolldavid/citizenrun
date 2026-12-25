@@ -311,6 +311,7 @@ describe('Kentucky courts family', () => {
     expect(electionView(officeSlug(SUPREME('Third')))).toEqual([
       ['2026-05-19', 'primary', null],
       ['2026-11-03', 'general', null],
+      ['2034-05-16', 'primary', null],
       ['2034-11-07', 'general', null],
     ]);
     expect(electionView(officeSlug(SUPREME('Seventh')))).toEqual([
@@ -326,6 +327,7 @@ describe('Kentucky courts family', () => {
       expect(electionView(officeSlug(title)), title).toEqual([
         ['2026-05-19', 'primary', null],
         ['2026-11-03', 'general', null],
+        ['2030-05-21', 'primary', null],
         ['2030-11-05', 'general', null],
       ]);
     }
@@ -336,7 +338,10 @@ describe('Kentucky courts family', () => {
       'Circuit Judge, Second Judicial Circuit',
       'Circuit Judge, Twenty-seventh Judicial Circuit',
     ]) {
-      expect(electionView(officeSlug(title)), title).toEqual([['2030-11-05', 'general', null]]);
+      expect(electionView(officeSlug(title)), title).toEqual([
+        ['2030-05-21', 'primary', null],
+        ['2030-11-05', 'general', null],
+      ]);
     }
   });
 

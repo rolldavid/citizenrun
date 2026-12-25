@@ -320,8 +320,8 @@ describe('table data decoding', () => {
       });
     });
 
-    it('person decodes id only', async () => {
-      // A synthetic person excerpt: the contact column is split and dropped, never decoded.
+    it('person decodes id and optional name columns without contact fields', async () => {
+      // A synthetic person excerpt: contact and biography columns are split and dropped, never decoded.
       const columns = ['created_at', 'id', 'name', 'email', 'biography'];
       const rows = await all(
         buildDataBlock(
@@ -332,8 +332,8 @@ describe('table data decoding', () => {
         columns,
         'opencivicdata_person',
       );
-      expect(rows).toEqual([{ id: 'ocd-person/1' }]);
-      expect(Object.keys(rows[0] ?? {})).toEqual(['id']);
+      expect(rows).toEqual([{ id: 'ocd-person/1', name: 'Fixture Person' }]);
+      expect(Object.keys(rows[0] ?? {})).toEqual(['id', 'name']);
     });
 
     it('missing column fails', async () => {

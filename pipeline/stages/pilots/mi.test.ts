@@ -451,10 +451,12 @@ describe('Michigan, the merged template', () => {
     const statewide = capture('statewide');
     // The Governor: four-year terms from 2022 (art. V, § 21), so 2026 only in the window, which
     // runs from November 9, 2025 to December 13, 2029. The convention officers: the general only.
-    expect(datesOf(statewide, STATE, 'Governor of Michigan')).toEqual([
-      ...Y2026,
+    const y2030 = [
+      '2030-08-06 primary democratic',
+      '2030-08-06 primary republican',
       '2030-11-05 general null',
-    ]);
+    ];
+    expect(datesOf(statewide, STATE, 'Governor of Michigan')).toEqual([...Y2026, ...y2030]);
     expect(datesOf(statewide, STATE, 'Attorney General of Michigan')).toEqual([
       '2026-11-03 general null',
       '2030-11-05 general null',
@@ -462,19 +464,13 @@ describe('Michigan, the merged template', () => {
     const refSlug = (district: string) =>
       statewideUnits.knownRefs.find((r) => r.district_key === district)?.slug ?? '';
     // The Senate with the Governor; the House and Congress every even year.
-    expect(dates(statewide, refSlug('tiger:sldu:26038'))).toEqual([
-      ...Y2026,
-      '2030-11-05 general null',
-    ]);
+    expect(dates(statewide, refSlug('tiger:sldu:26038'))).toEqual([...Y2026, ...y2030]);
     expect(dates(statewide, refSlug('tiger:sldl:26001'))).toEqual([...Y2026, ...Y2028]);
 
     // Counties: Wayne County's executive in 2026 (Charter § 8.120(b): first elected 1982); the
     // county officers in 2000 and every fourth year after (MCL 168.200(1)), so 2028.
     const counties = capture('counties');
-    expect(datesOf(counties, WAYNE, 'Wayne County Executive')).toEqual([
-      ...Y2026,
-      '2030-11-05 general null',
-    ]);
+    expect(datesOf(counties, WAYNE, 'Wayne County Executive')).toEqual([...Y2026, ...y2030]);
     expect(datesOf(counties, KEWEENAW, 'Keweenaw County Sheriff')).toEqual(Y2028);
 
     // Municipal: township officers every fourth year from 1980 on each party's primary (MCL

@@ -413,6 +413,42 @@ export function officeContests(
 }
 
 /**
+ * All contests of the first upcoming election year after the 1,095-day window that holds an
+ * electing contest (general, retention, or outright-electing primary) for a scheduled office whose
+ * known cycle places its next vote past `window.to`. Returning the full year's contests preserves
+ * primary and runoff contests alongside the general election so primary-anchored filing tracks are
+ * not dropped.
+ */
+export function nextScheduledContests(
+  ref: OfficeRefRow,
+  state: string,
+  rules: StateRules,
+  today: string,
+): readonly WindowContest[] {
+  const resolution = resolveSchedule(ref, state, rules, today);
+  if (resolution.kind !== 'ready') {
+    return [];
+  }
+  const { resolved } = resolution;
+  for (let year = resolved.lastYear; year <= resolved.lastYear + PROBE_YEARS; year += 1) {
+    const yearContests = dedupeSortedContests(
+      windowContestsForYear(
+        ref,
+        resolved,
+        year,
+        (date) => date > resolved.window.to && date > today,
+      ),
+    );
+    if (
+      yearContests.some((c) => c.kind === 'general' || c.kind === 'retention' || c.electsOutright)
+    ) {
+      return yearContests;
+    }
+  }
+  return [];
+}
+
+/**
  * The first upcoming electing contest (general, retention, or outright-electing primary) after the
  * 1,095-day window for a scheduled office whose known cycle places its next vote past `window.to`.
  */
@@ -422,25 +458,11 @@ export function nextScheduledContest(
   rules: StateRules,
   today: string,
 ): WindowContest | null {
-  const resolution = resolveSchedule(ref, state, rules, today);
-  if (resolution.kind !== 'ready') {
-    return null;
-  }
-  const { resolved } = resolution;
-  for (let year = resolved.lastYear; year <= resolved.lastYear + PROBE_YEARS; year += 1) {
-    const candidates = dedupeSortedContests(
-      windowContestsForYear(
-        ref,
-        resolved,
-        year,
-        (date) => date > resolved.window.to && date > today,
-      ),
-    ).filter((c) => c.kind === 'general' || c.kind === 'retention' || c.electsOutright);
-    if (candidates.length > 0) {
-      return candidates[0] ?? null;
-    }
-  }
-  return null;
+  return (
+    nextScheduledContests(ref, state, rules, today).find(
+      (c) => c.kind === 'general' || c.kind === 'retention' || c.electsOutright,
+    ) ?? null
+  );
 }
 
 /** The office's contests in the window of `today` (officeContests without the reason). */

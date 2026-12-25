@@ -309,12 +309,20 @@ describe('Alabama counties fragment', () => {
       expect(electionDates(key, `${name} Coroner`)).toEqual(ELECTED_2026);
       expect(electionDates(key, `${name} Revenue Commissioner`)).toEqual(ELECTED_2026);
       expect(electionDates(key, `${name} Circuit Clerk`)).toEqual([
+        ['2030-05-21', 'primary', 'democratic'],
+        ['2030-05-21', 'primary', 'republican'],
+        ['2030-06-18', 'primary_runoff', 'democratic'],
+        ['2030-06-18', 'primary_runoff', 'republican'],
         ['2030-11-05', 'general', null],
       ]);
     }
     expect(electionDates(TUSCALOOSA, 'Tuscaloosa County Tax Assessor')).toEqual(ELECTED_2026);
     expect(electionDates(TUSCALOOSA, 'Tuscaloosa County Tax Collector')).toEqual(ELECTED_2026);
     expect(electionDates(TUSCALOOSA, 'Tuscaloosa County License Commissioner')).toEqual([
+      ['2030-05-21', 'primary', 'democratic'],
+      ['2030-05-21', 'primary', 'republican'],
+      ['2030-06-18', 'primary_runoff', 'democratic'],
+      ['2030-06-18', 'primary_runoff', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     // Mobile's license commissioner: a four-year term with no year read, so no election.

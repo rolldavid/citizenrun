@@ -252,6 +252,7 @@ describe('North Dakota counties fragment', () => {
       const title = `Cass County ${office}`;
       expect(electionDates(CASS_COUNTY, title), title).toEqual([
         ...ELECTED_2026,
+        ['2030-06-11', 'primary', null],
         ['2030-11-05', 'general', null],
       ]);
     }
@@ -283,7 +284,7 @@ describe('North Dakota counties fragment', () => {
       for (const office of officesOf(run, key)) {
         for (const election of electionsOf(run, office.slug)) {
           expect(
-            ['2026-06-09', '2026-11-03', '2028-06-13', '2028-11-07', '2030-11-05'],
+            ['2026-06-09', '2026-11-03', '2028-06-13', '2028-11-07', '2030-06-11', '2030-11-05'],
             office.title,
           ).toContain(election.election_date);
           expect(['primary', 'general']).toContain(election.kind);

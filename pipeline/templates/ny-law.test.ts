@@ -5,7 +5,7 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { fakeFetcher, fixtureContext, quietLog } from './__fixtures__/zz-fake-fetcher.ts';
 import type { GroundedMark } from './ground.ts';
 import { calendarSource } from './calendar-source.ts';
-import { crossCheckNyLaws } from './ny-law.ts';
+import { crossCheckNyLaws, nyOpenPdfUrl } from './ny-law.ts';
 
 const now = new Date('2026-12-20T10:00:00.000Z');
 const quote = 'The filing fee is $10.50 for a regular election.';
@@ -66,6 +66,31 @@ describe('NY Senate comparison', () => {
       old.replace('www.', 'mirror.'),
     ])
       expect(calendarSource('NY', address)).toBe(address);
+  });
+
+  it('resolves www.nysenate.gov law citations to open public PDF URLs without an API key', () => {
+    expect(nyOpenPdfUrl('https://www.nysenate.gov/legislation/laws/ELN/6-110')).toBe(
+      'https://legislation.nysenate.gov/pdf/laws/ELN6-110',
+    );
+    expect(nyOpenPdfUrl('https://www.nysenate.gov/legislation/laws/PBO/3')).toBe(
+      'https://legislation.nysenate.gov/pdf/laws/PBO3',
+    );
+    expect(nyOpenPdfUrl('https://www.nysenate.gov/legislation/laws/VIL/3-301')).toBe(
+      'https://legislation.nysenate.gov/pdf/laws/VIL3-301',
+    );
+    expect(nyOpenPdfUrl('https://www.nysenate.gov/legislation/laws/VIL/3-302')).toBe(
+      'https://legislation.nysenate.gov/pdf/laws/VIL3-302',
+    );
+    expect(nyOpenPdfUrl('https://www.nysenate.gov/legislation/laws/ELN/15-108')).toBe(
+      'https://legislation.nysenate.gov/pdf/laws/ELN15-108',
+    );
+    expect(nyOpenPdfUrl('https://www.nysenate.gov/legislation/laws/CNS/A9S1')).toBe(
+      'https://legislation.nysenate.gov/pdf/laws/CNSA9S1',
+    );
+    expect(
+      nyOpenPdfUrl('https://www.nysenate.gov/legislation/laws/ELN/6-110?year=2022'),
+    ).toBeNull();
+    expect(nyOpenPdfUrl('https://example.test/legislation/laws/ELN/6-110')).toBeNull();
   });
   it('reads a section once, holds conflicting marks and cannot promote a missing public source', async () => {
     const { ctx, fetcher, marks } = setup();

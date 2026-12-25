@@ -508,7 +508,7 @@ describe('Wisconsin, the merged template', () => {
     const statewide = capture('statewide');
     expect(elections(statewide, STATE, 'Governor of Wisconsin')).toEqual([
       ...STATE_2026,
-      ['2030-11-05', 'general', null, ['independent:2030-06-03']],
+      ...partisan('2030-08-13', '2030-11-05', '2030-06-03', STATE_PARTIES),
     ]);
     expect(
       elections(statewide, STATE, 'Employee Trust Funds Board, member elected by the annuitants'),
@@ -533,7 +533,7 @@ describe('Wisconsin, the merged template', () => {
     ]);
     expect(elections(counties, SHAWANO_COUNTY, 'Shawano County Sheriff')).toEqual([
       ...COUNTY_2026,
-      ['2030-11-05', 'general', null, ['independent:2030-06-03']],
+      ...partisan('2030-08-13', '2030-11-05', '2030-06-03', COUNTY_PARTIES),
     ]);
     expect(elections(counties, SHAWANO_COUNTY, 'Shawano County Clerk')).toEqual(COUNTY_2028);
     expect(elections(counties, MILWAUKEE_COUNTY, 'Milwaukee County District Attorney')).toEqual(

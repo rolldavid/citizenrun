@@ -8,12 +8,14 @@ export { NameIndex, OwnSiteFormatError, billKey, dumpNameLinks } from './common.
 export type {
   AliasEntry,
   DumpNameLink,
+  NameResolveHint,
   OwnSiteContext,
   OwnSiteReport,
   OwnSiteResult,
   OwnSiteRollCallSummary,
   OwnSiteRows,
   OwnSiteSession,
+  RosterMember,
 } from './common.ts';
 
 export type OwnSiteParser = {

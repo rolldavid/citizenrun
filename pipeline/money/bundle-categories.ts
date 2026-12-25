@@ -41,6 +41,8 @@ import {
   sumCommitteeCells,
 } from './categories/build.ts';
 import { federalCells } from './categories/federal.ts';
+import { EMPTY_GIFT_FIGURES, GiftFiguresSchema } from './categories/gift-figures.ts';
+import type { GiftFigures } from './categories/gift-figures.ts';
 import { CATEGORY_REPORT_FILES } from './categories/reports.ts';
 import type { MoneyRows } from './bundle-rows.ts';
 import type { GateResult } from './gates.ts';
@@ -76,6 +78,8 @@ export type CategoriesOutput = {
   readonly breakdowns: readonly LooseRow[];
   /** The federal scope's split; null when the output lists no split file. */
   readonly split: CategorySplit | null;
+  /** Optional per-person-cycle federal gift figures keyed by `<person_key>|federal|<cycle>`. */
+  readonly giftFigures?: ReadonlyMap<string, GiftFigures> | null;
   /** The run reports as written, by file name. */
   readonly reports: readonly { readonly name: string; readonly bytes: Uint8Array }[];
 };
@@ -169,6 +173,18 @@ export async function readCategoriesOutput(
       throw new CategoriesOutputInvalid(CATEGORY_OUTPUT.split);
     }
   }
+  let giftFigures: ReadonlyMap<string, GiftFigures> | null = null;
+  const giftBytes = await verifiedBytes(ctx, meta, 'gift_figures.json');
+  if (giftBytes !== null) {
+    try {
+      const parsed = z
+        .record(z.string(), GiftFiguresSchema)
+        .parse(JSON.parse(Buffer.from(giftBytes).toString('utf8')));
+      giftFigures = new Map(Object.entries(parsed));
+    } catch {
+      throw new CategoriesOutputInvalid('gift_figures.json');
+    }
+  }
   const reports: { name: string; bytes: Uint8Array }[] = [];
   for (const name of Object.values(CATEGORY_REPORT_FILES)) {
     const bytes = await verifiedBytes(ctx, meta, name);
@@ -176,7 +192,7 @@ export async function readCategoriesOutput(
       reports.push({ name, bytes });
     }
   }
-  return { meta, categories, breakdowns, split, reports };
+  return { meta, categories, breakdowns, split, giftFigures, reports };
 }
 
 /**
@@ -213,6 +229,38 @@ export function withCategorySplit(rows: MoneyRows, split: CategorySplit | null):
       const cycles = new Set(scope.cycles);
       const entries = split.filter((entry) => cycles.has(entry.cycle));
       return { ...scope, category_split: entries.length > 0 ? entries : null };
+    }),
+  };
+}
+
+/**
+ * Attaches validated per-person-cycle federal gift figures onto covered federal `money_person_cycles`
+ * rows (`small_donor_cents` always stays null for federal). Returns `rows` unchanged when absent.
+ */
+export function withGiftFigures(
+  rows: MoneyRows,
+  giftFigures: ReadonlyMap<string, GiftFigures> | null | undefined,
+): MoneyRows {
+  if (giftFigures === null || giftFigures === undefined || giftFigures.size === 0) {
+    return rows;
+  }
+  return {
+    ...rows,
+    money_person_cycles: rows.money_person_cycles.map((row) => {
+      if (row.scope !== 'federal' || row.coverage !== 'covered') {
+        return row;
+      }
+      const found = giftFigures.get(row.source_key);
+      if (found === undefined) {
+        return row;
+      }
+      const parsed = GiftFiguresSchema.safeParse(found);
+      const safe = parsed.success ? parsed.data : EMPTY_GIFT_FIGURES;
+      return {
+        ...row,
+        ...safe,
+        small_donor_cents: null,
+      };
     }),
   };
 }
