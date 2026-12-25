@@ -528,3 +528,22 @@ describe('ReportSheet', () => {
     expect(most).toBeLessThan(EXPANDED[1]);
   });
 });
+
+describe('a window that changes its width', () => {
+  it('keeps the open report, its room to scroll and the focus in the field', () => {
+    for (const [from, to] of [
+      [COMPACT, EXPANDED],
+      [EXPANDED, COMPACT],
+    ] as const) {
+      setViewport(from[0], from[1]);
+      const sheet = draw(ALL.withDetail);
+      const field = screen.getByTestId(`${ALL.withDetail.testID}-detail`);
+      field.focus();
+      for (const [width, height] of [to, from]) {
+        setViewport(width, height);
+        expect(screen.getByTestId(ALL.withDetail.testID), String(width)).toBe(sheet);
+        expect(document.activeElement, String(width)).toBe(field);
+      }
+    }
+  });
+});

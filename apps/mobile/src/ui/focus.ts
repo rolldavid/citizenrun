@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
 import { isFirstScreen } from './first-screen';
+import { useBreakpoint } from './shells/use-breakpoint';
 import type { Theme } from './theme';
 import { rule } from './tokens';
 
@@ -18,18 +19,43 @@ export function focusRingStyle(theme: Theme, radius: number): ViewStyle {
   };
 }
 
+/** The window's width a screen was last drawn at; null before it is drawn once. */
+type DrawnWidth = RefObject<number | null>;
+
+/** What a screen gives the headings under it, for `useFocusOnMount`. */
+export const DrawnWidthContext = createContext<DrawnWidth | null>(null);
+
+/** The width the screen was last drawn at: the one kept by what stands round it, or its own. */
+export function useDrawnWidth(): DrawnWidth {
+  const around = useContext(DrawnWidthContext);
+  const { width } = useBreakpoint();
+  const own = useRef<number | null>(null);
+  // After the effects of all that is under the screen: until then it reads the width before.
+  useEffect(() => {
+    own.current = width;
+  }, [width]);
+  return around ?? own;
+}
+
 /**
  * Moves focus to `ref`'s view once, after mount: a screen's level 1 heading after a route change, so a
  * screen reader announces the screen. The first screen of a page load is no route change: it leaves
- * the focus where the document starts it, so the first Tab reaches the skip link.
+ * the focus where the document starts it, so the first Tab reaches the skip link. Nor is a window that
+ * changed its width: a heading that is drawn anew for it leaves the focus in the field or the dialog
+ * that has it.
  */
 export function useFocusOnMount(ref: RefObject<HostInstance | null>): void {
+  const drawn = useContext(DrawnWidthContext);
+  const { width } = useBreakpoint();
+  const [mountedAt] = useState(width);
   useEffect(() => {
     const target = ref.current;
     if (target === null) return;
     if (isFirstScreen(target)) return;
+    const before = drawn?.current ?? null;
+    if (before !== null && before !== mountedAt) return;
     focusTarget(target);
-  }, [ref]);
+  }, [ref, drawn, mountedAt]);
 }
 
 /**

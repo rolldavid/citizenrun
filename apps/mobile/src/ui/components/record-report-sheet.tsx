@@ -11,6 +11,7 @@ import { RadioGroup } from './radio-group';
 import { Sheet } from './sheet';
 import { Text } from './text';
 import { TextField } from './text-field';
+import { useKeptForm } from './use-kept-form';
 
 export type RecordReportSheetProps = {
   open: boolean;
@@ -67,9 +68,9 @@ const DONE: ViewStyle = { marginTop: space.x3 };
  * form the frame grows with what it holds, so the area stops at the window's height less the
  * frame's own padding, the sheet's heading and the room kept clear round the frame.
  */
-function useScrollArea(): ViewStyle {
+function useScrollArea(open: boolean): ViewStyle {
   const layout = useBreakpoint();
-  if (layout.breakpoint === 'compact') {
+  if (useKeptForm(open)) {
     return SHRINKS;
   }
   const chrome = layout.gutter * 2 + space.x6 * 2 + space.x12;
@@ -117,7 +118,7 @@ export function RecordReportSheet({
   sent,
   testID,
 }: RecordReportSheetProps): JSX.Element {
-  const scroller = useScrollArea();
+  const scroller = useScrollArea(open);
   const incomplete = reason === null || source.value.trim() === '';
 
   return (

@@ -13,7 +13,7 @@ import { Link } from '@/ui/components/link';
 import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useKeptForm } from '@/ui/components/use-kept-form';
 import { space } from '@/ui/tokens';
 import type { TypeRole } from '@/ui/typography';
 
@@ -88,7 +88,7 @@ function errorText(code: ErrorCode | null, t: AgreementsT): string {
  */
 export function AgreementsScreenView({ vm }: { vm: AgreementsViewModel }): JSX.Element {
   const { t } = useTranslation(AGREEMENTS_NAMESPACES);
-  const { breakpoint } = useBreakpoint();
+  const isSheet = useKeptForm(true);
   const privacyOnly =
     vm.needed.length > 0 && vm.needed.every((document) => document === 'privacy_policy');
   const privacy = (
@@ -156,7 +156,7 @@ export function AgreementsScreenView({ vm }: { vm: AgreementsViewModel }): JSX.E
             />
           )}
         </Text>
-        <View style={breakpoint === 'compact' ? LEAVE_COMPACT : LEAVE}>
+        <View style={isSheet ? LEAVE_COMPACT : LEAVE}>
           <Text role="caption" tone="secondary">
             <Trans
               t={t}

@@ -6,6 +6,7 @@ import type { ViewStyle } from 'react-native';
 import { navigateTo } from '@/lib/navigation';
 import { Button } from '@/ui/components/button';
 import { IconButton } from '@/ui/components/icon-button';
+import { useDropKept, useKept, useKeptFocus } from '@/ui/components/kept-text';
 import { Text } from '@/ui/components/text';
 import { ZipField } from '@/ui/components/zip-field';
 import { elevationStyle } from '@/ui/elevation';
@@ -40,6 +41,8 @@ function ZipCovers({
   const { t } = useExploreT();
   const theme = useTheme();
   const { breakpoint, fontScale } = useBreakpoint();
+  // The code was used: a field that comes back later starts empty.
+  useDropKept('zip');
   const beside = breakpoint !== 'compact' && fontScale * theme.textScale < textScale.tightFrom;
   const button = (
     <Button
@@ -92,8 +95,10 @@ function ZipCovers({
 function ZipAsk({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
   const { t } = useExploreT();
   const { zip } = visitor;
-  // What is typed lives here and goes to the view-model alone (D-1088).
-  const [text, setText] = useState('');
+  // What is typed stays on this screen and goes to the view-model alone (D-1088).
+  const [text, setText] = useKept('zip', () => '');
+  const { hadFocus, onFocusChange } = useKeptFocus('zip');
+  const [takesFocus] = useState(hadFocus);
   const [isInvalid, setInvalid] = useState(false);
   const error = isInvalid
     ? t('common:ui.zip.invalid')
@@ -118,6 +123,8 @@ function ZipAsk({ visitor }: { visitor: ExploreVisitor }): JSX.Element {
         onSubmit={() => {
           setInvalid(!zip.onSubmit(text));
         }}
+        autoFocus={takesFocus}
+        onFocusChange={onFocusChange}
         testID={EXPLORE_TEST_IDS.zipField}
       />
     </View>

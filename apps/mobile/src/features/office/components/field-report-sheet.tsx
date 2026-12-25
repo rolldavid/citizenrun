@@ -72,7 +72,7 @@ export function FieldReportSheet({
   preset = null,
   t,
 }: FieldReportSheetProps): JSX.Element {
-  const scroller = useSheetScroll();
+  const scroller = useSheetScroll(open);
   // What the person chose; until they choose, the field the report was opened on.
   const [chosen, setChoice] = useState<string | null>(null);
   const choice = chosen ?? preset;

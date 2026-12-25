@@ -5,9 +5,10 @@ import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
 
 import { useNow } from '@/lib/now';
+import { KeptTextsContext, newKeptTexts } from '@/ui/components/kept-text';
 import { Rule } from '@/ui/components/rule';
-import { Text } from '@/ui/components/text';
 import { Screen } from '@/ui/components/screen';
+import { Text } from '@/ui/components/text';
 import { useFocusOnMount } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useShortcut } from '@/ui/shortcuts';
@@ -22,7 +23,7 @@ import { ExploreGrid } from './explore-grid';
 import { ExploreMapPane, ExploreSheet, mapIssueOf } from './explore-map-pane';
 import { ExploreResultsBar, ExploreResultsHeading } from './explore-results-bar';
 import { ExploreSearchResults } from './explore-search-results';
-import { ExploreControlRow, ExploreSearchRow } from './explore-search-row';
+import { ExploreControls } from './explore-search-row';
 import type { ExploreFieldState } from './explore-search-row';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { phoneGrid } from './phone-grid';
@@ -96,10 +97,9 @@ function HeadingFocus({ target }: { target: RefObject<TextInstance | null> }): n
   return null;
 }
 
-/** A phone: one column, the grid or the map under the rows of controls. */
-function PhoneLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.Element {
+/** Under a phone's controls: one column, the grid or the map under the issues. */
+function PhoneBody({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.Element {
   const layout = useBreakpoint();
-  const appBar = useExploreAppBar();
   const { data } = vm;
   const { search, map } = data;
   // What runs to the screen's edges leaves the gutters the screen holds its rows in.
@@ -149,47 +149,29 @@ function PhoneLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.E
   }
 
   return (
-    <Screen
-      width="full"
-      appBar={appBar}
-      scroll={false}
-      offline={vm.stale}
-      testID={EXPLORE_TEST_IDS.screen}
-    >
-      {/* The screen from edge to edge: what a row lays out past an edge is cut there. */}
-      <View style={[FILL, CUT, bleed, { paddingHorizontal: layout.gutter }]}>
-        <ExploreSearchRow data={data} field={field} />
-        {search.active ? null : (
-          <>
-            {/* The chips scroll sideways from edge to edge. */}
-            <View style={bleed}>
-              <ExploreChipRow data={data} />
-            </View>
-            <ExploreResultsBar data={data} headingRef={headingRef} switches={true} />
-          </>
-        )}
-        {body}
-      </View>
-    </Screen>
+    <>
+      {search.active ? null : (
+        <>
+          {/* The chips scroll sideways from edge to edge. */}
+          <View style={bleed}>
+            <ExploreChipRow data={data} />
+          </View>
+          <ExploreResultsBar data={data} headingRef={headingRef} switches={true} />
+        </>
+      )}
+      {body}
+    </>
   );
 }
 
 /**
- * A tablet and a desktop: the list and the map together. On a desktop one row of controls, then the
- * results column with the map at its right, to the window's edges. On a tablet two rows of
- * controls, then the map as a card over the grid. The wide map hides the list on both.
+ * Under the controls of a tablet and a desktop: the list and the map together. On a desktop the
+ * results column with the map at its right, to the window's edges. On a tablet the issues, then the
+ * map as a card over the grid. The wide map hides the list on both.
  */
-function PairLayout({
-  vm,
-  screenFocused,
-  mapRef,
-  field,
-  headingRef,
-  ctx,
-}: LayoutProps): JSX.Element {
+function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutProps): JSX.Element {
   const { t } = useExploreT();
   const layout = useBreakpoint();
-  const appBar = useExploreAppBar();
   const { data } = vm;
   const { search, map } = data;
   const { sheet } = map;
@@ -295,24 +277,11 @@ function PairLayout({
       ? { width: layout.resultsWidth, paddingLeft: layout.gutter, ...RESULTS_END }
       : { flex: 1, minWidth: 0, paddingHorizontal: layout.gutter };
     return (
-      <Screen
-        width="split"
-        appBar={appBar}
-        scroll={false}
-        offline={vm.stale}
-        testID={EXPLORE_TEST_IDS.screen}
-      >
-        <View style={[FILL, CUT]}>
-          <View style={{ paddingHorizontal: layout.gutter }}>
-            <ExploreControlRow data={data} field={field} />
-          </View>
-          <View style={PANES}>
-            {/* The list is hidden, and its heading with it: the screen keeps a heading to read. */}
-            {wide ? unseenHeading : <View style={column}>{results}</View>}
-            {mapShown ? <View style={MAP_BESIDE}>{mapPane}</View> : null}
-          </View>
-        </View>
-      </Screen>
+      <View style={PANES}>
+        {/* The list is hidden, and its heading with it: the screen keeps a heading to read. */}
+        {wide ? unseenHeading : <View style={column}>{results}</View>}
+        {mapShown ? <View style={MAP_BESIDE}>{mapPane}</View> : null}
+      </View>
     );
   }
 
@@ -320,30 +289,19 @@ function PairLayout({
     ? { flex: 1, marginBottom: layout.gutter }
     : { height: Math.min(size.explore.mapHeight, Math.round(layout.freeHeight * MAP_CARD_SHARE)) };
   return (
-    <Screen
-      width="full"
-      appBar={appBar}
-      scroll={false}
-      offline={vm.stale}
-      testID={EXPLORE_TEST_IDS.screen}
-    >
-      <View
-        style={[FILL, CUT, { marginHorizontal: -layout.gutter, paddingHorizontal: layout.gutter }]}
-      >
-        <ExploreSearchRow data={data} field={field} />
-        {search.active ? null : (
-          <View style={CHIPS_OVER_MAP}>
-            <ExploreChipRow data={data} />
-          </View>
-        )}
-        {mapShown ? <View style={[MAP_CARD, card]}>{mapPane}</View> : null}
-        {wide ? unseenHeading : <View style={UNDER_MAP}>{results}</View>}
-      </View>
-    </Screen>
+    <>
+      {search.active ? null : (
+        <View style={CHIPS_OVER_MAP}>
+          <ExploreChipRow data={data} />
+        </View>
+      )}
+      {mapShown ? <View style={[MAP_CARD, card]}>{mapPane}</View> : null}
+      {wide ? unseenHeading : <View style={UNDER_MAP}>{results}</View>}
+    </>
   );
 }
 
-/** The ready screen: what both layouts share, which outlives a change of width. */
+/** The ready screen: its row of controls and what every width shares, which outlives a change of it. */
 export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyProps): JSX.Element {
   const { locale } = useExploreT();
   const layout = useBreakpoint();
@@ -359,7 +317,14 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
   }, [mapRef, seq, screenFocused]);
 
   /** What is typed in the search field. It is held here and never leaves the screen. */
-  const [text, setText] = useState('');
+  const [text, setTyped] = useState('');
+  /** The kind of result chosen for that text: another text starts with every kind. */
+  const [kind, setKind] = useState('all');
+  const [keptTexts] = useState(newKeptTexts);
+  const setText = (next: string): void => {
+    if (next !== text) setKind('all');
+    setTyped(next);
+  };
   /** Counts the times search was cancelled: each gives the field a new key, so it lets go of focus. */
   const [cancels, setCancels] = useState(0);
   const [wasActive, setWasActive] = useState(search.active);
@@ -376,6 +341,8 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
   const field: ExploreFieldState = {
     text,
     onText: setText,
+    kind,
+    onKind: setKind,
     fieldKey: `${fieldFocus.fieldKey}-${String(cancels)}`,
     autoFocus: fieldFocus.autoFocus,
     slashShortcut: screenFocused,
@@ -386,17 +353,38 @@ export function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyPro
     },
   };
 
-  const Arrangement = layout.breakpoint === 'compact' ? PhoneLayout : PairLayout;
+  const appBar = useExploreAppBar();
+  const expanded = layout.breakpoint === 'expanded';
+  const Body = layout.breakpoint === 'compact' ? PhoneBody : PairBody;
+  // Up to a desktop the screen from edge to edge: what a row lays out past an edge is cut there.
+  const edges: ViewStyle | null = expanded
+    ? null
+    : { marginHorizontal: -layout.gutter, paddingHorizontal: layout.gutter };
   return (
     <>
-      <Arrangement
-        vm={vm}
-        screenFocused={screenFocused}
-        mapRef={mapRef}
-        field={field}
-        headingRef={headingRef}
-        ctx={ctx}
-      />
+      <Screen
+        width={expanded ? 'split' : 'full'}
+        appBar={appBar}
+        scroll={false}
+        offline={vm.stale}
+        testID={EXPLORE_TEST_IDS.screen}
+      >
+        <View style={[FILL, CUT, edges]}>
+          <View style={expanded ? { paddingHorizontal: layout.gutter } : null}>
+            <ExploreControls data={vm.data} field={field} />
+          </View>
+          <KeptTextsContext.Provider value={keptTexts}>
+            <Body
+              vm={vm}
+              screenFocused={screenFocused}
+              mapRef={mapRef}
+              field={field}
+              headingRef={headingRef}
+              ctx={ctx}
+            />
+          </KeptTextsContext.Provider>
+        </View>
+      </Screen>
       <View
         role="status"
         testID="explore.map-cleared"

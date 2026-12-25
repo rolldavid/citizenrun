@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { IssuesStepView } from '@/features/onboarding';
-import { SettingsPane, SettingsPaneFooter } from '@/features/settings/components/settings-frame';
+import { IssuesStepView, StepFooter } from '@/features/onboarding';
+import { SettingsPage, SettingsPaneFooter } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
 import { useSettingsBack } from '@/features/settings/components/use-settings-back';
 import { useSettingsPanes } from '@/features/settings/components/use-settings-panes';
@@ -54,29 +54,28 @@ export function SettingsIssuesScreenView({ vm }: { vm: SettingsIssuesViewModel }
         primary: 'settings.issues-save',
         grid: 'onboarding.issue',
       }}
-      {...(inPane
-        ? {
-            frame: ({ content, foot, changed }) => (
-              <SettingsPane
-                title={t('settings:issues.title')}
-                offline={vm.status === 'ready' && vm.stale}
-                unsaved={changed && vm.status === 'ready' && vm.data.submit.status !== 'sending'}
-                footer={
-                  foot === null ? null : (
-                    <SettingsPaneFooter
-                      line={foot.footer.info?.line ?? null}
-                      error={foot.notice?.text ?? null}
-                      button={foot.footer.primary}
-                    />
-                  )
-                }
-                testID="settings.issues"
-              >
-                {content}
-              </SettingsPane>
-            ),
+      frame={({ content, foot, changed }) => (
+        <SettingsPage
+          title={t('settings:issues.title')}
+          onBack={onBack}
+          offline={vm.status === 'ready' && vm.stale}
+          unsaved={changed && vm.status === 'ready' && vm.data.submit.status !== 'sending'}
+          footer={
+            foot === null ? null : inPane ? (
+              <SettingsPaneFooter
+                line={foot.footer.info?.line ?? null}
+                error={foot.notice?.text ?? null}
+                button={foot.footer.primary}
+              />
+            ) : (
+              <StepFooter {...foot} />
+            )
           }
-        : {})}
+          testID="settings.issues"
+        >
+          {content}
+        </SettingsPage>
+      )}
     />
   );
 }

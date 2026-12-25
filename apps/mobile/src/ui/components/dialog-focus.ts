@@ -1,5 +1,6 @@
 import { usePathname } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import type { ViewInstance } from 'react-native';
 
 import { inReach, isElement, isLost, restFocus } from './focus-rest';
@@ -306,4 +307,79 @@ export function useDialogFocus(): DialogFocus {
     ];
   });
   return focus;
+}
+
+/** What stands in a window of its own over the page: a dialog, a sheet, a menu. */
+const LAYER = '[aria-modal="true"]';
+
+/**
+ * Keeps the focus of a dialog that stands in its route and not in a modal's window: `root` fills the
+ * window and its first view is the frame. While it `stands`, a focus that is outside the frame goes
+ * to its first Tab stop, but for one in a layer over the page; Tab wraps at its ends; and Escape in
+ * it, or on nothing, calls `onEscape`. A dialog that another route covered has the focus again where
+ * it was. Gives back what the scrim does with a focus, which it never keeps. A phone's view stands
+ * in no page: for one, nothing here does a thing.
+ */
+export function useRouteDialogFocus(
+  root: RefObject<ViewInstance | null>,
+  stands: boolean,
+  onEscape: () => void,
+): (focused: boolean) => void {
+  const escape = useRef(onEscape);
+  useEffect(() => {
+    escape.current = onEscape;
+  }, [onEscape]);
+  const kept = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    const host: unknown = root.current;
+    if (!stands || !isElement(host)) return undefined;
+    const page = host.ownerDocument;
+    const settle = (): void => {
+      const active = page.activeElement;
+      const frame = frameIn(host);
+      if (!host.isConnected || frame === null || host.contains(active)) return;
+      if (isElement(active) && active.closest(LAYER) !== null) return;
+      const before = kept.current;
+      if (before !== null && host.contains(before) && inReach(before)) {
+        before.focus();
+        if (page.activeElement === before) return;
+      }
+      passFocusToStart(frame);
+    };
+    // Once the whole of the change is drawn: until then the frame may still be out of sight.
+    queueMicrotask(settle);
+    const release = keepTabInWindow(host);
+    const unwatch = keepFocusThroughArrivals(host);
+    // The key goes down and comes up here, or it belongs to a layer that closed between the two.
+    let down = false;
+    const isHere = (event: KeyboardEvent): boolean =>
+      event.key === 'Escape' &&
+      !event.isComposing &&
+      [...page.querySelectorAll(LAYER)].every((each) => each === frameIn(host) || !inReach(each));
+    const onDown = (event: KeyboardEvent): void => {
+      down = isHere(event);
+    };
+    const onUp = (event: KeyboardEvent): void => {
+      if (down && isHere(event)) escape.current();
+      down = false;
+    };
+    page.addEventListener('keydown', onDown, true);
+    page.addEventListener('keyup', onUp, true);
+    return () => {
+      page.removeEventListener('keydown', onDown, true);
+      page.removeEventListener('keyup', onUp, true);
+      release();
+      unwatch();
+      const active = page.activeElement;
+      kept.current = isElement(active) && host.contains(active) ? active : null;
+    };
+  }, [root, stands]);
+
+  return (focused) => {
+    const host: unknown = root.current;
+    if (!focused || !isElement(host)) return;
+    const frame = frameIn(host);
+    if (frame !== null) passFocusIntoFrame(frame);
+  };
 }

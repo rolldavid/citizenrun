@@ -118,6 +118,22 @@ function boxOf(row: HTMLElement): HTMLElement {
 }
 
 describe('Menu', () => {
+  it('stays as it opened, with its rows and the focus, while the window changes its width', () => {
+    for (const [from, to] of [
+      [COMPACT, MEDIUM],
+      [EXPANDED, COMPACT],
+    ] as const) {
+      const menu = draw(ALL.otherPost, from);
+      const [, second] = rows();
+      second?.focus();
+      for (const [width, height] of [to, from]) {
+        setViewport(width, height);
+        expect(screen.getByRole('menu')).toBe(menu);
+        expect(document.activeElement).toBe(second);
+      }
+    }
+  });
+
   it('renders every state', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');

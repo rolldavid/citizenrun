@@ -1,4 +1,12 @@
-import { createContext, useContext, useLayoutEffect, useMemo, useRef } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { JSX, ReactElement, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -12,6 +20,8 @@ import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { Rail } from './rail';
 import { emitReselect } from './reselect';
+import { CoverShellContext } from './shell-cover';
+import type { CoverShell } from './shell-cover';
 import { useReportSideChrome } from './side-chrome';
 import { TopInsetTaken } from './top-chrome';
 import { TopBarHeightProvider, useBreakpoint } from './use-breakpoint';
@@ -60,7 +70,11 @@ export function useShell(): ShellContextValue {
 
 const ROOT: ViewStyle = { flex: 1 };
 const TOP_BAR: ViewStyle = { height: size.getAppBar, zIndex: z.bar };
+// What stands at the top of the window is drawn over the content, a covered shell's under it.
+const TOP: ViewStyle = { zIndex: z.popover };
+const TOP_COVERED: ViewStyle = { zIndex: z.base };
 const ROW: ViewStyle = { flex: 1, flexDirection: 'row' };
+const ROW_COVERING: ViewStyle = { zIndex: z.overlay };
 // The slot takes focus from the skip link, and shows no ring of its own for it. A style of its own
 // replaces the browser's ring, which a width alone does not.
 const CONTENT: ViewStyle = { flex: 1, outlineStyle: 'solid', outlineWidth: 0 };
@@ -100,6 +114,18 @@ export function useMainLandmark(ref: RefObject<HostInstance | null>, marked: boo
       host.removeAttribute('role');
     }
   }, [ref, marked]);
+}
+
+/** Holds `ref`'s view out of the keyboard's reach and of a screen reader's while `held`: on the web. */
+function useHeldOut(ref: RefObject<HostInstance | null>, held: boolean): void {
+  useLayoutEffect(() => {
+    const host: unknown = ref.current;
+    if (!held || !hasAttributes(host)) return undefined;
+    host.setAttribute('inert', '');
+    return () => {
+      host.removeAttribute('inert');
+    };
+  }, [ref, held]);
 }
 
 const SKIP_ANCHOR: ViewStyle = {
@@ -177,6 +203,17 @@ export function ShellLayout({
   // On a phone a visitor has a bar at the top in place of the tabs.
   const visitor = inApp && breakpoint === 'compact' && viewer.kind === 'visitor' ? viewer : null;
   useMainLandmark(mainRef, inApp);
+  // How many views of the screens stand over the whole window now, the shell's own bars included.
+  const [covers, setCovers] = useState(0);
+  const covered = covers > 0;
+  const topRef = useRef<HostInstance>(null);
+  useHeldOut(topRef, covered);
+  const cover = useCallback<CoverShell>(() => {
+    setCovers((count) => count + 1);
+    return () => {
+      setCovers((count) => count - 1);
+    };
+  }, []);
   const shell = useMemo<ShellContextValue>(
     () => ({ banner, mainProvided: inApp, active }),
     [banner, inApp, active],
@@ -184,15 +221,17 @@ export function ShellLayout({
 
   return (
     <View style={[ROOT, { backgroundColor: theme.color.bg }]}>
-      {inApp ? <SkipLink target={mainRef} /> : null}
-      {topBar !== null ? <View style={TOP_BAR}>{topBar}</View> : null}
-      {visitor === null ? null : (
-        <VisitorBar onSignUp={visitor.onSignUp} onLogIn={visitor.onLogIn} />
-      )}
+      <View ref={topRef} style={covered ? TOP_COVERED : TOP}>
+        {inApp ? <SkipLink target={mainRef} /> : null}
+        {topBar !== null ? <View style={TOP_BAR}>{topBar}</View> : null}
+        {visitor === null ? null : (
+          <VisitorBar onSignUp={visitor.onSignUp} onLogIn={visitor.onLogIn} />
+        )}
+      </View>
       <TopBarHeightProvider
         height={(topBar !== null ? size.getAppBar : 0) + (visitor === null ? 0 : size.visitorBar)}
       >
-        <View style={ROW}>
+        <View style={[ROW, covered ? ROW_COVERING : null]}>
           {inApp && breakpoint !== 'compact' ? (
             <Rail
               variant={breakpoint === 'medium' ? 'icons' : 'labeled'}
@@ -213,7 +252,7 @@ export function ShellLayout({
           <ShellContext.Provider value={shell}>
             <TopInsetTaken taken={visitor !== null}>
               <View ref={mainRef} tabIndex={-1} style={CONTENT}>
-                {children}
+                <CoverShellContext.Provider value={cover}>{children}</CoverShellContext.Provider>
               </View>
             </TopInsetTaken>
           </ShellContext.Provider>
