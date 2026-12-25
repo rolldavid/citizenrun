@@ -1000,6 +1000,13 @@ describe('the native settings of the store build', () => {
   });
 });
 
+const PackageSchema = z.object({
+  dependencies: z.record(z.string(), z.string()),
+  expo: z.object({
+    autolinking: z.object({ ios: z.object({ buildFromSource: z.array(z.string()) }) }),
+  }),
+});
+
 describe('the store build', () => {
   const eas = EasSchema.parse(
     JSON.parse(readFileSync(new URL('./eas.json', import.meta.url), 'utf8')),
@@ -1016,6 +1023,20 @@ describe('the store build', () => {
   function androidProperties(variant: BuildInput['variant']) {
     return BuildPropertiesSchema.parse(plugin(build(variant), 'expo-build-properties'))[1].android;
   }
+
+  it('builds from source every module whose prebuilt copy brings SDWebImage without its privacy manifest', () => {
+    // Apple's list names SDWebImage. Its pod carries the manifest; Expo's prebuilt framework does not.
+    const { dependencies, expo } = PackageSchema.parse(
+      JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')),
+    );
+    const bringing = Object.keys(dependencies).filter((name) => {
+      const config = resolve(MOBILE_DIR, 'node_modules', name, 'spm.config.json');
+      return existsSync(config) && readFileSync(config, 'utf8').includes('/SDWebImage.git');
+    });
+    // One left prebuilt would bring the framework back for both.
+    expect(bringing).toEqual(['expo-image', 'expo-image-manipulator']);
+    expect(expo.autolinking.ios.buildFromSource).toEqual(bringing);
+  });
 
   it('the version is 1.0.0 in every variant', () => {
     for (const variant of VARIANTS) {
