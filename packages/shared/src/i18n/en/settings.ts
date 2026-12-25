@@ -164,7 +164,7 @@ export const settings = {
     keptBackups:
       'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
     keptTrash:
-      'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for up to 7 days.',
+      'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for 7 days and until the nightly cleanup after that.',
     exportFirst: 'Export your data first',
     action: 'Delete my account',
     confirmTitle: 'Delete your account?',

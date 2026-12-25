@@ -1073,6 +1073,8 @@ describe('HowWeCountScreenView', () => {
     draw(fixtures.howWeCountTopicLoading);
     const loading = screen.getByTestId(`method.topic-${TOPIC}-loading`);
     expect(loading.querySelectorAll('[aria-busy="true"]')).toHaveLength(3);
+    // A committee's row has no mark at its start, and neither has the row that stands for it.
+    expect(loading.querySelectorAll('[style*="border-radius: 9999px"]')).toHaveLength(0);
     expect(committeeRows()).toHaveLength(0);
     expect(screen.queryByTestId(`method.topic-show-${TOPIC}`)).toBeNull();
 

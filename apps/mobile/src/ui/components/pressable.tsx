@@ -12,6 +12,7 @@ import type {
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { noteOpener } from '@/lib/opener';
 import { assertRouterPath } from '@/lib/router-path';
 import { focusRingStyle } from '@/ui/focus';
 import { playHaptic } from '@/ui/haptic';
@@ -325,6 +326,10 @@ export function Pressable({
     }
     if (haptic !== undefined) {
       playHaptic(haptic);
+    }
+    // The router's own link asks for its route after this.
+    if (href !== undefined) {
+      noteOpener();
     }
     onPressEvent?.(event);
     onPress?.();

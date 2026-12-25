@@ -11,7 +11,8 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
 export type SkeletonProps = {
-  shape: 'block' | 'circle' | 'line' | 'card' | 'row' | 'canvas' | 'cell';
+  /** A 'row' has a round mark at its start; a 'plainRow' stands for a row that has none. */
+  shape: 'block' | 'circle' | 'line' | 'card' | 'row' | 'plainRow' | 'canvas' | 'cell';
   /** Of a 'block' or a 'cell'. Default 'full': as wide as its parent. */
   width?: number | 'full';
   /** Of a 'block'. Default size.listRowMin. */
@@ -139,6 +140,12 @@ export function Skeleton({
         return (
           <View style={ROW}>
             {block(CIRCLE)}
+            <View style={HEADER_LINES}>{bars(paragraph(2))}</View>
+          </View>
+        );
+      case 'plainRow':
+        return (
+          <View style={ROW}>
             <View style={HEADER_LINES}>{bars(paragraph(2))}</View>
           </View>
         );

@@ -475,7 +475,11 @@ export const common = {
     badge: { overflow: '99+' },
     issueGrid: { star: 'Star {{name}}' },
     confidence: { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' },
-    record: { complete: 'Complete record', partial: 'Partial record', minimal: 'Minimal record' },
+    record: {
+      complete: 'Key facts known',
+      partial: 'Some key facts known',
+      minimal: 'Most key facts missing',
+    },
     sourceLink: {
       high: 'High confidence. {{text}}',
       medium: 'Medium confidence. {{text}}',

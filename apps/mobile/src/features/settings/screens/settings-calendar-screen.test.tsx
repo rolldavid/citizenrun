@@ -294,7 +294,12 @@ describe('SettingsCalendarScreenView', () => {
     // Loading: rows with no group head over them.
     const loading = draw(fixtures.calendarLoading);
     expect(within(loading).queryAllByRole('heading', { level: 2 })).toEqual([]);
-    expect(loading.querySelectorAll('[role="progressbar"]')).toHaveLength(3);
+    const waiting = [...loading.querySelectorAll('[role="progressbar"]')];
+    expect(waiting).toHaveLength(3);
+    // The rows of this screen have no mark at their start, and neither have those that stand for them.
+    expect(
+      waiting.flatMap((row) => [...row.querySelectorAll('[style*="border-radius: 9999px"]')]),
+    ).toEqual([]);
 
     const onRetry = vi.fn<() => void>();
     draw({ ...fixtures.calendarError, onRetry });

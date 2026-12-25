@@ -24,6 +24,7 @@ import type { PgBoss } from 'pg-boss';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { headObject } from '../lib/bucket-ops.ts';
 import { writeReplayEntry } from '../lib/replay.ts';
+import { isLateBan } from '../lib/late-ban.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
 import { accountDelete } from '../jobs/account/delete.ts';
 import { peekQueue, runJob } from '../testing/job.ts';
@@ -479,6 +480,48 @@ describe('restore reconciliation', () => {
     expect(await userRow(fixture.c)).toBeUndefined();
     expect(await postRow(post.id)).toBeUndefined();
   });
+
+  // The newer account can be another person's: it comes back suspended, never deleted.
+  it.each(['active', 'suspended', 'deleting'] as const)(
+    'a late ban for under_18 only suspends an account the backup has as %s',
+    async (status) => {
+      const fixture = await buildFixture();
+      const suspendedAt = new Date(fixture.since.getTime() - 60_000);
+      if (status !== 'active') {
+        await getTestDb()
+          .update(users)
+          .set({
+            status,
+            suspendedAt,
+            suspendedReason: 'under_18',
+            ...(status === 'deleting' ? { deletionRequestedAt: suspendedAt } : {}),
+          })
+          .where(eq(users.id, fixture.c));
+      }
+      const at = atAfter(fixture, 1);
+      await writeModeration({ ...suspension(fixture.c, 'under_18', at), lateBan: true });
+
+      const report = await reconcile(fixture);
+
+      expect(report.invalidEntries).toBe(0);
+      expect(await peekQueue('account.delete')).toEqual([]);
+      const c = await userRow(fixture.c);
+      if (status === 'deleting') {
+        expect(c).toMatchObject({ status, suspendedAt, suspendedReason: 'under_18' });
+        return;
+      }
+      expect(c).toMatchObject({
+        status: 'suspended',
+        suspendedAt: new Date(at),
+        suspendedReason: 'under_18',
+        deletionRequestedAt: null,
+      });
+      // Its own deletion later bans nothing: the audit row says what the suspension is.
+      const late = { userId: fixture.c, reason: 'under_18', at: new Date(at) } as const;
+      expect(await getTestDb().transaction((tx) => isLateBan(tx, late))).toBe(true);
+      expect((await reconcile(fixture)).moderation).toMatchObject({ applied: 0, unchanged: 1 });
+    },
+  );
 
   it('an under-13 account whose deletion had finished keeps nothing', async () => {
     const fixture = await buildFixture();

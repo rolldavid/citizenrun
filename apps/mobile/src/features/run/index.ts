@@ -1,4 +1,4 @@
-export { runPlanScreenOptions } from './data/run-plan-presentation';
+export { officeUnderPlanOptions, runPlanScreenOptions } from './data/run-plan-presentation';
 export type { RunPlanScreenOptions } from './data/run-plan-presentation';
 export { RunPlanScreen, RunPlanScreenView } from './screens/run-plan-screen';
 export { useRunPlanViewModel } from './view-models/use-run-plan-view-model';

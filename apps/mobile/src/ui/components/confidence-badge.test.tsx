@@ -20,9 +20,9 @@ const WORDS: Readonly<Record<StateName, string>> = {
   high: 'High confidence',
   medium: 'Medium confidence',
   low: 'Low confidence',
-  complete: 'Complete record',
-  partial: 'Partial record',
-  minimal: 'Minimal record',
+  complete: 'Key facts known',
+  partial: 'Some key facts known',
+  minimal: 'Most key facts missing',
 };
 
 const LIT: Readonly<Record<StateName, number>> = {
@@ -79,10 +79,10 @@ describe('ConfidenceBadge', () => {
           const ink = written(color[theme].textSecondary);
           const pips = pipsOf(line);
           expect(pips, name).toHaveLength(size.confidencePips);
-          // Three round dots: lit in the brand text color, unlit a control outline of the rule color.
+          // Three round dots: lit in the blue the ring starts with, unlit a control outline of the rule color.
           for (const pip of pips) {
             if (isLit(pip)) {
-              expect(pip.style.backgroundColor, name).toBe(written(color[theme].brandText));
+              expect(pip.style.backgroundColor, name).toBe(written(color[theme].ringStart));
               expect(pip.style.borderWidth, name).toBe('');
             } else {
               expect(pip.style.borderWidth, name).toBe(`${String(rule.control)}px`);
@@ -90,7 +90,7 @@ describe('ConfidenceBadge', () => {
             }
             expect(pip.style.borderRadius, name).toBe('9999px');
           }
-          expect(pips[0]?.parentElement?.style.columnGap, name).toBe(`${String(space.pip)}px`);
+          expect(pips[0]?.parentElement?.style.columnGap, name).toBe(`${String(space.dotGap)}px`);
           // The words: meta, sentence case, in the secondary color, 8 points after the pips.
           const words = line.lastElementChild as HTMLElement;
           expect(words.textContent, name).toBe(WORDS[state]);
@@ -200,7 +200,7 @@ describe('ConfidenceBadge', () => {
       }
       // The same three colors at every level: only how many dots are lit says the level.
       expect([...words]).toEqual([written(color[theme].textSecondary)]);
-      expect([...lit]).toEqual([written(color[theme].brandText)]);
+      expect([...lit]).toEqual([written(color[theme].ringStart)]);
       expect([...unlit]).toEqual([written(color[theme].rule)]);
     }
   });

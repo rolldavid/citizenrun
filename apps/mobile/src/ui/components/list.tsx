@@ -69,7 +69,7 @@ export type ListProps<T> = {
   empty?: ReactElement;
   status: 'loading' | 'ready' | 'loadingMore' | 'moreFailed' | 'end';
   /** Default 'row': the shape of the skeletons that stand in for items. */
-  loadingShape?: 'card' | 'row' | 'cell';
+  loadingShape?: 'card' | 'row' | 'plainRow' | 'cell';
   /**
    * The room the rows keep at each side inside the list, which its own row skeletons and its failed
    * line keep too. Default: the page's gutter. A list that stands inside the gutter gives the room
@@ -678,7 +678,7 @@ function Skeletons({
           ? GRID
           : shape === 'card'
             ? BETWEEN_CARDS
-            : shape === 'row'
+            : shape === 'row' || shape === 'plainRow'
               ? BETWEEN_ROWS
               : null,
         // A grid cell reaches the edges; a row keeps the list's inset; a card stands the feed gap inside

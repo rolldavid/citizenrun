@@ -915,7 +915,7 @@ describe('the landing page and the public pages', () => {
       '<meta property="og:image:alt" content="See the offices you could run for.">',
     );
     // The first view is written into the page, with its own stylesheet and no picture.
-    expect(html).toContain('<div id="os-hero" class="os-landing">');
+    expect(html).toContain('<div id="os-hero" data-app-bar class="os-landing">');
     expect(html).toContain('<h1 class="os-landing__title">See the offices you could run for.</h1>');
     expect(html).toContain(`<style>${LANDING_HERO_CSS}</style>`);
     expect(html).not.toContain(PUBLIC_HERO_CSS);

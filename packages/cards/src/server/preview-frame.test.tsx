@@ -19,6 +19,7 @@ import type { PreviewInput } from '../preview/build-preview.tsx';
 import { buildPreviewFrameModel, PREVIEW_LAYOUT } from '../preview/preview-model.ts';
 import type { PreviewFrameModel } from '../preview/preview-model.ts';
 import type { PreviewFrameInput } from '../preview/types.ts';
+import { cornerPieces } from '../regions/office-top.tsx';
 import { renderCardPng } from './render-png.ts';
 import {
   CARD_COLORS,
@@ -114,8 +115,10 @@ function rightColumnOf(markup: string): string {
   return parts[1] ?? '';
 }
 
-const CANVAS_SCALE = `scale(${String(630 / 1350)})`;
-const CHAIR_PLACE = 'translate(52 115)';
+const CANVAS_PLACE = `translate(36 36) scale(${String(446 / 1080)} ${String(558 / 1350)})`;
+const CHAIR_PLACE = 'translate(59 115)';
+/** What lies outside the round corners of the card, over whatever fills it. */
+const CORNERS = cornerPieces({ x: 36, y: 36, width: 446, height: 558 }, 36);
 
 describe('Preview frame renders to PNG', () => {
   for (const fixture of PREVIEW_FIXTURE_NAMES) {
@@ -228,16 +231,25 @@ describe('preview frame checks', () => {
       expect(markPath?.attributes.get('fill'), fixture).toBe(light.text);
       expect(namePath?.attributes.get('d'), fixture).toBe(WORDMARK.d);
       expect(namePath?.attributes.get('fill'), fixture).toBe(light.text);
-      // The rule, in the soft rule color.
-      const rules = tags.filter((tag) => isRectAt(tag, 560, 498, 584, 2));
+      // The card's corners are round: the frame's own ground lies over them.
+      const corners = tags.filter((tag) => tag.attributes.get('d') === CORNERS);
       expect(
-        rules.map((tag) => tag.attributes.get('fill')),
+        corners.map((tag) => tag.attributes.get('fill')),
         fixture,
-      ).toEqual([light.ruleSoft]);
-      // The link: SemiBold in the brand's text color, on its baseline.
+      ).toEqual([light.bg]);
+      // The link in its pill: SemiBold on the blue tint, and no ruled line in the column.
       const model = modelOf(FIXTURES[fixture]);
+      const plates = scanTags(rightColumnOf(markup)).filter((tag) => tag.name === 'rect');
+      expect(plates, fixture).toHaveLength(1);
+      const [pill] = plates;
+      expect(
+        pill !== undefined && isRectAt(pill, 560, 478, model.link.pillWidth, 56),
+        fixture,
+      ).toBe(true);
+      expect(pill?.attributes.get('rx'), fixture).toBe('28');
+      expect(pill?.attributes.get('fill'), fixture).toBe(light.tintBlue);
       const column = textsOf(rightColumnOf(markup));
-      const links = column.filter((line) => line.attributes.get('y') === '542');
+      const links = column.filter((line) => line.attributes.get('y') === '516');
       expect(
         links.map((line) => [
           line.attributes.get('x'),
@@ -246,12 +258,12 @@ describe('preview frame checks', () => {
           line.attributes.get('fill'),
         ]),
         fixture,
-      ).toEqual([['560', '600', '28', light.brandText]]);
-      expect(model.link.baseline, fixture).toBe(542);
-      // The right column is the model's lines, in order, each starting at x 560.
+      ).toEqual([['588', '600', '28', light.onTintBlue]]);
+      expect(model.link.baseline, fixture).toBe(516);
+      // The right column is the model's lines, in order, each starting at x 560 and the link inside its pill.
       const lines = [
         ...model.title.lines,
-        ...(model.second === null ? [] : [model.second]),
+        ...(model.second?.lines ?? []),
         ...model.third,
         model.link,
         ...model.caution,
@@ -259,15 +271,20 @@ describe('preview frame checks', () => {
       expect(
         column.map((text) => [text.text, text.attributes.get('x'), text.attributes.get('y')]),
         fixture,
-      ).toEqual(lines.map((line) => [line.text, '560', String(line.baseline)]));
-      const scaled = transformsOf(markup).includes(CANVAS_SCALE);
+      ).toEqual(
+        lines.map((line) => [
+          line.text,
+          line === model.link ? '588' : '560',
+          String(line.baseline),
+        ]),
+      );
+      const scaled = transformsOf(markup).includes(CANVAS_PLACE);
       expect(scaled, fixture).toBe(
         fixture === 'office' || fixture === 'candidate' || fixture === 'default',
       );
     }
-    expect(CANVAS_SCALE).toBe('scale(0.4666666666666667)');
-    // The canvas fills the left box: 1080 by 1350 units become 504 by 630.
-    expect(CANVAS.width * (630 / 1350)).toBeCloseTo(CANVAS.preview.canvasWidth, 9);
+    // The canvas fills the card: 1080 by 1350 units become 446 by 558, its own shape to a thousandth.
+    expect(CANVAS.width * (558 / 1350)).toBeCloseTo(PREVIEW_LAYOUT.card.width, 0);
   });
 
   it('the title is the loudest text of the right column', () => {
@@ -311,13 +328,16 @@ describe('preview frame checks', () => {
           line.text,
           measureText(line.text, { face: 'regular', size: sizes.caution }),
         ]),
-        [model.link.text, measureText(model.link.text, { face: 'medium', size: sizes.link })],
+        [model.link.text, model.link.pillWidth],
       ];
       if (model.second !== null) {
-        widths.push([
-          model.second.text,
-          measureText(model.second.text, { face: model.second.face, size: model.second.size }),
-        ]);
+        const { face, size, lines } = model.second;
+        widths.push(
+          ...lines.map((line): [string, number] => [
+            line.text,
+            measureText(line.text, { face, size }),
+          ]),
+        );
       }
       for (const [text, width] of widths) {
         expect(width, `${fixture} "${text}"`).toBeLessThanOrEqual(measure);
@@ -356,21 +376,21 @@ describe('preview frame checks', () => {
     const images = scanTags(markupOf(FIXTURES.post)).filter((tag) => tag.name === 'image');
     expect(images.map((tag) => Object.fromEntries(tag.attributes))).toEqual([
       {
-        x: '0',
-        y: '0',
-        width: '504',
-        height: '630',
+        x: '36',
+        y: '36',
+        width: '446',
+        height: '558',
         href: POST_IMAGE,
         preserveAspectRatio: 'xMidYMid slice',
       },
     ]);
-    // Nothing is drawn over the photo: the image is the left box, and all that follows it stands
+    // Nothing is drawn over the photo but the ground at its round corners: all that follows stands
     // in the right column.
     const [beforeColumn = ''] = markupOf(FIXTURES.post).split(COLUMN_OPENS);
-    expect(scanTags(beforeColumn).map((tag) => tag.name)).toEqual(['svg', 'rect', 'image']);
+    expect(scanTags(beforeColumn).map((tag) => tag.name)).toEqual(['svg', 'rect', 'image', 'path']);
     for (const tag of scanTags(rightColumnOf(markupOf(FIXTURES.post)))) {
       if (tag.name === 'rect' || tag.name === 'text') {
-        expect(numberOf(tag, 'x'), tag.name).toBeGreaterThanOrEqual(CANVAS.preview.canvasWidth);
+        expect(numberOf(tag, 'x'), tag.name).toBeGreaterThanOrEqual(PREVIEW_LAYOUT.x);
       }
     }
     // A post with no image stands on the empty chair.
@@ -388,15 +408,15 @@ describe('preview frame checks', () => {
     const noOffice = markupOf(FIXTURES.candidateNoOffice);
     expect(noOffice).not.toContain('<image');
     expect(transformsOf(noOffice)).toContain(CHAIR_PLACE);
-    expect(transformsOf(noOffice)).not.toContain(CANVAS_SCALE);
+    expect(transformsOf(noOffice)).not.toContain(CANVAS_PLACE);
     expect(transformsOf(markupOf(FIXTURES.candidate))).not.toContain(CHAIR_PLACE);
   });
 
-  it('the empty chair stands whole on paper, centred in the left box', () => {
+  it('the empty chair stands whole on paper, centred in the card', () => {
     for (const fixture of ['candidateNoOffice', 'user', 'userNameNotDrawable'] as const) {
       const markup = markupOf(FIXTURES[fixture]);
       const tags = scanTags(markup);
-      const boxes = tags.filter((tag) => isRectAt(tag, 0, 0, 504, 630));
+      const boxes = tags.filter((tag) => isRectAt(tag, 36, 36, 446, 558));
       expect(
         boxes.map((tag) => tag.attributes.get('fill')),
         fixture,
@@ -408,9 +428,6 @@ describe('preview frame checks', () => {
         chairs.map((tag) => [tag.attributes.get('width'), tag.attributes.get('height')]),
         fixture,
       ).toEqual([['400', '400']]);
-      // 400 units in a 504 by 630 box: 52 at each side, 115 over and under.
-      expect((504 - 400) / 2).toBe(PREVIEW_LAYOUT.chairX);
-      expect((630 - 400) / 2).toBe(PREVIEW_LAYOUT.chairY);
       // Its one spot is the accent, and nothing else in the frame is.
       expect(markup.split(`fill="${light.accent}"`).length - 1, fixture).toBe(1);
     }
@@ -421,26 +438,44 @@ describe('preview frame checks', () => {
     const tags = scanTags(markup);
     expect(markup).not.toContain('<image');
     expect(transformsOf(markup)).not.toContain(CHAIR_PLACE);
-    // The poster's ground, whole, at the left box's scale, and the glow in its top right corner.
+    // The poster's ground, whole, at the card's scale, and the glow in its top right corner.
     const grounds = tags.filter((tag) => isRectAt(tag, 0, 0, 1080, 1350));
-    expect(grounds.map((tag) => tag.attributes.get('fill'))).toEqual([light.posterBg]);
+    const [gradient] = tags.filter((tag) => tag.name === 'linearGradient');
+    expect(grounds.map((tag) => tag.attributes.get('fill'))).toEqual([
+      `url(#${gradient?.attributes.get('id') ?? ''})`,
+    ]);
+    for (const [stop] of light.posterStops) {
+      expect(markup).toContain(`stop-color="${stop}"`);
+    }
     const [glow] = tags.filter((tag) => tag.name === 'radialGradient');
     expect(glow?.attributes.get('cx')).toBe('1080');
     expect(glow?.attributes.get('cy')).toBe('0');
     expect(glow?.attributes.get('r')).toBe(String(CANVAS.glow.radius));
-    // The mark alone, white, its disc half the box's width and centred in the box; then the
+    // The mark alone, white, its disc half the card's width and centred in it; then the
     // frame's own mark and wordmark in the text color.
-    expect(transformsOf(markup)).toContain('translate(117.6 180.6) scale(4.2)');
-    expect((504 - 4.2 * MARK.size) / 2).toBeCloseTo(117.6, 5);
-    expect((630 - 4.2 * MARK.size) / 2).toBeCloseTo(180.6, 5);
-    expect(4.2 * MARK.disc).toBeCloseTo(504 / 2, 5);
+    const { x, y, width, height } = PREVIEW_LAYOUT.card;
+    const side = Math.round((width / 2 / MARK.disc) * MARK.size * 10) / 10;
+    const places = transformsOf(markup).map((each) =>
+      /^translate\((\S+) (\S+)\) scale\((\S+)\)$/.exec(each),
+    );
+    const [left, top, scale] = (places[1] ?? []).slice(1).map(Number);
+    expect(scale).toBeCloseTo(side / MARK.size, 4);
+    // Centred to the tenth its place is written with.
+    expect(Math.abs((left ?? 0) + side / 2 - (x + width / 2))).toBeLessThan(0.1);
+    expect(Math.abs((top ?? 0) + side / 2 - (y + height / 2))).toBeLessThan(0.1);
     const paths = tags.filter((tag) => tag.name === 'path');
     expect(paths.map((tag) => tag.attributes.get('fill'))).toEqual([
       light.onHero,
+      light.bg,
       light.text,
       light.text,
     ]);
-    expect(paths.map((tag) => tag.attributes.get('d'))).toEqual([MARK.d, MARK_SMALL.d, WORDMARK.d]);
+    expect(paths.map((tag) => tag.attributes.get('d'))).toEqual([
+      MARK.d,
+      CORNERS,
+      MARK_SMALL.d,
+      WORDMARK.d,
+    ]);
     expect(light.onHero).not.toBe(light.accent);
     // The title and the link, and nothing else to read.
     expect(textsOf(markup).map((line) => line.text)).toEqual([

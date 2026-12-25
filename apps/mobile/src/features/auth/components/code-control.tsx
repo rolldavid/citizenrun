@@ -73,6 +73,32 @@ function statusText(status: Code['status'], t: AuthT): string | null {
   }
 }
 
+/** A whole sign-in code. */
+const WHOLE_CODE = /^[0-9]{6}$/;
+
+type Verify = { label: string; onPress: () => void; disabled: boolean; busy: boolean };
+
+/** The button that sends the code. While it takes no press its label says why (D-1132). */
+export function verifyButton(code: Code, digits: string, t: AuthT): Verify {
+  const whole = WHOLE_CODE.test(digits);
+  const label =
+    code.status === 'locked'
+      ? t('auth:code.lockedShort')
+      : code.status === 'expired'
+        ? t('auth:code.expiredShort')
+        : whole
+          ? t('auth:code.verify')
+          : t('auth:code.needCode');
+  return {
+    label,
+    onPress: () => {
+      code.onSubmit(digits);
+    },
+    disabled: !whole || fieldStatus(code.status) === 'locked',
+    busy: code.status === 'checking',
+  };
+}
+
 type Resend = { label: string; onPress?: () => void; disabled?: boolean; busy?: boolean };
 
 /** "Send a new code": it waits out the gap between two codes, and says how long the wait is. */

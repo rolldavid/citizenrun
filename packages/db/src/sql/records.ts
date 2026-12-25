@@ -608,6 +608,44 @@ type LabelledVoteDbRow = {
   label_version_code: string;
 };
 
+type LabelledVotesQuery = { personId: string; bodyIds: readonly string[]; issueId: string | null };
+
+/**
+ * The rows both reads below share: a person's votes in the bodies, within an earlier membership's
+ * days, on roll calls whose measure has a tagged or audited label that is not title-only.
+ */
+function labelledVotesFrom(q: LabelledVotesQuery): SQL {
+  return sql`from member_votes mv
+        join roll_calls rc on rc.id = mv.roll_call_id
+        left join record_body_members prior on prior.body_id = rc.body_id
+          and prior.person_id = mv.person_id and not prior.is_current
+        join measures m on m.id = rc.measure_id
+        join measure_labels ml on ml.measure_id = rc.measure_id
+          and ml.status in ('tagged', 'audited') and ml.method <> 'title_only'
+        join measure_versions mv2 on mv2.id = ml.measure_version_id
+        left join issue_families f on f.id = ml.family_id
+        where mv.person_id = ${q.personId}
+          and rc.body_id = any(${sql.param([...q.bodyIds])}::uuid[])
+          and (prior.body_id is null or rc.vote_date between prior.first_day and prior.last_day)
+          and (${q.issueId}::text is null or ml.issue_id = ${q.issueId}::text)`;
+}
+
+/** How many roll calls personLabelledVotes lists for the person, each counted once. */
+export async function personLabelledVoteCount(
+  db: Db | Tx,
+  q: { personId: string; bodyIds: readonly string[] },
+): Promise<number> {
+  if (q.bodyIds.length === 0) {
+    return 0;
+  }
+  // index: member_votes_person, roll_calls primary key, measure_labels_measure, record_body_members_body_person_key
+  const [row] = await db.execute<{ count: number }>(
+    sql`select count(distinct rc.id)::int as count ${labelledVotesFrom({ ...q, issueId: null })}`,
+    'objects',
+  );
+  return row?.count ?? 0;
+}
+
 /**
  * A person's votes in the bodies on roll calls whose measure has a tagged or audited label that is
  * not title-only, one row per roll call and label, optionally of one issue. The caller orders them
@@ -615,7 +653,7 @@ type LabelledVoteDbRow = {
  */
 export async function personLabelledVotes(
   db: Db | Tx,
-  q: { personId: string; bodyIds: readonly string[]; issueId: string | null },
+  q: LabelledVotesQuery,
 ): Promise<LabelledVoteRow[]> {
   if (q.bodyIds.length === 0) {
     return [];
@@ -635,19 +673,7 @@ export async function personLabelledVotes(
                ml.clean, ml.binding, ml.quote, ml.quote_source, ml.method, ml.status,
                mv2.text_basis, mv2.version_date as label_version_date,
                mv2.version_code as label_version_code
-        from member_votes mv
-        join roll_calls rc on rc.id = mv.roll_call_id
-        left join record_body_members prior on prior.body_id = rc.body_id
-          and prior.person_id = mv.person_id and not prior.is_current
-        join measures m on m.id = rc.measure_id
-        join measure_labels ml on ml.measure_id = rc.measure_id
-          and ml.status in ('tagged', 'audited') and ml.method <> 'title_only'
-        join measure_versions mv2 on mv2.id = ml.measure_version_id
-        left join issue_families f on f.id = ml.family_id
-        where mv.person_id = ${q.personId}
-          and rc.body_id = any(${sql.param([...q.bodyIds])}::uuid[])
-          and (prior.body_id is null or rc.vote_date between prior.first_day and prior.last_day)
-          and (${q.issueId}::text is null or ml.issue_id = ${q.issueId}::text)`,
+        ${labelledVotesFrom(q)}`,
     'objects',
   );
   return rows.map((row) => ({

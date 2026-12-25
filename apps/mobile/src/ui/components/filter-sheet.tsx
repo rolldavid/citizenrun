@@ -55,7 +55,7 @@ const APPLY: ViewStyle = { flexShrink: 1 };
 // The least height the sections scroll in, on a window with no room for more.
 const LEAST_BODY = size.target * 3;
 /** What the window keeps of its height: the control row over the popover, and its own foot. */
-const ROUND_BODY = size.input + space.x3 + space.x2 + size.button + space.x3 + space.x6;
+const ROUND_BODY = size.input + space.x3 + space.x2 + size.buttonLarge + space.x3 + space.x6;
 
 /** The sections, each under its heading, in the order given. */
 function Sections({
@@ -141,10 +141,17 @@ export function FilterSheet({
           <Sections sections={sections} close={true} />
         </ScrollView>
         <View style={[POPOVER_FOOT, { borderTopColor: theme.color.ruleSoft }]}>
-          <Button variant="quiet" label={clearLabel} onPress={onClear} testID={`${testID}-clear`} />
+          <Button
+            variant="quiet"
+            size="lg"
+            label={clearLabel}
+            onPress={onClear}
+            testID={`${testID}-clear`}
+          />
           <View style={APPLY}>
             <Button
               variant="primary"
+              size="lg"
               label={applyLabel}
               onPress={onApply}
               testID={`${testID}-apply`}

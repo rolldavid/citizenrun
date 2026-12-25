@@ -1,5 +1,6 @@
 import type { Context, Env, MiddlewareHandler } from 'hono';
 import {
+  appOfferedTo,
   brandVariant,
   createI18n,
   landingPageMeta,
@@ -21,8 +22,9 @@ import { readSessionCookie } from '../middleware/session-cookie.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
 import { webAssetsFor } from './assets.ts';
 import type { WebAssets } from './assets.ts';
-import { buildPublicPageData, renderDataBlock, renderHeadTags } from './inject.ts';
+import { buildPublicPageData, renderDataBlock, renderHeadTags, withAppBarPlace } from './inject.ts';
 import type { PublicPageResult } from './inject.ts';
+import { classifyUserAgent } from './go-host.ts';
 import { pageContextOf, pageTranslator } from './public-pages/context.ts';
 import { landingHero } from './public-pages/landing-hero.ts';
 import { landingSource } from './public-pages/landing.ts';
@@ -77,6 +79,16 @@ function shellResponse(
     [assets.csp.header]: assets.csp.value,
     ...extra,
   });
+}
+
+/** A public page's body for this visitor: with the announcement bar's height where the app is offered. */
+function bodyFor(c: Context<RouterEnv>, env: Deps['env'], body: string): string {
+  const offered = appOfferedTo(classifyUserAgent(c.req.header('user-agent')), {
+    host: brandVariant(env.variant).host,
+    appStoreUrl: env.APP_STORE_URL,
+    playStoreUrl: env.PLAY_STORE_URL,
+  });
+  return offered ? withAppBarPlace(body) : body;
 }
 
 /** The `unknown` class's answer: the shell with status 404, the not-found title and `noindex`. */
@@ -208,6 +220,7 @@ async function dailyLimitShell(
  */
 function publicPageResponse(
   c: Context<RouterEnv>,
+  deps: Deps,
   assets: WebAssets,
   appName: string,
   result: PublicPageResult,
@@ -225,7 +238,12 @@ function publicPageResponse(
       return shellResponse(
         c,
         assets,
-        fillShellParts(assets.shell, result.head, result.body, result.heroImage),
+        fillShellParts(
+          assets.shell,
+          result.head,
+          bodyFor(c, deps.env, result.body),
+          result.heroImage,
+        ),
         200,
         result.noindexHeader ? { 'X-Robots-Tag': 'noindex' } : {},
       );
@@ -259,7 +277,12 @@ async function landingShell(
   const body =
     (summaryOn ? landingHero(sample.offices[0] ?? null, signIn, ctx) : '') +
     renderDataBlock(buildPublicPageData({ route: 'landing', offices: sample.offices }));
-  return shellResponse(c, assets, fillShellParts(assets.shell, head, body), 200);
+  return shellResponse(
+    c,
+    assets,
+    fillShellParts(assets.shell, head, bodyFor(c, deps.env, body)),
+    200,
+  );
 }
 
 /**
@@ -300,7 +323,7 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
       }
       const page = publicPageOf(deps, path, viewer);
       if (page !== null) {
-        return publicPageResponse(c, assets, appName, await page);
+        return publicPageResponse(c, deps, assets, appName, await page);
       }
       // `/explore` (D-1088): the same bytes for everyone, with no page data and never indexed.
       return shellResponse(

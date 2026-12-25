@@ -148,7 +148,7 @@ export function useCreateViewModel(input: {
   onClose?: () => void;
   /** The post was handed over or discarded. A screen stays mounted behind Home: its owner starts a new one. */
   onEnded?: () => void;
-  /** Whether the screen is the one in front; a dialog always is. */
+  /** Whether the screen is the one in front, or the dialog is not behind another page. */
   inFront?: boolean;
 }): PostStudioViewModel {
   const { presentation, inFront = true } = input;
@@ -168,10 +168,13 @@ export function useCreateViewModel(input: {
   const [tags, setTags] = useState<readonly ChosenTag[]>([]);
   const [draftCaption, setDraftCaption] = useState(nextPostDraft);
   // A post that failed leaves its caption as the draft: a screen that was behind reads it on its return.
+  // A dialog's fields are gone while it is behind, and what was typed in them is the draft.
   const [wasInFront, setWasInFront] = useState(inFront);
   if (inFront !== wasInFront) {
     setWasInFront(inFront);
-    if (inFront && state.stage === 'pick') setDraftCaption(nextPostDraft());
+    if (inFront && (state.stage === 'pick' || presentation === 'dialog')) {
+      setDraftCaption(nextPostDraft());
+    }
   }
 
   // The picked file of each item, by item id; the files "Next" prepared; the post's one id.
@@ -492,6 +495,10 @@ export function useCreateViewModel(input: {
     pendingDraft.current = null;
     if (text !== null) writeDraft(text);
   }, [cancelDraftTimer, writeDraft]);
+
+  useEffect(() => {
+    if (!inFront) flushDraft();
+  }, [inFront, flushDraft]);
 
   const onCaptionChange = useCallback(
     (text: string) => {

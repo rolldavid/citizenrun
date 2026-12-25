@@ -29,6 +29,8 @@ export const ModerationReplayEntrySchema = z
     at: z.iso.datetime(),
     // Only on the suspension of an account found to be under 13; every other entry leaves it out.
     under13: z.literal(true).optional(),
+    // Only on a late ban, which suspends whatever its reason and starts no deletion.
+    lateBan: z.literal(true).optional(),
   })
   .strict();
 
@@ -63,11 +65,21 @@ function bodyOf(prefix: ReplayPrefix, entry: unknown): { at: string; json: strin
   if (!parsed.success) {
     return null;
   }
-  const { v, kind, targetType, targetId, userHash, reason, at, under13 } = parsed.data;
+  const { v, kind, targetType, targetId, userHash, reason, at, under13, lateBan } = parsed.data;
   return {
     at,
     // An absent field writes no key.
-    json: JSON.stringify({ v, kind, targetType, targetId, userHash, reason, at, under13 }),
+    json: JSON.stringify({
+      v,
+      kind,
+      targetType,
+      targetId,
+      userHash,
+      reason,
+      at,
+      under13,
+      lateBan,
+    }),
   };
 }
 

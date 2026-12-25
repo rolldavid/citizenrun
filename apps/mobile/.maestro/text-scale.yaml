@@ -61,13 +61,13 @@ tags:
     visible:
       id: 'run.sheet'
     timeout: 20000
-# The plan's last button.
+# The plan's last button: a long way down at a raised text size.
 - scrollUntilVisible:
     element:
       id: 'run.withdraw'
     direction: DOWN
     visibilityPercentage: 100
-    timeout: 30000
+    timeout: 120000
 - takeScreenshot: text-scale-run
 # The inbox's first conversation.
 - openLink: ${APP_SCHEME}://messages

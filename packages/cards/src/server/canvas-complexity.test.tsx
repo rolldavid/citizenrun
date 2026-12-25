@@ -17,12 +17,12 @@ const GOLDEN_DIR = join(import.meta.dirname, '../__golden__');
 
 /**
  * The most elements a feed canvas of each template draws, over all its fixtures. A template that
- * needs more is slower to draw on every phone: raise a ceiling only for a line or a tile the card
- * gained, never for a wrapper.
+ * needs more is slower to draw on every phone: raise a ceiling only for a line, a tile or a
+ * ground the card gained, never for a wrapper.
  */
 const CANVAS_ELEMENT_CEILING = {
   'run-against': 45,
-  poster: 40,
+  poster: 45, // five of them are the gradient of its ground
   deadline: 30,
   headline: 36,
 } as const;

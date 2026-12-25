@@ -1,7 +1,9 @@
 import {
   appEvents,
   authIdentities,
+  bannedIdentities,
   emailCodes,
+  lockIdentityHashes,
   rateLimits,
   sessions,
   userConsents,
@@ -10,10 +12,15 @@ import {
 import { insertBannedIdentity, insertUser } from '@citizenrun/db/testing';
 import { LEGAL_VERSIONS, MeSchema } from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
-import { keyedHash, newEmailCode, randomToken } from '@citizenrun/shared/crypto';
+import {
+  keyedHash,
+  keyedHashCandidates,
+  newEmailCode,
+  randomToken,
+} from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addressHashOf } from '../../middleware/rate-limit.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
@@ -491,6 +498,75 @@ describe('POST /v1/auth/email/verify', () => {
     );
     expect((await userByEmail('has@example.test'))?.id).toBe(withEmail.id);
     expect(await queuedJobs(testApp.deps.db, 'notify.email')).toHaveLength(1);
+  });
+
+  it.each(['email', 'subject'] as const)(
+    'a banned %s cannot be added to an account, and only its code says so',
+    async (kind) => {
+      const email = `banned-add-${kind}@example.test`;
+      await insertBannedIdentity(testApp.deps.db, {
+        identityHash: keyedHash(
+          testApp.deps.keyRing,
+          kind === 'email' ? { kind, email } : { kind, provider: 'email', subject: email },
+        ),
+        kind,
+        reason: 'under_18',
+      });
+      const user = await insertUser(testApp.deps.db, { email: null });
+      const auth = await signIn(testApp.deps.db, user, 'bearer');
+      const { row, pendingToken, code } = await challenge(email);
+      await expectError(
+        await verify({ pendingToken, code: otherThan(code), intent: 'add_email' }, { auth }),
+        422,
+        'code_invalid',
+      );
+      await expectError(
+        await verify({ pendingToken, code, intent: 'add_email' }, { auth }),
+        403,
+        'account_banned',
+      );
+      // The proved code is spent; the account is as it was.
+      expect(await challengeRow(row.id)).toBeUndefined();
+      const [kept] = await testApp.deps.db.select().from(users).where(eq(users.id, user.id));
+      expect(kept).toMatchObject({ email: null, status: 'active', suspendedAt: null });
+      const identities = await testApp.deps.db
+        .select()
+        .from(authIdentities)
+        .where(eq(authIdentities.userId, user.id));
+      expect(identities).toEqual([]);
+      expect(await queuedJobs(testApp.deps.db, 'notify.email')).toEqual([]);
+    },
+  );
+
+  it('an address whose ban is being written cannot be added, and holds no account row', async () => {
+    const { db, keyRing } = testApp.deps;
+    const email = 'late-add@example.test';
+    const user = await insertUser(db, { email: null });
+    const auth = await signIn(db, user, 'bearer');
+    const { pendingToken, code } = await challenge(email);
+    const ban = { kind: 'email', email } as const;
+    const answer = await db.transaction(async (tx) => {
+      await lockIdentityHashes(tx, keyedHashCandidates(keyRing, ban));
+      const waiting = verify({ pendingToken, code, intent: 'add_email' }, { auth });
+      await vi.waitFor(async () => {
+        const [row] = await db.execute<{ count: number }>(
+          sql`select count(*)::int as count from pg_stat_activity
+              where datname = current_database() and wait_event_type = 'Lock'`,
+          'objects',
+        );
+        expect(row?.count).toBeGreaterThan(0);
+      }, 10_000);
+      // It waits for the address before it locks the account.
+      await tx.execute(sql`select id from users where id = ${user.id} for update nowait`);
+      await tx.insert(bannedIdentities).values({
+        identityHash: keyedHash(keyRing, ban),
+        kind: 'email',
+        reason: 'content_policy',
+      });
+      return { waiting };
+    });
+    await expectError(await answer.waiting, 403, 'account_banned');
+    expect(await userByEmail(email)).toBeUndefined();
   });
 
   it('add_email is refused in a restored session and keeps the code', async () => {

@@ -70,7 +70,7 @@ function TopicList({ issueId, state, onOpenBasis, words }: TopicListProps): JSX.
       <View style={LIST} testID={`${base}-loading`}>
         {Array.from({ length: LOADING_ROWS }, (_each, index) => (
           <View key={index} {...(index === 0 ? {} : QUIET)}>
-            <Skeleton shape="row" />
+            <Skeleton shape="plainRow" />
           </View>
         ))}
       </View>
@@ -107,7 +107,7 @@ function TopicList({ issueId, state, onOpenBasis, words }: TopicListProps): JSX.
           />
         </View>
       ) : null}
-      {state.status === 'loadingMore' ? <Skeleton shape="row" /> : null}
+      {state.status === 'loadingMore' ? <Skeleton shape="plainRow" /> : null}
       {state.status === 'moreFailed' ? (
         <View style={AFTER_ROWS}>
           <Notice

@@ -44,7 +44,10 @@ export function EmailField({
     ? t('auth:email.invalid')
     : errorCode === null
       ? null
-      : errorSentence(errorCode, t);
+      : errorCode === 'account_banned'
+        ? // The code's own sentence is about making an account, and here the person has one.
+          t('auth:email.refused')
+        : errorSentence(errorCode, t);
   return (
     <TextField
       kind="email"

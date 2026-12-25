@@ -43,7 +43,8 @@ const FILLS: ViewStyle = { flex: 1 };
  * C-StickyFooter: the bar at the bottom of a flow or of a public page. `bg` under a hairline of
  * `rule`, clear of the bottom inset. With `info` the buttons stand at the right at their own width;
  * without it the primary button fills the row, after the secondary one, as "Open in app" stands
- * before "Sign up" on a public page. It is never drawn with neither button.
+ * before "Sign up" on a public page. Its buttons are the large size at every width. It is never
+ * drawn with neither button.
  */
 export function StickyFooter({
   info,
@@ -88,12 +89,12 @@ export function StickyFooter({
         )}
         {secondary === undefined ? null : (
           <View ref={secondaryRef}>
-            <Button {...secondary} size="md" />
+            <Button {...secondary} size="lg" />
           </View>
         )}
         {primary === undefined ? null : (
           <View style={fills ? FILLS : null}>
-            <Button {...primary} variant="primary" size="md" fullWidth={fills} />
+            <Button {...primary} variant="primary" size="lg" fullWidth={fills} />
           </View>
         )}
       </View>

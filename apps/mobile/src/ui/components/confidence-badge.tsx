@@ -17,7 +17,7 @@ export type ConfidenceBadgeProps =
 type Level = ConfidenceBadgeProps['level'];
 
 const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
-const PIPS: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.pip };
+const PIPS: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.dotGap };
 const PIP: ViewStyle = {
   width: size.confidenceDot,
   height: size.confidenceDot,
@@ -62,8 +62,8 @@ function wordsOf(level: Level, t: TFunction): string {
 }
 
 /**
- * The three round dots of a level, lit from the left in the brand text color with the rest in
- * outline: decoration, hidden from a screen reader. C-SourceLink sets them in its line of text, before words that already say the level.
+ * The three round dots of a level, lit from the left in the blue the ring starts with and the rest
+ * in outline: decoration, hidden from a screen reader. C-SourceLink sets them in its line of text, before words that already say the level.
  */
 export function ConfidencePips({ level }: { level: Level }): JSX.Element {
   const theme = useTheme();
@@ -81,7 +81,7 @@ export function ConfidencePips({ level }: { level: Level }): JSX.Element {
           style={[
             PIP,
             index < lit
-              ? { backgroundColor: theme.color.brandText }
+              ? { backgroundColor: theme.color.ringStart }
               : { borderWidth: rule.control, borderColor: theme.color.rule },
           ]}
         />
@@ -97,8 +97,8 @@ export function useConfidenceWords(level: Level): string {
 }
 
 /**
- * C-ConfidenceBadge: how sure a source is, or how complete a record is, as three dots and the
- * level in words. The words carry the meaning: the dots are decoration, the same for every level
+ * C-ConfidenceBadge: how sure a source is, or how many of an office's key facts are known, as three
+ * dots and the level in words. The words carry the meaning: the dots are decoration, the same for every level
  * but in how many are lit, and there is no box. It opens a source line and never stands apart from one.
  */
 export function ConfidenceBadge({ level }: ConfidenceBadgeProps): JSX.Element {
