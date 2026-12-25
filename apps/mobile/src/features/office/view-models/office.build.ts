@@ -27,6 +27,7 @@ import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
+import { officeContactOf } from './office-contact';
 import { officeSectionsOf } from './office-sections';
 import type { OfficeReadyData, OfficeSocialKey, OfficeViewModel } from './office.types';
 
@@ -61,6 +62,7 @@ export type OfficeBuildInput = {
     onShowAll: () => void;
     onSelectIssue: (issueId: string) => void;
     onOpenSource: (url: string) => void;
+    onOpenContact: OfficeReadyData['onOpenContact'];
     onSignInToReport: () => void;
     onRefresh: () => void;
     onOpenMap: (slug: string) => void; // MAP-mini-map: opens Explore's map on the office's district
@@ -276,6 +278,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
   return {
     office,
     depth,
+    contact: officeContactOf(office, input.now),
     ...winPath,
     sections: officeSectionsOf({ office, depth, win: winPath.win, run: winPath.run }),
     actions: {
@@ -321,6 +324,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
     onSignInToReport:
       signedIn || sentOrNull(office.endedOn) !== null ? null : callbacks.onSignInToReport,
     onOpenSource: callbacks.onOpenSource,
+    onOpenContact: callbacks.onOpenContact,
     onRefresh: callbacks.onRefresh,
   };
 }

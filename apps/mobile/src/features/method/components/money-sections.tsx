@@ -203,8 +203,8 @@ export function MoneySections({
           caption={titles.kinds}
           columns={[
             { id: 'kind', header: t('funding:ui.column.kind') },
-            { id: 'what', header: t('method:kinds.colWhat') },
-            { id: 'source', header: t('method:kinds.colSource') },
+            { id: 'what', header: t('method:kinds.colWhat'), prose: true },
+            { id: 'source', header: t('method:kinds.colSource'), prose: true },
           ]}
           rows={METHOD_KIND_CHANNELS.map((channel, index) => ({
             id: String(index),
@@ -301,7 +301,7 @@ export function MoneySections({
           caption={titles.status}
           columns={[
             { id: 'status', header: t('method:status.colStatus') },
-            { id: 'meaning', header: t('method:status.colMeaning') },
+            { id: 'meaning', header: t('method:status.colMeaning'), prose: true },
             { id: 'shown', header: t('method:status.colShown') },
             { id: 'giving', header: t('method:status.colGiving'), numeric: true },
             { id: 'spending', header: t('method:status.colSpending'), numeric: true },

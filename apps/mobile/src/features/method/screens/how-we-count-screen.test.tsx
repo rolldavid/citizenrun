@@ -11,7 +11,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { setScreenFocused } from '@/test/router';
 import { Text } from '@/ui/components/text';
-import { color } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 
 import { METHOD_ANCHORS } from '../view-models/constants';
 import * as fixtures from '../view-models/how-we-count.fixtures';
@@ -807,6 +807,33 @@ describe('HowWeCountScreenView', () => {
     );
     expect(screen.queryByTestId('method.section-topics')).toBeNull();
     expect(linked(fixtures.howWeCountFull)).toEqual([...PAGE_ANCHORS]);
+  });
+
+  it('a phone draws sentences as sentences', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.howWeCountFull);
+    // What a table or a list says in words has the weight and the edge of the page's text.
+    for (const [anchor, said] of [
+      ['kinds', "The spender's reports and its 24- and 48-hour notices."],
+      ['status', 'Its rows are held until a check is finished.'],
+      ['topics', 'Fixture subject A: committees whose stated purpose is fixture program A.'],
+      ['rubric', 'expand fixture program A1'],
+      ['motions', 'A yes vote is for the measure'],
+    ] as const) {
+      const [words] = within(section(anchor)).getAllByText(said);
+      expect(words?.style.fontFamily, anchor).toBe('PlusJakartaSans-Regular');
+      expect(['right', 'end'], anchor).not.toContain(words?.style.textAlign);
+    }
+  });
+
+  it('a name of the contents that takes two lines keeps clear of the next', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.howWeCountFull);
+    const link = screen.getByTestId('method.contents-status');
+    const line = link.closest<HTMLElement>('[role="listitem"]');
+    expect(line?.style.minHeight).toBe(`${String(size.target)}px`);
+    expect(line?.style.paddingTop).toBe(`${String(space.x1)}px`);
+    expect(line?.style.paddingBottom).toBe(`${String(space.x1)}px`);
   });
 
   it('the two new sections', () => {

@@ -60,7 +60,11 @@ function checkedDate(checkedAt: string, ctx: CardContext): string {
 }
 
 /** The text of a source row on a page: "wrencounty.gov. Checked Nov 9." */
-export function sourceLine(meta: SourceProof, t: TFunction, ctx: CardContext): string {
+export function sourceLine(
+  meta: Pick<SourceProof, 'sourceUrl' | 'checkedAt' | 'ruleCitation'> & Partial<SourceProof>,
+  t: TFunction,
+  ctx: CardContext,
+): string {
   const date = checkedDate(meta.checkedAt, ctx);
   const domain = sourceDomain(meta.sourceUrl);
   if (domain !== null) {

@@ -1713,6 +1713,52 @@
           "needed"
         ]
       },
+      "ContactPointView": {
+        "type": "object",
+        "properties": {
+          "ownerKind": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "body",
+              "office"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "postal_address",
+              "office_mailbox",
+              "hours",
+              "social_account",
+              "meeting_link",
+              "contact_page"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "desk": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "checkedOn": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "ownerKind",
+          "kind",
+          "value",
+          "desk",
+          "sourceUrl",
+          "checkedOn"
+        ]
+      },
       "Contest": {
         "type": "string",
         "enum": [
@@ -11379,6 +11425,15 @@
               "null"
             ]
           },
+          "contactPoints": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ContactPointView"
+            }
+          },
           "partySelection": {
             "$ref": "#/components/schemas/PartySelection"
           },
@@ -12295,6 +12350,7 @@
           "whereToFile",
           "bodyPageUrl",
           "contactUrl",
+          "contactPoints",
           "partySelection",
           "eligibility",
           "budget",

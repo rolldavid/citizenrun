@@ -8,6 +8,7 @@ import {
   TurnoutClassSchema,
 } from '../bundle/common.ts';
 import type { MeetingTime } from '../bundle/fits-day-job.ts';
+import { CONTACT_KINDS, CONTACT_OWNER_KINDS } from '../constants/contact-points.ts';
 import { PartyLabelSchema } from '../party/label.ts';
 import { LIMITS } from '../policy/limits.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
@@ -1269,6 +1270,27 @@ export const WinPathSchema = z
 
 export type WinPath = z.infer<typeof WinPathSchema>;
 
+/**
+ * One official phone, address, mailbox, hours, account, meeting link or contact page (T-contact_points,
+ * D-1125): its value written from its parts, whom it belongs to, its source and the day it was
+ * checked. No part of it is a text of the source, and none is a person's.
+ */
+export const ContactPointViewSchema = z
+  .object({
+    /** The office itself, the body it sits on, or the unit of government. */
+    ownerKind: z.enum(CONTACT_OWNER_KINDS),
+    kind: z.enum(CONTACT_KINDS),
+    /** A phone as (336) 555-2368, an address, a mailbox, hours, or an https link. */
+    value: z.string(),
+    /** The desk, a code of CONTACT_DESKS; a client that does not know it shows a plain word. */
+    desk: z.string(),
+    sourceUrl: z.string(),
+    checkedOn: IsoDateSchema,
+  })
+  .meta({ id: 'ContactPointView' });
+
+export type ContactPointView = z.infer<typeof ContactPointViewSchema>;
+
 /** A government that ended, as the page of each of its offices states it (D-1111). */
 export const EndedGovernmentSchema = z
   .object({
@@ -1316,6 +1338,12 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
    * null without one, and always null for a judge or a prosecutor (D-1110).
    */
   contactUrl: nullableText,
+  /**
+   * The official contact points of the office, then of its body, then of its unit, at most
+   * CONTACT_POINTS_MAX (L-contact-points, D-1125). [] when none is on file; null when the office may
+   * have none: a judge or a prosecutor (D-1110), or an office of a government that has ended (D-1111).
+   */
+  contactPoints: z.array(ContactPointViewSchema).nullable(),
   partySelection: PartySelectionSchema.nullable(),
   eligibility: z
     .array(

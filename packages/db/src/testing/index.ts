@@ -29,6 +29,7 @@ export {
   snapshotCivic,
   writeFixtureBundle,
   zzBundle,
+  zzContactPoint,
   zzGeometry,
   zzPhotoJpeg,
 } from './bundle-fixtures.ts';

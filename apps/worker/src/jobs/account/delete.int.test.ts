@@ -180,6 +180,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   elector_contests: 'civic data loaded from public records',
   finance_report_deadlines: 'civic data loaded from public records',
   campaign_links: 'civic data loaded from public records',
+  contact_points: 'civic data loaded from public records',
   person_aliases: 'civic data loaded from public records',
   given_name_aliases: 'civic data loaded from public records',
   parties: 'civic data loaded from public records',

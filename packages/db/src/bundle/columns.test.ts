@@ -3,6 +3,7 @@ import type { Table } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import {
   campaignLinks,
+  contactPoints,
   elections,
   electorContests,
   financeReportDeadlines,
@@ -52,6 +53,7 @@ const TABLES: { readonly [T in LoaderTable]: Table } = {
   finance_report_deadlines: financeReportDeadlines,
   campaign_links: campaignLinks,
   legislative_committees: legislativeCommittees,
+  contact_points: contactPoints,
   committee_memberships: committeeMemberships,
   candidacies,
   candidacy_filings: candidacyFilings,
@@ -201,6 +203,15 @@ describe('the loader columns', () => {
     expect(columnType('district_registrations', 'active')).toBe('int');
     expect(columnType('district_registrations', 'district_id')).toBe('uuid');
     expect(columnType('district_registrations', 'checked_at')).toBe('timestamptz');
+  });
+
+  it('contact_points are keyed by id, retired and recorded whole (D-1125)', () => {
+    expect(KEY_COLUMNS.contact_points).toEqual(['id']);
+    expect(RETIRING_TABLES).toContain('contact_points');
+    const recorded = LOADER_COLUMNS.contact_points.map((column) => column.name);
+    expect(['id', ...recorded, 'created_at'].sort()).toEqual(columnNames(contactPoints).sort());
+    expect(columnType('contact_points', 'checked_at')).toBe('date');
+    expect(columnType('contact_points', 'office_type_id')).toBe('text');
   });
 
   it('records every pay year column but created_at, keyed by office, year and period, and deletes the rows', () => {

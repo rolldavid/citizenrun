@@ -271,6 +271,9 @@ function cssFont(role: TypeRole): string {
 /** How far a link's underline sits under the baseline: the one size here that no token holds. */
 const LINK_UNDERLINE_OFFSET = '0.18em';
 
+/** The tick of a checked checkbox, as shares of its box. */
+const CHECK_SHAPE = 'polygon(14% 44%,0 60%,38% 94%,100% 24%,84% 10%,37% 64%)';
+
 /**
  * The rules of a document page, one per line: a single column on the page's ground, its header
  * and footer, long-form text, and the fields and the one button of a public form.
@@ -294,6 +297,9 @@ function documentPageRules(): string[] {
     'header svg{flex:none}',
     'header a:hover,header a:focus-visible{text-decoration-line:underline}',
     `main{padding-top:${px(space.x8)};padding-bottom:${px(space.x12)}}`,
+    // What stands under a document: a form keeps this room itself, the answer to it has none.
+    `main>div{margin-top:${px(space.x6)}}`,
+    `:target{scroll-margin-top:${px(space.x6)}}`,
     `h1{font:${cssFont('title')};letter-spacing:${String(typeRoles.title.tracking)}em;margin:0 0 ${px(space.x6)}}`,
     `h2{font:${cssFont('heading')};letter-spacing:${String(typeRoles.heading.tracking)}em;margin:${px(space.x8)} 0 ${px(space.x3)}}`,
     `h3{font:${strong};margin:${px(space.x6)} 0 ${px(space.x2)}}`,
@@ -311,15 +317,29 @@ function documentPageRules(): string[] {
     `footer a{color:var(--text-secondary);min-height:${px(size.target)};display:inline-flex;align-items:center}`,
     `form{display:grid;gap:${px(space.x4)};margin:${px(space.x6)} 0}`,
     `label{display:grid;gap:${px(space.x2)};font:${cssFont('label')}}`,
+    // A label beside its field, not around it, stands as near to it as the label's own gap.
+    `label[for]{margin-bottom:${px(-space.x2)}}`,
+    `[role=radiogroup]>p{margin:0 0 ${px(space.x1)};font:${cssFont('label')}}`,
     `input,textarea,select{width:100%;min-height:${px(size.input)};padding:${px(space.x3)} ${px(space.x4)};border:${px(rule.control)} solid var(--rule);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:${body}}`,
     `textarea{min-height:${px(space.x12 * 3)};resize:vertical}`,
-    `input[type=checkbox],input[type=radio]{width:${checkbox};min-height:${checkbox};height:${checkbox};padding:0;accent-color:var(--brand)}`,
-    `label:has(input[type=checkbox]),label:has(input[type=radio]){grid-template-columns:${checkbox} 1fr;align-items:center;min-height:${px(size.target)};font:${body}}`,
+    // The checkbox and the radio as the app draws them. The browser's own have its margin and, in the
+    // dark theme, its gray; a forced palette drops the fills, so there the browser draws them.
+    `input[type=checkbox],input[type=radio]{appearance:none;display:grid;place-content:center;width:${checkbox};min-height:${checkbox};height:${checkbox};margin:0;padding:0;accent-color:var(--brand)}`,
+    'input[type=checkbox]{border-radius:var(--radius-small)}',
+    'input[type=radio]{border-radius:50%}',
+    'input[type=checkbox]:checked{border-color:var(--brand);background:var(--brand)}',
+    'input[type=radio]:checked{border-color:var(--brand)}',
+    `input[type=checkbox]:checked::before{content:"";width:${px(space.x3)};height:${px(space.x3)};background:var(--on-brand);clip-path:${CHECK_SHAPE}}`,
+    `input[type=radio]:checked::before{content:"";width:${px(size.radioDot)};height:${px(size.radioDot)};border-radius:50%;background:var(--brand)}`,
+    '@media (forced-colors:active){input[type=checkbox],input[type=radio]{appearance:auto}input:checked::before{content:none}}',
+    `label:has(input[type=checkbox]),label:has(input[type=radio]){grid-template-columns:${checkbox} 1fr;gap:${px(space.x3)};align-items:center;min-height:${px(size.target)};padding:${px(space.x2)} 0;font:${body}}`,
     `button{min-height:${px(size.button)};padding:${px(space.x2)} ${px(space.x4)};border:0;border-radius:var(--radius-control);background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand);font:${strong};cursor:pointer;justify-self:start}`,
     'button:hover{background:var(--brand-hover)}',
     `button:active{transform:scale(${String(motion.scale.press)})}`,
-    `[aria-invalid=true]{border:${px(rule.fieldState)} solid var(--danger)}`,
-    `[role=alert]{color:var(--danger);font:${caption}}`,
+    `input[aria-invalid=true],textarea[aria-invalid=true]{border:${px(rule.fieldState)} solid var(--danger)}`,
+    // A group of radios is no field with an edge: its radios carry the mark.
+    '[role=radiogroup][aria-invalid=true] input{border-color:var(--danger)}',
+    `[role=alert]{margin:${px(-space.x2)} 0 0;color:var(--danger);font:${caption}}`,
     `[role=status]{background:var(--well);border-radius:var(--radius-control);padding:${px(space.x3)}}`,
     'input[name=website],label:has(input[name=website]){display:none}',
     '[hidden]{display:none}',

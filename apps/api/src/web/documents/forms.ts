@@ -22,7 +22,7 @@ import { createSupportItemRequest, supportKindsOf } from '../../services/records
 import type { SupportContext, SupportKind } from '../../services/records/support-report.ts';
 import { escapeHtml } from '../escape.ts';
 import type { TFunction } from './load.ts';
-import { renderSupportItemFields, renderSupportItemKinds } from './support-items.ts';
+import { fieldErrorId, renderSupportItemFields, renderSupportItemKinds } from './support-items.ts';
 import type { SupportItemFieldError } from './support-items.ts';
 
 export const PUBLIC_FORM_TOKEN_TTL_S = 7200; // L-public-forms
@@ -56,6 +56,8 @@ export type FormOutcome =
   | { kind: 'ceiling' }
   | { kind: 'limited'; retryAfterSeconds: number }; // the money and record kinds' per-sender limit
 
+/** The id of the block under a form page's document: the form or the answer to it. */
+const REQUEST_BLOCK_ID = 'request';
 const MS_PER_SECOND = 1000;
 const HOURS_48_MS = 48 * 60 * 60 * MS_PER_SECOND;
 const SUPPORT_DUE_BUSINESS_DAYS = 5; // D-354
@@ -262,29 +264,41 @@ function errorText(key: string, t: TFunction): string {
   }
 }
 
-function alertAfter(key: string | undefined, t: TFunction): string {
-  return key === undefined ? '' : `\n<p role="alert">${escapeHtml(errorText(key, t))}</p>`;
+function alertAfter(name: FieldName, errors: FormErrors, t: TFunction): string {
+  const key = errors[name];
+  return key === undefined
+    ? ''
+    : `\n<p role="alert" id="${fieldErrorId(name)}">${escapeHtml(errorText(key, t))}</p>`;
 }
 
-function invalid(key: string | undefined): string {
-  return key === undefined ? '' : ' aria-invalid="true"';
+/** The marks of a control that failed: its state, and the error that says why. */
+function invalid(name: FieldName, errors: FormErrors): string {
+  return errors[name] === undefined
+    ? ''
+    : ` aria-invalid="true" aria-describedby="${fieldErrorId(name)}"`;
 }
 
 /** A labelled control; its error, when it has one, directly after the `</label>`. */
-function field(label: string, control: string, error: string | undefined, t: TFunction): string {
-  return `<label>${escapeHtml(label)}${control}</label>${alertAfter(error, t)}`;
+function field(
+  name: FieldName,
+  label: string,
+  control: string,
+  input: FormInput,
+  t: TFunction,
+): string {
+  return `<label>${escapeHtml(label)}${control}</label>${alertAfter(name, input.errors, t)}`;
 }
 
-function textControl(attributes: string, value: string | undefined, error: string | undefined) {
-  return `<input ${attributes} value="${escapeHtml(value ?? '')}"${invalid(error)}>`;
+function textControl(name: FieldName, attributes: string, { values, errors }: FormInput): string {
+  return `<input name="${name}" ${attributes} value="${escapeHtml(values[name] ?? '')}"${invalid(name, errors)}>`;
 }
 
 function textareaControl(
+  name: FieldName,
   attributes: string,
-  value: string | undefined,
-  error: string | undefined,
+  { values, errors }: FormInput,
 ): string {
-  return `<textarea ${attributes}${invalid(error)}>${escapeHtml(value ?? '')}</textarea>`;
+  return `<textarea name="${name}" ${attributes}${invalid(name, errors)}>${escapeHtml(values[name] ?? '')}</textarea>`;
 }
 
 function opening(action: string, input: FormInput): string[] {
@@ -296,23 +310,29 @@ function opening(action: string, input: FormInput): string[] {
   ];
 }
 
-function closing(submit: string, t: TFunction): string[] {
+/**
+ * What stands under the document of a form page: the form, or the answer to it. The submit button
+ * sends to this block, so the answer opens at it: at the page's top a person on a phone would see
+ * the document again and nothing of what happened.
+ */
+export function requestBlock(html: string): string {
+  return `<div id="${REQUEST_BLOCK_ID}">${html}</div>`;
+}
+
+function closing(action: string, submit: string, t: TFunction): string[] {
   return [
     `<label>${escapeHtml(t('common:legalPages.honeypot'))}<input name="website" tabindex="-1" autocomplete="off" value=""></label>`,
-    `<button type="submit">${escapeHtml(submit)}</button>`,
+    `<button type="submit" formaction="${action}#${REQUEST_BLOCK_ID}">${escapeHtml(submit)}</button>`,
     '</form>',
   ];
 }
 
 function contactField(input: FormInput, t: TFunction): string {
   return field(
+    'contact',
     t('common:legalPages.fieldContact'),
-    textControl(
-      'name="contact" maxlength="200" required',
-      input.values.contact,
-      input.errors.contact,
-    ),
-    input.errors.contact,
+    textControl('contact', 'maxlength="200" required', input),
+    input,
     t,
   );
 }
@@ -370,40 +390,35 @@ export function renderSupportForm(
   );
   return [
     ...opening('/support', input),
-    `<div role="radiogroup" aria-labelledby="kind-label"${invalid(errors.kind)}>`,
+    `<div role="radiogroup" aria-labelledby="kind-label"${invalid('kind', errors)}>`,
     `<p id="kind-label">${escapeHtml(t('common:legalPages.supportKindLegend'))}</p>`,
     ...radios,
     ...(itemRadios === '' ? [] : [itemRadios]),
-    `</div>${alertAfter(errors.kind, t)}`,
+    `</div>${alertAfter('kind', errors, t)}`,
     field(
+      'fullName',
       t('common:legalPages.fieldFullName'),
-      textControl(
-        'name="fullName" autocomplete="name" maxlength="200" required',
-        values.fullName,
-        errors.fullName,
-      ),
-      errors.fullName,
+      textControl('fullName', 'autocomplete="name" maxlength="200" required', input),
+      input,
       t,
     ),
     contactField(input, t),
     field(
+      'url',
       t('common:legalPages.fieldUrl'),
-      textControl('name="url" type="url" maxlength="2000"', values.url, errors.url),
-      errors.url,
+      textControl('url', 'type="url" maxlength="2000"', input),
+      input,
       t,
     ),
     ...(itemFields === '' ? [] : [itemFields]),
     field(
+      'description',
       t('common:legalPages.fieldDescription'),
-      textareaControl(
-        'name="description" maxlength="4000" required',
-        values.description,
-        errors.description,
-      ),
-      errors.description,
+      textareaControl('description', 'maxlength="4000" required', input),
+      input,
       t,
     ),
-    ...closing(t('common:legalPages.submitSupport'), t),
+    ...closing('/support', t('common:legalPages.submitSupport'), t),
   ].join('\n');
 }
 
@@ -418,34 +433,29 @@ export function renderIntimateImageForm(input: FormInput, t: TFunction): string 
   return [
     ...opening('/report-intimate-image', input),
     field(
+      'fullName',
       t('common:legalPages.iiSignature'),
-      textControl(
-        'name="fullName" autocomplete="name" maxlength="200" required',
-        values.fullName,
-        errors.fullName,
-      ),
-      errors.fullName,
+      textControl('fullName', 'autocomplete="name" maxlength="200" required', input),
+      input,
       t,
     ),
     contactField(input, t),
     field(
+      'url',
       t('common:legalPages.iiUrl'),
-      textControl('name="url" type="url" maxlength="2000"', values.url, errors.url),
-      errors.url,
+      textControl('url', 'type="url" maxlength="2000"', input),
+      input,
       t,
     ),
     field(
+      'description',
       t('common:legalPages.iiDescription'),
-      textareaControl(
-        'name="description" maxlength="4000"',
-        values.description,
-        errors.description,
-      ),
-      errors.description,
+      textareaControl('description', 'maxlength="4000"', input),
+      input,
       t,
     ),
-    `<label><input type="checkbox" name="affirm" value="yes" required${ticked}${invalid(errors.affirm)}> ${escapeHtml(t('common:legalPages.iiStatement'))}</label>${alertAfter(errors.affirm, t)}`,
-    ...closing(t('common:legalPages.iiSubmit'), t),
+    `<label><input type="checkbox" name="affirm" value="yes" required${ticked}${invalid('affirm', errors)}> ${escapeHtml(t('common:legalPages.iiStatement'))}</label>${alertAfter('affirm', errors, t)}`,
+    ...closing('/report-intimate-image', t('common:legalPages.iiSubmit'), t),
   ].join('\n');
 }
 
@@ -459,15 +469,15 @@ export function renderReceived(form: PublicFormName, number: number | null, t: T
 }
 
 /**
- * The daily ceiling's notice: requests are taken by email at the support address, or the pending
- * sentence while no address is published.
+ * The daily ceiling's notice: requests are taken by email at the support address. While no address
+ * is published it says only that the form is closed for the day.
  */
 export function renderCeilingNotice(supportEmail: string | null, t: TFunction): string {
   const email =
     supportEmail === null
-      ? t('common:legalPages.contactPending')
-      : t('common:legalPages.formCeilingEmail', { email: supportEmail });
-  return `<p role="status">${escapeHtml(`${t('common:legalPages.formCeiling')} ${email}`)}</p>`;
+      ? ''
+      : ` ${t('common:legalPages.formCeilingEmail', { email: supportEmail })}`;
+  return `<p role="status">${escapeHtml(t('common:legalPages.formCeiling') + email)}</p>`;
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { env } from 'node:process';
 import {
+  BContactPointSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
@@ -41,6 +42,7 @@ const BUNDLE_COLUMNS: Readonly<Record<string, readonly string[]>> = Object.fromE
     office_powers: BOfficePowerSchema,
     forms: BFormSchema,
     elector_contests: BElectorContestSchema,
+    contact_points: BContactPointSchema,
   }).map(([table, schema]) => [table, Object.keys(schema.shape)]),
 );
 
