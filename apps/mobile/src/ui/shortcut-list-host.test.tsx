@@ -3,10 +3,12 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import { linksFake } from '@/test/platform/links';
 import { renderWithProviders } from '@/test/render';
+import { resetRouterMock, routerModule } from '@/test/router-mock';
 
 import { ShortcutListSlot } from './shortcut-list-host';
 import { useShortcut } from './shortcuts';
 
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
 );
@@ -55,6 +57,7 @@ vi.mock('@/lib/on-demand', async (importOriginal) => {
 });
 
 beforeEach(() => {
+  resetRouterMock();
   // Each case starts with none of the list's code loaded.
   code.forget();
   code.asked = [];
@@ -70,6 +73,12 @@ function press(key: string): void {
       inTextField: false,
       preventDefault: () => undefined,
     });
+  });
+}
+
+function openPage(path: string): void {
+  act(() => {
+    routerModule.router.push(path);
   });
 }
 
@@ -150,4 +159,18 @@ it('says that the code did not come, and tries again', async () => {
   expect(await screen.findByTestId('shortcuts.waiting')).toBeDefined();
   await answer(1, 'come');
   expect(await screen.findAllByTestId('shortcuts.dialog-row')).toHaveLength(2);
+});
+
+it('closes when another page opens, also while it waits for its code', async () => {
+  draw();
+  press('?');
+  expect(screen.getByTestId('shortcuts.waiting')).toBeDefined();
+  openPage('/explore');
+  expect(screen.queryByTestId('shortcuts.dialog')).toBeNull();
+  await answer(0, 'come');
+  expect(screen.queryByTestId('shortcuts.dialog')).toBeNull();
+  press('?');
+  expect(screen.getAllByTestId('shortcuts.dialog-row')).toHaveLength(2);
+  openPage('/activity');
+  expect(screen.queryByTestId('shortcuts.dialog')).toBeNull();
 });

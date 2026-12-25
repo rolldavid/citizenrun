@@ -150,7 +150,10 @@ export default function RootLayout() {
                       <NavigationGuard />
                       <RootStack />
                       {vm.createDialogOpen ? (
-                        <CreateDialogHost onClose={vm.onCloseCreateDialog} />
+                        <CreateDialogHost
+                          behind={vm.createDialogBehind}
+                          onClose={vm.onCloseCreateDialog}
+                        />
                       ) : null}
                       <SignUpHost onPost={openPost} />
                       <FinishedActionSlot />

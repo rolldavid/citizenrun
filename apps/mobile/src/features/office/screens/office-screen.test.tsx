@@ -11,6 +11,7 @@ import { loadOfficeFundingPointer } from '@/features/office/components/funding-p
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
 import { hasDeal } from '@/features/office/components/present-office-scores';
+import { TracksSheet } from '@/features/office/components/tracks-sheet';
 import { loadOfficeRecordPointer } from '@/features/office/components/record-pointer-loader';
 import { requestNudge } from '@/features/nudges';
 import { postGridHeight } from '@/features/office/components/office-posts';
@@ -1339,6 +1340,23 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByText('Map data')).toBeNull();
   });
 
+  it("the members line leaves the last line of the credits its target's room", () => {
+    setViewport(...COMPACT);
+    const { where } = dataOf(fixtures.officeMembersOnly);
+    const said = english('office:electorate.members');
+    const roomOver = (): string | undefined =>
+      screen.getByText(said).parentElement?.style.marginTop;
+    draw(fixtures.officeMembersOnly);
+    // A credit's target ends 20 under its words (the map's own test holds it).
+    expect(roomOver()).toBe('20px');
+    // With no shape there is no map to come and no credit to press.
+    draw({
+      ...fixtures.officeMembersOnly,
+      data: { ...dataOf(fixtures.officeMembersOnly), where: { ...where, outline: null } },
+    } as OfficeViewModel);
+    expect(roomOver()).toBe('8px');
+  });
+
   it('a figure of the deal opens the panel its score is worked out in', () => {
     setViewport(...COMPACT);
     // A page with no "What it takes to win" block: every part of it is switched off.
@@ -2328,6 +2346,9 @@ describe('OfficeScreenView', () => {
       const successor = screen.getByTestId('office.notice-successor');
       expect(successor.textContent).toBe('See Select Board Member');
       expect(successor.getAttribute('href')).toBe('/office/select-board-member-wren-zz');
+      expect(successor.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe(
+        '44px',
+      );
       expect(screen.getByTestId('office.source-link-ended').textContent).toContain(
         'wrentown.example',
       );
@@ -3349,6 +3370,66 @@ describe('what it takes to win, how to run and how to support', () => {
     expect(screen.getByTestId('office.meter-ease').getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('the way to every position is 44 to press, between the last position and the next row', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.officePositionsModel;
+    const data = dataOf(vm);
+    const shown = data.positions[CAROL] ?? [];
+    const [first] = shown;
+    if (first === undefined) {
+      throw new Error('the fixture has positions');
+    }
+    const more = { ...data.positions, [CAROL]: [...shown, { ...first, issueId: 'public-safety' }] };
+    drawOpening({ ...vm, data: { ...data, positions: more } } as OfficeViewModel);
+    const all = screen.getByTestId('office.position-0-all');
+    expect(all.textContent).toBe('See all positions');
+    expect(all.getAttribute('href')).toBe('/c/carol-wynn');
+    const reach = all.firstElementChild as HTMLElement;
+    // 18 high: 12 of the 16 over it, where the last position's button takes 4, and 14 of the 16 under it.
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-12px', '-14px']);
+    expect(all.closest<HTMLElement>('[style*="padding-top: 4px"]')?.style.paddingBottom).toBe(
+      '4px',
+    );
+  });
+
+  it("a step's form is 44 to press, over the name of its site", () => {
+    setViewport(...COMPACT);
+    const ctx = { now: NOW, tz: 'America/New_York', locale: 'en' };
+    renderWithProviders(
+      <TracksSheet
+        open={true}
+        onClose={() => undefined}
+        election={null}
+        steps={[
+          {
+            key: 'fee',
+            title: 'Pay the fee',
+            due: null,
+            rows: [],
+            form: {
+              label: 'Open the form',
+              url: 'https://example.test/fixture-forms/fee',
+              host: 'example.test',
+              testID: 'office.step-1-form',
+            },
+            source: null,
+            testID: 'office.step-1',
+          },
+        ]}
+        t={english}
+        ctx={ctx}
+        onOpenSources={() => undefined}
+      />,
+    );
+    const form = screen.getByTestId('office.step-1-form');
+    expect(form.getAttribute('href')).toBe('https://example.test/fixture-forms/fee');
+    const reach = form.firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['0px', '-26px']);
+    const host = form.parentElement?.nextElementSibling as HTMLElement;
+    expect(host.textContent).toBe('example.test');
+    expect(window.getComputedStyle(host).pointerEvents).toBe('none');
+  });
+
   it('one person open at a time', { timeout: 15_000 }, () => {
     setViewport(...COMPACT);
     drawOpening(fixtures.officePositionsModel);
@@ -3428,6 +3509,14 @@ describe('what it takes to win, how to run and how to support', () => {
     expect(nameOf(dana)).toBe('Ways to help');
     expect(dana.getAttribute('aria-expanded')).toBe('true');
     const support = screen.getByTestId('office.support-2');
+    for (const link of within(support).getAllByRole('link')) {
+      // 18 high, and 44 to press: 4 over it, and the rest over its site's name, which lets a press through.
+      const reach = link.firstElementChild as HTMLElement;
+      expect([reach.style.top, reach.style.bottom]).toEqual(['-4px', '-22px']);
+      const host = link.parentElement?.nextElementSibling as HTMLElement;
+      expect(host.textContent).toBe('example.test');
+      expect(window.getComputedStyle(host).pointerEvents).toBe('none');
+    }
     expect(
       within(support)
         .getAllByRole('link')

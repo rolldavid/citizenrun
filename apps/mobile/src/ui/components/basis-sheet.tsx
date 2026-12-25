@@ -42,6 +42,7 @@ const UNDER: ViewStyle = { marginTop: space.x1 };
 const SPLIT: ViewStyle = { marginTop: space.x3 };
 // The link keeps a target's height to itself.
 const LINK_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const LINK_LINE = { role: 'label' } as const;
 // The small button keeps its own width.
 const FOOT: ViewStyle = { alignItems: 'flex-start' };
 
@@ -128,13 +129,9 @@ export function BasisSheet({
         <View style={SPLIT}>
           <Rule variant="soft" />
         </View>
-        <View style={LINK_ROW}>
-          <Text role="label">
-            <Link href={committee.href} testID={`${testID}-committee`}>
-              {committee.label}
-            </Link>
-          </Text>
-        </View>
+        <Link href={committee.href} row={LINK_ROW} line={LINK_LINE} testID={`${testID}-committee`}>
+          {committee.label}
+        </Link>
       </ScrollView>
     </Sheet>
   );

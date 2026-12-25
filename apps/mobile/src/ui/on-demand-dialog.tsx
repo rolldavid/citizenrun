@@ -9,6 +9,8 @@ import type { DialogProps } from './components/dialog';
 export type OnDemandDialogProps<P> = {
   /** What the dialog's code has come to: `onDemand(…).useParts()`. */
   load: PartsLoad<P>;
+  /** Another page is in front: the frame is not seen, and stands again on the way back. */
+  behind?: boolean;
   /** The dialog's own frame, which stands until its code is here. */
   frame: Omit<DialogProps, 'open' | 'takesOver' | 'children'>;
   /** The loading blocks inside the frame. */
@@ -26,6 +28,7 @@ export type OnDemandDialogProps<P> = {
  */
 export function OnDemandDialog<P>({
   load,
+  behind = false,
   frame,
   waiting,
   failed,
@@ -36,7 +39,7 @@ export function OnDemandDialog<P>({
     return <>{children(load.parts, waited)}</>;
   }
   return (
-    <Dialog {...frame} open={true}>
+    <Dialog {...frame} open={!behind}>
       {load.failed ? failed(load.retry) : waiting}
     </Dialog>
   );

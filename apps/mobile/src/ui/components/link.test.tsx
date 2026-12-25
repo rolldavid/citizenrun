@@ -369,6 +369,53 @@ describe('Link', () => {
     expect(anchor.querySelectorAll('[style*="position: absolute"]')).toHaveLength(0);
   });
 
+  it('a link that is a line of its own looks as in a sentence, and has a box', () => {
+    const plainWords = { ...STATES.inline, children: 'Filing rules' };
+    const box = { minHeight: size.target, justifyContent: 'center' } as const;
+    const line = { role: 'caption', tone: 'secondary' } as const;
+    for (const preview of [undefined, { hovered: true }] as const) {
+      // The words in a sentence, which are the measure for the words on a line of their own.
+      show(
+        <Text {...line}>
+          <Link {...plainWords} />
+        </Text>,
+        preview,
+        {},
+      );
+      const inSentence = screen.getByTestId(STATES.inline.testID);
+      const drawn = {
+        words: inSentence.style.cssText,
+        line: inSentence.parentElement?.style.cssText,
+        text: inSentence.textContent,
+        name: inSentence.getAttribute('aria-label'),
+      };
+      show(<Link {...plainWords} row={box} line={line} />, preview, {});
+      const anchor = screen.getByTestId(STATES.inline.testID);
+      const text = anchor.querySelector<HTMLElement>('[dir="auto"]');
+      const words = text?.firstElementChild as HTMLElement;
+      expect(words.style.cssText).toBe(drawn.words);
+      expect(text?.style.cssText).toBe(drawn.line);
+      expect(anchor.textContent).toBe(drawn.text);
+      expect(anchor.getAttribute('aria-label')).toBe(drawn.name);
+      // One underline, the text's own, and the whole row inside the link.
+      expect(anchor.querySelectorAll('[style*="border-bottom-width"]')).toHaveLength(0);
+      expect(anchor.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe(
+        '44px',
+      );
+    }
+    // It is as wide as its words and never wider than its place, so a long site name breaks.
+    expect(screen.getByTestId(STATES.inline.testID).style.maxWidth).toBe('100%');
+    // With no row of its own it takes its target from its drawn size.
+    show(<Link {...plainWords} line={line} drawn={{ width: 44, height: 18 }} />, undefined, {});
+    const reach = screen.getByTestId(STATES.inline.testID).firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-13px', '-13px']);
+    // A refused address leaves the same words as plain text of that line.
+    show(<Link {...plainWords} href="//elsewhere" line={line} />, undefined, {});
+    const plain = screen.getByTestId(STATES.inline.testID);
+    expect(plain.querySelector('a')).toBeNull();
+    expect(plain.querySelector<HTMLElement>('[dir="auto"]')?.style.fontSize).toBe('13px');
+  });
+
   it('a bare link has no underline', () => {
     const anchor = drawState('bare');
     expect(anchor.tagName).toBe('A');
