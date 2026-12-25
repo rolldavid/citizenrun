@@ -874,6 +874,47 @@ describe('layers', () => {
     }
   });
 
+  it('names are bold while a district is selected', () => {
+    const fontsOf = (state: string): Record<string, unknown> =>
+      Object.fromEntries(
+        LABEL_LAYERS.map((name) => [
+          name,
+          byId(buildLayers(stateNamed(state), fixtureDeps('light', true)), `cr-label-${name}`)
+            .layout['text-font'],
+        ]),
+      );
+    const bold = ['state', 'chosen-state', 'county', 'chosen-county', 'congress'];
+    for (const state of ['local', 'county', 'place-selected']) {
+      const fonts = fontsOf(state);
+      for (const name of LABEL_LAYERS) {
+        expect(fonts[name], `${state} ${name}`).toEqual([
+          bold.includes(name) ? 'Noto Sans Bold' : 'Noto Sans Regular',
+        ]);
+      }
+    }
+    for (const [name, font] of Object.entries(fontsOf('district-selected'))) {
+      expect(font, name).toEqual(['Noto Sans Bold']);
+    }
+  });
+
+  it('a name is read against its own halo, whatever fill lies under it', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const layers = buildLayers(stateNamed('pins-hidden'), fixtureDeps(theme, true));
+      for (const id of [...LABEL_LAYERS.map((name) => `cr-label-${name}`), 'cr-sel-label']) {
+        const { layout, paint } = byId(layers, id);
+        const ink = paint['text-color'];
+        const halo = paint['text-halo-color'];
+        if (typeof ink !== 'string' || typeof halo !== 'string') {
+          throw new Error(`${id} has no plain color`);
+        }
+        expect(contrastRatio(ink, halo), `${theme} ${id}`).toBeGreaterThanOrEqual(4.5);
+        // The map library cuts a halo at a quarter of the text's size.
+        expect(paint['text-halo-width'], `${theme} ${id}`).toBe(3);
+        expect(Number(layout['text-size']) / 4, `${theme} ${id}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
   it('pins hidden and the pulse', () => {
     const hidden = buildLayers(stateNamed('pins-hidden'), fixtureDeps('light', true));
     for (const spec of hidden) {
