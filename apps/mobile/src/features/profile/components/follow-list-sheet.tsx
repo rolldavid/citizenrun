@@ -150,6 +150,7 @@ export function FollowListSheet({ list, t, ctx }: FollowListSheetProps): JSX.Ele
       keyOf={keyOf}
       typeOf={(item) => item.kind}
       loadingShape="row"
+      inset={RING}
       // The list draws its empty state only while it is ready: a list that ended with nothing is that.
       status={none ? 'ready' : status}
       empty={

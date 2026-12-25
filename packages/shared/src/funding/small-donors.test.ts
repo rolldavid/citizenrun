@@ -33,6 +33,19 @@ describe('smallDonorFigures', () => {
     expect(federalSmallDonorCents(STATE)).toBeNull();
   });
 
+  it('a share that is neither nothing nor everything never says it is', () => {
+    const shareOf = (small: number, itemised: number): number | null | undefined =>
+      smallDonorFigures({
+        ...FEDERAL,
+        individualUnitemisedCents: small,
+        individualItemisedCents: itemised,
+      })?.shareBp;
+    expect(shareOf(100_000, 3_000_000_000)).toBe(1);
+    expect(shareOf(299_990_000, 10_000)).toBe(9_999);
+    expect(shareOf(0, 300_000)).toBe(0);
+    expect(shareOf(300_000, 0)).toBe(10_000);
+  });
+
   it('a state is its own stored figure', () => {
     expect(smallDonorFigures(STATE)).toEqual({
       cents: 250_000,
