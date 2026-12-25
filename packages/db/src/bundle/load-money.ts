@@ -21,6 +21,7 @@ import {
   skipPendingRows,
   stagedPersonKeys,
 } from './load-money-resolve.ts';
+import type { PersonResolution } from './load-money-resolve.ts';
 import {
   checkMoneyManifest,
   deleteBundleStaging,
@@ -28,6 +29,7 @@ import {
   stageMoneyFiles,
 } from './load-money-stage.ts';
 import { applyMoneyUpsert } from './load-money-upsert.ts';
+import { MONEY_GATE_LIMIT_MS, MoneyGateTimeoutError, withGateLimit } from './money-gate-sets.ts';
 import { moneyGate14, runMoneyGates } from './money-gates.ts';
 import { NOTICE_DELAY_SECONDS } from './notice-wait.ts';
 import type { KindBundleReader } from './reader.ts';
@@ -37,10 +39,16 @@ import type { KindBundleReader } from './reader.ts';
 // staging. Steps 6 to 11 run in one transaction with no bucket call inside it. The core never
 // takes the civic lock (J-money.load does) and never logs.
 
-export type MoneyLoadOptions = Omit<LoadOptions, 'media'>; // `media` is unused by this kind
+// `media` is unused by this kind
+export type MoneyLoadOptions = Omit<LoadOptions, 'media'> & {
+  /** The longest one statement of a gate may run; default MONEY_GATE_LIMIT_MS. */
+  readonly gateLimitMs?: number;
+};
 export type MoneyLoadResult = {
   readonly status: 'loaded' | 'rejected' | 'held';
   readonly stats: KindBundleStats;
+  /** The gate that ran into its time limit, so the bundle was rejected without its answer. */
+  readonly stopped: { readonly gate: string; readonly limitMs: number } | null;
   /** Resolutions that changed nothing, for the job's log line. */
   readonly ignored: { readonly overrideResolutions: number; readonly reportResolutions: number };
 };
@@ -100,6 +108,7 @@ async function finish(
   now: Date,
   status: 'rejected' | 'held',
   stats: KindBundleStats,
+  stopped: MoneyLoadResult['stopped'] = null,
 ): Promise<MoneyLoadResult> {
   // The notices of an earlier load of this bundle can still be waiting, and read their ids here
   // (D-1115).
@@ -116,7 +125,7 @@ async function finish(
         where id = ${bundleId}::uuid`,
   );
   await deleteBundleStaging(db, bundleId);
-  return { status, stats: checked, ignored: NO_IGNORED };
+  return { status, stats: checked, stopped, ignored: NO_IGNORED };
 }
 
 /** At most this many people of one scope are written to stats.new_money_people (D-948). */
@@ -203,12 +212,20 @@ const passed = (name: string, detail: string | null = null): GateEntry => ({
 });
 const failed = (name: string, detail: string): GateEntry => ({ name, passed: false, detail });
 
+/** A stopped gate's detail; a reload is worth it only when no other gate of the bundle failed. */
+const stoppedDetail = (error: MoneyGateTimeoutError, gates: readonly GateEntry[]): string =>
+  gates.every((gate) => gate.passed)
+    ? `${error.detail}; reload this edition once the check is faster`
+    : error.detail;
+
 /**
  * Loads the `money` bundle whose manifest is at `manifestPath` (relative to the
  * reader's root manifest folder) into the money tables under `opts.bundleId`, which J-money.poll
  * inserted as `loading`. Returns `rejected` when a gate fails, `held` when money_gate_14 holds
- * (unless approved), else `loaded`. A failure inside the load transaction other than an
- * assertion rolls it back and propagates, leaving the row `loading`.
+ * (unless approved), else `loaded`. A gate that runs into its time limit also ends the load
+ * `rejected`, with that gate failed after the results of the gates before it and `stopped` set: that
+ * gate did not judge the bundle, and the same version can be reloaded. A failure inside the load
+ * transaction other than an assertion rolls it back and propagates, leaving the row `loading`.
  */
 export async function loadMoneyBundle(
   db: Db,
@@ -268,44 +285,72 @@ export async function loadMoneyBundle(
   }
   gates.push(schemaGate);
 
-  // 3. Resolve.
-  const persons = await resolvePersonKeys(db, await stagedPersonKeys(db, bundleId));
-  const pendingFilings = await skipPendingRows(db, bundleId, persons.pending);
-  const references = await checkReferences(db, bundleId, persons);
-  if (references.total > 0) {
-    return reject(
-      [
-        failed(
-          'references',
-          failureDetail(references.total, references.failures, references.summary),
-        ),
-      ],
-      { pending_filings: pendingFilings },
-    );
-  }
-  gates.push(passed('references'));
-
-  // 4. Gates: every one runs, so the admin sees every problem.
-  const context = { db, bundleId, manifest, now: opts.now, persons: persons.resolved };
-  for (const result of await runMoneyGates(context)) {
-    gates.push({ name: result.name, passed: result.passed, detail: result.detail });
-  }
-  if (gates.some((gate) => !gate.passed)) {
-    return reject([], { pending_filings: pendingFilings });
-  }
-
-  // 5. Hold.
-  if (!opts.approved) {
-    const { holds } = await moneyGate14(context);
-    if (holds.length > 0) {
-      // Nothing is notified here: J-money.load sends the one bundle_held alert.
-      return finish(db, bundleId, opts.now, 'held', {
-        ...stats,
-        gates,
-        holds: [...holds],
-        pending_filings: pendingFilings,
-      });
+  // 3 to 5. Resolve, gates and hold, each check under the gate limit.
+  const limitMs = opts.gateLimitMs ?? MONEY_GATE_LIMIT_MS;
+  let persons: PersonResolution;
+  let pendingFilings: number | null = null;
+  try {
+    const resolved = await withGateLimit(db, 'references', limitMs, async (tx) => {
+      const people = await resolvePersonKeys(tx, await stagedPersonKeys(tx, bundleId));
+      const skipped = await skipPendingRows(tx, bundleId, people.pending);
+      return { people, skipped, references: await checkReferences(tx, bundleId, people) };
+    });
+    persons = resolved.people;
+    pendingFilings = resolved.skipped;
+    const { references } = resolved;
+    if (references.total > 0) {
+      return await reject(
+        [
+          failed(
+            'references',
+            failureDetail(references.total, references.failures, references.summary),
+          ),
+        ],
+        { pending_filings: pendingFilings },
+      );
     }
+    gates.push(passed('references'));
+
+    // 4. Gates: every one runs, so the admin sees every problem.
+    const context = { db, bundleId, manifest, now: opts.now, persons: persons.resolved };
+    await runMoneyGates(context, limitMs, ({ name, passed, detail }) => {
+      gates.push({ name, passed, detail });
+    });
+    if (gates.some((gate) => !gate.passed)) {
+      return await reject([], { pending_filings: pendingFilings });
+    }
+
+    // 5. Hold.
+    if (!opts.approved) {
+      const { holds } = await withGateLimit(db, 'money_gate_14', limitMs, (tx) =>
+        moneyGate14({ ...context, db: tx }),
+      );
+      if (holds.length > 0) {
+        // Nothing is notified here: J-money.load sends the one bundle_held alert.
+        return await finish(db, bundleId, opts.now, 'held', {
+          ...stats,
+          gates,
+          holds: [...holds],
+          pending_filings: pendingFilings,
+        });
+      }
+    }
+  } catch (error) {
+    if (!(error instanceof MoneyGateTimeoutError)) {
+      throw error;
+    }
+    return finish(
+      db,
+      bundleId,
+      opts.now,
+      'rejected',
+      {
+        ...stats,
+        gates: [...gates, failed(error.gate, stoppedDetail(error, gates))],
+        pending_filings: pendingFilings,
+      },
+      { gate: error.gate, limitMs: error.limitMs },
+    );
   }
 
   // 6 to 11, in one transaction.
@@ -324,7 +369,7 @@ export async function loadMoneyBundle(
         persons: persons.resolved,
         rows: report.rows,
       });
-      await assertLiveMoney(tx);
+      await withGateLimit(tx, 'money_gate_01', limitMs, assertLiveMoney);
       const raceDowngrades = await applyRaceRule(tx, opts.now);
       const resolutions = await applyResolutions(tx, {
         bundleId,
@@ -366,18 +411,26 @@ export async function loadMoneyBundle(
       };
     });
   } catch (error) {
-    if (!(error instanceof MoneyAssertionError)) {
+    const slow = error instanceof MoneyGateTimeoutError;
+    if (!slow && !(error instanceof MoneyAssertionError)) {
       throw error;
     }
     // The transaction rolled back: the live tables are as they were. The gate's earlier staged
     // entry is replaced by its live failure, so the first failing gate is the one named.
-    const detail = `${String(error.rows)} rows`;
-    return finish(db, bundleId, opts.now, 'rejected', {
-      ...stats,
-      pending_filings: pendingFilings,
-      gates: gates.map((gate) => (gate.name === error.gate ? failed(gate.name, detail) : gate)),
-    });
+    const detail = slow ? stoppedDetail(error, gates) : `${String(error.rows)} rows`;
+    return finish(
+      db,
+      bundleId,
+      opts.now,
+      'rejected',
+      {
+        ...stats,
+        pending_filings: pendingFilings,
+        gates: gates.map((gate) => (gate.name === error.gate ? failed(gate.name, detail) : gate)),
+      },
+      slow ? { gate: error.gate, limitMs: error.limitMs } : null,
+    );
   }
   await deleteBundleStaging(db, bundleId);
-  return { status: 'loaded', stats: outcome.stats, ignored: outcome.ignored };
+  return { status: 'loaded', stats: outcome.stats, stopped: null, ignored: outcome.ignored };
 }

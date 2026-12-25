@@ -90,6 +90,39 @@ describe('client', () => {
     expect(await settingsOf({})).toMatchObject({ jit: 'on' });
   });
 
+  it('connectionCheckMs ends the running query of a client that is gone', async () => {
+    const pool = createPool(getTestDatabaseUrl(), { max: 1, connectionCheckMs: 200 });
+    const running = async (pid: number): Promise<boolean> => {
+      const [row] = await getTestDb().execute<{ n: number }>(
+        sql`select count(*)::int as n from pg_stat_activity where pid = ${pid}`,
+        'objects',
+      );
+      return (row?.n ?? 0) > 0;
+    };
+    try {
+      const client = await pool.connect();
+      const backend = await client.query<{ pid: number; every: string }>(
+        `select pg_backend_pid() as pid, current_setting('client_connection_check_interval') as every`,
+      );
+      const { pid, every } = backend.rows[0] ?? { pid: 0, every: '' };
+      expect(every).toBe('200ms');
+      // A query that never touches the socket until it is done, as a stopped load leaves behind.
+      const query = client.query('select count(*) from generate_series(1, 20000000000)').then(
+        () => 'answered',
+        () => 'failed',
+      );
+      await expect.poll(() => running(pid)).toBe(true);
+      const { stream } = (client as unknown as { connection: { stream: Socket } }).connection;
+      client.on('error', () => undefined);
+      stream.destroy();
+      expect(await query).toBe('failed');
+      await expect.poll(() => running(pid), { timeout: 10_000 }).toBe(false);
+      client.release(true);
+    } finally {
+      await pool.end();
+    }
+  });
+
   it('keeps an idle client for five minutes', async () => {
     const pool = createPool(getTestDatabaseUrl(), { max: 1 });
     try {

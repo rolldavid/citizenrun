@@ -23,16 +23,20 @@ export class MoneyAssertionError extends Error {
 
 /** Step 7: the money checks of the load transaction, on the live tables; throws MoneyAssertionError on the first that returns a row. */
 export async function assertLiveMoney(tx: Tx): Promise<void> {
-  // index: finance_filer_links_committee, _candidate and _state_filer
+  // One anti-join for each filer column, so every one is a hash join: an `or` over the three would
+  // compare each receipt with every link of its cycle.
   const [linked] = await tx.execute<{ n: number }>(
     sql`select count(*)::int as n
         from money_receipts r
-        where not exists (
-          select 1 from finance_filer_links f
-          where f.cycle = r.cycle and f.scope = r.scope
-            and ((r.recipient_committee_id is not null and f.fec_committee_id = r.recipient_committee_id)
-              or (r.candidate_id is not null and f.filer_kind = 'fec_candidate' and f.fec_candidate_id = r.candidate_id)
-              or (r.state_filer_id is not null and f.state_filer_id = r.state_filer_id)))`,
+        where not exists (select 1 from finance_filer_links f
+                          where f.cycle = r.cycle and f.scope = r.scope
+                            and f.fec_committee_id = r.recipient_committee_id)
+          and not exists (select 1 from finance_filer_links f
+                          where f.cycle = r.cycle and f.scope = r.scope
+                            and f.filer_kind = 'fec_candidate' and f.fec_candidate_id = r.candidate_id)
+          and not exists (select 1 from finance_filer_links f
+                          where f.cycle = r.cycle and f.scope = r.scope
+                            and f.state_filer_id = r.state_filer_id)`,
     'objects',
   );
   if ((linked?.n ?? 0) > 0) {

@@ -343,6 +343,41 @@ describe('L-office-list statements', () => {
     expect(idsOf(rows).sort()).toEqual([vector.id, trigram.id].sort());
   });
 
+  it('q never leaves a word out, nor takes a word or a mark as an instruction', async () => {
+    const db = getTestDb();
+    const where = await insertJurisdiction(db);
+    const holding = await insertOffice(db, {
+      jurisdictionId: where.id,
+      // Long enough that a few of its words are not near it as a title.
+      title: 'Fixture Harbor Commissioner of the Lower Western Improvement Districts',
+    });
+    const other = await insertOffice(db, { jurisdictionId: where.id, title: 'Quartz Coroner' });
+    await refreshOfficeSearch(db, [holding.id, other.id]);
+    const filters = (q: string) => ({ ...NO_FILTERS, q });
+    const listed = async (q: string): Promise<string[][]> => {
+      const ranked = await officeListRankedPage(db, {
+        states: [holding.state],
+        filters: filters(q),
+        sort: 'pay',
+        todayPagoPago: TODAY,
+        after: null,
+        limit: 10,
+      });
+      const hits = await db.execute<{ id: string }>(
+        textHits(q, [holding.state], filters(q), TODAY),
+        'objects',
+      );
+      const set = await setPage(db, { set: { state: holding.state }, filters: { q } });
+      return [idsOf(ranked), hits.map((row) => row.id), idsOf(set)];
+    };
+    for (const q of ['-xyzzy', '- xyzzy', 'xyzzy lighthouse or quartz']) {
+      expect(await listed(q), q).toEqual([[], [], []]);
+    }
+    for (const q of ['commissioner -harbor', '"commissioner harbor"', 'harbor - commissioner']) {
+      expect(await listed(q), q).toEqual([[holding.id], [holding.id], [holding.id]]);
+    }
+  });
+
   it('an office that a filter leaves out never takes a place among the counted matches', async () => {
     const db = getTestDb();
     const county = await insertJurisdiction(db, { kind: 'county' });
