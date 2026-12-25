@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 
 // Which bundles a revert undoes and in what order (PIPE-loader-hold-revert, J-bundle.revert). The
@@ -18,7 +19,10 @@ export type UndoBundle = {
 export type UndoPlan = {
   /** The bundles to undo, the one asked for last. */
   readonly bundles: UndoBundle[];
-  /** Older bundles that wrote after the first write to be undone: a revert would take their rows. */
+  /**
+   * Older bundles, loaded or being loaded, that wrote after the first write to be undone: a revert
+   * would take their rows. Reverting one of them undoes the asked one too.
+   */
   readonly older: string[];
 };
 
@@ -38,13 +42,11 @@ function startOf(bundles: readonly LiveBundle[]): Start | null {
 }
 
 /**
- * True unless every write of the bundle came before `start`. Without its records that is known from
- * its last load, which came before every write that followed it.
+ * True unless every write of the bundle came before `start`. Its last load counts as well as its
+ * records: a load over the content it holds leaves no record, and still its rows are the live ones.
  */
 function wroteSince(bundle: LiveBundle, start: Start): boolean {
-  return (
-    (bundle.last !== null && bundle.last > start.id) || (bundle.lost && bundle.loadedAt >= start.at)
-  );
+  return (bundle.last !== null && bundle.last > start.id) || bundle.loadedAt >= start.at;
 }
 
 // A bundle `b` whose rows are in place; the seed's sample- version is no load of the kind (D-458).
@@ -52,28 +54,26 @@ const rowsInPlace = sql`b.version not like 'sample-%'
   and (b.status = 'loaded' or (b.status <> 'reverted' and b.loaded_at is not null))`;
 
 /** wroteSince of the bundles of the kind that are not newer than the given one, by the same rule. */
-async function olderSince(db: Db, bundleId: string, start: Start): Promise<string[]> {
+async function olderSince(
+  db: Db,
+  bundleId: string,
+  start: Start,
+): Promise<{ id: string; status: string }[]> {
   // index: data_bundles_pkey; bundle_changes_pkey
-  const rows = await db.execute<{ id: string }>(
-    sql`select b.id from data_bundles t
+  return db.execute<{ id: string; status: string }>(
+    sql`select b.id, b.status from data_bundles t
         join data_bundles b on b.kind = t.kind and b.id <> t.id and b.created_at <= t.created_at
           and ${rowsInPlace}
         where t.id = ${bundleId}::uuid
           and (b.id in (select c.bundle_id from bundle_changes c where c.id > ${start.id.toString()}::bigint)
-               or (b.changes_purged_at is not null
-                   and b.loaded_at >= ${new Date(start.at).toISOString()}::timestamptz))
+               or b.loaded_at >= ${new Date(start.at).toISOString()}::timestamptz)
         order by b.created_at, b.id`,
     'objects',
   );
-  return rows.map((row) => row.id);
 }
 
-/**
- * The given bundle, last, after every bundle of its kind created later whose rows are in place, the
- * newest first. A held or rejected one that made all its writes before the first one undone is left
- * out: it is part of the state the revert restores.
- */
-export async function bundlesToUndo(db: Db, bundleId: string): Promise<UndoPlan> {
+/** The bundles `b` that `which` picks beside the given one `t`, with their spans, the newest first. */
+async function liveBundles(db: Db, bundleId: string, which: SQL): Promise<LiveBundle[]> {
   // index: data_bundles_pkey; bundle_changes_bundle
   const rows = await db.execute<{
     id: string;
@@ -84,25 +84,24 @@ export async function bundlesToUndo(db: Db, bundleId: string): Promise<UndoPlan>
     first_at: number | null;
     last: string | null;
   }>(
-    sql`with newer as (
+    sql`with picked as (
           select b.id, b.status, b.created_at, b.changes_purged_at is not null as lost,
                  coalesce(extract(epoch from b.loaded_at) * 1000, 0)::float8 as loaded_at
           from data_bundles t
-          join data_bundles b on b.id = t.id
-            or (b.kind = t.kind and b.created_at > t.created_at and ${rowsInPlace})
+          join data_bundles b on ${which}
           where t.id = ${bundleId}::uuid),
         spans as (
           select c.bundle_id, min(c.id) as first, max(c.id) as last,
                  (extract(epoch from min(c.created_at)) * 1000)::float8 as first_at
           from bundle_changes c
-          where c.bundle_id in (select id from newer) group by c.bundle_id)
-        select n.id, n.status, n.lost, n.loaded_at,
+          where c.bundle_id in (select id from picked) group by c.bundle_id)
+        select p.id, p.status, p.lost, p.loaded_at,
                s.first::text as first, s.last::text as last, s.first_at
-        from newer n left join spans s on s.bundle_id = n.id
-        order by (n.id = ${bundleId}::uuid), n.created_at desc`,
+        from picked p left join spans s on s.bundle_id = p.id
+        order by p.created_at desc, p.id desc`,
     'objects',
   );
-  const newer: LiveBundle[] = rows.map((row) => ({
+  return rows.map((row) => ({
     id: row.id,
     status: row.status,
     lost: row.lost,
@@ -111,26 +110,74 @@ export async function bundlesToUndo(db: Db, bundleId: string): Promise<UndoPlan>
     firstAt: row.first_at,
     loadedAt: row.loaded_at,
   }));
-  let undone = newer.filter(({ id, status }) => id === bundleId || status === 'loaded');
-  // Each one taken in may have written earlier, over which another one wrote.
+}
+
+/** `undone` and every bundle of `live` that wrote since; each one taken in may have written earlier. */
+function withLaterWriters(
+  undone: readonly LiveBundle[],
+  live: readonly LiveBundle[],
+): readonly LiveBundle[] {
+  let all = undone;
   for (;;) {
-    const start = startOf(undone);
-    const next = newer.filter(
+    const start = startOf(all);
+    const next = live.filter(
       (bundle) =>
-        undone.includes(bundle) ||
+        all.includes(bundle) ||
         start === null ||
         (bundle.last === null && !bundle.lost) ||
         wroteSince(bundle, start),
     );
-    if (next.length === undone.length) {
+    if (next.length === all.length) {
+      return all;
+    }
+    all = next;
+  }
+}
+
+// No other way undoes these: they have no revert of their own, and a newer load stops a reload.
+const TAKEN_ALONG: ReadonlySet<string> = new Set(['held', 'rejected']);
+
+/**
+ * The given bundle, last, after every bundle of its kind created later whose rows are in place, the
+ * newest first. A held or rejected one that made all its writes before the first one undone is left
+ * out: it is part of the state the revert restores. A held or rejected one created earlier that
+ * wrote since is undone too.
+ */
+export async function bundlesToUndo(db: Db, bundleId: string): Promise<UndoPlan> {
+  const [asked] = await liveBundles(db, bundleId, sql`b.id = t.id`);
+  if (asked === undefined) {
+    return { bundles: [], older: [] };
+  }
+  let live: readonly LiveBundle[] = [
+    ...(await liveBundles(
+      db,
+      bundleId,
+      sql`b.kind = t.kind and b.id <> t.id and b.created_at > t.created_at and ${rowsInPlace}`,
+    )),
+    asked,
+  ];
+  let undone: readonly LiveBundle[] = live.filter(
+    (bundle) => bundle === asked || bundle.status === 'loaded',
+  );
+  let older: string[] = [];
+  for (;;) {
+    undone = withLaterWriters(undone, live);
+    const start = startOf(undone);
+    const since = start === null ? [] : await olderSince(db, bundleId, start);
+    older = since.filter(({ status }) => !TAKEN_ALONG.has(status)).map(({ id }) => id);
+    const known = new Set(live.map(({ id }) => id));
+    const along = since.filter(({ id, status }) => TAKEN_ALONG.has(status) && !known.has(id));
+    if (along.length === 0) {
       break;
     }
-    undone = next;
+    const ids = sql.param(along.map(({ id }) => id));
+    const taken = await liveBundles(db, bundleId, sql`b.id = any(${ids}::uuid[])`);
+    live = [...live.slice(0, -1), ...taken, asked];
+    undone = [...undone.slice(0, -1), ...taken, asked];
   }
-  const start = startOf(undone);
   return {
     bundles: undone.map(({ id, status, lost, first, last }) => ({ id, status, lost, first, last })),
-    older: start === null ? [] : await olderSince(db, bundleId, start),
+    older,
   };
 }
 

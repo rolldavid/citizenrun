@@ -34,9 +34,10 @@ async function isRevertable(ctx: JobContext, row: BundleRow): Promise<boolean> {
 
 /**
  * Reverts this bundle after every bundle of its kind created after it whose rows are in place,
- * loaded, held or rejected; returns the count and the candidacy inserts the keep rule left live.
- * Refuses when undo records of any of them were deleted, and when an older bundle was loaded again
- * since the first write to be undone: reverting that older one undoes them all in order.
+ * loaded, held or rejected, and with every older held or rejected one that wrote since; returns the
+ * count and the candidacy inserts the keep rule left live. Refuses when undo records of any of them
+ * were deleted, and when an older loaded bundle was loaded again since the first write to be undone:
+ * reverting that older one undoes them all in order.
  */
 async function revertFrom(
   ctx: JobContext,
