@@ -5,6 +5,7 @@ import { SPENDING_BASES, SPENDING_PURPOSES } from '../funding/vocab.ts';
 import { InstantSchema, pageSchema } from './common.ts';
 import { MoneySourcesSchema } from './funding-sources.ts';
 import { MoneyCoverageSchema } from './money-coverage.ts';
+import { MoneyOutsideTotalSchema } from './race-money.ts';
 import {
   CorrectionItemSchema,
   ReceiptLinkSchema,
@@ -242,6 +243,49 @@ export const MoneySourceLinesSchema = z
   .meta({ id: 'MoneySourceLines' });
 export type MoneySourceLines = z.infer<typeof MoneySourceLinesSchema>;
 
+const HttpsUrlSchema = z.url().startsWith('https://');
+/** A number of people or gifts that may be shown: five or more (INV-75). */
+const ShownCountSchema = z.number().int().min(5);
+
+/**
+ * A period's gift figures (D-1117): itemised gifts from individuals, with the gifts they cover.
+ * Null on the period, never in part, when fewer than five people gave.
+ */
+export const MoneyGiftsSchema = z
+  .object({
+    /** An estimate: `lines.donors` says "about". */
+    donorCount: ShownCountSchema,
+    giftCount: ShownCountSchema,
+    averageCents: CentsSchema,
+    medianCents: CentsSchema,
+    through: DateSchema,
+    /** The amount above which the law asks for a donor's name; 0 when every gift is named. */
+    thresholdCents: CentsSchema.nullable(),
+    /** The page of that law. */
+    thresholdUrl: HttpsUrlSchema.nullable(),
+    lines: z.object({
+      donors: RenderedLineSchema,
+      average: RenderedLineSchema,
+      covered: RenderedLineSchema,
+    }),
+  })
+  .meta({ id: 'MoneyGifts' });
+export type MoneyGifts = z.infer<typeof MoneyGiftsSchema>;
+
+/**
+ * Money from donors who gave $200 or less (D-1117), and its share of `baseCents`, the money from
+ * individuals; the share and its base are null together when that money is not all known.
+ */
+export const MoneySmallDonorsSchema = z
+  .object({
+    cents: z.number().int().min(0),
+    baseCents: z.number().int().min(1).nullable(),
+    shareBp: z.number().int().min(0).max(10_000).nullable(),
+    line: RenderedLineSchema,
+  })
+  .meta({ id: 'MoneySmallDonors' });
+export type MoneySmallDonors = z.infer<typeof MoneySmallDonorsSchema>;
+
 /** One period of a person's window. */
 export const MoneyPeriodSchema = z
   .object({
@@ -250,14 +294,23 @@ export const MoneyPeriodSchema = z
     heading: RenderedLineSchema.nullable(),
     coverage: MoneyCoverageSchema,
     coverageLine: RenderedLineSchema.nullable(),
+    // D-1110: the law or the declaration behind a `no_report` line; null for any other coverage.
+    coverageUrl: HttpsUrlSchema.nullable(),
     role: z.enum(['officeholder', 'candidate', 'both']),
     through: DateSchema.nullable(),
+    // The page the period's figures were reported on: the FEC's candidate page or the state's site.
+    sourceUrl: HttpsUrlSchema.nullable(),
     raised: RenderedLineSchema.nullable(),
     noCommitteeMoney: RenderedLineSchema.nullable(),
     typeBreakdown: RenderedLineSchema.nullable(),
     typeBreakdownRows: LinesSchema,
     registrantTotal: RenderedLineSchema.nullable(),
     individualsTotal: RenderedLineSchema.nullable(),
+    // D-1117: null when not known, or when fewer than five people gave.
+    gifts: MoneyGiftsSchema.nullable(),
+    smallDonors: MoneySmallDonorsSchema.nullable(),
+    // L-29: one total per kind and side with a listed row, none added to another.
+    outside: z.array(MoneyOutsideTotalSchema),
     // L-35, D-721: one `money.platform_total` per platform; `[]` for a state or uncovered period.
     platformTotals: LinesSchema,
     // D-946: where the money comes from in this period; null when neither giver row exists.
@@ -334,6 +387,49 @@ export const MoneyScopeViewSchema = z
   .meta({ id: 'MoneyScopeView' });
 export type MoneyScopeView = z.infer<typeof MoneyScopeViewSchema>;
 
+/**
+ * One period of a person's money in one scope, in short (D-1117). Nothing is summed over periods,
+ * and a figure that is not known is null.
+ */
+export const MoneyHistoryEntrySchema = z
+  .object({
+    scope: MoneyScopeSchema,
+    level: z.enum(['federal', 'state', 'local']),
+    /** The scope's stored name; null where none is stored. */
+    scopeName: z.string().nullable(),
+    cycle: PeriodSchema,
+    /** The days of the money raised. A scope kept by election year stores each campaign's own first and last contribution, so they never date `outside`. */
+    from: DateSchema.nullable(),
+    to: DateSchema.nullable(),
+    through: DateSchema.nullable(),
+    role: z.enum(['officeholder', 'candidate', 'both']),
+    /** The office the period serves; null when not known. */
+    office: z.object({ id: z.uuid(), title: z.string(), slug: z.string() }).nullable(),
+    coverage: MoneyCoverageSchema,
+    coverageLine: RenderedLineSchema.nullable(),
+    coverageUrl: HttpsUrlSchema.nullable(),
+    raisedCents: CentsSchema.nullable(),
+    /** `money.total_not_known` for a covered period with no total; null for any other. */
+    raisedNotKnown: RenderedLineSchema.nullable(),
+    /** The campaign's own summary states another total than its itemised reports. */
+    totalsConflict: z.boolean(),
+    smallDonors: MoneySmallDonorsSchema.omit({ line: true }).nullable(),
+    /** The gifts and their average, with the line that says which gifts they cover. */
+    gifts: z
+      .object({
+        giftCount: ShownCountSchema,
+        averageCents: CentsSchema,
+        covered: RenderedLineSchema,
+      })
+      .nullable(),
+    outside: z.array(MoneyOutsideTotalSchema.omit({ line: true })),
+    /** For a covered period with no total in `outside`: none reported, or not known. */
+    outsideNone: RenderedLineSchema.nullable(),
+    sourceUrl: HttpsUrlSchema.nullable(),
+  })
+  .meta({ id: 'MoneyHistoryEntry' });
+export type MoneyHistoryEntry = z.infer<typeof MoneyHistoryEntrySchema>;
+
 /** The Funding section of one person (E-FND-01). */
 export const PersonMoneySchema = z
   .object({
@@ -345,6 +441,7 @@ export const PersonMoneySchema = z
     scopeViews: z.array(MoneyScopeViewSchema).min(1),
     coverage: MoneyCoverageSchema,
     coverageLine: RenderedLineSchema.nullable(),
+    coverageUrl: HttpsUrlSchema.nullable(),
     seat: z
       .object({
         senateClass: z.union([z.literal(1), z.literal(2), z.literal(3)]),
@@ -355,6 +452,8 @@ export const PersonMoneySchema = z
       .nullable(),
     defaultCycle: PeriodSchema.nullable(),
     periods: z.array(MoneyPeriodSchema),
+    // Every stored period of every scope in `scopes`, newest first, whatever the request names.
+    history: z.array(MoneyHistoryEntrySchema),
     notShown: RenderedLineSchema.nullable(),
     stateSummary: RenderedLineSchema.nullable(),
     asFiled: z.boolean(),

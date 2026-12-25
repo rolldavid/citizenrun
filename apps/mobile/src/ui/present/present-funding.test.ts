@@ -593,6 +593,24 @@ describe('presentFundingPeriod', () => {
     expect(empty.props.groups.map((each) => each.id)).toEqual(['campaign']);
     expect(JSON.stringify(empty.props)).not.toContain('No independent spending');
 
+    // Rows too small for the short list: the group stands, with the way to them.
+    const small = presentFundingPeriod(
+      period({
+        groups: [
+          group('others', [], {
+            rowCount: 2,
+            showAll: { channels: ['state_ie'], recipientKind: 'campaign' },
+          }),
+        ],
+      }),
+      t,
+      ctx,
+      bind(),
+    );
+    expect(small.props.groups.map((each) => [each.id, each.showAll?.label])).toEqual([
+      ['others', 'Show all 2 rows'],
+    ]);
+
     // A check that could not be made: the unchecked line, no none line and no report control.
     const noneReport = vi.fn<(which: 'ie' | 'committeeMoney') => ReportControl>(() => ({
       label: 'Report a problem',
@@ -1043,7 +1061,11 @@ describe('funding scopes', () => {
     reportTestID: null,
   };
   const platform = (name: string): RenderedLine =>
-    line('money.platform_total', { platform: name, amountCents: 4_815_000, cycle: 2026 });
+    line('money.platform_total', {
+      platform: name,
+      amountCents: 4_815_000,
+      cycle: 2026,
+    });
   const stateSiteUrl = 'https://disclosure.example.org/search';
   const stateRow = (entity: string, amountCents: number): MoneyRow =>
     direct('A', amountCents, {
@@ -1268,6 +1290,16 @@ describe('funding scopes', () => {
       },
       null,
     ]);
+  });
+
+  it('a period with only spending by others still links the state site, once', () => {
+    const links = (names: MoneyGroupName[]) =>
+      render(
+        { groups: names.map((name) => group(name, [row])) },
+        { stateSiteUrl },
+      ).props.groups.map((g) => g.siteLink?.url ?? null);
+    expect(links(['others'])).toEqual([stateSiteUrl]);
+    expect(links(['others', 'state'])).toEqual([null, stateSiteUrl]);
   });
 
   it('the English labels for funding scopes and filings', () => {

@@ -147,6 +147,7 @@ export {
   governmentEndedOnSql,
 } from './sql/ended-government.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
+export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
 export { personalImpactSql, singleIssueImpactSql, opportunitySql } from './sql/impact.ts';
 export {
   rankedScanRound,

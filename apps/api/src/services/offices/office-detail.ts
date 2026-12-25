@@ -150,8 +150,10 @@ export type OfficeDetailInput = {
   recordPointers: ReadonlyMap<string, RecordPointer>;
   /** Each listed person's positions by person id (personPositions); a person absent from it gets null. */
   positions: ReadonlyMap<string, PersonPosition[] | null>;
-  /** Each listed person's track record by person id (trackRecordsOf); a person absent from it reads not known. */
+  /** Each listed person's track record by person id (loadTrackRecords); a person absent from it reads not known. */
   trackRecords: ReadonlyMap<string, TrackRecord>;
+  /** Outside spending in the race of the candidates listed (officeRaceOutside). */
+  raceOutside: OfficeDetail['raceOutside'];
   /** The one Funding pointer of every person listed (officeFundingPointer). */
   fundingPointer: OfficeDetail['candidates'][number]['fundingPointer'];
   /** The first page of public declared runners (E-OFF-10's rule and order). */
@@ -508,6 +510,7 @@ export function buildOfficeDetail(
       trackRecord: input.trackRecords.get(candidacy.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
     candidatesCount: input.candidatesCount,
+    raceOutside: input.raceOutside,
     // No declaration exists yet, so no one is a declared runner.
     // Nobody runs for the office of an ended government, and no report of one is due (D-1111).
     declaredRunners: summary.endedOn === null ? input.declaredRunners : [],

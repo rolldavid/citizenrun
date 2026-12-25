@@ -10,6 +10,7 @@ import type { MoneyChannel, MoneyRow, MoneyRowPage, RecipientKind } from '@citiz
 import {
   compareRows,
   ELECTION_ORDER,
+  isOutsideChannel,
   listRecipientKind,
   MONEY_CHANNELS,
   channelIndex,
@@ -18,14 +19,8 @@ import type { RowOrderKey } from '@citizenrun/shared/funding';
 import { fundingShown } from '@citizenrun/shared/record';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
-import {
-  coverageOf,
-  loadChangesFor,
-  reachOf,
-  resolveMoneyPerson,
-  stateReachOf,
-  stateWindowOf,
-} from './person-money.ts';
+import { loadChangesFor, reachOf, resolveMoneyPerson, stateReachOf } from './person-money.ts';
+import { coverageOf, spendingSpanOf } from './figures.ts';
 import { applyRaceRule } from './race.ts';
 import { buildPeriodRows } from './rows.ts';
 import type { FundingReadContext, PeriodReceipt, PeriodRow } from './rows.ts';
@@ -144,14 +139,18 @@ export async function buildMoneyRowPage(
   if (pc === undefined) {
     return 'not_found';
   }
-  if (coverageOf(pc.coverage) !== 'covered') {
+  const coverage = coverageOf(pc.coverage);
+  if (coverage !== 'covered' && coverage !== 'no_report') {
     return { items: [], nextCursor: null };
   }
+  // A campaign with no report of its own has only the rows of what others spent.
+  const channels =
+    coverage === 'covered' ? query.channels : query.channels.filter((c) => isOutsideChannel(c));
   logUnknownAgency(ctx.log, facts);
   const links = await personLinks(tx, person.id, scope, [pc.cycle]);
   const found: readonly PeriodReceipt[] = facts.isState
-    ? await stateReceiptsThroughLinks(tx, scope, stateReachOf(links), query.channels)
-    : await receiptsThroughLinks(tx, reachOf(links), query.channels);
+    ? await stateReceiptsThroughLinks(tx, scope, stateReachOf(links), channels)
+    : await receiptsThroughLinks(tx, reachOf(links), channels);
   const receipts = found.filter((r) => keptKind(r.channel, r.recipientKind, query.recipientKind));
   const changes = await loadChangesFor(tx, links, receipts, []);
   const built = await buildPeriodRows(tx, ctx, {
@@ -162,7 +161,7 @@ export async function buildMoneyRowPage(
     receipts,
     changes,
     scope: facts,
-    stateWindow: facts.isState ? stateWindowOf(pc) : null,
+    stateWindow: spendingSpanOf(pc, facts),
   });
   const committees = query.committees === null ? null : new Set(query.committees);
   const eligible = built.rows.filter(

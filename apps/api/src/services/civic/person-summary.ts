@@ -77,22 +77,16 @@ function walk(id: string, read: ReadonlyMap<string, PersonDbRow | null>): Walk {
   }
 }
 
-/** PersonSummary of each id (merged people resolved to the survivor, at most five hops; a longer chain or a cycle is left out); roster-only people only when asked. Keyed by the requested id. */
-export async function personSummaryRows(
+/**
+ * The surviving person of each id: merged people followed at most five hops; a longer chain, a
+ * cycle, an unknown id and, unless asked for, a roster-only survivor are left out.
+ */
+async function survivorRows(
   db: Db | Tx,
-  input: {
-    ids: readonly string[];
-    viewerId: string | null;
-    includeRosterOnly: boolean;
-    now: Date;
-    ctx: CivicReadContext;
-  },
-): Promise<Map<string, PersonSummary>> {
+  input: { ids: readonly string[]; includeRosterOnly: boolean },
+): Promise<Map<string, PersonDbRow>> {
   const requested = [...new Set(input.ids)];
-  const result = new Map<string, PersonSummary>();
-  if (requested.length === 0) {
-    return result;
-  }
+  const survivors = new Map<string, PersonDbRow>();
   // A row read as absent is kept as null, so it is never read twice.
   const read = new Map<string, PersonDbRow | null>();
   let toRead = requested;
@@ -115,7 +109,6 @@ export async function personSummaryRows(
     toRead = [...missing];
   }
 
-  const survivors = new Map<string, PersonDbRow>();
   for (const id of requested) {
     const step = walk(id, read);
     if (step.kind !== 'resolved') {
@@ -126,6 +119,36 @@ export async function personSummaryRows(
     }
     survivors.set(id, step.row);
   }
+  return survivors;
+}
+
+/** The survivor's id, name and slug for each id, under the rules PersonSummary is read by. */
+export async function personNames(
+  db: Db | Tx,
+  ids: readonly string[],
+): Promise<Map<string, { id: string; name: string; slug: string }>> {
+  const survivors = await survivorRows(db, { ids, includeRosterOnly: false });
+  return new Map(
+    [...survivors].map(([id, row]) => [
+      id,
+      { id: row.id, name: displayPersonName(row.name), slug: row.slug },
+    ]),
+  );
+}
+
+/** PersonSummary of each id (merged people resolved to the survivor, at most five hops; a longer chain or a cycle is left out); roster-only people only when asked. Keyed by the requested id. */
+export async function personSummaryRows(
+  db: Db | Tx,
+  input: {
+    ids: readonly string[];
+    viewerId: string | null;
+    includeRosterOnly: boolean;
+    now: Date;
+    ctx: CivicReadContext;
+  },
+): Promise<Map<string, PersonSummary>> {
+  const result = new Map<string, PersonSummary>();
+  const survivors = await survivorRows(db, input);
   if (survivors.size === 0) {
     return result;
   }

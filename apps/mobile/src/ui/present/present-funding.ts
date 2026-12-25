@@ -585,8 +585,15 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
         uncheckedLine = text(period.ieNone);
       }
     }
-    // A heading with nothing under it says nothing: no "none" is ever made from an empty list.
-    if (rows.length === 0 && noneLine === null && uncheckedLine === null && !topicReplacing) {
+    // A heading with nothing under it says nothing: no "none" is ever made from an empty list. Rows
+    // too small for the short list are still behind "Show all".
+    if (
+      rows.length === 0 &&
+      noneLine === null &&
+      uncheckedLine === null &&
+      !topicReplacing &&
+      group.showAll === null
+    ) {
       continue;
     }
 
@@ -638,7 +645,12 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     }
 
     let siteLink: Group['siteLink'] = null;
-    if (name === 'state' && bind.stateSiteUrl !== null) {
+    // The state's site is linked once: under its contributions, or under its outside spending in a
+    // period that has no contribution listed.
+    const linksState =
+      name === 'state' ||
+      (name === 'others' && !period.groups.some((other) => other.group === 'state'));
+    if (linksState && bind.stateSiteUrl !== null) {
       const parsed = parseSafeUrl(bind.stateSiteUrl, SOURCE_URL_MAX);
       if (parsed !== null) {
         siteLink = {

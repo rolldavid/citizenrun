@@ -24,7 +24,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { recordSectionsOf } from '../records/section-gate.ts';
-import { trackRecordsOf } from '../records/track-record.ts';
+import { loadTrackRecords } from '../records/track-record.ts';
 import {
   civicReadContextOf,
   loadCandidacyViews,
@@ -47,6 +47,7 @@ import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts
 import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
+import { officeRaceOutside } from '../funding/office-race.ts';
 import { resolveOffice } from './resolve-office.ts';
 import { buildWinPathMoney } from './win-path-money.ts';
 import type { HolderUpNextRef } from './win-path-money.ts';
@@ -545,7 +546,11 @@ export async function loadOfficeDetail(
       const listed = [
         ...holderList.officeholders.map((holder) => holder.person),
         ...candidateList.candidates.map((candidacy) => candidacy.person),
-      ].map((person) => ({ personId: person.id, slug: person.slug }));
+      ].map((person) => ({
+        personId: person.id,
+        slug: person.slug,
+        rosterOnly: person.rosterOnly,
+      }));
       const personIds = [...new Set(listed.map((person) => person.personId))];
       const sections = await recordSectionsOf(db, context, personIds);
       return { context, listed, personIds, sections };
@@ -573,6 +578,7 @@ export async function loadOfficeDetail(
     [holders, candidates],
     recordPointers,
     trackRecords,
+    raceOutside,
     viewerIssues,
     runners,
     runnersCount,
@@ -592,8 +598,12 @@ export async function loadOfficeDetail(
     listedRead.then(({ context, personIds, sections }) =>
       officeRecordPointers(db, context, { personIds, viewerId, sections }),
     ),
-    listedRead.then(({ context, personIds, sections }) =>
-      trackRecordsOf(context, sections, personIds),
+    listedRead.then(({ context, listed, sections }) =>
+      loadTrackRecords(db, context, { people: listed, sections }),
+    ),
+    // Outside spending in the race, of everyone in it, in the candidate list's order (D-1117).
+    recordCtx.then((context) =>
+      officeRaceOutside(db, context, { office: { ...summary, id: officeId }, today }),
     ),
     viewerIssuesRead,
     listDeclaredRunners(db, {
@@ -654,6 +664,7 @@ export async function loadOfficeDetail(
       candidatesCount: candidates.count,
       recordPointers,
       trackRecords,
+      raceOutside,
       positions,
       fundingPointer,
       declaredRunners: runners.items,

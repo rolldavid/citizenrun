@@ -142,7 +142,10 @@ export function makeHolder(overrides: Partial<Holder> = {}): Holder {
     recordPointer: { countedVotes: 12, issuesCounted: null },
     fundingPointer: { cycle: 2026 },
     positions: null,
-    trackRecord: { votes: { status: 'not_known', bodies: [] } },
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
     ...overrides,
   });
 }

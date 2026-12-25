@@ -1180,6 +1180,17 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     dimensions: ['record'],
     note: 'On every listed person and the person page: a status of its own says off or not known, and a count is null while the member’s vote data is not complete.',
   }),
+  entry('holder.track-funding', 'derived', ['TrackRecordFunding#**'], {
+    owner: 'api/funding',
+    grain: 'tenure',
+    upstream: ['money:periods'],
+    freshness: 'money',
+    applies: 'funding_shown',
+    evidence: 'official_source',
+    missing: 'null_withheld',
+    dimensions: ['funding'],
+    note: 'On every listed person and the person page: the newest period reported on, never an older one in its place; a status of its own says off or not known.',
+  }),
   entry(
     'holder.funding-pointer',
     'derived',
@@ -1203,18 +1214,29 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   entry(
     'person.keys',
     'internal',
-    ['PersonSummary#id', 'PersonSummary#slug', 'PersonSummary#retiredAt'],
+    [
+      'PersonSummary#id',
+      'PersonSummary#slug',
+      'PersonSummary#retiredAt',
+      'RaceOutsideMoney#candidates[].personId',
+      'RaceOutsideMoney#candidates[].slug',
+    ],
     {
       ...PERSON,
       upstream: ['people.source_key', 'people.slug'],
     },
   ),
-  entry('person.name', 'collected', ['PersonSummary#name', 'PersonSummary#rosterOnly'], {
-    ...PERSON,
-    upstream: ['people.name', 'people.roster_only'],
-    missing: 'always_present',
-    dimensions: ['holder'],
-  }),
+  entry(
+    'person.name',
+    'collected',
+    ['PersonSummary#name', 'PersonSummary#rosterOnly', 'RaceOutsideMoney#candidates[].name'],
+    {
+      ...PERSON,
+      upstream: ['people.name', 'people.roster_only'],
+      missing: 'always_present',
+      dimensions: ['holder'],
+    },
+  ),
   entry('person.party', 'collected', ['PersonSummary#party'], {
     ...PERSON,
     upstream: ['people.party'],
@@ -1913,6 +1935,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     'derived',
     [
       'PersonMoney#coverage',
+      'PersonMoney#coverageUrl',
       'PersonMoney#defaultCycle',
       'PersonMoney#scope',
       'PersonMoney#scopes[]',
@@ -1928,6 +1951,34 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       note: 'An uncovered period is never zero money.',
     },
   ),
+  entry('funding.gifts', 'derived', ['MoneyGifts#**', 'MoneySmallDonors#**'], {
+    ...MONEY,
+    upstream: ['money:periods'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Itemised gifts of one period, null when fewer than five different people gave; a share names the money it is of.',
+  }),
+  entry('funding.outside-totals', 'derived', ['MoneyOutsideTotal#**'], {
+    ...MONEY,
+    upstream: ['money:rows'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Outside spending of one period by kind and side; kinds are never added together or to what was raised.',
+  }),
+  entry('funding.race-outside', 'derived', ['RaceOutsideMoney#**'], {
+    ...MONEY,
+    upstream: ['money:periods', 'money:rows', 'money:coverage'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Outside spending about everyone in the race, whether or not the page lists them; for and against stand apart, a line says how many of the race they count, and a status says off or not known.',
+  }),
+  entry('funding.history', 'derived', ['MoneyHistoryEntry#**'], {
+    ...MONEY,
+    upstream: ['money:periods', 'money:rows', 'money:coverage'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'One entry per stored period over every shown level; a period with no data says so and nothing is summed over periods.',
+  }),
   entry(
     'funding.totals-check',
     'derived',

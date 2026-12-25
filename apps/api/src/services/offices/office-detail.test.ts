@@ -6,6 +6,7 @@ import {
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
+  OfficeDetail,
   OfficeSummary,
   PartyLabel,
   PersonPosition,
@@ -304,6 +305,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     recordPointers: new Map(),
     positions: new Map(),
     trackRecords: new Map(),
+    raceOutside: NO_RACE,
     fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
@@ -312,6 +314,14 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     ...overrides,
   };
 }
+
+const NO_RACE: OfficeDetail['raceOutside'] = {
+  status: 'not_known',
+  candidates: [],
+  support: null,
+  oppose: null,
+  counted: null,
+};
 
 describe('buildOfficeDetail', () => {
   it('carries the win path built from its own keys', () => {
@@ -1087,6 +1097,7 @@ describe('buildOfficeDetail track record', () => {
           },
         ],
       },
+      funding: { status: 'not_known', period: null },
     };
     const detail = buildOfficeDetail(
       input({

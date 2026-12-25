@@ -341,7 +341,10 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     recordPointer: null,
     fundingPointer: null,
     positions: null,
-    trackRecord: { votes: { status: 'not_known', bodies: [] } },
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
   };
 }
 

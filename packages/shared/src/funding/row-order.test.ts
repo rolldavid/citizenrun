@@ -211,12 +211,17 @@ describe('shortList', () => {
 
   it('the bundled and state short lists hold every listed row', () => {
     const state = [
-      stateRow('s3', 'state_ie', 'Fixture Voters Council', 500_000),
       stateRow('s1', 'state_direct', 'Fixture Builders Association', 250_000),
       stateRow('s2', 'state_direct', 'acme fixture guild', 120_000),
       stateRow('s4', 'state_direct', 'Fixture Under Floor', 1),
     ];
-    expect(shortList('state', state).map((r) => r.key)).toEqual(['s2', 's1', 's4', 's3']);
+    expect(shortList('state', state).map((r) => r.key)).toEqual(['s2', 's1', 's4']);
+    // A state's independent spending is with spending by others: from $10,000 on the short list.
+    const spending = [
+      stateRow('s3', 'state_ie', 'Fixture Voters Council', 500_000),
+      stateRow('s5', 'state_ie', 'Fixture Growers Council', 1_000_000),
+    ];
+    expect(shortList('others', spending).map((r) => r.key)).toEqual(['s5']);
     const bundled = Array.from({ length: 12 }, (_, i) =>
       row(`b${String(i)}`, 'bundled_3l', 1 + i, { committeeFecId: fecId(100 - i) }),
     );

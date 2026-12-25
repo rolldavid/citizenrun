@@ -98,6 +98,7 @@ export * from './party/index.ts';
 // The funding and record response shapes, as types only: the app's screens read them and they add
 // nothing to the web chunks (D-974).
 export type * from './schemas/funding.ts';
+export type * from './schemas/race-money.ts';
 export type * from './schemas/record.ts';
 // The post, comment and profile shapes, as types only: the social screens read them.
 export type * from './schemas/posts.ts';

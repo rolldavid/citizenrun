@@ -179,7 +179,10 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     fundingPointer: null,
     recordPointer: null,
     positions: null,
-    trackRecord: { votes: { status: 'not_known', bodies: [] } },
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
   };
 }
 
@@ -570,6 +573,13 @@ const OFFICE: OfficeDetail = {
   electorContests: [],
   officeholders: [CAROL_HOLDER],
   holdersNotKnown: 0,
+  raceOutside: {
+    status: 'not_known',
+    candidates: [],
+    support: null,
+    oppose: null,
+    counted: null,
+  },
   boardControl: null,
   candidates: [],
   candidatesCount: 0,
@@ -871,7 +881,10 @@ function candidacy(
     fundingPointer: null,
     recordPointer: null,
     positions: null,
-    trackRecord: { votes: { status: 'not_known', bodies: [] } },
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
   };
 }
 
