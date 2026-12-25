@@ -29,7 +29,7 @@ import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
-import { inCheck, makeSet } from './money-gate-sets.ts';
+import { MONEY_GATE_LIMIT_MS, inCheck, makeSet, withGateLimit } from './money-gate-sets.ts';
 import { MONEY_FAILURES_KEPT, MONEY_TOPICS_REVISION, failureDetail } from './load-money-stage.ts';
 import type { GateFailure } from './load-money-stage.ts';
 import { RECEIPT_LINK_MATCH, firstFailures, personArrays, staged } from './load-money-resolve.ts';
@@ -1383,13 +1383,19 @@ const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateR
   personal_data: personalDataGate,
 };
 
-/** Runs every gate of MONEY_GATE_ORDER, all of them, in order. */
-export async function runMoneyGates(c: MoneyGateContext): Promise<MoneyGateResult[]> {
+/**
+ * Runs every gate of MONEY_GATE_ORDER, all of them, in order, each statement of a gate for at most
+ * `limitMs`; a gate that reaches it throws a MoneyGateTimeoutError.
+ */
+export async function runMoneyGates(
+  c: MoneyGateContext,
+  limitMs: number = MONEY_GATE_LIMIT_MS,
+): Promise<MoneyGateResult[]> {
   const results: MoneyGateResult[] = [];
   for (const name of MONEY_GATE_ORDER) {
     const gate = GATES[name];
     if (gate !== undefined) {
-      results.push(await gate(c));
+      results.push(await withGateLimit(c.db, name, limitMs, (tx) => gate({ ...c, db: tx })));
     }
   }
   return results;

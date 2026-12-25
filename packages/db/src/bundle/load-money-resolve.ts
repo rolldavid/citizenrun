@@ -23,7 +23,7 @@ export type PersonResolution = {
 
 /** Resolves person keys by F9: `filing:<filing key>` through candidacy_filings to its candidacy's person, any other key through people.source_key, then along merged_into. */
 export async function resolvePersonKeys(
-  db: Db,
+  db: Db | Tx,
   keys: readonly string[],
 ): Promise<PersonResolution> {
   const resolved = new Map<string, string>();
@@ -93,7 +93,7 @@ const PERSON_KEY_FILES = sql`('finance_filer_links', 'money_person_cycles', 'sta
                               'money_category_breakdowns')`;
 
 /** The distinct person keys of the staged finance links, person cycles, state lobbying rows and category breakdowns. */
-export async function stagedPersonKeys(db: Db, bundleId: string): Promise<string[]> {
+export async function stagedPersonKeys(db: Db | Tx, bundleId: string): Promise<string[]> {
   const rows = await db.execute<{ key: string }>(
     sql`select distinct s.data ->> 'person_key' as key from staging.money_records_rows s
         where s.bundle_id = ${bundleId}::uuid
@@ -126,7 +126,7 @@ export const RECEIPT_LINK_MATCH = sql`
  * all pending (found before the links are deleted). Returns how many rows were skipped.
  */
 export async function skipPendingRows(
-  db: Db,
+  db: Db | Tx,
   bundleId: string,
   pending: ReadonlySet<string>,
 ): Promise<number> {
@@ -196,7 +196,7 @@ export async function firstFailures(
  * key or name).
  */
 export async function checkReferences(
-  db: Db,
+  db: Db | Tx,
   bundleId: string,
   persons: PersonResolution,
 ): Promise<{ failures: GateFailure[]; total: number; summary: ReferenceFailureSummary }> {
