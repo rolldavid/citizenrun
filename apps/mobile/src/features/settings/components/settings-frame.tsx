@@ -380,7 +380,7 @@ export function SettingsFooter({
             },
           ]}
         >
-          <Button {...button} variant="destructive" fullWidth={true} />
+          <Button {...button} variant="destructive" size="lg" fullWidth={true} />
         </View>
       )}
     </View>

@@ -5,7 +5,7 @@ import * as fixtures from '@/features/settings/view-models/settings-delete-accou
 import type { SettingsDeleteViewModel } from '@/features/settings/view-models/settings-delete-account.types';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { ToastHost } from '@/ui/components/toast';
-import { color } from '@/ui/tokens';
+import { color, size } from '@/ui/tokens';
 
 import { SettingsDeleteAccountScreenView } from './settings-delete-account-screen';
 
@@ -120,6 +120,9 @@ describe('SettingsDeleteAccountScreenView', () => {
       const probe = document.createElement('div');
       probe.style.borderTopColor = color[theme].ruleSoft;
       expect(bar?.style.borderTopColor, theme).toBe(probe.style.borderTopColor);
+      // The button of a sticky footer is the large one.
+      const face = bar?.querySelector<HTMLElement>('[style*="min-height"]');
+      expect(face?.style.minHeight, theme).toBe(`${String(size.buttonLarge)}px`);
     }
   });
 
