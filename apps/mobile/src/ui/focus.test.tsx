@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import type { HostInstance } from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
+import { noteOpener } from '@/lib/opener';
 import { renderWithProviders } from '@/test/render';
 
 import { setPageLoad } from './first-screen';
@@ -129,6 +130,40 @@ describe('focus', () => {
         vi.runAllTimers();
       });
       expect(document.activeElement).toBe(cell);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a screen drawn after the page under it was put out of reach still knows its opener', () => {
+    vi.useFakeTimers();
+    try {
+      setPageLoad('behind');
+      const view = renderWithProviders(<Page open={false} />);
+      const cell = screen.getByTestId('fixture.cell');
+      act(() => {
+        cell.focus();
+        noteOpener();
+        // The navigator makes the page inert, and the focus is on nothing until the screen's code came.
+        cell.blur();
+      });
+      view.rerender(<Page open={true} />);
+      view.rerender(<Page open={false} />);
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(document.activeElement).toBe(cell);
+      // A screen opened from nothing gives the focus to nothing.
+      act(() => {
+        cell.blur();
+        noteOpener();
+      });
+      view.rerender(<Page open={true} />);
+      view.rerender(<Page open={false} />);
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(document.activeElement).toBe(document.body);
     } finally {
       vi.useRealTimers();
     }

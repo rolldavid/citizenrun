@@ -16,6 +16,7 @@ import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
+import { noteOpener } from '@/lib/opener';
 import { assertRouterPath } from '@/lib/router-path';
 import type { Href } from '@/lib/view-models/common.types';
 import { links } from '@/platform/links';
@@ -280,6 +281,7 @@ let heldNavigation: { op: RouterOp; path: string } | null = null;
 function perform(op: RouterOp, path: string): void {
   const target = safeInternalPath(path);
   assertRouterPath(target); // checked by safeInternalPath; typed routes do not list every path
+  noteOpener();
   switch (op) {
     case 'push':
       router.push(target);
