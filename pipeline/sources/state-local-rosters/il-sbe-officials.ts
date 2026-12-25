@@ -174,7 +174,7 @@ export function parseIlSbePartyPages(
       const countyMatch = COUNTY_HEADING_RE.exec(line);
       if (
         countyMatch?.[1] &&
-        !/\b(?:Democratic|Republican|Party|Committee)\b/iu.test(countyMatch[1])
+        !/\b(?:Democrat(?:ic)?|Republican|Party|Committee)\b/iu.test(countyMatch[1])
       ) {
         county = `${titleCasePlace(countyMatch[1])} County`;
         currentRole = null;
@@ -182,7 +182,7 @@ export function parseIlSbePartyPages(
       }
 
       if (
-        /^Democratic(?:\s+(?:Party|Central\s+Committee|County\s+Central\s+Committee))?$/iu.test(
+        /^Democrat(?:ic)?(?:\s+(?:Party|Central\s+Committee|County\s+Central\s+Committee))?$/iu.test(
           line,
         )
       ) {

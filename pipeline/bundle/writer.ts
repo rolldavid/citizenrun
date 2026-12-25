@@ -926,6 +926,12 @@ export async function runBundle(
       });
       return stop('checks_failed', flattenStateFailures());
     }
+    if (acceptedLoads?.status === 'stale') {
+      ctx.log.warn('bundle.state_fallback_stale_receipt', {
+        acceptedVersion: acceptedVer,
+        failedStates: [...stateFailures.keys()].sort(byteOrder),
+      });
+    }
     const failedSet = new Set(stateFailures.keys());
     const loaded = await readAcceptedEdition(ctx, acceptedVer, failedSet);
     if (!loaded.ok) {
@@ -973,6 +979,7 @@ export async function runBundle(
       [...bundleOfficeRefs].filter(([, ref]) => !failedJurisdictions.has(ref.jurisdiction_key)),
     );
     nextFallbackHistory = policy.nextHistory;
+    const exceededSet = new Set(policy.exceededStates);
     for (const state of [...failedSet].sort(byteOrder)) {
       fallenBackStates.add(state);
       const streak = policy.streaks.get(state) ?? 1;
@@ -988,6 +995,19 @@ export async function runBundle(
         passed: true,
         detail: `version=${loaded.edition.version} consecutive_days=${String(streak)} reasons=${reasons.join(',')}`,
       });
+      if (exceededSet.has(state)) {
+        ctx.log.warn('bundle.state_fallback_streak_alarm', {
+          state,
+          acceptedVersion: loaded.edition.version,
+          consecutiveDays: streak,
+          reasons,
+        });
+        checks.push({
+          name: `state_fallback_alarm:${state}`,
+          passed: true,
+          detail: `warning consecutive_days=${String(streak)} version=${loaded.edition.version}`,
+        });
+      }
     }
   }
   if (opts.kind === 'full') {

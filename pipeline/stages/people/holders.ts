@@ -31,7 +31,7 @@ import { z } from 'zod';
 import type { HolderRow } from '../../extract/stage6-files.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import type { PartiesFile, PhotoTermsEntry } from '../../lib/data-files.ts';
-import { normaliseParty } from '../../lib/party.ts';
+import { PARTY_LABEL_RANK, normaliseParty } from '../../lib/party.ts';
 import {
   CONGRESS_TERMS_DATASET,
   LEGISLATORS_HISTORICAL_URL,
@@ -329,6 +329,67 @@ function statewideRule(
     return null;
   }
   return { node, mark: template.grounded[`statewide.${String(index)}.term_start`], electionYear };
+}
+
+/** Cited correction for a statewide executive seat whose archive record lags a mid-term handover. */
+export type StatewideHolderCorrection = {
+  readonly state: string;
+  readonly templateKey: string;
+  readonly personKey: string;
+  readonly name: string;
+  readonly first: string;
+  readonly last: string;
+  readonly party: string;
+  readonly partyLabel: string;
+  readonly since: string;
+  readonly termEnd: string;
+  readonly sourceUrl: string;
+  readonly sinceQuote: string;
+  readonly termEndQuote: string;
+  readonly partyQuote: string;
+  readonly dataset: string;
+};
+
+/**
+ * Cited statewide executive corrections applied before the archive while `today` falls within
+ * `[since, termEnd)`. Always bounded by `termEnd` so the incoming elected successor is never hidden.
+ */
+export const STATEWIDE_HOLDER_CORRECTIONS: readonly StatewideHolderCorrection[] = Object.freeze([
+  {
+    state: 'OH',
+    templateKey: 'attorney-general',
+    personKey: 'state:OH:attorney-general:andy-wilson',
+    name: 'Andy Wilson',
+    first: 'Andy',
+    last: 'Wilson',
+    party: 'republican',
+    partyLabel: 'Republican',
+    since: '2026-06-07',
+    termEnd: '2027-01-11',
+    sourceUrl: 'https://www.ohioattorneygeneral.gov/About-AG',
+    sinceQuote: 'Ohio Attorney General Andy Wilson, assumed office 2026-06-07',
+    termEndQuote: 'Ohio Const. art. III, sec. 2, unexpired term ends 2027-01-11',
+    partyQuote: 'OH attorney-general, party Republican',
+    dataset: 'oh-attorney-general',
+  },
+]);
+
+function statewideCorrectionFor(
+  state: string,
+  templateKey: string,
+  today: string,
+): StatewideHolderCorrection | null {
+  for (const correction of STATEWIDE_HOLDER_CORRECTIONS) {
+    if (
+      correction.state === state &&
+      correction.templateKey === templateKey &&
+      today >= correction.since &&
+      today < correction.termEnd
+    ) {
+      return correction;
+    }
+  }
+  return null;
 }
 
 const LIEUTENANT_GOVERNOR = /lieutenant governor/i;
@@ -914,6 +975,69 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
 
   const officeholders = new Map<string, BOfficeholder>();
   for (const { entry, ref } of statewideOffices(input.state, input.template, input.officeRefs)) {
+    const correction = statewideCorrectionFor(input.state, entry.key, input.today);
+    if (correction !== null) {
+      const correctedPerson = newPerson({
+        key: correction.personKey,
+        name: correction.name,
+        first: correction.first,
+        middle: null,
+        last: correction.last,
+        suffix: null,
+        party: normaliseParty(correction.party, input.parties),
+        dataset: correction.dataset,
+      });
+      if (!people.has(correctedPerson.source_key)) {
+        people.set(correctedPerson.source_key, correctedPerson);
+      }
+      if (!partyEvidence.has(correctedPerson.source_key)) {
+        partyEvidence.set(correctedPerson.source_key, [
+          {
+            family: 'state',
+            partyKey: correction.party,
+            label: correction.partyLabel,
+            sourceUrl: correction.sourceUrl,
+            quote: correction.partyQuote,
+            checkedAt: input.now.toISOString(),
+            effectiveDate: correction.since,
+            rank: PARTY_LABEL_RANK.datasets,
+          },
+        ]);
+      }
+      const correctionDates = holderDates(
+        `${ref.slug}|${correctedPerson.source_key}|`,
+        {
+          since: correction.since,
+          termEnd: correction.termEnd,
+          sourceUrl: correction.sourceUrl,
+          sinceQuote: correction.sinceQuote,
+          termEndQuote: correction.termEndQuote,
+          checkedAt: input.now.toISOString(),
+        },
+        statewideRule(input, entry, ref),
+        input.now,
+      );
+      const row = officeholder(ref, correctedPerson.source_key, correctionDates, null);
+      if (!officeholders.has(row.source_key)) {
+        if (correctionDates.since !== null) {
+          counts.holders_since_known = (counts.holders_since_known ?? 0) + 1;
+        }
+        if (correctionDates.term_end !== null) {
+          counts.holders_term_end_known = (counts.holders_term_end_known ?? 0) + 1;
+        }
+        if (correctionDates.agree) {
+          counts.holders_term_end_agree = (counts.holders_term_end_agree ?? 0) + 1;
+        }
+        if (correctionDates.conflict !== null) {
+          counts.holders_term_end_conflict = (counts.holders_term_end_conflict ?? 0) + 1;
+          conflicts.push(correctionDates.conflict);
+        }
+        officeholders.set(row.source_key, row);
+        counts.statewide = (counts.statewide ?? 0) + 1;
+        counts.executives = (counts.executives ?? 0) + 1;
+      }
+      continue;
+    }
     const role = executiveRoleOf(entry);
     const held: {
       person: BPerson;

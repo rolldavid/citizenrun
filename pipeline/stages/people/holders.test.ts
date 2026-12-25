@@ -1160,4 +1160,112 @@ describe('past service admission', () => {
       commonsFiles: ['Fixture Governor Official.jpg'],
     });
   });
+
+  it('applies the cited Ohio Attorney General correction before the archive and expires on 2027-01-11', () => {
+    const baseAg = template.template.statewide.find((e) => e.office_type === 'governor');
+    if (baseAg === undefined) throw new Error('missing statewide fixture entry');
+    const ohTemplate: TemplateOutput = {
+      ...template,
+      template: {
+        ...template.template,
+        state: 'OH',
+        statewide: [
+          {
+            ...baseAg,
+            key: 'attorney-general',
+            office_type: 'attorney-general',
+            title: 'Ohio Attorney General',
+          },
+        ],
+      },
+    };
+    const ohAgRef = OfficeRefRowSchema.parse({
+      ...zzStatewideRef('governor', 'governor'),
+      slug: 'oh-attorney-general',
+      jurisdiction_key: 'state:OH',
+      district_key: 'tiger:state:OH',
+      office_type_id: 'attorney-general',
+      template_key: 'attorney-general',
+      schedule: null,
+      track_set: null,
+    });
+    const staleArchiveAg: ExecutivePerson = {
+      id: 'ocd-person/00000000-0000-4000-8000-000000000099',
+      state: 'OH',
+      name: 'Dave Yost',
+      givenName: 'Dave',
+      familyName: 'Yost',
+      party: 'Republican',
+      roles: [{ type: 'attorney general', startDate: '2019-01-14', endDate: '2027-01-11' }],
+      links: [],
+      sources: [],
+    };
+    const incomingArchiveAg: ExecutivePerson = {
+      id: 'ocd-person/00000000-0000-4000-8000-000000000100',
+      state: 'OH',
+      name: 'Incoming Elected AG',
+      givenName: 'Incoming',
+      familyName: 'AG',
+      party: 'Republican',
+      roles: [{ type: 'attorney general', startDate: '2027-01-11', endDate: '2031-01-13' }],
+      links: [],
+      sources: [],
+    };
+
+    const duringCorrection = buildHolders({
+      ...input({
+        state: 'OH',
+        today: '2026-12-25',
+        template: ohTemplate,
+        officeRefs: [ohAgRef],
+        executives: [staleArchiveAg, incomingArchiveAg],
+        knownPeople: [],
+        knownSources: [],
+        coopPeople: [],
+      }),
+    });
+    const agHolder = duringCorrection.officeholders.find(
+      (h) => h.office_key === 'oh-attorney-general',
+    );
+    expect(agHolder).toBeDefined();
+    expect(agHolder?.person_key).toBe('state:OH:attorney-general:andy-wilson');
+    expect(agHolder?.since).toBe('2026-06-07');
+    expect(agHolder?.term_end).toBe('2027-01-11');
+    const agPerson = duringCorrection.people.find(
+      (p) => p.source_key === 'state:OH:attorney-general:andy-wilson',
+    );
+    expect(agPerson).toMatchObject({
+      name: 'Andy Wilson',
+      first_name: 'Andy',
+      last_name: 'Wilson',
+      party: 'republican',
+    });
+    expect(
+      duringCorrection.partyEvidence.get('state:OH:attorney-general:andy-wilson'),
+    ).toMatchObject([
+      {
+        family: 'state',
+        partyKey: 'republican',
+        sourceUrl: 'https://www.ohioattorneygeneral.gov/About-AG',
+      },
+    ]);
+
+    // Once the next elected officer's term begins on 2027-01-11, the correction expires so it never
+    // hides the newly elected Attorney General.
+    const afterTermEnd = buildHolders({
+      ...input({
+        state: 'OH',
+        today: '2027-01-11',
+        template: ohTemplate,
+        officeRefs: [ohAgRef],
+        executives: [incomingArchiveAg],
+        knownPeople: [],
+        knownSources: [],
+        coopPeople: [],
+      }),
+    });
+    expect(
+      afterTermEnd.officeholders.find((h) => h.office_key === 'oh-attorney-general')?.person_key,
+    ).toBe(`openstates:${incomingArchiveAg.id}`);
+  });
 });

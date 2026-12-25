@@ -437,7 +437,8 @@ export async function parseInExport(
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
   state: 'IN',
-  status: 'export',
+  // Keep disabled for automated fetching until listDates and fetchDate are wired.
+  status: 'terms',
   resolver: 'inventory',
   certifiedLabel: IN_CERTIFIED_LABEL,
   parserVersion: 1,

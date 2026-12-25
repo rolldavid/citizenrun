@@ -13,6 +13,7 @@ import type { AssembledRows } from './assemble.ts';
 import {
   MAX_CONSECUTIVE_FALLBACK_DAYS,
   MAX_FALLBACK_STATES,
+  acceptedFullVersion,
   applyStateFallbacks,
   evaluateFallbackPolicy,
 } from './fallback.ts';
@@ -243,12 +244,13 @@ describe('per-state bundle fallback', () => {
     expect(overLimit.tooManyStates).toBe(true);
   });
 
-  it('refuses when the same state falls back for 3 consecutive days and resets after a healthy day', () => {
+  it('raises a consecutive-day alarm at 3 days without refusing the whole country and resets after a healthy day', () => {
     expect(MAX_CONSECUTIVE_FALLBACK_DAYS).toBe(3);
     const failLa = new Map([['LA', ['calendar_stale:LA:s02-known/s04-expand']]]);
 
     const day1 = evaluateFallbackPolicy({ states: {} }, failLa, '2026-12-28');
     expect(day1.allowed).toBe(true);
+    expect(day1.exceededStates).toEqual([]);
     expect(day1.streaks.get('LA')).toBe(1);
 
     // Same-day rerun does not advance the consecutive-day counter.
@@ -258,10 +260,12 @@ describe('per-state bundle fallback', () => {
 
     const day2 = evaluateFallbackPolicy(day1.nextHistory, failLa, '2026-12-29');
     expect(day2.allowed).toBe(true);
+    expect(day2.exceededStates).toEqual([]);
     expect(day2.streaks.get('LA')).toBe(2);
 
     const day3 = evaluateFallbackPolicy(day2.nextHistory, failLa, '2026-12-30');
-    expect(day3.allowed).toBe(false);
+    expect(day3.allowed).toBe(true);
+    expect(day3.tooManyStates).toBe(false);
     expect(day3.exceededStates).toEqual(['LA']);
     expect(day3.streaks.get('LA')).toBe(3);
 
@@ -270,6 +274,32 @@ describe('per-state bundle fallback', () => {
     expect(healthy.nextHistory.states).toEqual({});
     const restarted = evaluateFallbackPolicy(healthy.nextHistory, failLa, '2026-12-31');
     expect(restarted.allowed).toBe(true);
+    expect(restarted.exceededStates).toEqual([]);
     expect(restarted.streaks.get('LA')).toBe(1);
+  });
+
+  it('uses the last known accepted full version even when the load receipt is stale', () => {
+    const report = {
+      checked_at: '2026-12-21T17:00:00.000Z',
+      loads: [
+        {
+          kind: 'full' as const,
+          latest: '20261221T150000Z-full',
+          status: 'loaded' as const,
+          failed_gate: null,
+          active: {
+            version: '20261221T150000Z-full',
+            loaded_at: '2026-12-21T16:00:00.000Z',
+            rows: { offices: 100 },
+          },
+        },
+      ],
+    };
+    expect(acceptedFullVersion({ status: 'ok', report })).toBe('20261221T150000Z-full');
+    expect(acceptedFullVersion({ status: 'stale', report })).toBe('20261221T150000Z-full');
+    expect(acceptedFullVersion({ status: 'stale', report: null })).toBeNull();
+    expect(acceptedFullVersion({ status: 'missing', report: null })).toBeNull();
+    expect(acceptedFullVersion({ status: 'invalid', report: null })).toBeNull();
+    expect(acceptedFullVersion({ status: 'future', report: null })).toBeNull();
   });
 });

@@ -211,7 +211,8 @@ export function parseNeText(
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
   state: 'NE',
-  status: 'export',
+  // Keep disabled for automated fetching until listDates and fetchDate are wired.
+  status: 'terms',
   resolver: 'inventory',
   // data/sources.yaml `certified_label`, matched with its case so that "Unofficial Results" does not match.
   certifiedLabel: 'Official Results',

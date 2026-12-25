@@ -234,4 +234,34 @@ describe('Illinois State Board of Elections PDF readers', () => {
     });
     expect(empty.kind).toBe('format');
   });
+
+  it('preserves Democratic party when ISBE page headings say Democrat instead of Democratic', () => {
+    const pages = [
+      linesToPage([
+        'Illinois State Board of Elections',
+        'Party Officials as of July 15, 2026',
+        'Adams County',
+        'Republican',
+        'Elena Novak Precinct: Quincy 1',
+        'Democrat',
+        'Marcus Vance Precinct: Quincy 2',
+        'Democrat Central Committee',
+        'Laura Bennett Precinct: Quincy 3',
+        'Republican',
+        'David Kim Precinct: Quincy 4',
+      ]),
+    ];
+
+    const parsed = parseIlSbePartyPages(pages, {
+      sourceUrl: IL_SBE_PARTY_PDF_URL,
+      readOn: '2026-12-24',
+    });
+
+    expect(parsed.rows.map((r) => [r.holder?.full, r.party, r.unit.name])).toEqual([
+      ['Elena Novak', 'Republican', 'Adams County Republican Party'],
+      ['Marcus Vance', 'Democratic', 'Adams County Democratic Party'],
+      ['Laura Bennett', 'Democratic', 'Adams County Democratic Party'],
+      ['David Kim', 'Republican', 'Adams County Republican Party'],
+    ]);
+  });
 });

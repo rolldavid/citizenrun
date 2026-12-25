@@ -1,7 +1,8 @@
 // Per-state bundle fallback: when a state still fails checks after in-job calendar recovery,
 // replace only that state's rows with its rows from the last accepted full edition so the other
-// states publish fresh data. Refuses the edition if more than MAX_FALLBACK_STATES states fall
-// back or any single state falls back for MAX_CONSECUTIVE_FALLBACK_DAYS consecutive days.
+// states publish fresh data. Refuses the edition only if more than MAX_FALLBACK_STATES states fall
+// back; a single state falling back for MAX_CONSECUTIVE_FALLBACK_DAYS consecutive days raises an
+// alarm without halting the rest of the country.
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 import {
@@ -65,7 +66,7 @@ import type { LoadStatusResult } from './load-status.ts';
 /** Refuse the full edition when strictly more than this many states fall back in one run. */
 export const MAX_FALLBACK_STATES = 10;
 
-/** Refuse the full edition when any single state falls back for this many consecutive days. */
+/** Raise a consecutive-fallback alarm when any single state falls back for this many days in a row. */
 export const MAX_CONSECUTIVE_FALLBACK_DAYS = 3;
 
 /** Bucket key storing active per-state consecutive fallback streaks. */
@@ -128,8 +129,9 @@ export type FallbackPolicyDecision = {
 
 /**
  * Evaluates whether the set of failing states is eligible for fallback on `today`.
- * Refuses if `failedStates.size > MAX_FALLBACK_STATES` or if any state reaches
- * `MAX_CONSECUTIVE_FALLBACK_DAYS` consecutive days of fallback.
+ * Refuses the full edition only if `failedStates.size > MAX_FALLBACK_STATES`; any state reaching
+ * `MAX_CONSECUTIVE_FALLBACK_DAYS` consecutive days is reported in `exceededStates` as a warning
+ * alarm while still allowing per-state fallback for the rest of the country.
  */
 export function evaluateFallbackPolicy(
   history: StateFallbackHistory,
@@ -169,7 +171,7 @@ export function evaluateFallbackPolicy(
 
   const tooManyStates = failedStates.size > MAX_FALLBACK_STATES;
   return {
-    allowed: !tooManyStates && exceededStates.length === 0,
+    allowed: !tooManyStates,
     tooManyStates,
     exceededStates,
     streaks,
@@ -399,9 +401,19 @@ export function applyStateFallbacks(
 
 // --- Loading the last accepted full edition from the bucket ---
 
-/** Returns the version of the last accepted full edition reported by `currentLoads`, or null. */
+/**
+ * Returns the version of the last known accepted full edition reported by `currentLoads`, or null.
+ * Allows falling back to the last accepted edition even when the load receipt is older than the
+ * freshness window (`stale`) so a missed worker poll never stops an entire edition.
+ */
 export function acceptedFullVersion(loads: LoadStatusResult | null): string | null {
-  if (loads === null || loads.status !== 'ok') return null;
+  if (
+    loads === null ||
+    (loads.status !== 'ok' && loads.status !== 'stale') ||
+    loads.report === null
+  ) {
+    return null;
+  }
   const active = loads.report.loads.find((row) => row.kind === 'full')?.active;
   return active !== null && active !== undefined && active.version !== '' ? active.version : null;
 }

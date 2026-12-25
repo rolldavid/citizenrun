@@ -199,18 +199,22 @@ const COL = {
 
 /**
  * Status mapping for Louisiana's `Outcome` column. Presence on the qualifying list is `qualified`;
- * election outcomes (`elected`, `runoff`, `defeated`) remain `qualified` in filings because
- * certified results close races. Withdrawals and disqualifications map directly.
+ * election outcomes (`elected`, `unopposed`, `runoff`, `defeated`) remain `qualified` in filings
+ * because certified results close races. Withdrawals, deaths, and disqualifications map directly.
  */
 export const LA_PARISH_STATUS: StatusMap = new Map<string, CandidacyStatusFromFiling>([
   ['elected', 'qualified'],
+  ['unopposed', 'qualified'],
   ['runoff', 'qualified'],
   ['defeated', 'qualified'],
   ['advanced', 'qualified'],
   ['qualified', 'qualified'],
   ['withdrawn', 'withdrawn'],
   ['withdrew', 'withdrawn'],
+  ['deceased', 'withdrawn'],
   ['disqualified', 'disqualified'],
+  ['other/disq', 'disqualified'],
+  ['other/disqualified', 'disqualified'],
   ['removed', 'disqualified'],
 ]);
 
