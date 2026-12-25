@@ -179,7 +179,11 @@ describe('the winners on an office page who do not hold the office yet', () => {
     expect(await incoming(id)).toBeNull();
 
     const certified = await office();
-    await result(certified, ['Fern Okafor'], { electionDate: '2026-11-03' });
+    await result(certified, ['Fern Okafor'], {
+      electionDate: '2026-11-03',
+      totalVotes: 2000,
+      winnerVotes: 900,
+    });
     const runoff = { officeId: certified, kind: 'general_runoff', electionDate: '2026-12-01' };
     // The runoff of the next general is not the runoff of this one.
     await insertElection(testApp.deps.db, { officeId: certified, electionDate: '2027-11-02' });
@@ -189,6 +193,33 @@ describe('the winners on an office page who do not hold the office yet', () => {
     expect(await incoming(certified)).toBeNull();
     await result(certified, ['Teo Reyes'], { kind: 'general_runoff', electionDate: '2026-12-01' });
     expect((await incoming(certified))?.names).toEqual(['Teo Reyes']);
+  });
+
+  it('a runoff on the calendar alone does not silence a winner with more than half of the votes', async () => {
+    const id = await office();
+    const general = { electionDate: '2026-11-03', totalVotes: 1210, winnerVotes: 900 };
+    await result(id, ['Fern Okafor'], general);
+    await insertElection(testApp.deps.db, {
+      officeId: id,
+      kind: 'general_runoff',
+      electionDate: '2026-12-01',
+    });
+    expect((await incoming(id))?.names).toEqual(['Fern Okafor']);
+    await result(id, ['Teo Reyes'], {
+      kind: 'general_runoff',
+      electionDate: '2026-12-01',
+      certified: false,
+    });
+    expect(await incoming(id)).toBeNull();
+
+    const half = await office();
+    await result(half, ['Fern Okafor'], { ...general, totalVotes: 1800 });
+    await insertElection(testApp.deps.db, {
+      officeId: half,
+      kind: 'general_runoff',
+      electionDate: '2026-12-01',
+    });
+    expect(await incoming(half)).toBeNull();
   });
 
   it('a winner who took the seat and left is not announced, and a holder of long ago is', async () => {

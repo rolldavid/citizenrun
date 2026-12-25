@@ -25,14 +25,41 @@ export type IncomingResult = {
   electionDate: string;
   takesOfficeOn: string | null;
   takesOfficeBasis: TakesOfficeBasis | null;
-  candidates: ReadonlyArray<{ name: string; winner: boolean }> | null;
+  totalVotes: number | null;
+  winnerVotes: number | null;
+  candidates: ReadonlyArray<{ name: string; votes: number | null; winner: boolean }> | null;
   sourceUrl: string | null;
   checkedAt: string | null;
-  /** A runoff of this general is on file, held or not, and not certified: nobody is elected yet. */
-  runoffOpen: boolean;
+  /** A runoff of this general has a result, which is not certified: nobody is elected yet. */
+  runoffCounted: boolean;
+  /** A runoff of this general is an election on file: the law sets its day whether it is needed or not. */
+  runoffDue: boolean;
   /** The day of the last certified special election or unexpired term after this general. */
   specialOn: string | null;
 };
+
+/**
+ * Whether the one winner of a single seat has more than half of all votes, after which no runoff can
+ * follow. A number that is not known, or a total below the votes of the named candidates, says no.
+ */
+function wonByMajority(result: IncomingResult, seats: number, seatsKnown: boolean): boolean {
+  const { totalVotes, winnerVotes } = result;
+  const candidates = result.candidates ?? [];
+  if (!seatsKnown || seats !== 1 || candidates.filter(({ winner }) => winner).length !== 1) {
+    return false;
+  }
+  if (totalVotes === null || winnerVotes === null || totalVotes <= 0) {
+    return false;
+  }
+  let named = 0;
+  for (const { votes } of candidates) {
+    if (votes === null) {
+      return false;
+    }
+    named += votes;
+  }
+  return totalVotes >= named && winnerVotes * 2 > totalVotes;
+}
 
 /**
  * Whether a later special election leaves open who won what. With one seat it always does. On a
@@ -53,6 +80,8 @@ function unsettledBySpecial(result: IncomingResult, seats: number): boolean {
 export function incomingWinnersOf(input: {
   result: IncomingResult | null;
   seats: number;
+  /** False when `seats` states nothing (D-1111). */
+  seatsKnown: boolean;
   /** The people never to announce: whoever holds or held the seat since, and whoever a takedown names. */
   others: readonly PersonNames[];
   nicknames: NicknamePairs;
@@ -63,7 +92,8 @@ export function incomingWinnersOf(input: {
   if (
     result === null ||
     result.takesOfficeBasis === null ||
-    result.runoffOpen ||
+    result.runoffCounted ||
+    (result.runoffDue && !wonByMajority(result, input.seats, input.seatsKnown)) ||
     unsettledBySpecial(result, input.seats) ||
     (result.takesOfficeOn !== null && result.takesOfficeOn < result.electionDate)
   ) {
@@ -174,7 +204,7 @@ async function takenDownNames(db: Db, officeKey: string): Promise<PersonNames[] 
 export async function loadIncomingWinners(
   db: Db,
   input: {
-    office: Pick<OfficeSummary, 'id' | 'seats' | 'endedOn'>;
+    office: Pick<OfficeSummary, 'id' | 'seats' | 'seatsKnown' | 'endedOn'>;
     timezone: string | null;
     now: Date;
   },
@@ -191,17 +221,19 @@ export async function loadIncomingWinners(
                r.election_date::text as "electionDate",
                r.takes_office_on::text as "takesOfficeOn",
                r.takes_office_basis as "takesOfficeBasis",
+               r.total_votes as "totalVotes",
+               r.winner_votes as "winnerVotes",
                r.candidates,
                r.source_url as "sourceUrl",
                to_char(r.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "checkedAt",
-               (exists (select 1 from results s
-                        where s.office_id = r.office_id and s.kind = 'general_runoff'
-                          and s.election_date > r.election_date
-                          and not ${generalBetweenSql(sql`s.election_date`)})
-                or exists (select 1 from elections e
-                           where e.office_id = r.office_id and e.kind = 'general_runoff'
-                             and e.election_date > r.election_date
-                             and not ${generalBetweenSql(sql`e.election_date`)})) as "runoffOpen",
+               exists (select 1 from results s
+                       where s.office_id = r.office_id and s.kind = 'general_runoff'
+                         and s.election_date > r.election_date
+                         and not ${generalBetweenSql(sql`s.election_date`)}) as "runoffCounted",
+               exists (select 1 from elections e
+                       where e.office_id = r.office_id and e.kind = 'general_runoff'
+                         and e.election_date > r.election_date
+                         and not ${generalBetweenSql(sql`e.election_date`)}) as "runoffDue",
                (select max(s.election_date)::text from results s
                 where s.office_id = r.office_id and s.certified
                   and s.election_date > r.election_date
@@ -215,7 +247,13 @@ export async function loadIncomingWinners(
         limit 1`,
     'objects',
   );
-  const read = { result: row ?? null, seats: office.seats, timezone, now };
+  const read = {
+    result: row ?? null,
+    seats: office.seats,
+    seatsKnown: office.seatsKnown,
+    timezone,
+    now,
+  };
   const unmatched = incomingWinnersOf({ ...read, others: [], nicknames: new Set() });
   // Nearly every office stops here, before its holders and the takedowns are read.
   if (row === undefined || unmatched === null) {

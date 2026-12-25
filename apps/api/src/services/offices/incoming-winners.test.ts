@@ -13,13 +13,16 @@ const RESULT: IncomingResult = {
   electionDate: '2026-12-28',
   takesOfficeOn: null,
   takesOfficeBasis: 'unknown_start',
+  totalVotes: 1010,
+  winnerVotes: 600,
   candidates: [
-    { name: 'FERN OKAFOR', winner: true },
-    { name: 'DALE PIKE', winner: false },
+    { name: 'FERN OKAFOR', votes: 600, winner: true },
+    { name: 'DALE PIKE', votes: 400, winner: false },
   ],
   sourceUrl: 'https://results.example.test/fixture',
   checkedAt: '2026-12-30T12:00:00.000Z',
-  runoffOpen: false,
+  runoffCounted: false,
+  runoffDue: false,
   specialOn: null,
 };
 
@@ -30,11 +33,12 @@ function holder(name: string, more: Partial<PersonNames> = {}): PersonNames {
 function announced(
   at: string,
   result: Partial<IncomingResult> | null = {},
-  more: { seats?: number; holders?: readonly PersonNames[] } = {},
+  more: { seats?: number; seatsKnown?: boolean; holders?: readonly PersonNames[] } = {},
 ) {
   return incomingWinnersOf({
     result: result === null ? null : { ...RESULT, ...result },
     seats: more.seats ?? 1,
+    seatsKnown: more.seatsKnown ?? true,
     others: more.holders ?? [holder('Dale Pike')],
     nicknames: NICKNAMES,
     timezone: ZONE,
@@ -78,12 +82,44 @@ describe('the winners who do not hold the office yet', () => {
     expect(announced(at, { takesOfficeBasis: null })).toBeNull();
     expect(announced(at, { specialOn: '2027-01-02' })).toBeNull();
     expect(announced(at, { candidates: null })).toBeNull();
-    expect(announced(at, { candidates: [{ name: 'Fern Okafor', winner: false }] })).toBeNull();
+    expect(
+      announced(at, { candidates: [{ name: 'Fern Okafor', votes: 1, winner: false }] }),
+    ).toBeNull();
+  });
+
+  it('stand beside a runoff that is only on the calendar when one winner has more than half', () => {
+    const at = '2027-01-05T15:00:00Z';
+    const due = { runoffDue: true };
+    const pair = (one: number | null, other: number | null) => [
+      { name: 'Fern Okafor', votes: one, winner: true },
+      { name: 'Dale Pike', votes: other, winner: false },
+    ];
+    expect(announced(at, due)?.names).toEqual(['Fern Okafor']);
+    const barely = { ...due, totalVotes: 1001, winnerVotes: 501, candidates: pair(501, 500) };
+    expect(announced(at, barely)).not.toBeNull();
+    // Exactly half, a number that is not known, or no votes at all.
+    expect(announced(at, { ...due, totalVotes: 1200 })).toBeNull();
+    expect(announced(at, { ...due, totalVotes: null })).toBeNull();
+    expect(announced(at, { ...due, winnerVotes: null })).toBeNull();
+    expect(announced(at, { ...due, candidates: pair(600, null) })).toBeNull();
+    const none = { ...due, totalVotes: 0, winnerVotes: 0, candidates: pair(0, 0) };
+    expect(announced(at, none)).toBeNull();
+    // A total below the votes of the named candidates is not the total.
+    expect(announced(at, { ...due, totalVotes: 999 })).toBeNull();
+    // Several seats, a number of seats that is not known, or a runoff that was counted.
+    expect(announced(at, due, { seats: 2 })).toBeNull();
+    expect(announced(at, due, { seatsKnown: false })).toBeNull();
+    expect(announced(at, { ...due, runoffCounted: true })).toBeNull();
+    expect(announced(at, { runoffCounted: true })).toBeNull();
   });
 
   it('are nobody where the winners outnumber the seats', () => {
     const at = '2027-01-05T15:00:00Z';
-    const candidates = ['Fern Okafor', 'Teo Reyes'].map((name) => ({ name, winner: true }));
+    const candidates = ['Fern Okafor', 'Teo Reyes'].map((name) => ({
+      name,
+      votes: 300,
+      winner: true,
+    }));
     expect(announced(at, { candidates }, { seats: 1 })).toBeNull();
     expect(announced(at, { candidates }, { seats: 2 })?.names).toEqual([
       'Fern Okafor',
@@ -94,7 +130,11 @@ describe('the winners who do not hold the office yet', () => {
   it('leave out whoever holds the office already, and keep the others', () => {
     const at = '2027-01-05T15:00:00Z';
     expect(announced(at, {}, { holders: [holder('Fern Okafor')] })).toBeNull();
-    const candidates = ['Fern Okafor', 'Teo Reyes'].map((name) => ({ name, winner: true }));
+    const candidates = ['Fern Okafor', 'Teo Reyes'].map((name) => ({
+      name,
+      votes: 300,
+      winner: true,
+    }));
     const holders = [holder('Teo M. Reyes'), holder('Dale Pike')];
     expect(announced(at, { candidates }, { seats: 5, holders })?.names).toEqual(['Fern Okafor']);
   });
