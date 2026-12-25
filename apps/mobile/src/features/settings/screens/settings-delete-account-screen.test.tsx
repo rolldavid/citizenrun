@@ -45,7 +45,7 @@ const KEPT = [
   'Records of moderation decisions.',
   'If the account was suspended or is under a legal hold, a keyed fingerprint of its sign-in, so it cannot sign up again.',
   'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
-  'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for up to 7 days.',
+  'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for 7 days and until the nightly cleanup after that.',
 ];
 
 /** Renders the screen in a window of one size, in place of whatever was drawn before. */
