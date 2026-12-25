@@ -138,8 +138,13 @@ export async function runForOffice(
         });
         return { created: false, row: existing };
       }
-      await checkRunTapLimit(tx, viewer, now);
       const ballot = await loadBallotContext(tx, officeId, now);
+      // With the last day of the government on file and no election before it, nobody can be elected
+      // to this office again: a new run is refused as on an ended one (D-1111).
+      if (office.governmentEndsOn !== null && ballot.upcoming.length === 0) {
+        throw new ApiError('office_retired');
+      }
+      await checkRunTapLimit(tx, viewer, now);
       assertBallotLine(ballot, ballotLine);
       const selection = selectBallot(ballot, ballotLine);
       // is_public, plan_state and name_in_alerts take their defaults: the declaration is private.

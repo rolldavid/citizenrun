@@ -1238,8 +1238,8 @@ export const EndedGovernmentSchema = z
         kind: JurisdictionKindSchema,
         state: z.string(),
         /**
-         * The successor's office a reader goes on to: one of the same office type when it has one,
-         * else its first by title; null when it has no office here.
+         * The successor's office a reader goes on to: one of the same office type; null when it has
+         * none here.
          */
         office: z.object({ slug: z.string(), title: z.string() }).nullable(),
       })
@@ -1401,8 +1401,6 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       partyLabel: PartyLabelSchema,
       seatLabel: nullableText,
       since: nullableDate,
-      /** The day this holder's government ended, for one who held the office on that day; else null (D-1111). */
-      until: nullableDate,
       termEnd: nullableDate,
       fieldMeta: z.object({
         since: FieldMetaSchema.optional(),
@@ -1411,6 +1409,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       }),
       /** As OfficeSummary.featuredHolderTermEndedOn, for this holder. */
       termEndedOn: nullableDate,
+      /** The day this holder's government ended, for one who held the office on that day; else null (D-1111). */
+      until: nullableDate,
       seatUpNext: z.boolean().nullable(),
       termLimited: z.boolean().nullable(),
       notRunning: z.boolean().nullable(),
@@ -1648,6 +1648,11 @@ export const RunPlanSchema = z
       hatchActNotice: z.boolean(),
     }),
     steps: z.array(RunPlanStepSchema),
+    /**
+     * The last day of the office's government, stated before it has come (D-1111). Null where none is
+     * on file, and from that day on, when the office's own `endedOn` says it.
+     */
+    governmentEndsOn: sourcedSchema(IsoDateSchema),
     whereToFile: sourcedSchema(z.string()),
     fee: sourcedSchema(z.number().int()),
     signatures: z.object({

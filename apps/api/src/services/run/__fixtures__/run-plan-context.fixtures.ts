@@ -92,6 +92,7 @@ export function fixtureOffice(overrides: Partial<RunPlanOffice> = {}): RunPlanOf
     timezone: FIXTURE_ZONE,
     signaturesRequired: { value: 300, meta: fixtureProof('office-signatures', 'medium') },
     filingFeeCents: { value: 5_000, meta: fixtureProof('office-fee', 'medium') },
+    governmentEndsOn: { value: null, meta: null },
     whereToFile: { value: 'Fixture Board of Elections', meta: fixtureProof('office-where') },
     eligibility: [
       {

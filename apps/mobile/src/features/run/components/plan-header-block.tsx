@@ -16,6 +16,7 @@ import { size, space } from '@/ui/tokens';
 
 import { planDeadline, presentTrackFacts } from './present-run-plan';
 import type { BlockProps } from './run-plan-parts';
+import { SheetSource } from './source-row';
 
 type PlanHeaderBlockProps = BlockProps & {
   /** Opens the sources of the closing date. */
@@ -63,7 +64,12 @@ export function PlanHeaderBlock({
           t,
           ctx,
         );
-  const notices: { key: string; kind: 'info' | 'warning'; text: string }[] = [];
+  const notices: {
+    key: string;
+    kind: 'info' | 'warning';
+    text: string;
+    below?: JSX.Element;
+  }[] = [];
   if (ended) {
     notices.push({ key: 'ended', kind: 'info', text: t('run:notice.ended') });
   }
@@ -78,10 +84,34 @@ export function PlanHeaderBlock({
       }),
     });
   }
+  // Its last day while that is still to come: it says so with its source, and why there may be no
+  // election to plan for.
+  const ends = sentOrNull(plan.governmentEndsOn);
+  const endsOn = endedOn === null && ends !== null ? ends.value : null;
+  if (ends !== null && endsOn !== null) {
+    const date = formatDate(endsOn, ctx.locale, 'long');
+    notices.push({
+      key: 'government-ends',
+      kind: 'warning',
+      text:
+        plan.election === null
+          ? t('run:notice.governmentEndsNoElection', { date })
+          : t('run:notice.governmentEnds', { date }),
+      below: (
+        <SheetSource
+          proof={ends.meta}
+          t={t}
+          ctx={ctx}
+          onOpenSource={data.onOpenSource}
+          testID="run.notice-government-ends-source"
+        />
+      ),
+    });
+  }
   if (endedOn === null && plan.phase === 'closed') {
     notices.push({ key: 'closed', kind: 'warning', text: t('run:notice.deadlinePassed') });
   }
-  if (endedOn === null && plan.election === null) {
+  if (endedOn === null && endsOn === null && plan.election === null) {
     notices.push({ key: 'no-election', kind: 'info', text: t('run:notice.noElection') });
   }
   if (declaration.hiddenAt !== null) {
@@ -97,6 +127,7 @@ export function PlanHeaderBlock({
               key={notice.key}
               kind={notice.kind}
               text={notice.text}
+              below={notice.below}
               testID={`run.notice-${notice.key}`}
             />
           ))}

@@ -11521,13 +11521,6 @@
                   ],
                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
                 },
-                "until": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-                },
                 "termEnd": {
                   "type": [
                     "string",
@@ -11550,6 +11543,13 @@
                   }
                 },
                 "termEndedOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "until": {
                   "type": [
                     "string",
                     "null"
@@ -11648,10 +11648,10 @@
                 "partyLabel",
                 "seatLabel",
                 "since",
-                "until",
                 "termEnd",
                 "fieldMeta",
                 "termEndedOn",
+                "until",
                 "seatUpNext",
                 "termLimited",
                 "notRunning",
@@ -17334,6 +17334,35 @@
               "$ref": "#/components/schemas/RunPlanStep"
             }
           },
+          "governmentEndsOn": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "meta": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/FieldMeta"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "meta"
+            ]
+          },
           "whereToFile": {
             "type": "object",
             "properties": {
@@ -17762,6 +17791,7 @@
           "phase",
           "eligibility",
           "steps",
+          "governmentEndsOn",
           "whereToFile",
           "fee",
           "signatures",

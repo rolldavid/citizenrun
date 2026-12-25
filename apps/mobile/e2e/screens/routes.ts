@@ -4177,6 +4177,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-run-run-plan-government-ends',
+    path: '/dev/screens/office-slug-run/runPlanGovernmentEnds',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-government-ends-no-election',
+    path: '/dev/screens/office-slug-run/runPlanGovernmentEndsNoElection',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-run-run-plan-open',
     path: '/dev/screens/office-slug-run/runPlanOpen',
     auth: 'none',

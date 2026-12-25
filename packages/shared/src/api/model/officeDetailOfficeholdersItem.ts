@@ -22,11 +22,6 @@ export type OfficeDetailOfficeholdersItem = {
    * @nullable
    * @pattern ^\d{4}-\d{2}-\d{2}$
    */
-  until: string | null;
-  /**
-   * @nullable
-   * @pattern ^\d{4}-\d{2}-\d{2}$
-   */
   termEnd: string | null;
   fieldMeta: OfficeDetailOfficeholdersItemFieldMeta;
   /**
@@ -34,6 +29,11 @@ export type OfficeDetailOfficeholdersItem = {
    * @pattern ^\d{4}-\d{2}-\d{2}$
    */
   termEndedOn: string | null;
+  /**
+   * @nullable
+   * @pattern ^\d{4}-\d{2}-\d{2}$
+   */
+  until: string | null;
   /** @nullable */
   seatUpNext: boolean | null;
   /** @nullable */

@@ -339,6 +339,7 @@ export const fixtureRunDetail = {
     phase: 'open',
     eligibility: { checks: ELIGIBILITY_CHECKS, hatchActNotice: false },
     steps: [...fixtureRunSteps],
+    governmentEndsOn: { value: null, meta: null },
     whereToFile: {
       value: WHERE_TO_FILE,
       meta: fixtureRunProof('File with the county board of elections.'),

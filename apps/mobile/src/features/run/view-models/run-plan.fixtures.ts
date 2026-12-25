@@ -15,6 +15,7 @@ import {
   fixtureRunDetail,
   fixtureRunForms,
   fixtureRunOffice,
+  fixtureRunProof,
   fixtureRunSteps,
 } from './run-plan.fixture-data';
 import { winSourceOf } from './run-plan.build';
@@ -345,6 +346,21 @@ export const runPlanGovernmentEnded = (() => {
     },
   });
 })() satisfies RunPlanViewModel;
+
+const GOVERNMENT_ENDS_ON = {
+  value: fixtureDate(160),
+  meta: fixtureRunProof('The village is dissolved on that day.'),
+};
+
+/** A run for an office whose government has a last day on file, after the election (D-1111). */
+export const runPlanGovernmentEnds = ready(
+  withPlan({ ...BASE_PLAN, governmentEndsOn: GOVERNMENT_ENDS_ON }),
+) satisfies RunPlanViewModel;
+
+/** The same with no election before that day. */
+export const runPlanGovernmentEndsNoElection = ready(
+  withPlan({ ...withoutElection(BASE_PLAN), governmentEndsOn: GOVERNMENT_ENDS_ON }),
+) satisfies RunPlanViewModel;
 
 export const runPlanDeadlinePassed = ready(
   withPlan(

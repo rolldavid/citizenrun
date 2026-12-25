@@ -695,6 +695,8 @@ export * from './runPlanEligibilityChecksItem.ts';
 export * from './runPlanEligibilityChecksItemConfidence.ts';
 export * from './runPlanFee.ts';
 export * from './runPlanFeeMeta.ts';
+export * from './runPlanGovernmentEndsOn.ts';
+export * from './runPlanGovernmentEndsOnMeta.ts';
 export * from './runPlanIncumbentTrack.ts';
 export * from './runPlanLowestConfidence.ts';
 export * from './runPlanNoticeKey.ts';

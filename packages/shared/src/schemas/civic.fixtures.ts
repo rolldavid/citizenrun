@@ -1212,6 +1212,7 @@ export const runPlanFixture: RunPlan = {
         }
       : item,
   ),
+  governmentEndsOn: { value: null, meta: null },
   whereToFile: { value: 'Fixture County Clerk', meta: SOURCE },
   fee: { value: 5000, meta: SOURCE },
   signatures: { required: { value: 500, meta: SOURCE }, rowsPerSheet: 10, sheetsToPrint: 63 },
