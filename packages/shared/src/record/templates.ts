@@ -67,6 +67,7 @@ export const RECORD_TEMPLATE_IDS = [
   'record.exec_action',
   'record.from_minutes',
   'record.from_legistar',
+  'record.prior_office_only',
 ] as const;
 export type RecordTemplateId = (typeof RECORD_TEMPLATE_IDS)[number];
 
@@ -329,6 +330,7 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'record.exec_action': ['action', 'date'],
   'record.from_minutes': ['date'],
   'record.from_legistar': ['body'],
+  'record.prior_office_only': NONE,
   'money.raised': RAISED,
   'money.raised_campaigns': RAISED,
   'money.direct': ['committee', 'amountCents', 'recipientCommittee', 'cycle'],

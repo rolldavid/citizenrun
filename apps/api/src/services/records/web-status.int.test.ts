@@ -4,6 +4,7 @@ import {
   insertMeasure,
   insertPerson,
   insertRecordBody,
+  insertRecordBodyMember,
   insertRollCall,
 } from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
@@ -67,6 +68,15 @@ describe('the record web status', () => {
     expect(await recordSectionShown(testApp.deps, now(), f.candidate.id)).toBe(true);
     const stranger = await insertPerson(db, { slug: 'fixture-no-record' });
     expect(await recordSectionShown(testApp.deps, now(), stranger.id)).toBe(false);
+    // The same person with an ended membership has the page of that earlier office.
+    await insertRecordBodyMember(db, {
+      body: { id: f.bodyId, sourceKey: f.bodyKey },
+      person: { id: stranger.id, sourceKey: stranger.sourceKey },
+      firstDay: '2019-01-03',
+      lastDay: '2021-01-03',
+      isCurrent: false,
+    });
+    expect(await recordSectionShown(testApp.deps, now(), stranger.id)).toBe(true);
     const rosterOnly = await insertPerson(db, { slug: 'fixture-roster-only', rosterOnly: true });
     expect(await recordSectionShown(testApp.deps, now(), rosterOnly.id)).toBe(false);
     expect(await recordSectionShown(testApp.deps, now(), 'no-such-fixture-person')).toBe(false);

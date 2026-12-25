@@ -471,16 +471,53 @@ export const PersonPositionSchema = z
 export type PersonPosition = z.infer<typeof PersonPositionSchema>;
 
 /**
- * A listed person's positions on the viewer's issues: null when the person's Record section would
- * not show; [] when it shows and no chosen issue has a shown item (D-949 item 4).
+ * A listed person's positions on the viewer's issues: null when the record of the person's seat or
+ * candidacy does not show; [] when it shows and no chosen issue has a shown item (D-949 item 4).
  */
 const PersonPositionsSchema = z.array(PersonPositionSchema).nullable();
+
+/** One body of a track record: the years its count covers and the recorded votes cast in them. */
+export const TrackRecordBodySchema = z
+  .object({
+    bodyKey: z.string(),
+    name: z.string(),
+    relation: z.enum(['current', 'prior_office']),
+    years: z.object({ from: z.number().int(), to: z.number().int() }),
+    /** Every recorded vote cast, not only those counted under the rules; null when the member's vote data is not complete. */
+    votesCast: nullableInt,
+  })
+  .meta({ id: 'TrackRecordBody' });
+
+/**
+ * A person's track record, the same shape for every person listed and never null (INV-76). `off` is
+ * the app-wide switch, so every person of a list has it or none does; whatever else is missing is
+ * `not_known`. The bodies: the current one first, then earlier offices, newest first.
+ */
+export const TrackRecordSchema = z
+  .object({
+    votes: z
+      .object({
+        status: z.enum(['known', 'not_known', 'off']),
+        bodies: z.array(TrackRecordBodySchema),
+      })
+      .refine((votes) => (votes.status === 'known') === votes.bodies.length > 0, {
+        path: ['bodies'],
+        message: 'Known votes name a body, and no other status does.',
+      }),
+  })
+  .meta({ id: 'TrackRecord' });
+
+export type TrackRecord = z.infer<typeof TrackRecordSchema>;
+
+/** The track record of a person nothing is on file for. */
+export const NOT_KNOWN_TRACK_RECORD: TrackRecord = { votes: { status: 'not_known', bodies: [] } };
 
 /** A candidacy as an office page lists it: with the two pointers of every listed person (PC12C-13). */
 export const OfficeCandidateViewSchema = CandidacyViewSchema.extend({
   recordPointer: RecordPointerSchema,
   fundingPointer: FundingPointerSchema,
   positions: PersonPositionsSchema,
+  trackRecord: TrackRecordSchema,
 }).meta({ id: 'OfficeCandidateView' });
 
 export type OfficeCandidateView = z.infer<typeof OfficeCandidateViewSchema>;
@@ -1373,6 +1410,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       recordPointer: RecordPointerSchema,
       fundingPointer: FundingPointerSchema,
       positions: PersonPositionsSchema,
+      trackRecord: TrackRecordSchema,
     }),
   ),
   /** The seats whose last holder's term ended more than 90 days ago with no successor on file: who holds them is not known (D-1111). */
@@ -1490,7 +1528,7 @@ export type SearchResult = z.infer<typeof SearchResultSchema>;
 export const OFFICE_USER_CONTENT_KEYS = ['declaredRunners', 'declaredRunnersCount'] as const;
 
 /** The item keys of OfficeDetail's listed people that the Record and Funding features add (D-575). */
-export const OFFICE_RECORD_KEYS = ['recordPointer', 'fundingPointer'] as const;
+export const OFFICE_RECORD_KEYS = ['recordPointer', 'fundingPointer', 'trackRecord'] as const;
 
 /** A page of offices, as the viewer's bookmarks are listed (E-OFF-11). */
 export const OfficeSummaryPageSchema = pageSchema(OfficeSummarySchema, 'OfficeSummaryPage');
@@ -1778,8 +1816,9 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
     .nullable(),
   /** The person's Funding: the default period when it is covered; null while Funding does not show. */
   funding: FundingPointerSchema,
-  /** The person's positions on the viewer's issues ("On your issues"); null while the Record section does not show. */
+  /** The person's positions on the viewer's issues ("On your issues"); null while the record of the person's seat or candidacy does not show. */
   positions: PersonPositionsSchema,
+  trackRecord: TrackRecordSchema,
   /** The claimed owner through visibleUser: null when unclaimed, the owner is not active, or the pair block each other. */
   claimedBy: UserSummarySchema.nullable(),
   followerCount: z.number().int().min(0),
@@ -1802,7 +1841,7 @@ export type PersonDetail = z.infer<typeof PersonDetailSchema>;
 export const PERSON_USER_CONTENT_KEYS = ['claimedBy'] as const;
 
 /** The keys of PersonDetail that the Record and Funding features add (D-575). */
-export const PERSON_RECORD_KEYS = ['record', 'funding'] as const;
+export const PERSON_RECORD_KEYS = ['record', 'funding', 'trackRecord'] as const;
 
 // ---------------------------------------------------------------------------------------------------
 // Field reports

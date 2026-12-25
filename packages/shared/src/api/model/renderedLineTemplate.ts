@@ -204,4 +204,5 @@ export const RenderedLineTemplate = {
   recordexec_action: 'record.exec_action',
   recordfrom_minutes: 'record.from_minutes',
   recordfrom_legistar: 'record.from_legistar',
+  recordprior_office_only: 'record.prior_office_only',
 } as const;

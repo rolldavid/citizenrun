@@ -178,6 +178,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     fundingPointer: null,
     recordPointer: null,
     positions: null,
+    trackRecord: { votes: { status: 'not_known', bodies: [] } },
   };
 }
 
@@ -864,6 +865,7 @@ function candidacy(
     fundingPointer: null,
     recordPointer: null,
     positions: null,
+    trackRecord: { votes: { status: 'not_known', bodies: [] } },
   };
 }
 

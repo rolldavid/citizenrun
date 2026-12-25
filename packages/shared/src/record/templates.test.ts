@@ -122,6 +122,7 @@ const DEPTH_RECORD_VALUES: Record<string, string[]> = {
   'record.exec_action': ['action', 'date'],
   'record.from_minutes': ['date'],
   'record.from_legistar': ['body'],
+  'record.prior_office_only': [],
 };
 const DEPTH_FUNDING_VALUES: Record<string, string[]> = {
   'money.spend_heading': [],
@@ -374,8 +375,8 @@ describe('the template ids', () => {
   });
 
   it('every record id is listed once', () => {
-    expect(RECORD_TEMPLATE_IDS).toHaveLength(66);
-    expect(new Set(RECORD_TEMPLATE_IDS).size).toBe(66);
+    expect(RECORD_TEMPLATE_IDS).toHaveLength(67);
+    expect(new Set(RECORD_TEMPLATE_IDS).size).toBe(67);
     for (const id of RECORD_TEMPLATE_IDS) {
       expect(id.startsWith('record.'), id).toBe(true);
     }
@@ -402,7 +403,7 @@ describe('the template ids', () => {
 
   it('every listed id has its values', () => {
     const ids = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
-    expect(ids).toHaveLength(199);
+    expect(ids).toHaveLength(200);
     expect(Object.keys(TEMPLATE_VALUES).sort()).toEqual([...ids].sort());
     expect(TEMPLATE_VALUES).toEqual(EXPECTED_VALUES);
     expect(TEMPLATE_VALUES['record.too_few']).toEqual([]);

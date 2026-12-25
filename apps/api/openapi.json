@@ -10692,6 +10692,9 @@
             "items": {
               "$ref": "#/components/schemas/PersonPosition"
             }
+          },
+          "trackRecord": {
+            "$ref": "#/components/schemas/TrackRecord"
           }
         },
         "required": [
@@ -10711,7 +10714,8 @@
           "campaignLinks",
           "recordPointer",
           "fundingPointer",
-          "positions"
+          "positions",
+          "trackRecord"
         ]
       },
       "OfficeDetail": {
@@ -11970,6 +11974,9 @@
                   "items": {
                     "$ref": "#/components/schemas/PersonPosition"
                   }
+                },
+                "trackRecord": {
+                  "$ref": "#/components/schemas/TrackRecord"
                 }
               },
               "required": [
@@ -11988,7 +11995,8 @@
                 "cashSourceUrl",
                 "recordPointer",
                 "fundingPointer",
-                "positions"
+                "positions",
+                "trackRecord"
               ]
             }
           },
@@ -14011,6 +14019,9 @@
               "$ref": "#/components/schemas/PersonPosition"
             }
           },
+          "trackRecord": {
+            "$ref": "#/components/schemas/TrackRecord"
+          },
           "claimedBy": {
             "allOf": [
               {
@@ -14095,6 +14106,7 @@
           "record",
           "funding",
           "positions",
+          "trackRecord",
           "claimedBy",
           "followerCount",
           "tools",
@@ -14785,6 +14797,7 @@
           "no_vote_data",
           "documents_only",
           "no_recorded_votes",
+          "prior_office_only",
           "no_covered_office"
         ]
       },
@@ -16892,7 +16905,8 @@
               "record.exec_287g_warrant_service_officer",
               "record.exec_action",
               "record.from_minutes",
-              "record.from_legistar"
+              "record.from_legistar",
+              "record.prior_office_only"
             ]
           },
           "values": {
@@ -19662,6 +19676,83 @@
           "nonpartisan",
           "write_in",
           "incumbent"
+        ]
+      },
+      "TrackRecord": {
+        "type": "object",
+        "properties": {
+          "votes": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "known",
+                  "not_known",
+                  "off"
+                ]
+              },
+              "bodies": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TrackRecordBody"
+                }
+              }
+            },
+            "required": [
+              "status",
+              "bodies"
+            ]
+          }
+        },
+        "required": [
+          "votes"
+        ]
+      },
+      "TrackRecordBody": {
+        "type": "object",
+        "properties": {
+          "bodyKey": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "current",
+              "prior_office"
+            ]
+          },
+          "years": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "integer"
+              },
+              "to": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "votesCast": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "bodyKey",
+          "name",
+          "relation",
+          "years",
+          "votesCast"
         ]
       },
       "TurnoutClass": {

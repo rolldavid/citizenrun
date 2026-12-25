@@ -11,5 +11,6 @@ export const PersonRecordCoverage = {
   no_vote_data: 'no_vote_data',
   documents_only: 'documents_only',
   no_recorded_votes: 'no_recorded_votes',
+  prior_office_only: 'prior_office_only',
   no_covered_office: 'no_covered_office',
 } as const;
