@@ -118,6 +118,7 @@ const CAUTION_EXACT_KEYS: ReadonlySet<string> = new Set([
   CAUTION_KEY,
   'notifications:emailDeadlineReminder.caution',
   'notifications:emailDeadlineChanged.caution',
+  'notifications:emailGovernmentEnds.caution',
 ]);
 
 /** The express-advocacy words in the scanned catalogs; each problem names the key and the word. */

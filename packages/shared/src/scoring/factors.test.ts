@@ -43,15 +43,38 @@ describe('pivot', () => {
     ['row 9: a board type with body size 1', 'oil-gas-land-commission', 1, 1, 1.0],
     ['row 10: a majority of a commission', 'utility-commission', 5, 3, 1.0],
   ] as const)('%s', (_name, officeType, bodySize, seatsUp, expected) => {
-    expect(pivot(officeType, bodySize, seatsUp)).toBe(expected);
+    expect(pivot(officeType, bodySize, seatsUp, 1)).toBe(expected);
   });
 
   it('a single-person type with a known board size uses the board rules', () => {
-    expect(pivot('county-clerk', 5, 3)).toBe(1.0);
-    expect(pivot('county-clerk', 5, 1)).toBe(0.5);
+    expect(pivot('county-clerk', 5, 3, 5)).toBe(1.0);
+    expect(pivot('county-clerk', 5, 1, 5)).toBe(0.5);
+    expect(pivot('township-officer', 5, 1, 5)).toBe(0.5);
   });
 
-  it('the single-person list has the seventeen types', () => {
+  it.each([
+    ['us-president', 1, 1.0],
+    ['us-vice-president', 1, 1.0],
+    ['justice-of-the-peace', 1, 1.0],
+    ['school-superintendent', 1, 1.0],
+    ['township-officer', 1, 1.0],
+    // Each judge of a court decides alone, however many it has.
+    ['justice-of-the-peace', 3, 1.0],
+    // Three seats under one title are a board of a size nobody stated.
+    ['township-officer', 3, 0.75],
+    // A template that leaves the size and the seats empty says that neither is known (D-1132).
+    ['justice-of-the-peace', null, 0.75],
+    ['school-superintendent', null, 0.75],
+    ['township-officer', null, 0.75],
+    // The types that never asked for a count keep their score.
+    ['trial-judge', null, 1.0],
+    ['mayor', null, 1.0],
+    ['city-officer', 3, 1.0],
+  ] as const)('%s of unknown size with %s known seats', (officeType, seats, expected) => {
+    expect(pivot(officeType, null, null, seats)).toBe(expected);
+  });
+
+  it('the single-person list has the twenty-two types', () => {
     expect([...SINGLE_PERSON_OFFICE_TYPES].sort()).toEqual([
       'attorney-general',
       'city-officer',
@@ -63,13 +86,18 @@ describe('pivot', () => {
       'district-attorney',
       'governor',
       'insurance-commissioner',
+      'justice-of-the-peace',
       'labor-commissioner',
       'mayor',
+      'school-superintendent',
       'secretary-of-state',
       'sheriff',
       'state-treasurer',
       'statewide-executive-other',
+      'township-officer',
       'trial-judge',
+      'us-president',
+      'us-vice-president',
     ]);
   });
 });

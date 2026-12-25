@@ -286,6 +286,10 @@ describe('the Texas pilot expansion', () => {
       [RUNOFF_2026, 'primary_runoff', 'democratic'],
       [RUNOFF_2026, 'primary_runoff', 'republican'],
       [GENERAL_2026, 'general', null],
+      ['2030-03-05', 'primary', 'democratic'],
+      ['2030-03-05', 'primary', 'republican'],
+      ['2030-05-28', 'primary_runoff', 'democratic'],
+      ['2030-05-28', 'primary_runoff', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     for (const runoff of elections.filter((e) => e.kind === 'primary_runoff')) {
@@ -816,6 +820,10 @@ describe('the merged template expands each family unit', () => {
       RUNOFF_2026,
       RUNOFF_2026,
       GENERAL_2026,
+      '2030-03-05',
+      '2030-03-05',
+      '2030-05-28',
+      '2030-05-28',
       '2030-11-05',
     ]);
   });

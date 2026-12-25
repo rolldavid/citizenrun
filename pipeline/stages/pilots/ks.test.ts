@@ -570,11 +570,13 @@ describe('Kansas, the merged template', () => {
   it('elections follow the schedules', () => {
     const statewide = capture('statewide');
     // The executive officers: every fourth year from 1978 (K.S.A. 25-101a(a)): 2026.
+    const y2030 = [
+      '2030-08-06 primary democratic',
+      '2030-08-06 primary republican',
+      '2030-11-05 general null',
+    ];
     for (const [title] of EXECUTIVES) {
-      expect(datesOf(statewide, STATE, title), title).toEqual([
-        ...Y2026,
-        '2030-11-05 general null',
-      ]);
+      expect(datesOf(statewide, STATE, title), title).toEqual([...Y2026, ...y2030]);
     }
     expect(datesOf(statewide, STATE, TRUSTEES)).toEqual([]);
     const ref = (district: string) => {
@@ -593,6 +595,7 @@ describe('Kansas, the merged template', () => {
     expect(datesOf(four, JOHNSON, 'Johnson County Board of County Commissioners Chair')).toEqual([
       '2026-08-04 primary null',
       '2026-11-03 general null',
+      '2030-08-06 primary null',
       '2030-11-05 general null',
     ]);
     expect(datesOf(four, WALLACE, 'Wallace County Commissioner, District 2')).toEqual([]);
@@ -604,10 +607,7 @@ describe('Kansas, the merged template', () => {
       '2029-08-07 primary null',
       '2029-11-06 general null',
     ]);
-    expect(datesOf(municipal, WAKARUSA, 'Wakarusa township Clerk')).toEqual([
-      ...Y2026,
-      '2030-11-05 general null',
-    ]);
+    expect(datesOf(municipal, WAKARUSA, 'Wakarusa township Clerk')).toEqual([...Y2026, ...y2030]);
     expect(datesOf(municipal, WAKARUSA, 'Wakarusa township Trustee')).toEqual(Y2028);
     // School and college boards in odd years (25-2010, 71-1413); the State Board's odd positions
     // in 2026, even ones in 2028 (25-1906(b)).
@@ -617,7 +617,7 @@ describe('Kansas, the merged template', () => {
     ).toEqual(LOCAL);
     expect(datesOf(schools, STATE, 'State Board of Education, District 1')).toEqual([
       ...Y2026,
-      '2030-11-05 general null',
+      ...y2030,
     ]);
     expect(datesOf(schools, STATE, 'State Board of Education, District 10')).toEqual(Y2028);
     // Water District No. 1 in November of odd years, with no primary (19-3505(c), 19-3507(b));

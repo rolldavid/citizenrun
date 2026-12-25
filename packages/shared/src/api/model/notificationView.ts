@@ -338,4 +338,23 @@ export type NotificationView =
       asOf: string | null;
       /** @nullable */
       sourceUrl: string | null;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
+      type: 'government_ends';
+      office: ActivityOfficeRef;
+      declarationId: string;
+      endsOn: string;
+      /** @nullable */
+      timezone: string | null;
+      sourceUrl: string;
     };

@@ -9,6 +9,8 @@ import {
   emitEvent,
   followRow,
   governmentEndedOnSql,
+  governmentEndSourceSql,
+  governmentEndsRow,
   helpOfferRow,
   insertNotificationRows,
   likeRow,
@@ -45,6 +47,7 @@ import { planVote, readVoteOffices, voteFollowerBatch } from './vote-recipients.
 type NotifyEventPayload = JobPayload<'notify.event'>;
 type PublicDeclarationEvent = Extract<NotifyEventPayload, { event: 'public_declaration' }>;
 type DeadlineChangedEvent = Extract<NotifyEventPayload, { event: 'deadline_changed' }>;
+type GovernmentEndsEvent = Extract<NotifyEventPayload, { event: 'government_ends' }>;
 type AccountNoticeEvent = Extract<NotifyEventPayload, { event: 'account_notice' }>;
 type AdminAlertEvent = Extract<NotifyEventPayload, { event: 'admin_alert' }>;
 type LikeEvent = Extract<NotifyEventPayload, { event: 'like' }>;
@@ -414,6 +417,88 @@ async function deadlineChanged(
     }
     return created.length;
   });
+  finish(ctx, event, { recipients: 1, inserted });
+}
+
+type EndingSubject = {
+  id: string;
+  user_id: string;
+  office_id: string;
+  ended_at: unknown;
+  status: string;
+  notification_settings: unknown;
+  end_known: boolean;
+  /** The election of the run is over and no later one will be held. */
+  past: boolean;
+};
+
+// The government of a runner's office got its first last day (D-1111). Told once per run, with the
+// day still on file and stated by an official page, to a run that is neither withdrawn nor past. A
+// government that has ended already is told too: the office has gone from the lists.
+async function governmentEnds(
+  payload: GovernmentEndsEvent,
+  ctx: JobContext,
+  now: Date,
+): Promise<void> {
+  const { event } = payload;
+  const today = officeTodaySql(sql`j.timezone`, now);
+  // index: declarations_pkey; users_pkey; offices_pkey; jurisdictions_pkey; elections_contest_key
+  const [subject] = await ctx.db.execute<EndingSubject>(
+    sql`select d.id, d.user_id, d.office_id, d.ended_at, u.status, u.notification_settings,
+               (${governmentEndSourceSql('j')}) is not null as end_known,
+               coalesce(own.election_date < ${today}, false) and not exists (
+                 select 1 from elections e
+                 where e.office_id = d.office_id and e.retired_at is null
+                   and e.election_date >= ${today} and ${electionStandsSql('e', 'j')}) as past
+        from declarations d
+        join users u on u.id = d.user_id
+        join offices o on o.id = d.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        left join elections own on own.id = d.election_id
+        where d.id = ${payload.declarationId}::uuid`,
+    'objects',
+  );
+  if (subject === undefined) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  if (subject.office_id !== payload.officeId) {
+    drop(ctx, event, 'office_mismatch');
+    return;
+  }
+  if (subject.ended_at !== null) {
+    drop(ctx, event, 'ended');
+    return;
+  }
+  if (subject.status !== 'active') {
+    drop(ctx, event, 'recipient_inactive');
+    return;
+  }
+  if (!subject.end_known) {
+    drop(ctx, event, 'undone');
+    return;
+  }
+  if (subject.past) {
+    drop(ctx, event, 'contest_passed');
+    return;
+  }
+  const row = governmentEndsRow({
+    declarationId: subject.id,
+    officeId: subject.office_id,
+    bundleId: payload.bundleId,
+  });
+  const recipient = {
+    userId: subject.user_id,
+    notificationSettings: subject.notification_settings,
+  };
+  const inserted = await writePlanned(
+    ctx,
+    [{ recipient, row }],
+    (notificationId, { notificationSettings }) =>
+      resolveNotificationSetting(notificationSettings, 'government_ends', 'email')
+        ? { template: 'government_ends', notificationId }
+        : null,
+  );
   finish(ctx, event, { recipients: 1, inserted });
 }
 
@@ -1330,6 +1415,8 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
         return publicDeclaration(payload, ctx, now);
       case 'deadline_changed':
         return deadlineChanged(payload, ctx, now);
+      case 'government_ends':
+        return governmentEnds(payload, ctx, now);
       case 'account_notice':
         return accountNotice(payload, ctx, now);
       case 'admin_alert':

@@ -759,6 +759,43 @@ export async function recordedOnlySources(): Promise<ReadonlyMap<string, string>
   );
 }
 
+/** Default number of largest stale state & office-family rows printed in daily ops summaries. */
+export const TOP_STALE_FAMILIES_LIMIT = 20;
+
+/**
+ * Returns the `limit` largest stale (past_target > 0) state and office-family rows, sorted by
+ * past-target count descending, then total fields descending, then state and family order.
+ */
+export function topStaleFamilies(
+  families: readonly FamilyRow[],
+  limit: number = TOP_STALE_FAMILIES_LIMIT,
+): FamilyRow[] {
+  const cap = Math.max(0, Math.floor(limit));
+  if (cap === 0) return [];
+  return families
+    .filter((row) => row.past_target > 0)
+    .sort(
+      (a, b) =>
+        b.past_target - a.past_target ||
+        b.fields - a.fields ||
+        (a.state < b.state ? -1 : a.state > b.state ? 1 : 0) ||
+        FRESHNESS_FAMILIES.indexOf(a.family) - FRESHNESS_FAMILIES.indexOf(b.family),
+    )
+    .slice(0, cap);
+}
+
+/** Formats the top stale state and office-family rows as compact, scannable daily log lines. */
+export function formatTopStaleFamilyLines(
+  families: readonly FamilyRow[],
+  limit: number = TOP_STALE_FAMILIES_LIMIT,
+): string[] {
+  const top = topStaleFamilies(families, limit);
+  return top.map(
+    (row, index) =>
+      `top stale #${String(index + 1)}: ${row.state} ${row.family} ${String(row.past_target)}/${String(row.fields)} past target (oldest ${row.oldest_checked_at ?? 'not dated'})`,
+  );
+}
+
 /** Builds the report, writes it to `reports/freshness/<today>.json` (and `out`), and decides the exit. */
 export async function runFreshness(
   ctx: RunContext,
@@ -859,6 +896,19 @@ export async function runFreshness(
       }
     }
   }
+  const topStale = topStaleFamilies(report.families);
+  ctx.log.info('freshness.top_stale_families', {
+    limit: TOP_STALE_FAMILIES_LIMIT,
+    count: topStale.length,
+    totalPastTarget: report.summary.past_target,
+    rows: topStale.map((row) => ({
+      state: row.state,
+      family: row.family,
+      past_target: row.past_target,
+      fields: row.fields,
+      oldest_checked_at: row.oldest_checked_at,
+    })),
+  });
   ctx.log.info('freshness.done', {
     sources: report.sources.length,
     families: report.families.length,

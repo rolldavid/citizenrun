@@ -355,9 +355,13 @@ describe('Massachusetts counties fragment', () => {
     // window.
     expect(electionDates(BRISTOL_COUNTY, 'Bristol County Treasurer')).toEqual([
       ...ELECTED_2026,
+      ['2032-09-14', 'primary', 'democratic'],
+      ['2032-09-14', 'primary', 'republican'],
       ['2032-11-02', 'general', null],
     ]);
     expect(electionDates(NORFOLK_COUNTY, 'Norfolk County Register of Deeds')).toEqual([
+      ['2030-09-17', 'primary', 'democratic'],
+      ['2030-09-17', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     // Dukes County's two-year commissioners stand at each state election.
@@ -718,6 +722,8 @@ describe('Massachusetts statute pass, county', () => {
     expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-06');
     expect(electionDates(STATE, 'District Attorney, Cape and Islands District')).toEqual([
       ...ELECTED_2026,
+      ['2030-09-17', 'primary', 'democratic'],
+      ['2030-09-17', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
   });

@@ -382,6 +382,25 @@ describe('scoreOffice', () => {
     });
   });
 
+  it('an office of one person takes the full pivot only when its seats are known', () => {
+    const court: OfficeScoringInput = {
+      ...fixtures.fixtureOfficeE1,
+      officeTypeId: 'justice-of-the-peace',
+      bodySize: null,
+      seatsUpNext: null,
+      seats: 1,
+    };
+    const pivotOf = (input: OfficeScoringInput) =>
+      scoreOffice(input, LAUNCH_EASE_WEIGHTS, fixtures.fixtureNowE1).pivot;
+    expect(pivotOf(court)).toBe(1);
+    expect(pivotOf({ ...court, seats: 3 })).toBe(1);
+    expect(pivotOf({ ...court, placeholder: true })).toBe(0.75);
+    expect(pivotOf({ ...court, seatsKnown: false })).toBe(0.75);
+    const officer = { ...court, officeTypeId: 'township-officer' };
+    expect(pivotOf(officer)).toBe(1);
+    expect(pivotOf({ ...officer, seats: 3 })).toBe(0.75);
+  });
+
   it('a us-president office gets Impact and null votes to win, Ease and rank', async () => {
     // Fixture E3 has every Ease input known; the national branch must still drop them all.
     const president: OfficeScoringInput = {

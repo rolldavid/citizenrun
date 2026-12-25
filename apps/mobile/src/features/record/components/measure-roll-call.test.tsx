@@ -88,7 +88,7 @@ describe('MeasureRollCall', () => {
     expect(link.getAttribute('href')).toBe(BASE.link?.url);
     expect(link.getAttribute('rel')).toContain('noopener');
     expect(link.getAttribute('target')).toBe('_blank');
-    const row = link.closest<HTMLElement>('[style*="min-height"]');
+    const row = link.querySelector<HTMLElement>('[style*="min-height"]');
     expect(row?.style.minHeight).toBe(`${String(size.target)}px`);
   });
 

@@ -389,8 +389,13 @@ describe('NV statewide family', () => {
     // The window runs about a year back and three years forward from 2026-12-08. The executive
     // officers: the two major parties' primaries on the second Tuesday in June 2026 and the general
     // of 3 November 2026 (NRS 293.175, 293.12755); the next in 2030, outside the window.
+    const y2030 = [
+      '2030-06-11 primary democratic',
+      '2030-06-11 primary republican',
+      '2030-11-05 general',
+    ];
     for (const [, , title] of EXECUTIVES) {
-      expect(dates(stateOffice(title).slug), title).toEqual([...Y2026, '2030-11-05 general']);
+      expect(dates(stateOffice(title).slug), title).toEqual([...Y2026, ...y2030]);
     }
     // The Assembly and the House of Representatives every even year; 2028's primary is June 13.
     for (const key of ['tiger:sldl:32001', 'tiger:cd:3201']) {
@@ -399,7 +404,7 @@ describe('NV statewide family', () => {
     // The Senate's halves: District 2 in 2026, District 1 in 2028.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:32002').slug)).toEqual([
       ...Y2026,
-      '2030-11-05 general',
+      ...y2030,
     ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:32001').slug)).toEqual(Y2028);
   });

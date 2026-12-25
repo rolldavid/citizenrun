@@ -291,6 +291,8 @@ describe('Delaware counties fragment', () => {
     for (const [key, title] of midterm) {
       expect(electionDates(key, title), title).toEqual([
         ...ELECTED_2026,
+        ['2030-09-10', 'primary', 'democratic'],
+        ['2030-09-10', 'primary', 'republican'],
         ['2030-11-05', 'general', null],
       ]);
     }

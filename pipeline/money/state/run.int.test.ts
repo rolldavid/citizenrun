@@ -318,7 +318,7 @@ describe('money-state', { timeout: 60_000 }, () => {
       current_cycle: 2026,
       through: '2026-02-01',
       periods: [
-        { cycle: 2024, summary_through: '2024-02-02', spending_through: null },
+        { cycle: 2024, summary_through: '2024-02-02', spending_through: '2024-12-31' },
         { cycle: 2026, summary_through: '2026-02-01', spending_through: '2026-05-01' },
       ],
       window_rule: 'latest_campaign',

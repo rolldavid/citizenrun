@@ -374,6 +374,8 @@ describe('New Hampshire, the merged template', () => {
     ]);
     expect(datesOf(counties, ROCKINGHAM, 'Rockingham County Sheriff')).toEqual([
       ...ELECTED_2026,
+      '2030-06-11 primary democratic',
+      '2030-06-11 primary republican',
       '2030-11-05 general',
     ]);
     expect(datesOf(counties, COOS, 'Coos County Commissioner, District 2')).toEqual(ELECTED_2028);

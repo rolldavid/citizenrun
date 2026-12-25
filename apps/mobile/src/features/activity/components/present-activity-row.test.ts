@@ -365,6 +365,44 @@ describe('presentActivityRow', () => {
     expect(props?.href).toBe('/office/fixture-county-treasurer/run');
   });
 
+  it('the end of a government gives its day and, on a line of its own, its source', () => {
+    const ends = (
+      endsOn: string,
+      over: Partial<Extract<NotificationView, { type: 'government_ends' }>> = {},
+    ): NotificationView => ({
+      ...COMMON,
+      pinned: true,
+      type: 'government_ends',
+      office: TREASURER,
+      declarationId: '01890000-0000-7000-8000-000000001791',
+      endsOn,
+      timezone: 'America/New_York',
+      sourceUrl: 'https://www.laws.example.test/orders/2027-12',
+      ...over,
+    });
+    const props = presentActivityRow(rowOf(ends('2027-12-31')), t, ctx, 'pinned');
+    expect(saidOf(props?.text)).toBe(
+      'The government of Fixture County Treasurer ends on Dec 31, 2027.',
+    );
+    expect(underOf(props?.text)).toBe('Source: laws.example.test');
+    expect(props?.accessibleText).toBe(
+      'The government of Fixture County Treasurer ends on Dec 31, 2027. Source: laws.example.test',
+    );
+    expect(strongOf(props?.text)).toEqual(['Fixture County Treasurer']);
+    expect(props?.leading.kind).toBe('office');
+    expect(props?.href).toBe('/office/fixture-county-treasurer/run');
+    // Ended from its last day on, by the day at the office.
+    const late = { ...ctx, now: new Date('2027-03-06T06:00:00Z') };
+    expect(said(ends('2027-03-06'), late)).toContain('ended on Mar 6, 2027.');
+    expect(said(ends('2027-03-06', { timezone: 'America/Los_Angeles' }), late)).toContain(
+      'ends on Mar 6, 2027.',
+    );
+    // An address with no host to name leaves the line out.
+    expect(said(ends('2027-12-31', { sourceUrl: 'not an address' }))).toBe(
+      'The government of Fixture County Treasurer ends on Dec 31, 2027.',
+    );
+  });
+
   it('a read pinned row under its day is drawn in the ordinary form', () => {
     const read = { ...CHANGED, read: true } satisfies NotificationView;
     expect(read.pinned).toBe(true);

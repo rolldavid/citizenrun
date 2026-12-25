@@ -7,6 +7,7 @@ export const head: HeadModule = {
   Title: () => null,
   CoveredView: () => null,
   ModalLayer: () => null,
+  pageLines: false,
 };
 
 export type * from './types';

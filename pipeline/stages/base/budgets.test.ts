@@ -40,6 +40,7 @@ function unit(
   intergovernmental = 0,
   year = 2022,
   expenditureItems = 1,
+  imputed?: { readonly imputedThousands: number; readonly imputedItems: number },
 ): UnitTotals {
   return {
     id: `${FIPS}${String(type)}001${pid6}`,
@@ -50,6 +51,7 @@ function unit(
     directThousands: direct,
     intergovernmentalThousands: intergovernmental,
     expenditureItems,
+    ...(imputed ?? {}),
   };
 }
 
@@ -285,6 +287,44 @@ describe('budgets: the write rule', () => {
       'budgets:conflicts': 1,
     });
     for (const name of result.counters.keys()) expect(name).toMatch(BUDGET_COUNTER);
+  });
+
+  it('excludes imputed-only units and selects an older reported year over a newer imputed year', () => {
+    const imputed = run(0, (inputs) => ({
+      ...inputs,
+      unitFiles: [
+        unitFile(2024, [
+          // 990002 is Census-imputed in 2024, but reported in 2022 -> 2022 reported must win!
+          unit('990002', 2, 42_000, 0, 2024, 2, { imputedThousands: 42_000, imputedItems: 2 }),
+          // 990003 is Census-imputed in 2024 and absent in 2022 -> must stay empty (null)!
+          unit('990003', 3, 700, 0, 2024, 1, { imputedThousands: 700, imputedItems: 1 }),
+        ]),
+        unitFile(2022, [
+          unit('227523', 0, 99_999),
+          // 990001 is Census-imputed in 2022 and absent in 2024 -> stays excluded from budgets,
+          // while still counting toward the 2022 state local direct aggregate total (100,000).
+          unit('990001', 1, 55_005, 0, 2022, 3, { imputedThousands: 55_005, imputedItems: 3 }),
+          unit('990002', 2, 39_000, 1000, 2022, 2, { imputedThousands: 0, imputedItems: 0 }),
+          unit('990004', 4, 0, 0, 2022, 0),
+          unit('990006', 2, -5),
+          unit('990101', 5, 1000, 5),
+          unit('990102', 5, 2000),
+          unit('990103', 5, 3000),
+        ]),
+      ],
+    }));
+    // State total check still passes because imputed units remain in the state aggregate sum.
+    expect(imputed.stateTotal.passed).toBe(true);
+    // Older 2022 reported figure (39,000 + 1,000 = 40,000 thousand) beats newer 2024 imputed figure.
+    expect(imputed.budgets.get('990002')).toEqual({
+      cents: 4_000_000_000,
+      year: 2022,
+      meta: computedMeta('990002', 40_000, 2022),
+    });
+    // Units whose only available years are imputed have no published budget.
+    expect(imputed.budgets.has('990001')).toBe(false);
+    expect(imputed.budgets.has('990003')).toBe(false);
+    expect(imputed.counters.get('finance_imputed_only')).toBe(2);
   });
 
   it('an item code the table lacks writes no computed budget and fails the run check', () => {

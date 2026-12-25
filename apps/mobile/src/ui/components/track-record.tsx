@@ -50,15 +50,10 @@ const ROW_WIDE: ViewStyle = {
   paddingLeft: space.rowPadding + size.avatar.sm + space.x3,
 };
 
-/** One half; `scale` is the text's, and null where the halves stand one under another. */
-function Half({ half, scale }: { half: TrackRecordHalf; scale: number | null }): JSX.Element {
+/** One half; `room` is its least width, and null where the halves stand one under another. */
+function Half({ half, room }: { half: TrackRecordHalf; room: number | null }): JSX.Element {
   return (
-    <View
-      style={
-        // A figure too long for its half takes a row of its own.
-        scale === null ? null : [HALF, { minWidth: numeralWidth(half.figure ?? '', scale) }]
-      }
-    >
+    <View style={room === null ? null : [HALF, { minWidth: room }]}>
       <Text role="caption" tone="secondary">
         {half.label}
       </Text>
@@ -100,15 +95,19 @@ export function TrackRecord({
   const layout = useBreakpoint();
   const scale = Math.max(layout.fontScale, theme.textScale);
   const stacked = scale >= textScale.tightFrom;
-  const drawnAt = stacked ? null : scale;
+  // A figure too long for its half takes a row of its own. The two halves ask for the same room: a
+  // phone gives one that asks for less the narrower half.
+  const room = stacked
+    ? null
+    : Math.max(...[votes, money].map((half) => numeralWidth(half?.figure ?? '', scale)));
   const compact = layout.breakpoint === 'compact';
   if (votes === null && money === null) {
     return null;
   }
   const halves = (
     <View style={stacked ? STACKED : HALVES}>
-      {votes === null ? null : <Half half={votes} scale={drawnAt} />}
-      {money === null ? null : <Half half={money} scale={drawnAt} />}
+      {votes === null ? null : <Half half={votes} room={room} />}
+      {money === null ? null : <Half half={money} room={room} />}
     </View>
   );
   return (

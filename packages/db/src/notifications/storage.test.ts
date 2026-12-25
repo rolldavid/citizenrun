@@ -15,6 +15,7 @@ import {
   deadlineChangedRow,
   deadlineReminderRow,
   followRow,
+  governmentEndsRow,
   helpOfferRow,
   likeRow,
   repostRow,
@@ -84,6 +85,27 @@ describe('notification storage builders', () => {
       dedupeKey: `public_declaration:${DECLARATION}`,
       pinned: false,
     });
+  });
+
+  it('the end of a government is told once per run and pinned', () => {
+    const row = governmentEndsRow({
+      declarationId: DECLARATION,
+      officeId: OFFICE,
+      bundleId: BUNDLE,
+    });
+    // The day and its source are read when the notice is shown, never stored in the row.
+    expect(row).toEqual({
+      type: 'government_ends',
+      actorId: null,
+      target: { type: 'declaration', id: DECLARATION, office_id: OFFICE, bundle_id: BUNDLE },
+      groupKey: null,
+      dedupeKey: `government_ends:${DECLARATION}`,
+      pinned: true,
+    });
+    expect(targetSchemaFor('government_ends').parse(row.target)).toEqual(row.target);
+    expect(() =>
+      governmentEndsRow({ declarationId: 'zz', officeId: OFFICE, bundleId: BUNDLE }),
+    ).toThrow();
   });
 
   it('a reminder row', () => {
@@ -578,6 +600,7 @@ describe('social notification builders', () => {
         'deadline_changed',
         'deadline_reminder',
         'follow',
+        'government_ends',
         'help_offer',
         'like',
         'new_filing',

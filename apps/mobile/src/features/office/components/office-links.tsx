@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { WordSpace } from '@/ui/components/fact-row';
+import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
@@ -25,6 +26,8 @@ const ITEM: ViewStyle = {
   justifyContent: 'center',
   alignItems: 'flex-start',
 };
+// The words under the link are part of its target: a press on them falls through.
+const LINK_ROOM = { top: space.x1 };
 
 /**
  * The official pages of the body the office belongs to (D-1110): its own page and its contact page,
@@ -33,6 +36,7 @@ const ITEM: ViewStyle = {
  * page has one (D-1125). The page draws the block only where there is a link.
  */
 export function OfficeLinks({ data, t, ctx }: OfficeBlockProps): JSX.Element {
+  const linkTarget = useLineTarget('label');
   const links = presentOfficialLinks(data.office, t, ctx, data.contact !== null);
   return (
     <View>
@@ -41,13 +45,22 @@ export function OfficeLinks({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         {links.map((link, index) => (
           <View key={link.key} style={ITEM}>
             {index === 0 ? null : <WordSpace />}
-            <Link href={link.href} external={true} label={link.label} testID={link.testID}>
+            <Link
+              href={link.href}
+              external={true}
+              label={link.label}
+              drawn={linkTarget}
+              room={LINK_ROOM}
+              testID={link.testID}
+            >
               <Text role="label">{link.label}</Text>
             </Link>
             <WordSpace />
-            <Text role="meta" tone="secondary">
-              {link.source ?? link.host}
-            </Text>
+            <View pointerEvents="none">
+              <Text role="meta" tone="secondary">
+                {link.source ?? link.host}
+              </Text>
+            </View>
           </View>
         ))}
       </View>

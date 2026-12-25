@@ -29,8 +29,9 @@ import type {
 } from '@/platform/map';
 import { usePulse } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size } from '@/ui/tokens';
+import { mapStyle, radius, rule, size } from '@/ui/tokens';
 
+import { AttributionButton } from './controls/attribution-button';
 import { boundsAtMaxZoom } from './home-bounds';
 import { REVEAL_STATEWIDE, buildRevealLayers } from './layers';
 import { mapLevelTokens } from './level-tokens';
@@ -85,6 +86,12 @@ const COVER_BOTTOM: ViewStyle = {
   bottom: 0,
   left: 0,
   height: size.target,
+};
+/** Clear of the box's rounded corner, which would cut a button set closer. */
+const CREDIT_CORNER: ViewStyle = {
+  position: 'absolute',
+  right: mapStyle.controlInset,
+  bottom: mapStyle.controlInset,
 };
 const NO_LAYERS: readonly string[] = [];
 const MAP_RENDER_MODE: MapSurfaceProps['renderMode'] = 'default'; // D-203
@@ -247,7 +254,7 @@ export function DistrictRevealMap({
             attributionPosition="bottom-right"
             attributionCompact={boxSize.width < ATTRIBUTION_FULL_FROM}
             focusable={true}
-            attributionButton={true}
+            attributionButton={!map.ownAttribution}
             webStyle={webStyle}
             renderMode={MAP_RENDER_MODE}
             accessibilityLabel={t('explore:map.label')}
@@ -272,6 +279,11 @@ export function DistrictRevealMap({
         accessible={false}
         collapsable={false}
       />
+      {map.ownAttribution ? (
+        <View style={CREDIT_CORNER}>
+          <AttributionButton />
+        </View>
+      ) : null}
       {ready ? null : (
         <Animated.View
           testID={`${testID}-loading`}

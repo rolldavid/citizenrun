@@ -1,6 +1,7 @@
 import {
   declarations,
   deadlineReminderRow,
+  governmentEndsRow,
   insertNotificationRows,
   notifications,
   offices,
@@ -158,6 +159,29 @@ describe('countUnreadNotifications', () => {
     const { db, viewer, seat } = await declared();
     await db.update(offices).set({ retiredAt: READ_AT }).where(eq(offices.id, seat.id));
     expect(await countUnreadNotifications(db, viewer.id)).toBe(0);
+  });
+
+  it('the end of a government counts while a source states its day, whatever its office', async () => {
+    const db = getTestDb();
+    const viewer = await insertUser(db);
+    const place = await insertJurisdiction(db);
+    const seat = await insertOffice(db, { jurisdictionId: place.id, retiredAt: READ_AT });
+    const run = await insertDeclaration(db, { userId: viewer.id, officeId: seat.id });
+    await writeRow(
+      db,
+      viewer.id,
+      governmentEndsRow({ declarationId: run.id, officeId: seat.id, bundleId: newId() }),
+    );
+    const endOn = (day: string | null, meta: Record<string, unknown>) =>
+      db.execute(
+        sql`update jurisdictions set ended_on = ${day}::date, field_meta = ${JSON.stringify(meta)}::jsonb
+            where id = ${place.id}::uuid`,
+      );
+    expect(await countUnreadNotifications(db, viewer.id)).toBe(0);
+    await endOn('2027-12-31', {});
+    expect(await countUnreadNotifications(db, viewer.id)).toBe(0);
+    await endOn('2027-12-31', { ended_on: { source_url: 'https://laws.example.test/order' } });
+    expect(await countUnreadNotifications(db, viewer.id)).toBe(1);
   });
 
   it('a row with a malformed target is not counted and does not fail the count', async () => {

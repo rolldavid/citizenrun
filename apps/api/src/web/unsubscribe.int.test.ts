@@ -121,7 +121,10 @@ describe('GET /unsubscribe', () => {
     for (const [kind, sentence] of [
       ['account_notice', 'This stops the emails about your account.'],
       ['all', 'This stops the deadline reminder, filing change and account emails.'],
-      ['deadline_changed', 'This stops the emails about changed filing details.'],
+      [
+        'deadline_changed',
+        'This stops the emails about changed filing details and governments that end.',
+      ],
     ] as const) {
       const token = tokenFor(user.id, kind);
       const response = await send('GET', pathFor(token));

@@ -17,6 +17,7 @@ import {
   SlugSchema,
   StateCodeSchema,
   filingRowLooksPersonal,
+  looksPersonal,
 } from '@citizenrun/shared';
 import type { BFiling } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -179,8 +180,49 @@ function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
 }
 
+const MAX_ERROR_MESSAGE_LENGTH = 200;
+const URL_PATTERN = /\bhttps?:\/\/\S+/giu;
+const BUCKET_KEY_PATTERN = /\b(?:raw|stage-out|pipeline-state)\/[^\s,;]+/giu;
+const SECRET_PATTERN =
+  /\b(?:api[_-]?key|token|secret|password|passwd|authorization|bearer|cookie|session)\s*[:=]\s*\S+/giu;
+const BEARER_PATTERN = /\bbearer\s+[A-Za-z0-9._~+/-]+=*/giu;
+
 function errorClass(error: unknown): string {
   return error instanceof Error ? error.name.slice(0, 100) : 'UnknownError';
+}
+
+function stripControlChars(text: string): string {
+  let out = '';
+  for (const ch of text) {
+    const code = ch.charCodeAt(0);
+    out += code < 0x20 || code === 0x7f ? ' ' : ch;
+  }
+  return out;
+}
+
+/**
+ * Sanitizes a fetch error message for structured operational logs: collapses whitespace/control
+ * characters, redacts URLs, bucket keys, and secret/credential tokens, drops any text matching a
+ * personal-data pattern, and truncates to 200 characters.
+ */
+export function sanitizeErrorMessage(message: string): string | null {
+  const collapsed = stripControlChars(message).replace(/\s+/gu, ' ').trim();
+  if (collapsed === '') {
+    return null;
+  }
+  const redacted = collapsed
+    .replace(URL_PATTERN, '[redacted-url]')
+    .replace(BUCKET_KEY_PATTERN, '[redacted-key]')
+    .replace(SECRET_PATTERN, '[redacted]')
+    .replace(BEARER_PATTERN, '[redacted]');
+  if (looksPersonal(redacted)) {
+    return null;
+  }
+  const truncated =
+    redacted.length > MAX_ERROR_MESSAGE_LENGTH
+      ? `${redacted.slice(0, MAX_ERROR_MESSAGE_LENGTH - 3)}...`
+      : redacted;
+  return truncated === '' ? null : truncated;
 }
 
 export { checkoutGitSha } from '../bundle/publish.ts';
@@ -391,7 +433,7 @@ async function fromArchive(ctx: RunContext, adapter: FilingAdapter): Promise<Arc
 type Fetched =
   | { kind: 'body'; body: Uint8Array; snapshot: RawSnapshot }
   | { kind: 'not_modified' }
-  | { kind: 'none'; reason: NoneReason; detail: string };
+  | { kind: 'none'; reason: NoneReason; detail: string; errorMessage?: string };
 
 async function fetchSource(
   ctx: RunContext,
@@ -416,9 +458,22 @@ async function fetchSource(
     snapshot = await adapter.fetch({ run: ctx, parse, previous });
   } catch (error) {
     if (error instanceof FilingFetchError) {
-      return { kind: 'none', reason: error.reason, detail: error.reason };
+      const errorMessage =
+        error.message !== error.reason ? sanitizeErrorMessage(error.message) : null;
+      return errorMessage !== null
+        ? {
+            kind: 'none',
+            reason: error.reason,
+            detail: `${error.reason}: ${errorMessage}`,
+            errorMessage,
+          }
+        : { kind: 'none', reason: error.reason, detail: error.reason };
     }
-    return { kind: 'none', reason: 'fetch_failed', detail: errorClass(error) };
+    const cls = errorClass(error);
+    const errorMessage = error instanceof Error ? sanitizeErrorMessage(error.message) : null;
+    return errorMessage !== null
+      ? { kind: 'none', reason: 'fetch_failed', detail: `${cls}: ${errorMessage}`, errorMessage }
+      : { kind: 'none', reason: 'fetch_failed', detail: cls };
   }
   if (snapshot === null) {
     return { kind: 'not_modified' };
@@ -764,7 +819,9 @@ async function runSource(
       : null;
   const response = await fetchSource(ctx, adapter, parse, previous, opts);
   if (response.kind === 'none') {
-    return fail(response.reason, response.detail, { rows: 0, errors: 0 });
+    const extra: Record<string, string> =
+      response.errorMessage !== undefined ? { errorMessage: response.errorMessage } : {};
+    return fail(response.reason, response.detail, { rows: 0, errors: 0 }, [], extra);
   }
   const notModified = async (): Promise<SourceRun> => {
     await recordAttempt('not_modified');

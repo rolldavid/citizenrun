@@ -194,6 +194,7 @@ function afterStateLinkWithdrawn(rows: MoneyRows, link: BFinanceFilerLink): BMon
             linked_committees: p.linked_committees.filter(
               (c) => !('filer_id' in c) || c.filer_id !== link.state_filer_id,
             ),
+            ...CLEARED_GIFT_FIGURE_FIELDS,
           }
         : p,
     );
@@ -212,16 +213,19 @@ function afterStateLinkWithdrawn(rows: MoneyRows, link: BFinanceFilerLink): BMon
         committee_money_cents: null,
         type_breakdown: null,
         individual_itemised_cents: null,
-        // With no totals the totals check has nothing to compare (D-944, money_gate_03).
+        individual_unitemised_cents: null,
+        // With no totals the totals check has nothing to compare (money_gate_03).
         second_source_cents: null,
         second_source_url: null,
         totals_agreement: 'no_second_source',
+        ...CLEARED_GIFT_FIGURE_FIELDS,
+        ...CLEARED_NO_REPORT_FIELDS,
         coverage: 'race_pending',
         through: null,
       };
     }
     return p.scope === link.scope && p.election_key === race
-      ? { ...p, coverage: 'race_pending' }
+      ? { ...p, ...CLEARED_NO_REPORT_FIELDS, coverage: 'race_pending' }
       : p;
   });
 }
@@ -361,12 +365,15 @@ export function applyMoneyOverrides(
           ) {
             return p;
           }
+          const nextCoverage = campaignLeft ? p.coverage : 'no_committee_link';
           return {
             ...p,
             linked_committees: p.linked_committees.filter(
               (c) => !('committee_id' in c) || c.committee_id !== link.fec_committee_id,
             ),
-            coverage: campaignLeft ? p.coverage : 'no_committee_link',
+            ...CLEARED_GIFT_FIGURE_FIELDS,
+            ...(nextCoverage !== p.coverage ? CLEARED_NO_REPORT_FIELDS : {}),
+            coverage: nextCoverage,
           };
         });
         bump(counts, 'finance_link_withdrawn');

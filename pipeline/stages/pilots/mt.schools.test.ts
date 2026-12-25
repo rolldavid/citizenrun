@@ -391,6 +391,13 @@ describe('MT school and education boards', () => {
       ['party_primary', '2026-02-17', '2026-03-04', '17:00', null],
       ['write_in', null, '2026-03-04', '17:00', null],
     ];
+    const primary2030 = (party: string) => [
+      '2030-06-04',
+      'primary',
+      party,
+      ['party_primary', '2030-02-19', '2030-03-06', '17:00', null],
+      ['write_in', null, '2030-03-06', '17:00', null],
+    ];
     expect(elections(FLATHEAD_COUNTY)).toEqual([
       primary2026('democratic'),
       primary2026('libertarian'),
@@ -402,6 +409,9 @@ describe('MT school and education boards', () => {
         ['independent', null, '2026-06-01', null, '2026-05-26'],
         ['write_in', null, '2026-08-05', '17:00', null],
       ],
+      primary2030('democratic'),
+      primary2030('libertarian'),
+      primary2030('republican'),
       [
         '2030-11-05',
         'general',

@@ -27,7 +27,6 @@ import {
   familyLines,
   itemUrl,
   line,
-  ownWordsShown,
   recordShownForScope,
 } from '@citizenrun/shared/record';
 import type { FamilyLinesInput, RecordContext } from '@citizenrun/shared/record';
@@ -42,7 +41,7 @@ import { recordScopesOf } from '../records/record-scope.ts';
 import {
   currentOfficeShown,
   memberCoverageOf,
-  ownScopeOf,
+  ownWordsInSection,
   recordSectionsOf,
 } from '../records/section-gate.ts';
 import { familyIndex } from '../records/votes.ts';
@@ -188,7 +187,7 @@ async function holderViews(
             memberCoverageOf(section.members.get(shown.body.id)) === 'covered',
         )
         .map((shown) => shown.body.id),
-      ownWords: ownWordsShown(ctx, ownScopeOf(section)),
+      ownWords: ownWordsInSection(ctx, section),
       executiveScopes,
     });
   }

@@ -4,11 +4,12 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { RECORDS_PREFIXES } from '../lib/bucket.ts';
 import { aliasNameKey } from '../lib/data-files-records.ts';
-import type { RecordsAliasesFile } from '../lib/data-files-records.ts';
+import type { RecordsAliasesFile, RecordsBodyEntry } from '../lib/data-files-records.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { dumpUrl } from '../sources/openstates-dump/range.ts';
 import { writeRecordsState } from './io.ts';
+import { DEFAULT_WINDOW_FROM } from './openstates-extract.ts';
 import { DumpCursorSchema } from './rows.ts';
 import type { DumpCursor } from './rows.ts';
 
@@ -60,13 +61,38 @@ const Receipt = DumpCursorSchema.shape.states.valueType.extend({
 });
 type Entry = DumpCursor['states'][string];
 
+/** The earliest configured `window_from` across a state's Open States bodies. */
+export function stateWindowFrom(bodies: readonly RecordsBodyEntry[], state: string): string {
+  const starts = bodies
+    .filter((body) => body.source === 'openstates' && body.state === state)
+    .map((body) => body.window_from ?? DEFAULT_WINDOW_FROM)
+    .sort();
+  return starts[0] ?? DEFAULT_WINDOW_FROM;
+}
+
+/**
+ * True when the configured start date for a state is earlier than the window covered by its
+ * dump cursor entry. Cursors written before `window_from` was stored are treated as covering
+ * from `DEFAULT_WINDOW_FROM`.
+ */
+export function isWindowExpanded(
+  entry: Pick<Entry, 'window_from'>,
+  configuredFrom: string,
+): boolean {
+  return configuredFrom < (entry.window_from ?? DEFAULT_WINDOW_FROM);
+}
+
 /** Each matrix shard evaluates one approved reader against an unchanged remote dump. */
 export async function needsReaderReplay(
   ctx: RunContext,
   state: ReaderScope,
   entry: Entry,
   aliases: RecordsAliasesFile | undefined,
+  configuredWindowFrom?: string,
 ): Promise<boolean> {
+  if (configuredWindowFrom !== undefined && isWindowExpanded(entry, configuredWindowFrom)) {
+    return true;
+  }
   const receipt = await ctx.bucket.getJson(receiptPath(state), Receipt);
   const meta = await readStageMeta(ctx.bucket, 's13-records-openstates', state);
   if (aliasScopes.has(state)) {
@@ -91,7 +117,8 @@ export async function needsReaderReplay(
     receipt.reader_revision < readerRevisions[state] ||
     receipt.dump_month !== entry.dump_month ||
     receipt.last_modified !== entry.last_modified ||
-    receipt.finished_at !== entry.finished_at
+    receipt.finished_at !== entry.finished_at ||
+    receipt.window_from !== entry.window_from
   ) {
     return true;
   }

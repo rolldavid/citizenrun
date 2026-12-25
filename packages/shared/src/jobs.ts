@@ -381,6 +381,16 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       waitingSinceMs: WaitingSinceMs,
     })
     .strict(),
+  // A bundle gives the government of a declared office its first last day (D-1111).
+  z
+    .object({
+      event: z.literal('government_ends'),
+      declarationId: Id,
+      officeId: Id,
+      bundleId: Id,
+      waitingSinceMs: WaitingSinceMs,
+    })
+    .strict(),
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 
@@ -520,6 +530,7 @@ export const JOB_PAYLOADS = {
         fields: z.array(DeadlineChangeSchema.shape.field).min(1).max(11),
       })
       .strict(),
+    z.object({ template: z.literal('government_ends'), notificationId: Id }).strict(),
     z.object({ template: z.literal('account_notice'), notificationId: Id }).strict(),
     z.object({ template: z.literal('admin_alert'), notificationId: Id }).strict(),
     // The decision on a /support request; the money loader sends it when a fixed resolution

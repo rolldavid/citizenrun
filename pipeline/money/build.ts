@@ -586,6 +586,11 @@ export function composeScope(input: ScopeInputs): BMoneyScope {
     kept_for: input.ruleM.kept_for,
     excluded: input.ruleM.excluded,
   };
+  const ruleUrl =
+    (federal.itemisation_threshold_cents ?? null) !== null &&
+    (federal.itemisation_rule_url ?? null) !== null
+      ? (federal.itemisation_rule_url ?? null)
+      : null;
   return BMoneyScopeSchema.parse({
     source_key: 'federal',
     scope: 'federal',
@@ -600,6 +605,7 @@ export function composeScope(input: ScopeInputs): BMoneyScope {
     official_hosts: null,
     totals_as_filed: false,
     state_site_url: null,
+    itemisation_rule_url: ruleUrl,
     checked_at: input.now,
   });
 }
@@ -2302,6 +2308,13 @@ function windowsOf(
     rows: readonly BMoneyReceipt[];
   },
 ): WindowBuild {
+  const federalScope = shared.files.scopes.find((scope) => scope.scope === 'federal');
+  const federalThreshold =
+    federalScope !== undefined &&
+    (federalScope.itemisation_threshold_cents ?? null) !== null &&
+    (federalScope.itemisation_rule_url ?? null) !== null
+      ? (federalScope.itemisation_threshold_cents ?? null)
+      : null;
   return buildWindows({
     cycles: shared.cycles,
     currentCycle: shared.currentCycle,
@@ -2322,6 +2335,7 @@ function windowsOf(
     ccl: shared.bulk.ccl,
     cm: shared.bulk.cm,
     rows: extra.rows,
+    itemisationThresholdCents: federalThreshold,
     now: shared.now,
   });
 }

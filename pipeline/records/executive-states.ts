@@ -17,7 +17,7 @@ import type { DumpRow, ExecutiveActionClassification } from '../sources/openstat
 import { buildExecutiveOutput, findOffices } from './executive-holders.ts';
 import type { HolderIndex } from './executive-holders.ts';
 import type { ExecutiveDraft, ExecutiveKind, ExecutiveOutput } from './executive-types.ts';
-import { billSourceUrl } from './openstates-build.ts';
+import { cleanText, measureSourceUrl } from './openstates-build.ts';
 
 /** The first day of the governors' window (D-943; from 2017 by D-1024). */
 export const STATE_EXECUTIVE_SINCE = '2017-01-01';
@@ -299,13 +299,19 @@ export async function readStateExecutiveInputs(
       if (state !== null) jurisdictionState.set(id, state);
     },
   );
-  const sessionState = new Map<string, string>();
+  const sessionInfo = new Map<string, { state: string; identifier: string | undefined }>();
   await tables.read(
     'opencivicdata_legislativesession',
     (row) => jurisdictionState.has(row['jurisdiction_id'] ?? ''),
     (row) => {
       const state = jurisdictionState.get(row['jurisdiction_id'] ?? '');
-      if (state !== undefined) sessionState.set(row['id'] ?? '', state);
+      if (state !== undefined) {
+        const identifier = row['identifier'] ?? '';
+        sessionInfo.set(row['id'] ?? '', {
+          state,
+          identifier: identifier === '' ? undefined : identifier,
+        });
+      }
     },
   );
 
@@ -329,20 +335,28 @@ export async function readStateExecutiveInputs(
   });
 
   const billIds = new Set(inWindow.map((action) => action.billId));
-  const billRows = new Map<string, { identifier: string; title: string; state: string }>();
+  const billRows = new Map<
+    string,
+    { identifier: string; title: string; state: string; session: string | undefined }
+  >();
   let otherJurisdiction = 0;
   await tables.read(
     'opencivicdata_bill',
     (row) => billIds.has(row['id'] ?? ''),
     (row) => {
       const id = row['id'] ?? '';
-      const state = sessionState.get(row['legislative_session_id'] ?? '');
-      if (state === undefined) {
+      const info = sessionInfo.get(row['legislative_session_id'] ?? '');
+      if (info === undefined) {
         otherJurisdiction += 1;
         return;
       }
       if (billRows.has(id)) return;
-      billRows.set(id, { identifier: row['identifier'] ?? '', title: row['title'] ?? '', state });
+      billRows.set(id, {
+        identifier: row['identifier'] ?? '',
+        title: row['title'] ?? '',
+        state: info.state,
+        session: info.identifier,
+      });
     },
   );
   const sources = new Map<string, string[]>();
@@ -370,12 +384,18 @@ export async function readStateExecutiveInputs(
     }
     return entry;
   };
+  const sourceCounts: Record<string, number> = {};
   for (const [id, bill] of [...billRows].sort((a, b) => byteOrder(a[0], b[0]))) {
     const hosts = opts.officialHosts?.(bill.state) ?? [];
     stateEntry(bill.state).bills.set(id, {
       identifier: bill.identifier,
       title: bill.title,
-      sourceUrl: billSourceUrl(sources.get(id) ?? [], hosts),
+      sourceUrl: measureSourceUrl(
+        sources.get(id) ?? [],
+        hosts,
+        { state: bill.state, session: bill.session, identifier: cleanText(bill.identifier) },
+        sourceCounts,
+      ),
     });
     const earlier = prior.get(id);
     if (earlier === undefined) continue;

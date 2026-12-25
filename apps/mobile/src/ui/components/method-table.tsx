@@ -52,6 +52,7 @@ const UNKNOWN: DisplayValue = { text: null, about: false };
 const BLOCK: ViewStyle = { paddingVertical: space.x3 };
 // A name that opens a page keeps a target's height to itself.
 const NAME_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const NAME_LINE = { role: 'label' } as const;
 // Words that wrap keep room over and under them, so two rows of sentences never touch.
 const WORDS: ViewStyle = { paddingVertical: space.x2 };
 const FACT_WORDS: ViewStyle = { paddingVertical: space.x2, gap: space.x1 };
@@ -172,13 +173,9 @@ export function MethodTable({
       return <Text role="label">{words}</Text>;
     }
     return (
-      <View style={NAME_LINK}>
-        <Text role="label">
-          <Link href={row.href} testID={`${testID}-${row.id}`}>
-            {words}
-          </Link>
-        </Text>
-      </View>
+      <Link href={row.href} row={NAME_LINK} line={NAME_LINE} testID={`${testID}-${row.id}`}>
+        {words}
+      </Link>
     );
   };
   const factOf = (row: Row, column: Column): JSX.Element => {

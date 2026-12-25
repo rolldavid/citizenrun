@@ -441,13 +441,20 @@ describe('Alabama courts family', () => {
       ...Y2028,
     ]);
     // The chief justice and the probate judges: 2030 less six (2024); none in 2026 or 2028.
+    const cycle2030 = [
+      ['2030-05-21', 'primary', 'democratic'],
+      ['2030-05-21', 'primary', 'republican'],
+      ['2030-06-18', 'primary_runoff', 'democratic'],
+      ['2030-06-18', 'primary_runoff', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     expect(datesOf(STATE, 'Chief Justice of the Supreme Court of Alabama')).toEqual([
       GENERAL_2024,
-      ['2030-11-05', 'general', null],
+      ...cycle2030,
     ]);
     expect(datesOf(JEFFERSON, 'Jefferson County Probate Judge')).toEqual([
       GENERAL_2024,
-      ['2030-11-05', 'general', null],
+      ...cycle2030,
     ]);
     // The courts of appeals: 2026, and 2030 less six (2024).
     expect(datesOf(STATE, 'Judge of the Alabama Court of Civil Appeals')).toEqual([

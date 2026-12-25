@@ -10,6 +10,7 @@ import type { LocatedDump } from '../sources/openstates-dump/locate.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { dumpCheckLines, runDumpCheck } from './build-dump-check.ts';
 import { buildContext } from './build-testing.ts';
+import { isWindowExpanded, stateWindowFrom } from './dump-reader.ts';
 import { DumpCursorSchema } from './rows.ts';
 import type { DumpCursor } from './rows.ts';
 
@@ -78,12 +79,17 @@ async function cursor(bucket: DataBucket, states: DumpCursor['states']): Promise
   await bucket.putJson(recordsStateKey('dump-cursor.json'), { states }, DumpCursorSchema);
 }
 
-function entry(month: string, lastModified: string) {
+function entry(month: string, lastModified: string, windowFrom?: string) {
   return {
     dump_month: month,
     last_modified: lastModified,
     finished_at: '2026-12-02T00:00:00.000Z',
+    ...(windowFrom === undefined ? {} : { window_from: windowFrom }),
   };
+}
+
+function currentEntry(state: string, month = LOCATED.month, lastModified = LOCATED.lastModified) {
+  return entry(month, lastModified, stateWindowFrom(bodies, state));
 }
 
 async function check(
@@ -100,11 +106,9 @@ describe('records-dump-check', () => {
     expect(dumpCheckLines(result)).toEqual(['new=true', `states=${JSON.stringify(PILOTS)}`]);
   });
 
-  it("every listed state's entry equal to the located month and Last-Modified gives new=false; one state missing or different gives new=true", async () => {
+  it("every listed state's entry equal to the located month, Last-Modified and window gives new=false; one state missing, different or expanded gives new=true", async () => {
     const bucket = createMemoryBucket();
-    const all = Object.fromEntries(
-      PILOTS.map((state) => [state, entry('2026-12', LOCATED.lastModified)]),
-    );
+    const all = Object.fromEntries(PILOTS.map((state) => [state, currentEntry(state)]));
     await cursor(bucket, all);
     expect(await check(bucket)).toEqual({ isNew: false, states: PILOTS });
     expect(dumpCheckLines(await check(bucket))[0]).toBe('new=false');
@@ -115,16 +119,51 @@ describe('records-dump-check', () => {
     );
     expect((await check(bucket)).isNew).toBe(true);
 
-    await cursor(bucket, { ...all, TX: entry('2026-11', LOCATED.lastModified) });
+    await cursor(bucket, { ...all, TX: currentEntry('TX', '2026-11', LOCATED.lastModified) });
     expect((await check(bucket)).isNew).toBe(true);
 
-    await cursor(bucket, { ...all, LA: entry('2026-12', 'Wed, 02 Dec 2026 06:00:00 GMT') });
+    await cursor(bucket, {
+      ...all,
+      LA: currentEntry('LA', '2026-12', 'Wed, 02 Dec 2026 06:00:00 GMT'),
+    });
     expect((await check(bucket)).isNew).toBe(true);
+
+    // A state whose cursor recorded a later start date than its current window_from must re-read.
+    await cursor(bucket, {
+      ...all,
+      TN: entry('2026-12', LOCATED.lastModified, '2023-01-01'),
+    });
+    expect((await check(bucket)).isNew).toBe(true);
+
+    // A legacy cursor without window_from implies the old 2023-01-01 default and re-reads for 2017 windows.
+    await cursor(bucket, {
+      ...all,
+      NJ: entry('2026-12', LOCATED.lastModified),
+    });
+    expect((await check(bucket)).isNew).toBe(true);
+  });
+
+  it('detects expanded start windows without re-reading unchanged or narrower windows', async () => {
+    expect(isWindowExpanded({ window_from: '2023-01-01' }, '2017-01-01')).toBe(true);
+    expect(isWindowExpanded({}, '2017-01-01')).toBe(true);
+    expect(isWindowExpanded({}, '2023-01-01')).toBe(false);
+    expect(isWindowExpanded({ window_from: '2017-01-01' }, '2017-01-01')).toBe(false);
+    expect(isWindowExpanded({ window_from: '2017-01-01' }, '2019-01-01')).toBe(false);
+
+    const bucket = createMemoryBucket();
+    await cursor(bucket, {
+      TN: entry(LOCATED.month, LOCATED.lastModified, '2023-01-01'),
+      AK: entry(LOCATED.month, LOCATED.lastModified, '2015-01-01'),
+    });
+    const scoped = (scope: string) =>
+      runDumpCheck(buildContext(bucket), { bodies, scope, locate: () => Promise.resolve(LOCATED) });
+    expect(await scoped('TN')).toEqual({ isNew: true, states: ['TN'] });
+    expect(await scoped('AK')).toEqual({ isNew: false, states: ['AK'] });
   });
 
   it('checks a retry against the requested cursors only, in body order', async () => {
     const bucket = createMemoryBucket();
-    await cursor(bucket, { AK: entry(LOCATED.month, LOCATED.lastModified) });
+    await cursor(bucket, { AK: currentEntry('AK') });
     const retry = (scope: string) =>
       runDumpCheck(buildContext(bucket), { bodies, scope, locate: () => Promise.resolve(LOCATED) });
     expect(await retry('AK')).toEqual({ isNew: false, states: ['AK'] });
@@ -135,8 +174,11 @@ describe('records-dump-check', () => {
 
   it('offers a missing reader receipt only on explicit selections of reviewed readers from the same month', async () => {
     const bucket = createMemoryBucket();
-    const current = entry(LOCATED.month, LOCATED.lastModified);
-    await cursor(bucket, { CA: current, IA: current, NC: current });
+    await cursor(bucket, {
+      CA: currentEntry('CA'),
+      IA: currentEntry('IA'),
+      NC: currentEntry('NC'),
+    });
     const checkScope = (scope: string) =>
       runDumpCheck(buildContext(bucket), { bodies, scope, locate: () => Promise.resolve(LOCATED) });
     expect(await checkScope('CA')).toEqual({ isNew: true, states: ['CA'] });

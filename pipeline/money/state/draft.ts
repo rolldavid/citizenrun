@@ -744,7 +744,11 @@ export async function runMoneyStateDraft(
       'state_no_filer',
       'state_reviewed_filer_absent',
     ]),
-    links_used: countBy(used.links, (link) => link.method, ['state_rule', 'name_match']),
+    links_used: countBy(used.links, (link) => link.method, [
+      'state_rule',
+      'name_match',
+      'auto_link',
+    ]),
     link_cycle_invalid: used.counts['link_cycle_invalid'] ?? 0,
     link_cycle_missing: used.counts['link_cycle_missing'] ?? 0,
     windows: windows.length,

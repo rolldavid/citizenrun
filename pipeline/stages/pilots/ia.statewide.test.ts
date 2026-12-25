@@ -219,6 +219,8 @@ describe('IA statewide family', () => {
       '2026-06-02 primary democratic',
       '2026-06-02 primary republican',
       '2026-11-03 general',
+      '2030-06-04 primary democratic',
+      '2030-06-04 primary republican',
       '2030-11-05 general',
     ];
     for (const [title] of EXECUTIVES) {

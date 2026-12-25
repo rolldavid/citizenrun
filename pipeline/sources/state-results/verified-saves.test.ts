@@ -167,7 +167,7 @@ describe('reviewed hand saves in the results store', () => {
       'ok-sos-results-exports-20261103-race.csv',
       new TextEncoder().encode('untrusted'),
     );
-    for (const source of [okSource, miSource, flSource, mnSource, neSource]) {
+    for (const source of [okSource, miSource]) {
       expect(canReadStored(source)).toBe(true);
       expect(canReadStored({ ...source, state: 'LA' })).toBe(false);
       expect(
@@ -188,6 +188,14 @@ describe('reviewed hand saves in the results store', () => {
           10000,
         ),
       ).toEqual([]);
+    }
+    for (const termsOnly of [flSource, neSource]) {
+      expect(termsOnly.status).toBe('terms');
+      expect(canReadStored(termsOnly)).toBe(true);
+    }
+    for (const unlocked of [mnSource, hiResults]) {
+      expect(unlocked.status).toBe('export');
+      expect(canReadStored(unlocked)).toBe(true);
     }
   });
 
@@ -390,11 +398,12 @@ describe('reviewed hand saves in the results store', () => {
     expect(JSON.stringify(lines)).not.toContain(name);
   });
 
-  it('leaves Hawaii terms in force and does not load an excerpt or contact the host', async () => {
+  it('keeps a terms-status source offline and does not load an unverified excerpt or contact the host', async () => {
     const { bytes } = await readSavedSample(join(SAMPLES, 'hi', 'media-2024-general.txt'));
     const { ctx, lines } = await stage('hi', 'hi-media-2024-general.txt', bytes);
     const source = {
       ...hiResults,
+      status: 'terms' as const,
       listDates: () => {
         throw new Error('no listing');
       },

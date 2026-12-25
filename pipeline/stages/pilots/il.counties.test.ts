@@ -346,24 +346,23 @@ describe('Illinois counties fragment', () => {
 
   it('county officers are elected in the years of Article 2A', () => {
     // 1978 and every 4 years (2A-16, 2A-17, 2A-19, 2A-22; 1994 for the Cook assessor, 3-50): 2026.
+    const elected2030 = [
+      ['2030-03-19', 'primary', 'democratic'],
+      ['2030-03-19', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     for (const title of [
       'DeKalb County Sheriff',
       'DeKalb County Clerk',
       'DeKalb County Treasurer',
     ]) {
-      expect(electionDates(DEKALB_COUNTY, title), title).toEqual([
-        ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
-      ]);
+      expect(electionDates(DEKALB_COUNTY, title), title).toEqual([...ELECTED_2026, ...elected2030]);
     }
     for (const title of [
       'Cook County Assessor',
       'President of the Cook County Board of Commissioners',
     ]) {
-      expect(electionDates(COOK_COUNTY, title), title).toEqual([
-        ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
-      ]);
+      expect(electionDates(COOK_COUNTY, title), title).toEqual([...ELECTED_2026, ...elected2030]);
     }
     // 1980 and every 4 years (2A-13, 2A-14, 2A-15, 2A-21): 2028.
     for (const title of [
@@ -380,12 +379,14 @@ describe('Illinois counties fragment', () => {
 
   it("Cook's by-district offices take their years from the counties part", () => {
     // 10 ILCS 5/2A-22: every commissioner district in 2026.
+    const elected2030 = [
+      ['2030-03-19', 'primary', 'democratic'],
+      ['2030-03-19', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     for (const n of [1, 17]) {
       const title = `Cook County Board of Commissioners, District ${String(n)}`;
-      expect(electionDates(COOK_COUNTY, title), title).toEqual([
-        ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
-      ]);
+      expect(electionDates(COOK_COUNTY, title), title).toEqual([...ELECTED_2026, ...elected2030]);
       expect(officeByTitle(COOK_COUNTY, title).district_key).toBe(
         `parent_fallback:${COOK_COUNTY}:${String(n)}`,
       );
@@ -393,7 +394,7 @@ describe('Illinois counties fragment', () => {
     // 35 ILCS 200/5-5(c): the first district in 2026, the second in 2026 and 2028, the third in 2028.
     expect(electionDates(COOK_COUNTY, 'Cook County Board of Review, District 1')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     expect(electionDates(COOK_COUNTY, 'Cook County Board of Review, District 2')).toEqual([
       ...ELECTED_2026,

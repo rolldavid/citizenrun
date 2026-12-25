@@ -17,7 +17,7 @@ export type DeepLinkInput =
   | { type: 'new_vote' | 'new_money'; personSlug: string }
   | { type: 'public_declaration'; officeSlug: string; generic: boolean }
   | { type: 'deadline_reminder'; officeSlug: string; declared: boolean; generic: boolean }
-  | { type: 'deadline_changed'; officeSlug: string; generic: boolean }
+  | { type: 'deadline_changed' | 'government_ends'; officeSlug: string; generic: boolean }
   | { type: 'claim_decision'; personSlug: string }
   | { type: 'report_outcome' }
   | { type: 'account_notice'; notice: AccountNoticeKind; personSlug: string | null }
@@ -86,6 +86,7 @@ export function notificationDeepLink(input: DeepLinkInput): string {
         ? `/office/${segment(input.officeSlug)}/run`
         : `/office/${segment(input.officeSlug)}`;
     case 'deadline_changed':
+    case 'government_ends':
       return `/office/${segment(input.officeSlug)}/run`;
     case 'report_outcome':
       return '/activity';

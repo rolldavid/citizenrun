@@ -261,32 +261,40 @@ describe('North Dakota courts fragment', () => {
     expect(electionDates(JUSTICE)).toEqual([...ELECTED_2026, ...ELECTED_2028]);
     // The 2026 calendar lists East Central 1, 5, 6, 7, 9, 10 and 11 (No. 10 is an unexpired term
     // next up in 2030); 2022's 2, 3 and 4 come back in 2028; 2024's 8 is next elected in 2030.
+    const elected2030 = [
+      ['2030-06-11', 'primary', null],
+      ['2030-11-05', 'general', null],
+    ];
+    const elected2032 = [
+      ['2032-06-08', 'primary', null],
+      ['2032-11-02', 'general', null],
+    ];
     for (const n of [1, 5, 6, 7, 9]) {
       expect(electionDates(judge('East Central', n)), String(n)).toEqual([
         ...ELECTED_2026,
-        ['2032-11-02', 'general', null],
+        ...elected2032,
       ]);
     }
     for (const n of [10, 11]) {
       expect(electionDates(judge('East Central', n)), String(n)).toEqual([
         ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
+        ...elected2030,
       ]);
     }
     for (const n of [2, 3, 4]) {
       expect(electionDates(judge('East Central', n)), String(n)).toEqual(ELECTED_2028);
     }
-    expect(electionDates(judge('East Central', 8))).toEqual([['2030-11-05', 'general', null]]);
+    expect(electionDates(judge('East Central', 8))).toEqual(elected2030);
     // South Central: 2026's 2 (unexpired 4-year term, next 2030) and 6, 7, 8, 10 (next 2032);
     // 2022's 5 and 2024's 9 ("term ends 12/31/28") in 2028; 3 and 4 in 2030; No. 1 has none.
     expect(electionDates(judge('South Central', 2)), '2').toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     for (const n of [6, 7, 8, 10]) {
       expect(electionDates(judge('South Central', n)), String(n)).toEqual([
         ...ELECTED_2026,
-        ['2032-11-02', 'general', null],
+        ...elected2032,
       ]);
     }
     for (const n of [5, 9]) {
@@ -294,9 +302,7 @@ describe('North Dakota courts fragment', () => {
     }
     expect(electionDates(judge('South Central', 1)), '1').toEqual([]);
     for (const n of [3, 4]) {
-      expect(electionDates(judge('South Central', n)), String(n)).toEqual([
-        ['2030-11-05', 'general', null],
-      ]);
+      expect(electionDates(judge('South Central', n)), String(n)).toEqual(elected2030);
     }
   });
 });

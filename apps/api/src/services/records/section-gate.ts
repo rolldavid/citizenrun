@@ -3,7 +3,12 @@ import { bodyMembers, priorMembershipsOf, recordBodies } from '@citizenrun/db/re
 import type { BodyMemberRow, PriorMembershipRow, RecordBodyRow } from '@citizenrun/db/records';
 import { displayPersonName } from '@citizenrun/shared';
 import type { PersonRecordCoverage } from '@citizenrun/shared';
-import { bodyStageShown, personCoverage, recordShownForScope } from '@citizenrun/shared/record';
+import {
+  bodyStageShown,
+  ownWordsShown,
+  personCoverage,
+  recordShownForScope,
+} from '@citizenrun/shared/record';
 import type { ClaimKind, RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
@@ -116,6 +121,11 @@ export function currentOfficeShown(section: RecordSection): boolean {
  */
 export function ownScopeOf(section: RecordSection): string | null {
   return currentOfficeShown(section) ? (section.scope?.scope ?? null) : null;
+}
+
+/** Whether the person's own words show in the section: they follow the seat or candidacy it shows. */
+export function ownWordsInSection(ctx: RecordContext, section: RecordSection): boolean {
+  return ownWordsShown(ctx, ownScopeOf(section));
 }
 
 /**

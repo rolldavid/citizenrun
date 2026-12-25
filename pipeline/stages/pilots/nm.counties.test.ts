@@ -376,19 +376,24 @@ describe('New Mexico counties fragment', () => {
       ['2028-06-06', 'primary', 'republican'],
       ['2028-11-07', 'general', null],
     ];
+    const elected2030 = [
+      ['2030-06-04', 'primary', 'democratic'],
+      ['2030-06-04', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     expect(electionRows(officeOf(BERNALILLO, 'Bernalillo County Sheriff').slug)).toEqual([
       ...elected2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     expect(electionRows(officeOf(BERNALILLO, 'Bernalillo County Assessor').slug)).toEqual([
       ...elected2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     expect(electionRows(officeOf(BERNALILLO, 'Bernalillo County Clerk').slug)).toEqual(elected2028);
     expect(electionRows(officeOf(HARDING, 'Harding County Treasurer').slug)).toEqual(elected2028);
     expect(electionRows(officeOf(LOS_ALAMOS, 'Los Alamos County Sheriff').slug)).toEqual([
       ...elected2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
   });
 

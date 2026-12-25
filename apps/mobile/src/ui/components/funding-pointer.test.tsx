@@ -32,13 +32,22 @@ function draw(props: FundingPointerProps, options: RenderWithProvidersOptions = 
   return screen.getByTestId(props.testID);
 }
 
-/** The row the link's words stand in. */
+/** The row the link stands in, in from the edge to where the row's words start. */
 function rowOf(link: HTMLElement): HTMLElement {
-  const row = link.closest<HTMLElement>('[style*="min-height"]');
+  const row = link.closest<HTMLElement>('[style*="padding-left"]');
   if (row === null) {
     throw new Error('the link stands in no row');
   }
   return row;
+}
+
+/** The line of text inside the link. */
+function lineOf(link: HTMLElement): HTMLElement {
+  const line = link.querySelector<HTMLElement>('[dir="auto"]');
+  if (line === null) {
+    throw new Error('the link holds no line of text');
+  }
+  return line;
 }
 
 describe('FundingPointer', () => {
@@ -52,11 +61,12 @@ describe('FundingPointer', () => {
           const name = `${state} ${theme} ${String(scale)}`;
           expect(link.textContent, name).toBe(ALL[state].text);
           // The words are a secondary caption, underlined line by line as they wrap.
-          const run = link.parentElement as HTMLElement;
+          const run = lineOf(link);
+          const words = run.firstElementChild as HTMLElement;
           expect(parseFloat(run.style.fontSize), name).toBeCloseTo(13 * scale);
           expect(run.style.color, name).toBe(written(color[theme].textSecondary));
-          expect(link.style.textDecorationLine, name).toBe('underline');
-          expect(link.style.whiteSpace, name).toBe('normal');
+          expect(words.style.textDecorationLine, name).toBe('underline');
+          expect(words.style.whiteSpace, name).toBe('normal');
           // A small step under the person's row, in from the edge to where the row's words start.
           const row = rowOf(link);
           expect(row.style.marginTop, name).toBe(`${String(space.x2)}px`);
@@ -122,10 +132,12 @@ describe('FundingPointer', () => {
   });
 
   it('44-point targets', () => {
-    // The link's row is a target high, and holds nothing else that can be pressed.
+    // The link is a target high, and its row holds nothing else that can be pressed.
     for (const state of STATE_NAMES) {
-      const row = rowOf(draw(ALL[state]));
-      expect(row.style.minHeight, state).toBe(`${String(size.target)}px`);
+      const link = draw(ALL[state]);
+      const row = rowOf(link);
+      const inside = link.querySelector<HTMLElement>('[style*="min-height"]');
+      expect(inside?.style.minHeight, state).toBe(`${String(size.target)}px`);
       expect(size.target, state).toBeGreaterThanOrEqual(44);
       expect(row.querySelectorAll(PRESSABLE), state).toHaveLength(1);
     }
@@ -137,7 +149,7 @@ describe('FundingPointer', () => {
       const row = rowOf(link);
       // The row grows with its words: a least height, and no height of its own.
       expect(row.style.height, state).toBe('');
-      for (const node of [link, link.parentElement as HTMLElement]) {
+      for (const node of [link, lineOf(link)]) {
         expect(node.style.height, state).toBe('');
         expect(node.style.maxHeight, state).toBe('');
         expect(node.style.cssText, state).not.toContain('line-clamp');

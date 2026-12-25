@@ -21,6 +21,7 @@ export const PUSH_DELIVERY = {
   new_money: { ttl: 86_400, priority: 'normal', channelId: 'civic' },
   deadline_reminder: { ttl: 86_400, priority: 'normal', channelId: 'deadlines' },
   deadline_changed: { ttl: 604_800, priority: 'high', channelId: 'deadlines' }, // D-247
+  government_ends: { ttl: 604_800, priority: 'high', channelId: 'deadlines' },
   claim_decision: { ttl: 86_400, priority: 'normal', channelId: 'account' },
   report_outcome: { ttl: 86_400, priority: 'normal', channelId: 'account' },
   account_notice: { ttl: 86_400, priority: 'normal', channelId: 'account' },

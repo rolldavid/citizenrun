@@ -81,6 +81,7 @@ async function replaced(db: Db | Tx, row: BundleState): Promise<boolean> {
 function subjectOf(payload: BundleEvent): string {
   switch (payload.event) {
     case 'deadline_changed':
+    case 'government_ends':
       return payload.declarationId;
     case 'new_candidacy':
     case 'new_registration':

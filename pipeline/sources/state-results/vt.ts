@@ -2,11 +2,13 @@
 // ElectionStats archive reader shared with Connecticut (`ct.ts`). It covers Vermont's primaries
 // and generals from 2018 onward, summing each contest at the town level (or precinct level when
 // no town rows exist) and reading the archive's seat counts.
-import { parse as parseCsv } from 'csv-parse/sync';
-import { CIVERA_COLUMNS, civeraSource } from './ct.ts';
+//
+// ElectionStats `is_winner` flags mark the leader within each vote channel (election day, early,
+// absentee) rather than an official canvass certification, so this reader does not claim
+// `certifiedStated` from `is_winner` and leaves certification to statutory certification dates.
+import { civeraSource } from './ct.ts';
 import type { CiveraConfig } from './ct.ts';
-import { decodeText } from './read.ts';
-import type { StateResultsSource, StoredExport } from './types.ts';
+import type { StateResultsSource } from './types.ts';
 
 const SOURCE_ID: string = 'vt-sos-results';
 export const SOURCE_IDS = [SOURCE_ID] as const;
@@ -21,47 +23,6 @@ export const VT_CONFIG: CiveraConfig = {
   historyFrom: '2018-01-01',
 };
 
-const ELECTION_DATE_COL = CIVERA_COLUMNS.indexOf('election_date');
-const IS_WINNER_COL = CIVERA_COLUMNS.indexOf('is_winner');
-
-/**
- * True when the stored Vermont ElectionStats CSV carries the expected header and records at least
- * one official winner determination (`is_winner === 'true'`) for the stored election date.
- */
-function hasOfficialWinnerDeterminations(raw: Uint8Array, date: string): boolean {
-  let rows: string[][];
-  try {
-    rows = parseCsv(decodeText(raw), {
-      delimiter: ',',
-      relax_column_count: false,
-      skip_empty_lines: true,
-      record_delimiter: ['\r\n', '\n'],
-    });
-  } catch {
-    return false;
-  }
-  const [header, ...body] = rows;
-  if (
-    header === undefined ||
-    header.length !== CIVERA_COLUMNS.length ||
-    header.some((name, i) => name !== CIVERA_COLUMNS[i])
-  ) {
-    return false;
-  }
-  return body.some(
-    (values) =>
-      (values[ELECTION_DATE_COL] ?? '').trim().startsWith(date) &&
-      (values[IS_WINNER_COL] ?? '').trim().toLowerCase() === 'true',
-  );
-}
-
-const baseVtResults = civeraSource(VT_CONFIG);
-
-export const vtResults: StateResultsSource = {
-  ...baseVtResults,
-  certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
-    return Promise.resolve(hasOfficialWinnerDeterminations(raw, stored.date));
-  },
-};
+export const vtResults: StateResultsSource = civeraSource(VT_CONFIG);
 
 export const SOURCE: StateResultsSource = vtResults;

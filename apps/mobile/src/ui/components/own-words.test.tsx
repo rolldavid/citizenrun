@@ -230,9 +230,10 @@ describe('OwnWords', () => {
       // The source keeps a target's height to itself.
       const source = inside.queryByTestId(`${fixture.testID}-source`);
       if (source !== null) {
-        expect(source.closest<HTMLElement>('[style*="min-height"]')?.style.minHeight, state).toBe(
-          `${String(size.target)}px`,
-        );
+        expect(
+          source.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight,
+          state,
+        ).toBe(`${String(size.target)}px`);
       }
     }
     expect(size.target).toBeGreaterThanOrEqual(44);

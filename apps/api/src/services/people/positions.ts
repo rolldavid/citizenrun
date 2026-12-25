@@ -10,12 +10,7 @@ import type {
 } from '@citizenrun/db/records';
 import { PERSON_POSITIONS_PUBLIC_MAX, PERSON_POSITIONS_ROW_MAX } from '@citizenrun/shared';
 import type { PersonPosition } from '@citizenrun/shared';
-import {
-  bodyStageShown,
-  itemUrl,
-  ownWordsShown,
-  recordShownForScope,
-} from '@citizenrun/shared/record';
+import { bodyStageShown, itemUrl, recordShownForScope } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
@@ -24,7 +19,11 @@ import type { ShownCite } from '../offices/position-summary.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { loadRecordChanges } from '../records/read-changes.ts';
 import type { RecordReadChanges } from '../records/read-changes.ts';
-import { currentOfficeShown, ownScopeOf, recordSectionsOf } from '../records/section-gate.ts';
+import {
+  currentOfficeShown,
+  ownWordsInSection,
+  recordSectionsOf,
+} from '../records/section-gate.ts';
 import type { RecordSection } from '../records/section-gate.ts';
 
 // A person's positions on the viewer's issues (D-949 item 4): each holder and candidate row of
@@ -108,7 +107,7 @@ async function positionViews(
       bodyIds: section.bodies
         .filter((body) => bodyStageShown(ctx, body) !== 'off')
         .map((body) => body.id),
-      ownWords: ownWordsShown(ctx, ownScopeOf(section)),
+      ownWords: ownWordsInSection(ctx, section),
       executiveScopes,
     });
   }

@@ -16,7 +16,6 @@ import {
   compositionLines,
   familyLines,
   line,
-  ownWordsShown,
   recordShownForScope,
   replyShown,
   sideRule,
@@ -33,7 +32,12 @@ import { loadShownClaims } from './claims.ts';
 import type { ShownClaim } from './claims.ts';
 import { personExecutiveBlock } from './executive-actions.ts';
 import { currentQuotes } from './quotes.ts';
-import { memberCoverageOf, ownScopeOf, resolveRecordSection } from './section-gate.ts';
+import {
+  memberCoverageOf,
+  ownScopeOf,
+  ownWordsInSection,
+  resolveRecordSection,
+} from './section-gate.ts';
 import type { RecordSection } from './section-gate.ts';
 import { NOT_LIVE_LINE, topicLinesFor } from './topic-lines.ts';
 import type { TopicLineContext } from './topic-lines.ts';
@@ -447,7 +451,7 @@ export async function buildPersonRecord(
         ).get(person.id) ?? []);
 
   // Steps 4 to 6: own words, replies and topic lines.
-  const quotes = ownWordsShown(ctx, recordScope)
+  const quotes = ownWordsInSection(ctx, section)
     ? await currentQuotes(tx, { id: person.id, key: person.key, slug: person.slug })
     : new Map<string, PersonQuote>();
   const replies = replyShown(ctx, recordScope, await candidateToolsOn(deps, section))

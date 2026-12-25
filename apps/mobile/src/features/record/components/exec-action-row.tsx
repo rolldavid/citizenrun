@@ -2,11 +2,12 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
 import { Text } from '@/ui/components/text';
 import { UnderReview } from '@/ui/components/under-review';
 import type { ExecActionRowProps } from '@/ui/present/present-record';
-import { size, space } from '@/ui/tokens';
+import { rule, size, space } from '@/ui/tokens';
 
 import { ReportButton } from './report-button';
 
@@ -15,6 +16,10 @@ export type { ExecActionRowProps } from '@/ui/present/present-record';
 const UNDER: ViewStyle = { marginTop: space.x1 };
 // Each outside link keeps a target's height to itself.
 const LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const LINK_LINE = { role: 'caption' } as const;
+// The site's name stands right under the link and is part of its target: a press on it falls through.
+// Over it the row leaves 3 points, up to the target of the row before.
+const LINK_ROOM = { top: space.x1 - rule.hairline };
 // The small button keeps its own width, under the links.
 const CONTROL: ViewStyle = { alignItems: 'flex-start' };
 
@@ -33,6 +38,7 @@ export function ExecActionRow({
   underReview,
   testID,
 }: ExecActionRowProps): JSX.Element {
+  const linkTarget = useLineTarget('caption', 'text');
   if (underReview !== null) {
     return (
       <View testID={testID}>
@@ -56,18 +62,17 @@ export function ExecActionRow({
       )}
       {links.map((link) => (
         <View key={link.id} style={LINK}>
-          <Text role="caption">
-            <Link
-              external={true}
-              variant="inline"
-              href={link.url}
-              testID={`${testID}-link-${link.id}`}
-            >
-              {link.label}
-            </Link>
-          </Text>
+          <Link
+            external={true}
+            href={link.url}
+            line={LINK_LINE}
+            {...(link.host === null ? { row: LINK } : { drawn: linkTarget, room: LINK_ROOM })}
+            testID={`${testID}-link-${link.id}`}
+          >
+            {link.label}
+          </Link>
           {link.host === null ? null : (
-            <View style={UNDER}>
+            <View style={UNDER} pointerEvents="none">
               <Text role="meta" tone="secondary" selectable={true}>
                 {link.host}
               </Text>

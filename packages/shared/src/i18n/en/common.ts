@@ -126,7 +126,8 @@ export const common = {
     unsubscribeTitle: 'Unsubscribe from emails',
     unsubscribeAsk: 'Do you want to stop these emails?',
     unsubscribeTypeDeadlineReminder: 'This stops the filing deadline reminder emails.',
-    unsubscribeTypeDeadlineChanged: 'This stops the emails about changed filing details.',
+    unsubscribeTypeDeadlineChanged:
+      'This stops the emails about changed filing details and governments that end.',
     unsubscribeTypeAccountNotice: 'This stops the emails about your account.',
     unsubscribeTypeAll: 'This stops the deadline reminder, filing change and account emails.',
     unsubscribeButton: 'Unsubscribe',

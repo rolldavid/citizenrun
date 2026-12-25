@@ -15,7 +15,7 @@ import {
 } from '@/features/post';
 import type { RepostTarget } from '@/features/post';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
-import { useMe } from '@/features/system';
+import { openCreate, useMe } from '@/features/system';
 import { getI18n } from '@/lib/i18n';
 import { navigateTo, publicPageUrl, rememberFeedOrigin } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
@@ -147,7 +147,7 @@ export function useHomeViewModel(): HomeViewModel {
   }, []);
   const block = useBlockFlow({ onBlocked });
   const mute = video.useMuted();
-  const { showsFeedAside } = useBreakpoint();
+  const { breakpoint, showsFeedAside } = useBreakpoint();
   const upload = usePostUpload();
   const own = useOwnRecentPosts();
   const onRefresh = useCallback(() => {
@@ -492,14 +492,27 @@ export function useHomeViewModel(): HomeViewModel {
     return { deadlines, suggestions, showGetAppCard: getAppCard.show };
   }, [showsFeedAside, deadlinesList, suggestionsList, blockedUserIds, binders, getAppCard.show]);
 
-  // 18. The upload row and the viewer's new post until a loaded item holds it.
-  const newest = own.posts[0];
-  const ownNewPost = useMemo<HomeData['ownNewPost']>(
+  // A refused post is asked for back, and Create takes it as it opens (SCR-create rule 9).
+  const { state: uploadState } = upload;
+  const uploadRow = useMemo<HomeData['upload']>(() => {
+    if (uploadState?.status !== 'failed' || uploadState.onEdit === null) return uploadState;
+    const { onEdit } = uploadState;
+    return {
+      ...uploadState,
+      onEdit: () => {
+        onEdit();
+        openCreate(breakpoint);
+      },
+    };
+  }, [uploadState, breakpoint]);
+
+  // 18. The upload row and the viewer's new posts, each until a loaded item holds it.
+  const ownNewPosts = useMemo<HomeData['ownNewPosts']>(
     () =>
-      newest === undefined || deletedPostIds.has(newest.id) || !ownNewPostPending(newest.id, flat)
-        ? null
-        : binders.post(newest, null),
-    [newest, deletedPostIds, flat, binders],
+      own.posts
+        .filter((post) => !deletedPostIds.has(post.id) && ownNewPostPending(post.id, flat))
+        .map((post) => binders.post(post, null)),
+    [own.posts, deletedPostIds, flat, binders],
   );
 
   // Home is drawn only for a signed-in, onboarded viewer.
@@ -538,9 +551,9 @@ export function useHomeViewModel(): HomeViewModel {
       onVisibleChange,
       onToggleMute,
       onCloseWhy,
-      upload: upload.state,
+      upload: uploadRow,
       postedSeq: upload.postedSeq,
-      ownNewPost,
+      ownNewPosts,
       toast,
       openMenuItemId,
       deletePost,
@@ -574,9 +587,9 @@ export function useHomeViewModel(): HomeViewModel {
       onVisibleChange,
       onToggleMute,
       onCloseWhy,
-      upload.state,
+      uploadRow,
       upload.postedSeq,
-      ownNewPost,
+      ownNewPosts,
       toast,
       openMenuItemId,
       deletePost,

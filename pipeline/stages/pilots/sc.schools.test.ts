@@ -216,6 +216,10 @@ describe('SC school and education boards', () => {
       ['2026-06-23', 'primary_runoff', 'democratic'],
       ['2026-06-23', 'primary_runoff', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-06-11', 'primary', 'democratic'],
+      ['2030-06-11', 'primary', 'republican'],
+      ['2030-06-25', 'primary_runoff', 'democratic'],
+      ['2030-06-25', 'primary_runoff', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     // Berkeley's at-large member: 2024 and every four years, so 7 November 2028.

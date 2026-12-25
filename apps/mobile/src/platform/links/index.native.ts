@@ -1,5 +1,6 @@
 import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
-import { getLinkingURL } from 'expo-linking';
+import { requireOptionalNativeModule } from 'expo';
+import { createURL, getLinkingURL } from 'expo-linking';
 import { BackHandler, Linking, Platform } from 'react-native';
 import { z } from 'zod';
 
@@ -8,6 +9,16 @@ import { getAppEnv } from '@/lib/env';
 
 import { isIssuedUrlAllowed } from './issued-url';
 import type { Links, OpenOutcome } from './types';
+
+/** The local Expo module of modules/screen-restart. Its answer is checked, not trusted. */
+type NativeScreenRestart = {
+  keepPlace(url: string, route: string | null): void;
+  takeRestart(): unknown;
+};
+
+// null on iOS, which has no such module, and in a build made before it.
+const screenRestart = requireOptionalNativeModule<NativeScreenRestart>('ScreenRestart');
+const ScreenRestartSchema = z.object({ name: z.string(), route: z.string().nullable() });
 
 const EmailSchema = z.email();
 
@@ -105,6 +116,10 @@ export const links: Links = {
     // The development build's launcher opens the app with a link of its own.
     return url === null || url.includes('expo-development-client') ? null : url;
   },
+  keepPlace: (path, route) => {
+    screenRestart?.keepPlace(createURL(path), route);
+  },
+  takeRestart: () => ScreenRestartSchema.safeParse(screenRestart?.takeRestart()).data ?? null,
 };
 
 export type * from './types';

@@ -565,6 +565,160 @@ describe('reading the dump for every state', () => {
     // Without an official host the first https source stands.
     expect(nc.bills.get(BILL('a1'))?.sourceUrl).toBe('https://mirror.example.test/HB101');
   });
+
+  it('recovers CA, MD, MS and NM governor bill actions whose only dump source is http', async () => {
+    const cases = [
+      {
+        state: 'CA',
+        suffix: 'c1',
+        jurisdiction: 'ocd-jurisdiction/country:us/state:ca/government',
+        sessionId: 'ocd-session/ca-20252026',
+        session: '20252026',
+        identifier: 'AB 37',
+        host: 'leginfo.legislature.ca.gov',
+        httpUrl:
+          'http://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202520260AB37',
+        date: '2025-10-01',
+      },
+      {
+        state: 'MD',
+        suffix: 'c2',
+        jurisdiction: 'ocd-jurisdiction/country:us/state:md/government',
+        sessionId: 'ocd-session/md-2025',
+        session: '2025',
+        identifier: 'HB 12',
+        host: 'mgaleg.maryland.gov',
+        httpUrl: 'http://mgaleg.maryland.gov/mgawebsite/Legislation/Details/hb0012?ys=2025RS',
+        date: '2025-05-15',
+      },
+      {
+        state: 'MS',
+        suffix: 'c3',
+        jurisdiction: 'ocd-jurisdiction/country:us/state:ms/government',
+        sessionId: 'ocd-session/ms-2025',
+        session: '2025',
+        identifier: 'SB 42',
+        host: 'billstatus.ls.state.ms.us',
+        httpUrl: 'http://billstatus.ls.state.ms.us/2025/pdf/history/SB/SB0042.xml',
+        date: '2025-04-02',
+      },
+      {
+        state: 'NM',
+        suffix: 'c4',
+        jurisdiction: 'ocd-jurisdiction/country:us/state:nm/government',
+        sessionId: 'ocd-session/nm-2025',
+        session: '2025',
+        identifier: 'HB 7',
+        host: 'www.nmlegis.gov',
+        httpUrl:
+          'http://www.nmlegis.gov/Legislation/Legislation?chamber=H&legType=B&legNo=7&year=25',
+        date: '2025-04-04',
+      },
+    ] as const;
+
+    const hostsByState = new Map<string, readonly string[]>(cases.map((c) => [c.state, [c.host]]));
+    const { tables } = memoryTables({
+      opencivicdata_jurisdiction: cases.map((c) => ({
+        id: c.jurisdiction,
+        classification: 'government',
+      })),
+      opencivicdata_legislativesession: cases.map((c) => ({
+        id: c.sessionId,
+        identifier: c.session,
+        start_date: '2025-01-01',
+        end_date: '',
+        jurisdiction_id: c.jurisdiction,
+      })),
+      opencivicdata_billaction: [
+        ...cases.map((c, i) => ({
+          id: `act-${String(i)}`,
+          bill_id: BILL(c.suffix),
+          organization_id: null,
+          description: 'Signed by Governor',
+          date: c.date,
+          classification: '{executive-signature}',
+          order: '1',
+        })),
+        // A California bill whose HTTP URL mismatches its session is still dropped.
+        {
+          id: 'act-mismatch',
+          bill_id: BILL('c5'),
+          organization_id: null,
+          description: 'Signed by Governor',
+          date: '2025-10-02',
+          classification: '{executive-signature}',
+          order: '1',
+        },
+      ],
+      opencivicdata_bill: [
+        ...cases.map((c) => billRow(c.suffix, c.identifier, c.sessionId)),
+        billRow('c5', 'AB 99', 'ocd-session/ca-20252026'),
+      ],
+      opencivicdata_billsource: [
+        ...cases.map((c, i) => ({
+          id: `src-${String(i)}`,
+          bill_id: BILL(c.suffix),
+          url: c.httpUrl,
+        })),
+        {
+          id: 'src-mismatch',
+          bill_id: BILL('c5'),
+          url: 'http://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202320240AB99',
+        },
+      ],
+    });
+
+    const read = await readStateExecutiveInputs(tables, {
+      officialHosts: (state) => hostsByState.get(state) ?? [],
+    });
+
+    for (const c of cases) {
+      const stateInput = read.states.get(c.state);
+      expect(stateInput, c.state).toBeDefined();
+      const expectedHttps = c.httpUrl.replace(/^http:/, 'https:');
+      expect(stateInput?.bills.get(BILL(c.suffix))?.sourceUrl, c.state).toBe(expectedHttps);
+
+      const govOffice = `${c.state.toLowerCase()}-governor`;
+      const holders = buildHolderIndex({
+        fullVersion: EXECUTIVE_FULL_VERSION,
+        people: [
+          {
+            source_key: `openstates:ocd-person/00000000-0000-4000-8000-0000000002${c.suffix}`,
+            name: `Fixture ${c.state} Governor`,
+            first_name: 'Fixture',
+            last_name: 'Governor',
+          },
+        ],
+        officeholders: [
+          {
+            office_key: govOffice,
+            person_key: `openstates:ocd-person/00000000-0000-4000-8000-0000000002${c.suffix}`,
+            since: '2023-01-01',
+            until: null,
+          },
+        ],
+        offices: [],
+        jurisdictions: [],
+      });
+      const { output } = executiveActionsFromBillActions(
+        c.state,
+        stateInput?.bills ?? new Map(),
+        stateInput?.actions ?? [],
+        holders,
+        govOffice,
+        NOW,
+      );
+      expect(output.rows, c.state).toHaveLength(1);
+      expect(output.rows[0]?.source_url, c.state).toBe(expectedHttps);
+      expect(output.rows[0]?.kind, c.state).toBe('bill_signed');
+      if (c.state === 'CA') {
+        expect(output.report.dropped).toEqual({ bill_no_source: 1 });
+      } else {
+        expect(output.report.dropped).toEqual({});
+      }
+    }
+    expect(read.states.get('CA')?.bills.get(BILL('c5'))?.sourceUrl).toBeNull();
+  });
 });
 
 describe('past governors since 2017', () => {

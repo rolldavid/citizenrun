@@ -33,7 +33,7 @@ type MinutesRollCallSource = Omit<RecordsRollCallRow, 'cross_check'> & {
  * neither, which the loader reads as `structured` with no quote (D-942 O-Q).
  */
 export function bundleRollCall(row: RollCallSourceRow): BRollCall | null {
-  if (row.measure_key === null) {
+  if (row.measure_key === null || row.held_back === true) {
     return null;
   }
   const minutes =

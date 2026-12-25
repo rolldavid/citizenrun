@@ -15,6 +15,7 @@ import type {
   NotificationRowId,
 } from '@/features/settings/view-models/notification-rows';
 import type { SettingsNotificationsViewModel } from '@/features/settings/view-models/settings-notifications.types';
+import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
 import { Notice } from '@/ui/components/notice';
 import { Switch } from '@/ui/components/switch';
@@ -101,6 +102,7 @@ function emailLabel(row: EmailRowId, t: SettingsT): string {
  * it waits while its own change is on its way, and the others take no press meanwhile.
  */
 export function NotificationSwitches({ data, stale }: NotificationSwitchesProps): JSX.Element {
+  const addEmailTarget = useLineTarget('body');
   const { t } = useTranslation(SETTINGS_NAMESPACES);
   const { settings, saving } = data;
   /** True while the switch saved under `key` takes no press: offline, or another change is on its way. */
@@ -162,7 +164,7 @@ export function NotificationSwitches({ data, stale }: NotificationSwitchesProps)
       </SettingsGroup>
       {data.hasEmail ? null : (
         <View style={ADD_EMAIL}>
-          <Link href={data.accountHref} testID="settings.notify-add-email">
+          <Link href={data.accountHref} drawn={addEmailTarget} testID="settings.notify-add-email">
             {t('settings:account.addEmail')}
           </Link>
         </View>

@@ -588,6 +588,8 @@ describe('Ohio courts family', () => {
         ['2026-05-05', 'primary', 'democratic'],
         ['2026-05-05', 'primary', 'republican'],
         ['2026-11-03', 'general', null],
+        ['2032-03-16', 'primary', 'democratic'],
+        ['2032-03-16', 'primary', 'republican'],
         ['2032-11-02', 'general', null],
       ]);
     }
