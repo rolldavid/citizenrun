@@ -7952,6 +7952,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/activity/activityGovernmentEnds',
     auth: 'none',
   },
+  { id: 'activity-activity-alerts', path: '/dev/screens/activity/activityAlerts', auth: 'none' },
   {
     id: 'activity-activity-reposts',
     path: '/dev/screens/activity/activityReposts',

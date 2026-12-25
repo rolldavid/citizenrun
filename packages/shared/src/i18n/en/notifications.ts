@@ -89,12 +89,29 @@ export const notifications = {
     generic: "Someone filed for an office you're running for.",
   },
   newRegistration: {
+    row: '{{person}} registered to run.',
     single: '{{person}} registered to run for {{office}}.',
     grouped_one: '{{count}} candidate registered to run for {{office}}.',
     grouped_other: '{{count}} candidates registered to run for {{office}}.',
     generic: "Someone registered to run for an office you're running for.",
   },
+  // The line under an Activity row: the office the news is about, and its official source.
+  rowOffice: '{{office}}.',
+  rowSource: 'Source: {{host}}',
   newVote: {
+    row: {
+      yes: '{{person}} voted yes on {{identifier}} "{{title}}".',
+      no: '{{person}} voted no on {{identifier}} "{{title}}".',
+      present: '{{person}} voted present on {{identifier}} "{{title}}".',
+      abstain: '{{person}} abstained on {{identifier}} "{{title}}".',
+      absent: '{{person}} was absent for the vote on {{identifier}} "{{title}}".',
+      excused: '{{person}} was excused from the vote on {{identifier}} "{{title}}".',
+      notVoting: '{{person}} did not vote on {{identifier}} "{{title}}".',
+      other: '{{person}} is recorded as "{{option}}" on {{identifier}} "{{title}}".',
+    },
+    rowDay: 'Vote of {{date}}.',
+    rowMore_one: '{{count}} more new recorded vote.',
+    rowMore_other: '{{count}} more new recorded votes.',
     single: '{{person}} ({{office}}) voted {{option}} on {{measure}} on {{date}}.',
     many: '{{person}} ({{office}}) cast {{count}} recorded votes on {{date}}, including {{option}} on {{measure}}.',
     manyIssues:
@@ -103,6 +120,9 @@ export const notifications = {
     grouped_other: 'New recorded votes by {{count}} officials you follow.',
   },
   newMoney: {
+    row: '{{person}} has raised {{amount}} this cycle, as of {{date}}.',
+    rowMore_one: '{{count}} more new report for this office.',
+    rowMore_other: '{{count}} more new reports for this office.',
     single: '{{person}} ({{office}}) has raised {{amount}} this cycle, as of {{date}}.',
     grouped_one: 'New campaign money reports for {{count}} person in races you follow.',
     grouped_other: 'New campaign money reports for {{count}} people in races you follow.',
@@ -135,7 +155,6 @@ export const notifications = {
     generic: "The government of an office you're running for has an end date. Check your run plan.",
     rowEnds: 'The government of {{office}} ends on {{date}}.',
     rowEnded: 'The government of {{office}} ended on {{date}}.',
-    rowSource: 'Source: {{host}}',
   },
   claimDecision: {
     approved: 'Your claim to the profile of {{person}} was approved.',

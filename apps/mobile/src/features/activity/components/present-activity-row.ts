@@ -3,6 +3,7 @@ import {
   daysUntil,
   formatDate,
   formatLocalTime,
+  formatMoney,
   localDateTimeIn,
   relativeAge,
 } from '@citizenrun/shared';
@@ -38,10 +39,16 @@ export type ActivityRowProps = Omit<NotificationRowProps, 'testID' | 'action'> &
 
 type Leading = NotificationRowProps['leading'];
 type Sentence = Pick<NotificationRowProps, 'text' | 'accessibleText'>;
-type Parts = Sentence & { leading: Leading };
+type Parts = Sentence & { leading: Leading; note?: string | null };
 type Notice = Extract<NotificationView, { type: 'account_notice' }>;
+type NewVote = Extract<NotificationView, { type: 'new_vote' }>;
+type NewMoney = Extract<NotificationView, { type: 'new_money' }>;
 
 const YEAR_LENGTH = 4;
+/** The most characters of a measure's title a sentence holds, as the push's does. */
+const MEASURE_TITLE_MAX = 120;
+const ELLIPSIS = '…';
+const CENTS_PER_DOLLAR = 100;
 /** How many people a row's leading element draws. */
 const MOST_FACES = 2;
 /** A handle as it is written. */
@@ -94,6 +101,94 @@ function faces(n: NotificationView): { leading: Leading; actor: string; others: 
     // The people the sentence counts beside the one it names.
     others: Math.max(0, n.actorCount - 1),
   };
+}
+
+/** The sentence with a note under it, which the row's name says too. */
+function noted(
+  said: Sentence,
+  notes: readonly (string | null)[],
+): Sentence & { note: string | null } {
+  const note = notes.filter((line) => line !== null).join(' ');
+  return note === ''
+    ? { ...said, note: null }
+    : { ...said, note, accessibleText: `${said.accessibleText} ${note}` };
+}
+
+/** The office the news is about: under the sentence, so no title cuts off what is new. */
+function officeNote(n: { office: { title: string } }, t: TFunction): string {
+  return t('notifications:rowOffice', { office: n.office.title });
+}
+
+/** "Source: clerk.house.gov"; null where the row has no official page to name. */
+function sourceNote(sourceUrl: string | null, t: TFunction): string | null {
+  const host = sourceDomain(sourceUrl);
+  return host === null ? null : t('notifications:rowSource', { host });
+}
+
+/** How the holder voted, on what: one sentence for each option the records know. */
+function voteSentence(n: NewVote, vote: NonNullable<NewVote['vote']>, t: TFunction): Sentence {
+  const points = Array.from(vote.measureTitle);
+  const title =
+    points.length > MEASURE_TITLE_MAX
+      ? `${points
+          .slice(0, MEASURE_TITLE_MAX - 1)
+          .join('')
+          .trimEnd()}${ELLIPSIS}`
+      : vote.measureTitle;
+  return sentence((name) => {
+    const values = {
+      person: name(n.person.name),
+      identifier: vote.measureNumber,
+      title,
+    };
+    switch (vote.option) {
+      case 'yes':
+        return t('notifications:newVote.row.yes', values);
+      case 'no':
+        return t('notifications:newVote.row.no', values);
+      case 'present':
+        return t('notifications:newVote.row.present', values);
+      case 'abstain':
+        return t('notifications:newVote.row.abstain', values);
+      case 'absent':
+        return t('notifications:newVote.row.absent', values);
+      case 'excused':
+        return t('notifications:newVote.row.excused', values);
+      case 'not_voting':
+        return t('notifications:newVote.row.notVoting', values);
+      default:
+        // An option this build has no sentence for is given as the record has it.
+        return t('notifications:newVote.row.other', {
+          ...values,
+          option: vote.option.replaceAll('_', ' '),
+        });
+    }
+  });
+}
+
+/** What the vote's sentence leaves out: its day, or how many more votes came with it. */
+function voteNote(n: NewVote, t: TFunction, ctx: ActivityRowCtx): string {
+  // The stored day is the newest vote's, which need not be the one a row of several names.
+  return n.rollCallCount > 1
+    ? t('notifications:newVote.rowMore', { count: n.rollCallCount - 1 })
+    : t('notifications:newVote.rowDay', { date: formatDate(n.voteDate, ctx.locale, 'medium') });
+}
+
+/** The person's total so far, in whole dollars, and the day it is of. */
+function moneySentence(
+  n: NewMoney,
+  total: { cents: number; asOf: string },
+  t: TFunction,
+  ctx: ActivityRowCtx,
+): Sentence {
+  const dollars = Math.round(total.cents / CENTS_PER_DOLLAR) * CENTS_PER_DOLLAR;
+  return sentence((name) =>
+    t('notifications:newMoney.row', {
+      person: name(n.person.name),
+      amount: formatMoney(dollars, ctx.locale),
+      date: formatDate(total.asOf, ctx.locale, 'medium'),
+    }),
+  );
 }
 
 /** A filing date as a sentence writes it: "Fri, Nov 27", with the year when it is not this year there. */
@@ -307,17 +402,17 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
     case 'government_ends': {
       const { title } = n.office;
       const date = formatDate(n.endsOn, ctx.locale, 'medium');
-      const host = sourceDomain(n.sourceUrl);
       // Ended from its last day on, by the day at the office, as every other page says it.
       const ended = daysUntil(n.endsOn, n.timezone, ctx.now) <= 0;
       return {
         leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
-        ...sentence(
-          (name) =>
+        ...noted(
+          sentence((name) =>
             ended
               ? t('notifications:governmentEnds.rowEnded', { office: name(title), date })
               : t('notifications:governmentEnds.rowEnds', { office: name(title), date }),
-          host === null ? null : t('notifications:governmentEnds.rowSource', { host }),
+          ),
+          [sourceNote(n.sourceUrl, t)],
         ),
       };
     }
@@ -398,9 +493,37 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
       }
     }
     case 'new_registration':
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...noted(
+          sentence((name) =>
+            t('notifications:newRegistration.row', { person: name(n.person.name) }),
+          ),
+          [officeNote(n, t)],
+        ),
+      };
     case 'new_vote':
+      return n.vote === null
+        ? null
+        : {
+            leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+            ...noted(voteSentence(n, n.vote, t), [
+              officeNote(n, t),
+              voteNote(n, t, ctx),
+              sourceNote(n.vote.itemUrl, t),
+            ]),
+          };
     case 'new_money':
-      return null;
+      return n.totalReceiptsCents === null || n.asOf === null
+        ? null
+        : {
+            leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+            ...noted(moneySentence(n, { cents: n.totalReceiptsCents, asOf: n.asOf }, t, ctx), [
+              officeNote(n, t),
+              n.count > 1 ? t('notifications:newMoney.rowMore', { count: n.count - 1 }) : null,
+              sourceNote(n.sourceUrl, t),
+            ]),
+          };
     default:
       // A kind this build does not know is not drawn.
       return null;

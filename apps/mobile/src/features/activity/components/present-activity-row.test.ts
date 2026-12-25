@@ -384,7 +384,7 @@ describe('presentActivityRow', () => {
     expect(saidOf(props?.text)).toBe(
       'The government of Fixture County Treasurer ends on Dec 31, 2027.',
     );
-    expect(underOf(props?.text)).toBe('Source: laws.example.test');
+    expect(props?.note).toBe('Source: laws.example.test');
     expect(props?.accessibleText).toBe(
       'The government of Fixture County Treasurer ends on Dec 31, 2027. Source: laws.example.test',
     );
@@ -401,6 +401,139 @@ describe('presentActivityRow', () => {
     expect(said(ends('2027-12-31', { sourceUrl: 'not an address' }))).toBe(
       'The government of Fixture County Treasurer ends on Dec 31, 2027.',
     );
+  });
+
+  it('a registration names the person and the office', () => {
+    const props = presentActivityRow(
+      rowOf({
+        ...COMMON,
+        type: 'new_registration',
+        office: TREASURER,
+        person: ORTIZ,
+        candidacyId: CANDIDACY_ID,
+      }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(saidOf(props?.text)).toBe('Fixture Candidate Ortiz registered to run.');
+    expect(props?.note).toBe('Fixture County Treasurer.');
+    expect(props?.accessibleText).toBe(
+      'Fixture Candidate Ortiz registered to run. Fixture County Treasurer.',
+    );
+    expect(strongOf(props?.text)).toEqual(['Fixture Candidate Ortiz']);
+    expect(props?.leading.kind).toBe('office');
+    expect(props?.href).toBe('/c/fixture-candidate-ortiz');
+  });
+
+  it('a vote says how the holder voted, on what, on which day, and where it is recorded', () => {
+    const voted = (
+      option: string,
+      over: Partial<Extract<NotificationView, { type: 'new_vote' }>> = {},
+    ): NotificationView => ({
+      ...COMMON,
+      type: 'new_vote',
+      office: TREASURER,
+      person: ORTIZ,
+      voteDate: '2027-03-01',
+      rollCallCount: 1,
+      issueIds: ['rent-housing'],
+      vote: {
+        measureNumber: 'H.R. 7',
+        measureTitle: 'A fixture measure',
+        option,
+        itemUrl: 'https://www.rolls.example.test/2027/7',
+      },
+      ...over,
+    });
+    const props = presentActivityRow(rowOf(voted('no')), t, ctx, 'day');
+    expect(saidOf(props?.text)).toBe(
+      'Fixture Candidate Ortiz voted no on H.R. 7 "A fixture measure".',
+    );
+    expect(props?.note).toBe(
+      'Fixture County Treasurer. Vote of Mar 1, 2027. Source: rolls.example.test',
+    );
+    expect(strongOf(props?.text)).toEqual(['Fixture Candidate Ortiz']);
+    expect(props?.leading.kind).toBe('office');
+    expect(props?.href).toBe('/c/fixture-candidate-ortiz/record');
+    const says = {
+      yes: 'voted yes on',
+      present: 'voted present on',
+      abstain: 'abstained on',
+      absent: 'was absent for the vote on',
+      excused: 'was excused from the vote on',
+      not_voting: 'did not vote on',
+    } as const;
+    for (const [option, words] of Object.entries(says)) {
+      expect(said(voted(option)), option).toContain(
+        `Fixture Candidate Ortiz ${words} H.R. 7 "A fixture measure".`,
+      );
+    }
+    // An option this build has no sentence for is given as the record has it.
+    expect(said(voted('paired_yes'))).toContain('is recorded as "paired yes" on H.R. 7');
+    // The day is the newest vote's, so a row of several votes names no day beside the one it shows.
+    expect(said(voted('yes', { rollCallCount: 3 }))).toContain(
+      '2 more new recorded votes. Source: rolls.example.test',
+    );
+    expect(said(voted('yes', { rollCallCount: 2 }))).toContain('1 more new recorded vote. Source');
+    // No sentence without the vote, as while it is held.
+    expect(presentActivityRow(rowOf(voted('no', { vote: null })), t, ctx, 'day')).toBeNull();
+  });
+
+  it('a long measure title is cut and the source still named', () => {
+    const props = presentActivityRow(
+      rowOf({
+        ...COMMON,
+        type: 'new_vote',
+        office: TREASURER,
+        person: ORTIZ,
+        voteDate: '2027-03-01',
+        rollCallCount: 1,
+        issueIds: [],
+        vote: {
+          measureNumber: 'H.R. 7',
+          measureTitle: 'A long fixture title. '.repeat(20),
+          option: 'yes',
+          itemUrl: 'https://rolls.example.test/2027/7',
+        },
+      }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(saidOf(props?.text).length).toBeLessThan(200);
+    expect(saidOf(props?.text)).toContain('…"');
+  });
+
+  it('a money report gives the total, its day and its filing', () => {
+    const raised = (
+      over: Partial<Extract<NotificationView, { type: 'new_money' }>> = {},
+    ): NotificationView => ({
+      ...COMMON,
+      type: 'new_money',
+      office: TREASURER,
+      person: ORTIZ,
+      scope: 'federal',
+      cycle: 2026,
+      totalReceiptsCents: 4_321_049,
+      asOf: '2026-09-30',
+      sourceUrl: 'https://www.filings.example.test/6',
+      ...over,
+    });
+    const props = presentActivityRow(rowOf(raised()), t, ctx, 'day');
+    expect(saidOf(props?.text)).toBe(
+      'Fixture Candidate Ortiz has raised $43,210 this cycle, as of Sep 30, 2026.',
+    );
+    expect(props?.note).toBe('Fixture County Treasurer. Source: filings.example.test');
+    expect(props?.leading.kind).toBe('office');
+    expect(props?.href).toBe('/c/fixture-candidate-ortiz/funding');
+    // The newest report is named, and the others of the office are counted.
+    expect(said(raised({ count: 3 }))).toContain(
+      '2 more new reports for this office. Source: filings.example.test',
+    );
+    // No filing to name leaves the source out.
+    expect(said(raised({ sourceUrl: null }))).toMatch(/Sep 30, 2026\. Fixture County Treasurer\.$/);
+    expect(presentActivityRow(rowOf(raised({ asOf: null })), t, ctx, 'day')).toBeNull();
   });
 
   it('a read pinned row under its day is drawn in the ordinary form', () => {
@@ -895,7 +1028,7 @@ describe('presentActivityRow', () => {
     expect(
       presentActivityRow(
         {
-          notification: { ...COMMON, type: 'new_vote' } as unknown as NotificationView,
+          notification: { ...COMMON, type: 'admin_alert' } as unknown as NotificationView,
           href: null,
           action: null,
           onOpen,
