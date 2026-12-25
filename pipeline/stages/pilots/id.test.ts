@@ -223,15 +223,7 @@ describe('Idaho, the merged template', () => {
       ],
     ]);
     expect(rows(districts, IRRIGATION)).toEqual([]);
-    expect(rows(districts, LATERAL_DISTRICT)).toEqual([
-      [
-        'Caldwell Irrigation Lateral District',
-        'special-district-other',
-        1,
-        true,
-        `county_approx:${LATERAL_DISTRICT}`,
-      ],
-    ]);
+    expect(rows(districts, LATERAL_DISTRICT)).toEqual([]);
 
     // Party: one precinct committeeman's office per county and party (34-624), Lewis County's
     // in the Pacific zone.

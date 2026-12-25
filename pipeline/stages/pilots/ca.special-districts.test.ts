@@ -120,7 +120,9 @@ function withoutStatutePass<
     ...(classifier === undefined ? {} : { classifier }),
     offices: block.offices.map((office) =>
       Object.fromEntries(
-        Object.entries(office).filter(([key]) => key !== 'powers' && key !== 'term_start'),
+        Object.entries(office).filter(
+          ([key]) => key !== 'powers' && key !== 'term_start' && key !== 'eligibility',
+        ),
       ),
     ),
   };

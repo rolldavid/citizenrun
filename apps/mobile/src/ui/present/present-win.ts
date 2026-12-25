@@ -109,7 +109,12 @@ export function recordSentences(
   t: TFunction,
   locale: string,
 ): string[] {
-  return winPathSentences(recordOnly(name, topic), { seats: 1, title: '' }, t, locale).record;
+  return winPathSentences(
+    recordOnly(name, topic),
+    { seats: 1, seatsKnown: true, title: '' },
+    t,
+    locale,
+  ).record;
 }
 
 /** The eyebrow of a part, in sentence case: the eyebrow role sets the capitals. */

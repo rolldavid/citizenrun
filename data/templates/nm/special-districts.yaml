@@ -656,7 +656,8 @@ special_districts:
     enabling_statute:
       value: NMSA 73-14; 73-9 (conservancy or irrigation district)
       source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do
-      quote: '"qualified elector" means an individual who owns real property within the benefited area of the conservancy district
+      quote:
+        '"qualified elector" means an individual who owns real property within the benefited area of the conservancy district
         and who has provided proof of an ownership interest to one of the sources specified in Subsection B of Section 73-14-20.1
         NMSA 1978 within the required time period, or who resides on and owns legal or equitable title in tribal lands and who
         is over the age of majority;'
@@ -664,15 +665,16 @@ special_districts:
     elected:
       value: false
       source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do
-      quote: '"qualified elector" means an individual who owns real property within the benefited area of the conservancy district
+      quote:
+        '"qualified elector" means an individual who owns real property within the benefited area of the conservancy district
         and who has provided proof of an ownership interest to one of the sources specified in Subsection B of Section 73-14-20.1
         NMSA 1978 within the required time period, or who resides on and owns legal or equitable title in tribal lands and who
         is over the age of majority;'
       citation: NMSA 73-14; 73-9
     classifier:
       function_names:
-      - 64 - IRRIGATION
+        - 64 - IRRIGATION
       name_patterns: []
       unit_keys:
-      - census:152626
+        - census:152626
     offices: []

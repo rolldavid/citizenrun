@@ -47,7 +47,7 @@ statewide:
       - power: bail-and-sentencing
         relevance: 2
         source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0
-        quote: "Unless otherwise provided by law, the Supreme Court shall have appellate jurisdiction of the following classes of cases: (1) Cases involving title to land; (2) All equity cases; (3) All cases involving wills; (4) All habeas corpus cases; (5) All cases involving extraordinary remedies; (6) All divorce and alimony cases; (7) All cases certified to it by the Court of Appeals; and (8) All cases in which a sentence of death was imposed or could be imposed."
+        quote: 'Unless otherwise provided by law, the Supreme Court shall have appellate jurisdiction of the following classes of cases: (1) Cases involving title to land; (2) All equity cases; (3) All cases involving wills; (4) All habeas corpus cases; (5) All cases involving extraordinary remedies; (6) All divorce and alimony cases; (7) All cases certified to it by the Court of Appeals; and (8) All cases in which a sentence of death was imposed or could be imposed.'
         citation: Ga. Const. Art. VI, Sec. VI, Para. III
     pay:
       kind: salary
@@ -214,7 +214,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -302,7 +302,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -390,7 +390,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -478,7 +478,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -566,7 +566,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -654,7 +654,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -742,7 +742,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -830,7 +830,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -918,7 +918,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1006,7 +1006,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1094,7 +1094,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1182,7 +1182,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1270,7 +1270,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1358,7 +1358,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1446,7 +1446,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1534,7 +1534,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1622,7 +1622,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1710,7 +1710,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1798,7 +1798,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1886,7 +1886,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -1974,7 +1974,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -2062,7 +2062,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -2150,7 +2150,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -2238,7 +2238,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -2326,7 +2326,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -2414,7 +2414,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -2502,7 +2502,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -2590,7 +2590,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -2678,7 +2678,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -2766,7 +2766,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -2854,7 +2854,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -2942,7 +2942,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3030,7 +3030,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3118,7 +3118,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3206,7 +3206,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3294,7 +3294,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3382,7 +3382,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3470,7 +3470,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3558,7 +3558,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3646,7 +3646,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3734,7 +3734,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3822,7 +3822,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3910,7 +3910,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -3998,7 +3998,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -4086,7 +4086,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -4174,7 +4174,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -4262,7 +4262,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -4350,7 +4350,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -4438,7 +4438,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -4526,7 +4526,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -4614,7 +4614,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://jcaoc.georgiacourts.gov/wp-content/uploads/2026/07/Your-Guide-2025-flipped-for-pdf-view.pdf
         quote: A candidate for superior court judge must be at least 30 years of age, a lawyer who has practiced for seven years, and a resident of the state for three years.
         citation: Ga. Const. Art. VI, Sec. VII, Para. II(a)
@@ -7503,465 +7503,465 @@ county_sets:
   - id: court-alapaha-circuit
     name: Alapaha Judicial Circuit
     counties:
-      - "13003"
-      - "13019"
-      - "13065"
-      - "13075"
-      - "13173"
+      - '13003'
+      - '13019'
+      - '13065'
+      - '13075'
+      - '13173'
     source_url: https://gapubdef.org/local-offices/alapaha-circuit.html
     quote: 5 Counties Served Atkinson County Pearson Berrien County Nashville Clinch County Homerville Cook County Adel Lanier County
     citation: O.C.G.A. § 15-6-1
   - id: court-alcovy-circuit
     name: Alcovy Judicial Circuit
     counties:
-      - "13217"
-      - "13297"
+      - '13217'
+      - '13297'
     source_url: https://gapubdef.org/local-offices/alcovy-circuit.html
     quote: 2 Counties Served Newton County Covington Walton County
     citation: O.C.G.A. § 15-6-1
   - id: court-appalachian-circuit
     name: Appalachian Judicial Circuit
     counties:
-      - "13111"
-      - "13123"
-      - "13227"
+      - '13111'
+      - '13123'
+      - '13227'
     source_url: https://gapubdef.org/local-offices/appalachian-circuit.html
     quote: 3 Counties Served Fannin County Blue Ridge Gilmer County Ellijay Pickens County
     citation: O.C.G.A. § 15-6-1
   - id: court-atlanta-circuit
     name: Atlanta Judicial Circuit
     counties:
-      - "13121"
+      - '13121'
     source_url: https://gapubdef.org/local-offices/atlanta-circuit.html
     quote: 1 County Served Fulton County
     citation: O.C.G.A. § 15-6-1
   - id: court-atlantic-circuit
     name: Atlantic Judicial Circuit
     counties:
-      - "13029"
-      - "13109"
-      - "13179"
-      - "13183"
-      - "13191"
-      - "13267"
+      - '13029'
+      - '13109'
+      - '13179'
+      - '13183'
+      - '13191'
+      - '13267'
     source_url: https://gapubdef.org/local-offices/atlantic-circuit.html
     quote: 6 Counties Served Bryan County Pembroke Evans County Claxton Liberty County Hinesville Long County Ludowici McIntosh County Darien Tattnall County
     citation: O.C.G.A. § 15-6-1
   - id: court-augusta-circuit
     name: Augusta Judicial Circuit
     counties:
-      - "13033"
-      - "13245"
+      - '13033'
+      - '13245'
     source_url: https://gapubdef.org/local-offices/augusta-circuit.html
     quote: 2 Counties Served Burke County Waynesboro Richmond County
     citation: O.C.G.A. § 15-6-1
   - id: court-bell-forsyth-circuit
     name: Bell-Forsyth Judicial Circuit
     counties:
-      - "13117"
+      - '13117'
     source_url: https://gapubdef.org/local-offices/bell-forsyth-judicial-circuit-opt-out.html
     quote: Bell-Forsyth Circuit Forsyth County Forsyth County operates its own public defender office independently of the Georgia Public Defender Council. GPDC does not staff or oversee this office — use the contact details below to reach it directly.
     citation: O.C.G.A. § 15-6-1
   - id: court-blue-ridge-circuit
     name: Blue Ridge Judicial Circuit
     counties:
-      - "13057"
+      - '13057'
     source_url: https://gapubdef.org/local-offices/blue-ridge-judicial-circuit-opt-out.html
     quote: Blue Ridge Circuit Cherokee County Cherokee County operates its own public defender office independently of the Georgia Public Defender Council. GPDC does not staff or oversee this office — use the contact details below to reach it directly.
     citation: O.C.G.A. § 15-6-1
   - id: court-brunswick-circuit
     name: Brunswick Judicial Circuit
     counties:
-      - "13001"
-      - "13039"
-      - "13127"
-      - "13161"
-      - "13305"
+      - '13001'
+      - '13039'
+      - '13127'
+      - '13161'
+      - '13305'
     source_url: https://gapubdef.org/local-offices/brunswick-circuit.html
     quote: 5 Counties Served Appling County Baxley Camden County Woodbine Glynn County Brunswick Jeff Davis County Hazlehurst Wayne County
     citation: O.C.G.A. § 15-6-1
   - id: court-chattahoochee-circuit
     name: Chattahoochee Judicial Circuit
     counties:
-      - "13053"
-      - "13145"
-      - "13197"
-      - "13215"
-      - "13263"
-      - "13269"
+      - '13053'
+      - '13145'
+      - '13197'
+      - '13215'
+      - '13263'
+      - '13269'
     source_url: https://gapubdef.org/local-offices/chattahoochee-circuit.html
     quote: 6 Counties Served Chattahoochee County Cusseta Harris County Hamilton Marion County Buena Vista Muscogee County Columbus Talbot County Talbotton Taylor County
     citation: O.C.G.A. § 15-6-1
   - id: court-cherokee-circuit
     name: Cherokee Judicial Circuit
     counties:
-      - "13015"
-      - "13129"
+      - '13015'
+      - '13129'
     source_url: https://gapubdef.org/local-offices/cherokee-circuit.html
     quote: 2 Counties Served Bartow County Cartersville Gordon County
     citation: O.C.G.A. § 15-6-1
   - id: court-clayton-circuit
     name: Clayton Judicial Circuit
     counties:
-      - "13063"
+      - '13063'
     source_url: https://gapubdef.org/local-offices/clayton-circuit.html
     quote: 1 County Served Clayton County
     citation: O.C.G.A. § 15-6-1
   - id: court-cobb-circuit
     name: Cobb Judicial Circuit
     counties:
-      - "13067"
+      - '13067'
     source_url: https://gapubdef.org/local-offices/cobb-judicial-circuit-opt-out.html
     quote: Cobb Circuit Cobb County Cobb County operates its own public defender office independently of the Georgia Public Defender Council. GPDC does not staff or oversee this office — use the contact details below to reach it directly.
     citation: O.C.G.A. § 15-6-1
   - id: court-columbia-circuit
     name: Columbia Judicial Circuit
     counties:
-      - "13073"
+      - '13073'
     source_url: https://gapubdef.org/local-offices/columbia-circuit.html
     quote: 1 County Served Columbia County
     citation: O.C.G.A. § 15-6-1
   - id: court-conasauga-circuit
     name: Conasauga Judicial Circuit
     counties:
-      - "13213"
-      - "13313"
+      - '13213'
+      - '13313'
     source_url: https://gapubdef.org/local-offices/conasauga-circuit.html
     quote: 2 Counties Served Murray County Chatsworth Whitfield County
     citation: O.C.G.A. § 15-6-1
   - id: court-cordele-circuit
     name: Cordele Judicial Circuit
     counties:
-      - "13017"
-      - "13081"
-      - "13093"
-      - "13315"
+      - '13017'
+      - '13081'
+      - '13093'
+      - '13315'
     source_url: https://gapubdef.org/local-offices/cordele-circuit.html
     quote: 4 Counties Served Ben Hill County Fitzgerald Crisp County Cordele Dooly County Vienna Wilcox County
     citation: O.C.G.A. § 15-6-1
   - id: court-coweta-circuit
     name: Coweta Judicial Circuit
     counties:
-      - "13077"
-      - "13199"
-      - "13285"
+      - '13077'
+      - '13199'
+      - '13285'
     source_url: https://gapubdef.org/local-offices/coweta-circuit.html
     quote: 3 Counties Served Coweta County Newnan Meriwether County Greenville Troup County
     citation: O.C.G.A. § 15-6-1
   - id: court-dekalb-circuit
     name: DeKalb Judicial Circuit
     counties:
-      - "13089"
+      - '13089'
     source_url: https://gapubdef.org/local-offices/dekalb-circuit.html
     quote: 1 County Served DeKalb County
     citation: O.C.G.A. § 15-6-1
   - id: court-dougherty-circuit
     name: Dougherty Judicial Circuit
     counties:
-      - "13095"
+      - '13095'
     source_url: https://gapubdef.org/local-offices/dougherty-circuit.html
     quote: 1 County Served Dougherty County
     citation: O.C.G.A. § 15-6-1
   - id: court-douglas-circuit
     name: Douglas Judicial Circuit
     counties:
-      - "13097"
+      - '13097'
     source_url: https://gapubdef.org/local-offices/douglas-judicial-circuit-opt-out.html
     quote: Douglas Circuit Douglas County Douglas County operates its own public defender office independently of the Georgia Public Defender Council. GPDC does not staff or oversee this office — use the contact details below to reach it directly.
     citation: O.C.G.A. § 15-6-1
   - id: court-dublin-circuit
     name: Dublin Judicial Circuit
     counties:
-      - "13167"
-      - "13175"
-      - "13283"
-      - "13289"
+      - '13167'
+      - '13175'
+      - '13283'
+      - '13289'
     source_url: https://gapubdef.org/local-offices/dublin-circuit.html
     quote: 4 Counties Served Johnson County Wrightsville Laurens County Dublin Treutlen County Soperton Twiggs County
     citation: O.C.G.A. § 15-6-1
   - id: court-eastern-circuit
     name: Eastern Judicial Circuit
     counties:
-      - "13051"
+      - '13051'
     source_url: https://gapubdef.org/local-offices/eastern-circuit.html
     quote: 1 County Served Chatham County
     citation: O.C.G.A. § 15-6-1
   - id: court-enotah-circuit
     name: Enotah Judicial Circuit
     counties:
-      - "13187"
-      - "13281"
-      - "13291"
-      - "13311"
+      - '13187'
+      - '13281'
+      - '13291'
+      - '13311'
     source_url: https://gapubdef.org/local-offices/enotah-circuit.html
     quote: 4 Counties Served Lumpkin County Dahlonega Towns County Hiawassee Union County Blairsville White County
     citation: O.C.G.A. § 15-6-1
   - id: court-flint-circuit
     name: Flint Judicial Circuit
     counties:
-      - "13151"
+      - '13151'
     source_url: https://gapubdef.org/local-offices/flint-circuit.html
     quote: 1 County Served Henry County
     citation: O.C.G.A. § 15-6-1
   - id: court-griffin-circuit
     name: Griffin Judicial Circuit
     counties:
-      - "13113"
-      - "13231"
-      - "13255"
-      - "13293"
+      - '13113'
+      - '13231'
+      - '13255'
+      - '13293'
     source_url: https://gapubdef.org/local-offices/griffin-circuit.html
     quote: 4 Counties Served Fayette County Fayetteville Pike County Zebulon Spalding County Griffin Upson County
     citation: O.C.G.A. § 15-6-1
   - id: court-gwinnett-circuit
     name: Gwinnett Judicial Circuit
     counties:
-      - "13135"
+      - '13135'
     source_url: https://gapubdef.org/local-offices/gwinnett-judicial-circuit-opt-out.html
     quote: Gwinnett Circuit Gwinnett County Gwinnett County operates its own public defender office independently of the Georgia Public Defender Council. GPDC does not staff or oversee this office — use the contact details below to reach it directly.
     citation: O.C.G.A. § 15-6-1
   - id: court-houston-circuit
     name: Houston Judicial Circuit
     counties:
-      - "13153"
+      - '13153'
     source_url: https://gapubdef.org/local-offices/houston-judicial-circuit-opt-out.html
     quote: Houston Circuit Houston County Houston County operates its own public defender office independently of the Georgia Public Defender Council. GPDC does not staff or oversee this office — use the contact details below to reach it directly.
     citation: O.C.G.A. § 15-6-1
   - id: court-lookout-mountain-circuit
     name: Lookout Mountain Judicial Circuit
     counties:
-      - "13047"
-      - "13055"
-      - "13083"
-      - "13295"
+      - '13047'
+      - '13055'
+      - '13083'
+      - '13295'
     source_url: https://gapubdef.org/local-offices/lookout-mountain-circuit.html
     quote: 4 Counties Served Catoosa County Ringgold Chattooga County Summerville Dade County Trenton Walker County
     citation: O.C.G.A. § 15-6-1
   - id: court-macon-circuit
     name: Macon Judicial Circuit
     counties:
-      - "13021"
-      - "13079"
-      - "13225"
+      - '13021'
+      - '13079'
+      - '13225'
     source_url: https://gapubdef.org/local-offices/macon-circuit.html
     quote: 3 Counties Served Bibb County Macon Crawford County Knoxville Peach County
     citation: O.C.G.A. § 15-6-1
   - id: court-middle-circuit
     name: Middle Judicial Circuit
     counties:
-      - "13043"
-      - "13107"
-      - "13163"
-      - "13279"
-      - "13303"
+      - '13043'
+      - '13107'
+      - '13163'
+      - '13279'
+      - '13303'
     source_url: https://gapubdef.org/local-offices/middle-circuit.html
     quote: 5 Counties Served Candler County Metter Emanuel County Swainsboro Jefferson County Louisville Toombs County Lyons Washington County
     citation: O.C.G.A. § 15-6-1
   - id: court-mountain-circuit
     name: Mountain Judicial Circuit
     counties:
-      - "13011"
-      - "13137"
-      - "13241"
-      - "13257"
+      - '13011'
+      - '13137'
+      - '13241'
+      - '13257'
     source_url: https://gapubdef.org/local-offices/mountain-circuit.html
     quote: 4 Counties Served Banks County Homer Habersham County Clarkesville Rabun County Clayton Stephens County
     citation: O.C.G.A. § 15-6-1
   - id: court-northeastern-circuit
     name: Northeastern Judicial Circuit
     counties:
-      - "13085"
-      - "13139"
+      - '13085'
+      - '13139'
     source_url: https://gapubdef.org/local-offices/northeastern-circuit.html
     quote: 2 Counties Served Hall County Gainesville Dawson County
     citation: O.C.G.A. § 15-6-1
   - id: court-northern-circuit
     name: Northern Judicial Circuit
     counties:
-      - "13105"
-      - "13119"
-      - "13147"
-      - "13195"
-      - "13221"
+      - '13105'
+      - '13119'
+      - '13147'
+      - '13195'
+      - '13221'
     source_url: https://gapubdef.org/local-offices/northern-circuit.html
     quote: 5 Counties Served Elbert County Elberton Franklin County Carnesville Hart County Hartwell Madison County Danielsville Oglethorpe County
     citation: O.C.G.A. § 15-6-1
   - id: court-ocmulgee-circuit
     name: Ocmulgee Judicial Circuit
     counties:
-      - "13009"
-      - "13133"
-      - "13141"
-      - "13159"
-      - "13169"
-      - "13211"
-      - "13237"
-      - "13319"
+      - '13009'
+      - '13133'
+      - '13141'
+      - '13159'
+      - '13169'
+      - '13211'
+      - '13237'
+      - '13319'
     source_url: https://gapubdef.org/local-offices/ocmulgee-circuit.html
     quote: 8 Counties Served Baldwin County Milledgeville Greene County Greensboro Hancock County Sparta Jasper County Monticello Jones County Gray Morgan County Madison Putnam County Eatonton Wilkinson County
     citation: O.C.G.A. § 15-6-1
   - id: court-oconee-circuit
     name: Oconee Judicial Circuit
     counties:
-      - "13023"
-      - "13091"
-      - "13209"
-      - "13235"
-      - "13271"
-      - "13309"
+      - '13023'
+      - '13091'
+      - '13209'
+      - '13235'
+      - '13271'
+      - '13309'
     source_url: https://gapubdef.org/local-offices/oconee-circuit.html
     quote: 6 Counties Served Bleckley County Cochran Dodge County Eastman Montgomery County Mount Vernon Pulaski County Hawkinsville Telfair County McRae Wheeler County
     citation: O.C.G.A. § 15-6-1
   - id: court-ogeechee-circuit
     name: Ogeechee Judicial Circuit
     counties:
-      - "13031"
-      - "13103"
-      - "13165"
-      - "13251"
+      - '13031'
+      - '13103'
+      - '13165'
+      - '13251'
     source_url: https://gapubdef.org/local-offices/ogeechee-circuit.html
     quote: 4 Counties Served Bulloch County Statesboro Effingham County Springfield Jenkins County Millen Screven County
     citation: O.C.G.A. § 15-6-1
   - id: court-pataula-circuit
     name: Pataula Judicial Circuit
     counties:
-      - "13061"
-      - "13099"
-      - "13201"
-      - "13239"
-      - "13243"
-      - "13253"
-      - "13273"
+      - '13061'
+      - '13099'
+      - '13201'
+      - '13239'
+      - '13243'
+      - '13253'
+      - '13273'
     source_url: https://gapubdef.org/local-offices/pataula-circuit.html
     quote: 7 Counties Served Clay County Fort Gaines Early County Blakely Miller County Colquitt Quitman County Georgetown Randolph County Cuthbert Seminole County Donalsonville Terrell County
     citation: O.C.G.A. § 15-6-1
   - id: court-paulding-circuit
     name: Paulding Judicial Circuit
     counties:
-      - "13223"
+      - '13223'
     source_url: https://gapubdef.org/local-offices/paulding-circuit.html
     quote: 1 County Served Paulding County
     citation: O.C.G.A. § 15-6-1
   - id: court-piedmont-circuit
     name: Piedmont Judicial Circuit
     counties:
-      - "13013"
-      - "13157"
+      - '13013'
+      - '13157'
     source_url: https://gapubdef.org/local-offices/piedmont-circuit.html
     quote: 2 Counties Served Barrow County Winder Jackson County
     citation: O.C.G.A. § 15-6-1
   - id: court-rockdale-circuit
     name: Rockdale Judicial Circuit
     counties:
-      - "13247"
+      - '13247'
     source_url: https://gapubdef.org/local-offices/rockdale-circuit.html
     quote: 1 County Served Rockdale County
     citation: O.C.G.A. § 15-6-1
   - id: court-rome-circuit
     name: Rome Judicial Circuit
     counties:
-      - "13115"
+      - '13115'
     source_url: https://gapubdef.org/local-offices/rome-circuit.html
     quote: 1 County Served Floyd County
     citation: O.C.G.A. § 15-6-1
   - id: court-south-georgia-circuit
     name: South Georgia Judicial Circuit
     counties:
-      - "13007"
-      - "13037"
-      - "13087"
-      - "13131"
-      - "13205"
+      - '13007'
+      - '13037'
+      - '13087'
+      - '13131'
+      - '13205'
     source_url: https://gapubdef.org/local-offices/south-georgia-circuit.html
     quote: 5 Counties Served Baker County Newton Calhoun County Morgan Decatur County Bainbridge Grady County Cairo Mitchell County
     citation: O.C.G.A. § 15-6-1
   - id: court-southern-circuit
     name: Southern Judicial Circuit
     counties:
-      - "13027"
-      - "13071"
-      - "13101"
-      - "13185"
-      - "13275"
+      - '13027'
+      - '13071'
+      - '13101'
+      - '13185'
+      - '13275'
     source_url: https://gapubdef.org/local-offices/southern-circuit.html
     quote: 5 Counties Served Brooks County Quitman Colquitt County Moultrie Echols County Statenville Lowndes County Valdosta Thomas County
     citation: O.C.G.A. § 15-6-1
   - id: court-southwestern-circuit
     name: Southwestern Judicial Circuit
     counties:
-      - "13177"
-      - "13193"
-      - "13249"
-      - "13259"
-      - "13261"
-      - "13307"
+      - '13177'
+      - '13193'
+      - '13249'
+      - '13259'
+      - '13261'
+      - '13307'
     source_url: https://gapubdef.org/local-offices/southwestern-circuit.html
     quote: 6 Counties Served Lee County Leesburg Macon County Oglethorpe Schley County Ellaville Stewart County Lumpkin Sumter County Americus Webster County
     citation: O.C.G.A. § 15-6-1
   - id: court-tallapoosa-circuit
     name: Tallapoosa Judicial Circuit
     counties:
-      - "13143"
-      - "13233"
+      - '13143'
+      - '13233'
     source_url: https://gapubdef.org/local-offices/tallapoosa-circuit.html
     quote: 2 Counties Served Haralson County Buchanan Polk County
     citation: O.C.G.A. § 15-6-1
   - id: court-tifton-circuit
     name: Tifton Judicial Circuit
     counties:
-      - "13155"
-      - "13277"
-      - "13287"
-      - "13321"
+      - '13155'
+      - '13277'
+      - '13287'
+      - '13321'
     source_url: https://gapubdef.org/local-offices/tifton-circuit.html
     quote: 4 Counties Served Irwin County Ocilla Tift County Tifton Turner County Ashburn Worth County
     citation: O.C.G.A. § 15-6-1
   - id: court-toombs-circuit
     name: Toombs Judicial Circuit
     counties:
-      - "13125"
-      - "13181"
-      - "13189"
-      - "13265"
-      - "13301"
-      - "13317"
+      - '13125'
+      - '13181'
+      - '13189'
+      - '13265'
+      - '13301'
+      - '13317'
     source_url: https://gapubdef.org/local-offices/toombs-circuit.html
     quote: 6 Counties Served Glascock County Gibson Lincoln County Lincolnton McDuffie County Thomson Taliaferro County Crawfordville Warren County Warrenton Wilkes County
     citation: O.C.G.A. § 15-6-1
   - id: court-towaliga-circuit
     name: Towaliga Judicial Circuit
     counties:
-      - "13035"
-      - "13171"
-      - "13207"
+      - '13035'
+      - '13171'
+      - '13207'
     source_url: https://gapubdef.org/local-offices/towaliga-circuit.html
     quote: 3 Counties Served Butts County Jackson Lamar County Barnesville Monroe County
     citation: O.C.G.A. § 15-6-1
   - id: court-waycross-circuit
     name: Waycross Judicial Circuit
     counties:
-      - "13005"
-      - "13025"
-      - "13049"
-      - "13069"
-      - "13229"
-      - "13299"
+      - '13005'
+      - '13025'
+      - '13049'
+      - '13069'
+      - '13229'
+      - '13299'
     source_url: https://gapubdef.org/local-offices/waycross-circuit.html
     quote: 6 Counties Served Bacon County Alma Brantley County Nahunta Charlton County Folkston Coffee County Douglas Pierce County Blackshear Ware County
     citation: O.C.G.A. § 15-6-1
   - id: court-west-georgia-circuit
     name: West Georgia Judicial Circuit
     counties:
-      - "13045"
-      - "13149"
+      - '13045'
+      - '13149'
     source_url: https://gapubdef.org/local-offices/west-georgia-circuit.html
     quote: 2 Counties Served Carroll County Carrollton Heard County
     citation: O.C.G.A. § 15-6-1
   - id: court-western-circuit
     name: Western Judicial Circuit
     counties:
-      - "13059"
-      - "13219"
+      - '13059'
+      - '13219'
     source_url: https://gapubdef.org/local-offices/western-circuit.html
     quote: 2 Counties Served Clarke County Athens Oconee County
     citation: O.C.G.A. § 15-6-1
@@ -8017,7 +8017,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8092,7 +8092,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8167,7 +8167,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8242,7 +8242,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8317,7 +8317,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8392,7 +8392,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8467,7 +8467,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8542,7 +8542,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8617,7 +8617,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8692,7 +8692,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8767,7 +8767,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8842,7 +8842,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8917,7 +8917,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -8992,7 +8992,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -9067,7 +9067,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -9142,7 +9142,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -9217,7 +9217,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -9292,7 +9292,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -9367,7 +9367,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -9435,7 +9435,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;"
+            quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: O.C.G.A. § 15-9-30(b)(7) to (9)
         pay:
           local: true
@@ -9511,7 +9511,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "25"
+            value: '25'
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
             quote: (2) Be at least 25 years of age;
             citation: O.C.G.A. § 15-10-22(a)(2)
@@ -9590,7 +9590,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -9665,7 +9665,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -9740,7 +9740,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;"
+            quote: '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;'
             citation: O.C.G.A. § 15-7-4(a)(1)
         pay:
           local: true
@@ -9811,7 +9811,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;"
+            quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: O.C.G.A. § 15-9-30(b)(7) to (9)
         pay:
           local: true
@@ -9877,7 +9877,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;"
+            quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: O.C.G.A. § 15-9-30(b)(7) to (9)
         pay:
           local: true
@@ -9943,7 +9943,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;"
+            quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: O.C.G.A. § 15-9-30(b)(7) to (9)
         pay:
           local: true
@@ -10009,7 +10009,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;"
+            quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: O.C.G.A. § 15-9-30(b)(7) to (9)
         pay:
           local: true
@@ -10075,7 +10075,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;"
+            quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: O.C.G.A. § 15-9-30(b)(7) to (9)
         pay:
           local: true
@@ -10141,7 +10141,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;"
+            quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: O.C.G.A. § 15-9-30(b)(7) to (9)
         pay:
           local: true
@@ -10207,7 +10207,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
-            quote: "the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;"
+            quote: 'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;'
             citation: O.C.G.A. § 15-9-30(b)(7) to (9)
         pay:
           local: true
@@ -10286,7 +10286,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "25"
+            value: '25'
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
             quote: (2) Be at least 25 years of age;
             citation: O.C.G.A. § 15-10-22(a)(2)
@@ -10372,7 +10372,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "25"
+            value: '25'
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
             quote: (2) Be at least 25 years of age;
             citation: O.C.G.A. § 15-10-22(a)(2)
@@ -10458,7 +10458,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "25"
+            value: '25'
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
             quote: (2) Be at least 25 years of age;
             citation: O.C.G.A. § 15-10-22(a)(2)
@@ -10544,7 +10544,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "25"
+            value: '25'
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
             quote: (2) Be at least 25 years of age;
             citation: O.C.G.A. § 15-10-22(a)(2)
@@ -10630,7 +10630,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "25"
+            value: '25'
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
             quote: (2) Be at least 25 years of age;
             citation: O.C.G.A. § 15-10-22(a)(2)
@@ -10716,7 +10716,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "25"
+            value: '25'
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
             quote: (2) Be at least 25 years of age;
             citation: O.C.G.A. § 15-10-22(a)(2)
@@ -10802,7 +10802,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "25"
+            value: '25'
             source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf
             quote: (2) Be at least 25 years of age;
             citation: O.C.G.A. § 15-10-22(a)(2)

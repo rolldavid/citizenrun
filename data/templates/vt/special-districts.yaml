@@ -534,111 +534,116 @@ special_districts:
     enabling_statute:
       value: '20 V.S.A. 2485 (consolidated water districts: 24 V.S.A. chapter 91) (fire or water district)'
       source_url: https://legislature.vermont.gov/statutes/section/20/171/02485
-      quote: A fire district shall elect at its first meeting and at each annual meeting thereafter a clerk, a treasurer, and
+      quote:
+        A fire district shall elect at its first meeting and at each annual meeting thereafter a clerk, a treasurer, and
         a collector of taxes
       citation: '20 V.S.A. 2485 (consolidated water districts: 24 V.S.A. chapter 91)'
     elected:
       value: true
       source_url: https://legislature.vermont.gov/statutes/section/20/171/02485
-      quote: A fire district shall elect at its first meeting and at each annual meeting thereafter a clerk, a treasurer, and
+      quote:
+        A fire district shall elect at its first meeting and at each annual meeting thereafter a clerk, a treasurer, and
         a collector of taxes
       citation: '20 V.S.A. 2485 (consolidated water districts: 24 V.S.A. chapter 91)'
     classifier:
       function_names:
-      - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
-      - 24 - LOCAL FIRE PROTECTION
-      - 52 - LIBRARIES
-      - 80 - SEWERAGE
-      - 91 - WATER SUPPLY UTILITY
-      - 98 - SEWERAGE AND WATER SUPPLY
-      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
+        - 24 - LOCAL FIRE PROTECTION
+        - 52 - LIBRARIES
+        - 80 - SEWERAGE
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
-      - census:114447
-      - census:135974
-      - census:135990
-      - census:135994
-      - census:158643
-      - census:158644
-      - census:158651
-      - census:158655
-      - census:158660
-      - census:158661
-      - census:183635
-      - census:191741
-      - census:192988
-      - census:198556
-      - census:198561
-      - census:198576
-      - census:198577
-      - census:198581
-      - census:218247
-      - census:220248
-      - census:220254
-      - census:237963
-      - census:238017
-      - census:248967
+        - census:114447
+        - census:135974
+        - census:135990
+        - census:135994
+        - census:158643
+        - census:158644
+        - census:158651
+        - census:158655
+        - census:158660
+        - census:158661
+        - census:183635
+        - census:191741
+        - census:192988
+        - census:198556
+        - census:198561
+        - census:198576
+        - census:198577
+        - census:198581
+        - census:218247
+        - census:220248
+        - census:220254
+        - census:237963
+        - census:238017
+        - census:248967
     offices:
-    - key: fire-or-water-district-board
-      office_type: fire-district-board
-      applies_to: null
-      title: '{jurisdiction} Board'
-      seats:
-        arrangement: at_large
-        count: null
-        district_count: null
-        label_pattern: null
-      body_size: null
-      stagger: []
-      term_years:
-        value: 3
-        source_url: https://legislature.vermont.gov/statutes/section/20/171/02485
-        quote: A fire district shall elect at its first meeting and at each annual meeting thereafter a clerk, a treasurer,
-          and a collector of taxes
-        citation: '20 V.S.A. 2485 (consolidated water districts: 24 V.S.A. chapter 91)'
-      term_limit_terms: null
-      schedule: vt_district_fire_meeting
-      track_set: vt_district_fire_floor
-      partisan: null
-      powers: []
-      pay: null
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
-      seat_count_known: false
+      - key: fire-or-water-district-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://legislature.vermont.gov/statutes/section/20/171/02485
+          quote:
+            A fire district shall elect at its first meeting and at each annual meeting thereafter a clerk, a treasurer,
+            and a collector of taxes
+          citation: '20 V.S.A. 2485 (consolidated water districts: 24 V.S.A. chapter 91)'
+        term_limit_terms: null
+        schedule: vt_district_fire_meeting
+        track_set: vt_district_fire_floor
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   - key: solid-waste-transit-or-planning-district
     enabling_statute:
       value: 24 V.S.A. chapter 121 (solid waste, transit or planning district)
       source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/401
-      quote: Each year, subsequent to Town Meeting and prior to the annual organizational meeting, the legislative body of each
+      quote:
+        Each year, subsequent to Town Meeting and prior to the annual organizational meeting, the legislative body of each
         member municipality shall appoint its representative and shall also name an alternate representative to the Board of
         Supervisors.
       citation: 24 V.S.A. chapter 121
     elected:
       value: false
       source_url: https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/401
-      quote: Each year, subsequent to Town Meeting and prior to the annual organizational meeting, the legislative body of each
+      quote:
+        Each year, subsequent to Town Meeting and prior to the annual organizational meeting, the legislative body of each
         member municipality shall appoint its representative and shall also name an alternate representative to the Board of
         Supervisors.
       citation: 24 V.S.A. chapter 121
     classifier:
       function_names:
-      - 81 - SOLID WASTE MANAGEMENT
-      - 94 - PUBLIC MASS TRANSIT UTILITY
-      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 81 - SOLID WASTE MANAGEMENT
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
-      - census:140647
-      - census:158668
-      - census:202729
-      - census:207298
-      - census:238021
-      - census:238023
-      - census:247635
+        - census:140647
+        - census:158668
+        - census:202729
+        - census:207298
+        - census:238021
+        - census:238023
+        - census:247635
     offices: []
 calendar_pages:
   - url: https://www.waterburyvt.com/boards/utility

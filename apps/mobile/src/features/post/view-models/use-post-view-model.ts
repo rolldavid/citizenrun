@@ -9,7 +9,7 @@ import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { canGoBack, goBack, navigateTo, signInHref, useFeedOriginReporter } from '@/lib/navigation';
 import { askForAccount, takeCommentFocus, useCommentFocusAsked } from '@/lib/pending-action';
-import { useSessionPresence } from '@/lib/session-state';
+import { useAssumedPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
 import { isCacheUnder, POST_CACHE_PREFIXES } from '@/lib/social-cache';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
@@ -106,7 +106,9 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
   const client = useQueryClient();
   const online = useIsOnline();
   const { me } = useMe();
-  const presence = useSessionPresence();
+  // An answered Me means a session, also in the moment before the app has noted it: no Me is given
+  // once the session is gone. Where nobody can say who is here, the page is a visitor's.
+  const signedIn = useAssumedPresence() === 'present' || me !== null;
   const { breakpoint } = useBreakpoint();
   const mute = video.useMuted();
   const focusAsked = useCommentFocusAsked(id);
@@ -138,7 +140,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
 
   const post = postQuery.post;
   const authorId = post === null ? null : shownPost(post).author.id;
-  const viewerId = presence === 'present' && me !== null ? me.id : null;
+  const viewerId = me?.id ?? null;
 
   const { refetch: refetchComments } = commentPages;
   const { refetch: refetchPost } = postQuery;
@@ -258,7 +260,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
 
   const onToggleLike = useCallback(
     (target: PostView) => {
-      if (presence !== 'present') {
+      if (!signedIn) {
         // A signed-out press sends no request: an account is asked for in place, and the like is
         // finished after it.
         const shown = shownPost(target);
@@ -270,7 +272,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
       if (event !== null) reportFeed(event);
       toggleLike(target);
     },
-    [online, presence, reportFeed, toggleLike],
+    [online, reportFeed, signedIn, toggleLike],
   );
 
   const onReply = useCallback(
@@ -311,9 +313,9 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
   const data = useMemo<PostData | null>(() => {
     if (post === null || comments === null) return null;
     const shown = shownPost(post);
-    const signedIn = viewerId !== null;
+    const known = viewerId !== null;
     // For a repost URL `shown` is the original: the dialog and the undo act on its id.
-    const repost: PostData['repost'] = canRepost(shown, signedIn)
+    const repost: PostData['repost'] = canRepost(shown, known)
       ? {
           open: repostFlow.target?.kind === 'post',
           reposted: shown.viewer.reposted,
@@ -335,12 +337,12 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
         extras: {
           onRepost: repost !== null && !repost.reposted ? repost.onOpen : null,
           onShareToFollowers:
-            signedIn && sharedOffice !== null
+            known && sharedOffice !== null
               ? () => {
                   repostFlow.onOpen({ kind: 'office', officeId: sharedOffice.id });
                 }
               : null,
-          sendInMessage: signedIn ? { type: 'post', post: shown } : null,
+          sendInMessage: known ? { type: 'post', post: shown } : null,
         },
       });
     };

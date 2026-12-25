@@ -164,7 +164,7 @@ function parsePart(
         office_text: office,
         district_text: district === null ? null : `District ${district[1] ?? ''}`,
         jurisdiction_text: JURISDICTION,
-        // The candidate's own party preference; a top-two contest has no party (R-016).
+        // The candidate's own party preference; a top-two contest has no party.
         party: caSosParty(label),
         // The list states no filing date.
         filed_on: null,

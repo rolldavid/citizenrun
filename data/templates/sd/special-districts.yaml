@@ -140,10 +140,10 @@ special_districts:
       function_names: ['44 - HIGHWAYS']
       name_patterns: ['road district( \d+)?$']
       extra_unit_keys:
-      - census:134817
-      - census:156768
-      - census:192929
-      - census:207186
+        - census:134817
+        - census:156768
+        - census:192929
+        - census:207186
     offices: []
   - key: 'regional-railroad-authority'
     enabling_statute:
@@ -194,129 +194,132 @@ special_districts:
     enabling_statute:
       value: SDCL 34-31A-13, 34-31A-43 (rural fire protection district)
       source_url: https://sdlegislature.gov/Statutes/34-31A
-      quote: Permanent organization shall be effected by the election of a board of directors consisting of not less than five
+      quote:
+        Permanent organization shall be effected by the election of a board of directors consisting of not less than five
         residents of the district
       citation: SDCL 34-31A-13, 34-31A-43
     elected:
       value: true
       source_url: https://sdlegislature.gov/Statutes/34-31A
-      quote: Permanent organization shall be effected by the election of a board of directors consisting of not less than five
+      quote:
+        Permanent organization shall be effected by the election of a board of directors consisting of not less than five
         residents of the district
       citation: SDCL 34-31A-13, 34-31A-43
     classifier:
       function_names:
-      - 24 - LOCAL FIRE PROTECTION
+        - 24 - LOCAL FIRE PROTECTION
       name_patterns: []
       unit_keys:
-      - census:113179
-      - census:113184
-      - census:113189
-      - census:113192
-      - census:113193
-      - census:113194
-      - census:113199
-      - census:113206
-      - census:113211
-      - census:113214
-      - census:113218
-      - census:113221
-      - census:134787
-      - census:134796
-      - census:134809
-      - census:134812
-      - census:134818
-      - census:134819
-      - census:134829
-      - census:134832
-      - census:134842
-      - census:140235
-      - census:140248
-      - census:156692
-      - census:156698
-      - census:156699
-      - census:156712
-      - census:156713
-      - census:156720
-      - census:156723
-      - census:156724
-      - census:156725
-      - census:156726
-      - census:156729
-      - census:156736
-      - census:156745
-      - census:156746
-      - census:156750
-      - census:156752
-      - census:156777
-      - census:156783
-      - census:156796
-      - census:156805
-      - census:156825
-      - census:187527
-      - census:187532
-      - census:191550
-      - census:192928
-      - census:194980
-      - census:195062
-      - census:195104
-      - census:195121
-      - census:195123
-      - census:195124
-      - census:195136
-      - census:195623
-      - census:195624
-      - census:207181
-      - census:207183
-      - census:207185
-      - census:212261
-      - census:219353
-      - census:219380
-      - census:219388
-      - census:219442
-      - census:219463
-      - census:219469
-      - census:219471
-      - census:219473
-      - census:219474
-      - census:223512
-      - census:223538
-      - census:223539
-      - census:223540
-      - census:223541
-      - census:225391
-      - census:248855
+        - census:113179
+        - census:113184
+        - census:113189
+        - census:113192
+        - census:113193
+        - census:113194
+        - census:113199
+        - census:113206
+        - census:113211
+        - census:113214
+        - census:113218
+        - census:113221
+        - census:134787
+        - census:134796
+        - census:134809
+        - census:134812
+        - census:134818
+        - census:134819
+        - census:134829
+        - census:134832
+        - census:134842
+        - census:140235
+        - census:140248
+        - census:156692
+        - census:156698
+        - census:156699
+        - census:156712
+        - census:156713
+        - census:156720
+        - census:156723
+        - census:156724
+        - census:156725
+        - census:156726
+        - census:156729
+        - census:156736
+        - census:156745
+        - census:156746
+        - census:156750
+        - census:156752
+        - census:156777
+        - census:156783
+        - census:156796
+        - census:156805
+        - census:156825
+        - census:187527
+        - census:187532
+        - census:191550
+        - census:192928
+        - census:194980
+        - census:195062
+        - census:195104
+        - census:195121
+        - census:195123
+        - census:195124
+        - census:195136
+        - census:195623
+        - census:195624
+        - census:207181
+        - census:207183
+        - census:207185
+        - census:212261
+        - census:219353
+        - census:219380
+        - census:219388
+        - census:219442
+        - census:219463
+        - census:219469
+        - census:219471
+        - census:219473
+        - census:219474
+        - census:223512
+        - census:223538
+        - census:223539
+        - census:223540
+        - census:223541
+        - census:225391
+        - census:248855
     offices:
-    - key: rural-fire-protection-district-board
-      office_type: fire-district-board
-      applies_to: null
-      title: '{jurisdiction} Board'
-      seats:
-        arrangement: at_large
-        count: null
-        district_count: null
-        label_pattern: null
-      body_size: null
-      stagger: []
-      term_years:
-        value: 2
-        source_url: https://sdlegislature.gov/Statutes/34-31A
-        quote: Permanent organization shall be effected by the election of a board of directors consisting of not less than
-          five residents of the district
-        citation: SDCL 34-31A-13, 34-31A-43
-      term_limit_terms: null
-      schedule: sd_district_general
-      track_set: sd_district_conservation
-      partisan: null
-      powers: []
-      pay: null
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
-      seat_count_known: false
+      - key: rural-fire-protection-district-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://sdlegislature.gov/Statutes/34-31A
+          quote:
+            Permanent organization shall be effected by the election of a board of directors consisting of not less than
+            five residents of the district
+          citation: SDCL 34-31A-13, 34-31A-43
+        term_limit_terms: null
+        schedule: sd_district_general
+        track_set: sd_district_conservation
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   - key: sanitary-district
     enabling_statute:
       value: SDCL 34A-5-16, 34A-5-20 (sanitary district)
@@ -330,86 +333,86 @@ special_districts:
       citation: SDCL 34A-5-16, 34A-5-20
     classifier:
       function_names:
-      - 80 - SEWERAGE
-      - 91 - WATER SUPPLY UTILITY
-      - 98 - SEWERAGE AND WATER SUPPLY
-      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 80 - SEWERAGE
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
-      - census:113182
-      - census:113200
-      - census:113210
-      - census:134783
-      - census:134790
-      - census:134792
-      - census:134815
-      - census:134823
-      - census:134826
-      - census:134831
-      - census:156690
-      - census:156695
-      - census:156714
-      - census:156715
-      - census:156721
-      - census:156754
-      - census:156757
-      - census:156758
-      - census:156764
-      - census:156782
-      - census:156788
-      - census:156802
-      - census:156804
-      - census:191548
-      - census:195115
-      - census:207179
-      - census:207180
-      - census:207182
-      - census:219312
-      - census:219395
-      - census:219403
-      - census:219410
-      - census:219413
-      - census:219415
-      - census:223511
-      - census:225400
+        - census:113182
+        - census:113200
+        - census:113210
+        - census:134783
+        - census:134790
+        - census:134792
+        - census:134815
+        - census:134823
+        - census:134826
+        - census:134831
+        - census:156690
+        - census:156695
+        - census:156714
+        - census:156715
+        - census:156721
+        - census:156754
+        - census:156757
+        - census:156758
+        - census:156764
+        - census:156782
+        - census:156788
+        - census:156802
+        - census:156804
+        - census:191548
+        - census:195115
+        - census:207179
+        - census:207180
+        - census:207182
+        - census:219312
+        - census:219395
+        - census:219403
+        - census:219410
+        - census:219413
+        - census:219415
+        - census:223511
+        - census:225400
     offices:
-    - key: sanitary-district-board
-      office_type: water-district-board
-      applies_to: null
-      title: '{jurisdiction} Board'
-      seats:
-        arrangement: at_large
-        count:
+      - key: sanitary-district-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://sdlegislature.gov/Statutes/34A-5
+            quote: There shall be elected at the first election of a sanitary district three trustees at large
+            citation: SDCL 34A-5-16, 34A-5-20
+          district_count: null
+          label_pattern: null
+        body_size:
           value: 3
           source_url: https://sdlegislature.gov/Statutes/34A-5
           quote: There shall be elected at the first election of a sanitary district three trustees at large
           citation: SDCL 34A-5-16, 34A-5-20
-        district_count: null
-        label_pattern: null
-      body_size:
-        value: 3
-        source_url: https://sdlegislature.gov/Statutes/34A-5
-        quote: There shall be elected at the first election of a sanitary district three trustees at large
-        citation: SDCL 34A-5-16, 34A-5-20
-      stagger: []
-      term_years:
-        value: 3
-        source_url: https://sdlegislature.gov/Statutes/34A-5
-        quote: There shall be elected at the first election of a sanitary district three trustees at large
-        citation: SDCL 34A-5-16, 34A-5-20
-      term_limit_terms: null
-      schedule: sd_district_general
-      track_set: sd_district_conservation
-      partisan: null
-      powers: []
-      pay: null
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://sdlegislature.gov/Statutes/34A-5
+          quote: There shall be elected at the first election of a sanitary district three trustees at large
+          citation: SDCL 34A-5-16, 34A-5-20
+        term_limit_terms: null
+        schedule: sd_district_general
+        track_set: sd_district_conservation
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: ambulance-or-emergency-services-district
     enabling_statute:
       value: SDCL 34-11A-12, 34-11A-14 (ambulance or emergency services district)
@@ -423,114 +426,116 @@ special_districts:
       citation: SDCL 34-11A-12, 34-11A-14
     classifier:
       function_names:
-      - 24 - LOCAL FIRE PROTECTION
-      - 32 - HEALTH
+        - 24 - LOCAL FIRE PROTECTION
+        - 32 - HEALTH
       name_patterns: []
       unit_keys:
-      - census:113195
-      - census:156744
-      - census:156811
-      - census:156812
-      - census:195131
-      - census:195132
-      - census:195133
-      - census:195134
-      - census:195135
-      - census:195138
-      - census:195620
-      - census:195813
-      - census:205399
-      - census:219326
-      - census:219330
-      - census:219405
-      - census:219431
-      - census:223464
-      - census:223465
-      - census:238005
-      - census:238007
-      - census:238008
+        - census:113195
+        - census:156744
+        - census:156811
+        - census:156812
+        - census:195131
+        - census:195132
+        - census:195133
+        - census:195134
+        - census:195135
+        - census:195138
+        - census:195620
+        - census:195813
+        - census:205399
+        - census:219326
+        - census:219330
+        - census:219405
+        - census:219431
+        - census:223464
+        - census:223465
+        - census:238005
+        - census:238007
+        - census:238008
     offices:
-    - key: ambulance-or-emergency-services-district-board
-      office_type: fire-district-board
-      applies_to: null
-      title: '{jurisdiction} Board'
-      seats:
-        arrangement: at_large
-        count: null
-        district_count: null
-        label_pattern: null
-      body_size: null
-      stagger: []
-      term_years:
-        value: 2
-        source_url: https://sdlegislature.gov/Statutes/34-11A
-        quote: All directors and officers shall be elected for two years
-        citation: SDCL 34-11A-12, 34-11A-14
-      term_limit_terms: null
-      schedule: sd_district_general
-      track_set: sd_district_conservation
-      partisan: null
-      powers: []
-      pay: null
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
-      seat_count_known: false
+      - key: ambulance-or-emergency-services-district-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://sdlegislature.gov/Statutes/34-11A
+          quote: All directors and officers shall be elected for two years
+          citation: SDCL 34-11A-12, 34-11A-14
+        term_limit_terms: null
+        schedule: sd_district_general
+        track_set: sd_district_conservation
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   - key: water-project-district
     enabling_statute:
       value: SDCL 46A-18-23 (water project district)
       source_url: https://sdlegislature.gov/Statutes/46A-18
-      quote: an annual meeting of the district shall be held during which the qualified voters of the district shall elect,
+      quote:
+        an annual meeting of the district shall be held during which the qualified voters of the district shall elect,
         by ballot, under the direction of the secretary of the district, directors to replace those whose terms have expired
       citation: SDCL 46A-18-23
     elected:
       value: true
       source_url: https://sdlegislature.gov/Statutes/46A-18
-      quote: an annual meeting of the district shall be held during which the qualified voters of the district shall elect,
+      quote:
+        an annual meeting of the district shall be held during which the qualified voters of the district shall elect,
         by ballot, under the direction of the secretary of the district, directors to replace those whose terms have expired
       citation: SDCL 46A-18-23
     classifier:
       function_names:
-      - 63 - FLOOD CONTROL
-      - 88 - SOIL AND WATER CONSERVATION
-      - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 63 - FLOOD CONTROL
+        - 88 - SOIL AND WATER CONSERVATION
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
       name_patterns: []
       unit_keys:
-      - census:113180
-      - census:134813
-      - census:156682
-      - census:156703
-      - census:156704
-      - census:191551
-      - census:205397
+        - census:113180
+        - census:134813
+        - census:156682
+        - census:156703
+        - census:156704
+        - census:191551
+        - census:205397
     offices:
-    - key: water-project-district-board
-      office_type: soil-water-conservation-board
-      applies_to: null
-      title: '{jurisdiction} Board'
-      seats:
-        arrangement: at_large
-        count: null
-        district_count: null
-        label_pattern: null
-      body_size: null
-      stagger: []
-      term_years: null
-      term_limit_terms: null
-      schedule: sd_district_general
-      track_set: sd_district_conservation
-      partisan: null
-      powers: []
-      pay: null
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
-      seat_count_known: false
+      - key: water-project-district-board
+        office_type: soil-water-conservation-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: sd_district_general
+        track_set: sd_district_conservation
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false

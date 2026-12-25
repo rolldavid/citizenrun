@@ -2083,304 +2083,304 @@ county_sets:
   - id: first-appellate-district
     name: First Appellate District
     counties:
-      - "39061"
+      - '39061'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(A) First district: Hamilton;"
+    quote: '(A) First district: Hamilton;'
     citation: R.C. 2501.01(A)
   - id: second-appellate-district
     name: Second Appellate District
     counties:
-      - "39021"
-      - "39023"
-      - "39037"
-      - "39057"
-      - "39109"
-      - "39113"
+      - '39021'
+      - '39023'
+      - '39037'
+      - '39057'
+      - '39109'
+      - '39113'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(B) Second district: Darke, Miami, Montgomery, Champaign, Clark, and Greene;"
+    quote: '(B) Second district: Darke, Miami, Montgomery, Champaign, Clark, and Greene;'
     citation: R.C. 2501.01(B)
   - id: third-appellate-district
     name: Third Appellate District
     counties:
-      - "39003"
-      - "39011"
-      - "39033"
-      - "39039"
-      - "39063"
-      - "39065"
-      - "39069"
-      - "39091"
-      - "39101"
-      - "39107"
-      - "39125"
-      - "39137"
-      - "39147"
-      - "39149"
-      - "39159"
-      - "39161"
-      - "39175"
+      - '39003'
+      - '39011'
+      - '39033'
+      - '39039'
+      - '39063'
+      - '39065'
+      - '39069'
+      - '39091'
+      - '39101'
+      - '39107'
+      - '39125'
+      - '39137'
+      - '39147'
+      - '39149'
+      - '39159'
+      - '39161'
+      - '39175'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(C) Third district: Mercer, Van Wert, Paulding, Defiance, Henry, Putnam, Allen, Auglaize, Hancock, Hardin, Logan, Union, Seneca, Shelby, Marion, Wyandot, and Crawford;"
+    quote: '(C) Third district: Mercer, Van Wert, Paulding, Defiance, Henry, Putnam, Allen, Auglaize, Hancock, Hardin, Logan, Union, Seneca, Shelby, Marion, Wyandot, and Crawford;'
     citation: R.C. 2501.01(C)
   - id: fourth-appellate-district
     name: Fourth Appellate District
     counties:
-      - "39001"
-      - "39009"
-      - "39053"
-      - "39071"
-      - "39073"
-      - "39079"
-      - "39087"
-      - "39105"
-      - "39129"
-      - "39131"
-      - "39141"
-      - "39145"
-      - "39163"
-      - "39167"
+      - '39001'
+      - '39009'
+      - '39053'
+      - '39071'
+      - '39073'
+      - '39079'
+      - '39087'
+      - '39105'
+      - '39129'
+      - '39131'
+      - '39141'
+      - '39145'
+      - '39163'
+      - '39167'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(D) Fourth district: Adams, Highland, Pickaway, Ross, Pike, Scioto, Lawrence, Gallia, Jackson, Meigs, Vinton, Hocking, Athens, and Washington;"
+    quote: '(D) Fourth district: Adams, Highland, Pickaway, Ross, Pike, Scioto, Lawrence, Gallia, Jackson, Meigs, Vinton, Hocking, Athens, and Washington;'
     citation: R.C. 2501.01(D)
   - id: fifth-appellate-district
     name: Fifth Appellate District
     counties:
-      - "39005"
-      - "39031"
-      - "39041"
-      - "39045"
-      - "39059"
-      - "39075"
-      - "39083"
-      - "39089"
-      - "39115"
-      - "39117"
-      - "39119"
-      - "39127"
-      - "39139"
-      - "39151"
-      - "39157"
+      - '39005'
+      - '39031'
+      - '39041'
+      - '39045'
+      - '39059'
+      - '39075'
+      - '39083'
+      - '39089'
+      - '39115'
+      - '39117'
+      - '39119'
+      - '39127'
+      - '39139'
+      - '39151'
+      - '39157'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(E) Fifth district: Morrow, Richland, Ashland, Knox, Licking, Fairfield, Perry, Morgan, Muskingum, Guernsey, Coshocton, Holmes, Stark, Tuscarawas, and Delaware;"
+    quote: '(E) Fifth district: Morrow, Richland, Ashland, Knox, Licking, Fairfield, Perry, Morgan, Muskingum, Guernsey, Coshocton, Holmes, Stark, Tuscarawas, and Delaware;'
     citation: R.C. 2501.01(E)
   - id: sixth-appellate-district
     name: Sixth Appellate District
     counties:
-      - "39043"
-      - "39051"
-      - "39077"
-      - "39095"
-      - "39123"
-      - "39143"
-      - "39171"
-      - "39173"
+      - '39043'
+      - '39051'
+      - '39077'
+      - '39095'
+      - '39123'
+      - '39143'
+      - '39171'
+      - '39173'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(F) Sixth district: Williams, Fulton, Wood, Lucas, Ottawa, Sandusky, Erie, and Huron;"
+    quote: '(F) Sixth district: Williams, Fulton, Wood, Lucas, Ottawa, Sandusky, Erie, and Huron;'
     citation: R.C. 2501.01(F)
   - id: seventh-appellate-district
     name: Seventh Appellate District
     counties:
-      - "39013"
-      - "39019"
-      - "39029"
-      - "39067"
-      - "39081"
-      - "39099"
-      - "39111"
-      - "39121"
+      - '39013'
+      - '39019'
+      - '39029'
+      - '39067'
+      - '39081'
+      - '39099'
+      - '39111'
+      - '39121'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(G) Seventh district: Mahoning, Columbiana, Carroll, Jefferson, Harrison, Belmont, Noble, and Monroe;"
+    quote: '(G) Seventh district: Mahoning, Columbiana, Carroll, Jefferson, Harrison, Belmont, Noble, and Monroe;'
     citation: R.C. 2501.01(G)
   - id: eighth-appellate-district
     name: Eighth Appellate District
     counties:
-      - "39035"
+      - '39035'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(H) Eighth district: Cuyahoga;"
+    quote: '(H) Eighth district: Cuyahoga;'
     citation: R.C. 2501.01(H)
   - id: ninth-appellate-district
     name: Ninth Appellate District
     counties:
-      - "39093"
-      - "39103"
-      - "39153"
-      - "39169"
+      - '39093'
+      - '39103'
+      - '39153'
+      - '39169'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(I) Ninth district: Lorain, Medina, Wayne, and Summit;"
+    quote: '(I) Ninth district: Lorain, Medina, Wayne, and Summit;'
     citation: R.C. 2501.01(I)
   - id: tenth-appellate-district
     name: Tenth Appellate District
     counties:
-      - "39049"
+      - '39049'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(J) Tenth district: Franklin;"
+    quote: '(J) Tenth district: Franklin;'
     citation: R.C. 2501.01(J)
   - id: eleventh-appellate-district
     name: Eleventh Appellate District
     counties:
-      - "39007"
-      - "39055"
-      - "39085"
-      - "39133"
-      - "39155"
+      - '39007'
+      - '39055'
+      - '39085'
+      - '39133'
+      - '39155'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(K) Eleventh district: Lake, Ashtabula, Geauga, Trumbull, and Portage;"
+    quote: '(K) Eleventh district: Lake, Ashtabula, Geauga, Trumbull, and Portage;'
     citation: R.C. 2501.01(K)
   - id: twelfth-appellate-district
     name: Twelfth Appellate District
     counties:
-      - "39015"
-      - "39017"
-      - "39025"
-      - "39027"
-      - "39047"
-      - "39097"
-      - "39135"
-      - "39165"
+      - '39015'
+      - '39017'
+      - '39025'
+      - '39027'
+      - '39047'
+      - '39097'
+      - '39135'
+      - '39165'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
-    quote: "(L) Twelfth district: Brown, Butler, Clermont, Clinton, Fayette, Madison, Preble, and Warren."
+    quote: '(L) Twelfth district: Brown, Butler, Clermont, Clinton, Fayette, Madison, Preble, and Warren.'
     citation: R.C. 2501.01(L)
   - id: ashtabula-municipal-court
     name: Ashtabula Municipal Court
     counties:
-      - "3900702652"
-      - "3900763772"
-      - "3900770646"
+      - '3900702652'
+      - '3900763772'
+      - '3900770646'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
     quote: The Ashtabula municipal court has jurisdiction within Ashtabula, Plymouth, and Saybrook townships in Ashtabula county.
     citation: R.C. 1901.02(A), (B), (C)(1)
   - id: franklin-municipal-court
     name: Franklin Municipal Court (Warren County)
     counties:
-      - "3916528490"
+      - '3916528490'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
     quote: The Franklin municipal court has jurisdiction within Franklin township in Warren county.
     citation: R.C. 1901.02(A), (B), (C)(1)
   - id: ironton-municipal-court
     name: Ironton Municipal Court
     counties:
-      - "3908700562"
-      - "3908721084"
-      - "3908724822"
-      - "3908733054"
-      - "3908742154"
-      - "3908778974"
-      - "3908781396"
+      - '3908700562'
+      - '3908721084'
+      - '3908724822'
+      - '3908733054'
+      - '3908742154'
+      - '3908778974'
+      - '3908781396'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
     quote: The Ironton municipal court has jurisdiction within Aid, Decatur, Elizabeth, Hamilton, Lawrence, Upper, and Washington townships in Lawrence county.
     citation: R.C. 1901.02(A), (B), (C)(1)
   - id: lawrence-county-municipal-court
     name: Lawrence County Municipal Court
     counties:
-      - "3908726782"
-      - "3908748174"
-      - "3908761910"
-      - "3908768280"
-      - "3908776031"
-      - "3908778372"
-      - "3908786002"
+      - '3908726782'
+      - '3908748174'
+      - '3908761910'
+      - '3908768280'
+      - '3908776031'
+      - '3908778372'
+      - '3908786002'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
     quote: The Lawrence county municipal court has jurisdiction within the townships of Fayette, Mason, Perry, Rome, Symmes, Union, and Windsor in Lawrence county.
     citation: R.C. 1901.02(A), (B), (C)(1)
   - id: highland-county-court
     name: Highland County Court District
     counties:
-      - "3907146452"
+      - '3907146452'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
     quote: The Hillsboro municipal court has jurisdiction within all of Highland county except within Madison township.
     citation: "R.C. 1907.01; R.C. 1901.02(B): Highland County less the Hillsboro Municipal Court's territory"
   - id: jefferson-county-court
     name: Jefferson County Court District
     counties:
-      - "3908109750"
-      - "3908119484"
-      - "3908137534"
-      - "3908140866"
-      - "3908152990"
-      - "3908168644"
-      - "3908169876"
-      - "3908170086"
-      - "3908172767"
-      - "3908174122"
-      - "3908174615"
-      - "3908180878"
-      - "3908182180"
-      - "3908182698"
+      - '3908109750'
+      - '3908119484'
+      - '3908137534'
+      - '3908140866'
+      - '3908152990'
+      - '3908168644'
+      - '3908169876'
+      - '3908170086'
+      - '3908172767'
+      - '3908174122'
+      - '3908174615'
+      - '3908180878'
+      - '3908182180'
+      - '3908182698'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.01
     quote: The county court shall have jurisdiction throughout a county court district that shall consist of all territory within the county not subject to the territorial jurisdiction of any municipal court.
-    citation: "R.C. 1907.01; R.C. 1901.01(A), 1901.02(A): Jefferson County less the corporate limits of Steubenville, whose municipal court is the only one in the county"
+    citation: 'R.C. 1907.01; R.C. 1901.01(A), 1901.02(A): Jefferson County less the corporate limits of Steubenville, whose municipal court is the only one in the county'
   - id: muskingum-county-court
     name: Muskingum County Court District
     counties:
-      - "3911900310"
-      - "3911907398"
-      - "3911909757"
-      - "3911912406"
-      - "3911915532"
-      - "3911926502"
-      - "3911933936"
-      - "3911935238"
-      - "3911936372"
-      - "3911937926"
-      - "3911938752"
-      - "3911943470"
-      - "3911946536"
-      - "3911948916"
-      - "3911951506"
-      - "3911953438"
-      - "3911955608"
-      - "3911961994"
-      - "3911966600"
-      - "3911969932"
-      - "3911970170"
-      - "3911974125"
-      - "3911978498"
-      - "3911981522"
-      - "3911982236"
+      - '3911900310'
+      - '3911907398'
+      - '3911909757'
+      - '3911912406'
+      - '3911915532'
+      - '3911926502'
+      - '3911933936'
+      - '3911935238'
+      - '3911936372'
+      - '3911937926'
+      - '3911938752'
+      - '3911943470'
+      - '3911946536'
+      - '3911948916'
+      - '3911951506'
+      - '3911953438'
+      - '3911955608'
+      - '3911961994'
+      - '3911966600'
+      - '3911969932'
+      - '3911970170'
+      - '3911974125'
+      - '3911978498'
+      - '3911981522'
+      - '3911982236'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.01
     quote: The county court shall have jurisdiction throughout a county court district that shall consist of all territory within the county not subject to the territorial jurisdiction of any municipal court.
-    citation: "R.C. 1907.01; R.C. 1901.01(A), 1901.02(A): Muskingum County less the corporate limits of Zanesville, whose municipal court is the only one in the county"
+    citation: 'R.C. 1907.01; R.C. 1901.01(A), 1901.02(A): Muskingum County less the corporate limits of Zanesville, whose municipal court is the only one in the county'
   - id: tuscarawas-county-court
     name: Tuscarawas County Court District
     counties:
-      - "3915715574"
-      - "3915750232"
-      - "3915759304"
-      - "3915762092"
-      - "3915769106"
-      - "3915769974"
-      - "3915778568"
-      - "3915781060"
-      - "3915781648"
+      - '3915715574'
+      - '3915750232'
+      - '3915759304'
+      - '3915762092'
+      - '3915769106'
+      - '3915769974'
+      - '3915778568'
+      - '3915781060'
+      - '3915781648'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
     quote: The New Philadelphia municipal court has jurisdiction within the municipal corporation of Dover, and within Auburn, Bucks, Fairfield, Goshen, Jefferson, Warren, York, Dover, Franklin, Lawrence, Sandy, Sugarcreek, and Wayne townships in Tuscarawas county.
     citation: "R.C. 1907.01; R.C. 1901.02(B): Tuscarawas County less the New Philadelphia Municipal Court's territory"
   - id: hillsboro-municipal-court
     name: Hillsboro Municipal Court
     counties:
-      - "3907109736"
-      - "3907115476"
-      - "3907118168"
-      - "3907122204"
-      - "3907126026"
-      - "3907132970"
-      - "3907137828"
-      - "3907143190"
-      - "3907148034"
-      - "3907155048"
-      - "3907159500"
-      - "3907161588"
-      - "3907169862"
-      - "3907178344"
-      - "3907181340"
-      - "3907184826"
+      - '3907109736'
+      - '3907115476'
+      - '3907118168'
+      - '3907122204'
+      - '3907126026'
+      - '3907132970'
+      - '3907137828'
+      - '3907143190'
+      - '3907148034'
+      - '3907155048'
+      - '3907159500'
+      - '3907161588'
+      - '3907169862'
+      - '3907178344'
+      - '3907181340'
+      - '3907184826'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
     quote: The Hillsboro municipal court has jurisdiction within all of Highland county except within Madison township.
-    citation: "R.C. 1901.02(A), (B), (C)(1): every township of Highland County but Madison"
+    citation: 'R.C. 1901.02(A), (B), (C)(1): every township of Highland County but Madison'
   - id: huron-municipal-court
     name: Huron Municipal Court
     counties:
-      - "3904337030"
+      - '3904337030'
     source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
     quote: The Huron municipal court has jurisdiction within all of Huron township in Erie county except within the municipal corporation of Sandusky.
     citation: "R.C. 1901.02(A), (B), (C)(1): Huron township's county subdivision, from which Sandusky's own is apart"
@@ -2393,7 +2393,7 @@ government_types:
           name_pattern: ^(Coshocton|Darke|Fulton|Gallia|Guernsey|Jackson|Knox|Madison|Mercer|Monroe|Paulding|Vinton|Wyandot) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -2474,7 +2474,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-1b
         office_type: trial-judge
@@ -2482,7 +2482,7 @@ government_types:
           name_pattern: ^(Carroll|Clinton|Hocking|Meigs|Pickaway|Preble|Shelby|Van Wert|Williams) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -2563,7 +2563,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-1c
         office_type: trial-judge
@@ -2571,7 +2571,7 @@ government_types:
           name_pattern: ^(Brown|Crawford|Defiance|Highland|Holmes|Morgan|Ottawa|Union) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -2652,7 +2652,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-2a
         office_type: trial-judge
@@ -2660,7 +2660,7 @@ government_types:
           name_pattern: ^(Morrow) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -2741,7 +2741,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-2b
         office_type: trial-judge
@@ -2749,7 +2749,7 @@ government_types:
           name_pattern: ^(Belmont|Jefferson|Lawrence|Miami|Ross) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -2840,7 +2840,7 @@ government_types:
                   nth_weekday: null
                   year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-3
         office_type: trial-judge
@@ -2848,7 +2848,7 @@ government_types:
           name_pattern: ^(Wood) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -2945,7 +2945,7 @@ government_types:
                   nth_weekday: null
                   year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-4
         office_type: trial-judge
@@ -2953,7 +2953,7 @@ government_types:
           name_pattern: ^(Clark|Erie|Warren) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -3033,7 +3033,7 @@ government_types:
           name_pattern: ^(Clermont) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -3113,7 +3113,7 @@ government_types:
           name_pattern: ^(Lake|Trumbull) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -3193,7 +3193,7 @@ government_types:
           name_pattern: ^(Mahoning) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -3273,7 +3273,7 @@ government_types:
           name_pattern: ^(Stark) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -3382,7 +3382,7 @@ government_types:
                   nth_weekday: null
                   year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-lorain
         office_type: trial-judge
@@ -3390,7 +3390,7 @@ government_types:
           name_pattern: ^(Lorain) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -3470,7 +3470,7 @@ government_types:
           name_pattern: ^(Butler) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -3550,7 +3550,7 @@ government_types:
           name_pattern: ^(Summit) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -3630,7 +3630,7 @@ government_types:
           name_pattern: ^(Lucas) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -3710,7 +3710,7 @@ government_types:
           name_pattern: ^(Montgomery) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -3790,7 +3790,7 @@ government_types:
           name_pattern: ^(Hamilton) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -3870,7 +3870,7 @@ government_types:
           name_pattern: ^(Franklin) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -4051,7 +4051,7 @@ government_types:
                   nth_weekday: null
                   year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-cuyahoga
         office_type: trial-judge
@@ -4059,7 +4059,7 @@ government_types:
           name_pattern: ^(Cuyahoga) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -4342,7 +4342,7 @@ government_types:
                   nth_weekday: null
                   year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-general-judge-1
         office_type: trial-judge
@@ -4350,7 +4350,7 @@ government_types:
           name_pattern: ^(Champaign|Hardin|Henry|Logan) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -4430,7 +4430,7 @@ government_types:
           name_pattern: ^(Allen|Delaware|Fairfield|Greene|Licking|Marion|Medina|Muskingum|Portage|Richland|Scioto) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, General Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -4510,7 +4510,7 @@ government_types:
           name_pattern: ^(Allen|Clark|Clermont|Delaware|Fairfield|Greene|Hardin|Henry|Lake|Mahoning|Medina|Muskingum|Portage|Richland|Scioto|Warren) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -4585,7 +4585,7 @@ government_types:
           name_pattern: ^(Butler|Licking|Lucas|Montgomery|Summit|Trumbull) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -4660,7 +4660,7 @@ government_types:
           name_pattern: ^(Hamilton|Lorain) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -4735,7 +4735,7 @@ government_types:
           name_pattern: ^(Cuyahoga) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -4847,7 +4847,7 @@ government_types:
           name_pattern: ^(Franklin) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -4971,7 +4971,7 @@ government_types:
           name_pattern: ^(Erie|Greene|Lake|Mahoning|Richland|Summit) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Juvenile Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Juvenile Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -5004,7 +5004,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
-            quote: "the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child"
+            quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1)
         pay:
           kind: salary
@@ -5046,7 +5046,7 @@ government_types:
           name_pattern: ^(Butler|Hamilton|Lucas|Montgomery) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Juvenile Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Juvenile Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -5079,7 +5079,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
-            quote: "the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child"
+            quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1)
         pay:
           kind: salary
@@ -5121,7 +5121,7 @@ government_types:
           name_pattern: ^(Cuyahoga) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Juvenile Court Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Juvenile Court Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -5154,7 +5154,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
-            quote: "the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child"
+            quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1); the division has the juvenile court's powers, R.C. 2153.16
         pay:
           kind: salary
@@ -5196,7 +5196,7 @@ government_types:
           name_pattern: ^(Stark) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Family Court Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Family Court Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -5229,7 +5229,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
-            quote: "the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child"
+            quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1); the division has the juvenile court's powers, R.C. 2301.03(H)(1)
         pay:
           kind: salary
@@ -5296,7 +5296,7 @@ government_types:
           name_pattern: ^(Logan) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Family Court Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Family Court Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -5338,7 +5338,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
-            quote: "the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child"
+            quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1); the division has the juvenile court's powers, R.C. 2301.03(CC)(1)
         pay:
           kind: salary
@@ -5380,7 +5380,7 @@ government_types:
           name_pattern: ^(Marion) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Domestic Relations-Juvenile-Probate Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations-Juvenile-Probate Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -5422,7 +5422,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
-            quote: "the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child"
+            quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1); the division has the juvenile court's powers, R.C. 2301.03(Z)(1)
         pay:
           kind: salary
@@ -5464,7 +5464,7 @@ government_types:
           name_pattern: ^(Champaign) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Domestic Relations-Juvenile-Probate Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations-Juvenile-Probate Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -5516,7 +5516,7 @@ government_types:
           - power: bail-and-sentencing
             relevance: 2
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2151.23
-            quote: "the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child"
+            quote: 'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child'
             citation: R.C. 2151.23(B)(1); the division has the juvenile court's powers, R.C. 2301.03(DD)(1)
         pay:
           kind: salary
@@ -5642,7 +5642,7 @@ government_types:
           name_pattern: ^(?!(Champaign|Cuyahoga|Harrison|Henry|Morgan|Morrow|Noble|Wyandot) County$).* County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Probate Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Probate Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -5730,7 +5730,7 @@ government_types:
           name_pattern: ^Cuyahoga County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas, Probate Division Judge"
+        title: '{jurisdiction} Court of Common Pleas, Probate Division Judge'
         seats:
           arrangement: at_large
           count:
@@ -5814,7 +5814,7 @@ government_types:
           name_pattern: ^(Auglaize|Brown|Fulton|Madison|Morrow|Perry|Putnam) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Municipal Court Judge"
+        title: '{jurisdiction} Municipal Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -5912,7 +5912,7 @@ government_types:
           name_pattern: ^(Champaign|Crawford|Hardin|Hocking|Holmes|Jackson|Ottawa|Paulding) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Municipal Court Judge"
+        title: '{jurisdiction} Municipal Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -6010,7 +6010,7 @@ government_types:
           name_pattern: ^(Athens|Carroll|Clinton) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Municipal Court Judge"
+        title: '{jurisdiction} Municipal Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -6108,7 +6108,7 @@ government_types:
           name_pattern: ^(Fairfield|Wayne) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Municipal Court Judge"
+        title: '{jurisdiction} Municipal Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -6210,7 +6210,7 @@ government_types:
           name_pattern: ^(Clark) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Municipal Court Judge"
+        title: '{jurisdiction} Municipal Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -6303,7 +6303,7 @@ government_types:
           name_pattern: ^(Clermont) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Municipal Court Judge"
+        title: '{jurisdiction} Municipal Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -6396,7 +6396,7 @@ government_types:
           name_pattern: ^(Columbiana) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Municipal Court Judge"
+        title: '{jurisdiction} Municipal Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -6485,7 +6485,7 @@ government_types:
           name_pattern: ^(Franklin) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Municipal Court Judge"
+        title: '{jurisdiction} Municipal Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -6582,7 +6582,7 @@ government_types:
           name_pattern: ^(Licking) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Municipal Court Judge"
+        title: '{jurisdiction} Municipal Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -6684,7 +6684,7 @@ government_types:
           name_pattern: ^(Portage) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Municipal Court Judge"
+        title: '{jurisdiction} Municipal Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -9332,7 +9332,7 @@ government_types:
           name_pattern: ^(Adams|Harrison|Meigs|Monroe|Morgan|Noble|Pike|Vinton) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} County Court Judge"
+        title: '{jurisdiction} County Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -9430,7 +9430,7 @@ government_types:
           name_pattern: ^Belmont County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} County Court Judge"
+        title: '{jurisdiction} County Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -9523,7 +9523,7 @@ government_types:
           name_pattern: ^(Ashland|Fayette|Pike) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -9604,7 +9604,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-1a-jan9
         office_type: trial-judge
@@ -9612,7 +9612,7 @@ government_types:
           name_pattern: ^(Auglaize) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -9693,7 +9693,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-1b-may9
         office_type: trial-judge
@@ -9701,7 +9701,7 @@ government_types:
           name_pattern: ^(Putnam) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -9782,7 +9782,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-1b-may14
         office_type: trial-judge
@@ -9790,7 +9790,7 @@ government_types:
           name_pattern: ^(Huron) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -9871,7 +9871,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-1b-jul6
         office_type: trial-judge
@@ -9879,7 +9879,7 @@ government_types:
           name_pattern: ^(Perry) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -9960,7 +9960,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-1c-apr18
         office_type: trial-judge
@@ -9968,7 +9968,7 @@ government_types:
           name_pattern: ^(Harrison|Noble) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -10049,7 +10049,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-2a-jan1-feb10
         office_type: trial-judge
@@ -10057,7 +10057,7 @@ government_types:
           name_pattern: ^(Sandusky) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -10148,7 +10148,7 @@ government_types:
                   nth_weekday: null
                   year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-2a-feb9-feb9
         office_type: trial-judge
@@ -10156,7 +10156,7 @@ government_types:
           name_pattern: ^(Adams) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -10237,7 +10237,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-2b-jan1-jan1
         office_type: trial-judge
@@ -10245,7 +10245,7 @@ government_types:
           name_pattern: ^(Columbiana|Hancock|Washington) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -10326,7 +10326,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-2b-jan1-jan2
         office_type: trial-judge
@@ -10334,7 +10334,7 @@ government_types:
           name_pattern: ^(Seneca|Tuscarawas|Wayne) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -10425,7 +10425,7 @@ government_types:
                   nth_weekday: null
                   year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-2b-jan1-jan6
         office_type: trial-judge
@@ -10433,7 +10433,7 @@ government_types:
           name_pattern: ^(Geauga) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -10524,7 +10524,7 @@ government_types:
                   nth_weekday: null
                   year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-2b-feb9-jul1
         office_type: trial-judge
@@ -10532,7 +10532,7 @@ government_types:
           name_pattern: ^(Athens) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -10623,7 +10623,7 @@ government_types:
                   nth_weekday: null
                   year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
       - key: common-pleas-judge-3-jan1-jan2-feb9
         office_type: trial-judge
@@ -10631,7 +10631,7 @@ government_types:
           name_pattern: ^(Ashtabula) County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Court of Common Pleas Judge"
+        title: '{jurisdiction} Court of Common Pleas Judge'
         seats:
           arrangement: at_large
           count:
@@ -10728,7 +10728,7 @@ government_types:
                   nth_weekday: null
                   year_offset: 1
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: "The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:"
+          quote: 'The number of judges of the court of common pleas for each county, the time for the next election of the judges in the several counties, and the beginning of their terms shall be as follows:'
           citation: R.C. 2301.02
   - key: municipality
     offices:

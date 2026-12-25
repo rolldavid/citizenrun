@@ -22,7 +22,7 @@ export const FEATURE_TABLES: readonly string[] = [
   'label_changes',
   'record_notices',
   'money_records_rows',
-  // Milestone 15: the record tables, and the money tables that place committees on topics.
+  // The record tables, and the money tables that place committees on topics.
   'record_bodies',
   'issue_families',
   'measures',

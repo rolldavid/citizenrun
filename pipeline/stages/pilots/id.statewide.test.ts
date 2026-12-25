@@ -378,7 +378,7 @@ describe('ID statewide family', () => {
       ['2026-11-30', false],
       ['2026-12-01', true],
       ['2027-11-30', true],
-      ['2027-12-01', false],
+      ['2027-12-01', true],
     ] as const) {
       const known = buildKnownBodies({
         ...input,

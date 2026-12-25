@@ -13,6 +13,7 @@ import {
   formatNumber,
   isAbout,
   partyLabel,
+  payMinimum,
   roundDiv,
   termHasRun,
 } from '@citizenrun/shared';
@@ -156,6 +157,7 @@ const PAGE_FIELDS = [
   'payAmountCents',
   'payAnnualCents',
   'payMaxCents',
+  'payMinCents',
   'payKind',
   'payPeriod',
   'benefits',
@@ -248,6 +250,8 @@ export function fieldLabel(field: string, t: TFunction): string {
       return t('office:field.electorateCount');
     case 'payMaxCents':
       return t('office:field.payMaxCents');
+    case 'payMinCents':
+      return t('office:field.payMinCents');
     case 'party':
       return t('office:field.party');
     case 'holder':
@@ -323,13 +327,15 @@ export function reportFieldLabel(field: FieldReportField, t: TFunction): string 
 
 /**
  * Every proof of the page, by field: the office's own, the budget's and the election date's. A
- * value that is not known has no entry.
+ * value that is not known has no entry, nor has a legal minimum the page does not show.
  */
 export function pageFieldMeta(office: OfficeDetail): Proofs {
   const { budget, nextElectionDetail } = office;
   const electionDate = nextElectionDetail?.electionDateMeta ?? null;
+  const { payMinCents, ...own } = office.fieldMeta;
   return {
-    ...office.fieldMeta,
+    ...own,
+    ...(payMinCents === undefined || payMinimum(office) === null ? {} : { payMinCents }),
     ...(budget.cents === null || budget.meta === null ? {} : { budget: budget.meta }),
     ...(electionDate === null ? {} : { electionDate }),
   };
@@ -1140,16 +1146,21 @@ type PanelFooting = { mark: FactMark | null; proof: FieldProofProps | null; onPr
 
 /**
  * The pay of the section, stated large once on the wash: the figure, the word for an unpaid
- * office, or, where only the most the law allows is known, that figure as a wash tile with "up to"
- * before it. Each opens its footing where it has one.
+ * office, or, where only the most or the least the law allows is known, that figure as a wash tile
+ * with "up to" or "at least" before it. Each opens its footing where it has one.
  */
 export type PayFigure =
   | ({ kind: 'unpaid'; text: string; testID: string } & PanelFooting)
   | ({ kind: 'number'; number: BigNumberProps & { testID: string } } & PanelFooting)
-  | { kind: 'upTo'; tile: FactTileProps & { testID: string } };
+  | {
+      kind: 'limit';
+      tile: FactTileProps & { testID: string };
+      /** The law's own words, under the least it allows; null under a maximum. */
+      law: string | null;
+    };
 
 export type PayProps = {
-  /** Null where neither the pay nor its maximum is known. */
+  /** Null where neither the pay nor a legal limit of it is known. */
   figure: PayFigure | null;
   /** The facts that are known; one nobody knows is named under them and never drawn. */
   rows: Fact[];
@@ -1336,8 +1347,9 @@ function benefitsText(benefits: readonly Benefit[] | null, t: TFunction): string
 
 /**
  * Pay and time: the pay stated large once, then the facts, then the section's sources. Where only
- * the most the law allows is known the figure is that, with "up to" before it (D-317); where both
- * are known the maximum is a plain tile. Every value with a proof of its own opens it.
+ * the most the law allows is known the figure is that, with "up to" before it (D-317), and where
+ * only the least is, that with "at least" and the law's words (D-1111); where the pay and its
+ * maximum are known the maximum is a plain tile. Every value with a proof of its own opens it.
  */
 export function presentPay(
   office: OfficeDetail,
@@ -1350,6 +1362,7 @@ export function presentPay(
   const meta = office.fieldMeta;
   const pay = payOf(office);
   const max = payMaxOf(depth);
+  const min = payMinimum(office);
   const unpaid = office.payKind === 'none';
   const figureId = `${OFFICE_TEST_IDS.field}-payAmountCents`;
   const payLabel = t('office:pay.label');
@@ -1390,7 +1403,8 @@ export function presentPay(
     );
     const mark = footing?.mark ?? null;
     figure = {
-      kind: 'upTo',
+      kind: 'limit',
+      law: null,
       tile: {
         // The caption names the period; where a mark takes the caption's place, the label does.
         label: mark === null || max.period === null ? payLabel : payPeriodLabel(max.period, t),
@@ -1406,6 +1420,38 @@ export function presentPay(
         proof: footing?.proof ?? null,
         ...(footing === null ? {} : { onPress: footing.onPress }),
         testID: figureId,
+      },
+    };
+  } else if (min !== null) {
+    figureField = 'payMinCents';
+    const period = payPeriodLabel(min.period, t);
+    const footing = footingOf(
+      'payMinCents',
+      fieldLabel('payMinCents', t),
+      t('common:qualifier.atLeastValue', {
+        value: amountWithPeriod(min.cents, min.period, t, ctx),
+      }),
+      depth.proofs['payMinCents'],
+      t,
+      ctx,
+      page,
+      money,
+    );
+    const mark = footing?.mark ?? null;
+    figure = {
+      kind: 'limit',
+      law: meta.payMinCents?.quote ?? null,
+      tile: {
+        label: mark === null ? payLabel : period,
+        value: { text: formatPayFigure(min.cents, t, ctx), about: false },
+        valueRole: 'numeral',
+        form: 'wash',
+        qualifier: 'atLeast',
+        line: t('office:pay.atLeastCaption', { period }),
+        mark,
+        proof: footing?.proof ?? null,
+        ...(footing === null ? {} : { onPress: footing.onPress }),
+        testID: `${OFFICE_TEST_IDS.field}-payMinCents`,
       },
     };
   } else {

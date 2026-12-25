@@ -368,7 +368,7 @@ async function pushNotification(
     target: row.target,
     groupKey: row.group_key,
   };
-  const rows = await loadPushRows(ctx.db, recipient.id, [stored], ctx.log, ctx.flags);
+  const rows = await loadPushRows(ctx.db, recipient.id, [stored], ctx.log, now, ctx.flags);
   if (rows.length === 0) {
     return;
   }
@@ -450,6 +450,7 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
       groupKey: row.group_key,
     })),
     ctx.log,
+    now,
     ctx.flags,
   );
   const newest = rows[0];

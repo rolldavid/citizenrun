@@ -321,13 +321,13 @@ describe('Minnesota, the merged template', () => {
     );
     // 103D.311, subd. 2: watershed managers are appointed.
     expect(officesOf(r, COON_CREEK_WATERSHED)).toEqual([]);
-    // A district no block classifies gets the placeholder office.
+    // Hospital districts take the elected hospital-district board (seat count varies by district).
     expect(rows(r, COOK_ORR_HEALTHCARE)).toEqual([
       [
-        'Cook-orr Healthcare District',
-        'special-district-other',
+        'Cook-orr Healthcare District Board',
+        'hospital-district-board',
         1,
-        true,
+        false,
         `county_approx:${COOK_ORR_HEALTHCARE}`,
       ],
     ]);

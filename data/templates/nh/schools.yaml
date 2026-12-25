@@ -17,7 +17,7 @@ government_types:
           name_pattern: ^(?!(?:Manchester|Nashua|Portsmouth|Dover|Rochester|Somersworth|Berlin|Franklin|Laconia|Concord|Coos|Profile|Dresden|(?:Contoocook|Merrimack) Valley) )(?!.*(?:Cooperative|Regional)).* School District$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board"
+        title: '{jurisdiction} School Board'
         seats:
           arrangement: at_large
           count:
@@ -112,7 +112,7 @@ government_types:
           name_pattern: ^Oyster River Cooperative School District$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board"
+        title: '{jurisdiction} School Board'
         seats:
           arrangement: at_large
           count:
@@ -205,7 +205,7 @@ government_types:
           name_pattern: ^(?!Oyster River )(?:.*(?:Cooperative|Regional)|Profile|Contoocook Valley|Merrimack Valley) School District$|^Newfound Area School Dist$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board"
+        title: '{jurisdiction} School Board'
         seats:
           arrangement: at_large
           count: null
@@ -266,7 +266,7 @@ government_types:
           name_pattern: ^(?:Manchester|Nashua|Portsmouth|Dover|Rochester|Somersworth|Berlin|Franklin|Laconia|Concord) School District$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Education"
+        title: '{jurisdiction} Board of Education'
         seats:
           arrangement: at_large
           count: null
@@ -323,7 +323,7 @@ government_types:
           name_pattern: ^Dresden School District$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null

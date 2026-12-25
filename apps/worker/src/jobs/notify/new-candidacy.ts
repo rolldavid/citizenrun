@@ -1,6 +1,7 @@
 import type { Db, FlagReader, Tx } from '@citizenrun/db';
 import { FALLBACK_TIME_ZONE } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import { bundleVerdict } from './bundle-wait.ts';
 
 // The recipients of a `new_candidacy` event (J-notify.event steps 1 and 2: the
 // `new_filing` and `claim_prompt` rows; D-356). There is no actor, so no block test applies.
@@ -14,7 +15,7 @@ export type NewCandidacyFanout = {
 }; // user ids
 
 /** Why a new candidacy notifies nobody now. */
-export type NewCandidacyDrop = 'gone' | 'not_notifiable' | 'reported' | 'bundle_not_loaded';
+export type NewCandidacyDrop = 'gone' | 'not_notifiable' | 'reported';
 
 /** The candidacy statuses that notify nobody: a committee is not a candidacy yet. */
 const SILENT_STATUSES: ReadonlySet<string> = new Set([
@@ -26,7 +27,7 @@ const SILENT_STATUSES: ReadonlySet<string> = new Set([
 /** The claim statuses after which a declarer is not asked "Is this you?" again. */
 const ASKED_CLAIM_STATUSES = ['pending', 'approved', 'rejected'] as const;
 
-type FilingInput = { candidacyId: string; bundleId: string | null; now: Date };
+type FilingInput = { candidacyId: string; now: Date };
 
 type Subject = {
   current_contest: boolean;
@@ -36,7 +37,6 @@ type Subject = {
   office_id: string;
   state: string;
   reported: boolean;
-  bundle_status: string | null;
 };
 
 /** A delayed filing or registration can cross midnight or outlive its election. */
@@ -45,7 +45,7 @@ export async function readFilingSubject(
   input: FilingInput,
   event: 'new_candidacy' | 'new_registration',
 ): Promise<{ subject: Subject } | { dropped: NewCandidacyDrop }> {
-  // index: candidacies_pkey; elections_pkey; offices_pkey; jurisdictions_pkey; reports_target; data_bundles_pkey
+  // index: candidacies_pkey; elections_pkey; offices_pkey; jurisdictions_pkey; reports_target
   const [subject] = await db.execute<Subject>(
     sql`select c.id, c.person_id, c.status, o.id as office_id, o.state,
                (e.retired_at is null and o.retired_at is null and j.retired_at is null
@@ -53,8 +53,7 @@ export async function readFilingSubject(
                     at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date) as current_contest,
                exists (select 1 from reports r
                        where r.target_type = 'candidacy' and r.target_id = c.id
-                         and r.status = 'open') as reported,
-               (select b.status from data_bundles b where b.id = ${input.bundleId}::uuid) as bundle_status
+                         and r.status = 'open') as reported
         from candidacies c
         join elections e on e.id = c.election_id
         join offices o on o.id = e.office_id
@@ -74,10 +73,6 @@ export async function readFilingSubject(
   }
   if (subject.reported) {
     return { dropped: 'reported' };
-  }
-  // A reverted bundle cancels its notices.
-  if (input.bundleId !== null && subject.bundle_status !== 'loaded') {
-    return { dropped: 'bundle_not_loaded' };
   }
   return { subject };
 }
@@ -150,9 +145,12 @@ export async function readNewCandidacy(
  */
 export async function newCandidacyFanout(
   tx: Db | Tx,
-  input: FilingInput,
+  input: FilingInput & { bundleId: string | null },
   flags: FlagReader,
 ): Promise<NewCandidacyFanout | null> {
+  if ((await bundleVerdict(tx, input.bundleId)) !== 'go') {
+    return null;
+  }
   const read = await readNewCandidacy(tx, input, flags);
   return 'fanout' in read ? read.fanout : null;
 }

@@ -10,6 +10,8 @@ export type EnqueueOptions = {
   tx?: Tx;
   /** Seconds from now, or an instant. */
   startAfter?: number | Date;
+  /** Jobs of a queue that are due start in descending order of this; 0 when absent. */
+  priority?: number;
   /** One queued-or-active job per key. */
   singletonKey?: string;
   /** At most one job per key in the window: `boss.sendDebounced`. */
@@ -40,6 +42,9 @@ function sendOptions(options: EnqueueOptions): SendOptions {
   const send: SendOptions = {};
   if (options.startAfter !== undefined) {
     send.startAfter = options.startAfter;
+  }
+  if (options.priority !== undefined) {
+    send.priority = options.priority;
   }
   if (options.singletonKey !== undefined) {
     send.singletonKey = options.singletonKey;

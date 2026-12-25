@@ -20,12 +20,12 @@ import type { ViewState } from '@/lib/view-state';
 export type FollowListEntry =
   | { kind: 'user'; entry: UserEntry }
   | { kind: 'person'; entry: PersonEntry }
-  | { kind: 'office'; entry: OfficeEntry }; // offices and unclaimed people reach the list's owner only (R-112)
+  | { kind: 'office'; entry: OfficeEntry }; // offices and unclaimed people reach the list's owner only
 
 export type FollowListViewModel = {
   which: 'followers' | 'following';
   list: Paged<FollowListEntry>;
-  capped: boolean; // a non-owner reached the 1,000-entry limit (R-112)
+  capped: boolean; // a non-owner reached the 1,000-entry limit
   onClose: () => void;
 };
 

@@ -20,7 +20,7 @@ government_types:
           name_pattern: ^(?!Chicago Public School District 299$).*$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Education"
+        title: '{jurisdiction} Board of Education'
         seats:
           arrangement: at_large
           count:
@@ -70,12 +70,12 @@ government_types:
           - power: school-tax-abatements
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/003502000K18-165.htm
-            quote: "Any taxing district, upon a majority vote of its governing authority, may, after the determination of the assessed valuation of its property, order the clerk of that county to abate any portion of its taxes on the following types of property:"
+            quote: 'Any taxing district, upon a majority vote of its governing authority, may, after the determination of the assessed valuation of its property, order the clerk of that county to abate any portion of its taxes on the following types of property:'
             citation: 35 ILCS 200/18-165(a)
           - power: property-tax-levy
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K17-2.htm
-            quote: "The school board of any district having a population of less than 500,000 inhabitants may levy a tax annually, at not to exceed the maximum rates and for the specified purposes, upon all the taxable property of the district at the value, as equalized or assessed by the Department of Revenue as follows:"
+            quote: 'The school board of any district having a population of less than 500,000 inhabitants may levy a tax annually, at not to exceed the maximum rates and for the specified purposes, upon all the taxable property of the district at the value, as equalized or assessed by the Department of Revenue as follows:'
             citation: 105 ILCS 5/17-2
           - power: public-employee-bargaining
             relevance: 2
@@ -93,7 +93,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm
             quote: Each member, on the date of his or her election, shall be a citizen of the United States of the age of 18 years or over, shall be a resident of the State and the territory of the district for at least one year immediately preceding his or her election, shall be a registered voter as provided in the general election law,
             citation: 105 ILCS 5/10-10
@@ -130,7 +130,7 @@ government_types:
       - key: non-operating-school-board
         office_type: school-board
         applies_to: null
-        title: "{jurisdiction}"
+        title: '{jurisdiction}'
         seats:
           arrangement: at_large
           count: null
@@ -175,7 +175,7 @@ government_types:
           name_pattern: ^(?!City Colleges of Chicago$|Lincoln Land Community College$).*$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -243,7 +243,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-7.htm
             quote: Each member must on the date of his election be a citizen of the United States, of the age of 18 years or over, and a resident of the State and the territory which on the date of the election is included in the community college district for at least one year immediately preceding his election.
             citation: 110 ILCS 805/3-7(c)
@@ -2720,7 +2720,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -2786,7 +2786,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -2852,7 +2852,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -2918,7 +2918,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -2984,7 +2984,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3050,7 +3050,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3116,7 +3116,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3182,7 +3182,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3248,7 +3248,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3314,7 +3314,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3380,7 +3380,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3446,7 +3446,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3512,7 +3512,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3578,7 +3578,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3644,7 +3644,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3710,7 +3710,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3776,7 +3776,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3842,7 +3842,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3908,7 +3908,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -3974,7 +3974,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4040,7 +4040,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4106,7 +4106,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4172,7 +4172,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4238,7 +4238,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4304,7 +4304,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4370,7 +4370,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4436,7 +4436,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4502,7 +4502,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4568,7 +4568,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4634,7 +4634,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4700,7 +4700,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4766,7 +4766,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4832,7 +4832,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4898,7 +4898,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4964,7 +4964,7 @@ statewide:
     partisan:
       value: true
       source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm
-      quote: "No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:"
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: 105 ILCS 5/3-1
     powers:
       - power: school-governance
@@ -4991,311 +4991,311 @@ county_sets:
   - id: il-roe-1
     name: Educational service region 1
     counties:
-      - "17001"
-      - "17009"
-      - "17017"
-      - "17137"
-      - "17149"
-      - "17171"
+      - '17001'
+      - '17009'
+      - '17017'
+      - '17137'
+      - '17149'
+      - '17171'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 1: Adams, Brown, Cass, Morgan, Pike and Scott counties"
+    quote: 'Region 1: Adams, Brown, Cass, Morgan, Pike and Scott counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-3
     name: Educational service region 3
     counties:
-      - "17005"
-      - "17021"
-      - "17049"
-      - "17051"
-      - "17135"
+      - '17005'
+      - '17021'
+      - '17049'
+      - '17051'
+      - '17135'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 3: Bond, Christian, Effingham, Fayette and Montgomery counties"
+    quote: 'Region 3: Bond, Christian, Effingham, Fayette and Montgomery counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-4
     name: Educational service region 4
     counties:
-      - "17007"
-      - "17201"
+      - '17007'
+      - '17201'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 4: Boone and Winnebago counties"
+    quote: 'Region 4: Boone and Winnebago counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-8
     name: Educational service region 8
     counties:
-      - "17015"
-      - "17085"
-      - "17177"
+      - '17015'
+      - '17085'
+      - '17177'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 8: Carroll, JoDaviess and Stephenson counties"
+    quote: 'Region 8: Carroll, JoDaviess and Stephenson counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-9
     name: Educational service region 9
     counties:
-      - "17019"
-      - "17053"
+      - '17019'
+      - '17053'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 9: Champaign and Ford counties"
+    quote: 'Region 9: Champaign and Ford counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-11
     name: Educational service region 11
     counties:
-      - "17023"
-      - "17029"
-      - "17035"
-      - "17041"
-      - "17045"
-      - "17139"
-      - "17173"
+      - '17023'
+      - '17029'
+      - '17035'
+      - '17041'
+      - '17045'
+      - '17139'
+      - '17173'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 11: Clark, Coles, Cumberland, Douglas, Edgar, Moultrie and Shelby counties"
+    quote: 'Region 11: Clark, Coles, Cumberland, Douglas, Edgar, Moultrie and Shelby counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-12
     name: Educational service region 12
     counties:
-      - "17025"
-      - "17033"
-      - "17079"
-      - "17101"
-      - "17159"
+      - '17025'
+      - '17033'
+      - '17079'
+      - '17101'
+      - '17159'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 12: Clay, Crawford, Jasper, Lawrence and Richland counties"
+    quote: 'Region 12: Clay, Crawford, Jasper, Lawrence and Richland counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-13
     name: Educational service region 13
     counties:
-      - "17027"
-      - "17081"
-      - "17121"
-      - "17189"
+      - '17027'
+      - '17081'
+      - '17121'
+      - '17189'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 13: Clinton, Jefferson, Marion and Washington counties"
+    quote: 'Region 13: Clinton, Jefferson, Marion and Washington counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-16
     name: Educational service region 16
     counties:
-      - "17037"
+      - '17037'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 16: DeKalb County"
+    quote: 'Region 16: DeKalb County'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-17
     name: Educational service region 17
     counties:
-      - "17039"
-      - "17105"
-      - "17107"
-      - "17113"
+      - '17039'
+      - '17105'
+      - '17107'
+      - '17113'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 17: DeWitt, Livingston, Logan and McLean counties"
+    quote: 'Region 17: DeWitt, Livingston, Logan and McLean counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-19
     name: Educational service region 19
     counties:
-      - "17043"
+      - '17043'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 19: DuPage County"
+    quote: 'Region 19: DuPage County'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-20
     name: Educational service region 20
     counties:
-      - "17047"
-      - "17059"
-      - "17065"
-      - "17069"
-      - "17151"
-      - "17165"
-      - "17185"
-      - "17191"
-      - "17193"
+      - '17047'
+      - '17059'
+      - '17065'
+      - '17069'
+      - '17151'
+      - '17165'
+      - '17185'
+      - '17191'
+      - '17193'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 20: Edwards, Gallatin, Hamilton, Hardin, Pope, Saline, Wabash, Wayne and White counties"
+    quote: 'Region 20: Edwards, Gallatin, Hamilton, Hardin, Pope, Saline, Wabash, Wayne and White counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-21
     name: Educational service region 21
     counties:
-      - "17055"
-      - "17087"
-      - "17127"
-      - "17199"
+      - '17055'
+      - '17087'
+      - '17127'
+      - '17199'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 21: Franklin, Johnson, Massac and Williamson counties"
+    quote: 'Region 21: Franklin, Johnson, Massac and Williamson counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-24
     name: Educational service region 24
     counties:
-      - "17063"
-      - "17093"
+      - '17063'
+      - '17093'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 24: Grundy and Kendall counties"
+    quote: 'Region 24: Grundy and Kendall counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-26
     name: Educational service region 26
     counties:
-      - "17057"
-      - "17067"
-      - "17109"
-      - "17169"
+      - '17057'
+      - '17067'
+      - '17109'
+      - '17169'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 26: Fulton, Hancock, McDonough and Schuyler counties"
+    quote: 'Region 26: Fulton, Hancock, McDonough and Schuyler counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-28
     name: Educational service region 28
     counties:
-      - "17011"
-      - "17073"
-      - "17175"
+      - '17011'
+      - '17073'
+      - '17175'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 28: Bureau, Henry and Stark counties"
+    quote: 'Region 28: Bureau, Henry and Stark counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-30
     name: Educational service region 30
     counties:
-      - "17003"
-      - "17077"
-      - "17145"
-      - "17153"
-      - "17181"
+      - '17003'
+      - '17077'
+      - '17145'
+      - '17153'
+      - '17181'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 30: Alexander, Jackson, Perry, Pulaski and Union counties"
+    quote: 'Region 30: Alexander, Jackson, Perry, Pulaski and Union counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-31
     name: Educational service region 31
     counties:
-      - "17089"
+      - '17089'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 31: Kane County"
+    quote: 'Region 31: Kane County'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-32
     name: Educational service region 32
     counties:
-      - "17075"
-      - "17091"
+      - '17075'
+      - '17091'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 32: Iroquois and Kankakee counties"
+    quote: 'Region 32: Iroquois and Kankakee counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-33
     name: Educational service region 33
     counties:
-      - "17071"
-      - "17095"
-      - "17131"
-      - "17187"
+      - '17071'
+      - '17095'
+      - '17131'
+      - '17187'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 33: Henderson, Knox, Mercer and Warren counties"
+    quote: 'Region 33: Henderson, Knox, Mercer and Warren counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-34
     name: Educational service region 34
     counties:
-      - "17097"
+      - '17097'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 34: Lake County"
+    quote: 'Region 34: Lake County'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-35
     name: Educational service region 35
     counties:
-      - "17099"
-      - "17123"
-      - "17155"
+      - '17099'
+      - '17123'
+      - '17155'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 35: LaSalle, Marshall and Putnam counties"
+    quote: 'Region 35: LaSalle, Marshall and Putnam counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-39
     name: Educational service region 39
     counties:
-      - "17115"
-      - "17147"
+      - '17115'
+      - '17147'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 39: Macon and Piatt counties"
+    quote: 'Region 39: Macon and Piatt counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-40
     name: Educational service region 40
     counties:
-      - "17013"
-      - "17061"
-      - "17083"
-      - "17117"
+      - '17013'
+      - '17061'
+      - '17083'
+      - '17117'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 40: Calhoun, Greene, Jersey and Macoupin counties"
+    quote: 'Region 40: Calhoun, Greene, Jersey and Macoupin counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-41
     name: Educational service region 41
     counties:
-      - "17119"
+      - '17119'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 41: Madison County"
+    quote: 'Region 41: Madison County'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-44
     name: Educational service region 44
     counties:
-      - "17111"
+      - '17111'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 44: McHenry County"
+    quote: 'Region 44: McHenry County'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-45
     name: Educational service region 45
     counties:
-      - "17133"
-      - "17157"
+      - '17133'
+      - '17157'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 45: Monroe and Randolph counties"
+    quote: 'Region 45: Monroe and Randolph counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-47
     name: Educational service region 47
     counties:
-      - "17103"
-      - "17141"
-      - "17195"
+      - '17103'
+      - '17141'
+      - '17195'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 47: Lee, Ogle and Whiteside counties"
+    quote: 'Region 47: Lee, Ogle and Whiteside counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-48
     name: Educational service region 48
     counties:
-      - "17143"
+      - '17143'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 48: Peoria County"
+    quote: 'Region 48: Peoria County'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-49
     name: Educational service region 49
     counties:
-      - "17161"
+      - '17161'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 49: Rock Island County"
+    quote: 'Region 49: Rock Island County'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-50
     name: Educational service region 50
     counties:
-      - "17163"
+      - '17163'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 50: St. Clair County"
+    quote: 'Region 50: St. Clair County'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-51
     name: Educational service region 51
     counties:
-      - "17129"
-      - "17167"
+      - '17129'
+      - '17167'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 51: Menard and Sangamon counties"
+    quote: 'Region 51: Menard and Sangamon counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-53
     name: Educational service region 53
     counties:
-      - "17125"
-      - "17179"
-      - "17203"
+      - '17125'
+      - '17179'
+      - '17203'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 53: Mason, Tazewell and Woodford counties"
+    quote: 'Region 53: Mason, Tazewell and Woodford counties'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-54
     name: Educational service region 54
     counties:
-      - "17183"
+      - '17183'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 54: Vermilion County"
+    quote: 'Region 54: Vermilion County'
     citation: 23 Ill. Adm. Code 525.20(a)
   - id: il-roe-56
     name: Educational service region 56
     counties:
-      - "17197"
+      - '17197'
     source_url: https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html
-    quote: "Region 56: Will County"
+    quote: 'Region 56: Will County'
     citation: 23 Ill. Adm. Code 525.20(a)

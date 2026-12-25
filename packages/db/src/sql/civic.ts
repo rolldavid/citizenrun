@@ -109,6 +109,8 @@ export type OfficeSummaryRow = {
   completeness: 'complete' | 'partial' | 'minimal' | null;
   partisan: boolean | null;
   seats: number;
+  /** offices.seats_known: false when `seats` states nothing (D-1111). */
+  seatsKnown: boolean;
   bodySize: number | null;
   seatsUpNext: number | null;
   vacantSeatsUpNext: number | null;
@@ -120,6 +122,10 @@ export type OfficeSummaryRow = {
   payMaxCents: number | null;
   payMaxPeriod: PayMaxPeriod | null;
   payMaxAnnualCents: number | null;
+  /** offices.pay_min_cents: a statutory minimum, shown and never pay: no sort or filter reads it (D-1111). */
+  payMinCents: number | null;
+  payMinPeriod: PayMaxPeriod | null;
+  payMinAnnualCents: number | null;
   hoursPerWeek: number | null;
   fitsDayJob: FitsDayJob | null;
   fullTime: boolean | null;
@@ -411,6 +417,8 @@ type OfficeSummaryDbRow = Omit<
   | 'payAmountCents'
   | 'payMaxCents'
   | 'payMaxAnnualCents'
+  | 'payMinCents'
+  | 'payMinAnnualCents'
   | 'hoursPerWeek'
   | 'filingFeeCents'
   | 'costToRunCents'
@@ -439,6 +447,8 @@ type OfficeSummaryDbRow = Omit<
   payAmountCents: NumericText | null;
   payMaxCents: NumericText | null;
   payMaxAnnualCents: NumericText | null;
+  payMinCents: NumericText | null;
+  payMinAnnualCents: NumericText | null;
   hoursPerWeek: NumericText | null;
   filingFeeCents: NumericText | null;
   costToRunCents: NumericText | null;
@@ -586,6 +596,7 @@ export async function officeSummaryRows(
           o.completeness as "completeness",
           o.partisan as "partisan",
           o.seats as "seats",
+          o.seats_known as "seatsKnown",
           o.body_size as "bodySize",
           o.seats_up_next as "seatsUpNext",
           o.vacant_seats_up_next as "vacantSeatsUpNext",
@@ -596,6 +607,9 @@ export async function officeSummaryRows(
           o.pay_max_cents as "payMaxCents",
           o.pay_max_period as "payMaxPeriod",
           o.pay_max_annual_cents as "payMaxAnnualCents",
+          o.pay_min_cents as "payMinCents",
+          o.pay_min_period as "payMinPeriod",
+          o.pay_min_annual_cents as "payMinAnnualCents",
           o.hours_per_week as "hoursPerWeek",
           o.fits_day_job as "fitsDayJob",
           o.full_time as "fullTime",
@@ -915,6 +929,8 @@ export async function officeSummaryRows(
       payAmountCents: nullable(row.payAmountCents, toSafeInteger),
       payMaxCents: nullable(row.payMaxCents, toSafeInteger),
       payMaxAnnualCents: nullable(row.payMaxAnnualCents, toSafeInteger),
+      payMinCents: nullable(row.payMinCents, toSafeInteger),
+      payMinAnnualCents: nullable(row.payMinAnnualCents, toSafeInteger),
       hoursPerWeek: nullable(row.hoursPerWeek, toNumber),
       filingFeeCents: nullable(row.filingFeeCents, toSafeInteger),
       costToRunCents: nullable(row.costToRunCents, toSafeInteger),

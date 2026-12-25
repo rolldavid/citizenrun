@@ -221,7 +221,7 @@ function marginRow(input: EaseInputs, weights: EaseWeights): EaseInputRow {
   });
 }
 
-/** The holder up next with the largest known cash on hand (R-024), the first in order on a tie; null when none is known. */
+/** The holder up next with the largest known cash on hand, the first in order on a tie; null when none is known. */
 function cashHolder(
   holders: readonly HolderUpNext[],
 ): { holder: HolderUpNext; cents: number } | null {

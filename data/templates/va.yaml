@@ -6,7 +6,7 @@ county_pay: mixed
 calendar_pages:
   - url: https://www.elections.virginia.gov/candidatepac-info/candidate-bulletins/
     scope: state
-    notes: "Candidate bulletins of each cycle: filing windows and deadlines for every office"
+    notes: 'Candidate bulletins of each cycle: filing windows and deadlines for every office'
   - url: https://www.elections.virginia.gov/casting-a-ballot/calendars-schedules/
     scope: state
     notes: Five-year schedule of general elections and the local election-year calendars
@@ -31,7 +31,7 @@ government_types:
       - key: county-sheriff
         office_type: sheriff
         applies_to: null
-        title: "{jurisdiction} Sheriff"
+        title: '{jurisdiction} Sheriff'
         seats:
           arrangement: at_large
           count:
@@ -173,7 +173,7 @@ government_types:
           name_pattern: ^(?!(Albemarle County|Fairfax County|Henrico County|Prince William County)$)
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -243,7 +243,7 @@ government_types:
           name_pattern: ^(?!(Albemarle County|Fairfax County|Henrico County|Prince William County)$)
           population_min: null
           population_max: null
-        title: "{jurisdiction} Commissioner of the Revenue"
+        title: '{jurisdiction} Commissioner of the Revenue'
         seats:
           arrangement: at_large
           count:
@@ -310,7 +310,7 @@ government_types:
       - key: county-clerk-of-circuit-court
         office_type: county-row-other
         applies_to: null
-        title: "{jurisdiction} Clerk of the Circuit Court"
+        title: '{jurisdiction} Clerk of the Circuit Court'
         seats:
           arrangement: at_large
           count:
@@ -388,7 +388,7 @@ government_types:
           name_pattern: ^Henrico County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Supervisor, {label}"
+        title: '{jurisdiction} Supervisor, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -473,7 +473,7 @@ government_types:
           name_pattern: ^Henrico County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Supervisor, {label}"
+        title: '{jurisdiction} Supervisor, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -558,7 +558,7 @@ government_types:
           name_pattern: ^Henrico County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Supervisor, {label}"
+        title: '{jurisdiction} Supervisor, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -643,7 +643,7 @@ government_types:
           name_pattern: ^Henrico County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Supervisor, {label}"
+        title: '{jurisdiction} Supervisor, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -728,7 +728,7 @@ government_types:
           name_pattern: ^Henrico County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Supervisor, {label}"
+        title: '{jurisdiction} Supervisor, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -810,7 +810,7 @@ government_types:
       - key: county-board-of-supervisors
         office_type: county-commission
         applies_to: null
-        title: "{jurisdiction} Board of Supervisors"
+        title: '{jurisdiction} Board of Supervisors'
         seats:
           arrangement: at_large
           count: null
@@ -856,10 +856,10 @@ government_types:
       - key: city-sheriff
         office_type: sheriff
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Sheriff"
+        title: '{jurisdiction} Sheriff'
         seats:
           arrangement: at_large
           count:
@@ -926,7 +926,7 @@ government_types:
       - key: city-commonwealths-attorney
         office_type: district-attorney
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
         title: "{jurisdiction} Commonwealth's Attorney"
@@ -1001,10 +1001,10 @@ government_types:
       - key: city-treasurer
         office_type: county-treasurer
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -1071,10 +1071,10 @@ government_types:
       - key: city-commissioner-of-revenue
         office_type: county-assessor
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Commissioner of the Revenue"
+        title: '{jurisdiction} Commissioner of the Revenue'
         seats:
           arrangement: at_large
           count:
@@ -1141,10 +1141,10 @@ government_types:
       - key: city-clerk-of-circuit-court
         office_type: county-row-other
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk of the Circuit Court"
+        title: '{jurisdiction} Clerk of the Circuit Court'
         seats:
           arrangement: at_large
           count:
@@ -1222,7 +1222,7 @@ government_types:
           name_pattern: ^(?!(Alexandria|Charlottesville|Harrisonburg|Manassas|Roanoke|Winchester) city$).* city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} City Council"
+        title: '{jurisdiction} City Council'
         seats:
           arrangement: at_large
           count: null
@@ -1256,7 +1256,7 @@ government_types:
           name_pattern: ^(Alexandria|Charlottesville|Harrisonburg|Manassas|Roanoke|Winchester) city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} City Council"
+        title: '{jurisdiction} City Council'
         seats:
           arrangement: at_large
           count: null
@@ -1271,7 +1271,7 @@ government_types:
         partisan:
           value: true
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Partisan city council elections: Alexandria, Charlottesville, Harrisonburg, Manassas, Roanoke, Winchester."
+          quote: 'Partisan city council elections: Alexandria, Charlottesville, Harrisonburg, Manassas, Roanoke, Winchester.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers: []
         pay:
@@ -1290,7 +1290,7 @@ government_types:
           name_pattern: ^Virginia Beach city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -1330,7 +1330,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -1373,7 +1373,7 @@ government_types:
           name_pattern: ^Norfolk city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -1413,7 +1413,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -1456,7 +1456,7 @@ government_types:
           name_pattern: ^Richmond city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -1496,7 +1496,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -1512,7 +1512,7 @@ government_types:
           - power: police-jail-budget
             relevance: 2
             source_url: https://law.lis.virginia.gov/charters/richmond/
-            quote: "the mayor shall submit to the council: (a) separate current expense budgets for the general operation of the city government, for the public schools and for each utility as defined in Chapter 13 of this charter; (b) a budget message; and (c) a capital budget."
+            quote: 'the mayor shall submit to the council: (a) separate current expense budgets for the general operation of the city government, for the public schools and for each utility as defined in Chapter 13 of this charter; (b) a budget message; and (c) a capital budget.'
             citation: Richmond City Charter § 6.02
         pay:
           local: true
@@ -1539,7 +1539,7 @@ government_types:
           name_pattern: ^Virginia Beach city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1571,7 +1571,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -1624,7 +1624,7 @@ government_types:
           name_pattern: ^Virginia Beach city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1656,7 +1656,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -1709,7 +1709,7 @@ government_types:
           name_pattern: ^Virginia Beach city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1741,7 +1741,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -1794,7 +1794,7 @@ government_types:
           name_pattern: ^Virginia Beach city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1826,7 +1826,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -1879,7 +1879,7 @@ government_types:
           name_pattern: ^Virginia Beach city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1911,7 +1911,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -1964,7 +1964,7 @@ government_types:
           name_pattern: ^Virginia Beach city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1996,7 +1996,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -2049,7 +2049,7 @@ government_types:
           name_pattern: ^Virginia Beach city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2081,7 +2081,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -2134,7 +2134,7 @@ government_types:
           name_pattern: ^Virginia Beach city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2166,7 +2166,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -2219,7 +2219,7 @@ government_types:
           name_pattern: ^Virginia Beach city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2251,7 +2251,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -2304,7 +2304,7 @@ government_types:
           name_pattern: ^Virginia Beach city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2336,7 +2336,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -2389,7 +2389,7 @@ government_types:
           name_pattern: ^Richmond city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2474,7 +2474,7 @@ government_types:
           name_pattern: ^Norfolk city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2506,7 +2506,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -2559,7 +2559,7 @@ government_types:
           name_pattern: ^Norfolk city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2591,7 +2591,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -2644,7 +2644,7 @@ government_types:
           name_pattern: ^Norfolk city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council Member, {label}"
+        title: '{jurisdiction} Council Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2676,7 +2676,7 @@ government_types:
         partisan:
           value: false
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/Non-Partisan-City-Council-Elections-rev-11-13-25.pdf
-          quote: "Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg."
+          quote: 'Charter prohibits partisan elections: Chesapeake, Falls Church, Hampton, Hopewell, Manassas Park, Newport News, Norfolk, Poquoson, Portsmouth, Richmond, Suffolk, Virginia Beach, Williamsburg.'
           citation: Virginia Department of Elections, Non-Partisan City Council Elections (rev. 11/13/2025)
         powers:
           - power: zoning-land-use
@@ -2739,7 +2739,7 @@ government_types:
           name_pattern: ^Virginia Beach City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, At Large"
+        title: '{jurisdiction} School Board Member, At Large'
         seats:
           arrangement: at_large
           count:
@@ -2817,7 +2817,7 @@ government_types:
           name_pattern: ^Virginia Beach City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2887,7 +2887,7 @@ government_types:
           name_pattern: ^Virginia Beach City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2957,7 +2957,7 @@ government_types:
           name_pattern: ^Virginia Beach City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3027,7 +3027,7 @@ government_types:
           name_pattern: ^Virginia Beach City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3097,7 +3097,7 @@ government_types:
           name_pattern: ^Virginia Beach City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3167,7 +3167,7 @@ government_types:
           name_pattern: ^Virginia Beach City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3237,7 +3237,7 @@ government_types:
           name_pattern: ^Virginia Beach City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3307,7 +3307,7 @@ government_types:
           name_pattern: ^Virginia Beach City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3377,7 +3377,7 @@ government_types:
           name_pattern: ^Virginia Beach City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3447,7 +3447,7 @@ government_types:
           name_pattern: ^Virginia Beach City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3517,7 +3517,7 @@ government_types:
           name_pattern: ^Richmond City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3587,7 +3587,7 @@ government_types:
           name_pattern: ^Norfolk City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3657,7 +3657,7 @@ government_types:
           name_pattern: ^Norfolk City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3727,7 +3727,7 @@ government_types:
           name_pattern: ^Norfolk City Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3797,7 +3797,7 @@ government_types:
           name_pattern: ^Henrico County Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3863,7 +3863,7 @@ government_types:
           name_pattern: ^Henrico County Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3929,7 +3929,7 @@ government_types:
           name_pattern: ^Henrico County Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -3995,7 +3995,7 @@ government_types:
           name_pattern: ^Henrico County Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -4061,7 +4061,7 @@ government_types:
           name_pattern: ^Henrico County Public Schools$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Board Member, {label}"
+        title: '{jurisdiction} School Board Member, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -4124,7 +4124,7 @@ government_types:
       - key: school-board
         office_type: school-board
         applies_to: null
-        title: "{jurisdiction} School Board"
+        title: '{jurisdiction} School Board'
         seats:
           arrangement: at_large
           count: null
@@ -4202,7 +4202,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://law.lis.virginia.gov/constitution/article5/section3/
         quote: No person except a citizen of the United States shall be eligible to the office of Governor; nor shall any person be eligible to that office unless he shall have attained the age of thirty years and have been a resident of the Commonwealth and a registered voter in the Commonwealth for five years next preceding his election.
         citation: Va. Const. art. V, § 3
@@ -4270,7 +4270,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://law.lis.virginia.gov/constitution/article5/section3/
         quote: No person except a citizen of the United States shall be eligible to the office of Governor; nor shall any person be eligible to that office unless he shall have attained the age of thirty years and have been a resident of the Commonwealth and a registered voter in the Commonwealth for five years next preceding his election.
         citation: Va. Const. art. V, § 3, applied by art. V, § 13
@@ -4348,7 +4348,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://law.lis.virginia.gov/constitution/article5/section15/
         quote: No person shall be eligible for election or appointment to the office of Attorney General unless he is a citizen of the United States, has attained the age of thirty years, and has the qualifications required for a judge of a court of record.
         citation: Va. Const. art. V, § 15
@@ -4429,7 +4429,7 @@ legislature:
         citation: Va. Const. art. IV, § 1
     eligibility:
       - kind: min_age
-        value: "21"
+        value: '21'
         source_url: https://law.lis.virginia.gov/constitution/article4/section4/
         quote: Any person may be elected to the Senate who, at the time of the election, is twenty-one years of age, is a resident of the senatorial district which he is seeking to represent, and is qualified to vote for members of the General Assembly.
         citation: Va. Const. art. IV, § 4
@@ -4511,7 +4511,7 @@ legislature:
         citation: Va. Const. art. IV, § 1
     eligibility:
       - kind: min_age
-        value: "21"
+        value: '21'
         source_url: https://law.lis.virginia.gov/constitution/article4/section4/
         quote: Any person may be elected to the House of Delegates who, at the time of the election, is twenty-one years of age, is a resident of the house district which he is seeking to represent, and is qualified to vote for members of the General Assembly.
         citation: Va. Const. art. IV, § 4
@@ -4565,7 +4565,7 @@ special_districts:
       value: Soil and water conservation districts created by the Virginia Soil and Water Conservation Board
       source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
       quote: Soil and water conservation districts are created by the Virginia Soil and Water Conservation Board upon petition of local governing bodies or voters after a public hearing.
-      citation: "U.S. Census Bureau, Individual State Descriptions: 2022, Virginia"
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Virginia'
     elected:
       value: true
       source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/SWCD_27_39.pdf
@@ -4582,7 +4582,7 @@ special_districts:
           name_pattern: ^Northern Virginia Soil and Water Conservation District$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Director"
+        title: '{jurisdiction} Director'
         seats:
           arrangement: at_large
           count:
@@ -4648,7 +4648,7 @@ special_districts:
           name_pattern: ^Prince William Soil and Water Conservation District$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Director"
+        title: '{jurisdiction} Director'
         seats:
           arrangement: at_large
           count:
@@ -4714,7 +4714,7 @@ special_districts:
           name_pattern: ^Loudoun Soil and Water Conservation District$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Director"
+        title: '{jurisdiction} Director'
         seats:
           arrangement: at_large
           count:
@@ -4780,7 +4780,7 @@ special_districts:
           name_pattern: ^Henricopolis Soil and Water Conservation District$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Director"
+        title: '{jurisdiction} Director'
         seats:
           arrangement: at_large
           count:
@@ -4846,7 +4846,7 @@ special_districts:
           name_pattern: ^(?!(Northern Virginia|Prince William|Loudoun|Henricopolis) Soil and Water Conservation District$)
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -4878,12 +4878,12 @@ special_districts:
       value: Water and waste authorities established by ordinance or resolution
       source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
       quote: They are established by ordinance or resolution of any one or more counties or municipalities after public hearing.
-      citation: "U.S. Census Bureau, Individual State Descriptions: 2022, Virginia"
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Virginia'
     elected:
       value: false
       source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
       quote: Each authority is governed by a board consisting of one or more members representing each locality, as determined by the articles of incorporation.
-      citation: "U.S. Census Bureau, Individual State Descriptions: 2022, Virginia"
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Virginia'
     classifier:
       function_names:
         - 91 - WATER SUPPLY UTILITY
@@ -4898,12 +4898,12 @@ special_districts:
       value: Hospital authorities established by a city council or county governing body
       source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
       quote: A city council or county governing body may, on its own initiative or upon voter petition, establish a hospital authority to provide and operate hospitals.
-      citation: "U.S. Census Bureau, Individual State Descriptions: 2022, Virginia"
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Virginia'
     elected:
       value: false
       source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
       quote: A board of commissioners (appointed by the mayor or county governing body) governs each authority.
-      citation: "U.S. Census Bureau, Individual State Descriptions: 2022, Virginia"
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Virginia'
     classifier:
       function_names:
         - 40 - HOSPITALS
@@ -4915,12 +4915,12 @@ special_districts:
       value: Airport authorities and commissions established by special act
       source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
       quote: Airport authorities and commissions may be established by special act.
-      citation: "U.S. Census Bureau, Individual State Descriptions: 2022, Virginia"
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Virginia'
     elected:
       value: false
       source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
       quote: A board appointed by the participating local governments governs each of the airport authorities, except for the Blue Ridge Airport Authority’s board which is appointed by the circuit judge.
-      citation: "U.S. Census Bureau, Individual State Descriptions: 2022, Virginia"
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Virginia'
     classifier:
       function_names:
         - 01 - AIR TRANSPORTATION
@@ -4931,12 +4931,12 @@ special_districts:
       value: Jail authorities created by concurrent resolutions (1990 law)
       source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
       quote: They may be created by concurrent resolutions of the governing bodies of two or more counties, cities, or combinations of both.
-      citation: "U.S. Census Bureau, Individual State Descriptions: 2022, Virginia"
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Virginia'
     elected:
       value: false
       source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
       quote: A board (consisting of appointed representatives and the sheriff of the member governments) governs each authority.
-      citation: "U.S. Census Bureau, Individual State Descriptions: 2022, Virginia"
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Virginia'
     classifier:
       function_names:
         - 04 - CORRECTIONAL INSTITUTIONS
@@ -4948,12 +4948,12 @@ special_districts:
       value: The 1966 special act of the Richmond Metropolitan Transportation Authority
       source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
       quote: It was established by a 1966 special act.
-      citation: "U.S. Census Bureau, Individual State Descriptions: 2022, Virginia"
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Virginia'
     elected:
       value: false
       source_url: https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf
-      quote: "A 16-member board of directors governs the authority: five members appointed by the boards of county supervisors of the counties of Chesterfield and Henrico; four members appointed by the mayor of the city of Richmond"
-      citation: "U.S. Census Bureau, Individual State Descriptions: 2022, Virginia"
+      quote: 'A 16-member board of directors governs the authority: five members appointed by the boards of county supervisors of the counties of Chesterfield and Henrico; four members appointed by the mayor of the city of Richmond'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Virginia'
     classifier:
       function_names:
         - 45 - TOLL HIGHWAYS
@@ -5065,13 +5065,13 @@ party_committee:
   selection:
     value: party_meeting
     source_url: https://www.elections.virginia.gov/candidatepac-info/political-committees/political-party-committees/
-    quote: "A political party committee can be any of the following types of organizations: State Committee City Party Committee County Party Committee"
+    quote: 'A political party committee can be any of the following types of organizations: State Committee City Party Committee County Party Committee'
     citation: Department of Elections, Political Party Committees
   unit: county
   seats_rule:
     value: one chair of each county or city committee per party
     source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
-    quote: "Primary candidates: The political party chair of your locality of residence."
+    quote: 'Primary candidates: The political party chair of your locality of residence.'
     citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
   term_years: null
   parties:
@@ -5081,13 +5081,13 @@ party_committee:
     - key: party-chair
       office_type: party-committee
       applies_to: null
-      title: "{jurisdiction} Chair"
+      title: '{jurisdiction} Chair'
       seats:
         arrangement: at_large
         count:
           value: 1
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
-          quote: "Primary candidates: The political party chair of your locality of residence."
+          quote: 'Primary candidates: The political party chair of your locality of residence.'
           citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
         district_count: null
         label_pattern: null

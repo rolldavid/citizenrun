@@ -270,10 +270,8 @@ describe('Colorado merged template', () => {
         `parent_fallback:census:143592:district-${letter.toLowerCase()}`,
       ]),
     );
-    // A housing authority no block classifies: the placeholder office.
-    expect(rows(run, EADS_HOUSING)).toEqual([
-      ['Eads Housing Authority', 'special-district-other', 1, true, 'county_approx:census:123914'],
-    ]);
+    // A housing authority (C.R.S. 29-4-205): appointed board, so no elected office.
+    expect(rows(run, EADS_HOUSING)).toEqual([]);
   });
 
   it('district attorneys, courts and caucus seats sit on their counties', () => {

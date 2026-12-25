@@ -222,10 +222,10 @@ describe('FL statewide family', () => {
   it('every id the part exports is named by the fragment', async () => {
     const text = await readFile(FRAGMENT, 'utf8');
     for (const id of flStatewidePart.schedules) {
-      expect(text).toContain(`schedule: '${id}'`);
+      expect(text).toMatch(new RegExp(`schedule: '?${id}'?(?:\\s|$)`));
     }
     for (const id of flStatewidePart.trackSets) {
-      expect(text).toContain(`track_set: '${id}'`);
+      expect(text).toMatch(new RegExp(`track_set: '?${id}'?(?:\\s|$)`));
     }
   });
 

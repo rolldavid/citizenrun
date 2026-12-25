@@ -132,6 +132,7 @@ function withoutPassFields(block: { key: string } | undefined): unknown {
       delete kept['powers'];
       delete kept['pay'];
       delete kept['term_start'];
+      delete kept['eligibility'];
       return kept;
     }),
   };
@@ -170,14 +171,23 @@ describe('OH special-districts fragment', () => {
     // The moved blocks keep their order at the head of the fragment, so every unit they classified
     // is classified as before, and each equals the single file's block value for value.
     expect(fragment.special_districts.slice(0, MOVED.length).map((b) => b.key)).toEqual([...MOVED]);
-    // The statute pass adds `powers`, `pay` and `term_start` to the moved offices (D-942); they are
-    // stripped from both sides, so every other field is still compared.
+    // The statute pass adds `powers`, `pay`, `term_start`, and `eligibility` to the moved offices;
+    // they are stripped from both sides, so every other field is still compared, and the added
+    // eligibility rule on soil-and-water-supervisor is verified explicitly.
     for (const block of single.special_districts) {
       expect(
         withoutPassFields(fragment.special_districts.find((b) => b.key === block.key)),
         block.key,
       ).toEqual(withoutPassFields(block));
     }
+    const soil = fragment.special_districts.find(
+      (b) => b.key === 'soil-and-water-conservation-district',
+    ) as { offices?: { key: string; eligibility?: { kind: string; citation: string }[] }[] };
+    expect(
+      soil.offices
+        ?.find((o) => o.key === 'soil-and-water-supervisor')
+        ?.eligibility?.map((e) => [e.kind, e.citation]),
+    ).toEqual([['residency', 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide']]);
   });
 
   it('each saved unit expands to its offices', () => {

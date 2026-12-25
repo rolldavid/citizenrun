@@ -369,7 +369,6 @@ export const SELECTORS = {
     mapCleared: 'explore.map-cleared',
     mapNearMe: 'explore.map-near-me',
     mapJump: 'explore.map-jump',
-    mapLegend: 'explore.map-legend',
     mapZoomIn: 'explore.map-zoom-in',
     mapZoomOut: 'explore.map-zoom-out',
     mapNotice: 'explore.map-notice',

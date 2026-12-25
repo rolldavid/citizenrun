@@ -21,7 +21,7 @@ special_districts:
       - key: rural-fire-protection-district-directors
         office_type: fire-district-board
         applies_to: null
-        title: "{jurisdiction} Board of Directors"
+        title: '{jurisdiction} Board of Directors'
         seats:
           arrangement: at_large
           count:
@@ -117,7 +117,7 @@ special_districts:
       - key: domestic-water-supply-district-commissioners
         office_type: water-district-board
         applies_to: null
-        title: "{jurisdiction} Board of Commissioners"
+        title: '{jurisdiction} Board of Commissioners'
         seats:
           arrangement: at_large
           count:
@@ -246,7 +246,7 @@ special_districts:
       - key: sanitary-district-board
         office_type: water-district-board
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -310,7 +310,7 @@ special_districts:
       - key: water-control-district-board
         office_type: water-district-board
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -374,7 +374,7 @@ special_districts:
       - key: water-improvement-district-board
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction}"
+        title: '{jurisdiction}'
         seats:
           arrangement: at_large
           count: null
@@ -423,7 +423,7 @@ special_districts:
       - key: joint-water-and-sanitary-authority-board
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction}"
+        title: '{jurisdiction}'
         seats:
           arrangement: at_large
           count: null
@@ -472,7 +472,7 @@ special_districts:
       - key: sanitary-authority-board
         office_type: water-district-board
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count:
@@ -560,7 +560,7 @@ special_districts:
       - key: water-authority-board
         office_type: water-district-board
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -620,7 +620,7 @@ special_districts:
       - key: health-district-directors
         office_type: hospital-district-board
         applies_to: null
-        title: "{jurisdiction} Board of Directors"
+        title: '{jurisdiction} Board of Directors'
         seats:
           arrangement: at_large
           count:
@@ -698,7 +698,7 @@ special_districts:
       - key: soil-and-water-conservation-district-board
         office_type: soil-water-conservation-board
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -756,7 +756,7 @@ special_districts:
       - key: special-road-district-board
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction}"
+        title: '{jurisdiction}'
         seats:
           arrangement: at_large
           count: null
@@ -804,7 +804,7 @@ special_districts:
       - key: cemetery-maintenance-district-board
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -863,7 +863,7 @@ special_districts:
       - key: park-and-recreation-district-board
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null
@@ -921,7 +921,7 @@ special_districts:
       - key: library-district-board
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count:
@@ -1007,7 +1007,7 @@ special_districts:
       - key: port-commissioners
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board of Commissioners"
+        title: '{jurisdiction} Board of Commissioners'
         seats:
           arrangement: at_large
           count:
@@ -1079,7 +1079,7 @@ special_districts:
     enabling_statute:
       value: ORS 456.055 to 456.235 (housing authorities)
       source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors456.html
-      quote: "(1) When the governing body of a city or county adopts a resolution pursuant to ORS 456.085, the governing body may then elect to have the powers of a housing authority under ORS 456.055 to 456.235 exercised in any of the following ways:"
+      quote: '(1) When the governing body of a city or county adopts a resolution pursuant to ORS 456.085, the governing body may then elect to have the powers of a housing authority under ORS 456.055 to 456.235 exercised in any of the following ways:'
       citation: ORS 456.095(1)
     elected:
       value: false
@@ -1112,7 +1112,7 @@ special_districts:
       - key: peoples-utility-district-directors
         office_type: public-power-board
         applies_to: null
-        title: "{jurisdiction} Board of Directors"
+        title: '{jurisdiction} Board of Directors'
         seats:
           arrangement: at_large
           count:
@@ -1207,7 +1207,7 @@ special_districts:
       - key: transportation-district-board
         office_type: transit-board
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count:
@@ -1295,7 +1295,7 @@ special_districts:
       - key: road-assessment-district-board
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction}"
+        title: '{jurisdiction}'
         seats:
           arrangement: at_large
           count: null
@@ -1380,7 +1380,7 @@ special_districts:
       - key: 9-1-1-communications-district-board
         office_type: special-district-other
         applies_to: null
-        title: "{jurisdiction} Board"
+        title: '{jurisdiction} Board'
         seats:
           arrangement: at_large
           count: null

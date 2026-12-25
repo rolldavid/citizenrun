@@ -4,13 +4,13 @@ county_pay: local
 calendar_pages:
   - url: https://www.in.gov/counties/clarkcountyclerkofcourts/voting-and-elections/important-dates
     scope: county
-    notes: "Clark County Clerk of Courts: important election dates, with the candidate filing deadlines"
+    notes: 'Clark County Clerk of Courts: important election dates, with the candidate filing deadlines'
 county_sets:
   - id: in-prosecutor-dearborn-ohio
     name: Dearborn and Ohio counties (one judicial circuit)
     counties:
-      - "18029"
-      - "18115"
+      - '18029'
+      - '18115'
     source_url: https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf
     quote: Early ballot vacancies for circuit court judge and prosecuting attorney in a circuit containing more than one county (Dearborn County and Ohio County only) must be filled by a caucus of eligible precinct committeemen or committeepersons.
     citation: IC 3-13-1-6(c)
@@ -31,7 +31,7 @@ government_types:
           name_pattern: ^Harrison County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Commissioners"
+        title: '{jurisdiction} Board of Commissioners'
         seats:
           arrangement: at_large
           count:
@@ -112,7 +112,7 @@ government_types:
       - key: board-of-commissioners
         office_type: county-executive
         applies_to: null
-        title: "{jurisdiction} Board of Commissioners"
+        title: '{jurisdiction} Board of Commissioners'
         seats:
           arrangement: at_large
           count: null
@@ -190,7 +190,7 @@ government_types:
           name_pattern: ^Harrison County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council, At Large"
+        title: '{jurisdiction} Council, At Large'
         seats:
           arrangement: at_large
           count:
@@ -279,7 +279,7 @@ government_types:
           name_pattern: ^Harrison County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -365,7 +365,7 @@ government_types:
       - key: county-council
         office_type: county-commission
         applies_to: null
-        title: "{jurisdiction} Council"
+        title: '{jurisdiction} Council'
         seats:
           arrangement: at_large
           count: null
@@ -395,7 +395,7 @@ government_types:
           - power: property-tax-levy
             relevance: 3
             source_url: https://iga.in.gov/laws/2026/ic/titles/36
-            quote: "The county fiscal body shall fix: (1) the rate of taxation for county purposes; and (2) the rate of taxation for other purposes whenever the rate is not fixed by statute and is required to be uniform throughout the county."
+            quote: 'The county fiscal body shall fix: (1) the rate of taxation for county purposes; and (2) the rate of taxation for other purposes whenever the rate is not fixed by statute and is required to be uniform throughout the county.'
             citation: IC 36-2-5-2(a)
           - power: police-jail-budget
             relevance: 2
@@ -445,7 +445,7 @@ government_types:
       - key: auditor
         office_type: county-clerk
         applies_to: null
-        title: "{jurisdiction} Auditor"
+        title: '{jurisdiction} Auditor'
         seats:
           arrangement: at_large
           count:
@@ -520,7 +520,7 @@ government_types:
       - key: recorder
         office_type: county-row-other
         applies_to: null
-        title: "{jurisdiction} Recorder"
+        title: '{jurisdiction} Recorder'
         seats:
           arrangement: at_large
           count:
@@ -590,7 +590,7 @@ government_types:
       - key: treasurer
         office_type: county-treasurer
         applies_to: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -660,7 +660,7 @@ government_types:
       - key: sheriff
         office_type: sheriff
         applies_to: null
-        title: "{jurisdiction} Sheriff"
+        title: '{jurisdiction} Sheriff'
         seats:
           arrangement: at_large
           count:
@@ -734,7 +734,7 @@ government_types:
       - key: coroner
         office_type: county-row-other
         applies_to: null
-        title: "{jurisdiction} Coroner"
+        title: '{jurisdiction} Coroner'
         seats:
           arrangement: at_large
           count:
@@ -804,7 +804,7 @@ government_types:
       - key: surveyor
         office_type: county-row-other
         applies_to: null
-        title: "{jurisdiction} Surveyor"
+        title: '{jurisdiction} Surveyor'
         seats:
           arrangement: at_large
           count:
@@ -870,7 +870,7 @@ government_types:
       - key: clerk-of-the-circuit-court
         office_type: county-row-other
         applies_to: null
-        title: "{jurisdiction} Clerk of the Circuit Court"
+        title: '{jurisdiction} Clerk of the Circuit Court'
         seats:
           arrangement: at_large
           count:
@@ -940,20 +940,20 @@ government_types:
       - key: assessor
         office_type: county-assessor
         applies_to: null
-        title: "{jurisdiction} Assessor"
+        title: '{jurisdiction} Assessor'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
-            quote: "Sec. 23. A candidate for the office of county assessor must satisfy the following:"
+            quote: 'Sec. 23. A candidate for the office of county assessor must satisfy the following:'
             citation: IC 3-8-1-23
           district_count: null
           label_pattern: null
         body_size:
           value: 1
           source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
-          quote: "Sec. 23. A candidate for the office of county assessor must satisfy the following:"
+          quote: 'Sec. 23. A candidate for the office of county assessor must satisfy the following:'
           citation: IC 3-8-1-23
         stagger:
           - group: A
@@ -982,7 +982,7 @@ government_types:
           - power: property-assessment
             relevance: 3
             source_url: https://www.in.gov/dlgf/files/2024-presentations/240124-Wood-Presentation-Assessor-Responsibilities.pdf
-            quote: "The county assessor shall perform the functions assigned by statute to the county assessor, including the following: 1) Countywide equalization."
+            quote: 'The county assessor shall perform the functions assigned by statute to the county assessor, including the following: 1) Countywide equalization.'
             citation: IC 36-2-15-5(a)
         pay:
           local: true
@@ -1019,7 +1019,7 @@ government_types:
           name_pattern: ^(?!(Dearborn County|Ohio County)$).*$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Prosecuting Attorney"
+        title: '{jurisdiction} Prosecuting Attorney'
         seats:
           arrangement: at_large
           count:
@@ -1682,14 +1682,14 @@ government_types:
           count:
             value: 1
             source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
-            quote: "Sec. 23. A candidate for the office of county assessor must satisfy the following:"
+            quote: 'Sec. 23. A candidate for the office of county assessor must satisfy the following:'
             citation: IC 3-8-1-23
           district_count: null
           label_pattern: null
         body_size:
           value: 1
           source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
-          quote: "Sec. 23. A candidate for the office of county assessor must satisfy the following:"
+          quote: 'Sec. 23. A candidate for the office of county assessor must satisfy the following:'
           citation: IC 3-8-1-23
         stagger:
           - group: A
@@ -1718,7 +1718,7 @@ government_types:
           - power: property-assessment
             relevance: 3
             source_url: https://www.in.gov/dlgf/files/2024-presentations/240124-Wood-Presentation-Assessor-Responsibilities.pdf
-            quote: "The county assessor shall perform the functions assigned by statute to the county assessor, including the following: 1) Countywide equalization."
+            quote: 'The county assessor shall perform the functions assigned by statute to the county assessor, including the following: 1) Countywide equalization.'
             citation: IC 36-2-15-5(a)
         pay:
           local: true

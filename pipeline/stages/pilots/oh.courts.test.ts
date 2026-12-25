@@ -408,14 +408,14 @@ describe('Ohio courts family', () => {
         'county_union:OH:third-appellate-district',
       ],
     ]);
-    // Common pleas and probate judges: the years of each seat are unknown (D-923), so no seat is up.
+    // Single-seat common pleas and probate judges have known six-year cycles.
     expect(view(MERCER)).toEqual([
       ['Celina Municipal Court Judge', 'trial-judge', 1, 1, 6, false, 'tiger:county:39107'],
       [
         'Mercer County Court of Common Pleas Judge',
         'trial-judge',
         1,
-        null,
+        1,
         6,
         false,
         'tiger:county:39107',
@@ -424,7 +424,7 @@ describe('Ohio courts family', () => {
         'Mercer County Court of Common Pleas, Probate Division Judge',
         'trial-judge',
         1,
-        null,
+        1,
         6,
         false,
         'tiger:county:39107',
@@ -437,7 +437,7 @@ describe('Ohio courts family', () => {
         'Harrison County Court of Common Pleas Judge',
         'trial-judge',
         1,
-        null,
+        1,
         6,
         false,
         'tiger:county:39067',
@@ -467,7 +467,7 @@ describe('Ohio courts family', () => {
         'Franklin County Court of Common Pleas, Probate Division Judge',
         'trial-judge',
         1,
-        null,
+        1,
         6,
         false,
         'tiger:county:39049',
@@ -488,7 +488,7 @@ describe('Ohio courts family', () => {
         'Cuyahoga County Court of Common Pleas, Domestic Relations Division Judge',
         'trial-judge',
         5,
-        null,
+        5,
         6,
         false,
         'tiger:county:39035',
@@ -571,15 +571,25 @@ describe('Ohio courts family', () => {
     // The Celina Municipal Court: one judge from 1957, every six years: 2029.
     const celina = officeSlug(MERCER, 'Celina Municipal Court Judge');
     expect(electionView(celina)).toEqual([['2029-11-06', 'general', null]]);
-    // Common pleas and probate judges: no year from a cited source (D-923).
+    // Multi-seat common pleas divisions without per-seat stagger have no election years yet.
     for (const [unit, title] of [
       [FRANKLIN, 'Franklin County Court of Common Pleas, General Division Judge'],
       [FRANKLIN, 'Franklin County Court of Common Pleas, Domestic Relations Division Judge'],
-      [FRANKLIN, 'Franklin County Court of Common Pleas, Probate Division Judge'],
       [CUYAHOGA, 'Cuyahoga County Court of Common Pleas, General Division Judge'],
-      [HARRISON, 'Harrison County Court of Common Pleas Judge'],
     ] as const) {
       expect(electionView(officeSlug(unit, title)), title).toEqual([]);
+    }
+    // Single-seat probate (R.C. 2101.02) and Harrison common pleas follow their 2026/2032 cycle.
+    for (const [unit, title] of [
+      [FRANKLIN, 'Franklin County Court of Common Pleas, Probate Division Judge'],
+      [HARRISON, 'Harrison County Court of Common Pleas Judge'],
+    ] as const) {
+      expect(electionView(officeSlug(unit, title)), title).toEqual([
+        ['2026-05-05', 'primary', 'democratic'],
+        ['2026-05-05', 'primary', 'republican'],
+        ['2026-11-03', 'general', null],
+        ['2032-11-02', 'general', null],
+      ]);
     }
   });
 

@@ -217,7 +217,7 @@ export function fixtureOffice(state: string, office: FixtureOffice, caseId: stri
       Object.defineProperty(result, key, { value: state, enumerable: true });
     } else if (Object.hasOwn(office, key)) {
       Object.defineProperty(result, key, { value: office[key], enumerable: true });
-    } else if (key === 'derivedCycle') {
+    } else if (key === 'derivedCycle' || key === 'jurisdictionKey') {
       Object.defineProperty(result, key, { value: null, enumerable: true });
     } else {
       Object.defineProperty(result, key, {
