@@ -195,7 +195,7 @@ describe('TEST-search', () => {
   it('synonyms', async () => {
     const shipped = new Set((await readSampleSynonyms()).map((row) => row.term));
     expect(shipped).toEqual(new Set(STARTING_SYNONYM_TERMS));
-    expect(shipped.size).toBe(36);
+    expect(shipped.size).toBe(49);
 
     const question = 'why is my light bill so expensive';
     expect(keptPowers(await scoresOf(question))[0]?.powerId).toBe('utility-rates');

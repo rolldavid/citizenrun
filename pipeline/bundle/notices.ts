@@ -76,6 +76,28 @@ const MAX_CONFLICTS = 20;
  */
 export const MAX_FILING_LEAD_DAYS = 365;
 
+/**
+ * Maximum days a scraped filing open/close date may differ from a statute-computed date. Filters
+ * mismatched notices from another cycle or unrelated deadline while preserving genuine early
+ * primary or local filing shifts.
+ */
+export const MAX_COMPUTED_DRIFT_DAYS = 90;
+
+/**
+ * Matches scraped quotes about filling a vacant seat by appointment rather than filing for an
+ * election.
+ */
+const APPOINTMENT_VACANCY_QUOTE_RE =
+  /\b(?:application\s+deadline|letters?\s+of\s+interest|letters?\s+must\s+be\s+received|vacanc(?:y|ies)|appoint(?:ed|ing|ments?|s)?)\b/iu;
+
+/** Election-filing terms that keep genuine special-election candidate filing notices. */
+const ELECTION_FILING_QUOTE_RE =
+  /\b(?:special\s+election|candidate\s+filing|declaration\s+of\s+candidacy|nomination\s+(?:papers?|petitions?)|file\s+for\s+(?:the\s+)?election)\b/iu;
+
+function isAppointmentVacancyQuote(quote: string): boolean {
+  return APPOINTMENT_VACANCY_QUOTE_RE.test(quote) && !ELECTION_FILING_QUOTE_RE.test(quote);
+}
+
 const DAY_MS = 86_400_000;
 
 /** Whole calendar days from ISO date `earlier` to `later` (negative when `earlier > later`). */
@@ -301,13 +323,25 @@ type Settler = {
 
 /** Settles one column of one track from its notices (D-330, P8-22, LR-2). */
 function settleColumn(work: TrackWork, column: Column, electionKey: string, s: Settler): void {
-  const notices = work.notices[column];
-  if (notices.length === 0) return;
+  const rawNotices = work.notices[column];
+  if (rawNotices.length === 0) return;
+  const computed = work.original[column];
+  const isTop = column === 'closes_on';
+
+  let notices = rawNotices;
+  if (computed !== null && (column === 'opens_on' || column === 'closes_on')) {
+    const kept = rawNotices.filter(
+      (row) => Math.abs(calendarDaysBetween(row.value, computed)) <= MAX_COMPUTED_DRIFT_DAYS,
+    );
+    const dropped = rawNotices.length - kept.length;
+    if (dropped > 0) bump(s.counts, 'notice_unmatched', dropped);
+    if (kept.length === 0) return;
+    notices = kept;
+  }
+
   const values = distinctValues(notices);
   const first = values[0];
   if (first === undefined) return;
-  const computed = work.original[column];
-  const isTop = column === 'closes_on';
 
   if (computed === null) {
     // No computed value: one scraped value is one grounded source; several keep the earliest, low.
@@ -649,6 +683,10 @@ export function settleDeadlineNotices(input: NoticeSettleInput): NoticeSettleRes
     const column = notice.field === 'election_date' ? 'election_date' : TRACK_FIELD[notice.field];
     if (!validValue(column, notice.value)) {
       bump(counts, 'notice_bad_value');
+      continue;
+    }
+    if (notice.field !== 'election_date' && isAppointmentVacancyQuote(notice.quote)) {
+      bump(counts, 'notice_unmatched');
       continue;
     }
     if (notice.ref_kind === 'contest') {

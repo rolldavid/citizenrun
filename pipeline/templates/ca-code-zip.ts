@@ -45,6 +45,10 @@ const CA_LEGINFO_HOSTS: ReadonlySet<string> = new Set([
   'www.leginfo.legislature.ca.gov',
 ]);
 
+const CA_ARCHIVE_HOST = 'downloads.leginfo.legislature.ca.gov';
+const CA_ARCHIVE_PATH_RE = /^\/pubinfo_\d{4}\.zip$/i;
+const MAX_CITATION_RANGE_EXPANSION = 50;
+
 /** California Constitution (`CONS`) plus all 29 California statutory codes. */
 export const CALIFORNIA_LAW_CODES: ReadonlySet<string> = new Set([
   'BPC',
@@ -187,9 +191,68 @@ export function parseCaliforniaCodeUrl(rawUrl: string): CaliforniaCodeRef | null
   };
 }
 
-/** True when `rawUrl` is a California Leginfo code/constitution section URL. */
+/** True when `rawUrl` points directly at a California Leginfo `pubinfo_<YYYY>.zip` archive. */
+export function isCaliforniaArchiveUrl(rawUrl: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+  return (
+    url.protocol === 'https:' &&
+    url.hostname.toLowerCase() === CA_ARCHIVE_HOST &&
+    CA_ARCHIVE_PATH_RE.test(url.pathname)
+  );
+}
+
+/**
+ * Extracts California code section references from a citation string such as `GOV 6508, 6503.5`,
+ * `WAT 34700, 34705, 34708, 35003`, or `HSC 13835 to 13848`.
+ */
+export function parseCaliforniaCitations(citation: string): readonly CaliforniaCodeRef[] {
+  const seen = new Set<string>();
+  const refs: CaliforniaCodeRef[] = [];
+  const pushRef = (lawCode: string, rawSection: string): void => {
+    const sectionNum = normalizeCaliforniaSectionNum(rawSection);
+    if (sectionNum === '') return;
+    const key = refKey(lawCode, sectionNum, null);
+    if (seen.has(key)) return;
+    seen.add(key);
+    refs.push({ lawCode, sectionNum, article: null });
+  };
+  const groupPattern =
+    /\b([A-Z]{2,4})\s+(?:§+\s*)?(\d+(?:\.\d+)?[A-Z]?(?:\s*(?:,|;|and|to|-|–)\s*\d+(?:\.\d+)?[A-Z]?)*)/giu;
+  for (const match of citation.matchAll(groupPattern)) {
+    const code = match[1]?.toUpperCase() ?? '';
+    const tail = match[2] ?? '';
+    if (!CALIFORNIA_LAW_CODES.has(code) || tail === '') continue;
+    const rangePattern = /(\d+)\s*(?:to|-|–)\s*(\d+)/giu;
+    for (const rangeMatch of tail.matchAll(rangePattern)) {
+      const start = Number(rangeMatch[1]);
+      const end = Number(rangeMatch[2]);
+      if (
+        Number.isInteger(start) &&
+        Number.isInteger(end) &&
+        end >= start &&
+        end - start <= MAX_CITATION_RANGE_EXPANSION
+      ) {
+        for (let n = start; n <= end; n += 1) {
+          pushRef(code, String(n));
+        }
+      }
+    }
+    for (const numMatch of tail.matchAll(/\b(\d+(?:\.\d+)?[A-Z]?)\b/giu)) {
+      const num = numMatch[1];
+      if (num !== undefined) pushRef(code, num);
+    }
+  }
+  return refs;
+}
+
+/** True when `rawUrl` is a California Leginfo code/constitution section URL or bulk archive URL. */
 export function isCaliforniaCodeUrl(rawUrl: string): boolean {
-  return parseCaliforniaCodeUrl(rawUrl) !== null;
+  return parseCaliforniaCodeUrl(rawUrl) !== null || isCaliforniaArchiveUrl(rawUrl);
 }
 
 /**
@@ -527,12 +590,20 @@ export async function groundCaliforniaCodeItemsFromZip(
   const marks: Record<string, GroundedMark> = {};
   if (items.length === 0) return marks;
 
-  const parsedItems: { readonly item: CaliforniaGroundItem; readonly ref: CaliforniaCodeRef }[] =
-    [];
+  const parsedItems: {
+    readonly item: CaliforniaGroundItem;
+    readonly refs: readonly CaliforniaCodeRef[];
+  }[] = [];
   const refs: CaliforniaCodeRef[] = [];
   for (const item of items) {
-    const ref = parseCaliforniaCodeUrl(item.node.source_url);
-    if (ref === null) {
+    const directRef = parseCaliforniaCodeUrl(item.node.source_url);
+    const itemRefs =
+      directRef !== null
+        ? [directRef]
+        : isCaliforniaArchiveUrl(item.node.source_url)
+          ? parseCaliforniaCitations(item.node.citation)
+          : [];
+    if (itemRefs.length === 0) {
       marks[item.path] = {
         grounded: false,
         checked_at: opts.checkedAt,
@@ -541,8 +612,8 @@ export async function groundCaliforniaCodeItemsFromZip(
       };
       continue;
     }
-    parsedItems.push({ item, ref });
-    refs.push(ref);
+    parsedItems.push({ item, refs: itemRefs });
+    refs.push(...itemRefs);
   }
 
   const resolved = await lookupCaliforniaSectionsFromZip(zipPath, refs);
@@ -555,8 +626,12 @@ export async function groundCaliforniaCodeItemsFromZip(
     return promise;
   };
 
-  for (const { item, ref } of parsedItems) {
-    const matches = resolved.get(refKey(ref.lawCode, ref.sectionNum, ref.article)) ?? [];
+  for (const { item, refs: itemRefs } of parsedItems) {
+    const matches: CaliforniaLawSectionMatch[] = [];
+    for (const ref of itemRefs) {
+      const found = resolved.get(refKey(ref.lawCode, ref.sectionNum, ref.article));
+      if (found !== undefined) matches.push(...found);
+    }
     if (matches.length === 0) {
       marks[item.path] = {
         grounded: false,
@@ -859,6 +934,13 @@ export async function groundCaliforniaCodeItems(
   }
 
   try {
+    const zipEntries = await listZip(localZip.path);
+    const hasLawTable = zipEntries.some(
+      (entry) => basename(entry.name).toLowerCase() === 'law_section_tbl.dat',
+    );
+    if (!hasLawTable) {
+      return fallbackCarry('fetch_error', false);
+    }
     const resolvedMarks = await groundCaliforniaCodeItemsFromZip(localZip.path, items, {
       checkedAt: ctx.now.toISOString(),
       bucket: ctx.bucket,

@@ -13,10 +13,12 @@ import {
   extractCaliforniaLawText,
   groundCaliforniaCodeItems,
   groundCaliforniaCodeItemsFromZip,
+  isCaliforniaArchiveUrl,
   isCaliforniaCodeUrl,
   lookupCaliforniaSectionsFromZip,
   normalizeCaliforniaArticle,
   normalizeCaliforniaSectionNum,
+  parseCaliforniaCitations,
   parseCaliforniaCodeUrl,
   parseCodesTable,
   parseLawSectionRow,
@@ -553,5 +555,82 @@ describe('ca-code-zip streaming lookup and grounding', () => {
     expect(
       await bucket.head(bucketKeys.dataset('ca-pubinfo', '2025', 'pubinfo_2025.zip')),
     ).toBeNull();
+  });
+
+  it('accepts direct pubinfo archive URLs, parses code citations, and carries marks when the law table is missing', async () => {
+    const archiveUrl = 'https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip';
+    expect(isCaliforniaArchiveUrl(archiveUrl)).toBe(true);
+    expect(isCaliforniaCodeUrl(archiveUrl)).toBe(true);
+    expect(parseCaliforniaCitations('GOV 6508, 6503.5')).toEqual([
+      { lawCode: 'GOV', sectionNum: '6508', article: null },
+      { lawCode: 'GOV', sectionNum: '6503.5', article: null },
+    ]);
+    expect(parseCaliforniaCitations('HSC 13835 to 13837')).toEqual([
+      { lawCode: 'HSC', sectionNum: '13835', article: null },
+      { lawCode: 'HSC', sectionNum: '13836', article: null },
+      { lawCode: 'HSC', sectionNum: '13837', article: null },
+    ]);
+
+    const dir = await mkdtemp(join(tmpdir(), 'ca-code-zip-archive-'));
+    tempDirs.push(dir);
+    const zipPath = join(dir, 'pubinfo_2027.zip');
+    await writeFile(zipPath, buildSamplePubinfoZip());
+    const bucket = createMemoryBucket();
+    const marks = await groundCaliforniaCodeItemsFromZip(
+      zipPath,
+      [
+        {
+          path: 'special.sup',
+          node: {
+            source_url: archiveUrl,
+            quote: 'Thereafter the term of office of each member shall be four years.',
+            citation: 'GOV 25000',
+          },
+        },
+      ],
+      { checkedAt: NOW.toISOString(), bucket },
+    );
+    expect(marks['special.sup']).toMatchObject({ grounded: true, reason: 'grounded' });
+
+    // An archive missing LAW_SECTION_TBL.dat carries forward prior marks instead of marking not_found.
+    const emptyZip = buildZipBuffer({ 'CODES_TBL.dat': CODES_TBL_FIXTURE });
+    const cacheDir = join(dir, 'cache');
+    const badBucket = createMemoryBucket();
+    const fetcher = fakeFetcher(badBucket, {
+      'https://downloads.leginfo.legislature.ca.gov/pubinfo_2025.zip': {
+        body: emptyZip,
+        contentType: 'application/zip',
+      },
+    });
+    const previous: PreviousMarks = {
+      'special.sup': {
+        grounded: true,
+        checked_at: '2026-11-01T00:00:00.000Z',
+        text_sha256: 'b'.repeat(64),
+        reason: 'grounded',
+        source_url: archiveUrl,
+        quote: 'Thereafter the term of office of each member shall be four years.',
+      },
+    };
+    const carried = await groundCaliforniaCodeItems(
+      fixtureContext({ bucket: badBucket, fetcher, now: NOW }),
+      [
+        {
+          path: 'special.sup',
+          node: {
+            source_url: archiveUrl,
+            quote: 'Thereafter the term of office of each member shall be four years.',
+            citation: 'GOV 25000',
+          },
+        },
+      ],
+      { state: 'CA', previous, cacheDir },
+    );
+    expect(carried['special.sup']).toEqual({
+      grounded: true,
+      checked_at: '2026-11-01T00:00:00.000Z',
+      text_sha256: 'b'.repeat(64),
+      reason: 'carried',
+    });
   });
 });

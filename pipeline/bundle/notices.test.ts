@@ -613,4 +613,57 @@ describe('settleDeadlineNotices', () => {
     expect(trackOf(out, `${GENERAL}|nonpartisan`)).toBeUndefined();
     expect(out.counts['rule_implausible']).toBe(1);
   });
+
+  it('ignores scraped dates more than 90 days from a computed deadline while keeping closer shifts', () => {
+    const baseTrack = computed(GENERAL, { opens_on: '2026-05-19', closes_on: '2026-07-28' });
+    // 120 days earlier than computed closes_on -> ignored as unmatched; computed track unchanged.
+    const far = settle({
+      tracks: [baseTrack],
+      notices: [notice({ field: 'filing_closes', value: '2026-03-30' })],
+    });
+    expect(far.counts['notice_unmatched']).toBe(1);
+    expect(trackOf(far, `${GENERAL}|nonpartisan`)?.closes_on).toBe('2026-07-28');
+    expect(electionOf(far, GENERAL)?.deadline_conflict).toBeNull();
+
+    // 56 days earlier (e.g. June 2 vs July 28 early primary window) -> still settled normally.
+    const near = settle({
+      tracks: [baseTrack],
+      notices: [notice({ field: 'filing_closes', value: '2026-06-02' })],
+    });
+    expect(near.counts['notice_unmatched']).toBeUndefined();
+    expect(near.counts['deadline_conflict']).toBe(1);
+    expect(trackOf(near, `${GENERAL}|nonpartisan`)?.closes_on).toBe('2026-06-02');
+  });
+
+  it('ignores appointment and vacancy application quotes while keeping special-election candidate filing notices', () => {
+    const baseTrack = computed(GENERAL, { opens_on: null, closes_on: null });
+    const appointmentQuotes = [
+      'Application deadline for the council seat is August 1, 2026.',
+      'Submit a letter of interest to the clerk by August 1, 2026.',
+      'Letters must be received by August 1, 2026 to be considered.',
+      'Board will appoint a replacement to fill the vacancy by August 1, 2026.',
+    ];
+    for (const quote of appointmentQuotes) {
+      const out = settle({
+        tracks: [baseTrack],
+        notices: [notice({ field: 'filing_closes', value: '2026-08-01', quote })],
+      });
+      expect(out.counts['notice_unmatched'], quote).toBe(1);
+      expect(trackOf(out, `${GENERAL}|nonpartisan`)?.closes_on, quote).toBeNull();
+    }
+
+    const specialElection = settle({
+      tracks: [baseTrack],
+      notices: [
+        notice({
+          field: 'filing_closes',
+          value: '2026-08-01',
+          quote:
+            'Candidate filing for the special election to fill the District 2 vacancy closes August 1, 2026.',
+        }),
+      ],
+    });
+    expect(specialElection.counts['notice_filled']).toBe(1);
+    expect(trackOf(specialElection, `${GENERAL}|nonpartisan`)?.closes_on).toBe('2026-08-01');
+  });
 });
