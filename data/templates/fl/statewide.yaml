@@ -125,6 +125,16 @@ statewide:
         quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
         citation: s. 99.021(1)(b)2., F.S.
       - kind: other
+        value: not convicted of a felony or adjudicated mentally incompetent, unless civil rights are restored or the disability removed
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (a) No person convicted of a felony, or adjudicated in this or any other state to be mentally incompetent, shall be qualified to vote or hold office until restoration of civil rights or removal of disability.
+        citation: Art. VI, s. 4(a), Fla. Const.
+      - kind: other
+        value: a qualified elector of a Florida county, qualified under the constitution and laws of Florida to hold the office
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected;
+        citation: s. 99.021(1)(a)1., F.S.
+      - kind: other
         value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
@@ -216,6 +226,16 @@ statewide:
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
         citation: s. 99.021(1)(b)2., F.S.
+      - kind: other
+        value: not convicted of a felony or adjudicated mentally incompetent, unless civil rights are restored or the disability removed
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (a) No person convicted of a felony, or adjudicated in this or any other state to be mentally incompetent, shall be qualified to vote or hold office until restoration of civil rights or removal of disability.
+        citation: Art. VI, s. 4(a), Fla. Const.
+      - kind: other
+        value: a qualified elector of a Florida county, qualified under the constitution and laws of Florida to hold the office
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected;
+        citation: s. 99.021(1)(a)1., F.S.
       - kind: other
         value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
@@ -344,6 +364,16 @@ statewide:
         quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
         citation: s. 99.021(1)(b)2., F.S.
       - kind: other
+        value: not convicted of a felony or adjudicated mentally incompetent, unless civil rights are restored or the disability removed
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (a) No person convicted of a felony, or adjudicated in this or any other state to be mentally incompetent, shall be qualified to vote or hold office until restoration of civil rights or removal of disability.
+        citation: Art. VI, s. 4(a), Fla. Const.
+      - kind: other
+        value: a qualified elector of a Florida county, qualified under the constitution and laws of Florida to hold the office
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected;
+        citation: s. 99.021(1)(a)1., F.S.
+      - kind: other
         value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
@@ -456,6 +486,16 @@ statewide:
         quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
         citation: s. 99.021(1)(b)2., F.S.
       - kind: other
+        value: not convicted of a felony or adjudicated mentally incompetent, unless civil rights are restored or the disability removed
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (a) No person convicted of a felony, or adjudicated in this or any other state to be mentally incompetent, shall be qualified to vote or hold office until restoration of civil rights or removal of disability.
+        citation: Art. VI, s. 4(a), Fla. Const.
+      - kind: other
+        value: a qualified elector of a Florida county, qualified under the constitution and laws of Florida to hold the office
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected;
+        citation: s. 99.021(1)(a)1., F.S.
+      - kind: other
         value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
@@ -558,6 +598,16 @@ statewide:
         quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
         citation: s. 99.021(1)(b)2., F.S.
       - kind: other
+        value: not convicted of a felony or adjudicated mentally incompetent, unless civil rights are restored or the disability removed
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (a) No person convicted of a felony, or adjudicated in this or any other state to be mentally incompetent, shall be qualified to vote or hold office until restoration of civil rights or removal of disability.
+        citation: Art. VI, s. 4(a), Fla. Const.
+      - kind: other
+        value: a qualified elector of a Florida county, qualified under the constitution and laws of Florida to hold the office
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected;
+        citation: s. 99.021(1)(a)1., F.S.
+      - kind: other
         value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
         source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
         quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
@@ -642,6 +692,26 @@ legislature:
         source_url: https://www.flsenate.gov/Laws/Constitution
         quote: (c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.
         citation: Art. III, s. 15(c), Fla. Const.
+      - kind: party_member
+        value: for a party's nomination, a registered member of that party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
+        citation: s. 99.021(1)(b)2., F.S.
+      - kind: other
+        value: not convicted of a felony or adjudicated mentally incompetent, unless civil rights are restored or the disability removed
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (a) No person convicted of a felony, or adjudicated in this or any other state to be mentally incompetent, shall be qualified to vote or hold office until restoration of civil rights or removal of disability.
+        citation: Art. VI, s. 4(a), Fla. Const.
+      - kind: other
+        value: a qualified elector of a Florida county, qualified under the constitution and laws of Florida to hold the office
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected;
+        citation: s. 99.021(1)(a)1., F.S.
+      - kind: other
+        value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
+        citation: s. 99.021(1)(c), F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins
@@ -729,6 +799,26 @@ legislature:
         source_url: https://www.flsenate.gov/Laws/Constitution
         quote: (c) QUALIFICATIONS. Each legislator shall be at least twenty-one years of age, an elector and resident of the district from which elected and shall have resided in the state for a period of two years prior to election.
         citation: Art. III, s. 15(c), Fla. Const.
+      - kind: party_member
+        value: for a party's nomination, a registered member of that party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: 2. That the person has been a registered member of the political party for which he or she is seeking nomination as a candidate for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.
+        citation: s. 99.021(1)(b)2., F.S.
+      - kind: other
+        value: not convicted of a felony or adjudicated mentally incompetent, unless civil rights are restored or the disability removed
+        source_url: https://www.flsenate.gov/Laws/Constitution
+        quote: (a) No person convicted of a felony, or adjudicated in this or any other state to be mentally incompetent, shall be qualified to vote or hold office until restoration of civil rights or removal of disability.
+        citation: Art. VI, s. 4(a), Fla. Const.
+      - kind: other
+        value: a qualified elector of a Florida county, qualified under the constitution and laws of Florida to hold the office
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected;
+        citation: s. 99.021(1)(a)1., F.S.
+      - kind: other
+        value: with no party affiliation, not a registered member of any party for the 365 consecutive days before qualifying begins
+        source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/0099.html
+        quote: '(c) In addition, any person seeking to qualify for office as a candidate with no party affiliation shall, at the time of subscribing to the oath or affirmation, state in writing that he or she is registered without any party affiliation and that he or she has not: 1. Been a registered member of any political party for at least 365 consecutive days preceding the beginning of qualifying before the general election for which the person seeks to qualify.'
+        citation: s. 99.021(1)(c), F.S.
     job_restrictions:
       - kind: resign_to_run
         value: an officer must resign to qualify for another state, district, county or municipal office whose term overlaps the one held; the irrevocable resignation is due at least 10 days before qualifying for that office begins
