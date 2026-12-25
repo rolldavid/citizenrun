@@ -7,6 +7,7 @@ import {
   RUN_AGAINST_FIXTURES,
   runAgainstHolderNonpartisan,
   runAgainstHolderParty,
+  runAgainstPayAtLeast,
   runAgainstPayUpTo,
   runAgainstPresident,
 } from '../__fixtures__/office.fixtures.ts';
@@ -471,6 +472,80 @@ describe('the depth cases', () => {
     expect(sentencesOf(withOffice(perMeeting, { payMaxPeriod: 'day' }))[2]).toBe(
       'Pays up to $150 per day of service.',
     );
+  });
+
+  it('a pay known only as its minimum is the first fact, and never the big number of a known count', () => {
+    const model = modelOf(runAgainstPayAtLeast);
+    expect(model.big).toMatchObject({ kind: 'figure', caption: 'votes to win' });
+    expect(model.facts[0]).toEqual({
+      kind: 'figure',
+      value: '$30,000',
+      aboutWord: null,
+      label: 'Least pay by law',
+      flag: false,
+      dateLine: 'a year',
+    });
+    expect(model.facts[1]).toMatchObject({ label: 'Days to file' });
+    expect(model.sources[0]).toMatch(/^Pay law: /);
+    expect(runAgainstFitProblems(model)).toEqual([]);
+    expect(sentencesOf(runAgainstPayAtLeast)).toContain(
+      'By law, the pay is at least $30,000 a year.',
+    );
+    // A minimum of several digits is whole, never rounded to more than the law says.
+    const odd = modelOf(withOffice(runAgainstPayAtLeast, { payMinCents: 17_495_000 }));
+    expect(odd.facts[0]).toMatchObject({ value: '$174,950' });
+    expect(runAgainstFitProblems(odd)).toEqual([]);
+    for (const [period, dateLine] of [
+      ['month', 'a month'],
+      ['meeting', 'per meeting'],
+      ['day', 'per day served'],
+    ] as const) {
+      const other = modelOf(withOffice(runAgainstPayAtLeast, { payMinPeriod: period }));
+      expect(other.facts[0]).toMatchObject({ dateLine });
+      expect(runAgainstFitProblems(other)).toEqual([]);
+    }
+  });
+
+  it('with no other number the pay is not known in the big slot, over the minimum as a fact', () => {
+    const bare = withOffice(runAgainstPayAtLeast, {
+      votesToWin: null,
+      filingDeadline: null,
+      filingStatus: 'dates_not_known',
+    });
+    const model = modelOf(bare);
+    expect(model.big).toEqual({ kind: 'unknown', phrase: 'not known yet', caption: 'pay' });
+    expect(model.facts[0]).toMatchObject({ value: '$30,000', label: 'Least pay by law' });
+    expect(model.facts[1]).toMatchObject({ kind: 'phrase', label: 'Days to file' });
+    expect(runAgainstFitProblems(model)).toEqual([]);
+  });
+
+  it('an answer without the minimum and seat fields draws the card as it was drawn before them', () => {
+    const {
+      seatsKnown: _seats,
+      payMinCents: _cents,
+      payMinPeriod: _period,
+      payMinAnnualCents: _annual,
+      ...older
+    } = runAgainstPayAtLeast.office;
+    const data = { ...runAgainstPayAtLeast, office: older as OfficeSummary };
+    const model = modelOf(data);
+    expect(model.facts[0]).toMatchObject({ kind: 'phrase', label: 'Pay' });
+    expect(JSON.stringify(model)).not.toMatch(/by law|Pay law|undefined|NaN/);
+    expect(sentencesOf(data).join(' ')).not.toMatch(/by law|undefined|NaN/i);
+  });
+
+  it('a known pay or a maximum wins over the minimum', () => {
+    const paid = withOffice(runAgainstPayAtLeast, { payAnnualCents: 5_290_000, payKind: 'salary' });
+    expect(modelOf(paid).big).toMatchObject({ value: '$52,900', aboutWord: null });
+    const capped = withOffice(runAgainstPayAtLeast, {
+      payMaxCents: 6_000_000,
+      payMaxPeriod: 'year',
+    });
+    expect(modelOf(capped).big).toMatchObject({ value: '$60,000', aboutWord: 'up to' });
+    for (const data of [paid, capped]) {
+      expect(sentencesOf(data).join(' ')).not.toContain('at least');
+      expect(modelOf(data).sources.join(' ')).not.toContain('Pay law');
+    }
   });
 
   it("president's figure", () => {

@@ -1,7 +1,7 @@
 // The record of TEST-perf-lighthouse: the runner's arguments, the Lighthouse command line of D-165's
 // preset, the two metrics read from one report, the largest paint read from its trace, the rule for
-// repeating a run and the combined record of BUD-public-lcp and BUD-public-cls. Pure: no I/O and no
-// clock; scripts/perf/lighthouse.ts does the running.
+// repeating a run, the combined record of BUD-public-lcp and BUD-public-cls, and that record split
+// into one per budget. Pure: no I/O and no clock; scripts/perf/lighthouse.ts does the running.
 import { resolve } from 'node:path';
 import { z } from 'zod';
 
@@ -21,6 +21,8 @@ export type PerfEnvironment = 'local' | 'staging' | 'ci';
 export type LighthouseArgs = {
   baseUrl: string;
   out: string;
+  /** Where BUD-public-cls's own record goes; null writes one combined record to `out`. */
+  clsOut: string | null;
   paths: readonly string[];
   runs: number;
   environment: PerfEnvironment;
@@ -29,7 +31,7 @@ export type LighthouseArgs = {
 /** A bad argument; its message names the flag and never repeats a value. */
 export class UsageError extends Error {}
 
-const FLAGS = ['--base-url', '--out', '--paths', '--runs', '--environment'] as const;
+const FLAGS = ['--base-url', '--out', '--cls-out', '--paths', '--runs', '--environment'] as const;
 type Flag = (typeof FLAGS)[number];
 const REQUIRED: readonly Flag[] = ['--base-url', '--out', '--paths', '--environment'];
 const ENVIRONMENTS: readonly PerfEnvironment[] = ['local', 'staging', 'ci'];
@@ -103,7 +105,7 @@ function parseRuns(value: string): number {
 
 /**
  * Parses the runner's arguments. Each flag takes its value as the next argument or after `=`;
- * --base-url, --out, --paths and --environment are required, --runs is optional.
+ * --base-url, --out, --paths and --environment are required, --runs and --cls-out are optional.
  */
 export function parseLighthouseArgs(argv: readonly string[]): LighthouseArgs {
   const values = new Map<Flag, string>();
@@ -146,10 +148,16 @@ export function parseLighthouseArgs(argv: readonly string[]): LighthouseArgs {
     throw new UsageError('--environment must be local, staging or ci');
   }
   const runs = values.get('--runs');
-  const out = values.get('--out') ?? '';
+  const out = resolve(values.get('--out') ?? '');
+  const clsValue = values.get('--cls-out');
+  const clsOut = clsValue === undefined ? null : resolve(clsValue);
+  if (clsOut === out) {
+    throw new UsageError('--cls-out must name another file than --out');
+  }
   return {
     baseUrl: parseBaseUrl(values.get('--base-url') ?? ''),
-    out: resolve(out),
+    out,
+    clsOut,
     paths: parsePaths(values.get('--paths') ?? ''),
     runs: runs === undefined ? DEFAULT_RUNS : parseRuns(runs),
     environment,
@@ -202,6 +210,10 @@ export type RunMetrics = {
   /** The element as Lighthouse finds it after the load; null when the page has dropped it by then. */
   lcpElement: { selector: string | null; snippet: string | null } | null;
   lcpPaint: LcpPaint | null;
+  /** The observed time of the document request's response; null when the report does not give it. */
+  serverResponseMs: number | null;
+  /** The layout shifts Lighthouse lists, each with the element it moved the most. */
+  layoutShifts: { selector: string | null; score: number }[];
   benchmarkIndex: number | null;
   lighthouseVersion: string;
   hostUserAgent: string | null;
@@ -269,6 +281,29 @@ function lcpElementOf(details: unknown): RunMetrics['lcpElement'] {
     selector: stringOrNull(row.data.node.selector),
     snippet: stringOrNull(row.data.node.snippet),
   };
+}
+
+const ShiftItemSchema = z.looseObject({ node: z.unknown().optional(), score: z.number() });
+
+/** The items of the `layout-shifts` audit that have a score. */
+function layoutShiftsOf(details: unknown): RunMetrics['layoutShifts'] {
+  const table = TableSchema.safeParse(details);
+  if (!table.success) {
+    return [];
+  }
+  return table.data.items.flatMap((item) => {
+    const shift = ShiftItemSchema.safeParse(item);
+    if (!shift.success) {
+      return [];
+    }
+    const node = NodeSchema.safeParse(shift.data.node);
+    return [
+      {
+        selector: node.success ? stringOrNull(node.data.selector) : null,
+        score: shift.data.score,
+      },
+    ];
+  });
 }
 
 const InsightNodeSchema = z.looseObject({
@@ -431,6 +466,8 @@ export function readRunMetrics(report: unknown, trace: unknown): RunMetrics {
       lcpElementOf(data.audits['largest-contentful-paint-element']?.details) ??
       lcpInsightElementOf(data.audits['lcp-breakdown-insight']?.details),
     lcpPaint: lcpPaintOf(data.audits.metrics?.details, trace),
+    serverResponseMs: data.audits['server-response-time']?.numericValue ?? null,
+    layoutShifts: layoutShiftsOf(data.audits['layout-shifts']?.details),
     benchmarkIndex: data.environment.benchmarkIndex ?? null,
     lighthouseVersion: data.lighthouseVersion,
     hostUserAgent: data.environment.hostUserAgent ?? null,
@@ -617,12 +654,14 @@ export function buildRecord(input: {
     const medianCls = result.runs.length === 0 ? null : median(result.runs.map((r) => r.cls));
     return {
       path: result.path,
-      runs: result.runs.map(({ lcpMs, cls, lcpElement, lcpPaint, benchmarkIndex }) => ({
-        lcpMs,
-        cls,
-        lcpElement,
-        lcpPaint,
-        benchmarkIndex,
+      runs: result.runs.map((run) => ({
+        lcpMs: run.lcpMs,
+        cls: run.cls,
+        lcpElement: run.lcpElement,
+        lcpPaint: run.lcpPaint,
+        serverResponseMs: run.serverResponseMs,
+        layoutShifts: run.layoutShifts,
+        benchmarkIndex: run.benchmarkIndex,
       })),
       failedRuns: result.failedRuns,
       failedAttempts: result.failedAttempts,
@@ -661,5 +700,147 @@ export function buildRecord(input: {
     targets: LIGHTHOUSE_TARGETS,
     pages,
     complete: results.every((result) => result.failedRuns.length === 0),
+  };
+}
+
+function toThreeDecimals(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+/** serverResponseMs / lcpMs, rounded to three decimals; throws when lcpMs is not greater than 0. */
+export function cdnShare(serverResponseMs: number, lcpMs: number): number {
+  if (!(lcpMs > 0)) {
+    throw new RangeError('the largest paint must be later than 0 ms');
+  }
+  return toThreeDecimals(serverResponseMs / lcpMs);
+}
+
+/** True when the element's selector or snippet contains 'os-hero' (03e section 9.5; TEST-public-pages). */
+export function isHeroElement(element: RunMetrics['lcpElement']): boolean {
+  return [element?.selector, element?.snippet].some((text) => text?.includes('os-hero') === true);
+}
+
+/**
+ * What the CDN decision reads of one page (D-146): how much of each run's largest paint was spent
+ * waiting for the API's response. Each list has one entry per successful run, in run order.
+ */
+export type CdnInput = {
+  serverResponseMs: (number | null)[];
+  /** Null where the run has no server response time. */
+  shareOfLcp: (number | null)[];
+  /** The median of the shares that are not null; null when there is none. */
+  medianShare: number | null;
+  /** False also when the page had dropped the element before Lighthouse looked for it. */
+  lcpElementIsHero: boolean[];
+};
+
+export function cdnInputFor(page: PageResult): CdnInput {
+  const shareOfLcp = page.runs.map(({ serverResponseMs, lcpMs }) =>
+    serverResponseMs === null ? null : cdnShare(serverResponseMs, lcpMs),
+  );
+  const known = shareOfLcp.filter((share) => share !== null);
+  return {
+    serverResponseMs: page.runs.map((run) => run.serverResponseMs),
+    shareOfLcp,
+    medianShare: known.length === 0 ? null : toThreeDecimals(median(known)),
+    lcpElementIsHero: page.runs.map((run) => isHeroElement(run.lcpElement)),
+  };
+}
+
+/** One budget's own record, with the keys every budget record has. */
+export type BudgetRecord = {
+  budget: 'BUD-public-lcp' | 'BUD-public-cls';
+  date: string;
+  gitSha: string | null;
+  environment: PerfEnvironment;
+  device: LighthouseRecord['device'];
+  lighthouseVersion: string | null;
+  settings: LighthouseRecord['settings'];
+  method: string;
+  baseUrl: string;
+  pages: string[];
+  /** The successful runs over all pages. */
+  sampleSize: number;
+  /** The largest paint in ms, or the layout shift with the shifts that made it. */
+  samples: {
+    path: string;
+    run: number;
+    value: number;
+    layoutShifts?: RunMetrics['layoutShifts'];
+  }[];
+  statistic: { kind: 'median per page'; perPage: Record<string, number | null> };
+  target:
+    { lt: typeof LIGHTHOUSE_TARGETS.lcpMs; unit: 'ms' } | { lt: typeof LIGHTHOUSE_TARGETS.cls };
+  /** Every run gave metrics, and every page's median is under the target. */
+  pass: boolean;
+  failedRuns: { path: string; run: number; reason: string }[];
+  /** BUD-public-lcp only, by path. */
+  cdnInput?: Record<string, CdnInput>;
+};
+
+/** A page's successful runs, each with its number among all the runs that were made. */
+function numberedRuns(page: PageResult): { run: number; metrics: PageResult['runs'][number] }[] {
+  const failed = new Set(page.failedRuns.map(({ run }) => run));
+  let run = 0;
+  return page.runs.map((metrics) => {
+    do {
+      run += 1;
+    } while (failed.has(run));
+    return { run, metrics };
+  });
+}
+
+/** The combined record as one record per budget. */
+export function splitRecord(record: LighthouseRecord): { lcp: BudgetRecord; cls: BudgetRecord } {
+  const t = LIGHTHOUSE_THROTTLING;
+  const { pages } = record;
+  const runs = pages.flatMap((page) =>
+    numberedRuns(page).map(({ run, metrics }) => ({ path: page.path, run, metrics })),
+  );
+  const shared = {
+    date: record.date,
+    gitSha: record.gitSha,
+    environment: record.environment,
+    device: record.device,
+    lighthouseVersion: record.tool.version,
+    settings: record.settings,
+    method:
+      `Lighthouse mobile preset, simulated throttling (D-165): ${String(t.rttMs)} ms RTT, ` +
+      `${String(t.throughputKbps)} kbps down, ${String(t.uploadThroughputKbps)} kbps up, ` +
+      `${String(t.cpuSlowdownMultiplier)}x CPU; ${String(record.runsPerPage)} runs per page`,
+    baseUrl: record.baseUrl,
+    pages: pages.map((page) => page.path),
+    sampleSize: runs.length,
+    failedRuns: pages.flatMap((page) =>
+      page.failedRuns.map((failed) => ({ path: page.path, ...failed })),
+    ),
+  };
+  const perPage = (valueOf: (page: PageResult) => number | null): BudgetRecord['statistic'] => ({
+    kind: 'median per page',
+    perPage: Object.fromEntries(pages.map((page) => [page.path, valueOf(page)])),
+  });
+  return {
+    lcp: {
+      budget: 'BUD-public-lcp',
+      ...shared,
+      samples: runs.map(({ path, run, metrics }) => ({ path, run, value: metrics.lcpMs })),
+      statistic: perPage((page) => page.medianLcpMs),
+      target: { lt: LIGHTHOUSE_TARGETS.lcpMs, unit: 'ms' },
+      pass: record.complete && pages.every((page) => page.lcpUnderTarget === true),
+      cdnInput: Object.fromEntries(pages.map((page) => [page.path, cdnInputFor(page)])),
+    },
+    cls: {
+      budget: 'BUD-public-cls',
+      ...shared,
+      samples: runs.map(({ path, run, metrics }) => ({
+        path,
+        run,
+        value: metrics.cls,
+        layoutShifts: metrics.layoutShifts,
+      })),
+      statistic: perPage((page) => page.medianCls),
+      target: { lt: LIGHTHOUSE_TARGETS.cls },
+      pass: record.complete && pages.every((page) => page.clsUnderTarget === true),
+    },
   };
 }

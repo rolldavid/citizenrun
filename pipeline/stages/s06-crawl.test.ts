@@ -27,7 +27,7 @@ import { readNdjsonGz } from '../lib/ndjson.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { writeStageOutput } from '../testing/filings.ts';
-import { dueStates, makeS06Crawl, sortedStateCodes } from './s06-crawl.ts';
+import { CRAWL_HOSTS_IN_FLIGHT, dueStates, makeS06Crawl, sortedStateCodes } from './s06-crawl.ts';
 
 const ALL = PIPELINE_STATES.map((row) => row.code);
 
@@ -118,10 +118,12 @@ async function crawlBodies(
   dryRun = false,
   now = () => 0,
   registeredOnly = false,
+  hostsInFlight?: number,
 ): Promise<BodyCrawl> {
   const stage = makeS06Crawl({
     budgetMs: 1_000_000,
     registeredOnly,
+    ...(hostsInFlight === undefined ? {} : { hostsInFlight }),
     clock: { now },
     dryRun,
     bodies: () => Promise.resolve(bodies),
@@ -221,6 +223,7 @@ describe('registered follow-up rotation', () => {
         false,
         () => (h.urls().length >= i ? 1_000_000 : 0),
         true,
+        1,
       );
       expect(after.detail).toContain('body_unseen=1');
       if (i === 1) expect(after.detail).toContain('over_budget_bodies=2');
@@ -249,8 +252,22 @@ describe('registered follow-up rotation', () => {
       CRAWL_NOW,
     );
     await seedBodies(h.bucket);
-    await crawlBodies(h, [bigger, city], false, () => (h.urls().length >= 1 ? 1_000_000 : 0), true);
-    await crawlBodies(h, [bigger, city], false, () => (h.urls().length >= 2 ? 1_000_000 : 0), true);
+    await crawlBodies(
+      h,
+      [bigger, city],
+      false,
+      () => (h.urls().length >= 1 ? 1_000_000 : 0),
+      true,
+      1,
+    );
+    await crawlBodies(
+      h,
+      [bigger, city],
+      false,
+      () => (h.urls().length >= 2 ? 1_000_000 : 0),
+      true,
+      1,
+    );
     expect(h.urls()).toEqual([countyMembers, MEMBERS_URL]);
   });
 
@@ -262,7 +279,14 @@ describe('registered follow-up rotation', () => {
         office.jurisdiction_key === COUNTY_KEY ? { ...office, placeholder: true } : office,
       ),
     );
-    await crawlBodies(h, [county, city], false, () => (h.urls().length >= 2 ? 1_000_000 : 0), true);
+    await crawlBodies(
+      h,
+      [county, city],
+      false,
+      () => (h.urls().length >= 2 ? 1_000_000 : 0),
+      true,
+      1,
+    );
     expect(h.urls()).toEqual([MEMBERS_URL, pay]);
   });
 
@@ -311,6 +335,8 @@ it('reserves time for an unseen member list even when general discovery never fi
     [{ ...CITY_COUNCIL, pages: [...CITY_COUNCIL.pages].reverse() }],
     false,
     () => [0, 990_000][h.urls().length] ?? 1_000_000,
+    false,
+    1,
   );
   expect(h.urls()).toEqual([COUNTY_SITE, MEMBERS_URL]);
   expect(rows.get(MEMBERS_URL)?.reason).toBe('body_code:members');
@@ -329,8 +355,13 @@ it('does not retry a refused reserved page in the ordinary pass', async () => {
   );
   await seedBodies(h.bucket);
   await writeStageOutput(h.bucket, 's01-base', 'ZZ', { jurisdictions: ZZ_JURISDICTIONS });
-  const { detail } = await crawlBodies(h, [CITY_COUNCIL], false, () =>
-    h.urls().length ? 990_000 : 0,
+  const { detail } = await crawlBodies(
+    h,
+    [CITY_COUNCIL],
+    false,
+    () => (h.urls().length ? 990_000 : 0),
+    false,
+    1,
   );
   expect(h.urls()).toEqual([COUNTY_SITE, MEMBERS_URL, MEETINGS_URL]);
   expect(detail).toContain('body_refused=1');
@@ -351,8 +382,13 @@ it('keeps previous selections for a partially visited site and all later sites',
   const before = await crawlBodies(h, []);
   expect(before.rows.get(salary)?.selected).toBe(true);
   const previousCount = h.urls().length;
-  const after = await crawlBodies(h, [], false, () =>
-    h.urls().length > previousCount ? 1_000_000 : 0,
+  const after = await crawlBodies(
+    h,
+    [],
+    false,
+    () => (h.urls().length > previousCount ? 1_000_000 : 0),
+    false,
+    1,
   );
   expect(h.urls().slice(previousCount)).toEqual([COUNTY_SITE]);
   expect(after.detail).toContain('over_budget=2');
@@ -546,4 +582,162 @@ it('renders only after an eligible HTTP shell, preserving real receipt dates thr
   expect((await visit(10)).detail).toContain('body_recent=1');
   expect(renderCount).toBe(2);
   expect((await visit(16)).detail).toContain('school_shell_read=1');
+});
+
+describe('cross-host concurrent fetching', () => {
+  it('fetches up to 8 distinct hosts concurrently, serializes same-host requests, and keeps output deterministic', async () => {
+    const hostCount = 10;
+    const bodies: GoverningBodyRow[] = [];
+    const answers: Record<string, ReturnType<typeof html>> = {};
+    const jurisdictions = [...ZZ_JURISDICTIONS];
+    const offices = [...ZZ_OFFICES];
+    const officeRefs = [...ZZ_OFFICE_REFS];
+
+    const baseCity = ZZ_JURISDICTIONS[2];
+    const baseOffice = ZZ_OFFICES[2];
+    const baseRef = ZZ_OFFICE_REFS[2];
+    if (!baseCity || !baseOffice || !baseRef) {
+      throw new Error('Missing fixture city entries');
+    }
+
+    for (let i = 1; i <= hostCount; i += 1) {
+      const code = String(i).padStart(2, '0');
+      const unitKey = `census:99${code}00`;
+      const host = `https://city${code}.example.gov/`;
+      const membersUrl = `${host}council/members`;
+      const meetingsUrl = `${host}council/meetings`;
+      const slug = `zz-city-${code}-council-1`;
+      jurisdictions.push({
+        ...baseCity,
+        source_key: unitKey,
+        state: 'ZZ',
+        kind: 'city',
+        name: `Fixture City ${code}`,
+        census_id: `99${code}00`,
+        population: 100_000 - i * 1_000,
+        website: host,
+      });
+      offices.push({
+        ...baseOffice,
+        source_key: slug,
+        slug,
+        jurisdiction_key: unitKey,
+        office_type_id: 'city-council',
+        title: `City Council ${code}`,
+        placeholder: false,
+      });
+      officeRefs.push({
+        ...baseRef,
+        slug,
+        identity: slug,
+        jurisdiction_key: unitKey,
+        office_type_id: 'city-council',
+      });
+      answers[host] = html(
+        htmlPage(`City ${code}`, [['/salary', 'Salary schedule']], `<p>City ${code} home.</p>`),
+      );
+      answers[`${host}salary`] = html(
+        htmlPage(
+          `Salary ${code}`,
+          [],
+          `<p>City ${code} council salary is ${String(50_000 + i)} dollars.</p>`,
+        ),
+      );
+      answers[membersUrl] = html(MEMBERS_HTML);
+      answers[meetingsUrl] = html(
+        htmlPage(`Meetings ${code}`, [], `<p>City ${code} meetings are posted online.</p>`),
+      );
+      bodies.push({
+        ...CITY_COUNCIL,
+        unit_key: unitKey,
+        name: `City ${code} Council`,
+        site: host,
+        pages: [
+          { url: membersUrl, page_kind: 'roster', role: 'members' },
+          { url: meetingsUrl, page_kind: 'site', role: 'meetings' },
+        ],
+      });
+    }
+
+    const runWith = async (hostsInFlight: number, registeredOnly: boolean) => {
+      const h = harness(answers, CRAWL_NOW);
+      await writeStageOutput(h.bucket, 's01-base', 'ZZ', { jurisdictions });
+      await writeStageOutput(h.bucket, 's04-expand', 'ZZ', {
+        offices,
+        elections: ZZ_CRAWL_ELECTIONS,
+        office_refs: officeRefs,
+      });
+      await writeStageOutput(h.bucket, 's05-deadlines', 'ZZ', { filing_tracks: ZZ_TRACKS });
+
+      let activeTotal = 0;
+      let maxActiveTotal = 0;
+      const activeByHost = new Map<string, number>();
+      const maxActiveByHost = new Map<string, number>();
+
+      const delayedCtx: Harness['ctx'] = {
+        ...h.ctx,
+        fetcher: {
+          ...h.ctx.fetcher,
+          fetch: async (req) => {
+            const host = new URL(req.url).hostname;
+            activeTotal += 1;
+            if (activeTotal > maxActiveTotal) maxActiveTotal = activeTotal;
+            const hostNow = (activeByHost.get(host) ?? 0) + 1;
+            activeByHost.set(host, hostNow);
+            if (hostNow > (maxActiveByHost.get(host) ?? 0)) maxActiveByHost.set(host, hostNow);
+            // Reverse delay by host index so later hosts finish first and test ordered commits.
+            const match = /city(\d+)/.exec(host);
+            const delayMs = match ? (hostCount + 1 - Number(match[1])) * 3 : 2;
+            await new Promise((resolve) => setTimeout(resolve, delayMs));
+            try {
+              return await h.fetcher.fetch(req);
+            } finally {
+              activeTotal -= 1;
+              activeByHost.set(host, (activeByHost.get(host) ?? 1) - 1);
+            }
+          },
+        },
+      };
+
+      const crawl = await crawlBodies(
+        { ...h, ctx: delayedCtx },
+        bodies,
+        false,
+        () => 0,
+        registeredOnly,
+        hostsInFlight,
+      );
+      return { crawl, maxActiveTotal, maxActiveByHost };
+    };
+
+    // Full crawl: both site discovery and body pages run concurrently across distinct hosts.
+    const serialFull = await runWith(1, false);
+    const concurrentFull = await runWith(CRAWL_HOSTS_IN_FLIGHT, false);
+    expect(concurrentFull.maxActiveTotal).toBeGreaterThan(1);
+    expect(concurrentFull.maxActiveTotal).toBeLessThanOrEqual(CRAWL_HOSTS_IN_FLIGHT);
+    expect(concurrentFull.maxActiveTotal).toBe(CRAWL_HOSTS_IN_FLIGHT);
+    for (const [host, peak] of concurrentFull.maxActiveByHost) {
+      expect(peak, host).toBe(1);
+    }
+    expect(concurrentFull.crawl.detail).toBe(serialFull.crawl.detail);
+    expect(concurrentFull.crawl.units).toEqual(serialFull.crawl.units);
+    expect(concurrentFull.crawl.queued).toEqual(serialFull.crawl.queued);
+    expect([...concurrentFull.crawl.rows.entries()].sort(([a], [b]) => a.localeCompare(b))).toEqual(
+      [...serialFull.crawl.rows.entries()].sort(([a], [b]) => a.localeCompare(b)),
+    );
+
+    // Registered-only crawl: body pages across distinct hosts run concurrently and stay serialized per host.
+    const serialReg = await runWith(1, true);
+    const concurrentReg = await runWith(CRAWL_HOSTS_IN_FLIGHT, true);
+    expect(concurrentReg.maxActiveTotal).toBe(CRAWL_HOSTS_IN_FLIGHT);
+    for (const [host, peak] of concurrentReg.maxActiveByHost) {
+      expect(peak, host).toBe(1);
+    }
+    expect(concurrentReg.crawl.detail).toBe(serialReg.crawl.detail);
+    expect(concurrentReg.crawl.units).toEqual(serialReg.crawl.units);
+    expect(concurrentReg.crawl.queued).toEqual(serialReg.crawl.queued);
+    expect([...concurrentReg.crawl.rows.entries()].sort(([a], [b]) => a.localeCompare(b))).toEqual(
+      [...serialReg.crawl.rows.entries()].sort(([a], [b]) => a.localeCompare(b)),
+    );
+  });
 });

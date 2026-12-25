@@ -10440,6 +10440,9 @@
           "seats": {
             "type": "integer"
           },
+          "seatsKnown": {
+            "type": "boolean"
+          },
           "bodySize": {
             "type": [
               "integer",
@@ -10480,6 +10483,21 @@
             "$ref": "#/components/schemas/PayMaxPeriod"
           },
           "payMaxAnnualCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "payMinCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "payMinPeriod": {
+            "$ref": "#/components/schemas/PayMaxPeriod"
+          },
+          "payMinAnnualCents": {
             "type": [
               "integer",
               "null"
@@ -10740,6 +10758,9 @@
               "payMaxAnnualCents": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
+              "payMinCents": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
               "benefits": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
@@ -10860,9 +10881,6 @@
               "integer",
               "null"
             ]
-          },
-          "seatsKnown": {
-            "type": "boolean"
           },
           "benefits": {
             "type": [
@@ -11657,7 +11675,10 @@
             ],
             "properties": {
               "seats": {
-                "type": "integer"
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "bodySize": {
                 "type": [
@@ -11763,6 +11784,7 @@
           "completeness",
           "partisan",
           "seats",
+          "seatsKnown",
           "bodySize",
           "seatsUpNext",
           "payAnnualCents",
@@ -11772,6 +11794,9 @@
           "payMaxCents",
           "payMaxPeriod",
           "payMaxAnnualCents",
+          "payMinCents",
+          "payMinPeriod",
+          "payMinAnnualCents",
           "paySort",
           "hoursPerWeek",
           "fitsDayJob",
@@ -11812,7 +11837,6 @@
           "termYears",
           "termLimitTerms",
           "electorateCount",
-          "seatsKnown",
           "benefits",
           "meetingTimes",
           "payChangeNote",
@@ -12234,6 +12258,9 @@
           "seats": {
             "type": "integer"
           },
+          "seatsKnown": {
+            "type": "boolean"
+          },
           "bodySize": {
             "type": [
               "integer",
@@ -12274,6 +12301,21 @@
             "$ref": "#/components/schemas/PayMaxPeriod"
           },
           "payMaxAnnualCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "payMinCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "payMinPeriod": {
+            "$ref": "#/components/schemas/PayMaxPeriod"
+          },
+          "payMinAnnualCents": {
             "type": [
               "integer",
               "null"
@@ -12522,6 +12564,9 @@
               "payMaxCents": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
+              "payMinCents": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
               "hoursPerWeek": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
@@ -12596,6 +12641,7 @@
           "completeness",
           "partisan",
           "seats",
+          "seatsKnown",
           "bodySize",
           "seatsUpNext",
           "payAnnualCents",
@@ -12605,6 +12651,9 @@
           "payMaxCents",
           "payMaxPeriod",
           "payMaxAnnualCents",
+          "payMinCents",
+          "payMinPeriod",
+          "payMinAnnualCents",
           "paySort",
           "hoursPerWeek",
           "fitsDayJob",
@@ -12775,7 +12824,10 @@
                     ]
                   },
                   "seats": {
-                    "type": "integer"
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   },
                   "certified": {
                     "type": "boolean"

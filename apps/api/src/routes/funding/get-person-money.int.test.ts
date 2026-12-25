@@ -415,6 +415,27 @@ describe('GET /v1/people/:id/money', () => {
     }
   });
 
+  it('a person with a known reason for no report reads as not covered, never as covered', async () => {
+    await turnFundingOn(testApp);
+    const person = await fundedPerson({
+      coverage: 'no_report',
+      noReportReason: 'office_exempt',
+      noReportUrl: 'https://www.example.test/law/1',
+    });
+    const money = await moneyOf(person.person.id);
+    expect(money).toMatchObject({
+      coverage: 'not_covered',
+      coverageLine: { template: 'money.not_covered', values: {} },
+    });
+    expect(periodOf(money)).toMatchObject({
+      coverage: 'not_covered',
+      groups: [],
+      raised: null,
+      ieNone: null,
+      noCommitteeMoney: null,
+    });
+  });
+
   it('committee money at zero prints no committee money', async () => {
     await turnFundingOn(testApp);
     const person = await fundedPerson({ committeeMoneyCents: 0, typeBreakdown: [] });

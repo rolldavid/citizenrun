@@ -431,6 +431,8 @@ export const common = {
   qualifier: {
     upTo: 'up to',
     upToValue: 'up to {{value}}',
+    atLeast: 'at least',
+    atLeastValue: 'at least {{value}}',
   },
   ui: {
     loading: 'Loading',

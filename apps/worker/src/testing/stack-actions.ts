@@ -66,6 +66,9 @@ const LOCK_RETRIES = 30;
 const SEND_RETRY_MS = 30_000;
 const BOSS_STOP_TIMEOUT_MS = 5000;
 const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1']);
+// Query parameters with which `pg` replaces the URL's host or port, so a URL carrying one is
+// refused: the host the guard reads would not be where it connects.
+const HOST_OVERRIDE_PARAMS: readonly string[] = ['host', 'hostaddr', 'port'];
 const FLAGS: Readonly<Record<StackAction['action'], readonly string[]>> = {
   'load-bundle': ['--database-url', '--manifest'],
   'send-job': ['--database-url', '--queue'],
@@ -130,6 +133,11 @@ export function assertSeededDatabaseUrl(url: string): void {
   }
   if (!LOCAL_HOSTS.has(parsed.hostname)) {
     throw new StackActionArgsError('--database-url must name a database on localhost or 127.0.0.1');
+  }
+  if (HOST_OVERRIDE_PARAMS.some((name) => parsed.searchParams.has(name))) {
+    throw new StackActionArgsError(
+      '--database-url must not carry a host, hostaddr or port query parameter',
+    );
   }
   if (decodeURIComponent(parsed.pathname.slice(1)) !== SEEDED_DATABASE_NAME) {
     throw new StackActionArgsError('--database-url must name the seeded stack database');

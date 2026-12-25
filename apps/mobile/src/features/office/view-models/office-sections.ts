@@ -1,3 +1,4 @@
+import { payMinimum } from '@citizenrun/shared';
 import type { OfficeDetail } from '@citizenrun/shared';
 
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
@@ -54,7 +55,10 @@ function section(id: OfficeSectionId, entries: readonly Entry[]): OfficeSection 
   };
 }
 
-/** Whether the page can state what the office pays: an amount, its maximum, or that it is unpaid. */
+/**
+ * Whether the page can state what the office pays: an amount, its maximum, or that it is unpaid. The
+ * least the law allows is not among them: the pay stays not known beside it (D-1111).
+ */
 function payHeld(office: OfficeDetail): boolean {
   return (
     office.payKind === 'none' ||
@@ -82,6 +86,7 @@ function paySection(office: OfficeDetail): OfficeSection {
       'payMaxCents',
       null,
     ),
+    entry(payMinimum(office) !== null, 'payMinCents', null),
     entry(hoursHeld(office), 'hoursPerWeek', 'hours'),
     entry(office.termYears !== null, 'termYears', 'term'),
     entry(office.benefits !== null, 'benefits', 'benefits'),

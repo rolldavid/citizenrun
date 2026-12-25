@@ -2337,6 +2337,7 @@ const BROWSER_JOBS: readonly (readonly [string, string])[] = [
   ['pipeline-bundle.yml', 'stages'],
   ['pipeline-crawl-daily.yml', 'crawl'],
   ['pipeline-crawl-daily.yml', 'reground'],
+  ['pipeline-crawl-registered.yml', 'crawl'],
   ['pipeline-crawl.yml', 'crawl'],
   ['pipeline-crawl.yml', 'forms'],
   ['pipeline-crawl.yml', 'browser-probe'],
@@ -4999,5 +5000,93 @@ describe('pipeline-local.yml', () => {
   it('the Sunday that the plan keeps keyless is the day pipeline-crawl collects', () => {
     expect(crawl.on.schedule.map((entry) => entry.cron)).toContain('37 2 * * 0');
     expect(job(crawl, 'collect').if).toContain("github.event.schedule == '37 2 * * 0'");
+  });
+});
+
+describe('pipeline-crawl-registered.yml', () => {
+  const registered = workflow('pipeline-crawl-registered.yml');
+
+  it('runs daily at 23:17 before daily local in its own queued concurrency group', () => {
+    expect(registered.name).toBe('pipeline-crawl-registered');
+    expect(Object.keys(registered.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
+    expect(registered.on.schedule.map((entry) => entry.cron)).toEqual(['17 23 * * *']);
+    expect(registered.on.workflow_dispatch.inputs).toEqual({
+      states: { description: expect.any(String), type: 'string', default: 'all' },
+      crawl_minutes: { description: expect.any(String), type: 'string', default: '120' },
+    });
+    expect(registered.permissions).toEqual({ contents: 'read' });
+    expect(registered.concurrency).toEqual({
+      group: 'pipeline-crawl-registered',
+      'cancel-in-progress': false,
+      queue: 'max',
+    });
+    expect(text('pipeline-crawl-registered.yml')).not.toMatch(
+      /upload-artifact|pull_request_target|ANTHROPIC|AI_BUDGET_USD|FEC_API_KEY/,
+    );
+  });
+
+  it('plans all states and runs registered-scope crawl in the shared per-state crawl group', () => {
+    expect(Object.keys(registered.jobs)).toEqual(['plan', 'crawl']);
+    for (const [id, entry] of Object.entries(registered.jobs)) {
+      expect(entry['runs-on'], id).toBe('ubuntu-24.04');
+      expect(entry.environment, id).toBe('staging');
+      expect(entry.if.startsWith(READY), id).toBe(true);
+      expect(entry.steps[0]?.uses, id).toBe(CHECKOUT);
+      expect(entry.steps[1]?.uses, id).toBe('./.github/actions/setup');
+      for (const step of entry.steps.slice(2)) {
+        expect(step.uses, id).toBeUndefined();
+        expect(step.run ?? '', id).not.toContain('${{');
+      }
+    }
+    const plan = job(registered, 'plan');
+    expect(plan['timeout-minutes']).toBe(15);
+    expect(plan.env).toEqual(DATA_ENV);
+    expect(plan.outputs).toEqual({ states: '${{ steps.plan.outputs.states }}' });
+    expect(plan.steps[2]?.env).toEqual({
+      STATES: "${{ inputs.states || 'all' }}",
+      CRAWL_MINUTES: "${{ inputs.crawl_minutes || '120' }}",
+    });
+    const planned = runStatesPlanScript(
+      plan.steps[2]?.run ?? '',
+      { STATES: 'all', CRAWL_MINUTES: '120' },
+      '{"states":["FL","TX"]}',
+    );
+    expect(planned.args).toEqual([
+      'run',
+      'pipeline',
+      'crawl',
+      '--state',
+      'all',
+      '--crawl-scope',
+      'registered',
+      '--budget-minutes',
+      '120',
+      '--plan-out',
+      join(planned.dir, 'plan.json'),
+    ]);
+    expect(planned.output).toBe('states=["FL","TX"]\n');
+
+    const matrix = job(registered, 'crawl');
+    expect(matrix.needs).toBe('plan');
+    expect(matrix['timeout-minutes']).toBe(360);
+    expect(matrix.container).toBe(PLAYWRIGHT_IMAGE);
+    expect(matrix.env).toEqual({ ...DATA_ENV, PIPELINE_BROWSER: '1' });
+    expect(matrix.strategy).toEqual({
+      matrix: { state: '${{ fromJSON(needs.plan.outputs.states) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+    expect(matrix.concurrency).toEqual({
+      group: 'pipeline-crawl-state-${{ matrix.state }}',
+      'cancel-in-progress': false,
+      queue: 'max',
+    });
+    expect(matrix.steps[2]?.env).toEqual({
+      STATE: '${{ matrix.state }}',
+      CRAWL_MINUTES: "${{ inputs.crawl_minutes || '120' }}",
+    });
+    expect(matrix.steps[2]?.run).toBe(
+      'pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope registered',
+    );
   });
 });

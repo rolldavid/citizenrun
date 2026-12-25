@@ -44,6 +44,7 @@ const STATE_NAMES = [
   'win',
   'winMoney',
   'payUpTo',
+  'payAtLeast',
   'president',
 ] as const;
 
@@ -266,7 +267,7 @@ describe('OfficeRow', () => {
   it('payUpTo and president states render the line', () => {
     for (const theme of ['light', 'dark'] as const) {
       for (const scale of [1, 1.3]) {
-        for (const state of ['payUpTo', 'president'] as const) {
+        for (const state of ['payUpTo', 'payAtLeast', 'president'] as const) {
           const props = STATES[state];
           const row = draw(props, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
@@ -286,6 +287,9 @@ describe('OfficeRow', () => {
     // The maximum is never written as the pay: the words stand before the amount.
     expect(STATES.payUpTo.line).toContain('pays up to $12,000 a year');
     expect(STATES.payUpTo.line).not.toContain('pays $12,000');
+    // Nor is the minimum: the line gives it as the law's.
+    expect(STATES.payAtLeast.line).toContain('pay by law at least $30,000 a year');
+    expect(STATES.payAtLeast.line).not.toContain('pays');
     expect(STATES.president.line).not.toContain('up to');
   });
 

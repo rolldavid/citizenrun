@@ -46,8 +46,6 @@ export type OfficeDetailRow = {
   termYears: number | null;
   termLimitTerms: number | null;
   electorate: number | null;
-  /** `offices.seats_known`: false when `seats` states nothing (D-1111). */
-  seatsKnown: boolean;
   benefits: OfficeDetail['benefits'];
   meetingTimes: OfficeDetail['meetingTimes'];
   payChangeNote: string | null;
@@ -192,16 +190,16 @@ function partySplitOf(
 }
 
 /**
- * Board control: null for a single-person office, and for one whose number of seats is not known,
- * since the block always states that number (D-1111).
+ * Board control: null for a single-person office. Where the number of seats is not known, the body
+ * is known only by its size: `seats` is null, and the block is null with no size (D-1111).
  */
 function boardControlOf(
   summary: OfficeSummary,
-  seatsKnown: boolean,
   parties: ReadonlyArray<string | null>,
 ): OfficeDetail['boardControl'] {
-  const { seats, bodySize, seatsUpNext, partisan } = summary;
-  if (!seatsKnown || (seats === 1 && (bodySize === null || bodySize === 1))) {
+  const { bodySize, seatsUpNext, partisan } = summary;
+  const seats = summary.seatsKnown ? summary.seats : null;
+  if ((seats ?? 1) === 1 && (bodySize === null || bodySize === 1)) {
     return null;
   }
   return {
@@ -390,6 +388,7 @@ export function buildOfficeDetail(
       ['payMaxCents', 'pay_max_cents', summary.payMaxCents],
       ['payMaxPeriod', 'pay_max_period', summary.payMaxPeriod],
       ['payMaxAnnualCents', 'pay_max_annual_cents', summary.payMaxAnnualCents],
+      ['payMinCents', 'pay_min_cents', summary.payMinCents],
       ['benefits', 'benefits', row.benefits],
       ['hoursPerWeek', 'hours_per_week', summary.hoursPerWeek],
       ['fullTime', 'full_time', summary.fullTime],
@@ -400,7 +399,7 @@ export function buildOfficeDetail(
       ['whereToFile', 'where_to_file', row.whereToFile],
       ['bodyPageUrl', 'body_page_url', row.bodyPageUrl],
       ['contactUrl', 'contact_url', contactUrl],
-      ['seats', 'seats', summary.seats],
+      ['seats', 'seats', summary.seatsKnown ? summary.seats : null],
       ['bodySize', 'body_size', summary.bodySize],
       ['seatsUpNext', 'seats_up_next', summary.seatsUpNext],
       ['termYears', 'term_years', row.termYears],
@@ -442,7 +441,6 @@ export function buildOfficeDetail(
     termYears: row.termYears,
     termLimitTerms: row.termLimitTerms,
     electorateCount: row.electorate,
-    seatsKnown: row.seatsKnown,
     benefits: row.benefits,
     meetingTimes: row.meetingTimes,
     payChangeNote: row.payChangeNote,
@@ -496,10 +494,7 @@ export function buildOfficeDetail(
     })),
     holdersNotKnown: input.holdersNotKnown,
     // The last holders of an ended government control nothing (D-1111).
-    boardControl:
-      summary.endedOn === null
-        ? boardControlOf(summary, row.seatsKnown, input.holderParties)
-        : null,
+    boardControl: summary.endedOn === null ? boardControlOf(summary, input.holderParties) : null,
     candidates: input.candidates.map((candidacy) => ({
       ...candidacy,
       recordPointer: input.recordPointers.get(candidacy.person.id) ?? null,

@@ -33,6 +33,7 @@ export type PayRegisterRow = z.infer<typeof PayRegisterRowSchema>;
 export const STATUTE_PARTS = [
   'pay',
   'pay_max',
+  'pay_min',
   'service_basis',
   ...SERVICE_PARTS,
   'benefits.health',
@@ -50,6 +51,7 @@ export function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
     ['pay', entry.pay],
     ['service_basis', entry.service_basis ?? null],
     ['pay_max', entry.pay_max],
+    ['pay_min', entry.pay_min ?? null],
     ['benefits.health', entry.benefits?.health ?? null],
     ['benefits.retirement', entry.benefits?.retirement ?? null],
     ['full_time', entry.full_time],

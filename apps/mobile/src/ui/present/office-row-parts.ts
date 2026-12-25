@@ -5,8 +5,9 @@ import {
   formatLocalTime,
   formatMoney,
   isAbout,
+  payMinimum,
 } from '@citizenrun/shared';
-import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { OfficeSummary, PayMinimum, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 
 import { closingRowText } from '@/ui/components/deadline-line';
@@ -71,11 +72,29 @@ function payMaximumLine(
   }
 }
 
+/** The row line of a pay known only as the least the law allows: the law's, never the office's (D-1111). */
+function payMinimumLine(place: string, min: PayMinimum, t: TFunction, ctx: CardContext): string {
+  const amount = formatMoney(min.cents, ctx.locale);
+  switch (min.period) {
+    case 'year':
+      return t('office:row.line.payAtLeastYear', { place, amount });
+    case 'month':
+      return t('office:row.line.payAtLeastMonth', { place, amount });
+    case 'meeting':
+      return t('office:row.line.payAtLeastMeeting', { place, amount });
+    case 'day':
+      return t('office:row.line.payAtLeastDay', { place, amount });
+    default:
+      return assertNever(min.period);
+  }
+}
+
 /**
  * One row line: the place and the pay, by office:row.line.*. The pay is written for the period its
  * source gives and is never turned into a yearly figure; "about" where its proof is at low
- * confidence; "up to" the most the law allows when that is all that is known; "pay not known yet"
- * when no amount is known. The place alone once the government has ended.
+ * confidence; "up to" the most the law allows when that is all that is known, else "by law at
+ * least" the least it allows; "pay not known yet" when no amount is known. The place alone once the
+ * government has ended.
  */
 export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const place = officeRowPlace(office, t);
@@ -94,9 +113,13 @@ export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardCont
   }
   if (office.payAmountCents === null || office.payPeriod === null) {
     const max = officePayMaximum(office);
-    return max === null
+    if (max !== null) {
+      return payMaximumLine(place, max, t, ctx);
+    }
+    const min = payMinimum(office);
+    return min === null
       ? t('office:row.line.payUnknown', { place })
-      : payMaximumLine(place, max, t, ctx);
+      : payMinimumLine(place, min, t, ctx);
   }
   const amount = formatMoney(office.payAmountCents, ctx.locale);
   const about = isAbout(office.payAmountCents, office.fieldMeta.payAmountCents ?? null, null);

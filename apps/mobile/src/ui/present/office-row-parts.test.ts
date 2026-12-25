@@ -215,6 +215,36 @@ describe('a pay known only as its maximum', () => {
     expect(officePayMaximum(OFFICE_DEPTH_FIXTURES.president)).toBeNull();
   });
 
+  it('a pay known only as its minimum gives it as the law’s, never as the pay', () => {
+    expect(officeRowLine(OFFICE_DEPTH_FIXTURES.payAtLeast, t, ctx)).toBe(
+      'Fixture Wren County, ZZ · pay by law at least $30,000 a year',
+    );
+    const least = { ...none, payMinCents: 15_000 };
+    const line = (payMinPeriod: OfficeSummary['payMinPeriod']): string =>
+      officeRowLine(office({ ...least, payMinPeriod }), t, ctx);
+    expect(line('month')).toMatch(/· pay by law at least \$150 a month$/);
+    expect(line('meeting')).toMatch(/· pay by law at least \$150 per meeting$/);
+    expect(line('day')).toMatch(/· pay by law at least \$150 per day of service$/);
+    // A maximum, a pay and an unpaid office each win over it.
+    const over = { ...least, payMinPeriod: 'year' as const };
+    const says = (more: Partial<OfficeSummary>): string =>
+      officeRowLine(office({ ...over, ...more }), t, ctx);
+    expect(says({ payMaxCents: 1_200_000, payMaxPeriod: 'year' })).toContain('up to $12,000');
+    expect(says({ payAnnualCents: 5_290_000, payKind: 'salary' })).toContain('pays $52,900 a year');
+    expect(says({ payKind: 'none' })).toContain('unpaid');
+  });
+
+  it('an answer without the minimum’s fields says the pay is not known', () => {
+    const {
+      payMinCents: _cents,
+      payMinPeriod: _period,
+      ...older
+    } = OFFICE_DEPTH_FIXTURES.payAtLeast;
+    expect(officeRowLine(older as OfficeSummary, t, ctx)).toBe(
+      'Fixture Wren County, ZZ · pay not known yet',
+    );
+  });
+
   it('the maximum keeps the period its source gives', () => {
     const line = (payMaxPeriod: OfficeSummary['payMaxPeriod']): string =>
       officeRowLine(office({ ...none, payMaxCents: 15_000, payMaxPeriod }), t, ctx);

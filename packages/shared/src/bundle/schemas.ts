@@ -206,6 +206,24 @@ function quoted(
   return proof !== undefined && proof.source_url !== null && proof.quote !== null;
 }
 
+/** Local authority that sets pay or delegated powers under state statute. */
+export const LocalSetBySchema = z.enum([
+  'governing_body',
+  'town_board',
+  'township_board',
+  'council',
+  'county_commission',
+  'county_board',
+  'school_board',
+  'district_board',
+  'voters',
+  'town_meeting',
+  'charter',
+  'ordinance',
+  'commission',
+]);
+export type LocalSetBy = z.infer<typeof LocalSetBySchema>;
+
 /** True when any column of the pay minimum holds a value (D-1111). */
 function hasPayMin(o: {
   pay_min_cents?: number | null | undefined;
@@ -226,6 +244,8 @@ export const BOfficeSchema = z
     office_type_id: RefIdSchema,
     title: text(200),
     placeholder: z.boolean(),
+    // False when the office's existence is established by statute but its seat count varies locally.
+    seat_count_known: z.boolean().optional(),
     seats: z.int().min(1).max(1000),
     body_size: z.int().min(1).max(1000).nullable(),
     seats_up_next: z.int().min(0).max(1000).nullable(),
@@ -244,6 +264,9 @@ export const BOfficeSchema = z
     pay_max_cents: z.int().min(0).nullable().default(null),
     pay_max_period: z.enum(['meeting', 'day', 'month', 'year']).nullable().default(null),
     pay_max_annual_cents: z.int().min(0).nullable().default(null),
+    // Statute-cited local delegation for pay or powers. Optional for backward compatibility.
+    pay_set_by: LocalSetBySchema.nullable().optional(),
+    powers_set_by: LocalSetBySchema.nullable().optional(),
     benefits: z
       .array(z.enum(['health', 'retirement', 'other']))
       .max(3)
@@ -319,6 +342,30 @@ export const BOfficeSchema = z
       !o.placeholder ||
       (o.pay_max_cents === null && o.pay_max_period === null && o.pay_max_annual_cents === null),
   ) // a placeholder office has no pay maximum
+  .refine(
+    (o) =>
+      (o.pay_min_annual_cents ?? null) === null ||
+      o.pay_max_annual_cents === null ||
+      (o.pay_min_annual_cents ?? 0) <= o.pay_max_annual_cents,
+    'pay minimum cannot exceed pay maximum',
+  )
+  .refine(
+    (o) => !o.placeholder || o.seat_count_known !== true,
+    'a placeholder office cannot mark seat_count_known true',
+  )
+  .refine(
+    (o) =>
+      !o.placeholder || ((o.pay_set_by ?? null) === null && (o.powers_set_by ?? null) === null),
+    'a placeholder office has no local pay or powers delegation',
+  )
+  .refine(
+    (o) => (o.pay_set_by ?? null) === null || o.field_meta['pay_set_by'] !== undefined,
+    'pay_set_by requires proof in field_meta',
+  )
+  .refine(
+    (o) => (o.powers_set_by ?? null) === null || o.field_meta['powers_set_by'] !== undefined,
+    'powers_set_by requires proof in field_meta',
+  )
   .refine(
     (o) => BODY_PAGE_COLUMNS.every((column) => quoted(o[column], o.field_meta[column])),
     'a body page or contact page needs its page URL and link text in field_meta, and a null one no proof',
@@ -452,11 +499,15 @@ const ELECTOR_CONTEST_META_KEYS: ReadonlySet<string> = new Set([
   'candidates',
 ]);
 
+export const OpeningBasisSchema = z.enum(['date', 'not_set_by_law']);
+export type TrackOpeningBasis = z.infer<typeof OpeningBasisSchema>;
+
 /** One way onto a state's presidential ballot, from a rules module's presidentialTracks: a filing track without its keys. */
 export const BallotTrackSchema = z
   .strictObject({
     track: TrackSchema,
     opens_on: IsoDateSchema.nullable(),
+    opening_basis: OpeningBasisSchema.optional(),
     closes_on: IsoDateSchema.nullable(),
     closes_time: LocalTimeSchema.nullable(), // null unless a source states the hour
     petition_opens: IsoDateSchema.nullable(),
@@ -487,6 +538,7 @@ export const BallotTrackSchema = z
       ].every((v) => v === null),
   ) // a track that holds a value has its https source (D-598)
   .refine((t) => t.opens_on === null || t.closes_on === null || t.opens_on <= t.closes_on)
+  .refine((t) => t.opening_basis !== 'not_set_by_law' || t.opens_on === null)
   .refine((t) => t.closes_time === null || t.closes_on !== null);
 export type BallotTrack = z.infer<typeof BallotTrackSchema>;
 
@@ -541,6 +593,7 @@ export const BFilingTrackSchema = z
     election_key: SourceKeySchema,
     track: TrackSchema,
     opens_on: IsoDateSchema.nullable(),
+    opening_basis: OpeningBasisSchema.optional(),
     closes_on: IsoDateSchema.nullable(),
     closes_time: LocalTimeSchema.nullable(), // null unless a source states the hour
     petition_opens: IsoDateSchema.nullable(),
@@ -572,6 +625,17 @@ export const BFilingTrackSchema = z
       ].every((v) => v === null),
   ) // a track that holds a value has its https source (D-598)
   .refine((t) => t.opens_on === null || t.closes_on === null || t.opens_on <= t.closes_on)
+  .refine(
+    (t) => t.opening_basis !== 'not_set_by_law' || t.opens_on === null,
+    'a track whose opening is not set by law has no opens_on date',
+  )
+  .refine(
+    (t) =>
+      t.opening_basis !== 'not_set_by_law' ||
+      t.field_meta['opens_on'] !== undefined ||
+      t.source_url !== null,
+    'not_set_by_law requires a source or proof in field_meta.opens_on',
+  )
   .refine((t) => t.closes_time === null || t.closes_on !== null);
 export type BFilingTrack = z.infer<typeof BFilingTrackSchema>;
 

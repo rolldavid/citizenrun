@@ -965,4 +965,93 @@ describe('derived holders', () => {
     expect(newerPage.officeholders).toEqual([]);
     expect(newerPage.conflicts).toHaveLength(1);
   });
+
+  it('evaluates extended statutory term_start shapes deterministically in deriveHolders', () => {
+    const win2026 = result(DISTRICT_1, '2026-11-03', {
+      candidates: [{ name: 'Dana Fox', party: null, votes: 1400, winner: true }],
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+
+    // on_or_after: first Tuesday after first Monday of January -> 2027-01-05.
+    const onOrAfter: TermStartRule = {
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'tue',
+      year_offset: 1,
+    };
+    expect(seatClaim(win2026, [win2026], onOrAfter, 4, '2027-01-04')).toEqual({
+      state: 'elect',
+      takesOfficeOn: '2027-01-05',
+      basis: 'cited_term_start',
+    });
+    expect(seatClaim(win2026, [win2026], onOrAfter, 4, '2027-01-05')).toEqual({
+      state: 'seated',
+      from: '2027-01-05',
+      to: '2031-01-07',
+    });
+
+    // roll: first business day in January -> 2027-01-04 (Jan 1 Fri holiday -> Sat -> Sun -> Mon).
+    const rollRule: TermStartRule = {
+      kind: 'roll',
+      month: 1,
+      day: 1,
+      skip: 'weekend_or_holiday',
+      year_offset: 1,
+    };
+    expect(seatClaim(win2026, [win2026], rollRule, 4, '2027-01-03')).toEqual({
+      state: 'elect',
+      takesOfficeOn: '2027-01-04',
+      basis: 'cited_term_start',
+    });
+
+    // days_after_election: second Tuesday following election -> 2026-11-17.
+    const daysAfter: TermStartRule = {
+      kind: 'days_after_election',
+      days: null,
+      nth_weekday: { n: 2, weekday: 'tue' },
+    };
+    expect(seatClaim(win2026, [win2026], daysAfter, 4, '2026-11-16')).toEqual({
+      state: 'elect',
+      takesOfficeOn: '2026-11-17',
+      basis: 'cited_term_start',
+    });
+    expect(seatClaim(win2026, [win2026], daysAfter, 4, '2026-11-17')).toEqual({
+      state: 'seated',
+      from: '2026-11-17',
+      to: '2030-11-12',
+    });
+
+    // window: within 40 days after election -> seated by 2026-12-13.
+    const winRule: TermStartRule = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 40 },
+    };
+    expect(seatClaim(win2026, [win2026], winRule, 4, '2026-12-12')).toEqual({
+      state: 'elect',
+      takesOfficeOn: '2026-12-13',
+      basis: 'cited_term_start',
+    });
+    expect(seatClaim(win2026, [win2026], winRule, 4, '2026-12-13')).toEqual({
+      state: 'seated',
+      from: '2026-12-13',
+      to: '2030-12-13',
+    });
+
+    // per_seat: conservative latest across seats (Jan 3).
+    const perSeatRule: TermStartRule = {
+      kind: 'per_seat',
+      seats: [
+        { seat_label: 'Seat 1', start: { month: 1, day: 1, nth_weekday: null, year_offset: 1 } },
+        { seat_label: 'Seat 2', start: { month: 1, day: 2, nth_weekday: null, year_offset: 1 } },
+        { seat_label: 'Seat 3', start: { month: 1, day: 3, nth_weekday: null, year_offset: 1 } },
+      ],
+    };
+    expect(seatClaim(win2026, [win2026], perSeatRule, 4, '2027-01-02')).toEqual({
+      state: 'elect',
+      takesOfficeOn: '2027-01-03',
+      basis: 'cited_term_start',
+    });
+  });
 });

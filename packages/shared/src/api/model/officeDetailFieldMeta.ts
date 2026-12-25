@@ -11,6 +11,7 @@ export type OfficeDetailFieldMeta = {
   payMaxCents?: FieldMeta;
   payMaxPeriod?: FieldMeta;
   payMaxAnnualCents?: FieldMeta;
+  payMinCents?: FieldMeta;
   benefits?: FieldMeta;
   hoursPerWeek?: FieldMeta;
   fullTime?: FieldMeta;

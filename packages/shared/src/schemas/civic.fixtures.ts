@@ -48,6 +48,7 @@ const ELECTORAL_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f72';
 const ELECTOR_CONTEST_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f73';
 const UP_TO_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f74';
 const UP_TO_CONFLICT_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f75';
+const AT_LEAST_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f7a';
 const REGISTERED_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f76';
 const ADULT_TURNOUT_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f77';
 const WIN_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f78';
@@ -464,6 +465,7 @@ export const officeSummaryFixture: OfficeSummary = {
   completeness: null,
   partisan: true,
   seats: 1,
+  seatsKnown: true,
   bodySize: null,
   seatsUpNext: null,
   payAnnualCents: null,
@@ -473,6 +475,9 @@ export const officeSummaryFixture: OfficeSummary = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  payMinCents: null,
+  payMinPeriod: null,
+  payMinAnnualCents: null,
   paySort: { cents: null, basis: null },
   hoursPerWeek: null,
   fitsDayJob: null,
@@ -564,6 +569,19 @@ export const officeSummaryUpTo: OfficeSummary = {
   // L-pay-rank: no pay is known, so the pay sorts read the yearly maximum, marked.
   paySort: { cents: 240000, basis: 'up_to' },
   fieldMeta: { payMaxCents: PAY_MAX_PROOF },
+};
+
+/** An office whose number of seats is not known and whose pay is known only as the law's minimum (D-1111). */
+export const officeSummaryAtLeast: OfficeSummary = {
+  ...officeSummaryFixture,
+  id: AT_LEAST_OFFICE_ID,
+  slug: 'fixture-county-reeve',
+  title: 'Reeve',
+  seatsKnown: false,
+  payMinCents: 3000000,
+  payMinPeriod: 'year',
+  payMinAnnualCents: 3000000,
+  fieldMeta: { payMinCents: PAY_MAX_PROOF },
 };
 
 /** The same maximum where a second source states another one; both are kept (D-944). */
@@ -995,7 +1013,6 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   termYears: 4,
   termLimitTerms: null,
   electorateCount: null,
-  seatsKnown: true,
   benefits: null,
   meetingTimes: null,
   payChangeNote: null,

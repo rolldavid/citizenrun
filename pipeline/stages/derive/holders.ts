@@ -212,9 +212,13 @@ function cycleYearOf(result: BResult, generals: readonly BResult[]): number {
   return resultYear;
 }
 
-function safeTermStart(rule: TermStartRule, electionYear: number): string | null {
+function safeTermStart(
+  rule: TermStartRule,
+  electionYear: number,
+  electionDate: string,
+): string | null {
   try {
-    return termStartDate(rule, electionYear);
+    return termStartDate(rule, electionYear, { electionDate });
   } catch (error) {
     if (error instanceof RangeError) return null;
     throw error;
@@ -224,12 +228,14 @@ function safeTermStart(rule: TermStartRule, electionYear: number): string | null
 function safeTermEnd(
   rule: TermStartRule,
   electionYear: number,
+  electionDate: string,
   rawStart: string,
   termYears: number,
 ): string {
   if (Number.isInteger(termYears)) {
     try {
-      return termEndFor(rule, electionYear + termYears);
+      const nextElectionDate = addYears(electionDate, termYears);
+      return termEndFor(rule, electionYear + termYears, { electionDate: nextElectionDate });
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
     }
@@ -250,7 +256,7 @@ export function seatClaim(
 ): SeatClaim {
   if (rule !== null) {
     const electionYear = cycleYearOf(result, generals);
-    const rawStart = safeTermStart(rule, electionYear);
+    const rawStart = safeTermStart(rule, electionYear, result.election_date);
     if (rawStart !== null) {
       // A regular general's statutory term start never precedes election day; a runoff held
       // shortly after the statutory start still cannot seat its winner before the runoff itself.
@@ -266,7 +272,7 @@ export function seatClaim(
         if (termYears === null) {
           return { state: 'term_unknown' };
         }
-        const to = safeTermEnd(rule, electionYear, rawStart, termYears);
+        const to = safeTermEnd(rule, electionYear, result.election_date, rawStart, termYears);
         if (today >= to) {
           return { state: 'expired' };
         }

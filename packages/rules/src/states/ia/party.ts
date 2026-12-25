@@ -11,6 +11,8 @@ const CODE = 'https://www.legis.iowa.gov/docs/code/';
 
 /** The schedule of a party office elected at a precinct caucus: no public election. */
 export const IA_PARTY_PRECINCT_CAUCUS = 'ia_party_precinct_caucus';
+/** The schedule of a county party chair elected by the county central committee: no public election. */
+export const IA_PARTY_COUNTY_CHAIR = 'ia_party_county_chair';
 /** The track set of a party office whose candidates file no paper with an election officer. */
 export const IA_PARTY_NO_FILING = 'ia_party_no_filing';
 
@@ -63,7 +65,7 @@ function assertServed(year: number): void {
 }
 
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
-  if (office.schedule !== IA_PARTY_PRECINCT_CAUCUS) {
+  if (office.schedule !== IA_PARTY_PRECINCT_CAUCUS && office.schedule !== IA_PARTY_COUNTY_CHAIR) {
     throw new RangeError(`IA party: unknown schedule ${office.schedule}`);
   }
   assertServed(year);
@@ -79,7 +81,7 @@ function filingTracks(office: OfficeRef): readonly TrackOut[] {
 
 export const iaPartyPart: StateRulesPart = {
   family: 'party',
-  schedules: [IA_PARTY_PRECINCT_CAUCUS],
+  schedules: [IA_PARTY_PRECINCT_CAUCUS, IA_PARTY_COUNTY_CHAIR],
   trackSets: [IA_PARTY_NO_FILING],
   // No office of the part files a paper or runs in a public election, so it answers no run plan.
   runPlanOfficeTypes: [],

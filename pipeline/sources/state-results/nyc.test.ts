@@ -178,7 +178,11 @@ describe('NYC district-wide certified canvasses', () => {
       if (s === mayor && missing) return { kind: 'error', status: 404, reason: 'http_status' };
       return { kind: 'body', contentType: 'text/csv', body: csv(mockRows(s)) };
     }, now);
-    const input = { parseContext: context, certificationByElectionKey: new Map<string, string>() };
+    const input = {
+      parseContext: context,
+      certificationByElectionKey: new Map<string, string>(),
+      sources: [nycSource],
+    };
     const partial = await runStateResults(ctx, 'NY', { ...input, history: { fromYear: 2025 } });
     expect(partial.rows).toHaveLength(60);
     expect(partial.check.passed).toBe(false);

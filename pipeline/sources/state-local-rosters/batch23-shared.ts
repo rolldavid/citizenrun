@@ -1,0 +1,374 @@
+// Shared transient-stream, PDF layout, name normalization, and zero-PII helpers for batch 23
+// county bulk township, municipal, school-board, and county-official directory adapters.
+// Raw source bytes containing personal contact columns are streamed transiently in memory so they
+// are never persisted to storage, and all contact tokens are discarded at parse time.
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  cleanRows,
+  countsOf,
+  failureOf,
+  hasUnsafeComma,
+  holderName,
+  rowCarriesContact,
+  words,
+  withoutContact,
+} from './types.ts';
+import type { DirectoryRead, DirectoryRow, FetchFailure, HolderName } from './types.ts';
+import { pdfItems } from './va.ts';
+import type { PdfItem } from './va.ts';
+
+export type PdfLine = readonly PdfItem[];
+
+const DEFAULT_MAX_BYTES = 8_000_000;
+
+const REJECT_NAME =
+  /\b(?:vacant|vacancy|open|unfilled|none|pending|tbd|unknown|former|retired|resigned|deceased|county\s+contract|appointed\s+by|appraisal|consultants?|associates?|agency|llc|inc\.?|corp\.?|company|services|department|office|courthouse|municipality|township|village|city\s+hall|town\s+hall|school\s+district|board\s+of|contact|email|phone|fax|website|address|street|road|ave|avenue|blvd|drive|lane|hwy|highway|box|po\s+box|zip|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|june|july|august|september|october|november|december|dissolved|see\s+above|n\/a)\b/iu;
+
+const SUFFIX_CANON = new Map<string, string>([
+  ['jr', 'Jr.'],
+  ['jr.', 'Jr.'],
+  ['sr', 'Sr.'],
+  ['sr.', 'Sr.'],
+  ['ii', 'II'],
+  ['iii', 'III'],
+  ['iv', 'IV'],
+  ['v', 'V'],
+]);
+
+const LOWER_PARTICLES = new Set([
+  'de',
+  'del',
+  'della',
+  'der',
+  'di',
+  'du',
+  'da',
+  'das',
+  'dos',
+  'el',
+  'la',
+  'las',
+  'le',
+  'los',
+  'van',
+  'von',
+  'ter',
+  'ten',
+]);
+
+/** Streams a remote document transiently in memory so raw contact columns are never stored. */
+export async function streamTransient(
+  ctx: RunContext,
+  url: string,
+  state: string,
+  maxBytes: number = DEFAULT_MAX_BYTES,
+): Promise<
+  { readonly kind: 'ok'; readonly bytes: Buffer; readonly finalUrl: string } | FetchFailure
+> {
+  const parts: Uint8Array[] = [];
+  const result = await ctx.fetcher.stream(
+    {
+      url,
+      state,
+      class: 'adapter',
+      transientStream: true,
+      maxBytes,
+    },
+    async (body) => {
+      for await (const part of body) {
+        if (!(part instanceof Uint8Array)) return 'abort';
+        parts.push(part);
+      }
+      return 'done';
+    },
+  );
+  if (result.kind !== 'streamed') return failureOf(url, result);
+  if (result.status !== 200 || result.aborted) return { kind: 'fetch_error', url };
+  return { kind: 'ok', bytes: Buffer.concat(parts), finalUrl: result.finalUrl || url };
+}
+
+/** True when `bytes` begins with the `%PDF-` file header. */
+export function isPdfBytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.byteLength >= 5 &&
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46 &&
+    bytes[4] === 0x2d
+  );
+}
+
+/** Removes bold-stroke duplicate items at identical rounded coordinates on a PDF page. */
+function dedupPageItems(page: readonly PdfItem[]): PdfItem[] {
+  const seen = new Set<string>();
+  const out: PdfItem[] = [];
+  for (const item of page) {
+    const str = words(item.str);
+    if (str === '') continue;
+    const key = `${String(Math.round(item.x))}:${String(Math.round(item.y))}:${str}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ ...item, str });
+  }
+  return out;
+}
+
+/** Groups each PDF page's items into horizontal rows ordered top-to-bottom, left-to-right. */
+export async function pdfPageLines(
+  bytes: Uint8Array,
+  yTolerance = 2,
+): Promise<readonly (readonly PdfLine[])[]> {
+  const pages = await pdfItems(bytes);
+  return pages.map((rawPage) => {
+    const items = dedupPageItems(rawPage).sort((a, b) => b.y - a.y || a.x - b.x);
+    const rows: PdfItem[][] = [];
+    for (const item of items) {
+      const last = rows.at(-1);
+      if (last?.[0] !== undefined && Math.abs(last[0].y - item.y) <= yTolerance) {
+        last.push(item);
+      } else {
+        rows.push([item]);
+      }
+    }
+    for (const row of rows) row.sort((a, b) => a.x - b.x);
+    return rows;
+  });
+}
+
+/**
+ * Groups a 90-degree rotated landscape PDF page where raw `x` increases top-to-bottom across rows
+ * and raw `y` increases left-to-right across columns.
+ */
+export async function pdfRotatedPageLines(
+  bytes: Uint8Array,
+  xTolerance = 2,
+): Promise<readonly (readonly PdfLine[])[]> {
+  const pages = await pdfItems(bytes);
+  return pages.map((rawPage) => {
+    const items = dedupPageItems(rawPage).sort((a, b) => a.x - b.x || a.y - b.y);
+    const rows: PdfItem[][] = [];
+    for (const item of items) {
+      const last = rows.at(-1);
+      if (last?.[0] !== undefined && Math.abs(last[0].x - item.x) <= xTolerance) {
+        last.push(item);
+      } else {
+        rows.push([item]);
+      }
+    }
+    for (const row of rows) row.sort((a, b) => a.y - b.y);
+    return rows;
+  });
+}
+
+/** Concatenates text items in a line whose `x` coordinate falls within `[minX, maxX]`. */
+export function rangeX(line: PdfLine, minX: number, maxX: number): string {
+  return words(
+    line
+      .filter((it) => it.x >= minX && it.x <= maxX)
+      .map((it) => it.str)
+      .join(' '),
+  );
+}
+
+/** Concatenates text items in a rotated line whose `y` coordinate falls within `[minY, maxY]`. */
+export function rangeY(line: PdfLine, minY: number, maxY: number): string {
+  return words(
+    line
+      .filter((it) => it.y >= minY && it.y <= maxY)
+      .map((it) => it.str)
+      .join(' '),
+  );
+}
+
+/** Converts an ALL-CAPS or mixed-case token into clean Title Case for names or place names. */
+function titleWord(word: string, index: number): string {
+  const clean = word.replace(/,$/u, '');
+  const comma = word.endsWith(',') ? ',' : '';
+  const lower = clean.toLowerCase();
+  const suffix = SUFFIX_CANON.get(lower);
+  if (suffix !== undefined && index > 0) return suffix + comma;
+  if (index > 0 && LOWER_PARTICLES.has(lower)) return lower + comma;
+  if (/^[A-Z]\.?$/u.test(clean)) return clean.toUpperCase() + comma;
+  if (clean.includes('-')) {
+    return (
+      clean
+        .split('-')
+        .map((part, i) => titleWord(part, i === 0 ? index : 0))
+        .join('-') + comma
+    );
+  }
+  if (/^mc[a-z]{2,}/iu.test(clean)) {
+    return 'Mc' + clean.charAt(2).toUpperCase() + clean.slice(3).toLowerCase() + comma;
+  }
+  if (/^(?:o|d|l)['’][a-z]/iu.test(clean)) {
+    return (
+      clean.charAt(0).toUpperCase() +
+      "'" +
+      clean.charAt(2).toUpperCase() +
+      clean.slice(3).toLowerCase() +
+      comma
+    );
+  }
+  return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase() + comma;
+}
+
+/** Converts an ALL-CAPS string into clean Title Case; preserves mixed-case text as written. */
+export function normalizeCase(raw: string): string {
+  const text = words(raw);
+  if (text === '') return '';
+  if (/[a-z]/u.test(text)) return text;
+  return text
+    .split(' ')
+    .map((tok, i) => titleWord(tok, i))
+    .join(' ');
+}
+
+/** Normalizes a local unit name (e.g. `TOWN OF AVON`, `MILTON TWP`) to a clean Title Case label. */
+export function normalizeUnitName(raw: string): string {
+  let text = words(raw)
+    .replace(/^(?:town|village|city|borough)\s+of\s+/iu, '')
+    .replace(/\s+(?:township|twp\.?|village|city|town|borough|school\s+district|sd)$/iu, '')
+    .replace(/[:.,]+$/u, '')
+    .trim();
+  if (text === '') return '';
+  if (!/[a-z]/u.test(text)) {
+    text = text
+      .split(' ')
+      .map((tok, i) => {
+        if (/^(?:st\.?|mt\.?)$/iu.test(tok))
+          return tok.charAt(0).toUpperCase() + tok.slice(1).toLowerCase();
+        if (i > 0 && /^(?:of|and|the|in|on|at)$/iu.test(tok)) return tok.toLowerCase();
+        return titleWord(tok, i);
+      })
+      .join(' ');
+  }
+  return text;
+}
+
+/**
+ * Parses and validates a sitting officer's name, stripping honorifics, party tags, and inline role
+ * notes, normalizing ALL-CAPS names, and rejecting vacancies, organizations, or contact tokens.
+ */
+export function cleanHolder(raw: string): HolderName | null {
+  let text = words(raw)
+    .replace(/^\*+\s*/u, '')
+    .replace(
+      /^(?:hon\.?|honorable|dr\.?|mr\.?|mrs\.?|ms\.?|rev\.?|mayor|president|supervisor|trustee|clerk|treasurer)\s+/iu,
+      '',
+    )
+    .replace(
+      /\s*\((?:[RDI]|Rep\.?|Dem\.?|Ind\.?|Ch\.?|Chair(?:man|person)?|Vice\s+Chair|Deputy\s+Sup\.?|Appt\.?[^)]*|Appointed[^)]*|Elected[^)]*|\d{4}|\d{1,2}\/\d{4})\)\s*$/giu,
+      '',
+    )
+    .replace(
+      /,\s*(?:Ch\.?|Chair(?:man|person)?|Vice\s+Chair|Deputy\s+Sup\.?|Mayor|President|Supervisor|P\.?E\.?|Esq\.?|M\.?D\.?)\s*$/iu,
+      '',
+    )
+    .replace(/\s+-\s+(?:Rep\.?|Dem\.?|Ind\.?)$/iu, '')
+    .replace(/\s*[,;:]+$/u, '')
+    .trim();
+  if (text === '' || /\d/u.test(text) || /@/u.test(text) || REJECT_NAME.test(text)) return null;
+  if (/\b(?:resigned|vacant|deceased|retired|former)\b/iu.test(raw)) return null;
+  text = normalizeCase(text);
+  // Canonicalize trailing generational suffix spacing
+  text = text.replace(/,\s*(Jr\.?|Sr\.?|II|III|IV|V)$/u, ', $1');
+  const parsed = holderName(text);
+  if (parsed === null || hasUnsafeComma(text, parsed)) return null;
+  if (parsed.first === null || parsed.last === null) return null;
+  return parsed;
+}
+
+/** Parses a US date (`M/D/YYYY`), month-year (`M/YYYY`), or 4-digit year (`YYYY`) into ISO form. */
+export function parseTermDate(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const text = words(raw);
+  const mdy = text.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/u);
+  if (mdy !== null) {
+    const month = Number(mdy[1]);
+    const day = Number(mdy[2]);
+    const year = mdy[3];
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && year !== undefined) {
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+  }
+  const my = text.match(/\b(\d{1,2})\/(20\d{2})\b/u);
+  if (my !== null) {
+    const month = Number(my[1]);
+    const year = my[2];
+    if (month >= 1 && month <= 12 && year !== undefined) {
+      return `${year}-${String(month).padStart(2, '0')}`;
+    }
+  }
+  const yr = text.match(/\b(20\d{2})\b/u);
+  return yr?.[1] ?? null;
+}
+
+/**
+ * True when `termEnd` has not expired before `today` (`YYYY-MM-DD`).
+ * When `requireTermEnd` is true (e.g. a directory file predating the last election), rows with no
+ * printed term end are refused rather than assumed current.
+ */
+export function isTermActive(
+  termEnd: string | null,
+  today: string,
+  requireTermEnd = false,
+): boolean {
+  if (termEnd === null) return !requireTermEnd;
+  if (termEnd.length === 10) return termEnd >= today;
+  if (termEnd.length === 7) return termEnd >= today.slice(0, 7);
+  if (termEnd.length === 4) return termEnd >= today.slice(0, 4);
+  return !requireTermEnd;
+}
+
+/** Normalizes a party label (`REP`, `DEM`, `R`, `D`, `NO PARTY`) into a canonical party name. */
+export function normalizeParty(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const text = words(raw).toUpperCase().replace(/\.$/u, '');
+  if (text === 'R' || text === 'REP' || text === 'REPUBLICAN') return 'Republican';
+  if (text === 'D' || text === 'DEM' || text === 'DEMOCRAT' || text === 'DEMOCRATIC')
+    return 'Democratic';
+  if (text === 'I' || text === 'IND' || text === 'INDEPENDENT') return 'Independent';
+  if (text === 'L' || text === 'LIB' || text === 'LIBERTARIAN') return 'Libertarian';
+  if (text === 'C' || text === 'CON' || text === 'CONSERVATIVE') return 'Conservative';
+  return null;
+}
+
+/** Deduplicates, scrubs contact data, and wraps parsed rows in a compliant `DirectoryRead`. */
+export function finalizeDirectoryRead(
+  directory: string,
+  url: string,
+  rows: readonly DirectoryRow[],
+  documents: number,
+  unread: readonly string[] = [],
+): DirectoryRead {
+  const seen = new Set<string>();
+  const unique: DirectoryRow[] = [];
+  for (const row of rows) {
+    if (rowCarriesContact(row)) continue;
+    const key = [
+      row.unit.state,
+      row.unit.county ?? '',
+      row.unit.kind ?? '',
+      row.unit.name.toLowerCase(),
+      (row.officeTitle ?? '').toLowerCase(),
+      (row.seat ?? '').toLowerCase(),
+      (row.holder?.full ?? '').toLowerCase(),
+    ].join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(row);
+  }
+  const clean = cleanRows(unique);
+  if (clean.rows.length === 0) return { kind: 'format', directory, url };
+  const unreadLines = withoutContact(unread);
+  return {
+    kind: 'ok',
+    directory,
+    rows: clean.rows,
+    counts: countsOf(clean.rows, documents, clean.droppedContact, unreadLines.length),
+    refused: [],
+    failed: [],
+    unreadLines,
+  };
+}

@@ -31,7 +31,10 @@ export { deadlineLabel } from './text/deadline-label.ts';
 export { dealLine } from './text/deal-line.ts';
 export { leanLabel } from './text/lean-label.ts';
 export { partyLabel } from './text/party-label.ts';
+export { payMinimum, payMinimumSentence } from './text/pay-minimum.ts';
+export { seatsNotKnown } from './text/seats-known.ts';
 export type { DealInput } from './text/deal-line.ts';
+export type { PayMinimum, PayMinimumInput } from './text/pay-minimum.ts';
 // The win path's sentences are drawn only by the pages that show them. Import
 // @citizenrun/shared/win-path there.
 export * from './web/index.ts';
@@ -82,7 +85,7 @@ export { FALLBACK_TIME_ZONE, daysUntil, localDateTimeIn } from './time/days-unti
 export type { LocalDateTime } from './time/days-until.ts';
 export { termHasRun } from './time/term.ts';
 export { filingWindowState } from './time/filing-window.ts';
-export type { FilingWindowInput, FilingWindowState } from './time/filing-window.ts';
+export type { FilingWindowInput, FilingWindowState, OpeningBasis } from './time/filing-window.ts';
 export { impactLevel } from './scoring/impact-level.ts';
 export type { ImpactLevel } from './scoring/impact-level.ts';
 export * from './map/index.ts';

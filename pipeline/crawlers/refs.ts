@@ -34,9 +34,12 @@ export type ContestScope =
 
 export type RefLine = { readonly key: string; readonly label: string };
 
-/** `<title>, <jurisdiction name>, <seats> seat` or `… seats`, at most 300 characters. */
+/** `<title>, <jurisdiction name>, <seats> seat` (or `… seats`, or `seats unknown`), at most 300 characters. */
 export function officeLabel(office: BOffice, jurisdiction: BJurisdiction): string {
-  const seats = `${String(office.seats)} seat${office.seats === 1 ? '' : 's'}`;
+  const seats =
+    office.seats_known === false || office.seat_count_known === false
+      ? 'seats unknown'
+      : `${String(office.seats)} seat${office.seats === 1 ? '' : 's'}`;
   return `${office.title}, ${jurisdiction.name}, ${seats}`.slice(0, LABEL_MAX);
 }
 

@@ -84,7 +84,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: 'sheriff'
         office_type: 'sheriff'
         applies_to: null

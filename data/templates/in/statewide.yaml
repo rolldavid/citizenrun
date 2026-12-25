@@ -53,7 +53,13 @@ statewide:
         source_url: 'https://www.in.gov/history/about-indiana-history-and-trivia/explore-indiana-history-by-topic/indiana-documents-leading-to-statehood/constitution-of-1851-as-originally-written/article-5-executive'
         quote: 'Every bill which shall have passed the General Assembly, shall be presented to the Governor; if he approve, he shall sign it; but if not, he shall return it, with his objections, to the House in which it shall have originated;'
         citation: 'Ind. Const. art. 5, sec. 14'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22102400
+      period: 'year'
+      source_url: 'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1'
+      quote: 'Supreme Court $214,586 $221,024'
+      citation: 'IC 4-2-1-1(a) (Governor annual salary equals 100% of a Supreme Court Justice beginning January 13, 2025) and Chief Justice letter to State Budget Agency (March 5, 2024)'
     pay_range: null
     benefits: null
     eligibility:

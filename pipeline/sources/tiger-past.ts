@@ -325,11 +325,7 @@ export function dbfFieldNames(header: Uint8Array): readonly string[] {
   return names;
 }
 
-/**
- * The layer's features. A layer naming its fields GEOID and NAMELSAD is read by readLayer as every
- * other TIGER layer is; one whose fields carry a year suffix is converted to GeoJSON (filtered to
- * the state when the file is national) and read with its own field names.
- */
+/** The layer's features, read by readLayer with the field names the layer itself gives. */
 async function readPastLayer(
   zipPath: string,
   layer: PastLayer,
@@ -339,39 +335,13 @@ async function readPastLayer(
   const dbf = parts.get('dbf') ?? '';
   const header = await readAll(await openZipEntry(zipPath, dbf), 65_536);
   const fields = layerFields(dbfFieldNames(header), layer);
-  if (
-    fields.id === 'GEOID' &&
-    fields.name === 'NAMELSAD' &&
-    (stateFips === null || fields.state === 'STATEFP')
-  ) {
-    return readLayer(zipPath, layer, { stateFips });
+  if (stateFips !== null && fields.state === null) {
+    throw new LayerFieldError(layer, STATE_FIELDS[0]);
   }
-  let filter = '';
-  if (stateFips !== null) {
-    if (!FIPS.test(stateFips)) {
-      throw new TypeError('a state FIPS code is two digits');
-    }
-    if (fields.state === null) {
-      throw new LayerFieldError(layer, STATE_FIELDS[0]);
-    }
-    filter = ` -filter "${fields.state}=='${stateFips}'"`;
-  }
-  const inputs: Record<string, Uint8Array> = {};
-  for (const [part, name] of parts) {
-    inputs[`in.${part}`] = await readAll(await openZipEntry(zipPath, name), null);
-  }
-  const output = await mapshaper.applyCommands(
-    `-i in.shp encoding=utf8${filter} -o out.json format=geojson`,
-    inputs,
-  );
-  const file = output['out.json'];
-  if (file === undefined) {
-    throw new Error('mapshaper wrote no out.json');
-  }
-  const json = JSON.parse(
-    typeof file === 'string' ? file : Buffer.from(file).toString('utf8'),
-  ) as object;
-  return readGeoJsonLayer(json, { layer, fields: { id: fields.id, name: fields.name } });
+  return readLayer(zipPath, layer, {
+    stateFips,
+    fields: { id: fields.id, name: fields.name, state: fields.state ?? STATE_FIELDS[0] },
+  });
 }
 
 /** An official plan file whose districts are not the plan's: one missing, repeated or out of range. */

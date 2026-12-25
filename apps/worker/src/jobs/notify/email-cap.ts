@@ -30,3 +30,15 @@ export async function countUserEmail(db: Db, userId: string, now: Date): Promise
   }
   return count;
 }
+
+/**
+ * Takes back the count `countUserEmail` added at `now`, for an email the provider did not take: the
+ * job's next try counts it again, so one email uses one of the day's five however often it is tried.
+ */
+export async function uncountUserEmail(db: Db, userId: string, now: Date): Promise<void> {
+  await db.execute(
+    sql`update rate_limits set count = count - 1
+        where key = ${emailCapKey(userId)}
+          and window_start = ${emailCapWindowStart(now).toISOString()}::timestamptz and count > 0`,
+  );
+}

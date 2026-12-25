@@ -48,6 +48,11 @@ government_types:
           quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
           citation: 'Ill. Const. art. VII, sec. 4(c)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2026%20Candidates%20Guide.pdf'
+          quote: 'Term begins: December 1, 2026'
+          citation: 'Illinois State Board of Elections, 2026 Candidates Guide (55 ILCS 5/3-2001, 3-10001, 3-6002)'
         schedule: 'il_general'
         track_set: 'il_established_party'
         partisan:
@@ -119,6 +124,11 @@ government_types:
           quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
           citation: 'Ill. Const. art. VII, sec. 4(c)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2026%20Candidates%20Guide.pdf'
+          quote: 'Term begins: December 1, 2026'
+          citation: 'Illinois State Board of Elections, 2026 Candidates Guide (55 ILCS 5/3-2001, 3-10001, 3-6002)'
         schedule: 'il_general'
         track_set: 'il_established_party'
         partisan:
@@ -170,6 +180,11 @@ government_types:
           quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
           citation: 'Ill. Const. art. VII, sec. 4(c)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2026%20Candidates%20Guide.pdf'
+          quote: 'Term begins: December 1, 2026'
+          citation: 'Illinois State Board of Elections, 2026 Candidates Guide (55 ILCS 5/3-2001, 3-10001, 3-6002)'
         schedule: 'il_general'
         track_set: 'il_established_party'
         partisan:
@@ -221,6 +236,11 @@ government_types:
           quote: "A State's Attorney shall be elected in each county in 1972 and every fourth year thereafter for a four year term."
           citation: 'Ill. Const. art. VI, sec. 19'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2024%20Candidates%20Guide.pdf'
+          quote: 'Term begins: December 1, 2024'
+          citation: 'Illinois State Board of Elections, 2024 Candidates Guide (55 ILCS 5/3-9002, 3-5004, 3-1001; 705 ILCS 105/1.1)'
         schedule: 'il_general'
         track_set: 'il_established_party'
         partisan:
@@ -280,6 +300,11 @@ government_types:
           quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
           citation: 'Ill. Const. art. VII, sec. 4(c)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2024%20Candidates%20Guide.pdf'
+          quote: 'Term begins: December 1, 2024'
+          citation: 'Illinois State Board of Elections, 2024 Candidates Guide (55 ILCS 5/3-9002, 3-5004, 3-1001; 705 ILCS 105/1.1)'
         schedule: 'il_general'
         track_set: 'il_established_party'
         partisan:
@@ -399,6 +424,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2026%20Candidates%20Guide.pdf'
+          quote: 'Term begins: December 7, 2026'
+          citation: 'Illinois State Board of Elections, 2026 Candidates Guide (55 ILCS 5/2-3009; 10 ILCS 5/1A-19(c))'
         schedule: 'il_general'
         track_set: 'il_established_party'
         partisan:
@@ -486,6 +516,11 @@ government_types:
           quote: 'The Clerk of the Circuit Court in each county shall be elected at the general election in 1980 and at the general election every 4 years thereafter.'
           citation: '10 ILCS 5/2A-15'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2024%20Candidates%20Guide.pdf'
+          quote: 'Term begins: December 1, 2024'
+          citation: 'Illinois State Board of Elections, 2024 Candidates Guide (55 ILCS 5/3-9002, 3-5004, 3-1001; 705 ILCS 105/1.1)'
         schedule: 'il_general'
         track_set: 'il_established_party'
         partisan:
@@ -540,6 +575,11 @@ government_types:
           quote: 'In all counties containing less than 3,000,000 and over 70,000 inhabitants by the last federal census, there is created the office of county auditor, whose term of office shall be 4 years and until his or her successor is elected and qualified.'
           citation: '55 ILCS 5/3-1001'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2024%20Candidates%20Guide.pdf'
+          quote: 'Term begins: December 1, 2024'
+          citation: 'Illinois State Board of Elections, 2024 Candidates Guide (55 ILCS 5/3-9002, 3-5004, 3-1001; 705 ILCS 105/1.1)'
         schedule: 'il_general'
         track_set: 'il_established_party'
         partisan:
@@ -594,6 +634,11 @@ government_types:
           quote: 'County Commissioners and the President of the County Board of Cook County, and the Chief Executive officer in other home rule counties, shall be elected at the general election in 1978 and at the general election every 4 years thereafter.'
           citation: '10 ILCS 5/2A-22'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2026%20Candidates%20Guide.pdf'
+          quote: 'Term begins: December 7, 2026'
+          citation: 'Illinois State Board of Elections, 2026 Candidates Guide (55 ILCS 5/2-3009; 10 ILCS 5/1A-19(c))'
         schedule: 'il_general'
         track_set: 'il_established_party'
         partisan:
@@ -874,6 +919,11 @@ government_types:
           quote: 'The assessor shall hold office for a term of 4 years and until a successor is elected and qualified.'
           citation: '60 ILCS 1/50-5(d)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2025%20Candidates%20Guide.pdf'
+          quote: 'January 1 following their election – January 1, 2026.'
+          citation: 'Illinois State Board of Elections, 2025 Candidates Guide (35 ILCS 200/2-45(a); 60 ILCS 1/50-15(c))'
         schedule: 'il_township'
         track_set: 'il_township_caucus'
         partisan:

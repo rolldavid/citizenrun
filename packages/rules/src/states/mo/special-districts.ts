@@ -262,7 +262,13 @@ function aprilTracks(
       fee: computed({ kind: 'none' }, window.closes),
       signatures: computed({ kind: 'none' }, window.closes),
       alternatives: [],
-      whereToFile: where === null ? null : selectVersion(where, contest.date),
+      whereToFile:
+        where === null
+          ? computed(
+              'the special district or election authority conducting the election',
+              window.closes,
+            )
+          : selectVersion(where, contest.date),
       withdrawalDeadline: computed(daysBefore(contest.date, WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
     },
   ];

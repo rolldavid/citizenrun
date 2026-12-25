@@ -1,4 +1,11 @@
-import { FEED_CONSTANTS, assertNever, formatDate } from '@citizenrun/shared';
+import {
+  FEED_CONSTANTS,
+  assertNever,
+  formatDate,
+  payMinimum,
+  payMinimumSentence,
+  seatsNotKnown,
+} from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
 import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
 import { illustrationFor } from '../art/illustration.ts';
@@ -82,7 +89,10 @@ const SOURCE_LINES_MAX = 2;
 
 /** The status of an office card, in the order the first that applies wins; null for none. */
 type Status =
-  { kind: 'openSeat' } | { kind: 'nobodyRan'; year: string } | { kind: 'wonBy'; count: number };
+  | { kind: 'openSeat' }
+  | { kind: 'nobodyRan'; year: string }
+  /** `oneSeat` false: the number of seats is not known, so the race was decided, not won (D-1111). */
+  | { kind: 'wonBy'; count: number; oneSeat: boolean };
 
 /**
  * The card's status: an open seat; else nobody ran in the last election; else it was won by a
@@ -110,7 +120,7 @@ function statusOf(data: RunAgainstData): Status | null {
     totalVotes > 0 &&
     marginVotes / totalVotes < FEED_CONSTANTS.sources.sleeperMarginRatio
   ) {
-    return { kind: 'wonBy', count: marginVotes };
+    return { kind: 'wonBy', count: marginVotes, oneSeat: !seatsNotKnown(data.office) };
   }
   return null;
 }
@@ -123,7 +133,9 @@ function stickerText(status: Status, t: TFunction): string {
     case 'nobodyRan':
       return t('cards:sticker.nobodyRan', { year: status.year });
     case 'wonBy':
-      return t('cards:sticker.wonBy', { count: status.count });
+      return status.oneSeat
+        ? t('cards:sticker.wonBy', { count: status.count })
+        : t('cards:sticker.decidedBy', { count: status.count });
     default:
       return assertNever(status);
   }
@@ -137,22 +149,30 @@ function statusSentence(status: Status, t: TFunction): string | null {
     case 'nobodyRan':
       return t('cards:alt.nobodyRan', { year: status.year });
     case 'wonBy':
-      return t('cards:alt.wonBy', { count: status.count });
+      return status.oneSeat
+        ? t('cards:alt.wonBy', { count: status.count })
+        : t('cards:alt.decidedBy', { count: status.count });
     default:
       return assertNever(status);
   }
 }
 
-/** The source lines a canvas draws: pay, then filing, then votes only when one of the first two is missing. */
+/**
+ * The source lines a canvas draws: pay or the law that sets its least, then filing, then votes only
+ * when one of the first two is missing.
+ */
 function canvasSourceLines(office: OfficeSummary, t: TFunction, ctx: CardContext): SourceLines {
   // The canvas of an office whose government ended draws none of the three figures (D-1111).
   if (office.endedOn !== null) {
     return [];
   }
   const lines = officeSourceLines(office, t, ctx);
-  const lineOf = (field: 'pay' | 'filing' | 'votes'): string[] =>
+  const lineOf = (field: 'pay' | 'payLaw' | 'filing' | 'votes'): string[] =>
     lines.filter((entry) => entry.field === field).map((entry) => entry.line);
-  return [...lineOf('pay'), ...lineOf('filing'), ...lineOf('votes')].slice(0, SOURCE_LINES_MAX);
+  return [...lineOf('pay'), ...lineOf('payLaw'), ...lineOf('filing'), ...lineOf('votes')].slice(
+    0,
+    SOURCE_LINES_MAX,
+  );
 }
 
 /** The model of the canvas. Pure: the day count comes from `ctx.now`, the photo from `options`. */
@@ -258,11 +278,15 @@ export function payAltSentence(office: OfficeSummary, t: TFunction, ctx: CardCon
   }
 }
 
-/** The pay sentence of this canvas: a pay known only as its maximum is said "up to" (D-317). */
+/**
+ * The pay sentence of this canvas: a pay known only as its maximum is said "up to" (D-317), and one
+ * known only as its minimum "by law at least" (D-1111).
+ */
 function payOrMaximumSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const max = payUpTo(office, officePay(office));
   if (max === null) {
-    return payAltSentence(office, t, ctx);
+    const min = payMinimum(office);
+    return min === null ? payAltSentence(office, t, ctx) : payMinimumSentence(min, t, ctx.locale);
   }
   const amount = moneyText(max.cents, ctx);
   switch (max.period) {

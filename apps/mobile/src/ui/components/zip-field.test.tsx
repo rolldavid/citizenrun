@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -40,11 +40,16 @@ describe('ZipField', () => {
     fireEvent.click(screen.getByTestId('specimen.zip-submit'));
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(document.activeElement).toBe(input);
+    const left = new Promise((resolve) => {
+      input.addEventListener('blur', resolve, { once: true });
+    });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onSubmit).toHaveBeenCalledTimes(2);
     // The web's field gives the focus up a tick after Enter, and it is given back.
-    await new Promise((resolve) => setTimeout(resolve, 5));
-    expect(document.activeElement).toBe(input);
+    await left;
+    await waitFor(() => {
+      expect(document.activeElement).toBe(input);
+    });
   });
 
   it('says why a press led nowhere, and keeps what was typed', () => {

@@ -106,7 +106,7 @@ export function parseNeLonmWebsitesHtml(
     rows.push(
       directoryRow({
         directory: NE_LONM_WEBSITES.key,
-        unit: { state: 'NE', name: rawName, kind: 'municipality', county: null },
+        unit: { state: 'NE', name: rawName, kind: 'city', county: null },
         unitSite: site,
         sourceUrl: source.sourceUrl,
         quote: words(`${rawName} | ${site}`),

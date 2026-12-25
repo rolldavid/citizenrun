@@ -7,6 +7,7 @@ import mapshaper from 'mapshaper';
 import { describe, expect, it } from 'vitest';
 import { storedZip } from '../../lib/zip.fixtures.ts';
 import {
+  buildLandMask,
   buildGeometryRows,
   countyUnion,
   fallbackGeomHash,
@@ -464,6 +465,9 @@ describe('geometry', () => {
       expect(structureProblem(filtered.features[0]?.coords ?? [])).toBeNull();
       const all = await readLayer(zipPath, 'county', { stateFips: null });
       expect(all.features.map((f) => f.geoid)).toEqual(['98001', '99001']);
+      // The land mask takes the same filter: the state's own land and no other's.
+      const land = (await buildLandMask(zipPath, '99')).flat(2).map(([lng]) => lng);
+      expect([Math.min(...land), Math.max(...land)]).toEqual([2, 3]);
       await expect(readLayer(zipPath, 'county', { stateFips: "9' || true" })).rejects.toThrow(
         TypeError,
       );

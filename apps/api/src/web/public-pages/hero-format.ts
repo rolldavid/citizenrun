@@ -11,6 +11,9 @@ import {
   isAbout,
   officePlace,
   partyLabel,
+  payMinimum,
+  payMinimumSentence,
+  seatsNotKnown,
 } from '@citizenrun/shared';
 import type {
   CandidacyStatus,
@@ -68,7 +71,12 @@ export function heroImg(
   );
 }
 
+/**
+ * The pay sentence, "up to" where only the law's maximum is known. Where only its minimum is, the pay
+ * is not known, and the minimum follows as the law's, with its words and their source (D-1111).
+ */
 function payFact(detail: OfficeDetail, t: TFunction): string {
+  const { payMaxCents, payMaxPeriod } = detail;
   const [pay = ''] = dealLine(
     {
       pay: {
@@ -82,11 +90,30 @@ function payFact(detail: OfficeDetail, t: TFunction): string {
       hours: { perWeek: null, fullTime: null, about: false },
       impact: null,
       votes: { value: null, about: false },
+      payMax:
+        detail.payAnnualCents !== null || payMaxCents === null || payMaxPeriod === null
+          ? null
+          : { cents: payMaxCents, period: payMaxPeriod },
     },
     t,
     LOCALE,
   );
-  return escapeHtml(pay);
+  const minimum = payMinimum(detail);
+  if (minimum === null) {
+    return escapeHtml(pay);
+  }
+  const parts = [escapeHtml(pay), escapeHtml(payMinimumSentence(minimum, t, LOCALE))];
+  const proof = detail.fieldMeta.payMinCents;
+  if (proof !== undefined) {
+    if (proof.quote !== null) {
+      parts.push(escapeHtml(t('common:ui.sources.quote', { quote: proof.quote })));
+    }
+    const domain = proof.sourceUrl === null ? null : sourceDomain(proof.sourceUrl);
+    if (proof.sourceUrl !== null && domain !== null) {
+      parts.push(heroLink(proof.sourceUrl, domain, 'os-hero__source'));
+    }
+  }
+  return parts.join(' ');
 }
 
 function electionFact(detail: OfficeDetail, t: TFunction): string {
@@ -267,14 +294,29 @@ export function endedNotice(detail: OfficeDetail, t: TFunction): string {
   return `<p class="os-hero__note os-hero__link">${parts.join(' ')}</p>`;
 }
 
-/** The holders as one line: the names, then how many seats have a holder nobody can name (D-1111). */
-function holdersText(names: readonly string[], notKnown: number, t: TFunction): string {
+/**
+ * The holders as one line: the names, then how many seats have a holder nobody can name. Where the
+ * number of seats is not known, the sentence of the app's page that says so follows. Of an office
+ * whose government has ended nothing is said to be still looked for (D-1111).
+ */
+function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunction): string {
+  const ended = detail.ended !== null;
+  const notKnown = ended ? 0 : detail.holdersNotKnown;
+  const parts = [...names];
   if (names.length === 0) {
-    return notKnown > 0 ? t('office:publicPage.holderNotKnown') : t('office:publicPage.noneListed');
+    parts.push(
+      notKnown > 0 ? t('office:publicPage.holderNotKnown') : t('office:publicPage.noneListed'),
+    );
+  } else if (notKnown > 0) {
+    parts.push(t('office:publicPage.holdersNotKnown', { count: notKnown }));
   }
-  return notKnown > 0
-    ? [...names, t('office:publicPage.holdersNotKnown', { count: notKnown })].join(', ')
-    : names.join(', ');
+  const holders = parts.join(', ');
+  if (!seatsNotKnown(detail)) {
+    return holders;
+  }
+  // A name may end with the period of "Jr.".
+  const seats = ended ? t('office:holder.seatsNotKnownEnded') : t('office:holder.seatsNotKnown');
+  return `${holders}${holders.endsWith('.') ? '' : '.'} ${seats}`;
 }
 
 /**
@@ -291,7 +333,7 @@ export function officeFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
         definition: escapeHtml(
           holdersText(
             detail.officeholders.map(({ person }) => person.name),
-            0,
+            detail,
             t,
           ),
         ),
@@ -318,7 +360,7 @@ export function officeFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
     },
     {
       term: t('office:publicPage.factHolders'),
-      definition: escapeHtml(holdersText(holders, detail.holdersNotKnown, t)),
+      definition: escapeHtml(holdersText(holders, detail, t)),
     },
     {
       term: t('office:publicPage.factCandidates'),

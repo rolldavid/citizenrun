@@ -11,6 +11,7 @@ import {
   BMoneySpendingPayeeSchema,
   BMoneyWinBenchmarkSchema,
   BStateLobbyingRowSchema,
+  GIFT_DONOR_FLOOR,
   WIN_BENCHMARK_SAMPLE_FLOOR,
   categoryBreakdownKey,
   winBenchmarkMedianCents,
@@ -216,7 +217,7 @@ async function receiptsOffHosts(c: MoneyGateContext): Promise<number[]> {
   }
 }
 
-/** money_gate_01: every receipt resolves its entity, its filer, a link of its period and each file number; its link is on an allowed host and its name-match flag agrees with its link. */
+/** money_gate_01: every receipt resolves its entity, its filer, a link of its period and each file number; its link is on an allowed host and its name-match flag agrees with its link. An itemisation threshold needs its scope's itemisation_rule_url. */
 export async function moneyGate01(c: MoneyGateContext): Promise<MoneyGateResult> {
   const offHosts = await receiptsOffHosts(c);
   const query = sql`
@@ -255,7 +256,13 @@ export async function moneyGate01(c: MoneyGateContext): Promise<MoneyGateResult>
                and l.data ->> 'state_filer_id' = r.data ->> 'state_filer_id'
                and (r.data ->> 'matched_by_name')::boolean <> (l.data ->> 'method' = 'name_match')))
     union all
-    select 'money_receipts', h.line from unnest(${sql.param(offHosts)}::int[]) as h(line)`;
+    select 'money_receipts', h.line from unnest(${sql.param(offHosts)}::int[]) as h(line)
+    union all
+    select 'money_person_cycles', p.line from ${rows(c, 'money_person_cycles')} p
+    where p.data ->> 'itemisation_threshold_cents' is not null
+      and not exists (select 1 from ${rows(c, 'money_scopes')} sc
+                      where sc.data ->> 'scope' = p.data ->> 'scope'
+                        and sc.data ->> 'itemisation_rule_url' is not null)`;
   return sqlGate(c, 'money_gate_01', query);
 }
 
@@ -444,7 +451,11 @@ export async function moneyGate06(c: MoneyGateContext): Promise<MoneyGateResult>
   return sqlGate(c, 'money_gate_06', query);
 }
 
-/** money_gate_07: nothing rests on fewer than five individuals, and a small group links only to the committee's FEC page. */
+/** The gift figures of a staged person cycle, set together or all null (D-1117). */
+const GIFT_FIGURES = sql`num_nonnulls(p.data ->> 'gift_donor_count', p.data ->> 'gift_count',
+  p.data ->> 'gift_cents', p.data ->> 'gift_median_cents', p.data ->> 'gift_through')`;
+
+/** money_gate_07: nothing rests on fewer than five individuals, a person cycle's gift figures included, and a small group links only to the committee's FEC page. */
 export async function moneyGate07(c: MoneyGateContext): Promise<MoneyGateResult> {
   const query = sql`
     select 'money_receipts' as file, r.line from ${rows(c, 'money_receipts')} r
@@ -461,6 +472,11 @@ export async function moneyGate07(c: MoneyGateContext): Promise<MoneyGateResult>
     where (p.data ->> 'form3l_lobbyist_count')::numeric < 5
        or (p.data ->> 'form3l_lobbyist_cents' is not null
            and coalesce((p.data ->> 'form3l_lobbyist_count')::numeric, 0) < 5)
+       or ${GIFT_FIGURES} not in (0, 5)
+       or (p.data ->> 'gift_donor_count')::numeric < ${GIFT_DONOR_FLOOR}::int
+       or (p.data ->> 'gift_count')::numeric < (p.data ->> 'gift_donor_count')::numeric
+       or (p.data ->> 'gift_cents')::numeric <= 0
+       or (p.data ->> 'gift_median_cents')::numeric <= 0
     union all
     select 'money_filers', f.line from ${rows(c, 'money_filers')} f
     where (f.data ->> 'receipts_individual_contributors')::numeric < 5
@@ -569,7 +585,7 @@ export async function moneyGate11(c: MoneyGateContext): Promise<MoneyGateResult>
   return sqlGate(c, 'money_gate_11', query);
 }
 
-/** money_gate_12: every person with rows has a person cycle, a covered federal cycle has a campaign link, and a race is covered for all or none. */
+/** money_gate_12: every person with rows has a person cycle, a covered federal cycle has a campaign link, and a race is covered for all or none; an unregistered candidate and one with a known reason for no report hold no race back. */
 export async function moneyGate12(c: MoneyGateContext): Promise<MoneyGateResult> {
   const { keys, ids } = personArrays(c.persons);
   const query = sql`
@@ -604,7 +620,7 @@ export async function moneyGate12(c: MoneyGateContext): Promise<MoneyGateResult>
                     and q.data ->> 'coverage' = 'covered')
       and exists (select 1 from ${rows(c, 'money_person_cycles')} q
                   where q.data ->> 'election_key' = p.data ->> 'election_key'
-                    and q.data ->> 'coverage' not in ('covered', 'no_registration'))`;
+                    and q.data ->> 'coverage' not in ('covered', 'no_registration', 'no_report'))`;
   return sqlGate(c, 'money_gate_12', query);
 }
 

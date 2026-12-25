@@ -3998,6 +3998,11 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'office-slug-office-board', path: '/dev/screens/office-slug/officeBoard', auth: 'none' },
   {
+    id: 'office-slug-office-seats-not-known',
+    path: '/dev/screens/office-slug/officeSeatsNotKnown',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-approximate',
     path: '/dev/screens/office-slug/officeApproximate',
     auth: 'none',
@@ -7811,6 +7816,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-pay-up-to',
     path: '/dev/screens/office-slug/officePayUpTo',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-pay-at-least',
+    path: '/dev/screens/office-slug/officePayAtLeast',
     auth: 'none',
   },
   {

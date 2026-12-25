@@ -118,6 +118,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     completeness: null,
     partisan: null,
     seats: 1,
+    seatsKnown: true,
     bodySize: null,
     seatsUpNext: null,
     payAnnualCents: null,
@@ -127,6 +128,9 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     payMaxCents: null,
     payMaxPeriod: null,
     payMaxAnnualCents: null,
+    payMinCents: null,
+    payMinPeriod: null,
+    payMinAnnualCents: null,
     paySort: { cents: null, basis: null },
     hoursPerWeek: null,
     fitsDayJob: null,
@@ -224,7 +228,6 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     termYears: null,
     termLimitTerms: null,
     electorate: null,
-    seatsKnown: true,
     benefits: null,
     meetingTimes: null,
     payChangeNote: null,
@@ -417,13 +420,29 @@ describe('buildOfficeDetail', () => {
     });
   });
 
-  it('board control states no number of seats that is not known', () => {
-    const board = (seatsKnown: boolean) =>
+  it('board control states no number of seats that is not known, and still the size of the body', () => {
+    const detail = (seatsKnown: boolean, bodySize: number | null) =>
       buildOfficeDetail(
-        input({ summary: summary({ seats: 1, bodySize: 5 }), row: row({ seatsKnown }) }),
-      ).boardControl;
-    expect(board(true)).toMatchObject({ seats: 1, bodySize: 5 });
-    expect(board(false)).toBeNull();
+        input({
+          summary: summary({ seats: 1, seatsKnown, bodySize, partisan: true }),
+          row: row({ fieldMeta: { seats: PROOF } }),
+          holderParties: ['green'],
+        }),
+      );
+    expect(detail(true, 5).boardControl).toMatchObject({ seats: 1, bodySize: 5 });
+    expect(detail(false, 5).boardControl).toEqual({
+      seats: null,
+      bodySize: 5,
+      seatsUpNext: null,
+      majority: 3,
+      partySplit: [{ party: 'green', count: 1 }],
+    });
+    // With no size there is nothing to say of the body.
+    expect(detail(false, null).boardControl).toBeNull();
+    expect(detail(false, 1).boardControl).toBeNull();
+    // A number that says nothing has no proof.
+    expect(detail(true, 5).fieldMeta.seats).toBeDefined();
+    expect(detail(false, 5).fieldMeta.seats).toBeUndefined();
   });
 
   it('votesBasis follows votesEstimated, and is null with no votes to win', () => {
@@ -598,6 +617,32 @@ describe('buildOfficeDetail', () => {
       input({ row: row({ fieldMeta: { pay_max_cents: PROOF, pay_max_period: PROOF } }) }),
     );
     expect(none.fieldMeta).toEqual({});
+  });
+
+  it("the pay minimum's proof is in fieldMeta, and the minimum is never pay", () => {
+    const atLeast = {
+      payMinCents: 3_000_000,
+      payMinPeriod: 'year',
+      payMinAnnualCents: 3_000_000,
+    } as const;
+    const fieldMeta = { pay_min_cents: PROOF, pay_annual_cents: PROOF };
+    const detail = buildOfficeDetail(
+      input({
+        summary: summary({ ...atLeast, hoursPerWeek: 20 }),
+        row: row({ termYears: 4, fieldMeta }),
+      }),
+    );
+    expect(OfficeDetailSchema.safeParse(detail).success).toBe(true);
+    expect(detail).toMatchObject({
+      ...atLeast,
+      payAnnualCents: null,
+      termPayCents: null,
+      effectiveHourlyCents: null,
+    });
+    const sent = toFieldMeta(PROOF, { family: fieldFamily('offices', 'pay_min_cents'), now: NOW });
+    expect(sent?.quote).toBe(PROOF.quote);
+    expect(detail.fieldMeta).toEqual({ payMinCents: sent });
+    expect(buildOfficeDetail(input({ row: row({ fieldMeta }) })).fieldMeta).toEqual({});
   });
 
   it("a conflict on the maximum's proof reaches fieldMeta", () => {

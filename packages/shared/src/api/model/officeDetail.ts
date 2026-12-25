@@ -70,6 +70,7 @@ export interface OfficeDetail {
   /** @nullable */
   partisan: boolean | null;
   seats: number;
+  seatsKnown: boolean;
   /** @nullable */
   bodySize: number | null;
   /** @nullable */
@@ -85,6 +86,11 @@ export interface OfficeDetail {
   payMaxPeriod: PayMaxPeriod | null;
   /** @nullable */
   payMaxAnnualCents: number | null;
+  /** @nullable */
+  payMinCents: number | null;
+  payMinPeriod: PayMaxPeriod | null;
+  /** @nullable */
+  payMinAnnualCents: number | null;
   paySort: PaySort;
   /** @nullable */
   hoursPerWeek: number | null;
@@ -163,7 +169,6 @@ export interface OfficeDetail {
   termLimitTerms: number | null;
   /** @nullable */
   electorateCount: number | null;
-  seatsKnown: boolean;
   /** @nullable */
   benefits: Benefit[] | null;
   /** @nullable */

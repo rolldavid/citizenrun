@@ -35,6 +35,18 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 0
+            not_after:
+              kind: 'days_after_election'
+              days: 40
+          source_url: 'https://www.elections.il.gov/Main/Publications.aspx'
+          quote: 'Within 40 days after the election.'
+          citation: '105 ILCS 5/10-16'
         schedule: 'il_consolidated'
         track_set: 'il_consolidated_nonpartisan'
         partisan: null
@@ -137,6 +149,18 @@ government_types:
           quote: '(b) Unless otherwise provided in this Act, members shall be elected to serve 6 year terms.'
           citation: '110 ILCS 805/3-7(b)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 0
+            not_after:
+              kind: 'days_after_election'
+              days: 28
+          source_url: 'https://www.elections.il.gov/Main/Publications.aspx'
+          quote: 'Following the canvass and within 28 days of the election.'
+          citation: '110 ILCS 805/3-8'
         schedule: 'il_consolidated'
         track_set: 'il_school_college_nonpartisan'
         partisan:

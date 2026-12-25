@@ -765,9 +765,21 @@ describe('Ohio statute pass, county', () => {
       expect(termStartDate(rule, year), key).toBe(first);
     }
     expect(countyEntry('sheriff').term_start?.citation).toBe('R.C. 311.01(A)');
-    // R.C. 305.01 starts the commissioners' terms on January 1, 2 and 3 by seat; one rule per
-    // entry cannot hold three days, so none is written. Cuyahoga's charter was not readable.
-    expect(countyEntry('county-commissioner').term_start).toBeNull();
+    // R.C. 305.01 starts the commissioners' terms on January 1, 2, and 3 by seat.
+    const commStart = countyEntry('county-commissioner').term_start;
+    expect(commStart?.value).toEqual({
+      kind: 'per_seat',
+      seats: [
+        { seat_label: 'Seat 1', start: { month: 1, day: 1, nth_weekday: null, year_offset: 1 } },
+        { seat_label: 'Seat 2', start: { month: 1, day: 2, nth_weekday: null, year_offset: 1 } },
+        { seat_label: 'Seat 3', start: { month: 1, day: 3, nth_weekday: null, year_offset: 1 } },
+      ],
+    });
+    if (commStart) {
+      expect(termStartDate(commStart.value, 2026, { seatLabel: 'Seat 1' })).toBe('2027-01-01');
+      expect(termStartDate(commStart.value, 2026, { seatLabel: 'Seat 2' })).toBe('2027-01-02');
+      expect(termStartDate(commStart.value, 2026, { seatLabel: 'Seat 3' })).toBe('2027-01-03');
+    }
     expect(countyEntry('cuyahoga-county-executive').term_start).toBeNull();
     expect(countyEntry('cuyahoga-council-district-1').term_start).toBeNull();
   });

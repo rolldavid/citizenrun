@@ -84,9 +84,19 @@ describe('Tennessee county officer directories', () => {
     expect(read.rows[2]?.officeTitle).toBe('Trustee');
     expect(JSON.stringify(read.rows)).not.toContain('contact field');
   });
-  it('rejects old tax years, partial tables, duplicate counties and failure responses', () => {
+  it('accepts prior tax year through March 31 and rejects stale years, partial tables, duplicates and failures', () => {
     const input = taxData();
-    expect(parseTennesseeComptroller(input, '2027-01-01').kind).toBe('format');
+    const janFirst = parseTennesseeComptroller(input, '2027-01-01');
+    expect(janFirst.kind).toBe('ok');
+    if (janFirst.kind === 'ok') expect(janFirst.counts.holders).toBe(190);
+    expect(parseTennesseeComptroller(input, '2027-03-31').kind).toBe('ok');
+    expect(parseTennesseeComptroller(input, '2027-04-01').kind).toBe('format');
+    expect(
+      parseTennesseeComptroller(
+        { ...input, data: input.data.map((r) => ({ ...r, TaxYear: '2025' })) },
+        '2027-01-01',
+      ).kind,
+    ).toBe('format');
     expect(parseTennesseeComptroller({ ...input, success: false }, day).kind).toBe('format');
     input.data.pop();
     expect(parseTennesseeComptroller(input, day).kind).toBe('format');
@@ -133,7 +143,10 @@ describe('Tennessee county officer directories', () => {
     expect(inTennesseeScope(row, day)).toBe(true);
     expect(inTennesseeScope(row, '2026-12-16')).toBe(false);
     expect(inTennesseeScope(row, '2026-12-25')).toBe(false);
-    expect(inTennesseeScope({ ...row, read_on: '2026-12-31' }, '2027-01-01')).toBe(false);
+    expect(inTennesseeScope({ ...row, read_on: '2026-12-31' }, '2027-01-01')).toBe(true);
+    expect(inTennesseeScope({ ...row, read_on: '2026-12-31' }, '2027-01-07')).toBe(true);
+    expect(inTennesseeScope({ ...row, read_on: '2026-12-31' }, '2027-01-08')).toBe(false);
+    expect(inTennesseeScope({ ...row, read_on: '2026-12-31' }, '2027-04-01')).toBe(false);
     for (const bad of [
       { unit_kind: 'city' },
       { unit_name: 'Crockett County' },

@@ -75,6 +75,7 @@ const OFFICE: OfficeSummary = {
   completeness: null,
   partisan: true,
   seats: 1,
+  seatsKnown: true,
   bodySize: null,
   seatsUpNext: 1,
   payAnnualCents: 5290000,
@@ -84,6 +85,9 @@ const OFFICE: OfficeSummary = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  payMinCents: null,
+  payMinPeriod: null,
+  payMinAnnualCents: null,
   paySort: { cents: null, basis: null },
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
@@ -497,6 +501,10 @@ describe('presentOfficeCard', () => {
     expect(upTo.header.illustration).toBe('city-council');
     // The card stands on the maximum's proof, which is what its canvas shows.
     expect(upTo.source).toMatchObject({ confidence: 'high', text: 'High confidence · Sources' });
+    // The minimum is said as the law's, and the card stands on its proof.
+    const atLeast = present(OFFICE_DEPTH_FIXTURES.payAtLeast);
+    expect(atLeast.costLine).toBe('By law, the pay is at least $30,000 a year. $50 to file.');
+    expect(atLeast.source).toMatchObject({ confidence: 'high', text: 'High confidence · Sources' });
     // The President: the pay is known and the fee is not, so there is no cost line.
     const president = present(OFFICE_DEPTH_FIXTURES.president);
     expect(president.costLine).toBeNull();

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   actOnValue,
   headlineDeadline,
+  isSeatCountKnown,
   nextElectionDeadline,
   officeCompleteness,
   payValue,
@@ -256,5 +257,14 @@ describe('nextElectionDeadline', () => {
     const b = { ...a, deadlineConfidence: 'low' } as const;
     expect(nextElectionDeadline([a, b], '2027-03-01')).toEqual({ known: true, confidence: 'low' });
     expect(nextElectionDeadline([b, a], '2027-03-01')).toEqual({ known: true, confidence: 'low' });
+  });
+});
+
+describe('isSeatCountKnown', () => {
+  it('returns false for placeholders and offices with seat_count_known false', () => {
+    expect(isSeatCountKnown({ placeholder: true })).toBe(false);
+    expect(isSeatCountKnown({ placeholder: false, seat_count_known: false })).toBe(false);
+    expect(isSeatCountKnown({ placeholder: false, seat_count_known: true })).toBe(true);
+    expect(isSeatCountKnown({ placeholder: false })).toBe(true);
   });
 });

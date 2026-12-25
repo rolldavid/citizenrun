@@ -1,11 +1,13 @@
 import type { JSX } from 'react';
 import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import { FactTile } from '@/ui/components/fact-tile';
 import { FactTiles } from '@/ui/components/fact-tiles';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
+import { space } from '@/ui/tokens';
 
 import {
   FactGrid,
@@ -23,10 +25,19 @@ import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentPay } from './present-office';
 
+// The law's words start where the tile's words do.
+const LAW: ViewStyle = {
+  marginTop: space.x2,
+  paddingHorizontal: space.x3 + space.pip,
+  gap: space.x1,
+};
+
 /**
  * Block 5: the pay on the wash, as large as the page's lead tiles; then what the office asks and
- * gives as tiles; then the sources the section stands on. Where only the most the law allows is known, the figure is that as a wash tile, with "up to"
- * before it: never the pay itself (D-317). The figure and every tile with a proof of its own open
+ * gives as tiles; then the sources the section stands on. Where only the most the law allows is
+ * known, the figure is that as a wash tile, with "up to" before it: never the pay itself (D-317).
+ * Where only the least is, it is that with "at least" and the law's own words under it, and the pay
+ * is still named as not known (D-1111). The figure and every tile with a proof of its own open
  * that proof, and what nobody knows is one line under them. They carry the one caption that says a
  * value is disputed or past its target (D-945).
  */
@@ -47,11 +58,23 @@ export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   let stated: JSX.Element | null = null;
   if (figure === null) {
     stated = null;
-  } else if (figure.kind === 'upTo') {
+  } else if (figure.kind === 'limit') {
     stated = (
-      <FactTiles>
-        <FactTile {...figure.tile} />
-      </FactTiles>
+      <>
+        <FactTiles>
+          <FactTile {...figure.tile} />
+        </FactTiles>
+        {figure.law === null ? null : (
+          <View style={LAW} testID={OFFICE_TEST_IDS.payLaw}>
+            <Text role="meta" tone="secondary">
+              {t('office:pay.lawSays')}
+            </Text>
+            <Text role="caption" tone="secondary" selectable={true}>
+              {t('common:ui.sources.quote', { quote: figure.law })}
+            </Text>
+          </View>
+        )}
+      </>
     );
   } else {
     const caption = figure.mark?.text ?? null;
