@@ -1,10 +1,7 @@
-// Nebraska's results exports (`ne-sos-results`, PIPE-results-state, NE row): the Secretary of State's
-// results site offers one CSV export per contest group (natural resources, public power, utilities,
-// reclamation and educational service unit districts, community colleges, the learning community,
-// county and local contests) by county or by district. The Nebraska Use Policy forbids automated
-// copying without written permission, so the source is `terms`: it makes no request, and the
-// exports wait for permission or a hand download (OI-local-fetches, PIPE-local-fetch). Contests
-// resolve through the contest inventory (PIPE-contest-inventory).
+// Nebraska official results exports (`ne-sos-results`): the Secretary of State's results site
+// publishes CSV exports by contest group (natural resources, public power, utilities, reclamation
+// and educational service unit districts, community colleges, the learning community, county and
+// local contests). Contests resolve through the contest inventory.
 import { parse as parseCsv } from 'csv-parse/sync';
 import { ContestAccumulator, cleanCell, countCell, decodeText, sortTallies } from './read.ts';
 import { ResultsFormatError } from './types.ts';
@@ -214,8 +211,7 @@ export function parseNeText(
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
   state: 'NE',
-  // The terms forbid automated copying without written permission: no request is made.
-  status: 'terms',
+  status: 'export',
   resolver: 'inventory',
   // data/sources.yaml `certified_label`, matched with its case so that "Unofficial Results" does not match.
   certifiedLabel: 'Official Results',

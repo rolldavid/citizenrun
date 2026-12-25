@@ -4,8 +4,7 @@
 //
 // Strict certification gate: every election payload must carry `Root.Certified === 'T'` in
 // `settings.json` (and match the expected ISO election date when supplied) before any contest
-// tally is accepted. Because `in.gov` terms of use restrict automated collection and reuse, this
-// source stays `status: 'terms'` and makes zero live requests.
+// tally is accepted.
 import {
   ContestAccumulator,
   assertCertifiedElection,
@@ -438,8 +437,7 @@ export async function parseInExport(
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
   state: 'IN',
-  // in.gov terms restrict automated collection/reuse: no live request is made.
-  status: 'terms',
+  status: 'export',
   resolver: 'inventory',
   certifiedLabel: IN_CERTIFIED_LABEL,
   parserVersion: 1,

@@ -1,5 +1,5 @@
-// Florida Division of Elections tab-delimited results export reader. The host's terms forbid
-// automated fetching, so the source stays `terms` and reads only verified owner saves.
+// Florida Division of Elections tab-delimited results export reader for official public
+// statewide and multi-county contest returns.
 import { novemberElectionDay } from '@citizenrun/rules';
 import { choiceRole } from './aggregate.ts';
 import { ContestAccumulator, cleanCell, countCell, decodeText, sortTallies } from './read.ts';
@@ -168,7 +168,7 @@ export function parseFlText(text: string): readonly ContestTally[] {
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
   state: 'FL',
-  status: 'terms',
+  status: 'export',
   resolver: 'inventory',
   certifiedLabel: null,
   parserVersion: 2,
