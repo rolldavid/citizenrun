@@ -501,7 +501,11 @@ export const BResultSchema = z
   .refine(
     (r) => (r.takes_office_on !== null) === (r.takes_office_basis === 'cited_term_start'),
     'takes_office_on exactly when takes_office_basis is cited_term_start',
-  ); // results_takes_office_on_check
+  ) // results_takes_office_on_check
+  .refine(
+    (r) => r.takes_office_on === null || r.takes_office_on >= r.election_date,
+    'takes_office_on is not before election_date',
+  );
 export type BResult = z.infer<typeof BResultSchema>;
 
 /** The elector contest columns whose proof `field_meta` holds (D-943). */

@@ -684,6 +684,8 @@ describe('bundle row schemas', () => {
     expect(passesWith('2027-01-05', null)).toBe(false);
     expect(passesWith('January 5, 2027', 'cited_term_start')).toBe(false);
     expect(passesWith(null, 'guessed')).toBe(false);
+    expect(passesWith(ROW_FIXTURES.results.election_date, 'cited_term_start')).toBe(true);
+    expect(passesWith('2000-01-01', 'cited_term_start')).toBe(false);
     const earlier: Record<string, unknown> = { ...ROW_FIXTURES.results };
     delete earlier.takes_office_on;
     delete earlier.takes_office_basis;
