@@ -221,16 +221,24 @@ select ((select count(*) from gone) + (select count(*) from put))::int as n`,
   return row?.n ?? 0;
 }
 
+/** The columns of an office that `refreshOfficePowerTops` reads and a load writes. */
+const TOPS_OFFICE_COLUMNS = ['state', 'office_type_id', 'placeholder', 'retired_at'] as const;
+
 /**
- * The same at the end of a load or a revert that changed an office or a power of one, inside its
- * transaction, so no search sees the new offices with the old tops: a load that gives the offices
- * new ids would leave none of them live. The scoring that follows only changes their order.
+ * The same at the end of a load or a revert, inside its transaction, when it added, removed or
+ * retired an office or a power of one, or changed what the rows here are made of. So no search sees
+ * the new offices with the old tops: a load that gives the offices new ids would leave none of them
+ * live. A new check date, quote or fee is no reason to read every power again. The scoring that
+ * follows only changes their order.
  */
 export async function refreshChangedPowerTops(tx: Tx, bundleIds: readonly string[]): Promise<void> {
   const [row] = await tx.execute<{ changed: boolean }>(
     sql`-- index: bundle_changes_bundle
 select exists (select from bundle_changes c where c.bundle_id = any(${sql.param([...bundleIds])}::uuid[])
-                 and c.table_name in ('offices', 'office_powers')) as changed`,
+                 and (c.table_name = 'offices'
+                        and (c.op <> 'update' or c.before ?| ${sql.param([...TOPS_OFFICE_COLUMNS])}::text[])
+                      or c.table_name = 'office_powers'
+                        and (c.op <> 'update' or c.before ? 'relevance'))) as changed`,
     'objects',
   );
   if (row?.changed === true) {
