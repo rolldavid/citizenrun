@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { retireTakenDownContactPoints } from './contact-takedown.ts';
+import { rowSuppressed } from './suppressions.ts';
 
 // Takes the rows a whole-row suppression names out of the app (T-suppressions, D-1124): in the
 // admin's decision itself, and in every load, revert and filings match, which find a row that came
@@ -97,6 +98,61 @@ export async function takeDown(
     }
   }
   return applyTakedowns(tx, { now: input.now });
+}
+
+/** One suppression a lift took away: what is needed to write it again, and no value it kept out. */
+export type LiftedSuppression = { table: string; key: string; field: string; reason: string };
+
+/**
+ * Lifts the takedown a removal request made (T-suppressions): deletes the suppressions that name the
+ * request and returns them, none when there is nothing to lift. A person whom that takedown alone
+ * retired is back at once, with the candidacies and seats they kept, unless another suppression
+ * names them. What a takedown deleted (a candidacy, a seat, a contact point, a photo, a website,
+ * where to file) returns with the next load or filing that has it.
+ */
+export async function liftTakedown(
+  tx: Tx,
+  input: { requestId: string },
+): Promise<LiftedSuppression[]> {
+  // no index: takedowns are few and a lift is rare
+  const lifted = await tx.execute<{
+    target_table: string;
+    target_key: string;
+    field: string;
+    reason: string;
+    created_at: string;
+  }>(
+    sql`delete from suppressions where request_id = ${input.requestId}::uuid
+        returning target_table, target_key, field, reason, created_at::text as created_at`,
+    'objects',
+  );
+  for (const row of lifted) {
+    if (row.target_table === 'people' && row.field === '*') {
+      // One retired before the takedown was retired for another reason, and stays so.
+      // index: people_source_key_key; suppressions_target_key
+      await tx.execute(
+        sql`update people p set retired_at = null
+            where p.source_key = ${row.target_key} and p.merged_into is null
+              and p.retired_at = p.reverted_at and p.retired_at >= ${row.created_at}::timestamptz
+              and not ${rowSuppressed('people', sql`p.source_key`)}`,
+      );
+    } else if (row.target_table === 'people' || row.target_table === 'offices') {
+      // index: people_source_key_key; offices_source_key_key
+      await tx.execute(
+        sql`update ${sql.identifier(row.target_table)} t set overrides = t.overrides - ${row.field}::text
+            where t.source_key = ${row.target_key}
+              and t.overrides -> ${row.field}::text -> 'suppressed' = 'true'::jsonb`,
+      );
+    }
+  }
+  return lifted
+    .map(({ target_table: table, target_key: key, field, reason }) => ({
+      table,
+      key,
+      field,
+      reason,
+    }))
+    .sort((a, b) => (`${a.table} ${a.field} ${a.key}` < `${b.table} ${b.field} ${b.key}` ? -1 : 1));
 }
 
 /** Deletes candidacies with their filings; a declaration and a campaign link only lose the link. */

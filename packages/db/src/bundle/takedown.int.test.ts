@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import { campaignLinks } from '../schema/civic.ts';
+import { suppressions } from '../schema/moderation.ts';
 import {
   getTestDb,
   insertCandidacy,
@@ -10,10 +11,11 @@ import {
   insertDeclaration,
   insertOfficeholder,
   insertPerson,
+  insertRemovalRequest,
   insertSuppression,
   insertUser,
 } from '../testing/index.ts';
-import { takeDown } from './takedown.ts';
+import { liftTakedown, takeDown } from './takedown.ts';
 
 // What an upheld takedown of a whole row does at once (T-suppressions, D-1124).
 
@@ -145,5 +147,94 @@ describe('takeDown', () => {
       'objects',
     );
     expect(left?.id).toBe(other.id);
+  });
+});
+
+describe('liftTakedown', () => {
+  /** An upheld request that took the named rows down at `NOW`. */
+  async function takenDown(
+    table: 'people' | 'candidacies' | 'officeholders',
+    keys: readonly string[],
+  ): Promise<string> {
+    const request = await insertRemovalRequest(db, { kind: 'wrong_match', status: 'upheld' });
+    await db.transaction(async (tx) => {
+      for (const targetKey of keys) {
+        await insertSuppression(tx, {
+          targetTable: table,
+          targetKey,
+          field: '*',
+          reason: 'wrong_match',
+          requestId: request.id,
+          createdAt: NOW,
+        });
+      }
+      await takeDown(tx, { table, keys, now: NOW });
+    });
+    return request.id;
+  }
+
+  const lift = (requestId: string) => db.transaction((tx) => liftTakedown(tx, { requestId }));
+  const left = () => db.select({ key: suppressions.targetKey }).from(suppressions);
+
+  it('brings a person back at once, with what they kept, and names what it took away', async () => {
+    const person = await insertPerson(db);
+    await insertCandidacy(db, { personId: person.id });
+    await insertOfficeholder(db, { personId: person.id });
+    const request = await takenDown('people', [person.sourceKey]);
+    expect(await personState(person.id)).toMatchObject({ live: false });
+    expect(await lift(request)).toEqual([
+      { table: 'people', key: person.sourceKey, field: '*', reason: 'wrong_match' },
+    ]);
+    expect(await personState(person.id)).toMatchObject({ live: true, runs: 1, seats: 1 });
+    expect(await left()).toEqual([]);
+    expect(await lift(request)).toEqual([]);
+  });
+
+  it('leaves one retired before the takedown, and one a second takedown names', async () => {
+    const before = new Date('2027-01-01T00:00:00Z');
+    const reverted = await insertPerson(db, { retiredAt: before, revertedAt: before });
+    const removed = await insertPerson(db);
+    const request = await takenDown('people', [reverted.sourceKey]);
+    await takenDown('people', [removed.sourceKey]);
+    await lift(request);
+    expect(await personState(reverted.id)).toMatchObject({ live: false });
+    expect(await personState(removed.id)).toMatchObject({ live: false });
+    expect(await left()).toEqual([{ key: removed.sourceKey }]);
+  });
+
+  it('lifts a candidacy and a seat without making them again', async () => {
+    const person = await insertPerson(db);
+    const run = await insertCandidacy(db, { personId: person.id });
+    const seat = await insertOfficeholder(db, { personId: person.id });
+    const runs = await takenDown('candidacies', [run.filingKey]);
+    const seats = await takenDown('officeholders', [seat.sourceKey]);
+    expect(await lift(runs)).toMatchObject([{ table: 'candidacies', key: run.filingKey }]);
+    expect(await lift(seats)).toMatchObject([{ table: 'officeholders', key: seat.sourceKey }]);
+    expect(await personState(person.id)).toMatchObject({ live: true, runs: 0, seats: 0 });
+    expect(await left()).toEqual([]);
+  });
+
+  it('frees a suppressed column, and keeps what an owner or an admin wrote', async () => {
+    const entry = { value: null, by: null, role: 'admin', at: NOW.toISOString() };
+    const website = { ...entry, value: 'https://example.test/' };
+    const person = await insertPerson(db, {
+      overrides: { photo_key: { ...entry, suppressed: true }, website },
+    });
+    const request = await insertRemovalRequest(db, { status: 'upheld' });
+    for (const field of ['photo_key', 'website']) {
+      await insertSuppression(db, {
+        targetTable: 'people',
+        targetKey: person.sourceKey,
+        field,
+        requestId: request.id,
+        createdAt: NOW,
+      });
+    }
+    expect(await lift(request.id)).toHaveLength(2);
+    const [row] = await db.execute<{ overrides: unknown }>(
+      sql`select overrides from people where id = ${person.id}::uuid`,
+      'objects',
+    );
+    expect(row?.overrides).toEqual({ website });
   });
 });
