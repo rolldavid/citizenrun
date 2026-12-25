@@ -3,8 +3,10 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import {
+  TRACK_FOUR_YEARS,
   TRACK_KNOWN,
   TRACK_NOT_KNOWN,
+  TRACK_ODD_YEAR,
   TRACK_STATE,
 } from '@/lib/view-models/__fixtures__/track-record';
 
@@ -35,9 +37,25 @@ describe('a track record', () => {
       lines: ['Federal, 2025-26', 'Reports through Sep 30, 2026'],
     });
     expect(present(TRACK_KNOWN, 'card')?.money?.lines[2]).toBe(
-      '25.0% of the money from individuals came from donors who gave $200 or less',
+      'Of the money from individuals, 25% came from donors who gave $200 or less',
     );
     expect(present(TRACK_STATE)?.money?.label).toBe('Contributions');
+  });
+
+  it("a state's or a place's period is its own days, or its election year, never two years", () => {
+    const place = (record: TrackRecordShape) => present(record)?.money?.lines[0];
+    expect(place(TRACK_STATE)).toBe('Washington, Feb 3, 2025 to Sep 28, 2026');
+    expect(place(TRACK_FOUR_YEARS)).toBe('Louisiana, Jan 1, 2021 to Dec 31, 2024');
+    expect(place(TRACK_ODD_YEAR)).toBe('Virginia, Jan 1, 2022 to Dec 31, 2023');
+    const { period } = TRACK_ODD_YEAR.funding;
+    if (period === null) throw new Error('the period is known');
+    const of = (over: Partial<typeof period>) =>
+      place({ votes: null, funding: { status: 'known', period: { ...period, ...over } } });
+    expect(of({ from: null, to: null })).toBe('Virginia, 2023 election year');
+    const local = { scope: 'ZZ-TOWN', level: 'local', from: null, to: null } as const;
+    expect(of({ ...local, scopeName: 'Fixture City' })).toBe('Fixture City, 2023 election year');
+    // An older answer sends no name.
+    expect(of(local)).toBe('Local, 2023 election year');
   });
 
   it('what is not known keeps its place', () => {

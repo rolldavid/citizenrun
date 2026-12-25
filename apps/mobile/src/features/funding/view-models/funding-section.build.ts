@@ -30,6 +30,18 @@ export function historyOf(money: {
   return money.history ?? [];
 }
 
+/** The level of the scope the answer is of; the scope's code says it where no view of it was sent. */
+export function levelOf(money: {
+  readonly scope: string;
+  readonly scopeViews?: PersonMoney['scopeViews'];
+}): PersonMoney['scopeViews'][number]['level'] {
+  const view = money.scopeViews?.find((each) => each.scope === money.scope);
+  return (
+    view?.level ??
+    (money.scope === FEDERAL_SCOPE ? 'federal' : money.scope.includes('-') ? 'local' : 'state')
+  );
+}
+
 /** The key of one group's "Show all" in one period. */
 export function allKey(cycle: number, group: MoneyGroupName): string {
   return `${String(cycle)}:${group}`;

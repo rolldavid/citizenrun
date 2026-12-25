@@ -12,6 +12,7 @@ import { color, size, space } from '@/ui/tokens';
 import { FundingPeriod } from './funding-period';
 import type { FundingPeriodProps } from './funding-period';
 import { GROUND, PREVIEW, STATES } from './funding-period.fixtures';
+import { STATES as OUTSIDE } from './outside-totals.fixtures';
 import { InteractionPreview } from './pressable';
 import type { InteractionPreviewState } from './pressable';
 import { Text } from './text';
@@ -426,7 +427,7 @@ describe('FundingPeriod', () => {
       const receipts = [...fixture.groups, ...(fixture.scopeGroups ?? [])].flatMap((group) =>
         group.rows.filter((row) => row.receipt !== null),
       );
-      const longLabel = 'Filings · reports through Wednesday, September 30, 2026, for this row';
+      const longLabel = 'Filings · reports through Sep 30, 2026, for this row';
       const shortLabel = 'Filings, for this row';
       // A row of a filed fact with no through-date carries the short name.
       const short = receipts.filter((row) => row.receipt?.accessibilityLabel === shortLabel);
@@ -715,6 +716,33 @@ describe('FundingPeriod', () => {
     expect(sizeOf(usual, '$1,250,000')).toBe(40);
     cleanup();
     expect(sizeOf(long, '$1,250,000,000')).toBe(28);
+  });
+
+  it('what others spent stands last, its rows right under its totals', () => {
+    const group = STATES.covered.groups[0] as Group;
+    const spent = { ...group, id: 'others', heading: { text: 'Who spent it', sentence: false } };
+    const root = draw({
+      ...STATES.covered,
+      groups: STATES.covered.groups.filter((each) => each.id !== 'others'),
+      outside: OUTSIDE.default,
+      outsideGroups: [spent],
+    });
+    const order = words(root).map((node) => node.textContent);
+    const at = order.indexOf(OUTSIDE.default.title);
+    expect(order.indexOf('Who spent it')).toBeGreaterThan(at);
+    for (const each of STATES.covered.groups) {
+      if (each.id !== 'others') expect(order.indexOf(each.heading.text)).toBeLessThan(at);
+    }
+  });
+
+  it('says what the bars compare over the rows that have one', () => {
+    const [first, ...rest] = STATES.covered.groups;
+    if (first === undefined) throw new Error('the period has groups');
+    const note = 'Bars compare each committee with the largest.';
+    const root = draw({ ...STATES.covered, groups: [{ ...first, barNote: note }, ...rest] });
+    const order = words(root).map((node) => node.textContent);
+    expect(order.indexOf(note)).toBe(order.indexOf(first.heading.text) + 1);
+    expect(order.filter((each) => each === note)).toHaveLength(1);
   });
 
   it('keeps the order it is given', () => {

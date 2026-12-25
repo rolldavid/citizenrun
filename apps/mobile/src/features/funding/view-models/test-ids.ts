@@ -17,4 +17,6 @@ export const FUNDING_DEPTH_TEST_IDS = {
   sources: 'funding.sources',
   /** Base: one id per period on record, by its place, and `all` for the button that lists them. */
   history: 'funding.history',
+  /** The way to that list from the amounts of the selected period. */
+  historyLink: 'funding.history-link',
 } as const;

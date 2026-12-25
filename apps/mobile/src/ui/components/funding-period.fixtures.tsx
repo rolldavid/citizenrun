@@ -12,8 +12,8 @@ const press = (): void => undefined;
 
 // Every committee, person and amount here is invented.
 const RECEIPT = {
-  label: 'Filings · reports through Wednesday, September 30, 2026',
-  accessibilityLabel: 'Filings · reports through Wednesday, September 30, 2026, for this row',
+  label: 'Filings · reports through Sep 30, 2026',
+  accessibilityLabel: 'Filings · reports through Sep 30, 2026, for this row',
   onPress: press,
 };
 const REPORT = { label: 'Report a problem', onPress: press };

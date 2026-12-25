@@ -1,12 +1,12 @@
 import type { TFunction } from 'i18next';
-import { formatDate, formatMoney, formatNumber, formatPercent } from '@citizenrun/shared';
+import { formatDate, formatMoney, formatNumber, formatShare } from '@citizenrun/shared';
 import type { TrackRecordFunding } from '@citizenrun/shared';
-import { cycleLabel, SMALL_DONOR_LIMIT_CENTS } from '@citizenrun/shared/funding';
+import { SMALL_DONOR_LIMIT_CENTS } from '@citizenrun/shared/funding';
 
 import type { TrackRecordHalf, TrackRecordProps } from '@/ui/components/track-record';
 
 import type { PresentCtx } from './present-funding';
-import { placeOf } from './present-money-depth';
+import { periodName, placeOf } from './present-money-depth';
 
 /** The translate function this presenter reads its catalogs with; the app's own `t` is one. */
 export type TrackRecordT = TFunction<readonly ['common', 'funding', 'record']>;
@@ -76,13 +76,16 @@ function moneyOf(
   if (period === null) {
     return { label: t('record:ui.track.money'), figure: null, lines: [] };
   }
-  const { cycle, through, smallDonorShareBp } = period;
+  const { through, smallDonorShareBp } = period;
   return {
     label:
       period.level === 'federal' ? t('record:ui.track.raised') : t('record:ui.track.contributions'),
     figure: formatMoney(period.raisedCents, ctx.locale),
     lines: [
-      t('record:ui.track.campaign', { place: placeOf(period, t), period: cycleLabel(cycle) }),
+      t('record:ui.track.campaign', {
+        place: placeOf(period, t),
+        period: periodName(period, t, ctx),
+      }),
       ...(through === null
         ? []
         : [t('record:ui.track.through', { date: formatDate(through, ctx.locale, 'medium') })]),
@@ -90,7 +93,7 @@ function moneyOf(
       ...(form === 'card' && smallDonorShareBp !== null
         ? [
             t('record:ui.track.smallDonors', {
-              share: formatPercent(smallDonorShareBp, ctx.locale),
+              share: formatShare(smallDonorShareBp, ctx.locale),
               limit: formatMoney(SMALL_DONOR_LIMIT_CENTS, ctx.locale),
             }),
           ]

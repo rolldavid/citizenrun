@@ -12,6 +12,7 @@ import { color, rule, size, space } from '@/ui/tokens';
 import { FundingSection } from './funding-section';
 import type { FundingSectionProps } from './funding-section';
 import { GROUND, PREVIEW, STATES } from './funding-section.fixtures';
+import { STATES as HISTORY } from './money-history.fixtures';
 import { InteractionPreview } from './pressable';
 import type { InteractionPreviewState } from './pressable';
 
@@ -692,6 +693,39 @@ describe('FundingSection', () => {
     });
     expect(screen.queryByTestId(`${period}-sheet`)).toBeNull();
     expect(within(control).getByText('2021-22')).toBeDefined();
+  });
+
+  it("two periods named by a state's days open as a list, not in cells", () => {
+    setViewport(...COMPACT);
+    const periods = [
+      { cycle: 2024, label: 'Jan 1, 2021 to Dec 31, 2024' },
+      { cycle: 2020, label: 'Jan 1, 2017 to Dec 31, 2020' },
+    ];
+    const root = draw({ ...STATES.covered, periods, selectedCycle: 2024 });
+    expect(within(root).queryByRole('radio')).toBeNull();
+    expect(
+      within(screen.getByTestId(STATES.covered.partTestIDs.period)).getByText(
+        'Jan 1, 2021 to Dec 31, 2024',
+      ),
+    ).toBeDefined();
+  });
+
+  it('the link under the amounts moves the focus to every campaign on record', () => {
+    setViewport(...COMPACT);
+    const historyLink = {
+      label: 'Every campaign on record (2)',
+      testID: 'gallery.funding-history-link',
+    };
+    const root = draw({ ...STATES.covered, history: HISTORY.default, historyLink });
+    const link = within(root).getByTestId(historyLink.testID);
+    expect(link.textContent).toBe(historyLink.label);
+    fireEvent.click(link);
+    expect(document.activeElement).toBe(
+      within(root).getByRole('region', { name: HISTORY.default.title }),
+    );
+    // With no list there is nowhere to go.
+    const alone = draw({ ...STATES.covered, historyLink });
+    expect(within(alone).queryByTestId(historyLink.testID)).toBeNull();
   });
 
   it('no covered period: the one line and the footer, and nothing between them', () => {

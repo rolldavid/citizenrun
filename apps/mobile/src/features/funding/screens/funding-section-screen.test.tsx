@@ -115,7 +115,11 @@ afterEach(() => {
 
 /** True for words inside something that can be pressed: a label, never a sentence of the section. */
 function inControl(node: HTMLElement): boolean {
-  return node.closest('a, [role="button"], [role="link"], [role="radio"], [role="tab"]') !== null;
+  return (
+    node.closest(
+      'a, [role="button"], [role="link"], [role="radio"], [role="combobox"], [role="tab"]',
+    ) !== null
+  );
 }
 
 /** Every element that draws words. */
@@ -210,7 +214,7 @@ function stringsOf(branch: unknown): string[] {
 describe('FundingSectionScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(51);
+    expect(Object.keys(FIXTURES)).toHaveLength(53);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -326,13 +330,14 @@ describe('FundingSectionScreenView', () => {
     setViewport(...COMPACT);
     draw(fixtures.fundingCampaignSpending);
     const section = screen.getByTestId(SECTION);
-    // How the campaign spent stands after every group of receipts, under the heading sent.
+    // How the campaign spent stands after every group of receipts, under the heading sent; what
+    // others spent is last.
     const groups = idsIn(section).filter((id) => /^funding\.group-[a-z]+$/u.test(id));
     expect(groups).toEqual([
       'funding.group-campaign',
       'funding.group-earmarked',
-      'funding.group-others',
       'funding.group-spending',
+      'funding.group-others',
     ]);
     const spending = within(section).getByTestId('funding.group-spending');
     expect(within(spending).getByRole('heading', { level: 3 }).textContent).toBe(
@@ -519,13 +524,15 @@ describe('FundingSectionScreenView', () => {
     expect(period.textContent).not.toContain('Totals for this state are shown as filed.');
     expect(period.textContent).not.toContain('Matched to this person');
     const state = screen.getByTestId('funding.group-state');
-    const rows = within(state).getAllByRole('listitem');
-    expect(rows.map(saidBy)).toEqual([
+    const said = () => within(state).getAllByRole('listitem').map(saidBy);
+    const three = [
       'Fixture Builders Association $12,500 (6 contributions)',
       'Fixture Growers Council $8,000 (5 contributions)',
       'Fixture Nurses Union $15,000 (9 contributions)',
-      'Fixture Utility Company $5,500 (5 contributions)',
-    ]);
+    ];
+    expect(said()).toEqual(three);
+    fireEvent.click(within(state).getByTestId('funding.show-all-state'));
+    expect(said()).toEqual([...three, 'Fixture Utility Company $5,500 (5 contributions)']);
     const link = within(state).getByTestId('funding.state-see-all');
     expect(link.textContent).toContain('disclosure.example.org');
     expect(link.getAttribute('href')).toBe('https://disclosure.example.org/search');
@@ -812,7 +819,7 @@ describe('FundingSectionScreenView', () => {
     expect(screen.queryByTestId('funding.show-fewer-campaign')).toBeNull();
     const campaignRows = (): HTMLElement[] =>
       within(screen.getByTestId('funding.group-campaign')).getAllByRole('listitem');
-    expect(campaignRows()).toHaveLength(5);
+    expect(campaignRows()).toHaveLength(3);
     fireEvent.click(screen.getByTestId('funding.show-all-campaign'));
     expect(onShowAll.mock.calls).toEqual([
       [2026, 'campaign'],
@@ -880,12 +887,29 @@ describe('FundingSectionScreenView', () => {
     if (period === undefined) throw new Error('missing period');
     const periods = [2025, 2023].map((cycle) => ({ ...period, cycle, soFar: false }));
     draw(withData(vm, { selectedCycle: 2025, money: { ...money, periods, defaultCycle: 2025 } }));
+    // With no days sent the control has the election year: two years are the federal periods' only.
     const control = screen.getByTestId('funding.period');
+    expect(within(control).getByText('2025 election year')).toBeTruthy();
+    expect(screen.getByTestId(SECTION).textContent).not.toMatch(/2024-25|2022-23/u);
+  });
+
+  it("a state's period is named by its own days wherever it is named", () => {
+    const days = 'Jan 1, 2021 to Dec 31, 2024';
+    draw(fixtures.fundingFourYears);
+    expect(within(screen.getByTestId('funding.period')).getByText(days)).toBeTruthy();
+    const section = screen.getByTestId(SECTION);
+    expect(section.textContent).not.toMatch(/\b20\d\d-\d\d\b/u);
+    const [shown, older] = within(screen.getByTestId('funding.history')).getAllByRole('listitem');
+    expect(shown?.textContent).toContain(`${days} · Louisiana`);
+    expect(shown?.textContent).toContain('Shown above');
+    expect(older?.textContent).toContain('Jan 1, 2017 to Dec 31, 2020 · Louisiana');
+    expect(older?.textContent).not.toContain('Shown above');
+
+    draw(fixtures.fundingOddYears);
     expect(
-      within(control)
-        .getAllByRole('radio')
-        .map((cell) => cell.getAttribute('aria-label')),
-    ).toEqual(['2024-25', '2022-23']);
+      within(screen.getByTestId('funding.period')).getByText('Jan 1, 2026 to Dec 31, 2027 so far'),
+    ).toBeTruthy();
+    expect(screen.getByTestId(SECTION).textContent).not.toMatch(/\b20\d\d-\d\d\b/u);
   });
 
   it('draws nothing for a section that is off', () => {
@@ -1167,7 +1191,7 @@ describe('FundingSectionScreenView', () => {
     draw(fixtures.fundingUnderReview);
     const rows = screen.getAllByTestId(/^funding\.group-campaign-row-\d+$/u);
     // The held row keeps its place among its siblings.
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(3);
     const held = rows[1];
     expect(held?.textContent).toBe('Under review');
     expect(held?.querySelector('a, [role="button"], [role="link"]')).toBeNull();

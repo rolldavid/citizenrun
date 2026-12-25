@@ -6,7 +6,10 @@ import { space } from '@/ui/tokens';
 
 import { FigureCard } from './figure-head';
 import { FigureSet } from './figure-set';
+import type { SetFigure } from './figure-set';
 import { SectionHeader } from './section-header';
+import { SourceLine } from './source-line';
+import type { SourceLineProps } from './source-line';
 import { Text } from './text';
 
 /** Outside spending of one kind: what was spent for a person and what was spent against. */
@@ -14,8 +17,11 @@ export type OutsideKind = {
   id: string;
   /** The kind and its period, worded. */
   label: string;
-  /** For, then against, or the one figure of a kind that states no side. Only the sides sent. */
-  sides: readonly { id: string; label: string; figure: string; said: string }[];
+  /**
+   * For, then against, or the one figure of a kind that states no side. A side with no amount says
+   * that none is listed or that it is not known yet.
+   */
+  sides: readonly SetFigure[];
 };
 
 export type OutsideTotalsProps = {
@@ -23,6 +29,8 @@ export type OutsideTotalsProps = {
   /** That others spent the money and the campaign did not receive it. */
   note: string;
   kinds: readonly OutsideKind[];
+  /** The official page the totals can be checked on. */
+  source: SourceLineProps | null;
   testID: string;
 };
 
@@ -37,14 +45,7 @@ function Kind({ kind }: { kind: OutsideKind }): JSX.Element {
     <View>
       <Text role="meta">{kind.label}</Text>
       <View style={SIDES}>
-        <FigureSet
-          figures={kind.sides.map(({ id, label, figure, said }) => ({
-            id,
-            label,
-            value: figure,
-            said,
-          }))}
-        />
+        <FigureSet figures={kind.sides} />
       </View>
     </View>
   );
@@ -67,7 +68,13 @@ export function OutsideKinds({ kinds }: { kinds: readonly OutsideKind[] }): JSX.
  * own ink. No kind is added to another, no side to the other, and nothing here is set against the
  * money raised. A screen reader hears each figure as its whole sentence.
  */
-export function OutsideTotals({ title, note, kinds, testID }: OutsideTotalsProps): JSX.Element {
+export function OutsideTotals({
+  title,
+  note,
+  kinds,
+  source,
+  testID,
+}: OutsideTotalsProps): JSX.Element {
   return (
     <View testID={testID}>
       <SectionHeader label={title} level={3} />
@@ -83,6 +90,7 @@ export function OutsideTotals({ title, note, kinds, testID }: OutsideTotalsProps
           </FigureCard>
         ))}
       </View>
+      {source === null ? null : <SourceLine {...source} />}
     </View>
   );
 }

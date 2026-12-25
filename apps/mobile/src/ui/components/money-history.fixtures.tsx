@@ -11,16 +11,18 @@ function entry(
   over: Partial<MoneyHistoryEntryProps>,
 ): MoneyHistoryEntryProps {
   const testID = `gallery.money-history-${state}-${String(at)}`;
+  const through = at === 0 ? 'Sep 30, 2026' : `Dec 31, ${String(2026 - at * 2)}`;
   return {
     id: String(at),
     heading: `${String(2025 - at * 2)}-${String(26 - at * 2)} · Federal`,
     amount: '$2,876,109',
-    hasAmount: true,
+    shownAbove: null,
     office: null,
-    lines: ['Raised, in reports through Dec 31, 2024'],
+    lines: [`Raised, in reports through ${through}`],
     figures: [],
     covered: null,
     outside: [],
+    outsideLabel: 'Spent by others, not received by the campaign',
     outsideNone: null,
     source: { text: 'Source: fec.gov', url: 'https://www.fec.gov/', testID: `${testID}-source` },
     testID,
@@ -34,8 +36,9 @@ const FULL: Partial<MoneyHistoryEntryProps> = {
     {
       id: 'small',
       label: 'Small donors',
-      value: '25.0%',
-      said: 'Small donors: 25.0% of the money from individuals.',
+      value: '$614,800',
+      detail: '25% of the money from individuals',
+      said: 'Small donors: $614,800, 25% of the money from individuals.',
     },
     { id: 'gifts', label: 'Itemized gifts', value: '9,480', said: 'Itemized gifts: 9,480.' },
     { id: 'average', label: 'Average gift', value: '$194.32', said: 'Average gift: $194.32.' },
@@ -46,8 +49,9 @@ const FULL: Partial<MoneyHistoryEntryProps> = {
 const HEAD = {
   title: 'Every campaign on record',
   notes: [
-    'Small donors gave $200 or less in total. Their share is of the money from individuals.',
+    'A small donor is someone who gave $200 or less in total. The share is of the money from individuals.',
     "Each average is of the campaign's itemized gifts.",
+    'Outside spending is spent by others, not received by the campaign.',
   ],
   showFewer: 'Show fewer',
 };
@@ -78,14 +82,29 @@ export const STATES = {
     entries: [
       entry('not-known', 0, { amount: null, lines: ['The total raised is not known yet.'] }),
       entry('not-known', 1, {
-        hasAmount: false,
         amount: null,
-        lines: ['Declared it would stay under $1,000.'],
+        lines: ['The campaign declared it would stay under $1,000.'],
       }),
     ],
     showAll: 'Show all 2 campaigns',
     toggleTestID: 'gallery.money-history-not-known-all',
     testID: 'gallery.money-history-not-known',
+  },
+  // The period the page shows in full is its head alone; a state's period is its own days.
+  shownAbove: {
+    ...HEAD,
+    notes: [],
+    entries: [
+      entry('shown-above', 0, { lines: [], source: null, shownAbove: 'Shown above' }),
+      entry('shown-above', 1, {
+        heading: 'Jan 1, 2021 to Dec 31, 2024 · Louisiana',
+        amount: '$184,500',
+        lines: ['Contributions reported'],
+      }),
+    ],
+    showAll: 'Show all 2 campaigns',
+    toggleTestID: 'gallery.money-history-shown-above-all',
+    testID: 'gallery.money-history-shown-above',
   },
   many: {
     ...HEAD,

@@ -721,6 +721,7 @@ export const SELECTORS = {
     outside: 'funding.outside',
     coverageLink: 'funding.coverage-link',
     history: 'funding.history',
+    historyLink: 'funding.history-link',
     underReview: 'funding.under-review',
     // A row's detail sheet: its links by position, its committee page, its report and its share.
     detail: 'funding.detail',

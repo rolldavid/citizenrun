@@ -1,4 +1,4 @@
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -54,6 +54,17 @@ describe('TrackRecord', () => {
     const none = draw(STATES.notKnown).textContent;
     expect(none.match(/not known yet/gu)).toHaveLength(2);
     expect(none).not.toMatch(/\d/u);
+  });
+
+  it('gives each figure the room it needs, so a long one takes a row of its own', () => {
+    const { money } = STATES.card;
+    const long = '$1,243,500,000';
+    const root = draw({ ...STATES.card, money: { ...money, figure: long } });
+    const widest = (text: string): number => {
+      const half = within(root).getByText(text).closest<HTMLElement>('[style*="min-width"]');
+      return parseFloat(half?.style.minWidth ?? '0');
+    };
+    expect(widest(long)).toBeGreaterThan(160);
   });
 
   it('a half switched off for everyone leaves the other alone, and with neither nothing is drawn', () => {

@@ -16,10 +16,10 @@ export type GiftFiguresProps = {
   /** Money from donors who gave little in all; null when it is not known. */
   smallDonors: {
     label: string;
-    /** The share of the money from individuals, or the amount where the share is not known. */
+    /** The amount they gave. */
     figure: string;
-    /** From 0 to 1, for the bar; null draws no bar. */
-    share: number | null;
+    /** The bar, from 0 to 1, with the words that say what it is a share of; null draws no bar. */
+    share: { of: number; label: string } | null;
     /** The whole sentence, with what the share is of. */
     line: string;
   } | null;
@@ -39,8 +39,8 @@ const LINE: ViewStyle = { marginTop: space.x2 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
 
 /**
- * C-GiftFigures: how a campaign's money from individuals came in. The share that small donors gave,
- * as a bar with its figure and its sentence; then how many gifts, the average and the median, with
+ * C-GiftFigures: how a campaign's money from individuals came in. The amount that small donors gave,
+ * over a bar that says what it is a share of, and its sentence; then how many gifts, the average and the median, with
  * the gifts they cover in words. The bar says nothing its sentence does not.
  */
 export function GiftFigures({ smallDonors, gifts, testID }: GiftFiguresProps): JSX.Element {
@@ -51,7 +51,8 @@ export function GiftFigures({ smallDonors, gifts, testID }: GiftFiguresProps): J
           <FigureHead
             name={smallDonors.label}
             figure={smallDonors.figure}
-            share={smallDonors.share}
+            share={smallDonors.share?.of ?? null}
+            shareLabel={smallDonors.share?.label ?? null}
           />
           <WordSpace />
           <View style={LINE}>

@@ -46,10 +46,13 @@ export function TrackRecordBlock({
 /** Outside spending in the race of an office, once its words have loaded. */
 export function RaceOutsideBlock({
   race,
+  listedAbove,
   ctx,
   testID,
 }: {
   race: RaceOutsideMoney;
+  /** How many entries the page's own list of the people running has; null without one. */
+  listedAbove: number | null;
   ctx: PresentCtx;
   testID: string;
 }): JSX.Element {
@@ -57,6 +60,6 @@ export function RaceOutsideBlock({
   return parts === null ? (
     <Skeleton shape="row" />
   ) : (
-    <parts.RaceOutsideView race={race} ctx={ctx} testID={testID} />
+    <parts.RaceOutsideView race={race} listedAbove={listedAbove} ctx={ctx} testID={testID} />
   );
 }

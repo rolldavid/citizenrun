@@ -11,7 +11,7 @@ import { GROUND, PREVIEW, STATES } from './funding-pointer.fixtures';
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['default'] as const;
+const STATE_NAMES = ['default', 'underFigures'] as const;
 
 const ALL: Readonly<Record<StateName, FundingPointerProps>> = STATES;
 
@@ -59,9 +59,11 @@ describe('FundingPointer', () => {
           expect(link.style.whiteSpace, name).toBe('normal');
           // A small step under the person's row, in from the edge to where the row's words start.
           const row = rowOf(link);
-          expect(row.style.marginTop, name).toBe(`${String(space.x1)}px`);
+          expect(row.style.marginTop, name).toBe(`${String(space.x2)}px`);
           expect(row.style.paddingLeft, name).toBe(
-            `${String(space.rowPadding + size.avatar.sm + space.x3)}px`,
+            ALL[state].underFigures === true
+              ? `${String(space.rowPadding)}px`
+              : `${String(space.rowPadding + size.avatar.sm + space.x3)}px`,
           );
           expect(row.style.paddingRight, name).toBe(`${String(space.rowPadding)}px`);
         }
@@ -85,7 +87,9 @@ describe('FundingPointer', () => {
     for (const state of STATE_NAMES) {
       const link = draw(ALL[state]);
       // One link, named by its own words, to the person's funding page.
-      expect(screen.getByRole('link', { name: ALL[state].text }), state).toBe(link);
+      expect(screen.getByRole('link', { name: ALL[state].said ?? ALL[state].text }), state).toBe(
+        link,
+      );
       expect(link.getAttribute('href'), state).toBe(ALL[state].href);
       expect(link.getAttribute('target'), state).toBeNull();
       expect(document.querySelectorAll(PRESSABLE), state).toHaveLength(1);

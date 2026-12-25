@@ -10,6 +10,7 @@ const RACE: RaceOutsideMoney = {
   support: null,
   oppose: null,
   counted: null,
+  sourceUrl: null,
 };
 
 describe('money of the people an office lists', () => {

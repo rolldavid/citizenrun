@@ -213,7 +213,7 @@ export const record = {
       campaign: '{{place}}, {{period}}',
       through: 'Reports through {{date}}',
       smallDonors:
-        '{{share}} of the money from individuals came from donors who gave {{limit}} or less',
+        'Of the money from individuals, {{share}} came from donors who gave {{limit}} or less',
     },
     committees: { title: 'Committees' },
     executive: {

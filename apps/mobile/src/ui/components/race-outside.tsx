@@ -3,7 +3,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { FigureCard } from './figure-head';
@@ -13,6 +13,8 @@ import { Link } from './link';
 import { OutsideKinds } from './outside-totals';
 import type { OutsideKind } from './outside-totals';
 import { SectionHeader } from './section-header';
+import { SourceLine } from './source-line';
+import type { SourceLineProps } from './source-line';
 import { Tag } from './tag';
 import { Text } from './text';
 
@@ -40,12 +42,16 @@ export type RaceOutsideProps = {
   totals: {
     label: string;
     figures: readonly SetFigure[];
-    /** How many people the two totals count. */
+    /** How many people the two totals count, and that the list above can count others. */
     lines: readonly string[];
+    /** The official page the race's spending can be checked on. */
+    source: SourceLineProps | null;
   } | null;
   people: readonly RaceOutsidePerson[];
-  /** That the short list leaves people out, and what that does not mean; null when it leaves out none. */
-  short: string | null;
+  /** Said under the short list: who is not known yet, and what holds for those it leaves out. */
+  under: readonly string[];
+  /** The short list leaves people out, whom "Show all" lists. */
+  hasMore: boolean;
   /** How many people are not known yet and were sent with no name; null for none. */
   unnamed: string | null;
   showAll: string;
@@ -56,6 +62,7 @@ export type RaceOutsideProps = {
 
 const NOTE: ViewStyle = { marginBottom: space.x3 };
 const SIDES: ViewStyle = { marginTop: space.x2 };
+const KINDS: ViewStyle = { marginTop: space.x1 };
 const LINE: ViewStyle = { marginTop: space.x2 };
 const LIST: ViewStyle = { marginTop: space.x3, gap: space.x2 };
 const UNDER: ViewStyle = { marginTop: space.x2 };
@@ -65,6 +72,8 @@ const HEAD: ViewStyle = {
   flexWrap: 'wrap',
   alignItems: 'center',
   justifyContent: 'space-between',
+  // The name opens the person's page, on a line as high as a target.
+  minHeight: size.target,
   columnGap: space.x3,
   rowGap: space.x1,
 };
@@ -90,12 +99,12 @@ function Person({ person }: { person: RaceOutsidePerson }): JSX.Element {
           {person.unknown ? <Tag variant="unknown" /> : null}
         </View>
         {person.kinds.length === 0 ? null : (
-          <View style={SIDES}>
+          <View style={KINDS}>
             <OutsideKinds kinds={person.kinds} />
           </View>
         )}
         {person.line === null ? null : (
-          <View style={LINE}>
+          <View>
             <Text role="caption" tone="secondary" selectable={true}>
               {person.line}
             </Text>
@@ -108,9 +117,10 @@ function Person({ person }: { person: RaceOutsidePerson }): JSX.Element {
 
 /**
  * C-RaceOutside: what others spent in a race. The total for and the total against, side by side and
- * never added; how many people they count; then every person of the race in the order given, each
- * drawn alike. A long race starts with a short list that says it is one. No person is ranked, and
- * no color or icon tells a side or a person from another.
+ * never added, with the page they can be checked on; how many people they count; then the people of
+ * the race in the order given, each drawn alike. A long race starts with the people who have
+ * spending, and says of the others what is known. No person is ranked, and no color or icon tells a
+ * side or a person from another.
  */
 export function RaceOutside({
   title,
@@ -118,7 +128,8 @@ export function RaceOutside({
   notKnown,
   totals,
   people,
-  short,
+  under,
+  hasMore,
   unnamed,
   showAll,
   showFewer,
@@ -154,6 +165,7 @@ export function RaceOutside({
                   </Text>
                 </View>
               ))}
+              {totals.source === null ? null : <SourceLine {...totals.source} />}
             </FigureCard>
           )}
           {listed.length === 0 ? null : (
@@ -165,13 +177,15 @@ export function RaceOutside({
               ))}
             </View>
           )}
-          {open || short === null ? null : (
-            <View style={UNDER}>
-              <Text role="caption" tone="secondary">
-                {short}
-              </Text>
-            </View>
-          )}
+          {open
+            ? null
+            : under.map((line) => (
+                <View key={line} style={UNDER}>
+                  <Text role="caption" tone="secondary">
+                    {line}
+                  </Text>
+                </View>
+              ))}
           {unnamed === null ? null : (
             <View style={UNDER}>
               <Text role="caption" tone="secondary">
@@ -179,7 +193,7 @@ export function RaceOutside({
               </Text>
             </View>
           )}
-          {short === null ? null : (
+          {!hasMore ? null : (
             <View style={MORE}>
               <Button
                 variant="secondary"

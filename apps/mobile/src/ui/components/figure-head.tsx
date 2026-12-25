@@ -20,6 +20,8 @@ export type FigureHeadProps = {
   /** How long the bar is, from 0 to 1; null draws no bar. */
   share: number | null;
   nameTestID?: string;
+  /** What the bar is a share of, under it. A bar with these words stands on a stronger track. */
+  shareLabel?: string | null;
 };
 
 const CARD: ViewStyle = {
@@ -34,6 +36,7 @@ const HEAD: ViewStyle = {
   justifyContent: 'space-between',
   gap: space.x3,
 };
+const SHARE_LABEL: ViewStyle = { marginTop: space.x1 };
 const HEAD_STACKED: ViewStyle = { gap: space.x1 };
 const NAME: ViewStyle = { flexShrink: 1, minWidth: 0 };
 const FIGURE: ViewStyle = { flexShrink: 0 };
@@ -71,6 +74,7 @@ export function FigureHead({
   figure,
   share,
   nameTestID,
+  shareLabel = null,
 }: FigureHeadProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
@@ -100,7 +104,13 @@ export function FigureHead({
         )}
       </View>
       {share === null ? null : (
-        <View aria-hidden={true} style={[TRACK, { backgroundColor: theme.color.track }]}>
+        <View
+          aria-hidden={true}
+          style={[
+            TRACK,
+            { backgroundColor: shareLabel === null ? theme.color.track : theme.color.rule },
+          ]}
+        >
           {share <= 0 ? null : (
             <View
               style={[
@@ -112,6 +122,14 @@ export function FigureHead({
               ]}
             />
           )}
+        </View>
+      )}
+      {shareLabel === null ? null : (
+        <View style={SHARE_LABEL}>
+          <WordSpace />
+          <Text role="caption" selectable={true}>
+            {shareLabel}
+          </Text>
         </View>
       )}
     </View>

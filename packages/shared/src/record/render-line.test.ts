@@ -323,7 +323,7 @@ describe('renderLine', () => {
       'The law asks for no report from this office.',
     );
     expect(render('money.no_report_declared', { thresholdCents: 200_000 })).toBe(
-      'Declared it would stay under $2,000.',
+      'The campaign declared it would stay under $2,000.',
     );
     expect(render('money.no_report_none_listed', {})).toBe(
       'Filed its reports; none lists a contribution.',
@@ -342,7 +342,7 @@ describe('renderLine', () => {
         baseCents: 120_000_000,
       }),
     ).toBe(
-      '$300,000 came from donors who gave $200 or less, 25.0% of the $1,200,000 from individuals.',
+      '$300,000 came from donors who gave $200 or less, 25% of the $1,200,000 from individuals.',
     );
   });
 

@@ -78,9 +78,14 @@ export type FundingPeriodProps = {
   coverageLink?: SourceLineProps | null;
   /** Small donors, gifts, the average and the median. */
   gifts?: GiftFiguresProps | null;
+  /** The way to every campaign on record, under the amounts the period leads with. */
+  historyLink?: { label: string; onPress: () => void; testID: string } | null;
   /** What others spent for and against the person: never part of the figures above it. */
   outside?: OutsideTotalsProps | null;
-  /** The rows of what others spent in a period with a coverage line, which does not speak for them. */
+  /**
+   * The rows of what others spent, right under its totals. A period's coverage line does not speak
+   * for them.
+   */
   outsideGroups?: FundingPeriodProps['groups'];
   /** The filings the period's figures were read from. */
   source?: SourceLineProps | null;
@@ -95,6 +100,8 @@ export type FundingPeriodProps = {
     id: string;
     /** `sentence`: a heading sent as a sentence; false: a short label. */
     heading: { text: string; sentence: boolean };
+    /** What the bars of the rows compare; null or absent where no row has one. */
+    barNote?: string | null;
     rows: readonly MoneyRowProps[];
     /**
      * The places, from 0, of the rows that begin a part of the group, as a purpose's subtotal
@@ -164,6 +171,9 @@ const CONTROLS: ViewStyle = {
   gap: space.x2,
   marginTop: space.x2,
 };
+const LINK: ViewStyle = { alignItems: 'flex-start' };
+const BAR_NOTE: ViewStyle = { marginBottom: space.x2 };
+const OUTSIDE: ViewStyle = { gap: space.x4 };
 const WAITING: ViewStyle = { paddingVertical: space.x3 };
 const FAILED: ViewStyle = { marginTop: space.x2 };
 // What opening a group says is heard, not seen: one point of room, with nothing drawn outside it.
@@ -319,6 +329,7 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
   const [opened, setOpened] = useState<string | null>(null);
   const {
     heading,
+    barNote,
     rows,
     parts,
     siteLink,
@@ -332,6 +343,13 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
   return (
     <View testID={group.testID}>
       <MoneyGroupHeading text={heading.text} sentence={heading.sentence} level={3} />
+      {barNote === null || barNote === undefined ? null : (
+        <View style={BAR_NOTE}>
+          <Text role="caption" tone="secondary">
+            {barNote}
+          </Text>
+        </View>
+      )}
       {rows.length === 0 ? null : (
         <View role="list" aria-label={heading.text}>
           {rows.map((row, index) => {
@@ -465,9 +483,10 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
  * where it came from, each amount in number type with its sentence; then the other totals as
  * sentences in the order given, then its groups: a heading, a card for each row, the one line a
  * group may carry, and "Show all" with its paging. A period that is not covered draws its one line
- * with its page, then what others spent, and no other group of its own. Where the money comes from
- * stands under the totals, as it is given. The groups of the scope follow the period's own. Nothing is summed, sorted or moved between groups, and a
- * group has no total.
+ * with its page and no such group. Where the money comes from stands under the totals, as it is
+ * given. The groups of the scope follow the period's own. What others spent comes last, its totals
+ * right over its rows, so money received and money spent by others never alternate. Nothing is
+ * summed, sorted or moved between groups, and a group has no total.
  */
 export function FundingPeriod({
   figures = null,
@@ -476,6 +495,7 @@ export function FundingPeriod({
   coverageLabel = null,
   coverageLink = null,
   gifts = null,
+  historyLink = null,
   outside = null,
   outsideGroups = [],
   source = null,
@@ -484,9 +504,8 @@ export function FundingPeriod({
   groups,
   testID,
 }: FundingPeriodProps): JSX.Element {
-  // A period that is not covered draws no group of its own but what others spent; the scope's groups
-  // do not depend on it.
-  const shown = [...(coverageLine === null ? groups : outsideGroups), ...(scopeGroups ?? [])];
+  // A period that is not covered draws no group of its own; the scope's groups do not depend on it.
+  const shown = [...(coverageLine === null ? groups : []), ...(scopeGroups ?? [])];
   // Keep direct links and held filings visible. Only summarize a period with totals.
   const preview =
     (figures !== null || totals.length > 0) &&
@@ -503,6 +522,11 @@ export function FundingPeriod({
       {figures === null && gifts === null ? null : (
         <View style={FIGURES}>
           {figures === null ? null : <Figures figures={figures} />}
+          {historyLink === null ? null : (
+            <View style={LINK}>
+              <Button variant="quiet" size="sm" {...historyLink} />
+            </View>
+          )}
           {gifts === null ? null : <GiftFigures {...gifts} />}
           {source === null ? null : <SourceLine {...source} />}
         </View>
@@ -534,13 +558,20 @@ export function FundingPeriod({
         </View>
       )}
       {coverageLine !== null || sources === undefined ? null : sources}
-      {outside === null ? null : <OutsideTotals {...outside} />}
       {preview ? (
         <ProfileDisclosure kind="funding">
           <View style={PERIOD}>{details}</View>
         </ProfileDisclosure>
       ) : (
         details
+      )}
+      {outside === null && outsideGroups.length === 0 ? null : (
+        <View style={OUTSIDE}>
+          {outside === null ? null : <OutsideTotals {...outside} />}
+          {outsideGroups.map((group) => (
+            <FundingGroup key={group.id} group={group} />
+          ))}
+        </View>
       )}
     </View>
   );

@@ -58,13 +58,13 @@ describe('RaceOutside', () => {
     expect(screen.queryByTestId(STATES.default.toggleTestID)).toBeNull();
   });
 
-  it('a short list says that it leaves people out, until all are shown', () => {
+  it('a short list says what holds for the people it leaves out, until all are shown', () => {
     const root = draw(STATES.short);
-    expect(within(root).getAllByRole('listitem')).toHaveLength(2);
-    expect(root.textContent).toContain(STATES.short.short);
+    expect(within(root).getAllByRole('listitem')).toHaveLength(1);
+    for (const line of STATES.short.under) expect(root.textContent).toContain(line);
     fireEvent.click(screen.getByTestId(STATES.short.toggleTestID));
     expect(within(root).getAllByRole('listitem')).toHaveLength(3);
-    expect(root.textContent).not.toContain(STATES.short.short);
+    for (const line of STATES.short.under) expect(root.textContent).not.toContain(line);
     expect(root.textContent).toContain(STATES.short.unnamed);
   });
 

@@ -22,7 +22,8 @@ const HEAD = {
   title: 'Outside spending',
   note: 'What others spent for or against the people in this race. Their campaigns did not receive it.',
   notKnown: null,
-  short: null,
+  under: [],
+  hasMore: false,
   unnamed: null,
   showAll: 'Show all 3 people',
   showFewer: 'Show fewer',
@@ -34,6 +35,11 @@ const TOTALS = {
     { id: 'oppose', label: 'Against', value: '$1,291,250', said: 'Against: $1,291,250.' },
   ],
   lines: ['Counted for 2 of 3 candidates. The rest are not known yet.'],
+  source: {
+    text: 'Source: fec.gov',
+    url: 'https://www.fec.gov/data/elections/',
+    testID: 'gallery.race-outside-source',
+  },
 };
 const NONE =
   "No independent spending naming Fixture Candidate 2 appears in the FEC's processed data or its 24- and 48-hour notices through Wednesday, September 30, 2026. Reports the FEC has not yet processed are not included.";
@@ -56,9 +62,13 @@ export const STATES = {
     people: [
       person('short', 0, { kinds: [INDEPENDENT] }),
       person('short', 1, { line: NONE, first: false }),
-      person('short', 2, { unknown: true }),
+      person('short', 2, { unknown: true, first: false }),
     ],
-    short: '2 of 3 people are listed here. A person left out may still have outside spending.',
+    under: [
+      'Not known yet: Fixture Candidate 3.',
+      'No independent spending appears for the 1 other person so far.',
+    ],
+    hasMore: true,
     unnamed: '4 more people in this race are not known yet.',
     toggleTestID: 'gallery.race-outside-short-all',
     testID: 'gallery.race-outside-short',

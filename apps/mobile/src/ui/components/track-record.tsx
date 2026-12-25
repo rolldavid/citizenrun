@@ -4,6 +4,7 @@ import type { ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
+import { numeralWidth } from '@/ui/numeral-width';
 import { size, space, textScale } from '@/ui/tokens';
 
 import { WordSpace } from './fact-row';
@@ -31,9 +32,14 @@ export type TrackRecordProps = {
   testID: string;
 };
 
-const HALVES: ViewStyle = { flexDirection: 'row', gap: space.x4 };
+const HALVES: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  columnGap: space.x4,
+  rowGap: space.x3,
+};
 const STACKED: ViewStyle = { gap: space.x3 };
-const HALF: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 };
+const HALF: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: 0 };
 const VALUE: ViewStyle = { marginTop: space.pip, alignItems: 'flex-start' };
 const LINE: ViewStyle = { marginTop: space.pip };
 // Under a row the figures start where the row's words do, past its small avatar, as the lines under
@@ -44,9 +50,15 @@ const ROW_WIDE: ViewStyle = {
   paddingLeft: space.rowPadding + size.avatar.sm + space.x3,
 };
 
-function Half({ half, stacked }: { half: TrackRecordHalf; stacked: boolean }): JSX.Element {
+/** One half; `scale` is the text's, and null where the halves stand one under another. */
+function Half({ half, scale }: { half: TrackRecordHalf; scale: number | null }): JSX.Element {
   return (
-    <View style={stacked ? null : HALF}>
+    <View
+      style={
+        // A figure too long for its half takes a row of its own.
+        scale === null ? null : [HALF, { minWidth: numeralWidth(half.figure ?? '', scale) }]
+      }
+    >
       <Text role="caption" tone="secondary">
         {half.label}
       </Text>
@@ -86,15 +98,17 @@ export function TrackRecord({
 }: TrackRecordProps): JSX.Element | null {
   const theme = useTheme();
   const layout = useBreakpoint();
-  const stacked = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
+  const scale = Math.max(layout.fontScale, theme.textScale);
+  const stacked = scale >= textScale.tightFrom;
+  const drawnAt = stacked ? null : scale;
   const compact = layout.breakpoint === 'compact';
   if (votes === null && money === null) {
     return null;
   }
   const halves = (
     <View style={stacked ? STACKED : HALVES}>
-      {votes === null ? null : <Half half={votes} stacked={stacked} />}
-      {money === null ? null : <Half half={money} stacked={stacked} />}
+      {votes === null ? null : <Half half={votes} scale={drawnAt} />}
+      {money === null ? null : <Half half={money} scale={drawnAt} />}
     </View>
   );
   return (

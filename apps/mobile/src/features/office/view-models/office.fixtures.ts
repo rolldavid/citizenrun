@@ -588,6 +588,7 @@ const OFFICE: OfficeDetail = {
     support: null,
     oppose: null,
     counted: null,
+    sourceUrl: null,
   },
   boardControl: null,
   candidates: [],

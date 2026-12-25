@@ -358,7 +358,13 @@ export function OfficePage({
             ) : null}
             {race === null || race.candidates.length === 0 ? null : (
               <Block id="outside" style={SECTION} onPlace={place}>
-                <RaceOutsideBlock race={race} ctx={ctx} testID={OFFICE_TEST_IDS.raceOutside} />
+                <RaceOutsideBlock
+                  race={race}
+                  // The list stands above only where the page has it.
+                  listedAbove={data.candidates.total > 0 ? data.candidates.total : null}
+                  ctx={ctx}
+                  testID={OFFICE_TEST_IDS.raceOutside}
+                />
               </Block>
             )}
             {data.officeholders.length === 0 &&

@@ -1218,6 +1218,108 @@ export const fundingNoReportExempt: FundingSectionModel = sectionReady(
   noReport(line('money.no_report_exempt', {})),
 );
 
+/** A state's own periods, each of the days its elections set, newest first. */
+function statePeriods(
+  scope: string,
+  windows: readonly {
+    cycle: number;
+    from: string;
+    to: string;
+    raisedCents: number;
+    soFar?: boolean;
+  }[],
+): PersonMoney {
+  const [newest] = windows;
+  if (newest === undefined) throw new RangeError('a scope has a period');
+  const agency = 'the Fixture Ethics Board';
+  const sent = { ...LA, scope };
+  return personMoney({
+    scope,
+    scopes: [scope],
+    defaultCycle: newest.cycle,
+    periods: windows.map(({ cycle, from, to, soFar = false }) => {
+      const spent = { from, to };
+      return moneyPeriod({
+        cycle,
+        soFar,
+        outside: [outsideTotal('state_ie', 'support', 8_120_000, NAME, spent, cycle)],
+        sourceUrl: `https://${LA.host}/candidates/F-2001`,
+        groups: [
+          moneyGroup('others', [
+            stateRow({
+              ...sent,
+              ...spent,
+              cycle,
+              personName: NAME,
+              entity: 'Fixture Voters Alliance',
+              entitySlug: 'fixture-voters-alliance',
+              channel: 'state_ie',
+              position: 'support',
+              amountCents: 8_120_000,
+              count: null,
+              reportNumber: `R-${String(cycle)}-1`,
+            }),
+          ]),
+          moneyGroup('state', [
+            stateRow({
+              ...sent,
+              ...spent,
+              cycle,
+              personName: NAME,
+              entity: 'Fixture Energy Council',
+              entitySlug: 'fixture-energy-council',
+              amountCents: 1_000_000,
+              count: 5,
+              reportNumber: `R-${String(cycle)}-2`,
+            }),
+          ]),
+        ],
+      });
+    }),
+    stateSummary: line('money.state_summary', {
+      from: newest.from,
+      to: newest.to,
+      name: NAME,
+      totalCents: newest.raisedCents,
+      agency,
+      orgBp: 5230,
+      partyBp: 870,
+      individualsBp: 3900,
+      floorCents: 100_000,
+    }),
+    stateSiteUrl: `https://${LA.host}/search`,
+    history: windows.map(({ cycle, from, to, raisedCents, soFar = false }) =>
+      historyEntry({
+        scope,
+        level: 'state',
+        cycle,
+        from,
+        to,
+        through: soFar ? FIXTURE_THROUGH : to,
+        raisedCents,
+        outside: [{ channel: 'state_ie', position: 'support', cents: 8_120_000 }],
+        sourceUrl: `https://${LA.host}/candidates/F-2001`,
+      }),
+    ),
+  });
+}
+
+/** Periods of four years, as a state with four-year terms counts them. */
+export const fundingFourYears: FundingSectionModel = sectionReady(
+  statePeriods('LA', [
+    { cycle: 2024, from: '2021-01-01', to: '2024-12-31', raisedCents: 18_450_000 },
+    { cycle: 2020, from: '2017-01-01', to: '2020-12-31', raisedCents: 9_870_000 },
+  ]),
+);
+
+/** Periods that end in an odd year, the newest still open. */
+export const fundingOddYears: FundingSectionModel = sectionReady(
+  statePeriods('VA', [
+    { cycle: 2027, from: '2026-01-01', to: '2027-12-31', raisedCents: 4_210_000, soFar: true },
+    { cycle: 2023, from: '2022-01-01', to: '2023-12-31', raisedCents: 9_870_000 },
+  ]),
+);
+
 /** An answer from a server that sends none of the fields the depth reads. */
 export const fundingOlderServer: FundingSectionModel = (() => {
   const { history: _history, coverageUrl: _url, ...money } = READY_MONEY;

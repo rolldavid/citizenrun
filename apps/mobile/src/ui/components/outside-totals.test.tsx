@@ -67,9 +67,17 @@ describe('OutsideTotals', () => {
     expect(inks[0]).toBe(inks[1]);
   });
 
-  it('draws only the sides it was given', () => {
+  it('a side with no total says so in words, never as an amount', () => {
     const root = draw(STATES.oneSide);
-    expect(within(root).getByText('For')).toBeTruthy();
-    expect(within(root).queryByText('Against')).toBeNull();
+    expect(within(root).getByText('No spending against this person is listed')).toBeTruthy();
+    expect(root.textContent).not.toMatch(/\$0/u);
+    const unknown = draw(STATES.sideNotKnown);
+    expect(unknown.textContent).toContain('not known yet');
+    expect(unknown.textContent).not.toContain('is listed');
+  });
+
+  it('links the page the totals can be checked on', () => {
+    const link = within(draw(STATES.default)).getByRole('link');
+    expect(link.getAttribute('href')).toBe(STATES.default.source.url);
   });
 });

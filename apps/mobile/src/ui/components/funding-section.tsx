@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 
+import { focusTarget } from '@/ui/focus';
 import { playHaptic } from '@/ui/haptic';
 import { rule, size, space } from '@/ui/tokens';
 
@@ -14,6 +15,7 @@ import { Link } from './link';
 import { MoneyHistory } from './money-history';
 import type { MoneyHistoryProps } from './money-history';
 import { Rule } from './rule';
+import { useScreenScrollTo } from './screen';
 import { SectionHeader } from './section-header';
 import { SegmentedControl } from './segmented-control';
 import { Select } from './select';
@@ -58,6 +60,8 @@ export type FundingSectionProps = {
   period: FundingPeriodProps | null;
   /** Every period on record, of every scope: it does not change with the scope or the period. */
   history?: MoneyHistoryProps | null;
+  /** The way to that list, under the amounts of the selected period; null for none. */
+  historyLink?: { label: string; testID: string } | null;
   notShown: { text: string; href: string } | null;
   /** The fixed footer line. */
   footer: string;
@@ -94,9 +98,10 @@ const SAID: ViewStyle = {
 /**
  * C-FundingSection: the frame of a person's Funding section. The heading with the link to how it is
  * counted, the scope with the system it is filed with, the coverage or seat line, the period
- * control, the selected period, the scope's own group, every period on record, the not-shown line
+ * control, the selected period with a way to the list of all, the scope's own group, every period on
+ * record, the not-shown line
  * and the fixed footer, in one column. The period control is nothing for one period,
- * cells side by side for two to four, and a list for five or more. Choosing a period moves no focus
+ * cells side by side for two to four short names, and a list for more or longer ones. Choosing a period moves no focus
  * and is said as a status. The section has no total of its own and never picks a period.
  */
 export function FundingSection({
@@ -114,6 +119,7 @@ export function FundingSection({
   onSelectCycle,
   period,
   history = null,
+  historyLink = null,
   notShown,
   footer,
   newerLines,
@@ -129,6 +135,14 @@ export function FundingSection({
     setLastScope(readyScope);
     setSaid(scope?.options.find((option) => option.value === readyScope)?.label ?? null);
   }
+  const historyFrame = useRef<ViewInstance>(null);
+  const scrollTo = useScreenScrollTo();
+  const goToHistory = (): void => {
+    const target = historyFrame.current;
+    if (target === null) return;
+    focusTarget(target);
+    scrollTo?.(target);
+  };
   const options = periods.map(({ cycle, label }) => ({ value: String(cycle), label }));
   const choose = (value: string): void => {
     const chosen = periods.find(({ cycle }) => String(cycle) === value);
@@ -221,7 +235,8 @@ export function FundingSection({
               </Text>
             </View>
           ) : null}
-          {periods.length < 2 ? null : periods.length <= MOST_CELLS ? (
+          {periods.length < 2 ? null : periods.length <= MOST_CELLS &&
+            periods.every(({ label }) => label.length <= CONTROL_LABEL_MAX) ? (
             <View style={CONTROL}>
               <SegmentedControl
                 label={periodsLabel}
@@ -253,6 +268,9 @@ export function FundingSection({
             <View style={BLOCK}>
               <FundingPeriod
                 {...period}
+                {...(history === null || historyLink === null
+                  ? {}
+                  : { historyLink: { ...historyLink, onPress: goToHistory } })}
                 {...(lobbying === null || lobbying === undefined
                   ? {}
                   : { scopeGroups: [...(period.scopeGroups ?? []), lobbying] })}
@@ -265,7 +283,7 @@ export function FundingSection({
           )}
           {history === null ? null : (
             <View style={HISTORY}>
-              <MoneyHistory {...history} />
+              <MoneyHistory {...history} frame={historyFrame} />
             </View>
           )}
           {notShown === null ? null : (

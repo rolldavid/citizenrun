@@ -1,3 +1,5 @@
+import { createRef } from 'react';
+import type { ViewInstance } from 'react-native';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -64,10 +66,36 @@ describe('MoneyHistory', () => {
   it('says what is not known, and gives no amount to a period with no report', () => {
     const root = draw(STATES.notKnown);
     const [unknown, none] = within(root).getAllByRole('listitem');
-    expect(unknown?.textContent).toContain('not known yet');
+    // The sentence says it once, with no tag beside it.
+    expect(unknown?.textContent.match(/not known yet/giu)).toHaveLength(1);
     expect(none?.textContent).not.toContain('not known yet');
     expect(none?.textContent).not.toContain('$2');
-    expect(none?.textContent).toContain('Declared it would stay under $1,000.');
+    expect(none?.textContent).toContain('The campaign declared it would stay under $1,000.');
     expect(screen.queryByTestId(STATES.notKnown.toggleTestID)).toBeNull();
+  });
+
+  it('says whose money outside spending is, right over it', () => {
+    const [first, second] = within(draw(STATES.default)).getAllByRole('listitem');
+    const text = first?.textContent ?? '';
+    const label = STATES.default.entries[0].outsideLabel;
+    expect(text.indexOf(label)).toBeGreaterThan(text.indexOf('$4,123,456'));
+    expect(text.indexOf(label)).toBeLessThan(text.indexOf('Independent spending'));
+    expect(second?.textContent).not.toContain(label);
+  });
+
+  it('the period the page shows above is its heading, its amount and those words', () => {
+    const [first] = within(draw(STATES.shownAbove)).getAllByRole('listitem');
+    expect(first?.textContent).toMatch(/^2025-26 · Federal\s*\$2,876,109\s*Shown above$/u);
+  });
+
+  it('takes the focus as a whole, for a control that leads to it', () => {
+    const frame = createRef<ViewInstance>();
+    renderWithProviders(<MoneyHistory {...STATES.default} frame={frame} />);
+    const root = screen.getByRole('region', { name: STATES.default.title });
+    root.focus();
+    expect(document.activeElement).toBe(root);
+    expect(frame.current).toBe(root);
+    // Without one it is no stop of its own.
+    expect(draw(STATES.default).getAttribute('tabindex')).toBeNull();
   });
 });

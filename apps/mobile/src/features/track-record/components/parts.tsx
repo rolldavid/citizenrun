@@ -39,14 +39,19 @@ export function TrackRecordView({
 /** The race's outside spending, worded from the funding catalog. */
 export function RaceOutsideView({
   race,
+  listedAbove,
   ctx,
   testID,
 }: {
   race: RaceOutsideMoney;
+  listedAbove: number | null;
   ctx: PresentCtx;
   testID: string;
 }): JSX.Element | null {
   const { t } = useTranslation(NAMESPACES);
-  const props = presentRaceOutside(race, t as unknown as FundingT, ctx, testID);
+  const props = presentRaceOutside(race, t as unknown as FundingT, ctx, {
+    listedAbove,
+    testID,
+  });
   return props === null ? null : <RaceOutside {...props} />;
 }

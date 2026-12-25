@@ -6,9 +6,9 @@ import type { InteractionPreviewState } from './pressable';
 // Every figure here is invented.
 const SMALL = {
   label: 'From small donors',
-  figure: '25.0%',
-  share: 0.25,
-  line: '$614,800 came from donors who gave $200 or less, 25.0% of the $2,457,000 from individuals.',
+  figure: '$614,800',
+  share: { of: 0.25, label: '25% of the money from individuals' },
+  line: '$614,800 came from donors who gave $200 or less, 25% of the $2,457,000 from individuals.',
 };
 const GIFTS = {
   figures: [
@@ -39,7 +39,6 @@ export const STATES = {
   amountOnly: {
     smallDonors: {
       ...SMALL,
-      figure: '$614,800',
       share: null,
       line: '$614,800 came from donors who gave $200 or less.',
     },
@@ -47,7 +46,12 @@ export const STATES = {
     testID: 'gallery.gift-figures-amount-only',
   },
   noSmallDonors: {
-    smallDonors: { ...SMALL, figure: '0.0%', share: 0 },
+    smallDonors: {
+      ...SMALL,
+      figure: '$0',
+      share: { of: 0, label: '0% of the money from individuals' },
+      line: '$0 came from donors who gave $200 or less, 0% of the $2,457,000 from individuals.',
+    },
     gifts: null,
     testID: 'gallery.gift-figures-no-small-donors',
   },

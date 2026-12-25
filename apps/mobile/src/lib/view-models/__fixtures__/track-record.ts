@@ -36,6 +36,7 @@ export function federalFunding(over: Partial<FundingPeriod> = {}): TrackRecord['
     period: {
       scope: 'federal',
       level: 'federal',
+      scopeName: null,
       cycle: CYCLE,
       from: '2025-01-01',
       to: '2026-12-31',
@@ -47,6 +48,20 @@ export function federalFunding(over: Partial<FundingPeriod> = {}): TrackRecord['
       ...over,
     },
   };
+}
+
+/** The money half of a state campaign, whose period is its own days. */
+function stateFunding(
+  over: Partial<FundingPeriod> & Pick<FundingPeriod, 'scope' | 'cycle' | 'from' | 'to'>,
+): TrackRecord['funding'] {
+  return federalFunding({
+    level: 'state',
+    raisedCents: 18_450_000,
+    smallDonorShareBp: null,
+    giftCount: null,
+    averageGiftCents: null,
+    ...over,
+  });
 }
 
 /** Votes in a present office alone, in an earlier one alone, and in both. */
@@ -88,21 +103,29 @@ export const TRACK_STATE: TrackRecord = {
     status: 'known',
     bodies: VOTES_EARLIER.bodies.map((body) => ({ ...body, votesCast: null })),
   },
-  funding: {
-    status: 'known',
-    period: {
-      scope: 'WA',
-      level: 'state',
-      cycle: CYCLE,
-      from: '2025-02-03',
-      to: '2026-09-28',
-      through: THROUGH,
-      raisedCents: 18_450_000,
-      smallDonorShareBp: null,
-      giftCount: null,
-      averageGiftCents: null,
-    },
-  },
+  funding: stateFunding({ scope: 'WA', cycle: CYCLE, from: '2025-02-03', to: '2026-09-28' }),
+};
+
+/** A state campaign of a four-year term, and one that ended in an odd year. */
+export const TRACK_FOUR_YEARS: TrackRecord = {
+  votes: { status: 'not_known', bodies: [] },
+  funding: stateFunding({
+    scope: 'LA',
+    cycle: 2024,
+    from: '2021-01-01',
+    to: '2024-12-31',
+    through: '2024-12-31',
+  }),
+};
+export const TRACK_ODD_YEAR: TrackRecord = {
+  votes: { status: 'not_known', bodies: [] },
+  funding: stateFunding({
+    scope: 'VA',
+    cycle: 2023,
+    from: '2022-01-01',
+    to: '2023-12-31',
+    through: '2023-12-31',
+  }),
 };
 
 export const TRACK_NOT_KNOWN: TrackRecord = {
@@ -123,7 +146,8 @@ export function racePerson(
     name,
     slug: name.toLowerCase().replaceAll(' ', '-'),
     cycle: CYCLE,
-    through: THROUGH,
+    // A person of whom nothing is said is one whose spending file was not read.
+    through: sent.length > 0 || none !== null ? THROUGH : null,
     totals: sent,
     none: sent.length > 0 ? null : (none ?? (() => line('money.ie_unchecked', {})))(name),
   };
@@ -142,27 +166,20 @@ const LUIS = racePerson(2, 'Luis Marrero', (name) => [
   outsideTotal('ie_oppose', 'oppose', 31_005_000, name),
 ]);
 
+/** The total of one side of a federal race. */
+const raceTotal = (side: 'support' | 'oppose', amountCents: number) => ({
+  cents: amountCents,
+  line: line(`money.race_outside_${side}`, { amountCents, year: CYCLE, cycle: CYCLE }),
+});
+
 /** A race of three: spending on two and none reported on the third. */
 export const RACE_KNOWN: RaceOutsideMoney = {
   status: 'known',
   candidates: [CAROL, LUIS, racePerson(3, 'Dana Okafor', () => [], noneReported)],
-  support: {
-    cents: 124_350_000,
-    line: line('money.race_outside_support', {
-      amountCents: 124_350_000,
-      year: CYCLE,
-      cycle: CYCLE,
-    }),
-  },
-  oppose: {
-    cents: 129_125_000,
-    line: line('money.race_outside_oppose', {
-      amountCents: 129_125_000,
-      year: CYCLE,
-      cycle: CYCLE,
-    }),
-  },
+  support: raceTotal('support', 124_350_000),
+  oppose: raceTotal('oppose', 129_125_000),
   counted: null,
+  sourceUrl: 'https://www.fec.gov/data/elections/house/ZZ/06/2026/#independent-expenditures',
 };
 
 const MANY = Array.from({ length: 24 }, (_each, index) => index + 1);
@@ -179,6 +196,9 @@ export const RACE_MANY: RaceOutsideMoney = {
         ])
       : racePerson(n, name, () => [], n % 5 === 0 ? null : noneReported);
   }),
+  // The three people with spending, 7, 14 and 21, together.
+  support: raceTotal('support', 2_500_000 * 42),
+  oppose: raceTotal('oppose', 1_150_000 * 42),
   counted: line('money.race_outside_counted', { year: CYCLE, counted: 20, listed: 24 }),
 };
 
@@ -191,4 +211,5 @@ export const RACE_NOT_KNOWN: RaceOutsideMoney = {
   support: null,
   oppose: null,
   counted: line('money.race_outside_counted', { year: CYCLE, counted: 0, listed: 2 }),
+  sourceUrl: null,
 };

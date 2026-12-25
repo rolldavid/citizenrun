@@ -11,3 +11,11 @@ export function formatPercent(basisPoints: number, locale: string): string {
   }).format(percent);
   return `${number}%`;
 }
+
+/** The same, without the decimal place of a whole percentage: "25%", and "25.5%". */
+export function formatShare(basisPoints: number, locale: string): string {
+  const tenths = roundHalfAwayFromZero(basisPoints / 10);
+  return tenths % 10 === 0
+    ? `${new Intl.NumberFormat(locale).format(tenths / 10)}%`
+    : formatPercent(basisPoints, locale);
+}

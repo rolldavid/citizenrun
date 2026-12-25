@@ -30,7 +30,7 @@ export const STATES = {
       ...MONEY,
       lines: [
         ...MONEY.lines,
-        '25.0% of the money from individuals came from donors who gave $200 or less',
+        'Of the money from individuals, 25% came from donors who gave $200 or less',
       ],
     },
     form: 'card',

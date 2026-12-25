@@ -48,7 +48,10 @@ describe('GiftFigures', () => {
   it('says the share as a sentence, and draws no bar where the share is not known', () => {
     const root = draw(STATES.default);
     expect(root.textContent).toContain(STATES.default.smallDonors.line);
-    expect(root.textContent).toContain('25.0%');
+    expect(within(root).getByText('$614,800')).toBeTruthy();
+    // The share stands by its bar, never as the figure, and names what it is of.
+    expect(within(root).getByText('25% of the money from individuals')).toBeTruthy();
+    expect(within(root).queryByText('25%')).toBeNull();
     const bars = (from: HTMLElement): number =>
       from.querySelectorAll('[style*="width: 25%"], [style*="scaleX(0.25)"]').length;
     expect(bars(root)).toBeGreaterThan(0);
