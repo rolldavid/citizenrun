@@ -82,6 +82,7 @@ export const UNIT_FILE_LAYOUT = Object.freeze({
   item: [12, 15],
   amount: [15, 27],
   year: [27, 31],
+  flag: [31, 33],
   units: 'thousands',
   centsPerUnit: 100_000,
 } as const);
@@ -109,12 +110,18 @@ export type ItemLine = {
   readonly amountThousands: number;
   readonly amountCents: number;
   readonly year: number;
+  /** Position 32 (1-2 chars): R reported, I imputed, A analyst, S other source, etc. */
+  readonly flag: string;
 };
 
 const ID = /^\d{12}$/;
 const ITEM = /^[0-9A-Z]{3}$/;
 const AMOUNT = /^ *-?\d+$/;
 const YEAR = /^\d{4}$/;
+const FLAG = /^[A-Z ]{1,2}$/;
+
+/** True when the Census item-line flag marks a Census-imputed estimate (character 32 is 'I'). */
+export const isImputedFlag = (flag: string): boolean => flag.startsWith('I');
 
 const slice = (line: string, [start, end]: readonly [number, number]): string =>
   line.slice(start, end);
@@ -138,13 +145,15 @@ export async function* readItemLines(body: Readable): AsyncIterable<ItemLine> {
     const item = slice(line, L.item);
     const amount = slice(line, L.amount);
     const year = slice(line, L.year);
+    const rawFlag = slice(line, L.flag);
     if (
       line.length < L.recordLength ||
       line.length > L.recordLength + 1 ||
       !ID.test(id) ||
       !ITEM.test(item) ||
       !AMOUNT.test(amount) ||
-      !YEAR.test(year)
+      !YEAR.test(year) ||
+      !FLAG.test(rawFlag)
     ) {
       throw new GovFinanceLayoutError(`unit file line ${String(lineNumber)} is not of the layout`);
     }
@@ -162,6 +171,7 @@ export async function* readItemLines(body: Readable): AsyncIterable<ItemLine> {
       amountThousands,
       amountCents,
       year: Number(year),
+      flag: rawFlag.trim(),
     };
   }
 }
@@ -193,11 +203,28 @@ export type UnitTotals = {
   readonly intergovernmentalThousands: number;
   /** How many of its lines carry an expenditure code; 0 means the file states no expenditure. */
   readonly expenditureItems: number;
+  /** Signed sum of expenditure lines flagged as Census-imputed ('I'), in thousands of dollars. */
+  readonly imputedThousands?: number;
+  /** Count of expenditure lines flagged as Census-imputed ('I'). */
+  readonly imputedItems?: number;
 };
 
 /** Total expenditure (section 5.2.2): direct plus intergovernmental. */
 export const totalThousands = (unit: UnitTotals): number =>
   unit.directThousands + unit.intergovernmentalThousands;
+
+/**
+ * True when a unit's expenditure in this file is Census-imputed rather than reported: either all
+ * of its expenditure lines carry the 'I' flag, or more than half of its expenditure dollars do.
+ */
+export function isUnitImputed(unit: UnitTotals): boolean {
+  if (unit.expenditureItems === 0) return false;
+  const imputedItems = unit.imputedItems ?? 0;
+  if (imputedItems >= unit.expenditureItems) return true;
+  const total = totalThousands(unit);
+  const imputedThousands = unit.imputedThousands ?? 0;
+  return total > 0 && imputedThousands * 2 > total;
+}
 
 export type UnitFileSums = {
   /** By FIPS state, then PID6. */
@@ -256,15 +283,25 @@ export async function sumUnitFile(
         directThousands: 0,
         intergovernmentalThousands: 0,
         expenditureItems: 0,
+        imputedThousands: 0,
+        imputedItems: 0,
       };
       state.set(line.pid6, unit);
     }
     if (entry.group === 'direct_expenditure') {
       unit.directThousands += line.amountThousands;
       unit.expenditureItems += 1;
+      if (isImputedFlag(line.flag)) {
+        unit.imputedThousands = (unit.imputedThousands ?? 0) + line.amountThousands;
+        unit.imputedItems = (unit.imputedItems ?? 0) + 1;
+      }
     } else if (entry.group === 'intergovernmental_expenditure') {
       unit.intergovernmentalThousands += line.amountThousands;
       unit.expenditureItems += 1;
+      if (isImputedFlag(line.flag)) {
+        unit.imputedThousands = (unit.imputedThousands ?? 0) + line.amountThousands;
+        unit.imputedItems = (unit.imputedItems ?? 0) + 1;
+      }
     }
   }
   return { units, unknownCodes: [...unknown].sort(), lines: count, unlisted };

@@ -654,6 +654,78 @@ describe('Open States municipalities, committees, and aliases', () => {
         role: 'chair',
       },
     ]);
+    expect(out.counts.committee_members_total).toBe(2);
+    expect(out.counts.committee_members_skipped).toBe(1);
+    expect(out.committeeUnknownMemberAlarm).toEqual({
+      state: 'ZZ',
+      total: 2,
+      skipped: 1,
+      skippedPercent: 50,
+      thresholdPercent: 2,
+      missingPersonKeys: ['openstates:ocd-person/00000000-0000-4000-8000-000000000888'],
+    });
+  });
+
+  it('emits a structured unknown-member alarm only when more than 2% of committee members are skipped', () => {
+    const known = Array.from({ length: 100 }, (_, i) => {
+      const id = `ocd-person/00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`;
+      return {
+        id,
+        row: person(
+          `openstates:${id}`,
+          `Fixture Member ${String(i + 1)}`,
+          'Fixture',
+          `Member${String(i + 1)}`,
+        ),
+      };
+    });
+    const makeCommittee = (skippedCount: number) => ({
+      id: 'ocd-organization/00000000-0000-4000-8000-000000000201',
+      state: 'ZZ',
+      chamber: 'lower' as const,
+      name: 'Ways and Means',
+      parentId: null,
+      website: null,
+      sourceUrl: null,
+      members: [
+        ...known.slice(0, 100 - skippedCount).map((k) => ({ personId: k.id, role: 'member' })),
+        ...Array.from({ length: skippedCount }, (_, i) => ({
+          personId: `ocd-person/00000000-0000-4000-9999-${String(i + 1).padStart(12, '0')}`,
+          role: 'member',
+        })),
+      ],
+    });
+
+    const atThreshold = buildHolders(
+      input({
+        knownPeople: known.map((k) => k.row),
+        committees: [makeCommittee(2)],
+      }),
+    );
+    expect(atThreshold.counts.committee_members_total).toBe(100);
+    expect(atThreshold.counts.committee_members_skipped).toBe(2);
+    expect(atThreshold.committeeUnknownMemberAlarm).toBeNull();
+
+    const overThreshold = buildHolders(
+      input({
+        knownPeople: known.map((k) => k.row),
+        committees: [makeCommittee(3)],
+      }),
+    );
+    expect(overThreshold.counts.committee_members_total).toBe(100);
+    expect(overThreshold.counts.committee_members_skipped).toBe(3);
+    expect(overThreshold.committeeUnknownMemberAlarm).toEqual({
+      state: 'ZZ',
+      total: 100,
+      skipped: 3,
+      skippedPercent: 3,
+      thresholdPercent: 2,
+      missingPersonKeys: [
+        'openstates:ocd-person/00000000-0000-4000-9999-000000000001',
+        'openstates:ocd-person/00000000-0000-4000-9999-000000000002',
+        'openstates:ocd-person/00000000-0000-4000-9999-000000000003',
+      ],
+    });
   });
 });
 

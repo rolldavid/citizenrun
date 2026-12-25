@@ -108,6 +108,15 @@ import {
   conflictCounts,
   recordsAsOf,
 } from './coverage.ts';
+import {
+  acceptedFullVersion,
+  applyStateFallbacks,
+  evaluateFallbackPolicy,
+  readAcceptedEdition,
+  readFallbackHistory,
+  writeFallbackHistory,
+} from './fallback.ts';
+import type { StateFallbackHistory } from './fallback.ts';
 import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
@@ -609,10 +618,35 @@ export async function runBundle(
   if (loader.kind === 'missing') return stop('loader_missing', []);
   if (loader.kind === 'too_old') return stop('loader_too_old', []);
 
-  // 3. Stages 3, 4 and 5 for every state with a template, then PIPE-derived over their outputs
-  // (D-945); then the inputs.
+  // 3. Stages 3, 4 and 5 for every state with a template, then derived outputs; then the inputs.
   enter('state_stages');
-  const failed: string[] = [];
+  const stateFailures = new Map<string, string[]>();
+  const addStateFailure = (state: string, reason: string): void => {
+    const list = stateFailures.get(state) ?? [];
+    if (!list.includes(reason)) list.push(reason);
+    stateFailures.set(state, list);
+  };
+  const flattenStateFailures = (): string[] =>
+    [...stateFailures.keys()].sort(byteOrder).flatMap((state) => stateFailures.get(state) ?? []);
+  const recoverStateCalendar = async (
+    state: string,
+    reasons: readonly string[],
+  ): Promise<readonly string[]> => {
+    ctx.log.warn('bundle.state_calendar_recovery', { state, reasons: [...reasons] });
+    const recoveryFailed: string[] = [];
+    for (const stage of [deps.stages.s04, deps.stages.s05]) {
+      const result = await deps.runStage(ctx, stage, state, opts.dryRun);
+      for (const name of result.failedChecks) recoveryFailed.push(`${name}:${state}`);
+    }
+    const derive = deps.stages.s10;
+    if (derive !== undefined) {
+      const derived = await deps.runStage(ctx, derive, state, opts.dryRun);
+      if (derived.failedChecks.length > 0) {
+        ctx.log.warn('bundle.derive_failed', { state, failed: [...derived.failedChecks] });
+      }
+    }
+    return recoveryFailed;
+  };
   const templateStates = await deps.templateStates();
   if (opts.kind === 'full') {
     const wanted = opts.states === 'all' ? null : new Set(opts.states);
@@ -623,7 +657,7 @@ export async function runBundle(
         const result = await deps.runStage(ctx, stage, state, opts.dryRun);
         for (const name of result.failedChecks) stateFailed.add(`${name}:${state}`);
       }
-      failed.push(...stateFailed);
+      for (const name of stateFailed) addStateFailure(state, name);
       // A state whose derivation fails keeps its last good derived output; the bundle goes on.
       const derive = deps.stages.s10;
       if (derive !== undefined) {
@@ -640,25 +674,118 @@ export async function runBundle(
     }
   }
   const baseScopes = await baseStates(ctx);
+  const recoveryAttempted = new Set<string>();
   if (opts.kind === 'full') {
     const snapshots = await calendarSnapshots(ctx.bucket, baseScopes);
-    const stale = snapshots.flatMap((snapshot) =>
-      staleCalendar(snapshot).map((reason) => `calendar_stale:${snapshot.state}:${reason}`),
-    );
-    if (stale.length > 0) return stop('checks_failed', [...failed, ...stale]);
+    for (const snapshot of snapshots) {
+      const reasons = staleCalendar(snapshot);
+      if (reasons.length === 0) continue;
+      recoveryAttempted.add(snapshot.state);
+      const recoveryFailed = await recoverStateCalendar(snapshot.state, reasons);
+      const [rechecked] = await calendarSnapshots(ctx.bucket, [snapshot.state]);
+      const remaining = rechecked === undefined ? reasons : staleCalendar(rechecked);
+      if (remaining.length === 0 && recoveryFailed.length === 0) {
+        ctx.log.info('bundle.state_calendar_recovered', { state: snapshot.state, reasons });
+        checks.push({
+          name: `calendar_recovered:${snapshot.state}`,
+          passed: true,
+          detail: reasons.join(','),
+        });
+      } else {
+        for (const name of recoveryFailed) addStateFailure(snapshot.state, name);
+        for (const reason of remaining) {
+          addStateFailure(snapshot.state, `calendar_stale:${snapshot.state}:${reason}`);
+        }
+      }
+    }
   }
-  const read = await readInputs(ctx, baseScopes);
-  // The known offices can refresh while the stage matrix runs. Check what this bundle will use.
+  const acceptedLoads = opts.kind === 'full' ? await currentLoads(ctx.bucket, deps.clock) : null;
+  const fallbackHistory =
+    opts.kind === 'full' ? await readFallbackHistory(ctx.bucket) : { states: {} };
+  if (opts.kind === 'full' && stateFailures.size > 0) {
+    const prePolicy = evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today);
+    const acceptedVer = acceptedFullVersion(acceptedLoads);
+    if (!prePolicy.allowed) {
+      ctx.log.error('bundle.state_fallback_refused', {
+        failedStates: [...stateFailures.keys()].sort(byteOrder),
+        tooManyStates: prePolicy.tooManyStates,
+        exceededStates: [...prePolicy.exceededStates],
+      });
+      return stop('checks_failed', flattenStateFailures());
+    }
+    if (acceptedVer === null) {
+      ctx.log.error('bundle.state_fallback_unavailable', {
+        failedStates: [...stateFailures.keys()].sort(byteOrder),
+        reason: acceptedLoads?.status ?? 'no_accepted_full',
+      });
+      return stop('checks_failed', flattenStateFailures());
+    }
+  }
+  let read = await readInputs(ctx, baseScopes);
+  // The known offices can refresh while the stage matrix runs. Recover or fall back per state.
   if (opts.kind === 'full') {
-    const stale = read.states.flatMap(({ state, known, templates, expand, deadlines }) =>
-      staleCalendar({
-        known: known.meta,
-        templates: templates.meta,
-        expand: expand.meta,
-        deadlines: deadlines.meta,
-      }).map((reason) => `calendar_stale:${state}:${reason}`),
-    );
-    if (stale.length > 0) return stop('checks_failed', [...failed, ...stale]);
+    const newlyStale: { state: string; reasons: string[] }[] = [];
+    for (const entry of read.states) {
+      if (stateFailures.has(entry.state)) continue;
+      const reasons = staleCalendar({
+        known: entry.known.meta,
+        templates: entry.templates.meta,
+        expand: entry.expand.meta,
+        deadlines: entry.deadlines.meta,
+      });
+      if (reasons.length === 0) continue;
+      if (recoveryAttempted.has(entry.state)) {
+        for (const reason of reasons) {
+          addStateFailure(entry.state, `calendar_stale:${entry.state}:${reason}`);
+        }
+      } else {
+        newlyStale.push({ state: entry.state, reasons });
+      }
+    }
+    if (newlyStale.length > 0) {
+      const recoveredStates: string[] = [];
+      const recoveryFailedByState = new Map<string, readonly string[]>();
+      for (const item of newlyStale) {
+        recoveryAttempted.add(item.state);
+        recoveryFailedByState.set(item.state, await recoverStateCalendar(item.state, item.reasons));
+        recoveredStates.push(item.state);
+      }
+      const reread = await readInputs(ctx, recoveredStates);
+      const rereadByState = new Map(reread.states.map((s) => [s.state, s]));
+      read = {
+        ...read,
+        states: read.states.map((entry) => rereadByState.get(entry.state) ?? entry),
+      };
+      for (const item of newlyStale) {
+        const updated = rereadByState.get(item.state);
+        const remaining =
+          updated === undefined
+            ? item.reasons
+            : staleCalendar({
+                known: updated.known.meta,
+                templates: updated.templates.meta,
+                expand: updated.expand.meta,
+                deadlines: updated.deadlines.meta,
+              });
+        const recoveryFailed = recoveryFailedByState.get(item.state) ?? [];
+        if (remaining.length === 0 && recoveryFailed.length === 0) {
+          ctx.log.info('bundle.state_calendar_recovered', {
+            state: item.state,
+            reasons: item.reasons,
+          });
+          checks.push({
+            name: `calendar_recovered:${item.state}`,
+            passed: true,
+            detail: item.reasons.join(','),
+          });
+        } else {
+          for (const name of recoveryFailed) addStateFailure(item.state, name);
+          for (const reason of remaining) {
+            addStateFailure(item.state, `calendar_stale:${item.state}:${reason}`);
+          }
+        }
+      }
+    }
   }
   // Stage 8's carried sources, only at a revision whose files include filings.
   const withFilings = opts.kind === 'full' && revisionWritesFilings(deps.writerRevision);
@@ -681,7 +808,7 @@ export async function runBundle(
       byteOrder(a.snapshot.source, b.snapshot.source) ||
       byteOrder(a.snapshot.state, b.snapshot.state),
   );
-  const filingRows = carried.flatMap((source) => source.rows);
+  let filingRows = carried.flatMap((source) => source.rows);
 
   // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
   // and plausibility, per state.
@@ -772,11 +899,97 @@ export async function runBundle(
     nationState.counts['elector_contests_without_office'] = electorContests.dropped;
     nationState.counts['elector_contests'] = electorContests.contests.length;
   }
-  const rows = combineRows(states, assembled.givenNameAliases, {
+  let rows = combineRows(states, assembled.givenNameAliases, {
     powerPhrases: assembled.powerPhrases,
     searchSynonyms: assembled.searchSynonyms,
   });
-  const acceptedLoads = opts.kind === 'full' ? await currentLoads(ctx.bucket, deps.clock) : null;
+  const geometryByState = new Map<string, readonly BGeometry[]>(assembled.geometry);
+  let bundleAssets = [...assembled.assets];
+  let bundleOfficeRefs = new Map(assembled.officeRefs);
+  const fallenBackStates = new Set<string>();
+  let nextFallbackHistory: StateFallbackHistory = { states: {} };
+  if (opts.kind === 'full' && stateFailures.size > 0) {
+    const policy = evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today);
+    if (!policy.allowed) {
+      ctx.log.error('bundle.state_fallback_refused', {
+        failedStates: [...stateFailures.keys()].sort(byteOrder),
+        tooManyStates: policy.tooManyStates,
+        exceededStates: [...policy.exceededStates],
+      });
+      return stop('checks_failed', flattenStateFailures());
+    }
+    const acceptedVer = acceptedFullVersion(acceptedLoads);
+    if (acceptedVer === null) {
+      ctx.log.error('bundle.state_fallback_unavailable', {
+        failedStates: [...stateFailures.keys()].sort(byteOrder),
+        reason: acceptedLoads?.status ?? 'no_accepted_full',
+      });
+      return stop('checks_failed', flattenStateFailures());
+    }
+    const failedSet = new Set(stateFailures.keys());
+    const loaded = await readAcceptedEdition(ctx, acceptedVer, failedSet);
+    if (!loaded.ok) {
+      ctx.log.error('bundle.state_fallback_unavailable', {
+        failedStates: [...failedSet].sort(byteOrder),
+        acceptedVersion: acceptedVer,
+        reason: loaded.reason,
+      });
+      return stop('checks_failed', flattenStateFailures());
+    }
+    rows = applyStateFallbacks(rows, loaded.edition.rows, failedSet);
+    for (const state of failedSet) {
+      const geom = loaded.edition.geometry.get(state);
+      if (geom !== undefined) geometryByState.set(state, geom);
+    }
+    if (withFilings) {
+      filingRows = [
+        ...filingRows.filter((row) => !failedSet.has(row.state)),
+        ...loaded.edition.filings.filter((row) => failedSet.has(row.state)),
+      ];
+    }
+    // Keep photo asset metadata for fallback people whose photos came from the accepted edition.
+    const assetMap = new Map(bundleAssets.map((asset) => [asset.path, asset]));
+    for (const person of rows.people) {
+      const assetRel = person.photo?.asset;
+      if (assetRel === undefined) continue;
+      const path = assetRel.startsWith('../../') ? assetRel.slice('../../'.length) : assetRel;
+      if (!assetMap.has(path)) {
+        const fromAccepted = loaded.edition.photoAssets.get(path);
+        if (fromAccepted !== undefined) assetMap.set(path, fromAccepted);
+      }
+    }
+    bundleAssets = [...assetMap.values()].sort((a, b) => byteOrder(a.path, b.path));
+    // Exclude failed states' fresh office refs so broken runs cannot collide with registered slugs.
+    const failedJurisdictions = new Set(
+      inputs.states
+        .filter((s) => failedSet.has(s.state))
+        .flatMap((s) => [
+          ...s.base.jurisdictions.map((j) => j.source_key),
+          ...s.coops.jurisdictions.map((j) => j.source_key),
+          ...s.expand.jurisdictions.map((j) => j.source_key),
+        ]),
+    );
+    bundleOfficeRefs = new Map(
+      [...bundleOfficeRefs].filter(([, ref]) => !failedJurisdictions.has(ref.jurisdiction_key)),
+    );
+    nextFallbackHistory = policy.nextHistory;
+    for (const state of [...failedSet].sort(byteOrder)) {
+      fallenBackStates.add(state);
+      const streak = policy.streaks.get(state) ?? 1;
+      const reasons = stateFailures.get(state) ?? [];
+      ctx.log.warn('bundle.state_fallback_used', {
+        state,
+        acceptedVersion: loaded.edition.version,
+        consecutiveDays: streak,
+        reasons,
+      });
+      checks.push({
+        name: `state_fallback:${state}`,
+        passed: true,
+        detail: `version=${loaded.edition.version} consecutive_days=${String(streak)} reasons=${reasons.join(',')}`,
+      });
+    }
+  }
   if (opts.kind === 'full') {
     const previousHolders = await previousStateHolderCounts(ctx, { loads: acceptedLoads });
     const bundleFunnel = summarizeBundleDirectoryFunnel({
@@ -832,21 +1045,26 @@ export async function runBundle(
   // 5. Personal data, integrity and stage 1's checks.
   enter('checks');
   const geometryIndex = new Map<string, BGeometry>();
-  for (const list of assembled.geometry.values()) {
+  for (const list of geometryByState.values()) {
     for (const row of list) geometryIndex.set(row.source_key, row);
   }
   const withForms = opts.kind === 'full' && fullFiles.includes('forms');
   const officeTypeIds = withForms ? (await loadReferenceIds(root)).officeTypeIds : null;
   const withElectorContests = FILE_FIRST_REVISION.elector_contests <= deps.writerRevision;
   const nationCheck = nationGeometryCheck(inputs);
+  const stage1Checks = copyStage1Checks(inputs).filter((check) => {
+    const colon = check.name.lastIndexOf(':');
+    const state = colon >= 0 ? check.name.slice(colon + 1) : '';
+    return !fallenBackStates.has(state);
+  });
   const stepChecks = [
     personalDataCheck(withFilings ? { ...rows, filings: filingRows } : rows),
     integrityCheck(rows, geometryIndex, officeTypeIds),
-    ...copyStage1Checks(inputs),
+    ...stage1Checks,
     ...(nationCheck === null ? [] : [nationCheck]),
     ...(withElectorContests ? [electorContestsPersonalCheck(electorContests.contests)] : []),
   ];
-  const stepFailed = [...failed, ...stepChecks.filter((c) => !c.passed).map((c) => c.name)];
+  const stepFailed = stepChecks.filter((c) => !c.passed).map((c) => c.name);
   if (stepFailed.length > 0) return stop('checks_failed', stepFailed, stepChecks);
   checks.push(...stepChecks.map(manifestCheck));
   checks.push(rampCheck);
@@ -871,7 +1089,7 @@ export async function runBundle(
   ctx.log.info('bundle.person_slugs_kept', { kept: registered.kept });
   const slugs = await updateSlugRegistries(
     ctx,
-    assembled.officeRefs,
+    bundleOfficeRefs,
     rows.people,
     opts.dryRun || opts.kind === 'geometry',
   );
@@ -888,11 +1106,11 @@ export async function runBundle(
   // 7. Geometry.
   enter('geometry');
   const current = await currentManifest(ctx, 'geometry');
-  const plan = planGeometry(assembled.geometry, assembled.zipCentroids, current);
+  const plan = planGeometry(geometryByState, assembled.zipCentroids, current);
   let geometryVersion: string | null = current?.version ?? null;
   let geometryWritten = false;
   if (plan.changed) {
-    const geometryStates = [...assembled.geometry.keys()].sort(byteOrder);
+    const geometryStates = [...geometryByState.keys()].sort(byteOrder);
     const datasets = unionDatasets(
       inputs.states.map((s) => s.base.meta),
       new Set(['tiger', 'cb-state']),
@@ -1231,7 +1449,7 @@ export async function runBundle(
       states: inputs.states.map((s) => s.state).sort(byteOrder),
       files,
       assets: [
-        ...assembled.assets.map((asset) => ({
+        ...bundleAssets.map((asset) => ({
           path: `../../${asset.path}`,
           sha256: asset.sha256,
           kind: 'photo' as const,
@@ -1312,6 +1530,9 @@ export async function runBundle(
         }
         await writePublished(ctx.bucket, published);
       }
+      if (fallenBackStates.size > 0 || Object.keys(fallbackHistory.states).length > 0) {
+        await writeFallbackHistory(ctx.bucket, nextFallbackHistory);
+      }
     }
   }
   const published = {
@@ -1323,7 +1544,7 @@ export async function runBundle(
     fullVersion: published.fullVersion,
     geometryVersion: published.geometryVersion,
     fileRows,
-    assets: assembled.assets.length,
+    assets: bundleAssets.length,
     formAssets: forms.found.length,
     dryRun: opts.dryRun,
   });

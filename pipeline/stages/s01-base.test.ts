@@ -970,7 +970,7 @@ describe('stage 1: base --refresh budgets', () => {
     expect(after?.files.map((file) => [file.name, file.rows])).toEqual([
       ['jurisdictions', 5],
       ['districts', 2],
-      ['coverage', 14],
+      ['coverage', 15],
     ]);
     expect(before?.files.map((file) => file.name)).toEqual([
       'jurisdictions',
@@ -1007,14 +1007,21 @@ describe('stage 1: base --refresh budgets', () => {
         population: POPULATION_META,
       },
     });
-    expect(byKey.get('census:124143')).toMatchObject(computed('124143', 91_020));
-    // The budget entry keeps its place in field_meta.
-    expect(Object.keys(byKey.get('census:124143')?.field_meta ?? {})).toEqual([
-      'budget_cents',
-      'population',
-    ]);
+    // Kent County (124143) and Farmington Town (101812) carry only Census-imputed ('I') lines
+    // in the 2022 file, so neither is published as a reported budget.
+    expect(byKey.get('census:124143')).toMatchObject({
+      budget_cents: null,
+      budget_year: null,
+      field_meta: { population: POPULATION_META },
+    });
+    expect(byKey.get('census:124143')?.field_meta).not.toHaveProperty('budget_cents');
+    // Caesar Rodney School District (101855) carries reported ('R') lines and keeps its budget.
     expect(byKey.get('census:101855')).toMatchObject(computed('101855', 149_627));
-    expect(byKey.get('census:101812')).toMatchObject({ budget_cents: 200_000, budget_year: 2022 });
+    expect(byKey.get('census:101812')).toMatchObject({
+      budget_cents: null,
+      budget_year: null,
+      field_meta: { population: POPULATION_META },
+    });
     // Hartly Tax Ditch states no expenditure: its earlier budget is gone, with its proof.
     expect(byKey.get('census:101829')).toMatchObject({
       budget_cents: null,
@@ -1022,7 +1029,7 @@ describe('stage 1: base --refresh budgets', () => {
       field_meta: { population: POPULATION_META },
     });
     expect(byKey.get('census:101829')?.field_meta).not.toHaveProperty('budget_cents');
-    // The state government (type 0, ID 100000227523): E27 42,682 + M21 2,309 + M27 60.
+    // The state government (type 0, ID 100000227523, reported 'R'): E27 42,682 + M21 2,309 + M27 60.
     expect(byKey.get('state:DE')).toMatchObject(computed('227523', 45_051));
     expect(Object.keys(byKey.get('state:DE')?.field_meta ?? {})).toEqual([
       'population',
@@ -1033,7 +1040,8 @@ describe('stage 1: base --refresh budgets', () => {
     const counters = new Map(coverage.map((row) => [row.name, row.value]));
     expect(counters.get('units:county')).toBe(1);
     expect(counters.get('budgets:units')).toBe(4);
-    expect(counters.get('budgets:with_budget')).toBe(3);
+    expect(counters.get('budgets:with_budget')).toBe(1);
+    expect(counters.get('finance_imputed_only')).toBe(2);
     expect(counters.get('finance_state_failed')).toBe(0);
     expect(counters.get('finance_state_diff_permille')).toBe(0);
     expect(counters.get('finance_no_expenditure_items')).toBe(1);
