@@ -79,6 +79,44 @@ function reviewedPdf(req: FetchRequest): boolean {
   );
 }
 
+const DOCUMENT_FILE_PATH = /\.(?:pdf|docx)$/i;
+
+/** True when a URL path points directly at a PDF or Word document that Chromium opens as a file download. */
+export function isDocumentFileUrl(rawUrl: string): boolean {
+  try {
+    return DOCUMENT_FILE_PATH.test(new URL(rawUrl).pathname);
+  } catch {
+    return false;
+  }
+}
+
+function canRenderFileDownload(req: FetchRequest): boolean {
+  return (
+    req.class === 'crawl' &&
+    (req.method ?? 'GET') === 'GET' &&
+    req.body === undefined &&
+    !req.schoolShell
+  );
+}
+
+function isDownloadStartingError(error: unknown): boolean {
+  return error instanceof Error && /download is starting/i.test(error.message);
+}
+
+function rawCacheExtension(bytes: Uint8Array, contentType: string | null): string {
+  if (Buffer.from(bytes.subarray(0, 5)).toString('ascii') === '%PDF-') return 'pdf';
+  if (
+    (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) ||
+    (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x05 && bytes[3] === 0x06)
+  ) {
+    return 'zip';
+  }
+  const mime = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+  if (mime === 'text/html' || mime === 'application/xhtml+xml') return 'html';
+  if (mime === 'text/plain') return 'txt';
+  return 'bin';
+}
+
 /** A main document's answer, as the path reads it. */
 export type PathResponse = DocumentResponse;
 
@@ -183,12 +221,15 @@ function playwrightPage(
       let responses = 0;
       const release = originalPdf
         ? await saveInlineForm(page, (target, code, pdf) => {
-            if (url === AK_COMMISSION_REPORT && target === url) status = code;
-            if (url === MS_2027_CALENDAR)
+            if (url === AK_COMMISSION_REPORT && target === url) {
+              status = code;
+            } else if (url === MS_2027_CALENDAR) {
               status = ++responses === 1 && target === url && pdf ? code : undefined;
-            // An Alabama file's status is its own answer's or its home's, after the redirect.
-            if (alabamaPdfHome(url) !== null && reviewedFinalUrls(url).includes(target))
+            } else if (alabamaPdfHome(url) !== null && reviewedFinalUrls(url).includes(target)) {
               status = pdf ? code : undefined;
+            } else if (target === url || hostOf(target) === hostOf(url)) {
+              if (code !== undefined) status = code;
+            }
           })
         : undefined;
       try {
@@ -216,6 +257,7 @@ function playwrightPage(
         }
         const bytes = await readCapped(await download.createReadStream(), maxBytes);
         const finalUrl = download.url();
+        const observedStatus = status ?? statuses.get(finalUrl) ?? statuses.get(url);
         if (bytes === null) {
           await download.cancel();
         }
@@ -224,7 +266,7 @@ function playwrightPage(
           kind: 'download',
           bytes,
           url: finalUrl,
-          ...(status === undefined ? {} : { status }),
+          ...(observedStatus === undefined ? {} : { status: observedStatus }),
         };
       } finally {
         await release?.();
@@ -465,7 +507,10 @@ export async function openBrowserPath(
    * waits at most SETTLE_TIMEOUT_MS for the network to go quiet. A page load counts against the
    * host's cap.
    */
-  const loadMain = async (req: FetchRequest, url: string): Promise<Loaded | FetchResult> => {
+  const loadMain = async (
+    req: FetchRequest,
+    url: string,
+  ): Promise<Loaded | FetchResult | { readonly downloadStarting: true }> => {
     const host = hostOf(url);
     if (!takeLoad(host)) {
       return { kind: 'disallowed', reason: 'host_cap' };
@@ -477,7 +522,14 @@ export async function openBrowserPath(
     let response: PathResponse | null = null;
     try {
       response = await page.goto(url, req.schoolShell);
-    } catch {
+    } catch (error) {
+      if (
+        gate.mainAbort() === null &&
+        canRenderFileDownload(req) &&
+        isDownloadStartingError(error)
+      ) {
+        return { downloadStarting: true };
+      }
       return refused(req, url, gate.mainAbort() ?? 'failed');
     }
     if (response === null) {
@@ -535,11 +587,21 @@ export async function openBrowserPath(
       ) {
         return { kind: 'disallowed', reason: 'blocked_host' };
       }
+    } else if (key === null && !req.formPdf) {
+      if (hostOf(answer.finalUrl) !== host) {
+        return { kind: 'error', status: answer.status, reason: 'redirect_refused' };
+      }
+      if (answer.status < 200 || answer.status >= 300) {
+        return { kind: 'error', status: answer.status, reason: 'http_status' };
+      }
     }
+    const cacheExt =
+      req.formPdf || reviewedPdf(req) ? 'pdf' : rawCacheExtension(answer.bytes, answer.contentType);
     const stored = await storeUntrusted(opts.bucket, log, {
-      // Cache keyless original PDFs by content, as HTTP does.
+      // Cache keyless files by content, as HTTP does.
       key:
-        key ?? bucketKeys.rawCache(createHash('sha256').update(answer.bytes).digest('hex'), 'pdf'),
+        key ??
+        bucketKeys.rawCache(createHash('sha256').update(answer.bytes).digest('hex'), cacheExt),
       bytes: answer.bytes,
       contentType: answer.contentType,
       host,
@@ -566,7 +628,8 @@ export async function openBrowserPath(
   };
 
   const renderUnlocked = async (req: FetchRequest): Promise<FetchResult> => {
-    if (reviewedPdf(req)) {
+    const url = httpsUrl(req.url);
+    if (reviewedPdf(req) || (canRenderFileDownload(req) && isDocumentFileUrl(url))) {
       return downloadUnlocked(
         {
           ...req,
@@ -581,8 +644,17 @@ export async function openBrowserPath(
       return downloadUnlocked(req, null);
     }
     const started = clock.now();
-    const url = httpsUrl(req.url);
     const loaded = await loadMain(req, url);
+    if ('downloadStarting' in loaded) {
+      return downloadUnlocked(
+        {
+          ...req,
+          maxBytes: Math.min(req.maxBytes ?? UNTRUSTED_PAGE_MAX_BYTES, UNTRUSTED_PAGE_MAX_BYTES),
+        },
+        null,
+        { allowKeylessFile: true, countLoad: false },
+      );
+    }
     if (!('page' in loaded)) {
       return record('browser.page', url, started, loaded);
     }
@@ -761,17 +833,29 @@ export async function openBrowserPath(
       readonly from?: 'navigation' | 'page_request';
     },
     key: string | null,
+    internal: { readonly allowKeylessFile?: boolean; readonly countLoad?: boolean } = {},
   ): Promise<FetchResult> => {
     const started = clock.now();
     const url = httpsUrl(req.url);
     const maxBytes = req.maxBytes ?? UNTRUSTED_FILE_MAX_BYTES;
-    if (key === null && !req.formPdf && !reviewedPdf(req))
+    const isDocumentDownload =
+      reviewedPdf(req) ||
+      (canRenderFileDownload(req) &&
+        (isDocumentFileUrl(url) || internal.allowKeylessFile === true));
+    if (key === null && !req.formPdf && !isDocumentDownload)
       throw new FetchRequestError('a download needs a destination');
     if (req.from === 'page_request') {
       return pageRequest(req, url, key, started);
     }
     if (req.control !== undefined) {
       const loaded = await loadMain(req, url);
+      if ('downloadStarting' in loaded) {
+        return record('browser.download', url, started, {
+          kind: 'error',
+          status: null,
+          reason: 'network',
+        });
+      }
       if (!('page' in loaded)) {
         return record('browser.download', url, started, loaded);
       }
@@ -795,14 +879,14 @@ export async function openBrowserPath(
       );
     }
     const host = hostOf(url);
-    if (!takeLoad(host)) {
+    if (internal.countLoad !== false && !takeLoad(host)) {
       return record('browser.download', url, started, { kind: 'disallowed', reason: 'host_cap' });
     }
     await closeCurrent();
     gate.begin();
     const page = await driver.newPage();
     current = page;
-    const answer = await page.navigateForFile(url, maxBytes, req.formPdf || reviewedPdf(req));
+    const answer = await page.navigateForFile(url, maxBytes, req.formPdf || isDocumentDownload);
     if (gate.reloadLoop()) {
       return record('browser.download', url, started, await refused(req, url, 'reload_loop'));
     }
