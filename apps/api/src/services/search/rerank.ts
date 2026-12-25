@@ -39,6 +39,7 @@ export function rulesOfficeOrder(input: {
   bestPowerScore: number | null;
   lists: BranchLists;
   exactOffices?: ReadonlySet<string>;
+  guessedOffices?: ReadonlySet<string>;
 }): string[] {
   const { hits } = mergeSearch({
     type: input.type,
@@ -47,6 +48,7 @@ export function rulesOfficeOrder(input: {
     powerOffices: input.lists.powerOffices,
     nameOffices: input.lists.nameOffices,
     ...(input.exactOffices === undefined ? {} : { exactOffices: input.exactOffices }),
+    ...(input.guessedOffices === undefined ? {} : { guessedOffices: input.guessedOffices }),
     people: [],
     users: [],
   });
@@ -86,6 +88,8 @@ export type RerankInput = {
   lists: BranchLists;
   /** The offices whose whole title is the query: they lead the rules order. */
   exactOffices: ReadonlySet<string>;
+  /** The offices whose name is only guessed: they come after those of the powers. */
+  guessedOffices: ReadonlySet<string>;
   now: Date;
 };
 

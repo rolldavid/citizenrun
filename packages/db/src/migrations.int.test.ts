@@ -516,6 +516,8 @@ const EXPECTED_OBJECTS = {
     'zip_centroids',
     'offices',
     'office_powers',
+    'office_power_tops',
+    'search_words',
     'office_issues',
     'elections',
     'filing_tracks',
@@ -636,6 +638,8 @@ const EXPECTED_OBJECTS = {
     'zip_centroids_pkey',
     'offices_pkey',
     'office_powers_pkey',
+    'office_power_tops_pkey',
+    'search_words_pkey',
     'office_issues_pkey',
     'elections_pkey',
     'filing_tracks_pkey',
@@ -673,6 +677,8 @@ const EXPECTED_OBJECTS = {
     'jurisdictions_parent',
     'jurisdictions_name_trgm',
     'jurisdictions_name_near',
+    'jurisdictions_name_by_id',
+    'jurisdictions_lower_name',
     'districts_geom',
     'districts_label_point',
     'districts_jurisdiction',
@@ -695,6 +701,8 @@ const EXPECTED_OBJECTS = {
     'offices_state_pay',
     'offices_state_deadline',
     'office_powers_power',
+    'office_power_tops_office',
+    'search_words_near',
     'office_issues_issue',
     'office_issues_list',
     'elections_deadline',
@@ -918,6 +926,7 @@ const EXPECTED_OBJECTS = {
     'office_powers_relevance_check',
     'office_powers_confidence_check',
     'office_powers_source_url_check',
+    'office_power_tops_scope_check',
     'office_issues_relevance_check',
     'elections_kind_check',
     'elections_party_check',
@@ -1065,6 +1074,8 @@ const EXPECTED_OBJECTS = {
     'zip_centroids_pkey',
     'offices_pkey',
     'office_powers_pkey',
+    'office_power_tops_pkey',
+    'search_words_pkey',
     'office_issues_pkey',
     'elections_pkey',
     'filing_tracks_pkey',
@@ -1210,6 +1221,8 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   offices_next_election_id_fkey: 'n',
   office_powers_office_id_fkey: 'c',
   office_powers_power_id_fkey: 'a',
+  office_power_tops_office_id_fkey: 'c',
+  office_power_tops_power_id_fkey: 'a',
   office_issues_office_id_fkey: 'c',
   office_issues_issue_id_fkey: 'a',
   elections_office_id_fkey: 'c',
@@ -5670,6 +5683,82 @@ describe('the gift figures migration', () => {
           [tables],
         );
         expect(unchecked.rows).toEqual([]);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+});
+
+describe('the bounded search migration', () => {
+  it(
+    'takes the words of every office, a retired one too, and the first offices of a power from the live',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_bound_search_reads'));
+      expect(ours).toHaveLength(1);
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      for (const name of ours) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      try {
+        const [jurisdiction, district, live, retired] = [newId(), newId(), newId(), newId()];
+        await client.query(
+          `insert into jurisdictions (id, source_key, kind, name, state)
+           values ($1, 'fixture:quill', 'county', 'Fixture County', 'ZZ')`,
+          [jurisdiction],
+        );
+        await client.query(
+          `insert into districts (id, source_key, jurisdiction_id, name, level, geometry_quality)
+           values ($1, 'fixture:quill', $2, 'Fixture County', 'county', 'exact')`,
+          [district, jurisdiction],
+        );
+        for (const [id, title, retiredAt] of [
+          [live, 'Quillfeather Warden', null],
+          [retired, 'Brindle Keeper', '2026-12-01T00:00:00Z'],
+        ]) {
+          await client.query(
+            `insert into offices (id, source_key, slug, jurisdiction_id, district_id, office_type_id,
+                                  state, title, retired_at, search)
+             values ($1, $2, $2, $3, $4, 'mayor', 'ZZ', $5, $6, to_tsvector('english', $5))`,
+            [id, `fixture-${String(id)}`, jurisdiction, district, title, retiredAt],
+          );
+          await client.query(
+            `insert into office_powers (office_id, power_id, relevance, confidence)
+             values ($1, 'zoning-land-use', 3, 'low')`,
+            [id],
+          );
+        }
+        await runMigrations(url);
+        const words = await client.query<{ word: string }>(
+          `select word from search_words order by word`,
+        );
+        expect(words.rows.map((row) => row.word)).toEqual([
+          'brindl',
+          'keeper',
+          'quillfeath',
+          'warden',
+        ]);
+        const tops = await client.query<{ scope: string; office_id: string }>(
+          `select scope, office_id from office_power_tops order by scope collate "C"`,
+        );
+        expect(tops.rows).toEqual([
+          { scope: 'ZZ', office_id: live },
+          { scope: 'nation', office_id: live },
+        ]);
+        // The searches after it are planned with the offices as they are.
+        const analyzed = await client.query<{ relname: string }>(
+          `select relname from pg_class where relname in ('offices', 'jurisdictions') and reltuples > 0
+           order by relname`,
+        );
+        expect(analyzed.rows.map((row) => row.relname)).toEqual(['jurisdictions', 'offices']);
       } finally {
         await client.end();
       }

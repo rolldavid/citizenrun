@@ -1,0 +1,599 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "487fa884-8453-4325-9d82-6897656e875f",
+  "prevIds": [
+    "129a80d0-d0c9-4641-81b3-3c8502756ce6"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_power_tops"
+      ],
+      "writes": [
+        "s|tbl|public.office_power_tops",
+        "n|tbl|public.office_power_tops",
+        "e|tbl|public.office_power_tops",
+        "n|rel|public.office_power_tops",
+        "n|type|public.office_power_tops",
+        "n|rel|public.office_power_tops_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "search_words"
+      ],
+      "writes": [
+        "s|tbl|public.search_words",
+        "n|tbl|public.search_words",
+        "e|tbl|public.search_words",
+        "n|rel|public.search_words",
+        "n|type|public.search_words",
+        "n|rel|public.search_words_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "offices",
+        "offices_search"
+      ],
+      "writes": [
+        "s|idx|public.offices_search",
+        "n|idx|public.offices_search",
+        "e|idx|public.offices_search",
+        "n|rel|public.offices_search"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.search"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "57ea9e61de1315ed"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "jurisdictions",
+        "jurisdictions_name_by_id"
+      ],
+      "writes": [
+        "s|idx|public.jurisdictions_name_by_id",
+        "n|idx|public.jurisdictions_name_by_id",
+        "e|idx|public.jurisdictions_name_by_id",
+        "n|rel|public.jurisdictions_name_by_id"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public",
+        "n|col|public.jurisdictions.id",
+        "n|col|public.jurisdictions.name",
+        "n|col|public.jurisdictions.retired_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "jurisdictions",
+        "jurisdictions_lower_name"
+      ],
+      "writes": [
+        "s|idx|public.jurisdictions_lower_name",
+        "n|idx|public.jurisdictions_lower_name",
+        "e|idx|public.jurisdictions_lower_name",
+        "n|rel|public.jurisdictions_lower_name"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public",
+        "n|col|public.jurisdictions.name",
+        "n|col|public.jurisdictions.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "office_power_tops",
+        "office_power_tops_office"
+      ],
+      "writes": [
+        "s|idx|public.office_power_tops_office",
+        "n|idx|public.office_power_tops_office",
+        "e|idx|public.office_power_tops_office",
+        "n|rel|public.office_power_tops_office"
+      ],
+      "reads": [
+        "n|tbl|public.office_power_tops",
+        "n|sch|public",
+        "n|col|public.office_power_tops.office_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "search_words",
+        "search_words_near"
+      ],
+      "writes": [
+        "s|idx|public.search_words_near",
+        "n|idx|public.search_words_near",
+        "e|idx|public.search_words_near",
+        "n|rel|public.search_words_near"
+      ],
+      "reads": [
+        "n|tbl|public.search_words",
+        "n|sch|public",
+        "n|col|public.search_words.word"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_power_tops"
+      ],
+      "writes": [
+        "s|fk|public.office_power_tops.office_power_tops_office_id_fkey",
+        "n|fk|public.office_power_tops.office_power_tops_office_id_fkey",
+        "e|fk|public.office_power_tops.office_power_tops_office_id_fkey",
+        "n|con|public.office_power_tops.office_power_tops_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.office_power_tops",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.office_power_tops.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_power_tops"
+      ],
+      "writes": [
+        "s|fk|public.office_power_tops.office_power_tops_power_id_fkey",
+        "n|fk|public.office_power_tops.office_power_tops_power_id_fkey",
+        "e|fk|public.office_power_tops.office_power_tops_power_id_fkey",
+        "n|con|public.office_power_tops.office_power_tops_power_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.office_power_tops",
+        "n|sch|public",
+        "n|tbl|public.powers",
+        "n|sch|public",
+        "n|col|public.office_power_tops.power_id",
+        "n|col|public.powers.id",
+        "e|uniqueness|public.powers.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "office_power_tops",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "search_words",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "power_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "relevance",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "level",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "rank_base",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "search_words",
+        "name": "word",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "search_words",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "jurisdictions_name_by_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "retired_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "jurisdictions_lower_name",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lower(\"name\") text_pattern_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "office_power_tops_office",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "search_words",
+        "name": "search_words_near",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "word",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "gin_trgm_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "office_power_tops_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "office_power_tops_power_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "power_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "powers",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "office_power_tops_pkey",
+        "columns": [
+          "scope",
+          "power_id",
+          "office_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "search_words",
+        "name": "search_words_pkey",
+        "columns": [
+          "word"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_power_tops",
+        "name": "office_power_tops_scope_check",
+        "value": "\"scope\" ~ '^([A-Z]{2}|nation)$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"offices_search\"]",
+      "set": {
+        "columns": [
+          {
+            "value": "search",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "(ts_filter(\"search\", '{a}'))",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "(array[width_bucket(cardinality(show_trgm(\"title\")), array[16, 17, 18, 19, 20, 22, 25, 30, 36])::text, \"state\"::text])",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "where": "\"retired_at\" is null"
+      }
+    }
+  ]
+}

@@ -1016,6 +1016,64 @@ describe('J-score.offices', () => {
     expect(stored.term_factor).not.toBeNull();
   });
 
+  it('the first offices of each power follow the scores, the powers and the retired offices', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const kept = (await insertScoredOffice(db, e3Spec(days))).officeId;
+    const retired = (await insertScoredOffice(db, e3Spec(days))).officeId;
+    const [power] = await db.execute<{ id: string }>(
+      sql`select id from powers order by id limit 1`,
+      'objects',
+    );
+    const powerId = power?.id ?? '';
+    for (const officeId of [kept, retired]) {
+      await db.execute(sql`delete from office_powers where office_id = ${officeId}::uuid`);
+      await insertOfficePower(db, { officeId, powerId, relevance: 3 });
+    }
+    const tops = () =>
+      db.execute<{ scope: string; office_id: string; same: boolean }>(
+        sql`select p.scope, p.office_id, p.rank_base is not distinct from o.rank_base as same
+            from office_power_tops p join offices o on o.id = p.office_id
+            where p.power_id = ${powerId}
+            order by p.scope collate "C", p.office_id`,
+        'objects',
+      );
+    const inBothScopes = (ids: string[]) =>
+      ['ZZ', 'nation'].flatMap((scope) =>
+        [...ids].sort().map((id) => ({ scope, office_id: id, same: true })),
+      );
+    expect(await tops()).toEqual([]);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect((await storedScores(kept)).rank_base).not.toBeNull();
+    expect(await tops()).toEqual(inBothScopes([kept, retired]));
+    await db.execute(sql`update offices set retired_at = now() where id = ${retired}::uuid`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await tops()).toEqual(inBothScopes([kept]));
+    await db.execute(sql`delete from office_powers where office_id = ${kept}::uuid`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await tops()).toEqual([]);
+  });
+
+  it('adds the words of an office that a writer left out of search_words', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const { officeId } = await insertScoredOffice(db, e3Spec(daysFrom(clock)));
+    await db.execute(
+      sql`update offices set search = to_tsvector('english', 'Quillfeather Warden') where id = ${officeId}::uuid`,
+    );
+    const words = async (): Promise<string[]> => {
+      const rows = await db.execute<{ word: string }>(
+        sql`select word from search_words where word in ('quillfeath', 'warden') order by word`,
+        'objects',
+      );
+      return rows.map((row) => row.word);
+    };
+    expect(await words()).toEqual([]);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await words()).toEqual(['quillfeath', 'warden']);
+  });
+
   it('walks every office in batches', async () => {
     const db = getTestDb();
     const clock = new FakeClock();

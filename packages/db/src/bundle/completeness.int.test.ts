@@ -10,6 +10,7 @@ import {
   zzGeometry,
 } from '../testing/index.ts';
 import type { FixtureBundleInput, FixtureRows } from '../testing/index.ts';
+import { refreshOfficeSearch } from '../sql/office-search.ts';
 import { revertBundle } from './revert.ts';
 
 // TEST-bundle-loader: PIPE-loader-completeness on fixture ZZ bundles. Twenty
@@ -177,6 +178,45 @@ describe('the completeness step', () => {
     for (const slug of [PARTIAL, MINIMAL, PLACEHOLDER]) {
       expect(after[slug], slug).toEqual(before[slug]);
     }
+  });
+
+  it("a load and an administrator's title correction never wait for each other in a circle", async () => {
+    const db = getTestDb();
+    const files = bundle();
+    await load(0, files, NOW);
+    // The load writes a new word, and later the label of another office.
+    const second = structuredClone(files);
+    Object.assign(officeRow(second, MINIMAL), { title: 'Fixture Quillfeather Warden' });
+    Object.assign(trackOf(second, COMPLETE), { confidence: 'low' });
+    const waits = async (): Promise<boolean> => {
+      const [row] = await db.execute<{ n: number }>(
+        sql`select count(*)::int as n from pg_stat_activity
+            where datname = current_database() and wait_event_type = 'Lock'`,
+        'objects',
+      );
+      return (row?.n ?? 0) > 0;
+    };
+    const loading = await db.transaction(async (tx) => {
+      const [office] = await tx.execute<{ id: string }>(
+        sql`select id from offices where slug = ${COMPLETE} for update`,
+        'objects',
+      );
+      const running = load(1, second, LATER);
+      running.catch(() => undefined);
+      await expect.poll(waits, { timeout: 30_000 }).toBe(true);
+      await tx.execute(
+        sql`update offices set title = 'Fixture Quillfeather Keeper' where slug = ${COMPLETE}`,
+      );
+      await refreshOfficeSearch(tx, [office?.id ?? '']);
+      // As a function: a promise returned from here would be waited for before the commit.
+      return () => running;
+    });
+    await loading();
+    const words = await db.execute<{ word: string }>(
+      sql`select word from search_words where word in ('quillfeath', 'warden', 'keeper') order by word`,
+      'objects',
+    );
+    expect(words.map((row) => row.word)).toEqual(['keeper', 'quillfeath', 'warden']);
   });
 
   it('a deleted track recomputes its office', async () => {
