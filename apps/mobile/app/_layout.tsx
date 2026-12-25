@@ -53,7 +53,8 @@ import { ThemeProvider } from '@/ui/theme';
 import { HeroTransitionProvider } from '@/ui/transition';
 import type { HeroKind } from '@/ui/transition';
 
-// The native splash stays up until storage and the session have been read.
+// The native splash stays up until the first screen has something to show. The root view-model lets it
+// go, or Home does where Home is that screen (D-195).
 void SplashScreen.preventAutoHideAsync();
 
 // SCR-create's dialog loads on demand, so nothing of the post feature enters the entry chunk (D-164).
@@ -94,10 +95,6 @@ export default function RootLayout() {
   const pathname = usePathname();
   const router = useRouter();
   const vm = useRootViewModel();
-  // D-195
-  useEffect(() => {
-    if (vm.boot === 'ready') void SplashScreen.hideAsync();
-  }, [vm.boot]);
   // The mark comes first: the stack asks the new route for its animation as soon as it is pushed.
   const heroPush = useCallback(
     (href: string) => {
@@ -269,6 +266,10 @@ function releaseHeroPush(href: string): void {
 
 /** SCR-system-error. The boundary stands outside every provider, so this brings the two it reads. */
 function ErrorFallback({ onRetry }: { onRetry: () => void }) {
+  // The screen that would have let the splash go may be the one that failed.
+  useEffect(() => {
+    void SplashScreen.hideAsync();
+  }, []);
   return (
     <I18nextProvider i18n={getI18n()}>
       <ThemeProvider choice="system">
