@@ -67,6 +67,24 @@ describe('Winner-free school board visible-line HTML parser', () => {
     expect(parseSchoolBoardLines(tooMany).status).toBe('mixed_page');
   });
 
+  it('rejects past headings, unparseable terms, hidden entries, and duplicated pages', () => {
+    const base = `
+      <main>
+        <p>Ann Example</p><p>Board President</p>
+        <p>Bo Sample</p><p>Board Vice President</p>
+        <p>Cy Test</p><p>Board Member</p>
+      </main>
+    `;
+    expect(parseSchoolBoardLines(`<h1>Previous members</h1>${base}`).status).toBe('mixed_page');
+    expect(
+      parseSchoolBoardLines(`${base}<p>Term Ends: unknown</p>`, { today: '2026-12-25' }).status,
+    ).toBe('mixed_page');
+    expect(parseSchoolBoardLines(base + base).status).toBe('mixed_page');
+    expect(
+      parseSchoolBoardLines(base.replace('<p>Cy Test</p>', '<p hidden>Cy Test</p>')).status,
+    ).toBe('too_few');
+  });
+
   it('wires winner-free visible-line fallback into readBodyPage for school boards', () => {
     const html = `
       <html><body><main>

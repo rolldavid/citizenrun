@@ -1,7 +1,7 @@
 import { BFilingSchema, filingRowLooksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { buildFilingRows } from '../../run.ts';
-import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type { ParseContext, RawPart } from '../../types.ts';
 import type { Fetcher, FetchRequest, FetchResult } from '../../../lib/fetch/types.ts';
@@ -168,10 +168,110 @@ describe('la-parish adapter', () => {
     const built = buildFilingRows(laParish, parsed);
     expect(built.dropped).toBe(0);
     expect(built.rows).toHaveLength(2);
+    expectNoPersonalData(parsed.rows);
+    expectNoPersonalData(built.rows);
     for (const row of built.rows) {
       expect(BFilingSchema.safeParse(row).success).toBe(true);
       expect(filingRowLooksPersonal(row)).toBe(false);
     }
+  });
+
+  it('refuses rows whose allowed fields carry personal contact data', () => {
+    const part = parishPart(29, '10/09/2027', [
+      [
+        '10/09/2027',
+        'Council Member',
+        'District 2, City of Lafayette',
+        '1',
+        'Claire',
+        'Boudreaux',
+        '',
+        '1234 Private Oak St',
+        'Lafayette',
+        'LA',
+        '70501',
+        'N',
+        '337-555-0199',
+        'claire@example.test',
+        'Democrat',
+        'White',
+        'Female',
+        '08/04/2027',
+        '',
+      ],
+      [
+        '10/09/2027',
+        'Council Member',
+        'District 3',
+        '1',
+        'leak@example.test',
+        'Boudreaux',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Democrat',
+        '',
+        '',
+        '08/04/2027',
+        '',
+      ],
+      [
+        '10/09/2027',
+        'Mayor 337-555-0199',
+        'City of Lafayette',
+        '1',
+        'Jordan',
+        'Landry',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'No Party',
+        '',
+        '',
+        '08/04/2027',
+        '',
+      ],
+      [
+        '10/09/2027',
+        'Police Juror',
+        '1234 Private Oak St',
+        '1',
+        'Taylor',
+        'Broussard',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+        'Republican',
+        '',
+        '',
+        '08/04/2027',
+        '',
+      ],
+    ]);
+
+    const combined = combineLaParishParts([part]);
+    const parsed = parseLaParishLists(combined, parseCtx());
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.errors).toBe(3);
+    expectNoPersonalData(parsed.rows);
+    const built = buildFilingRows(laParish, parsed);
+    expect(built.rows).toHaveLength(1);
+    expectNoPersonalData(built.rows);
   });
 
   it('sets listedEmpty on a valid header with zero data rows and rejects bad formats', () => {

@@ -13,7 +13,7 @@
 //   or more than one non-vice president/chair (`mixed_page`).
 // - Strips emails, phones, and contact/UI lines before matching, and validates every emitted
 //   `DirectoryRow` through `cleanRows` so zero PII ever leaks.
-import { looksPersonal } from '@citizenrun/shared';
+import { looksPersonal, nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { cleanRows, directoryRow, hasUnsafeComma, holderName, words } from './types.ts';
 import type { DirectoryRow, HolderName } from './types.ts';
@@ -38,6 +38,13 @@ const CANDIDATE_NAME_RE = new RegExp(
 const LAST_FIRST_RE = /^([A-Z][\w’'-]+), ([A-Z][\w.]+(?: [A-Z]\.?)?)$/u;
 const CONTACT_OR_UI_LINE_RE =
   /@|\[email|^\(?\d{3}\)?[ .-]\d{3}|^(?:email|send|phone|call|view|read|bio|contact|click)\b/iu;
+const DISQUALIFYING_PAGE_RE =
+  /\b(?:former|previous|past|historical|archived?|emerit(?:us|a)|vacan\w*|open seat|parent teacher|pta|pto|foundation|booster|alumni|student (?:board |school board )?(?:member|representative)s?|subcommittee)\b/iu;
+const TERM_LINE_RE = /\b(?:term\s+(?:ends?|expires?|expiration)|expires?)\b/iu;
+const UNKNOWN_TERM_RE = /\b(?:unknown|tbd|n\/a|none|pending)\b/iu;
+const VICE_CHAIR_OR_PRESIDENT_RE = /\bvice[- ]?(?:president|chair(?:man|woman|person)?)\b/iu;
+const EMAIL_OR_CONTACT_NAME_RE = /^(?:e-?mail|contact)\s+(.+)$/iu;
+const FOUR_DIGIT_YEAR_RE = /\b(19\d{2}|20\d{2})\b/gu;
 
 const STOP_WORDS: ReadonlySet<string> = new Set(
   (
@@ -70,6 +77,11 @@ export type SchoolBoardLineMember = {
 export type SchoolBoardLineResult = {
   readonly status: SchoolBoardLineStatus;
   readonly members: readonly SchoolBoardLineMember[];
+  readonly mode?: 'inline' | 'offset';
+};
+
+export type ParseSchoolBoardLinesOptions = {
+  readonly today?: string;
 };
 
 function titleCaseAllCaps(raw: string): string {
@@ -83,10 +95,16 @@ function titleCaseAllCaps(raw: string): string {
     .join(' ');
 }
 
-/** Extracts visible, deduplicated non-contact text lines from an HTML board page. */
-export function extractVisibleBoardLines(html: string): string[] {
+function extractRawVisibleLines(html: string): string[] {
   const $ = load(html);
-  $('script, style, noscript, svg, nav, footer, header, select').remove();
+  $(
+    'script, style, noscript, svg, nav, footer, header, select, del, s, strike, [hidden], [aria-hidden="true"], .hidden, .d-none',
+  ).remove();
+  $('[style]').each((_, el) => {
+    if (/(?:display:\s*none|visibility:\s*hidden|line-through)/iu.test($(el).attr('style') ?? '')) {
+      $(el).remove();
+    }
+  });
 
   // Insert explicit newlines around block-level tags before extracting decoded text.
   const bodyHtml = $.root().html() ?? '';
@@ -103,6 +121,17 @@ export function extractVisibleBoardLines(html: string): string[] {
   for (const rawLine of text.split('\n')) {
     const cleaned = words(rawLine).replace(/^[•·*|\s]+|[•·*|\s]+$/gu, '');
     if (cleaned === '') continue;
+    if (out.length === 0 || out[out.length - 1] !== cleaned) {
+      out.push(cleaned);
+    }
+  }
+  return out;
+}
+
+/** Extracts visible, deduplicated non-contact text lines from an HTML board page. */
+export function extractVisibleBoardLines(html: string): string[] {
+  const out: string[] = [];
+  for (const cleaned of extractRawVisibleLines(html)) {
     if (CONTACT_OR_UI_LINE_RE.test(cleaned) || looksPersonal(cleaned)) continue;
     if (out.length === 0 || out[out.length - 1] !== cleaned) {
       out.push(cleaned);
@@ -135,13 +164,71 @@ function isPrimaryChairOrPresident(roleLine: string): boolean {
   );
 }
 
+function hasPastYear(text: string, todayYear: number): boolean {
+  for (const match of text.matchAll(FOUR_DIGIT_YEAR_RE)) {
+    const year = Number(match[1]);
+    if (year < todayYear) return true;
+  }
+  return false;
+}
+
+function holderNameKey(rawName: string): string | null {
+  const holder = holderName(rawName);
+  if (holder === null || holder.first === null || holder.last === null) return null;
+  return nameKey(holder.first, holder.last);
+}
+
 /**
  * Parses a school board HTML page into `(status, members)` without requiring a winner list.
- * Enforces board size bounds (`3..13`) and at most one board president/chair.
+ * Enforces board size bounds (`3..13`), at most one board president/chair and vice president/chair,
+ * and rejects archived/former headings, unparseable terms, hidden/duplicate lists, and mixed cards.
  */
-export function parseSchoolBoardLines(html: string): SchoolBoardLineResult {
+export function parseSchoolBoardLines(
+  html: string,
+  opts: ParseSchoolBoardLinesOptions = {},
+): SchoolBoardLineResult {
+  const $ = load(html);
+  if ($('main').length > 1) {
+    return { status: 'mixed_page', members: [] };
+  }
+
+  const todayYear =
+    opts.today !== undefined && /^\d{4}-\d{2}-\d{2}$/u.test(opts.today)
+      ? Number(opts.today.slice(0, 4))
+      : null;
+
+  const headingTexts = $('title, h1, h2, h3, h4, h5, h6')
+    .toArray()
+    .map((el) => words($(el).text()))
+    .filter((t) => t !== '');
+  for (const headingText of headingTexts) {
+    if (DISQUALIFYING_PAGE_RE.test(headingText)) {
+      return { status: 'mixed_page', members: [] };
+    }
+    if (todayYear !== null && hasPastYear(headingText, todayYear)) {
+      return { status: 'mixed_page', members: [] };
+    }
+  }
+
+  const rawLines = extractRawVisibleLines(html);
+  for (const rawLine of rawLines) {
+    if (DISQUALIFYING_PAGE_RE.test(rawLine)) {
+      return { status: 'mixed_page', members: [] };
+    }
+    if (TERM_LINE_RE.test(rawLine)) {
+      if (UNKNOWN_TERM_RE.test(rawLine) || !/\b20\d{2}\b/u.test(rawLine)) {
+        return { status: 'mixed_page', members: [] };
+      }
+      if (todayYear !== null && hasPastYear(rawLine, todayYear)) {
+        return { status: 'mixed_page', members: [] };
+      }
+    }
+  }
+
   const lines = extractVisibleBoardLines(html);
   const inlineMatches = new Map<string, string>();
+  const inlineNameKeys = new Set<string>();
+  let inlineDuplicate = false;
 
   for (const line of lines) {
     for (const sep of SAME_LINE_SEPS) {
@@ -156,8 +243,14 @@ export function parseSchoolBoardLines(html: string): SchoolBoardLineResult {
         const cleanedRole = rolePart.trim().replace(/[)\s]+$/gu, '');
         if (!ROLE_LINE_RE.test(cleanedRole)) continue;
         const parsedName = parseCandidateName(namePart);
-        if (parsedName !== null && !inlineMatches.has(parsedName)) {
-          inlineMatches.set(parsedName, cleanedRole);
+        if (parsedName !== null) {
+          const nk = holderNameKey(parsedName);
+          if (inlineMatches.has(parsedName) || (nk !== null && inlineNameKeys.has(nk))) {
+            inlineDuplicate = true;
+          } else {
+            inlineMatches.set(parsedName, cleanedRole);
+            if (nk !== null) inlineNameKeys.add(nk);
+          }
         }
       }
     }
@@ -169,25 +262,105 @@ export function parseSchoolBoardLines(html: string): SchoolBoardLineResult {
     .map(({ index }) => index);
 
   let bestOffsetMatches = new Map<string, string>();
+  let bestOffsetDuplicate = false;
+  let bestOffsetUsedIndices = new Set<number>();
+  let bestOffsetMinIdx = Number.POSITIVE_INFINITY;
+  let bestOffsetMaxIdx = -1;
+
   for (const offset of OFFSETS) {
     const candidate = new Map<string, string>();
+    const candidateKeys = new Set<string>();
+    const usedIndices = new Set<number>();
+    let hasDuplicate = false;
+    let minIdx = Number.POSITIVE_INFINITY;
+    let maxIdx = -1;
+
     for (const idx of roleIndices) {
-      const targetLine = lines[idx + offset];
+      const targetIdx = idx + offset;
+      const targetLine = lines[targetIdx];
       const roleLine = lines[idx];
       if (targetLine === undefined || roleLine === undefined) continue;
       const parsedName = parseCandidateName(targetLine);
-      if (parsedName !== null && !candidate.has(parsedName)) {
-        candidate.set(parsedName, roleLine);
+      if (parsedName !== null) {
+        const nk = holderNameKey(parsedName);
+        if (candidate.has(parsedName) || (nk !== null && candidateKeys.has(nk))) {
+          hasDuplicate = true;
+        } else {
+          candidate.set(parsedName, roleLine);
+          if (nk !== null) candidateKeys.add(nk);
+          usedIndices.add(idx);
+          usedIndices.add(targetIdx);
+          minIdx = Math.min(minIdx, idx, targetIdx);
+          maxIdx = Math.max(maxIdx, idx, targetIdx);
+        }
       }
     }
-    if (candidate.size > bestOffsetMatches.size) {
+    if (
+      candidate.size > bestOffsetMatches.size ||
+      (candidate.size === bestOffsetMatches.size && hasDuplicate && !bestOffsetDuplicate)
+    ) {
       bestOffsetMatches = candidate;
+      bestOffsetDuplicate = hasDuplicate;
+      bestOffsetUsedIndices = usedIndices;
+      bestOffsetMinIdx = minIdx;
+      bestOffsetMaxIdx = maxIdx;
     }
   }
 
-  const chosen = bestOffsetMatches.size > inlineMatches.size ? bestOffsetMatches : inlineMatches;
+  const useOffset = bestOffsetMatches.size > inlineMatches.size;
+  const chosen = useOffset ? bestOffsetMatches : inlineMatches;
+  const chosenDuplicate = useOffset ? bestOffsetDuplicate : inlineDuplicate;
+  const mode: 'inline' | 'offset' = useOffset ? 'offset' : 'inline';
+
+  if (chosenDuplicate) {
+    return { status: 'mixed_page', members: [] };
+  }
+
+  if (useOffset && bestOffsetMaxIdx >= bestOffsetMinIdx) {
+    const checkStart = Math.max(0, bestOffsetMinIdx - 1);
+    const checkEnd = Math.min(lines.length - 1, bestOffsetMaxIdx + 1);
+    for (let i = checkStart; i <= checkEnd; i += 1) {
+      if (bestOffsetUsedIndices.has(i)) continue;
+      const stray = lines[i];
+      if (stray !== undefined && parseCandidateName(stray) !== null) {
+        return { status: 'mixed_page', members: [] };
+      }
+    }
+    if (todayYear !== null) {
+      for (let i = 0; i < bestOffsetMinIdx; i += 1) {
+        const introLine = lines[i];
+        if (introLine !== undefined && hasPastYear(introLine, todayYear)) {
+          return { status: 'mixed_page', members: [] };
+        }
+      }
+    }
+  }
+
+  // Reject mixed contact labels (for example, "Email Casey Example" inside Avery Sample's card).
+  let lastMatchedKey: string | null = null;
+  const matchedKeySet = new Set<string>();
+  for (const name of chosen.keys()) {
+    const nk = holderNameKey(name);
+    if (nk !== null) matchedKeySet.add(nk);
+  }
+  for (const rawLine of rawLines) {
+    const parsedName = parseCandidateName(rawLine);
+    if (parsedName !== null && chosen.has(parsedName)) {
+      lastMatchedKey = holderNameKey(parsedName);
+      continue;
+    }
+    const emailMatch = EMAIL_OR_CONTACT_NAME_RE.exec(rawLine);
+    if (emailMatch?.[1] !== undefined && lastMatchedKey !== null) {
+      const targetName = parseCandidateName(emailMatch[1]);
+      const targetKey = targetName === null ? null : holderNameKey(targetName);
+      if (targetKey !== null && targetKey !== lastMatchedKey && matchedKeySet.has(targetKey)) {
+        return { status: 'mixed_page', members: [] };
+      }
+    }
+  }
 
   const members: SchoolBoardLineMember[] = [];
+  const emittedKeys = new Set<string>();
   for (const [name, roleLine] of chosen) {
     if (looksPersonal(name) || looksPersonal(roleLine)) continue;
     const holder = holderName(name);
@@ -199,6 +372,11 @@ export function parseSchoolBoardLines(html: string): SchoolBoardLineResult {
     ) {
       continue;
     }
+    const nk = nameKey(holder.first, holder.last);
+    if (nk !== null && emittedKeys.has(nk)) {
+      return { status: 'mixed_page', members: [] };
+    }
+    if (nk !== null) emittedKeys.add(nk);
     const seatMatch = AREA_EXTRACT_RE.exec(roleLine);
     const seat = seatMatch?.[1] !== undefined ? words(seatMatch[1]) : null;
     members.push({ name, holder, roleLine, seat });
@@ -209,7 +387,8 @@ export function parseSchoolBoardLines(html: string): SchoolBoardLineResult {
   }
 
   const presidents = members.filter((m) => isPrimaryChairOrPresident(m.roleLine));
-  if (members.length > 13 || presidents.length > 1) {
+  const vicePresidents = members.filter((m) => VICE_CHAIR_OR_PRESIDENT_RE.test(m.roleLine));
+  if (members.length > 13 || presidents.length > 1 || vicePresidents.length > 1) {
     return { status: 'mixed_page', members: [] };
   }
 
@@ -219,7 +398,7 @@ export function parseSchoolBoardLines(html: string): SchoolBoardLineResult {
   const status: SchoolBoardLineStatus =
     presidents.length === 1 || boardRoleMatches >= 3 ? 'ok' : 'no_head';
 
-  return { status, members };
+  return status === 'ok' ? { status, members, mode } : { status, members };
 }
 
 /**

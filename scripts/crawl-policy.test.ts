@@ -80,7 +80,10 @@ describe('docs/crawl-policy.md', () => {
       'never sign in',
       'get past a paywall',
       'never follow links to sign-in, account or password pages',
-      'We do not use a source whose terms forbid automated collection or reuse of its data.',
+      'official government websites and through the hosting vendors that serve those official sites',
+      'Compiled databases published by private organisations whose terms forbid automated collection or reuse of their data.',
+      'Any source gated behind a CAPTCHA, bot-detection challenge, sign-in wall, paywall or access block.',
+      'home addresses, personal phone numbers and private email addresses are stripped',
     ]) {
       expect(POLICY, rule).toContain(rule);
     }

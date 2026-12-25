@@ -62634,3 +62634,99 @@
   notes: 'Single-page HTML directory covering Erie County public school district Boards of Education; skips BOCES boards and keeps last-good rows on fetch failure.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: gov-employment
+  kind: dataset
+  name: '2022 Census of Governments, Public Employment and Payroll, Individual Unit Files'
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/apes/datasets/2022/2022%20COG-E%20Individual%20Unit%20Files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-24
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105).'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  notes: 'Census of Governments Employment (CoG-E) Individual Unit Files giving reported full-time and part-time staff counts by service function for local governments, filtering out imputed records.'
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'Public Employment and Payroll Individual Unit Files: a census year every five years and an annual survey between',
+      every_days: 400,
+    }
+
+- id: gov-employment-2025
+  kind: dataset
+  name: '2025 Annual Survey of Public Employment and Payroll, Individual Unit Files'
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/apes/datasets/2025/2025_individual_unit_files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-24
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105).'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  notes: '2025 Annual Survey of Public Employment and Payroll (ASPEP) Individual Unit Files merged newest-year-first over the 2022 full census file (gov-employment) for reported local government staff counts.'
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'Public Employment and Payroll Individual Unit Files: a census year every five years and an annual survey between',
+      every_days: 400,
+    }
+  credit: false
+
+- id: il-liberty-txt
+  kind: crawl_host
+  name: 'Illinois Liberty Systems County Election Results (Comma Separated Files)'
+  publisher: 'Illinois County Clerks (Liberty Systems Portals)'
+  url: https://il-sangamon.accessliberty.com/pastelections.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public official county election canvass exports published by Illinois county clerks on Liberty Systems Past Elections portals.'
+  licence_spdx: null
+  attribution: 'Illinois County Clerks (Liberty Systems Portals)'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: IL
+  hosts: [accessliberty.com]
+  results_host: true
+  certified_label: Official Canvass
+  fetch_class: adapter
+  notes: 'Parses official Illinois county Liberty Systems Comma Separated Files text exports with 21-day canvass certification checks, winner name guards, and personal-data filtering.'
+  cadence: on_publication
+  publication: { name: 'Official Illinois county election canvass CSV exports', every_days: 730 }
+  schedule:
+    { none: 'Shared Illinois Liberty Systems CSV parser invoked by county results readers.' }
+
+- id: in-enr-school-boards
+  kind: crawl_host
+  name: 'Indiana Election Division — School Board Election Winners (AllOfficeResults.csv)'
+  publisher: 'Indiana Election Division'
+  url: https://enr.indianavoters.in.gov/archive/2024General/download/AllOfficeResults.csv
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-12-24
+  basis: 'Official Indiana Election Division certified AllOfficeResults.csv school board election results; in.gov terms restrict automated collection, so only verified archived packages gated on Certified=T are parsed.'
+  licence_spdx: null
+  attribution: 'Indiana Election Division'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: IN
+  hosts: [enr.indianavoters.in.gov]
+  certified_label: Certified=T
+  fetch_class: adapter
+  notes: 'Parses verified archived certified Indiana AllOfficeResults.csv school board contests across multi-county school corporations, cross-checking Winner flags against top-N vote totals and stripping contact data.'
+  cadence: on_publication
+  publication:
+    {
+      name: 'Official certified Indiana AllOfficeResults.csv school board results',
+      every_days: 730,
+    }
+  schedule:
+    {
+      none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified AllOfficeResults.csv packages.',
+    }

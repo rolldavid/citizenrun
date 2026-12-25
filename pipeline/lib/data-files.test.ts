@@ -285,6 +285,7 @@ describe('the register files', () => {
       'ia-clarity-results',
       'ia-sos-results',
       'id-results',
+      'il-liberty-txt',
       'il-regional-enr',
       'il-sbe-results',
       'in-results',

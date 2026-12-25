@@ -277,10 +277,33 @@ export function readBodyPage(page: {
     winnerKeyMembers.length === 0 &&
     !list.tooMany &&
     (page.role === 'members' || page.role === 'home') &&
-    page.schoolBoard !== undefined
+    page.schoolBoard !== undefined &&
+    !/<th\b/iu.test(page.html) &&
+    !/\b(?:term\s+(?:ends?|expires?|expiration)|expires?)\b/iu.test(text)
   ) {
-    const parsedLines = parseSchoolBoardLines(page.html);
-    if (parsedLines.status === 'ok' && parsedLines.members.length === page.schoolBoard.seats) {
+    const parsedLines = parseSchoolBoardLines(page.html, { today: page.today });
+    const hasExplicitMemberHeading =
+      /\b(?:(?:school |governing )?board(?: of (?:education|trustees|directors))?|school committee)\s+(?:members|roster)\b|\bboard members\b/iu.test(
+        text,
+      );
+    const hasStaffOfficerRole = parsedLines.members.some((m) =>
+      /\b(?:secretary|treasurer|clerk)\b/iu.test(m.roleLine),
+    );
+    const offsetCardsValid =
+      parsedLines.mode !== 'offset' ||
+      hasExplicitMemberHeading ||
+      (/\b(?:school board|governing board|school committee|board of (?:education|school directors|school trustees|trustees|directors)|boe|board members|school district|trustees?)\b/iu.test(
+        text,
+      ) &&
+        parsedLines.members.every(
+          (m) => m.seat === null && /\b(?:board|trustee|director|committee)\b/iu.test(m.roleLine),
+        ));
+    if (
+      parsedLines.status === 'ok' &&
+      parsedLines.members.length === page.schoolBoard.seats &&
+      (!hasStaffOfficerRole || hasExplicitMemberHeading) &&
+      offsetCardsValid
+    ) {
       for (const member of parsedLines.members) {
         const quoteCandidate = isQuoteGrounded(`${member.name} ${member.roleLine}`, keys)
           ? `${member.name} ${member.roleLine}`
