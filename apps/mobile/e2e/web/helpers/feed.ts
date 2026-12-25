@@ -248,14 +248,17 @@ export async function nextSuggestions(page: PwPage): Promise<Page<SuggestionView
   return ListSuggestionsResponseSchema.parse(await response.json());
 }
 
-/** The English of an office suggestion's row: its title and its line (the feed catalog). */
+/**
+ * The English of an office suggestion's row: its title and its line (the feed catalog). The place
+ * follows the title only where the title does not name it.
+ */
 export function officeSuggestionText(view: OfficeSuggestion): { name: string; line: string } {
   const translate = t as unknown as TFunction;
+  const { title, jurisdiction } = view.office;
   return {
-    name: translate('feed:suggestion.officeName', {
-      office: view.office.title,
-      place: view.office.jurisdiction.name,
-    }),
+    name: title.includes(jurisdiction.name)
+      ? title
+      : translate('feed:suggestion.officeName', { office: title, place: jurisdiction.name }),
     line: translate('feed:suggestion.similarOffice'),
   };
 }
