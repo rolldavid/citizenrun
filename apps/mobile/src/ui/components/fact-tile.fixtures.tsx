@@ -140,7 +140,7 @@ export const STATES = {
     value: { text: '20 a week', about: false },
     valueRole: 'heading',
     line: null,
-    mark: { kind: 'stale', text: 'Last checked Mon, Mar 2.' },
+    mark: { kind: 'stale', text: 'Checked Mon, Mar 2.' },
     proof: PROOFS.stale.proof,
     testID: 'gallery.fact-tile-stale',
   },

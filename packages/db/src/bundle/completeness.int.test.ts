@@ -243,6 +243,61 @@ describe('the completeness step', () => {
     expect(await label(COMPLETE)).toBe('partial');
   });
 
+  it('a deadline or an election day that passed relabels an office no row of which was written', async () => {
+    const files = bundle('America/New_York');
+    await load(0, files, NOW);
+    // Two days on, one office's election has no deadline on file: it is fileable until its day.
+    const second = structuredClone(files);
+    const general = rowsOf(second, 'elections').find((row) => row.office_key === PARTIAL);
+    second.filing_tracks = rowsOf(second, 'filing_tracks').filter(
+      (row) => row.election_key !== general?.source_key,
+    );
+    await load(1, second, LATER);
+    expect(await label(COMPLETE)).toBe('complete');
+    // The day of the deadline: still open.
+    await load(2, second, new Date('2027-03-04T18:00:00Z'));
+    expect(await label(COMPLETE)).toBe('complete');
+    const bundleId = await load(3, second, new Date('2027-03-05T18:00:00Z'));
+    expect(await label(COMPLETE)).toBe('partial');
+    expect(await labelChanges(bundleId)).toEqual([
+      { slug: COMPLETE, before: { completeness: 'complete' } },
+    ]);
+    const [written] = await getTestDb().execute<{ n: number }>(
+      sql`select count(*)::int as n from bundle_changes
+          where bundle_id = ${bundleId}::uuid and not (before ? 'completeness')`,
+      'objects',
+    );
+    expect(written?.n).toBe(0);
+    await revertBundle(getTestDb(), bundleId, new Date('2027-03-05T19:00:00Z'));
+    expect(await label(COMPLETE)).toBe('complete');
+    // The load before the reverted one is the last whose rows are in place, a day and more ago.
+    await load(4, second, new Date('2027-03-09T18:00:00Z'));
+    expect(await label(COMPLETE)).toBe('partial');
+  });
+
+  it('a pause of weeks between two loads leaves no label of a passed deadline', async () => {
+    const files = bundle();
+    await load(0, files, NOW);
+    await load(1, files, new Date('2027-05-20T18:00:00Z'));
+    expect(await label(COMPLETE)).toBe('partial');
+  });
+
+  it('an election that moves to another office relabels the office it left', async () => {
+    const files = bundle();
+    const own = rowsOf(files, 'elections').find((row) => row.office_key === COMPLETE);
+    if (own === undefined) throw new Error('No election.');
+    own.election_date = '2027-06-30';
+    await load(0, files, NOW);
+    expect(await label(COMPLETE)).toBe('complete');
+    const second = structuredClone(files);
+    const moved = rowsOf(second, 'elections').find((row) => row.source_key === own.source_key);
+    Object.assign(moved ?? {}, { office_key: PARTIAL });
+    const bundleId = await load(1, second, LATER);
+    expect(await label(COMPLETE)).toBe('partial');
+    await revertBundle(getTestDb(), bundleId, LAST);
+    expect(await label(COMPLETE)).toBe('complete');
+  });
+
   it('the label does not move changed_at', async () => {
     const files = bundle();
     await load(0, files, NOW);

@@ -75,7 +75,7 @@ function undoUpdate(run: Run, now: SQL): SQL {
       : sql`${id(name)} = ${value}`;
   });
   if (run.table === 'offices') {
-    items.push(sql`updated_at = ${now}`);
+    items.push(sql`updated_at = greatest(t.updated_at, ${now})`);
   }
   // index: bundle_changes_pkey; <table>_pkey
   return sql`update ${id(run.table)} t set ${sql.join(items, sql`, `)}
@@ -119,7 +119,8 @@ function undoInsert(run: Run<LoaderTable>, now: SQL): SQL {
   const kept = insertKept(run.table);
   const unlessKept = kept === null ? sql`` : sql` and not ${kept}`;
   if (RETIRING_TABLES.includes(run.table)) {
-    const alsoSet = run.table === 'offices' ? sql`, updated_at = ${now}` : sql``;
+    const alsoSet =
+      run.table === 'offices' ? sql`, updated_at = greatest(t.updated_at, ${now})` : sql``;
     return sql`update ${id(run.table)} t set retired_at = ${now}${alsoSet}
       from bundle_changes c
       where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${unlessKept}`;
@@ -169,6 +170,14 @@ async function noteTouched(tx: Tx, run: Run): Promise<void> {
     await tx.execute(
       sql`insert into revert_elections (id)
           select (c.row_key ->> 'id')::uuid from bundle_changes c where c.id = any(${ids})
+          on conflict do nothing`,
+    );
+    // The office a moved election leaves; the one it goes back to is found from the election.
+    // index: bundle_changes_pkey; elections_pkey
+    await tx.execute(
+      sql`insert into revert_offices (id)
+          select e.office_id from bundle_changes c join elections e on e.id = (c.row_key ->> 'id')::uuid
+          where c.id = any(${ids}) and c.before ? 'office_id'
           on conflict do nothing`,
     );
   } else if (run.table === 'filing_tracks') {
@@ -376,6 +385,12 @@ export async function revertTogether(
     await keepSuppressedDown(tx, bundles, at);
     for (const piece of chunk(await readIds(tx, 'revert_elections'), ID_CHUNK)) {
       await recomputeHeadlineDeadlines(tx, piece);
+      // The calendars of these offices take their sequence from the write time (L-ics).
+      // index: elections_pkey; offices_pkey
+      await tx.execute(
+        sql`update offices o set updated_at = greatest(o.updated_at, ${at})
+            from elections e where e.id = any(${sql.param(piece)}::uuid[]) and o.id = e.office_id`,
+      );
     }
     const officeIds = await readIds(tx, 'revert_offices');
     await refreshOfficeSearch(tx, officeIds);
@@ -385,7 +400,7 @@ export async function revertTogether(
     );
     for (const piece of chunk(officeIds, ID_CHUNK)) {
       await tx.execute(
-        sql`update offices set updated_at = ${at} where id = any(${sql.param(piece)}::uuid[])`,
+        sql`update offices set updated_at = greatest(updated_at, ${at}) where id = any(${sql.param(piece)}::uuid[])`,
       );
     }
     if (phrasesRestored) {

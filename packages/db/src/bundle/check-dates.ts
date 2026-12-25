@@ -21,6 +21,14 @@ const id = (name: string): SQL => sql`${sql.identifier(name)}`;
 /** A check time inside a jsonb value printed as text; a quote mark inside a string is escaped there. */
 const CHECKED_AT = sql`'"checked_at": "([^"]*)"'`;
 
+/** Every check time inside a jsonb value, at any depth; two values of one shape give them in one order. */
+const CHECK_TIMES = sql`'strict $.**.checked_at'`;
+
+/** A jsonb value as text without the check times inside it. */
+export function withoutCheckTimes(value: SQL): SQL {
+  return sql`regexp_replace((${value})::text, ${CHECKED_AT}, '', 'g')`;
+}
+
 /** One comparable column: its live value and the value the load would write. */
 type Pair = { live: SQL; next: SQL };
 
@@ -61,17 +69,16 @@ export function writesDiffering(
   const proofs = names.filter((name) => typeOf(name) === 'jsonb').map(pair);
   const facts = names.filter((name) => name !== 'checked_at' && typeOf(name) !== 'jsonb').map(pair);
   const start = slotStart(table, 't');
-  const bare = (value: SQL): SQL => sql`regexp_replace(${value}::text, ${CHECKED_AT}, '', 'g')`;
   const every = [
     ...facts.map(({ live, next: to }) => sql`${live} is not distinct from ${to}`),
     ...times.map((time) => mayStay(time, start)),
     ...proofs.map(
       ({ live, next: to }) => sql`(${live} is not distinct from ${to}
-        or (${bare(live)} is not distinct from ${bare(to)}
+        or (${withoutCheckTimes(live)} is not distinct from ${withoutCheckTimes(to)}
             and not exists (
-              select 1 from rows from (regexp_matches(${live}::text, ${CHECKED_AT}, 'g'),
-                                       regexp_matches(${to}::text, ${CHECKED_AT}, 'g')) as p(o, n)
-              where not ${mayStay({ live: instant(sql`p.o[1]`), next: instant(sql`p.n[1]`) }, start)})))`,
+              select 1 from rows from (jsonb_path_query(${live}, ${CHECK_TIMES}::jsonpath),
+                                       jsonb_path_query(${to}, ${CHECK_TIMES}::jsonpath)) as p(o, n)
+              where not ${mayStay({ live: instant(sql`(p.o #>> '{}')`), next: instant(sql`(p.n #>> '{}')`) }, start)})))`,
     ),
   ];
   return sql`not (${sql.join(every, sql` and `)})`;
