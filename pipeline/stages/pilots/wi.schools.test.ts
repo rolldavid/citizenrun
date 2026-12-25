@@ -171,19 +171,19 @@ describe('WI school and education boards', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // A common, union high or unified board sets its own size (120.01, 120.41): the placeholder
-    // entry gives one office with no seat count.
+    // A common, union high or unified board sets its own size (120.01, 120.41): seat_count_known
+    // is false while statutory powers, eligibility, and term metadata still attach.
     expect(own(STONE_BANK)).toEqual([
-      ['school-board', 'Stone Bank School District School Board', 1, true],
+      ['school-board', 'Stone Bank School District School Board', 1, false],
     ]);
     expect(own(ARROWHEAD)).toEqual([
-      ['school-board', 'Arrowhead Union High School District School Board', 1, true],
+      ['school-board', 'Arrowhead Union High School District School Board', 1, false],
     ]);
     expect(own(NICOLET)).toEqual([
-      ['school-board', 'Nicolet Union High School District School Board', 1, true],
+      ['school-board', 'Nicolet Union High School District School Board', 1, false],
     ]);
     expect(own(WAUKESHA)).toEqual([
-      ['school-board', 'Waukesha School District School Board', 1, true],
+      ['school-board', 'Waukesha School District School Board', 1, false],
     ]);
     // Milwaukee: one member at large and eight from election districts (119.08(1)(a)); no
     // placeholder beside them.
@@ -215,7 +215,7 @@ describe('WI school and education boards', () => {
     expect(superintendent.term_years).toBe(4);
     expect(superintendent.partisan).toBe(false);
     const board = officeTitled('Waukesha School District School Board');
-    expect(board.term_years).toBeNull();
+    expect(board.term_years).toBe(3);
     expect(board.body_size).toBeNull();
   });
 
@@ -462,13 +462,14 @@ describe('Wisconsin statute pass, school', () => {
     );
   });
 
-  it('a placeholder board keeps its statute rows in the template but takes no power rows', () => {
-    // PIPE-expand step 2: the office of a `placeholder: true` entry has no powers until its seats
-    // are known; the entry still quotes the statute (above).
-    expect(mergedEntry('school-board').placeholder).toBe(true);
+  it('an unsized statutory board carries its statute power rows while keeping seat_count_known false', () => {
+    expect(mergedEntry('school-board').seat_count_known).toBe(false);
+    expect(mergedEntry('school-board').placeholder).not.toBe(true);
+    const expected = entryPowers(mergedEntry('school-board'));
     for (const title of BOARD_OFFICES) {
-      expect(mergedOffice(title).placeholder, title).toBe(true);
-      expect(mergedPowers(title), title).toEqual([]);
+      expect(mergedOffice(title).placeholder, title).toBe(false);
+      expect(mergedOffice(title).seat_count_known, title).toBe(false);
+      expect(mergedPowers(title), title).toEqual(expected);
     }
   });
 

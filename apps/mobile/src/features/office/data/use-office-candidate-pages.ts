@@ -17,7 +17,7 @@ export type OfficeCandidatePages = {
 
 /**
  * E-OFF-02, every page: once enabled it loads page after page until the last, so one press of
- * "Show all" shows every candidate at once.
+ * "Show all" shows every candidate at once. A page that failed is not asked for again until `refetch`.
  */
 export function useOfficeCandidatePages(officeId: string, enabled: boolean): OfficeCandidatePages {
   const active = enabled && officeId !== '';
@@ -37,13 +37,14 @@ export function useOfficeCandidatePages(officeId: string, enabled: boolean): Off
       },
     },
   );
-  const { data, hasNextPage, isFetchingNextPage, fetchNextPage, refetch } = query;
+  const { data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, refetch } =
+    query;
 
   useEffect(() => {
-    if (active && hasNextPage && !isFetchingNextPage) {
+    if (active && hasNextPage && !isFetchingNextPage && !isFetchNextPageError) {
       void fetchNextPage();
     }
-  }, [active, hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [active, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
 
   const complete = active && !hasNextPage;
   const items = useMemo(

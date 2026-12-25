@@ -45,6 +45,7 @@ const PARTY_PREFIX =
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic[- ]farmer[- ]labor|dfl|democratic|republican|nonpartisan|dem|rep)(?: party)?|\s*\((?:dfl|democratic|republican|dem|rep|d|r|np)\))+$/u;
 const SPECIAL_PREFIX = /^special election (?:for )?/u;
+const ELECT_TAIL = /(?:\s*\(elect\s+[1-9]\d*\))+$/u;
 const SPECIAL_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|unexpired term|to fill (?:a )?vacancy))+$/u;
 
@@ -55,9 +56,11 @@ function cleanHeading(raw: string): string {
     .replace(/\s+/gu, ' ')
     .trim()
     .replace(SPECIAL_PREFIX, '')
+    .replace(ELECT_TAIL, '')
     .replace(PARTY_PREFIX, '')
     .replace(PARTY_TAIL, '')
     .replace(SPECIAL_TAIL, '')
+    .replace(ELECT_TAIL, '')
     .replace(PARTY_TAIL, '')
     .trim();
 }
@@ -122,8 +125,12 @@ function statewideByTitle(officeTypeId: string, title: string) {
     );
 }
 
+function normPlace(name: string): string {
+  return normaliseOfficeText(name).replace(/\./gu, '').replace(/\s+/gu, ' ').trim();
+}
+
 function countyBase(name: string): string {
-  return normaliseOfficeText(name)
+  return normPlace(name)
     .replace(/\s+county$/u, '')
     .trim();
 }
@@ -148,14 +155,51 @@ function mnCity(
   parse: ParseContext,
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
-  const norm = normaliseOfficeText(raw)
+  const norm = normPlace(raw)
     .replace(/^city of /u, '')
     .replace(/ city$/u, '')
     .trim();
   if (norm === '') return null;
   const names = new Set([norm, `${norm} city`]);
   const found = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'city' && names.has(normaliseOfficeText(unit.name)),
+    (unit) => unit.kind === 'city' && names.has(normPlace(unit.name)),
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+function mnTownship(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const norm = normPlace(raw)
+    .replace(/^town of /u, '')
+    .replace(/ (?:township|twp)$/u, '')
+    .trim();
+  if (norm === '') return null;
+  const names = new Set([norm, `${norm} township`]);
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'township' && names.has(normPlace(unit.name)),
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+function mnSwcd(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const county = mnCounty(named, row, parse);
+  if (county === null) return null;
+  const base = countyBase(county.name);
+  const candidates = new Set([
+    `${base} soil and water conservation district`,
+    `${base} county soil and water conservation district`,
+    `${base} swcd`,
+  ]);
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'special_district' && candidates.has(normPlace(unit.name)),
   );
   return found.length === 1 ? (found[0] ?? null) : null;
 }
@@ -209,6 +253,7 @@ const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly su
   attorney: { type: 'district-attorney', suffix: 'attorney' },
   auditor: { type: 'county-clerk', suffix: 'auditor' },
   'auditor-treasurer': { type: 'county-clerk', suffix: 'auditor' },
+  'auditor/treasurer': { type: 'county-clerk', suffix: 'auditor' },
   treasurer: { type: 'county-treasurer', suffix: 'treasurer' },
   recorder: { type: 'county-row-other', suffix: 'recorder' },
 };
@@ -258,7 +303,9 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   },
   {
     id: 'governor',
-    test: rx('(?:minnesota )?governor(?: (?:and|&) lieutenant governor)?(?: of minnesota)?'),
+    test: rx(
+      '(?:minnesota )?governor(?: (?:and|&) (?:lieutenant|lt\\.?) governor)?(?: of minnesota)?',
+    ),
     resolve: statewideByTitle('governor', 'governor of minnesota'),
   },
   {
@@ -408,7 +455,7 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) county )?(?:county )?(?<role>sheriff|county attorney|attorney|auditor-treasurer|auditor|treasurer|recorder)`,
+      String.raw`(?:(?<county>[a-z .]+?) county )?(?:county )?(?<role>sheriff|county attorney|attorney|auditor[-/]treasurer|auditor|treasurer|recorder)`,
     ),
     resolve: (m, row, parse) => {
       const county = mnCounty(m.groups?.['county'] ?? '', row, parse);
@@ -429,10 +476,42 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
     },
   },
   {
-    id: 'city-mayor',
-    test: rx(String.raw`(?:(?<city1>[a-z .]+?) )?mayor(?: (?:city of )?(?<city2>[a-z .]+))?`),
+    id: 'swcd-supervisor',
+    test: rx(
+      String.raw`(?:(?<county>[a-z .]+?) county )?soil (?:and|&) water(?: conservation(?: district)?)? supervisor(?: district (?<n>[1-5]))?(?: \([^)]+\))?`,
+    ),
     resolve: (m, row, parse) => {
-      const city = mnCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
+      const unit = mnSwcd(m.groups?.['county'] ?? '', row, parse);
+      if (unit === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === unit.key &&
+          office.officeTypeId === 'soil-water-conservation-board',
+      );
+      const n = readNumber(m, row);
+      if (n !== null) {
+        const byDist = pickOne(
+          seats.filter((office) => seatMatches(office, unit.key, 'district', n)),
+          row,
+          parse,
+        );
+        if (byDist !== null) return byDist;
+      }
+      return pickOne(seats, row, parse);
+    },
+  },
+  {
+    id: 'city-mayor',
+    test: rx(
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?mayor(?: \((?<city3>[a-z .'-]+)\)| (?:city of )?(?<city2>[a-z .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = mnCity(
+        m.groups?.['city1'] || m.groups?.['city3'] || m.groups?.['city2'] || '',
+        row,
+        parse,
+      );
       if (city === null) return null;
       return pickOne(
         parse.offices.filter(
@@ -449,7 +528,7 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?<city1>[a-z .]+?) )?(?:city )?council(?: member)?(?: ward (?<n>\d{1,2}))?(?: \((?<city2>[a-z .]+)\))?`,
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:city )?council(?: member)?(?: (?<atlarge>at[- ]large)| ward (?<n>\d{1,2}))?(?: \((?<city2>[a-z .'-]+)\))?`,
     ),
     resolve: (m, row, parse) => {
       const city = mnCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
@@ -460,7 +539,7 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
           office.jurisdictionKey === city.key &&
           office.officeTypeId === 'city-council',
       );
-      const n = readNumber(m, row);
+      const n = m.groups?.['atlarge'] ? null : readNumber(m, row);
       if (n !== null) {
         return pickOne(
           seats.filter((office) => seatMatches(office, city.key, 'ward', n)),
@@ -476,12 +555,55 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
     },
   },
   {
-    id: 'school-board',
+    id: 'township-supervisor',
     test: rx(
-      String.raw`(?:(?<school>[a-z0-9 .]+?) )?school board(?: member)?(?: (?<atlarge>at[- ]large)| district (?<n>[1-6]))?`,
+      String.raw`(?:(?<twp1>[a-z .'-]+?) )?town(?:ship)? supervisor(?: seat [a-z0-9]+)?(?: \((?<twp2>[a-z .'-]+)\))?`,
     ),
     resolve: (m, row, parse) => {
-      const school = mnSchool(m.groups?.['school'] ?? '', row, parse);
+      const twp = mnTownship(m.groups?.['twp1'] || m.groups?.['twp2'] || '', row, parse);
+      if (twp === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === twp.key &&
+            office.officeTypeId === 'township-board',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'township-officer',
+    test: rx(
+      String.raw`(?:(?<twp1>[a-z .'-]+?) )?town(?:ship)? (?<role>clerk|treasurer)(?: \((?<twp2>[a-z .'-]+)\))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const twp = mnTownship(m.groups?.['twp1'] || m.groups?.['twp2'] || '', row, parse);
+      const role = m.groups?.['role'] ?? '';
+      if (twp === null || role === '') return null;
+      const wanted = `${normaliseOfficeText(twp.name)} ${role}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === twp.key &&
+            office.officeTypeId === 'township-officer' &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'school-board',
+    test: rx(
+      String.raw`(?:(?<school1>[a-z0-9 .'-]+?) )?school board(?: member)?(?: (?<atlarge>at[- ]large)| district (?<n>[1-6]))?(?: \((?<school2>[^)]+)\))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const school = mnSchool(m.groups?.['school1'] || m.groups?.['school2'] || '', row, parse);
       if (school === null) return null;
       const seats = parse.offices.filter(
         (office) =>

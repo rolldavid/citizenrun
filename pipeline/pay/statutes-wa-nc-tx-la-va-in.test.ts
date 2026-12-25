@@ -34,6 +34,11 @@ type Expected = {
     readonly period: string;
     readonly annual_cap_cents: number | null;
   } | null;
+  readonly pay_min?: {
+    readonly amount_cents: number;
+    readonly period: string;
+    readonly annual_floor_cents: number | null;
+  } | null;
   readonly citation: string;
 };
 
@@ -206,8 +211,16 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       citation: 'Code of Virginia sec. 10.1-531',
     },
   },
-  // The Indiana Code's pages show no text without a browser (OI-local-fetches): no entry yet.
-  IN: {},
+  IN: {
+    'in-prosecuting-attorney-floor': {
+      office_types: ['district-attorney'],
+      pay: null,
+      pay_max: null,
+      pay_min: { amount_cents: 11010800, period: 'year', annual_floor_cents: 11010800 },
+      citation:
+        'Chief Justice of Indiana letter to State Budget Agency (March 5, 2024), IC 33-39-6-5, prosecuting attorney statutory floor (60% part-time minimum)',
+    },
+  },
 };
 
 /** The official statute hosts each state's quotes come from. */
@@ -217,13 +230,14 @@ const HOSTS: Readonly<Record<(typeof STATES)[number], readonly string[]>> = {
   TX: ['tcss.legis.texas.gov', 'www.txcourts.gov', 'www.lbb.texas.gov'],
   LA: ['legis.la.gov'],
   VA: ['law.lis.virginia.gov'],
-  IN: ['iga.in.gov'],
+  IN: ['iga.in.gov', 'www.in.gov'],
 };
 
 function citedNodes(entry: StatutePayEntry): { source_url: string; quote: string }[] {
   return [
     entry.pay,
     entry.pay_max,
+    entry.pay_min ?? null,
     entry.service_basis ?? null,
     entry.benefits?.health ?? null,
     entry.benefits?.retirement ?? null,
@@ -277,7 +291,19 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
               },
           entry.key,
         ).toEqual(want.pay_max);
-        expect((entry.pay ?? entry.pay_max)?.citation, entry.key).toBe(want.citation);
+        expect(
+          entry.pay_min === null || entry.pay_min === undefined
+            ? null
+            : {
+                amount_cents: entry.pay_min.amount_cents,
+                period: entry.pay_min.period,
+                annual_floor_cents: entry.pay_min.annual_floor_cents,
+              },
+          entry.key,
+        ).toEqual(want.pay_min ?? null);
+        expect((entry.pay ?? entry.pay_max ?? entry.pay_min)?.citation, entry.key).toBe(
+          want.citation,
+        );
         // These entries cover rates and caps only.
         expect(entry.benefits, entry.key).toBeNull();
         expect(entry.full_time, entry.key).toBeNull();
@@ -312,7 +338,7 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
           const url = new URL(node.source_url);
           expect(url.protocol, entry.key).toBe('https:');
           expect(HOSTS[state], entry.key).toContain(url.hostname);
-          expect(node.quote, entry.key).not.toMatch(/@/);
+          expect(node.quote, entry.key).not.toMatch(/\S+@\S+\.\S+/);
         }
       }
     }

@@ -135,7 +135,7 @@ describe('vt-sos-results search page and downloads', () => {
       status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
-      parserVersion: 2,
+      parserVersion: 3,
     });
   });
 

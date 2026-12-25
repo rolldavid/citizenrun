@@ -16,6 +16,7 @@ import {
 } from './office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
 import { ATTEMPTS_FILE, zeroYieldDigest } from './collection/attempts.ts';
 import { bit, PlanSchema, planKey } from './collection/engine.ts';
+import { StoredDirectoriesSchema, writeRosterState } from '../stages/local/state.ts';
 import { CMS_FAILURE_REPORT_KEY, CmsFailureReportSchema } from './collection/gap-diagnostics.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
@@ -971,6 +972,59 @@ describe('scheduled office evidence', () => {
     await expect(scanOffices(missingCore, version, day)).rejects.toThrow(
       'Missing office scan input',
     );
+  });
+
+  it('surfaces broken directory readers in collection.engine_health and markdown without PII', async () => {
+    const bucket = await bundle();
+    const ctx = fixtureContext(bucket);
+    await writeRosterState(
+      ctx,
+      {
+        state: 'KY',
+        source: 'directories',
+        read_on: day,
+        read_at: `${day}T03:17:00.000Z`,
+        payload: {
+          rows: [],
+          outcomes: {
+            'ky-county-clerks': 'format',
+            'ky-municipal-roster': 'not_found',
+            'ky-refused-site': 'refused',
+          },
+        },
+      },
+      StoredDirectoriesSchema,
+    );
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: BEFORE_AS_OF,
+      },
+      BundlePointerSchema,
+    );
+    const { log, lines } = captureLogger();
+    const result = await publishPriorities(fixtureContext(bucket, { log }), version, day);
+    expect(result.engineHealth.reader_repair).toBe(2);
+    expect(result.engineHealth.readerRepairs).toEqual({
+      reader_repair: 2,
+      states: 1,
+      byReason: { format: 1, not_found: 1, unknown: 0 },
+      byState: [{ state: 'KY', count: 2, format: 1, not_found: 1, unknown: 0 }],
+      top: [
+        { state: 'KY', source: 'ky-county-clerks', reason: 'format' },
+        { state: 'KY', source: 'ky-municipal-roster', reason: 'not_found' },
+      ],
+    });
+    const event = lines.find((line) => line.parsed.event === 'collection.engine_health')?.parsed;
+    expect(event).toMatchObject({ reader_repair: 2 });
+    expect(result.markdown).toContain('#### Broken readers (reader-repair)');
+    expect(result.markdown).toContain('| KY | ky-county-clerks | format |');
+    expect(result.markdown).toContain('| KY | ky-municipal-roster | not_found |');
+    expect(result.markdown).toContain('ky-county-clerks (format), ky-municipal-roster (not_found)');
+    expect(result.markdown).not.toMatch(/https?:|fixture:|Fixture Candidate/u);
   });
 });
 

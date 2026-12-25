@@ -368,11 +368,11 @@ describe('Wisconsin, the merged template', () => {
       ['West Allis city Mayor', 'mayor', 1, false, westAllis],
     ]);
 
-    // Schools: a common school district's board on the placeholder entry; Milwaukee's board of
+    // Schools: a common school district's board (seat_count_known: false); Milwaukee's board of
     // school directors, one at large and eight by district (119.08(1)(a)); a technical college
     // district's appointed board, no office.
     expect(rows(capture('schools'), STONE_BANK)).toEqual([
-      ['Stone Bank School District School Board', 'school-board', 1, true, 'tiger:elsd:5509390'],
+      ['Stone Bank School District School Board', 'school-board', 1, false, 'tiger:elsd:5509390'],
     ]);
     expect(rows(capture('schools'), MILWAUKEE_SCHOOLS)).toEqual(
       (
@@ -758,8 +758,20 @@ describe('Wisconsin statute pass, merged', () => {
         'Milwaukee School District Board of School Directors, At Large',
       ),
     ).toEqual(board);
-    // A common school district's board is a placeholder entry, which expands no power row.
-    expect(powersOf('schools', STONE_BANK, 'Stone Bank School District School Board')).toEqual([]);
+    // A common school district's board carries its statutory powers (118.24(1), 120.12(3)(a),
+    // 120.12(4m), 66.1105(4m)(a)).
+    expect(
+      powersOf('schools', STONE_BANK, 'Stone Bank School District School Board').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([
+      ['property-tax-levy', 2, `${DOC}120.12`],
+      ['public-employee-bargaining', 2, `${DOC}120.12`],
+      ['school-governance', 3, `${DOC}118.24`],
+      ['school-tax-abatements', 1, `${DOC}66.1105(4m)`],
+    ]);
     // Wis. Const. art. X, sec. 1, 2 (the statewide capture holds the state unit).
     expect(powersOf('statewide', STATE, 'State Superintendent of Public Instruction')).toEqual([
       [

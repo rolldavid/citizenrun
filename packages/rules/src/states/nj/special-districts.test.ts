@@ -123,7 +123,11 @@ describe('NJ special-district rules', () => {
     expect(track?.closesOn.value).toBe('2028-01-21');
     expect(weekdayOf('2028-01-21')).toBe(FRIDAY);
     expect(track?.closesOn.citation.citation).toBe('N.J.S.A. 40A:14-71(a)');
-    expect(track?.opensOn).toBeNull();
+    expect(track?.opensOn).toMatchObject({
+      kind: 'not_set_by_law',
+      value: null,
+      sectionsRead: ['N.J.S.A. 40A:14-71(a)', 'N.J.S.A. 40A:14-72(a)'],
+    });
     expect(track?.closesTime).toBeNull();
     expect(track?.petitionDue?.value).toBe('2028-01-21');
     expect(track?.petitionDue?.citation.citation).toBe('N.J.S.A. 40A:14-71(a)');

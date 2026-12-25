@@ -49,7 +49,7 @@ const COUNTY_CLIENT = /^([A-Za-z0-9][A-Za-z0-9-]{0,78})-([A-Za-z]{2})$/u;
 
 /** `/results/public/<client>/[elections/]<election>`: a client is a state code, a state name or `<name>-<state code>`. */
 const SITE_PATH =
-  /^\/results\/public\/([A-Za-z0-9][A-Za-z0-9-]{1,79})\/(?:elections\/)?([A-Za-z0-9][A-Za-z0-9_-]{0,120})\/?$/u;
+  /^\/results\/public\/([A-Za-z0-9][A-Za-z0-9-]{1,79})\/(?:elections\/)?([A-Za-z0-9_][A-Za-z0-9_-]{0,120})\/?$/u;
 
 /**
  * The state and place an Enhanced Voting client slug names, or null when it names no US state:

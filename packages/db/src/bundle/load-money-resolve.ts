@@ -203,6 +203,15 @@ export async function checkReferences(
   const b = bundleId;
   const entityStaged = (column: string): SQL =>
     sql`exists (select 1 from ${staged(b, 'donor_entities')} e where e.source_key = x.data ->> ${column})`;
+  // The change log is permanent, so it keeps the rows of a donor that has left the bundle. Such a
+  // subject's log ends with the label removed, or with a platform flag that is false.
+  const labelEnded = sql`exists (
+    select 1 from ${staged(b, 'label_changes')} later
+    where later.data ->> 'subject_type' = x.data ->> 'subject_type'
+      and later.data ->> 'subject_key' = x.data ->> 'subject_key'
+      and later.data ->> 'changed_on' >= x.data ->> 'changed_on'
+      and (later.data ->> 'new_value' is null
+           or later.data -> 'new_value' = '{"is_platform": false}'::jsonb))`;
   const { keys, ids } = personArrays(persons.resolved);
   const unknown = sql.param([...persons.unknown]);
   const personNamespace = sql`
@@ -246,7 +255,8 @@ export async function checkReferences(
     union all
     select 'label_changes', x.line, null::text, null::text
       from ${staged(b, 'label_changes')} x
-      where (x.data ->> 'entity_key' is not null and not ${entityStaged('entity_key')})
+      where (x.data ->> 'entity_key' is not null and not ${entityStaged('entity_key')}
+             and not ${labelEnded})
          or (x.data ->> 'issue_id' is not null
              and not exists (select 1 from issues i where i.id = x.data ->> 'issue_id'))
     union all

@@ -26,11 +26,19 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'state:MN', kind: 'state', name: 'Minnesota', parentKey: null },
   { key: 'census:270001', kind: 'county', name: 'Hennepin County', parentKey: null },
   { key: 'census:270002', kind: 'county', name: 'Olmsted County', parentKey: null },
+  { key: 'census:270003', kind: 'county', name: 'St Louis County', parentKey: null },
   { key: 'census:270100', kind: 'city', name: 'Minneapolis city', parentKey: null },
   {
     key: 'census:270200',
     kind: 'school_district',
     name: 'Minneapolis Public School District',
+    parentKey: null,
+  },
+  { key: 'census:270300', kind: 'township', name: 'Acoma township', parentKey: null },
+  {
+    key: 'census:270400',
+    kind: 'special_district',
+    name: 'Hennepin Soil and Water Conservation District',
     parentKey: null,
   },
 ];
@@ -225,6 +233,51 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 3,
     placeholder: false,
   },
+  {
+    slug: 'mn-henn-aud',
+    title: 'Hennepin County Auditor',
+    jurisdictionKey: 'census:270001',
+    districtKey: 'census:270001',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-henn-swcd-1',
+    title: 'Hennepin Soil and Water Conservation District Supervisor, District 1',
+    jurisdictionKey: 'census:270400',
+    districtKey: 'parent_fallback:census:270400:district-1',
+    officeTypeId: 'soil-water-conservation-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-acoma-sup',
+    title: 'Acoma township Board of Supervisors',
+    jurisdictionKey: 'census:270300',
+    districtKey: 'census:270300',
+    officeTypeId: 'township-board',
+    seats: 3,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-acoma-clerk',
+    title: 'Acoma township Clerk',
+    jurisdictionKey: 'census:270300',
+    districtKey: 'census:270300',
+    officeTypeId: 'township-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'mn-stlouis-sheriff',
+    title: 'St Louis County Sheriff',
+    jurisdictionKey: 'census:270003',
+    districtKey: 'census:270003',
+    officeTypeId: 'sheriff',
+    seats: 1,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -247,6 +300,7 @@ describe('MN results contest map', () => {
     );
     expect(resolveOffice(row('U.S. Representative District 5 (DFL)'), PARSE)).toBe('mn-cd-5');
     expect(resolveOffice(row('Governor & Lieutenant Governor'), PARSE)).toBe('mn-gov');
+    expect(resolveOffice(row('Governor & Lt Governor'), PARSE)).toBe('mn-gov');
     expect(resolveOffice(row('Secretary of State'), PARSE)).toBe('mn-sos');
     expect(resolveOffice(row('Attorney General'), PARSE)).toBe('mn-ag');
     expect(resolveOffice(row('State Auditor'), PARSE)).toBe('mn-auditor');
@@ -287,6 +341,29 @@ describe('MN results contest map', () => {
     expect(resolveOffice(row('Council Member Ward 9 (Minneapolis)'), PARSE)).toBe('mn-mpls-w9');
     expect(resolveOffice(row('Minneapolis School Board District 4'), PARSE)).toBe('mn-mpls-sb-d4');
     expect(resolveOffice(row('Minneapolis School Board At-Large'), PARSE)).toBe('mn-mpls-sb-al');
+    expect(resolveOffice(row('Mayor (Minneapolis)'), PARSE)).toBe('mn-mpls-mayor');
+    expect(resolveOffice(row('Council Member Ward 9 (Minneapolis) (Elect 1)'), PARSE)).toBe(
+      'mn-mpls-w9',
+    );
+    expect(
+      resolveOffice(
+        row('County Auditor/Treasurer', { jurisdiction_text: 'Hennepin County' }),
+        PARSE,
+      ),
+    ).toBe('mn-henn-aud');
+    expect(
+      resolveOffice(
+        row('Soil and Water Supervisor District 1', { jurisdiction_text: 'Hennepin County' }),
+        PARSE,
+      ),
+    ).toBe('mn-henn-swcd-1');
+    expect(resolveOffice(row('Town Supervisor Seat A (Acoma Township)'), PARSE)).toBe(
+      'mn-acoma-sup',
+    );
+    expect(resolveOffice(row('Town Clerk (Acoma Township)'), PARSE)).toBe('mn-acoma-clerk');
+    expect(
+      resolveOffice(row('County Sheriff', { jurisdiction_text: 'St. Louis County' }), PARSE),
+    ).toBe('mn-stlouis-sheriff');
   });
 
   it('rejects ballot questions, presidential tickets, out-of-range districts, and wrong state', () => {

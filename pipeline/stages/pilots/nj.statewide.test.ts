@@ -214,7 +214,9 @@ describe('NJ statewide family', () => {
           (group) =>
             `${group.group}:${String(group.districts)}:${String(group.first)}+${String(group.every)}`,
         ),
-        chamber.term_start?.value.nth_weekday,
+        chamber.term_start && !('kind' in chamber.term_start.value)
+          ? chamber.term_start.value.nth_weekday
+          : undefined,
         chamber.schedule,
         chamber.pay !== null && 'amount_cents' in chamber.pay ? chamber.pay.amount_cents : null,
       ]),

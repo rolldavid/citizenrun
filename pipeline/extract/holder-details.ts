@@ -339,12 +339,15 @@ const DISQUALIFIED_SINGLE_SEAT_PRO_TEM =
 
 /**
  * True when the focused clause naming `name` in `quote` explicitly labels them as former/retired,
- * staff/subordinate/non-voting, or (on a 1-seat office) Mayor Pro Tem / Vice Mayor / Deputy Mayor.
+ * staff/subordinate/non-voting, or (on a mayor office) Mayor Pro Tem / Vice Mayor / Deputy Mayor.
+ * Multi-member councils with an unsized placeholder (`seats: 1`, `officeTypeId: 'city-council'`)
+ * keep Vice Mayors and Mayors Pro Tem because they hold a sitting council seat.
  */
 export function isDisqualifiedHolderQuote(
   quote: string,
   name: string,
   seats: number | null,
+  officeTypeId?: string | null,
 ): boolean {
   const needle = tightKey(name);
   if (needle === '') return false;
@@ -363,7 +366,9 @@ export function isDisqualifiedHolderQuote(
   if (DISQUALIFIED_QUOTE_NON_CURRENT.test(focused) || DISQUALIFIED_QUOTE_STAFF.test(focused)) {
     return true;
   }
-  if (seats === 1 && DISQUALIFIED_SINGLE_SEAT_PRO_TEM.test(focused)) {
+  const mayorOffice =
+    officeTypeId === undefined || officeTypeId === null || officeTypeId === 'mayor';
+  if (seats === 1 && mayorOffice && DISQUALIFIED_SINGLE_SEAT_PRO_TEM.test(focused)) {
     return true;
   }
   return false;

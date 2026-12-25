@@ -13,8 +13,18 @@ export const NOTIFICATIONS_WINDOW_DAYS = 7; // L-notification-groups
 export const NOTIFICATIONS_MAX_WINDOWS = 26; // L-notification-groups: 182 days, past the 180-day retention
 export const PINNED_MAX = 5; // NotificationsPage.pinned
 
-/** The cursor of the Activity list: the head id and the UTC day of the last group returned. */
-export const NotificationsCursorSchema = z.object({ h: z.uuid(), d: z.iso.date() }).strict();
+/**
+ * The cursor of the Activity list: the head id and the UTC day of the last group returned. A day
+ * whose window would start before 1970, which no version 7 id can name, is not a cursor.
+ */
+export const NotificationsCursorSchema = z
+  .object({
+    h: z.uuid(),
+    d: z.iso
+      .date()
+      .refine((day) => midnightOf(day) >= (NOTIFICATIONS_WINDOW_DAYS - 1) * DAY_MS, 'too early'),
+  })
+  .strict();
 
 export type GroupDescriptor = {
   groupKey: string;

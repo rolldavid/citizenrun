@@ -1,0 +1,268 @@
+import { BElectionSchema, BFilingTrackSchema } from '@citizenrun/shared';
+import type { BElection } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import { officeRef } from '../../bundle/testing/rows.ts';
+import { loadSpecialElections } from '../../lib/data-files.ts';
+import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
+import { deadlinesState } from '../deadlines/deadlines-state.ts';
+import {
+  buildSpecialElections,
+  buildSpecialFilingTracks,
+  matchSpecialElectionRef,
+} from './special-elections.ts';
+
+describe('verified 2027 special elections', () => {
+  it('loads all 50 verified 2027 special elections from data/special-elections.yaml', async () => {
+    const entries = await loadSpecialElections();
+    expect(entries).toHaveLength(50);
+
+    const byState = new Map<string, number>();
+    for (const entry of entries) {
+      byState.set(entry.state, (byState.get(entry.state) ?? 0) + 1);
+      expect(entry.source_url.startsWith('https://')).toBe(true);
+      expect(entry.election_date.startsWith('2027-')).toBe(true);
+      expect(entry.filing.length).toBeGreaterThanOrEqual(1);
+    }
+    expect(Object.fromEntries([...byState.entries()].sort())).toEqual({
+      CA: 1,
+      DC: 2,
+      FL: 4,
+      LA: 7,
+      SC: 19,
+      VA: 17,
+    });
+  });
+
+  it('emits clean special BElection rows for LA, DC, CA, and VA without duplicating regular elections', async () => {
+    const entries = await loadSpecialElections();
+    const laSenate22 = officeRef('la-state-senate-district-22', {
+      origin: 's02-known',
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:LA',
+      jurisdiction_kind: 'state',
+      district_key: 'tiger:sldu:22022',
+      template_key: null,
+    });
+    const laExistingRegular: BElection = BElectionSchema.parse({
+      source_key: 'la-state-senate-district-22|2027-10-09|primary|',
+      office_key: 'la-state-senate-district-22',
+      election_date: '2027-10-09',
+      kind: 'primary',
+      party: null,
+      turnout_class: 'odd_year_statewide',
+      deadline_conflict: null,
+      elects_outright: true,
+      field_meta: {},
+    });
+
+    const laBuilt = buildSpecialElections({
+      state: 'LA',
+      entries,
+      refs: [laSenate22],
+      offices: [{ slug: laSenate22.slug, title: 'Louisiana State Senate, District 22' }],
+      units: [{ key: 'state:LA', name: 'Louisiana', kind: 'state' }],
+      existingElections: [laExistingRegular],
+    });
+    expect(laBuilt.matched).toBe(1);
+    expect(laBuilt.unmatched).toBe(6);
+    expect(laBuilt.skippedDuplicate).toBe(0);
+    expect(laBuilt.elections).toHaveLength(1);
+    expect(laBuilt.elections[0]).toMatchObject({
+      source_key: 'la-state-senate-district-22|2027-03-13|special|',
+      office_key: 'la-state-senate-district-22',
+      election_date: '2027-03-13',
+      kind: 'special',
+      party: null,
+      turnout_class: 'standalone_local',
+      elects_outright: true,
+    });
+
+    // Running again with the special election already present skips duplicates cleanly.
+    const laSecond = buildSpecialElections({
+      state: 'LA',
+      entries,
+      refs: [laSenate22],
+      offices: [{ slug: laSenate22.slug, title: 'Louisiana State Senate, District 22' }],
+      units: [{ key: 'state:LA', name: 'Louisiana', kind: 'state' }],
+      existingElections: [laExistingRegular, ...laBuilt.elections],
+    });
+    expect(laSecond.elections).toHaveLength(0);
+    expect(laSecond.skippedDuplicate).toBe(1);
+  });
+
+  it('matches San Diego District 5 by template_key, jurisdiction_name, and seat_label and fails closed on ambiguity', async () => {
+    const entries = await loadSpecialElections();
+    const sdD5 = officeRef('ca-san-diego-city-council-district-5', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:060530',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:0666000:district-5',
+      template_key: 'san-diego-city-council-member',
+    });
+    const sdD6 = officeRef('ca-san-diego-city-council-district-6', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:060530',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:0666000:district-6',
+      template_key: 'san-diego-city-council-member',
+    });
+
+    const built = buildSpecialElections({
+      state: 'CA',
+      entries,
+      refs: [sdD5, sdD6],
+      offices: [
+        { slug: sdD5.slug, title: 'San Diego City Council Member, District 5' },
+        { slug: sdD6.slug, title: 'San Diego City Council Member, District 6' },
+      ],
+      units: [{ key: 'census:060530', name: 'San Diego city', kind: 'city' }],
+      existingElections: [],
+    });
+    expect(built.elections).toHaveLength(1);
+    expect(built.elections[0]?.office_key).toBe(sdD5.slug);
+    expect(built.elections[0]?.election_date).toBe('2027-03-30');
+    expect(built.elections[0]?.kind).toBe('special');
+
+    // Ambiguous duplicate refs fail closed and return null.
+    const sdEntry = entries.find((e) => e.id === 'ca-2027-san-diego-council-d5');
+    if (!sdEntry) throw new Error('missing San Diego special entry');
+    const ambiguous = matchSpecialElectionRef(
+      sdEntry,
+      [sdD5, { ...sdD5, slug: 'ca-san-diego-city-council-district-5-dup' }],
+      new Map([
+        [sdD5.slug, { slug: sdD5.slug, title: 'San Diego City Council Member, District 5' }],
+        [
+          'ca-san-diego-city-council-district-5-dup',
+          {
+            slug: 'ca-san-diego-city-council-district-5-dup',
+            title: 'San Diego City Council Member, District 5',
+          },
+        ],
+      ]),
+      new Map([['census:060530', { key: 'census:060530', name: 'San Diego city', kind: 'city' }]]),
+    );
+    expect(ambiguous).toBeNull();
+  });
+
+  it('emits distinct March and November special elections for Purcellville VA without duplicating regular elections', async () => {
+    const entries = await loadSpecialElections();
+    const purcellville = officeRef('va-purcellville-town-council', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:510999',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:5165008',
+      schedule: null,
+      track_set: null,
+    });
+    const regularNov: BElection = BElectionSchema.parse({
+      source_key: 'va-purcellville-town-council|2027-11-02|general|',
+      office_key: purcellville.slug,
+      election_date: '2027-11-02',
+      kind: 'general',
+      party: null,
+      turnout_class: 'odd_year_general',
+      deadline_conflict: null,
+      elects_outright: true,
+      field_meta: {},
+    });
+
+    const built = buildSpecialElections({
+      state: 'VA',
+      entries,
+      refs: [purcellville],
+      offices: [{ slug: purcellville.slug, title: 'Purcellville Town Council' }],
+      units: [{ key: 'census:510999', name: 'Purcellville town', kind: 'city' }],
+      existingElections: [regularNov],
+    });
+    expect(built.elections.map((e) => [e.source_key, e.election_date, e.kind])).toEqual([
+      ['va-purcellville-town-council|2027-03-09|special|', '2027-03-09', 'special'],
+      ['va-purcellville-town-council|2027-11-02|special|', '2027-11-02', 'special'],
+    ]);
+
+    // Stage 5 deadlines emits verified special filing tracks even for unscheduled local refs.
+    const stage5 = deadlinesState({
+      state: 'VA',
+      today: '2026-12-24',
+      now: new Date('2026-12-24T12:00:00.000Z'),
+      elections: [...built.elections],
+      refs: [purcellville],
+      placeholders: new Set(),
+      rules: ZZ_RULES,
+      newestRetrievedOn: '2026-12-24',
+      specialElections: entries,
+    });
+    expect(stage5.counts['ref_unscheduled']).toBe(0);
+    expect(stage5.counts['rule_implausible']).toBe(0);
+    expect(stage5.tracks).toHaveLength(2);
+    expect(stage5.tracks.map((t) => [t.election_key, t.closes_on, t.track])).toEqual([
+      ['va-purcellville-town-council|2027-03-09|special|', '2027-01-08', 'nonpartisan'],
+      ['va-purcellville-town-council|2027-11-02|special|', '2027-08-13', 'nonpartisan'],
+    ]);
+    for (const track of stage5.tracks) {
+      expect(BFilingTrackSchema.parse(track)).toEqual(track);
+    }
+  });
+
+  it('builds verified DC special filing tracks with closing times and signature counts and skips duplicate track keys', async () => {
+    const entries = await loadSpecialElections();
+    const ward4 = officeRef('dc-council-ward-4', {
+      origin: 's02-known',
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:DC',
+      jurisdiction_kind: 'state',
+      district_key: 'tiger:sldu:11004',
+      template_key: null,
+    });
+    const atLarge = officeRef('dc-council-at-large', {
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:DC',
+      jurisdiction_kind: 'state',
+      district_key: 'tiger:state:11',
+      template_key: 'council-at-large',
+    });
+
+    const built = buildSpecialElections({
+      state: 'DC',
+      entries,
+      refs: [ward4, atLarge],
+      offices: [
+        { slug: ward4.slug, title: 'Council member, Ward 4' },
+        { slug: atLarge.slug, title: 'Council member, At-Large' },
+      ],
+      units: [{ key: 'state:DC', name: 'District of Columbia', kind: 'state' }],
+      existingElections: [],
+    });
+    expect(built.elections).toHaveLength(2);
+
+    const trackResult = buildSpecialFilingTracks({
+      state: 'DC',
+      entries,
+      elections: built.elections,
+      existingTrackKeys: new Set(),
+    });
+    expect(trackResult.implausible).toEqual([]);
+    expect(trackResult.matchedElections).toBe(2);
+    expect(trackResult.tracks).toHaveLength(2);
+    expect(
+      trackResult.tracks.map((t) => [
+        t.election_key,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+        t.signatures,
+      ]),
+    ).toEqual([
+      ['dc-council-ward-4|2027-04-06|special|', '2026-12-04', '2027-01-06', '17:00', 500],
+      ['dc-council-at-large|2027-04-06|special|', '2026-11-16', '2027-01-06', '17:00', null],
+    ]);
+
+    // Pre-existing track keys are never duplicated.
+    const deduped = buildSpecialFilingTracks({
+      state: 'DC',
+      entries,
+      elections: built.elections,
+      existingTrackKeys: new Set(trackResult.tracks.map((t) => t.source_key)),
+    });
+    expect(deduped.tracks).toHaveLength(0);
+  });
+});

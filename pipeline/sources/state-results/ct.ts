@@ -176,14 +176,23 @@ const MULTI_TOWN_DISTRICTS: ReadonlySet<string> = new Set([
   'State',
   'County',
   'County District',
+  'Countywide',
   'Representative in Congress District',
   'U.S. House District',
   'Congressional District',
   'State Senate District',
+  'State Senatorial District',
+  'Senatorial District',
   'State Representative District',
+  'Representative District',
   'State House District',
   'Judge of Probate District',
   'Probate District',
+  'High Bailiff District',
+  'Assistant Judge District',
+  'School District',
+  'Union School District',
+  'Unified Union School District',
 ]);
 
 const ROW_KEY = [
@@ -352,8 +361,8 @@ export function civeraSource(config: CiveraConfig): StateResultsSource {
     resolver: 'inventory',
     // No certified label of the database is recorded.
     certifiedLabel: null,
-    // 2: keep Vermont Probate, Congressional, and County districts intact across towns.
-    parserVersion: 2,
+    // 3: keep Vermont senatorial, representative, and union school districts intact across towns.
+    parserVersion: 3,
 
     async listDates(ctx: RunContext): Promise<readonly string[] | null> {
       const events = await runEvents(ctx);

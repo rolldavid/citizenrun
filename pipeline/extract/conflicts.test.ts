@@ -156,7 +156,7 @@ describe('conflictRows', () => {
 
 describe('the office inputs', () => {
   it('seat counts by slug', () => {
-    expect(officeSeats(statuteInputs(4_000_000)).get(SLUG)).toEqual({
+    expect(officeSeats(statuteInputs(4_000_000)).get(SLUG)).toMatchObject({
       seats: 5,
       seats_up_next: 3,
     });

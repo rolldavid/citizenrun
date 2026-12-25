@@ -1,7 +1,12 @@
 export { FALLBACK_TIME_ZONE, daysUntil, localDateTimeIn } from './days-until.ts';
 export type { LocalDateTime } from './days-until.ts';
 export { filingWindowState } from './filing-window.ts';
-export type { FilingWindowInput, FilingWindowState } from './filing-window.ts';
+export type { FilingWindowInput, FilingWindowState, OpeningBasis } from './filing-window.ts';
+export {
+  NOT_SET_POLLING_LOOKBACK_DAYS,
+  effectiveOpeningDate,
+  openingKnown,
+} from './opening-schedule.ts';
 export { termHasRun } from './term.ts';
 export { isValidTimeZone } from './zone.ts';
 export { addBusinessDays } from './business-days.ts';

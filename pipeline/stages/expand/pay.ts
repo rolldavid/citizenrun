@@ -10,7 +10,7 @@ import type { BOffice, BOfficePayYear, FieldMetaRow } from '@citizenrun/shared';
 import { EVIDENCE_RANK, canonicalJson, resolve } from '../../lib/confidence.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
-import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
+import { checkPayAgainstMaximum, checkPayAgainstMinimum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { riIssues, riRate } from '../../pay/rhode-island.ts';
 import { nhOffice } from '../../pay/new-hampshire-county.ts';
@@ -154,6 +154,9 @@ export type PayColumns = Pick<
   | 'pay_max_cents'
   | 'pay_max_period'
   | 'pay_max_annual_cents'
+  | 'pay_min_cents'
+  | 'pay_min_period'
+  | 'pay_min_annual_cents'
   | 'benefits'
   | 'full_time'
   | 'hours_per_week'
@@ -169,6 +172,8 @@ export const PAY_COUNTS = [
   'pay_conflict',
   'pay_above_max',
   'pay_max_known',
+  'pay_below_min',
+  'pay_min_known',
   'service_schedule_verified',
   'benefits_known',
   'benefits_partial',
@@ -191,6 +196,7 @@ const NO_COLUMNS: PayColumns = Object.freeze({
 
 const PAY_FIELDS = ['pay_kind', 'pay_amount_cents', 'pay_period', 'pay_annual_cents'] as const;
 const MAX_FIELDS = ['pay_max_cents', 'pay_max_period', 'pay_max_annual_cents'] as const;
+const MIN_FIELDS = ['pay_min_cents', 'pay_min_period', 'pay_min_annual_cents'] as const;
 const NO_CONFLICT_KINDS: ReadonlySet<Evidence['kind']> = new Set(['template_default', 'estimate']);
 
 type Source = 'template' | 'county' | 'statute_file' | 'register';
@@ -536,6 +542,12 @@ type StatedMax = {
   readonly annual_cap_cents: number | null;
 };
 
+type StatedMin = {
+  readonly amount_cents: number;
+  readonly period: 'meeting' | 'day' | 'month' | 'year';
+  readonly annual_floor_cents: number | null;
+};
+
 /** `pay_max_annual_cents` (A1): the statute's own yearly cap, else 12 times a month, the year, or none. */
 function maxAnnual(max: StatedMax): number | null {
   if (max.annual_cap_cents !== null) {
@@ -546,6 +558,22 @@ function maxAnnual(max: StatedMax): number | null {
       return max.amount_cents;
     case 'month':
       return max.amount_cents * 12;
+    case 'meeting':
+    case 'day':
+      return null;
+  }
+}
+
+/** Annual equivalent of a statutory minimum floor: explicit yearly floor, else 12x month or year. */
+function minAnnual(min: StatedMin): number | null {
+  if (min.annual_floor_cents !== null) {
+    return min.annual_floor_cents;
+  }
+  switch (min.period) {
+    case 'year':
+      return min.amount_cents;
+    case 'month':
+      return min.amount_cents * 12;
     case 'meeting':
     case 'day':
       return null;
@@ -1006,6 +1034,96 @@ export function officePay(input: OfficePayInput): OfficePay {
       counts['pay_from_statute_file'] = 0;
       counts['pay_two_sources'] = 0;
       conflicts.push(above.conflict);
+    }
+  }
+
+  // Statutory minimum floor: statute only, never actual pay.
+  const minItems: Item<StatedMin>[] = statute.flatMap((row) => {
+    const payMin = row.pay_min ?? null;
+    if (payMin === null) return [];
+    if (!maximumInForce(payMin.source_url, now.toISOString().slice(0, 10))) return [];
+    if (
+      row.applies_to.template_key_pattern !== undefined &&
+      row.grounded.pay_min?.grounded !== true
+    )
+      return [];
+    const stated: StatedMin = {
+      amount_cents: payMin.amount_cents,
+      period: payMin.period,
+      annual_floor_cents: payMin.annual_floor_cents,
+    };
+    return [
+      {
+        evidence: markEvidence(row.grounded.pay_min, stated, payMin, now),
+        stated,
+        source: 'statute_file' as const,
+      },
+    ];
+  });
+  const min = resolveComposite('pay_min_cents', minItems, (stated) => stated, now);
+  if (min !== null) {
+    columns.pay_min_cents = min.stated.amount_cents;
+    columns.pay_min_period = min.stated.period;
+    columns.pay_min_annual_cents = minAnnual(min.stated);
+    const [onlyMin] = min.members;
+    const citation =
+      min.members.length === 1 &&
+      onlyMin?.evidence.kind === 'statute' &&
+      onlyMin.evidence.source_url === min.meta.source_url &&
+      onlyMin.evidence.quote === min.meta.quote
+        ? onlyMin.evidence.rule_citation
+        : null;
+    const proof =
+      citation && min.meta.rule_citation === undefined
+        ? { ...min.meta, rule_citation: citation }
+        : min.meta;
+    for (const field of MIN_FIELDS) meta[field] = proof;
+    counts['pay_min_known'] = 1;
+    const row = conflictRow(office.source_key, 'pay_min_cents', min, (stated) =>
+      String(stated.amount_cents),
+    );
+    if (row !== null) conflicts.push(row);
+  }
+
+  // Drop pay strictly below a statutory floor when compared like with like.
+  if (
+    min !== null &&
+    payProof !== null &&
+    columns.pay_amount_cents !== null &&
+    columns.pay_period !== null &&
+    columns.pay_min_cents !== undefined &&
+    columns.pay_min_cents !== null &&
+    columns.pay_min_period !== undefined &&
+    columns.pay_min_period !== null
+  ) {
+    const below = checkPayAgainstMinimum(
+      {
+        pay_amount_cents: columns.pay_amount_cents,
+        pay_period: columns.pay_period,
+        pay_annual_cents: columns.pay_annual_cents,
+        source_url: payProof.source_url,
+        quote: payProof.quote,
+        checked_at: payProof.checked_at,
+      },
+      {
+        pay_min_cents: columns.pay_min_cents,
+        pay_min_period: columns.pay_min_period,
+        pay_min_annual_cents: columns.pay_min_annual_cents ?? null,
+        source_url: min.meta.source_url,
+        checked_at: min.meta.checked_at,
+      },
+      office.source_key,
+    );
+    if (below !== null) {
+      for (const field of PAY_FIELDS) {
+        columns[field] = null;
+      }
+      payMeta = {};
+      counts['pay_below_min'] = 1;
+      counts['pay_from_register'] = 0;
+      counts['pay_from_statute_file'] = 0;
+      counts['pay_two_sources'] = 0;
+      conflicts.push(below.conflict);
     }
   }
 

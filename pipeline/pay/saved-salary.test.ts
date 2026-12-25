@@ -124,12 +124,13 @@ describe('Missouri FY27 pay schedules', () => {
     expect(board).toBeDefined();
     expect(board?.grounded.pay?.checked_at).not.toBe(savedAt);
     expect(board?.grounded.pay?.grounded).not.toBe(true);
-    // Both 65.230 schedules have five independent proofs each. None can
+    // Both 65.230 schedules have five independent proofs each, and the two
+    // special-district pay_max entries cite separate statutes. None can
     // be verified with the saved judicial issue.
     const meetings = result.rows.filter((r) => r.service_schedule);
     expect(meetings).toHaveLength(2);
     expect(meetings.every((r) => Object.values(r.grounded).every((m) => !m.grounded))).toBe(true);
-    expect(result.counts).toMatchObject({ statute_saved: 1, statute_quote_ungrounded: 17 });
+    expect(result.counts).toMatchObject({ statute_saved: 1, statute_quote_ungrounded: 19 });
   });
 
   it('retains a newer negative check through repeated local-only responses', async () => {

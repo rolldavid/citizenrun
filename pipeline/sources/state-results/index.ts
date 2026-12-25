@@ -131,6 +131,10 @@ export const ENHANCED_VOTING_STATES = [
   'FL',
   'ID',
   'IL',
+  'MI',
+  'NY',
+  'OH',
+  'TN',
   'WA',
 ] as const satisfies readonly StateCode[];
 

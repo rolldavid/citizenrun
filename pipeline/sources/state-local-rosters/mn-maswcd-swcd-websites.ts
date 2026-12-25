@@ -113,7 +113,11 @@ export function parseMnMaswcdWebsitesHtml(
     const site = officialMnSwcdUrl(a.attr('href'));
     if (site === null) continue;
 
-    const cleanLabel = label.replace(/\s+SWCD$/iu, '').trim();
+    const cleanLabel = label
+      .replace(/\s+SWCD$/iu, '')
+      .replace(/^Filmore$/iu, 'Fillmore')
+      .replace(/^LeSueur$/iu, 'Le Sueur')
+      .trim();
     const districtName = `${cleanLabel} Soil and Water Conservation District`;
     const key = districtName.toLowerCase();
     if (seen.has(key)) continue;

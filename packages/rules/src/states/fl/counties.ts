@@ -112,6 +112,12 @@ const COMMISSIONER_CYCLES: ReadonlyMap<string, KeyCycle> = new Map([
       ? { first: 2024, citation: ODD_DISTRICTS }
       : { first: 2022, citation: EVEN_DISTRICTS },
   ]),
+  ...[1, 2, 3, 4, 5].map((n): [string, KeyCycle] => [
+    `county-commissioner-charter-district-${String(n)}`,
+    n % 2 === 1
+      ? { first: 2024, citation: ODD_DISTRICTS }
+      : { first: 2022, citation: EVEN_DISTRICTS },
+  ]),
   ...Array.from({ length: 13 }, (_, i) => i + 1).map((n): [string, KeyCycle] => [
     `miami-dade-commissioner-district-${String(n)}`,
     { first: n % 2 === 0 ? 1994 : 1996, citation: MIAMI_DADE_YEARS },

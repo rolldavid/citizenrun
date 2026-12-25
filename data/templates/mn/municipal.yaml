@@ -208,7 +208,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: minneapolis-mayor
         office_type: mayor
         applies_to:
@@ -784,6 +784,10 @@ government_types:
             citation: 'Minn. Stat. 118A.02, subd. 1(a); government entity, 118A.01, subd. 2'
         pay:
           local: true
+          set_by: town_board
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.05
+          quote: 'The town board shall set the compensation of supervisors, town assessors, the treasurer, clerk, deputy clerk, if one is employed, deputy treasurer, if one is employed, and other employees of the town.'
+          citation: 'Minn. Stat. 367.05'
         pay_range: null
         benefits: null
         eligibility: []
@@ -835,6 +839,10 @@ government_types:
             citation: 'Minn. Stat. 205.17, subd. 1'
         pay:
           local: true
+          set_by: town_board
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.05
+          quote: 'The town board shall set the compensation of supervisors, town assessors, the treasurer, clerk, deputy clerk, if one is employed, deputy treasurer, if one is employed, and other employees of the town.'
+          citation: 'Minn. Stat. 367.05'
         pay_range: null
         benefits: null
         eligibility: []
@@ -886,6 +894,10 @@ government_types:
             citation: 'Minn. Stat. 366.01, subd. 4(b)'
         pay:
           local: true
+          set_by: town_board
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.05
+          quote: 'The town board shall set the compensation of supervisors, town assessors, the treasurer, clerk, deputy clerk, if one is employed, deputy treasurer, if one is employed, and other employees of the town.'
+          citation: 'Minn. Stat. 367.05'
         pay_range: null
         benefits: null
         eligibility: []

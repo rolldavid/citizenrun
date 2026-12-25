@@ -67,6 +67,8 @@ export function topicMoneyLine(i: {
   topicLineOverride: boolean;
   /** The person's coverage for the window's newest period. */
   racePending: boolean;
+  /** A period of the window has a sourced reason why the campaign files no report. */
+  noReport: boolean;
   window: readonly number[];
   loadedCycles: readonly number[];
   /** A P or A link in every period. */
@@ -112,15 +114,6 @@ export function topicMoneyLine(i: {
   if (i.racePending) {
     return shaped('race_pending');
   }
-  if (i.window.some((cycle) => !i.loadedCycles.includes(cycle))) {
-    return shaped('window_gap');
-  }
-  if (!i.campaignLinkEveryCycle) {
-    return shaped('no_link');
-  }
-  if (!i.idsCheckedThisBuild) {
-    return shaped('under_review');
-  }
   const listed = i.listed.filter((c) => !c.placementHeld);
   const byKey = new Map(listed.map((c) => [c.entityKey, c]));
   const qualifying = i.rows.filter(
@@ -131,6 +124,19 @@ export function topicMoneyLine(i: {
       i.window.includes(r.cycle) &&
       ((r.amountNetCents !== null && r.amountNetCents >= ROW_FLOOR_CENTS) || r.smallGroup),
   );
+  // With no report there is nothing to read a "none" from: only a giver's own row makes a line.
+  if (i.noReport && qualifying.length === 0) {
+    return { ...empty, status: 'not_live', window: null };
+  }
+  if (i.window.some((cycle) => !i.loadedCycles.includes(cycle))) {
+    return shaped('window_gap');
+  }
+  if (!i.campaignLinkEveryCycle) {
+    return shaped('no_link');
+  }
+  if (!i.idsCheckedThisBuild) {
+    return shaped('under_review');
+  }
   if (qualifying.some((r) => r.held)) {
     return shaped('under_review');
   }

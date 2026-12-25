@@ -271,7 +271,9 @@ function payKind(kept: readonly Kept[]): { readonly value: string; readonly from
  * seat next; otherwise null (counted `vacancy_unplaced`, written nowhere).
  */
 function placedVacancy(vacant: number, office: OfficeSeats | undefined): number | null {
-  if (office === undefined || office.seats_up_next === null) return null;
+  if (office === undefined || office.seats_up_next === null || office.seats_known === false) {
+    return null;
+  }
   if (office.seats !== 1 && office.seats_up_next !== office.seats) return null;
   return Math.min(vacant, office.seats_up_next);
 }
@@ -441,8 +443,9 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
             bump(counts, 'holder_name_invalid');
             continue;
           }
-          const seats = input.offices.get(ref.key)?.seats ?? null;
-          if (isDisqualifiedHolderQuote(item.quote, cleaned, seats)) {
+          const office = input.offices.get(ref.key);
+          const seats = office?.seats ?? null;
+          if (isDisqualifiedHolderQuote(item.quote, cleaned, seats, office?.office_type_id)) {
             bump(counts, 'holder_quote_disqualified');
             continue;
           }

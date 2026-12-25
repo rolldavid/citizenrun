@@ -25,6 +25,7 @@ import {
   CAUCUS_RESULTS,
   COMMITTEE_MEMBERS,
   FIRST_SERVED_YEAR,
+  IA_PARTY_COUNTY_CHAIR,
   IA_PARTY_NO_FILING,
   IA_PARTY_PRECINCT_CAUCUS,
   PRECINCT_CAUCUS,
@@ -114,7 +115,14 @@ describe('Iowa party part', () => {
         expect(rules.contests({ office: member, year })).toEqual([]);
         expect(rules.contests({ office: delegate, year })).toEqual([]);
         expect(
-          rules.contests({ office: { ...member, officeTypeId: 'party-committee' }, year }),
+          rules.contests({
+            office: {
+              ...member,
+              officeTypeId: 'party-committee',
+              schedule: IA_PARTY_COUNTY_CHAIR,
+            },
+            year,
+          }),
         ).toEqual([]);
       }
     });
@@ -123,7 +131,7 @@ describe('Iowa party part', () => {
   it('ids carry the family prefix', () => {
     // The pipeline's family test checks that data/templates/ia/party.yaml names each id.
     expect(iaPartyPart.family).toBe('party');
-    expect(iaPartyPart.schedules).toEqual([IA_PARTY_PRECINCT_CAUCUS]);
+    expect(iaPartyPart.schedules).toEqual([IA_PARTY_PRECINCT_CAUCUS, IA_PARTY_COUNTY_CHAIR]);
     expect(iaPartyPart.trackSets).toEqual([IA_PARTY_NO_FILING]);
     for (const id of [...iaPartyPart.schedules, ...iaPartyPart.trackSets]) {
       expect(id).toMatch(/^ia_party_[a-z0-9_]+$/);
