@@ -17,7 +17,12 @@ export type IdentityInput = {
 
 /** The row of L-account-link's table a sign-in takes. */
 export type Resolution =
-  | { kind: 'existing'; userId: string; attachedNow: boolean } // rows 2 and 5
+  | {
+      kind: 'existing'; // rows 2 and 5
+      userId: string;
+      attachedNow: boolean;
+      addressBanned?: true; // row 2, for the transaction that writes: users.email stays null
+    }
   | { kind: 'new' } // rows 6 and 7
   | { kind: 'refused'; code: 'account_deleting' | 'account_banned' }; // rows 1, 3 and 4
 
@@ -127,10 +132,47 @@ export async function lockIdentity(tx: Tx, input: IdentityInput, ring: KeyRing):
   await lockIdentityHashes(tx, banHashes(input, ring));
 }
 
+/** The identity a sign-in with a code sent to `email` has, once the code is proved. */
+export function emailIdentityOf(email: string): IdentityInput {
+  return {
+    provider: 'email',
+    subject: email,
+    email,
+    emailVerified: true,
+    emailVerifiedAuthoritative: true,
+    isPrivateEmail: null,
+  };
+}
+
+// Whether row 2 would give the account an address that is banned. Only an account with none gets
+// one, so no other sign-in takes the address's locks.
+async function wouldFillBanned(
+  tx: Tx,
+  userId: string,
+  input: IdentityInput,
+  ring: KeyRing,
+): Promise<boolean> {
+  if (!input.emailVerifiedAuthoritative || input.email === null) {
+    return false;
+  }
+  // index: users_pkey
+  const [empty] = await tx
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.id, userId), isNull(users.email)));
+  if (empty === undefined) {
+    return false;
+  }
+  const address = emailIdentityOf(input.email);
+  await lockIdentity(tx, address, ring);
+  return isBanned(tx, address, ring);
+}
+
 /**
  * resolveIdentity for the transaction that writes. Before it answers that an identity is new or
  * joins an account, it takes the identity's lock and looks again: a ban being written then is seen
- * once it is there, and one written later finds the account this transaction makes.
+ * once it is there, and one written later finds the account this transaction makes. For an account
+ * that has no address it also says when the one asserted is banned.
  */
 export async function resolveIdentityForWrite(
   tx: Tx,
@@ -138,8 +180,13 @@ export async function resolveIdentityForWrite(
   ring: KeyRing,
 ): Promise<Resolution> {
   const seen = await resolveIdentity(tx, input, ring);
-  if (seen.kind === 'refused' || (seen.kind === 'existing' && !seen.attachedNow)) {
+  if (seen.kind === 'refused') {
     return seen;
+  }
+  if (seen.kind === 'existing' && !seen.attachedNow) {
+    return (await wouldFillBanned(tx, seen.userId, input, ring))
+      ? { ...seen, addressBanned: true }
+      : seen;
   }
   await lockIdentity(tx, input, ring);
   return resolveIdentity(tx, input, ring);
@@ -149,7 +196,7 @@ export async function resolveIdentityForWrite(
 export async function applyExistingIdentity(
   tx: Tx,
   input: IdentityInput,
-  resolution: { userId: string; attachedNow: boolean },
+  resolution: { userId: string; attachedNow: boolean; addressBanned?: true },
   extra: { clientId: string | null; refreshTokenEnc: Uint8Array | null; enqueue: Enqueue },
 ): Promise<void> {
   const { userId } = resolution;
@@ -190,7 +237,12 @@ export async function applyExistingIdentity(
     .where(
       and(eq(authIdentities.provider, input.provider), eq(authIdentities.subject, input.subject)),
     );
-  if (!input.emailVerifiedAuthoritative || input.email === null) {
+  // A banned address is left out, and nobody is told: the sign-in is the account's as before.
+  if (
+    !input.emailVerifiedAuthoritative ||
+    input.email === null ||
+    resolution.addressBanned === true
+  ) {
     return;
   }
   const email = input.email;

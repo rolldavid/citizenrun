@@ -632,6 +632,73 @@ describe('banned identities (row 3)', () => {
     },
   );
 
+  // An account made with a sign-in that gave no address, before the address was banned.
+  async function accountWithoutAddress(provider: 'apple' | 'google', subject: string) {
+    const user = await insertUser(testApp.deps.db, { email: null });
+    await insertIdentity(testApp.deps.db, {
+      userId: user.id,
+      provider,
+      subject,
+      email: null,
+      emailVerified: null,
+    });
+    return user;
+  }
+
+  it.each(['google', 'apple'] as const)(
+    'a banned address is not filled in at a %s sign-in, which goes on as before',
+    async (provider) => {
+      const email = `banned-fill-${provider}@example.test`;
+      const subject = `fixture-${provider}-fill`;
+      const user = await accountWithoutAddress(provider, subject);
+      await ban({ kind: 'email', email });
+      const input =
+        provider === 'google'
+          ? googleIdentity(subject, email, { hd: true })
+          : appleIdentity(subject, email);
+      expect(await signInWith(input)).toMatchObject({
+        resolution: { kind: 'existing', userId: user.id, attachedNow: false },
+        userId: user.id,
+        created: false,
+      });
+      expect(await userRow(user.id)).toMatchObject({
+        email: null,
+        status: 'active',
+        suspendedAt: null,
+      });
+      // Nobody is told.
+      expect(await queuedJobs(testApp.deps.db, 'notify.email')).toEqual([]);
+    },
+  );
+
+  it('a ban on the sign-in alone does not keep the address out', async () => {
+    const user = await accountWithoutAddress('google', 'fixture-google-own-ban');
+    await ban({ kind: 'subject', provider: 'google', subject: 'fixture-google-own-ban' });
+    await signInWith(googleIdentity('fixture-google-own-ban', 'own@example.test', { hd: true }));
+    expect((await userRow(user.id))?.email).toBe('own@example.test');
+  });
+
+  it('a ban of the address still being written is waited for before it is filled in', async () => {
+    const { db, keyRing } = testApp.deps;
+    const email = 'late-fill@example.test';
+    const user = await accountWithoutAddress('google', 'fixture-google-late-fill');
+    const signIn = await db.transaction(async (tx) => {
+      await lockIdentityHashes(tx, hashesOf(email));
+      const waiting = signInWith(googleIdentity('fixture-google-late-fill', email, { hd: true }));
+      expect(await somethingWaits()).toBe(true);
+      // It holds nothing of the account while it waits.
+      await tx.execute(sql`select id from users where id = ${user.id} for update nowait`);
+      await tx.insert(bannedIdentities).values({
+        identityHash: keyedHash(keyRing, { kind: 'email', email }),
+        kind: 'email',
+        reason: 'content_policy',
+      });
+      return { waiting };
+    });
+    expect((await signIn.waiting).userId).toBe(user.id);
+    expect((await userRow(user.id))?.email).toBeNull();
+  });
+
   it('a ban written while an account is being made waits for it and finds it', async () => {
     const { db } = testApp.deps;
     const email = 'early@example.test';

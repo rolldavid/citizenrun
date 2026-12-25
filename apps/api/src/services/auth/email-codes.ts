@@ -41,12 +41,12 @@ import { sendCodeAfterAnswer, sendCodeEmail } from './code-email.ts';
 import { finishSignIn } from './complete-sign-in.ts';
 import {
   applyExistingIdentity,
+  emailIdentityOf,
   isBanned,
   isUniqueViolation,
   lockIdentity,
   resolveIdentityForWrite,
 } from './resolve-identity.ts';
-import type { IdentityInput } from './resolve-identity.ts';
 import { isReviewAddress, parseReviewEmails } from './review-signin.ts';
 import { isRestoredSession } from './sessions.ts';
 import type { NewSession } from './sessions.ts';
@@ -273,18 +273,6 @@ type Outcome = { refuse: ErrorCode } | { done: EmailSignInResult };
 
 async function deleteChallenge(tx: Tx, id: string): Promise<void> {
   await tx.delete(emailCodes).where(eq(emailCodes.id, id));
-}
-
-// The address a code has proved, as the identity a sign-in with it has.
-function emailIdentityOf(email: string): IdentityInput {
-  return {
-    provider: 'email',
-    subject: email,
-    email,
-    emailVerified: true,
-    emailVerifiedAuthoritative: true,
-    isPrivateEmail: null,
-  };
 }
 
 // E-AUTH-02 `add_email` (L-account-link "Intents"): the viewer, who has no email, gets this one. A
