@@ -254,6 +254,9 @@ describe('FieldProofSheet', () => {
       expect(link.getAttribute('target')).toBe('_blank');
       expect(link.getAttribute('rel')).toContain('noopener');
       expect(link.getAttribute('aria-label')).toMatch(/, opens in your browser$/u);
+      // 20 high, and 44 to press: down to the words under it, and the rest over it.
+      const reach = link.firstElementChild as HTMLElement;
+      expect([reach.style.top, reach.style.bottom]).toEqual(['-20px', '-4px']);
     }
     expect(links[0]?.getAttribute('data-testid')).toBe('gallery.field-proof-sheet-disputed-link-1');
     expect(links[1]?.getAttribute('data-testid')).toBe('gallery.field-proof-sheet-disputed-link-2');

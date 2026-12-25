@@ -284,6 +284,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     maxZoom,
     attributionPosition,
     attributionButton,
+    focusable,
     handleRef,
     accessibilityLabel,
     testID,
@@ -471,6 +472,9 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     live.current.onCameraIdle?.({ center: lngLatOf(center), zoom, bounds: boundsOf(bounds) });
   };
 
+  // The library's own words are English whatever the app's language. They are hidden with everything
+  // in its view, so not where that view holds the credit's button.
+  const quiet = !attributionButton;
   const phoneLayers = forPhones(layers);
   const declared = new Set([
     ...sources.map((source) => source.id),
@@ -488,6 +492,9 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     <View
       testID={testID}
       accessibilityLabel={accessibilityLabel}
+      // With the library's view hidden, this one is the map for a screen reader. A preview inside a
+      // labelled button is no stop of its own.
+      {...(quiet && focusable ? { accessible: true } : {})}
       style={styles.root}
       onLayout={onLayout}
     >
@@ -499,6 +506,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         attributionPosition={ornamentPosition(attributionPosition)}
         logo={false}
         compass={false}
+        {...(quiet ? HIDDEN_FROM_READER : {})}
         {...(renderMode === 'composited' ? { androidView: 'texture' as const } : {})}
         onPress={onMapPress}
         onRegionDidChange={onRegionDidChange}
@@ -550,6 +558,11 @@ function Marker({ coordinate, anchor, children, testID }: MapMarkerProps): JSX.E
     </MapMarker>
   );
 }
+
+const HIDDEN_FROM_READER = {
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },

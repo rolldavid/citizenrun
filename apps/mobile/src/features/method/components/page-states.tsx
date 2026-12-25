@@ -14,6 +14,7 @@ const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
  * A link that stands on a line of its own keeps a target's height to itself, and one that takes
  * two lines keeps clear of the link under it.
  */
+/** A row its link fills alone: handed to the link, so that the whole row answers a press. */
 export const LINK_ROW: ViewStyle = {
   minHeight: size.target,
   justifyContent: 'center',

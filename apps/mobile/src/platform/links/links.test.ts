@@ -381,6 +381,16 @@ describe('links', () => {
     expect(openURL).not.toHaveBeenCalled();
   });
 
+  it('only a page has keys to move by', () => {
+    expect(web.keysSupported).toBe(true);
+    expect(phone.keysSupported).toBe(false);
+    expect(fakeLinks.keysSupported).toBe(true);
+    linksFake.setKeysSupported(false);
+    expect(fakeLinks.keysSupported).toBe(false);
+    linksFake.reset();
+    expect(fakeLinks.keysSupported).toBe(true);
+  });
+
   it('the settings flag', () => {
     expect(phone.appSettingsSupported).toBe(true);
     expect(web.appSettingsSupported).toBe(false);

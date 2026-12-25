@@ -96,9 +96,10 @@ const CREDITS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
   columnGap: space.x3,
-  paddingVertical: space.x2,
   paddingHorizontal: space.x4,
 };
+// Each credit is a target of its own, and the list under the field cuts what leaves it.
+const CREDIT: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 // What a selection says is heard, not seen: one point of room, with nothing drawn outside it.
 const SAID: ViewStyle = {
   position: 'absolute',
@@ -353,6 +354,7 @@ function Control({
                   external={true}
                   href={credit.href}
                   label={credit.text}
+                  row={CREDIT}
                   testID={`${testID}-credit-${String(index)}`}
                 >
                   <Text role="caption" tone="secondary">

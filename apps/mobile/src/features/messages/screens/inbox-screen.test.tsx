@@ -13,6 +13,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack, setRoute } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
+import { TABS_OVERHANG } from '@/ui/components/tabs';
 import { radius } from '@/ui/tokens';
 
 import * as fixtures from '../view-models/inbox.fixtures';
@@ -395,6 +396,23 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(screen.getByTestId('messages.requests-tab').getAttribute('aria-label')).toBe('Requests');
     fireEvent.click(screen.getByTestId('messages.requests-tab'));
     expect(routerCalls).toEqual([{ op: 'replace', path: '/messages/requests' }]);
+  });
+
+  it('the row of tabs ends where the conversations begin, so a phone reads it first', () => {
+    for (const [state, list] of [
+      ['inboxReady', 'messages.inbox'],
+      ['requestsReady', 'messages.requests'],
+    ] as const) {
+      draw(state);
+      const tabs = screen.getByRole('tablist');
+      const after = tabs.compareDocumentPosition(screen.getByTestId(list));
+      expect(after & Node.DOCUMENT_POSITION_FOLLOWING, state).not.toBe(0);
+      // The row reaches past its box by the room of its focus ring, and that box now holds it.
+      const box = [...document.querySelectorAll<HTMLElement>('*')].find(
+        (part) => part.style.paddingBottom === `${String(TABS_OVERHANG)}px` && part.contains(tabs),
+      );
+      expect(box, state).toBeDefined();
+    }
   });
 
   it('back', () => {

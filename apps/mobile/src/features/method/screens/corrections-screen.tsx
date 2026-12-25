@@ -82,11 +82,9 @@ function Log({ vm }: LogProps): JSX.Element {
         <Text role="body" selectable={true}>
           {t('method:corrections.lead')}
         </Text>
-        <View style={LINK_ROW}>
-          <Link href={vm.data.howHref} testID="corrections.how">
-            {t('method:title')}
-          </Link>
-        </View>
+        <Link href={vm.data.howHref} row={LINK_ROW} testID="corrections.how">
+          {t('method:title')}
+        </Link>
       </View>
     );
   // No change recorded yet: a sentence under the lead, and nothing drawn.
