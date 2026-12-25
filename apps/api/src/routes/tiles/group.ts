@@ -27,6 +27,7 @@ export function tileLimit(deps: Deps, policy: RateLimitPolicyName): MiddlewareHa
       policy,
       userId: null,
       addrHash: c.get('addrHash'),
+      networkHash: c.get('networkHash'),
       now: deps.clock.now(),
     });
     if (!result.ok) {

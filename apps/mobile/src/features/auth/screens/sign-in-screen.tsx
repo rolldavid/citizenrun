@@ -8,7 +8,12 @@ import type { ViewStyle } from 'react-native';
 import { AUTH_NAMESPACES } from '@/features/auth/components/auth-translation';
 import { AuthScreen, WholeWindow } from '@/features/auth/components/auth-screen';
 import type { AuthAction, AuthScreenProps } from '@/features/auth/components/auth-screen';
-import { CodeBoxes, RESEND_TEST_ID, useResend } from '@/features/auth/components/code-control';
+import {
+  CodeBoxes,
+  NoEmailLine,
+  RESEND_TEST_ID,
+  useResend,
+} from '@/features/auth/components/code-control';
 import { EmailField, isEmailAddress } from '@/features/auth/components/email-field';
 import { LegalLine, LinkedSentence } from '@/features/auth/components/legal-line';
 import { signInNoticeText } from '@/features/auth/components/notice-text';
@@ -222,6 +227,12 @@ function CodeStage({ vm, code }: CodeStageProps): JSX.Element {
         testID: 'auth.code-verify',
       }}
       quiet={[{ ...resend, testID: RESEND_TEST_ID }]}
+      after={
+        <NoEmailLine
+          ways={{ apple: vm.appleButton !== null, google: vm.googleButton !== null }}
+          align="center"
+        />
+      }
     >
       <CodeBoxes
         code={code}

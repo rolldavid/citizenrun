@@ -34,6 +34,8 @@ const NINETY_DAYS_S = 7_776_000;
 const STANDARD_LOG_KEYS = ['event', 'level', 'service', 'time'];
 const FLAG_CACHE_MS = 30_000;
 const PER_ADDRESS_HOURLY = 60;
+// Thirty new accounts a UTC day per address (SIGNUPS_PER_ADDRESS_PER_DAY).
+const SIGNUPS_PER_DAY = 30;
 
 type Signup = {
   age: { method: 'none' | 'store_signal'; sourceTier: 'confirmed' | 'declared' | null };
@@ -723,25 +725,25 @@ describe('POST /v1/auth/email/verify', () => {
     expect(stored[0]?.text ?? '').not.toMatch(/\bTX\b|\bMS\b/);
   });
 
-  it('the sixth account from one address in a day is refused', async () => {
+  it('the thirty-first account from one address in a day is refused', async () => {
     const ip = '203.0.113.7';
-    for (let n = 1; n <= 5; n += 1) {
+    for (let n = 1; n <= SIGNUPS_PER_DAY; n += 1) {
       const { pendingToken, code } = await challenge(`daily${String(n)}@example.test`);
       const info = await expectSignedIn(
         await verify({ pendingToken, code, signup: signup() }, { ip }),
       );
       expect(info.created, `sign-up ${String(n)}`).toBe(true);
     }
-    const sixth = await challenge('daily6@example.test');
+    const over = await challenge('over@example.test');
     const refused = await verify(
-      { pendingToken: sixth.pendingToken, code: sixth.code, signup: signup() },
+      { pendingToken: over.pendingToken, code: over.code, signup: signup() },
       { ip },
     );
     await expectError(refused, 429, 'signup_limit_reached');
     // Noon UTC: twelve hours to the next day.
     expect(refused.headers.get('retry-after')).toBe(String(12 * 60 * 60));
-    expect(await userByEmail('daily6@example.test')).toBeUndefined();
-    expect((await challengeRow(sixth.row.id))?.attempts).toBe(0);
+    expect(await userByEmail('over@example.test')).toBeUndefined();
+    expect((await challengeRow(over.row.id))?.attempts).toBe(0);
 
     await insertUser(testApp.deps.db, { email: 'returning@example.test' });
     const returning = await challenge('returning@example.test');
@@ -755,7 +757,7 @@ describe('POST /v1/auth/email/verify', () => {
       .select({ count: rateLimits.count })
       .from(rateLimits)
       .where(eq(rateLimits.key, key));
-    expect(counted?.count).toBe(5);
+    expect(counted?.count).toBe(SIGNUPS_PER_DAY);
   });
 
   it('the verify route is limited', async () => {

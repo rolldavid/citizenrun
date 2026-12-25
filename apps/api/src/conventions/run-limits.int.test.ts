@@ -155,6 +155,7 @@ describe('the Run limits', () => {
     ]);
     expect(RATE_LIMIT_POLICIES.calendar_feed).toEqual([
       { subject: 'ip', action: 'calfeed', limit: 120, window: '1h', store: 'memory' },
+      { subject: 'network', action: 'calfeed', limit: 12_000, window: '1h', store: 'memory' },
     ]);
     expect(RATE_LIMIT_POLICIES.calendar_token).toEqual([
       { subject: 'user', action: 'caltok', limit: 10, window: '1h', store: 'db' },

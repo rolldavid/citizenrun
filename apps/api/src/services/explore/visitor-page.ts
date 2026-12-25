@@ -1,12 +1,9 @@
 import { ApiError, VISITOR_LIST_MAX, VISITOR_PAGE_MAX } from '@citizenrun/shared';
-import { signToken, verifyToken } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
+import { readCountedCursor, signCountedCursor } from '../../lib/counted-cursor.ts';
 
 // How far a visitor with no account reads a list (D-1088): pages of at most VISITOR_PAGE_MAX rows
-// and at most VISITOR_LIST_MAX rows in all. The rows read so far travel inside the cursor, which is
-// signed, so a visitor can neither make a cursor nor reset its count.
-
-export const VISITOR_CURSOR_TTL_SECONDS = 86_400;
+// and at most VISITOR_LIST_MAX rows in all, counted in the signed cursor.
 
 /** The list a cursor belongs to; one list's cursor is no cursor of the other. */
 export type VisitorList = 'offices' | 'explore';
@@ -28,12 +25,7 @@ export function openVisitorPage(
   if (input.cursor === null) {
     return { cursor: null, limit: Math.min(input.limit, VISITOR_PAGE_MAX), taken: 0 };
   }
-  const data = verifyToken(ring, 'visitor_cursor', input.cursor, input.now);
-  const cursor = data?.['c'];
-  const taken = data?.['n'];
-  if (data?.['l'] !== list || typeof cursor !== 'string' || typeof taken !== 'number') {
-    throw new ApiError('invalid_cursor');
-  }
+  const { cursor, taken } = readCountedCursor(ring, { list }, input.cursor, input.now);
   const limit = Math.min(input.limit, VISITOR_PAGE_MAX, VISITOR_LIST_MAX - taken);
   if (limit < 1) {
     throw new ApiError('invalid_cursor');
@@ -53,11 +45,5 @@ export function nextVisitorCursor(
   if (nextCursor === null || taken >= VISITOR_LIST_MAX) {
     return null;
   }
-  return signToken(
-    ring,
-    'visitor_cursor',
-    { l: list, c: nextCursor, n: taken },
-    VISITOR_CURSOR_TTL_SECONDS,
-    now,
-  );
+  return signCountedCursor(ring, { list }, { cursor: nextCursor, taken }, now);
 }
