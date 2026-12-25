@@ -5,6 +5,7 @@ import type { ReactElement, RefObject } from 'react';
 import type * as ReactNative from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
+import { headFake } from '@/test/platform/head';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { useFocusOnMount } from '@/ui/focus';
@@ -277,6 +278,40 @@ describe('Text', () => {
       expect(element.style.paddingBottom, role).toBe('');
       expect(element.style.marginBottom, role).toBe('');
     }
+  });
+
+  it('gives every line of a phone the height of the text around a smaller first word', () => {
+    // A caption: a handle in the small role, then the words. A phone takes the first height it reads.
+    const caption = (
+      <Text role="body" numberOfLines={2}>
+        <Text role="meta">@handle</Text> A happy day
+      </Text>
+    );
+    const lines = (): unknown[] => {
+      texts.props.length = 0;
+      renderWithProviders(caption);
+      const read = texts.props.map((props) => (props['style'] as ReactNative.TextStyle).lineHeight);
+      cleanup();
+      return read;
+    };
+    headFake.setPageLines(false);
+    expect(lines()).toEqual([22, 22]);
+    // A page measures each piece by itself.
+    headFake.setPageLines(true);
+    expect(lines()).toEqual([22, 16]);
+  });
+
+  it('lets a phone draw what stands below the box of a text', () => {
+    const overflow = (): unknown => {
+      texts.props.length = 0;
+      draw(STATES.twoLines);
+      return (texts.props.at(-1)?.['style'] as ReactNative.TextStyle).overflow;
+    };
+    headFake.setPageLines(false);
+    expect(overflow()).toBe('visible');
+    // On a page this would draw the lines that were cut away.
+    headFake.setPageLines(true);
+    expect(overflow()).toBeUndefined();
   });
 
   it('no role but the fallback sets a weight', () => {

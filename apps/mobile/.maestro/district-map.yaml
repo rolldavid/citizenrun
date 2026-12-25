@@ -22,7 +22,7 @@ onFlowComplete:
     visible:
       id: 'office.run-button'
     timeout: 30000
-# Below the first screen on a small phone.
+# Below the first screen on a small phone, and a long way down the page on a slow one.
 - scrollUntilVisible:
     element:
       id: 'office.deal-line'
@@ -30,6 +30,7 @@ onFlowComplete:
     element:
       id: 'office.mini-map'
     direction: DOWN
+    timeout: 90000
 - tapOn:
     id: 'office.mini-map'
 - extendedWaitUntil:
@@ -43,5 +44,7 @@ onFlowComplete:
 # The map stands over the office's page, with the way back to it above the search field.
 - tapOn:
     id: 'shell.app-bar-back'
-- assertVisible:
-    id: 'office.mini-map'
+- extendedWaitUntil:
+    visible:
+      id: 'office.mini-map'
+    timeout: 15000

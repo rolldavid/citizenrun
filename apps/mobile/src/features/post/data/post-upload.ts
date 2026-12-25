@@ -15,11 +15,12 @@ import { upload } from '@/platform/upload';
 import type { PickedMedia, PickedVideo, PreparedFile } from '@/platform/upload';
 import { playHaptic } from '@/ui/haptic';
 
-import type { CreateFailure, PostUploadViewModel } from '../view-models/create.types';
+import type { CreateFailure, PostInMaking, PostUploadViewModel } from '../view-models/create.types';
 
 import { requestPostTicket, sendCreatePost } from './post-requests';
 import type { PostTagInput } from './post-requests';
 import { postUploadState, setState } from './post-upload-state';
+import { sendDeletePost } from './post-writes';
 
 // The upload that outlives Create (SCR-create rules 3, 4 and 9; PM-upload-post-media). Module-level
 // state, alive for the app's lifetime. Nothing of a job is logged: the caption and the words of slides
@@ -38,6 +39,7 @@ export type PostUploadJob = {
       }
     | { kind: 'video'; item: PickedVideo };
   picked: readonly PickedMedia[]; // released when the job ends
+  making: PostInMaking; // what Create opens again from, if the post is refused
 };
 
 type Running = {
@@ -49,6 +51,10 @@ type Running = {
   tickets: (UploadTicket | null)[]; // a ticket kept for a retry after a network failure
   busy: boolean; // a phase is running; a second retry does nothing
   draft: DraftText | null; // the caption's draft as it stood when the job began
+  mayExist: boolean; // E-POST-01 made the post, or its answer was lost: it may be on the server
+  isWithdrawn: boolean; // discarded while a request ran
+  isWanted: boolean; // "Edit" was pressed: Create takes the post back as it opens
+  onDiscard: () => void;
 };
 
 type Step = { kind: 'next' } | { kind: 'stop' };
@@ -88,14 +94,35 @@ export function nextPostDraft(): string {
 }
 
 /** Ends the job: aborts what runs, releases its files and removes the caption's draft. */
-function discard(current: Running): void {
-  if (running !== current) return;
+function end(current: Running): void {
   current.abort.abort();
   running = null;
   releaseAll(current);
   removeDraft(current);
   setState(null);
 }
+
+/**
+ * The person's own discard. The files the bucket took belong to no post and are swept there; a post
+ * that may have been made is deleted, now or when E-POST-01 has answered.
+ */
+function discard(current: Running): void {
+  if (running !== current) return;
+  end(current);
+  if (current.busy) current.isWithdrawn = true;
+  else if (current.mayExist) withdraw(current);
+}
+
+function withdraw(current: Running): void {
+  void sendDeletePost(current.job.postId);
+}
+
+/** The refusals that a change of the post, or another day, can answer (rule 9). */
+const EDITABLE: ReadonlySet<CreateFailure> = new Set<CreateFailure>([
+  'links_not_allowed',
+  'tag_not_allowed',
+  'daily_limit_reached',
+]);
 
 function fail(current: Running, failure: CreateFailure, canRetry: boolean): Step {
   current.busy = false;
@@ -108,9 +135,12 @@ function fail(current: Running, failure: CreateFailure, canRetry: boolean): Step
           resume(current);
         }
       : null,
-    onDiscard: () => {
-      discard(current);
-    },
+    onEdit: EDITABLE.has(failure)
+      ? () => {
+          current.isWanted = true;
+        }
+      : null,
+    onDiscard: current.onDiscard,
   });
   return STOP;
 }
@@ -126,10 +156,11 @@ function isLive(current: Running): boolean {
 }
 
 async function prepareVideo(current: Running, item: PickedVideo): Promise<Step> {
-  setState({ status: 'preparing', fraction: 0 });
+  const { onDiscard } = current;
+  setState({ status: 'preparing', fraction: 0, onDiscard });
   const outcome = await upload.prepareVideo(item, {
     onProgress: (fraction) => {
-      if (isLive(current)) setState({ status: 'preparing', fraction });
+      if (isLive(current)) setState({ status: 'preparing', fraction, onDiscard });
     },
     signal: current.abort.signal,
   });
@@ -192,6 +223,7 @@ function ticketFailure(
 }
 
 function progressOf(
+  { onDiscard }: Running,
   files: readonly PreparedFile[],
   index: number,
   sentOfCurrent: number,
@@ -204,6 +236,7 @@ function progressOf(
     total: files.length,
     sentBytes: doneBytes + sentOfCurrent,
     totalBytes,
+    onDiscard,
   };
 }
 
@@ -220,7 +253,7 @@ async function sendFile(
   const file = files[index];
   if (file === undefined) return fail(current, 'generic', false);
   let renewed = false;
-  setState(progressOf(files, index, 0));
+  setState(progressOf(current, files, index, 0));
   for (;;) {
     let ticket = current.tickets[index] ?? null;
     current.tickets[index] = null;
@@ -234,10 +267,10 @@ async function sendFile(
       }
       ticket = answer.value;
     }
-    setState(progressOf(files, index, 0));
+    setState(progressOf(current, files, index, 0));
     const sent = await upload.send(file, ticket, {
       onProgress: (progress) => {
-        if (isLive(current)) setState(progressOf(files, index, progress.sentBytes));
+        if (isLive(current)) setState(progressOf(current, files, index, progress.sentBytes));
       },
       signal: current.abort.signal,
     });
@@ -274,6 +307,11 @@ function succeed(current: Running): void {
   setState(null);
 }
 
+/** Whether the server said no to the post: any other failure may have come after it was made. */
+function isRefusal(failure: ApiFailure): boolean {
+  return failure.kind === 'api' && failure.code !== 'unavailable' && failure.code !== 'internal';
+}
+
 /** The failure of a refused or failed E-POST-01, with whether a retry can succeed. */
 function createFailure(
   current: Running,
@@ -306,14 +344,17 @@ async function createPost(current: Running, files: readonly PreparedFile[]): Pro
   }
   const { media } = current.job;
   const slides = media.kind === 'photos' ? (media.slides ?? []) : [];
-  setState(progressOf(files, files.length - 1, files[files.length - 1]?.size ?? 0));
+  setState(progressOf(current, files, files.length - 1, files[files.length - 1]?.size ?? 0));
   const answer = await sendCreatePost({
     id: current.job.postId,
     caption: current.job.caption,
     media: keys.map((uploadKey, index) => ({ uploadKey, slide: slides[index] ?? null })),
     tags: current.job.tags,
   });
+  // Once in doubt it stays so: a later refusal says nothing of a request whose answer was lost.
+  if (answer.ok || !isRefusal(answer.failure)) current.mayExist = true;
   if (!isLive(current)) {
+    if (current.isWithdrawn && current.mayExist) withdraw(current);
     quietStop(current);
     return;
   }
@@ -363,7 +404,7 @@ function resume(current: Running): void {
 function onPresenceChange(): void {
   if (getSessionPresence() !== 'absent') return;
   // A logout ends the job and forgets the session's posts.
-  if (running !== null) discard(running);
+  if (running !== null) end(running);
   postUploadState.clearRecent();
 }
 
@@ -374,6 +415,9 @@ export const postUpload: {
   recentPostIds: () => readonly string[]; // posts this session created, newest first
   postedSeq: () => number;
   forgetPost: (postId: string) => void;
+  isWantedBack: () => boolean; // "Edit" was pressed on a refused post that Create has not taken yet
+  takeBack: () => PostUploadJob | null; // the refused post with its files, which are Create's again
+  leaveIt: () => void; // Create keeps what it holds: the refused post stays in Home's row
   resetForTests: () => void;
 } = {
   start: (job, client) => {
@@ -390,6 +434,12 @@ export const postUpload: {
       tickets: Array.from({ length: count }, () => null),
       busy: false,
       draft: storage.get('draft:post'),
+      mayExist: false,
+      isWanted: false,
+      isWithdrawn: false,
+      onDiscard: () => {
+        discard(current);
+      },
     };
     running = current;
     // The first phase sets the row's state before its first await, so the row shows at once.
@@ -401,6 +451,24 @@ export const postUpload: {
   recentPostIds: postUploadState.recentPostIds,
   postedSeq: postUploadState.postedSeq,
   forgetPost: postUploadState.forgetPost,
+  isWantedBack: () => running?.isWanted === true,
+  takeBack: () => {
+    const current = running;
+    if (current?.isWanted !== true) return null;
+    running = null;
+    const { job } = current;
+    if (job.media.kind === 'video') {
+      // The file made to be sent is made again; the web sends the picked one itself.
+      const kept = new Set(job.picked.map((item) => item.previewUri));
+      const made = preparedFilesOf(current).filter((file) => !kept.has(file.previewUri));
+      if (made.length > 0) upload.release(made);
+    }
+    setState(null);
+    return job;
+  },
+  leaveIt: () => {
+    if (running !== null) running.isWanted = false;
+  },
   resetForTests: () => {
     if (running !== null) running.abort.abort();
     running = null;

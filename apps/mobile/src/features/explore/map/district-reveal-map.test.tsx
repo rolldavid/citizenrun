@@ -4,7 +4,7 @@ import {
   mercatorBoundsToLngLat,
   outlineToGeoJson,
 } from '@citizenrun/shared';
-import { act, cleanup, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -34,6 +34,22 @@ import { buildRevealLayers } from './layers';
 import { mapLevelTokens } from './level-tokens';
 import type { MapViewerDistrict } from './office-map.types';
 import { REVEAL_PADDING, revealBounds } from './use-district-reveal';
+
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { TestLink, useTestIsFocused } = await import('@/test/router');
+  return { ...routerModule, Link: TestLink, useIsFocused: useTestIsFocused };
+});
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('the map loads no asset');
+  },
+}));
 
 const TEST_ID = 'onboarding.reveal-map';
 const PHONE = [390, 488] as const;
@@ -559,6 +575,20 @@ describe('DistrictRevealMap', () => {
     mapFake.reset();
     draw({}, { size: [600, 750] });
     expect(mapFake.lastProps()?.attributionCompact).toBe(false);
+  });
+
+  it("keeps the library's credit where the library's can take the tokens", () => {
+    draw();
+    expect(mapFake.lastSurfaceProps()?.attributionButton).toBe(true);
+    expect(screen.queryByTestId('explore.map-attribution')).toBeNull();
+  });
+
+  it("draws its own credit button, clear of the rounded corner, where the library's cannot", () => {
+    mapFake.setSupport({ hover: false, keyboard: false, ownAttribution: true });
+    draw();
+    expect(mapFake.lastSurfaceProps()?.attributionButton).toBe(false);
+    fireEvent.click(screen.getByTestId('explore.map-attribution'));
+    expect(screen.getByTestId('explore.map-credit-openstreetmap')).toBeTruthy();
   });
 
   it('nothing to draw', () => {

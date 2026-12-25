@@ -2,6 +2,7 @@ import { assertNever, sentOrNull } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { errorSentence, useRunPresent } from '@/features/run/components/run-plan-parts';
 import { useRunPlanReady } from '@/features/run/components/run-plan-ready-loader';
@@ -63,7 +64,7 @@ function Frame({ onClose, offline = false, aside, children }: FrameProps): JSX.E
           onBack: onClose,
           backLabel: t('common:ui.nav.back'),
         };
-  return (
+  const page = (
     <Screen
       width="page"
       appBar={appBar}
@@ -74,6 +75,8 @@ function Frame({ onClose, offline = false, aside, children }: FrameProps): JSX.E
       {children}
     </Screen>
   );
+  // The sheet starts below the status bar, so it keeps its own insets and not the window's.
+  return breakpoint === 'compact' ? <SafeAreaProvider>{page}</SafeAreaProvider> : page;
 }
 
 function leave(): void {

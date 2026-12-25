@@ -67,6 +67,16 @@ describe('TrackRecord', () => {
     expect(widest(long)).toBeGreaterThan(160);
   });
 
+  it('gives both halves the same room, so a phone cuts no tag beside a longer figure', () => {
+    // A phone shares a row out from the least width of each half: with one of its own, the half of a
+    // short value would be the narrower one.
+    const root = draw({ ...STATES.row, votes: STATES.notKnown.votes });
+    const room = (text: string): string | undefined =>
+      within(root).getByText(text).closest<HTMLElement>('[style*="min-width"]')?.style.minWidth;
+    expect(room('$4,123,456')).toMatch(/^[1-9]/);
+    expect(room('not known yet')).toBe(room('$4,123,456'));
+  });
+
   it('a half switched off for everyone leaves the other alone, and with neither nothing is drawn', () => {
     expect(draw(STATES.votesOnly).textContent).not.toContain('Raised');
     cleanup();

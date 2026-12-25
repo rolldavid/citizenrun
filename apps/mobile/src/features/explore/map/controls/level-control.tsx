@@ -41,10 +41,14 @@ const BAR: ViewStyle = {
   flexWrap: 'wrap',
   alignSelf: 'flex-start',
   maxWidth: '100%',
-  gap: space.pip,
+  columnGap: space.pip,
   padding: BAR_INSET,
+  paddingRight: BAR_INSET - rule.hairline,
   borderRadius: radius.control,
 };
+// The bar is as wide as its cells, to the last fraction of a pixel, and a phone rounds that sum: a
+// hairline of its inset stands in the row, so the last cell always has the room it asked for.
+const ROOM: ViewStyle = { width: rule.hairline, height: 0, marginLeft: -space.pip };
 const CELL: ViewStyle = {
   minWidth: size.segmented,
   height: size.segmented,
@@ -160,6 +164,7 @@ export function LevelControl({
           </Pressable>
         );
       })}
+      <View style={ROOM} />
     </View>
   );
 }

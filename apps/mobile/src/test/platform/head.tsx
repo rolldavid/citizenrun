@@ -38,11 +38,16 @@ function Title({ children }: TitleProps): null {
   return null;
 }
 
+const state = { pageLines: true };
+
 export const head: HeadModule = {
   ThemeColor,
   Title,
   CoveredView: () => null,
   ModalLayer: () => null,
+  get pageLines() {
+    return state.pageLines;
+  },
 };
 
 export const headFake = {
@@ -51,7 +56,12 @@ export const headFake = {
   themeColor: (): string | null => [...mountedColors.values()].at(-1) ?? null,
   /** The text of the last mounted Title, or null when none is mounted. */
   title: (): string | null => [...mountedTitles.values()].at(-1) ?? null,
+  /** False lays text out as a phone does. */
+  setPageLines: (value: boolean): void => {
+    state.pageLines = value;
+  },
   reset: (): void => {
+    state.pageLines = true;
     calls.length = 0;
     mountedColors.clear();
     mountedTitles.clear();

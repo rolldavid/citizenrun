@@ -30,4 +30,10 @@ export interface HeadModule {
    * renders nothing; the system's modal stack does this.
    */
   ModalLayer: ComponentType<ModalLayerProps>;
+  /**
+   * Web: true, for a page draws the letters that reach below the box of their text, and gives a line
+   * the height of the tallest text in it. Phones: false: every line is as tall as the text's first
+   * words ask, and the box cuts what is drawn outside it unless its text says otherwise.
+   */
+  readonly pageLines: boolean;
 }

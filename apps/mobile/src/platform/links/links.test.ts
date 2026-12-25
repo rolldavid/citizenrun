@@ -62,13 +62,32 @@ const brandHost = vi.hoisted(() => {
   return state;
 });
 
+const restart = vi.hoisted(() => {
+  const state: { kept: unknown[]; answer: unknown } = { kept: [], answer: null };
+  return {
+    state,
+    native: {
+      keepPlace: (url: string, route: string | null) => {
+        state.kept.push([url, route]);
+      },
+      takeRestart: () => state.answer,
+    },
+  };
+});
+
 const linking = vi.hoisted(() => {
   const state: { url: string | null } = { url: null };
   return state;
 });
 
 vi.mock('react-native', () => rn);
-vi.mock('expo-linking', () => ({ getLinkingURL: () => linking.url }));
+vi.mock('expo-linking', () => ({
+  getLinkingURL: () => linking.url,
+  createURL: (path: string) => 'fixture-scheme:/' + path,
+}));
+vi.mock('expo', () => ({
+  requireOptionalNativeModule: (name: string) => (name === 'ScreenRestart' ? restart.native : null),
+}));
 vi.mock('@/lib/env', () => ({ getAppEnv: (): AppEnv => env.value }));
 vi.mock('expo-constants', () => ({
   default: {
@@ -156,6 +175,19 @@ describe('links', () => {
     expect(web.newestLink()).toBeNull();
     linking.url = 'fixture-scheme://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081';
     expect(phone.newestLink()).toBeNull();
+  });
+
+  it('keeps the page for a screen that starts again, and tells of the restart', () => {
+    phone.keepPlace('/office/x', '/office/[slug]');
+    web.keepPlace('/office/x', '/office/[slug]');
+    expect(restart.state.kept).toEqual([['fixture-scheme://office/x', '/office/[slug]']]);
+
+    expect(phone.takeRestart()).toBeNull();
+    restart.state.answer = { name: 'IllegalStateException', route: null };
+    expect(phone.takeRestart()).toEqual({ name: 'IllegalStateException', route: null });
+    restart.state.answer = { name: 7 };
+    expect(phone.takeRestart()).toBeNull();
+    expect(web.takeRestart()).toBeNull();
   });
 
   it('external links use the system browser', async () => {

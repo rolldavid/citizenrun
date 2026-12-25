@@ -76,6 +76,15 @@ function photoJob(): PostUploadJob {
     tags: [],
     media: { kind: 'photos', files: [PHOTO] },
     picked: [],
+    making: {
+      media: [],
+      ratio: 'portrait',
+      slideId: null,
+      tags: [],
+      caption: '',
+      picked: new Map(),
+      serial: 0,
+    },
   };
 }
 

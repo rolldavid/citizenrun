@@ -3,7 +3,7 @@ import type { FlagState } from '@citizenrun/shared';
 import { postWords } from '@citizenrun/shared/slide';
 import type { SlideDesign } from '@citizenrun/shared/slide';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
 import { currentPath, goBack, navigateTo, replaceWith } from '@/lib/navigation';
@@ -515,7 +515,7 @@ export function useCreateViewModel(input: {
   }, [presentation]);
 
   const startUpload = useCallback(
-    (caption: string | null) => {
+    (caption: string | null, typed: string) => {
       const current = live.current;
       const picked = [...pickedById.current.values()];
       const video = current.media.find((item) => item.kind === 'video');
@@ -542,6 +542,15 @@ export function useCreateViewModel(input: {
           tags: tags.map((tag) => ({ targetType: tag.kind, targetId: tag.id })),
           media,
           picked,
+          making: {
+            media: current.media,
+            ratio: current.ratio,
+            slideId: liveUi.current.slideId,
+            tags,
+            caption: typed,
+            picked: new Map(pickedById.current),
+            serial: serial.current,
+          },
         },
         client,
       );
@@ -582,7 +591,7 @@ export function useCreateViewModel(input: {
         send({ type: 'failure', failure: 'links_not_allowed' });
         return;
       }
-      startUpload(text);
+      startUpload(text, caption);
     },
     [me, online, paused, send, startUpload, uploadBusy],
   );
@@ -607,7 +616,8 @@ export function useCreateViewModel(input: {
     live.current = initialCreateState;
     setState(initialCreateState);
     showUi(initialStudioUi);
-    leave();
+    // A refused post that waits for the place opens in it: the person stays here.
+    if (!postUpload.isWantedBack()) leave();
     onEnded.current?.();
   }, [cancelDraftTimer, leave, releasePicked, releasePrepared, showUi]);
 
@@ -626,6 +636,40 @@ export function useCreateViewModel(input: {
     };
   }, [flushDraft, releasePicked, releasePrepared]);
 
+  /** Opens the refused post that "Edit" asked for, on its details, with everything as it was (rule 9). */
+  const takeBack = useCallback(() => {
+    const job = postUpload.takeBack();
+    if (job === null) return;
+    const { making, media } = job;
+    postId.current = job.postId;
+    serial.current = making.serial;
+    for (const [id, item] of making.picked) pickedById.current.set(id, item);
+    prepared.current =
+      media.kind === 'photos'
+        ? media.files.map((file, index) => ({ file, slide: media.slides?.[index] ?? null }))
+        : [];
+    live.current = {
+      ...initialCreateState,
+      stage: 'details',
+      media: making.media,
+      ratio: making.ratio,
+    };
+    setState(live.current);
+    showUi({ ...initialStudioUi, slideId: making.slideId });
+    setTags(making.tags);
+    setDraftCaption(making.caption);
+    if (making.caption !== '') writeDraft(making.caption);
+  }, [showUi, writeDraft]);
+
+  // Before the first paint, so the start is not seen on the way to the details.
+  useLayoutEffect(() => {
+    if (!inFront || !postUpload.isWantedBack()) return;
+    if (live.current.stage !== 'pick') send({ type: 'askDiscard' });
+    // Something was made on this screen and taken away again: a caption may be left of it.
+    else if (serial.current > 0) onEnded.current?.();
+    else takeBack();
+  }, [inFront, send, takeBack]);
+
   const { results } = search;
   const onToggle = useCallback(
     (id: string) => {
@@ -641,6 +685,7 @@ export function useCreateViewModel(input: {
 
   const onRatioChange = useCallback(
     (ratio: CreateState['ratio']) => {
+      if (preparingNow.current) return;
       send({ type: 'ratio', ratio });
       edit({ type: 'refit' });
     },
@@ -648,17 +693,20 @@ export function useCreateViewModel(input: {
   );
   const onCropChange = useCallback<CreateViewModel['onCropChange']>(
     (mediaId, crop) => {
+      if (preparingNow.current) return;
       send({ type: 'crop', id: mediaId, rect: crop });
     },
     [send],
   );
   const onRemoveMedia = useCallback(
     (mediaId: string) => {
+      if (preparingNow.current) return;
       send({ type: 'removed', id: mediaId });
     },
     [send],
   );
   const onKeepEditing = useCallback(() => {
+    postUpload.leaveIt();
     send({ type: 'keepEditing' });
   }, [send]);
   const onOpenSettings = useCallback(() => {
