@@ -224,7 +224,7 @@ function scopeKey(input: {
   readonly county: string | null;
   readonly place: string | null;
   readonly office: string;
-  readonly officeType?: string | null;
+  readonly officeType?: string | null | undefined;
   readonly seat: string | null;
 }): string {
   const place = normToken(input.place);

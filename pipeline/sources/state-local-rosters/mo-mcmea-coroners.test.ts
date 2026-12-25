@@ -101,7 +101,7 @@ describe('Missouri MCMEA county coroner reader', () => {
       bucket,
       now: new Date('2026-12-26T12:00:00Z'),
       fetcher: fakeFetcher(bucket, {
-        [MO_MCMEA_MEMBERS_URL]: { kind: 'error', status: 503, reason: 'http_5xx' },
+        [MO_MCMEA_MEMBERS_URL]: { kind: 'error', status: 503, reason: 'http_status' },
       }),
     });
     const retained = await readMoMcmeaCoroners(failedCtx, {

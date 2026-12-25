@@ -245,13 +245,19 @@ describe('Michigan county result placement', () => {
         },
       ),
       jurisdictions: [
-        { key: 'census:26125', kind: 'county', name: 'Oakland County' },
-        { key: 'census:2603000', kind: 'city', name: 'Ann Arbor city' },
-        { key: 'census:2613120', kind: 'township', name: 'Canton charter township' },
+        { key: 'census:26125', kind: 'county', name: 'Oakland County', parentKey: null },
+        { key: 'census:2603000', kind: 'city', name: 'Ann Arbor city', parentKey: null },
+        {
+          key: 'census:2613120',
+          kind: 'township',
+          name: 'Canton charter township',
+          parentKey: null,
+        },
         {
           key: 'census:2612000',
           kind: 'school_district',
           name: 'Detroit Public Schools Community District',
+          parentKey: null,
         },
       ],
     };

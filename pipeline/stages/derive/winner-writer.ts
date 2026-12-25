@@ -117,7 +117,7 @@ function safeTurnoutClass(
       state,
       kind,
       party,
-      concurrentTopOffice: 'local_only',
+      concurrentTopOffice: 'local',
     });
   } catch {
     return kind === 'primary' ? 'primary' : 'odd_year_general';

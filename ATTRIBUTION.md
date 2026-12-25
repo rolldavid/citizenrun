@@ -199,3 +199,4 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - New Jersey Department of Community Affairs: https://data.nj.gov/
 - State of Vermont: https://data.vermont.gov/
 - Maine Secretary of State: https://www.maine.gov/
+- Michigan Department of State, Bureau of Elections: https://mi-boe.entellitrak.com/

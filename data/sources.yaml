@@ -63360,7 +63360,9 @@
   notes: 'Streams the 2-page official Wisconsin Court System Clerks of Circuit Court PDF strictly in memory, extracts county and sitting Clerk of Circuit Court only, strips courthouse addresses and phones, tracks SHA-256 changes, and holds post-turnover entries pending winner confirmation.'
   cadence: weekly
   schedule:
-    { none: 'Wisconsin Clerks of Circuit Court PDF directory reader invoked during local roster updates.' }
+    {
+      none: 'Wisconsin Clerks of Circuit Court PDF directory reader invoked during local roster updates.',
+    }
 
 - id: mo-mcmea-coroners
   kind: crawl_host
@@ -63401,9 +63403,12 @@
   fetch_class: adapter
   notes: 'Parses official Ohio county BOE summary PDFs with two-column splitting, repeated-copy deduplication, ballot-issue filtering, unofficial-report refusal, vote-total reconciliation, and SHA-256 change detection.'
   cadence: on_publication
-  publication: { name: 'Official Ohio county Board of Elections election summary PDFs', every_days: 365 }
+  publication:
+    { name: 'Official Ohio county Board of Elections election summary PDFs', every_days: 365 }
   schedule:
-    { none: 'Ohio county BOE certified summary PDF reader invoked for county-hosted election results.' }
+    {
+      none: 'Ohio county BOE certified summary PDF reader invoked for county-hosted election results.',
+    }
 
 - id: us-county-office-pages
   kind: crawl_host
@@ -63433,7 +63438,9 @@
   notes: 'Reads curated official county office pages and staff directories with county-name verification, dual title-and-department matching, deputy and vacancy filtering, Kansas 3/5/7 commission validation, contact stripping, and last-good retention.'
   cadence: weekly
   schedule:
-    { none: 'Curated official county officeholder page reader invoked during local roster updates.' }
+    {
+      none: 'Curated official county officeholder page reader invoked during local roster updates.',
+    }
 
 - id: mt-county-results
   kind: adapter
@@ -63498,8 +63505,7 @@
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
-  publication:
-    { name: 'Clark County Election Department summary results report', every_days: 365 }
+  publication: { name: 'Clark County Election Department summary results report', every_days: 365 }
 
 - id: ny-boe-uncontested
   kind: adapter
@@ -63518,7 +63524,10 @@
   cadence: on_publication
   fetch_class: adapter
   publication:
-    { name: 'County Board of Elections certified primary designations and contested lists', every_days: 365 }
+    {
+      name: 'County Board of Elections certified primary designations and contested lists',
+      every_days: 365,
+    }
   schedule:
     { none: 'Invoked on verified county board primary designation snapshots after certification.' }
 
@@ -63556,7 +63565,8 @@
   fetch_class: api
   notes: 'Queries data.texas.gov cvjb-eurw via explicit entity-only $select allowlist, retains newest active report per entity, drops management-company portals, and holds phone numbers shared by more than three entities as proof-only.'
   cadence: monthly
-  schedule: { none: 'Official contact-points collector for Texas local governments and special districts.' }
+  schedule:
+    { none: 'Official contact-points collector for Texas local governments and special districts.' }
 
 - id: wa-sao-local-governments
   kind: dataset

@@ -600,6 +600,11 @@ function winnerReadings(winner: Winner): readonly string[] {
   return nameKeyReadings(parseName(winner.name, 'auto'));
 }
 
+function normalizeSuffix(raw: string | null): NameParts['suffix'] {
+  if (raw === null) return null;
+  return parseName(`X ${raw}`, 'auto').suffix;
+}
+
 function personParts(person: BPerson | undefined): NameParts | null {
   if (person === undefined) return null;
   const parsed = parseName(person.name, 'auto');
@@ -610,7 +615,7 @@ function personParts(person: BPerson | undefined): NameParts | null {
     first: person.first_name,
     middle: person.middle_name ?? parsed.middle,
     last: person.last_name,
-    suffix: person.suffix ?? parsed.suffix,
+    suffix: normalizeSuffix(person.suffix) ?? parsed.suffix,
     nickname: parsed.nickname,
   };
 }
@@ -906,7 +911,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               quote: `${collapse(firstMatch.candidate.name)} (ran as ${orderedLines.join(' / ')}, ${year})`,
               confidence: 'low',
               checked_at: resCheckedAt,
-              derived: { rule: 'result_fusion_lines', inputs: [result.source_key] },
+              derived: { rule: 'result_winner', inputs: [result.source_key] },
             },
           };
           break;
@@ -925,7 +930,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             confidence: 'low',
             checked_at: resCheckedAt,
             derived: {
-              rule: isCertifiedWinner ? 'result_winner' : 'result_ballot_line',
+              rule: 'result_winner',
               inputs: [result.source_key],
             },
           },
@@ -1499,7 +1504,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           firstName: person.first_name,
           middleName: person.middle_name,
           lastName: person.last_name,
-          suffix: person.suffix,
+          suffix: normalizeSuffix(person.suffix),
           currentParty,
           officePartisan: office.partisan,
         });

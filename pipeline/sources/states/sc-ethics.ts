@@ -228,15 +228,15 @@ export function parseScElectionYear(electionDate: unknown): number | null {
 /** Parses a JSON amount value into integer cents. Throws AmountFormatError on unreadable input. */
 export function parseScCents(value: unknown): number {
   if (typeof value === 'number') {
-    if (!Number.isFinite(value)) throw new AmountFormatError('non_finite');
+    if (!Number.isFinite(value)) throw new AmountFormatError();
     return Math.round(value * 100);
   }
   if (typeof value === 'string') {
     const cleaned = value.trim().replace(/^\$/u, '').replace(/,/gu, '');
-    if (cleaned === '') throw new AmountFormatError('empty');
+    if (cleaned === '') throw new AmountFormatError();
     return parseCents(cleaned);
   }
-  throw new AmountFormatError('invalid_type');
+  throw new AmountFormatError();
 }
 
 /** Legislative chamber named by a South Carolina office title. */
@@ -351,7 +351,7 @@ export function isOwnCommitteeTransfer(candidateName: string, contributorName: s
   const upper = oneSpace(contributorName).toUpperCase();
   if (!OWN_COMMITTEE_CUE.test(upper)) return false;
   const parsed = parseName(candidateName);
-  const last = parsed.last.toUpperCase();
+  const last = (parsed.last ?? '').toUpperCase();
   if (last.length < 3) return false;
   return new RegExp(`\\b${last.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}\\b`, 'u').test(upper);
 }

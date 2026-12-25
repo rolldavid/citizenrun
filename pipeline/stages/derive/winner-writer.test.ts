@@ -23,6 +23,7 @@ function makeWinner(overrides: Partial<UnopposedWinnerRecord> = {}): UnopposedWi
       middle: null,
       last: 'Rivera',
       suffix: null,
+      nickname: null,
     },
     party: 'democratic',
     magnitude: 2,

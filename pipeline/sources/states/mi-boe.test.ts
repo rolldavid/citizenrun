@@ -2,7 +2,7 @@ import { Readable } from 'node:stream';
 import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import type { SourceEntry } from '../../lib/data-files.ts';
-import type { FetchRequest, Fetcher, StreamResult } from '../../lib/fetch/types.ts';
+import type { FetchRequest, Fetcher, StreamMeta, StreamResult } from '../../lib/fetch/types.ts';
 import { contributorHasher } from '../../money/state/rows-individuals.ts';
 import type { StateClassifier, StateWindow } from '../../money/state/types.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -41,6 +41,10 @@ const CLEARED_SOURCE: SourceEntry = {
   hosts: ['mi-boe.entellitrak.com'],
   fetch_class: 'dataset',
   cadence: 'daily',
+  notes: '',
+  results_host: false,
+  election_night_reads: false,
+  mode: 'http',
 };
 
 /** Builds a valid single-entry deflated ZIP archive in memory for streaming tests. */
@@ -104,17 +108,30 @@ function makeFetcher(
   const fetcher: Fetcher = {
     fetch: () => Promise.reject(new Error('unexpected fetch')),
     download: () => Promise.reject(new Error('unexpected download')),
-    async stream<T>(
+    async stream(
       req: FetchRequest,
-      consume: (body: Readable) => Promise<T>,
-    ): Promise<StreamResult<T>> {
+      consume: (body: Readable, meta: StreamMeta) => Promise<'done' | 'abort'>,
+    ): Promise<StreamResult> {
       calls.push(req);
       const reply = handler(req);
       if (!Buffer.isBuffer(reply)) {
-        return reply as StreamResult<T>;
+        return reply as StreamResult;
       }
-      const value = await consume(Readable.from([reply]));
-      return { kind: 'streamed', status: 200, bytes: reply.length, value };
+      const outcome = await consume(Readable.from([reply]), {
+        status: 200,
+        contentType: 'application/octet-stream',
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: reply.length,
+      });
+      return {
+        kind: 'streamed',
+        finalUrl: req.url,
+        status: 200,
+        bytes: reply.length,
+        aborted: outcome === 'abort',
+      };
     },
   };
   return { fetcher, calls };

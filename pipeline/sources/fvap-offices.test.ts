@@ -271,7 +271,7 @@ describe('fvap-offices', () => {
           source_key: `census:${u.pid6}`,
           name: u.unit_name,
           kind: u.kind as 'city' | 'township' | 'county',
-          state: u.state,
+          state: u.state ?? 'US',
           parent_key: null,
           website: u.website ?? null,
         })),

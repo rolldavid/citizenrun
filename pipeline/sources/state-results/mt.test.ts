@@ -224,7 +224,6 @@ describe('mt-results', () => {
     expect(mtCountyResults.expectedExportUrls?.('2026-11-03')).toHaveLength(56);
     const parsedStored = await mtCountyResults.parseStored?.(
       {
-        source: 'mt-county-results',
         date: '2026-11-03',
         url: mtCountyUrl('56'),
         objectKey: 'results/mt-county-results/2026-11-03/mt-cty-56.html',
@@ -232,7 +231,6 @@ describe('mt-results', () => {
         sha256: '0'.repeat(64),
         etag: null,
         lastModified: null,
-        size: countyHtml.length,
       },
       new TextEncoder().encode(countyHtml),
     );

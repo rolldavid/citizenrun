@@ -1504,27 +1504,30 @@ export function createDallasCfAdapter(opts: DallasCfOptions = {}): DallasCfAdapt
         const chunks: Buffer[] = [];
         for await (const chunk of body as AsyncIterable<Buffer>) chunks.push(chunk);
         text = Buffer.concat(chunks).toString('utf8');
+        return 'done';
       },
     );
     if (answer.kind !== 'streamed') {
       throw new CityPortalError(
-        DAL_TRANSACTIONS,
-        answer.kind === 'error' ? answer.reason : answer.kind,
+        'request_failed',
+        `${DAL_TRANSACTIONS}: ${answer.kind === 'error' ? answer.reason : answer.kind}`,
       );
     }
     try {
       return JSON.parse(text) as unknown;
     } catch {
-      throw new CityPortalError(DAL_TRANSACTIONS, 'invalid_json');
+      throw new CityPortalError('response_invalid', `${DAL_TRANSACTIONS}: invalid_json`);
     }
   };
 
   const loadAll = (ctx: RunContext) => {
     cachePromise ??= (async () => {
       const entry = (await loadRegister()).find((item) => item.id === DAL_TRANSACTIONS);
-      if (entry === undefined) throw new CityPortalError(DAL_TRANSACTIONS, 'not_registered');
+      if (entry === undefined) {
+        throw new CityPortalError('request_failed', `${DAL_TRANSACTIONS}: not_registered`);
+      }
       if (entry.forbidden || entry.link_only === true) {
-        throw new CityPortalError(DAL_TRANSACTIONS, 'forbidden');
+        throw new CityPortalError('request_failed', `${DAL_TRANSACTIONS}: forbidden`);
       }
       today = ctx.today;
 
@@ -1835,7 +1838,7 @@ export function createDallasCfAdapter(opts: DallasCfOptions = {}): DallasCfAdapt
 
     async *contributions(ctx, window: StateWindow) {
       if (window.rule !== 'two_year_dated') {
-        throw new CityPortalError(DAL_TRANSACTIONS, 'window_rule_unsupported');
+        throw new CityPortalError('window_rule_unsupported', DAL_TRANSACTIONS);
       }
       const { rows } = await loadAll(ctx);
       const wanted = new Set(window.filerIds);

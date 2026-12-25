@@ -64,6 +64,7 @@ import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
+import type { RunContext } from '../lib/runner.ts';
 
 /** A registered filings source, as far as the not-running rule reads it. */
 export type DeriveFilingAdapter = {

@@ -324,7 +324,7 @@ function isOwnCommitteeTransfer(committeeName: string, contributorName: string):
   const upper = oneSpace(contributorName).toUpperCase();
   if (!OWN_COMMITTEE_CUE.test(upper)) return false;
   const parsed = parseName(committeeName);
-  const last = parsed.last.toUpperCase();
+  const last = (parsed.last ?? '').toUpperCase();
   if (last.length < 3) return false;
   return new RegExp(`\\b${last.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}\\b`, 'u').test(upper);
 }

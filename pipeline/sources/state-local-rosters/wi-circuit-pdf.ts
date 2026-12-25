@@ -465,8 +465,11 @@ export async function readWiCircuitClerksPdf(
 
   const change: WiCircuitPdfChangeSignal = {
     contentHash: parsed.contentHash,
-    etag: 'etag' in fetched ? (fetched.etag ?? null) : null,
-    lastModified: 'lastModified' in fetched ? (fetched.lastModified ?? null) : null,
+    etag: 'etag' in fetched && typeof fetched.etag === 'string' ? fetched.etag : null,
+    lastModified:
+      'lastModified' in fetched && typeof fetched.lastModified === 'string'
+        ? fetched.lastModified
+        : null,
     changed: opts?.priorHash !== parsed.contentHash,
   };
 
