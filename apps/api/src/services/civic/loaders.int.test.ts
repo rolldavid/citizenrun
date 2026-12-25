@@ -401,6 +401,36 @@ describe('loadOfficeSummaries', () => {
     expect(bare.fieldMeta).toEqual({});
   });
 
+  it("the pay minimum reaches the summary with the law's words, and is no pay", async () => {
+    const statute = {
+      source_url: 'https://example.test/fixture-statute',
+      quote: 'Fixture words: the salary shall be not less than $30,000 a year.',
+      confidence: 'high',
+      checked_at: '2027-03-04T08:00:00.000Z',
+    } as const;
+    const office = await chicagoOffice({
+      payMinCents: 3_000_000,
+      payMinPeriod: 'year',
+      payMinAnnualCents: 3_000_000,
+      fieldMeta: { pay_min_cents: statute },
+    });
+    const summary = await summaryOf(office.id);
+    expect(OfficeSummarySchema.parse(summary)).toEqual(summary);
+    expect(summary).toMatchObject({
+      payMinCents: 3_000_000,
+      payMinPeriod: 'year',
+      payMinAnnualCents: 3_000_000,
+      payAnnualCents: null,
+      payMaxCents: null,
+      paySort: { cents: null, basis: null },
+    });
+    expect(Object.keys(summary.fieldMeta)).toEqual(['payMinCents']);
+    expect(summary.fieldMeta.payMinCents).toMatchObject({
+      sourceUrl: statute.source_url,
+      quote: statute.quote,
+    });
+  });
+
   it('an invalid stored proof is dropped and logged', async () => {
     const office = await chicagoOffice({
       payAnnualCents: 1200000,
@@ -2074,6 +2104,26 @@ describe('the win line', () => {
       year: 2024,
       certified: true,
     });
+  });
+
+  it('winLine states no number of seats that is not known', async () => {
+    const db = testApp.deps.db;
+    const resultOf = async (seatsKnown: boolean) => {
+      const office = await chicagoOffice({ seats: 1, seatsKnown });
+      await insertResult(db, {
+        officeId: office.id,
+        electionDate: '2024-11-05',
+        totalVotes: 4000,
+        marginVotes: 410,
+        contested: true,
+        certified: true,
+      });
+      const summary = await summaryOf(office.id);
+      expect(summary.seatsKnown).toBe(seatsKnown);
+      return OfficeSummarySchema.parse(summary).winLine.result;
+    };
+    expect(await resultOf(true)).toMatchObject({ kind: 'margin', marginVotes: 410, seats: 1 });
+    expect(await resultOf(false)).toMatchObject({ kind: 'margin', marginVotes: 410, seats: null });
   });
 
   it('winLine turnout falls back to adults', async () => {

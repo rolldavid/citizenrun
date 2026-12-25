@@ -8,6 +8,7 @@
 // petition deadline on the original date of June 3, 2025. The members of the State committee are
 // elected by the county committee members (N.J.S.A. 19:5-4b), so this part has no office for them.
 import { MONDAY, addDays, daysBefore, nthWeekdayOfMonth, selectVersion } from '../../dates.ts';
+import { openingNotSet } from '../../opening.ts';
 import type { Versioned } from '../../dates.ts';
 import { NJ_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
@@ -278,8 +279,9 @@ function petitionTrack(primary: Primary): TrackOut {
   const signatures = selectVersion(SIGNATURE_RULES, primary.date);
   return {
     track: 'party_primary',
-    // No section read opens a filing or signing period.
-    opensOn: null,
+    opensOn: openingNotSet(primary.deadlineCitation, '2026-12-24', [
+      primary.deadlineCitation.citation,
+    ]),
     closesOn: computed(closes, primary.deadlineCitation),
     closesTime: computed(FOUR_PM, FILING_DEADLINE),
     petitionOpens: null,

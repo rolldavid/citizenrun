@@ -1035,4 +1035,34 @@ describe('L-office-list statements', () => {
     });
     expect(idsOf(filtered)).toEqual([salary.id]);
   });
+
+  it('a pay minimum neither sorts nor passes a pay filter', async () => {
+    const db = getTestDb();
+    const district = await insertDistrict(db);
+    const salary = await insertOffice(db, {
+      districtId: district.id,
+      payKind: 'salary',
+      payAnnualCents: 1_000_000,
+      paySortCents: 1_000_000,
+      paySortBasis: 'annual',
+    });
+    // The law lets the body pay no less than 9,000,000 cents a year; the pay is not known (D-1111).
+    const atLeast = await insertOffice(db, {
+      districtId: district.id,
+      payMinCents: 9_000_000,
+      payMinPeriod: 'year',
+      payMinAnnualCents: 9_000_000,
+    });
+    const rows = await setPage(db, { set: { districtId: district.id }, sort: 'pay' });
+    expect(rows.map((row) => [row.id, row.k])).toEqual([
+      [salary.id, 1_000_000],
+      [atLeast.id, null],
+    ]);
+    const filtered = await setPage(db, {
+      set: { districtId: district.id },
+      sort: 'pay',
+      filters: { minPayCents: 500_000 },
+    });
+    expect(idsOf(filtered)).toEqual([salary.id]);
+  });
 });

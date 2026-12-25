@@ -351,10 +351,8 @@ export function holderSignals(day: string) {
   }
   function money(m: Campaign) {
     if (
-      !m.office_key ||
       m.role === 'candidate' ||
       m.coverage !== 'covered' ||
-      m.scope !== scopes.get(m.office_key) ||
       m.checked_at.slice(0, 10) > day ||
       (m.through && m.through > day)
     )
@@ -365,7 +363,18 @@ export function holderSignals(day: string) {
         : !m.window_from || !m.window_to || m.window_from > day || m.window_to < day
     )
       return;
-    const p = pairs.get(key(m.office_key, m.person_key));
+    let p: Pair | undefined;
+    if (m.office_key) {
+      if (m.scope !== scopes.get(m.office_key)) return;
+      p = pairs.get(key(m.office_key, m.person_key));
+    } else {
+      // Federal rows for seats not up this cycle carry office_key null; resolve by person within the scope.
+      const matched = (byPerson.get(m.person_key) ?? []).filter(
+        (candidate) => scopes.get(candidate.office) === m.scope && candidate.starts.size === 1,
+      );
+      if (matched.length !== 1) return;
+      p = matched[0];
+    }
     if (!p || p.starts.size !== 1) return;
     p.hits |= flag('fundingCycle');
     if (m.linked_committees.length) p.hits |= flag('linkedCommittee');

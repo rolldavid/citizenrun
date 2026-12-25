@@ -21,7 +21,7 @@ export type PageKeyEvent = {
 /** A face to wait for, as the design system's font list names it (family plus weight). */
 export type PageFontFace = { family: string; weight: number };
 
-/** Where "Get the app" or "Open in app" sends a web visitor (D-167, R-010). */
+/** Where "Get the app" or "Open in app" sends a web visitor (D-167). */
 export type AppTarget =
   | { kind: 'link'; href: string; device: 'ios' | 'android' } // a phone browser: the go host on iOS, an intent URL with a Play Store fallback on Android
   | {
@@ -91,7 +91,7 @@ export interface Links {
    *  Phones: true at once (the faces are in the binary). */
   fontsReady(faces: readonly PageFontFace[]): Promise<boolean>;
 
-  // ---- PM-links-handoff, milestone 9 ----
+  // ---- PM-links-handoff ----
   /** True on the web, where the visitor is not in the app; false in the phone apps, where the announcement bar
    *  and the app nudges never render. */
   readonly appPromotionSupported: boolean;

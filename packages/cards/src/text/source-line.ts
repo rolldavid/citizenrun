@@ -1,4 +1,4 @@
-import { formatDate } from '@citizenrun/shared';
+import { formatDate, payMinimum } from '@citizenrun/shared';
 import type { FieldMeta, OfficeSummary, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 
@@ -43,7 +43,8 @@ export function checkedDate(checkedAt: string, ctx: CardContext): string {
   return formatDate(date, ctx.locale, sameYear ? 'short' : 'medium');
 }
 
-type SourceLine = { field: 'pay' | 'filing' | 'votes'; line: string };
+/** `payLaw` is the law behind a legal pay minimum: never the pay's own line (D-1111). */
+type SourceLine = { field: 'pay' | 'payLaw' | 'filing' | 'votes'; line: string };
 
 /** A publisher for a line whose text without it is `rest`: what the line has room for. */
 function publisherFor(proof: FieldMeta, rest: string): string | null {
@@ -58,6 +59,14 @@ function payLine(proof: FieldMeta, t: TFunction, ctx: CardContext): string {
   return publisher === null
     ? t('cards:source.payLow', { date })
     : t('cards:source.pay', { publisher, date });
+}
+
+function payLawLine(proof: FieldMeta, t: TFunction, ctx: CardContext): string {
+  const date = checkedDate(proof.checkedAt, ctx);
+  const publisher = publisherFor(proof, t('cards:source.payLaw', { publisher: '', date }));
+  return publisher === null
+    ? t('cards:source.payLawLow', { date })
+    : t('cards:source.payLaw', { publisher, date });
 }
 
 function filingLine(proof: FieldMeta, t: TFunction, ctx: CardContext): string {
@@ -77,9 +86,10 @@ function payKnown(office: OfficeSummary): boolean {
 }
 
 /**
- * The source lines of an office's canvas as text, each with the field it covers: pay, then filing,
- * then votes, at most one per field, whether or not a canvas has room to draw it. A field with no
- * value or no proof has no line; an office with none gives an empty list.
+ * The source lines of an office's canvas as text, each with the field it covers: pay, or the law
+ * that sets its least where nothing more is known, then filing, then votes, at most one per field,
+ * whether or not a canvas has room to draw it. A field with no value or no proof has no line; an
+ * office with none gives an empty list.
  */
 export function officeSourceLines(
   office: OfficeSummary,
@@ -90,6 +100,10 @@ export function officeSourceLines(
   const payProof = office.fieldMeta.payAnnualCents ?? office.fieldMeta.payAmountCents;
   if (payKnown(office) && payProof !== undefined) {
     lines.push({ field: 'pay', line: payLine(payProof, t, ctx) });
+  }
+  const lawProof = office.fieldMeta.payMinCents;
+  if (payMinimum(office) !== null && lawProof !== undefined) {
+    lines.push({ field: 'payLaw', line: payLawLine(lawProof, t, ctx) });
   }
   const filingProof = office.fieldMeta.filingDeadline;
   if (office.filingDeadline !== null && filingProof !== undefined) {

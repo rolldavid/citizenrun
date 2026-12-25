@@ -237,7 +237,7 @@ export type StateInputs = {
   /**
    * Stage 7's registered voters from the newest complete `s07-registration` output, with its
    * counters (PIPE-registration), and its facts: party committee offices' `electorate` from
-   * the state's registration by party (R-037); none without one.
+   * the state's registration by party; none without one.
    */
   readonly registration?: {
     readonly meta: StageMeta | null;

@@ -296,6 +296,13 @@ describe("a person's page fixtures", () => {
     }
   });
 
+  it('a page made from a filing keeps the name as the filing writes it', () => {
+    const { person } = personData(personFixtures.personFromFilings);
+    expect(person.origin).toBe('filing');
+    expect(person.nameAsFiled).toBe('WYNN, CAROL');
+    expect(personData(personFixtures.personOfficeholder).person.nameAsFiled).toBeNull();
+  });
+
   it('the posts that tag the person', () => {
     const posts = personData(personFixtures.personPosts).posts;
     expect(posts?.items).toHaveLength(6);

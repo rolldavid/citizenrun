@@ -45,6 +45,18 @@ government_types:
           quote: 'Their terms of office shall be four years, except as otherwise provided by section 260C.11, 260C.13, 275.23A, 275.37, or 275.37A.'
           citation: 'Iowa Code § 39.24'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://www.legis.iowa.gov/docs/code/279.pdf
+          quote: at the first regular meeting or at a special meeting called
+          citation: Iowa Code 279.1, 277.28
         schedule: 'ia_school_regular'
         track_set: 'ia_school_nonpartisan'
         partisan:
@@ -143,6 +155,18 @@ government_types:
           quote: 'The term of a member of the board of directors is four years and commences at the organizational meeting.'
           citation: 'Iowa Code § 260C.11(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 45
+          source_url: https://www.legis.iowa.gov/docs/code/260C.pdf
+          quote: commences at the organizational meeting
+          citation: Iowa Code 260C.11(1)
         schedule: 'ia_school_regular'
         track_set: 'ia_school_college'
         partisan:
@@ -213,6 +237,18 @@ government_types:
           quote: 'The term of a member of the board of directors is four years and commences at the organizational meeting.'
           citation: 'Iowa Code § 260C.11(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 45
+          source_url: https://www.legis.iowa.gov/docs/code/260C.pdf
+          quote: commences at the organizational meeting
+          citation: Iowa Code 260C.11(1)
         schedule: 'ia_school_regular'
         track_set: 'ia_school_college'
         partisan:
@@ -270,6 +306,18 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 45
+          source_url: https://www.legis.iowa.gov/docs/code/260C.pdf
+          quote: commences at the organizational meeting
+          citation: Iowa Code 260C.11(1)
         schedule: 'ia_school_regular'
         track_set: 'ia_school_college'
         partisan:

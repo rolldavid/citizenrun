@@ -59,8 +59,8 @@ const FEED_STATE_NAMES = [
 
 type FeedStateName = (typeof FEED_STATE_NAMES)[number];
 
-/** The states of a pay known only as its maximum, and of the President. */
-const DEPTH_STATE_NAMES = ['payUpTo', 'president'] as const;
+/** The states of a pay known only as its legal maximum or minimum, and of the President. */
+const DEPTH_STATE_NAMES = ['payUpTo', 'payAtLeast', 'president'] as const;
 
 type DepthStateName = (typeof DEPTH_STATE_NAMES)[number];
 type StateName = Exclude<keyof typeof STATES, FeedStateName | DepthStateName>;
@@ -360,6 +360,15 @@ describe('OfficeCard', () => {
         expect(cost.style.color).toBe(written(color[theme].text));
         expect(parseFloat(cost.style.fontSize)).toBeCloseTo(
           (typography.caption.style.fontSize ?? 0) * scale,
+        );
+        // The minimum: a fact named as the law's least, beside the votes in the figure tile.
+        draw(DEPTH.payAtLeast, { theme, textScale: scale });
+        const least = canvasLines(DEPTH.payAtLeast.testID);
+        expect(least).toContain('Least pay by law');
+        expect(least).toContain('$30,000');
+        expect(least).not.toContain('Pay');
+        expect(screen.getByTestId(`${DEPTH.payAtLeast.testID}-cost`).textContent).toBe(
+          'By law, the pay is at least $30,000 a year. $50 to file.',
         );
         // The President: the pay is the figure, and a card with no fee known has no cost line.
         draw(DEPTH.president, { theme, textScale: scale });

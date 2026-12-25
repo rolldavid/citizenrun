@@ -728,9 +728,16 @@ describe('New Hampshire statute pass, merged', () => {
     ]);
     // The registers' duties match no id, and their type has no default.
     expect(powersOf('counties', COOS, 'Coos County Register of Deeds')).toEqual([]);
-    // RSA 653:10's "first Wednesday after the first Tuesday in January" fits no term-start rule.
+    // RSA 653:10: first Wednesday after the first Tuesday in January (on or after January 2).
     const county = template.government_types.find((t) => t.kind === 'county');
-    expect(county?.offices.filter((o) => o.term_start !== null).map((o) => o.key)).toEqual([]);
+    expect(county?.offices.every((o) => o.term_start !== null)).toBe(true);
+    expect(county?.offices[0]?.term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'wed',
+      year_offset: 1,
+    });
   });
 
   it("municipal: the select board sets the investment policy, Concord's term starts in January", () => {

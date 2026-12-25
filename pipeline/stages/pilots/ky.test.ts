@@ -356,7 +356,7 @@ describe('Kentucky, the merged template', () => {
     // Municipal: a general-form city's mayor and its legislative body on the placeholder entry.
     const jeffersontown = 'tiger:place:2140222';
     expect(rows(capture('municipal'), JEFFERSONTOWN)).toEqual([
-      ['Jeffersontown city City Legislative Body', 'city-council', 1, true, jeffersontown],
+      ['Jeffersontown city City Legislative Body', 'city-council', 1, false, jeffersontown],
       ['Jeffersontown city Mayor', 'mayor', 1, false, jeffersontown],
     ]);
 
@@ -665,10 +665,20 @@ describe('Kentucky statute pass, merged', () => {
       ['rent-tenant-rules', 2, VETO, `${KRS}25182`],
       ['zoning-land-use', 2, VETO, `${KRS}25182`],
     ]);
-    // The legislative body's list is on its placeholder entry, which expands no power row.
+    // The legislative body entry has seat_count_known: false and expands its statutory powers.
     expect(
-      powersOf('municipal', JEFFERSONTOWN, 'Jeffersontown city City Legislative Body'),
-    ).toEqual([]);
+      powersOf('municipal', JEFFERSONTOWN, 'Jeffersontown city City Legislative Body').map((r) => [
+        r[0],
+        r[1],
+      ]),
+    ).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['public-power-governance', 2],
+      ['rent-tenant-rules', 2],
+      ['water-supply-rates', 2],
+      ['zoning-land-use', 2],
+    ]);
   });
 
   it('schools: an independent board governs its schools and levies the school tax', () => {

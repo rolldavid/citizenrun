@@ -55,7 +55,7 @@ export const fixture: RulesFixture = {
     { date: '2026-05-19', kind: 'primary', party: 'democratic' },
     OFFICES,
     'declaration',
-    { track: 'party_primary', opensOn: null, closesOn: '2026-01-23', closesTime: '17:00' },
+    { track: 'party_primary', opensOn: 'not_set_by_law', closesOn: '2026-01-23', closesTime: '17:00' },
     QUOTE_DECLARATION,
   ),
 };

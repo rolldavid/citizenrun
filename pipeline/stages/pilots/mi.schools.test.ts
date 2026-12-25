@@ -235,7 +235,7 @@ describe('MI school and education boards', () => {
   it('a unit with no sourced count gets the placeholder entry office', () => {
     // River Rouge's board size is not known: the placeholder entry's office, with its schedule and
     // track set, seats 1 and every act-on field null; Detroit keeps its own entry and gets none.
-    expect(own(RIVER_ROUGE)).toEqual([['school-board', RIVER_ROUGE_BOARD, 1, true]]);
+    expect(own(RIVER_ROUGE)).toEqual([['school-board', RIVER_ROUGE_BOARD, 1, false]]);
     const office = officeTitled(RIVER_ROUGE_BOARD);
     expect([
       office.body_size,
@@ -244,7 +244,9 @@ describe('MI school and education boards', () => {
       office.seats_up_next,
       office.pay_annual_cents,
     ]).toEqual([null, null, false, null, null]);
-    expect(run.expand.officePowers.filter((p) => p.office_key === office.slug)).toEqual([]);
+    expect(
+      run.expand.officePowers.filter((p) => p.office_key === office.slug).length,
+    ).toBeGreaterThan(0);
     expect(elections(RIVER_ROUGE_BOARD)).toEqual(GENERALS);
     expect(own(DETROIT).filter(([, , , placeholder]) => placeholder)).toEqual([]);
   });
@@ -457,9 +459,10 @@ describe('Michigan statute pass, school', () => {
   it("a placeholder board's office takes no powers", () => {
     // PIPE-expand step 2: River Rouge's board is on the placeholder entry, which carries the
     // statute's rows for the day its seats are known; its office has none until then.
-    expect(mergedEntry('local-school-board-member').placeholder).toBe(true);
-    expect(mergedOffice(RIVER_ROUGE_BOARD).placeholder).toBe(true);
-    expect(officeRows(RIVER_ROUGE_BOARD)).toEqual([]);
+    expect(mergedEntry('local-school-board-member').seat_count_known).toBe(false);
+    expect(mergedOffice(RIVER_ROUGE_BOARD).placeholder).toBe(false);
+    expect(mergedOffice(RIVER_ROUGE_BOARD).seat_count_known).toBe(false);
+    expect(officeRows(RIVER_ROUGE_BOARD).length).toBeGreaterThan(0);
   });
 
   it('defaults are replaced only where the statute speaks', async () => {

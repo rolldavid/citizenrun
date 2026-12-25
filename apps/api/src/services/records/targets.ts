@@ -89,7 +89,7 @@ export type ResolvedTarget = {
   clockBodyId: string | null;
 };
 
-/** Milestone 14's name of the resolved target, kept for its callers. */
+/** The resolved target under its first name, kept for its callers. */
 export type ResolvedMoneyTarget = ResolvedTarget;
 
 type RecordOnlyField =

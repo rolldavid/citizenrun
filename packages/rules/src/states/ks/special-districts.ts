@@ -8,6 +8,7 @@
 // statute fixes the day, so the schedules give no contest, and no paper is filed for a meeting.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import { ksCountyCertification } from '../statutory-certification.ts';
 import { novemberElectionDay, roll } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -130,8 +131,7 @@ function waterOneTracks(contest: ContestRef, holidays: StateHolidays): readonly 
   return [
     {
       track: 'nonpartisan',
-      // No section read states a first day to file.
-      opensOn: null,
+      opensOn: openingNotSet(closes.citation, '2026-12-24', [closes.citation.citation]),
       closesOn: closes,
       closesTime: computed(NOON, WATER_ONE_DECLARATION),
       petitionOpens: null,

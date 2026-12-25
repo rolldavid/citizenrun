@@ -263,6 +263,17 @@ government_types:
           quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
           citation: 'RSMo 52.010.1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.015
+          quote: expire on the first Monday in March of the year in which they are required to make their last final settlement
+          citation: RSMo 52.015
         schedule: 'mo_county_midterm'
         track_set: 'mo_county_partisan'
         partisan:
@@ -324,6 +335,17 @@ government_types:
           quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
           citation: 'RSMo 52.010.1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.015
+          quote: expire on the first Monday in March of the year in which they are required to make their last final settlement
+          citation: RSMo 52.015
         schedule: 'mo_county_midterm'
         track_set: 'mo_county_partisan'
         partisan:
@@ -385,6 +407,17 @@ government_types:
           quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
           citation: 'RSMo 52.010.1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.015
+          quote: expire on the first Monday in March of the year in which they are required to make their last final settlement
+          citation: RSMo 52.015
         schedule: 'mo_county_midterm'
         track_set: 'mo_county_partisan'
         partisan:
@@ -446,6 +479,17 @@ government_types:
           quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
           citation: 'RSMo 52.010.1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=52.015
+          quote: expire on the first Monday in March of the year in which they are required to make their last final settlement
+          citation: RSMo 52.015
         schedule: 'mo_county_midterm'
         track_set: 'mo_county_partisan'
         partisan:
@@ -1135,6 +1179,15 @@ government_types:
           quote: "Every county in this state, except the City of St. Louis, shall elect a public administrator at the general election in the year 1880, and every four years thereafter, who shall be ex officio public guardian and conservator in and for the public administrator's county."
           citation: 'RSMo 473.730.1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=473.730
+          quote: on or before the first day of January following the public administrator's election
+          citation: RSMo 473.730.2
         schedule: 'mo_county_presidential'
         track_set: 'mo_county_partisan'
         partisan:

@@ -45,6 +45,7 @@ export interface OfficeSummary {
   /** @nullable */
   partisan: boolean | null;
   seats: number;
+  seatsKnown: boolean;
   /** @nullable */
   bodySize: number | null;
   /** @nullable */
@@ -60,6 +61,11 @@ export interface OfficeSummary {
   payMaxPeriod: PayMaxPeriod | null;
   /** @nullable */
   payMaxAnnualCents: number | null;
+  /** @nullable */
+  payMinCents: number | null;
+  payMinPeriod: PayMaxPeriod | null;
+  /** @nullable */
+  payMinAnnualCents: number | null;
   paySort: PaySort;
   /** @nullable */
   hoursPerWeek: number | null;

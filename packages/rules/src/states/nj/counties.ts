@@ -11,6 +11,7 @@
 // one-time 2025 primary is cited to the Division's published 2025 primary timeline.
 import { NJ_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import { MONDAY, TUESDAY, addDays, firstWeekdayAfter, nthWeekdayOfMonth } from '../../dates.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -212,7 +213,7 @@ function partyPrimaryTrack(year: number): TrackOut {
   const due = primaryPetitionDue(year);
   return {
     track: 'party_primary',
-    opensOn: null,
+    opensOn: openingNotSet(due.citation, '2026-12-24', [due.citation.citation]),
     closesOn: due,
     closesTime: computed(FOUR_PM, due.citation),
     petitionOpens: null,
@@ -233,7 +234,7 @@ function independentTrack(year: number): TrackOut {
   const due = computed(njPrimary(year).value, DIRECT_PETITION_DUE);
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: openingNotSet(DIRECT_PETITION_DUE, '2026-12-24', [DIRECT_PETITION_DUE.citation]),
     closesOn: due,
     closesTime: computed(FOUR_PM, DIRECT_PETITION_DUE),
     petitionOpens: null,

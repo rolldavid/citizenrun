@@ -287,6 +287,21 @@ describe('the data inventory', () => {
     expect(keptFor('media/trash/')).toContain('7 days');
   });
 
+  it('an owner upload states its days in the media trash', () => {
+    const storage = tableUnder(inventory, 'Storage locations');
+    const saves = storage.find((row) =>
+      ticked(row.cells.Location ?? '').includes('media/owner-saves/'),
+    );
+    const uploads = tableUnder(inventory, 'Tables').find(
+      (row) => row.name === 'data_owner_uploads',
+    );
+    for (const row of [saves, uploads]) {
+      expect(row?.cells['Kept for'] ?? '').toContain('then up to 7 days in the media trash');
+    }
+    const trash = storage.find((row) => row.name === 'media/trash/');
+    expect(trash?.cells['What it holds'] ?? '').toContain('files an admin saved by hand');
+  });
+
   it('every launch table and prefix has a row', () => {
     const rows = [
       ...tableUnder(inventory, 'Tables'),

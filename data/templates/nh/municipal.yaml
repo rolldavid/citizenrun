@@ -654,6 +654,18 @@ government_types:
           quote: 'Every town, at the annual meeting, shall choose, by ballot, one selectman to hold office for 3 years.'
           citation: 'RSA 41:8'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
         partisan: null
@@ -701,6 +713,18 @@ government_types:
           quote: 'Every 2 years or 3 years, as provided under RSA 41:1-a, a moderator shall be chosen by ballot, by plurality vote.'
           citation: 'RSA 40:1'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
         partisan: null
@@ -760,6 +784,18 @@ government_types:
           quote: 'At the annual town election held in every even numbered year, the voters of each town shall elect, by ballot, one supervisor for a term of 6 years'
           citation: 'RSA 41:46-a'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
         partisan: null
@@ -807,6 +843,18 @@ government_types:
           quote: "Are you in favor of changing the term of the town clerk from one year to 3 years, beginning with the term of the town clerk to be elected at next year's regular town meeting?"
           citation: 'RSA 41:16-b, I'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
         partisan: null
@@ -854,6 +902,18 @@ government_types:
           quote: "Are you in favor of changing the term of the elected town treasurer from one year to 3 years, beginning with the term of the town treasurer to be elected at next year's regular town meeting?"
           citation: 'RSA 41:26-b, I'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
         partisan: null
@@ -908,6 +968,18 @@ government_types:
           quote: 'In towns with a board of 3 trustees, one trustee shall be elected by a ballot at each annual town meeting for a term of 3 years.'
           citation: 'RSA 31:22'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
         partisan: null
@@ -955,6 +1027,18 @@ government_types:
           quote: 'Every 2 years or 3 years, as provided under RSA 41:1-a, a moderator shall be chosen by ballot, by plurality vote.'
           citation: 'RSA 40:1'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
@@ -1014,6 +1098,18 @@ government_types:
           quote: 'At the annual town election held in every even numbered year, the voters of each town shall elect, by ballot, one supervisor for a term of 6 years'
           citation: 'RSA 41:46-a'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
@@ -1061,6 +1157,18 @@ government_types:
           quote: "Are you in favor of changing the term of the town clerk from one year to 3 years, beginning with the term of the town clerk to be elected at next year's regular town meeting?"
           citation: 'RSA 41:16-b, I'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
@@ -1108,6 +1216,18 @@ government_types:
           quote: "Are you in favor of changing the term of the elected town treasurer from one year to 3 years, beginning with the term of the town treasurer to be elected at next year's regular town meeting?"
           citation: 'RSA 41:26-b, I'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
@@ -1162,6 +1282,18 @@ government_types:
           quote: 'In towns with a board of 3 trustees, one trustee shall be elected by a ballot at each annual town meeting for a term of 3 years.'
           citation: 'RSA 31:22'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
@@ -1216,6 +1348,18 @@ government_types:
           quote: 'Every town, at the annual meeting, shall choose, by ballot, one selectman to hold office for 3 years.'
           citation: 'RSA 41:8'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: shall begin upon his election and qualification for office
+          citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_ballot
         partisan: null
