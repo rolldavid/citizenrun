@@ -9,10 +9,22 @@ export type RightColumnProps = {
   children: ReactNode;
 };
 
-const COLUMN: ViewStyle = { flexGrow: 0, width: size.rightColumn, marginLeft: size.columnGap };
-// Room under the last module, so its card's shadow is not cut by the scroller. A module is as
-// wide as the column, so there is none at the sides.
-const MODULES: ViewStyle = { paddingTop: space.x6, paddingBottom: space.x6, gap: space.x6 };
+/** The room a card's shadow and a focus ring take beside a module, inside the area that scrolls. */
+const ROOM = space.x6;
+// The scroller reaches past the column by that room at each side, so a module, which is as wide as
+// the column, keeps its place and nothing cuts its shadow.
+const COLUMN: ViewStyle = {
+  flexGrow: 0,
+  width: size.rightColumn + 2 * ROOM,
+  marginLeft: size.columnGap - ROOM,
+  marginRight: -ROOM,
+};
+const MODULES: ViewStyle = {
+  paddingTop: space.x6,
+  paddingBottom: space.x6,
+  paddingHorizontal: ROOM,
+  gap: space.x6,
+};
 
 /**
  * C-RightColumn: the right column of the expanded shell: a featured card and row cards under
