@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { storedZip } from '../lib/zip.fixtures.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
+import { DatasetUnavailableError } from './dataset.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import {
   SOURCE_IDS,
@@ -221,6 +222,47 @@ describe('the FEC all-candidates file', () => {
     ]);
     expect(await loadWeball(ctx)).toBe(first);
     expect(fetcher.requests).toHaveLength(2);
+  });
+
+  it('falls back to the previous cycle when the upcoming cycle file returns 404, and still fails when the previous cycle or a non-404 error fails', async () => {
+    const excerpt = await sample('weball26-excerpt.txt');
+    const zip26 = storedZip([{ name: 'weball26.txt', data: Buffer.from(excerpt) }]);
+    const jan2027 = new Date('2027-01-02T12:00:00.000Z');
+
+    // 2028 returns 404 (not posted yet), 2026 succeeds -> falls back cleanly to 2026.
+    const { ctx: okCtx, fetcher: okFetcher } = scriptedRun((url) => {
+      if (url.endsWith('weball26.zip')) {
+        return { kind: 'body', contentType: 'application/zip', body: zip26 };
+      }
+      return { kind: 'error', status: 404, reason: 'http_status' };
+    }, jan2027);
+    const loaded = await loadWeball(okCtx);
+    expect(okFetcher.requests.map((r) => r.url)).toEqual([
+      'https://www.fec.gov/files/bulk-downloads/2028/weball28.zip',
+      'https://www.fec.gov/files/bulk-downloads/2026/weball26.zip',
+    ]);
+    expect(loaded.rows.map((row) => [row.candId, row.cycle])).toEqual([
+      ['H2NC02287', 2026],
+      ['H2NC02238', 2026],
+      ['H0NC03248', 2026],
+    ]);
+    expect(Object.keys(loaded.datasets)).toEqual(['fec-weball:2026']);
+
+    // Hard stop when the previous (2026) cycle file is also missing.
+    const { ctx: bothMissingCtx } = scriptedRun(
+      () => ({ kind: 'error', status: 404, reason: 'http_status' }),
+      jan2027,
+    );
+    await expect(loadWeball(bothMissingCtx)).rejects.toBeInstanceOf(DatasetUnavailableError);
+
+    // Hard stop when the upcoming cycle returns a non-404 server error.
+    const { ctx: serverErrorCtx } = scriptedRun((url) => {
+      if (url.endsWith('weball26.zip')) {
+        return { kind: 'body', contentType: 'application/zip', body: zip26 };
+      }
+      return { kind: 'error', status: 503, reason: 'http_status' };
+    }, jan2027);
+    await expect(loadWeball(serverErrorCtx)).rejects.toBeInstanceOf(DatasetUnavailableError);
   });
 
   it('a short line in either cycle file rejects the load', async () => {

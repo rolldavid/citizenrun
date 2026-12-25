@@ -372,12 +372,18 @@ describe('choiceRole', () => {
   it('knows the exports’ write-in lines and count lines', () => {
     expect(choiceRole('Write-In (Miscellaneous)')).toBe('aggregate_writein');
     expect(choiceRole('Miscellaneous (Write-In)')).toBe('aggregate_writein');
+    expect(choiceRole('Unassigned write-ins')).toBe('aggregate_writein');
+    expect(choiceRole('Unassigned Write-In')).toBe('aggregate_writein');
     expect(choiceRole('WRITE-IN')).toBe('aggregate_writein');
     expect(choiceRole('Write-in')).toBe('aggregate_writein');
     expect(choiceRole('Write-Ins')).toBe('aggregate_writein');
+    expect(choiceRole('Rejected write-ins')).toBe('non_vote');
+    expect(choiceRole('Rejected Write-In')).toBe('non_vote');
     expect(choiceRole('Total Votes Cast')).toBe('non_vote');
     expect(choiceRole('Total Ballots Cast')).toBe('non_vote');
     expect(choiceRole('Vi Lyles')).toBe('candidate');
+    expect(choiceRole('Jane Doe (Write-in)')).toBe('candidate');
+    expect(choiceRole('Write-In: Jane Doe')).toBe('candidate');
   });
 });
 

@@ -421,6 +421,17 @@ describe('results shrink guard and failed-year retention', () => {
     expect(checkResultsShrink('ZZ', 950, 1_000).passed).toBe(true);
   });
 
+  it('credits rows withheld by the winner guard separately in the shrink check', () => {
+    expect(resultsShrinkCheck('MI', 822, 905).passed).toBe(false);
+    const credited = resultsShrinkCheck('MI', 822, 905, 83);
+    expect(credited.passed).toBe(true);
+    expect(credited.detail).toBe('state=MI rows=822 refused_by_guard=83 previous=905 drop=0');
+    // Genuine shrink beyond guard-refused rows still blocks.
+    const realDrop = resultsShrinkCheck('MI', 700, 905, 83);
+    expect(realDrop.passed).toBe(false);
+    expect(realDrop.detail).toBe('state=MI rows=700 refused_by_guard=83 previous=905 drop=122');
+  });
+
   function stageWriter(
     id: StageId,
     files: Readonly<Record<string, readonly Readonly<Record<string, unknown>>[]>>,

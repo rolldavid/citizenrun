@@ -1,7 +1,7 @@
 import { BOfficeholderSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { office } from '../bundle/testing/rows.ts';
+import { holder, office } from '../bundle/testing/rows.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
@@ -24,7 +24,7 @@ import {
   writeOutput,
 } from './derive/zz-derive.fixtures.ts';
 import { CONGRESS_TERM_START } from './federal.ts';
-import { makeS10Derive, resolveTermStarts } from './s10-derive.ts';
+import { makeS10Derive, resolveFullRosterOffices, resolveTermStarts } from './s10-derive.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 
@@ -318,5 +318,53 @@ describe('s10-derive', () => {
     expect(resolved.get(HOUSE_1)).toEqual(CONGRESS_TERM_START.value);
     expect(resolved.get(senateSlug)).toEqual(chamberRule);
     expect(resolved.has(noRuleSlug)).toBe(false);
+  });
+
+  it('identifies full-roster offices across federal, legislative, and multi-district local bodies', () => {
+    const house1 = office('zz-us-house-district-1', {
+      office_type_id: 'us-house',
+      jurisdiction_key: 'state:ZZ',
+    });
+    const house2 = office('zz-us-house-district-2', {
+      office_type_id: 'us-house',
+      jurisdiction_key: 'state:ZZ',
+    });
+    const sen1 = office('zz-state-senate-district-1', {
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:ZZ',
+    });
+    const sen2 = office('zz-state-senate-district-2', {
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:ZZ',
+    });
+    const c1 = office('zz-metro-city-council-district-1', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+    });
+    const c2 = office('zz-metro-city-council-district-2', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+    });
+    const soloTown = office('zz-tiny-town-mayor', {
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:990200',
+    });
+
+    const full = resolveFullRosterOffices({
+      today: '2026-12-25',
+      offices: [house1, house2, sen1, sen2, c1, c2, soloTown],
+      officeRefs: [],
+      sourced: [
+        holder(house1.slug, 'bioguide:Z000001'),
+        holder(sen1.slug, 'openstates:ocd-person/1'),
+        holder(c1.slug, 'legistar:zz-metro:1'),
+      ],
+      knownDatasets: { 'congress-legislators': {}, openstates: {} },
+    });
+
+    expect(full.has(house2.slug)).toBe(true);
+    expect(full.has(sen2.slug)).toBe(true);
+    expect(full.has(c2.slug)).toBe(true);
+    expect(full.has(soloTown.slug)).toBe(false);
   });
 });

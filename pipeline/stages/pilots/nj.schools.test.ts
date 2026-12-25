@@ -20,6 +20,7 @@ import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
+import { matchUnit } from '../expand/match.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -143,6 +144,17 @@ describe('NJ school and education boards', () => {
         .map((type) => [type.key, type.elected.value, type.school_levels, type.offices.length]),
     ).toEqual([
       [
+        'type-i-appointed-school-district',
+        false,
+        [
+          '01 - ELEMENTARY ONLY',
+          '02 - SECONDARY ONLY',
+          '03 - ELEMENTARY AND SECONDARY',
+          '06 - NON-OPERATING',
+        ],
+        0,
+      ],
+      [
         'school-district',
         true,
         [
@@ -154,6 +166,39 @@ describe('NJ school and education boards', () => {
         2,
       ],
     ]);
+  });
+
+  it('excludes appointed Type I districts (East Orange, Harrison Town, Union City) while keeping Harrison Township elected', () => {
+    const matchKind = (name: string) => {
+      const m = matchUnit(
+        {
+          key: 'census:999999',
+          kind: 'school_district',
+          name,
+          unitTypeCode: null,
+          schoolLevel: '03 - ELEMENTARY AND SECONDARY',
+          functionName: null,
+        },
+        fragment.template,
+      );
+      if (m.kind !== 'government_type') return null;
+      const gt = fragment.template.government_types[m.index];
+      return gt ? [gt.key, gt.elected.value] : null;
+    };
+    expect(matchKind('East Orange City School District')).toEqual([
+      'type-i-appointed-school-district',
+      false,
+    ]);
+    expect(matchKind('Harrison Town School District')).toEqual([
+      'type-i-appointed-school-district',
+      false,
+    ]);
+    expect(matchKind('Union City School District')).toEqual([
+      'type-i-appointed-school-district',
+      false,
+    ]);
+    expect(matchKind('Harrison Township School District')).toEqual(['school-district', true]);
+    expect(matchKind('South Harrison Township School District')).toEqual(['school-district', true]);
   });
 
   it('a school board of the elected type: nine members, three-year terms, nonpartisan', () => {

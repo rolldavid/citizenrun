@@ -48,6 +48,7 @@ import {
   byteOrder,
   bump,
   emptyCounts,
+  isCurrentHolder,
 } from './derive/output.ts';
 import type { Counts, DerivedFact } from './derive/output.ts';
 import { termLimited } from './derive/term-limited.ts';
@@ -250,6 +251,73 @@ export function resolveTermStarts(
   return termStarts;
 }
 
+const LOCAL_FULL_BODY_TYPES: ReadonlySet<string> = new Set([
+  'city-council',
+  'county-commission',
+  'school-board',
+  'town-council',
+  'town-board',
+  'village-board',
+  'borough-council',
+]);
+
+/**
+ * Offices covered by a complete current roster list read for the state:
+ * - Congressional seats when `congress-legislators` is loaded or any federal seat has a current holder
+ * - State legislative chambers when at least one seat in that chamber has a current sourced holder
+ * - Multi-district local bodies where sibling seats of the same body have a current sourced holder
+ */
+export function resolveFullRosterOffices(input: {
+  readonly today: string;
+  readonly offices: readonly BOffice[];
+  readonly officeRefs: readonly OfficeRefRow[];
+  readonly sourced: readonly BOfficeholder[];
+  readonly knownDatasets: Readonly<Record<string, unknown>> | null;
+}): ReadonlySet<string> {
+  const out = new Set<string>();
+  const currentSlugs = new Set(
+    input.sourced.filter((h) => isCurrentHolder(h, input.today)).map((h) => h.office_key),
+  );
+  const hasCongressRoster =
+    input.knownDatasets?.['congress-legislators'] !== undefined ||
+    input.offices.some(
+      (o) =>
+        (o.office_type_id === 'us-house' || o.office_type_id === 'us-senate') &&
+        currentSlugs.has(o.slug),
+    );
+  if (hasCongressRoster) {
+    for (const office of input.offices) {
+      if (office.office_type_id === 'us-house' || office.office_type_id === 'us-senate') {
+        out.add(office.slug);
+      }
+    }
+  }
+  for (const chamber of ['state-senate', 'state-house'] as const) {
+    if (input.offices.some((o) => o.office_type_id === chamber && currentSlugs.has(o.slug))) {
+      for (const office of input.offices) {
+        if (office.office_type_id === chamber) out.add(office.slug);
+      }
+    }
+  }
+  const refBySlug = new Map(input.officeRefs.map((ref) => [ref.slug, ref]));
+  const localGroups = new Map<string, BOffice[]>();
+  for (const office of input.offices) {
+    const templateKey = refBySlug.get(office.slug)?.template_key ?? null;
+    if (templateKey === null && !LOCAL_FULL_BODY_TYPES.has(office.office_type_id)) continue;
+    if (office.office_type_id === 'trial-judge' && templateKey === null) continue;
+    const groupKey = `${office.jurisdiction_key}|${office.office_type_id}|${templateKey ?? ''}`;
+    const list = localGroups.get(groupKey) ?? [];
+    list.push(office);
+    localGroups.set(groupKey, list);
+  }
+  for (const group of localGroups.values()) {
+    if (group.length < 2) continue;
+    if (!group.some((office) => currentSlugs.has(office.slug))) continue;
+    for (const office of group) out.add(office.slug);
+  }
+  return out;
+}
+
 /** Stage 10a with the filings sources and office levels `deps` gives. */
 export function makeS10Derive(deps: S10Deps): StageModule {
   return {
@@ -314,12 +382,32 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       );
       const results = await rows('s07-results', 'results', BResultSchema);
       const resultsMeta = await readStageMeta(ctx.bucket, 's07-results', state);
+      const knownMeta = await readStageMeta(ctx.bucket, 's02-known', state);
       const extractFacts: readonly Fact[] = await rows(
         's06-extract',
         S06_EXTRACT_FILES.facts,
         FactSchema,
       );
       const stated = await rows('s09-local', S09_LOCAL_FILES.vacancies, VacancyRowSchema);
+      const vacantOffices = new Set<string>([
+        ...stated.map((row) => row.office_key),
+        ...extractFacts
+          .filter(
+            (f) =>
+              f.table === 'offices' &&
+              f.field === 'vacant_seats_up_next' &&
+              typeof f.value === 'number' &&
+              f.value > 0,
+          )
+          .map((f) => f.key),
+      ]);
+      const fullRosterOffices = resolveFullRosterOffices({
+        today: ctx.today,
+        offices,
+        officeRefs,
+        sourced,
+        knownDatasets: knownMeta?.datasets ?? null,
+      });
 
       const filingsMeta = await readStageMeta(ctx.bucket, FILINGS_STAGE, state);
       if (filingsMeta === null) absent.add(FILINGS_STAGE);
@@ -361,6 +449,8 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         datasetOf: datasetOf(resultsMeta),
         holders: sourced,
         people,
+        vacantOffices,
+        fullRosterOffices,
       });
 
       // Step 2: not running, over every current holder.

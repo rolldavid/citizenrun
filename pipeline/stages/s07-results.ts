@@ -935,16 +935,23 @@ export function checkResultsShrink(
   return { state, previous, current, drop: Math.max(0, drop), passed: !shrunk };
 }
 
-/** The blocking `results_shrink` check for one state. */
-export function resultsShrinkCheck(state: string, current: number, previous: number | null): Check {
-  const checked = checkResultsShrink(state, current, previous);
+/** The blocking `results_shrink` check for one state, crediting rows withheld by the winner guard separately. */
+export function resultsShrinkCheck(
+  state: string,
+  current: number,
+  previous: number | null,
+  refusedByGuard = 0,
+): Check {
+  const checked = checkResultsShrink(state, current + refusedByGuard, previous);
   return {
     name: RESULTS_SHRINK_CHECK,
     passed: checked.passed,
     detail:
       previous === null
         ? `rows=${String(current)} previous=none`
-        : `state=${state} rows=${String(current)} previous=${String(previous)} drop=${String(checked.drop)}`,
+        : refusedByGuard > 0
+          ? `state=${state} rows=${String(current)} refused_by_guard=${String(refusedByGuard)} previous=${String(previous)} drop=${String(checked.drop)}`
+          : `state=${state} rows=${String(current)} previous=${String(previous)} drop=${String(checked.drop)}`,
   };
 }
 
@@ -1424,7 +1431,13 @@ async function statePart(
   refs: readonly OfficeRefRow[],
 ): Promise<
   | { kind: 'failed'; check: Check }
-  | { kind: 'rows'; rows: readonly BResult[]; checks: Check[]; datasets: Datasets }
+  | {
+      kind: 'rows';
+      rows: readonly BResult[];
+      checks: Check[];
+      datasets: Datasets;
+      refusedByGuard: number;
+    }
 > {
   const certification = new Map(
     (
@@ -1458,6 +1471,7 @@ async function statePart(
         { name: `${RESULTS_EXPORT_FORMAT_CHECK}:${state}`, passed: true, detail: 'read' },
       ],
       datasets: { ...outcome.datasets },
+      refusedByGuard: outcome.refusedByGuard ?? 0,
     };
   } catch (error) {
     if (!(error instanceof ResultsFormatError)) {
@@ -1580,8 +1594,9 @@ async function runPart(
     checks: readonly Check[],
     datasets: Datasets,
     previousCount: number | null,
+    refusedByGuard = 0,
   ): Promise<StageResult> => {
-    const shrink = resultsShrinkCheck(state, results.length, previousCount);
+    const shrink = resultsShrinkCheck(state, results.length, previousCount, refusedByGuard);
     const allChecks = [...checks, shrink];
     if (!shrink.passed) {
       return { files: [], checks: allChecks, datasets };
@@ -1678,6 +1693,7 @@ async function runPart(
       [...keptChecks, ...exported.checks],
       { ...keptDatasets, ...exported.datasets },
       previousCount,
+      exported.refusedByGuard,
     );
   }
 
@@ -1797,6 +1813,7 @@ async function runPart(
     [...fresh.checks, ...exported.checks],
     { ...fresh.datasets, ...exported.datasets },
     previousCount,
+    exported.refusedByGuard,
   );
 }
 

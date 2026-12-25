@@ -1213,4 +1213,86 @@ describe('results stage winner guard and shared-district guard', () => {
     expect(fullCert.rows[0]?.certified).toBe(true);
     expect(fullCert.rows[0]?.candidates?.find((c) => c.winner)?.name).toBe('Taylor Kim');
   });
+
+  it('counts guard-refused rows separately and logs refused reasons and labels', async () => {
+    const bucket = createMemoryBucket();
+    const badZip = storedZip([
+      {
+        name: 'detail.xml',
+        data: Buffer.from(
+          '<?xml version="1.0"?>\r\n<ElectionResult>\r\n' +
+            '<ElectionName>2023 Municipal Election - Official Results</ElectionName>\r\n' +
+            '<Region>Fixture</Region>\r\n' +
+            '<Contest key="1" text="FIXTUREVILLE CITY MAYOR" voteFor="1">\r\n' +
+            '<Choice key="1" text="Precinct Total 1" totalVotes="500" />\r\n' +
+            '<Choice key="2" text="Fixture Candidate B" totalVotes="200" />\r\n' +
+            '</Contest>\r\n</ElectionResult>\r\n',
+          'utf8',
+        ),
+      },
+    ]);
+    const siteUrl = SITES[MUNICIPAL_2023] ?? '';
+    const source = claritySource('PA', 'county', () => Promise.resolve([entry(MUNICIPAL_2023)]));
+    const fakeFetcher: Fetcher = {
+      async fetch(req) {
+        const key = 'cache/raw/fixture-ver.txt';
+        const written = await bucket.putBytes(key, Buffer.from('1\r\n'), 'text/plain');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'text/plain',
+          etag: null,
+          lastModified: null,
+          sha256: written.sha256,
+          bytes: written.bytes,
+          cacheKey: key,
+        };
+      },
+      async download(req, key) {
+        const written = await bucket.putBytes(key, badZip, 'application/zip');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'application/zip',
+          etag: null,
+          lastModified: null,
+          sha256: written.sha256,
+          bytes: written.bytes,
+          cacheKey: key,
+        };
+      },
+      stream: () => Promise.reject(new Error('unexpected stream')),
+    };
+    const { log, lines } = captureLogger();
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date(NOW),
+      bucket,
+      fetcher: fakeFetcher,
+      log,
+    });
+    await downloadExport(ctx, source, {
+      date: MUNICIPAL_2023,
+      url: `${siteUrl}1/reports/detailxml.zip`,
+      fileName: '42999-detailxml.zip',
+      previous: null,
+    });
+    const outcome = await runStateResults(ctx, 'PA', {
+      parseContext: parseContext(ctx),
+      certificationByElectionKey: new Map(),
+      inventory: INVENTORY,
+      sources: [source],
+    });
+    expect(outcome.rows).toEqual([]);
+    expect(outcome.refusedByGuard).toBe(1);
+    const warn = lines.find((line) => line.parsed['event'] === 'results_export.suspicious_winner');
+    expect(warn?.parsed).toMatchObject({
+      event: 'results_export.suspicious_winner',
+      state: 'PA',
+      refused: 1,
+      reasons: [expect.objectContaining({ label: 'Precinct Total 1', count: 1 })],
+    });
+  });
 });

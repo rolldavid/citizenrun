@@ -63,6 +63,12 @@ export const UNKNOWN_START_HOLD_DAYS = 100;
 /** Days to hold a prior certified winner past term end when no successor result is yet on file. */
 export const DERIVED_TURNOVER_HOLD_DAYS = 60;
 
+/**
+ * Days after term start beyond which a seat absent from a full current roster is left empty
+ * instead of re-seating the prior election winner.
+ */
+export const SEAT_EMPTY_TERM_AGE_DAYS = 60;
+
 /** Maximum gap in days between a general election and a subsequent runoff in the same cycle. */
 const RUNOFF_WINDOW_DAYS = 90;
 
@@ -116,6 +122,10 @@ export type HoldersInput = {
   readonly unopposedEvidence?: readonly UnopposedEvidenceInput[];
   /** Optional map of jurisdiction_key -> canonical jurisdiction name for matching unopposed winners. */
   readonly jurisdictionNames?: ReadonlyMap<string, string>;
+  /** Offices explicitly reported as vacant by a current source. */
+  readonly vacantOffices?: ReadonlySet<string>;
+  /** Offices covered by a complete current roster read without a holder for the seat. */
+  readonly fullRosterOffices?: ReadonlySet<string>;
 };
 
 export type HoldersOutput = {
@@ -1132,6 +1142,16 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       });
 
     if (sourced.length === 0 || replacingSourced) {
+      if (sourced.length === 0) {
+        const isStatedVacant = input.vacantOffices?.has(office.slug) === true;
+        const inFullRoster = input.fullRosterOffices?.has(office.slug) === true;
+        const termStartDate = newestClaim !== null ? newestClaim.from : general.election_date;
+        const termAgeDays = dayNumber(input.today) - dayNumber(termStartDate);
+        if (isStatedVacant || (inFullRoster && termAgeDays > SEAT_EMPTY_TERM_AGE_DAYS)) {
+          bump(counts, 'seat_empty');
+          continue;
+        }
+      }
       // Count every declared winner before parsing any names. An unreadable
       // name cannot resolve an uncertain district or a contested seat count.
       if (stackedWinners.length > office.seats) {

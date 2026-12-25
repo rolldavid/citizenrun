@@ -3842,9 +3842,16 @@ const snapshotRostersCommand: Command = {
   },
   async run(ctx, args) {
     const period = args.flags.get('period') ?? ctx.today;
+    if (period > ctx.today) {
+      console.error(
+        `snapshot-rosters refused: period ${period} is in the future (today=${ctx.today})`,
+      );
+      return 1;
+    }
     const states =
       args.states === null || args.states === 'all' ? sortedStateCodes() : [...args.states];
     const readAfterPeriod: string[] = [];
+    const refusedSources = new Set<string>();
     const statesWithLiveOrExisting = new Set<string>();
 
     for (const state of states) {
@@ -3857,14 +3864,19 @@ const snapshotRostersCommand: Command = {
         }
         const bytes = await ctx.bucket.getBytes(rosterStateKey(state, source));
         if (bytes === null) continue;
-        statesWithLiveOrExisting.add(state);
+        let refused = false;
         try {
           const parsed = JSON.parse(new TextDecoder().decode(bytes)) as { read_on?: unknown };
           if (typeof parsed.read_on === 'string' && parsed.read_on > period) {
             readAfterPeriod.push(`${state}/${source} (read_on=${parsed.read_on})`);
+            refusedSources.add(`${state}/${source}`);
+            refused = true;
           }
         } catch {
           // Non-JSON payloads are still copied verbatim by snapshotAllRosterStates.
+        }
+        if (!refused) {
+          statesWithLiveOrExisting.add(state);
         }
       }
     }
@@ -3873,17 +3885,21 @@ const snapshotRostersCommand: Command = {
       console.error(
         `snapshot-rosters refused: stored roster reads dated after ${period}: ${readAfterPeriod.join(', ')}`,
       );
-      return 1;
     }
 
-    const counts = await snapshotAllRosterStates(ctx, states, period);
+    const counts = await snapshotAllRosterStates(ctx, states, period, {
+      skipSources: refusedSources,
+    });
     const statesWithoutCopy = states.filter((state) => !statesWithLiveOrExisting.has(state));
+    const refusedSegment =
+      readAfterPeriod.length > 0 ? ` refused=${String(readAfterPeriod.length)}` : '';
     const line =
       `snapshot-rosters period=${period} states=${String(states.length)} ` +
-      `copied=${String(counts.copied)} skipped=${String(counts.skipped)} missing=${String(counts.missing)} ` +
+      `copied=${String(counts.copied)} skipped=${String(counts.skipped)} missing=${String(counts.missing)}` +
+      `${refusedSegment} ` +
       `states_without_copy=${statesWithoutCopy.length > 0 ? statesWithoutCopy.join(',') : 'none'}`;
     console.log(args.dryRun ? `dry run ${line}` : line);
-    return 0;
+    return readAfterPeriod.length > 0 ? 1 : 0;
   },
 };
 

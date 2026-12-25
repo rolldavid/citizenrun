@@ -15,8 +15,15 @@ import type { Fact } from '../lib/facts.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { CT_CROSSWALK, loadCtCrosswalk } from '../sources/ct-cousub-crosswalk.ts';
 import type { CtCrosswalk } from '../sources/ct-cousub-crosswalk.ts';
-import { eavsAsOf, eavsDistrictKey, loadEavs } from '../sources/eavs.ts';
-import type { EavsEditionRows, EavsUnavailable } from '../sources/eavs.ts';
+import {
+  EAVS_SPLIT_COUNTY_KEYS,
+  eavsAsOf,
+  eavsDistrictKey,
+  eavsSplitBoardCountyKey,
+  eavsSplitBoardsForCounty,
+  loadEavs,
+} from '../sources/eavs.ts';
+import type { EavsEditionRows, EavsRow, EavsUnavailable } from '../sources/eavs.ts';
 import { STATE_STATISTICS_READERS } from '../sources/registration/index.ts';
 import type { StateStatisticsReader, StateStatisticsRow } from '../sources/registration/index.ts';
 import { REGISTRATION_LEVELS, loadStateStatistics } from '../sources/registration/schema.ts';
@@ -209,12 +216,58 @@ export function eavsRegistrations(input: {
   const asOf = eavsAsOf(edition.edition);
   const checkedAt = `${edition.dataset.confirmed_on ?? edition.dataset.downloaded_on}T00:00:00.000Z`;
   const out = new Map<string, BDistrictRegistration>();
+  const splitCounties = new Map<
+    string,
+    { county: EavsRow | null; boards: Map<string, EavsRow>; missing: boolean }
+  >();
+  const ensureSplit = (countyKey: string) => {
+    let bucket = splitCounties.get(countyKey);
+    if (bucket === undefined) {
+      bucket = { county: null, boards: new Map(), missing: false };
+      splitCounties.set(countyKey, bucket);
+    }
+    return bucket;
+  };
   for (const row of edition.byState.get(input.state) ?? []) {
+    const splitCountyKey = eavsSplitBoardCountyKey(row.code, input.stateFips);
+    if (splitCountyKey !== null) {
+      if (!input.districts.has(splitCountyKey)) {
+        counts['eavs_unmapped'] = (counts['eavs_unmapped'] ?? 0) + 1;
+        continue;
+      }
+      const paddedCode = /^\d{9}$/.test(row.code) ? `0${row.code}` : row.code;
+      const bucket = ensureSplit(splitCountyKey);
+      if (bucket.boards.has(paddedCode)) {
+        counts['eavs_duplicate'] = (counts['eavs_duplicate'] ?? 0) + 1;
+        continue;
+      }
+      if (row.registered === null) {
+        counts['eavs_missing'] = (counts['eavs_missing'] ?? 0) + 1;
+        bucket.missing = true;
+        continue;
+      }
+      bucket.boards.set(paddedCode, row);
+      continue;
+    }
     const key =
       eavsDistrictKey(row.code, input.stateFips, input.crosswalk) ??
       (input.municipal === undefined ? null : municipalDistrictKey(row.code, input.municipal));
     if (key === null || !input.districts.has(key)) {
       counts['eavs_unmapped'] = (counts['eavs_unmapped'] ?? 0) + 1;
+      continue;
+    }
+    if (EAVS_SPLIT_COUNTY_KEYS.has(key)) {
+      const bucket = ensureSplit(key);
+      if (bucket.county !== null) {
+        counts['eavs_duplicate'] = (counts['eavs_duplicate'] ?? 0) + 1;
+        continue;
+      }
+      if (row.registered === null) {
+        counts['eavs_missing'] = (counts['eavs_missing'] ?? 0) + 1;
+        bucket.missing = true;
+        continue;
+      }
+      bucket.county = row;
       continue;
     }
     if (row.registered === null) {
@@ -238,6 +291,44 @@ export function eavsRegistrations(input: {
         basis: 'eavs',
         source_url: edition.dataset.source_url,
         quote: registrationQuote(row.name, row.registeredText, asOf),
+        checked_at: checkedAt,
+      }),
+    );
+  }
+  for (const [countyKey, bucket] of splitCounties) {
+    const expectedBoards = eavsSplitBoardsForCounty(countyKey);
+    const boardRows = expectedBoards
+      .map((code) => bucket.boards.get(code))
+      .filter((row): row is EavsRow => row !== undefined);
+    const complete =
+      !bucket.missing && bucket.county !== null && boardRows.length === expectedBoards.length;
+    if (!complete || bucket.county === null || bucket.county.registered === null) {
+      // Never emit a partial county count when either the county remainder or city board is absent.
+      const partialParts = (bucket.county === null ? 0 : 1) + bucket.boards.size;
+      if (partialParts > 0) {
+        counts['eavs_unmapped'] = (counts['eavs_unmapped'] ?? 0) + partialParts;
+      }
+      continue;
+    }
+    const parts: EavsRow[] = [bucket.county, ...boardRows];
+    const registered = parts.reduce((sum, part) => sum + (part.registered ?? 0), 0);
+    const allActiveValid = parts.every(
+      (part) => part.active !== null && part.registered !== null && part.active <= part.registered,
+    );
+    const active = allActiveValid ? parts.reduce((sum, part) => sum + (part.active ?? 0), 0) : null;
+    const label = parts.map((part) => part.name).join(' + ');
+    const sourceKey = `${countyKey}|${asOf}|eavs`;
+    out.set(
+      sourceKey,
+      BDistrictRegistrationSchema.parse({
+        source_key: sourceKey,
+        district_key: countyKey,
+        as_of: asOf,
+        registered,
+        active,
+        basis: 'eavs',
+        source_url: edition.dataset.source_url,
+        quote: registrationQuote(label, String(registered), asOf),
         checked_at: checkedAt,
       }),
     );

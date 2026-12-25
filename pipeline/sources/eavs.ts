@@ -108,6 +108,49 @@ export type EavsRow = {
 
 const COUNT = /^\d{1,9}$/;
 
+/**
+ * Independent city election boards reported on separate rows in EAVS, mapped from their ten-digit
+ * place-based EAVS code to their parent five-digit county FIPS code so county registration covers
+ * the entire county.
+ */
+export const EAVS_SPLIT_COUNTY_BOARDS: ReadonlyMap<string, string> = new Map([
+  ['1714000000', '17031'], // Chicago -> Cook County, IL
+  ['1706613000', '17113'], // Bloomington -> McLean County, IL
+  ['1718563000', '17183'], // Danville -> Vermilion County, IL
+  ['1722255000', '17163'], // East St. Louis -> St. Clair County, IL
+  ['1728326000', '17095'], // Galesburg -> Knox County, IL
+  ['1765000000', '17201'], // Rockford -> Winnebago County, IL
+  ['2938000000', '29095'], // Kansas City -> Jackson County, MO
+]);
+
+/** Parent `tiger:county:<fips>` keys whose EAVS county total is split across county and city board rows. */
+export const EAVS_SPLIT_COUNTY_KEYS: ReadonlySet<string> = new Set(
+  [...EAVS_SPLIT_COUNTY_BOARDS.values()].map((fips) => `tiger:county:${fips}`),
+);
+
+/**
+ * Parent county district key (`tiger:county:<5 digits>`) when `code` is one of the seven
+ * independent city election boards in `stateFips`, else null.
+ */
+export function eavsSplitBoardCountyKey(code: string, stateFips: string): string | null {
+  const padded = /^\d{9}$/.test(code) ? `0${code}` : code;
+  const countyFips = EAVS_SPLIT_COUNTY_BOARDS.get(padded);
+  if (countyFips === undefined || !countyFips.startsWith(stateFips)) {
+    return null;
+  }
+  return `tiger:county:${countyFips}`;
+}
+
+/** Expected ten-digit city board codes for a split `tiger:county:<fips>` key. */
+export function eavsSplitBoardsForCounty(countyKey: string): readonly string[] {
+  const fips = countyKey.startsWith('tiger:county:') ? countyKey.slice('tiger:county:'.length) : '';
+  const boards: string[] = [];
+  for (const [boardCode, parentFips] of EAVS_SPLIT_COUNTY_BOARDS) {
+    if (parentFips === fips) boards.push(boardCode);
+  }
+  return boards;
+}
+
 /** A non-negative integer count, or null: the survey codes missing data as -88 and -99. */
 export function eavsCount(text: string): number | null {
   const value = text.trim();

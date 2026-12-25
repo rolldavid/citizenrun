@@ -1611,4 +1611,66 @@ describe('derived holders', () => {
       ['roster:zz:quinn-hart', 'republican'],
     ]);
   });
+
+  it('keeps seats empty instead of re-seating the prior election winner when dropped from a full roster or marked vacant', () => {
+    const congressStart: TermStartRule = {
+      month: 1,
+      day: 3,
+      nth_weekday: null,
+      year_offset: 1,
+    };
+    const houseSeat = office('zz-us-house-district-2', {
+      office_type_id: 'us-house',
+      term_years: 2,
+    });
+    const councilSeat = office('zz-metro-city-council-district-4', {
+      office_type_id: 'city-council',
+      term_years: 4,
+    });
+    const vacantSeat = office('zz-county-coroner', {
+      office_type_id: 'county-row-other',
+      term_years: 4,
+    });
+    const noRosterSeat = office('zz-small-town-mayor', {
+      office_type_id: 'mayor',
+      term_years: 4,
+    });
+
+    // Mid-term vacancy (>60 days after term start): full-roster and stated-vacant seats stay empty.
+    const midTerm = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [houseSeat, councilSeat, vacantSeat, noRosterSeat],
+        termStarts: new Map([
+          [houseSeat.slug, congressStart],
+          [councilSeat.slug, FIRST_MONDAY_OF_JANUARY],
+          [vacantSeat.slug, FIRST_MONDAY_OF_JANUARY],
+          [noRosterSeat.slug, FIRST_MONDAY_OF_JANUARY],
+        ]),
+        results: [
+          result(houseSeat.slug, '2024-11-05'),
+          result(councilSeat.slug, '2024-11-05'),
+          result(vacantSeat.slug, '2024-11-05'),
+          result(noRosterSeat.slug, '2024-11-05'),
+        ],
+        fullRosterOffices: new Set([houseSeat.slug, councilSeat.slug]),
+        vacantOffices: new Set([vacantSeat.slug]),
+      }),
+    );
+    expect(midTerm.officeholders.map((row) => row.office_key)).toEqual([noRosterSeat.slug]);
+    expect(midTerm.counts['seat_empty']).toBe(3);
+
+    // Within 60 days of term start, a new winner on a full-roster seat is still allowed to be seated.
+    const freshTerm = deriveHolders(
+      input({
+        today: '2025-02-15',
+        offices: [houseSeat],
+        termStarts: new Map([[houseSeat.slug, congressStart]]),
+        results: [result(houseSeat.slug, '2024-11-05')],
+        fullRosterOffices: new Set([houseSeat.slug]),
+      }),
+    );
+    expect(freshTerm.officeholders.map((row) => row.office_key)).toEqual([houseSeat.slug]);
+    expect(freshTerm.counts['seat_empty']).toBeUndefined();
+  });
 });

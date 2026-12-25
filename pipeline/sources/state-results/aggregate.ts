@@ -8,8 +8,12 @@ import { MAX_CANDIDATES, nameRole } from '../../stages/s07-results-aggregate.ts'
 import { parseSeatCountFromTitle } from './read.ts';
 import type { ContestTally } from './types.ts';
 
-/** A state export's own write-in lines with no person's name: `Write-In (Miscellaneous)`, `Miscellaneous (Write-In)`. */
-const EXPORT_WRITEIN_LINE = /^(?:write-in \(.*\)|miscellaneous \(write-in\))$/iu;
+/** Export-only non-vote lines matched as whole labels only, never substrings of candidate names. */
+const EXPORT_NON_VOTE_LINE = /^rejected write[- ]?ins?$/iu;
+
+/** A state export's own write-in lines with no person's name: `Write-In (Miscellaneous)`, `Miscellaneous (Write-In)`, `Unassigned write-ins`. */
+const EXPORT_WRITEIN_LINE =
+  /^(?:write-in \(.*\)|miscellaneous \(write-in\)|unassigned write[- ]?ins?)$/iu;
 
 /**
  * How a choice of an export is counted: a non-vote marker (never counted), an aggregated write-in
@@ -17,6 +21,9 @@ const EXPORT_WRITEIN_LINE = /^(?:write-in \(.*\)|miscellaneous \(write-in\))$/iu
  */
 export function choiceRole(choice: string): 'candidate' | 'non_vote' | 'aggregate_writein' {
   const trimmed = choice.trim().replace(/\s+/gu, ' ');
+  if (EXPORT_NON_VOTE_LINE.test(trimmed)) {
+    return 'non_vote';
+  }
   if (EXPORT_WRITEIN_LINE.test(trimmed)) {
     return 'aggregate_writein';
   }

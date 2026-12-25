@@ -129,9 +129,28 @@ function isoOfUsDate(value: string): string | null {
   return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
 }
 
-/** A vote total as the file writes it: `4,751` in the CSV, `4751` in the workbook. */
+/** A vote total as the file writes it: `4,751` in the CSV, `4751` or `2.280413e6` in the workbook. */
 function votesCell(value: string | null | undefined): number {
-  return countCell(SOURCE_ID, cleanCell(value ?? undefined).replaceAll(',', '')) ?? 0;
+  const cleaned = cleanCell(value ?? undefined).replaceAll(',', '');
+  const sci = /^(-?)(\d+)(?:\.(\d+))?[eE]([+-]?\d+)$/u.exec(cleaned);
+  if (sci !== null) {
+    const [, sign = '', whole = '', frac = '', expText = '0'] = sci;
+    const exp = Number(expText);
+    const digits = `${whole}${frac}`;
+    const shift = exp - frac.length;
+    if (shift >= 0 && shift <= 12) {
+      return countCell(SOURCE_ID, `${sign}${digits}${'0'.repeat(shift)}`) ?? 0;
+    }
+    if (shift < 0) {
+      const cut = digits.length + shift;
+      if (cut <= 0) {
+        if (/^0+$/u.test(digits)) return 0;
+      } else if (/^0+$/u.test(digits.slice(cut))) {
+        return countCell(SOURCE_ID, `${sign}${digits.slice(0, cut)}`) ?? 0;
+      }
+    }
+  }
+  return countCell(SOURCE_ID, cleaned) ?? 0;
 }
 
 /** The rows of a candidates file: a workbook's first sheet, or a CSV file's records. */
