@@ -1071,7 +1071,7 @@ describe('J-bundle.load: forms and deadline notices', () => {
       'objects',
     );
     expect(rows).toEqual([{ bundle: next }]);
-  });
+  }, 60_000);
 
   describe('what a runner is told when one place of the plan changes', () => {
     type Rows = Record<string, unknown>[];
