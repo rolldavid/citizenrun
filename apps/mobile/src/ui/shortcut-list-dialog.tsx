@@ -18,7 +18,12 @@ const TEST_IDS = {
  * button that closes the list, which `Esc` and a press outside do as well. While it stands the
  * screen's keys wait. Nothing is drawn before `?`.
  */
-export function ShortcutListDialog(): JSX.Element | null {
+export function ShortcutListDialog({
+  takesOver = false,
+}: {
+  /** It follows the frame that stood while its code loaded. */
+  takesOver?: boolean;
+}): JSX.Element | null {
   const { entries, close } = useShortcutList();
   const { t } = useTranslation('common');
   if (entries === null) {
@@ -29,6 +34,7 @@ export function ShortcutListDialog(): JSX.Element | null {
   return (
     <Dialog
       open={true}
+      takesOver={takesOver}
       size="sm"
       title={t('ui.shortcuts.title')}
       dismissible={true}

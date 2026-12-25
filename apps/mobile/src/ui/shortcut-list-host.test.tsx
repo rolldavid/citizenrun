@@ -1,0 +1,153 @@
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import { linksFake } from '@/test/platform/links';
+import { renderWithProviders } from '@/test/render';
+
+import { ShortcutListSlot } from './shortcut-list-host';
+import { useShortcut } from './shortcuts';
+
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('an interface icon loads no asset');
+  },
+}));
+
+const FILE =
+  'https://app.example.test/_expo/static/js/web/shortcut-list-dialog-0123456789abcdef.js';
+/** The requests for the list's code, each answered when a case says so. */
+const code = vi.hoisted(() => ({
+  asked: [] as { come: () => void; fail: () => void }[],
+  forget: (): void => undefined,
+}));
+
+vi.mock('@/lib/on-demand', async (importOriginal) => {
+  type Source = { useParts: () => unknown };
+  const actual = await importOriginal<{ onDemand: (fetch: () => Promise<unknown>) => Source }>();
+  return {
+    ...actual,
+    onDemand: (fetchParts: () => Promise<unknown>) => {
+      const fresh = (): Source =>
+        actual.onDemand(
+          () =>
+            new Promise((resolve, reject) => {
+              code.asked.push({
+                come: () => {
+                  resolve(fetchParts());
+                },
+                fail: () => {
+                  reject(new Error(`Loading module ${FILE} failed.\n(error: ${FILE})`));
+                },
+              });
+            }),
+        );
+      let source = fresh();
+      code.forget = () => {
+        source = fresh();
+      };
+      return { useParts: () => source.useParts() };
+    },
+  };
+});
+
+beforeEach(() => {
+  // Each case starts with none of the list's code loaded.
+  code.forget();
+  code.asked = [];
+});
+
+function press(key: string): void {
+  act(() => {
+    linksFake.emitKey({
+      key,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      inTextField: false,
+      preventDefault: () => undefined,
+    });
+  });
+}
+
+function NextItem(): null {
+  useShortcut({ key: 'j', description: 'Next item', handler: () => undefined });
+  return null;
+}
+
+function draw(): HTMLElement {
+  renderWithProviders(
+    <>
+      <NextItem />
+      <button type="button">Before</button>
+      <ShortcutListSlot />
+    </>,
+  );
+  const before = screen.getByRole('button', { name: 'Before' });
+  before.focus();
+  return before;
+}
+
+async function answer(index: number, how: 'come' | 'fail'): Promise<void> {
+  await act(async () => {
+    code.asked[index]?.[how]();
+    await Promise.resolve();
+  });
+}
+
+it('stands at ? with a loading row for each key, and closes while it waits', () => {
+  const before = draw();
+  expect(screen.queryByTestId('shortcuts.dialog')).toBeNull();
+  expect(code.asked).toHaveLength(0);
+  press('?');
+  expect(screen.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeDefined();
+  // `?` itself and the one key of the page.
+  expect(screen.getByTestId('shortcuts.waiting').children).toHaveLength(2);
+  const close = screen.getByTestId('shortcuts.dialog-close');
+  expect(document.activeElement).toBe(close);
+  fireEvent.click(close);
+  expect(screen.queryByTestId('shortcuts.dialog')).toBeNull();
+  expect(document.activeElement).toBe(before);
+});
+
+it('gives its place to the list, focus on its close button, and closing gives focus back', async () => {
+  const before = draw();
+  press('?');
+  await answer(0, 'come');
+  expect(await screen.findAllByTestId('shortcuts.dialog-row')).toHaveLength(2);
+  expect(screen.queryByTestId('shortcuts.waiting')).toBeNull();
+  // One dialog, which stands: nothing leaves and comes again.
+  expect(screen.getAllByTestId('shortcuts.dialog')).toHaveLength(1);
+  const close = screen.getByTestId('shortcuts.dialog-close');
+  expect(document.activeElement).toBe(close);
+  fireEvent.click(close);
+  expect(screen.queryByTestId('shortcuts.dialog')).toBeNull();
+  expect(document.activeElement).toBe(before);
+});
+
+it('opens the list itself once its code is there', async () => {
+  draw();
+  press('?');
+  await answer(0, 'come');
+  await screen.findAllByTestId('shortcuts.dialog-row');
+  cleanup();
+  draw();
+  press('?');
+  expect(screen.getAllByTestId('shortcuts.dialog-row')).toHaveLength(2);
+  expect(code.asked).toHaveLength(1);
+});
+
+it('says that the code did not come, and tries again', async () => {
+  draw();
+  press('?');
+  await answer(0, 'fail');
+  expect(await screen.findByTestId('shortcuts.failed')).toBeDefined();
+  expect(screen.getByTestId('shortcuts.dialog-close')).toBeDefined();
+  fireEvent.click(screen.getByTestId('shortcuts.retry'));
+  expect(await screen.findByTestId('shortcuts.waiting')).toBeDefined();
+  await answer(1, 'come');
+  expect(await screen.findAllByTestId('shortcuts.dialog-row')).toHaveLength(2);
+});

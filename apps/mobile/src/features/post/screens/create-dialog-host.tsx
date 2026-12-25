@@ -1,11 +1,10 @@
-import { useState } from 'react';
 import type { JSX } from 'react';
 
 import { StudioFailed, StudioWaiting } from '@/features/post/components/studio-arrival';
 import type { ArrivalModel } from '@/features/post/components/studio-arrival';
 import { usePostT } from '@/features/post/components/use-post-t';
 import { onDemand } from '@/lib/on-demand';
-import { Dialog } from '@/ui/components/dialog';
+import { OnDemandDialog } from '@/ui/on-demand-dialog';
 
 // SCR-create's dialog loads on demand, so what makes a post stays off every route's first load (D-164).
 const dialogCode = onDemand(() => import('./create-dialog'));
@@ -16,26 +15,25 @@ const dialogCode = onDemand(() => import('./create-dialog'));
  */
 export function CreateDialogHost({ onClose }: { onClose: () => void }): JSX.Element {
   const { t } = usePostT();
-  const { parts, failed, retry } = dialogCode.useParts();
-  // Create fades in by itself only where nothing stood in its place.
-  const [waited] = useState(parts === null);
-  if (parts !== null) {
-    return <parts.CreateDialog onClose={onClose} takesOver={waited} />;
-  }
+  const load = dialogCode.useParts();
   const arrival: ArrivalModel = {
     presentation: 'dialog',
     studio: { stage: 'start' },
     onBack: onClose,
   };
   return (
-    <Dialog
-      open={true}
-      size="media"
-      title={t('post:create.title')}
-      onClose={onClose}
-      testID="post.create-dialog"
+    <OnDemandDialog
+      load={load}
+      frame={{
+        size: 'media',
+        title: t('post:create.title'),
+        onClose,
+        testID: 'post.create-dialog',
+      }}
+      waiting={<StudioWaiting vm={arrival} />}
+      failed={(retry) => <StudioFailed vm={arrival} onRetry={retry} />}
     >
-      {failed ? <StudioFailed vm={arrival} onRetry={retry} /> : <StudioWaiting vm={arrival} />}
-    </Dialog>
+      {(parts, takesOver) => <parts.CreateDialog onClose={onClose} takesOver={takesOver} />}
+    </OnDemandDialog>
   );
 }
