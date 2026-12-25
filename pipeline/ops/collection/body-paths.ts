@@ -8,6 +8,7 @@ import {
   type DirectoryUnit,
 } from '../../lib/body-paths.ts';
 import { hostOf } from '../../lib/data-files-officers.ts';
+import { isOfficialPlaceHost } from '../../sources/civicpatch.ts';
 
 const records = z
   .array(
@@ -28,8 +29,26 @@ const token = (s: string) =>
 const slug = (s: string) =>
   token(s.replace(/ (?:charter township|township|town|village|borough|county|city)$/iu, ''));
 
+function eligibleUnitsBySlug(state: string, units: readonly DirectoryUnit[]) {
+  const bySlug = new Map<string, DirectoryUnit | null>();
+  for (const unit of units) {
+    if (
+      unit.state !== state ||
+      !unit.census_active ||
+      (unit.kind !== 'city' && unit.kind !== 'township' && unit.kind !== 'county') ||
+      !/^[\p{L}.'’ -]+$/u.test(unit.name)
+    ) {
+      continue;
+    }
+    const key = `${unit.kind === 'county' ? 'county' : 'place'}:${slug(unit.name)}`;
+    bySlug.set(key, bySlug.has(key) ? null : unit);
+  }
+  return bySlug;
+}
+
 export function pathFinder(state: string, units: readonly DirectoryUnit[], today: string) {
   const hosts = uniqueDirectoryHosts(units);
+  const bySlug = eligibleUnitsBySlug(state, units);
   return (file: string, raw: unknown): DirectoryPath | null => {
     const parts = /^(?:(county_[a-z0-9_.-]+)__)?(place|county)_([a-z0-9_.-]+)\.yml$/u.exec(file);
     const input = records.safeParse(raw);
@@ -43,6 +62,7 @@ export function pathFinder(state: string, units: readonly DirectoryUnit[], today
       ':' +
       parts[3] +
       '/government';
+    const matchedUnit = bySlug.get(`${parts[2]}:${token(parts[3])}`) ?? null;
     const popularity = new Map<string, number>();
     const names = new Set<string>();
     for (const r of input.data) {
@@ -57,29 +77,54 @@ export function pathFinder(state: string, units: readonly DirectoryUnit[], today
       if (!id || names.has(id)) return null;
       names.add(id);
       for (const url of new Set(r.source_urls)) {
-        if (!hosts.get(hostOf(url)) || !directoryPath(url)) continue;
+        if (!directoryPath(url)) continue;
+        const urlHost = hostOf(url);
+        const owner = hosts.get(urlHost);
+        const sameListedHost = owner !== undefined && owner !== null;
+        const verifiedMigratedHost =
+          owner === undefined &&
+          matchedUnit !== null &&
+          isOfficialPlaceHost(url, matchedUnit.name, state);
+        if (!sameListedHost && !verifiedMigratedHost) continue;
         popularity.set(url, (popularity.get(url) ?? 0) + 1);
       }
     }
-    const options: DirectoryPath[] = [];
+    const sameHostOptions: DirectoryPath[] = [];
+    const migratedOptions: DirectoryPath[] = [];
     for (const [url, n] of [...popularity.entries()].sort(
       ([a, x], [b, y]) =>
         y - x || a.length - b.length || Buffer.compare(Buffer.from(a), Buffer.from(b)),
     )) {
       if (n * 2 <= names.size) continue;
-      const unit = hosts.get(hostOf(url));
-      if (
-        !unit?.website ||
-        unit.state !== state ||
-        !unit.census_active ||
-        (unit.kind !== 'city' && unit.kind !== 'township' && unit.kind !== 'county') ||
-        (unit.kind === 'county') !== (parts[2] === 'county') ||
-        !/^[\p{L}.'’ -]+$/u.test(unit.name) ||
-        slug(unit.name) !== token(parts[3])
-      )
-        continue;
-      options.push([state, unit.source_key, unit.kind, unit.name, url]);
+      const urlHost = hostOf(url);
+      const owner = hosts.get(urlHost);
+      if (owner) {
+        if (
+          !owner.website ||
+          owner.state !== state ||
+          !owner.census_active ||
+          (owner.kind !== 'city' && owner.kind !== 'township' && owner.kind !== 'county') ||
+          (owner.kind === 'county') !== (parts[2] === 'county') ||
+          !/^[\p{L}.'’ -]+$/u.test(owner.name) ||
+          slug(owner.name) !== token(parts[3])
+        )
+          continue;
+        sameHostOptions.push([state, owner.source_key, owner.kind, owner.name, url]);
+      } else if (
+        owner === undefined &&
+        matchedUnit !== null &&
+        isOfficialPlaceHost(url, matchedUnit.name, state)
+      ) {
+        migratedOptions.push([
+          state,
+          matchedUnit.source_key,
+          matchedUnit.kind,
+          matchedUnit.name,
+          url,
+        ]);
+      }
     }
+    const options = sameHostOptions.length > 0 ? sameHostOptions : migratedOptions;
     return new Set(options.map((r) => r[1])).size === 1 ? (options[0] ?? null) : null;
   };
 }

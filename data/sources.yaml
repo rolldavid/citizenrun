@@ -11952,9 +11952,8 @@
   cadence: hourly_in_filing_window
   schedule:
     none: 'The host challenged automated requests; no snapshot entry or filing adapter reads this list yet.'
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-24
 
 - id: mt-sos
   kind: adapter
@@ -13793,9 +13792,8 @@
   hosts: [www.sos.ms.gov, sos.ms.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-24
 
 - id: ms-legislature-bills
   kind: crawl_host
@@ -25048,9 +25046,8 @@
   notes: 'Registered for browser collection (D-1005). Page: https://lis.njleg.state.nj.us/. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-24
   mirror: corpus_law
 
 - id: mo-mec-mo-gov-educational-resources-candidate-committee
@@ -36158,12 +36155,11 @@
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: MS
-  notes: 'Review applies only to this directory. Keep the host browser rule. Read only names and explicit office labels under the county headings. Withhold combined offices, incomplete districts and ambiguous seats.'
+  notes: 'Review applies only to this directory. Read only names and explicit office labels under the county headings. Withhold combined offices, incomplete districts and ambiguous seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-20
+  mode: http
+  mode_checked_on: 2026-12-24
 
 - id: sd-sos-county-officials
   kind: crawl_host
@@ -40216,7 +40212,7 @@
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: CO
-  notes: 'Public notices only. Require a named active district with one matching elected board, county, notice date, regular election date and board size. Never save contact, tax, payment or meeting details. A page heading or list position is not a seat number. Weekly rotation with per-notice timestamps and incremental checkpoints.'
+  notes: 'Public notices only. Require a named active district with one matching elected board, county, notice date, regular election date and board size. Never save contact, tax or payment details. Regular board meeting day and time classes are kept when clearly stated; placeholders such as TBD or no regular meetings are dropped. A page heading or list position is not a seat number. Weekly rotation with per-notice timestamps and incremental checkpoints.'
   hosts: [www.sdaco.org]
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
@@ -62311,5 +62307,119 @@
   hosts: [www.gov.ca.gov]
   fetch_class: adapter
   notes: 'Streams paginated California Governor judicial appointment notices in memory (transientStream), resolving replacements chronologically, dropping superseded judges, and trimming over-subscribed courts without dropping whole courts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nga-governors
+  kind: crawl_host
+  name: 'National Governors Association Current Governors Directory'
+  publisher: 'National Governors Association'
+  url: https://www.nga.org/governors/
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Public directory of sitting U.S. state governors used as a second source for statewide executive officeholders. Reads only state, office title, official name, and published party; no contact fields retained.'
+  licence_spdx: null
+  attribution: 'National Governors Association'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  hosts: [www.nga.org]
+  fetch_class: adapter
+  notes: 'Second source for sitting state governors including early-December turnover states such as Alaska and Hawaii.'
+  cadence: daily
+  schedule: { workflow: pipeline-people.yml, job: people, cron: '17 2 * * *' }
+
+- id: nlga-lt-governors
+  kind: crawl_host
+  name: 'National Lieutenant Governors Association Directory'
+  publisher: 'National Lieutenant Governors Association'
+  url: https://nlga.us/lt-governors/
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Public directory of sitting U.S. lieutenant governors used as a second source for statewide executive officeholders. Reads only state, office title, official name, and published party; no contact fields retained.'
+  licence_spdx: null
+  attribution: 'National Lieutenant Governors Association'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  hosts: [nlga.us, www.nlga.us]
+  fetch_class: adapter
+  notes: 'Second source for sitting lieutenant governors across states.'
+  cadence: daily
+  schedule: { workflow: pipeline-people.yml, job: people, cron: '17 2 * * *' }
+
+- id: nass-secretaries
+  kind: crawl_host
+  name: 'National Association of Secretaries of State Members Directory'
+  publisher: 'National Association of Secretaries of State'
+  url: https://www.nass.org/about-nass/members
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Public directory of sitting U.S. secretaries of state used as a second source for statewide executive officeholders. Reads only state, office title, and official name; no contact fields retained.'
+  licence_spdx: null
+  attribution: 'National Association of Secretaries of State'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  hosts: [www.nass.org]
+  fetch_class: adapter
+  notes: 'Second source for sitting secretaries of state across states.'
+  cadence: daily
+  schedule: { workflow: pipeline-people.yml, job: people, cron: '17 2 * * *' }
+
+- id: nasda-agriculture
+  kind: crawl_host
+  name: 'National Association of State Departments of Agriculture Members Directory'
+  publisher: 'National Association of State Departments of Agriculture'
+  url: https://www.nasda.org/about-nasda/members/
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Public directory of sitting U.S. state agriculture commissioners and secretaries used as a second source for statewide executive officeholders. Reads only state, office title, and official name; no contact fields retained.'
+  licence_spdx: null
+  attribution: 'National Association of State Departments of Agriculture'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  hosts: [www.nasda.org]
+  fetch_class: adapter
+  notes: 'Second source for sitting state agriculture commissioners and secretaries.'
+  cadence: daily
+  schedule: { workflow: pipeline-people.yml, job: people, cron: '17 2 * * *' }
+
+- id: wikipedia-attorneys-general
+  kind: crawl_host
+  name: 'Wikipedia List of Current United States Attorneys General'
+  publisher: 'Wikipedia contributors'
+  url: https://en.wikipedia.org/wiki/List_of_current_United_States_attorneys_general
+  terms_url: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+  terms_read_on: 2026-12-24
+  basis: 'Public reference table licensed under CC BY-SA 4.0 used as a second source for sitting state attorneys general. Reads only state, office title, official name, and party; no contact fields retained.'
+  licence_spdx: CC-BY-SA-4.0
+  attribution: 'Wikipedia contributors'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: US
+  hosts: [en.wikipedia.org]
+  fetch_class: adapter
+  notes: 'Second source for sitting state attorneys general.'
+  cadence: daily
+  schedule: { workflow: pipeline-people.yml, job: people, cron: '17 2 * * *' }
+
+- id: mo-recorders
+  kind: crawl_host
+  name: "Recorders' Association of Missouri Directory"
+  publisher: "Recorders' Association of Missouri"
+  url: https://www.morecorders.com/
+  terms_url: null
+  terms_read_on: 2026-12-24
+  basis: 'Public directory of sitting Missouri county Recorders of Deeds and combined Circuit Clerk & Ex-Officio Recorders. Undated; compare against December snapshot during turnover. Reads only county, office title, and official name; no contact fields retained.'
+  licence_spdx: null
+  attribution: "Recorders' Association of Missouri"
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: MO
+  hosts: [www.morecorders.com, morecorders.com]
+  fetch_class: adapter
+  notes: 'Covers 111 Missouri counties (96 standalone Recorders of Deeds and 15 combined Circuit Clerk & Ex-Officio Recorders). Undated directory; retains zero personal contact data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

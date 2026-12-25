@@ -162,7 +162,7 @@ export type HostModeEntry = {
   readonly last_checked_at: string;
   /** When the host took its current `mode`. */
   readonly since: string;
-  /** When a `browser-local` host becomes eligible for a single CI re-probe (14 days after `since`). */
+  /** When a `browser-local` host becomes eligible for a single CI re-probe (1 day after `since`). */
   readonly next_probe_at?: string | undefined;
 };
 
@@ -172,8 +172,8 @@ export type HostModes = Readonly<Record<string, HostModeEntry>>;
 /** Consecutive challenges in CI that make a host `browser-local`. */
 export const BROWSER_LOCAL_STRIKES = 2;
 
-/** Cooldown before a `browser-local` host is eligible for a single clean CI re-probe (14 days). */
-export const BROWSER_LOCAL_PROBE_MS = 14 * 24 * 60 * 60 * 1000;
+/** Cooldown before a `browser-local` host is eligible for a single clean CI re-probe (1 day). */
+export const BROWSER_LOCAL_PROBE_MS = 24 * 60 * 60 * 1000;
 
 /** Epoch ms when a `browser-local` host is next due for a clean CI re-probe. */
 export function browserLocalProbeAtMs(
@@ -184,7 +184,7 @@ export function browserLocalProbeAtMs(
     : Date.parse(entry.since) + BROWSER_LOCAL_PROBE_MS;
 }
 
-/** True when a `browser-local` host's 14-day cooldown has expired and it may be re-probed once. */
+/** True when a `browser-local` host's 1-day cooldown has expired and it may be re-probed once. */
 export function isBrowserLocalProbeDue(entry: HostModeEntry, nowMs: number): boolean {
   return entry.mode === 'browser-local' && nowMs >= browserLocalProbeAtMs(entry);
 }
@@ -192,7 +192,7 @@ export function isBrowserLocalProbeDue(entry: HostModeEntry, nowMs: number): boo
 /**
  * A host's entry after one more result in CI: a challenge adds a strike, an `ok` resets the count
  * (and clears an expired `browser-local` entry after a clean re-probe), and an error changes
- * neither. The first strike makes the host `browser`, the second `browser-local` with a 14-day
+ * neither. The first strike makes the host `browser`, the second `browser-local` with a 1-day
  * `next_probe_at` cooldown. A host with no entry and no challenge has nothing to record: null.
  */
 export function nextHostMode(

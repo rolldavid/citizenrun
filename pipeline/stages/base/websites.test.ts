@@ -585,4 +585,52 @@ describe('website discovery', () => {
     // District #12 never spills onto District #2.
     expect(sites.get('994008')).toBeNull();
   });
+
+  it('discovers verified CivicPatch websites while rejecting social and mismatched hosts', async () => {
+    const arriba: DiscoveryUnit = {
+      pid6: '995001',
+      name: 'Arriba town',
+      kind: 'city',
+      feature: { layer: 'place', geoid: '9950001' },
+      listed: false,
+    };
+    const blanca: DiscoveryUnit = {
+      pid6: '995002',
+      name: 'Blanca town',
+      kind: 'city',
+      feature: { layer: 'place', geoid: '9950002' },
+      listed: false,
+    };
+    const { result, counters } = run(
+      {
+        units: [arriba, blanca],
+        civicpatch: [
+          { state: 'ZZ', unit: 'Arriba town', site: 'https://townofarriba.zz.gov/' },
+          { state: 'ZZ', unit: 'Blanca town', site: 'https://facebook.com/' },
+        ],
+      },
+      {
+        'https://townofarriba.zz.gov/': {
+          verdict: { kind: 'valid', website: 'https://townofarriba.zz.gov/' },
+          html: home('Town of Arriba Official Website'),
+        },
+        'https://facebook.com/': {
+          verdict: { kind: 'valid', website: 'https://facebook.com/' },
+          html: home('Blanca Town'),
+        },
+      },
+    );
+    const sites = await result;
+    expect(sites.get('995001')).toEqual({
+      url: 'https://townofarriba.zz.gov/',
+      meta: {
+        source_url: 'https://github.com/CivicPatch/open-data',
+        quote: 'CivicPatch | Arriba town | https://townofarriba.zz.gov/',
+        confidence: 'low',
+        checked_at: CHECKED_AT,
+      },
+    });
+    expect(sites.get('995002')).toBeNull();
+    expect(counters.get('website_discovered:civicpatch')).toBe(1);
+  });
 });
