@@ -110,13 +110,26 @@ function isSendMutation(mutation: AnyMutation): boolean {
 
 /**
  * Puts a confirmed message into the first loaded page of its thread, keeping the server's order (id
- * descending), unless a loaded page already holds it. A thread with nothing cached stays absent.
+ * descending), unless a loaded page already holds it. A thread with nothing cached stays absent. A
+ * read of the thread that is under way may have begun before the message was stored, and would take
+ * it out again: it is put back when that read is done.
  */
 export function insertConfirmedMessage(
   client: QueryClient,
   conversationId: string,
   message: MessageView,
 ): void {
+  const put = (): void => {
+    putMessage(client, conversationId, message);
+  };
+  put();
+  const queryKey = getListMessagesInfiniteQueryKey(conversationId);
+  if (client.isFetching({ queryKey, exact: true }) === 0) return;
+  // Joins the read; no other is started.
+  void client.refetchQueries({ queryKey, exact: true }, { cancelRefetch: false }).then(put);
+}
+
+function putMessage(client: QueryClient, conversationId: string, message: MessageView): void {
   client.setQueryData<InfiniteData<MessagePage, string | undefined>>(
     getListMessagesInfiniteQueryKey(conversationId),
     (cached) => {

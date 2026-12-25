@@ -175,6 +175,75 @@ describe('createDispatcher', () => {
     expect(calls).toBe(1);
   });
 
+  it('an event during a first load is read after it, once', async () => {
+    liveThread.set('c1');
+    let stored = 1;
+    const answers: (() => void)[] = [];
+    // Each read answers what was stored when it was asked, when the test lets it.
+    const load = (queryKey: QueryKey): (() => number | undefined) => {
+      const observer = new QueryObserver(client, {
+        queryKey,
+        queryFn: () => {
+          const read = stored;
+          return new Promise<number>((resolve) => {
+            answers.push(() => {
+              resolve(read);
+            });
+          });
+        },
+      });
+      const unsubscribe = observer.subscribe(() => undefined);
+      probes.push({ calls: () => 0, unsubscribe });
+      return () => client.getQueryData<number>(queryKey);
+    };
+    const reads = [
+      load(getListMessagesQueryKey('c1')),
+      load(liveKeys.conversation('c1')),
+      load(getListConversationsQueryKey({ box: 'inbox' })),
+    ];
+    await settle();
+    expect(answers).toHaveLength(3);
+    // The thread and the inbox are on their way when a message is stored, and then another.
+    stored = 2;
+    dispatcher.dispatch({ type: 'message', conversationId: 'c1', messageId: 'm1' });
+    dispatcher.resync();
+    await settle();
+    expect(answers).toHaveLength(3);
+    for (const answer of answers.splice(0)) answer();
+    await settle();
+    expect(reads.map((read) => read())).toEqual([1, 1, 1]);
+    expect(answers).toHaveLength(3);
+    for (const answer of answers.splice(0)) answer();
+    await settle();
+    expect(reads.map((read) => read())).toEqual([2, 2, 2]);
+    expect(answers).toHaveLength(0);
+  });
+
+  it("a count under way does not take a frame's back", async () => {
+    let counts = { messages: 0, requests: 0 };
+    const answers: (() => void)[] = [];
+    const observer = new QueryObserver(client, {
+      queryKey: liveKeys.unreadCounts(),
+      queryFn: () => {
+        const read = counts;
+        return new Promise<typeof counts>((resolve) => {
+          answers.push(() => {
+            resolve(read);
+          });
+        });
+      },
+    });
+    probes.push({ calls: () => 0, unsubscribe: observer.subscribe(() => undefined) });
+    await settle();
+    counts = { messages: 1, requests: 0 };
+    dispatcher.dispatch({ type: 'unread', ...counts });
+    for (const answer of answers.splice(0)) answer();
+    await settle();
+    for (const answer of answers.splice(0)) answer();
+    await settle();
+    expect(client.getQueryData(liveKeys.unreadCounts())).toEqual({ messages: 1, requests: 0 });
+  });
+
   it('a pong changes nothing', async () => {
     const c1 = await threadProbes('c1');
     client.setQueryData(liveKeys.unreadCounts(), { messages: 1, requests: 2 });
