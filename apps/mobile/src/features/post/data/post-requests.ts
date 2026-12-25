@@ -21,7 +21,7 @@ export type CreatePostInput = {
 export const ANSWER_WAIT_MS = 60_000;
 
 /** Runs a request that is given up, as one lost on the network, when its answer stays away. */
-async function answered<T>(call: (init: RequestInit) => Promise<T>): Promise<Outcome<T>> {
+export async function answered<T>(call: (init: RequestInit) => Promise<T>): Promise<Outcome<T>> {
   const waiting = new AbortController();
   const timer = setTimeout(() => {
     waiting.abort();

@@ -538,6 +538,9 @@ export const common = {
       repost: 'Repost did not go through. Try again.',
       unrepost: 'Repost was not removed. Try again.',
       metricsRefresh: 'The figures were not counted again. Try again.',
+      // A discarded post that the server may have made, and that could not be deleted.
+      discardPost:
+        'The post you discarded may still be up, so look on your profile and delete it there.',
     },
     nav: {
       main: 'Main',
