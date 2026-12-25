@@ -157,7 +157,8 @@ async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload):
   switch (result.status) {
     case 'rejected':
       if (result.stopped !== null) {
-        // The check was too slow, which says nothing about the bundle: a reload loads it again.
+        // That check was too slow, which says nothing about the bundle. The alert names a gate that
+        // truly failed before it, if there is one.
         ctx.log.error('bundle.gate_timeout', {
           kind: 'money',
           bundleId: row.id,

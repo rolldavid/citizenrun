@@ -47,7 +47,7 @@ export type MoneyLoadOptions = Omit<LoadOptions, 'media'> & {
 export type MoneyLoadResult = {
   readonly status: 'loaded' | 'rejected' | 'held';
   readonly stats: KindBundleStats;
-  /** The gate that ran into its time limit, so the bundle was rejected without being judged. */
+  /** The gate that ran into its time limit, so the bundle was rejected without its answer. */
   readonly stopped: { readonly gate: string; readonly limitMs: number } | null;
   /** Resolutions that changed nothing, for the job's log line. */
   readonly ignored: { readonly overrideResolutions: number; readonly reportResolutions: number };
@@ -212,14 +212,20 @@ const passed = (name: string, detail: string | null = null): GateEntry => ({
 });
 const failed = (name: string, detail: string): GateEntry => ({ name, passed: false, detail });
 
+/** A stopped gate's detail; a reload is worth it only when no other gate of the bundle failed. */
+const stoppedDetail = (error: MoneyGateTimeoutError, gates: readonly GateEntry[]): string =>
+  gates.every((gate) => gate.passed)
+    ? `${error.detail}; reload this edition once the check is faster`
+    : error.detail;
+
 /**
  * Loads the `money` bundle whose manifest is at `manifestPath` (relative to the
  * reader's root manifest folder) into the money tables under `opts.bundleId`, which J-money.poll
  * inserted as `loading`. Returns `rejected` when a gate fails, `held` when money_gate_14 holds
  * (unless approved), else `loaded`. A gate that runs into its time limit also ends the load
- * `rejected`, with that gate failed and `stopped` set: the bundle was not judged, and the same
- * version can be reloaded. A failure inside the load transaction other than an
- * assertion rolls it back and propagates, leaving the row `loading`.
+ * `rejected`, with that gate failed after the results of the gates before it and `stopped` set: that
+ * gate did not judge the bundle, and the same version can be reloaded. A failure inside the load
+ * transaction other than an assertion rolls it back and propagates, leaving the row `loading`.
  */
 export async function loadMoneyBundle(
   db: Db,
@@ -307,9 +313,9 @@ export async function loadMoneyBundle(
 
     // 4. Gates: every one runs, so the admin sees every problem.
     const context = { db, bundleId, manifest, now: opts.now, persons: persons.resolved };
-    for (const result of await runMoneyGates(context, limitMs)) {
-      gates.push({ name: result.name, passed: result.passed, detail: result.detail });
-    }
+    await runMoneyGates(context, limitMs, ({ name, passed, detail }) => {
+      gates.push({ name, passed, detail });
+    });
     if (gates.some((gate) => !gate.passed)) {
       return await reject([], { pending_filings: pendingFilings });
     }
@@ -340,7 +346,7 @@ export async function loadMoneyBundle(
       'rejected',
       {
         ...stats,
-        gates: [...gates, failed(error.gate, error.detail)],
+        gates: [...gates, failed(error.gate, stoppedDetail(error, gates))],
         pending_filings: pendingFilings,
       },
       { gate: error.gate, limitMs: error.limitMs },
@@ -411,7 +417,7 @@ export async function loadMoneyBundle(
     }
     // The transaction rolled back: the live tables are as they were. The gate's earlier staged
     // entry is replaced by its live failure, so the first failing gate is the one named.
-    const detail = slow ? error.detail : `${String(error.rows)} rows`;
+    const detail = slow ? stoppedDetail(error, gates) : `${String(error.rows)} rows`;
     return finish(
       db,
       bundleId,

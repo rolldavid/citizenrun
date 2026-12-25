@@ -42,9 +42,9 @@ const personKey = (n: number): string => `fixture:scale:${String(n)}`;
 const groupOf = (person: number): string => (person % 3 === 0 ? 'senate_2026' : 'house');
 
 /** The rows of a bundle every check here passes. */
-function scaleRows(): Staged {
-  const givers = Array.from({ length: GIVERS }, (_, n) => n);
-  const people = Array.from({ length: PEOPLE }, (_, n) => n);
+function scaleRows(peopleCount = PEOPLE, giversCount = GIVERS): Staged {
+  const givers = Array.from({ length: giversCount }, (_, n) => n);
+  const people = Array.from({ length: peopleCount }, (_, n) => n);
   const receipts: Row[] = [];
   const comparisons: Row[] = [];
   for (const cycle of CYCLES) {
@@ -54,7 +54,7 @@ function scaleRows(): Staged {
         ['senate_2026', []],
       ]);
       for (let gift = 0; gift < GIFTS; gift += 1) {
-        const person = (n * 7 + gift) % PEOPLE;
+        const person = (n * 7 + gift) % peopleCount;
         const cents = 100_000 + ((n + gift * 31) % 97) * 100;
         amounts.get(groupOf(person))?.push(cents);
         receipts.push(
@@ -109,19 +109,22 @@ async function stage(db: Db, bundleId: string, staged: Staged): Promise<void> {
 
 let c: MoneyGateContext;
 
-beforeEach(async () => {
+/** Stages the rows of so many people and givers as the one bundle, `c`. */
+async function prepare(people: number, givers: number): Promise<void> {
   const db = getTestDb();
   const bundleId = newId();
   await db.execute(sql`truncate staging.money_records_rows`);
-  await stage(db, bundleId, scaleRows());
+  await stage(db, bundleId, scaleRows(people, givers));
   c = {
     db,
     bundleId,
     manifest: { schema_revision: 6, files: [], checks: [] } as unknown as KindManifest,
     now: new Date('2026-06-01T12:00:00.000Z'),
-    persons: new Map(Array.from({ length: PEOPLE }, (_, n) => [personKey(n), newId()])),
+    persons: new Map(Array.from({ length: people }, (_, n) => [personKey(n), newId()])),
   };
-});
+}
+
+beforeEach(() => prepare(PEOPLE, GIVERS));
 
 /** Changes one staged row in place. */
 async function change(file: MoneyKindFileName, line: number, fields: Row): Promise<void> {
@@ -132,10 +135,10 @@ async function change(file: MoneyKindFileName, line: number, fields: Row): Promi
 }
 
 /** Runs a check that must answer within the limit. */
-async function timed<T>(check: () => Promise<T>): Promise<T> {
+async function timed<T>(check: () => Promise<T>, limitMs = LIMIT_MS): Promise<T> {
   const startedAt = performance.now();
   const answer = await check();
-  expect(performance.now() - startedAt).toBeLessThan(LIMIT_MS);
+  expect(performance.now() - startedAt).toBeLessThan(limitMs);
   return answer;
 }
 
@@ -217,5 +220,11 @@ describe('the money checks over many receipts', { timeout: 60_000 }, () => {
         new MoneyAssertionError('money_gate_01', 30),
       );
     });
+  });
+
+  it('money_gate_13 finds the people of 16,000 links a cycle in few seconds', async () => {
+    // A look through the people for each link takes about 14 seconds here; a join takes one.
+    await prepare(16_000, 200);
+    expect(await timed(() => moneyGate13(c), 5_000)).toMatchObject({ passed: true, detail: null });
   });
 });
