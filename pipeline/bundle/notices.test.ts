@@ -156,6 +156,53 @@ describe('settleDeadlineNotices', () => {
     expect(electionOf(later, GENERAL)?.deadline_conflict?.[0]?.scraped.value).toBe('2026-08-21');
   });
 
+  it('ignores an undated scraped deadline more than 365 days before the next election', () => {
+    // Regression for a statutory Colorado town (such as Nederland) voting 2028-04-04 whose
+    // statutory deadline is 2028-01-24: an undated 2026-12-28 notice (>15 months prior) must not
+    // attach to or overwrite the 2028 regular election's filing deadline.
+    const nederland = 'co-nederland-town-board-of-trustees';
+    const nextElection = `${nederland}|2028-04-04|general|`;
+    const offices = new Map<string, NoticeOffice>([
+      [
+        nederland,
+        {
+          jurisdictionKey: 'census:080001',
+          jurisdictionKind: 'city',
+          partisan: false,
+          state: 'CO',
+        },
+      ],
+    ]);
+    const out = settleDeadlineNotices({
+      today: '2026-12-25',
+      now: new Date('2026-12-25T12:00:00.000Z'),
+      elections: [election(nederland, '2028-04-04')],
+      tracks: [
+        computed(nextElection, {
+          opens_on: null,
+          closes_on: '2028-01-24',
+          petition_opens: '2028-01-04',
+          petition_due: '2028-01-24',
+          rule_citation: 'C.R.S. 31-10-302(6)',
+        }),
+      ],
+      offices,
+      notices: [
+        notice({
+          ref_key: nederland,
+          field: 'filing_closes',
+          value: '2026-12-28',
+          election_date: null,
+          quote: 'Filing closes December 28, 2026.',
+        }),
+      ],
+      stage4FinishedAt: STAGE4,
+    });
+    expect(trackOf(out, `${nextElection}|nonpartisan`)?.closes_on).toBe('2028-01-24');
+    expect(electionOf(out, nextElection)?.deadline_conflict).toBeNull();
+    expect(out.counts['notice_unmatched']).toBe(1);
+  });
+
   it('an opening date notice goes into field_meta', () => {
     const out = settle({ notices: [notice({ field: 'filing_opens', value: '2026-08-03' })] });
     expect(trackOf(out, `${GENERAL}|nonpartisan`)).toEqual({

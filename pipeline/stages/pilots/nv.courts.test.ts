@@ -369,7 +369,7 @@ describe('Nevada courts family', () => {
       ],
     ]);
     expect(courtOffices('census:130691')).toEqual([
-      ['Boulder City city Municipal Judge', 'trial-judge', 1, true, 'tiger:place:3206500'],
+      ['Boulder City Municipal Judge', 'trial-judge', 1, true, 'tiger:place:3206500'],
     ]);
   });
 
@@ -531,7 +531,7 @@ describe('Nevada statute pass, court', () => {
       ['bail-and-sentencing', 3, MUNICIPAL_CRIMES],
     ]);
     expect(powersOf(CLARK, 'Clark County Justice of the Peace')).toEqual([]);
-    expect(powersOf(BOULDER_CITY, 'Boulder City city Municipal Judge')).toEqual([]);
+    expect(powersOf(BOULDER_CITY, 'Boulder City Municipal Judge')).toEqual([]);
   });
 
   it('defaults are replaced only where the statute speaks', () => {

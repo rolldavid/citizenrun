@@ -155,14 +155,14 @@ describe('Utah municipal family', () => {
   it('each saved unit expands to its offices', () => {
     // Salt Lake City: its mayor and seven council districts (slc.gov), so no placeholder council.
     expect(rows(SALT_LAKE_CITY)).toEqual([
-      ['Salt Lake City city Council, District 1', 'city-council', 1, false],
-      ['Salt Lake City city Council, District 2', 'city-council', 1, false],
-      ['Salt Lake City city Council, District 3', 'city-council', 1, false],
-      ['Salt Lake City city Council, District 4', 'city-council', 1, false],
-      ['Salt Lake City city Council, District 5', 'city-council', 1, false],
-      ['Salt Lake City city Council, District 6', 'city-council', 1, false],
-      ['Salt Lake City city Council, District 7', 'city-council', 1, false],
-      ['Salt Lake City city Mayor', 'mayor', 1, false],
+      ['Salt Lake City Council, District 1', 'city-council', 1, false],
+      ['Salt Lake City Council, District 2', 'city-council', 1, false],
+      ['Salt Lake City Council, District 3', 'city-council', 1, false],
+      ['Salt Lake City Council, District 4', 'city-council', 1, false],
+      ['Salt Lake City Council, District 5', 'city-council', 1, false],
+      ['Salt Lake City Council, District 6', 'city-council', 1, false],
+      ['Salt Lake City Council, District 7', 'city-council', 1, false],
+      ['Salt Lake City Mayor', 'mayor', 1, false],
     ]);
     // A city whose form no official source read gives: its mayor and the council's placeholder.
     expect(rows(HOLLADAY)).toEqual([
@@ -219,8 +219,8 @@ describe('Utah municipal family', () => {
 
   it('an office with no cited cycle has no election', () => {
     // D-923: no source read gives the year of these offices' elections.
-    expect(dates(SALT_LAKE_CITY, 'Salt Lake City city Mayor')).toEqual([]);
-    expect(dates(SALT_LAKE_CITY, 'Salt Lake City city Council, District 1')).toEqual([]);
+    expect(dates(SALT_LAKE_CITY, 'Salt Lake City Mayor')).toEqual([]);
+    expect(dates(SALT_LAKE_CITY, 'Salt Lake City Council, District 1')).toEqual([]);
     expect(dates(HOLLADAY, 'Holladay city Mayor')).toEqual([]);
     expect(dates(HOLLADAY, 'Holladay city Council')).toEqual([]);
   });
@@ -348,19 +348,19 @@ describe('Utah statute pass, municipal', () => {
   it('statute powers carry their quotes', () => {
     // Salt Lake City's mayor shares by the veto of an ordinance, a tax levy or an appropriation
     // (10-3b-204(2)(a)); the city's council-mayor form is its own page's (slc.gov).
-    expectPowers(SALT_LAKE_CITY, 'Salt Lake City city Mayor', 'salt-lake-city-mayor', [
+    expectPowers(SALT_LAKE_CITY, 'Salt Lake City Mayor', 'salt-lake-city-mayor', [
       ['zoning-land-use', 2, VETO],
       ['property-tax-levy', 2, VETO],
       ['police-jail-budget', 2, VETO],
     ]);
-    expect(powersOf(mergedOffice(SALT_LAKE_CITY, 'Salt Lake City city Mayor').slug)[0]?.quote).toBe(
+    expect(powersOf(mergedOffice(SALT_LAKE_CITY, 'Salt Lake City Mayor').slug)[0]?.quote).toBe(
       'The mayor in a municipality operating under a council-mayor form of municipal government may veto an ordinance or tax levy or all or any part of an appropriation passed by the council.',
     );
     // Each of Salt Lake City's seven council offices carries the council's powers.
     for (let n = 1; n <= 7; n += 1) {
       expectPowers(
         SALT_LAKE_CITY,
-        `Salt Lake City city Council, District ${String(n)}`,
+        `Salt Lake City Council, District ${String(n)}`,
         'salt-lake-city-council',
         CITY_COUNCIL_POWERS,
       );

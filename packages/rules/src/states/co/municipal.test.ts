@@ -184,6 +184,14 @@ describe('Colorado municipal family', () => {
     expect(petition(TOWN_TRUSTEES, '2028-04-04')).toEqual([
       ['nonpartisan', '2028-01-04', '2028-01-24', '2028-01-24', { kind: 'fixed', count: 10 }],
     ]);
+    // A statutory town such as Nederland (town-trustees-5) voting on 2028-04-04 closes filing 71
+    // days before the election on 2028-01-24, never in December 2026 (>15 months prior).
+    const [nederlandTrack] = rules.filingTracks({
+      office: office({ templateKey: 'town-trustees-5' }),
+      contest: general('2028-04-04'),
+    });
+    expect(nederlandTrack?.closesOn.value).toBe('2028-01-24');
+    expect(nederlandTrack?.petitionOpens?.value).toBe('2028-01-04');
     expect(petition(CITY_MAYOR, '2027-11-02')).toEqual([
       ['nonpartisan', '2027-08-03', '2027-08-23', '2027-08-23', { kind: 'fixed', count: 25 }],
     ]);

@@ -24,7 +24,7 @@ import type { CitedNode } from '../../templates/cited.ts';
 import { citedConfidence, citedEvidence, citedMeta } from '../../templates/output.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
-import { fillLabel, fillTitle } from '../../templates/title.ts';
+import { deduplicatePlaceKind, fillLabel, fillTitle } from '../../templates/title.ts';
 import { computedEvidence } from '../shared/evidence.ts';
 import { toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -579,7 +579,7 @@ export function entryOffices(
     }
     drafts.push({
       identity,
-      jurisdictionName: target.jurisdictionName,
+      jurisdictionName: deduplicatePlaceKind(target.jurisdictionName),
       office: {
         jurisdiction_key: target.jurisdictionKey,
         district_key: variant.districtKey,
@@ -680,14 +680,15 @@ export function entryOffices(
 export function placeholderOffice(unit: ExpandUnit): DraftOffice {
   const officeType = PLACEHOLDER_TYPE[unit.kind];
   const identity = officeIdentity(unit.key, 'placeholder', unit.ownDistrictKey);
+  const displayName = deduplicatePlaceKind(unit.name);
   return {
     identity,
-    jurisdictionName: unit.name,
+    jurisdictionName: displayName,
     office: {
       jurisdiction_key: unit.key,
       district_key: unit.ownDistrictKey,
       office_type_id: officeType,
-      title: unit.name,
+      title: displayName,
       placeholder: true,
       seats: 1,
       body_size: null,
@@ -753,7 +754,7 @@ export function placeholderEntryOffice(
   }
   return {
     identity,
-    jurisdictionName: unit.name,
+    jurisdictionName: deduplicatePlaceKind(unit.name),
     office: {
       jurisdiction_key: unit.key,
       district_key: unit.ownDistrictKey,

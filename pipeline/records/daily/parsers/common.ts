@@ -41,6 +41,31 @@ export type DumpNameLink = {
 export type AliasEntry = { readonly source_name: string; readonly person: string };
 
 /**
+ * A legislator roster member (e.g. an incoming January member from Open States people or a
+ * legislature's own member list before their first dump roll call) used by `NameIndex` to link
+ * roll-call votes without dropping first-term members.
+ */
+export type RosterMember = {
+  /** `ocd-person/<uuid>`. */
+  readonly personId: string;
+  readonly orgId: string;
+  readonly name: string;
+  readonly givenName?: string | null;
+  readonly familyName?: string | null;
+  readonly otherNames?: readonly string[];
+  readonly district?: string | null;
+  readonly party?: string | null;
+  readonly start?: string | null;
+  readonly end?: string | null;
+};
+
+/** Optional disambiguation hints carried by a roll-call row (district code or party initial). */
+export type NameResolveHint = {
+  readonly district?: string | null;
+  readonly party?: string | null;
+};
+
+/**
  * The names Open States linked in the dump: each person vote with a voter id and a voter name, on
  * a vote event of a known organization. Each name and person pair of a chamber is listed once.
  */
@@ -96,23 +121,151 @@ export function servesOn(
 export type NameMatch =
   { readonly personId: string } | { readonly miss: 'unmatched' | 'ambiguous' };
 
+const ROSTER_SUFFIXES: ReadonlySet<string> = new Set(['jr', 'sr', 'ii', 'iii', 'iv', 'v']);
+const ROSTER_TITLE_PREFIX =
+  /^(?:Rep(?:resentative)?|Sen(?:ator)?|Speaker|Mr|Mrs|Ms|Miss|Dr|Del(?:egate)?|President|Assemblym\w+|Assemblyw\w+|HON|Hon)\.?\s+(?=\S)/u;
+
+function rosterTokens(raw: string | null | undefined): string[] {
+  const folded = (raw ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/['’‘]/gu, '')
+    .replace(/"[^"]*"|“[^”]*”/gu, ' ');
+  return folded
+    .replace(/[^a-z]+/gu, ' ')
+    .trim()
+    .split(/\s+/u)
+    .filter((t) => t !== '' && !ROSTER_SUFFIXES.has(t));
+}
+
+function nicknameTokens(raw: string): string[] {
+  const out: string[] = [];
+  for (const match of raw.matchAll(/["“]([^"”]+)["”]/gu)) {
+    const first = rosterTokens(match[1])[0];
+    if (first !== undefined) out.push(first);
+  }
+  return out;
+}
+
+type IndexedRosterMember = {
+  readonly personId: string;
+  readonly orgId: string;
+  readonly start: string | null;
+  readonly end: string | null;
+  readonly district: string | null;
+  readonly partyInitial: string | null;
+  readonly family: readonly string[];
+  readonly fullForms: readonly (readonly string[])[];
+  readonly given: ReadonlySet<string>;
+  readonly allTokens: ReadonlySet<string>;
+};
+
+function indexRosterMember(member: RosterMember): IndexedRosterMember {
+  const nameTokens = rosterTokens(member.name);
+  const familyTokens = rosterTokens(member.familyName);
+  const family = familyTokens.length > 0 ? familyTokens : nameTokens.slice(-1);
+  const fullForms: string[][] = [nameTokens];
+  for (const other of member.otherNames ?? []) {
+    const tokens = rosterTokens(other);
+    if (tokens.length > 0) fullForms.push(tokens);
+  }
+  const given = new Set<string>();
+  const givenFirst = rosterTokens(member.givenName)[0];
+  if (givenFirst !== undefined) given.add(givenFirst);
+  const nameFirst = nameTokens[0];
+  if (nameFirst !== undefined) given.add(nameFirst);
+  for (const nick of nicknameTokens([member.name, ...(member.otherNames ?? [])].join(' '))) {
+    given.add(nick);
+  }
+  const allTokens = new Set<string>();
+  for (const form of fullForms) {
+    for (const token of form) allTokens.add(token);
+  }
+  const partyNorm = (member.party ?? '').trim().toLowerCase();
+  return {
+    personId: member.personId,
+    orgId: member.orgId,
+    start: member.start ?? null,
+    end: member.end ?? null,
+    district: member.district?.trim() || null,
+    partyInitial: partyNorm === '' ? null : partyNorm.slice(0, 1),
+    family,
+    fullForms,
+    given,
+    allTokens,
+  };
+}
+
+function sameTokens(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+function familyMatches(member: IndexedRosterMember, candidate: readonly string[]): boolean {
+  if (candidate.length === 0 || member.family.length === 0) return false;
+  if (member.family.join('') === candidate.join('')) return true;
+  if (member.family.length > 1) {
+    return (
+      sameTokens(member.family.slice(-1), candidate) ||
+      sameTokens(member.family.slice(0, 1), candidate)
+    );
+  }
+  return false;
+}
+
+function givenMatches(member: IndexedRosterMember, candidate: readonly string[]): boolean {
+  if (candidate.length === 0) return true;
+  const first = candidate[0] ?? '';
+  if (first.length === 1) {
+    for (const g of member.given) {
+      if (g.startsWith(first)) return true;
+    }
+    const familySet = new Set(member.family);
+    for (const token of member.allTokens) {
+      if (!familySet.has(token) && token.startsWith(first)) return true;
+    }
+    return false;
+  }
+  if (
+    candidate.length === 1 &&
+    first.length <= 3 &&
+    member.fullForms.some((form) => form.join('').startsWith(first))
+  ) {
+    return true;
+  }
+  for (const g of member.given) {
+    if (g.slice(0, 3) === first.slice(0, 3)) return true;
+  }
+  return member.allTokens.has(first);
+}
+
+function rosterServesOn(member: IndexedRosterMember, date: string): boolean {
+  const start = boundary(member.start, false);
+  const end = boundary(member.end, true);
+  return (start === null || start <= date) && (end === null || date <= end);
+}
+
 /**
  * Links a name on a chamber's roll call to one person. The candidates are the people the dump
- * links that name to on that chamber and the person of the state's alias entry for the name; only
- * a candidate with a membership of the chamber holding the vote date counts. One candidate links;
- * none leaves the name unmatched; two or more leave it ambiguous. No new person is made, and an
- * option word is never a name.
+ * links that name to on that chamber, the state's alias entries, and (when provided) serving
+ * roster members including newly sworn-in incoming legislators; only a candidate with a membership
+ * of the chamber holding the vote date counts. One candidate links; none leaves the name
+ * unmatched; two or more leave it ambiguous. No new person is made, and an option word is never a
+ * name.
  */
 export class NameIndex {
   readonly #dump = new Map<string, Set<string>>();
   readonly #alias = new Map<string, string>();
   readonly #memberships: ReadonlyMap<string, readonly RawMembership[]>;
+  readonly #rosterByOrg = new Map<string, IndexedRosterMember[]>();
 
   constructor(input: {
     readonly dumpLinks: readonly DumpNameLink[];
     readonly aliases: readonly AliasEntry[];
     /** Person id (`ocd-person/<uuid>`) to their memberships, as the dump extract gives them. */
     readonly memberships: ReadonlyMap<string, readonly RawMembership[]>;
+    /** Serving and incoming roster members (e.g. January first-term legislators). */
+    readonly roster?: readonly RosterMember[];
   }) {
     for (const link of input.dumpLinks) {
       const key = `${link.orgId}\u0000${compactName(link.name)}`;
@@ -124,10 +277,23 @@ export class NameIndex {
       if (!entry.person.startsWith('openstates:')) continue;
       this.#alias.set(normaliseName(entry.source_name), entry.person.slice('openstates:'.length));
     }
-    this.#memberships = input.memberships;
+    const mergedMemberships = new Map<string, RawMembership[]>();
+    for (const [personId, list] of input.memberships.entries()) {
+      mergedMemberships.set(personId, [...list]);
+    }
+    for (const member of input.roster ?? []) {
+      const indexed = indexRosterMember(member);
+      const byOrg = this.#rosterByOrg.get(member.orgId) ?? [];
+      byOrg.push(indexed);
+      this.#rosterByOrg.set(member.orgId, byOrg);
+      const list = mergedMemberships.get(member.personId) ?? [];
+      list.push({ orgId: member.orgId, start: member.start ?? null, end: member.end ?? null });
+      mergedMemberships.set(member.personId, list);
+    }
+    this.#memberships = mergedMemberships;
   }
 
-  resolve(orgId: string, name: string, date: string): NameMatch {
+  resolve(orgId: string, name: string, date: string, hint?: NameResolveHint): NameMatch {
     const clean = normaliseName(name);
     if (clean === '' || ARTEFACT_VOTER_NAMES.has(clean.toLowerCase())) {
       return { miss: 'unmatched' };
@@ -139,7 +305,93 @@ export class NameIndex {
       servesOn(this.#memberships.get(person), orgId, date),
     );
     if (serving.length === 1) return { personId: serving[0] ?? '' };
-    return { miss: serving.length === 0 ? 'unmatched' : 'ambiguous' };
+    if (serving.length > 1) return { miss: 'ambiguous' };
+    return this.#resolveRoster(orgId, clean, date, hint);
+  }
+
+  #resolveRoster(orgId: string, clean: string, date: string, hint?: NameResolveHint): NameMatch {
+    const pool = (this.#rosterByOrg.get(orgId) ?? []).filter((m) => rosterServesOn(m, date));
+    if (pool.length === 0) return { miss: 'unmatched' };
+
+    const districtHint = hint?.district?.trim() || null;
+    if (districtHint !== null) {
+      const byDist = pool.filter((m) => m.district === districtHint);
+      if (byDist.length === 1) return { personId: byDist[0]?.personId ?? '' };
+    }
+
+    const districtInName = /\((\d+)(?:st|nd|rd|th)?\)|\bDistrict (\d+)/u.exec(clean);
+    const initialInName = /\(([A-Z])\)$/u.exec(clean);
+    let base = clean.replace(/\([^)]*\)/gu, ' ').replace(/\s+of (?:the )?[A-Z].*$/u, '');
+    while (ROSTER_TITLE_PREFIX.test(base)) {
+      base = base.replace(ROSTER_TITLE_PREFIX, '');
+    }
+    const comma = base.indexOf(',');
+    const commaParts =
+      comma >= 0
+        ? ([rosterTokens(base.slice(0, comma)), rosterTokens(base.slice(comma + 1))] as const)
+        : null;
+    const tokens = rosterTokens(base);
+    if (tokens.length === 0) return { miss: 'unmatched' };
+
+    const exactFull = pool.filter((m) => m.fullForms.some((form) => sameTokens(form, tokens)));
+    if (exactFull.length === 1) return { personId: exactFull[0]?.personId ?? '' };
+
+    const forms: [readonly string[], readonly string[]][] = [];
+    if (commaParts !== null) {
+      forms.push([commaParts[0], commaParts[1]]);
+    } else {
+      forms.push([tokens, []]);
+      for (let i = 1; i < tokens.length; i += 1) {
+        forms.push([tokens.slice(i), tokens.slice(0, i)]);
+        forms.push([tokens.slice(0, i), tokens.slice(i)]);
+      }
+    }
+
+    const partyHint = (hint?.party ?? '').trim().toLowerCase().slice(0, 1) || null;
+    const districtDigits = districtInName?.[1] ?? districtInName?.[2] ?? null;
+    const parenInitial = initialInName?.[1]?.toLowerCase() ?? null;
+    let sawAmbiguous = false;
+
+    for (const [fam, giv] of forms) {
+      if (fam.length === 0) continue;
+      let matched = pool.filter((m) => familyMatches(m, fam) && givenMatches(m, giv));
+      if (matched.length > 1) {
+        const exactFam = matched.filter((m) => m.family.join('') === fam.join(''));
+        if (exactFam.length > 0) matched = exactFam;
+      }
+      if (matched.length > 1 && partyHint !== null) {
+        const byParty = matched.filter((m) => m.partyInitial === partyHint);
+        if (byParty.length > 0) matched = byParty;
+      }
+      if (matched.length > 1 && districtDigits !== null) {
+        const byDist = matched.filter(
+          (m) => (m.district ?? '').replace(/[A-Z]$/u, '') === districtDigits,
+        );
+        if (byDist.length > 0) matched = byDist;
+      }
+      if (matched.length > 1 && parenInitial !== null) {
+        const byInit = matched.filter((m) => [...m.given].some((g) => g.startsWith(parenInitial)));
+        if (byInit.length > 0) matched = byInit;
+      }
+      if (matched.length === 1) return { personId: matched[0]?.personId ?? '' };
+      if (matched.length > 1) sawAmbiguous = true;
+    }
+
+    if (sawAmbiguous) return { miss: 'ambiguous' };
+
+    if (tokens.length > 1) {
+      const lastToken = tokens[tokens.length - 1] ?? '';
+      const subset = pool.filter((m) =>
+        m.fullForms.some((form) => {
+          const formSet = new Set(form);
+          return tokens.every((t) => formSet.has(t)) && form.join('').includes(lastToken);
+        }),
+      );
+      if (subset.length === 1) return { personId: subset[0]?.personId ?? '' };
+      if (subset.length > 1) return { miss: 'ambiguous' };
+    }
+
+    return { miss: 'unmatched' };
   }
 }
 
@@ -224,7 +476,11 @@ export type ParsedRollCall = {
   readonly billIdentifier: string | null;
   /** Option to value, in the dump's options and order. */
   readonly counts: readonly (readonly [string, number])[];
-  readonly votes: readonly { readonly option: string; readonly name: string }[];
+  readonly votes: readonly {
+    readonly option: string;
+    readonly name: string;
+    readonly hint?: NameResolveHint;
+  }[];
   /** Each stated tally beside the number of names the page lists under it. */
   readonly tallies: readonly {
     readonly option: string;
@@ -313,7 +569,7 @@ export function assembleRows(
     });
     const people = new Set<string>();
     for (const vote of rc.votes) {
-      const match = ctx.names.resolve(orgId, vote.name, voteDate);
+      const match = ctx.names.resolve(orgId, vote.name, voteDate, vote.hint);
       if ('miss' in match) {
         bump(counts, match.miss === 'unmatched' ? 'members_unmatched' : 'members_ambiguous');
         continue;

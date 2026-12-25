@@ -45,10 +45,12 @@ import {
   ownSiteParser,
 } from './daily/parsers/index.ts';
 import type {
+  AliasEntry,
   OwnSiteContext,
   OwnSiteParser,
   OwnSiteResult,
   OwnSiteRows,
+  RosterMember,
 } from './daily/parsers/index.ts';
 import { parseVoteHistory, rollCallsFrom, voteHistoryUrl } from './daily/parsers/nc-votes.ts';
 import type { NcChamber, NcListedRollCall } from './daily/parsers/nc-votes.ts';
@@ -2434,7 +2436,14 @@ function ownSiteTables(context: OwnSiteContextFile, own: OwnSiteRows): DumpTable
 }
 
 /** What a parser is handed besides the URL: the context's chambers, sessions, bills and names. */
-function ownSiteBase(context: OwnSiteContextFile, from: string): Omit<OwnSiteContext, 'url'> {
+function ownSiteBase(
+  context: OwnSiteContextFile,
+  from: string,
+  opts: {
+    readonly aliases?: readonly AliasEntry[];
+    readonly roster?: readonly RosterMember[];
+  } = {},
+): Omit<OwnSiteContext, 'url'> {
   const memberships = new Map<string, RawMembership[]>();
   for (const row of context.tables['opencivicdata_membership'] ?? []) {
     const person = row['person_id'];
@@ -2460,7 +2469,12 @@ function ownSiteBase(context: OwnSiteContextFile, from: string): Omit<OwnSiteCon
     chambers: context.chambers,
     sessions: context.sessions,
     bills,
-    names: new NameIndex({ dumpLinks: context.names, aliases: [], memberships }),
+    names: new NameIndex({
+      dumpLinks: context.names,
+      aliases: opts.aliases ?? [],
+      memberships,
+      ...(opts.roster === undefined ? {} : { roster: opts.roster }),
+    }),
     from,
   };
 }
@@ -2742,9 +2756,10 @@ export async function runOpenstatesDaily(
     const cursor = await readOwnSiteCursor(ctx);
     const from = cursor.states[state]?.through ?? dayBefore(ctx.today, OWN_SITE_FIRST_DAYS);
     const read = new OwnSiteRead(ctx, parser.parseRollCalls, OWN_SITE_REQUEST_BUDGET);
+    const stateAliases = loadRecordsFiles(repoRoot()).aliases.get(state) ?? [];
     await OWN_SITE_READERS[parserId]({
       read,
-      base: ownSiteBase(context, from),
+      base: ownSiteBase(context, from, { aliases: stateAliases }),
       daily,
       from,
       today: ctx.today,

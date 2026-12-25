@@ -326,12 +326,12 @@ describe('Utah, the merged template', () => {
     const r = capture('municipal');
     expect(rows(r, SALT_LAKE_CITY)).toEqual([
       ...Array.from({ length: 7 }, (_, i): Row => [
-        `Salt Lake City city Council, District ${String(i + 1)}`,
+        `Salt Lake City Council, District ${String(i + 1)}`,
         'city-council',
         1,
         false,
       ]),
-      ['Salt Lake City city Mayor', 'mayor', 1, false],
+      ['Salt Lake City Mayor', 'mayor', 1, false],
     ]);
     expect(rows(r, HOLLADAY)).toEqual([
       ['Holladay city Council', 'city-council', 1, true],

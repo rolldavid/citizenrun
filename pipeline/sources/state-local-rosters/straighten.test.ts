@@ -9,6 +9,7 @@ import {
   findOfficeWordInName,
   straightenHtml,
   straightenPdfItems,
+  straightenPersonName,
   validateRosterRead,
 } from './straighten.ts';
 
@@ -428,5 +429,15 @@ describe('validateRosterRead (4 Universal Pre-Publish Guards)', () => {
     expect(verdict.ok).toBe(false);
     expect(verdict.violations.some((v) => v.guard === 'place_heading_parity')).toBe(true);
     expect(verdict.violations.some((v) => v.guard === 'contact_pii')).toBe(true);
+  });
+});
+
+describe('straightenPersonName', () => {
+  it('reverses filed-order names with honorifics while preserving generational suffixes', () => {
+    expect(straightenPersonName('Walker, Bradley Mark Mr.')).toBe('Bradley Mark Walker');
+    expect(straightenPersonName('Smith, Jane Marie Ms.')).toBe('Jane Marie Smith');
+    expect(straightenPersonName('Walker, Bradley Mark Jr.')).toBe('Bradley Mark Walker Jr.');
+    expect(straightenPersonName('Walker, Jr., Bradley Mark Mr.')).toBe('Bradley Mark Walker Jr.');
+    expect(straightenPersonName('Dr. Elena Maria Gonzalez III')).toBe('Elena Maria Gonzalez III');
   });
 });

@@ -318,7 +318,7 @@ describe('Florida municipal family', () => {
     // the unit's name as its title and every act-on field null.
     for (const [key, name, place] of [
       [BALDWIN, 'Baldwin town', '1203250'],
-      [PLANT_CITY, 'Plant City city', '1257550'],
+      [PLANT_CITY, 'Plant City', '1257550'],
       [MIAMI_SHORES, 'Miami Shores village', '1245175'],
     ] as const) {
       expect(unitOffices(key), name).toEqual([
@@ -551,7 +551,7 @@ describe('Florida statute pass, municipal', () => {
     // step 3).
     for (const [unit, name] of [
       [BALDWIN, 'Baldwin town'],
-      [PLANT_CITY, 'Plant City city'],
+      [PLANT_CITY, 'Plant City'],
       [MIAMI_SHORES, 'Miami Shores village'],
     ] as const) {
       expect(powerRows(unit, name), name).toEqual([]);

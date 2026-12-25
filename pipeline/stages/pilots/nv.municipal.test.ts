@@ -297,8 +297,8 @@ describe('Nevada municipal family', () => {
       ['Reno city Mayor', 'mayor', 1, false, 'tiger:place:3260600'],
     ]);
     expect(unitOffices(BOULDER_CITY)).toEqual([
-      ['Boulder City city Council', 'city-council', 4, false, 'tiger:place:3206500'],
-      ['Boulder City city Mayor', 'mayor', 1, false, 'tiger:place:3206500'],
+      ['Boulder City Council', 'city-council', 4, false, 'tiger:place:3206500'],
+      ['Boulder City Mayor', 'mayor', 1, false, 'tiger:place:3206500'],
     ]);
     // Carson City: its Mayor and four Supervisors elected at large (Charter 2.010).
     expect(unitOffices(CARSON_CITY)).toEqual([
@@ -341,11 +341,11 @@ describe('Nevada municipal family', () => {
     expect(electionRows(RENO, 'Reno city Council Member, Ward 6')).toEqual({ rows: [], later: 2 });
     // Boulder City: the Mayor in 2022 + 4k (Charter 96(2)); the Council, elected in part, each
     // even year.
-    expect(electionRows(BOULDER_CITY, 'Boulder City city Mayor')).toEqual({
+    expect(electionRows(BOULDER_CITY, 'Boulder City Mayor')).toEqual({
       rows: [PRIMARY_2026_WITH_DECLARATION, GENERAL_2026],
       later: 1,
     });
-    expect(electionRows(BOULDER_CITY, 'Boulder City city Council')).toEqual({
+    expect(electionRows(BOULDER_CITY, 'Boulder City Council')).toEqual({
       rows: [PRIMARY_2026_WITH_DECLARATION, GENERAL_2026],
       later: 2,
     });
@@ -478,8 +478,8 @@ describe('Nevada statute pass, municipal', () => {
       ['zoning-land-use', 3, BOULDER_CITY_CHARTER],
       ['property-tax-levy', 3, BOULDER_CITY_CHARTER],
     ];
-    expectPowers(BOULDER_CITY, 'Boulder City city Council', 'boulder-city-council', boulderCity);
-    expectPowers(BOULDER_CITY, 'Boulder City city Mayor', 'boulder-city-mayor', boulderCity);
+    expectPowers(BOULDER_CITY, 'Boulder City Council', 'boulder-city-council', boulderCity);
+    expectPowers(BOULDER_CITY, 'Boulder City Mayor', 'boulder-city-mayor', boulderCity);
     // Carson City: the Board of Supervisors, five Supervisors including the Mayor (2.010(1)).
     const carsonCity: readonly PowerRow[] = [
       ['zoning-land-use', 3, CARSON_CITY_CHARTER],

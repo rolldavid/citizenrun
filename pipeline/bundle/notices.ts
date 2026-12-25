@@ -68,6 +68,28 @@ const TRACK_ORDER: readonly TrackKind[] = [
 /** The most conflict entries one election carries (B-elections). */
 const MAX_CONFLICTS = 20;
 
+/**
+ * Maximum days before an election a scraped notice's filing deadline may plausibly sit. Prevents
+ * an undated or stale notice (for example a year-end 2026 deadline on a town page) from attaching
+ * to or overwriting the computed filing deadline of an election more than a year away (such as an
+ * April 2028 regular town election).
+ */
+export const MAX_FILING_LEAD_DAYS = 365;
+
+const DAY_MS = 86_400_000;
+
+/** Whole calendar days from ISO date `earlier` to `later` (negative when `earlier > later`). */
+function calendarDaysBetween(earlier: string, later: string): number {
+  return Math.round(
+    (Date.parse(`${later}T00:00:00Z`) - Date.parse(`${earlier}T00:00:00Z`)) / DAY_MS,
+  );
+}
+
+/** True when a filing date sits more than MAX_FILING_LEAD_DAYS before the election date. */
+function isTooEarlyForElection(date: string, electionDate: string): boolean {
+  return calendarDaysBetween(date, electionDate) > MAX_FILING_LEAD_DAYS;
+}
+
 /** Every column of a track that holds a value and may take its proof from the top-level fields. */
 const TRACK_VALUE_COLUMNS = [
   'opens_on',
@@ -441,7 +463,8 @@ function settleTrack(work: TrackWork, electionKey: string, s: Settler): void {
 function implausible(track: BFilingTrack, electionDate: string): boolean {
   return (
     (track.opens_on !== null && track.closes_on !== null && track.opens_on > track.closes_on) ||
-    (track.closes_on !== null && track.closes_on > electionDate)
+    (track.closes_on !== null &&
+      (track.closes_on > electionDate || isTooEarlyForElection(track.closes_on, electionDate)))
   );
 }
 
@@ -689,8 +712,24 @@ export function settleDeadlineNotices(input: NoticeSettleInput): NoticeSettleRes
       target = elections
         .filter((election) => election.election_date >= input.today)
         .sort((a, b) => byteOrder(a.election_date, b.election_date) || electionOrder(a, b))[0];
+      if (
+        target !== undefined &&
+        (notice.field === 'filing_closes' || notice.field === 'filing_opens') &&
+        isTooEarlyForElection(notice.value, target.election_date)
+      ) {
+        bump(counts, 'notice_unmatched');
+        continue;
+      }
     }
     const track = target === undefined ? null : firstTrack(target.source_key);
+    if (
+      target !== undefined &&
+      (notice.field === 'filing_closes' || notice.field === 'filing_opens') &&
+      isTooEarlyForElection(notice.value, target.election_date)
+    ) {
+      bump(counts, 'notice_unmatched');
+      continue;
+    }
     if (track === null || !addTrackNotice(track.source_key, notice, notice.field)) {
       bump(counts, 'notice_unmatched');
     }

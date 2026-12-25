@@ -348,13 +348,13 @@ describe('Kansas, the merged template', () => {
     expect(rows(unified, KANSAS_CITY, 'municipal')).toEqual(
       sorted([
         ...Array.from({ length: 8 }, (_, i): Row => [
-          `Kansas City city Commission, District ${String(i + 1)}`,
+          `Kansas City Commission, District ${String(i + 1)}`,
           'city-council',
           1,
           false,
         ]),
-        ['Kansas City city Commission, At-Large', 'city-council', 2, false],
-        ['Kansas City city Mayor/CEO', 'mayor', 1, false],
+        ['Kansas City Commission, At-Large', 'city-council', 2, false],
+        ['Kansas City Mayor/CEO', 'mayor', 1, false],
       ]),
     );
 

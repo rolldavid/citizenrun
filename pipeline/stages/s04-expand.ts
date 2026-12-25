@@ -73,6 +73,7 @@ import {
 } from './expand/expand-state.ts';
 import type { ExpandCheck, ExpandOutput } from './expand/expand-state.ts';
 import { EligibilityTooLongError } from './expand/eligibility.ts';
+import { attachGraduatedPowers } from './expand/graduated-powers.ts';
 import { inventoryOffices } from './expand/inventory-offices.ts';
 import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
 import { inventoryPowers } from './expand/inventory-powers.ts';
@@ -880,8 +881,20 @@ export function makeS04Expand(deps: S04Deps): StageModule {
                         !(row.table === 'offices' && boardSized.removedSlugs.has(row.row_key)),
                     ),
             };
+      const graduatedPowers = attachGraduatedPowers({
+        state,
+        template,
+        offices: afterBoardSizes.offices,
+        officeRefs: afterBoardSizes.officeRefs,
+        officePowers: afterBoardSizes.officePowers,
+        relevanceDefaults,
+      });
+      const withGraduatedPowers: ExpandOutput =
+        graduatedPowers.fromTemplate === 0 && graduatedPowers.fromDefaults === 0
+          ? afterBoardSizes
+          : { ...afterBoardSizes, officePowers: graduatedPowers.officePowers };
       // Before step 8: the result-derived cycles (D-942 O-A).
-      const derived = await applyDerivedCycles(ctx, state, afterBoardSizes, {
+      const derived = await applyDerivedCycles(ctx, state, withGraduatedPowers, {
         knownRefs,
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,

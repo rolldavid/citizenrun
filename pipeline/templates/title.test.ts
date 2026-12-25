@@ -1,5 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { LETTER_TOKEN_MAX, TitleError, fillLabel, fillTitle } from './title.ts';
+import {
+  LETTER_TOKEN_MAX,
+  TitleError,
+  deduplicatePlaceKind,
+  fillLabel,
+  fillTitle,
+} from './title.ts';
+
+describe('deduplicatePlaceKind', () => {
+  it('collapses redundant lowercase place-kind suffixes while preserving official names', () => {
+    expect(deduplicatePlaceKind('Oklahoma City city Council')).toBe('Oklahoma City Council');
+    expect(deduplicatePlaceKind('Kansas City city Mayor')).toBe('Kansas City Mayor');
+    expect(deduplicatePlaceKind('New Town town Board of Trustees')).toBe(
+      'New Town Board of Trustees',
+    );
+    expect(deduplicatePlaceKind('Green Village village Council')).toBe('Green Village Council');
+    expect(deduplicatePlaceKind('North Borough borough Council')).toBe('North Borough Council');
+    expect(deduplicatePlaceKind('Adams County county Commission')).toBe('Adams County Commission');
+    // Intentional official names without a trailing lowercase duplicate stay untouched.
+    expect(deduplicatePlaceKind('Kansas City')).toBe('Kansas City');
+    expect(deduplicatePlaceKind('Oklahoma City')).toBe('Oklahoma City');
+    expect(deduplicatePlaceKind('Fixture City City Council, District 2')).toBe(
+      'Fixture City City Council, District 2',
+    );
+    expect(deduplicatePlaceKind('Boulder city Council')).toBe('Boulder city Council');
+  });
+});
 
 describe('fillTitle', () => {
   it('fills the jurisdiction and the label', () => {
@@ -9,6 +35,25 @@ describe('fillTitle', () => {
         label: 'District 2',
       }),
     ).toBe('Fixture City City Council, District 2');
+  });
+
+  it('deduplicates doubled place-kind suffixes from Census jurisdiction names', () => {
+    expect(
+      fillTitle('{jurisdiction} Council, {label}', {
+        jurisdiction: 'Oklahoma City city',
+        label: 'Ward 3',
+      }),
+    ).toBe('Oklahoma City Council, Ward 3');
+    expect(
+      fillTitle('{jurisdiction} Mayor', {
+        jurisdiction: 'Kansas City city',
+      }),
+    ).toBe('Kansas City Mayor');
+    expect(
+      fillTitle('{jurisdiction} Board of Trustees', {
+        jurisdiction: 'New Town town',
+      }),
+    ).toBe('New Town Board of Trustees');
   });
 
   it('fills the position and collapses whitespace', () => {
