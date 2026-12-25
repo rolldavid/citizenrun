@@ -4967,6 +4967,9 @@ describe('pipeline-local.yml', () => {
       PERIOD: "${{ inputs.period || '' }}",
     });
     expect(job(local, 'snapshot-rosters').steps[2]?.run).toContain(
+      `period="\${PERIOD:-$(date -u -d '12 hours ago' +%Y)-12-31}"`,
+    );
+    expect(job(local, 'snapshot-rosters').steps[2]?.run).toContain(
       'pnpm run pipeline snapshot-rosters --period "$period" --state "$STATES"',
     );
     expect(job(local, 'local-bodies').if).toBe(

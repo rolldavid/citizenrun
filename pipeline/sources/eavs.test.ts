@@ -203,6 +203,181 @@ describe('EAVS registration rows', () => {
     });
     expect(out[0]?.active).toBeNull();
   });
+
+  it('combines independent city election boards into their parent counties for all seven split counties', () => {
+    const ilCounts: Record<string, number> = {};
+    const ilOut = eavsRegistrations({
+      edition: editionOf([
+        {
+          code: '1703100000',
+          name: 'COOK COUNTY',
+          state: 'IL',
+          registered: 1_800_799,
+          registeredText: '1800799',
+          active: 1_600_000,
+        },
+        {
+          code: '1714000000',
+          name: 'CHICAGO CITY',
+          state: 'IL',
+          registered: 1_770_744,
+          registeredText: '1770744',
+          active: 1_498_909,
+        },
+        {
+          code: '1711300000',
+          name: 'MCLEAN COUNTY',
+          state: 'IL',
+          registered: 71_591,
+          registeredText: '71591',
+          active: 65_000,
+        },
+        {
+          code: '1706613000',
+          name: 'BLOOMINGTON CITY',
+          state: 'IL',
+          registered: 56_755,
+          registeredText: '56755',
+          active: 50_000,
+        },
+        {
+          code: '1718300000',
+          name: 'VERMILION COUNTY',
+          state: 'IL',
+          registered: 29_529,
+          registeredText: '29529',
+          active: 27_000,
+        },
+        {
+          code: '1718563000',
+          name: 'DANVILLE CITY',
+          state: 'IL',
+          registered: 18_707,
+          registeredText: '18707',
+          active: 16_000,
+        },
+        {
+          code: '1716300000',
+          name: 'ST. CLAIR COUNTY',
+          state: 'IL',
+          registered: 188_339,
+          registeredText: '188339',
+          active: 170_000,
+        },
+        {
+          code: '1722255000',
+          name: 'EAST ST. LOUIS CITY',
+          state: 'IL',
+          registered: 17_061,
+          registeredText: '17061',
+          active: 14_000,
+        },
+        {
+          code: '1709500000',
+          name: 'KNOX COUNTY',
+          state: 'IL',
+          registered: 14_656,
+          registeredText: '14656',
+          active: 13_000,
+        },
+        {
+          code: '1728326000',
+          name: 'GALESBURG CITY',
+          state: 'IL',
+          registered: 17_394,
+          registeredText: '17394',
+          active: 15_000,
+        },
+        {
+          code: '1720100000',
+          name: 'WINNEBAGO COUNTY',
+          state: 'IL',
+          registered: 102_461,
+          registeredText: '102461',
+          active: 95_000,
+        },
+        {
+          code: '1765000000',
+          name: 'ROCKFORD CITY',
+          state: 'IL',
+          registered: 105_934,
+          registeredText: '105934',
+          active: 92_000,
+        },
+      ]),
+      state: 'IL',
+      stateFips: '17',
+      districts: new Set([
+        'tiger:county:17031',
+        'tiger:county:17113',
+        'tiger:county:17183',
+        'tiger:county:17163',
+        'tiger:county:17095',
+        'tiger:county:17201',
+      ]),
+      counts: ilCounts,
+    });
+    expect(ilOut.map((row) => [row.district_key, row.registered])).toEqual([
+      ['tiger:county:17031', 3_571_543],
+      ['tiger:county:17113', 128_346],
+      ['tiger:county:17183', 48_236],
+      ['tiger:county:17163', 205_400],
+      ['tiger:county:17095', 32_050],
+      ['tiger:county:17201', 208_395],
+    ]);
+    expect(ilOut[0]?.active).toBe(3_098_909);
+    expect(ilOut[0]?.quote).toBe('COOK COUNTY + CHICAGO CITY: 3571543 registered as of 2024-11-05');
+
+    const moCounts: Record<string, number> = {};
+    const moOut = eavsRegistrations({
+      edition: editionOf([
+        {
+          code: '2909500000',
+          name: 'JACKSON COUNTY',
+          state: 'MO',
+          registered: 270_437,
+          registeredText: '270437',
+          active: 240_000,
+        },
+        {
+          code: '2938000000',
+          name: 'KANSAS CITY',
+          state: 'MO',
+          registered: 231_293,
+          registeredText: '231293',
+          active: 200_000,
+        },
+      ]),
+      state: 'MO',
+      stateFips: '29',
+      districts: new Set(['tiger:county:29095']),
+      counts: moCounts,
+    });
+    expect(moOut.map((row) => [row.district_key, row.registered, row.active])).toEqual([
+      ['tiger:county:29095', 501_730, 440_000],
+    ]);
+
+    // A split county missing its city board is withheld rather than emitting a half-county total.
+    const partialCounts: Record<string, number> = {};
+    const partialOut = eavsRegistrations({
+      edition: editionOf([
+        {
+          code: '1703100000',
+          name: 'COOK COUNTY',
+          state: 'IL',
+          registered: 1_800_799,
+          registeredText: '1800799',
+          active: 1_600_000,
+        },
+      ]),
+      state: 'IL',
+      stateFips: '17',
+      districts: new Set(['tiger:county:17031']),
+      counts: partialCounts,
+    });
+    expect(partialOut).toEqual([]);
+    expect(partialCounts).toMatchObject({ eavs_unmapped: 1 });
+  });
 });
 
 /** A fetcher whose download stores `body` at the part key and answers ok. */

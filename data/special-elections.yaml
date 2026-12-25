@@ -1510,3 +1510,107 @@
   rule_citation: null
   verified_on: 2026-12-24
   notes: 'Verified on Miami-Dade County 2027 election calendar.'
+
+# --- Texas (1 verified legislative special election) ---
+
+- id: tx-2027-house-93
+  state: TX
+  election_date: 2027-02-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-house
+    district_key: 'tiger:sldl:48093'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2026-12-30
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Texas Secretary of State'
+      basis: scraped
+      rule_citation: null
+  source_url: https://gov.texas.gov/uploads/files/press/PROC_calling_HD_93_Special_Election_Proc_IMAGE_12-21-2026.pdf
+  quote: 'Texas House District 93 special election on February 2, 2027; applications for a place on the ballot must be filed with the Secretary of State by December 30, 2026 at 5:00 p.m.; early voting January 20 to January 29, 2027; last day to register January 4, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-25
+  notes: 'Proclamation issued December 21, 2026 (scanned PDF without text layer); dates verified from the proclamation and Tarrant County election notice.'
+
+# --- Maine (1 verified legislative special election) ---
+
+- id: me-2027-senate-29
+  state: ME
+  election_date: 2027-03-09
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-senate
+    district_key: 'tiger:sldu:23029'
+  filing:
+    - track: independent
+      opens_on: null
+      closes_on: 2027-01-08
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: 2027-01-08
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Maine Secretary of State'
+      basis: scraped
+      rule_citation: null
+    - track: write_in
+      opens_on: null
+      closes_on: 2027-01-15
+      closes_time: '17:00'
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Maine Secretary of State'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.maine.gov/sos/elections-voting/upcoming-elections
+  quote: 'Maine Senate District 29 special election on March 9, 2027; party nominations and non-party petitions due January 8, 2027 at 5:00 p.m.; write-in declarations due January 15, 2027 at 5:00 p.m.'
+  rule_citation: null
+  verified_on: 2026-12-25
+  notes: 'Verified on official Maine Secretary of State upcoming elections page.'
+
+# --- Mississippi (1 verified legislative special election) ---
+
+- id: ms-2027-senate-33
+  state: MS
+  election_date: 2027-04-06
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: state-senate
+    district_key: 'tiger:sldu:28033'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2027-01-21
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Mississippi Secretary of State'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.lauderdalecounty.org/special-election-set-for-senate-district-33/
+  quote: 'Mississippi State Senate District 33 special election on April 6, 2027 (runoff May 4, 2027 if needed); candidate qualifying closes January 21, 2027 with the Mississippi Secretary of State; voter registration closes March 8, 2027 at 5:00 p.m.; absentee voting February 22 to April 3, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-25
+  notes: 'Called December 11, 2026; dates verified on official Lauderdale County special election announcement.'
