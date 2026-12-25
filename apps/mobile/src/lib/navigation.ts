@@ -18,6 +18,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 import { assertRouterPath } from '@/lib/router-path';
 import type { Href } from '@/lib/view-models/common.types';
+import { links } from '@/platform/links';
 import { session } from '@/platform/session';
 
 export type NavItemId = 'home' | 'explore' | 'post' | 'activity' | 'messages' | 'profile';
@@ -475,6 +476,11 @@ export function takeClaimDialogRequest(personId: string): boolean {
   }
   claimDialogPersonId = null;
   return true;
+}
+
+/** True where keys move through a page (J and K in Home's feed): the web. Never on a phone. */
+export function movesByKeys(): boolean {
+  return links.keysSupported;
 }
 
 /** Whether the screen it is called in is the one in front. False until the first focus effect. */

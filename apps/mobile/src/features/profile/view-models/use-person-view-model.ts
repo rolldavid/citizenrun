@@ -15,6 +15,7 @@ import {
 } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import { askForAccount } from '@/lib/pending-action';
+import { useAssumedPresence } from '@/lib/session-state';
 import { rememberRecipient } from '@/lib/share-handoff';
 import { useShareMenu } from '@/lib/share-menu';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
@@ -59,6 +60,8 @@ import type {
 import { personSubject } from './sign-up-subject';
 import { postCells } from './user-profile.build';
 
+/** The claim dialog: 'asked' was pressed before it was known who is here. */
+type ClaimStep = 'closed' | 'asked' | 'open';
 type ClaimCheck = NonNullable<ReturnType<typeof claimInputCheck>>;
 
 const NO_ISSUES: readonly ViewerIssue[] = [];
@@ -132,17 +135,31 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   const linksSave = useSavePersonLinks(ownedPerson);
 
   // The claim dialog: open or closed here, its stage from the answer (D-798).
-  const [claimOpen, setClaimOpen] = useReducer((_open: boolean, next: boolean) => next, false);
+  const [claimStep, setClaimStep] = useReducer(
+    (_step: ClaimStep, next: ClaimStep) => next,
+    'closed',
+  );
   const [claimCheck, setClaimCheck] = useState<ClaimCheck | null>(null);
   // A request from another screen (an Activity row) opens the dialog on the first ready render.
   const detailId = detail?.id ?? null;
+  const answeredSlug = detail?.slug ?? null;
   const claimNone = detail !== undefined && claimStateFor(detail)?.status === 'none';
   const takenFor = useRef<string | null>(null);
   useEffect(() => {
     if (detailId === null || takenFor.current === detailId) return;
     takenFor.current = detailId;
-    if (takeClaimDialogRequest(detailId) && claimNone) setClaimOpen(true);
+    if (takeClaimDialogRequest(detailId) && claimNone) setClaimStep('open');
   }, [detailId, claimNone]);
+  // Until it is known who is here a press waits: it then opens the dialog, or leads to sign-in.
+  const nobodyHere = useAssumedPresence() === 'absent';
+  const signInHere = useCallback(() => {
+    navigateTo(signInHrefFor(`/c/${answeredSlug ?? slug}`));
+  }, [answeredSlug, slug]);
+  useEffect(() => {
+    if (claimStep !== 'asked' || (!signedIn && !nobodyHere)) return;
+    setClaimStep(signedIn && claimNone ? 'open' : 'closed');
+    if (!signedIn) signInHere();
+  }, [claimStep, signedIn, nobodyHere, claimNone, signInHere]);
 
   const openShare = shareMenu.open;
   const shareSlug = detail?.slug ?? slug;
@@ -169,7 +186,6 @@ export function usePersonViewModel(slug: string): PersonViewModel {
 
   // A merged person answers with the surviving person, whose page this then is. The route is
   // replaced, so Back never returns to the old slug.
-  const answeredSlug = detail?.slug ?? null;
   useEffect(() => {
     if (answeredSlug !== null && answeredSlug !== slug) {
       // The replacing page claims the feed item this one was opened from.
@@ -206,9 +222,6 @@ export function usePersonViewModel(slug: string): PersonViewModel {
     }
   };
 
-  const signInHere = (): void => {
-    navigateTo(signInHrefFor(`/c/${detail?.slug ?? slug}`));
-  };
   const claimState = detail === undefined ? null : claimStateFor(detail);
   const claimSending = claimRequest.sending;
   const resetClaim = claimRequest.reset;
@@ -217,17 +230,15 @@ export function usePersonViewModel(slug: string): PersonViewModel {
       ? null
       : {
           status: claimState.status,
-          dialog: !claimOpen ? 'closed' : claimRequest.sent !== null ? 'sent' : 'form',
+          dialog: claimStep !== 'open' ? 'closed' : claimRequest.sent !== null ? 'sent' : 'form',
           website: detail.website ?? '',
           pending: claimRequest.sent ?? claimPendingFor(detail),
           sending: claimSending,
           errorCode: claimCheck?.code ?? claimRequest.errorCode,
           fieldError: claimCheck?.field ?? claimRequest.errorField,
-          onOpen: signedIn
-            ? () => {
-                setClaimOpen(true);
-              }
-            : signInHere,
+          onOpen: () => {
+            setClaimStep(signedIn ? 'open' : 'asked');
+          },
           onClaim: signedIn
             ? (input) => {
                 // The checks the server makes, before anything is sent (L-links, D-798).
@@ -238,7 +249,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
             : signInHere,
           onClose: () => {
             if (claimSending) return;
-            setClaimOpen(false);
+            setClaimStep('closed');
             setClaimCheck(null);
             resetClaim();
           },

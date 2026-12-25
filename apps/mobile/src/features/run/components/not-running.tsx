@@ -1,3 +1,4 @@
+import { typeRoles } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -8,7 +9,7 @@ import { Button } from '@/ui/components/button';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Link } from '@/ui/components/link';
 import { presentRunSlot } from '@/ui/present';
-import { space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 type NotRunningProps = {
   data: Extract<RunPlanReady, { kind: 'notRunning' }>;
@@ -18,6 +19,8 @@ type NotRunningProps = {
 // The button keeps its own width, so the row centres it under the sentence.
 const RUN: ViewStyle = { flexDirection: 'row', justifyContent: 'center' };
 const OFFICE: ViewStyle = { marginTop: space.x4, alignItems: 'center' };
+// The gap to the button is wider than what the link's target takes of it.
+const LINK_DRAWN = { width: size.target, height: typeRoles.body.lineHeight };
 
 /**
  * The run plan of an office the person is not running for: one sentence, the Run button, and the
@@ -41,7 +44,7 @@ export function NotRunning({ data, t }: NotRunningProps): JSX.Element {
         )}
       </View>
       <View style={OFFICE}>
-        <Link href={data.officeHref} testID="run.not-running-office">
+        <Link href={data.officeHref} drawn={LINK_DRAWN} testID="run.not-running-office">
           {t('run:notRunning.office')}
         </Link>
       </View>

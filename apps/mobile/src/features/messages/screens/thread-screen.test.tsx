@@ -385,6 +385,9 @@ describe('ThreadScreenView', () => {
     await draw('threadActive');
     const list = screen.getByTestId('messages.thread');
     expect(within(list).getAllByTestId('messages.bubble')).toHaveLength(6);
+    // The person in the bar is as high as the avatar, and 44 to press inside the bar's own height.
+    const reach = screen.getByTestId('messages.thread-profile').firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-4px', '-4px']);
     // The first message and the one after a gap of two hours each have a stamp, in the device's
     // zone, on the day they are read.
     const stamps = within(list).getAllByTestId('messages.stamp-live');

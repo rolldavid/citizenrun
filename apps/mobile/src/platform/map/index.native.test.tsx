@@ -468,6 +468,34 @@ describe('the phone map surface', () => {
     expect(mapProp('attribution')).toBe(false);
   });
 
+  it("a screen reader meets the app's map and never the library's own English words", async () => {
+    const map = await load();
+    const hidden = {
+      accessibilityElementsHidden: true,
+      importantForAccessibility: 'no-hide-descendants',
+    };
+    const { unmount } = render(<map.Surface {...surfaceProps({ attributionButton: false })} />);
+    expect(lib.map).toMatchObject(hidden);
+    expect(lib.views.get(TEST_ID)).toMatchObject({
+      accessible: true,
+      accessibilityLabel: 'Fixture map',
+    });
+    unmount();
+
+    // A preview inside a labelled button is no stop of its own.
+    const preview = render(
+      <map.Surface {...surfaceProps({ attributionButton: false, focusable: false })} />,
+    );
+    expect(lib.map).toMatchObject(hidden);
+    expect(lib.views.get(TEST_ID)).not.toHaveProperty('accessible');
+    preview.unmount();
+
+    // The library's credit button is in its view, so that view stays in reach where it is drawn.
+    render(<map.Surface {...surfaceProps({ attributionButton: true })} />);
+    expect(lib.map).not.toHaveProperty('importantForAccessibility');
+    expect(lib.map).not.toHaveProperty('accessibilityElementsHidden');
+  });
+
   describe('a cut and a new box', () => {
     const ALASKA: MapSurfaceProps['maxBounds'] = [-180, 50, -128, 72.5];
     const JUMP = { method: 'jumpTo', options: { center: [-150, 64], zoom: 4 } };

@@ -89,6 +89,8 @@ export interface Links {
    *  true; for a press of the person's own, since nothing limits it. `path` is one safeInternalPath
    *  answered. Phones: returns false and does nothing. */
   loadAgain(path: string): boolean;
+  /** True on the web, where `subscribeKeyDown` hears the page's keys; false on phones. */
+  readonly keysSupported: boolean;
   /** Web: adds one `keydown` listener on `document`; the returned function removes it. Phones: never calls the
    *  listener and returns a function that does nothing. */
   subscribeKeyDown(listener: (event: PageKeyEvent) => void): Unsubscribe;

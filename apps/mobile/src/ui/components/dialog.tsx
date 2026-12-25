@@ -48,6 +48,8 @@ export type DialogProps = {
    * its words and its fields over its buttons.
    */
   ownScroll?: boolean;
+  /** It takes the place of a dialog that is up already: it stands at once, with no entrance. */
+  takesOver?: boolean;
   testID: string;
   children?: ReactNode;
 };
@@ -141,14 +143,16 @@ function ordered(actions: readonly DialogAction[]): readonly DialogAction[] {
 
 /**
  * How an overlay follows `open` (MO-sheet): it is laid out unseen, comes in from the next frame,
- * and stays until it has left, which takes `leaveMs` (default the fade).
+ * and stays until it has left, which takes `leaveMs` (default the fade). `stands`: it is seen from
+ * its first frame.
  */
 export function usePresence(
   open: boolean,
   leaveMs: number = motion.duration.fade,
+  stands = false,
 ): { mounted: boolean; shown: boolean } {
   const [mounted, setMounted] = useState(open);
-  const [entered, setEntered] = useState(false);
+  const [entered, setEntered] = useState(open && stands);
   if (open && !mounted) {
     setMounted(true);
   }
@@ -193,6 +197,7 @@ export function DialogFrame({
   actions = NO_ACTIONS,
   dismissible = true,
   ownScroll = false,
+  takesOver = false,
   label,
   width,
   testID,
@@ -202,7 +207,7 @@ export function DialogFrame({
   const layout = useBreakpoint();
   const { t } = useTranslation('common');
   const titleId = useId();
-  const { mounted, shown } = usePresence(open);
+  const { mounted, shown } = usePresence(open, motion.duration.fade, takesOver);
   const modal = useRef<ComponentRef<typeof Modal>>(null);
   const fade = useFade(shown);
   const enter = useDialogEnter(shown);

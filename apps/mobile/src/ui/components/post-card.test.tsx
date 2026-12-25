@@ -8,7 +8,7 @@ import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { heartFilledPath } from '@/ui/icons/heart-filled';
 import { motion } from '@/ui/motion';
-import { color, fixed, gesture, radius, size } from '@/ui/tokens';
+import { color, fixed, gesture, radius, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { pressOrder } from './__fixtures__/following-link';
@@ -479,6 +479,15 @@ describe('PostCard', () => {
     const line = age.parentElement;
     expect(line?.textContent).toBe('View all 12 comments · 2 h');
     expect(line?.contains(comments)).toBe(true);
+    // The dot is decoration: a screen reader never stops at it.
+    const dot = age.previousElementSibling;
+    expect(dot?.textContent).toBe(' · ');
+    expect(dot?.getAttribute('aria-hidden')).toBe('true');
+    // 18 high, and 44 to press: all of it under the line, for the row over it may end right there.
+    // The card's padding and the gap to the next card hold it.
+    const reach = comments.firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['0px', '-26px']);
+    expect(26).toBeLessThanOrEqual(space.cardPadding + space.feedGap);
     for (const part of [within(comments).getByText('View all 12 comments'), age]) {
       expect(part.style.color).toBe(written(color.light.textSecondary));
       expect(parseFloat(part.style.fontSize)).toBe(typography.caption.style.fontSize);

@@ -4,6 +4,7 @@ import type { ViewStyle } from 'react-native';
 
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import { BigNumber } from '@/ui/components/big-number';
+import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
@@ -24,6 +25,7 @@ const TICKET: ViewStyle = { marginTop: space.x3 };
  */
 export function OfficeElectoral({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
   const page = useOfficeSheets();
+  const ticketLine = useLineTarget('body');
   const electoral = presentElectoral(data.office, t, ctx, page, data.depth);
   if (electoral === null) {
     return null;
@@ -54,6 +56,7 @@ export function OfficeElectoral({ data, t, ctx }: OfficeBlockProps): JSX.Element
             <Link
               href={jointTicket.href}
               label={jointTicket.text}
+              drawn={ticketLine}
               testID={`${DEPTH_TEST_IDS.officeElectoral}-ticket`}
             >
               <Text role="body">{jointTicket.text}</Text>

@@ -40,7 +40,10 @@ vi.mock('react-native-safe-area-context', () =>
 // The props C-Pressable hands the native Pressable: a hint reaches a screen reader there and
 // nowhere on the page.
 const pressables = vi.hoisted(() => {
-  const state: { props: Record<string, unknown>[] } = { props: [] };
+  const state: { props: Record<string, unknown>[]; views: Record<string, unknown>[] } = {
+    props: [],
+    views: [],
+  };
   return state;
 });
 
@@ -51,6 +54,10 @@ vi.mock('react-native', async (importOriginal) => {
     Pressable: (props: ReactNative.PressableProps): ReactElement => {
       pressables.props.push({ ...props });
       return createElement(actual.Pressable, props);
+    },
+    View: (props: ReactNative.ViewProps): ReactElement => {
+      pressables.views.push({ ...props });
+      return createElement(actual.View, props);
     },
   };
 });
@@ -250,6 +257,24 @@ describe('FactTile', () => {
       );
       expect(spaces, String(scale)).toHaveLength(1);
       expect(spaces[0]?.parentElement?.style.position, String(scale)).toBe('absolute');
+    }
+  });
+
+  it('a tile that is not pressed is one element for a phone, read in the order it is drawn', () => {
+    for (const state of STATE_NAMES) {
+      pressables.views = [];
+      const { box } = draw(STATES[state]);
+      const one = pressables.views.filter((props) => props['accessible'] === true);
+      if (box.closest('[role="button"]') !== null) {
+        // The pressed tile is already one element, its button.
+        expect(one, state).toEqual([]);
+        continue;
+      }
+      expect(one.length, state).toBeGreaterThan(0);
+      const label = STATES[state].label;
+      expect(box.textContent.startsWith(`${label} `), state).toBe(true);
+      // The page needs no name and no role for it: its text is read as it stands.
+      expect(box.getAttribute('aria-label'), state).toBeNull();
     }
   });
 

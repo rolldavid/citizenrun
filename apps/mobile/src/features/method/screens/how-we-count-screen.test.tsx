@@ -504,6 +504,11 @@ describe('HowWeCountScreenView', () => {
     expect(form.textContent).toBe('Report a problem with the correction form');
     expect(form.getAttribute('href')).toBe(supportHref);
     expect(form.getAttribute('target')).toBe('_blank');
+    // Every row is the link's own, 44 high, so the whole of it answers a press.
+    for (const link of [...links, log, form]) {
+      const row = link.querySelector<HTMLElement>('[style*="min-height"]');
+      expect(row?.style.minHeight, link.textContent).toBe('44px');
+    }
   });
 
   it('twelve kinds in order', () => {
@@ -830,7 +835,8 @@ describe('HowWeCountScreenView', () => {
     setViewport(...COMPACT);
     draw(fixtures.howWeCountFull);
     const link = screen.getByTestId('method.contents-status');
-    const line = link.closest<HTMLElement>('[role="listitem"]');
+    // The row is inside the link, so that all of it answers a press.
+    const line = link.querySelector<HTMLElement>('[style*="min-height"]');
     expect(line?.style.minHeight).toBe(`${String(size.target)}px`);
     expect(line?.style.paddingTop).toBe(`${String(space.x1)}px`);
     expect(line?.style.paddingBottom).toBe(`${String(space.x1)}px`);
@@ -1200,6 +1206,25 @@ describe('HowWeCountScreenView', () => {
         .getAllByTestId(/^method\.coverage-0-\d+$/u)
         .map((row) => within(row).queryAllByText(UNKNOWN).length),
     ).toEqual([1, 1]);
+  });
+
+  it("the way to a body's minutes fills a row of its own, 44 high", () => {
+    const { data } = fixtures.howWeCountFull;
+    if (data.coverage?.status !== 'ready') {
+      throw new Error('the fixture has its coverage');
+    }
+    const bodies = data.coverage.data.bodies.map((body) => ({
+      ...body,
+      minutesUrl: 'https://example.test/minutes',
+    }));
+    draw(withData(fixtures.howWeCountFull, { coverage: { ...data.coverage, data: { bodies } } }));
+    const links = screen.getAllByTestId(/^method\.coverage-\d+-minutes-\d+$/u);
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(link.getAttribute('href')).toBe('https://example.test/minutes');
+      const row = link.querySelector<HTMLElement>('[style*="min-height"]');
+      expect(row?.style.minHeight).toBe('44px');
+    }
   });
 
   it('empty record parts say so', () => {

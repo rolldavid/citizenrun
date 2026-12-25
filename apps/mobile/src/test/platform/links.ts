@@ -46,6 +46,7 @@ const backHolds: (() => void)[] = [];
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
+  keysSupported: boolean;
   appSettingsSupported: boolean;
   storeListingSupported: boolean;
   appPromotionSupported: boolean;
@@ -57,6 +58,7 @@ const state: {
   viewTransitionsSupported: boolean;
   newestLink: string | null;
 } = {
+  keysSupported: true,
   appSettingsSupported: true,
   storeListingSupported: false,
   appPromotionSupported: false,
@@ -115,6 +117,9 @@ export const links: Links = {
   loadAgain: (path) => {
     calls.push({ op: 'loadAgain', path });
     return false;
+  },
+  get keysSupported() {
+    return state.keysSupported;
   },
   subscribeKeyDown: (listener) => {
     calls.push({ op: 'subscribeKeyDown' });
@@ -180,6 +185,10 @@ export const links: Links = {
 
 export const linksFake = {
   calls: calls as readonly LinksFakeCall[],
+  /** False is a phone, which has no keys to move through a list. */
+  setKeysSupported: (value: boolean): void => {
+    state.keysSupported = value;
+  },
   /** Calls every listener subscribed through subscribeKeyDown. */
   emitKey: (event: PageKeyEvent): void => {
     for (const listener of [...keyListeners]) {
@@ -261,6 +270,7 @@ export const linksFake = {
     scriptedReloads.clear();
     state.appSettingsSupported = true;
     state.storeListingSupported = false;
+    state.keysSupported = true;
     state.appPromotionSupported = false;
     state.open = 'opened';
     state.issuedUrl = 'opened';
