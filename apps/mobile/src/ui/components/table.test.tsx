@@ -355,6 +355,19 @@ describe('Table', () => {
     }
   });
 
+  it('a head of several lines stands clear of the rounded corners of the card', () => {
+    const table = draw(STATES.results);
+    for (const head of within(table).getAllByRole('columnheader')) {
+      const { paddingTop, paddingBottom, paddingLeft } = getComputedStyle(head);
+      expect(paddingBottom).toBe(paddingTop);
+      // How far down the corner's curve still cuts at the edge of the words. The part of a point
+      // over is the room a line keeps above its own letters.
+      const across = radius.card - parseFloat(paddingLeft);
+      const cut = radius.card - Math.sqrt(radius.card ** 2 - across ** 2);
+      expect(parseFloat(paddingTop)).toBeGreaterThanOrEqual(Math.floor(cut));
+    }
+  });
+
   it('unknown and about cells', () => {
     setViewport(...COMPACT);
     const unknown = draw(STATES.unknown);
