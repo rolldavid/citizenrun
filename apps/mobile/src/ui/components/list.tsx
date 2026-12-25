@@ -131,6 +131,11 @@ const STAYS_AT_BOTTOM_WITHIN = 0.2;
 // The library keeps the items in view where they are when one arrives before them. At the top of a
 // list that would put what arrives out of sight, above the first item.
 const SHOWS_ARRIVALS = { disabled: true } as const;
+// React Native makes real views of a scroller's children only while the scroller keeps its place, and
+// takes them away again when it does not. Two such changes within a page's first frames can lose the
+// view that holds the items on Android, and the whole screen with it. So at its top the scroller is
+// told to keep its place by an item no list has: nothing is held, and its views stay as they are.
+const HOLDS_NOTHING = { minIndexForVisible: 1_000_000 } as const;
 
 const LOADING_COUNT = 3;
 const LOADING_MORE_COUNT = 2;
@@ -1052,13 +1057,12 @@ export function List<T>({
         activation.scrolled();
       }}
       onMomentumScrollEnd={activation.momentumEnded}
-      {...(focused
-        ? {
-            overrideProps: {
-              style: { ...focusRingStyle(theme, radius.none), outlineOffset: RING_INSET },
-            },
-          }
-        : {})}
+      overrideProps={{
+        ...(!bottom && restsAtTop ? { maintainVisibleContentPosition: HOLDS_NOTHING } : {}),
+        ...(focused
+          ? { style: { ...focusRingStyle(theme, radius.none), outlineOffset: RING_INSET } }
+          : {}),
+      }}
       onCommitLayoutEffect={() => {
         // Before the first paint of the items, so the list opens where it was left.
         const offset = restore.current;

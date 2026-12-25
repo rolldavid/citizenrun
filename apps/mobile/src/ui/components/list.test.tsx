@@ -1242,6 +1242,31 @@ describe('List', () => {
     );
   });
 
+  it('its scroller holds a setting for its place in every frame, so a phone never rebuilds the views in it', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    // What reaches the scroller: the library's own setting, unless it is off, under the list's.
+    const settings = (): unknown[] =>
+      (flash.props as FlashListProps<Row>[]).map((props) => {
+        const own = props.maintainVisibleContentPosition;
+        const over: unknown = props.overrideProps?.maintainVisibleContentPosition;
+        return over ?? (own?.disabled === true ? undefined : { ...own, minIndexForVisible: 0 });
+      });
+    draw(<List<Row> {...STATES.ready} restoreKey="/offices#views" />);
+    // A page can open scrolled, and go back to its top, within its first frames.
+    scrollTo(24);
+    scrollTo(0);
+    scrollTo(640);
+    expect(settings().length).toBeGreaterThan(3);
+    expect(settings().filter((setting) => setting === undefined)).toEqual([]);
+    // At the top it names no item, so nothing is held; further down the library's own stands.
+    scrollTo(0);
+    const held = settings().at(-1) as { minIndexForVisible: number };
+    expect(held.minIndexForVisible).toBeGreaterThan(1000);
+    scrollTo(640);
+    expect(handed<Row>().overrideProps?.maintainVisibleContentPosition).toBeUndefined();
+  });
+
   it('takes its offset back when it is shown again after being hidden', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
