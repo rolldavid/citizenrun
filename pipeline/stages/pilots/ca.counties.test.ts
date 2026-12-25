@@ -256,6 +256,11 @@ describe('CA counties family', () => {
         'registered voter of the county when nomination papers are issued',
         'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001',
       ],
+      [
+        'other',
+        'holds a valid appraiser certificate issued by the State Board of Equalization',
+        'https://www.countyofmodoc.gov/DocumentCenter/View/1396/2026-Candidate-Guidelines-PDF',
+      ],
     ]);
     const sheriff = office('Colusa County Sheriff');
     expect(sheriff.eligibility?.map((e) => e.kind)).toEqual(['registered_voter', 'other']);
