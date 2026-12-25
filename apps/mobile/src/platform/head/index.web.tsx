@@ -20,21 +20,25 @@ function Title({ children }: TitleProps): JSX.Element {
   );
 }
 
-// react-native-web marks every open modal's root `aria-modal` and gives the role `dialog` only to
-// the topmost, so a modal under another would carry `aria-modal` with no role. The open modals'
-// roots, in the order they opened: the last is on top.
+// react-native-web draws a box around every open modal, marks it `aria-modal` and gives the topmost
+// the role `dialog`. The overlay's own frame inside it is the dialog: it has the name, the role and
+// `aria-modal`. So the box is made none, or a screen reader would meet two. The role the library
+// gives or takes away still says which modal it holds the focus in. The open modals' boxes, in the
+// order they opened: the last is on top.
 const open: HTMLElement[] = [];
 
-/** Marks one modal root for its place in the stack. */
+/** The role of a box the library holds the focus in, once it is no dialog; one it let go has none. */
+const HELD = 'none';
+
+/** Marks one modal's box for its place in the stack. */
 function mark(node: HTMLElement): void {
   if (node.getAttribute('role') === 'dialog') {
-    node.setAttribute('aria-modal', 'true');
-  } else {
-    node.removeAttribute('aria-modal');
+    node.setAttribute('role', HELD);
   }
+  node.removeAttribute('aria-modal');
   // The top modal never goes inert, so focus can always enter it; one under it is marked inert
   // only once react-native-web has let it go, after the top one has taken focus.
-  if (open.at(-1) === node || node.getAttribute('role') === 'dialog') {
+  if (open.at(-1) === node || node.getAttribute('role') === HELD) {
     node.removeAttribute('inert');
   } else {
     node.setAttribute('inert', '');
@@ -52,7 +56,7 @@ function ModalLayer({ target, visible }: ModalLayerProps): null {
     const observer = new MutationObserver(() => {
       mark(node);
     });
-    observer.observe(node, { attributes: true, attributeFilter: ['role'] });
+    observer.observe(node, { attributes: true, attributeFilter: ['role', 'aria-modal'] });
     return () => {
       observer.disconnect();
       const index = open.indexOf(node);
