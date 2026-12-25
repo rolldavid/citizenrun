@@ -226,8 +226,11 @@ describe('loadTableAdapterConfigs', () => {
       expect(TableAdapterConfigSchema.parse(config)).toEqual(config);
     }
     for (const config of fl) {
+      expect(config.presence_status).toBe('filed');
+      expect(config.status_map['Incumbent']).toBe('filed');
       expect(config.status_map['Unopposed']).toBe('qualified');
       expect(config.status_map['Elected']).toBe('qualified');
+      expect(config.status_map['Now files with State of Florida']).toBe('withdrawn');
     }
   });
 

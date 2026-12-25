@@ -307,7 +307,7 @@ government_types:
       - key: recorder
         office_type: county-row-other
         applies_to:
-          name_pattern: ^(?!Cook County$).*$
+          name_pattern: ^(?!(?:Adams|Champaign|Cook|DeKalb|Kendall|Lake|Madison|McHenry|McLean|Peoria|Tazewell|Williamson|Winnebago) County$).*$
           population_min: 60000
           population_max: null
         title: '{jurisdiction} Recorder'
@@ -662,7 +662,7 @@ government_types:
       - key: county-auditor
         office_type: county-row-other
         applies_to:
-          name_pattern: null
+          name_pattern: ^(?!(?:DeKalb|Kendall|Lake|Peoria) County$).*$
           population_min: 70001
           population_max: 2999999
         title: '{jurisdiction} Auditor'

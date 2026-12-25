@@ -4,6 +4,10 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import {
+  mnSchoolDistrictByCode,
+  mnSchoolDistrictByUniqueNumber,
+} from '../../state-local-rosters/mn-school-districts.ts';
 import { toGeoid } from '../../openstates-districts/mn.ts';
 import { senateSeatOfYear } from './senate.ts';
 
@@ -247,6 +251,20 @@ function mnSchool(
       return true;
     });
     if (byNum.length === 1) return byNum[0] ?? null;
+
+    // Census/NCES Minnesota school district names omit the state ISD/SSD number; resolve through
+    // the verified state district directory so contests like "(ISD #1)" match their exact unit.
+    const canonical =
+      wantedId.kind !== null
+        ? mnSchoolDistrictByCode(wantedId.kind === 'ssd' ? 'SSD' : 'ISD', wantedId.num)
+        : mnSchoolDistrictByUniqueNumber(wantedId.num);
+    if (canonical !== null) {
+      const wantedName = normPlace(canonical.unitName);
+      const byDirectory = parse.jurisdictions.filter(
+        (unit) => unit.kind === 'school_district' && normPlace(unit.name) === wantedName,
+      );
+      if (byDirectory.length === 1) return byDirectory[0] ?? null;
+    }
   }
 
   const norm = normaliseOfficeText(raw)
