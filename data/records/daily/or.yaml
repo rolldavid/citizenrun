@@ -19,6 +19,10 @@ openstates:
       name: '2026 Regular Session'
       start: 2026-02-02
       end: 2026-03-09
+    - id: '2027R1'
+      name: '2027 Regular Session'
+      start: 2027-01-11
+      end: 2027-06-27
 own_source:
   host: api.oregonlegislature.gov
   listing_url: 'https://api.oregonlegislature.gov/odata/odataservice.svc/MeasureVotes'

@@ -16,6 +16,8 @@ import type { FinanceBalance } from './finance.ts';
 import {
   SOURCE_IDS,
   WA_PDC_COLUMNS,
+  WA_PDC_HEADERS_TIMEOUT_MS,
+  WA_PDC_PAGE_ROWS,
   WA_PDC_SELECT,
   emptyWaPdcCounts,
   ensureWaPdcEdition,
@@ -23,6 +25,7 @@ import {
   readWaPdcBalances,
   resolveWaPdcOffice,
   waPdcCents,
+  waPdcElectionYearSlices,
   waPdcFilerName,
   waPdcFinance,
   waPdcOfficeText,
@@ -30,6 +33,7 @@ import {
   waPdcPageUrl,
   waPdcReportUrl,
   waPdcSeatNumber,
+  waPdcSlicePageFile,
 } from './wa-pdc.ts';
 import type { WaPdcCounts } from './wa-pdc.ts';
 
@@ -589,19 +593,46 @@ describe('PDC editions and the adapter', () => {
     expect(waPdcFinance).toMatchObject({ id: 'wa-pdc', state: 'WA' });
   });
 
-  it('a page is SoQL paged with $limit and $offset and no token', () => {
-    const url = new URL(waPdcPageUrl('2026-12-20', 2));
+  it('a page is SoQL paged with $limit, $offset, unamended filter, and no token', () => {
+    expect(WA_PDC_PAGE_ROWS).toBe(2500);
+    expect(WA_PDC_HEADERS_TIMEOUT_MS).toBe(60_000);
+    const url = new URL(waPdcPageUrl('2026-12-20', 2, WA_PDC_PAGE_ROWS, { electionYear: 2026 }));
     expect(url.origin + url.pathname).toBe('https://data.wa.gov/resource/7qr9-q2c9.json');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       $select: WA_PDC_SELECT.join(','),
-      $where: "origin='C4' AND type='Candidate' AND election_year >= 2020",
+      $where:
+        "origin='C4' AND type='Candidate' AND amended_by_report IS NULL AND election_year = 2026",
       $order: 'report_number',
-      $limit: '5000',
-      $offset: '10000',
+      $limit: '2500',
+      $offset: '5000',
     });
     expect(url.searchParams.has('$$app_token')).toBe(false);
     expect(WA_PDC_SELECT).not.toContain('user_data');
     expect(WA_PDC_SELECT).not.toContain('attachments');
+
+    const inc = new URL(
+      waPdcPageUrl('2026-12-20', 0, WA_PDC_PAGE_ROWS, { sinceReceiptDate: '2026-12-10' }),
+    );
+    expect(inc.searchParams.get('$where')).toBe(
+      "origin='C4' AND type='Candidate' AND amended_by_report IS NULL AND election_year >= 2020 AND receipt_date >= '2026-12-10T00:00:00.000'",
+    );
+
+    const future = new URL(
+      waPdcPageUrl('2026-12-20', 0, WA_PDC_PAGE_ROWS, { electionYear: 'future' }),
+    );
+    expect(future.searchParams.get('$where')).toBe(
+      "origin='C4' AND type='Candidate' AND amended_by_report IS NULL AND election_year > 2026",
+    );
+    expect(waPdcElectionYearSlices('2026-12-20')).toEqual([
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      'future',
+    ]);
   });
 
   it('a fresh edition is read without a request', async () => {
@@ -614,7 +645,40 @@ describe('PDC editions and the adapter', () => {
     expect(fetcher.requests).toEqual([]);
   });
 
-  it("an old edition is read again page by page to today's keys", async () => {
+  it('with no prior edition downloads unamended reports by election year with year-named page files and 60s timeout', async () => {
+    const { ctx, fetcher, bucket } = scriptedRun((url) => {
+      const where = new URL(url).searchParams.get('$where') ?? '';
+      const offset = Number(new URL(url).searchParams.get('$offset'));
+      if (where.includes('election_year = 2026') && offset === 0) {
+        return { kind: 'body', contentType: JSON_TYPE, body: page(ROWS.slice(0, 8)) };
+      }
+      if (where.includes('election_year = 2026') && offset === 8) {
+        return { kind: 'body', contentType: JSON_TYPE, body: page(ROWS.slice(8, 12)) };
+      }
+      return { kind: 'body', contentType: JSON_TYPE, body: '[]' };
+    }, new Date('2026-12-20T12:00:00Z'));
+
+    const edition = await ensureWaPdcEditionWith(ctx, 8);
+    expect(edition).toEqual({
+      edition: '2026-12-20',
+      objectKey: bucketKeys.dataset('wa-pdc', '2026-12-20', waPdcSlicePageFile('year-2020', 0)),
+      sourceUrl: 'https://data.wa.gov/resource/7qr9-q2c9.json',
+    });
+    expect(fetcher.requests.every((r) => r.req.headersTimeoutMs === 60_000)).toBe(true);
+    expect(
+      fetcher.requests.every((r) =>
+        (new URL(r.url).searchParams.get('$where') ?? '').includes('amended_by_report IS NULL'),
+      ),
+    ).toBe(true);
+    const keys = await editionKeys(bucket, '2026-12-20');
+    expect(keys).toContain(bucketKeys.dataset('wa-pdc', '2026-12-20', 'year-2026-page-0000.json'));
+    expect(keys).toContain(bucketKeys.dataset('wa-pdc', '2026-12-20', 'year-2026-page-0001.json'));
+    expect(keys).toContain(
+      bucketKeys.dataset('wa-pdc', '2026-12-20', 'year-future-page-0000.json'),
+    );
+  });
+
+  it('an old edition in the same year runs an incremental receipt_date query and carries prior pages', async () => {
     const pages = pagesOf(8);
     const { ctx, fetcher, bucket } = await runWithEdition(
       '2026-12-10',
@@ -636,41 +700,35 @@ describe('PDC editions and the adapter', () => {
       objectKey: bucketKeys.dataset('wa-pdc', '2026-12-20', 'page-0000.json'),
       sourceUrl: 'https://data.wa.gov/resource/7qr9-q2c9.json',
     });
-    // 21 rows at 8 a page: the third page is short and the last.
     expect(fetcher.requests.map((r) => new URL(r.url).searchParams.get('$offset'))).toEqual([
       '0',
       '8',
       '16',
     ]);
-    expect(fetcher.requests.map((r) => [r.mode, r.req.class])).toEqual([
-      ['download', 'api'],
-      ['download', 'api'],
-      ['download', 'api'],
-    ]);
-    // The edition of the same query is asked conditionally on its first page only.
-    expect(fetcher.requests[0]?.req.conditional).toEqual({ etag: '"old-0"', lastModified: null });
-    expect(fetcher.requests[1]?.req.conditional).toBeUndefined();
+    expect(
+      fetcher.requests.every((r) =>
+        (new URL(r.url).searchParams.get('$where') ?? '').includes(
+          "receipt_date >= '2026-12-10T00:00:00.000'",
+        ),
+      ),
+    ).toBe(true);
+    expect(fetcher.requests.every((r) => r.req.headersTimeoutMs === 60_000)).toBe(true);
     expect(await editionKeys(bucket, '2026-12-20')).toEqual([
       bucketKeys.dataset('wa-pdc', '2026-12-20', EDITION_RECORD_FILE),
+      bucketKeys.dataset('wa-pdc', '2026-12-20', 'inc-page-0000.json'),
+      bucketKeys.dataset('wa-pdc', '2026-12-20', 'inc-page-0001.json'),
+      bucketKeys.dataset('wa-pdc', '2026-12-20', 'inc-page-0002.json'),
       bucketKeys.dataset('wa-pdc', '2026-12-20', 'page-0000.json'),
       bucketKeys.dataset('wa-pdc', '2026-12-20', 'page-0001.json'),
       bucketKeys.dataset('wa-pdc', '2026-12-20', 'page-0002.json'),
     ]);
-    const record = await bucket.readIndexFile(
-      bucketKeys.dataset('wa-pdc', '2026-12-20', EDITION_RECORD_FILE),
-      EditionRecordSchema,
-    );
-    expect(record?.files.map((f) => [f.name, f.etag])).toEqual([
-      ['page-0000.json', '"new-0"'],
-      ['page-0001.json', '"new-8"'],
-      ['page-0002.json', '"new-16"'],
-    ]);
   });
 
-  it('not modified keeps the newest edition and records the day it was confirmed', async () => {
-    const { ctx, bucket } = await runWithEdition('2026-12-10', '2026-12-20T12:00:00Z', (url) => ({
-      kind: 'not_modified',
-      finalUrl: url,
+  it('zero new incremental reports keeps the newest edition and records the day it was confirmed', async () => {
+    const { ctx, bucket } = await runWithEdition('2026-12-10', '2026-12-20T12:00:00Z', () => ({
+      kind: 'body',
+      contentType: JSON_TYPE,
+      body: '[]',
     }));
     expect((await ensureWaPdcEdition(ctx))?.edition).toBe('2026-12-10');
     expect(await editionKeys(bucket, '2026-12-20')).toEqual([]);

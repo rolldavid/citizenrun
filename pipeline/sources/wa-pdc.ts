@@ -42,10 +42,13 @@ export const WA_PDC_RESOURCE = 'https://data.wa.gov/resource/7qr9-q2c9.json';
 /** An edition at most this many days old is read without a request. */
 export const WA_PDC_FRESH_DAYS = 1;
 
-/** Rows one SoQL page asks for (a page of C-4 rows is about 13 MB). */
-export const WA_PDC_PAGE_ROWS = 5000;
+/** Rows one SoQL page asks for (2,500 rows per election-year slice answers in 1 to 4 s). */
+export const WA_PDC_PAGE_ROWS = 2500;
 
-/** Pages one edition holds at most; a read that would need more keeps the newest edition. */
+/** Pre-answer response-header timeout in milliseconds for Socrata SoQL pages. */
+export const WA_PDC_HEADERS_TIMEOUT_MS = 60_000;
+
+/** Pages one slice holds at most; a read that would need more keeps the newest edition. */
 export const WA_PDC_MAX_PAGES = 60;
 
 /** The largest page the download accepts. */
@@ -140,18 +143,64 @@ export function waPdcPageFile(page: number): string {
   return `page-${String(page).padStart(4, '0')}.json`;
 }
 
-/**
- * The SoQL page `page` of the C-4 reports of candidates of the last `WA_PDC_YEARS_BACK` election
- * years and later, in report number order. No app token or key is sent.
- */
-export function waPdcPageUrl(today: string, page: number, pageRows = WA_PDC_PAGE_ROWS): string {
+/** A slice's page file name in an edition: `year-2026-page-0000.json` or `inc-page-0000.json`. */
+export function waPdcSlicePageFile(slice: string, page: number): string {
+  return `${slice}-page-${String(page).padStart(4, '0')}.json`;
+}
+
+export type WaPdcPageQuery = {
+  /** Filter to one election year, or `'future'` for `election_year > currentYear`. */
+  readonly electionYear?: number | 'future';
+  /** Incremental filter: only reports with `receipt_date >= '<YYYY-MM-DD>T00:00:00.000'`. */
+  readonly sinceReceiptDate?: string;
+};
+
+/** The election-year slices a full edition reads: the last `WA_PDC_YEARS_BACK` years through this year, plus future years. */
+export function waPdcElectionYearSlices(today: string): readonly (number | 'future')[] {
   const year = Number(today.slice(0, 4));
   if (!IsoDateSchema.safeParse(today).success || !Number.isInteger(year)) {
     throw new RangeError('today is a YYYY-MM-DD date');
   }
+  const slices: (number | 'future')[] = [];
+  for (let y = year - WA_PDC_YEARS_BACK; y <= year; y += 1) {
+    slices.push(y);
+  }
+  slices.push('future');
+  return slices;
+}
+
+/**
+ * The SoQL page `page` of unamended C-4 reports of candidates, in report number order.
+ * Scoped to one election year (or future years) for initial full reads, or to `receipt_date`
+ * since the last edition for incremental refreshes. No app token or key is sent.
+ */
+export function waPdcPageUrl(
+  today: string,
+  page: number,
+  pageRows = WA_PDC_PAGE_ROWS,
+  query: WaPdcPageQuery = {},
+): string {
+  const year = Number(today.slice(0, 4));
+  if (!IsoDateSchema.safeParse(today).success || !Number.isInteger(year)) {
+    throw new RangeError('today is a YYYY-MM-DD date');
+  }
+  const clauses = [`origin='${C4}'`, `type='${CANDIDATE}'`, 'amended_by_report IS NULL'];
+  if (query.sinceReceiptDate !== undefined) {
+    if (!IsoDateSchema.safeParse(query.sinceReceiptDate).success) {
+      throw new RangeError('sinceReceiptDate is a YYYY-MM-DD date');
+    }
+    clauses.push(`election_year >= ${String(year - WA_PDC_YEARS_BACK)}`);
+    clauses.push(`receipt_date >= '${query.sinceReceiptDate}T00:00:00.000'`);
+  } else if (query.electionYear === 'future') {
+    clauses.push(`election_year > ${String(year)}`);
+  } else if (typeof query.electionYear === 'number') {
+    clauses.push(`election_year = ${String(query.electionYear)}`);
+  } else {
+    clauses.push(`election_year >= ${String(year - WA_PDC_YEARS_BACK)}`);
+  }
   const params = new URLSearchParams({
     $select: WA_PDC_SELECT.join(','),
-    $where: `origin='${C4}' AND type='${CANDIDATE}' AND election_year >= ${String(year - WA_PDC_YEARS_BACK)}`,
+    $where: clauses.join(' AND '),
     $order: 'report_number',
     $limit: String(pageRows),
     $offset: String(page * pageRows),
@@ -678,11 +727,6 @@ export async function ensureWaPdcEditionWith(
     ctx.log.info('wa_pdc.edition', { edition: newest.edition, outcome: 'fresh' });
     return asEdition(newest);
   }
-  const firstUrl = waPdcPageUrl(ctx.today, 0, pageRows);
-  // Only the same query's first page is asked conditionally: a new year's query is a new page.
-  const listed =
-    newest?.record.files.find((file) => file.name === waPdcPageFile(0) && file.url === firstUrl) ??
-    null;
   const written: string[] = [];
   const files: EditionRecord['files'][number][] = [];
   const keep = async (answer: string): Promise<WaPdcEdition | null> => {
@@ -690,88 +734,172 @@ export async function ensureWaPdcEditionWith(
     ctx.log.info('wa_pdc.edition', { edition: newest?.edition ?? null, outcome: 'kept', answer });
     return asEdition(newest);
   };
-  for (let page = 0; page < WA_PDC_MAX_PAGES; page++) {
-    const url = waPdcPageUrl(ctx.today, page, pageRows);
-    const name = waPdcPageFile(page);
-    const partKey = bucketKeys.dataset(WA_PDC_DATASET, ctx.today, `${name}.part-${ctx.runId}`);
-    let result;
-    try {
-      result = await ctx.fetcher.download(
-        {
-          url,
-          class: 'api',
-          maxBytes: WA_PDC_PAGE_MAX_BYTES,
-          ...(page === 0 && listed !== null
-            ? { conditional: { etag: listed.etag, lastModified: listed.last_modified } }
-            : {}),
-        },
-        partKey,
-      );
-    } catch (error) {
-      await ctx.bucket.delete([partKey, ...written]);
-      throw error;
-    }
-    if (result.kind === 'not_modified' && page === 0 && newest !== null && listed !== null) {
-      await ctx.bucket.delete([partKey]);
-      const record = newest.record;
-      // A revalidation is a fetch: the record keeps the day the source was confirmed (D-968).
-      if ((record.confirmed_on ?? record.downloaded_on) < ctx.today) {
-        await ctx.bucket.putJson(
-          bucketKeys.dataset(WA_PDC_DATASET, newest.edition, EDITION_RECORD_FILE),
-          { ...record, confirmed_on: ctx.today },
-          EditionRecordSchema,
-        );
-      }
-      return keep('not_modified');
-    }
-    if (result.kind !== 'ok' || !JSON_TYPE.test(result.contentType ?? '')) {
-      await ctx.bucket.delete([partKey]);
-      return keep(result.kind === 'ok' ? 'page' : result.kind);
-    }
-    const bytes = await ctx.bucket.getBytes(partKey);
-    await ctx.bucket.delete([partKey]);
-    const count = bytes === null ? null : rowCount(bytes);
-    if (bytes === null || count === null) {
-      return keep('page');
-    }
-    const objectKey = bucketKeys.dataset(WA_PDC_DATASET, ctx.today, name);
-    written.push(objectKey);
-    const stored = await ctx.bucket.putBytes(objectKey, bytes, 'application/json');
-    files.push({
-      name,
-      url,
-      sha256: stored.sha256,
-      bytes: stored.bytes,
-      etag: result.etag,
-      last_modified: result.lastModified,
-    });
-    if (count < pageRows) {
-      const record: EditionRecord = {
-        dataset: WA_PDC_DATASET,
-        edition: ctx.today,
-        downloaded_on: ctx.today,
-        source_url: WA_PDC_RESOURCE,
-        seeded: false,
-        files,
-      };
+  const confirmExisting = async (
+    existing: StoredEdition,
+    answer: string,
+  ): Promise<WaPdcEdition | null> => {
+    const record = existing.record;
+    if ((record.confirmed_on ?? record.downloaded_on) < ctx.today) {
       await ctx.bucket.putJson(
-        bucketKeys.dataset(WA_PDC_DATASET, ctx.today, EDITION_RECORD_FILE),
-        record,
+        bucketKeys.dataset(WA_PDC_DATASET, existing.edition, EDITION_RECORD_FILE),
+        { ...record, confirmed_on: ctx.today },
         EditionRecordSchema,
       );
-      ctx.log.info('wa_pdc.edition', {
-        edition: ctx.today,
-        outcome: 'downloaded',
-        pages: files.length,
-      });
-      return {
-        edition: ctx.today,
-        objectKey: bucketKeys.dataset(WA_PDC_DATASET, ctx.today, waPdcPageFile(0)),
-        sourceUrl: WA_PDC_RESOURCE,
-      };
+    }
+    return keep(answer);
+  };
+
+  type SliceOutcome =
+    | { readonly kind: 'ok'; readonly rows: number }
+    | { readonly kind: 'not_modified' }
+    | { readonly kind: 'abort'; readonly answer: string };
+
+  const downloadSlice = async (
+    sliceName: string,
+    query: WaPdcPageQuery,
+    conditional?: { readonly etag: string | null; readonly lastModified: string | null },
+  ): Promise<SliceOutcome> => {
+    let totalRows = 0;
+    for (let page = 0; page < WA_PDC_MAX_PAGES; page++) {
+      const url = waPdcPageUrl(ctx.today, page, pageRows, query);
+      const name = waPdcSlicePageFile(sliceName, page);
+      const partKey = bucketKeys.dataset(WA_PDC_DATASET, ctx.today, `${name}.part-${ctx.runId}`);
+      let result;
+      try {
+        result = await ctx.fetcher.download(
+          {
+            url,
+            class: 'api',
+            maxBytes: WA_PDC_PAGE_MAX_BYTES,
+            headersTimeoutMs: WA_PDC_HEADERS_TIMEOUT_MS,
+            ...(page === 0 && conditional !== undefined ? { conditional } : {}),
+          },
+          partKey,
+        );
+      } catch (error) {
+        await ctx.bucket.delete([partKey, ...written]);
+        throw error;
+      }
+      if (result.kind === 'not_modified' && page === 0 && conditional !== undefined) {
+        await ctx.bucket.delete([partKey]);
+        return { kind: 'not_modified' };
+      }
+      if (result.kind !== 'ok' || !JSON_TYPE.test(result.contentType ?? '')) {
+        await ctx.bucket.delete([partKey]);
+        return { kind: 'abort', answer: result.kind === 'ok' ? 'page' : result.kind };
+      }
+      const bytes = await ctx.bucket.getBytes(partKey);
+      await ctx.bucket.delete([partKey]);
+      const count = bytes === null ? null : rowCount(bytes);
+      if (bytes === null || count === null) {
+        return { kind: 'abort', answer: 'page' };
+      }
+      totalRows += count;
+      if (count > 0 || page === 0) {
+        const objectKey = bucketKeys.dataset(WA_PDC_DATASET, ctx.today, name);
+        written.push(objectKey);
+        const stored = await ctx.bucket.putBytes(objectKey, bytes, 'application/json');
+        files.push({
+          name,
+          url,
+          sha256: stored.sha256,
+          bytes: stored.bytes,
+          etag: result.etag,
+          last_modified: result.lastModified,
+        });
+      }
+      if (count < pageRows) {
+        return { kind: 'ok', rows: totalRows };
+      }
+    }
+    return { kind: 'abort', answer: 'too_many_pages' };
+  };
+
+  // Incremental mode when a valid edition from the same calendar year already exists: fetch only
+  // unamended reports received since the previous edition's download date.
+  const canIncremental =
+    newest !== null &&
+    IsoDateSchema.safeParse(newest.edition).success &&
+    newest.edition.slice(0, 4) === ctx.today.slice(0, 4) &&
+    newest.edition < ctx.today;
+
+  if (canIncremental) {
+    const incQuery: WaPdcPageQuery = { sinceReceiptDate: newest.edition };
+    const firstIncUrl = waPdcPageUrl(ctx.today, 0, pageRows, incQuery);
+    const listed = newest.record.files.find((file) => file.url === firstIncUrl) ?? null;
+    const inc = await downloadSlice(
+      'inc',
+      incQuery,
+      listed === null ? undefined : { etag: listed.etag, lastModified: listed.last_modified },
+    );
+    if (inc.kind === 'not_modified') {
+      return confirmExisting(newest, 'not_modified');
+    }
+    if (inc.kind === 'abort') {
+      return keep(inc.answer);
+    }
+    if (inc.rows === 0) {
+      return confirmExisting(newest, 'no_new_reports');
+    }
+    // Carry forward prior edition pages alongside the new incremental pages so the edition is self-contained.
+    const incFiles = [...files];
+    files.length = 0;
+    for (const prev of newest.record.files) {
+      if (!prev.name.toLowerCase().endsWith('.json')) continue;
+      const prevBytes = await ctx.bucket.getBytes(
+        bucketKeys.dataset(WA_PDC_DATASET, newest.edition, prev.name),
+      );
+      if (prevBytes === null) {
+        return keep('previous_missing');
+      }
+      const carriedName = prev.name.startsWith('inc-')
+        ? `prev-${newest.edition}-${prev.name}`
+        : prev.name;
+      const objectKey = bucketKeys.dataset(WA_PDC_DATASET, ctx.today, carriedName);
+      written.push(objectKey);
+      const stored = await ctx.bucket.putBytes(objectKey, prevBytes, 'application/json');
+      files.push({ ...prev, name: carriedName, sha256: stored.sha256, bytes: stored.bytes });
+    }
+    files.push(...incFiles);
+  } else {
+    // Full refresh: read each election year separately with unamended reports only so every page
+    // answers in seconds instead of timing out over the full multi-year table.
+    for (const slice of waPdcElectionYearSlices(ctx.today)) {
+      const sliceName = slice === 'future' ? 'year-future' : `year-${String(slice)}`;
+      const outcome = await downloadSlice(sliceName, { electionYear: slice });
+      if (outcome.kind === 'abort') {
+        return keep(outcome.answer);
+      }
     }
   }
-  return keep('too_many_pages');
+
+  const firstFile = files[0];
+  if (firstFile === undefined) {
+    return keep('empty');
+  }
+  const record: EditionRecord = {
+    dataset: WA_PDC_DATASET,
+    edition: ctx.today,
+    downloaded_on: ctx.today,
+    source_url: WA_PDC_RESOURCE,
+    seeded: false,
+    files,
+  };
+  await ctx.bucket.putJson(
+    bucketKeys.dataset(WA_PDC_DATASET, ctx.today, EDITION_RECORD_FILE),
+    record,
+    EditionRecordSchema,
+  );
+  ctx.log.info('wa_pdc.edition', {
+    edition: ctx.today,
+    outcome: canIncremental ? 'incremental' : 'downloaded',
+    pages: files.length,
+  });
+  return {
+    edition: ctx.today,
+    objectKey: bucketKeys.dataset(WA_PDC_DATASET, ctx.today, firstFile.name),
+    sourceUrl: WA_PDC_RESOURCE,
+  };
 }
 
 /**

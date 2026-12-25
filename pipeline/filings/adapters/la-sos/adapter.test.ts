@@ -16,6 +16,7 @@ import { FilingFormatError } from '../../types.ts';
 import type { ParseResult, RawPart } from '../../types.ts';
 import { laParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
 import {
+  LA_EMPTY_LIST_UNTIL,
   LA_SOS_COLUMNS,
   LA_SOS_CONTACT_COLUMNS,
   LA_SOS_NAME_FORMAT,
@@ -344,6 +345,27 @@ describe('the Louisiana adapter', () => {
     // The same filing twice is one row.
     const twice = laSos.parse(body([banks, banks]), laParseContext);
     expect([twice.rows.length, twice.errors]).toEqual([1, 0]);
+  });
+
+  it('treats a valid header-only empty list as listedEmpty before 2027-01-08 and as a fault from 2027-01-08 onward', () => {
+    expect(LA_EMPTY_LIST_UNTIL).toBe('2027-01-08');
+    const emptyBody = body([]);
+    const before = laSos.parse(emptyBody, { ...laParseContext, today: '2027-01-07' });
+    expect(before).toEqual({
+      rows: [],
+      errors: 0,
+      partyLabels: [],
+      statusLabels: [],
+      listedEmpty: true,
+    });
+    const onCutoff = laSos.parse(emptyBody, { ...laParseContext, today: '2027-01-08' });
+    expect(onCutoff).toEqual({
+      rows: [],
+      errors: 0,
+      partyLabels: [],
+      statusLabels: [],
+    });
+    expect(onCutoff.listedEmpty).toBeUndefined();
   });
 
   it('combining parts is stable', () => {

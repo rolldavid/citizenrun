@@ -13,6 +13,10 @@ openstates:
       name: '2026 Regular Session'
       start: 2026-02-04
       end: 2026-05-06
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-01-06
+      end: 2027-06-09
 own_source:
   host: www.cga.ct.gov
   listing_url: 'https://www.cga.ct.gov/asp/cgabillstatus/cgabillstatus.asp'

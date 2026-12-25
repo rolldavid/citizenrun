@@ -33,8 +33,15 @@ import type {
 import { isLocalSpecial, resolveOffice } from './contest-map.ts';
 import { resolveVaElection } from './elections.ts';
 import { vaNotRunningFacts, vaQuote, vaRowFacts } from './facts.ts';
-import { VA_INDEX_URL, VA_SOURCE_ID, VA_STATE, listPageUrls } from './pages.ts';
+import {
+  VA_INDEX_URL,
+  VA_PREVIOUS_INDEX_URL,
+  VA_SOURCE_ID,
+  VA_STATE,
+  listPageUrls,
+} from './pages.ts';
 import { vaParty } from './status-map.ts';
+import { extractVaXlsxRows, isXlsxBytes } from './xlsx.ts';
 
 /** The list table's header, in order, as the pages write it (the first row of the table, no th cells). */
 export const VA_COLUMNS: readonly string[] = [
@@ -167,8 +174,11 @@ function underColumns(layout: readonly string[], cells: readonly string[]): stri
   return placed;
 }
 
-/** The rows of each candidate table of a page under VA_COLUMNS, headers left out, and the page's heading; FilingFormatError for a page with no candidate table. */
+/** The rows of each candidate table of an HTML page or `.xlsx` spreadsheet under VA_COLUMNS, headers left out, and the page's heading; FilingFormatError for a part with no candidate table. */
 function tableRows(part: RawPart): { rows: string[][]; heading: string } {
+  if (isXlsxBytes(part.body) || /\.xlsx$/i.test(part.url)) {
+    return extractVaXlsxRows(part.body, VA_COLUMNS);
+  }
   let text = Buffer.from(part.body).toString('utf8');
   if (text.startsWith(BOM)) {
     text = text.slice(BOM.length);
@@ -252,22 +262,34 @@ type VaDeps = {
 };
 
 /**
- * The adapter's fetch: the index through `fetcher.fetch` (it holds no personal data), then each list
- * page, one at a time, downloaded straight into raw/filings/ (never through the fetch cache, which
- * keeps what it fetches), combined into one body with `parts`. Merges the parts' labels into the source's parts.json.
+ * The adapter's fetch: the index through `fetcher.fetch` (falling back to the previous candidate
+ * lists page when the index links no current list), then each list page or `.xlsx` spreadsheet,
+ * one at a time, downloaded straight into raw/filings/, combined into one body with `parts`.
+ * When no list is currently linked and an earlier snapshot exists, returns null (`not_modified`).
  */
-export async function fetchVaLists(ctx: AdapterContext, deps: VaDeps): Promise<RawSnapshot> {
+export async function fetchVaLists(ctx: AdapterContext, deps: VaDeps): Promise<RawSnapshot | null> {
   const fetcher = deps.fetcher ?? ctx.run.fetcher;
-  const index = await fetcher.fetch({ url: VA_INDEX_URL, class: 'adapter', state: VA_STATE });
-  if (index.kind !== 'ok') {
-    throw fetchError(index);
-  }
-  const html = await ctx.run.bucket.getBytes(index.cacheKey);
-  if (html === null) {
-    throw new FilingFetchError('fetch_failed', 'the index is not in the cache');
-  }
-  const pages = listPageUrls(Buffer.from(html).toString('utf8'), index.finalUrl, ctx.run.today);
+  const readIndex = async (
+    url: string,
+  ): Promise<readonly { readonly url: string; readonly label: string }[]> => {
+    const res = await fetcher.fetch({ url, class: 'adapter', state: VA_STATE });
+    if (res.kind !== 'ok') {
+      throw fetchError(res);
+    }
+    const html = await ctx.run.bucket.getBytes(res.cacheKey);
+    if (html === null) {
+      throw new FilingFetchError('fetch_failed', 'the index is not in the cache');
+    }
+    return listPageUrls(Buffer.from(html).toString('utf8'), res.finalUrl, ctx.run.today);
+  };
+  let pages = await readIndex(VA_INDEX_URL);
   if (pages.length === 0) {
+    pages = await readIndex(VA_PREVIOUS_INDEX_URL);
+  }
+  if (pages.length === 0) {
+    if (ctx.previous !== null) {
+      return null;
+    }
     throw new FilingFetchError('fetch_failed', 'the index links no list page');
   }
   const parts: RawPart[] = [];
@@ -277,7 +299,8 @@ export async function fetchVaLists(ctx: AdapterContext, deps: VaDeps): Promise<R
     // two pages of one run share a key.
     const started = new Date(Math.max(deps.clock().getTime(), last + 1000));
     last = started.getTime();
-    const bodyKey = rawSnapshotKey(VA_STATE, VA_SOURCE_ID, started, 'html');
+    const ext = /\.xlsx$/i.test(page.url) ? 'xlsx' : 'html';
+    const bodyKey = rawSnapshotKey(VA_STATE, VA_SOURCE_ID, started, ext);
     const result = await fetcher.download(
       { url: page.url, class: 'adapter', state: VA_STATE, purpose: `snapshot:${VA_SOURCE_ID}` },
       bodyKey,
@@ -352,7 +375,12 @@ function readRecord(record: readonly string[], parse: ParseContext): Read | null
   const name = cell(record, COLUMN.name);
   const office = cell(record, COLUMN.office);
   const incumbent = cell(record, COLUMN.incumbent);
-  if (url === '' || name === '' || office === '' || !INCUMBENT.test(incumbent)) {
+  if (
+    url === '' ||
+    name === '' ||
+    office === '' ||
+    (incumbent !== '' && !INCUMBENT.test(incumbent))
+  ) {
     return null;
   }
   const first = resolveVaElection(label, null, parse);
@@ -453,7 +481,7 @@ function parseVaLists(raw: Uint8Array, parse: ParseContext): ParseResult {
       continue;
     }
     facts.push(...read.facts);
-    if (read.officeHint !== null && read.electionKind !== 'special') {
+    if (read.officeHint !== null && read.electionKind !== 'special' && read.incumbent !== '') {
       const byOffice =
         pageOffices.get(read.row.source_url) ?? new Map<string, { incumbentText: string }[]>();
       pageOffices.set(read.row.source_url, byOffice);

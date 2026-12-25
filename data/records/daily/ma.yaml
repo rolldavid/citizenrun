@@ -9,6 +9,10 @@ openstates:
       name: '194th Legislature (2025-2026)'
       start: 2025-01-01
       end: 2026-07-31
+    - id: '195th'
+      name: '195th Legislature (2027-2028)'
+      start: 2027-01-06
+      end: 2028-07-31
 own_source:
   host: malegislature.gov
   listing_url: 'https://malegislature.gov/Journal/House'
