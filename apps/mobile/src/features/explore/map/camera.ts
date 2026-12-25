@@ -46,6 +46,22 @@ export function cameraPadding(layout: MapLayout): MapPadding {
   };
 }
 
+/**
+ * MAP-states: the room the map's notice is centred in. On a map too narrow for the widest notice
+ * between two columns as wide as the controls at the right, it keeps clear of that column.
+ */
+export function noticeRoom(
+  padding: MapPadding,
+  mapWidth: number,
+  controlsWidth: number,
+): MapPadding {
+  if (controlsWidth === 0) return padding;
+  const column = mapStyle.controlInset + controlsWidth + space.x2;
+  return mapWidth - 2 * column >= mapStyle.noticeMaxWidth
+    ? padding
+    : { ...padding, right: Math.max(padding.right, column) };
+}
+
 /** The room the compact credit takes at the bottom right: the phone's button or the web's chip. */
 const CREDIT_ROOM = 2 * size.target;
 
