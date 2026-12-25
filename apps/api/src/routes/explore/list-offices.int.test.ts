@@ -1107,7 +1107,7 @@ describe('GET /v1/offices while the database is busy', () => {
     const query = { sort: 'deadline', limit: '5' };
     expect(await (await list(null, query)).text()).toContain('Fixture Holder');
     databaseBusy();
-    const again = (await (await list(null, query)).json()) as OfficeListPage;
+    const again = await (await list(null, query)).json<OfficeListPage>();
     expect(again.items.map((item) => [item.id, item.featuredOfficeholder])).toEqual([
       [office.id, null],
     ]);

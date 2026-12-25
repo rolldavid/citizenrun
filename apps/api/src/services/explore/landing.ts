@@ -263,9 +263,7 @@ function sourceOf(deps: Deps): Source {
       strip: kept(deps, 'strip', LANDING_STRIP_KEEP_MS, { posts: [], candidates: [] }, (now) =>
         stripIds(deps, now),
       ),
-      shownOffices: createLastGood(deps.logger, 'explore.landing', (offices) =>
-        offices.map(officeToKeep),
-      ),
+      shownOffices: createLastGood(deps, 'explore.landing', (offices) => offices.map(officeToKeep)),
     };
     sources.set(deps, source);
   }

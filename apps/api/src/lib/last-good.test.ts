@@ -7,7 +7,10 @@ const busy = () => Promise.reject(Object.assign(new Error('canceled'), { code: '
 
 function setup() {
   const warn = vi.fn();
-  return { warn, kept: createLastGood<string>({ warn }, 'test.read', (value) => value) };
+  return {
+    warn,
+    kept: createLastGood<string>({ logger: { warn } }, 'test.read', (value) => value),
+  };
 }
 
 describe('createLastGood', () => {
@@ -43,7 +46,7 @@ describe('createLastGood', () => {
 
   it('gives the whole answer now, and only what may be kept of it later', async () => {
     const kept = createLastGood<{ a: number; b: number | null }>(
-      { warn: vi.fn() },
+      { logger: { warn: vi.fn() } },
       'test.read',
       (value) => ({ ...value, b: null }),
     );

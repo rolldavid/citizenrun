@@ -78,7 +78,7 @@ export function keptListKey(signedIn: boolean, query: OfficeListQuery): string |
  * answer, a visitor gets the list's last answer.
  */
 export function listOfficesHandler(deps: Deps): Handler<RouterEnv, string, ListOfficesInput> {
-  const lastGood = createLastGood<OfficeListPage>(deps.logger, 'explore.offices', (page) => ({
+  const lastGood = createLastGood<OfficeListPage>(deps, 'explore.offices', (page) => ({
     ...page,
     items: page.items.map(officeToKeep),
   }));
