@@ -2104,6 +2104,15 @@ describe('the gift figures and the missing report of a person cycle (D-1110, D-1
     ).toContain('money_person_cycles_gifts_check');
   });
 
+  it('a median too large for the sum of the gifts is refused', () => {
+    expect(
+      messages(BMoneyPersonCycleSchema, { ...PERSON_CYCLE, ...GIFTS, gift_median_cents: 83_334 }),
+    ).toEqual(['the median gift does not fit the sum of the gifts']);
+    expect(
+      messages(BMoneyPersonCycleSchema, { ...PERSON_CYCLE, ...GIFTS, gift_median_cents: 83_333 }),
+    ).toEqual([]);
+  });
+
   it('a sum or a median of zero is refused', () => {
     for (const field of ['gift_cents', 'gift_median_cents']) {
       expect(

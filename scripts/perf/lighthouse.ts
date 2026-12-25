@@ -1,7 +1,9 @@
 // The public pages' paint and layout-shift measurement (TEST-perf-lighthouse, BUD-public-lcp,
 // BUD-public-cls, D-165):
 //   pnpm perf:lighthouse --base-url <url> --paths </office/slug,...> --environment <local|staging|ci>
-//     --out <file> [--runs <n>]
+//     --out <file> [--cls-out <file>] [--runs <n>]
+// Without --cls-out, --out holds one combined record; with it, --out holds BUD-public-lcp's record
+// and --cls-out BUD-public-cls's.
 // Each run spawns the pinned Lighthouse CLI with D-165's mobile preset and error reporting off
 // (D-599). A run is repeated, at most three times in all, only when Lighthouse could not record the
 // trace or nothing names the largest paint's element; the first usable result counts, and the
@@ -19,12 +21,14 @@ import {
   FAILURE_REASON_MAX,
   UsageError,
   buildRecord,
+  cdnInputFor,
   failureReason,
   isTraceError,
   lighthouseCliArgs,
   parseLighthouseArgs,
   readRunMetrics,
   runWithAttempts,
+  splitRecord,
   tracePathOf,
 } from './lighthouse-record.ts';
 import type {
@@ -35,7 +39,7 @@ import type {
 } from './lighthouse-record.ts';
 
 const USAGE =
-  'usage: pnpm perf:lighthouse --base-url <url> --paths </office/slug,...> --environment <local|staging|ci> --out <file> [--runs <n>]';
+  'usage: pnpm perf:lighthouse --base-url <url> --paths </office/slug,...> --environment <local|staging|ci> --out <file> [--cls-out <file>] [--runs <n>]';
 const READY_TIMEOUT_MS = 10_000;
 const RUN_TIMEOUT_MS = 180_000;
 const GIT_SHA = /^[0-9a-f]{40}$/;
@@ -135,7 +139,14 @@ function formatLine(page: LighthouseRecord['pages'][number], runs: number): stri
     page.medianCls === null
       ? 'cls - -'
       : `cls ${page.medianCls.toFixed(3)} ${page.clsUnderTarget === true ? 'under' : 'over'}`;
-  return `${page.path}  ${lcp}  ${cls}  runs ${String(page.runs.length)}/${String(runs)}`;
+  const { medianShare } = cdnInputFor(page);
+  const share = `share ${medianShare === null ? '-' : String(medianShare)}`;
+  return `${page.path}  ${lcp}  ${cls}  ${share}  runs ${String(page.runs.length)}/${String(runs)}`;
+}
+
+async function writeJson(path: string, value: unknown): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
 async function readJson(path: string): Promise<unknown> {
@@ -200,8 +211,13 @@ async function main(argv: readonly string[]): Promise<number> {
   const tmp = await mkdtemp(join(tmpdir(), 'lighthouse-'));
   try {
     const record = await measure(args, tmp);
-    await mkdir(dirname(args.out), { recursive: true });
-    await writeFile(args.out, `${JSON.stringify(record, null, 2)}\n`);
+    if (args.clsOut === null) {
+      await writeJson(args.out, record);
+    } else {
+      const { lcp, cls } = splitRecord(record);
+      await writeJson(args.out, lcp);
+      await writeJson(args.clsOut, cls);
+    }
     for (const page of record.pages) {
       process.stdout.write(`${formatLine(page, args.runs)}\n`);
       for (const { run, attempt, reason } of page.failedAttempts) {

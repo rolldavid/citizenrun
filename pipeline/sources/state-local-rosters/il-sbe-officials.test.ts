@@ -1,0 +1,237 @@
+import { describe, expect, it } from 'vitest';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  IL_SBE_COUNTY_PDF_URL,
+  IL_SBE_JUDICIAL_PDF_URL,
+  IL_SBE_OFFICIALS,
+  IL_SBE_PARTY_PDF_URL,
+  parseIlSbeCountyPages,
+  parseIlSbeJudicialPages,
+  parseIlSbePartyPages,
+  readIlSbeOfficials,
+} from './il-sbe-officials.ts';
+import { cleanRows, rowCarriesContact } from './types.ts';
+import type { PdfItem } from './va.ts';
+
+function linesToPage(lines: readonly string[]): PdfItem[] {
+  return lines.map((str, idx) => ({
+    str,
+    x: 40,
+    y: 720 - idx * 16,
+    width: str.length * 5,
+  }));
+}
+
+describe('Illinois State Board of Elections PDF readers', () => {
+  it('parses party officials preserving county, precinct, ward, and township labels while stripping home PII', () => {
+    const pages = [
+      linesToPage([
+        'Illinois State Board of Elections',
+        'Party Officials as of July 15, 2026',
+        'Adams County',
+        'Democratic Central Committee',
+        'County Chair: Laura Bennett',
+        '412 Oak Street',
+        'Quincy, IL 62301',
+        'laura.private@example.com (217) 555-0144',
+        'Precinct Committeepersons',
+        'Marcus Vance Precinct: Quincy 12',
+        '880 Elm Ave, Quincy, IL 62301',
+        'Vacant Precinct: Quincy 13',
+        'No Information Precinct: Quincy 14',
+        'Republican Central Committee',
+        'Ward Committeepersons',
+        'Elena Novak Ward: 4',
+        'Township Committeepersons',
+        'David Kim Township: Melrose',
+      ]),
+    ];
+
+    const parsed = parseIlSbePartyPages(pages, {
+      sourceUrl: IL_SBE_PARTY_PDF_URL,
+      readOn: '2026-12-24',
+    });
+
+    expect(parsed.asOf).toBe('2026-07-15');
+    expect(parsed.vacant).toBe(2);
+    expect(parsed.rows).toHaveLength(4);
+
+    expect(
+      parsed.rows.map((r) => [
+        r.unit.name,
+        r.unit.county,
+        r.officeTitle,
+        r.seat,
+        r.holder?.full,
+        r.party,
+      ]),
+    ).toEqual([
+      [
+        'Adams County Democratic Party',
+        'Adams County',
+        'County Party Chair',
+        null,
+        'Laura Bennett',
+        'Democratic',
+      ],
+      [
+        'Adams County Democratic Party',
+        'Adams County',
+        'Precinct Committeeperson, Precinct Quincy 12',
+        'Precinct Quincy 12',
+        'Marcus Vance',
+        'Democratic',
+      ],
+      [
+        'Adams County Republican Party',
+        'Adams County',
+        'Ward Committeeperson, Ward 4',
+        'Ward 4',
+        'Elena Novak',
+        'Republican',
+      ],
+      [
+        'Adams County Republican Party',
+        'Adams County',
+        'Township Committeeperson, Melrose Township',
+        'Melrose Township',
+        'David Kim',
+        'Republican',
+      ],
+    ]);
+
+    const serialized = JSON.stringify(parsed.rows);
+    expect(serialized).not.toMatch(/Oak Street|Elm Ave|62301|555-0144|example\.com/iu);
+    expect(cleanRows(parsed.rows).droppedContact).toBe(0);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+  });
+
+  it('parses county officers and enforces December 2026 edition turnover rules', () => {
+    const preTurnoverPages = [
+      linesToPage([
+        'County Officers - December 15, 2025',
+        'Peoria County',
+        'County Clerk: Rachel Outgoing (D)',
+        'County Treasurer: Tom Outgoing (R)',
+        'County Auditor: Jessica Current (D)',
+        'Recorder of Deeds: Nathan Current (R)',
+        'Coroner: Priya Current (D)',
+        'Circuit Clerk: Samuel Current (R)',
+        "State's Attorney: Jodi Current (D)",
+        'clerk@peoriacounty.example (309) 555-0111',
+      ]),
+    ];
+
+    const afterTurnover = parseIlSbeCountyPages(preTurnoverPages, {
+      sourceUrl: IL_SBE_COUNTY_PDF_URL,
+      readOn: '2026-12-24',
+    });
+    expect(afterTurnover.asOf).toBe('2025-12-15');
+    // Clerk and Treasurer expired Dec 2026 in a Dec 2025 edition and must be withheld
+    expect(afterTurnover.rows.map((r) => r.officeTitle)).toEqual([
+      'County Auditor',
+      'Recorder of Deeds',
+      'Coroner',
+      'Circuit Clerk',
+      "State's Attorney",
+    ]);
+
+    // A fresh post-December-2026 edition emits all county offices including Clerk and Treasurer
+    const freshPages = [
+      linesToPage([
+        'County Officers - December 15, 2026',
+        'Peoria County',
+        'County Clerk: Rachel Renewed (D)',
+        'County Treasurer: Tom Renewed (R)',
+        'County Auditor: Jessica Current (D)',
+      ]),
+    ];
+    const fresh = parseIlSbeCountyPages(freshPages, {
+      sourceUrl: IL_SBE_COUNTY_PDF_URL,
+      readOn: '2026-12-24',
+    });
+    expect(fresh.asOf).toBe('2026-12-15');
+    expect(fresh.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['County Clerk', 'Rachel Renewed'],
+      ['County Treasurer', 'Tom Renewed'],
+      ['County Auditor', 'Jessica Current'],
+    ]);
+  });
+
+  it('parses judicial officers, applies Replaced by notes, and withholds expired 2026 terms', () => {
+    const pages = [
+      linesToPage([
+        'Judicial Officers Amended April 21, 2026',
+        'SUPREME COURT',
+        'Mary Jane Theis (D) Term Ends 2032',
+        'SEVENTH JUDICIAL CIRCUIT',
+        'Sangamon County',
+        'Adam Giganti (R) Term Ends 2028',
+        'Replaced by Jennifer Ascher (R)',
+        'Brian Otwell (D) Term Ends 2026',
+        'At Large',
+        'Ryan Cadagin (R) Replaced by Karen Tharp (R) Term Ends 2030',
+        '200 S. Ninth St., Springfield, IL 62701',
+      ]),
+    ];
+
+    const parsed = parseIlSbeJudicialPages(pages, {
+      sourceUrl: IL_SBE_JUDICIAL_PDF_URL,
+      readOn: '2026-12-24',
+    });
+    expect(parsed.asOf).toBe('2026-04-21');
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd])).toEqual(
+      [
+        ['Illinois', 'Justice, Supreme Court of Illinois', 'Mary Jane Theis', '2032'],
+        [
+          'Sangamon County',
+          'Resident Circuit Judge, Seventh Judicial Circuit, Sangamon County',
+          'Jennifer Ascher',
+          '2028',
+        ],
+        ['Illinois', 'Circuit Judge, Seventh Judicial Circuit', 'Karen Tharp', '2030'],
+      ],
+    );
+    expect(JSON.stringify(parsed.rows)).not.toMatch(/Ninth St|62701|Brian Otwell/iu);
+  });
+
+  it('combines books gracefully even when one book is refused and handles empty input', async () => {
+    const ctx = { today: '2026-12-24', now: new Date('2026-12-24T12:00:00Z') } as RunContext;
+    const result = await readIlSbeOfficials(ctx, {
+      readPages: (url) => {
+        if (url === IL_SBE_COUNTY_PDF_URL) {
+          return Promise.resolve({
+            kind: 'error',
+            failure: { kind: 'refused', url, status: 403 },
+          });
+        }
+        if (url === IL_SBE_PARTY_PDF_URL) {
+          return Promise.resolve({
+            kind: 'ok',
+            finalUrl: url,
+            pages: [linesToPage(['Adams County', 'Democratic', 'Marcus Vance Precinct: Quincy 1'])],
+          });
+        }
+        return Promise.resolve({
+          kind: 'ok',
+          finalUrl: url,
+          pages: [
+            linesToPage(['SEVENTH JUDICIAL CIRCUIT', 'At Large', 'Karen Tharp (R) Term Ends 2030']),
+          ],
+        });
+      },
+    });
+
+    expect(result.kind).toBe('ok');
+    if (result.kind !== 'ok') return;
+    expect(result.directory).toBe(IL_SBE_OFFICIALS.key);
+    expect(result.rows).toHaveLength(2);
+    expect(result.refused).toEqual([IL_SBE_COUNTY_PDF_URL]);
+
+    const empty = await readIlSbeOfficials(ctx, {
+      books: ['party'],
+      readPages: (url) => Promise.resolve({ kind: 'ok', finalUrl: url, pages: [] }),
+    });
+    expect(empty.kind).toBe('format');
+  });
+});

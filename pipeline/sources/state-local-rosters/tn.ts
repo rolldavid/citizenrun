@@ -83,6 +83,17 @@ type TennesseeRow = {
   readonly read_on: string;
 };
 
+// County assessors and trustees are elected in August and take office September 1
+// (Tenn. Const. art. VII, § 5). The Comptroller publishes the new tax-year dataset after
+// the calendar year rolls over, so accept the prior tax year through March 31.
+function isAcceptableComptrollerYear(yearText: string, today: string): boolean {
+  if (!/^\d{4}$/u.test(yearText) || !/^\d{4}-\d{2}-\d{2}$/u.test(today)) return false;
+  const currentYear = Number(today.slice(0, 4));
+  const year = Number(yearText);
+  if (year === currentYear) return true;
+  return year === currentYear - 1 && today.slice(5, 10) <= '03-31';
+}
+
 export function inTennesseeScope(row: TennesseeRow, today: string): boolean {
   const role = row.office_title;
   if (
@@ -98,7 +109,7 @@ export function inTennesseeScope(row: TennesseeRow, today: string): boolean {
   return (
     row.directory === source.key &&
     row.source_url === source.url &&
-    (role === 'Sheriff' || row.read_on.slice(0, 4) === today.slice(0, 4))
+    (role === 'Sheriff' || isAcceptableComptrollerYear(row.read_on.slice(0, 4), today))
   );
 }
 
@@ -189,7 +200,10 @@ const countyCase = new Map([
 export function parseTennesseeComptroller(data: unknown, today: string): DirectoryRead {
   const { key: directory, url } = TN_COMPTROLLER;
   const result = tables.safeParse(data);
-  if (!result.success || result.data.data.some((r) => r.TaxYear !== today.slice(0, 4)))
+  if (
+    !result.success ||
+    result.data.data.some((r) => !isAcceptableComptrollerYear(r.TaxYear, today))
+  )
     return { kind: 'format', directory, url };
   const entries: Entry[] = [];
   for (const row of result.data.data) {

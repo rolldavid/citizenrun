@@ -1,9 +1,13 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { psqlArgs, SmokeArgsError } from './lib.ts';
 import {
   checkPlan,
   countEmailSkipped,
+  emailSkippedSinceLoad,
   icsNamesBallotLine,
   main,
   parseRunAlertsArgs,
@@ -221,6 +225,26 @@ describe('the email skip lines', () => {
 
   it('without job ids every skip line counts', () => {
     expect(countEmailSkipped([...LINES, skip('job-declarer')])).toBe(2);
+  });
+
+  it('a skip logged after the load and before the check that reads it counts', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'smoke-log-'));
+    try {
+      const stackLog = join(dir, 'stack.log');
+      // An earlier run of the same job id, then the load, then the skip the load raised.
+      const before = `${skip('job-declarer')}\n`;
+      await writeFile(stackLog, `${before}${skip('job-declarer')}\n`);
+      const load = {
+        bundleId: 'bundle-fixture',
+        at: new Date('2026-12-01T12:00:00.000Z'),
+        moved: ['closes_on'],
+        logOffset: Buffer.byteLength(before),
+      };
+      expect(await emailSkippedSinceLoad(stackLog, load, ['job-declarer'])).toBe(1);
+      expect(await emailSkippedSinceLoad(stackLog, load, ['job-other'])).toBe(0);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
 

@@ -306,6 +306,66 @@ describe('loadMoneyBundle', () => {
     });
   });
 
+  describe('the change log of a donor that left the bundle', () => {
+    const LEFT = fec('C99999998');
+    const change = (
+      changedOn: string,
+      subjectType: 'entity_display_name' | 'entity_platform',
+      oldValue: Record<string, unknown> | null,
+      newValue: Record<string, unknown> | null,
+    ) => ({
+      source_key: labelChangeKey({ subjectType, subjectKey: LEFT, changedOn, n: 1 }),
+      subject_type: subjectType,
+      subject_key: LEFT,
+      measure_key: null,
+      entity_key: LEFT,
+      issue_id: null,
+      old_value: oldValue,
+      new_value: newValue,
+      reason: 'source_correction' as const,
+      report_id: null,
+      changed_on: changedOn,
+    });
+    const NAMED = { display_name: 'Fixture Left' };
+    const LOG = [
+      change('2026-04-01', 'entity_display_name', null, NAMED),
+      change('2026-05-01', 'entity_display_name', NAMED, null),
+      change('2026-04-01', 'entity_platform', null, { is_platform: true }),
+      change('2026-05-01', 'entity_platform', { is_platform: true }, { is_platform: false }),
+    ];
+    const logOf = () =>
+      db.execute<{ entity_id: string }>(
+        sql`select entity_id from label_changes where subject_key = ${LEFT}`,
+        'objects',
+      );
+    const withLog = () =>
+      withChange(world, (rows) => {
+        rows.label_changes.push(...LOG);
+      });
+
+    it('loads without the rows when the donor was never here', async () => {
+      await loaded(withLog());
+      expect(await logOf()).toEqual([]);
+      expect(await countRows('label_changes')).toBe(1);
+    });
+
+    it('keeps the rows on the retired donor when it was', async () => {
+      await loaded(
+        withChange(world, (rows) => {
+          const giver = rows.donor_entities.find((row) => row.source_key === fec(FIXTURE_GIVER));
+          if (giver === undefined) {
+            throw new Error('no giver');
+          }
+          rows.donor_entities.push({ ...giver, source_key: LEFT, fec_committee_id: 'C99999998' });
+        }),
+      );
+      await loaded(withLog());
+      expect(await logOf()).toEqual(
+        LOG.map(() => ({ entity_id: civicId('donor_entities', LEFT) })),
+      );
+    });
+  });
+
   describe('the race step', () => {
     it('lowers coverage when one filed candidate is covered and another is not', async () => {
       await insertCandidacy(db, { personId: world.personAId, electionId: world.electionId });

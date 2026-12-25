@@ -19,7 +19,7 @@ import { unsubscribeUrl } from '../../lib/email/unsubscribe.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError, errorClassOf } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
-import { countUserEmail } from './email-cap.ts';
+import { countUserEmail, uncountUserEmail } from './email-cap.ts';
 import {
   loadAccountNoticeEmailFacts,
   loadDeadlineEmailFacts,
@@ -122,6 +122,24 @@ async function deliver(
   return true;
 }
 
+// `deliver` for an email counted in the user's daily cap at `now`: an email the provider did not take
+// is not counted, since the job counts it again when it retries.
+async function deliverCounted(
+  ctx: JobContext,
+  template: EmailPayload['template'],
+  rendered: RenderedUserEmail,
+  recipient: { userId: string; to: string },
+  contacts: EmailContacts,
+  now: Date,
+): Promise<void> {
+  try {
+    await deliver(ctx, template, rendered, recipient.to, contacts);
+  } catch (error) {
+    await uncountUserEmail(ctx.db, recipient.userId, now);
+    throw error;
+  }
+}
+
 async function sendSigninMethodAdded(payload: SigninMethodAdded, ctx: JobContext): Promise<void> {
   const { template } = payload;
   const recipient = await loadRecipient(ctx, payload.userId);
@@ -131,7 +149,8 @@ async function sendSigninMethodAdded(payload: SigninMethodAdded, ctx: JobContext
   }
 
   // A security notice: counted in the daily cap, never skipped by it (D-246).
-  await countUserEmail(ctx.db, recipient.userId, ctx.now());
+  const now = ctx.now();
+  await countUserEmail(ctx.db, recipient.userId, now);
 
   const contacts = brandContacts();
   // The UTC day the job was created, which is the day the method was linked.
@@ -145,7 +164,7 @@ async function sendSigninMethodAdded(payload: SigninMethodAdded, ctx: JobContext
     },
     translatorFor(recipient.locale),
   );
-  await deliver(ctx, template, rendered, recipient.to, contacts);
+  await deliverCounted(ctx, template, rendered, recipient, contacts, now);
 }
 
 /** The checks before a deadline email is counted: a skip reason, or the whole days left. */
@@ -272,7 +291,14 @@ async function sendDeadlineEmail(payload: DeadlineEmail, ctx: JobContext): Promi
     },
     check.days,
   );
-  await deliver(ctx, template, rendered, check.to, contacts);
+  await deliverCounted(
+    ctx,
+    template,
+    rendered,
+    { userId: facts.userId, to: check.to },
+    contacts,
+    now,
+  );
 }
 
 // An admin alert (D-801): the notification's recipient, never skipped by settings or counted in the
@@ -380,7 +406,14 @@ async function sendAccountNotice(payload: AccountNoticeEmail, ctx: JobContext): 
     },
     translatorFor(facts.user.locale),
   );
-  await deliver(ctx, template, rendered, check.to, contacts);
+  await deliverCounted(
+    ctx,
+    template,
+    rendered,
+    { userId: facts.userId, to: check.to },
+    contacts,
+    now,
+  );
 }
 
 // An email address as zod reads one; a contact that is not one is answered by other means.

@@ -346,6 +346,79 @@ export function checkPayAgainstMaximum(
   };
 }
 
+/** An office's statutory pay minimum floor, with its proof. */
+export type MinimumForPay = {
+  readonly pay_min_cents: number;
+  readonly pay_min_period: 'meeting' | 'day' | 'month' | 'year';
+  readonly pay_min_annual_cents: number | null;
+  readonly source_url: string | null;
+  readonly checked_at: string;
+};
+
+/**
+ * Drops a pay strictly below the office's statutory minimum floor when compared like with like.
+ * Returns a conflict row keyed by `pay_min_cents`, or null when compliant or incomparable.
+ */
+export function checkPayAgainstMinimum(
+  pay: PayForMaximum,
+  minimum: MinimumForPay,
+  rowKey: string,
+): { readonly failure: PlausibilityFailure; readonly conflict: ConflictRow } | null {
+  let compared: { check: string; pay: number; floor: number } | null = null;
+  if (
+    (pay.pay_period === 'month' || pay.pay_period === 'year') &&
+    pay.pay_annual_cents !== null &&
+    minimum.pay_min_annual_cents !== null
+  ) {
+    compared = {
+      check: 'pay_min_annual',
+      pay: pay.pay_annual_cents,
+      floor: minimum.pay_min_annual_cents,
+    };
+  } else if (pay.pay_period === 'meeting' && minimum.pay_min_period === 'meeting') {
+    compared = {
+      check: 'pay_min_meeting',
+      pay: pay.pay_amount_cents,
+      floor: minimum.pay_min_cents,
+    };
+  } else if (pay.pay_period === 'day' && minimum.pay_min_period === 'day') {
+    compared = { check: 'pay_min_day', pay: pay.pay_amount_cents, floor: minimum.pay_min_cents };
+  } else if (pay.pay_period === 'month' && minimum.pay_min_period === 'month') {
+    compared = {
+      check: 'pay_min_month',
+      pay: pay.pay_amount_cents,
+      floor: minimum.pay_min_cents,
+    };
+  }
+  if (compared === null || compared.pay >= compared.floor) {
+    return null;
+  }
+  return {
+    failure: fail(
+      compared.check,
+      `pay ${String(compared.pay)} cents is below the minimum ${String(compared.floor)}`,
+    ),
+    conflict: {
+      table: 'offices',
+      row_key: rowKey,
+      field: 'pay_min_cents',
+      chosen: {
+        value: String(compared.floor),
+        source_url: minimum.source_url,
+        checked_at: minimum.checked_at,
+      },
+      others: [
+        {
+          value: String(compared.pay),
+          source_url: pay.source_url,
+          quote: pay.quote,
+          checked_at: pay.checked_at,
+        },
+      ],
+    },
+  };
+}
+
 /** Within the rule's range when there is one; otherwise from 1 to 250,000. */
 export function checkSignatures(
   n: number,

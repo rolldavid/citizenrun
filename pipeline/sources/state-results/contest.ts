@@ -224,10 +224,17 @@ export function kindFromLabel(label: string | null): ElectionKind | null {
   if (text.includes('primary')) return 'primary';
   // Virginia's database names its May town and city elections `Local Election`: generals of those offices.
   if (text.includes('general') || text.includes('local election')) return 'general';
-  // An archive's regular election of local offices on its own date: a `Municipal Election`, Texas's
-  // `Uniform Election` (its uniform election dates) and Illinois's `Consolidated Election`, which a
-  // county site may name `2023 Consolidated` alone.
-  if (/\b(?:(?:municipal|uniform) election|consolidated)\b/u.test(text)) return 'general';
+  // An archive's regular election of local offices on its own date: a `Municipal` or `Municipal
+  // Election`, `Town Meeting`, `School Election`, `Annual Election`, `Regular Election`,
+  // `City/Town/Borough/Village/District Election`, Texas's `Uniform Election`, and Illinois's
+  // `Consolidated Election` (`2023 Consolidated`).
+  if (
+    /\b(?:municipal|uniform election|consolidated|town meeting|(?:school(?: board| district)?|annual|regular|district|city|town|borough|village) election)\b/u.test(
+      text,
+    )
+  ) {
+    return 'general';
+  }
   return null;
 }
 
@@ -334,23 +341,25 @@ const countiesByName = new WeakMap<
   Map<string, readonly string[]>
 >();
 
+const COUNTY_STRIP_WORDS = ['county of', 'parish of', 'borough of', 'county', 'parish', 'borough'];
+
 /**
  * The county code of a county site's export: the one county unit its place text names (`Oakland`,
- * `Volusia County`), when that unit has one county code; null otherwise.
+ * `Volusia County`, `Orleans Parish`), when that unit has one county code; null otherwise.
  */
 export function siteCountyFips(
   jurisdictionText: string | null,
   units: InventoryResolveContext['units'],
 ): string | null {
   if (jurisdictionText === null) return null;
-  const folded = foldUnitName(jurisdictionText, ['county']);
+  const folded = foldUnitName(jurisdictionText, COUNTY_STRIP_WORDS);
   if (folded === '') return null;
   let byName = countiesByName.get(units);
   if (byName === undefined) {
     byName = new Map();
     for (const unit of units) {
       if (!unit.active || unit.kind !== 'county' || unit.countyGeoids.length !== 1) continue;
-      const name = foldUnitName(unit.name, ['county']);
+      const name = foldUnitName(unit.name, COUNTY_STRIP_WORDS);
       byName.set(name, [...(byName.get(name) ?? []), unit.countyGeoids[0] ?? '']);
     }
     countiesByName.set(units, byName);

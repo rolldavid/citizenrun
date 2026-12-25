@@ -1127,6 +1127,12 @@ export const BMoneyPersonCycleSchema = z
           (p.gift_count ?? 0) >= (p.gift_donor_count ?? 0)),
       'money_person_cycles_gifts_check',
     );
+    // At least three of five gifts are the median or more.
+    check(
+      ctx,
+      3 * (p.gift_median_cents ?? 0) <= (p.gift_cents ?? 0),
+      'the median gift does not fit the sum of the gifts',
+    );
     check(
       ctx,
       !federal || (p.small_donor_cents ?? null) === null,

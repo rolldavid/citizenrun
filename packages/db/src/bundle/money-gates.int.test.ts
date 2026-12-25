@@ -333,6 +333,33 @@ describe('loadMoneyBundle gates', () => {
       expect(detail).toBe('1 failing rows: entity_topic_links=1 | entity_topic_links:2');
     });
 
+    it('rejects a label change that gives a label to an entity the bundle does not carry', async () => {
+      const detail = await expectRejected(
+        topicBundle(world, (rows) => {
+          rows.label_changes.push({
+            source_key: labelChangeKey({
+              subjectType: 'entity_display_name',
+              subjectKey: fec('C99999999'),
+              changedOn: '2026-05-01',
+              n: 1,
+            }),
+            subject_type: 'entity_display_name',
+            subject_key: fec('C99999999'),
+            measure_key: null,
+            entity_key: fec('C99999999'),
+            issue_id: null,
+            old_value: null,
+            new_value: { display_name: 'Fixture Name' },
+            reason: 'owner_review',
+            report_id: null,
+            changed_on: '2026-05-01',
+          });
+        }),
+        'references',
+      );
+      expect(detail).toBe('1 failing rows: label_changes=1 | label_changes:2');
+    });
+
     it('rejects an issue money list of an issue that does not exist', async () => {
       const detail = await expectRejected(
         topicBundle(world, (rows) => {

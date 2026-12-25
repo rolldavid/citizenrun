@@ -1,11 +1,15 @@
 import { daysUntil, localDateTimeIn } from './days-until.ts';
 
+/** How a filing track's opening date is established. */
+export type OpeningBasis = 'date' | 'not_set_by_law';
+
 /** One filing window: a track's dates and closing time, or an election's headline ones. */
 export type FilingWindowInput = {
   opensOn: string | null;
   closesOn: string | null;
   closesTime: string | null;
   zone: string | null;
+  openingBasis?: OpeningBasis | null | undefined;
 };
 
 /** Where a filing window stands. */

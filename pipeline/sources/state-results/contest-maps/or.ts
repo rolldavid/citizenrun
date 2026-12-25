@@ -63,7 +63,7 @@ const PARTY_PREFIX =
 const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|independent|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|dem|rep|d|r|l|np)\))+$/u;
 const POSITION_TAIL =
-  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:position \d+|pos\.? \d+|zone \d+|unexpired term|special(?: election)?|to fill (?:a )?vacancy)\)?)+$/u;
+  /(?:\s*(?:,|-|\u2013|\u2014|\()?\s*(?:position \d+|pos\.? \d+|zone \d+|subdistrict \d+|at[- ]large|\d+[- ]?(?:year|yr\.?) term|full term|unexpired term|special(?: election)?|to fill (?:a )?vacancy|vote for (?:not more than |up to )?\d+)\)?)+$/u;
 
 function cleanHeading(raw: string): string {
   return normaliseOfficeText(raw)
@@ -117,9 +117,11 @@ function readNumber(m: RegExpExecArray, row: AllowedFilingRow, name = 'n'): numb
     if (parsed !== null) return parsed;
   }
   if (row.district_text === null) return null;
-  const norm = normaliseOfficeText(row.district_text);
+  const norm = normaliseOfficeText(row.district_text)
+    .replace(/(?:,\s*|\s+)(?:position|pos\.?|zone|subdistrict)\s+\d+$/u, '')
+    .trim();
   const parsed =
-    /^(?:(?:congressional |senate |house |judicial |council )?(?:district|dist|ward) )?([a-z0-9-]+)$/u.exec(
+    /^(?:(?:congressional |senate |house |judicial |council )?(?:district|dist\.?|ward) )?([a-z0-9-]+)(?: (?:judicial )?district)?$/u.exec(
       norm,
     )?.[1];
   if (parsed === undefined) return null;
@@ -221,10 +223,15 @@ function seatMatches(office: ContestOffice, unitKey: string, label: string, num:
 
 const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly suffix: string }>> = {
   'board of commissioners': { type: 'county-commission', suffix: 'board of commissioners' },
+  'board of county commissioners': { type: 'county-commission', suffix: 'board of commissioners' },
+  'county court commissioner': { type: 'county-commission', suffix: 'court, commissioners' },
   commissioner: { type: 'county-commission', suffix: 'board of commissioners' },
+  commissioners: { type: 'county-commission', suffix: 'board of commissioners' },
   'county judge': { type: 'county-executive', suffix: 'judge' },
   sheriff: { type: 'sheriff', suffix: 'sheriff' },
   clerk: { type: 'county-clerk', suffix: 'clerk' },
+  'clerk and recorder': { type: 'county-clerk', suffix: 'clerk' },
+  'clerk & recorder': { type: 'county-clerk', suffix: 'clerk' },
   assessor: { type: 'county-assessor', suffix: 'assessor' },
   treasurer: { type: 'county-treasurer', suffix: 'treasurer' },
   'district attorney': { type: 'district-attorney', suffix: 'district attorney' },
@@ -234,6 +241,10 @@ function foldSpecialName(name: string): string {
   return normaliseOfficeText(name)
     .replace(/&/gu, ' and ')
     .replace(/\bpud\b/gu, 'people s utility district')
+    .replace(/\brfpd\b/gu, 'rural fire protection district')
+    .replace(/\brfd\b/gu, 'rural fire district')
+    .replace(/\bswcd\b/gu, 'soil and water conservation district')
+    .replace(/\bdwsd\b/gu, 'domestic water supply district')
     .replace(/\b(?:director|commissioner|board|member|trustee)s?\b/gu, '')
     .replace(/[^a-z0-9 ]+/gu, ' ')
     .replace(/\s+/gu, ' ')
@@ -370,7 +381,7 @@ export const OR_RESULTS_CONTEST_RULES: readonly OrResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>board of commissioners|district attorney|county judge|commissioner|sheriff|clerk|assessor|treasurer)`,
+      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>board of (?:county )?commissioners|county court commissioner|district attorney|clerk (?:and|&) recorder|county judge|commissioners?|sheriff|clerk|assessor|treasurer)`,
     ),
     resolve: (m, row, parse) => {
       const county = orCounty(m.groups?.['county'] ?? '', row, parse);
@@ -469,7 +480,7 @@ export const OR_RESULTS_CONTEST_RULES: readonly OrResultsContestRule[] = [
   },
   {
     id: 'special-district',
-    test: /\b(?:district|pud|authority|transit|college)\b/u,
+    test: /\b(?:district|pud|rfpd|rfd|swcd|dwsd|authority|transit|college)\b/u,
     resolve: (_m, row, parse) => {
       const wanted = foldSpecialName(cleanHeading(row.office_text));
       if (wanted === '') return null;

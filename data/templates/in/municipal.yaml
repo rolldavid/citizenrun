@@ -561,6 +561,10 @@ government_types:
             citation: IC 36-6-4-3; IC 12-20
         pay:
           local: true
+          set_by: township_board
+          source_url: https://www.in.gov/sboa/files/TWPCH-02-2021.pdf
+          quote: 'The township board shall set the compensation of all officers and employees of the township.'
+          citation: IC 36-6-6-10
         pay_range: null
         benefits: null
         eligibility:
@@ -639,6 +643,10 @@ government_types:
             citation: IC 36-6-6-10
         pay:
           local: true
+          set_by: township_board
+          source_url: https://www.in.gov/sboa/files/TWPCH-02-2021.pdf
+          quote: 'The township board shall set the compensation of all officers and employees of the township.'
+          citation: IC 36-6-6-10
         pay_range: null
         benefits: null
         eligibility:

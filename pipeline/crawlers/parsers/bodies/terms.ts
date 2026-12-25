@@ -19,7 +19,7 @@ const MONTH_NAMES: readonly string[] = [
 const MONTH = String.raw`(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?`;
 
 /** One date as a page writes it: numeric, a month name with or without a day, or a year alone. */
-export const WRITTEN_DATE = String.raw`(?:\d{1,2}/\d{1,2}/(?:\d{4}|\d{2})(?![\d/])|\d{4}-\d{2}-\d{2}|${MONTH}\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|${MONTH},?\s+\d{4}|\d{1,2}/\d{4}(?![\d/])|(?:19|20)\d{2}(?!\d)(?!-\d{2}-\d))`;
+export const WRITTEN_DATE = String.raw`(?:\d{1,2}/\d{1,2}/(?:\d{4}|\d{2})(?![\d/])|(?:0?[1-9]|1[0-2])-(?:0?[1-9]|[12]\d|3[01])-(?:19|20)\d{2}(?![\d-])|\d{4}-\d{2}-\d{2}|${MONTH}\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|${MONTH},?\s+\d{4}|\d{1,2}/\d{4}(?![\d/])|(?:0?[1-9]|1[0-2])-(?:19|20)\d{2}(?![\d-])|(?:19|20)\d{2}(?!\d)(?!-\d{2}-\d))`;
 
 const YEAR_MIN = 1950;
 const YEAR_MAX = 2100;
@@ -70,6 +70,8 @@ export function writtenDate(raw: string): string | null {
   }
   match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
   if (match !== null) return full(Number(match[1]), Number(match[2]), Number(match[3]));
+  match = /^(\d{1,2})-(\d{1,2})-((?:19|20)\d{2})$/.exec(text);
+  if (match !== null) return full(Number(match[3]), Number(match[1]), Number(match[2]));
   match = /^([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/i.exec(text);
   if (match !== null) {
     const month = monthOf(match[1] ?? '');
@@ -81,6 +83,8 @@ export function writtenDate(raw: string): string | null {
     return month === null ? null : monthOnly(Number(match[2]), month);
   }
   match = /^(\d{1,2})\/(\d{4})$/.exec(text);
+  if (match !== null) return monthOnly(Number(match[2]), Number(match[1]));
+  match = /^(\d{1,2})-((?:19|20)\d{2})$/.exec(text);
   if (match !== null) return monthOnly(Number(match[2]), Number(match[1]));
   match = /^(\d{4})$/.exec(text);
   if (match !== null) return yearOk(Number(match[1])) ? (match[1] ?? null) : null;
@@ -110,9 +114,9 @@ const PAREN_RANGE = new RegExp(
   String.raw`\(\s*${DATE_GROUP}${RANGE_SEPARATOR}${DATE_GROUP}\s*\)`,
   'iu',
 );
-/** A trailing range after an explicit inline separator: `Seat 3 | 2024–2028`, `Zone 5 — 2024-2028`. */
+/** A trailing range after an explicit inline separator: `Seat 3 | 2024–2028`, `Trustee | 11-20-2024 to 11-2028`. */
 const SEPARATED_RANGE = new RegExp(
-  String.raw`(?:[|•·—–]|\s-\s)\s*${DATE_GROUP}\s*(?:-|–|—)\s*${DATE_GROUP}\s*$`,
+  String.raw`(?:[|•·—–]|\s-\s)\s*${DATE_GROUP}${RANGE_SEPARATOR}${DATE_GROUP}\s*$`,
   'iu',
 );
 /** `Term expires December 2026`, `Term ends: 12/31/2026`, `Term Exp.: 2028`, `serving through 2027`. */

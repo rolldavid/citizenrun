@@ -186,6 +186,68 @@ describe('Pennsylvania statute pay maximums', () => {
     );
     expect(council.columns.pay_max_cents).toBeNull();
   });
+
+  it('a borough council and borough mayor take the Borough Code population tier once grounded', async () => {
+    const file = await statuteFile('PA');
+    const groundedInputs: PayInputs = {
+      register: [],
+      statute: file.entries.map((entry) => stored(file, entry.key, 'PA')),
+    };
+    const councilTiers: [number, number][] = [
+      [1200, 314500],
+      [7500, 419000],
+      [12000, 545000],
+      [20000, 691500],
+      [30000, 733500],
+      [40000, 838500],
+    ];
+    for (const [population, cents] of councilTiers) {
+      const result = join(
+        office({
+          office_type_id: 'city-council',
+          jurisdiction_kind: 'city',
+          template_key: 'borough-council',
+          unit_name: 'Fixture borough',
+          population,
+        }),
+        groundedInputs,
+      );
+      expect(maxOf(result)).toEqual({ cents, period: 'year', annual: cents });
+      expect(result.columns.pay_amount_cents).toBeNull();
+    }
+    const mayorTiers: [number, number][] = [
+      [1200, 419000],
+      [7500, 838500],
+      [12000, 1257500],
+    ];
+    for (const [population, cents] of mayorTiers) {
+      const result = join(
+        office({
+          office_type_id: 'mayor',
+          jurisdiction_kind: 'city',
+          template_key: 'borough-mayor',
+          unit_name: 'Fixture borough',
+          population,
+        }),
+        groundedInputs,
+      );
+      expect(maxOf(result)).toEqual({ cents, period: 'year', annual: cents });
+      expect(result.columns.pay_amount_cents).toBeNull();
+    }
+    // Boroughs over 15,000 use a per-thousand-resident formula for mayor, not a fixed cap.
+    expect(
+      join(
+        office({
+          office_type_id: 'mayor',
+          jurisdiction_kind: 'city',
+          template_key: 'borough-mayor',
+          unit_name: 'Fixture borough',
+          population: 20000,
+        }),
+        groundedInputs,
+      ).columns.pay_max_cents,
+    ).toBeNull();
+  });
 });
 
 describe('Colorado statute pay maximums', () => {

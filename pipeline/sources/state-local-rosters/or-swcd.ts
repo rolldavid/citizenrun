@@ -96,7 +96,9 @@ function byteOrder(a: string, b: string): number {
 function normalizeDistrictName(heading: string): string | null {
   const match = SWCD_HEADING.exec(words(heading));
   if (!match) return null;
-  const base = words(match[1] ?? '');
+  const base = words(match[1] ?? '')
+    .replace(/\bClastop\b/giu, 'Clatsop')
+    .replace(/\bFork\s+Rock\b/giu, 'Fort Rock');
   if (base === '' || base.length > 45 || looksPersonal(base)) return null;
   return `${base} Soil and Water Conservation District`;
 }

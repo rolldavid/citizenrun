@@ -2,36 +2,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_LAYOUT } from '../../__fixtures__/state-results/mn/zz-layout.fixtures.ts';
-import type { PipelineEnv } from '../../env.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
-import { createRunContext } from '../../lib/runner.ts';
-import { captureLogger } from '../../testing/capture-log.ts';
-import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { MN_RESULTS_LAYOUTS, SOURCE, SOURCE_IDS, parseMnText } from './mn.ts';
+import { MN_RESULTS_LAYOUTS, SOURCE, SOURCE_IDS, mnCountyName, parseMnText } from './mn.ts';
+import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixtures.ts';
 import { decodeText } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 
 const DIR = join(import.meta.dirname, '../../__fixtures__/state-results/mn');
 const TEXT = decodeText(new Uint8Array(readFileSync(join(DIR, 'zz-export.csv'))));
-
-const ENV: PipelineEnv = Object.freeze({
-  DATA_BUCKET: 'fixture',
-  DATA_ENDPOINT: 'http://localhost:8333',
-  DATA_REGION: 'us-east-1',
-  DATA_ACCESS_KEY_ID: 'fixture',
-  DATA_SECRET_ACCESS_KEY: 'fixture',
-  S3_FORCE_PATH_STYLE: true,
-  LOG_LEVEL: 'error',
-  PIPELINE_RUN_ID: 'fixture-run',
-  FEC_API_KEY: null,
-  PIPELINE_SCRATCH_URL: null,
-  ANTHROPIC_API_KEY: null,
-  AI_BUDGET_USD: null,
-  AI_LABELS_BUDGET_USD: null,
-  isCi: false,
-});
 
 function contest(list: readonly ContestTally[], name: string, place: string | null): ContestTally {
   const found = list.find((t) => t.contestName === name && t.jurisdictionText === place);
@@ -143,10 +123,10 @@ describe('mn-sos-results parse', () => {
     expect(
       list.map((t) => [t.contestName, t.jurisdictionText, t.districtText, t.magnitude]),
     ).toEqual([
-      ['County Commissioner District 1', '01', '01', null],
-      ['County Commissioner District 1', '02', '01', null],
-      ['School Board Member (ISD #1) (Elect 4)', '01', '0001', 4],
-      ['State Representative District 1A', '01', '1A', null],
+      ['County Commissioner District 1', 'Aitkin County', '01', null],
+      ['County Commissioner District 1', 'Anoka County', '01', null],
+      ['School Board Member (ISD #1) (Elect 4)', 'Aitkin County', '0001', 4],
+      ['State Representative District 1A', 'Aitkin County', '1A', null],
       ['U.S. Senator', null, null, null],
     ]);
 
@@ -158,8 +138,8 @@ describe('mn-sos-results parse', () => {
       { name: 'Jordan Patel Jr.', partyText: 'R', votes: 2100, writeIn: false },
     ]);
 
-    const c1 = contest(list, 'County Commissioner District 1', '01');
-    const c2 = contest(list, 'County Commissioner District 1', '02');
+    const c1 = contest(list, 'County Commissioner District 1', 'Aitkin County');
+    const c2 = contest(list, 'County Commissioner District 1', 'Anoka County');
     expect(c1.candidates.map((c) => [c.name, c.votes])).toEqual([
       ['Devon Kim', 390],
       ['Samira Ortiz', 410],
@@ -169,11 +149,54 @@ describe('mn-sos-results parse', () => {
       ['Riley Nguyen', 500],
     ]);
 
-    const school = contest(list, 'School Board Member (ISD #1) (Elect 4)', '01');
+    const school = contest(list, 'School Board Member (ISD #1) (Elect 4)', 'Aitkin County');
     expect(school.magnitude).toBe(4);
     expect(school.candidates).toEqual([
       { name: 'Avery Grant', partyText: null, votes: 400, writeIn: false },
       { name: 'Quinn Foster', partyText: null, votes: 200, writeIn: false },
+    ]);
+  });
+
+  it('splits partisan primary contests by party on August primary dates and maps county codes', async () => {
+    const primary = [
+      'MN;27;;0102;U.S. Senator;;0401;Alex Rivera;;;DFL;100;100;5000;62.50;8000',
+      'MN;27;;0102;U.S. Senator;;0402;Morgan Chen;;;DFL;100;100;3000;37.50;8000',
+      'MN;27;;0102;U.S. Senator;;0301;Jordan Patel;;;R;100;100;4100;55.41;7400',
+      'MN;27;;0102;U.S. Senator;;0302;Taylor Brooks;;;R;100;100;3300;44.59;7400',
+      'MN;27;;0391;County Commissioner District 1;01;9001;Samira Ortiz;;;NP;20;20;900;60.00;1500',
+      'MN;27;;0391;County Commissioner District 1;01;9002;Devon Kim;;;NP;20;20;600;40.00;1500',
+    ].join('\n');
+    const list = await SOURCE.parse(new TextEncoder().encode(primary), '2026-08-11');
+    expect(
+      list.map((t) => [t.contestName, t.partyText, t.jurisdictionText, t.electionLabel]),
+    ).toEqual([
+      ['County Commissioner District 1', null, 'Hennepin County', 'State Primary'],
+      ['U.S. Senator', 'DFL', 'Hennepin County', 'State Primary'],
+      ['U.S. Senator', 'R', 'Hennepin County', 'State Primary'],
+    ]);
+    expect(mnCountyName('01')).toBe('Aitkin County');
+    expect(mnCountyName('27')).toBe('Hennepin County');
+    expect(mnCountyName('69')).toBe('St. Louis County');
+    expect(mnCountyName('87')).toBe('Yellow Medicine County');
+    expect(mnCountyName('88')).toBeNull();
+  });
+
+  it('labels special election contests on general and primary ballots separately', async () => {
+    const specialGeneral = [
+      'MN;69;;0391;Special Election for State Senator District 6;6;1001;Alex Rivera;;;DFL;10;10;1200;54.55;2200',
+      'MN;69;;0391;Special Election for State Senator District 6;6;2001;Jordan Patel;;;R;10;10;1000;45.45;2200',
+      'MN;69;;0401;County Commissioner District 1;01;1001;Samira Ortiz;;;NP;10;10;800;100.00;800',
+    ].join('\n');
+    const genList = await SOURCE.parse(new TextEncoder().encode(specialGeneral), '2026-11-03');
+    expect(genList.map((t) => [t.contestName, t.electionLabel])).toEqual([
+      ['County Commissioner District 1', 'General Election'],
+      ['Special Election for State Senator District 6', 'Special Election'],
+    ]);
+    const priList = await SOURCE.parse(new TextEncoder().encode(specialGeneral), '2026-08-11');
+    expect(priList.map((t) => [t.contestName, t.partyText, t.electionLabel])).toEqual([
+      ['County Commissioner District 1', null, 'State Primary'],
+      ['Special Election for State Senator District 6', 'DFL', 'Special Primary'],
+      ['Special Election for State Senator District 6', 'R', 'Special Primary'],
     ]);
   });
 
@@ -204,24 +227,18 @@ describe('mn-sos-results parse', () => {
 });
 
 describe('mn-sos-results source', () => {
-  it('a robots source makes no request', async () => {
-    const fetcher = countingFetcher();
-    const ctx = createRunContext({
-      env: ENV,
-      now: new Date('2024-11-20T15:00:00.000Z'),
-      bucket: createMemoryBucket(),
-      fetcher,
-      log: captureLogger().log,
-    });
-    expect(SOURCE.status).toBe('robots');
+  it('stays terms-only and makes zero live requests', async () => {
+    const { ctx, fetcher } = tableContext({});
+    expect(SOURCE.status).toBe('terms');
     expect(await SOURCE.listDates(ctx)).toBeNull();
-    expect(await SOURCE.fetchDate(ctx, '2024-11-05', null)).toBeNull();
-    expect(fetcher.calls()).toBe(0);
+    expect(await SOURCE.fetchDate(ctx, '2026-11-03', null)).toBeNull();
+    expect(fetcher.calls).toEqual([]);
+    expect(countingFetcher().calls()).toBe(0);
   });
 
   it('resolves through the inventory and matches its data/sources.yaml entry', async () => {
     expect(SOURCE_IDS).toEqual([SOURCE.id]);
-    expect(SOURCE).toMatchObject({ state: 'MN', resolver: 'inventory', parserVersion: 2 });
+    expect(SOURCE).toMatchObject({ state: 'MN', resolver: 'inventory', parserVersion: 3 });
     const entry = (await loadSources()).find((source) => source.id === SOURCE.id);
     expect(entry).toMatchObject({ state: 'MN', results_host: true });
     expect(SOURCE.certifiedLabel).toBe(entry?.certified_label ?? null);

@@ -34,7 +34,7 @@ const COUNTIES = [
   ['19003', 'Adams County'],
   ['19153', 'Polk County'],
 ] as const;
-const PARTY_KEYS = ['county-convention-delegate', 'precinct-committee-member'];
+const PARTY_KEYS = ['county-chair', 'county-convention-delegate', 'precinct-committee-member'];
 
 /**
  * The ids of the sections fragmentTemplateForTest takes from the fixture template, which no
@@ -162,9 +162,12 @@ describe('Iowa party family', () => {
         'Iowa Code § 43.94',
         true,
       ],
+      ['county-chair', 'party-committee', 1, 'Iowa Code § 43.100(1)', null, null, undefined],
     ]);
     for (const office of committee.offices) {
-      expect(office.schedule).toBe('ia_party_precinct_caucus');
+      expect(office.schedule).toBe(
+        office.key === 'county-chair' ? 'ia_party_county_chair' : 'ia_party_precinct_caucus',
+      );
       expect(office.track_set).toBe('ia_party_no_filing');
       expect(office.partisan?.value).toBe(true);
     }
@@ -210,6 +213,15 @@ describe('Iowa party family', () => {
         ])
         .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
       expect(offices, key).toEqual([
+        [
+          `${name ?? ''} County Chair`,
+          'party-committee',
+          1,
+          null,
+          'caucus',
+          false,
+          `county_approx:${key ?? ''}`,
+        ],
         // The county convention delegates, whose number the county central committee's ratio
         // sets (§ 43.90): the entry states no count, so its office is a placeholder of one seat
         // (PIPE-expand step 2), keeping the two-year term of § 43.94.
@@ -248,7 +260,7 @@ describe('Iowa party family', () => {
     for (const [geoid] of COUNTIES) {
       for (const party of PARTIES) {
         const offices = officesOf(run, `party:IA:${geoid}:${party}`);
-        expect(offices).toHaveLength(2);
+        expect(offices).toHaveLength(3);
         for (const office of offices) {
           expect(office.party_selection).toBe('caucus');
           expect(office.field_meta['party_selection']?.rule_citation).toBe('Iowa Code § 43.4(1)');
@@ -309,13 +321,17 @@ describe('Iowa statute pass, party', () => {
     expect(offices.map((o) => o.key)).toEqual([
       'precinct-committee-member',
       'county-convention-delegate',
+      'county-chair',
     ]);
     // § 43.99 leaves a member's term start to party rules and states no qualification; § 43.94's
     // start is the day after a caucus the parties date (§ 43.4(1)), so neither entry has a term
     // start, and only the delegates carry § 43.90's rows.
-    expect(offices.map((o) => [o.key, o.term_start, o.term_years?.value, o.eligibility])).toEqual([
+    expect(
+      offices.map((o) => [o.key, o.term_start, o.term_years?.value ?? null, o.eligibility]),
+    ).toEqual([
       ['precinct-committee-member', null, 2, []],
       ['county-convention-delegate', null, 2, DELEGATE_ROWS],
+      ['county-chair', null, null, []],
     ]);
     for (const office of offices) {
       expect(office.job_restrictions, office.key).toEqual([]);

@@ -10,7 +10,10 @@ import {
   UNNAMED_LCP,
   UsageError,
   buildRecord,
+  cdnInputFor,
+  cdnShare,
   failureReason,
+  isHeroElement,
   isLcpNamed,
   isTraceError,
   lighthouseCliArgs,
@@ -18,12 +21,14 @@ import {
   parseLighthouseArgs,
   readRunMetrics,
   runWithAttempts,
+  splitRecord,
   tracePathOf,
 } from './lighthouse-record.ts';
 import type {
   AttemptOutcome,
   FailedAttempt,
   LighthouseArgs,
+  LighthouseRecord,
   RunMetrics,
   RunResult,
 } from './lighthouse-record.ts';
@@ -56,6 +61,8 @@ type FixtureOptions = {
   lcp?: number | null;
   cls?: number | null;
   node?: { selector?: string; snippet?: string } | null;
+  serverResponseMs?: number;
+  layoutShifts?: readonly unknown[];
   runtimeError?: { code: string; message: string };
   formFactor?: string;
   throttlingMethod?: string;
@@ -140,6 +147,18 @@ function lighthouseReportFixture(options: FixtureOptions = {}): Record<string, u
       },
     };
   }
+  if (options.serverResponseMs !== undefined) {
+    audits['server-response-time'] = {
+      id: 'server-response-time',
+      numericValue: options.serverResponseMs,
+    };
+  }
+  if (options.layoutShifts !== undefined) {
+    audits['layout-shifts'] = {
+      id: 'layout-shifts',
+      details: { type: 'table', headings: [], items: options.layoutShifts },
+    };
+  }
   return {
     lighthouseVersion: '13.9.1',
     ...(options.runtimeError === undefined ? {} : { runtimeError: options.runtimeError }),
@@ -179,6 +198,17 @@ describe('parseLighthouseArgs', () => {
     expect(isAbsolute(args.out)).toBe(true);
     expect(args.out.endsWith('x.json')).toBe(true);
     expect(args.environment).toBe('ci');
+  });
+
+  it('parses --cls-out', () => {
+    const { clsOut } = parseLighthouseArgs([...argv(), '--cls-out', 'c.json']);
+    expect(clsOut !== null && isAbsolute(clsOut)).toBe(true);
+    expect(clsOut?.endsWith('c.json')).toBe(true);
+    expect(parseLighthouseArgs(argv()).clsOut).toBeNull();
+    for (const same of ['x.json', './x.json']) {
+      expect(usageError([...argv(), '--cls-out', same]).message).toContain('--cls-out');
+    }
+    expect(usageError([...argv(), '--cls-out=']).message).toContain('--cls-out');
   });
 
   it('accepts flag=value', () => {
@@ -233,7 +263,7 @@ describe('parseLighthouseArgs', () => {
   });
 
   it('rejects an unknown or repeated flag', () => {
-    expect(usageError([...argv(), '--cls-out', 'y.json']).message).toContain('--cls-out');
+    expect(usageError([...argv(), '--lcp-out', 'y.json']).message).toContain('--lcp-out');
     expect(usageError([...argv(), 'stray']).message).toContain('not a flag');
     expect(usageError([...argv(), '--out', 'y.json']).message).toContain('--out');
     expect(usageError([...argv(), '--runs', '2', '--runs=3']).message).toContain('--runs');
@@ -337,6 +367,32 @@ describe('readRunMetrics', () => {
       selector: 'div#os-hero > h1',
       snippet: '<h1 class="os-hero__title">',
     });
+  });
+
+  it('reads the server response time and the shifts', () => {
+    const metrics = readRunMetrics(
+      lighthouseReportFixture({
+        serverResponseMs: 120,
+        layoutShifts: [{ node: { selector: 'div#os-hero' }, score: 0.04 }, { score: 'x' }],
+      }),
+      null,
+    );
+    expect(metrics.serverResponseMs).toBe(120);
+    expect(metrics.layoutShifts).toEqual([{ selector: 'div#os-hero', score: 0.04 }]);
+    const without = readRunMetrics(lighthouseReportFixture(), null);
+    expect(without.serverResponseMs).toBeNull();
+    expect(without.layoutShifts).toEqual([]);
+  });
+
+  it('a shift whose element is not known keeps its score', () => {
+    const layoutShifts = [
+      { score: 0.02 },
+      { node: { type: 'text', value: 'not found' }, score: 0.01 },
+    ];
+    expect(readRunMetrics(lighthouseReportFixture({ layoutShifts }), null).layoutShifts).toEqual([
+      { selector: null, score: 0.02 },
+      { selector: null, score: 0.01 },
+    ]);
   });
 
   it('a report without the element gives a null element', () => {
@@ -589,6 +645,7 @@ describe('buildRecord', () => {
   const args: LighthouseArgs = {
     baseUrl: 'http://localhost:8080',
     out: '/tmp/lh.json',
+    clsOut: null,
     paths: ['/office/a', '/u/test_user'],
     runs: 5,
     environment: 'ci',
@@ -670,9 +727,11 @@ describe('buildRecord', () => {
     expect(Object.keys(office?.runs[0] ?? {}).sort()).toEqual([
       'benchmarkIndex',
       'cls',
+      'layoutShifts',
       'lcpElement',
       'lcpMs',
       'lcpPaint',
+      'serverResponseMs',
     ]);
     // A run a later attempt completed is not a failed run, and its failed attempt is recorded.
     expect(office?.failedRuns).toEqual([]);
@@ -723,6 +782,141 @@ describe('buildRecord', () => {
       results: [{ path: '/office/a', runs: [run(1000, 0, [traceFailure])] }],
     });
     expect(record.complete).toBe(true);
+  });
+});
+
+describe('the CDN input', () => {
+  it('share of the paint', () => {
+    expect(cdnShare(300, 2000)).toBe(0.15);
+    expect(cdnShare(100, 1500)).toBe(0.067);
+    expect(() => cdnShare(300, 0)).toThrow();
+  });
+
+  it('hero detection', () => {
+    expect(
+      isHeroElement({
+        selector: 'div#os-hero > picture.os-hero__media > img',
+        snippet: null,
+      }),
+    ).toBe(true);
+    expect(isHeroElement({ selector: null, snippet: '<h1 class="os-hero__title">' })).toBe(true);
+    expect(isHeroElement({ selector: 'div.css-view-1', snippet: '<div class="css-view-1">' })).toBe(
+      false,
+    );
+    expect(isHeroElement(null)).toBe(false);
+  });
+});
+
+describe('splitRecord', () => {
+  const failedRun: RunResult = {
+    metrics: null,
+    failedAttempts: [{ attempt: 1, reason: 'exit code 1', lcpMs: null, cls: null }],
+  };
+
+  function run(lcpMs: number, overrides: Partial<RunMetrics> = {}): RunResult {
+    return {
+      metrics: { ...readRunMetrics(lighthouseReportFixture(), null), lcpMs, ...overrides },
+      failedAttempts: [],
+    };
+  }
+
+  function recordOf(pages: Record<string, RunResult[]>): LighthouseRecord {
+    const results = Object.entries(pages).map(([path, runs]) => ({ path, runs }));
+    return buildRecord({
+      args: {
+        baseUrl: 'http://localhost:8080',
+        out: '/tmp/lcp.json',
+        clsOut: '/tmp/cls.json',
+        paths: results.map(({ path }) => path),
+        runs: 5,
+        environment: 'local',
+      },
+      date: '2027-01-15T15:00:00.000Z',
+      gitSha: 'a'.repeat(40),
+      hostPlatform: 'linux/x64',
+      hostCpu: 'fixture cpu',
+      results,
+    });
+  }
+
+  it('cdn input per page', () => {
+    const [page] = recordOf({
+      '/office/a': [
+        run(1000, { serverResponseMs: 100 }),
+        run(2000, { serverResponseMs: null, lcpElement: null }),
+        run(1500, { serverResponseMs: 300 }),
+      ],
+    }).pages;
+    if (page === undefined) {
+      throw new Error('the record has no page');
+    }
+    expect(cdnInputFor(page)).toEqual({
+      serverResponseMs: [100, null, 300],
+      shareOfLcp: [0.1, null, 0.2],
+      medianShare: 0.15,
+      lcpElementIsHero: [true, false, true],
+    });
+    expect(cdnInputFor({ ...page, runs: [] }).medianShare).toBeNull();
+  });
+
+  it('splits the record', () => {
+    const shifts = [{ selector: 'div#os-hero', score: 0.02 }];
+    const { lcp, cls } = splitRecord(
+      recordOf({
+        '/office/a': [2100, 2600, 2300, 2450, 2200].map((lcpMs) =>
+          run(lcpMs, { cls: 0.02, layoutShifts: shifts }),
+        ),
+        '/office/b': [run(1000), run(1100), failedRun, run(1200), run(1300)],
+      }),
+    );
+    expect(lcp.budget).toBe('BUD-public-lcp');
+    expect(cls.budget).toBe('BUD-public-cls');
+    for (const record of [lcp, cls]) {
+      expect(record).toMatchObject({
+        date: '2027-01-15T15:00:00.000Z',
+        gitSha: 'a'.repeat(40),
+        environment: 'local',
+        lighthouseVersion: '13.9.1',
+        baseUrl: 'http://localhost:8080',
+        pages: ['/office/a', '/office/b'],
+        sampleSize: 9,
+        pass: false,
+        failedRuns: [{ path: '/office/b', run: 3, reason: 'exit code 1' }],
+      });
+      expect(record.method).toBe(
+        'Lighthouse mobile preset, simulated throttling (D-165): 150 ms RTT, 1638.4 kbps down, 750 kbps up, 4x CPU; 5 runs per page',
+      );
+      expect(record.statistic.kind).toBe('median per page');
+    }
+    expect(lcp.statistic.perPage).toEqual({ '/office/a': 2300, '/office/b': 1150 });
+    expect(cls.statistic.perPage).toEqual({ '/office/a': 0.02, '/office/b': 0.012 });
+    expect(lcp.target).toEqual({ lt: 2500, unit: 'ms' });
+    expect(cls.target).toEqual({ lt: 0.1 });
+    expect(lcp.samples[1]).toEqual({ path: '/office/a', run: 2, value: 2600 });
+    expect(cls.samples[1]).toEqual({
+      path: '/office/a',
+      run: 2,
+      value: 0.02,
+      layoutShifts: shifts,
+    });
+    // A failed run keeps its number, so the runs after it keep theirs.
+    expect(lcp.samples.filter(({ path }) => path === '/office/b').map((s) => s.run)).toEqual([
+      1, 2, 4, 5,
+    ]);
+    expect(Object.keys(lcp.cdnInput ?? {})).toEqual(['/office/a', '/office/b']);
+    expect(cls).not.toHaveProperty('cdnInput');
+  });
+
+  it('passes when every page is under both targets', () => {
+    const { lcp, cls } = splitRecord(recordOf({ '/office/a': [run(1000)] }));
+    expect([lcp.pass, cls.pass]).toEqual([true, true]);
+  });
+
+  it('a median at the target fails', () => {
+    const { lcp, cls } = splitRecord(recordOf({ '/office/a': [run(2500, { cls: 0.1 })] }));
+    expect(lcp.failedRuns).toEqual([]);
+    expect(lcp.pass).toBe(false);
+    expect(cls.pass).toBe(false);
   });
 });
 

@@ -63,6 +63,7 @@ export function townMeetingParts(
         expect: [
           {
             track: 'nonpartisan',
+            opensOn: 'not_set_by_law',
             closesOn: dates.due,
             closesTime: '17:00',
             petitionDue: dates.due,

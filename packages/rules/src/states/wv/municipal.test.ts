@@ -19,6 +19,7 @@ import {
   WV_MUNI_LOCAL_FILING,
   WV_MUNI_RUN_PLAN_FROM,
   WV_MUNI_RUN_PLAN_TYPES,
+  wvMunicipalFilingPeriod,
   wvMunicipalPart,
 } from './municipal.ts';
 
@@ -110,23 +111,36 @@ describe('West Virginia municipal family', () => {
     }
   });
 
-  it('one track of each kind', () => {
-    // The track set gives no track for any contest it could be asked about, so no kind repeats:
-    // the statewide primary and general days of 2026 and the Secretary of State's June 2027
-    // municipal election days.
-    const asked: readonly ContestRef[] = [
+  it('computes the January general-law filing window for spring and June municipal elections', () => {
+    expect(wvMunicipalFilingPeriod(2027)).toEqual({ opens: '2027-01-11', closes: '2027-01-30' });
+    const springContests: readonly ContestRef[] = [
       { date: '2026-05-12', kind: 'primary', party: null },
-      { date: '2026-11-03', kind: 'general', party: null },
       { date: '2027-06-01', kind: 'general', party: null },
       { date: '2027-06-08', kind: 'general', party: null },
     ];
     for (const target of OFFICES) {
-      for (const contest of asked) {
-        const kinds = rules.filingTracks({ office: target, contest }).map((t) => t.track);
-        expect(kinds).toEqual([]);
+      for (const contest of springContests) {
+        const tracks = rules.filingTracks({ office: target, contest });
+        const kinds = tracks.map((t) => t.track);
+        expect(kinds).toEqual(['nonpartisan']);
         expect(new Set(kinds).size).toBe(kinds.length);
+        const [track] = tracks;
+        if (contest.date.startsWith('2027-')) {
+          expect(track?.opensOn?.value).toBe('2027-01-11');
+          expect(track?.closesOn.value).toBe('2027-01-30');
+        }
+        expect(track?.closesTime?.value).toBe('23:59');
+        expect(track?.opensOn?.citation.citation).toBe('W. Va. Code § 3-5-7(c)');
+        expect(track?.whereToFile?.value).toContain('check with your town recorder');
+        expect(track?.whereToFile?.citation.citation).toBe('W. Va. Code § 8-5-6');
         expect(rules.certificationDate({ office: target, contest })).toBeNull();
       }
+      expect(
+        rules.filingTracks({
+          office: target,
+          contest: { date: '2026-11-03', kind: 'general', party: null },
+        }),
+      ).toEqual([]);
     }
   });
 
@@ -201,11 +215,14 @@ describe('West Virginia municipal family', () => {
       check_eligibility: 'W. Va. Code § 8-5-7(c)',
       choose_ballot_line: null,
       collect_signatures: null,
-      prepare_declaration: null,
+      prepare_declaration: 'W. Va. Code § 3-5-7(c)',
       pay_filing_fee: null,
       file_paperwork: 'W. Va. Code § 8-5-6',
       confirm_on_ballot: null,
     });
+    const declaration = plan?.steps.find((s) => s.id === 'prepare_declaration')?.note;
+    expect(declaration?.quote).toContain('second Monday in January');
+    expect(declaration?.sourceUrl).toBe('https://code.wvlegislature.gov/3-5-7/');
     const filing = plan?.steps.find((s) => s.id === 'file_paperwork')?.note;
     expect(filing?.quote).toContain('the filing of certificates of candidacy');
     expect(filing?.sourceUrl).toBe('https://code.wvlegislature.gov/8-5-6/');

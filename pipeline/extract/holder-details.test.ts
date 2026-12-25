@@ -517,5 +517,16 @@ describe('cleanHolderName and isDisqualifiedHolderQuote', () => {
     const combined = 'Mayor: Avery Quill | Mayor Pro Tem: Blake Marrow';
     expect(isDisqualifiedHolderQuote(combined, 'Avery Quill', 1)).toBe(false);
     expect(isDisqualifiedHolderQuote(combined, 'Blake Marrow', 1)).toBe(true);
+    // Unsized placeholder councils (`seats: 1`, `city-council`) keep Vice Mayor / Mayor Pro Tem;
+    // mayor offices (`mayor`) still drop them.
+    expect(
+      isDisqualifiedHolderQuote('Vice Mayor: Blake Marrow', 'Blake Marrow', 1, 'city-council'),
+    ).toBe(false);
+    expect(
+      isDisqualifiedHolderQuote('Mayor Pro Tem: Blake Marrow', 'Blake Marrow', 1, 'city-council'),
+    ).toBe(false);
+    expect(isDisqualifiedHolderQuote('Vice Mayor: Blake Marrow', 'Blake Marrow', 1, 'mayor')).toBe(
+      true,
+    );
   });
 });

@@ -7,7 +7,20 @@ import { foldUnitName } from '../../stages/contests/resolve.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import type { ContestTally } from './types.ts';
 
-const kinds = ['borough', 'municipality', 'city', 'town', 'township'];
+const kinds = [
+  'borough of',
+  'city of',
+  'town of',
+  'township of',
+  'borough',
+  'boro',
+  'municipality',
+  'muni',
+  'city',
+  'town',
+  'township',
+  'twp',
+];
 const countyExport =
   /^https:\/\/results\.enr\.clarityelections\.com\/PA\/(Allegheny|Delaware|Erie)\/(\d{1,9})\/\d{1,12}\/reports\/detailxml\.zip$/u;
 
@@ -191,8 +204,12 @@ const paCountyExports = new Map<string, PaCountyExport>([
 function normalizePaParty(code: string | null | undefined): 'DEM' | 'REP' | null {
   if (!code) return null;
   const upper = code.trim().toUpperCase();
-  if (upper === 'DEM' || upper === 'DEMOCRATIC PARTY' || upper === 'DEMOCRATIC') return 'DEM';
-  if (upper === 'REP' || upper === 'REPUBLICAN PARTY' || upper === 'REPUBLICAN') return 'REP';
+  if (upper === 'D' || upper === 'DEM' || upper === 'DEMOCRATIC PARTY' || upper === 'DEMOCRATIC') {
+    return 'DEM';
+  }
+  if (upper === 'R' || upper === 'REP' || upper === 'REPUBLICAN PARTY' || upper === 'REPUBLICAN') {
+    return 'REP';
+  }
   return null;
 }
 
@@ -250,11 +267,11 @@ export function resolvePaTownship(
 
   // Single-county judicial districts (42 Pa.C.S. § 901(a)): Allegheny (5th), Erie (6th), Delaware (32nd).
   const court =
-    /^(?:(DEM|REP|Dem|Rep) )?Judge of the Court of Common Pleas(?: - (DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$/u.exec(
+    /^(?:(DEM|REP|Dem|Rep|Democratic|Republican)(?: Party)?(?: ?- ?| ))?Judge of the Court of Common Pleas(?: \((?:10[- ]?(?:Year|Yr) Term|Full Term)\)| \(?Vote for (?:Not More Than |Up To )?\d+\)?)*(?: ?- ?(DEM|REP|Dem|Rep|Democratic|Republican)(?: Party)?| \((DEM|REP|Dem|Rep|D|R)\))?$/u.exec(
       tally.contestName,
     );
   if (court) {
-    const partyCode = normalizePaParty(court[1] ?? court[2] ?? null);
+    const partyCode = normalizePaParty(court[1] ?? court[2] ?? court[3] ?? null);
     if (
       (partyCode !== null) !== exp.primary ||
       tallyParty !== partyCode ||
@@ -283,11 +300,11 @@ export function resolvePaTownship(
 
   // Third-class city and Clairton municipality Controller / Treasurer (8/11 Pa.C.S.).
   const cityOfficer =
-    /^(?:(DEM|REP|Dem|Rep) )?(Controller|Treasurer) ([A-Z][A-Za-z.' -]*?)(?: \(\d Year Term\))?(?: - (DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$/u.exec(
+    /^(?:(DEM|REP|Dem|Rep|Democratic|Republican)(?: Party)?(?: ?- ?| ))?(Controller|Treasurer)(?:, | - | of | )([A-Z][A-Za-z.' -]*?)(?: \(\d[- ]?(?:Year|Yr) Term\)| \(Full Term\)| \(?Vote for (?:Not More Than |Up To )?\d+\)?)*(?: ?- ?(DEM|REP|Dem|Rep|Democratic|Republican)(?: Party)?| \((DEM|REP|Dem|Rep|D|R)\))?$/u.exec(
       tally.contestName,
     );
   if (cityOfficer) {
-    const partyCode = normalizePaParty(cityOfficer[1] ?? cityOfficer[4] ?? null);
+    const partyCode = normalizePaParty(cityOfficer[1] ?? cityOfficer[4] ?? cityOfficer[5] ?? null);
     const role = cityOfficer[2];
     const cityName = cityOfficer[3];
     if (
@@ -332,12 +349,12 @@ export function resolvePaTownship(
   }
 
   const taxHeading =
-    /^(?:(DEM|REP|Dem|Rep) )?Tax Collector ([A-Z][A-Za-z.' -]*?)(?: - (DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$/u.exec(
+    /^(?:(DEM|REP|Dem|Rep|Democratic|Republican)(?: Party)?(?: ?- ?| ))?Tax Collector(?:, | - | of | )([A-Z][A-Za-z.' -]*?)(?: \((?:4[- ]?(?:Year|Yr) Term|Full Term)\)| \(?Vote for (?:Not More Than |Up To )?\d+\)?)*(?: ?- ?(DEM|REP|Dem|Rep|Democratic|Republican)(?: Party)?| \((DEM|REP|Dem|Rep|D|R)\))?$/u.exec(
       tally.contestName,
     );
   const auditorHeading =
     taxHeading === null
-      ? /^(?:(DEM|REP|Dem|Rep) )?Auditor ([A-Z][A-Za-z.' -]*?)(?: \((\d) Year Term\))?(?: - (DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$/u.exec(
+      ? /^(?:(DEM|REP|Dem|Rep|Democratic|Republican)(?: Party)?(?: ?- ?| ))?Auditor(?:, | - | of | )([A-Z][A-Za-z.' -]*?)(?: \((\d)[- ]?(?:Year|Yr) Term\)| \(Full Term\)| \(?Vote for (?:Not More Than |Up To )?\d+\)?)*(?: ?- ?(DEM|REP|Dem|Rep|Democratic|Republican)(?: Party)?| \((DEM|REP|Dem|Rep|D|R)\))?$/u.exec(
           tally.contestName,
         )
       : null;
@@ -345,7 +362,13 @@ export function resolvePaTownship(
   const isTax = taxHeading !== null;
   const rawName = taxHeading?.[2] ?? auditorHeading?.[2];
   const rawParty =
-    taxHeading?.[1] ?? taxHeading?.[3] ?? auditorHeading?.[1] ?? auditorHeading?.[4] ?? null;
+    taxHeading?.[1] ??
+    taxHeading?.[3] ??
+    taxHeading?.[4] ??
+    auditorHeading?.[1] ??
+    auditorHeading?.[4] ??
+    auditorHeading?.[5] ??
+    null;
   const termYears = auditorHeading?.[3] ?? null;
   const partyCode = normalizePaParty(rawParty);
   if (!rawName || (partyCode !== null) !== exp.primary) return null;
@@ -373,8 +396,11 @@ export function resolvePaTownship(
     return null;
   }
 
-  // Strip an explicit trailing `Township` (e.g. `Elizabeth Township`, `Springdale Township`).
-  const baseName = rawName.replace(/ Township$/u, '');
+  // Strip an explicit trailing `Township` / `Twp` or leading `Township of` (`Elizabeth Township`, `Fawn Twp`).
+  const baseName = rawName
+    .replace(/^Township of /u, '')
+    .replace(/ (?:Township|Twp\.?)$/u, '')
+    .trim();
   // Compare both kinds before accepting a township. A missing county cannot rule out a rival.
   const folded = foldUnitName(baseName, kinds);
   const matches = inventory.units.filter(

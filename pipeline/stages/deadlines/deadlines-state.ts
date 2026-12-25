@@ -5,6 +5,11 @@ import type { BElection, BFilingTrack } from '@citizenrun/shared';
 import { trackCheck } from '../../templates/rule-checks.ts';
 import type { RuleChecks } from '../../templates/rule-checks.ts';
 import type { Fact } from '../../lib/facts.ts';
+import type { SpecialElectionEntry } from '../../lib/data-files.ts';
+import {
+  buildSpecialFilingTracks,
+  findSpecialEntryForElection,
+} from '../expand/special-elections.ts';
 import { OfficeRefUnscheduled, toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { certificationRow } from './certification.ts';
@@ -25,6 +30,7 @@ export type DeadlinesInput = {
   readonly rules: StateRules | null;
   readonly newestRetrievedOn: string | null;
   readonly ruleChecks?: RuleChecks;
+  readonly specialElections?: readonly SpecialElectionEntry[];
 };
 
 export type DeadlinesCheck = {
@@ -110,7 +116,11 @@ export function draftDeadlines(input: DeadlinesInput): {
     }
   }
   const tracks: BFilingTrack[] = [];
+  const trackKeys = new Set<string>();
   const dropped: string[] = [];
+  const stateSpecials = (input.specialElections ?? []).filter(
+    (entry) => entry.state === input.state,
+  );
   const municipal = {
     municipal_review: 0,
     municipal_conflict: 0,
@@ -124,35 +134,57 @@ export function draftDeadlines(input: DeadlinesInput): {
       counts.ref_missing += 1;
       continue;
     }
+    const specialEntry =
+      stateSpecials.length > 0 ? findSpecialEntryForElection(election, stateSpecials) : null;
+    if (specialEntry !== null) {
+      const built = buildSpecialFilingTracks({
+        state: input.state,
+        entries: [specialEntry],
+        elections: [election],
+        existingTrackKeys: trackKeys,
+      });
+      for (const track of built.tracks) {
+        trackKeys.add(track.source_key);
+        tracks.push(track);
+      }
+      dropped.push(...built.implausible.map((item) => item.sourceKey));
+    }
     let office: OfficeRef;
     try {
       office = toRulesOfficeRef(ref, input.state);
     } catch (error) {
       if (error instanceof OfficeRefUnscheduled) {
-        counts.ref_unscheduled += 1;
+        if (specialEntry === null) {
+          counts.ref_unscheduled += 1;
+        }
         continue;
       }
       throw error;
     }
-    const result = tracksFor({
-      election,
-      ref,
-      state: input.state,
-      rules,
-      now: input.now,
-      newestRetrievedOn: input.newestRetrievedOn,
-    });
-    if (result.municipalReview !== undefined) {
-      const key = result.municipalReview;
-      if (key === 'review') municipal.municipal_review += 1;
-      else if (key === 'conflict') municipal.municipal_conflict += 1;
-      else if (key === 'write_in_only') municipal.municipal_write_in_only += 1;
-      else municipal.municipal_confirmed += 1;
+    if (specialEntry === null) {
+      const result = tracksFor({
+        election,
+        ref,
+        state: input.state,
+        rules,
+        now: input.now,
+        newestRetrievedOn: input.newestRetrievedOn,
+      });
+      if (result.municipalReview !== undefined) {
+        const key = result.municipalReview;
+        if (key === 'review') municipal.municipal_review += 1;
+        else if (key === 'conflict') municipal.municipal_conflict += 1;
+        else if (key === 'write_in_only') municipal.municipal_write_in_only += 1;
+        else municipal.municipal_confirmed += 1;
+      }
+      for (const track of result.kept) {
+        if (!trackKeys.has(track.source_key)) {
+          trackKeys.add(track.source_key);
+          tracks.push(track);
+        }
+      }
+      dropped.push(...result.implausible.map((item) => item.sourceKey));
     }
-    for (const track of result.kept) {
-      tracks.push(track);
-    }
-    dropped.push(...result.implausible.map((item) => item.sourceKey));
     const certified = rules.certificationDate({
       office,
       contest: { date: election.election_date, kind: election.kind, party: election.party },

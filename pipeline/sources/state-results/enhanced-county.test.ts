@@ -447,4 +447,187 @@ describe('Enhanced Voting countywide results', () => {
       electionKey: 'us-house-general',
     });
   });
+
+  it('resolves wholly-contained single-county Enhanced Voting contests in OH, NY, MI and rejects statewide or multi-county races', () => {
+    const cuyahogaKey = 'census:390035';
+    const clevelandKey = 'census:391600';
+    const multiCountyCityKey = 'census:399999';
+    const ohUnits = [
+      {
+        key: cuyahogaKey,
+        name: 'Cuyahoga County',
+        kind: 'county' as const,
+        folded: 'cuyahoga county',
+        active: true,
+        countyGeoids: ['39035'],
+      },
+      {
+        key: clevelandKey,
+        name: 'Cleveland city',
+        kind: 'city' as const,
+        folded: 'cleveland city',
+        active: true,
+        countyGeoids: ['39035'],
+      },
+      {
+        key: multiCountyCityKey,
+        name: 'Crossborder city',
+        kind: 'city' as const,
+        folded: 'crossborder city',
+        active: true,
+        countyGeoids: ['39035', '39153'],
+      },
+    ];
+    const ohOffices = [
+      {
+        slug: 'oh-gov',
+        title: 'Governor of Ohio',
+        officeTypeId: 'governor',
+        jurisdictionKey: 'state:OH',
+        districtKey: 'tiger:state:39',
+        placeholder: false,
+        seats: 1,
+      },
+      {
+        slug: 'oh-cuyahoga-sheriff',
+        title: 'Cuyahoga County Sheriff',
+        officeTypeId: 'sheriff',
+        jurisdictionKey: cuyahogaKey,
+        districtKey: 'tiger:county:39035',
+        placeholder: false,
+        seats: 1,
+      },
+      {
+        slug: 'oh-cleveland-mayor',
+        title: 'Cleveland city Mayor',
+        officeTypeId: 'mayor',
+        jurisdictionKey: clevelandKey,
+        districtKey: 'tiger:place:3916000',
+        placeholder: false,
+        seats: 1,
+      },
+      {
+        slug: 'oh-crossborder-mayor',
+        title: 'Crossborder city Mayor',
+        officeTypeId: 'mayor',
+        jurisdictionKey: multiCountyCityKey,
+        districtKey: 'tiger:place:3999999',
+        placeholder: false,
+        seats: 1,
+      },
+    ];
+    const ohParse: ParseContext = {
+      state: 'OH',
+      today: '2026-12-23',
+      checkedAt: '2026-12-23T00:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:OH', name: 'Ohio', kind: 'state', parentKey: null },
+        { key: cuyahogaKey, name: 'Cuyahoga County', kind: 'county', parentKey: null },
+        { key: clevelandKey, name: 'Cleveland city', kind: 'city', parentKey: null },
+        { key: multiCountyCityKey, name: 'Crossborder city', kind: 'city', parentKey: null },
+      ],
+      districts: [],
+      offices: ohOffices,
+      elections: [
+        {
+          key: 'oh-cuyahoga-sheriff|2026-11-03|general|',
+          officeSlug: 'oh-cuyahoga-sheriff',
+          kind: 'general',
+          party: null,
+          date: general,
+        },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+    const ohInv: InventoryResolveContext = { units: ohUnits, offices: [], rules: [] };
+    const ohUrl =
+      'https://app.enhancedvoting.com/results/public/api/elections/cuyahoga-county-oh/GE2026/data';
+
+    // Single-county officer with leading "For " and <br> stripped resolves cleanly.
+    expect(
+      resolveEnhancedCounty(
+        'OH',
+        {
+          ...tally,
+          contestName: 'For County <br> Sheriff',
+          jurisdictionText: 'Cuyahoga County',
+          partyText: null,
+          electionLabel: '2026 General Election',
+        },
+        general,
+        ohUrl,
+        ohParse,
+        source,
+        ohInv,
+      ),
+    ).toEqual({
+      officeSlug: 'oh-cuyahoga-sheriff',
+      kind: 'general',
+      party: null,
+      electionKey: 'oh-cuyahoga-sheriff|2026-11-03|general|',
+    });
+
+    // Wholly-contained city Mayor resolves cleanly even outside the expand window.
+    expect(
+      resolveEnhancedCounty(
+        'OH',
+        {
+          ...tally,
+          contestName: 'Mayor of Cleveland',
+          jurisdictionText: 'Cuyahoga County',
+          partyText: null,
+          electionLabel: '2025 General Election',
+        },
+        '2025-11-04',
+        ohUrl,
+        ohParse,
+        source,
+        ohInv,
+      ),
+    ).toEqual({
+      officeSlug: 'oh-cleveland-mayor',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+
+    // Statewide race MUST NOT be placed from a single county's partial returns.
+    expect(
+      resolveEnhancedCounty(
+        'OH',
+        {
+          ...tally,
+          contestName: 'For Governor and Lieutenant Governor',
+          jurisdictionText: 'Cuyahoga County',
+          partyText: null,
+          electionLabel: '2026 General Election',
+        },
+        general,
+        ohUrl,
+        ohParse,
+        source,
+        ohInv,
+      ),
+    ).toBeUndefined();
+
+    // Multi-county city MUST NOT be placed from one county's partial returns.
+    expect(
+      resolveEnhancedCounty(
+        'OH',
+        {
+          ...tally,
+          contestName: 'Mayor of Crossborder',
+          jurisdictionText: 'Cuyahoga County',
+          partyText: null,
+          electionLabel: '2025 General Election',
+        },
+        '2025-11-04',
+        ohUrl,
+        ohParse,
+        source,
+        ohInv,
+      ),
+    ).toBeUndefined();
+  });
 });

@@ -648,7 +648,10 @@ function specs(c: MoneyUpsertContext): Partial<Record<MoneyKindFileName, UpsertS
         ),
         day('changed_on'),
       ],
-      from: fromStaged(b, 'label_changes'),
+      // A donor that left before it was ever loaded has no row to hang its log on.
+      from: sql`${fromStaged(b, 'label_changes')}
+                and exists (select 1 from donor_entities e
+                            where e.source_key = s.data ->> 'entity_key')`,
     },
   };
 }

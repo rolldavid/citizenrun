@@ -157,6 +157,15 @@ export function nextElectionDeadline(
   return { known: true, confidence: next.deadlineConfidence ?? 'low' };
 }
 
+/** True when the office is not a placeholder and its seat count is established. */
+export function isSeatCountKnown(office: {
+  readonly placeholder: boolean;
+  readonly seats_known?: boolean | null | undefined;
+  readonly seat_count_known?: boolean | undefined;
+}): boolean {
+  return !office.placeholder && office.seats_known !== false && office.seat_count_known !== false;
+}
+
 /**
  * P8-57's thresholds: a placeholder is minimal; five known values whose lowest
  * confidence is medium or high are complete; five with a low one, or two to four, are partial;
