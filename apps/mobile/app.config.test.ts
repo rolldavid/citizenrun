@@ -680,11 +680,18 @@ describe('buildConfig', () => {
     const activity = 'class MainActivity : ReactActivity() {\n  fun a() {\n  }\n}\n';
     const changed = addNewestLink(activity);
     expect(changed).toMatch(
-      /^class MainActivity : ReactActivity\(\) \{\n {2}fun a\(\) \{\n {2}\}\n[^]*override fun onNewIntent\(intent: android\.content\.Intent\) \{\n {4}setIntent\(intent\)\n {4}super\.onNewIntent\(intent\)\n {2}\}\n\}\n$/,
+      /^class MainActivity : ReactActivity\(\) \{\n {2}fun a\(\) \{\n {2}\}\n[^]*override fun onNewIntent\(intent: android\.content\.Intent\) \{\n {4}setIntent\(intent\)\n {4}super\.onNewIntent\(intent\)\n {2}\}\n[^]*\n\}\n$/,
     );
     expect(addNewestLink(changed)).toBe(changed);
-    expect(() => addNewestLink(activity.replace('fun a()', 'fun onNewIntent()'))).toThrow(
-      'newest-link',
+    for (const known of ['fun onNewIntent()', 'fun onDestroy()']) {
+      expect(() => addNewestLink(activity.replace('fun a()', known)), known).toThrow('newest-link');
+    }
+  });
+
+  it('the Android activity built again for another text size does not open its link again', () => {
+    const changed = addNewestLink('class MainActivity : ReactActivity() {\n}\n');
+    expect(changed).toMatch(
+      /override fun onDestroy\(\) \{\n {4}if \(isChangingConfigurations && reactHost\?\.currentReactContext != null\) \{\n {6}intent\?\.data = null\n {4}\}\n {4}super\.onDestroy\(\)\n {2}\}/,
     );
   });
 

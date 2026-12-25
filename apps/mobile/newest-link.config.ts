@@ -10,21 +10,32 @@ const OVERRIDE = `
     setIntent(intent)
     super.onNewIntent(intent)
   }
+
+  /**
+   * Another font size, display size or language builds this activity again from the same intent. A
+   * link the app has read by then is not a link it is started with a second time.
+   */
+  override fun onDestroy() {
+    if (isChangingConfigurations && reactHost?.currentReactContext != null) {
+      intent?.data = null
+    }
+    super.onDestroy()
+  }
 `;
 
-/** Adds the override to the main activity's source; a source that has one is refused, not guessed at. */
+/** Adds the overrides to the main activity's source; a source that has one is refused, not guessed at. */
 export function addNewestLink(source: string): string {
   if (source.includes(OVERRIDE)) {
     return source;
   }
   const end = source.lastIndexOf('}');
-  if (end === -1 || source.includes('fun onNewIntent(')) {
+  if (end === -1 || /fun (onNewIntent|onDestroy)\(/.test(source)) {
     throw new Error('newest-link: the main activity is not the one this plugin knows');
   }
   return source.slice(0, end) + OVERRIDE + source.slice(end);
 }
 
-/** Android: a link that arrives while the app is starting is not lost with the intent it came in. */
+/** Android: a link that arrives while the app is starting is not lost with the intent it came in, and opens once. */
 const withNewestLink: ConfigPlugin = (config) =>
   withMainActivity(config, (props) => {
     props.modResults.contents = addNewestLink(props.modResults.contents);
