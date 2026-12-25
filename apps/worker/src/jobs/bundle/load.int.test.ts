@@ -1423,6 +1423,50 @@ describe('J-bundle.load: the order of loads and filing matches', () => {
     expect(await statusOf(later.id)).toBe('loaded');
   });
 
+  it('a filings bundle loaded again after the full one, held and approved, loads', async () => {
+    const at = (hour: number): Date => new Date(NOW.getTime() + hour * HOUR_MS);
+    const filings = await publishFilings('2027-01-15T07:00:00Z');
+    const full = fixtureVersion('2027-01-15T07:30:00Z', 'full');
+    await insertDataBundle(getTestDb(), { version: full, status: 'loaded', loadedAt: at(2) });
+    // An admin asks for it by hand; its match then holds it, and the admin approves it.
+    expect((await load(filings.id, 'reload', at(3))).outcome).toBe('completed');
+    expect(await statusOf(filings.id)).toBe('loaded');
+    await setStatus(filings.id, 'loading');
+    expect((await load(filings.id, 'approved', at(4))).outcome).toBe('completed');
+    expect(await statusOf(filings.id)).toBe('loaded');
+    expect((await peekQueue('filings.match')).map((job) => job.data)).toContainEqual({
+      bundleId: filings.id,
+      approved: true,
+    });
+  });
+
+  it.each([
+    ['full', 'full', '2027-01-15T07:30:00Z'],
+    ['newer filings', 'filings', '2027-01-15T07:15:00Z'],
+  ] as const)(
+    'an approved filings bundle is superseded when a %s bundle loaded after it',
+    async (_name, kind, publishedAt) => {
+      const at = (hour: number): Date => new Date(NOW.getTime() + hour * HOUR_MS);
+      const filings = await publishFilings('2027-01-15T07:00:00Z');
+      expect((await load(filings.id, 'new', at(2))).outcome).toBe('completed');
+      const newer = fixtureVersion(publishedAt, kind);
+      await insertDataBundle(getTestDb(), {
+        kind,
+        version: newer,
+        status: 'loaded',
+        loadedAt: at(3),
+      });
+      await setStatus(filings.id, 'loading');
+      expect((await load(filings.id, 'approved', at(4))).outcome).toBe('completed');
+      const stored = await row(filings.id);
+      expect(stored.status).toBe('rejected');
+      expect(stored.stats === null ? null : firstFailedGate(stored.stats)).toMatchObject({
+        name: 'superseded',
+        detail: newer,
+      });
+    },
+  );
+
   it('a loaded filings bundle queues its match', async () => {
     const filings = await publishFilings('2027-01-15T07:00:00Z');
     expect((await load(filings.id, 'approved')).outcome).toBe('completed');
