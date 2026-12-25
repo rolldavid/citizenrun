@@ -2163,6 +2163,16 @@ describe('OfficeScreenView', () => {
     }
   });
 
+  it('a power names its issues once: in its row, and never again on their tiles', () => {
+    draw(fixtures.officeReady);
+    const block = sectionOf(screen.getByRole('heading', { name: 'What it controls' }));
+    const rows = within(block).getAllByRole('button');
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.some((row) => nameOf(row).endsWith('Property taxes'))).toBe(true);
+    expect(within(block).queryAllByRole('img')).toEqual([]);
+    expect(within(block).queryAllByLabelText('Property taxes')).toEqual([]);
+  });
+
   it("the holder's initials stand over its link, never in it", () => {
     setViewport(360, 740);
     draw(fixtures.officeReady);
