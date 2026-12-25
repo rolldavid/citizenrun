@@ -127,8 +127,8 @@ export const office = {
   },
   // A certified winner who does not hold the office yet (D-1134).
   incoming: {
-    takesOffice: 'Elected, takes office on {{date}}',
-    notKnown: 'Elected, first day not known yet',
+    termBegins: 'Elected, term begins on {{date}}',
+    notKnown: 'Elected, start of term not known yet',
     // The first day has passed and nobody has confirmed that the winner took the seat.
     began: 'Elected for the term that began on {{date}}, not yet confirmed in office',
     result: 'Election result',

@@ -18,7 +18,7 @@ export type IncomingRows = {
 
 /**
  * The winners who do not hold the office yet (D-1134), each as the same row as a holder, with the
- * line that says when they take office. From the day after the first day the line says when the term
+ * line that says when the term begins: the result proves no more. From the day after the first day the line says when the term
  * began and that nobody has confirmed the winner in office: no source says that they took the seat.
  * Null where the answer sends nobody.
  */
@@ -40,7 +40,7 @@ export function presentIncoming(
     const date = formatDate(takesOfficeOn, ctx.locale, 'medium');
     line = termHasRun(takesOfficeOn, office.jurisdiction.timezone, ctx.now)
       ? t('office:incoming.began', { date })
-      : t('office:incoming.takesOffice', { date });
+      : t('office:incoming.termBegins', { date });
   }
   const host = sourceDomain(sourceUrl);
   return {

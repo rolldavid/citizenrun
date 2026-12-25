@@ -1453,7 +1453,7 @@ describe('the office in depth', () => {
     const lineAt = (at: string, over: Partial<OfficeDetail> = {}): string | null | undefined =>
       presentIncoming({ ...office, ...over }, t, { ...ctx, now: new Date(at) }, pageActions())
         ?.people[0]?.line;
-    const ahead = 'Elected, takes office on Jan 5, 2027';
+    const ahead = 'Elected, term begins on Jan 5, 2027';
     expect(lineAt('2026-12-28T17:00:00Z')).toBe(ahead);
     // The first day lasts until midnight in the office's own zone.
     expect(lineAt('2027-01-06T04:59:00Z')).toBe(ahead);
@@ -1462,7 +1462,7 @@ describe('the office in depth', () => {
     );
     const unknown = incomingWinners && { ...incomingWinners, takesOfficeOn: null };
     expect(lineAt('2027-01-06T05:01:00Z', { incomingWinners: unknown })).toBe(
-      'Elected, first day not known yet',
+      'Elected, start of term not known yet',
     );
     expect(presentIncoming(OFFICE, t, ctx, pageActions())).toBeNull();
   });

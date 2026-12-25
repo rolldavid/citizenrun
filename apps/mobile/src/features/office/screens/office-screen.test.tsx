@@ -961,7 +961,7 @@ describe('OfficeScreenView', () => {
     draw(fixtures.officeIncoming);
     const row = screen.getByTestId('office.incoming-1');
     expect(row.textContent).toContain('Fern Okafor');
-    expect(row.textContent).toContain('Elected, takes office on Jan 5, 2027');
+    expect(row.textContent).toContain('Elected, term begins on Jan 5, 2027');
     expect(row.getAttribute('href')).toBeNull();
     const [holder] = screen.getAllByTestId(/^office\.holder-/u);
     if (holder === undefined) throw new Error('the fixture has a holder');
