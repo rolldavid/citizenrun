@@ -197,8 +197,8 @@ export function parseRollCalls(
     const isPassage = /\b(?:final\s+reading|passage|adoption|approved)\b/iu.test(motionText);
 
     parsedCalls.push({
-      key: `dc-council|${groupKey}`,
-      bodyKey: 'dc-council',
+      key: `dc-legislature|${groupKey}`,
+      bodyKey: 'dc-legislature',
       sessionId: session.id,
       motionText,
       motionClassification: isPassage ? '{passage}' : '{}',

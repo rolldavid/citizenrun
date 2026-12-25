@@ -6,6 +6,7 @@ import type { OwnSiteResult } from '../common.ts';
 import { AR_VOTES_HOST, AR_VOTES_PARSER_ID, parseRollCalls as parseAr } from './ar-votes.ts';
 import { CA_PUBINFO_HOST, CA_PUBINFO_PARSER_ID, parseRollCalls as parseCa } from './ca-pubinfo.ts';
 import type { NativeContext, NativeDocument } from './common.ts';
+import { DC_COUNCIL_HOST, DC_COUNCIL_PARSER_ID, parseRollCalls as parseDc } from './dc-council.ts';
 import { FL_VOTES_HOST, FL_VOTES_PARSER_ID, parseRollCalls as parseFl } from './fl-votes.ts';
 import { MO_JOURNAL_HOST, MO_JOURNAL_PARSER_ID, parseRollCalls as parseMo } from './mo-journal.ts';
 import {
@@ -67,6 +68,16 @@ export const NATIVE_PARSERS = {
     input: 'text',
     needsKey: false,
     parseRollCalls: parseCa,
+  },
+  [DC_COUNCIL_PARSER_ID]: {
+    id: DC_COUNCIL_PARSER_ID,
+    state: 'DC',
+    host: DC_COUNCIL_HOST,
+    sourceId: 'dc-council-votes',
+    chambers: ['dc-legislature'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseDc,
   },
   [FL_VOTES_PARSER_ID]: {
     id: FL_VOTES_PARSER_ID,

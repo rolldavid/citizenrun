@@ -5,8 +5,24 @@
 // Strictly isolates voter-elected seats from landowner-elected seats: mixed districts are held
 // rather than published, boards exceeding their verified voter-seat count are held, and all
 // personal contact fields (address, email, phone) in Ethics Commission JSON are dropped on read.
-import { cleanRows, directoryRow, holderName, words } from './types.ts';
-import type { DirectoryRow } from './types.ts';
+import { createHash } from 'node:crypto';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  FL_COUNTY_CODE_TO_NAME,
+  extractFlNoticePdfText,
+  parseFlNoticeIndexHtml,
+} from './fl-special-district-notices.ts';
+import type { FlNoticeLink } from './fl-special-district-notices.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  fetchBody,
+  holderName,
+  readFailure,
+  words,
+} from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['fl-ethics-special-districts', 'fl-dos-election-notices'] as const;
 
@@ -15,6 +31,38 @@ export const FL_ETHICS_API_BASE =
   'https://disclosure.floridaethics.gov/api/PublicFiling/SearchPublicFilers';
 export const FL_DOS_NOTICES_INDEX_URL =
   'https://dos.fl.gov/elections/for-voters/notices-of-general-election/';
+
+const MAX_INDEX_BYTES = 2_000_000;
+const MAX_PDF_BYTES = 15_000_000;
+const MAX_JSON_BYTES = 20_000_000;
+const DEFAULT_PAGE_SIZE = 1000;
+const DEFAULT_MAX_PAGES = 50;
+
+export const FL_ETHICS_DISTRICTS: DirectorySource = {
+  key: FL_ETHICS_DISTRICTS_KEY,
+  state: 'FL',
+  name: 'Florida Commission on Ethics Public Filers — Special Districts',
+  publisher: 'Florida Commission on Ethics',
+  url: FL_ETHICS_API_BASE,
+  hosts: [
+    'disclosure.floridaethics.gov',
+    'dos.fl.gov',
+    'electionfiles.floridados.gov',
+    'files.floridados.gov',
+  ],
+  form: 'json',
+  cadence: 'monthly',
+  terms: {
+    decision: 'allow',
+    url: 'https://dos.fl.gov/about-the-department/privacy-policy/',
+    sentence:
+      'Public financial disclosure filer search published by the Florida Commission on Ethics under Florida Sunshine public records law.',
+    readOn: '2026-12-25',
+  },
+  fields: ['officeTitle', 'bodyName', 'holder', 'selection', 'bodySize', 'electionYears', 'asOf'],
+  notes:
+    'Paginates Florida Commission on Ethics special-district filers (organization type 5) and joins against verified all-voter-seat districts from county general election notices; drops all personal contact fields on read.',
+};
 
 /** Builds the public JSON search URL for Florida Ethics Commission special-district filers. */
 export function flEthicsFilersUrl(formYear: number, pageNumber: number, pageSize = 1000): string {
@@ -395,5 +443,171 @@ export function parseFlEthicsSpecialDistrictFilers(
     heldOverSeatCap,
     skippedNonBoard,
     unmatchedDistricts,
+  };
+}
+
+export type ReadFlEthicsOptions = {
+  readonly formYear?: number;
+  readonly pageSize?: number;
+  readonly maxPages?: number;
+  /** Pre-verified all-voter districts (skips fetching DOS notice PDFs when provided). */
+  readonly verifiedDistricts?: readonly FlMergedVoterDistrict[];
+  /** Explicit county notice PDF links (skips fetching the DOS index page when provided). */
+  readonly noticeLinks?: readonly FlNoticeLink[];
+  /** Optional prior content SHA-256 for change-detection logging. */
+  readonly previousSha256?: string | null;
+};
+
+/**
+ * Live orchestrator for Florida Commission on Ethics special-district board members.
+ * Uses `ctx.fetcher` (with ETag/Last-Modified caching), verifies all-voter 5-seat districts via
+ * Division of Elections county notices, paginates organization type 5 public filers, strips all
+ * personal contact properties on read, and returns failure kinds cleanly so stage 9 retains last
+ * good rows on outage.
+ */
+export async function readFlEthicsSpecialDistricts(
+  ctx: RunContext,
+  opts: ReadFlEthicsOptions = {},
+): Promise<DirectoryRead> {
+  const directory = FL_ETHICS_DISTRICTS.key;
+  const formYear = opts.formYear ?? Number.parseInt(ctx.today.slice(0, 4), 10) - 1;
+  const pageSize = opts.pageSize ?? DEFAULT_PAGE_SIZE;
+  const maxPages = opts.maxPages ?? DEFAULT_MAX_PAGES;
+
+  const refused: string[] = [];
+  const failed: string[] = [];
+  let documents = 0;
+
+  let verifiedDistricts = opts.verifiedDistricts;
+  if (verifiedDistricts === undefined) {
+    let links = opts.noticeLinks;
+    if (links === undefined) {
+      const indexRes = await fetchBody(ctx, FL_DOS_NOTICES_INDEX_URL, {
+        class: 'adapter',
+        maxBytes: MAX_INDEX_BYTES,
+        state: 'FL',
+      });
+      if (indexRes.kind !== 'ok') return readFailure(directory, indexRes);
+      documents += 1;
+      const html = Buffer.from(indexRes.bytes).toString('utf8');
+      links = parseFlNoticeIndexHtml(html, indexRes.finalUrl);
+      if (links.length === 0) {
+        return { kind: 'not_found', directory, url: indexRes.finalUrl };
+      }
+    }
+
+    const noticeEntries: FlNoticeDistrictSeats[] = [];
+    for (const link of links) {
+      const pdfRes = await fetchBody(ctx, link.url, {
+        class: 'adapter',
+        maxBytes: MAX_PDF_BYTES,
+        state: 'FL',
+      });
+      if (pdfRes.kind === 'ok') {
+        const text = await extractFlNoticePdfText(pdfRes.bytes);
+        if (text === null) {
+          failed.push(pdfRes.finalUrl);
+          continue;
+        }
+        documents += 1;
+        const countyName = FL_COUNTY_CODE_TO_NAME[link.countyCode] ?? link.countyCode;
+        noticeEntries.push(...parseFlGeneralElectionNotice(text, countyName, link.year));
+      } else if (pdfRes.kind === 'refused') {
+        refused.push(pdfRes.url);
+      } else if (pdfRes.kind === 'deferred') {
+        break;
+      } else {
+        failed.push(pdfRes.url);
+      }
+    }
+    verifiedDistricts = mergeFlNoticeCycles(noticeEntries);
+    if (verifiedDistricts.length === 0) {
+      if (refused.length > 0 && failed.length === 0) {
+        return { kind: 'refused', directory, url: FL_DOS_NOTICES_INDEX_URL, status: null };
+      }
+      return { kind: 'format', directory, url: FL_DOS_NOTICES_INDEX_URL };
+    }
+  }
+
+  const allFilers: FlEthicsRawFiler[] = [];
+  const hasher = createHash('sha256');
+  const firstUrl = flEthicsFilersUrl(formYear, 1, pageSize);
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    const pageUrl = flEthicsFilersUrl(formYear, page, pageSize);
+    const res = await fetchBody(ctx, pageUrl, {
+      class: 'api',
+      maxBytes: MAX_JSON_BYTES,
+      state: 'FL',
+    });
+    if (res.kind !== 'ok') {
+      if (page === 1) return readFailure(directory, res);
+      if (res.kind === 'refused') refused.push(res.url);
+      else if (res.kind !== 'deferred') failed.push(res.url);
+      break;
+    }
+    documents += 1;
+    hasher.update(res.bytes);
+
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(Buffer.from(res.bytes).toString('utf8'));
+    } catch {
+      if (page === 1) return { kind: 'format', directory, url: res.finalUrl };
+      failed.push(res.finalUrl);
+      break;
+    }
+
+    const items = extractRawItems(parsedJson);
+    if (items.length === 0) break;
+    // Copy only non-PII allowlisted fields immediately on read.
+    for (const item of items) {
+      allFilers.push({
+        firstName: item.firstName ?? null,
+        middleName: item.middleName ?? null,
+        lastName: item.lastName ?? null,
+        fullName: item.fullName ?? null,
+        filerName: item.filerName ?? null,
+        organizationName: item.organizationName ?? null,
+        agencyName: item.agencyName ?? null,
+        positionName: item.positionName ?? null,
+        title: item.title ?? null,
+        countyName: item.countyName ?? null,
+        county: item.county ?? null,
+        formYear: item.formYear ?? null,
+      });
+    }
+    if (items.length < pageSize) break;
+  }
+
+  const digest = hasher.digest('hex');
+  const parsed = parseFlEthicsSpecialDistrictFilers(allFilers, verifiedDistricts, {
+    formYear,
+    sourceUrl: firstUrl,
+    readOn: ctx.today,
+  });
+
+  ctx.log.info('fl_ethics_districts.read', {
+    form_year: formYear,
+    documents,
+    rows: parsed.rows.length,
+    held_mixed: parsed.heldMixedBoards,
+    held_over_cap: parsed.heldOverSeatCap,
+    skipped_non_board: parsed.skippedNonBoard,
+    unchanged: opts.previousSha256 === digest,
+  });
+
+  if (parsed.rows.length === 0) {
+    return { kind: 'format', directory, url: firstUrl };
+  }
+
+  return {
+    kind: 'ok',
+    directory,
+    rows: parsed.rows,
+    counts: countsOf(parsed.rows, documents, 0, 0),
+    refused,
+    failed,
+    unreadLines: [],
   };
 }

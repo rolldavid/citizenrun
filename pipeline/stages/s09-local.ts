@@ -2846,6 +2846,14 @@ import {
   readFlSpecialDistrictNotices,
 } from '../sources/state-local-rosters/fl-special-district-notices.ts';
 import {
+  FL_ETHICS_DISTRICTS,
+  readFlEthicsSpecialDistricts,
+} from '../sources/state-local-rosters/fl-ethics-districts.ts';
+import {
+  SC_SIC_SCHOOL_COUNCILS,
+  readScSchoolCouncils,
+} from '../sources/state-local-rosters/sc-school-councils.ts';
+import {
   TX_TCEQ_WATER_REPORTS,
   readTxTceqWaterReports,
 } from '../sources/state-local-rosters/tx-tceq-water-reports.ts';
@@ -9959,6 +9967,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_VOTER_FOCUS_KEY, (ctx) => readFlVoterFocus(ctx)],
     [FL_FAC_COUNTIES.key, (ctx) => readFlFacCounties(ctx)],
     [FL_SPECIAL_DISTRICT_NOTICES.key, (ctx) => readFlSpecialDistrictNotices(ctx)],
+    [FL_ETHICS_DISTRICTS.key, (ctx) => readFlEthicsSpecialDistricts(ctx)],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -10643,6 +10652,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SC_CPC_SOLICITORS.key, readScCpcSolicitors],
     [SC_SCATT_OFFICERS.key, readScScattOfficers],
     [SC_SPD_ELECTED_DIRECTORY.key, (ctx) => readScSpdElectedDirectory(ctx)],
+    [SC_SIC_SCHOOL_COUNCILS.key, (ctx) => readScSchoolCouncils(ctx)],
   ],
   SD: [
     [SD_MANUAL.key, readSouthDakotaManual],

@@ -3,14 +3,47 @@
 // `sic.ed.sc.edu`. Keeps only the `Elected Members` table (excluding `Appointed` and `Ex-officio`
 // members) and holds rows marked with CSS class `tblErrorRow` ("Not Yet Updated" for the current
 // school year).
+import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
-import { cleanRows, directoryRow, holderName, words } from './types.ts';
-import type { DirectoryRow } from './types.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  fetchBody,
+  holderName,
+  readFailure,
+  words,
+} from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['sc-sic-school-councils'] as const;
 
 export const SC_SIC_KEY = 'sc-sic-school-councils';
 export const SC_SIC_DISTRICTS_URL = 'https://sic.ed.sc.edu/network/pub_districts.asp';
+
+const MAX_HTML_BYTES = 2_000_000;
+
+export const SC_SIC_SCHOOL_COUNCILS: DirectorySource = {
+  key: SC_SIC_KEY,
+  state: 'SC',
+  name: 'South Carolina School Improvement Council Network Directory',
+  publisher: 'South Carolina School Improvement Council',
+  url: SC_SIC_DISTRICTS_URL,
+  hosts: ['sic.ed.sc.edu'],
+  form: 'html',
+  cadence: 'weekly',
+  terms: {
+    decision: 'allow',
+    url: SC_SIC_DISTRICTS_URL,
+    sentence:
+      'Public read-only school council directory published by the statutory South Carolina School Improvement Council network.',
+    readOn: '2026-12-25',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'role', 'selection'],
+  notes:
+    'Crawls public SC-SIC district, school, and member pages on sic.ed.sc.edu, keeping only current-year Elected Members rows and holding tblErrorRow entries.',
+};
 
 export type ScSicDistrictLink = {
   readonly districtId: number;
@@ -194,5 +227,134 @@ export function parseScSicMembersPage(
     electedCount: cleaned.length,
     heldNotUpdatedCount,
     skippedNonElectedCount,
+  };
+}
+
+export type ReadScSicOptions = {
+  readonly maxDistricts?: number;
+  readonly maxSchools?: number;
+  readonly previousSha256?: string | null;
+};
+
+/**
+ * Live orchestrator for the South Carolina School Improvement Council (SC-SIC) public network
+ * directory. Uses `ctx.fetcher` (with ETag/Last-Modified caching), keeps only current-year
+ * Elected Members rows, drops any personal contact data through `cleanRows`, and returns failure
+ * kinds cleanly so stage 9 retains last good rows on outage.
+ */
+export async function readScSchoolCouncils(
+  ctx: RunContext,
+  opts: ReadScSicOptions = {},
+): Promise<DirectoryRead> {
+  const directory = SC_SIC_SCHOOL_COUNCILS.key;
+  const indexRes = await fetchBody(ctx, SC_SIC_DISTRICTS_URL, {
+    class: 'adapter',
+    maxBytes: MAX_HTML_BYTES,
+    state: 'SC',
+  });
+  if (indexRes.kind !== 'ok') return readFailure(directory, indexRes);
+
+  const districtsHtml = Buffer.from(indexRes.bytes).toString('utf8');
+  const districts = parseScSicDistrictIndex(districtsHtml);
+  if (districts.length === 0) {
+    return { kind: 'not_found', directory, url: indexRes.finalUrl };
+  }
+
+  const allRows: DirectoryRow[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  const hasher = createHash('sha256');
+  hasher.update(indexRes.bytes);
+
+  let documents = 1;
+  let heldNotUpdated = 0;
+  let skippedNonElected = 0;
+  let schoolsProcessed = 0;
+  let deferred = false;
+
+  const districtLimit = opts.maxDistricts ?? districts.length;
+  for (const district of districts.slice(0, districtLimit)) {
+    if (deferred) break;
+    if (opts.maxSchools !== undefined && schoolsProcessed >= opts.maxSchools) break;
+
+    const schoolsRes = await fetchBody(ctx, district.url, {
+      class: 'adapter',
+      maxBytes: MAX_HTML_BYTES,
+      state: 'SC',
+    });
+    if (schoolsRes.kind !== 'ok') {
+      if (schoolsRes.kind === 'refused') refused.push(schoolsRes.url);
+      else if (schoolsRes.kind === 'deferred') {
+        deferred = true;
+        break;
+      } else failed.push(schoolsRes.url);
+      continue;
+    }
+    documents += 1;
+    hasher.update(schoolsRes.bytes);
+
+    const schools = parseScSicSchoolIndex(Buffer.from(schoolsRes.bytes).toString('utf8'));
+    for (const school of schools) {
+      if (opts.maxSchools !== undefined && schoolsProcessed >= opts.maxSchools) break;
+      schoolsProcessed += 1;
+
+      const membersRes = await fetchBody(ctx, school.url, {
+        class: 'adapter',
+        maxBytes: MAX_HTML_BYTES,
+        state: 'SC',
+      });
+      if (membersRes.kind !== 'ok') {
+        if (membersRes.kind === 'refused') refused.push(membersRes.url);
+        else if (membersRes.kind === 'deferred') {
+          deferred = true;
+          break;
+        } else failed.push(membersRes.url);
+        continue;
+      }
+      documents += 1;
+      hasher.update(membersRes.bytes);
+
+      const parsed = parseScSicMembersPage(Buffer.from(membersRes.bytes).toString('utf8'), {
+        districtName: district.name,
+        schoolName: school.schoolName,
+        bedsCode: school.bedsCode,
+        sourceUrl: membersRes.finalUrl,
+        readOn: ctx.today,
+      });
+      allRows.push(...parsed.rows);
+      heldNotUpdated += parsed.heldNotUpdatedCount;
+      skippedNonElected += parsed.skippedNonElectedCount;
+    }
+  }
+
+  const digest = hasher.digest('hex');
+  const cleaned = cleanRows(allRows);
+
+  ctx.log.info('sc_school_councils.read', {
+    districts: Math.min(districts.length, districtLimit),
+    schools: schoolsProcessed,
+    documents,
+    rows: cleaned.rows.length,
+    held_not_updated: heldNotUpdated,
+    skipped_non_elected: skippedNonElected,
+    unchanged: opts.previousSha256 === digest,
+  });
+
+  if (cleaned.rows.length === 0) {
+    if (deferred) return { kind: 'deferred', directory };
+    if (refused.length > 0 && failed.length === 0) {
+      return { kind: 'refused', directory, url: SC_SIC_DISTRICTS_URL, status: null };
+    }
+    return { kind: 'format', directory, url: SC_SIC_DISTRICTS_URL };
+  }
+
+  return {
+    kind: 'ok',
+    directory,
+    rows: cleaned.rows,
+    counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, 0),
+    refused,
+    failed,
+    unreadLines: [],
   };
 }

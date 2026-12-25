@@ -21,7 +21,7 @@ function sampleContext(): NativeContext {
     ],
   });
   return {
-    chambers: { 'dc-council': orgId },
+    chambers: { 'dc-legislature': orgId },
     sessions: [{ id: 'sess-26', identifier: '26', start: '2025-01-02', end: '2026-12-31' }],
     bills: new Map([[billKey('sess-26', 'B26-0142'), 'ocd-bill/b26-142']]),
     names,

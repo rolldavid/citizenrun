@@ -11,10 +11,11 @@ import { NATIVE_PARSERS, NATIVE_PARSER_IDS, nativeParser } from './index.ts';
 import { FIXTURES } from './native.fixtures.ts';
 
 describe('the native parser registry', () => {
-  it('names the nine native parsers, none sharing an id with an own-site parser', () => {
+  it('names the ten native parsers, none sharing an id with an own-site parser', () => {
     expect(NATIVE_PARSER_IDS).toEqual([
       'ar-votes',
       'ca-pubinfo',
+      'dc-council',
       'fl-votes',
       'mo-journal',
       'nd-rollcalls',
@@ -26,6 +27,7 @@ describe('the native parser registry', () => {
     expect(NATIVE_PARSER_IDS.map((id) => NATIVE_PARSERS[id].state)).toEqual([
       'AR',
       'CA',
+      'DC',
       'FL',
       'MO',
       'ND',

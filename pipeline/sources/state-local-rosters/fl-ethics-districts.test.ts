@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  FL_ETHICS_DISTRICTS,
   flEthicsFilersUrl,
   mergeFlNoticeCycles,
   normalizeFlDistrictName,
   parseFlEthicsSpecialDistrictFilers,
   parseFlGeneralElectionNotice,
+  readFlEthicsSpecialDistricts,
 } from './fl-ethics-districts.ts';
 
 describe('Florida general-election notice voter-seat parser', () => {
@@ -133,5 +137,81 @@ describe('Florida Commission on Ethics special-district filers parser', () => {
 
     expect(result.rows).toHaveLength(0);
     expect(result.heldOverSeatCap).toBe(1);
+  });
+
+  it('live orchestrator paginates Ethics API, strips personal contact fields, and reports failure cleanly', async () => {
+    const verified = mergeFlNoticeCycles([
+      ...parseFlGeneralElectionNotice(
+        'Aberdeen Community Development District - Seats 1, 2, 3, 4, and 5',
+        'St. Johns',
+        2026,
+      ),
+    ]);
+    const page1Url = flEthicsFilersUrl(2025, 1, 1);
+    const page2Url = flEthicsFilersUrl(2025, 2, 1);
+    const page3Url = flEthicsFilersUrl(2025, 3, 1);
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, {
+        [page1Url]: {
+          body: JSON.stringify({
+            data: [
+              {
+                fullName: 'Rivera, Elena',
+                organizationName: 'Aberdeen Community Development District',
+                positionName: 'Board of Supervisors',
+                countyName: 'St. Johns',
+                email: 'private@example.com',
+                phone: '904-555-0199',
+              },
+            ],
+          }),
+          contentType: 'application/json',
+        },
+        [page2Url]: {
+          body: JSON.stringify({
+            data: [
+              {
+                firstName: 'Marcus',
+                lastName: 'Chen',
+                organizationName: 'Aberdeen CDD',
+                positionName: 'Board of Supervisors',
+                countyName: 'St. Johns',
+              },
+            ],
+          }),
+          contentType: 'application/json',
+        },
+        [page3Url]: {
+          body: JSON.stringify({ data: [] }),
+          contentType: 'application/json',
+        },
+      }),
+      now: new Date('2026-12-25T12:00:00Z'),
+    });
+
+    const read = await readFlEthicsSpecialDistricts(ctx, {
+      formYear: 2025,
+      pageSize: 1,
+      verifiedDistricts: verified,
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.directory).toBe(FL_ETHICS_DISTRICTS.key);
+    expect(read.rows.map((r) => r.holder?.full)).toEqual(['Elena Rivera', 'Marcus Chen']);
+    expect(read.rows.every((r) => !r.quote.includes('private@example.com'))).toBe(true);
+
+    // First-page error propagates a clean failure so stage 9 retains last-good rows.
+    const failedCtx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: fakeFetcher(createMemoryBucket(), {}),
+      now: new Date('2026-12-25T12:00:00Z'),
+    });
+    const failed = await readFlEthicsSpecialDistricts(failedCtx, {
+      formYear: 2025,
+      verifiedDistricts: verified,
+    });
+    expect(failed.kind).toBe('fetch_error');
   });
 });
