@@ -161,11 +161,10 @@ function fullParts(): {
   return { ownWords, reply, moneyLine };
 }
 
-/** The rules a topic draws: the hairlines hidden from a screen reader. */
-function rules(root: HTMLElement, theme: 'light' | 'dark'): HTMLElement[] {
-  const ink = written(color[theme].ruleSoft);
+/** The seams of a topic: a point high, with no line, hidden from a screen reader. */
+function rules(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
-    (node) => node.style.backgroundColor === ink && node.children.length === 0,
+    (node) => node.style.height === '1px' && node.style.backgroundColor === '',
   );
 }
 
@@ -190,8 +189,8 @@ describe('RecordTopic', () => {
         expect(heading.textContent, name).toBe(fixture.name);
         expect(heading.style.fontFamily, name).toBe(typography.label.style.fontFamily);
         expect(heading.style.color, name).toBe(written(color[theme].text));
-        // A rule stands before the money line, and nowhere else.
-        expect(rules(root, theme), name).toHaveLength(fixture.moneyLine === null ? 0 : 1);
+        // A seam stands before the money line, and nowhere else.
+        expect(rules(root), name).toHaveLength(fixture.moneyLine === null ? 0 : 1);
       }
     }
     expect(errors).not.toHaveBeenCalled();
@@ -328,7 +327,7 @@ describe('RecordTopic', () => {
         screen.getByTestId(`${fixture.testID}-votes`),
         screen.getByTestId(parts.ownWords.testID),
         screen.getByTestId(parts.reply.testID),
-        ...rules(root, theme),
+        ...rules(root),
         screen.getByTestId(parts.moneyLine.testID),
       ];
       expect(order, theme).toHaveLength(8);
@@ -371,9 +370,9 @@ describe('RecordTopic', () => {
     const full = draw(STATES.full);
     const parts = full.firstElementChild?.lastElementChild;
     const held = parts?.children.length ?? 0;
-    expect(rules(full, 'light')).toHaveLength(1);
+    expect(rules(full)).toHaveLength(1);
     const without = draw({ ...STATES.full, moneyLine: null });
-    expect(rules(without, 'light')).toHaveLength(0);
+    expect(rules(without)).toHaveLength(0);
     expect(without.firstElementChild?.lastElementChild?.children).toHaveLength(held - 1);
     expect(without.textContent).not.toContain(fullParts().moneyLine.footer);
     // The last part left is the reply, with nothing after it.

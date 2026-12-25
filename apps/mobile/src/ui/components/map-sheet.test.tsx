@@ -923,13 +923,13 @@ describe('MapSheet', () => {
     expect(header.contains(close)).toBe(true);
     const count = within(header).getByText('1 of 6 offices');
     expect(count.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    // A soft rule under the header.
+    // A seam under the header, with no line.
     const line = header.nextElementSibling;
     if (!(line instanceof HTMLElement)) {
       throw new Error('nothing follows the header');
     }
     expect(line.style.height).toBe(`${String(rule.hairline)}px`);
-    expect(line.style.backgroundColor).toBe(written(color.light.ruleSoft));
+    expect(line.style.backgroundColor).toBe('');
     expect(line.getAttribute('aria-hidden')).toBe('true');
   });
 

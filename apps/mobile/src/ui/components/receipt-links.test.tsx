@@ -73,10 +73,10 @@ describe('ReceiptLinks', () => {
             expect(parseFloat(host.style.fontSize), name).toBeCloseTo(12 * scale);
             expect(host.style.color, name).toBe(written(color[theme].textSecondary));
           });
-          // A soft rule between two links, and none before the first or after the last.
+          // A seam between two links with no line, and none before the first or after the last.
           expect(rules(), name).toHaveLength(Math.max(fixture.links.length - 1, 0));
           for (const line of rules()) {
-            expect(line.style.backgroundColor, name).toBe(written(color[theme].ruleSoft));
+            expect(line.style.backgroundColor, name).toBe('');
           }
         }
       }
