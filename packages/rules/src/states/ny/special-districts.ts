@@ -18,6 +18,7 @@ import {
   roll,
 } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -138,7 +139,7 @@ function fireTracks(contestRef: ContestRef, holidays: StateHolidays): readonly T
   return [
     {
       track: 'nonpartisan',
-      opensOn: null,
+      opensOn: openingNotSet(FILE_NAMES, '2026-12-24', [FILE_NAMES.citation]),
       // The day is § 176(7)'s; a day § 25-a moved cites § 25-a.
       closesOn: computed(closes, closes === unrolled ? FILE_NAMES : EXTENSION),
       // The section states no hour; a district's notice may (D-330).

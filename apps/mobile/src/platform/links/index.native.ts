@@ -1,4 +1,5 @@
 import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
+import { getLinkingURL } from 'expo-linking';
 import { BackHandler, Linking, Platform } from 'react-native';
 import { z } from 'zod';
 
@@ -91,6 +92,11 @@ export const links: Links = {
     return () => {
       subscription.remove();
     };
+  },
+  newestLink: () => {
+    const url = getLinkingURL();
+    // The development build's launcher opens the app with a link of its own.
+    return url === null || url.includes('expo-development-client') ? null : url;
   },
 };
 

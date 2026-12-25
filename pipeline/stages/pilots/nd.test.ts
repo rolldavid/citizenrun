@@ -335,7 +335,7 @@ describe('North Dakota, the merged template', () => {
       ['Minot city Mayor', 'mayor', 1, false],
     ]);
     expect(shortRows(municipal, MAPLETON, 'municipal')).toEqual([
-      ['Mapleton city Governing Body', 'city-council', 1, true],
+      ['Mapleton city Governing Body', 'city-council', 1, false],
       ['Mapleton city Mayor', 'mayor', 1, false],
     ]);
     expect(shortRows(municipal, MENOKEN_TOWNSHIP, 'municipal')).toEqual([
@@ -353,7 +353,7 @@ describe('North Dakota, the merged template', () => {
       ['Minot Public School District 1 School Board', 'school-board', 5, false],
     ]);
     expect(shortRows(schools, NEDROSE_SCHOOLS, 'schools')).toEqual([
-      ['Nedrose Public School District 4 School Board', 'school-board', 1, true],
+      ['Nedrose Public School District 4 School Board', 'school-board', 1, false],
     ]);
     expect(shortRows(schools, MINOT_AFB_SCHOOLS, 'schools')).toEqual([
       ['Minot Afb 160 School District', 'school-board', 1, true],
@@ -392,7 +392,7 @@ describe('North Dakota, the merged template', () => {
     ]);
     expect(officesOf(districts, HARWOOD_FIRE)).toEqual([]);
     expect(shortRows(districts, DIVIDE_AMBULANCE, 'special-districts')).toEqual([
-      ['Divide County Rural Ambulance Service District', 'special-district-other', 1, true],
+      ['Divide County Rural Ambulance Service District Board', 'special-district-other', 1, false],
     ]);
 
     // Courts: the five justices statewide (Const. art. VI, § 2) and the judgeships of the two
@@ -497,8 +497,8 @@ describe('North Dakota, the merged template', () => {
     ]);
 
     // Municipal: half of each governing body at each June city election (40-09-04, 40-08-06);
-    // Fargo's mayor in 2026; a default mayor's years are not known (D-923); township officers at
-    // the March annual meeting the board sets (58-04-01): no election.
+    // Fargo's mayor in 2026; a default mayor's years are not known; township supervisors
+    // at the annual March township meeting (58-04-01, month precision).
     const municipal = capture('municipal');
     expect(datesOf(municipal, FARGO, 'Fargo city Mayor')).toEqual([
       '2026-06-09 general null',
@@ -506,9 +506,12 @@ describe('North Dakota, the merged template', () => {
     ]);
     expect(datesOf(municipal, MAPLETON, 'Mapleton city Governing Body')).toEqual(CITY_DAYS);
     expect(datesOf(municipal, MAPLETON, 'Mapleton city Mayor')).toEqual([]);
-    expect(datesOf(municipal, MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors')).toEqual(
-      [],
-    );
+    expect(datesOf(municipal, MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors')).toEqual([
+      '2026-03-01 general null',
+      '2027-03-01 general null',
+      '2028-03-01 general null',
+      '2029-03-01 general null',
+    ]);
 
     // Schools: the Superintendent from 2024 (2028); a board sets its own day (15.1-09-22).
     const schools = capture('schools');
@@ -695,7 +698,23 @@ describe('North Dakota statute pass, merged', () => {
       'zoning-land-use',
       3,
     ]);
-    expect(powersOf('municipal', MAPLETON, 'Mapleton city Governing Body')).toEqual([]);
+    expect(
+      powersOf('municipal', MAPLETON, 'Mapleton city Governing Body').map((r) => [r[0], r[1]]),
+    ).toEqual([
+      ['assessment-appeals', 2],
+      ['building-energy-codes', 2],
+      ['election-administration', 2],
+      ['local-transport-funding', 2],
+      ['police-jail-budget', 2],
+      ['poll-worker-appointments', 2],
+      ['property-tax-levy', 2],
+      ['public-fund-investment', 2],
+      ['public-hospital-governance', 3],
+      ['public-power-governance', 3],
+      ['tax-abatements', 3],
+      ['water-supply-rates', 3],
+      ['zoning-land-use', 3],
+    ]);
   });
 
   it('schools: a board designates its depositories, the Superintendent sits on two boards', () => {
@@ -709,10 +728,18 @@ describe('North Dakota statute pass, merged', () => {
       ['school-tax-abatements', 1, CODE('t40c57-1')],
     ]);
     expect(minot[2]?.[2]).toBe(DEPOSITORIES);
-    // A board on the placeholder entry takes no powers.
+    // A board with seat_count_known: false expands its statutory powers.
     expect(
-      powersOf('schools', NEDROSE_SCHOOLS, 'Nedrose Public School District 4 School Board'),
-    ).toEqual([]);
+      powersOf('schools', NEDROSE_SCHOOLS, 'Nedrose Public School District 4 School Board').map(
+        (r) => [r[0], r[1]],
+      ),
+    ).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['public-fund-investment', 3],
+      ['school-governance', 3],
+      ['school-tax-abatements', 1],
+    ]);
     // 15.1-02-04(1) at 3; art. IX, § 3, 15-03-04 and 15-39.1-05.2(2), each as one member, 2.
     expect(cited('schools', STATE, 'North Dakota Superintendent of Public Instruction')).toEqual([
       ['pension-investment', 2, CODE('t15c39-1')],

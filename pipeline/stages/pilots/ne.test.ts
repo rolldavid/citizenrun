@@ -313,12 +313,12 @@ describe('Nebraska, the merged template', () => {
     // A second-class city: its mayor, and a council whose size each city's ordinance sets (the
     // council's placeholder office), nominated at the statewide primary (32-557).
     expect(rows(r, WYMORE_CITY)).toEqual([
-      ['Wymore city City Council', 'city-council', 1, true, 'tiger:place:3153835'],
+      ['Wymore city City Council', 'city-council', 1, false, 'tiger:place:3153835'],
       ['Wymore city Mayor', 'mayor', 1, false, 'tiger:place:3153835'],
     ]);
     // Lincoln's charter, which sets its council and election days, was not read: no contest.
     expect(rows(r, LINCOLN_CITY)).toEqual([
-      ['Lincoln city City Council', 'city-council', 1, true, 'tiger:place:3128000'],
+      ['Lincoln city City Council', 'city-council', 1, false, 'tiger:place:3128000'],
       ['Lincoln city Mayor', 'mayor', 1, false, 'tiger:place:3128000'],
     ]);
     expect(datesOf(r, LINCOLN_CITY, 'Lincoln city Mayor')).toEqual([]);
@@ -375,14 +375,14 @@ describe('Nebraska, the merged template', () => {
         `county_approx:${GOTHENBURG_HOSPITAL}`,
       ],
     ]);
-    // 70-604(7): each public power district's charter names five to twenty-one directors, so no
-    // block is written and the district gets the placeholder office.
+    // 70-604(7): public power districts elect directors on the public-power-board entry
+    // (seat count varies by charter, seat_count_known: false).
     expect(rows(r, OMAHA_PUBLIC_POWER)).toEqual([
       [
-        'Omaha Public Power District',
-        'special-district-other',
+        'Omaha Public Power District Board',
+        'public-power-board',
         1,
-        true,
+        false,
         `county_approx:${OMAHA_PUBLIC_POWER}`,
       ],
     ]);

@@ -63,12 +63,7 @@ onFlowComplete:
 - tapOn:
     id: 'onboarding.handle-field'
 - inputText: seed_user_01
-# The field's answer is drawn under it. With the keyboard up it stands behind the footer of a small
-# screen, so the page is drawn up by the field first.
-- swipe:
-    from:
-      id: 'onboarding.handle-field'
-    direction: UP
+# The field's answer is drawn under it, in view over the keyboard.
 - assertVisible: 'Taken. Try another.'
 - eraseText
 - inputText: ${output.handle}

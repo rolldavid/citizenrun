@@ -477,9 +477,16 @@ describe('Connecticut statute pass, school', () => {
       'Waterbury Charter § 2B-2(b)(3)',
     ]);
     expect(rule === null ? null : termStartDate(rule.value, 2027)).toBe('2027-12-01');
-    // § 9-187a: the second Tuesday after the election unless a special act, charter or the
-    // legislative body sets another day; Hartford's charter names no day for its elected members.
-    expect(mergedEntry('town-board-of-education').term_start).toBeNull();
+    // § 9-187a: municipal terms begin within 70 days of the election; Hartford's charter names no
+    // day for its elected members.
+    expect(mergedEntry('town-board-of-education').term_start?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 70 },
+    });
+    expect(mergedEntry('town-board-of-education').term_start?.citation).toBe(
+      'Conn. Gen. Stat. 9-187a',
+    );
     expect(mergedEntry('hartford-board-of-education').term_start).toBeNull();
   });
 

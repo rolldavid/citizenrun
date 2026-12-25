@@ -40,9 +40,14 @@ government_types:
           citation: Cal. Government Code § 25000(a)
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24200
-          quote: "at 12 o'clock noon on the first Monday after the January 1 succeeding their election"
+          quote: at 12 o'clock noon on the first Monday after the January 1 succeeding their election
           citation: Cal. Government Code § 24200
         schedule: ca_supervisor
         track_set: ca_local_nonpartisan
@@ -153,9 +158,14 @@ government_types:
         term_years: null
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24200
-          quote: "at 12 o'clock noon on the first Monday after the January 1 succeeding their election"
+          quote: at 12 o'clock noon on the first Monday after the January 1 succeeding their election
           citation: Cal. Government Code § 24200
         schedule: ca_county_presidential
         track_set: ca_local_nonpartisan
@@ -211,9 +221,14 @@ government_types:
         term_years: null
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24200
-          quote: "at 12 o'clock noon on the first Monday after the January 1 succeeding their election"
+          quote: at 12 o'clock noon on the first Monday after the January 1 succeeding their election
           citation: Cal. Government Code § 24200
         schedule: ca_county_presidential
         track_set: ca_local_nonpartisan
@@ -269,9 +284,14 @@ government_types:
         term_years: null
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24200
-          quote: "at 12 o'clock noon on the first Monday after the January 1 succeeding their election"
+          quote: at 12 o'clock noon on the first Monday after the January 1 succeeding their election
           citation: Cal. Government Code § 24200
         schedule: ca_county_primary
         track_set: ca_local_nonpartisan
@@ -296,6 +316,11 @@ government_types:
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
             quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person'
             citation: 'Cal. Government Code § 24001'
+          - kind: other
+            value: holds a valid appraiser certificate issued by the State Board of Equalization
+            source_url: https://www.countyofmodoc.gov/DocumentCenter/View/1396/2026-Candidate-Guidelines-PDF
+            quote: unless he or she holds a valid appraiser's certificate
+            citation: Cal. Gov. Code § 24002.5
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -325,9 +350,14 @@ government_types:
         term_years: null
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24200
-          quote: "at 12 o'clock noon on the first Monday after the January 1 succeeding their election"
+          quote: at 12 o'clock noon on the first Monday after the January 1 succeeding their election
           citation: Cal. Government Code § 24200
         schedule: ca_county_primary
         track_set: ca_local_nonpartisan
@@ -381,9 +411,14 @@ government_types:
         term_years: null
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24200
-          quote: "at 12 o'clock noon on the first Monday after the January 1 succeeding their election"
+          quote: at 12 o'clock noon on the first Monday after the January 1 succeeding their election
           citation: Cal. Government Code § 24200
         schedule: ca_county_primary
         track_set: ca_local_nonpartisan
@@ -442,9 +477,14 @@ government_types:
         term_years: null
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24200
-          quote: "at 12 o'clock noon on the first Monday after the January 1 succeeding their election"
+          quote: at 12 o'clock noon on the first Monday after the January 1 succeeding their election
           citation: Cal. Government Code § 24200
         schedule: ca_county_primary
         track_set: ca_local_nonpartisan
@@ -503,9 +543,14 @@ government_types:
         term_years: null
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24200
-          quote: "at 12 o'clock noon on the first Monday after the January 1 succeeding their election"
+          quote: at 12 o'clock noon on the first Monday after the January 1 succeeding their election
           citation: Cal. Government Code § 24200
         schedule: ca_county_primary
         track_set: ca_local_nonpartisan
@@ -564,9 +609,14 @@ government_types:
         term_years: null
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24200
-          quote: "at 12 o'clock noon on the first Monday after the January 1 succeeding their election"
+          quote: at 12 o'clock noon on the first Monday after the January 1 succeeding their election
           citation: Cal. Government Code § 24200
         schedule: ca_county_primary
         track_set: ca_local_nonpartisan
@@ -620,9 +670,14 @@ government_types:
         term_years: null
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24200
-          quote: "at 12 o'clock noon on the first Monday after the January 1 succeeding their election"
+          quote: at 12 o'clock noon on the first Monday after the January 1 succeeding their election
           citation: Cal. Government Code § 24200
         schedule: ca_county_primary
         track_set: ca_local_nonpartisan
@@ -676,9 +731,14 @@ government_types:
         term_years: null
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24200
-          quote: "at 12 o'clock noon on the first Monday after the January 1 succeeding their election"
+          quote: at 12 o'clock noon on the first Monday after the January 1 succeeding their election
           citation: Cal. Government Code § 24200
         schedule: ca_county_primary
         track_set: ca_local_nonpartisan
@@ -815,7 +875,11 @@ government_types:
         term_limit_terms: null
         schedule: ca_pension_board
         track_set: ca_no_filing
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.sos.ca.gov/elections/primary-elections-california'
+          quote: 'The only "partisan offices" now are the offices of U.S. President and county central committee.'
+          citation: 'California Secretary of State, Primary Elections in California'
         powers:
           - power: 'pension-investment'
             relevance: 3

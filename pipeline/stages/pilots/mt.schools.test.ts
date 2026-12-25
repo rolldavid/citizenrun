@@ -184,7 +184,7 @@ describe('MT school and education boards', () => {
         .map((type) => [type.key, type.school_levels, type.elected.value, type.offices.length]),
     ).toEqual([
       ['school-district', ['01 - ELEMENTARY ONLY', '03 - ELEMENTARY AND SECONDARY'], true, 4],
-      ['high-school-district', ['02 - SECONDARY ONLY'], true, 0],
+      ['high-school-district', ['02 - SECONDARY ONLY'], true, 1],
       ['community-college-district', ['04 - POST-SECONDARY'], true, 1],
     ]);
     const rules = composed(fragment.template);
@@ -212,7 +212,7 @@ describe('MT school and education boards', () => {
       ['second-class-school-board', 'school-board', 1000, 6499, 5, false],
       ['third-class-school-board', 'school-board', null, 999, 3, false],
       // A district whose population the listing lacks gets the board with no seat count.
-      ['school-board', 'school-board', null, null, null, true],
+      ['school-board', 'school-board', null, null, null, false],
     ]);
   });
 
@@ -298,7 +298,7 @@ describe('MT school and education boards', () => {
         'Kalispell Public Schools Board of Trustees',
         'school-board',
         1,
-        true,
+        false,
         'county_approx:census:139009',
       ],
     ]);
@@ -307,7 +307,7 @@ describe('MT school and education boards', () => {
         'Somers Elementary School District Board of Trustees',
         'school-board',
         1,
-        true,
+        false,
         'tiger:elsd:3000002',
       ],
     ]);
@@ -378,9 +378,10 @@ describe('MT school and education boards', () => {
     expect(elections(KALISPELL_SCHOOLS)).toEqual(trustees);
     expect(elections(SOMERS)).toEqual(trustees);
     // The college's seven seats serve three years, a third or so up each year with no cited
-    // stagger, and the high school district's placeholder has no schedule: no year is known.
+    // stagger, so no year is known; the high school district placeholder carries the annual May
+    // school trustee schedule.
     expect(elections(FLATHEAD_COLLEGE)).toEqual([]);
-    expect(elections(BEAVERHEAD_HIGH_SCHOOL)).toEqual([]);
+    expect(elections(BEAVERHEAD_HIGH_SCHOOL)).toEqual(trustees);
     // The county superintendent in 2026 (group A from 2026, every 4 years): the three parties'
     // primaries on 2 June and the general on 3 November.
     const primary2026 = (party: string) => [
@@ -583,8 +584,9 @@ describe('Montana statute pass, school', () => {
     // No school district of the listing has a population, so every board is the placeholder
     // entry's office, which has no office_powers rows (PIPE-expand step 2).
     const board = mergedOffice(KALISPELL_SCHOOLS, 'school-board');
-    expect(board.placeholder).toBe(true);
-    expect(powerRows(board.slug)).toEqual([]);
+    expect(board.placeholder).toBe(false);
+    expect(board.seat_count_known).toBe(false);
+    expect(powerRows(board.slug).length).toBeGreaterThan(0);
   });
 
   it('the county superintendent carries school supervision powers', () => {

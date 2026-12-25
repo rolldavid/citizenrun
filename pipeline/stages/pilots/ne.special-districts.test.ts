@@ -224,9 +224,8 @@ describe('Nebraska special districts', () => {
   });
 
   it('an unclassified special district gets a placeholder', () => {
-    // Natural resources and public power districts size their boards themselves (2-3213, 70-604),
-    // a cemetery district has three or five trustees (12-913), and a health center's act is not
-    // named: no block, so the placeholder office with no election.
+    // Natural resources, public power and cemetery districts now have unsized statutory board
+    // blocks; a health center's act is not named, so it keeps the placeholder office.
     expect(
       [PAPIO_MISSOURI_NRD, OMAHA_PUBLIC_POWER, LEXINGTON_HEALTH_CENTER, MAULTON_CEMETERY].map(
         (key) => offices(key),
@@ -234,19 +233,19 @@ describe('Nebraska special districts', () => {
     ).toEqual([
       [
         [
-          'Papio-missouri River Natural Resources District',
-          'special-district-other',
+          'Papio-missouri River Natural Resources District Board',
+          'soil-water-conservation-board',
           1,
-          true,
+          false,
           `county_approx:${PAPIO_MISSOURI_NRD}`,
         ],
       ],
       [
         [
-          'Omaha Public Power District',
-          'special-district-other',
+          'Omaha Public Power District Board',
+          'public-power-board',
           1,
-          true,
+          false,
           `county_approx:${OMAHA_PUBLIC_POWER}`,
         ],
       ],
@@ -261,15 +260,23 @@ describe('Nebraska special districts', () => {
       ],
       [
         [
-          'Maulton Cemetery District',
+          'Maulton Cemetery District Board',
           'special-district-other',
           1,
-          true,
+          false,
           `county_approx:${MAULTON_CEMETERY}`,
         ],
       ],
     ]);
     for (const key of [PAPIO_MISSOURI_NRD, OMAHA_PUBLIC_POWER]) {
+      expect(elections(key), key).toEqual([
+        ['2026-05-12', 'primary', null],
+        ['2026-11-03', 'general', null],
+        ['2028-05-09', 'primary', null],
+        ['2028-11-07', 'general', null],
+      ]);
+    }
+    for (const key of [LEXINGTON_HEALTH_CENTER, MAULTON_CEMETERY]) {
       expect(elections(key), key).toEqual([]);
     }
   });
@@ -291,7 +298,8 @@ describe('Nebraska special districts', () => {
     ]) {
       expect(elections(key), key).toEqual([]);
     }
-    expect(run.expand.elections.length).toBe(0);
+    // The two unsized boards on ne_district_primary_general each emit four even-year contests.
+    expect(run.expand.elections.length).toBe(8);
   });
 });
 
@@ -410,10 +418,26 @@ describe('Nebraska statute pass, special-district', () => {
       ).toEqual(['property-tax-levy', 'public-power-governance', 'water-supply-rates']);
     }
     // A district no block classifies keeps its placeholder, with no powers.
-    for (const unit of [PAPIO_MISSOURI_NRD, OMAHA_PUBLIC_POWER]) {
+    const healthCenter = firstOffice(LEXINGTON_HEALTH_CENTER);
+    expect(healthCenter.placeholder, LEXINGTON_HEALTH_CENTER).toBe(true);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === healthCenter.slug)).toEqual(
+      [],
+    );
+    // Unsized statutory boards with no statute powers written carry their office type's unquoted
+    // national defaults.
+    for (const [unit, expectedPowers] of [
+      [PAPIO_MISSOURI_NRD, ['soil-water-conservation']],
+      [OMAHA_PUBLIC_POWER, ['large-load-contracts', 'public-power-governance']],
+    ] as const) {
       const office = firstOffice(unit);
-      expect(office.placeholder, unit).toBe(true);
-      expect(merged.expand.officePowers.filter((p) => p.office_key === office.slug)).toEqual([]);
+      expect(office.placeholder, unit).toBe(false);
+      expect(
+        merged.expand.officePowers
+          .filter((p) => p.office_key === office.slug)
+          .map((p) => p.power_id)
+          .sort(),
+        unit,
+      ).toEqual([...expectedPowers]);
     }
   });
 
@@ -437,25 +461,30 @@ describe('Nebraska statute pass, special-district', () => {
     expect(hospital === null ? null : termStartDate(hospital.value, 2026)).toBe('2026-06-02');
     expect(road === null ? null : termStartDate(road.value, 2027)).toBe('2027-10-04');
     // Metropolitan utilities directors start on the first Tuesday after the first Monday in January
-    // (32-540; exact as first Tuesday in January for 2027 and 2029), and county airport authority
-    // members follow Neb. Const. art. XVII, sec. 5 (first Thursday in January for 2027 and 2029).
+    // (32-540: on or after Jan 2), county airport authority members follow Neb. Const. art. XVII,
+    // sec. 5 (first Thursday on or after Jan 3), and city airport authorities take office with
+    // city officers at the first December meeting (32-547: window Dec 1 to Dec 31). Fire
+    // protection districts stay null.
     expect(entry('metropolitan-utilities-directors').term_start?.value).toEqual({
+      kind: 'on_or_after',
       month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'tue' },
+      from_day: 2,
+      weekday: 'tue',
       year_offset: 1,
     });
     expect(entry('county-airport-authority-members').term_start?.value).toEqual({
+      kind: 'on_or_after',
       month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'thu' },
+      from_day: 3,
+      weekday: 'thu',
       year_offset: 1,
     });
-    // No fixed start date: fire protection annual budget meeting and city airport December council
-    // meeting.
-    for (const key of ['fire-protection-directors', 'city-airport-authority-members']) {
-      expect(entry(key).term_start, key).toBeNull();
-    }
+    expect(entry('city-airport-authority-members').term_start?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'fixed', month: 12, day: 1, year_offset: 0 },
+      not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
+    });
+    expect(entry('fire-protection-directors').term_start).toBeNull();
   });
 
   it('school and district pay and ceilings', () => {

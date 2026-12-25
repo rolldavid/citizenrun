@@ -329,12 +329,12 @@ describe('Maine, the merged template', () => {
   it('schools: each board sized by its own unit is a placeholder', () => {
     const r = family('schools');
     const view = (key: string) => rows(r, key).map((row) => [row[0], row[1], row[3]]);
-    // 20-A M.R.S. 1251(1) and 1471(1) leave the boards' sizes to each unit.
+    // 20-A M.R.S. 1251(1) and 1471(1) leave the boards' sizes to each unit (seat_count_known: false).
     expect(view(SAD_11)).toEqual([
-      ['School Administrative District 11 Board of Directors', 'school-board', true],
+      ['School Administrative District 11 Board of Directors', 'school-board', false],
     ]);
     expect(view(RSU_02)).toEqual([
-      ['Regional School Unit 02 Board of Directors', 'school-board', true],
+      ['Regional School Unit 02 Board of Directors', 'school-board', false],
     ]);
     // 20-A M.R.S. 2302 and 2303: a town's committee of 3 the town may enlarge.
     expect(view(WINTHROP_SCHOOLS)).toEqual([['Winthrop School Committee', 'school-board', true]]);
@@ -360,13 +360,13 @@ describe('Maine, the merged template', () => {
         `county_approx:${YARMOUTH_WATER}`,
       ],
     ] as Row[]);
-    // A village corporation no block classifies.
+    // A village corporation on its classified governing board entry (seat_count_known: false).
     expect(rows(r, BUSTINS_ISLAND)).toEqual([
       [
-        'Bustins Island Village Corporation',
+        'Bustins Island Village Corporation Governing Board',
         'special-district-other',
         1,
-        true,
+        false,
         `county_approx:${BUSTINS_ISLAND}`,
       ],
     ] as Row[]);
@@ -564,10 +564,18 @@ describe('Maine statute pass, merged', () => {
       ['property-tax-levy', 2, `${STATUTES}20-A/title20-Asec1310.html`],
       ['public-employee-bargaining', 2, `${STATUTES}20-A/title20-Asec13201.html`],
     ]);
-    // Each unit sizes its own board, so its office is a placeholder: no rows (PIPE-expand step 2).
+    // Each unit sizes its own board (seat_count_known: false), so the statutory powers expand.
     const board = officeByTitle(r, SAD_11, 'School Administrative District 11 Board of Directors');
-    expect(board.placeholder).toBe(true);
-    expect(r.expand.officePowers.filter((p) => p.office_key === board.slug)).toEqual([]);
+    expect(board.placeholder).toBe(false);
+    expect(
+      r.expand.officePowers
+        .filter((p) => p.office_key === board.slug)
+        .map((p) => [p.power_id, p.relevance, p.source_url]),
+    ).toEqual([
+      ['property-tax-levy', 2, `${STATUTES}20-A/title20-Asec1310.html`],
+      ['public-employee-bargaining', 2, `${STATUTES}20-A/title20-Asec13201.html`],
+      ['school-governance', 3, `${STATUTES}20-A/title20-Asec1051.html`],
+    ]);
     // 20-A M.R.S. 1251(4) and 1471(3): the statute pay file's maxima, joined as stage 4 joins them.
     const { officeTypeIds } = await loadReferenceIds(repoRoot());
     const file = await readStatutePayFile(

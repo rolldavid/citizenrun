@@ -385,11 +385,7 @@ government_types:
           citation: KRS 83A.040(1)
         schedule: ky_muni_quadrennial
         track_set: ky_muni_partisan
-        partisan:
-          value: true
-          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43601
-          quote: Election of city officers shall be governed by general election laws as provided in KRS Chapters 116 through 121 unless the city legislative body prescribes by ordinance that election of city officers shall be under nonpartisan city election laws as provided in KRS 83A.045, 83A.170, 83A.175 and 83A.047.
-          citation: KRS 83A.050(1)
+        partisan: null
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -466,11 +462,7 @@ government_types:
           citation: KRS 83A.040(4)
         schedule: ky_muni_biennial
         track_set: ky_muni_partisan
-        partisan:
-          value: true
-          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43601
-          quote: Election of city officers shall be governed by general election laws as provided in KRS Chapters 116 through 121 unless the city legislative body prescribes by ordinance that election of city officers shall be under nonpartisan city election laws as provided in KRS 83A.045, 83A.170, 83A.175 and 83A.047.
-          citation: KRS 83A.050(1)
+        partisan: null
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -526,4 +518,4 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false

@@ -43,6 +43,7 @@ const MOVED_TYPES = ['school-district', 'elementary-school-district', 'community
 /** This family's office keys. */
 const OWN_KEYS: ReadonlySet<string> = new Set([
   'school-board-member',
+  'elementary-school-board',
   'community-college-board-member',
   'county-board-of-education-member',
   'county-superintendent-of-schools',
@@ -170,13 +171,18 @@ describe('CA school and education boards', () => {
         continue;
       }
       // Every value the single file wrote is copied as it was; this family appends offices only,
-      // and the statute pass adds each moved office's statute powers (D-942), set aside here.
+      // and later passes add each moved office's statute powers, eligibility, and job restrictions,
+      // set aside here.
       expect(
         {
           ...after,
-          offices: after.offices
-            .slice(0, before.offices.length)
-            .map((office) => ({ ...office, powers: [], term_start: undefined })),
+          offices: after.offices.slice(0, before.offices.length).map((office) => ({
+            ...office,
+            powers: [],
+            eligibility: [],
+            job_restrictions: [],
+            term_start: undefined,
+          })),
         },
         key,
       ).toEqual(before);

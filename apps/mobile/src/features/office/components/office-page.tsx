@@ -1,4 +1,5 @@
 import type { CardContext } from '@citizenrun/cards';
+import { seatsNotKnown } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -139,7 +140,7 @@ type PageScrollProps = {
 
 /** The page's scroll area. It tells the screen how far it has scrolled, for the hero at its top. */
 function PageScroll({ scrollRef, area, inside, pinned, children }: PageScrollProps): JSX.Element {
-  const told = useScreenScrollProps();
+  const told = useScreenScrollProps(scrollRef);
   return (
     <ScrollView
       ref={scrollRef}
@@ -352,7 +353,9 @@ export function OfficePage({
                 <OfficeRunning {...block} stale={stale} />
               </Block>
             ) : null}
-            {data.officeholders.length === 0 && office.holdersNotKnown === 0 ? null : (
+            {data.officeholders.length === 0 &&
+            office.holdersNotKnown === 0 &&
+            !seatsNotKnown(office) ? null : (
               <Block id="holders" style={SECTION} onPlace={place}>
                 <OfficeHolders {...block} />
               </Block>

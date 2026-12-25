@@ -316,7 +316,7 @@ describe('Georgia counties fragment', () => {
     expect(entry?.body_size).toBeNull();
     expect(entry?.stagger).toEqual([]);
     expect(entry?.term_years).toBeNull();
-    expect(entry?.partisan).toBeNull();
+    expect(entry?.partisan?.value).toBe(true);
     expect(entry?.schedule).toBe(GA_COUNTY_PARTISAN);
   });
 
@@ -407,7 +407,7 @@ describe('Georgia counties fragment', () => {
       seats: 1,
       body_size: null,
       term_years: null,
-      partisan: null,
+      partisan: true,
       pay_annual_cents: null,
       filing_fee_cents: null,
       signatures_required: null,
@@ -415,7 +415,7 @@ describe('Georgia counties fragment', () => {
       seats_up_next: null,
       district_key: 'tiger:county:13129',
     });
-    expect(office?.field_meta ?? {}).toEqual({});
+    expect(Object.keys(office?.field_meta ?? {})).toEqual(['partisan']);
     expect(run.expand.officePowers.filter((p) => p.office_key === office?.slug)).toEqual([]);
     // Its schedule dates the county elections of every even year (21-2-9(a)).
     expect(electionDates(run, GORDON_COUNTY, 'Gordon County Governing Authority')).toEqual([

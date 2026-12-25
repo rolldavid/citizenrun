@@ -18,6 +18,8 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { resolveRecordContext } from '../records/context.ts';
+import { recordSectionsOf } from '../records/section-gate.ts';
+import { trackRecordsOf } from '../records/track-record.ts';
 import {
   civicReadContextOf,
   loadCandidacyViews,
@@ -77,7 +79,6 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                o.term_years::float8 as "termYears",
                o.term_limit_terms as "termLimitTerms",
                o.electorate,
-               o.seats_known as "seatsKnown",
                o.benefits,
                o.meeting_times as "meetingTimes",
                o.pay_change_note as "payChangeNote",
@@ -381,7 +382,7 @@ async function readCandidates(
 /** The current holders up next in L-holders-up-next order, at most WIN_MONEY_HOLDERS, as the win path builders take them. */
 export function winHoldersUpNext(
   officeholders: readonly OfficeholderInput[],
-  office: Pick<OfficeDetail, 'seats' | 'seatsKnown' | 'bodySize'>,
+  office: Pick<OfficeSummary, 'seats' | 'seatsKnown' | 'bodySize'>,
 ): HolderUpNextRef[] {
   const byPerson = new Map(officeholders.map((holder) => [holder.person.id, holder]));
   return holdersUpNext(
@@ -482,9 +483,8 @@ export async function loadOfficeDetail(
   const viewerIssuesRead = readViewerIssues(db, viewerId);
   const detailRow = readDetailRow(db, officeId);
   // Parts (c) and (d) of the win path: one call of each builder once the holders and issues are read.
-  const winParts = Promise.all([people, viewerIssuesRead]).then(async ([[holderList], issues]) => {
-    const seatsKnown = (await detailRow)?.seatsKnown ?? false;
-    const holders = winHoldersUpNext(holderList.officeholders, { ...summary, seatsKnown });
+  const winParts = Promise.all([people, viewerIssuesRead]).then(([[holderList], issues]) => {
+    const holders = winHoldersUpNext(holderList.officeholders, summary);
     return Promise.all([
       buildWinPathMoney(deps, {
         officeId,
@@ -504,14 +504,25 @@ export async function loadOfficeDetail(
       }),
     ]);
   });
+  // The Record sections of every person listed, read once for the pointers, the positions and the
+  // track records.
+  const listedRead = Promise.all([people, recordCtx]).then(
+    async ([[holderList, candidateList], context]) => {
+      const listed = [
+        ...holderList.officeholders.map((holder) => holder.person),
+        ...candidateList.candidates.map((candidacy) => candidacy.person),
+      ].map((person) => ({ personId: person.id, slug: person.slug }));
+      const personIds = [...new Set(listed.map((person) => person.personId))];
+      const sections = await recordSectionsOf(db, context, personIds);
+      return { context, listed, personIds, sections };
+    },
+  );
   // Every person listed gets positions on the viewer's issues, in one batch (D-949 item 4).
-  const positionsRead = Promise.all([people, viewerIssuesRead]).then(
-    ([[holderList, candidateList], issues]) =>
+  const positionsRead = Promise.all([listedRead, viewerIssuesRead]).then(
+    ([{ listed, sections }, issues]) =>
       personPositions(deps, {
-        people: [
-          ...holderList.officeholders.map((holder) => holder.person),
-          ...candidateList.candidates.map((candidacy) => candidacy.person),
-        ].map((person) => ({ personId: person.id, slug: person.slug })),
+        people: listed,
+        sections,
         viewerIssueIds: winIssueIds(summary, issues),
         fallbackIssueId: summary.impactIssueId,
         mode: 'row',
@@ -525,7 +536,9 @@ export async function loadOfficeDetail(
     issueRelevance,
     elections,
     results,
-    [holders, candidates, recordPointers],
+    [holders, candidates],
+    recordPointers,
+    trackRecords,
     viewerIssues,
     runners,
     runnersCount,
@@ -540,17 +553,14 @@ export async function loadOfficeDetail(
     readIssueRelevance(db, officeId),
     readElections(db, { officeId, today, nextId: summary.nextElection?.id ?? null, now, ctx }),
     readResults(db, officeId),
+    people,
     // Every person listed gets a record pointer, in one batch after both lists are read.
-    Promise.all([people, recordCtx]).then(async ([[holderList, candidateList], context]) => {
-      const pointers = await officeRecordPointers(db, context, {
-        personIds: [
-          ...holderList.officeholders.map((holder) => holder.person.id),
-          ...candidateList.candidates.map((candidacy) => candidacy.person.id),
-        ],
-        viewerId,
-      });
-      return [holderList, candidateList, pointers] as const;
-    }),
+    listedRead.then(({ context, personIds, sections }) =>
+      officeRecordPointers(db, context, { personIds, viewerId, sections }),
+    ),
+    listedRead.then(({ context, personIds, sections }) =>
+      trackRecordsOf(context, sections, personIds),
+    ),
     viewerIssuesRead,
     listDeclaredRunners(db, {
       officeId,
@@ -609,6 +619,7 @@ export async function loadOfficeDetail(
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
       recordPointers,
+      trackRecords,
       positions,
       fundingPointer,
       declaredRunners: runners.items,

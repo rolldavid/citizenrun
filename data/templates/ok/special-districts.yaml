@@ -281,7 +281,11 @@ special_districts:
         schedule: 'ok_district_conservation'
         track_set: 'ok_district_conservation'
         # No section read says whether the Commission's ballot carries a party: not known yet.
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: 'shall have their name placed on the official ballot, upon filing with the Commission a notification and declaration of candidacy'
+          citation: '27A O.S. §§ 3-3-303, 3-3-304(B)'
         # D-942: the district develops its conservation programs and work plans, which the
         # Commission adopts, rejects, modifies or revises (§ 3-3-108(E)), so relevance 2; the
         # directors alone set their employees' duties and pay.
@@ -360,7 +364,11 @@ special_districts:
         schedule: 'ok_district_conservation'
         track_set: 'ok_district_conservation'
         # No section read says whether the Commission's ballot carries a party: not known yet.
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: 'shall have their name placed on the official ballot, upon filing with the Commission a notification and declaration of candidacy'
+          citation: '27A O.S. §§ 3-3-303, 3-3-304(B)'
         # D-942: the district develops its conservation programs and work plans, which the
         # Commission adopts, rejects, modifies or revises (§ 3-3-108(E)), so relevance 2; the
         # directors alone set their employees' duties and pay.
@@ -439,7 +447,11 @@ special_districts:
         schedule: 'ok_district_conservation'
         track_set: 'ok_district_conservation'
         # No section read says whether the Commission's ballot carries a party: not known yet.
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: 'shall have their name placed on the official ballot, upon filing with the Commission a notification and declaration of candidacy'
+          citation: '27A O.S. §§ 3-3-303, 3-3-304(B)'
         # D-942: the district develops its conservation programs and work plans, which the
         # Commission adopts, rejects, modifies or revises (§ 3-3-108(E)), so relevance 2; the
         # directors alone set their employees' duties and pay.
@@ -591,4 +603,31 @@ special_districts:
         - '87 - SEA AND INLAND PORT FACILITIES'
       name_patterns:
         - '\bport authority\b'
+    offices: []
+  - key: rural-water-or-similar-district
+    enabling_statute:
+      value: 82 O.S. 1324.15 (rural water or similar district)
+      source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf
+      quote:
+        For the purpose of election of board members and for such other purposes as the bylaws may prescribe, annual meetings
+        of participating members shall be held by each district each year following the year of incorporation of such district.
+      citation: 82 O.S. 1324.15
+    elected:
+      value: false
+      source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf
+      quote:
+        For the purpose of election of board members and for such other purposes as the bylaws may prescribe, annual meetings
+        of participating members shall be held by each district each year following the year of incorporation of such district.
+      citation: 82 O.S. 1324.15
+    classifier:
+      function_names:
+        - 80 - SEWERAGE
+        - 91 - WATER SUPPLY UTILITY
+      name_patterns: []
+      unit_keys:
+        - census:154369
+        - census:154564
+        - census:154567
+        - census:205202
+        - census:220131
     offices: []

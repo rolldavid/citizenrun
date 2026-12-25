@@ -207,6 +207,7 @@ describe('South Carolina counties fragment', () => {
       'lexington-county-council',
       'berkeley-county-council',
       'county-commission-placeholder',
+      'fairfield-county-council',
       'horry-county-council-chairman',
       'berkeley-county-supervisor',
       'sheriff',
@@ -223,24 +224,33 @@ describe('South Carolina counties fragment', () => {
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([SC_COUNTY_PARTISAN]);
     expect(template.county_pay).toBe('local');
     expect(scCountiesPart.countyPay).toBeUndefined();
-    // The election years no text read gives: the auditor's and Charleston's register of deeds'.
+    // The election years no text read gives: Fairfield's nonpartisan council, the auditor's and
+    // Charleston's register of deeds'.
     expect(offices.filter((o) => o.schedule === SC_COUNTY_LOCAL).map((o) => o.key)).toEqual([
+      'fairfield-county-council',
       'auditor',
       'charleston-register-of-deeds',
     ]);
-    // Every office is nominated on the partisan ballot (7-11-10(A)).
+    // Every office except Fairfield County Council is nominated on the partisan ballot (7-11-10(A)).
     for (const office of offices) {
-      expect(office.partisan?.value, office.key).toBe(true);
-      expect(office.partisan?.citation, office.key).toBe('S.C. Code § 7-11-10(A)');
+      if (office.key === 'fairfield-county-council') {
+        expect(office.partisan?.value, office.key).toBe(false);
+      } else {
+        expect(office.partisan?.value, office.key).toBe(true);
+        expect(office.partisan?.citation, office.key).toBe('S.C. Code § 7-11-10(A)');
+      }
     }
   });
 
   it('the placeholder council entry carries no count', () => {
     const entries = countyEntries().filter((o) => o.placeholder === true);
-    expect(entries.map((o) => o.key)).toEqual(['county-commission-placeholder']);
+    expect(entries.map((o) => o.key)).toEqual([
+      'county-commission-placeholder',
+      'fairfield-county-council',
+    ]);
     const [placeholder] = entries;
     expect(placeholder?.office_type).toBe('county-commission');
-    expect(placeholder?.applies_to).toBeNull();
+    expect(placeholder?.applies_to?.name_pattern).toBe('^(?!Fairfield County$).*$');
     expect(placeholder?.title).toBe('{jurisdiction} Council');
     expect(placeholder?.seats).toEqual({
       arrangement: 'at_large',
@@ -747,11 +757,26 @@ describe('South Carolina statute pass, county', () => {
     expect(berkeley?.value).toEqual({ month: 1, day: 2, nth_weekday: null, year_offset: 1 });
     expect(berkeley?.citation).toBe('S.C. Code § 4-9-90');
     expect(berkeley?.source_url).toBe(`${CODE}t04c009.php`);
-    // The supervisor's own section (4-9-410) fixes no start, and the councils whose form was not
-    // read take none (4-9-610 and 4-9-810 give the first of January, 4-9-90 the second). No
-    // section read fixes the start of the row offices' terms, and the solicitor's (1-7-310: the
-    // first Wednesday after the second Tuesday in January) is neither a fixed day nor an nth
-    // weekday, so none is written.
+    // S.C. Code 4-11-10 starts sheriff, clerk of court, and coroner on the first Tuesday in January
+    // and county auditors on July 1 next following election. Councils with unread forms and
+    // solicitors stay null.
+    const firstTueJan = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' },
+      year_offset: 1,
+    };
+    for (const key of ['sheriff', 'clerk-of-court', 'coroner']) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual(firstTueJan);
+      expect(mergedEntry(key).term_start?.citation, key).toBe('S.C. Code 4-11-10');
+    }
+    expect(mergedEntry('auditor').term_start?.value).toEqual({
+      month: 7,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    expect(mergedEntry('auditor').term_start?.citation).toBe('S.C. Code 4-11-10');
     for (const key of [
       'greenville-county-council',
       'horry-county-council',
@@ -759,10 +784,6 @@ describe('South Carolina statute pass, county', () => {
       'berkeley-county-supervisor',
       'horry-county-council-chairman',
       'county-commission-placeholder',
-      'sheriff',
-      'clerk-of-court',
-      'coroner',
-      'auditor',
       'solicitor-circuit-13',
     ]) {
       expect(mergedEntry(key).term_start, key).toBeNull();

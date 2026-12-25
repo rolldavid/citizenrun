@@ -44,7 +44,11 @@ government_types:
           citation: 'Utah Code 10-3-201(2)'
         schedule: ut_muni_unanchored
         track_set: ut_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S404_2026050620260525.html'
+          quote: 'Municipal candidates are nominated through the nonpartisan municipal primary unless a third, fourth, or fifth class city or town adopts a party convention ordinance.'
+          citation: 'Utah Code §§ 20A-9-404(4)(a), 20A-6-402(3)'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -120,7 +124,11 @@ government_types:
           citation: 'Utah Code 10-3-201(2)'
         schedule: ut_muni_unanchored
         track_set: ut_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S404_2026050620260525.html'
+          quote: 'Municipal candidates are nominated through the nonpartisan municipal primary unless a third, fourth, or fifth class city or town adopts a party convention ordinance.'
+          citation: 'Utah Code §§ 20A-9-404(4)(a), 20A-6-402(3)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -222,7 +230,11 @@ government_types:
           citation: 'Utah Code 10-3-201(2)'
         schedule: ut_muni_after_presidential
         track_set: ut_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S404_2026050620260525.html'
+          quote: 'Municipal candidates are nominated through the nonpartisan municipal primary unless a third, fourth, or fifth class city or town adopts a party convention ordinance.'
+          citation: 'Utah Code §§ 20A-9-404(4)(a), 20A-6-402(3)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -336,7 +348,11 @@ government_types:
           citation: 'Utah Code 10-3-201(2)'
         schedule: ut_muni_municipal
         track_set: ut_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S404_2026050620260525.html'
+          quote: 'Municipal candidates are nominated through the nonpartisan municipal primary unless a third, fourth, or fifth class city or town adopts a party convention ordinance.'
+          citation: 'Utah Code §§ 20A-9-404(4)(a), 20A-6-402(3)'
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -438,7 +454,11 @@ government_types:
           citation: 'Utah Code 10-3-201(2)'
         schedule: ut_muni_unanchored
         track_set: ut_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S404_2026050620260525.html'
+          quote: 'Municipal candidates are nominated through the nonpartisan municipal primary unless a third, fourth, or fifth class city or town adopts a party convention ordinance.'
+          citation: 'Utah Code §§ 20A-9-404(4)(a), 20A-6-402(3)'
         powers:
           - power: 'public-employee-bargaining'
             relevance: 2
@@ -494,7 +514,11 @@ government_types:
           citation: 'Utah Code 10-3-201(2)'
         schedule: ut_muni_unanchored
         track_set: ut_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S404_2026050620260525.html'
+          quote: 'Municipal candidates are nominated through the nonpartisan municipal primary unless a third, fourth, or fifth class city or town adopts a party convention ordinance.'
+          citation: 'Utah Code §§ 20A-9-404(4)(a), 20A-6-402(3)'
         powers:
           - power: zoning-land-use
             relevance: 3

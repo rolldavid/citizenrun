@@ -15,6 +15,7 @@ import {
   zzGeometry,
 } from '../testing/index.ts';
 import type { FixtureRows } from '../testing/index.ts';
+import { captureStatements } from '../testing/statement-capture.ts';
 import { createMediaAssetWriter } from './assets.ts';
 import {
   KEY_COLUMNS,
@@ -208,6 +209,65 @@ describe('revertBundle', () => {
     expect(await found('fixtuer seat 001')).toContain('zz-fixture-seat-001');
     expect(await found('fixtuer seat 021')).not.toContain('zz-fixture-seat-021');
     expect(await found('renamd')).toEqual([]);
+  });
+
+  it('an edition that only read its sources again records the dates alone, and a revert puts them back', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    const proof = {
+      source_url: 'https://example.test/fixture-proof',
+      quote: 'Fixture proof quote',
+      confidence: 'high',
+      checked_at: '2027-01-10T00:00:00.000Z',
+    };
+    Object.assign(
+      find(files, 'offices', (row) => row.slug === 'zz-fixture-seat-001'),
+      { filing_fee_cents: 0, field_meta: { filing_fee_cents: proof } },
+    );
+    Object.assign(
+      find(files, 'elections', (row) => row.office_key === 'zz-fixture-seat-001'),
+      { field_meta: { election_date: proof } },
+    );
+    await loadFixture(db, input(0, files), { now: NOW });
+    const first = await loaderSnapshot();
+    const headlinesFirst = await headlines();
+    // The same facts, each check one day later.
+    const again = JSON.parse(
+      JSON.stringify(files).replace(
+        /"checked_at":"(\d{4}-\d{2}-\d{2})(T[^"]+)"/g,
+        (_text, day: string, time: string) => {
+          const next = new Date(Date.parse(`${day}T00:00:00.000Z`) + 86_400_000).toISOString();
+          return `"checked_at":"${next.slice(0, 10)}${time}"`;
+        },
+      ),
+    ) as FixtureRows;
+    const { result: load, statements } = await captureStatements(() =>
+      loadFixture(db, input(1, again), { now: LATER }),
+    );
+    expect(load.result.status).toBe('loaded');
+    expect(await loaderSnapshot()).not.toEqual(first);
+
+    // Only the proof columns stand in `before`, and every updated row has some.
+    const changes = await db.execute<{ table_name: string; op: string; columns: string[] }>(
+      sql`select table_name, op, array(select jsonb_object_keys(before) order by 1) as columns
+          from bundle_changes where bundle_id = ${load.bundleId}::uuid`,
+      'objects',
+    );
+    const tables = new Set(changes.map((change) => change.table_name));
+    expect([...tables]).toEqual(expect.arrayContaining(['offices', 'elections', 'filing_tracks']));
+    for (const { table_name: table, op, columns } of changes) {
+      expect(op, table).toBe('update');
+      expect(columns.length, table).toBeGreaterThan(0);
+      expect(['checked_at', 'field_meta'], table).toEqual(expect.arrayContaining(columns));
+    }
+    // No headline deadline and no search vector is worked out again for them.
+    expect(statements.filter((text) => text.includes('set filing_opens = h.opens'))).toEqual([]);
+    expect(statements.filter((text) => text.includes('set search = '))).toEqual([]);
+    expect(await headlines()).toEqual(headlinesFirst);
+
+    await revertBundle(db, load.bundleId, REVERTED_AT);
+    expect(await loaderSnapshot()).toEqual(first);
+    expect(await headlines()).toEqual(headlinesFirst);
   });
 
   it('revert keeps an admin or owner edit made after the load', async () => {

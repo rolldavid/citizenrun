@@ -82,6 +82,7 @@ const STATE_NAMES = [
   'hovered',
   'long',
   'upTo',
+  'atLeast',
   'derived',
   'disputed',
   'stale',
@@ -92,6 +93,12 @@ const STATE_NAMES = [
 const ALL: Readonly<Record<StateName, FactTileProps>> = STATES;
 
 const SHOWN: Readonly<Partial<Record<StateName, InteractionPreviewState>>> = PREVIEW;
+
+/** The words a tile sets before the figure of a legal limit. */
+const LIMIT_WORDS: Readonly<Partial<Record<string, string>>> = {
+  upTo: 'up to ',
+  atLeast: 'at least ',
+};
 
 const COMPACT = [390, 844] as const;
 
@@ -163,7 +170,7 @@ describe('FactTile', () => {
           expect(value.textContent, name).toBe(
             props.value.about
               ? `about ${props.value.text}`
-              : `${props.qualifier === 'upTo' ? 'up to ' : ''}${props.value.text}`,
+              : `${LIMIT_WORDS[props.qualifier ?? 'none'] ?? ''}${props.value.text}`,
           );
           expect(value.style.color, name).toBe(written(color[theme].text));
           expect(value.style.opacity, name).toBe('');
@@ -335,6 +342,16 @@ describe('FactTile', () => {
     draw({ ...STATES.upTo, onPress: () => undefined, testID: 'probe.up-to' });
     expect(
       screen.getByRole('button', { name: 'Pays: up to $12,000. A year, the most the law allows' }),
+    ).toBeDefined();
+    // The least the law allows reads the same way, with its own words.
+    const least = draw({ ...STATES.atLeast, onPress: () => undefined, testID: 'probe.at-least' });
+    const floor = within(least.box).getByText('$30,000');
+    expect(floor.firstElementChild).toBe(within(least.box).getByText('at least'));
+    expect(floor.textContent).toBe('at least $30,000');
+    expect(
+      screen.getByRole('button', {
+        name: 'Pays: at least $30,000. A year, the least the law allows',
+      }),
     ).toBeDefined();
     // Nobody knows the value: the unknown tag, and no qualifier beside it.
     const unknown = draw({ ...STATES.upTo, value: { text: null, about: false } });

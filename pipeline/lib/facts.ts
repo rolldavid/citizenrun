@@ -15,7 +15,8 @@ export type Fact = {
     | 'jurisdictions'
     | 'districts'
     | 'officeholders'
-    | 'office_powers';
+    | 'office_powers'
+    | 'people';
   key: string; // the row's source_key
   field: string; // snake_case column name (02)
   value: string | number | boolean | string[] | null; // canonical form (PIPE-grounding step 6)
@@ -31,6 +32,7 @@ export const FACT_TABLES = [
   'districts',
   'officeholders',
   'office_powers',
+  'people',
 ] as const satisfies readonly Fact['table'][];
 
 const EvidenceSchema = z.strictObject({

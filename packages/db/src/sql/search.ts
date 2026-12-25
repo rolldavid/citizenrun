@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { SEARCH_MAX_OFFICES } from '@citizenrun/shared';
+import { SEARCH_MAX_OFFICES, normalizeQuery } from '@citizenrun/shared';
 import type { Level, OfficeLevel, SearchRerankOffice } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
 import { users } from '../schema/accounts.ts';
@@ -226,10 +226,10 @@ select ((select count(*) from gone) + (select count(*) from put))::int as n`,
  * transaction, so no search sees the new offices with the old tops: a load that gives the offices
  * new ids would leave none of them live. The scoring that follows only changes their order.
  */
-export async function refreshChangedPowerTops(tx: Tx, bundleId: string): Promise<void> {
+export async function refreshChangedPowerTops(tx: Tx, bundleIds: readonly string[]): Promise<void> {
   const [row] = await tx.execute<{ changed: boolean }>(
     sql`-- index: bundle_changes_bundle
-select exists (select from bundle_changes c where c.bundle_id = ${bundleId}::uuid
+select exists (select from bundle_changes c where c.bundle_id = any(${sql.param([...bundleIds])}::uuid[])
                  and c.table_name in ('offices', 'office_powers')) as changed`,
     'objects',
   );
@@ -314,7 +314,8 @@ export async function powerOffices(
   return [...new Set(tier3.map((row) => row.officeId))];
 }
 
-export type NameOfficeRow = { officeId: string; score: number };
+/** `exact`: the office's whole title is the text, letter case and punctuation aside. */
+export type NameOfficeRow = { officeId: string; score: number; exact: boolean };
 
 /** What a bounded read is planned with: no sequential scan, and this many pages asked for at once. */
 const BOUNDED_READS = { enable_seqscan: 'off', effective_io_concurrency: '64' } as const;
@@ -370,7 +371,11 @@ export async function nameOffices(
   most: SearchHits = SEARCH_HITS,
 ): Promise<NameOfficeRow[]> {
   const rows = await withBoundedReads(db, (tx) => searchNames(tx, normalized, most), TEXT_READS);
-  return rows.map((row) => ({ officeId: row.id, score: toNumber(row.score) }));
+  return rows.map((row) => ({
+    officeId: row.id,
+    score: toNumber(row.score),
+    exact: normalizeQuery(row.title) === normalized,
+  }));
 }
 
 /**

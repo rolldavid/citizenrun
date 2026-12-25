@@ -583,13 +583,12 @@ describe('Pennsylvania counties fragment', () => {
     ]) {
       expect(dates(run, officeTitled(run, PHILADELPHIA, title).slug), title).toEqual(year2027);
     }
-    for (const title of [
-      'Berks County Sheriff',
-      'Berks County Treasurer',
-      'Berks County Controller',
-    ]) {
-      expect(electionsOf(run, officeTitled(run, BERKS, title).slug), title).toEqual([]);
-    }
+    // Berks County sheriff and controller have verified 4-year cycles; Berks treasurer remains open.
+    expect(dates(run, officeTitled(run, BERKS, 'Berks County Sheriff').slug)).toEqual(year2027);
+    expect(
+      electionsOf(run, officeTitled(run, BERKS, 'Berks County Controller').slug).length,
+    ).toBeGreaterThan(0);
+    expect(electionsOf(run, officeTitled(run, BERKS, 'Berks County Treasurer').slug)).toEqual([]);
   });
 
   it("the 2027 commissioners' tracks follow the petition and paper windows", () => {

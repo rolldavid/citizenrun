@@ -718,6 +718,33 @@ const MEETINGS_WEAK = /\b(?:meetings?|calendar|hearings?|sessions?)\b/i;
 const COMPENSATION =
   /\b(?:compensation|stipends?|salary|salaries|per\s+diem|pay\s+(?:rates?|schedule))\b/i;
 const CONTACT = /\bcontact\b/i;
+/** Side pages that must never be picked as a governing body's `home` or `members` page. */
+const SIDE_PAGE_STOP =
+  /\b(?:news|articles?|events?|calendars?|faqs?|histor(?:y|ic(?:al)?)|goals?|bids?|audits?|polic(?:y|ies)|minutes|agendas?|videos?|streaming|opportunit(?:y|ies)|vacanc(?:y|ies)|become|resolutions?|schedules?|manuals?|nominations?|strategic\s+plans?|bulletins?|pensions?|water\s+board|sewer\s+board|utilit(?:y|ies)|youth|planning|zoning|disabilit(?:y|ies)|tourism|watershed|harbor|ambulance|retirement|student)\b/i;
+/** News-item query or path markers (`CivicAlerts`, `AID=`) that never represent a body page. */
+const NEWS_URL_STOP = /(?:\/civicalerts\b|[?&]aid=\d+)/i;
+/** Date path segment (`/2025/04/...` or `/2025-04-12/...`) typical of news, events, or minutes. */
+const DATE_PATH_STOP = /\/(?:19|20)\d{2}(?:[-/]\d{1,2}(?:[-/]\d{1,2})?)?(?:\/|$)/;
+/** School-board phrases rejected as municipal/county/township governing body pages. */
+const SCHOOL_BOARD_STOP = /\b(?:school\s+board|board\s+of\s+education)\b/i;
+/** Plain site-wide contact link anchor phrases accepted when a unit has no board-specific contact page. */
+const SITE_CONTACT_ANCHOR =
+  /^(?:contact(?:\s+us|\s+info(?:rmation)?|\s+form)?|get\s+in\s+touch|contact\s+the\s+(?:city|town|village|borough|township|county|parish|district|school\s+district|municipality|government|board|council|office|commission)\b.*)$/i;
+/** Last path segments that identify a government's own contact page. */
+const SITE_CONTACT_PATH = /^(?:contact|contact[-_]?us|contact[-_]?info(?:rmation)?)$/i;
+/** Department or non-general contact links excluded from the site-wide contact fallback. */
+const SITE_CONTACT_DEPARTMENT_STOP =
+  /\b(?:police|fire|utilit(?:y|ies)|billing|webmaster|jobs?|parks?|news|media|legislators?|congress|tourism|student|health|tips?|safety)\b/i;
+/** Directory pages are accepted as a site-wide contact fallback only when no dedicated contact link exists. */
+const SITE_CONTACT_DIRECTORY = /\bdirectory\b/i;
+/** Default governing-body label used only when a confirmed site has a contact page but prints no board name. */
+const DEFAULT_UNIT_BODY_NAME: Readonly<Record<BodyUnitKind, string>> = Object.freeze({
+  county: 'County Board',
+  city: 'City Council',
+  township: 'Township Board',
+  school_district: 'School Board',
+  special_district: 'District Board',
+});
 /** Pages worth opening to reach the body's pages one level further. */
 const HUB =
   /\b(?:government|elected\s+officials|officials|leadership|governance|our\s+(?:district|town|city|village|county|borough|township|parish|government|community)|about(?:\s+(?:us|the\s+(?:town|city|village|county|borough|township|parish|district)|our\s+(?:town|city|village|county|district)))?|administration|departments?|town\s+hall|city\s+hall|village\s+hall|borough\s+hall|municipal\s+building|boards?\s+(?:and|&)\s+(?:commissions?|committees?)|who\s+we\s+are)\b/i;
@@ -749,12 +776,59 @@ function isBody(text: string): boolean {
   return STRONG_BODY.test(text) || (WEAK_BODY.test(text) && !NOT_THE_BODY.test(text));
 }
 
+function lastPathSegment(url: string): string {
+  try {
+    const pathname = new URL(url).pathname;
+    const segments = pathname.split('/').filter((s) => s !== '');
+    const tail = segments[segments.length - 1] ?? '';
+    let decoded = tail;
+    try {
+      decoded = decodeURIComponent(tail);
+    } catch {
+      // keep encoded form
+    }
+    return decoded
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .toLowerCase()
+      .replace(/\.(?:aspx?|php|html?|jsp|cfm)$/, '')
+      .replace(/[^a-z0-9'_ -]+/g, ' ')
+      .trim();
+  } catch {
+    return '';
+  }
+}
+
+function isSidePage(
+  page: { readonly anchor: string; readonly title: string | null; readonly url: string },
+  unitKind?: BodyUnitKind,
+): boolean {
+  if (NEWS_URL_STOP.test(page.url)) return true;
+  try {
+    if (DATE_PATH_STOP.test(new URL(page.url).pathname)) return true;
+  } catch {
+    // ignore malformed URL
+  }
+  const tail = lastPathSegment(page.url);
+  const check = `${page.anchor} | ${page.title ?? ''} | ${tail}`;
+  if (SIDE_PAGE_STOP.test(check)) return true;
+  if (
+    (unitKind === 'city' || unitKind === 'township' || unitKind === 'county') &&
+    SCHOOL_BOARD_STOP.test(check)
+  ) {
+    return true;
+  }
+  return false;
+}
+
 /** A page's role from its anchor, title and path, with its score; null when it is none of the body's. */
-export function classifyPage(page: {
-  readonly anchor: string;
-  readonly title: string | null;
-  readonly url: string;
-}): { readonly role: GoverningBodyRole; readonly score: number } | null {
+export function classifyPage(
+  page: {
+    readonly anchor: string;
+    readonly title: string | null;
+    readonly url: string;
+  },
+  unitKind?: BodyUnitKind,
+): { readonly role: GoverningBodyRole; readonly score: number } | null {
   const text = `${page.anchor} | ${page.title ?? ''} | ${pathWords(page.url)}`;
   const body = isBody(text);
   const stripped = text.replace(new RegExp(STRONG_BODY.source, 'gi'), ' ');
@@ -772,6 +846,7 @@ export function classifyPage(page: {
   if ((MEETINGS_STRONG.test(text) && !other) || (MEETINGS_WEAK.test(text) && body)) {
     return { role: 'meetings', score };
   }
+  if (isSidePage(page, unitKind)) return null;
   if (
     !NOT_CURRENT_OFFICIALS.test(text) &&
     ((member && body) || (TITLE_PLURALS.test(stripped) && !other) || (!other && officials))
@@ -781,6 +856,65 @@ export function classifyPage(page: {
   // A member's title alone ("Commissioner <name>") is not the body's page.
   if (STRONG_BODY.test(text) || (BODY_NOUN.test(text) && !other)) return { role: 'home', score };
   return null;
+}
+
+function normalizedHost(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Picks one site-wide "Contact us" link from a confirmed unit's stored home page when no
+ * board-specific contact page was discovered. Prefers dedicated contact pages over directories,
+ * stays on the same host, drops department links, mailto/tel/PDFs, and email-protection paths.
+ */
+export function findSiteContactPage(home: {
+  readonly url: string;
+  readonly html: string;
+}): GoverningBodyPage | null {
+  const siteHost = normalizedHost(home.url);
+  if (siteHost === null) return null;
+  let bestDirect: GoverningBodyPage | null = null;
+  let bestDirectory: GoverningBodyPage | null = null;
+  for (const link of pageLinks(home.html, home.url)) {
+    if (looksLikePdf(link.url) || /\/cdn-cgi\/l\/email-protection/i.test(link.url)) continue;
+    const linkHost = normalizedHost(link.url);
+    if (linkHost === null || linkHost !== siteHost) continue;
+    if (forbiddenPlatformOf(hostOf(link.url)) !== null) continue;
+    const anchor = link.anchor.replace(/\s+/g, ' ').trim();
+    const tail = lastPathSegment(link.url);
+    const tailRaw = (() => {
+      try {
+        const segs = new URL(link.url).pathname.split('/').filter((s) => s !== '');
+        return (segs[segs.length - 1] ?? '')
+          .toLowerCase()
+          .replace(/\.(?:aspx?|php|html?|jsp|cfm)$/, '');
+      } catch {
+        return '';
+      }
+    })();
+    const anchorMatches = SITE_CONTACT_ANCHOR.test(anchor);
+    const pathMatches = SITE_CONTACT_PATH.test(tailRaw);
+    if (!anchorMatches && !pathMatches) continue;
+    const combined = `${anchor} ${pathWords(link.url)}`;
+    if (SITE_CONTACT_DEPARTMENT_STOP.test(combined)) continue;
+    const parsed = GoverningBodyPageSchema.safeParse({
+      url: link.url,
+      page_kind: BODY_ROLE_PAGE_KIND.contact,
+      role: 'contact',
+    });
+    if (!parsed.success) continue;
+    if (SITE_CONTACT_DIRECTORY.test(tail) || SITE_CONTACT_DIRECTORY.test(anchor)) {
+      bestDirectory ??= parsed.data;
+    } else {
+      bestDirect ??= parsed.data;
+      break;
+    }
+  }
+  return bestDirect ?? bestDirectory;
 }
 
 /** The meeting platforms whose pages a body may list though they are not on its site. */
@@ -1080,6 +1214,7 @@ async function walkSite(
   budget: Budget,
   directory?: string,
   directoryOnly = false,
+  unitKind?: BodyUnitKind,
 ): Promise<{
   readonly directoryReviewed: boolean;
   readonly pages: readonly FoundPage[];
@@ -1100,7 +1235,10 @@ async function walkSite(
       if (seen.has(link.url)) continue;
       seen.add(link.url);
       if (forbiddenPlatformOf(host) !== null) continue;
-      const classified = classifyPage({ anchor: link.anchor, title: null, url: link.url });
+      const classified = classifyPage(
+        { anchor: link.anchor, title: null, url: link.url },
+        unitKind,
+      );
       if (!inBounds(link.url, bounds)) {
         if (meetingPlatformOf(host) !== null && classified !== null) {
           platformLinks.push({ url: link.url, anchor: link.anchor, title: null, depth });
@@ -1223,8 +1361,9 @@ export function selectBodyPages(
   },
 ): readonly GoverningBodyPage[] {
   const ranked: Ranked[] = [];
+  const unitKind = contentRouting?.unit.kind;
   for (const page of found) {
-    const classified = classifyPage(page);
+    const classified = classifyPage(page, unitKind);
     if (classified !== null) ranked.push({ ...page, ...classified });
   }
   // A page a source names keeps its role and goes before the pages found by their words.
@@ -1272,6 +1411,12 @@ export function selectBodyPages(
         out.push(row);
         selectedUrls.add(picked.url);
         membersCount += 1;
+      }
+    }
+    if (!out.some((p) => p.role === 'contact') && out.length < REGISTRY_PAGES_MAX) {
+      const siteContact = findSiteContactPage(contentRouting.home);
+      if (siteContact !== null && !out.some((p) => p.url === siteContact.url)) {
+        out.push(siteContact);
       }
     }
   }
@@ -1474,6 +1619,7 @@ export async function discoverUnit(
             budget,
             candidate.found_via === 'unit_website' ? candidate.directory : undefined,
             directoryOnly,
+            unit.kind,
           );
     const named = registry
       ? []
@@ -1497,7 +1643,11 @@ export async function discoverUnit(
     const platform = choosePlatform({ linkHosts, homeHtml: answer.html });
     // The supplement can add a members page headed only "Elected Officials"
     // to an already named body. The prior name keeps its original read date.
-    const name = review?.previousName ?? findBodyName(nameTexts(found, pages, answer.html));
+    // A confirmed site with only a contact page still gets a row using the unit kind's board label.
+    const foundName = review?.previousName ?? findBodyName(nameTexts(found, pages, answer.html));
+    const name =
+      foundName ??
+      (pages.some((p) => p.role === 'contact') ? DEFAULT_UNIT_BODY_NAME[unit.kind] : null);
     const site = candidate.found_via === 'unit_website' ? candidate.url : finalUrl;
     const row =
       name === null || pages.length === 0

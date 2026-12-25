@@ -1,24 +1,23 @@
-# Indiana: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/in/).
 schema_version: 1
-state: 'IN'
+state: IN
 government_types:
-  - key: 'school-corporation'
-    kind: 'school_district'
+  - key: school-corporation
+    kind: school_district
     unit_type_codes: null
     school_levels:
-      - '03 - ELEMENTARY AND SECONDARY'
+      - 03 - ELEMENTARY AND SECONDARY
     elected:
       value: true
-      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-      quote: 'All school corporations that elect school board members elect those members at the same time as the general election (November 3, 2026, or in certain cases, in November 2028).'
-      citation: 'IC 20-23-4-28'
+      source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
+      quote: All school corporations that elect school board members elect those members at the same time as the general election (November 3, 2026, or in certain cases, in November 2028).
+      citation: IC 20-23-4-28
     offices:
-      - key: 'school-board'
-        office_type: 'school-board'
+      - key: school-board
+        office_type: school-board
         applies_to: null
         title: '{jurisdiction} School Board'
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count: null
           district_count: null
           label_pattern: null
@@ -32,54 +31,67 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+          source_url: https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf
           quote: 'FRIDAY, JANUARY 1, 2027 NEW YEAR’S DAY Indiana Election Division closed CFA Beginning of 2027 campaign finance reporting periods. (IC 3-9-5-10) First day of term for an individual elected to the following offices in the 2026 general election: secretary of state, state comptroller, and treasurer of state. (IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4). First day of term for an individual elected as county commissioner, county council member, county assessor, and township trustee, and township board member elected in the 2026 general election. (IC 36-2-2-3; IC 36-2-3-3; IC 36-6-6-2) First day of term for individuals elected as judge, prosecuting attorney, clerk of the circuit court or other county office commissioned by the governor in the 2026 general election. (IC 3-10-2-11; IC 3-10-2-12; IC 3-10-2-13; IC 36-2-15-2) Beginning at noon, first day of term for an individual elected as a town council member, town clerk-treasurer or as a judge of a town court in 2026. (IC 36-5-2-3; IC 36-5-6-3; IC 33-10.1-3-1.1) First day of term of individuals elected as a school board member in the 2026 general election except as otherwise provided in the school corporation’s organizational plan.'
-          citation: 'IC 3-5-4-11; IC 20-23-4-30'
-        schedule: 'in_school_general'
-        track_set: 'in_school_petition'
+          citation: IC 3-5-4-11; IC 20-23-4-30
+        schedule: in_school_general
+        track_set: in_school_petition
         partisan:
           value: true
-          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-          quote: 'The candidate’s selection must be indicated on the ballot next to the candidate’s name.'
-          citation: 'IC 3-8-2.5-2.5'
+          source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
+          quote: The candidate’s selection must be indicated on the ballot next to the candidate’s name.
+          citation: IC 3-8-2.5-2.5
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://iga.in.gov/laws/2026/ic/titles/20'
-            quote: 'To take charge of, manage, and conduct the educational affairs of the school corporation and to establish, locate, and provide the necessary schools, school libraries, other libraries where permitted by law, other buildings, facilities, property, and equipment.'
-            citation: 'IC 20-26-5-4(a)(2)'
-          - power: 'public-employee-bargaining'
+            source_url: https://iga.in.gov/laws/2026/ic/titles/20
+            quote: To take charge of, manage, and conduct the educational affairs of the school corporation and to establish, locate, and provide the necessary schools, school libraries, other libraries where permitted by law, other buildings, facilities, property, and equipment.
+            citation: IC 20-26-5-4(a)(2)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://iga.in.gov/laws/2026/ic/titles/20'
-            quote: 'Employ, contract for, and discharge superintendents, supervisors, principals, teachers, librarians, athletic coaches'
-            citation: 'IC 20-26-5-4(a)(8)(A)'
+            source_url: https://iga.in.gov/laws/2026/ic/titles/20
+            quote: Employ, contract for, and discharge superintendents, supervisors, principals, teachers, librarians, athletic coaches
+            citation: IC 20-26-5-4(a)(8)(A)
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
-          - kind: 'residency'
-            value: 'resident of the school corporation for at least one year before the election'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: '(a) A candidate for a school board office must have resided in the school corporation for at least one (1) year before the election.'
-            citation: 'IC 3-8-1-34(a)'
-          - kind: 'residency'
-            value: 'for a seat representing an election district, resident of that district for at least one year before the election'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: 'The candidate must have resided in the election district for at least one (1) year before the election.'
-            citation: 'IC 3-8-1-34(b)'
-          - kind: 'min_age'
+          - kind: residency
+            value: resident of the school corporation for at least one year before the election
+            source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
+            quote: (a) A candidate for a school board office must have resided in the school corporation for at least one (1) year before the election.
+            citation: IC 3-8-1-34(a)
+          - kind: residency
+            value: for a seat representing an election district, resident of that district for at least one year before the election
+            source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
+            quote: The candidate must have resided in the election district for at least one (1) year before the election.
+            citation: IC 3-8-1-34(b)
+          - kind: min_age
             value: '18'
-            source_url: 'https://www.in.gov/sos/elections/files/2025-Indiana-Election-Legislation-Summary.FINAL.pdf'
-            quote: 'An individual who is at least 18 years of age (formerly 21 years of age) is eligible to be a member of a school board.'
-            citation: 'IC 20-26-4-6'
+            source_url: https://www.in.gov/sos/elections/files/2025-Indiana-Election-Legislation-Summary.FINAL.pdf
+            quote: An individual who is at least 18 years of age (formerly 21 years of age) is eligible to be a member of a school board.
+            citation: IC 20-26-4-6
         job_restrictions:
-          - kind: 'outside_employment_ban'
-            value: 'a teacher or noncertified employee of the school corporation may not be a member of its governing body'
-            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
-            quote: '(A)n individual who is employed as a teacher or as a noncertified employee (as defined in IC 20-29-2-11) of the school corporation may not be a member of the governing body of the school corporation.'
-            citation: 'IC 20-26-4-11'
+          - kind: outside_employment_ban
+            value: a teacher or noncertified employee of the school corporation may not be a member of its governing body
+            source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
+            quote: (A)n individual who is employed as a teacher or as a noncertified employee (as defined in IC 20-29-2-11) of the school corporation may not be a member of the governing body of the school corporation.
+            citation: IC 20-26-4-11
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
+        legal_sizes:
+          value:
+            - 3
+            - 5
+            - 7
+          source_url: https://iga.in.gov/ic/2026/2026-Indiana-Code-html.zip
+          quote: (A) three (3); (B) five (5); or (C) seven (7)
+          citation: Ind. Code § 20-23-4-27
+        elected_in_part:
+          value: true
+          source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
+          quote: the members of the governing body shall be elected at a general election
+          citation: IC 20-23-4-29.1(b)

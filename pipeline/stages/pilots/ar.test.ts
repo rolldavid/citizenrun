@@ -291,20 +291,20 @@ describe('Arkansas, the merged template', () => {
     expect(rows(capture('municipal'), LITTLE_ROCK)).toEqual([
       ['Little Rock city City Attorney', 'city-officer', 1, false, place('0541000')],
       ['Little Rock city City Clerk', 'city-officer', 1, false, place('0541000')],
-      ['Little Rock city City Council', 'city-council', 1, true, place('0541000')],
+      ['Little Rock city City Council', 'city-council', 1, false, place('0541000')],
       ['Little Rock city City Treasurer', 'city-officer', 1, false, place('0541000')],
       ['Little Rock city Mayor', 'mayor', 1, false, place('0541000')],
     ]);
     expect(rows(capture('municipal'), ALEXANDER)).toEqual([
       ['Alexander city City Attorney', 'city-officer', 1, false, place('0500580')],
       ['Alexander city City Clerk', 'city-officer', 1, false, place('0500580')],
-      ['Alexander city City Council', 'city-council', 1, true, place('0500580')],
+      ['Alexander city City Council', 'city-council', 1, false, place('0500580')],
       ['Alexander city City Treasurer', 'city-officer', 1, false, place('0500580')],
       ['Alexander city Mayor', 'mayor', 1, false, place('0500580')],
     ]);
     expect(rows(capture('municipal'), WRIGHTSVILLE)).toEqual([
       ['Wrightsville city City Attorney', 'city-officer', 1, false, place('0576970')],
-      ['Wrightsville city City Council', 'city-council', 1, true, place('0576970')],
+      ['Wrightsville city City Council', 'city-council', 1, false, place('0576970')],
       ['Wrightsville city Mayor', 'mayor', 1, false, place('0576970')],
       [
         'Wrightsville city Treasurer or Clerk-Treasurer',
@@ -318,7 +318,7 @@ describe('Arkansas, the merged template', () => {
       ['Poyen town Mayor', 'mayor', 1, false, place('0557080')],
       ['Poyen town Recorder-Treasurer', 'city-officer', 1, false, place('0557080')],
       ['Poyen town Town Attorney', 'city-officer', 1, false, place('0557080')],
-      ['Poyen town Town Council', 'city-council', 1, true, place('0557080')],
+      ['Poyen town Town Council', 'city-council', 1, false, place('0557080')],
     ]);
 
     // Schools: the board of directors on its placeholder entry (zones and positions are each
@@ -328,14 +328,14 @@ describe('Arkansas, the merged template', () => {
         'Scranton School District Board of Directors',
         'school-board',
         1,
-        true,
+        false,
         'tiger:unsd:0512180',
       ],
     ]);
 
     // Special districts: the conservation district's three elected directors; the regional water
-    // distribution district (elected, no sourced board size) on step 3's placeholder; a property
-    // owners' district with no office; a levee district no block classifies on its placeholder.
+    // distribution district's real board entry (seat_count_known: false); a property owners'
+    // district with no office; a levee district no block classifies on its placeholder.
     const districts = capture('special-districts');
     expect(rows(districts, CARROLL_CONSERVATION)).toEqual([
       [
@@ -348,10 +348,10 @@ describe('Arkansas, the merged template', () => {
     ]);
     expect(rows(districts, CONWAY_REGIONAL_WATER)).toEqual([
       [
-        'Conway County Regional Water Distribution District',
-        'special-district-other',
+        'Conway County Regional Water Distribution District Board',
+        'water-district-board',
         1,
-        true,
+        false,
         `county_approx:${CONWAY_REGIONAL_WATER}`,
       ],
     ]);
@@ -613,8 +613,16 @@ describe('Arkansas statute pass, merged', () => {
         ELC,
       ],
     ]);
-    // The council's list is on its placeholder entry, which expands no power row.
-    expect(powersOf('municipal', LITTLE_ROCK, 'Little Rock city City Council')).toEqual([]);
+    // The council entry has seat_count_known: false and expands its statutory powers.
+    expect(
+      powersOf('municipal', LITTLE_ROCK, 'Little Rock city City Council').map((r) => [r[0], r[1]]),
+    ).toEqual([
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['public-fund-investment', 1],
+      ['zoning-land-use', 3],
+    ]);
   });
 
   it("schools: the board's budget and proposed rate are quoted, on its placeholder entry", () => {
@@ -628,9 +636,16 @@ describe('Arkansas statute pass, merged', () => {
       ['property-tax-levy', 2, ELC, 'Ark. Const. art. 14, § 3(c)(1)'],
     ]);
     expect(board?.partisan?.source_url).toBe(ELC);
-    expect(powersOf('schools', SCRANTON, 'Scranton School District Board of Directors')).toEqual(
-      [],
-    );
+    expect(
+      powersOf('schools', SCRANTON, 'Scranton School District Board of Directors').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([
+      ['property-tax-levy', 2, ELC],
+      ['school-governance', 3, ELC],
+    ]);
   });
 
   it('courts: circuit judges sentence felonies, and district judges hear misdemeanours', () => {

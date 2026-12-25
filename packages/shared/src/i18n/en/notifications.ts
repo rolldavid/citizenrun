@@ -324,6 +324,13 @@ export const notifications = {
       bodyPage:
         'Visitors without an account have opened {{value}} units of office, candidate and record pages today (UTC); one page is 5 units. A usual day is {{usual}}, and this alert is sent past {{threshold}}. Someone may be copying the data from many addresses, or something may have become popular. Until midnight UTC, each address without an account may read less than usual.',
     },
+    readsDegraded: {
+      subject: '[{{appName}} {{env}}] Public pages are showing old or empty lists',
+      bodyLastGood:
+        'In {{minutes}} minutes of today (UTC) the database was too busy to answer a public list of offices, so visitors got its last answer, up to an hour old. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is read.last_good.',
+      bodyLanding:
+        'In {{minutes}} minutes of today (UTC) a part of the landing page could not be read, so its offices may be old and its strip of posts empty. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is explore.landing_failed.',
+    },
     legalHoldExpiring: {
       subject: '[{{appName}} {{env}}] A legal hold reached its end date',
       body: 'Legal hold {{holdId}} reached its 365-day end date. Decide in the admin legal screen whether to destroy it.',

@@ -33,18 +33,24 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [3, 5]
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: 'The board shall consist of three members unless the membership is increased to five'
+          citation: 'Iowa Code § 331.201(1)'
         stagger: []
         term_years: null
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:
@@ -138,13 +144,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -242,13 +249,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -346,13 +354,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -450,13 +459,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -554,13 +564,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -658,13 +669,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -762,13 +774,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -866,13 +879,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -970,13 +984,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1074,13 +1089,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1178,13 +1194,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1282,13 +1299,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1386,13 +1404,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1490,13 +1509,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_supervisor_district'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1595,13 +1615,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1655,13 +1676,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1730,13 +1752,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1790,13 +1813,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:
@@ -1850,13 +1874,14 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: roll
             month: 1
-            day: 2
-            nth_weekday: null
+            day: 1
+            skip: sunday_or_holiday
             year_offset: 1
-          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
-          quote: 'shall commence on the first day of January following the election which is not a Sunday or legal holiday'
-          citation: 'Iowa Code 39.8'
+          source_url: https://www.legis.iowa.gov/docs/code/39.pdf
+          quote: shall commence on the first day of January following the election which is not a Sunday or legal holiday
+          citation: Iowa Code 39.8
         schedule: 'ia_county_partisan'
         track_set: 'ia_county_partisan'
         partisan:

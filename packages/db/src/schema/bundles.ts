@@ -28,7 +28,10 @@ export const dataBundles = pgTable(
     kind: text('kind').notNull().default('full'),
     status: text('status').notNull(),
     stats: jsonb('stats').$type<Record<string, unknown>>(),
+    /** When this bundle's rows were last written; null while none of them is in place. */
     loadedAt: timestamp('loaded_at', { withTimezone: true, mode: 'date' }),
+    /** Set when undo records of rows still in place were deleted: the bundle can no longer be reverted. */
+    changesPurgedAt: timestamp('changes_purged_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [

@@ -189,14 +189,14 @@ describe('CA municipal family', () => {
     // size, so its council is the placeholder entry's office.
     expect(summary(SOUTH_GATE)).toEqual(
       byTitle([
-        ['city-council', 'South Gate city Council Member', 1, true],
+        ['city-council', 'South Gate city Council Member', 1, false],
         ['city-officer', 'South Gate City Clerk', 1, false],
         ['city-officer', 'South Gate City Treasurer', 1, false],
       ]),
     );
     // Isleton: no source gives its council's size (Gov. Code § 36501: "at least five"), so the
     // council placeholder entry gives it one placeholder office.
-    expect(summary(ISLETON)).toEqual([['city-council', 'Isleton city Council Member', 1, true]]);
+    expect(summary(ISLETON)).toEqual([['city-council', 'Isleton city Council Member', 1, false]]);
   });
 
   it('a by-district city gets one seat per district', () => {
@@ -489,9 +489,15 @@ describe('California statute pass, municipal', () => {
     expect(entry('city-council-member').powers.map((p) => [p.power, p.relevance])).toEqual(
       COUNCIL_POWERS.map(([power, relevance]) => [power, relevance]),
     );
-    const placeholder = mergedOffice(ISLETON, 'Isleton city Council Member');
-    expect(placeholder.placeholder).toBe(true);
-    expect(merged.expand.officePowers.filter((p) => p.office_key === placeholder.slug)).toEqual([]);
+    const council = mergedOffice(ISLETON, 'Isleton city Council Member');
+    expect(council.placeholder).toBe(false);
+    expect(council.seat_count_known).toBe(false);
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === council.slug)
+        .map((p) => [p.power_id, p.relevance])
+        .sort(),
+    ).toEqual(COUNCIL_POWERS.map(([power, relevance]) => [power, relevance]).sort());
   });
 
   it("San Diego's charter terms reach its citywide offices", () => {

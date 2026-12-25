@@ -1097,7 +1097,7 @@ describe('the office in depth', () => {
   it('pay up to', () => {
     const data = dataOf(fixtures.officePayUpTo);
     const pay = presentPay(data.office, t, ctx, pageActions(), data.depth);
-    if (pay.figure?.kind !== 'upTo') {
+    if (pay.figure?.kind !== 'limit') {
       throw new Error('a maximum is stated as a wash tile');
     }
     // The most the law allows, with "up to" before it: never the pay itself.
@@ -1124,6 +1124,37 @@ describe('the office in depth', () => {
       line: 'a year',
     });
     expect(hero.source).not.toBeNull();
+  });
+
+  it('pay at least', () => {
+    const data = dataOf(fixtures.officePayAtLeast);
+    const pay = presentPay(data.office, t, ctx, pageActions(), data.depth);
+    if (pay.figure?.kind !== 'limit') {
+      throw new Error('a minimum is stated as a wash tile');
+    }
+    expect(pay.figure.tile).toMatchObject({
+      form: 'wash',
+      label: 'Pay',
+      value: { text: '$30,000', about: false },
+      qualifier: 'atLeast',
+      line: 'a year, the least the law allows',
+      testID: 'office.field-payMinCents',
+    });
+    const quote = 'The salary of the treasurer shall be not less than $30,000 a year.';
+    expect(pay.figure.law).toBe(quote);
+    expect(pay.figure.tile.proof).toMatchObject({
+      value: 'at least $30,000 a year',
+      sources: [{ quote }],
+    });
+    // The hero states the pay, and the pay is not known.
+    const hero = presentHero(data, t, ctx, pageActions());
+    expect(JSON.stringify(hero.leads)).not.toContain('30,000');
+    // Under a known maximum the minimum is not shown, and neither is its source.
+    const capped = { ...data.office, payMaxCents: 6_000_000, payMaxPeriod: 'year' as const };
+    const over = presentPay(capped, t, ctx, pageActions(), data.depth);
+    expect(JSON.stringify(over)).not.toContain('30,000');
+    expect(pageFieldMeta(data.office).payMinCents).toBeDefined();
+    expect(pageFieldMeta(capped).payMinCents).toBeUndefined();
   });
 
   it('pay and maximum', () => {

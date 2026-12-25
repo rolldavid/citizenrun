@@ -9,7 +9,7 @@ import {
 import type { Completeness, ElectionDeadline, FieldMetaMap } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
-import { ID_CHUNK, chunk } from './chunk.ts';
+import { ID_CHUNK } from './chunk.ts';
 
 // PIPE-loader-completeness (P8-57): after the upsert of a full bundle, in the same
 // transaction, each live office that changed in this load and each live office never labelled gets
@@ -39,60 +39,111 @@ type ElectionInput = {
   deadline_confidence: ElectionDeadline['deadlineConfidence'];
 };
 
-/** The offices this load changed (its own row, one of its elections, or a track of one; a deleted track's election from `before`) and the live offices with no label. */
-async function officesToCompute(tx: Tx, bundleId: string): Promise<string[]> {
+/**
+ * Lists the offices to label in `load_label_offices`, numbered in the order their rows lie on disk:
+ * the offices this load changed (its own row, one of its elections, or a track of one; a deleted
+ * track's election from `before`) and the live offices with no label. Returns how many.
+ */
+async function officesToCompute(tx: Tx, bundleId: string): Promise<number> {
   const b = sql`${bundleId}::uuid`;
-  // index: bundle_changes_bundle; elections_pkey; filing_tracks_pkey; offices_pkey
-  const rows = await tx.execute<{ office_id: string }>(
-    sql`select (c.row_key ->> 'id')::uuid as office_id from bundle_changes c
-         where c.bundle_id = ${b} and c.table_name = 'offices'
-        union
-        select e.office_id from bundle_changes c join elections e on e.id = (c.row_key ->> 'id')::uuid
-         where c.bundle_id = ${b} and c.table_name = 'elections'
-        union
-        select e.office_id from bundle_changes c
-          join elections e on e.id = coalesce(
-            (select t.election_id from filing_tracks t where t.id = (c.row_key ->> 'id')::uuid),
-            (c.before ->> 'election_id')::uuid)
-         where c.bundle_id = ${b} and c.table_name = 'filing_tracks'
-        union
-        select o.id from offices o where o.completeness is null and o.retired_at is null
-        order by 1`,
+  // The planner knows nothing yet of the rows this load recorded; listed here with statistics, a
+  // nationwide load's tracks and elections are joined in one pass and not looked up one by one.
+  await tx.execute(
+    sql`create temp table load_label_changes (table_name text not null, id uuid not null, election_id uuid) on commit drop`,
+  );
+  // index: bundle_changes_bundle
+  await tx.execute(
+    sql`insert into load_label_changes (table_name, id, election_id)
+        select c.table_name, (c.row_key ->> 'id')::uuid,
+               case when c.table_name = 'filing_tracks' then (c.before ->> 'election_id')::uuid end
+          from bundle_changes c
+         where c.bundle_id = ${b} and c.table_name in ('offices', 'elections', 'filing_tracks')`,
+  );
+  await tx.execute(sql`analyze load_label_changes`);
+  await tx.execute(
+    sql`create temp table load_label_offices (n int primary key, office_id uuid not null) on commit drop`,
+  );
+  // index: elections_pkey; filing_tracks_pkey; offices_pkey
+  const [row] = await tx.execute<{ n: number }>(
+    sql`with changed_elections as (
+          select c.id from load_label_changes c where c.table_name = 'elections'
+          union
+          select coalesce(t.election_id, c.election_id)
+            from load_label_changes c left join filing_tracks t on t.id = c.id
+           where c.table_name = 'filing_tracks'),
+        ids as (
+          select c.id as office_id from load_label_changes c where c.table_name = 'offices'
+          union
+          select e.office_id from changed_elections c join elections e on e.id = c.id
+          union
+          select o.id from offices o where o.completeness is null and o.retired_at is null),
+        ins as (
+          insert into load_label_offices (n, office_id)
+          select row_number() over (order by o.ctid), o.id
+            from ids join offices o on o.id = ids.office_id
+           where o.retired_at is null
+          returning 1)
+        select count(*)::int as n from ins`,
     'objects',
   );
-  return rows.map((row) => row.office_id);
+  await tx.execute(sql`analyze load_label_offices`);
+  return row?.n ?? 0;
 }
 
-async function readOffices(tx: Tx, ids: readonly string[]): Promise<OfficeInput[]> {
-  // index: offices_pkey; jurisdictions_pkey
+/**
+ * The live elections of those offices with their headline deadline, read in one pass of the two
+ * tables into `load_label_elections`; an id at a time they are read in random order, which on a
+ * nationwide load takes most of the step.
+ */
+async function gatherElections(tx: Tx): Promise<void> {
+  await tx.execute(
+    sql`create temp table load_label_elections (
+          n int not null, office_id uuid not null, election_date date not null, filing_deadline date,
+          kind text not null, deadline_confidence text) on commit drop`,
+  );
+  // The headline track is L-headline-deadline's: the earliest closing time, a null time last,
+  // then the track name in byte order; its closes_on proof, else the track's own confidence.
+  // index: elections_contest_key (office_id prefix); filing_tracks_track_key
+  await tx.execute(
+    sql`insert into load_label_elections (n, office_id, election_date, filing_deadline, kind, deadline_confidence)
+        select n, office_id, election_date, filing_deadline, kind, confidence from (
+          select distinct on (e.id) l.n, e.office_id, e.election_date, e.filing_deadline, e.kind,
+                 coalesce(t.field_meta -> 'closes_on' ->> 'confidence', t.confidence) as confidence
+            from load_label_offices l
+            join elections e on e.office_id = l.office_id and e.retired_at is null
+            left join filing_tracks t on t.election_id = e.id and t.closes_on = e.filing_deadline
+           order by e.id, t.closes_time nulls last, t.track collate "C") h
+         order by n`,
+  );
+  await tx.execute(sql`create index on load_label_elections (n)`);
+  await tx.execute(sql`analyze load_label_elections`);
+}
+
+async function readOffices(tx: Tx, first: number, last: number): Promise<OfficeInput[]> {
+  // index: load_label_offices_pkey; offices_pkey; jurisdictions_pkey
   return tx.execute<OfficeInput>(
     sql`select o.id, o.placeholder, o.completeness, o.filing_fee_cents, o.signatures_required,
                o.where_to_file, o.pay_annual_cents, o.pay_amount_cents, o.field_meta, j.timezone
-          from offices o join jurisdictions j on j.id = o.jurisdiction_id
-         where o.id = any(${sql.param(ids)}::uuid[]) and o.retired_at is null
-         order by o.id`,
+          from load_label_offices l
+          join offices o on o.id = l.office_id
+          join jurisdictions j on j.id = o.jurisdiction_id
+         where l.n between ${first} and ${last}
+         order by l.n`,
     'objects',
   );
 }
 
 async function readElections(
   tx: Tx,
-  ids: readonly string[],
+  first: number,
+  last: number,
 ): Promise<Map<string, ElectionDeadline[]>> {
-  // The headline track is L-headline-deadline's: the earliest closing time, a null time last,
-  // then the track name in byte order; its closes_on proof, else the track's own confidence.
-  // index: elections_contest_key (office_id prefix); filing_tracks_track_key
+  // index: load_label_elections_n_idx
   const rows = await tx.execute<ElectionInput>(
-    sql`select e.office_id, e.election_date::text as election_date,
-               e.filing_deadline::text as filing_deadline, e.kind, h.confidence as deadline_confidence
-          from elections e
-          left join lateral (
-            select coalesce(t.field_meta -> 'closes_on' ->> 'confidence', t.confidence) as confidence
-              from filing_tracks t
-             where t.election_id = e.id and t.closes_on = e.filing_deadline
-             order by t.closes_time nulls last, t.track collate "C"
-             limit 1) h on true
-         where e.office_id = any(${sql.param(ids)}::uuid[]) and e.retired_at is null`,
+    sql`select office_id, election_date::text as election_date,
+               filing_deadline::text as filing_deadline, kind, deadline_confidence
+          from load_label_elections
+         where n between ${first} and ${last}`,
     'objects',
   );
   const byOffice = new Map<string, ElectionDeadline[]>();
@@ -148,9 +199,14 @@ export async function writeCompleteness(
 ): Promise<{ offices: number; changed: number }> {
   let offices = 0;
   let changed = 0;
-  for (const piece of chunk(await officesToCompute(tx, bundleId), ID_CHUNK)) {
-    const rows = await readOffices(tx, piece);
-    const elections = await readElections(tx, piece);
+  const total = await officesToCompute(tx, bundleId);
+  if (total > 0) {
+    await gatherElections(tx);
+  }
+  for (let first = 1; first <= total; first += ID_CHUNK) {
+    const last = first + ID_CHUNK - 1;
+    const rows = await readOffices(tx, first, last);
+    const elections = await readElections(tx, first, last);
     const ids: string[] = [];
     const values: Completeness[] = [];
     const old: (Completeness | null)[] = [];

@@ -1,4 +1,4 @@
-import { posts, users } from '@citizenrun/db';
+import { posts, usageCounters, users } from '@citizenrun/db';
 import type { NewOfficeRow } from '@citizenrun/db';
 import {
   insertBlock,
@@ -13,8 +13,10 @@ import {
 import { LandingHighlightsSchema } from '@citizenrun/shared';
 import type { LandingHighlights } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LAST_GOOD_KEEP_MS } from '../../lib/last-good.ts';
 import { LANDING_OFFICES_KEEP_MS, LANDING_STRIP_KEEP_MS } from '../../services/explore/landing.ts';
+import { degradedReadsOf } from '../../services/usage/degraded-reads.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
@@ -33,6 +35,16 @@ beforeEach(async () => {
   testApp = await createTestApp();
   testApp.deps.clock.set(NOW);
 });
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+/** Every read of the app fails from here on, as a statement cut off at its time limit does. */
+function databaseBusy(code = '57014'): void {
+  const failure = Object.assign(new Error('the database gave no answer'), { code });
+  vi.spyOn(testApp.deps.db, 'execute').mockRejectedValue(failure);
+}
 
 function inDays(days: number): string {
   return new Date(NOW.getTime() + days * DAY_MS).toISOString().slice(0, 10);
@@ -155,5 +167,52 @@ describe('GET /v1/landing', () => {
     expect((await landing()).offices).toHaveLength(1);
     testApp.deps.clock.set(new Date(NOW.getTime() + LANDING_OFFICES_KEEP_MS));
     expect((await landing()).offices).toHaveLength(2);
+  });
+
+  it('while the database is busy the last offices are shown and no post is', async () => {
+    const officeId = await seat();
+    await postOn(officeId);
+    const shown = await landing();
+    expect(shown.strip).toHaveLength(1);
+    databaseBusy();
+    testApp.fakes.clock.advance(LAST_GOOD_KEEP_MS);
+    expect(await landing()).toEqual({ offices: shown.offices, strip: [] });
+    vi.restoreAllMocks();
+    expect((await landing()).strip).toHaveLength(1);
+  });
+
+  it('a landing page shown from its last answer is counted for the alert', async () => {
+    const { deps } = testApp;
+    await postOn(await seat());
+    await landing();
+    databaseBusy();
+    await landing();
+    await degradedReadsOf(deps).settled();
+    vi.restoreAllMocks();
+    // The busy database took neither count: each goes with the next minute's.
+    testApp.fakes.clock.advance(60_000);
+    degradedReadsOf(deps).note('last_good', deps.clock.now());
+    degradedReadsOf(deps).note('landing_failed', deps.clock.now());
+    await degradedReadsOf(deps).settled();
+    const rows = await deps.db.select().from(usageCounters).orderBy(usageCounters.name);
+    expect(rows.map(({ name, count }) => [name, count])).toEqual([
+      ['explore.landing_failed.day', 2],
+      ['read.last_good.day', 2],
+    ]);
+  });
+
+  it('while the database is busy an answer older than an hour is not shown', async () => {
+    await seat();
+    await landing();
+    databaseBusy();
+    testApp.fakes.clock.advance(LAST_GOOD_KEEP_MS + 1);
+    expect((await testApp.request.get('/v1/landing', { auth: null })).status).toBe(503);
+  });
+
+  it('a failure that is not a busy database is not hidden', async () => {
+    await seat();
+    await landing();
+    databaseBusy('42703');
+    expect((await testApp.request.get('/v1/landing', { auth: null })).status).toBe(500);
   });
 });

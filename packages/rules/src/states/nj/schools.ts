@@ -4,9 +4,17 @@
 // it with the general election, a local exception), and are nominated directly by petition filed
 // with the secretary of the board of education. School elections are nonpartisan.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
-import { daysBefore, nthWeekdayOfMonth, TUESDAY } from '../../dates.ts';
+import {
+  daysBefore,
+  MONDAY,
+  novemberElectionDay,
+  nthWeekdayOfMonth,
+  TUESDAY,
+  weekdayOf,
+} from '../../dates.ts';
 import { NJ_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import { njLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -24,8 +32,12 @@ const STATE = 'NJ';
 
 /** The annual school election on the third Tuesday in April (N.J.S.A. 19:60-1(a)). */
 export const NJ_SCHOOL_ANNUAL = 'nj_school_annual';
-/** A board of education candidate's nominating petition (N.J.S.A. 19:60-7). */
+/** The November general school election used by Type II districts that moved to November (N.J.S.A. 19:60-1.1). */
+export const NJ_SCHOOL_NOVEMBER = 'nj_school_november';
+/** A board of education candidate's nominating petition for an April election (N.J.S.A. 19:60-7). */
 export const NJ_SCHOOL_PETITION = 'nj_school_petition';
+/** A board of education candidate's nominating petition for a November election, due 4 p.m. on the last Monday in July (N.J.S.A. 19:60-7). */
+export const NJ_SCHOOL_NOVEMBER_PETITION = 'nj_school_november_petition';
 
 const DOS_TITLE_19_60 = 'https://www.nj.gov/state/dos-statutes-elections-19-60-63.shtml';
 const PL_2023_C_124 = 'https://pub.njleg.state.nj.us/Bills/2022/PL23/124_.HTM';
@@ -56,15 +68,30 @@ const ANNUAL_ELECTION = cite(
   DOS_TITLE_19_60,
   'Except as otherwise provided in this section, an annual school election shall be held in a Type II district on the third Tuesday in April.',
 );
+const NOVEMBER_ELECTION = cite(
+  'N.J.S.A. 19:60-1.1',
+  DOS_TITLE_19_60,
+  'The date of the annual school election may be moved to the day of the general election in November.',
+);
 const PETITION_DUE = cite(
   'N.J.S.A. 19:60-7',
   DOS_TITLE_19_60,
   'filed with the secretary of the board of education on or before four p.m. of the 50th day preceding the date of the April school election',
 );
+const NOVEMBER_PETITION_DUE = cite(
+  'N.J.S.A. 19:60-7',
+  DOS_TITLE_19_60,
+  'filed with the county clerk on or before 4:00 p.m. of the last Monday in July',
+);
 const PETITION_WHERE = cite(
   'N.J.S.A. 19:60-5',
   DOS_TITLE_19_60,
   'each nominating petition for a candidate to be voted upon at a school election shall be addressed to the secretary of the board of education',
+);
+const NOVEMBER_PETITION_WHERE = cite(
+  'N.J.S.A. 19:60-7',
+  DOS_TITLE_19_60,
+  'filed with the county clerk on or before 4:00 p.m. of the last Monday in July',
 );
 const WITHDRAWAL = cite(
   'N.J.S.A. 19:60-7',
@@ -100,6 +127,18 @@ export function annualSchoolElection(year: number): IsoDate {
   return nthWeekdayOfMonth(year, APRIL, TUESDAY, THIRD);
 }
 
+/** The November school election of `year`: the general election day (N.J.S.A. 19:60-1.1). */
+export function novemberSchoolElection(year: number): IsoDate {
+  return novemberElectionDay(year);
+}
+
+/** Last Monday in July of `year`, the filing deadline for November school board petitions (N.J.S.A. 19:60-7). */
+export function novemberSchoolPetitionDue(year: number): IsoDate {
+  const july31 = `${String(year)}-07-31`;
+  const back = (weekdayOf(july31) - MONDAY + 7) % 7;
+  return daysBefore(july31, back);
+}
+
 function yearOf(d: IsoDate): number {
   return Number(d.slice(0, 4));
 }
@@ -121,13 +160,27 @@ function annualContests(year: number): readonly ContestOut[] {
   ];
 }
 
+function novemberContests(year: number): readonly ContestOut[] {
+  if (year < yearOf(NJ_SCHOOL_FROM)) {
+    return [];
+  }
+  return [
+    {
+      date: novemberSchoolElection(year),
+      kind: 'general',
+      party: null,
+      dateCitation: NOVEMBER_ELECTION,
+      electsOutright: false,
+    },
+  ];
+}
+
 function petitionTrack(election: IsoDate): TrackOut {
   const closesOn = computed(daysBefore(election, PETITION_DAYS), PETITION_DUE);
   const twentyFive = election >= TWENTY_FIVE_FROM;
   return {
     track: 'nonpartisan',
-    // No section read names a first day to circulate or file a petition.
-    opensOn: null,
+    opensOn: openingNotSet(PETITION_DUE, '2026-12-24', [PETITION_DUE.citation]),
     closesOn,
     closesTime: computed(CLOSING_HOUR, PETITION_DUE),
     petitionOpens: null,
@@ -143,25 +196,63 @@ function petitionTrack(election: IsoDate): TrackOut {
   };
 }
 
-function checkSchedule(office: OfficeRef): void {
-  if (office.schedule !== NJ_SCHOOL_ANNUAL) {
-    throw new RangeError(`nj schools: unknown schedule ${office.schedule}`);
+function novemberPetitionTrack(election: IsoDate): TrackOut {
+  const year = yearOf(election);
+  const closesOn = computed(novemberSchoolPetitionDue(year), NOVEMBER_PETITION_DUE);
+  const twentyFive = election >= TWENTY_FIVE_FROM;
+  return {
+    track: 'nonpartisan',
+    opensOn: null,
+    closesOn,
+    closesTime: computed(CLOSING_HOUR, NOVEMBER_PETITION_DUE),
+    petitionOpens: null,
+    petitionDue: closesOn,
+    fee: computed({ kind: 'none' }, NJ_NO_FEE),
+    signatures: computed(
+      { kind: 'fixed', count: twentyFive ? SIGNATURES_FROM_2025 : SIGNATURES_BEFORE_2025 },
+      twentyFive ? SIGNATURES_25 : SIGNATURES_10,
+    ),
+    alternatives: [],
+    whereToFile: computed('the county clerk', NOVEMBER_PETITION_WHERE),
+    withdrawalDeadline: null,
+  };
+}
+
+function contestsFor(office: OfficeRef, year: number): readonly ContestOut[] {
+  switch (office.schedule) {
+    case NJ_SCHOOL_ANNUAL:
+      return annualContests(year);
+    case NJ_SCHOOL_NOVEMBER:
+      return novemberContests(year);
+    default:
+      throw new RangeError(`nj schools: unknown schedule ${office.schedule}`);
   }
 }
 
 function tracksFor(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
-  if (office.trackSet !== NJ_SCHOOL_PETITION) {
-    throw new RangeError(`nj schools: unknown track set ${office.trackSet}`);
-  }
   const year = yearOf(contest.date);
-  if (
-    contest.kind !== 'general' ||
-    year < yearOf(NJ_SCHOOL_FROM) ||
-    contest.date !== annualSchoolElection(year)
-  ) {
-    return [];
+  switch (office.trackSet) {
+    case NJ_SCHOOL_PETITION:
+      if (
+        contest.kind !== 'general' ||
+        year < yearOf(NJ_SCHOOL_FROM) ||
+        contest.date !== annualSchoolElection(year)
+      ) {
+        return [];
+      }
+      return [petitionTrack(contest.date)];
+    case NJ_SCHOOL_NOVEMBER_PETITION:
+      if (
+        contest.kind !== 'general' ||
+        year < yearOf(NJ_SCHOOL_FROM) ||
+        contest.date !== novemberSchoolElection(year)
+      ) {
+        return [];
+      }
+      return [novemberPetitionTrack(contest.date)];
+    default:
+      throw new RangeError(`nj schools: unknown track set ${office.trackSet}`);
   }
-  return [petitionTrack(contest.date)];
 }
 
 function generic(validFrom: IsoDate): RunPlanTemplate {
@@ -197,13 +288,10 @@ function boardRunPlan(
 
 export const njSchoolsPart: StateRulesPart = {
   family: 'schools',
-  schedules: [NJ_SCHOOL_ANNUAL],
-  trackSets: [NJ_SCHOOL_PETITION],
+  schedules: [NJ_SCHOOL_ANNUAL, NJ_SCHOOL_NOVEMBER],
+  trackSets: [NJ_SCHOOL_PETITION, NJ_SCHOOL_NOVEMBER_PETITION],
   runPlanOfficeTypes: [SCHOOL_BOARD],
-  contests: ({ office, year }) => {
-    checkSchedule(office);
-    return annualContests(year);
-  },
+  contests: ({ office, year }) => contestsFor(office, year),
   filingTracks: ({ office, contest }) => tracksFor(office, contest),
   certificationDate: ({ contest }) => njLocalCertification(contest),
   runPlan: boardRunPlan,

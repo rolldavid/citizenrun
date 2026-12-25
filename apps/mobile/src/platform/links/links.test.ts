@@ -53,7 +53,13 @@ const brandHost = vi.hoisted(() => {
   return state;
 });
 
+const linking = vi.hoisted(() => {
+  const state: { url: string | null } = { url: null };
+  return state;
+});
+
 vi.mock('react-native', () => rn);
+vi.mock('expo-linking', () => ({ getLinkingURL: () => linking.url }));
 vi.mock('@/lib/env', () => ({ getAppEnv: (): AppEnv => env.value }));
 vi.mock('expo-constants', () => ({
   default: {
@@ -133,6 +139,16 @@ afterEach(() => {
 });
 
 describe('links', () => {
+  it('the newest link is the phone’s to tell, and never the development launcher’s', () => {
+    linking.url = null;
+    expect(phone.newestLink()).toBeNull();
+    linking.url = 'fixture-scheme://office/x';
+    expect(phone.newestLink()).toBe('fixture-scheme://office/x');
+    expect(web.newestLink()).toBeNull();
+    linking.url = 'fixture-scheme://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081';
+    expect(phone.newestLink()).toBeNull();
+  });
+
   it('external links use the system browser', async () => {
     expect(await phone.openExternal('https://example.test/a')).toBe('opened');
     expect(openURL).toHaveBeenCalledWith('https://example.test/a');

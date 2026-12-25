@@ -10,7 +10,7 @@ import type { SettingsBlockedViewModel } from './settings-blocked.types';
 
 type BlockedData = Extract<SettingsBlockedViewModel, { status: 'ready' }>['data'];
 
-/** SCR-settings-blocked: the blocked accounts (E-USR-09) with Unblock (E-USR-08), not optimistic (R-047). */
+/** SCR-settings-blocked: the blocked accounts (E-USR-09) with Unblock (E-USR-08), not optimistic. */
 export function useSettingsBlockedViewModel(): SettingsBlockedViewModel {
   const blocks = useMyBlockPages();
   const online = useIsOnline();

@@ -285,13 +285,15 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
   const groups = synonymGroups(normalized, await deps.synonyms(input.now));
   // No branch reads what another found, so they run side by side: a search waits for the slowest
   // one, not for their sum.
-  const [{ bestPowerScore, kept, keptIds, powerIds }, nameIds, personIds, userIds] =
+  const [{ bestPowerScore, kept, keptIds, powerIds }, nameRows, personIds, userIds] =
     await Promise.all([
       powerBranch(db, groups, normalized, viewerId),
-      nameOffices(db, normalized).then((rows) => rows.map((row) => row.officeId)),
+      nameOffices(db, normalized),
       input.type === 'all' ? searchPersonIds(db, normalized) : [],
       searchUsers && viewerId !== null ? searchUserIds(db, viewerId, prefix) : [],
     ]);
+  const nameIds = nameRows.map((row) => row.officeId);
+  const exactOffices = new Set(nameRows.flatMap((row) => (row.exact ? [row.officeId] : [])));
   // L-search step 4: the order inside each office branch, and whether this search is logged.
   const ranked = await rerankBranchLists(
     { db, rerank: deps.rerank },
@@ -303,6 +305,7 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       bestPowerScore,
       kept,
       lists: { powerOffices: powerIds, nameOffices: nameIds },
+      exactOffices,
       now: input.now,
     },
   );
@@ -312,6 +315,7 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     bestPowerScore,
     powerOffices: ranked.powerOffices,
     nameOffices: ranked.nameOffices,
+    exactOffices,
     people: personIds,
     users: userIds,
   });

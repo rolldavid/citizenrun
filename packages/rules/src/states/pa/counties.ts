@@ -16,6 +16,7 @@ import {
   roll,
 } from '../../dates.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
+import { PA_COUNTY_FIRST_YEAR } from './cycle-data.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -288,9 +289,19 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     return [];
   }
   if (office.staggerGroup === null && !CITED_CYCLE_KEYS.has(office.templateKey)) {
-    const cycle = cycleOf(office, undefined);
-    if (cycle === undefined || !inCycle(cycle, year)) {
-      return [];
+    const first =
+      office.jurisdictionKey != null
+        ? PA_COUNTY_FIRST_YEAR.get(`${office.jurisdictionKey}|${office.templateKey}`)
+        : undefined;
+    if (first !== undefined) {
+      if ((year - first) % 4 !== 0) {
+        return [];
+      }
+    } else {
+      const cycle = cycleOf(office, undefined);
+      if (cycle === undefined || !inCycle(cycle, year)) {
+        return [];
+      }
     }
   }
   const primary = municipalPrimary(year);

@@ -45,7 +45,11 @@ government_types:
         term_limit_terms: null
         schedule: tx_uniform_may
         track_set: tx_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.sos.texas.gov/elections/candidates-guide-for-local-political-subdivisions'
+          quote: "Can a candidate for city, school, or other political subdivision have a party affiliation appear next to their name on the ballot? Generally, no. A candidate's name may appear on the ballot only as an independent (i.e., no party affiliation). [Secs. 143.002, 144.002]."
+          citation: "Texas Secretary of State, 2027 Candidate's Guide for Local Political Subdivisions; Tex. Elec. Code §§ 143.002, 144.002"
         powers:
           - power: school-governance
             relevance: 3
@@ -126,7 +130,11 @@ government_types:
         term_limit_terms: null
         schedule: tx_uniform_may
         track_set: tx_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.sos.texas.gov/elections/candidates-guide-for-local-political-subdivisions'
+          quote: "Can a candidate for city, school, or other political subdivision have a party affiliation appear next to their name on the ballot? Generally, no. A candidate's name may appear on the ballot only as an independent (i.e., no party affiliation). [Secs. 143.002, 144.002]."
+          citation: "Texas Secretary of State, 2027 Candidate's Guide for Local Political Subdivisions; Tex. Elec. Code §§ 143.002, 144.002"
         powers:
           - power: school-governance
             relevance: 3
@@ -177,6 +185,71 @@ government_types:
           source_url: https://resources.finalsite.net/images/v1688026882/whitneyk12txus/rtdw5jeqoo1luuquwmld/BoardMemberElectionInformation.pdf
           quote: The election of two Board members
           citation: Whitney ISD BBB (LOCAL)
+      - key: isd-board-of-trustees
+        office_type: school-board
+        applies_to:
+          name_pattern: '^(?!(Shallowater|Whitney) Independent School District$).*'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_no_public_election
+        track_set: tx_local
+        partisan: null
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'the trustees as a body corporate have the exclusive power and duty to govern and oversee the management of the public schools of the district.'
+            citation: 'Tex. Educ. Code § 11.151(b)'
+          - power: school-tax-abatements
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.403.htm
+            quote: 'The governor, the governing body of a school district, and an applicant may enter into an agreement to limit the taxable value for maintenance and operations ad valorem tax purposes of the district of the eligible property used as part of an eligible project'
+            citation: "Tex. Gov't Code § 403.612(a)"
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.45.htm
+            quote: 'The governing board of an independent school district, including the city council or commission that has jurisdiction over a municipally controlled independent school district, the governing board of a rural high school district, and the commissioners court of a county, on behalf of each common school district under its jurisdiction, may levy, assess, and collect annual ad valorem taxes for the further maintenance of public schools in the district, subject to Section 45.003.'
+            citation: 'Tex. Educ. Code § 45.002'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'The employment policy may: (1) specify the terms of employment with the district; (2) delegate to the superintendent the authority to determine the terms of employment with the district;'
+            citation: 'Tex. Educ. Code § 11.1513(c)'
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+          quote: 'The trustees serve without compensation.'
+          citation: 'Tex. Educ. Code § 11.061(d)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'qualified voter'
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'A person may not be elected trustee of an independent school district unless the person is a qualified voter.'
+            citation: 'Tex. Educ. Code § 11.061(b)'
+          - kind: other
+            value: 'not required to register as a sex offender under Chapter 62, Code of Criminal Procedure'
+            source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+            quote: 'A person is not eligible to serve as a trustee of an independent school district if the person is required to register as a sex offender under Chapter 62, Code of Criminal Procedure.'
+            citation: 'Tex. Educ. Code § 11.061(b-1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   - key: junior-college-district
     kind: school_district
     unit_type_codes: null
@@ -203,7 +276,11 @@ government_types:
         term_limit_terms: null
         schedule: tx_no_public_election
         track_set: tx_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.sos.texas.gov/elections/candidates-guide-for-local-political-subdivisions'
+          quote: "Can a candidate for city, school, or other political subdivision have a party affiliation appear next to their name on the ballot? Generally, no. A candidate's name may appear on the ballot only as an independent (i.e., no party affiliation). [Secs. 143.002, 144.002]."
+          citation: "Texas Secretary of State, 2027 Candidate's Guide for Local Political Subdivisions; Tex. Elec. Code §§ 143.002, 144.002"
         powers:
           - power: 'school-governance'
             relevance: 3
@@ -229,7 +306,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
 calendar_pages:
   - url: https://www.sos.texas.gov/elections/candidates-guide-for-local-political-subdivisions
     scope: school_district

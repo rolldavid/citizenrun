@@ -141,6 +141,15 @@ export const STATES = {
     href: '/office/fixture-county-council-district-2',
     testID: 'gallery.office-row-pay-up-to',
   },
+  // Only the least the law allows is known: the line says so as the law's (D-1111).
+  payAtLeast: {
+    ...KNOWN,
+    illustration: 'county-clerk',
+    title: 'County Clerk',
+    line: 'Fixture Wren County, ZZ · pay by law at least $30,000 a year',
+    href: '/office/fixture-county-clerk',
+    testID: 'gallery.office-row-pay-at-least',
+  },
   // The President of an invented nation: the pay is known, and no filing date is.
   president: {
     ...KNOWN,

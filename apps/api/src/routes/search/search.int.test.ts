@@ -239,6 +239,32 @@ describe('GET /v1/search', () => {
     expect(officeItems(result)[0]?.powerId).toBeNull();
   });
 
+  it("an office's exact name puts it first, before the offices of a power it brings to mind", async () => {
+    const { db } = testApp.deps;
+    const board = await insertOffice(db, {
+      jurisdictionId: world.jurisdictionId,
+      districtId: world.districtId,
+      state: 'ZZ',
+      officeTypeId: 'county-commission',
+      title: 'Durham County Board of Commissioners',
+    });
+    await refreshOfficeSearch(db, [board.id]);
+    for (const q of [
+      'Durham County Board of Commissioners',
+      'durham county  board of commissioners.',
+    ]) {
+      const result = await search({ q });
+      expect(result.intent).toBe('power');
+      const [first, ...others] = officeItems(result);
+      expect(first?.office.id).toBe(board.id);
+      expect(others.some((item) => item.via === 'power')).toBe(true);
+      expect(others.map((item) => item.office.id)).not.toContain(board.id);
+    }
+    // Part of the name is no exact name: the power's offices still lead.
+    const part = officeItems(await search({ q: 'county board of commissioners' }));
+    expect(part[0]?.via).toBe('power');
+  });
+
   it("the viewer's districts come first in the power branch", async () => {
     const town = await insertFixtureTown(testApp.deps.db);
     const user = await insertUser(testApp.deps.db);

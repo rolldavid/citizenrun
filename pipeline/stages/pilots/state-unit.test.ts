@@ -609,7 +609,7 @@ const PILOT_EXPECT: Readonly<
     ],
     pensionBoard: false,
     // No section fixes the day the state's results are final.
-    certificationNotFixed: ['in_court_small_claims'],
+    certificationNotFixed: ['in_court_small_claims', 'in_court_partisan', 'in_court_nonpartisan'],
   },
   MT: {
     name: 'Montana',

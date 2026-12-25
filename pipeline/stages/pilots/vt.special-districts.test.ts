@@ -219,14 +219,17 @@ describe('VT special-districts fragment', () => {
     }
   });
 
-  it('a chartered or unnumbered fire district gets a placeholder', () => {
+  it('a chartered fire or water district gets an unsized statutory board', () => {
     for (const [key, name] of [
       [MILTON_FD_1, 'Milton Fire District 1'],
       [COLDBROOK_FD_1, 'Coldbrook Fire District 1'],
       [SOUTH_BURLINGTON_FD, 'South Burlington Fire District'],
       [BERLIN_FIRE_DEPARTMENT, 'Berlin Fire Volunteer Department 1'],
+      [CHAMPLAIN_WATER, 'Champlain Water District'],
     ] as const) {
-      expect(offices(key), name).toEqual(placeholder(key, name));
+      expect(offices(key), name).toEqual([
+        [`${name} Board`, 'fire-district-board', 1, false, `county_approx:${key}`],
+      ]);
     }
   });
 
@@ -276,20 +279,17 @@ describe('VT special-districts fragment', () => {
       BURLINGTON_HOUSING,
       MARBLE_VALLEY,
       VPPSA,
+      MAD_RIVER,
+      CCTA,
     ]) {
       expect(offices(key), key).toEqual([]);
     }
   });
 
   it('an unclassified special district gets a placeholder', () => {
-    for (const [key, name] of [
-      [MAD_RIVER, 'Mad River Resource Management Alliance'],
-      [CCTA, 'Chittenden County Transportation Authority'],
-      [CHAMPLAIN_WATER, 'Champlain Water District'],
-      [WRIGHTSVILLE, 'Wrightsville Beach Recreation Dist'],
-    ] as const) {
-      expect(offices(key), name).toEqual(placeholder(key, name));
-    }
+    expect(offices(WRIGHTSVILLE), 'Wrightsville Beach Recreation Dist').toEqual(
+      placeholder(WRIGHTSVILLE, 'Wrightsville Beach Recreation Dist'),
+    );
   });
 
   it('elections follow the schedules', () => {
@@ -297,8 +297,9 @@ describe('VT special-districts fragment', () => {
     // meeting was found); a placeholder office has no schedule. Only the utility district's two
     // offices have elections, four each.
     const family = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
-    // Five fire districts of four offices, two utility district offices, eight placeholders.
-    expect(family).toHaveLength(30);
+    // Five fire districts of four offices, two utility district offices, five unsized fire/water
+    // district boards, and one placeholder.
+    expect(family).toHaveLength(28);
     const withElections = family.filter((o) => electionsOf(run, o.slug).length > 0);
     expect(withElections.map((o) => o.jurisdiction_key)).toEqual([EFUD, EFUD]);
     for (const office of family) {
@@ -354,9 +355,11 @@ describe('VT special-districts fragment', () => {
       'housing-authority': 8,
       'regional-transit-district': 1,
       'vermont-public-power-supply-authority': 1,
+      'fire-or-water-district': 24,
+      'solid-waste-transit-or-planning-district': 6,
     });
-    // 121 classified (77 per cent by unit count), 36 on the placeholder, 0 uncovered.
-    expect(placeholders).toBe(36);
+    // 151 classified (96 per cent by unit count), 6 on the placeholder, 0 uncovered.
+    expect(placeholders).toBe(6);
     expect(uncovered).toBe(0);
   });
 });
@@ -488,12 +491,22 @@ describe('Vermont statute pass, special-district', () => {
       }
     }
     // A placeholder office has no template entry and its type no default: no power rows.
-    for (const [key, name] of [
-      [MILTON_FD_1, 'Milton Fire District 1'],
-      [CHAMPLAIN_WATER, 'Champlain Water District'],
+    expect(
+      mergedOffice(WRIGHTSVILLE, 'Wrightsville Beach Recreation Dist').placeholder,
+      'Wrightsville Beach Recreation Dist',
+    ).toBe(true);
+    expect(
+      powerRows(WRIGHTSVILLE, 'Wrightsville Beach Recreation Dist'),
+      'Wrightsville Beach Recreation Dist',
+    ).toEqual([]);
+    // Unsized fire-or-water-district boards use fire-district-board (no default) and carry no
+    // statute powers yet.
+    for (const [key, title] of [
+      [MILTON_FD_1, 'Milton Fire District 1 Board'],
+      [CHAMPLAIN_WATER, 'Champlain Water District Board'],
     ] as const) {
-      expect(mergedOffice(key, name).placeholder, name).toBe(true);
-      expect(powerRows(key, name), name).toEqual([]);
+      expect(mergedOffice(key, title).placeholder, title).toBe(false);
+      expect(powerRows(key, title), title).toEqual([]);
     }
   });
 
@@ -507,11 +520,12 @@ describe('Vermont statute pass, special-district', () => {
 
   it('school and district pay and ceilings', () => {
     // Fire district and utility district officer pay is set locally with no statutory maximum, so
-    // every entry marks pay as `{ local: true }` with `pay_range: null` and leaves expanded pay
-    // columns empty.
+    // those entries mark pay as `{ local: true }` with `pay_range: null`; the unsized
+    // fire-or-water-district board leaves pay null. All expanded pay columns stay empty.
     for (const entry of template.special_districts.flatMap((b) => b.offices)) {
+      const expectedPay = entry.key === 'fire-or-water-district-board' ? null : { local: true };
       expect([mergedEntry(entry.key).pay, mergedEntry(entry.key).pay_range], entry.key).toEqual([
-        { local: true },
+        expectedPay,
         null,
       ]);
     }

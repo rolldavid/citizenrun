@@ -214,6 +214,7 @@ describe('personCoverage', () => {
     expect(
       personCoverage({
         currentBodies: [{ coverage: 'votes', memberCoverage: 'covered' }],
+        hasShownPriorBody: false,
         hasCandidacyInCoveredScope: false,
       }),
     ).toBe('covered');
@@ -223,6 +224,7 @@ describe('personCoverage', () => {
     expect(
       personCoverage({
         currentBodies: [{ coverage: 'votes', memberCoverage: null }],
+        hasShownPriorBody: false,
         hasCandidacyInCoveredScope: true,
       }),
     ).toBe('no_votes_yet');
@@ -232,6 +234,7 @@ describe('personCoverage', () => {
     expect(
       personCoverage({
         currentBodies: [{ coverage: 'votes', memberCoverage: 'incomplete' }],
+        hasShownPriorBody: false,
         hasCandidacyInCoveredScope: false,
       }),
     ).toBe('incomplete');
@@ -241,6 +244,7 @@ describe('personCoverage', () => {
     expect(
       personCoverage({
         currentBodies: [{ coverage: 'no_vote_data', memberCoverage: null }],
+        hasShownPriorBody: false,
         hasCandidacyInCoveredScope: true,
       }),
     ).toBe('no_vote_data');
@@ -250,19 +254,52 @@ describe('personCoverage', () => {
           { coverage: 'no_vote_data', memberCoverage: null },
           { coverage: 'votes', memberCoverage: 'covered' },
         ],
+        hasShownPriorBody: false,
         hasCandidacyInCoveredScope: false,
       }),
     ).toBe('covered');
   });
 
   it('no_covered_office', () => {
-    expect(personCoverage({ currentBodies: [], hasCandidacyInCoveredScope: true })).toBe(
-      'no_covered_office',
-    );
+    expect(
+      personCoverage({
+        currentBodies: [],
+        hasShownPriorBody: false,
+        hasCandidacyInCoveredScope: true,
+      }),
+    ).toBe('no_covered_office');
+  });
+
+  it('prior_office_only comes after what is current and before a candidacy', () => {
+    for (const hasCandidacyInCoveredScope of [true, false]) {
+      expect(
+        personCoverage({ currentBodies: [], hasShownPriorBody: true, hasCandidacyInCoveredScope }),
+      ).toBe('prior_office_only');
+    }
+    expect(
+      personCoverage({
+        currentBodies: [{ coverage: 'votes', memberCoverage: 'no_votes_yet' }],
+        hasShownPriorBody: true,
+        hasCandidacyInCoveredScope: false,
+      }),
+    ).toBe('no_votes_yet');
+    expect(
+      personCoverage({
+        currentBodies: [{ coverage: 'no_recorded_votes', memberCoverage: null }],
+        hasShownPriorBody: true,
+        hasCandidacyInCoveredScope: false,
+      }),
+    ).toBe('no_recorded_votes');
   });
 
   it('null', () => {
-    expect(personCoverage({ currentBodies: [], hasCandidacyInCoveredScope: false })).toBeNull();
+    expect(
+      personCoverage({
+        currentBodies: [],
+        hasShownPriorBody: false,
+        hasCandidacyInCoveredScope: false,
+      }),
+    ).toBeNull();
   });
 
   it("a votes body's member coverage comes before a fixed office", () => {
@@ -272,6 +309,7 @@ describe('personCoverage', () => {
           { coverage: 'no_recorded_votes', memberCoverage: null },
           { coverage: 'votes', memberCoverage: 'incomplete' },
         ],
+        hasShownPriorBody: false,
         hasCandidacyInCoveredScope: false,
       }),
     ).toBe('incomplete');
@@ -281,6 +319,7 @@ describe('personCoverage', () => {
     expect(
       personCoverage({
         currentBodies: [{ coverage: 'documents_only', memberCoverage: null }],
+        hasShownPriorBody: false,
         hasCandidacyInCoveredScope: true,
       }),
     ).toBe('documents_only');
@@ -295,6 +334,7 @@ describe('personCoverage', () => {
           { coverage: fixedOrThrow('school-board'), memberCoverage: null },
           { coverage: fixedOrThrow('sheriff'), memberCoverage: null },
         ],
+        hasShownPriorBody: false,
         hasCandidacyInCoveredScope: false,
       }),
     ).toBe('documents_only');

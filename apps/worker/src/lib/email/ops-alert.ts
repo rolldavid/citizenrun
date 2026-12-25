@@ -71,6 +71,7 @@ type OpsAlertKey =
   | `${OpsAlertSection}.${OpsAlertName}.${'subject' | 'body'}`
   | `${OpsAlertSection}.costProjection.${CostLineBody}`
   | `${OpsAlertSection}.visitorReadingHigh.${'subject' | 'bodyList' | 'bodyPage'}`
+  | `${OpsAlertSection}.readsDegraded.${'subject' | 'bodyLastGood' | 'bodyLanding'}`
   | `${OpsAlertSection}.dataDigest.${DataDigestKey}`
   | 'notifications:email.footerOps'
   | 'common:notKnownYet';
@@ -164,6 +165,14 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.visitorReadingHigh.subject', options),
         body: visitorReadingBody(options.replace, t),
+      };
+    case 'reads_degraded':
+      return {
+        subject: t('notifications:opsAlert.readsDegraded.subject', options),
+        body:
+          options.replace['read'] === 'landing_failed'
+            ? t('notifications:opsAlert.readsDegraded.bodyLanding', options)
+            : t('notifications:opsAlert.readsDegraded.bodyLastGood', options),
       };
     case 'moderation_digest':
       return {

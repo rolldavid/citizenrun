@@ -80,7 +80,7 @@ export const profileEditBioHeld = readyWith({
   me: meWith({ bioHeld: true }),
 }) satisfies SettingsProfileViewModel;
 
-// E-ME-02 answered 422 text_not_allowed on the bio (R-128)
+// E-ME-02 answered 422 text_not_allowed on the bio
 export const profileEditTextNotAllowed = readyWith({
   save: { status: 'idle', fields: { bio: 'text_not_allowed' }, errorCode: null },
 }) satisfies SettingsProfileViewModel;

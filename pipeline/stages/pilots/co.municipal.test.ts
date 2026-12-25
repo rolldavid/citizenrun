@@ -585,19 +585,25 @@ describe('Colorado statute pass, municipal', () => {
     // 1 July 2027 is a Thursday: the third Monday is 19 July.
     const denver = entry('denver-mayor').term_start?.value;
     expect(denver === undefined ? null : termStartDate(denver, 2027)).toBe('2027-07-19');
-    // C.R.S. 31-4-105 starts a statutory city's terms at the first meeting after the survey of
-    // returns (or a day each council may set), title 31 fixes no day for a town's, and Lakewood's
-    // charter (§ 2.6(a)) starts its terms at the first regular meeting: no rule.
-    for (const key of [
-      'statutory-city-mayor',
-      'statutory-city-clerk',
-      'statutory-city-council',
-      'town-mayor-1',
-      'town-trustees-1',
-      'lakewood-mayor',
-      'lakewood-council',
-      'aurora-mayor',
-    ]) {
+    // C.R.S. 31-4-105 starts statutory city terms at the first meeting after the survey of returns
+    // (no later than the first Monday after the first Tuesday in January); C.R.S. 31-4-301(3) and
+    // 31-4-401(2) start town terms on oath within ten days after notice; Lakewood and Aurora keep
+    // null.
+    for (const key of ['statutory-city-mayor', 'statutory-city-clerk', 'statutory-city-council']) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'window',
+        not_before: { kind: 'days_after_election', days: 0 },
+        not_after: { kind: 'fixed', month: 1, day: 13, year_offset: 1 },
+      });
+    }
+    for (const key of ['town-mayor-1', 'town-trustees-1']) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'window',
+        not_before: { kind: 'days_after_election', days: 0 },
+        not_after: { kind: 'days_after_election', days: 20 },
+      });
+    }
+    for (const key of ['lakewood-mayor', 'lakewood-council', 'aurora-mayor']) {
       expect(entry(key).term_start, key).toBeNull();
     }
   });

@@ -10,6 +10,7 @@ import {
   NO_PHOTO_OPTIONS,
   RUN_AGAINST_FIXTURES,
   runAgainstHolderParty,
+  runAgainstPayAtLeast,
   runAgainstPayUpTo,
   runAgainstPresident,
 } from '../__fixtures__/office.fixtures.ts';
@@ -479,6 +480,7 @@ describe('the depth cases of the canvas', () => {
   }[] = [
     { name: 'holderParty', data: runAgainstHolderParty, themes: ['light', 'dark'] },
     { name: 'payUpTo', data: runAgainstPayUpTo, themes: ['light'] },
+    { name: 'payAtLeast', data: runAgainstPayAtLeast, themes: ['light', 'dark'] },
     { name: 'president', data: runAgainstPresident, themes: ['light'] },
   ];
 

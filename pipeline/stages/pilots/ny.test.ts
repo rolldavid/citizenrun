@@ -191,11 +191,6 @@ describe('New York, the merged template', () => {
     expect(placeholders).toEqual([
       ['county', 'county-legislature', 'county-commission'],
       ['city', 'city-mayor', 'mayor'],
-      ['city', 'city-council', 'city-council'],
-      ['township', 'town-council', 'city-council'],
-      ['school-district', 'board-of-education', 'school-board'],
-      ['school-district', 'city-board-of-education', 'school-board'],
-      ['school-district', 'common-school-trustees', 'school-board'],
     ]);
     // Fire districts first (D-321), the three with another election day before the general block.
     expect(template.special_districts.map((s) => [s.key, s.elected.value])).toEqual([
@@ -210,6 +205,7 @@ describe('New York, the merged template', () => {
       ['cooperative-library-system', false],
       ['library-resources-council', false],
       ['county-public-library-system', false],
+      ['school-district-or-special-district-library', true],
     ]);
   });
 
@@ -261,7 +257,7 @@ describe('New York, the merged template', () => {
     const dryden = 'tiger:cousub:3610920962';
     expect(rows(capture('municipal'), DRYDEN_TOWN)).toEqual([
       ['Dryden town Clerk', 'township-officer', 1, false, dryden],
-      ['Dryden town Council', 'city-council', 1, true, dryden],
+      ['Dryden town Council', 'city-council', 1, false, dryden],
       ['Dryden town Superintendent of Highways', 'township-officer', 1, false, dryden],
       ['Dryden town Supervisor', 'township-board', 1, false, dryden],
       ['Town Justice of Dryden town', 'trial-judge', 2, false, dryden],
@@ -288,7 +284,7 @@ describe('New York, the merged template', () => {
         'Wynantskill Union Free School District Board of Education',
         'school-board',
         1,
-        true,
+        false,
         'tiger:unsd:3631830',
       ],
     ]);
@@ -391,7 +387,7 @@ describe('New York, the merged template', () => {
     const place = 'tiger:place:3638077';
     expect(rows(capture('municipal'), ITHACA)).toEqual([
       ['City Court Judge of Ithaca city', 'trial-judge', 2, false, place],
-      ['Ithaca city Council', 'city-council', 1, true, place],
+      ['Ithaca city Council', 'city-council', 1, false, place],
       ['Ithaca city Mayor', 'mayor', 1, true, place],
     ]);
   });
@@ -619,7 +615,13 @@ describe('New York statute pass, merged', () => {
       WYNANTSKILL,
       'Wynantskill Union Free School District Board of Education',
     );
-    expect(powersOf(run, wynantskill.slug)).toEqual([]);
+    expect(powersOf(run, wynantskill.slug).map((r) => [r[0], r[1]])).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['public-fund-investment', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 2],
+    ]);
   });
 
   it("special districts: Copake's fire commissioners and treasurer", () => {

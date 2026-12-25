@@ -6,10 +6,14 @@ import {
   insertMeasureLabel,
   insertMeasureSponsor,
   insertMeasureVersion,
+  insertMemberVote,
   insertOffice,
   insertRateCounter,
+  insertRecordBody,
+  insertRecordBodyMember,
   insertRecordHold,
   insertRecordOverride,
+  insertRollCall,
   setRecordScopeRule,
   setUserIssues,
 } from '@citizenrun/db/testing';
@@ -105,12 +109,13 @@ async function sortedIssues(): Promise<string[]> {
 async function sponsoredOnly(
   issueId: string = f.issueId,
   versionDate = '2025-06-01',
-): Promise<{ id: string; key: string }> {
+  bodyId: string = f.bodyId,
+): Promise<{ id: string; key: string; version: { id: string; sourceKey: string } }> {
   const family =
     issueId === f.issueId
       ? await familyRef()
       : await insertIssueFamily(db, { issueId, issueTopicName: `Fixture topic ${issueId}` });
-  const measure = await insertMeasure(db, { bodyId: f.bodyId });
+  const measure = await insertMeasure(db, { bodyId });
   const version = await insertMeasureVersion(db, {
     measure: { id: measure.id, sourceKey: measure.sourceKey },
     versionDate,
@@ -125,7 +130,11 @@ async function sponsoredOnly(
     measure: { id: measure.id, sourceKey: measure.sourceKey },
     person: { id: f.member.id, sourceKey: f.member.key },
   });
-  return { id: measure.id, key: measure.sourceKey };
+  return {
+    id: measure.id,
+    key: measure.sourceKey,
+    version: { id: version.id, sourceKey: version.sourceKey },
+  };
 }
 
 async function familyRef(): Promise<{ id: string; sourceKey: string }> {
@@ -348,6 +357,53 @@ describe('GET /v1/people/:id/issues', () => {
         },
       ],
     });
+  });
+
+  it("a measure sponsored in an earlier office is left out, and that office's votes stay", async () => {
+    const senate = await insertRecordBody(db, {
+      stage: 'listed',
+      listedOn: '2026-06-01',
+      asOf: '2026-11-01',
+    });
+    const person = { id: f.member.id, sourceKey: f.member.key };
+    await insertRecordBodyMember(db, {
+      body: { id: senate.id, sourceKey: senate.sourceKey },
+      person,
+      firstDay: '2019-01-14',
+      lastDay: '2022-12-31',
+      isCurrent: false,
+    });
+    await db.execute(
+      sql`insert into record_scope_rules (scope, lists, directions)
+          values (${senate.scope}, 'on', 'off')
+          on conflict (scope) do update set lists = 'on', directions = 'off'`,
+    );
+    await on();
+    const listed = lineOf(await lens()).votes.listed;
+    const current = await sponsoredOnly();
+    const earlier = await sponsoredOnly(f.issueId, '2021-06-01', senate.id);
+    const rollCall = await insertRollCall(db, {
+      body: { id: senate.id, sourceKey: senate.sourceKey },
+      measure: { id: earlier.id, sourceKey: earlier.key },
+      version: earlier.version,
+      voteDate: '2021-07-01',
+    });
+    await insertMemberVote(db, {
+      rollCall: { id: rollCall.id, measureVersionId: null },
+      person,
+      option: 'yes',
+    });
+    const both = lineOf(await lens());
+    expect(both.votes.listed).toBe(listed + 1);
+    expect(both.sponsored.count).toBe(1);
+    expect(both.sponsored.latest.map((row) => row.measureKey)).toEqual([current.key]);
+    // With no present office the earlier one still gives its vote, and no measure.
+    await db.execute(
+      sql`update officeholders set until = '2026-01-03' where person_id = ${f.member.id}::uuid`,
+    );
+    const left = lineOf(await lens());
+    expect(left.votes.listed).toBe(1);
+    expect(left.sponsored).toEqual({ count: 0, latest: [] });
   });
 
   it('a held measure is left out of sponsored', async () => {

@@ -471,16 +471,53 @@ export const PersonPositionSchema = z
 export type PersonPosition = z.infer<typeof PersonPositionSchema>;
 
 /**
- * A listed person's positions on the viewer's issues: null when the person's Record section would
- * not show; [] when it shows and no chosen issue has a shown item (D-949 item 4).
+ * A listed person's positions on the viewer's issues: null when the record of the person's seat or
+ * candidacy does not show; [] when it shows and no chosen issue has a shown item (D-949 item 4).
  */
 const PersonPositionsSchema = z.array(PersonPositionSchema).nullable();
+
+/** One body of a track record: the years its count covers and the recorded votes cast in them. */
+export const TrackRecordBodySchema = z
+  .object({
+    bodyKey: z.string(),
+    name: z.string(),
+    relation: z.enum(['current', 'prior_office']),
+    years: z.object({ from: z.number().int(), to: z.number().int() }),
+    /** Every recorded vote cast, not only those counted under the rules; null when the member's vote data is not complete. */
+    votesCast: nullableInt,
+  })
+  .meta({ id: 'TrackRecordBody' });
+
+/**
+ * A person's track record, the same shape for every person listed and never null (INV-76). `off` is
+ * the app-wide switch, so every person of a list has it or none does; whatever else is missing is
+ * `not_known`. The bodies: the current one first, then earlier offices, newest first.
+ */
+export const TrackRecordSchema = z
+  .object({
+    votes: z
+      .object({
+        status: z.enum(['known', 'not_known', 'off']),
+        bodies: z.array(TrackRecordBodySchema),
+      })
+      .refine((votes) => (votes.status === 'known') === votes.bodies.length > 0, {
+        path: ['bodies'],
+        message: 'Known votes name a body, and no other status does.',
+      }),
+  })
+  .meta({ id: 'TrackRecord' });
+
+export type TrackRecord = z.infer<typeof TrackRecordSchema>;
+
+/** The track record of a person nothing is on file for. */
+export const NOT_KNOWN_TRACK_RECORD: TrackRecord = { votes: { status: 'not_known', bodies: [] } };
 
 /** A candidacy as an office page lists it: with the two pointers of every listed person (PC12C-13). */
 export const OfficeCandidateViewSchema = CandidacyViewSchema.extend({
   recordPointer: RecordPointerSchema,
   fundingPointer: FundingPointerSchema,
   positions: PersonPositionsSchema,
+  trackRecord: TrackRecordSchema,
 }).meta({ id: 'OfficeCandidateView' });
 
 export type OfficeCandidateView = z.infer<typeof OfficeCandidateViewSchema>;
@@ -623,7 +660,8 @@ export const OfficeWinLineSchema = z
           year: z.number().int(),
           marginVotes: z.number().int(),
           marginPoints: z.number().nullable(),
-          seats: z.number().int(),
+          /** Null when the number of seats is not known (D-1111). */
+          seats: nullableInt,
           certified: z.boolean(),
         }),
         z.object({
@@ -704,6 +742,8 @@ export const OfficeSummarySchema = z
     completeness: z.enum(['complete', 'partial', 'minimal']).nullable(),
     partisan: z.boolean().nullable(),
     seats: z.number().int(),
+    /** False when the number of seats is not known: `seats` is then 1 and says nothing (D-1111). */
+    seatsKnown: z.boolean(),
     bodySize: nullableInt,
     seatsUpNext: nullableInt,
     payAnnualCents: nullableInt,
@@ -715,6 +755,14 @@ export const OfficeSummarySchema = z
     payMaxPeriod: PayMaxPeriodSchema.nullable(),
     /** offices.pay_max_annual_cents: the statute's yearly cap, or the monthly maximum times 12. */
     payMaxAnnualCents: nullableInt,
+    /**
+     * offices.pay_min_cents: the least a statute lets the body pay, shown as the law's minimum only
+     * where neither the pay nor a maximum is known; never pay, and read by no sort or filter (D-1111).
+     */
+    payMinCents: nullableInt,
+    payMinPeriod: PayMaxPeriodSchema.nullable(),
+    /** offices.pay_min_annual_cents: the statute's yearly minimum, or the monthly one times 12. */
+    payMinAnnualCents: nullableInt,
     /** offices.pay_sort_cents and pay_sort_basis: what the pay sorts and the combined rank read (L-pay-rank). */
     paySort: PaySortSchema,
     hoursPerWeek: z.number().nullable(),
@@ -769,6 +817,8 @@ export const OfficeSummarySchema = z
       payAnnualCents: FieldMetaSchema.optional(),
       payAmountCents: FieldMetaSchema.optional(),
       payMaxCents: FieldMetaSchema.optional(),
+      /** The law's page, with its words as the quote. */
+      payMinCents: FieldMetaSchema.optional(),
       hoursPerWeek: FieldMetaSchema.optional(),
       filingFeeCents: FieldMetaSchema.optional(),
       filingDeadline: FieldMetaSchema.optional(),
@@ -1213,8 +1263,6 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   termYears: nullableInt,
   termLimitTerms: nullableInt,
   electorateCount: nullableInt,
-  /** False when the number of seats is not known: `seats` is then 1 and says nothing (D-1111). */
-  seatsKnown: z.boolean(),
   benefits: z.array(BenefitSchema).nullable(),
   meetingTimes: z.array(MeetingTimeSchema).nullable(),
   payChangeNote: nullableText,
@@ -1373,13 +1421,15 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       recordPointer: RecordPointerSchema,
       fundingPointer: FundingPointerSchema,
       positions: PersonPositionsSchema,
+      trackRecord: TrackRecordSchema,
     }),
   ),
   /** The seats whose last holder's term ended more than 90 days ago with no successor on file: who holds them is not known (D-1111). */
   holdersNotKnown: z.number().int().min(0),
   boardControl: z
     .object({
-      seats: z.number().int(),
+      /** Null when the number of seats is not known (D-1111). */
+      seats: nullableInt,
       bodySize: nullableInt,
       seatsUpNext: nullableInt,
       majority: nullableInt,
@@ -1405,6 +1455,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     payMaxCents: FieldMetaSchema.optional(),
     payMaxPeriod: FieldMetaSchema.optional(),
     payMaxAnnualCents: FieldMetaSchema.optional(),
+    /** The law's page, with its words as the quote. */
+    payMinCents: FieldMetaSchema.optional(),
     benefits: FieldMetaSchema.optional(),
     hoursPerWeek: FieldMetaSchema.optional(),
     fullTime: FieldMetaSchema.optional(),
@@ -1490,7 +1542,7 @@ export type SearchResult = z.infer<typeof SearchResultSchema>;
 export const OFFICE_USER_CONTENT_KEYS = ['declaredRunners', 'declaredRunnersCount'] as const;
 
 /** The item keys of OfficeDetail's listed people that the Record and Funding features add (D-575). */
-export const OFFICE_RECORD_KEYS = ['recordPointer', 'fundingPointer'] as const;
+export const OFFICE_RECORD_KEYS = ['recordPointer', 'fundingPointer', 'trackRecord'] as const;
 
 /** A page of offices, as the viewer's bookmarks are listed (E-OFF-11). */
 export const OfficeSummaryPageSchema = pageSchema(OfficeSummarySchema, 'OfficeSummaryPage');
@@ -1778,8 +1830,9 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
     .nullable(),
   /** The person's Funding: the default period when it is covered; null while Funding does not show. */
   funding: FundingPointerSchema,
-  /** The person's positions on the viewer's issues ("On your issues"); null while the Record section does not show. */
+  /** The person's positions on the viewer's issues ("On your issues"); null while the record of the person's seat or candidacy does not show. */
   positions: PersonPositionsSchema,
+  trackRecord: TrackRecordSchema,
   /** The claimed owner through visibleUser: null when unclaimed, the owner is not active, or the pair block each other. */
   claimedBy: UserSummarySchema.nullable(),
   followerCount: z.number().int().min(0),
@@ -1802,7 +1855,7 @@ export type PersonDetail = z.infer<typeof PersonDetailSchema>;
 export const PERSON_USER_CONTENT_KEYS = ['claimedBy'] as const;
 
 /** The keys of PersonDetail that the Record and Funding features add (D-575). */
-export const PERSON_RECORD_KEYS = ['record', 'funding'] as const;
+export const PERSON_RECORD_KEYS = ['record', 'funding', 'trackRecord'] as const;
 
 // ---------------------------------------------------------------------------------------------------
 // Field reports

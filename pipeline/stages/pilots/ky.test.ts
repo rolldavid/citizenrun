@@ -356,7 +356,7 @@ describe('Kentucky, the merged template', () => {
     // Municipal: a general-form city's mayor and its legislative body on the placeholder entry.
     const jeffersontown = 'tiger:place:2140222';
     expect(rows(capture('municipal'), JEFFERSONTOWN)).toEqual([
-      ['Jeffersontown city City Legislative Body', 'city-council', 1, true, jeffersontown],
+      ['Jeffersontown city City Legislative Body', 'city-council', 1, false, jeffersontown],
       ['Jeffersontown city Mayor', 'mayor', 1, false, jeffersontown],
     ]);
 
@@ -498,16 +498,12 @@ describe('Kentucky, the merged template', () => {
     expect(elections(capture('counties'), WARREN, 'Warren County Circuit Court Clerk')).toEqual([
       ['2030-11-05', 'general', null, [['independent', '2029-11-07', '2030-04-01']]],
     ]);
-    // A general-form city's two-year legislative body, partisan by the statute's default, in 2026
-    // and 2028; the June independent deadline (KRS 83A.045(1)(b)).
+    // A general-form city's two-year legislative body (partisan status is set per city by
+    // ordinance under KRS 83A.050(1)), in 2026 and 2028; the June deadline (KRS 83A.045(1)(b)).
     expect(
       elections(capture('municipal'), JEFFERSONTOWN, 'Jeffersontown city City Legislative Body'),
     ).toEqual([
-      ['2026-05-19', 'primary', 'democratic', [['party_primary', '2025-11-05', '2026-01-09']]],
-      ['2026-05-19', 'primary', 'republican', [['party_primary', '2025-11-05', '2026-01-09']]],
       ['2026-11-03', 'general', null, [['independent', '2025-11-05', '2026-06-02']]],
-      ['2028-05-16', 'primary', 'democratic', [['party_primary', '2027-11-03', '2028-01-07']]],
-      ['2028-05-16', 'primary', 'republican', [['party_primary', '2027-11-03', '2028-01-07']]],
       ['2028-11-07', 'general', null, [['independent', '2027-11-03', '2028-06-06']]],
     ]);
     // A judge on the nonpartisan ballot: the primary with no party, the write-in on the general.
@@ -665,10 +661,20 @@ describe('Kentucky statute pass, merged', () => {
       ['rent-tenant-rules', 2, VETO, `${KRS}25182`],
       ['zoning-land-use', 2, VETO, `${KRS}25182`],
     ]);
-    // The legislative body's list is on its placeholder entry, which expands no power row.
+    // The legislative body entry has seat_count_known: false and expands its statutory powers.
     expect(
-      powersOf('municipal', JEFFERSONTOWN, 'Jeffersontown city City Legislative Body'),
-    ).toEqual([]);
+      powersOf('municipal', JEFFERSONTOWN, 'Jeffersontown city City Legislative Body').map((r) => [
+        r[0],
+        r[1],
+      ]),
+    ).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['public-power-governance', 2],
+      ['rent-tenant-rules', 2],
+      ['water-supply-rates', 2],
+      ['zoning-land-use', 2],
+    ]);
   });
 
   it('schools: an independent board governs its schools and levies the school tax', () => {

@@ -658,19 +658,106 @@ export const PhotoTermsEntrySchema = z.strictObject({
 });
 export type PhotoTermsEntry = z.infer<typeof PhotoTermsEntrySchema>;
 
-export const BoundarySourceSchema = z.strictObject({
-  key: RegisterIdSchema,
-  place_geoid: z.string().regex(/^\d{7}$/, 'not a seven-digit place GEOID'),
-  url: SafeUrlSchema,
-  publisher: text(200),
-  licence_text: text(2000),
-  retrieved_on: IsoDateSchema,
-  label_field: text(100),
-  /** Written before each label when the layer holds only the number ('District ' + '3'), D-901. */
-  label_prefix: text(40).optional(),
-  format: z.literal('geojson'),
+export const StatewideWikidataEntrySchema = z.strictObject({
+  person_id: z.string().regex(/^ocd-person\/[0-9a-f-]{36}$/u, 'not an Open States person id'),
+  wikidata_qid: z.string().regex(/^Q\d+$/u, 'not a Wikidata Q-id'),
 });
+export const StatewideWikidataFileSchema = z.strictObject({
+  schema_version: z.literal(1),
+  entries: z.array(StatewideWikidataEntrySchema).max(2000),
+});
+export type StatewideWikidataFile = z.infer<typeof StatewideWikidataFileSchema>;
+
+export const BoundarySourceSchema = z
+  .strictObject({
+    key: RegisterIdSchema,
+    place_geoid: z
+      .string()
+      .regex(/^\d{7}$/, 'not a seven-digit place GEOID')
+      .optional(),
+    county_geoid: z
+      .string()
+      .regex(/^\d{5}$/, 'not a five-digit county GEOID')
+      .optional(),
+    school_geoid: z
+      .string()
+      .regex(/^\d{7}$/, 'not a seven-digit school district GEOID')
+      .optional(),
+    state_fips: z
+      .string()
+      .regex(/^\d{2}$/, 'not a two-digit state FIPS code')
+      .optional(),
+    /** Property carrying each feature's unit GEOID in a multi-unit state file. */
+    unit_field: text(100).optional(),
+    /** Property to dissolve split polygon parts by before deduplicating labels. */
+    dissolve_field: text(100).optional(),
+    /** Whether district voters elect the seat ('district') or the whole unit votes ('whole_unit'). */
+    voters: z.enum(['district', 'whole_unit']).optional(),
+    /** Unit GEOIDs omitted from a multi-unit layer (for example, superseded county lines). */
+    exclude_geoids: z
+      .array(z.string().regex(/^\d{5,7}$/, 'not a unit GEOID'))
+      .min(1)
+      .max(200)
+      .optional(),
+    url: SafeUrlSchema,
+    publisher: text(200),
+    licence_text: text(2000),
+    retrieved_on: IsoDateSchema,
+    label_field: text(100),
+    /** Written before each label when the layer holds only the number ('District ' + '3'). */
+    label_prefix: text(40).optional(),
+    format: z.enum(['geojson', 'tiger_cousub']),
+  })
+  .superRefine((entry, ctx) => {
+    const targets = [
+      entry.place_geoid,
+      entry.county_geoid,
+      entry.school_geoid,
+      entry.state_fips,
+    ].filter((value) => value !== undefined);
+    if (targets.length !== 1) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'set exactly one of place_geoid, county_geoid, school_geoid, or state_fips',
+        path: ['place_geoid'],
+      });
+    }
+    if (
+      entry.state_fips !== undefined &&
+      entry.format === 'geojson' &&
+      entry.unit_field === undefined
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'a state_fips geojson layer requires unit_field',
+        path: ['unit_field'],
+      });
+    }
+    if (entry.format === 'tiger_cousub' && entry.state_fips === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'a tiger_cousub layer requires state_fips',
+        path: ['state_fips'],
+      });
+    }
+  });
 export type BoundarySource = z.infer<typeof BoundarySourceSchema>;
+
+/** The single unit code a boundary entry targets, or null for a multi-unit state layer. */
+export function boundaryUnitGeoid(entry: BoundarySource): string | null {
+  return entry.place_geoid ?? entry.county_geoid ?? entry.school_geoid ?? null;
+}
+
+/** The two-digit state FIPS code a boundary entry belongs to. */
+export function boundaryStateFips(entry: BoundarySource): string {
+  return (
+    entry.state_fips ??
+    entry.place_geoid ??
+    entry.county_geoid ??
+    entry.school_geoid ??
+    ''
+  ).slice(0, 2);
+}
 
 /**
  * The boundary layer a registry row publishes, loaded by PIPE-registry-boundaries (D-321): the
@@ -1214,6 +1301,7 @@ export type TrainingLinkRow = z.infer<typeof TrainingLinkSchema>;
 export const REGISTER_FILES = Object.freeze({
   sources: { file: 'sources.yaml', schema: SourcesFileSchema },
   photoTerms: { file: 'photo_terms.yaml', schema: z.array(PhotoTermsEntrySchema).max(5000) },
+  statewideWikidata: { file: 'statewide-wikidata.yaml', schema: StatewideWikidataFileSchema },
   boundarySources: {
     file: 'boundary_sources.yaml',
     schema: z.array(BoundarySourceSchema).max(5000),
@@ -1323,6 +1411,10 @@ export async function loadSources(dir: string = dataDir()): Promise<readonly Sou
 
 export function loadPhotoTerms(dir: string = dataDir()): Promise<readonly PhotoTermsEntry[]> {
   return load(dir, REGISTER_FILES.photoTerms.file, REGISTER_FILES.photoTerms.schema);
+}
+
+export function loadStatewideWikidata(dir: string = dataDir()): Promise<StatewideWikidataFile> {
+  return load(dir, REGISTER_FILES.statewideWikidata.file, REGISTER_FILES.statewideWikidata.schema);
 }
 
 export function loadBoundarySources(dir: string = dataDir()): Promise<readonly BoundarySource[]> {
@@ -2254,6 +2346,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
   Object.freeze({
     sources: loadSources,
     photoTerms: loadPhotoTerms,
+    statewideWikidata: loadStatewideWikidata,
     boundarySources: loadBoundarySources,
     registries: loadRegistries,
     coopEinOverrides: loadCoopEinOverrides,

@@ -176,7 +176,7 @@ describe('NY school and education rules', () => {
     const [petition] = tracksFor(board, general('2027-05-18'));
     expect([
       petition?.track,
-      petition?.opensOn,
+      petition?.opensOn?.value ?? null,
       petition?.closesOn.value,
       petition?.petitionDue?.value,
       petition?.closesTime?.value,
@@ -193,6 +193,7 @@ describe('NY school and education rules', () => {
       null,
       { kind: 'none' },
     ]);
+    expect(petition?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(petition?.closesOn.citation.citation).toBe('N.Y. Gen. Constr. Law § 25-a(1)');
   });
 

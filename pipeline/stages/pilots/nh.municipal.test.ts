@@ -711,17 +711,22 @@ describe('New Hampshire statute pass, municipal', () => {
     // Elected in November 2027, the Council takes office on 1 January 2028.
     const concord = mergedEntry('concord-mayor').term_start?.value;
     expect(concord === undefined ? null : termStartDate(concord, 2027)).toBe('2028-01-01');
-    // A town officer's term "shall begin upon his election and qualification for office" (RSA
-    // 669:10, I), Salem's officials "take office within 10 days following their election" (charter
-    // § 8.2, B), and Manchester's charter was not read: no fixed day, so no rule.
+    // General-law town officers take office on qualification within 30 days after the March town
+    // meeting (RSA 669:10, 42:3, 42:6: 0-to-30-day window); charter cities and unread town
+    // charters stay null.
     const unruled = municipalEntries()
       .filter((o) => o.term_start === null)
       .map((o) => o.key);
-    expect(unruled).toHaveLength(26);
+    expect(unruled).toHaveLength(14);
     expect(unruled).not.toContain('concord-mayor');
-    for (const key of ['town-selectmen-floor', 'town-clerk-floor', 'salem-town-council']) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+    for (const key of ['town-selectmen-floor', 'town-clerk-floor']) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual({
+        kind: 'window',
+        not_before: { kind: 'days_after_election', days: 0 },
+        not_after: { kind: 'days_after_election', days: 30 },
+      });
     }
+    expect(mergedEntry('salem-town-council').term_start).toBeNull();
   });
 
   it('elected superintendents, regents and township officers', () => {

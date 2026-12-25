@@ -1,6 +1,25 @@
 schema_version: 1
 state: 'FL'
 special_districts:
+  - key: st-lucie-county-fire-district
+    enabling_statute:
+      value: Fla. Stat. § 191.005(1)(a) (collectively appointed independent fire district exception)
+      source_url: https://www.flsenate.gov/Laws/Statutes/2025/191.005
+      quote:
+        With the exception of districts whose governing boards are appointed collectively by the Governor, the county commission,
+        and any cooperating city within the county
+      citation: s. 191.005(1)(a), F.S.
+    elected:
+      value: false
+      source_url: https://www.slcfd.com/about/fire_board/index.php
+      quote: seven members, two each from the county and the two cities, one named by the Governor
+      citation: St. Lucie County Fire District Board of Commissioners; s. 191.005(1)(a), F.S.
+    classifier:
+      function_names:
+        - 24 - LOCAL FIRE PROTECTION
+      name_patterns:
+        - ^St\.? Lucie County Fire District$
+    offices: []
   # D-321: fire first. Chapter 191 governs every independent special fire control district and
   # supersedes the special acts on its board (s. 191.004); a board kept at three members by a
   # special act of 1997 or later, or one appointed collectively, stays on this default until a
@@ -45,7 +64,14 @@ special_districts:
           quote: 'each member shall be elected for a term of 4 years and serve until the member’s successor assumes office.'
           citation: 's. 191.005(1)(a), F.S.'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 10
+            nth_weekday: null
+          source_url: https://www.flsenate.gov/Laws/Statutes/2025/191.005
+          quote: shall assume office 10 days following the member's election
+          citation: Fla. Stat. 191.005(3)
         schedule: 'fl_district_general'
         track_set: 'fl_district_qualifying'
         partisan:
@@ -445,4 +471,100 @@ special_districts:
     classifier:
       function_names: ['79 - OTHER PUBLIC WELFARE']
       name_patterns: ['child']
+    offices: []
+  - key: water-control-or-drainage-district
+    enabling_statute:
+      value:
+        'Fla. Stat. 298.11 (districts with their own act may elect publicly: one sampled does) (water control or drainage
+        district)'
+      source_url: https://www.flsenate.gov/Laws/Statutes/2026/Chapter298/All
+      quote: for the purpose of electing a board of three supervisors, to be composed of owners of the lands in the district
+      citation: 'Fla. Stat. 298.11 (districts with their own act may elect publicly: one sampled does)'
+    elected:
+      value: false
+      source_url: https://www.flsenate.gov/Laws/Statutes/2026/Chapter298/All
+      quote: for the purpose of electing a board of three supervisors, to be composed of owners of the lands in the district
+      citation: 'Fla. Stat. 298.11 (districts with their own act may elect publicly: one sampled does)'
+    classifier:
+      function_names:
+        - 51 - DRAINAGE
+        - 59 - OTHER NATURAL RESOURCES
+        - 63 - FLOOD CONTROL
+        - 88 - SOIL AND WATER CONSERVATION
+        - 91 - WATER SUPPLY UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:102027
+        - census:102072
+        - census:102078
+        - census:124301
+        - census:124320
+        - census:124358
+        - census:144449
+        - census:144460
+        - census:144461
+        - census:144464
+        - census:144472
+        - census:144475
+        - census:144476
+        - census:144518
+        - census:144520
+        - census:144522
+        - census:144523
+        - census:144548
+        - census:144599
+        - census:144625
+        - census:144631
+        - census:144658
+        - census:144669
+        - census:144670
+        - census:204200
+        - census:206233
+        - census:216757
+        - census:216758
+        - census:217166
+        - census:219932
+    offices: []
+  - key: water-management-district
+    enabling_statute:
+      value: Fla. Stat. 373.073 (water management district)
+      source_url: https://www.flsenate.gov/Laws/Statutes/2026/373.073
+      quote: Members of the governing boards shall be appointed by the Governor, subject to confirmation by the Senate
+      citation: Fla. Stat. 373.073
+    elected:
+      value: false
+      source_url: https://www.flsenate.gov/Laws/Statutes/2026/373.073
+      quote: Members of the governing boards shall be appointed by the Governor, subject to confirmation by the Senate
+      citation: Fla. Stat. 373.073
+    classifier:
+      function_names:
+        - 59 - OTHER NATURAL RESOURCES
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+        - census:124323
+        - census:124356
+        - census:124373
+        - census:144577
+        - census:216759
+    offices: []
+  - key: inland-navigation-district
+    enabling_statute:
+      value: Fla. Stat. 374.983 (inland navigation district)
+      source_url: https://www.flsenate.gov/Laws/Statutes/2026/374.983
+      quote: Thereafter the members of the board shall continue to be appointed by the Governor for a term of 4 years
+      citation: Fla. Stat. 374.983
+    elected:
+      value: false
+      source_url: https://www.flsenate.gov/Laws/Statutes/2026/374.983
+      quote: Thereafter the members of the board shall continue to be appointed by the Governor for a term of 4 years
+      citation: Fla. Stat. 374.983
+    classifier:
+      function_names:
+        - 87 - SEA AND INLAND PORT FACILITIES
+      name_patterns: []
+      unit_keys:
+        - census:144587
+        - census:216795
     offices: []

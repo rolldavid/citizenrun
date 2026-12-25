@@ -5,29 +5,114 @@
 // general statutes on nomination by statement of candidacy or petition.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
+import { addDays, novemberElectionDay, nthWeekdayOfMonth } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
-import type { ContestOut, IsoDate, TrackKind, TrackOut } from '../../types.ts';
+import type { Citation, ContestOut, IsoDate, TrackKind, TrackOut } from '../../types.ts';
 
 const CHAPTER_15 = 'https://www.scstatehouse.gov/code/t05c015.php';
 const CHAPTER_31 = 'https://www.scstatehouse.gov/code/t05c031.php';
 
 /** The day of a municipality's general election: set by its governing body, never computed. */
 export const SC_MUNI_LOCAL_DATE = 'sc_muni_local_date';
+/** Odd-year November municipal election under S.C. Code § 5-15-50(B)(2), (C), (D) from 2027. */
+export const SC_MUNI_ODD_NOVEMBER = 'sc_muni_odd_november';
+/** Odd-year November on a four-year cycle starting in 2029 under S.C. Code §§ 5-15-45, 5-15-50. */
+export const SC_MUNI_ODD_NOVEMBER_4YR = 'sc_muni_odd_november_4yr';
+/** Odd-year April municipal election under S.C. Code § 5-15-50(B)(1) from 2027. */
+export const SC_MUNI_ODD_APRIL = 'sc_muni_odd_april';
+/** Even-year November municipal election retained under S.C. Code § 5-15-50(E) from 2028. */
+export const SC_MUNI_EVEN_NOVEMBER = 'sc_muni_even_november';
+/** Even-year April municipal election retained under S.C. Code § 5-15-50(E) from 2028. */
+export const SC_MUNI_EVEN_APRIL = 'sc_muni_even_april';
 /** Statements of candidacy and petitions filed in a period the governing body sets by ordinance. */
 export const SC_MUNI_LOCAL_FILING = 'sc_muni_local_filing';
 
-/**
- * Before 1 January 2027 each governing body sets the time of its general elections
- * (§ 5-15-50); from that day it chooses one of two days in odd-numbered years (§ 5-15-50(B)), or
- * keeps an even-year day it already used (§ 5-15-50(E)). Which a municipality chose is in its own
- * ordinance, so no contest is given (D-330).
- */
+const ACT_213_ODD_CITE: Citation = {
+  citation: 'S.C. Code §§ 5-15-45, 5-15-50(B)-(D) (2026 Act No. 213)',
+  sourceUrl: CHAPTER_15,
+  quote:
+    'Municipal general elections must be established in odd-numbered years as follows: (1) on the first Tuesday after the first Monday in April; or (2) on the first Tuesday after the first Monday in November.',
+  validFrom: '2027-01-01',
+  validTo: null,
+};
+
+const ACT_213_EVEN_CITE: Citation = {
+  citation: 'S.C. Code §§ 5-15-45, 5-15-50(E) (2026 Act No. 213)',
+  sourceUrl: CHAPTER_15,
+  quote:
+    'A municipality whose last general election was held on the first Tuesday after the first Monday in April or November of an even-numbered year may retain that election date.',
+  validFrom: '2027-01-01',
+  validTo: null,
+};
+
+/** First Tuesday after the first Monday in April. */
+function aprilElectionDay(year: number): IsoDate {
+  return addDays(nthWeekdayOfMonth(year, 4, 1, 1), 1);
+}
+
 function contests(input: {
   readonly office: { readonly schedule: string };
+  readonly year: number;
 }): readonly ContestOut[] {
+  const { year } = input;
   switch (input.office.schedule) {
     case SC_MUNI_LOCAL_DATE:
       return [];
+    case SC_MUNI_ODD_NOVEMBER:
+      if (year < 2027 || year % 2 === 0) return [];
+      return [
+        {
+          date: novemberElectionDay(year),
+          kind: 'general',
+          party: null,
+          dateCitation: ACT_213_ODD_CITE,
+          electsOutright: true,
+        },
+      ];
+    case SC_MUNI_ODD_NOVEMBER_4YR:
+      if (year < 2029 || (year - 2029) % 4 !== 0) return [];
+      return [
+        {
+          date: novemberElectionDay(year),
+          kind: 'general',
+          party: null,
+          dateCitation: ACT_213_ODD_CITE,
+          electsOutright: true,
+        },
+      ];
+    case SC_MUNI_ODD_APRIL:
+      if (year < 2027 || year % 2 === 0) return [];
+      return [
+        {
+          date: aprilElectionDay(year),
+          kind: 'general',
+          party: null,
+          dateCitation: ACT_213_ODD_CITE,
+          electsOutright: true,
+        },
+      ];
+    case SC_MUNI_EVEN_NOVEMBER:
+      if (year < 2028 || year % 2 !== 0) return [];
+      return [
+        {
+          date: novemberElectionDay(year),
+          kind: 'general',
+          party: null,
+          dateCitation: ACT_213_EVEN_CITE,
+          electsOutright: true,
+        },
+      ];
+    case SC_MUNI_EVEN_APRIL:
+      if (year < 2028 || year % 2 !== 0) return [];
+      return [
+        {
+          date: aprilElectionDay(year),
+          kind: 'general',
+          party: null,
+          dateCitation: ACT_213_EVEN_CITE,
+          electsOutright: true,
+        },
+      ];
     default:
       throw new RangeError(`sc municipal: unknown schedule ${input.office.schedule}`);
   }
@@ -152,7 +237,14 @@ function runPlan(
 /** South Carolina's municipal family: offices elected on days each municipality sets. */
 export const scMunicipalPart: StateRulesPart = {
   family: 'municipal',
-  schedules: [SC_MUNI_LOCAL_DATE],
+  schedules: [
+    SC_MUNI_LOCAL_DATE,
+    SC_MUNI_ODD_NOVEMBER,
+    SC_MUNI_ODD_NOVEMBER_4YR,
+    SC_MUNI_ODD_APRIL,
+    SC_MUNI_EVEN_NOVEMBER,
+    SC_MUNI_EVEN_APRIL,
+  ],
   trackSets: [SC_MUNI_LOCAL_FILING],
   runPlanOfficeTypes: [...SC_MUNI_RUN_PLAN_TYPES],
   contests,

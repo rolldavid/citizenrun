@@ -233,6 +233,7 @@ describe('New Mexico special districts', () => {
       ['land-grant-merced', false, []],
       ['regional-transit-district', false, []],
       ['cotton-boll-weevil-control-district', false, []],
+      ['conservancy-or-irrigation-district', false, []],
     ]);
     // No source gives a board's groups, so none is staggered (D-923, D-993 item 1).
     for (const block of template.special_districts) {
@@ -281,14 +282,14 @@ describe('New Mexico special districts', () => {
     expect(blocks.get('152629')).toBe('land-grant-merced'); // 99, Abiquiu
     expect(blocks.get('220443')).toBe('regional-transit-district'); // North Central
     expect(blocks.get('223610')).toBe('cotton-boll-weevil-control-district');
+    expect(blocks.get('152626')).toBe('conservancy-or-irrigation-district'); // Arch Hurley
   });
 
   it('a kind with no block is left to the placeholder', async () => {
     // The Eastern Sandoval authority's three single-member districts carry no label in a source
     // read; public improvement districts are governed as each governing body chooses (5-11-9);
     // solid waste authorities, utility authorities, flood districts whose act was not confirmed,
-    // the electric generating facility district and a conservancy district filed under another
-    // name were not placed in a statute read.
+    // and the electric generating facility district were not placed in a statute read.
     const blocks = await blockByPid6();
     for (const pid6 of [
       '220700', // Eastern Sandoval County Arroyo Flood Control Authority
@@ -299,7 +300,6 @@ describe('New Mexico special districts', () => {
       '152856', // Rio San Jose Flood Control District
       '152539', // Artesia Eagle Draw Flood District
       '251537', // McKinley County Electric Generating Facility Economic District
-      '152626', // Arch Hurley Conservation District, filed under 64
       '152533', // Tellez Group
     ]) {
       expect(blocks.get(pid6), pid6).toBeNull();
@@ -435,6 +435,7 @@ const EXPECTED_COUNTS: Readonly<Record<string, number>> = {
   'albuquerque-metropolitan-arroyo-flood-control-authority active': 1,
   'artesian-conservancy-district active': 1,
   'conservancy-district active': 4,
+  'conservancy-or-irrigation-district active': 1,
   'cotton-boll-weevil-control-district active': 4,
   'eastern-new-mexico-water-utility-authority active': 1,
   'irrigation-district active': 11,
@@ -442,8 +443,8 @@ const EXPECTED_COUNTS: Readonly<Record<string, number>> = {
   'mutual-domestic-water-consumers-association active': 157,
   // Eight solid waste authorities and the landfill district, four public improvement districts,
   // three flood districts or authorities, two utility authorities, the electric generating
-  // facility district, Arch Hurley, and five irrigation or drainage groups with no ditch name.
-  'none active': 24,
+  // facility district, and five irrigation or drainage groups with no ditch name.
+  'none active': 23,
   'none inactive': 1,
   'regional-transit-district active': 3,
   'soil-and-water-conservation-district active': 47,

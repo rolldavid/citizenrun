@@ -303,7 +303,9 @@ function exportGroups(
     let draft = drafts.get(key);
     if (draft === undefined) {
       if (unknownKinds.has(key)) continue;
-      const kind = ceda ? 'general' : kindFromSource(source.state, tally, stored.date, parse);
+      const kind = ceda
+        ? 'general'
+        : kindFromSource(source.state, tally, stored.date, parse, source.id);
       if (kind === null) {
         unknownKinds.add(key);
         continue;

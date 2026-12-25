@@ -38,6 +38,22 @@ government_types:
           quote: The term of office of mayor shall be for a period of four (4) years except as otherwise specifically provided.
           citation: Idaho Code § 50-601
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://legislature.idaho.gov/wp-content/uploads/statutesrules/idstat/Title50/T50CH7.pdf
+          quote: Councilmen elected at each general city election shall be installed at the first meeting in January following election
+          citation: Idaho Code 50-702, 50-601
         schedule: id_muni_unanchored
         track_set: id_muni_nonpartisan
         partisan:
@@ -108,6 +124,22 @@ government_types:
           quote: Each councilman elected at a general city election, except as otherwise specifically provided, shall hold office for a term of four (4) years, and until his successor is elected and qualified.
           citation: Idaho Code § 50-702
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://legislature.idaho.gov/wp-content/uploads/statutesrules/idstat/Title50/T50CH7.pdf
+          quote: Councilmen elected at each general city election shall be installed at the first meeting in January following election
+          citation: Idaho Code 50-702, 50-601
         schedule: id_muni_general
         track_set: id_muni_nonpartisan
         partisan:
@@ -200,9 +232,30 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [4, 6]
+          source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH7/SECT50-701/
+          quote: a council consisting of either four (4) or six (6) members
+          citation: Idaho Code § 50-701
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://legislature.idaho.gov/wp-content/uploads/statutesrules/idstat/Title50/T50CH7.pdf
+          quote: Councilmen elected at each general city election shall be installed at the first meeting in January following election
+          citation: Idaho Code 50-702, 50-601
         schedule: id_muni_general
         track_set: id_muni_nonpartisan
         partisan:
@@ -270,7 +323,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
 calendar_pages:
   - url: https://voteidaho.gov/calendar/
     scope: city

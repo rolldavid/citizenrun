@@ -218,6 +218,7 @@ describe('Idaho special districts', () => {
       ['housing-authority', false, []],
       ['auditorium-district', true, [['special-district-other', 5, 6, 'id_district_may_odd']]],
       ['regional-public-transportation-authority', false, []],
+      ['irrigation-flood-or-watershed-district', false, []],
     ]);
     // Each board is elected in parts with no split a source gives per district (D-993 item 1).
     for (const block of template.special_districts) {
@@ -250,8 +251,9 @@ describe('Idaho special districts', () => {
       'housing-authority active': 11,
       'irrigation-district active': 61,
       'irrigation-district inactive': 1,
+      'irrigation-flood-or-watershed-district active': 6,
       'library-district active': 57,
-      'none active': 17,
+      'none active': 11,
       'recreation-district active': 35,
       'regional-public-transportation-authority active': 1,
       'soil-water-conservation-district active': 50,
@@ -367,16 +369,9 @@ describe('Idaho special districts', () => {
     }
   });
 
-  it('an unclassified special district gets a placeholder', () => {
-    expect(unitOffices('137861')).toEqual([
-      [
-        'Caldwell Irrigation Lateral District',
-        'special-district-other',
-        1,
-        true,
-        'county_approx:census:137861',
-      ],
-    ]);
+  it('a landowner-voter irrigation lateral district gets no office', () => {
+    // Idaho Code 43-201 / 43-111: landowners vote by acreage, so no public office.
+    expect(unitOffices('137861')).toEqual([]);
   });
 
   it('elections follow the schedules', () => {
@@ -435,7 +430,7 @@ const HIGHWAY = 'census:145105'; // Nampa Highway District 1
 const LIBRARY = 'census:144992'; // Meridian Library District
 const RECREATION = 'census:201594'; // Western Ada Recreation District
 const AUDITORIUM = 'census:144991'; // Greater Boise Auditorium District
-const UNCLASSIFIED = 'census:137861'; // Caldwell Irrigation Lateral District (placeholder)
+const IRRIGATION_LATERAL = 'census:137861'; // Caldwell Irrigation Lateral District (landowner-voter)
 
 type PowerRow = [string, number, string | null, string | null];
 
@@ -645,7 +640,7 @@ describe('Idaho statute pass, special-district', () => {
 
   it('defaults are replaced only where the statute speaks', () => {
     // Auditorium directors carry their cited property-tax and hotel/motel tax powers (67-4913,
-    // 67-4917B); an unclassified placeholder office carries no power rows.
+    // 67-4917B); a landowner-voter irrigation lateral district gets no office.
     expect(powersOf(AUDITORIUM)).toEqual([
       [
         'property-tax-levy',
@@ -660,7 +655,7 @@ describe('Idaho statute pass, special-district', () => {
         `${CODE}Title67/T67CH49/SECT67-4917B/`,
       ],
     ]);
-    expect(powersOf(UNCLASSIFIED)).toEqual([]);
+    expect(officesOf(merged, IRRIGATION_LATERAL)).toEqual([]);
   });
 
   it('terms start as the law says', () => {
@@ -698,13 +693,21 @@ describe('Idaho statute pass, special-district', () => {
       expect(termStartDate(fire.term_start.value, 2029)).toBe('2030-01-14');
     }
     expect(termStartDate(JAN1_NEXT_YEAR, 2026)).toBe('2027-01-01');
-    // The water and sewer, hospital, cemetery, highway, library and auditorium acts fix the term
-    // and the election but no day a term begins.
+    // Highway district commissioners take office on July 1 following their May election (40-1304).
+    expect(entryOf('highway-district-commissioners').term_start?.value).toEqual({
+      month: 7,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 0,
+    });
+    expect(entryOf('highway-district-commissioners').term_start?.citation).toBe(
+      'Idaho Code 40-1304',
+    );
+    // The water and sewer, hospital, cemetery, library and auditorium acts stay null.
     for (const key of [
       'water-sewer-district-directors',
       'hospital-district-trustees',
       'cemetery-maintenance-district-commissioners',
-      'highway-district-commissioners',
       'library-district-trustees',
       'auditorium-district-directors',
     ]) {

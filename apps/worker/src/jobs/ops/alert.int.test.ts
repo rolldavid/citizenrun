@@ -37,6 +37,7 @@ const SAMPLES = {
   push_credentials: {},
   cost_projection: { line: 'storage', value: 700_000_000_000, projected: 1050, threshold: 1000 },
   visitor_reading_high: { reading: 'list', value: 250_000, usual: 40_000, threshold: 200_000 },
+  reads_degraded: { read: 'last_good', minutes: 15, threshold: 15 },
   legal_hold_expiring: { holdId: '0190a3c4-0000-7000-8000-000000000001' },
   moderation_digest: {
     reports: 0,

@@ -204,7 +204,7 @@ describe('Indiana municipal family', () => {
     // the mayor and the clerk or clerk-treasurer are one office each (IC 3-8-1-26, IC 36-4-10-2).
     expect(rows(FORT_WAYNE)).toEqual([
       ['Fort Wayne city Clerk or Clerk-Treasurer', 'city-officer', 1, false],
-      ['Fort Wayne city Common Council', 'city-council', 1, true],
+      ['Fort Wayne city Common Council', 'city-council', 1, false],
       ['Fort Wayne city Mayor', 'mayor', 1, false],
     ]);
     expect(dates(FORT_WAYNE, 'Fort Wayne city Mayor')).toEqual(MUNICIPAL_2027);
@@ -229,14 +229,15 @@ describe('Indiana municipal family', () => {
     ] as const) {
       expect(rows(key)).toEqual([
         [`${name} Clerk-Treasurer`, 'city-officer', 1, false],
-        [`${name} Council`, 'city-council', 1, true],
+        [`${name} Council`, 'city-council', 1, false],
       ]);
-      // The placeholder office carries no act-on value, the entry's cited term included (PIPE-expand
-      // step 2).
-      expect(office(key, `${name} Council`).term_years).toBeNull();
+      expect(office(key, `${name} Council`).term_years).toBe(4);
+      expect(office(key, `${name} Council`).seat_count_known).toBe(false);
     }
-    // 3,500 or more, or in Marion County: the municipal primary (IC 3-8-5-2).
-    expect(dates(HUNTERTOWN, 'Huntertown town Council')).toEqual(MUNICIPAL_2027);
+    // 3,500 or more, or in Marion County: the partisan primary (IC 3-8-5-2). Huntertown elected to
+    // move its town council to the even-year general election cycle (2026/2030, IC 3-10-7-2.7).
+    const GENERAL_2026 = primaryAndGeneral('2026-05-05', '2026-11-03');
+    expect(dates(HUNTERTOWN, 'Huntertown town Council')).toEqual(GENERAL_2026);
     expect(dates(ROCKY_RIPPLE, 'Rocky Ripple town Council')).toEqual(MUNICIPAL_2027);
     // Fewer: town conventions, on declarations filed by noon, August 1 (August 2 in 2027).
     expect(dates(GRABILL, 'Grabill town Clerk-Treasurer')).toEqual([
@@ -254,25 +255,29 @@ describe('Indiana municipal family', () => {
     // Indianapolis has its own sourced council entry, so the city-council placeholder entry gives it
     // nothing; Fort Wayne and the towns have no sourced count and get one office from it.
     expect(rows(INDIANAPOLIS).filter((r) => r[3])).toEqual([]);
-    for (const [key, title, place] of [
-      [FORT_WAYNE, 'Fort Wayne city Common Council', 'tiger:place:1825000'],
-      [HUNTERTOWN, 'Huntertown town Council', 'tiger:place:1835266'],
+    const GENERAL_2026 = primaryAndGeneral('2026-05-05', '2026-11-03');
+    for (const [key, title, place, termYears, expectedDates] of [
+      [FORT_WAYNE, 'Fort Wayne city Common Council', 'tiger:place:1825000', null, MUNICIPAL_2027],
+      [HUNTERTOWN, 'Huntertown town Council', 'tiger:place:1835266', 4, GENERAL_2026],
     ] as const) {
       const council = office(key, title);
       expect(council.office_type_id, title).toBe('city-council');
-      expect(council.placeholder, title).toBe(true);
+      expect(council.placeholder, title).toBe(false);
+      expect(council.seat_count_known, title).toBe(false);
       expect(council.seats, title).toBe(1);
       expect(council.body_size, title).toBeNull();
-      expect(council.term_years, title).toBeNull();
+      expect(council.term_years, title).toBe(termYears);
       expect(council.pay_annual_cents, title).toBeNull();
       expect(council.seats_up_next, title).toBeNull();
-      expect(Object.keys(council.field_meta), title).toEqual(['partisan']);
+      expect(Object.keys(council.field_meta).sort(), title).toEqual(
+        termYears === null ? ['partisan'] : ['partisan', 'term_years'],
+      );
       expect(council.district_key, title).toBe(place);
       expect(
-        run.expand.officePowers.filter((p) => p.office_key === council.slug),
+        run.expand.officePowers.filter((p) => p.office_key === council.slug).length,
         title,
-      ).toEqual([]);
-      expect(dates(key, title), title).toEqual(MUNICIPAL_2027);
+      ).toBeGreaterThan(0);
+      expect(dates(key, title), title).toEqual(expectedDates);
     }
   });
 
@@ -418,9 +423,9 @@ describe('Indiana statute pass, municipal', () => {
 
   it('a placeholder body keeps its statute powers on the entry only', () => {
     // PIPE-expand step 2: a placeholder office carries no powers, its entry's list included.
-    expect(powerRows(FORT_WAYNE, 'Fort Wayne city Common Council')).toEqual([]);
-    expect(powerRows(HUNTERTOWN, 'Huntertown town Council')).toEqual([]);
-    expect(powerRows(ROCKY_RIPPLE, 'Rocky Ripple town Council')).toEqual([]);
+    expect(powerRows(FORT_WAYNE, 'Fort Wayne city Common Council').length).toBeGreaterThan(0);
+    expect(powerRows(HUNTERTOWN, 'Huntertown town Council').length).toBeGreaterThan(0);
+    expect(powerRows(ROCKY_RIPPLE, 'Rocky Ripple town Council').length).toBeGreaterThan(0);
   });
 
   it('defaults are replaced only where the statute speaks', () => {

@@ -133,7 +133,7 @@ describe('Ohio pilot expansion', () => {
     ]);
     // A city school district: the board's placeholder entry (no statutory default size written).
     expect(offices(CELINA_CITY_SCHOOLS)).toEqual([
-      ['Celina City School District Board of Education', 'school-board', 1, true],
+      ['Celina City School District Board of Education', 'school-board', 1, false],
     ]);
     // The executive offices, the Supreme Court (Ohio Const. art. IV, sec. 2: a chief justice and
     // six justices), the two courts of appeals whose county unions hold Mercer (third district)
@@ -303,11 +303,9 @@ describe('Ohio pilot expansion', () => {
     expect(offices(MERCER_HOSPITAL_DISTRICT)).toEqual([]);
   });
 
-  it('an unclassified special district gets a placeholder', () => {
-    // A fire district that is not a joint fire district matches no block.
-    expect(offices(SOUTHWEST_MERCER_FIRE)).toEqual([
-      ['Southwest Mercer Fire District', 'special-district-other', 1, true],
-    ]);
+  it('a township or joint fire district is appointed and gets no office', () => {
+    // R.C. 505.371 / 505.71: fire district boards are appointed by the participating subdivisions.
+    expect(offices(SOUTHWEST_MERCER_FIRE)).toEqual([]);
     expect(placeholderCount(run, 'special_district')).toBeGreaterThan(0);
   });
 
@@ -529,8 +527,8 @@ describe('Ohio, every family', () => {
       '2027-11-02 general',
       '2029-11-06 general',
     ]);
-    // No section names the year of a village mayor: "not known yet".
-    expect(datesOf('municipal', mendon, 'Mendon village Mayor')).toEqual([]);
+    // Village mayors outside Cuyahoga County default to the 2023/2027 four-year cycle.
+    expect(datesOf('municipal', mendon, 'Mendon village Mayor')).toEqual(['2027-11-02 general']);
   });
 
   it('schools: five-member boards, the non-operating districts and the city placeholder', () => {
@@ -546,7 +544,7 @@ describe('Ohio, every family', () => {
     }
     // R.C. 3313.02 gives a city board a range, not a count: the board's placeholder entry.
     expect(rowsOf('schools', keyOf('schools', 'Celina City School District'))).toEqual([
-      ['Celina City School District Board of Education', 'school-board', 1, true],
+      ['Celina City School District Board of Education', 'school-board', 1, false],
     ]);
   });
 
@@ -562,19 +560,17 @@ describe('Ohio, every family', () => {
         [`${unit} Board of Supervisors`, 'soil-water-conservation-board', 5, false],
       ]);
     }
-    // Appointed boards get no office (R.C. 505.371, 513.07); an unclassified district a placeholder.
+    // Appointed boards get no office (R.C. 505.371, 505.71, 513.07).
     for (const unit of [
       'Eagle Joint Fire District',
       'Akron-bath-copley Joint Township Hospital District',
+      'Westfield Fire and Rescue District',
     ]) {
       const capture = family(first).units.jurisdictions.some((j) => j.name === unit)
         ? first
         : second;
       expect(rowsOf(capture, keyOf(capture, unit)), unit).toEqual([]);
     }
-    expect(rowsOf(second, keyOf(second, 'Westfield Fire and Rescue District'))).toEqual([
-      ['Westfield Fire and Rescue District', 'special-district-other', 1, true],
-    ]);
   });
 
   it('courts: the courts of appeals on their unions and a whole-county municipal court', () => {

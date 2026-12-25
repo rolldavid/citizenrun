@@ -1,4 +1,4 @@
-import { offices, refreshOfficeSearch } from '@citizenrun/db';
+import { offices, refreshOfficeSearch, usageCounters } from '@citizenrun/db';
 import type { OfficeRow } from '@citizenrun/db';
 import {
   insertBookmark,
@@ -7,6 +7,8 @@ import {
   insertFollow,
   insertJurisdiction,
   insertOffice,
+  insertOfficeholder,
+  insertPerson,
   insertRateCounter,
   insertUser,
   makeOffice,
@@ -22,8 +24,9 @@ import {
   roundHalfAwayFromZero,
 } from '@citizenrun/shared';
 import type { ErrorCode, OfficeListPage, OfficeSort } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { eq, sql } from 'drizzle-orm';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LAST_GOOD_KEEP_MS } from '../../lib/last-good.ts';
 import {
   bruteForceOrder,
   insertRankedFixture,
@@ -31,6 +34,7 @@ import {
 } from '../../services/explore/testing/ranked-fixture.ts';
 import type { RankedFixture } from '../../services/explore/testing/ranked-fixture.ts';
 import { signIn } from '../../testing/auth.ts';
+import { degradedReadsOf } from '../../services/usage/degraded-reads.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -64,6 +68,10 @@ beforeEach(async () => {
   await testApp.deps.db.execute(
     sql`insert into state_rules (state) values ('ZX'), ('ZY') on conflict do nothing`,
   );
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 function plus(date: string, days: number): string {
@@ -1063,5 +1071,79 @@ describe('GET /v1/offices score filters', () => {
     expect(filtered.total).toBe(3);
     expect(filtered.items).toHaveLength(1);
     expect((await pageOf(auth, { scope: 'mine', minEase: '91' })).total).toBe(0);
+  });
+});
+
+describe('GET /v1/offices while the database is busy', () => {
+  function databaseBusy(): void {
+    const failure = Object.assign(new Error('the database gave no answer'), { code: '57014' });
+    vi.spyOn(testApp.deps.db, 'execute').mockRejectedValue(failure);
+  }
+
+  it('a visitor gets the last first page of the same list, for an hour', async () => {
+    await insertOffice(testApp.deps.db, { nextFilingDeadline: plus(TODAY, 30) });
+    const query = { sort: 'deadline', limit: '5' };
+    const first = await list(null, query);
+    expect(first.status).toBe(200);
+    const shown: unknown = await first.json();
+    databaseBusy();
+    testApp.fakes.clock.advance(LAST_GOOD_KEEP_MS);
+    // The same list, whatever the order of its parameters.
+    const again = await list(null, { limit: '5', sort: 'deadline' });
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual(shown);
+    // Another list was never read.
+    expect((await list(null, { sort: 'pay', limit: '5' })).status).toBe(503);
+    testApp.fakes.clock.advance(1);
+    expect((await list(null, query)).status).toBe(503);
+  });
+
+  it('a list given again is counted for the alert', async () => {
+    const { deps } = testApp;
+    await insertOffice(deps.db, { nextFilingDeadline: plus(TODAY, 30) });
+    const query = { sort: 'deadline', limit: '5' };
+    await list(null, query);
+    databaseBusy();
+    expect((await list(null, query)).status).toBe(200);
+    await degradedReadsOf(deps).settled();
+    vi.restoreAllMocks();
+    // The busy database did not take the count: it goes with the next minute's.
+    testApp.fakes.clock.advance(60_000);
+    degradedReadsOf(deps).note('last_good', deps.clock.now());
+    await degradedReadsOf(deps).settled();
+    const rows = await deps.db
+      .select({ count: usageCounters.count })
+      .from(usageCounters)
+      .where(eq(usageCounters.name, 'read.last_good.day'));
+    expect(rows).toEqual([{ count: 2 }]);
+  });
+
+  it('the kept list names no holder, so a person removed since is not shown', async () => {
+    const office = await insertOffice(testApp.deps.db, {
+      seats: 1,
+      nextFilingDeadline: plus(TODAY, 30),
+    });
+    const person = await insertPerson(testApp.deps.db, { name: 'Fixture Holder' });
+    await insertOfficeholder(testApp.deps.db, { personId: person.id, officeId: office.id });
+    const query = { sort: 'deadline', limit: '5' };
+    expect(await (await list(null, query)).text()).toContain('Fixture Holder');
+    databaseBusy();
+    const again = await (await list(null, query)).json<OfficeListPage>();
+    expect(again.items.map((item) => [item.id, item.featuredOfficeholder])).toEqual([
+      [office.id, null],
+    ]);
+    expect(JSON.stringify(again)).not.toContain('Fixture Holder');
+  });
+
+  it('a search and a signed-in reader are never answered from what was kept', async () => {
+    await insertOffice(testApp.deps.db, { nextFilingDeadline: plus(TODAY, 30) });
+    const { auth } = await viewer();
+    const query = { sort: 'deadline', limit: '5' };
+    expect((await list(null, query)).status).toBe(200);
+    expect((await list(auth, query)).status).toBe(200);
+    expect((await list(null, { q: 'council' })).status).toBe(200);
+    databaseBusy();
+    expect((await list(auth, query)).status).toBe(503);
+    expect((await list(null, { q: 'council' })).status).toBe(503);
   });
 });

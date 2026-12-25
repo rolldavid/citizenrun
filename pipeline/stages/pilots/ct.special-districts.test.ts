@@ -132,6 +132,10 @@ function placeholder(jurisdictionKey: string, name: string): Row[] {
   return [[name, 'special-district-other', 1, true, `county_approx:${jurisdictionKey}`]];
 }
 
+function chapter105Board(jurisdictionKey: string, name: string): Row[] {
+  return [[`${name} Board`, 'fire-district-board', 1, false, `county_approx:${jurisdictionKey}`]];
+}
+
 type SavedUnit = {
   readonly key: string;
   readonly kind: string;
@@ -166,7 +170,7 @@ describe('CT special-districts fragment', () => {
     });
   });
 
-  it('the fragment and the part name no id', async () => {
+  it('the fragment blocks and the part schedules match', async () => {
     type Fragment = {
       special_districts: { key: string; elected: { value: boolean }; offices: unknown[] }[];
     };
@@ -174,7 +178,8 @@ describe('CT special-districts fragment', () => {
       await readFile(FRAGMENT, 'utf8'),
       'special-districts.yaml',
     ) as Fragment;
-    // Every block is an appointed board: no office, so no schedule or track set to name.
+    // Five appointed blocks carry no offices; chapter 105 districts carry one elected board with
+    // unknown seat count on the annual-meeting schedule.
     expect(
       fragment.special_districts.map((b) => [b.key, b.elected.value, b.offices.length]),
     ).toEqual([
@@ -183,9 +188,10 @@ describe('CT special-districts fragment', () => {
       ['transit-district', false, 0],
       ['municipal-electric-energy-cooperative', false, 0],
       ['tweed-new-haven-airport-authority', false, 0],
+      ['district-under-chapter-105', true, 1],
     ]);
-    expect(ctSpecialDistrictsPart.schedules).toEqual([]);
-    expect(ctSpecialDistrictsPart.trackSets).toEqual([]);
+    expect(ctSpecialDistrictsPart.schedules).toEqual(['ct_district_meeting']);
+    expect(ctSpecialDistrictsPart.trackSets).toEqual(['ct_district_meeting']);
   });
 
   it('an appointed board gets no office', () => {
@@ -204,24 +210,23 @@ describe('CT special-districts fragment', () => {
     }
   });
 
-  it('a fire or taxing district gets a placeholder', () => {
-    // Districts continued under their own acts may keep their organization (Conn. Gen. Stat.
-    // § 7-324) and may enlarge their boards (§ 7-327(d)): no general statute fixes the officers of
-    // every fire district, so no block takes them, whatever function the listing gives them.
+  it('a chapter 105 fire or taxing district gets a board with unknown seat count', () => {
+    // Conn. Gen. Stat. § 7-327(a): chapter 105 districts elect officers at annual meetings with
+    // locally variable board sizes (`seat_count_known: false`).
     for (const [key, name] of [
       [SIMSBURY_FD, 'Simsbury Fire District'],
       [KENSINGTON_FD, 'Kensington Fire District'],
       [NOANK_FD, 'Noank Fire District'],
       [SALMON_BROOK, 'Salmon Brook District'],
       [NORWALK_SECOND, 'Norwalk 2ND Tax District'],
+      [LANSDOWNE, 'Lansdowne Tax District'],
     ] as const) {
-      expect(offices(key), name).toEqual(placeholder(key, name));
+      expect(offices(key), name).toEqual(chapter105Board(key, name));
     }
   });
 
   it('an unclassified special district gets a placeholder', () => {
     for (const [key, name] of [
-      [LANSDOWNE, 'Lansdowne Tax District'],
       [RWA, 'South Central Connecticut Regional Water Authority'],
       [GNH_WPCA, 'Greater New Haven Regional Water Pollution Control Authority'],
       [SCRRRA, 'Southeastern Ct Regional Resource Recovery Authority'],
@@ -233,11 +238,13 @@ describe('CT special-districts fragment', () => {
   });
 
   it('elections follow the schedules', () => {
-    // The family names no schedule and a placeholder office has none: no election at all.
+    // Chapter 105 annual meetings are set in each district's bylaws (no statutory date) and
+    // placeholder offices have no schedule: no election at all.
     const family = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
-    // Eleven saved units on the placeholder, nine on appointed blocks with no office.
+    // Six saved units on chapter 105 boards, five on placeholders, nine on appointed blocks.
     expect(family).toHaveLength(11);
-    expect(family.every((o) => o.placeholder)).toBe(true);
+    expect(family.filter((o) => !o.placeholder)).toHaveLength(6);
+    expect(family.filter((o) => o.placeholder)).toHaveLength(5);
     for (const office of family) {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);
     }
@@ -277,9 +284,10 @@ describe('CT special-districts fragment', () => {
       'transit-district': 15,
       'municipal-electric-energy-cooperative': 1,
       'tweed-new-haven-airport-authority': 1,
+      'district-under-chapter-105': 277,
     });
-    // 121 classified (29 per cent by unit count), 295 on the placeholder, 0 uncovered.
-    expect(placeholders).toBe(295);
+    // 398 classified, 18 on the placeholder, 0 uncovered.
+    expect(placeholders).toBe(18);
     expect(uncovered).toBe(0);
   });
 });
@@ -294,19 +302,15 @@ describe('Connecticut statute pass, special-district', () => {
   // and the pass's cases assert that.
   const FOLDER = join(repoRoot(), 'data', 'templates', 'ct');
   const FAMILY_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES['special-districts']);
-  const PLACEHOLDERS = [
+  const CHAPTER_105 = [
     SIMSBURY_FD,
     KENSINGTON_FD,
     NOANK_FD,
     SALMON_BROOK,
     NORWALK_SECOND,
     LANSDOWNE,
-    RWA,
-    GNH_WPCA,
-    SCRRRA,
-    HRRA,
-    MASHANTUCKET_HOUSING,
   ];
+  const PLACEHOLDERS = [RWA, GNH_WPCA, SCRRRA, HRRA, MASHANTUCKET_HOUSING];
 
   let merged: PilotRun;
 
@@ -320,7 +324,7 @@ describe('Connecticut statute pass, special-district', () => {
     });
   }, 120_000);
 
-  it('no special-district board is elected, so no entry of the family awaits statute values', () => {
+  it('only the chapter 105 block is elected, and its entry carries no statute pay or powers', () => {
     const t = merged.template.template;
     expect(t.special_districts.map((b) => [b.key, b.elected.value, b.offices.length])).toEqual([
       ['metropolitan-district', false, 0],
@@ -328,6 +332,7 @@ describe('Connecticut statute pass, special-district', () => {
       ['transit-district', false, 0],
       ['municipal-electric-energy-cooperative', false, 0],
       ['tweed-new-haven-airport-authority', false, 0],
+      ['district-under-chapter-105', true, 1],
     ]);
     expect(t.special_districts.map((b) => b.elected.citation)).toEqual([
       'Special Act 75-73, § 2(a), as amended by Special Act 14-21, § 4',
@@ -335,12 +340,13 @@ describe('Connecticut statute pass, special-district', () => {
       'Conn. Gen. Stat. § 7-273c',
       'Conn. Gen. Stat. § 7-233c(a)',
       'Conn. Gen. Stat. § 15-120i(b)',
+      'C.G.S. 7-327(a) (some property owners may vote, 7-6)',
     ]);
     expect(
       templateOfficeEntries(t)
         .filter((e) => FAMILY_TYPES.has(e.entry.office_type))
         .map((e) => e.path),
-    ).toEqual([]);
+    ).toEqual(['special_districts.5.offices.0']);
   });
 
   it('the appointed boards carry no office, powers, pay or maximum on the merged folder', () => {
@@ -359,11 +365,32 @@ describe('Connecticut statute pass, special-district', () => {
     }
   });
 
-  it('a placeholder district keeps no statute power, pay or maximum: its type has no defaults', async () => {
-    // special-district-other has no row in data/relevance-defaults.yaml, and no template entry
-    // gives the placeholder powers, so it has no office_powers rows (PIPE-data-relevance).
+  it('chapter 105 and placeholder districts keep no statute power, pay or maximum', async () => {
+    // Neither fire-district-board nor special-district-other has a row in
+    // data/relevance-defaults.yaml, so neither carries office_powers rows without statute quotes.
     const defaults = await loadRelevanceDefaults(repoRoot());
     expect(defaults.has('special-district-other')).toBe(false);
+    expect(defaults.has('fire-district-board')).toBe(false);
+    for (const key of CHAPTER_105) {
+      const found = officesOf(merged, key);
+      expect(
+        found.map((o) => [
+          o.office_type_id,
+          o.placeholder,
+          o.pay_kind,
+          o.pay_amount_cents,
+          o.pay_period,
+          o.pay_max_cents,
+          o.pay_max_period,
+        ]),
+        key,
+      ).toEqual([['fire-district-board', false, null, null, null, null, null]]);
+      const slugs = new Set(found.map((o) => o.slug));
+      expect(
+        merged.expand.officePowers.filter((p) => slugs.has(p.office_key)),
+        key,
+      ).toEqual([]);
+    }
     for (const key of PLACEHOLDERS) {
       const found = officesOf(merged, key);
       expect(
@@ -390,9 +417,20 @@ describe('Connecticut statute pass, special-district', () => {
     const family = merged.expand.offices.filter((o) => FAMILY_TYPES.has(o.office_type_id));
     const byKey = (a: string, b: string): number => a.localeCompare(b);
     expect(family.map((o) => o.jurisdiction_key).sort(byKey)).toEqual(
-      [...PLACEHOLDERS].sort(byKey),
+      [...CHAPTER_105, ...PLACEHOLDERS].sort(byKey),
     );
-    expect(family.every((o) => o.placeholder)).toBe(true);
+    expect(
+      family
+        .filter((o) => !o.placeholder)
+        .map((o) => o.jurisdiction_key)
+        .sort(byKey),
+    ).toEqual([...CHAPTER_105].sort(byKey));
+    expect(
+      family
+        .filter((o) => o.placeholder)
+        .map((o) => o.jurisdiction_key)
+        .sort(byKey),
+    ).toEqual([...PLACEHOLDERS].sort(byKey));
     const slugs = new Set(family.map((o) => o.slug));
     expect(merged.expand.officePowers.filter((p) => slugs.has(p.office_key))).toEqual([]);
   });

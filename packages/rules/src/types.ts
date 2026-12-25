@@ -42,6 +42,8 @@ export type OfficeRef = {
     | 'special_district'
     | 'coop'
     | 'party';
+  /** The office's jurisdiction key (e.g. `census:123456`) when supplied for place-keyed rules. */
+  readonly jurisdictionKey?: string | null;
   /** The office's district key when supplied. A unit boundary alone never establishes a subdistrict seat. */
   readonly districtKey?: string | null;
   readonly countyGeoid: string | null;
@@ -67,6 +69,9 @@ export type ContestRef = {
 export type ContestOut = ContestRef & {
   readonly dateCitation: Citation;
   readonly electsOutright: boolean; // a primary that can elect (Louisiana), D-329
+  /** Month-only precision when statute fixes the month and the local body sets the exact day. */
+  readonly datePrecision?: 'day' | 'month';
+  readonly localDayNote?: string;
 };
 
 export type FeeRule =
@@ -116,6 +121,22 @@ export type TrackOut = {
   readonly withdrawalDeadline: Computed<IsoDate> | null;
 };
 
+export type NoFilerOutcomeKind =
+  | 'incumbent_holds_over'
+  | 'incumbent_holds_over_until_filled'
+  | 'vacant_at_term_end'
+  | 'board_appoints';
+
+export type NoFilerRule = {
+  readonly outcome: NoFilerOutcomeKind;
+  /** False when the sitting incumbent continues in office rather than creating an open vacancy. */
+  readonly createsVacancy: boolean;
+  /** False when the statute cancels or lapses the election because nobody filed. */
+  readonly electionHeld: boolean;
+  /** Additional statutory citation when two sections jointly govern the outcome. */
+  readonly secondaryCitation?: Citation;
+};
+
 export interface StateRules {
   readonly state: string;
   readonly schedules: readonly string[]; // ids the template may name in `schedule`
@@ -152,6 +173,11 @@ export interface StateRules {
     readonly state: string;
     readonly electionDate: IsoDate;
   }): readonly TrackOut[];
+  /**
+   * Statutory outcome when no candidate files for an office (e.g. incumbent holds over with no
+   * vacancy vs. vacant at term end). Optional; returns null when no rule is encoded for the office.
+   */
+  noFilerOutcome?(input: { readonly office: OfficeRef }): Computed<NoFilerRule> | null;
 }
 
 export type RulesFixture = {

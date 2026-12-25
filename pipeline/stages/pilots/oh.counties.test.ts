@@ -351,6 +351,7 @@ describe('Ohio counties fragment', () => {
     ]);
     expect(kinds('summit-county-executive')).toEqual([
       ['registered_voter', 'Summit County Charter sec. 2.01'],
+      ['residency', GUIDE_CIT],
     ]);
   });
 

@@ -1,7 +1,20 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fragmentTemplateForTest } from '../templates/testing.ts';
-import { cachedPayInForce, followsPaySchedule, payForRules, payInForce } from './appropriations.ts';
+import {
+  cachedPayInForce,
+  CO_COUNTIES,
+  DE_FY27,
+  followsPaySchedule,
+  MI_SALARY_ISSUE,
+  MI_SOCC_2025,
+  PA_LEGISLATURE,
+  payForRules,
+  payInForce,
+  payPeriodFor,
+  payStaleAfter,
+  payWindowLines,
+} from './appropriations.ts';
 import {
   OHIO_EXECUTIVE_QUOTE,
   OHIO_EXECUTIVE_STATUTE,
@@ -134,5 +147,39 @@ describe('annual state pay columns on reused templates and bundles', () => {
         ),
       ).toBe(false);
     }
+  });
+
+  it('splits look-again dates from statutory ends and carries late-publishing schedules forward', () => {
+    // Late publisher: strict check expires after through, carry-forward preserves rate with its covered period.
+    expect(payInForce(MI_SALARY_ISSUE, '2027-10-01')).toBe(false);
+    expect(payInForce(MI_SALARY_ISSUE, '2027-10-01', undefined, { allowCarryForward: true })).toBe(
+      true,
+    );
+    expect(payStaleAfter(MI_SALARY_ISSUE, '2027-09-30')).toBeNull();
+    expect(payStaleAfter(MI_SALARY_ISSUE, '2027-10-01')).toEqual({
+      coveredFrom: '2026-10-01',
+      coveredThrough: '2027-09-30',
+    });
+
+    // Ongoing statutes (no statutory end date) remain in force in 2028 while still carrying a lookOn review date.
+    const okUrl = 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656';
+    expect(payInForce(okUrl, '2028-01-01')).toBe(true);
+    expect(payPeriodFor(okUrl)?.lookOn).toBe('2027-06-15');
+    expect(payInForce(CO_COUNTIES, '2028-06-01')).toBe(true);
+
+    // New statewide pay schedules for PA, DE, MI.
+    expect(payInForce(PA_LEGISLATURE, '2027-01-15')).toBe(true);
+    expect(payInForce(DE_FY27, '2027-01-15')).toBe(true);
+    expect(
+      followsPaySchedule(
+        'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf',
+        MI_SOCC_2025,
+      ),
+    ).toBe(true);
+
+    // Ops report lists upcoming and overdue look-again windows.
+    const lines = payWindowLines('2027-05-01', 60);
+    expect(lines.some((l) => l.includes('#### Pay schedules due for review'))).toBe(true);
+    expect(lines.some((l) => l.includes(okUrl))).toBe(true);
   });
 });

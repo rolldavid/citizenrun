@@ -19,7 +19,15 @@ const MODULE_NAMES: readonly PlatformModuleName[] = [
   'links',
   'age_assurance',
   'query_client',
+  'head',
+  'restore_key',
+  'slide_image',
 ];
+
+// The module folders, by their contract files, read as text so nothing native is loaded.
+const FOLDERS = Object.keys(
+  import.meta.glob('/src/platform/*/types.ts', { query: '?raw', import: 'default', eager: true }),
+).map((path) => path.split('/').at(-2));
 
 // E-SAFE-02's `code` pattern.
 const CLIENT_ERROR_CODE = /^[a-z][a-z0-9_.]{0,63}$/;
@@ -48,7 +56,7 @@ describe('shared platform types', () => {
   });
 
   it('not-ready codes fit the client error pattern', () => {
-    expect(new Set(MODULE_NAMES).size).toBe(15);
+    expect(MODULE_NAMES.map((name) => name.replaceAll('_', '-')).sort()).toEqual(FOLDERS.sort());
     for (const name of MODULE_NAMES) {
       const error = new PlatformNotReadyError(name, 'member');
       expect(error.code).toBe(`${name}.not_ready`);

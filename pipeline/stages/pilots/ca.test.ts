@@ -139,10 +139,10 @@ describe('CA expansion', () => {
     // Cities: no default council size (§ 36501: "at least five members"), so each gets the council
     // placeholder entry's office.
     expect(byName('Colusa city').map((o) => [o.office_type_id, o.title, o.placeholder])).toEqual([
-      ['city-council', 'Colusa city Council Member', true],
+      ['city-council', 'Colusa city Council Member', false],
     ]);
     expect(byName('Cerritos city').map((o) => [o.office_type_id, o.placeholder])).toEqual([
-      ['city-council', true],
+      ['city-council', false],
     ]);
     // A unified school district: five members at large (Educ. Code § 35012(a)).
     expect(
@@ -203,12 +203,14 @@ describe('CA expansion', () => {
 
   it('a landowner-voter district gets no office', () => {
     // Water storage (Water Code § 41001) and reclamation (§ 50704) districts vote by land; cemetery
-    // (Health & Safety Code § 9021) and mosquito abatement (§ 2022) boards are appointed.
+    // (Health & Safety Code § 9021), mosquito abatement (§ 2022), and county- or city-governed
+    // fire protection (Health & Safety Code §§ 13835-13848) boards are appointed.
     for (const name of [
       'Buena Vista Water Storage Dist',
       'Reclamation District 2047',
       'Colusa Cemetery District',
       'Colusa Mosquito Abatement District',
+      'Princeton Fire Protec Dist',
     ]) {
       expect(byName(name), name).toEqual([]);
     }
@@ -216,7 +218,6 @@ describe('CA expansion', () => {
 
   it('an unclassified special district gets a placeholder', () => {
     for (const name of [
-      'Princeton Fire Protec Dist',
       'Colusa Co Resource Conservation Dist',
       'Colusa County Transportation Commission',
     ]) {
@@ -449,7 +450,7 @@ describe('California, every family', () => {
       ].sort((a, b) => ((a[1] ?? '') < (b[1] ?? '') ? -1 : 1)),
     );
     expect(rowsOf(r, unitNamed(r, 'Isleton city'))).toEqual([
-      ['city-council', 'Isleton city Council Member', 1, true],
+      ['city-council', 'Isleton city Council Member', 1, false],
     ]);
     // Elections Code § 1301 leaves each city its election date (D-330).
     expect(datesIn(r, 'Mayor of Los Angeles')).toEqual([]);

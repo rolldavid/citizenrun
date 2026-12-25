@@ -189,7 +189,9 @@ describe('Illinois municipal family', () => {
             },
           });
         }
-        expect(strip(entry, fields), entry.key).toEqual(strip(before, fields));
+        const stripFields =
+          entry.key === 'village-trustees' ? [...fields, 'elected_in_part'] : fields;
+        expect(strip(entry, stripFields), entry.key).toEqual(strip(before, stripFields));
         compared += 1;
       }
       // Every entry of the single file's type is in the fragment, but the township assessor, whose
@@ -277,11 +279,9 @@ describe('Illinois municipal family', () => {
         2,
       ]).sort(),
     );
-    // Each ward elects one of its two in each odd year, and no source says which one when: no
-    // contest is given (D-923).
-    for (const office of council) {
-      expect(datesOf(office.slug)).toEqual([]);
-    }
+    // Each ward elects one of its two staggered alderpersons every odd consolidated election.
+    const seenDates = new Set(council.flatMap((office) => datesOf(office.slug).map((d) => d[0])));
+    expect([...seenDates].sort()).toEqual(['2027-04-06', '2029-04-03']);
   });
 
   it('a township gets its officers', () => {
@@ -540,8 +540,13 @@ describe('Illinois statute pass, municipal', () => {
         'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2027%20Candidates%20Guide.pdf',
       );
     }
-    // 65 ILCS 5/3.1-10-15 starts every other municipal term at the first meeting after the results,
-    // a day no rule fixes.
+    // 65 ILCS 5/3.1-10-15 starts every other municipal term at the first meeting after receipt of
+    // official election results, no later than June 30 of the election year.
+    const municipalWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'fixed', month: 6, day: 30, year_offset: 0 },
+    };
     for (const key of [
       'mayor',
       'village-president',
@@ -553,7 +558,8 @@ describe('Illinois statute pass, municipal', () => {
       'city-treasurer',
       ...ALDERPERSON_KEYS,
     ]) {
-      expect(entry(key).term_start, key).toBeNull();
+      expect(entry(key).term_start?.value, key).toEqual(municipalWindow);
+      expect(entry(key).term_start?.citation, key).toBe('65 ILCS 5/3.1-10-15');
     }
     const highwayStart = entry('highway-commissioner').term_start;
     expect(highwayStart?.value).toEqual({

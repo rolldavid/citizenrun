@@ -1,4 +1,3 @@
-# California: cities (PIPE-template-schema, the municipal fragment).
 schema_version: 1
 state: CA
 government_types:
@@ -42,10 +41,16 @@ government_types:
           quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
           citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
         term_start:
-          value: { month: 12, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 0 }
-          source_url: 'https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf'
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 0
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
           quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205].'
-          citation: 'City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -54,11 +59,11 @@ government_types:
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
         powers:
-          - power: 'public-employee-bargaining'
+          - power: public-employee-bargaining
             relevance: 3
-            source_url: 'https://codelibrary.amlegal.com/codes/los_angeles/latest/laac/0-0-0-1'
+            source_url: https://codelibrary.amlegal.com/codes/los_angeles/latest/laac/0-0-0-1
             quote: 'The Mayor shall have the power and duty to: (a) exercise management authority over all departments, agencies and appointed offices of the City, except where the Charter provides otherwise;'
-            citation: 'Los Angeles City Charter § 231(a)'
+            citation: Los Angeles City Charter § 231(a)
         pay:
           kind: salary
           amount_cents: 31814500
@@ -68,7 +73,12 @@ government_types:
           citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Registered voter of the city at nomination and election, and a resident since the set date (3 Jan 2026 for the 2026 election).
+            source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+            quote: resident of the City of Los Angeles since at least January
+            citation: Los Angeles Charter § 407(a), as given by the City Clerk
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -106,10 +116,16 @@ government_types:
           quote: A Mayor, City Controller, and City Attorney are elected by City residents every four years. Fifteen City Council members representing fifteen districts are elected by the people for four-year terms, for a maximum of three terms.
           citation: City of Los Angeles, Your City Government
         term_start:
-          value: { month: 12, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 0 }
-          source_url: 'https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf'
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 0
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
           quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205].'
-          citation: 'City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -167,7 +183,12 @@ government_types:
           citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Registered voter at nomination and election, and a resident of the council district since the set date (3 Jan 2026 for the 2026 election).
+            source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+            quote: resident of the Council District since at least January 3
+            citation: Los Angeles Charter § 407(a), as given by the City Clerk
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -201,10 +222,16 @@ government_types:
           quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
           citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
         term_start:
-          value: { month: 12, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 0 }
-          source_url: 'https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf'
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 0
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
           quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205].'
-          citation: 'City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -213,11 +240,11 @@ government_types:
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
         powers:
-          - power: 'charging-decisions'
+          - power: charging-decisions
             relevance: 3
-            source_url: 'https://codelibrary.amlegal.com/codes/los_angeles/latest/laac/0-0-0-1'
-            quote: 'The City Attorney shall institute, conduct and defend all civil litigation, actions, and proceedings in which the City, or any officer or board, is an interested party, and shall prosecute violations of City ordinances.'
-            citation: 'Los Angeles City Charter § 271(c)'
+            source_url: https://codelibrary.amlegal.com/codes/los_angeles/latest/laac/0-0-0-1
+            quote: The City Attorney shall institute, conduct and defend all civil litigation, actions, and proceedings in which the City, or any officer or board, is an interested party, and shall prosecute violations of City ordinances.
+            citation: Los Angeles City Charter § 271(c)
         pay:
           kind: salary
           amount_cents: 29367200
@@ -227,7 +254,17 @@ government_types:
           citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Registered voter of the city at nomination and election, and a resident since the set date (3 Jan 2026 for the 2026 election).
+            source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+            quote: resident of the City of Los Angeles since at least January
+            citation: Los Angeles Charter § 407(a), as given by the City Clerk
+          - kind: other
+            value: Qualified to practice in all California courts for at least 5 years.
+            source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+            quote: 'QUALIFICATIONS: Must be qualified to practice in all'
+            citation: Los Angeles Charter § 270, as given by the City Clerk
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -261,10 +298,16 @@ government_types:
           quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
           citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
         term_start:
-          value: { month: 12, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 0 }
-          source_url: 'https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf'
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 0
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
           quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205].'
-          citation: 'City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -273,11 +316,11 @@ government_types:
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 3
-            source_url: 'https://codelibrary.amlegal.com/codes/los_angeles/latest/laac/0-0-0-1'
-            quote: 'Generally, the Controller is the auditor and general accountant of the City and exercises supervision over all of the accounting personnel employed by the various departments of the City.'
-            citation: 'Los Angeles City Charter § 261'
+            source_url: https://codelibrary.amlegal.com/codes/los_angeles/latest/laac/0-0-0-1
+            quote: Generally, the Controller is the auditor and general accountant of the City and exercises supervision over all of the accounting personnel employed by the various departments of the City.
+            citation: Los Angeles City Charter § 261
         pay:
           kind: salary
           amount_cents: 26920000
@@ -287,7 +330,12 @@ government_types:
           citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Registered voter of the city at nomination and election, and a resident since the set date (3 Jan 2026 for the 2026 election).
+            source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+            quote: resident of the City of Los Angeles since at least January
+            citation: Los Angeles Charter § 407(a), as given by the City Clerk
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -343,7 +391,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the city. An ordinance sets how long.
+            source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+            quote: An elective officer of the City shall be a resident and elector of the City.
+            citation: San Diego City Charter § 7
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -432,7 +485,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the council district. An ordinance sets how long.
+            source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+            quote: every Council-member shall be an actual resident and elector of the district from which the Council-member is nominated
+            citation: San Diego City Charter § 7
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -478,7 +536,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the city. An ordinance sets how long.
+            source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+            quote: An elective officer of the City shall be a resident and elector of the City.
+            citation: San Diego City Charter § 7
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -530,7 +593,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the city.
+            source_url: https://www.cityofsacramento.gov/clerk/elections/running-for-sacramento-city-council
+            quote: or a resident of the City to be a candidate for Mayor
+            citation: City Clerk of Sacramento, Running for Sacramento City Council
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -611,7 +679,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Registered voter and resident of the district for at least 30 days before filing.
+            source_url: https://www.cityofsacramento.gov/clerk/elections/running-for-sacramento-city-council
+            quote: Be a registered voter and a resident within the district the candidate seeks to represent for not less than 30 days preceding the date of filing candidate papers.
+            citation: City Clerk of Sacramento, Running for Sacramento City Council
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -648,16 +721,21 @@ government_types:
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
         powers:
-          - power: 'public-employee-bargaining'
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://www.longbeach.gov/officials/'
-            quote: 'The mayor and city council, the legislative branch of city government, are responsible for appointing two officials, the city manager and the city clerk.'
-            citation: 'City of Long Beach, Long Beach City Officials'
+            source_url: https://www.longbeach.gov/officials/
+            quote: The mayor and city council, the legislative branch of city government, are responsible for appointing two officials, the city manager and the city clerk.
+            citation: City of Long Beach, Long Beach City Officials
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'Registered voter and resident of the city (council: of the district) for 30 days before the last filing day.'
+            source_url: https://www.longbeach.gov/globalassets/city-clerk/media-library/documents/elections/2026/candidate-handbook_pne060225_final-web-version
+            quote: unless such person is a legally registered voter and resident of the Councilmanic District if and from which nominated for City Council, or of the City if nominated for Mayor, at least thirty (30) days immediately preceding the last day upon which candidates are permitted to file nominating petitions
+            citation: Long Beach City Charter § 201
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -742,7 +820,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'Registered voter and resident of the city (council: of the district) for 30 days before the last filing day.'
+            source_url: https://www.longbeach.gov/globalassets/city-clerk/media-library/documents/elections/2026/candidate-handbook_pne060225_final-web-version
+            quote: unless such person is a legally registered voter and resident of the Councilmanic District if and from which nominated for City Council, or of the City if nominated for Mayor, at least thirty (30) days immediately preceding the last day upon which candidates are permitted to file nominating petitions
+            citation: Long Beach City Charter § 201
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -779,16 +862,26 @@ government_types:
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 1
-            source_url: 'https://www.longbeach.gov/attorney/'
-            quote: 'The office is the sole and exclusive legal advisor of the City, City Council and all City commissions, committees, officers and employees.'
-            citation: 'Long Beach City Charter art. VI; City of Long Beach Office of the City Attorney'
+            source_url: https://www.longbeach.gov/attorney/
+            quote: The office is the sole and exclusive legal advisor of the City, City Council and all City commissions, committees, officers and employees.
+            citation: Long Beach City Charter art. VI; City of Long Beach Office of the City Attorney
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the city for 30 days before the last filing day.
+            source_url: https://www.longbeach.gov/globalassets/city-clerk/media-library/documents/elections/2026/candidate-handbook_pne060225_final-web-version
+            quote: Be a resident of the City of Long Beach for at least thirty (30) days immediately preceding the last day upon which candidates are permitted to file nominating petitions for such office with the City Clerk
+            citation: Long Beach City Clerk, 2026 Candidate Handbook, p. 2-3
+          - kind: other
+            value: Qualified to practice in all California courts for at least five years.
+            source_url: https://www.longbeach.gov/globalassets/city-clerk/media-library/documents/elections/2026/candidate-handbook_pne060225_final-web-version
+            quote: Be qualified to practice in all the courts of the State of California, and have been so qualified for at least five (5) years immediately preceding the first day upon which candidates
+            citation: Long Beach City Charter §§ 601, 701
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -834,7 +927,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the city for 30 days before the last filing day.
+            source_url: https://www.longbeach.gov/globalassets/city-clerk/media-library/documents/elections/2026/candidate-handbook_pne060225_final-web-version
+            quote: Be a resident of the City of Long Beach for at least thirty (30) days immediately preceding the last day upon which candidates are permitted to file nominating petitions for such office with the City Clerk
+            citation: Long Beach City Clerk, 2026 Candidate Handbook, p. 2-3
+          - kind: other
+            value: Qualified to practice in all California courts for at least five years.
+            source_url: https://www.longbeach.gov/globalassets/city-clerk/media-library/documents/elections/2026/candidate-handbook_pne060225_final-web-version
+            quote: Be qualified to practice in all the courts of the State of California, and have been so qualified for at least five (5) years immediately preceding the first day upon which candidates
+            citation: Long Beach City Charter §§ 601, 701
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -871,16 +974,26 @@ government_types:
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://www.longbeach.gov/auditor/about/authority-of-the-office/'
-            quote: 'The City Auditor, as often as the City Auditor shall deem it advisable, but in any case, at least once in each fiscal year, and at such other times as the City Auditor shall be directed by the City Council, shall carefully examine and audit the books, records, accounts, funds and securities of all departments, boards, commissions and offices of the City'
-            citation: 'Long Beach City Charter art. VIII'
+            source_url: https://www.longbeach.gov/auditor/about/authority-of-the-office/
+            quote: The City Auditor, as often as the City Auditor shall deem it advisable, but in any case, at least once in each fiscal year, and at such other times as the City Auditor shall be directed by the City Council, shall carefully examine and audit the books, records, accounts, funds and securities of all departments, boards, commissions and offices of the City
+            citation: Long Beach City Charter art. VIII
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the city for 30 days before the last filing day.
+            source_url: https://www.longbeach.gov/globalassets/city-clerk/media-library/documents/elections/2026/candidate-handbook_pne060225_final-web-version
+            quote: Be a resident of the City of Long Beach for at least thirty (30) days immediately preceding the last day upon which candidates are permitted to file nominating petitions for such office with the City Clerk
+            citation: Long Beach City Clerk, 2026 Candidate Handbook, p. 2-3
+          - kind: other
+            value: Certified public accountant in California for at least five years.
+            source_url: https://www.longbeach.gov/globalassets/city-clerk/media-library/documents/elections/2026/candidate-handbook_pne060225_final-web-version
+            quote: Be licensed to practice in the State of California as a certified public accountant and have been so certified for at least five (5) years
+            citation: Long Beach City Charter § 801
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -940,7 +1053,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the city for at least 30 days before filing nomination papers.
+            source_url: https://www.fresno.gov/wp-content/uploads/2023/10/23-10-5-M-Candidates-for-COF-Elective-Office-re-Election-Law-FAQ.pdf
+            quote: To be eligible to hold City elective office, a person must have been a resident of the City for at least thirty days immediately preceding the filing of the nomination papers for that office. (Charter, § 304.)
+            citation: Fresno City Charter § 304, as given by the City Attorney
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1029,7 +1147,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the council district for at least 30 days before filing nomination papers.
+            source_url: https://www.fresno.gov/wp-content/uploads/2023/10/23-10-5-M-Candidates-for-COF-Elective-Office-re-Election-Law-FAQ.pdf
+            quote: To be eligible to hold office as a Councilmember, a person must have been a resident of the Council District for which he or she is seeking office, for at least the same time period. (Charter, § 304.1.)
+            citation: Fresno City Charter § 304.1, as given by the City Attorney
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1272,7 +1395,12 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Lived and been registered to vote in the district for at least 30 days before filing.
+            source_url: https://www.sf.gov/documents/46886/Guide_-_BOS_-_November_3_2026_40SyZbD.pdf
+            quote: A candidate for Board of Supervisors must reside and be registered to vote in their district for at least 30 days immediately preceding the date they file their Declaration of Candidacy.
+            citation: San Francisco Charter § 13.110(e), as given by the Department of Elections
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1423,16 +1551,21 @@ government_types:
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
         powers:
-          - power: 'election-administration'
+          - power: election-administration
             relevance: 2
-            source_url: 'https://www.cityofsouthgate.org/Government/Departments/City-Clerks-Office'
-            quote: 'The department also conducts municipal elections and as the official record keeper for the city, codifies ordinances, resolutions and contracts.'
-            citation: 'City of South Gate, Office of the City Clerk'
+            source_url: https://www.cityofsouthgate.org/Government/Departments/City-Clerks-Office
+            quote: The department also conducts municipal elections and as the official record keeper for the city, codifies ordinances, resolutions and contracts.
+            citation: City of South Gate, Office of the City Clerk
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the city when nomination papers are issued.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=36502
+            quote: unless he or she is at the time of assuming the office an elector of the city, and was a registered voter of the city at the time nomination papers are issued to the candidate
+            citation: Cal. Gov. Code § 36502(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1469,16 +1602,21 @@ government_types:
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53607'
-            quote: 'The authority of the legislative body to invest or to reinvest funds of a local agency, or to sell or exchange securities so purchased, may be delegated for a one-year period by the legislative body to the treasurer of the local agency, who shall thereafter assume full responsibility for those transactions until the delegation of authority is revoked or expires, and shall make a monthly report of those transactions to the legislative body.'
-            citation: 'Cal. Gov. Code § 53607'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53607
+            quote: The authority of the legislative body to invest or to reinvest funds of a local agency, or to sell or exchange securities so purchased, may be delegated for a one-year period by the legislative body to the treasurer of the local agency, who shall thereafter assume full responsibility for those transactions until the delegation of authority is revoked or expires, and shall make a monthly report of those transactions to the legislative body.
+            citation: Cal. Gov. Code § 53607
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the city when nomination papers are issued.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=36502
+            quote: unless he or she is at the time of assuming the office an elector of the city, and was a registered voter of the city at the time nomination papers are issued to the candidate
+            citation: Cal. Gov. Code § 36502(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1548,9 +1686,14 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the city when nomination papers are issued.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=36502
+            quote: unless he or she is at the time of assuming the office an elector of the city, and was a registered voter of the city at the time nomination papers are issued to the candidate
+            citation: Cal. Gov. Code § 36502(a)
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false

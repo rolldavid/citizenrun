@@ -184,7 +184,7 @@ describe('oh-sos-results', () => {
         districtText: null,
         partyText: null,
         electionLabel: 'November 3, 2026 General Official Canvass',
-        magnitude: null,
+        magnitude: 1,
         candidates: [
           { name: 'Avery Chen', partyText: 'DEM', votes: 705, writeIn: false },
           { name: 'Riley Park', partyText: 'REP', votes: 680, writeIn: false },
@@ -197,7 +197,7 @@ describe('oh-sos-results', () => {
         districtText: 'District 3',
         partyText: null,
         electionLabel: 'November 3, 2026 General Official Canvass',
-        magnitude: null,
+        magnitude: 1,
         candidates: [
           { name: 'Morgan Reed', partyText: 'DEM', votes: 510, writeIn: false },
           { name: 'Taylor Brooks', partyText: 'LIB', votes: 90, writeIn: false },
@@ -210,7 +210,7 @@ describe('oh-sos-results', () => {
         districtText: null,
         partyText: null,
         electionLabel: 'November 3, 2026 General Official Canvass',
-        magnitude: null,
+        magnitude: 1,
         candidates: [
           { name: 'Alex Mercer', partyText: 'DEM', votes: 720, writeIn: false },
           { name: 'Casey Quinn', partyText: null, votes: 15, writeIn: true },
@@ -307,7 +307,7 @@ describe('oh-sos-results', () => {
       districtText: null,
       partyText: null,
       electionLabel: 'November 5, 2024 General Election Official Canvass',
-      magnitude: null,
+      magnitude: 1,
       candidates: [
         { name: 'Dakota Lane', partyText: 'REP', votes: 95, writeIn: false },
         { name: 'Jamie Fox', partyText: null, votes: 0, writeIn: true },
@@ -414,7 +414,7 @@ describe('oh-sos-results', () => {
         partyText: null,
         electionLabel:
           'June 11, 2024 Special 6th District Congressional General Election Official Canvass',
-        magnitude: null,
+        magnitude: 1,
         candidates: [
           { name: 'Alex Mercer', partyText: 'DEM', votes: 270, writeIn: false },
           { name: 'Casey Quinn', partyText: null, votes: 5, writeIn: true },

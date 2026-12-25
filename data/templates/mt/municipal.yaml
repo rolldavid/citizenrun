@@ -45,7 +45,11 @@ government_types:
           citation: MCA 7-4-4107(1)
         schedule: mt_muni_unanchored
         track_set: mt_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'All 125 surveyed Montana cities and towns conduct municipal elections on a nonpartisan basis.'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles'
         powers:
           - power: zoning-land-use
             relevance: 2
@@ -113,7 +117,11 @@ government_types:
           citation: MCA 7-4-4107(1)
         schedule: mt_muni_municipal
         track_set: mt_muni_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.montana.edu/extension/localgov/resourcesandhandouts/referencedocuments/localgovernmentprofiles/2023%20Local%20Government%20Profiles_2025.pdf'
+          quote: 'All 125 surveyed Montana cities and towns conduct municipal elections on a nonpartisan basis.'
+          citation: 'Montana State University Local Government Center, 2023 Local Government Profiles'
         powers:
           - power: zoning-land-use
             relevance: 3

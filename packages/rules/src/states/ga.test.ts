@@ -267,6 +267,7 @@ describe('Georgia composed rules', () => {
       'ga_school_superintendent',
       'ga_district_swcd',
       'ga_court_nonpartisan',
+      'ga_court_probate_nonpartisan',
       'ga_court_unscheduled',
       'ga_party_county_executive',
     ]);

@@ -167,7 +167,7 @@ describe('Oregon, the merged template', () => {
       expect(entry.wikidata_position, entry.key).toBeNull();
     }
     // D-321's order: fire, then the water kinds, then health and soil and water.
-    expect(template.special_districts).toHaveLength(25);
+    expect(template.special_districts).toHaveLength(28);
     expect(template.special_districts.slice(0, 2).map((b) => b.key)).toEqual([
       'rural-fire-protection-district',
       'domestic-water-supply-district',
@@ -248,7 +248,7 @@ describe('Oregon, the merged template', () => {
       ['Portland city Mayor', 'mayor', 1, false, portland],
     ]);
     expect(rows(capture('municipal'), GRESHAM)).toEqual([
-      ['Gresham city Council', 'city-council', 1, true, 'tiger:place:4131250'],
+      ['Gresham city Council', 'city-council', 1, false, 'tiger:place:4131250'],
     ]);
 
     // Schools: the community college's seven members (341.275(1)); a school district's board of
@@ -449,13 +449,13 @@ describe('Oregon, the merged template', () => {
         ],
       ],
     ]);
-    // Placeholders have no election: the charter board, the school board, the unclassified district.
+    // Charter placeholder has no election; school district placeholder carries the May district schedule.
     expect(
       elections(capture('counties'), MULTNOMAH, 'Multnomah County Board of Commissioners'),
     ).toEqual([]);
-    expect(elections(capture('schools'), PORTLAND_SCHOOLS, 'Portland School District 1J')).toEqual(
-      [],
-    );
+    expect(
+      elections(capture('schools'), PORTLAND_SCHOOLS, 'Portland School District 1J')[0],
+    ).toEqual(districtMay2027);
   });
 
   it('every capture passes the expansion checks', () => {
@@ -589,8 +589,18 @@ describe('Oregon statute pass, merged', () => {
       ['utility-rates', 2],
       ['zoning-land-use', 3],
     ]);
-    // The placeholder entry cites seven rows, which reach no office (PIPE-expand step 2).
-    expect(powersOf(capture('municipal'), GRESHAM, 'Gresham city Council')).toEqual([]);
+    // The council entry (seat_count_known: false) expands its seven statutory powers.
+    expect(
+      powersOf(capture('municipal'), GRESHAM, 'Gresham city Council').map((r) => [r[0], r[1]]),
+    ).toEqual([
+      ['local-wage-labor-standards', 2],
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['tax-abatements', 2],
+      ['utility-rates', 2],
+      ['zoning-land-use', 3],
+    ]);
   });
 
   it("schools: a community college board's supervision, levy and employees", () => {

@@ -1,4 +1,3 @@
-# Wisconsin: cities, villages and towns (the municipal fragment, D-950).
 schema_version: 1
 state: WI
 calendar_pages:
@@ -45,10 +44,16 @@ government_types:
           citation: Wis. Stat. 62.09(5)(b)
         term_limit_terms: null
         term_start:
-          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: tue
+            year_offset: 0
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
-          quote: 'The regular term of office of mayor and alderperson shall commence on the 3rd Tuesday of April in the year of their election.'
-          citation: 'Wis. Stat. 62.09(5)(a)'
+          quote: The regular term of office of mayor and alderperson shall commence on the 3rd Tuesday of April in the year of their election.
+          citation: Wis. Stat. 62.09(5)(a)
         schedule: wi_muni_city
         track_set: wi_muni_papers
         partisan:
@@ -60,23 +65,23 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
-            quote: 'The mayor shall have the veto power as to all acts of the council, except such as to which it is expressly or by necessary implication otherwise provided.'
-            citation: 'Wis. Stat. 62.09(8)(c)'
+            quote: The mayor shall have the veto power as to all acts of the council, except such as to which it is expressly or by necessary implication otherwise provided.
+            citation: Wis. Stat. 62.09(8)(c)
           - power: property-tax-levy
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
-            quote: 'The mayor shall have the veto power as to all acts of the council, except such as to which it is expressly or by necessary implication otherwise provided.'
-            citation: 'Wis. Stat. 62.09(8)(c)'
+            quote: The mayor shall have the veto power as to all acts of the council, except such as to which it is expressly or by necessary implication otherwise provided.
+            citation: Wis. Stat. 62.09(8)(c)
           - power: police-jail-budget
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
-            quote: 'Except in cities that have adopted s. 62.13 (6), the mayor shall be the head of the fire and police departments, and where there is no board of police and fire commissioners shall appoint all police officers'
-            citation: 'Wis. Stat. 62.09(8)(d)'
+            quote: Except in cities that have adopted s. 62.13 (6), the mayor shall be the head of the fire and police departments, and where there is no board of police and fire commissioners shall appoint all police officers
+            citation: Wis. Stat. 62.09(8)(d)
           - power: poll-worker-appointments
             relevance: 1
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/30
-            quote: 'Except in cities where there is a board of election commissioners, the mayor, president or board chairperson of each municipality shall nominate to the governing body no later than their last regular meeting in December of each odd-numbered year the necessary election officials for each polling place and any election officials required under s. 7.52 (1) (b).'
-            citation: 'Wis. Stat. 7.30(4)(a)'
+            quote: Except in cities where there is a board of election commissioners, the mayor, president or board chairperson of each municipality shall nominate to the governing body no later than their last regular meeting in December of each odd-numbered year the necessary election officials for each polling place and any election officials required under s. 7.52 (1) (b).
+            citation: Wis. Stat. 7.30(4)(a)
         pay:
           local: true
         pay_range: null
@@ -117,10 +122,16 @@ government_types:
           citation: Wis. Stat. 62.09(5)(b)
         term_limit_terms: null
         term_start:
-          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: tue
+            year_offset: 0
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
-          quote: 'The regular term of office of mayor and alderperson shall commence on the 3rd Tuesday of April in the year of their election.'
-          citation: 'Wis. Stat. 62.09(5)(a)'
+          quote: The regular term of office of mayor and alderperson shall commence on the 3rd Tuesday of April in the year of their election.
+          citation: Wis. Stat. 62.09(5)(a)
         schedule: wi_muni_city
         track_set: wi_muni_papers
         partisan:
@@ -129,11 +140,11 @@ government_types:
           quote: No party designation shall appear on the official ballot for city offices.
           citation: Wis. Stat. 5.60(3)(am)
         powers:
-          - power: 'zoning-land-use'
+          - power: zoning-land-use
             relevance: 3
-            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/62.23'
-            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the council may regulate and restrict by ordinance, subject to par. (hm), the height, number of stories and size of buildings and other structures'
-            citation: 'Wis. Stat. § 62.23(7)(am)'
+            source_url: https://docs.legis.wisconsin.gov/document/statutes/62.23
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the council may regulate and restrict by ordinance, subject to par. (hm), the height, number of stories and size of buildings and other structures
+            citation: Wis. Stat. § 62.23(7)(am)
         pay:
           local: true
         pay_range: null
@@ -153,7 +164,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: wi-muni-village-president
         office_type: mayor
         applies_to:
@@ -179,29 +190,39 @@ government_types:
           citation: Wis. Stat. 61.23(1)
         term_limit_terms: null
         term_start:
-          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: tue
+            year_offset: 0
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
-          quote: 'The regular term of office of village president and trustees shall commence on the 3rd Tuesday of April in the year of their election.'
-          citation: 'Wis. Stat. 61.23(2)'
+          quote: The regular term of office of village president and trustees shall commence on the 3rd Tuesday of April in the year of their election.
+          citation: Wis. Stat. 61.23(2)
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/5.02
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)
         powers:
           - power: zoning-land-use
             relevance: 1
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/35
-            quote: 'Section 62.23 applies to villages, and the powers and duties conferred and imposed by s. 62.23 upon mayors, councils and specified city officials are hereby conferred upon presidents, village boards, and village officials performing duties similar to the duties of such specified city officials, respectively.'
-            citation: 'Wis. Stat. 61.35'
+            quote: Section 62.23 applies to villages, and the powers and duties conferred and imposed by s. 62.23 upon mayors, councils and specified city officials are hereby conferred upon presidents, village boards, and village officials performing duties similar to the duties of such specified city officials, respectively.
+            citation: Wis. Stat. 61.35
           - power: police-jail-budget
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/24
-            quote: 'The president shall have charge of the village jail, which the president shall conduct in the manner provided in s. 62.09 (13) (c); but the president may delegate this duty to the constable or any police officer of the village.'
-            citation: 'Wis. Stat. 61.24'
+            quote: The president shall have charge of the village jail, which the president shall conduct in the manner provided in s. 62.09 (13) (c); but the president may delegate this duty to the constable or any police officer of the village.
+            citation: Wis. Stat. 61.24
           - power: poll-worker-appointments
             relevance: 1
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/30
-            quote: 'Except in cities where there is a board of election commissioners, the mayor, president or board chairperson of each municipality shall nominate to the governing body no later than their last regular meeting in December of each odd-numbered year the necessary election officials for each polling place and any election officials required under s. 7.52 (1) (b).'
-            citation: 'Wis. Stat. 7.30(4)(a)'
+            quote: Except in cities where there is a board of election commissioners, the mayor, president or board chairperson of each municipality shall nominate to the governing body no later than their last regular meeting in December of each odd-numbered year the necessary election officials for each polling place and any election officials required under s. 7.52 (1) (b).
+            citation: Wis. Stat. 7.30(4)(a)
         pay:
           local: true
         pay_range: null
@@ -237,6 +258,214 @@ government_types:
           name_pattern: ' village$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:115044
+            - census:115046
+            - census:115051
+            - census:115054
+            - census:115056
+            - census:115057
+            - census:115061
+            - census:115062
+            - census:115063
+            - census:115072
+            - census:115075
+            - census:115096
+            - census:115097
+            - census:115100
+            - census:115106
+            - census:115110
+            - census:115117
+            - census:115119
+            - census:115127
+            - census:136519
+            - census:136522
+            - census:136523
+            - census:136526
+            - census:136527
+            - census:136528
+            - census:136529
+            - census:136530
+            - census:136531
+            - census:136533
+            - census:136535
+            - census:136536
+            - census:136543
+            - census:136549
+            - census:136550
+            - census:136552
+            - census:136553
+            - census:136554
+            - census:136559
+            - census:136560
+            - census:136563
+            - census:136565
+            - census:136568
+            - census:136570
+            - census:136573
+            - census:136574
+            - census:136575
+            - census:136580
+            - census:136583
+            - census:136586
+            - census:136587
+            - census:136588
+            - census:136589
+            - census:136590
+            - census:136592
+            - census:136594
+            - census:136596
+            - census:136597
+            - census:136598
+            - census:136599
+            - census:136602
+            - census:136604
+            - census:136605
+            - census:136606
+            - census:136609
+            - census:177082
+            - census:177085
+            - census:177087
+            - census:177091
+            - census:177094
+            - census:177098
+            - census:177103
+            - census:177105
+            - census:177107
+            - census:177108
+            - census:177109
+            - census:177110
+            - census:177114
+            - census:177116
+            - census:177117
+            - census:177118
+            - census:177119
+            - census:177120
+            - census:177122
+            - census:177125
+            - census:177130
+            - census:177131
+            - census:177133
+            - census:177134
+            - census:177153
+            - census:177160
+            - census:177161
+            - census:177167
+            - census:177170
+            - census:177184
+            - census:177185
+            - census:177186
+            - census:177193
+            - census:177198
+            - census:177199
+            - census:177201
+            - census:177207
+            - census:177208
+            - census:177212
+            - census:177223
+            - census:177226
+            - census:177229
+            - census:177230
+            - census:177231
+            - census:177232
+            - census:177233
+            - census:177234
+            - census:177235
+            - census:177236
+            - census:177237
+            - census:177238
+            - census:177239
+            - census:177240
+            - census:177241
+            - census:177242
+            - census:177252
+            - census:177253
+            - census:177255
+            - census:177264
+            - census:177265
+            - census:177267
+            - census:177279
+            - census:177289
+            - census:177292
+            - census:177293
+            - census:184071
+            - census:188001
+            - census:188003
+            - census:188004
+            - census:188013
+            - census:188017
+            - census:191831
+            - census:191833
+            - census:191834
+            - census:191840
+            - census:191843
+            - census:191844
+            - census:191846
+            - census:194213
+            - census:194215
+            - census:194219
+            - census:194224
+            - census:194231
+            - census:194232
+            - census:194233
+            - census:202812
+            - census:202815
+            - census:202818
+            - census:202822
+            - census:205645
+            - census:205647
+            - census:205648
+            - census:205652
+            - census:205656
+            - census:205660
+            - census:205663
+            - census:205670
+            - census:205673
+            - census:205675
+            - census:205676
+            - census:209771
+            - census:209776
+            - census:209790
+            - census:209791
+            - census:209792
+            - census:209796
+            - census:209807
+            - census:209810
+            - census:209814
+            - census:209815
+            - census:209816
+            - census:209821
+            - census:209823
+            - census:209824
+            - census:209825
+            - census:209826
+            - census:209828
+            - census:209829
+            - census:209830
+            - census:209834
+            - census:209835
+            - census:209837
+            - census:209838
+            - census:209844
+            - census:211238
+            - census:211483
+            - census:211484
+            - census:211896
+            - census:212148
+            - census:212249
+            - census:213621
+            - census:213843
+            - census:215348
+            - census:215349
+            - census:217659
+            - census:221291
+            - census:225869
+            - census:225870
+            - census:225871
+            - census:235804
+            - census:244878
+            - census:244879
+            - census:247491
         title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
@@ -256,19 +485,27 @@ government_types:
           citation: Wis. Stat. 61.23(1)
         term_limit_terms: null
         term_start:
-          value: { month: 5, day: 1, nth_weekday: null, year_offset: 0 }
+          value:
+            month: 5
+            day: 1
+            nth_weekday: null
+            year_offset: 0
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
-          quote: 'The regular terms of other officers shall commence on May 1 succeeding their election unless otherwise provided by ordinance or statute.'
-          citation: 'Wis. Stat. 61.23(2)'
+          quote: The regular terms of other officers shall commence on May 1 succeeding their election unless otherwise provided by ordinance or statute.
+          citation: Wis. Stat. 61.23(2)
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/5.02
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)
         powers:
           - power: election-administration
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/15
-            quote: 'Each municipal clerk has charge and supervision of elections and registration in the municipality.'
-            citation: 'Wis. Stat. 7.15(1)'
+            quote: Each municipal clerk has charge and supervision of elections and registration in the municipality.
+            citation: Wis. Stat. 7.15(1)
         pay:
           local: true
         pay_range: null
@@ -304,6 +541,207 @@ government_types:
           name_pattern: ' village$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:115044
+            - census:115046
+            - census:115051
+            - census:115054
+            - census:115056
+            - census:115057
+            - census:115061
+            - census:115062
+            - census:115063
+            - census:115072
+            - census:115075
+            - census:115096
+            - census:115097
+            - census:115100
+            - census:115106
+            - census:115110
+            - census:115117
+            - census:115119
+            - census:115127
+            - census:136519
+            - census:136522
+            - census:136523
+            - census:136527
+            - census:136528
+            - census:136529
+            - census:136530
+            - census:136531
+            - census:136533
+            - census:136535
+            - census:136536
+            - census:136543
+            - census:136549
+            - census:136550
+            - census:136552
+            - census:136553
+            - census:136554
+            - census:136559
+            - census:136560
+            - census:136563
+            - census:136570
+            - census:136574
+            - census:136575
+            - census:136580
+            - census:136583
+            - census:136586
+            - census:136587
+            - census:136588
+            - census:136589
+            - census:136590
+            - census:136592
+            - census:136594
+            - census:136596
+            - census:136597
+            - census:136598
+            - census:136599
+            - census:136602
+            - census:136604
+            - census:136605
+            - census:136606
+            - census:136609
+            - census:177082
+            - census:177085
+            - census:177087
+            - census:177091
+            - census:177094
+            - census:177098
+            - census:177103
+            - census:177105
+            - census:177107
+            - census:177108
+            - census:177109
+            - census:177110
+            - census:177114
+            - census:177116
+            - census:177117
+            - census:177118
+            - census:177119
+            - census:177120
+            - census:177122
+            - census:177125
+            - census:177130
+            - census:177131
+            - census:177133
+            - census:177134
+            - census:177135
+            - census:177153
+            - census:177160
+            - census:177161
+            - census:177167
+            - census:177170
+            - census:177184
+            - census:177185
+            - census:177186
+            - census:177193
+            - census:177198
+            - census:177199
+            - census:177201
+            - census:177207
+            - census:177208
+            - census:177212
+            - census:177223
+            - census:177226
+            - census:177229
+            - census:177230
+            - census:177231
+            - census:177232
+            - census:177234
+            - census:177235
+            - census:177236
+            - census:177237
+            - census:177238
+            - census:177239
+            - census:177240
+            - census:177241
+            - census:177242
+            - census:177252
+            - census:177253
+            - census:177255
+            - census:177264
+            - census:177265
+            - census:177267
+            - census:177279
+            - census:177289
+            - census:177292
+            - census:177293
+            - census:184071
+            - census:188001
+            - census:188003
+            - census:188004
+            - census:188013
+            - census:188017
+            - census:191831
+            - census:191833
+            - census:191834
+            - census:191840
+            - census:191843
+            - census:191844
+            - census:191846
+            - census:194213
+            - census:194215
+            - census:194219
+            - census:194224
+            - census:194231
+            - census:194232
+            - census:194233
+            - census:202812
+            - census:202815
+            - census:202818
+            - census:202822
+            - census:205645
+            - census:205647
+            - census:205648
+            - census:205652
+            - census:205656
+            - census:205663
+            - census:205670
+            - census:205673
+            - census:205675
+            - census:205676
+            - census:209771
+            - census:209776
+            - census:209790
+            - census:209791
+            - census:209792
+            - census:209796
+            - census:209807
+            - census:209810
+            - census:209815
+            - census:209816
+            - census:209821
+            - census:209823
+            - census:209824
+            - census:209825
+            - census:209826
+            - census:209828
+            - census:209829
+            - census:209830
+            - census:209834
+            - census:209835
+            - census:209837
+            - census:209838
+            - census:209844
+            - census:211238
+            - census:211483
+            - census:211484
+            - census:211896
+            - census:212148
+            - census:212249
+            - census:213621
+            - census:213843
+            - census:215348
+            - census:215349
+            - census:221291
+            - census:225869
+            - census:225870
+            - census:225871
+            - census:235804
+            - census:244878
+            - census:244879
+            - census:247491
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
@@ -323,19 +761,27 @@ government_types:
           citation: Wis. Stat. 61.23(1)
         term_limit_terms: null
         term_start:
-          value: { month: 5, day: 1, nth_weekday: null, year_offset: 0 }
+          value:
+            month: 5
+            day: 1
+            nth_weekday: null
+            year_offset: 0
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
-          quote: 'The regular terms of other officers shall commence on May 1 succeeding their election unless otherwise provided by ordinance or statute.'
-          citation: 'Wis. Stat. 61.23(2)'
+          quote: The regular terms of other officers shall commence on May 1 succeeding their election unless otherwise provided by ordinance or statute.
+          citation: Wis. Stat. 61.23(2)
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/5.02
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)
         powers:
           - power: public-fund-investment
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/26
-            quote: 'Except as provided in s. 66.0608 (3m), deposit upon receipt the funds of the village in the name of the village in the public depository designated by the board.'
-            citation: 'Wis. Stat. 61.26(3)'
+            quote: Except as provided in s. 66.0608 (3m), deposit upon receipt the funds of the village in the name of the village in the public depository designated by the board.
+            citation: Wis. Stat. 61.26(3)
         pay:
           local: true
         pay_range: null
@@ -390,13 +836,21 @@ government_types:
           citation: Wis. Stat. 61.23(1)
         term_limit_terms: null
         term_start:
-          value: { month: 5, day: 1, nth_weekday: null, year_offset: 0 }
+          value:
+            month: 5
+            day: 1
+            nth_weekday: null
+            year_offset: 0
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
-          quote: 'The regular terms of other officers shall commence on May 1 succeeding their election unless otherwise provided by ordinance or statute.'
-          citation: 'Wis. Stat. 61.23(2)'
+          quote: The regular terms of other officers shall commence on May 1 succeeding their election unless otherwise provided by ordinance or statute.
+          citation: Wis. Stat. 61.23(2)
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/5.02
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)
         powers: []
         pay:
           local: true
@@ -464,44 +918,54 @@ government_types:
           citation: Wis. Stat. 61.20(1)
         term_limit_terms: null
         term_start:
-          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: tue
+            year_offset: 0
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
-          quote: 'The regular term of office of village president and trustees shall commence on the 3rd Tuesday of April in the year of their election.'
-          citation: 'Wis. Stat. 61.23(2)'
+          quote: The regular term of office of village president and trustees shall commence on the 3rd Tuesday of April in the year of their election.
+          citation: Wis. Stat. 61.23(2)
         schedule: wi_muni_village_trustees
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/5.02
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)
         powers:
           - power: zoning-land-use
             relevance: 3
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/35
-            quote: 'Section 62.23 applies to villages, and the powers and duties conferred and imposed by s. 62.23 upon mayors, councils and specified city officials are hereby conferred upon presidents, village boards, and village officials performing duties similar to the duties of such specified city officials, respectively.'
-            citation: 'Wis. Stat. 61.35'
+            quote: Section 62.23 applies to villages, and the powers and duties conferred and imposed by s. 62.23 upon mayors, councils and specified city officials are hereby conferred upon presidents, village boards, and village officials performing duties similar to the duties of such specified city officials, respectively.
+            citation: Wis. Stat. 61.35
           - power: building-energy-codes
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/101/ii/65
-            quote: 'Subject to sub. (1c), exercise jurisdiction over the construction and inspection of new dwellings by passage of ordinances. Except as provided by s. 101.651, a county ordinance shall apply in any city, village, or town that has not enacted those ordinances.'
-            citation: 'Wis. Stat. 101.65(1)(a)'
+            quote: Subject to sub. (1c), exercise jurisdiction over the construction and inspection of new dwellings by passage of ordinances. Except as provided by s. 101.651, a county ordinance shall apply in any city, village, or town that has not enacted those ordinances.
+            citation: Wis. Stat. 101.65(1)(a)
           - power: property-tax-levy
             relevance: 3
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/34
-            quote: 'The village board may levy and provide for the collection of taxes and special assessments; may refund any tax or special assessment paid, or any part thereof, when satisfied that the same was unjust or illegal; and generally may manage the village finances.'
-            citation: 'Wis. Stat. 61.34(4)'
+            quote: The village board may levy and provide for the collection of taxes and special assessments; may refund any tax or special assessment paid, or any part thereof, when satisfied that the same was unjust or illegal; and generally may manage the village finances.
+            citation: Wis. Stat. 61.34(4)
           - power: local-transport-funding
             relevance: 3
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/46
-            quote: 'such highway tax shall be kept as a separate fund, and shall be expended under the direction of the village board in the improvement of the streets, highways and bridges in said village.'
-            citation: 'Wis. Stat. 61.46(2)'
+            quote: such highway tax shall be kept as a separate fund, and shall be expended under the direction of the village board in the improvement of the streets, highways and bridges in said village.
+            citation: Wis. Stat. 61.46(2)
           - power: poll-worker-appointments
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/30
-            quote: 'upon submission of the lists of names as provided under subd. 2. a. or b., the governing body shall appoint each first choice nominee for so long as positions to be filled from that list are available.'
-            citation: 'Wis. Stat. 7.30(4)(b)2.c.'
+            quote: upon submission of the lists of names as provided under subd. 2. a. or b., the governing body shall appoint each first choice nominee for so long as positions to be filled from that list are available.
+            citation: Wis. Stat. 7.30(4)(b)2.c.
           - power: public-fund-investment
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/34/05
-            quote: 'The governing board of each public depositor shall, by resolution, designate one or more public depositories, organized and doing business under the laws of this state or federal law and located in this state, in which the treasurer of the governing board shall deposit all public moneys received by him or her'
-            citation: 'Wis. Stat. 34.05(1)'
+            quote: The governing board of each public depositor shall, by resolution, designate one or more public depositories, organized and doing business under the laws of this state or federal law and located in this state, in which the treasurer of the governing board shall deposit all public moneys received by him or her
+            citation: Wis. Stat. 34.05(1)
         pay:
           local: true
         pay_range: null
@@ -568,44 +1032,54 @@ government_types:
           citation: Wis. Stat. 61.20(3)
         term_limit_terms: null
         term_start:
-          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: tue
+            year_offset: 0
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
-          quote: 'The regular term of office of village president and trustees shall commence on the 3rd Tuesday of April in the year of their election.'
-          citation: 'Wis. Stat. 61.23(2)'
+          quote: The regular term of office of village president and trustees shall commence on the 3rd Tuesday of April in the year of their election.
+          citation: Wis. Stat. 61.23(2)
         schedule: wi_muni_village_trustees
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/5.02
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)
         powers:
           - power: zoning-land-use
             relevance: 3
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/35
-            quote: 'Section 62.23 applies to villages, and the powers and duties conferred and imposed by s. 62.23 upon mayors, councils and specified city officials are hereby conferred upon presidents, village boards, and village officials performing duties similar to the duties of such specified city officials, respectively.'
-            citation: 'Wis. Stat. 61.35'
+            quote: Section 62.23 applies to villages, and the powers and duties conferred and imposed by s. 62.23 upon mayors, councils and specified city officials are hereby conferred upon presidents, village boards, and village officials performing duties similar to the duties of such specified city officials, respectively.
+            citation: Wis. Stat. 61.35
           - power: building-energy-codes
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/101/ii/65
-            quote: 'Subject to sub. (1c), exercise jurisdiction over the construction and inspection of new dwellings by passage of ordinances. Except as provided by s. 101.651, a county ordinance shall apply in any city, village, or town that has not enacted those ordinances.'
-            citation: 'Wis. Stat. 101.65(1)(a)'
+            quote: Subject to sub. (1c), exercise jurisdiction over the construction and inspection of new dwellings by passage of ordinances. Except as provided by s. 101.651, a county ordinance shall apply in any city, village, or town that has not enacted those ordinances.
+            citation: Wis. Stat. 101.65(1)(a)
           - power: property-tax-levy
             relevance: 3
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/34
-            quote: 'The village board may levy and provide for the collection of taxes and special assessments; may refund any tax or special assessment paid, or any part thereof, when satisfied that the same was unjust or illegal; and generally may manage the village finances.'
-            citation: 'Wis. Stat. 61.34(4)'
+            quote: The village board may levy and provide for the collection of taxes and special assessments; may refund any tax or special assessment paid, or any part thereof, when satisfied that the same was unjust or illegal; and generally may manage the village finances.
+            citation: Wis. Stat. 61.34(4)
           - power: local-transport-funding
             relevance: 3
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/46
-            quote: 'such highway tax shall be kept as a separate fund, and shall be expended under the direction of the village board in the improvement of the streets, highways and bridges in said village.'
-            citation: 'Wis. Stat. 61.46(2)'
+            quote: such highway tax shall be kept as a separate fund, and shall be expended under the direction of the village board in the improvement of the streets, highways and bridges in said village.
+            citation: Wis. Stat. 61.46(2)
           - power: poll-worker-appointments
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/30
-            quote: 'upon submission of the lists of names as provided under subd. 2. a. or b., the governing body shall appoint each first choice nominee for so long as positions to be filled from that list are available.'
-            citation: 'Wis. Stat. 7.30(4)(b)2.c.'
+            quote: upon submission of the lists of names as provided under subd. 2. a. or b., the governing body shall appoint each first choice nominee for so long as positions to be filled from that list are available.
+            citation: Wis. Stat. 7.30(4)(b)2.c.
           - power: public-fund-investment
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/34/05
-            quote: 'The governing board of each public depositor shall, by resolution, designate one or more public depositories, organized and doing business under the laws of this state or federal law and located in this state, in which the treasurer of the governing board shall deposit all public moneys received by him or her'
-            citation: 'Wis. Stat. 34.05(1)'
+            quote: The governing board of each public depositor shall, by resolution, designate one or more public depositories, organized and doing business under the laws of this state or federal law and located in this state, in which the treasurer of the governing board shall deposit all public moneys received by him or her
+            citation: Wis. Stat. 34.05(1)
         pay:
           local: true
         pay_range: null
@@ -672,21 +1146,35 @@ government_types:
           citation: Wis. Stat. 60.30(4)(a)
         term_limit_terms: null
         term_start:
-          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: tue
+            year_offset: 0
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
-          quote: 'The regular term of elected town officers, other than the town assessor, commences on the 3rd Tuesday of April in the year of their election.'
-          citation: 'Wis. Stat. 60.30(4)(b)'
+          quote: The regular term of elected town officers, other than the town assessor, commences on the 3rd Tuesday of April in the year of their election.
+          citation: Wis. Stat. 60.30(4)(b)
         schedule: wi_muni_town
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/5.02
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)
         powers:
           - power: public-fund-investment
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/34
-            quote: 'the funds of the town in the name of the town in the public depository designated by the town board.'
-            citation: 'Wis. Stat. 60.34(2)(a). The board designates the depository. The town treasurer deposits the funds.'
+            quote: the funds of the town in the name of the town in the public depository designated by the town board.
+            citation: Wis. Stat. 60.34(2)(a). The board designates the depository. The town treasurer deposits the funds.
         pay:
           local: true
+          set_by: town_meeting
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/32
+          quote: the town meeting shall establish the compensation of elective town offices
+          citation: Wis. Stat. § 60.32(1)(a)
         pay_range: null
         benefits: null
         eligibility:
@@ -716,7 +1204,262 @@ government_types:
         roster_url: null
       - key: wi-muni-town-clerk
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:115139
+            - census:115150
+            - census:115153
+            - census:115154
+            - census:115159
+            - census:115164
+            - census:115165
+            - census:115166
+            - census:115167
+            - census:115169
+            - census:115170
+            - census:115171
+            - census:115172
+            - census:115173
+            - census:115174
+            - census:115177
+            - census:115181
+            - census:115183
+            - census:115194
+            - census:115196
+            - census:115197
+            - census:115198
+            - census:115205
+            - census:115206
+            - census:115208
+            - census:115227
+            - census:115240
+            - census:115242
+            - census:115243
+            - census:115270
+            - census:115271
+            - census:115272
+            - census:115275
+            - census:115277
+            - census:115279
+            - census:115280
+            - census:115287
+            - census:115289
+            - census:115291
+            - census:115297
+            - census:115310
+            - census:136611
+            - census:136612
+            - census:136613
+            - census:136615
+            - census:136616
+            - census:136620
+            - census:136628
+            - census:136630
+            - census:136659
+            - census:136660
+            - census:136664
+            - census:136689
+            - census:136692
+            - census:136724
+            - census:136725
+            - census:136730
+            - census:136732
+            - census:136736
+            - census:136747
+            - census:136763
+            - census:136766
+            - census:136767
+            - census:136771
+            - census:136780
+            - census:136781
+            - census:136790
+            - census:136797
+            - census:136798
+            - census:136799
+            - census:136801
+            - census:136802
+            - census:136806
+            - census:140780
+            - census:140784
+            - census:140789
+            - census:140791
+            - census:140792
+            - census:140793
+            - census:140794
+            - census:140797
+            - census:140808
+            - census:140815
+            - census:140816
+            - census:177303
+            - census:177304
+            - census:177306
+            - census:177307
+            - census:177308
+            - census:177309
+            - census:177310
+            - census:177313
+            - census:177314
+            - census:177315
+            - census:177316
+            - census:177317
+            - census:177318
+            - census:177319
+            - census:177320
+            - census:177322
+            - census:177323
+            - census:177329
+            - census:177330
+            - census:177332
+            - census:177337
+            - census:177338
+            - census:177339
+            - census:177342
+            - census:177358
+            - census:177387
+            - census:177388
+            - census:177389
+            - census:177390
+            - census:177391
+            - census:177394
+            - census:177395
+            - census:177396
+            - census:177397
+            - census:177398
+            - census:177412
+            - census:177413
+            - census:177414
+            - census:177415
+            - census:177423
+            - census:177424
+            - census:177428
+            - census:177431
+            - census:177478
+            - census:177479
+            - census:177484
+            - census:177486
+            - census:177500
+            - census:177502
+            - census:177572
+            - census:177573
+            - census:177597
+            - census:177600
+            - census:177602
+            - census:177603
+            - census:177605
+            - census:177633
+            - census:177635
+            - census:177646
+            - census:177650
+            - census:177690
+            - census:177693
+            - census:177697
+            - census:177698
+            - census:177699
+            - census:177700
+            - census:177701
+            - census:177702
+            - census:177703
+            - census:177704
+            - census:177705
+            - census:177710
+            - census:177711
+            - census:177714
+            - census:177717
+            - census:177721
+            - census:177722
+            - census:177723
+            - census:177725
+            - census:177726
+            - census:177727
+            - census:177728
+            - census:177730
+            - census:177731
+            - census:177756
+            - census:177761
+            - census:177764
+            - census:177766
+            - census:177768
+            - census:177771
+            - census:177772
+            - census:177773
+            - census:177774
+            - census:177775
+            - census:177778
+            - census:177779
+            - census:177782
+            - census:177787
+            - census:177790
+            - census:177791
+            - census:177792
+            - census:177793
+            - census:177798
+            - census:177800
+            - census:177805
+            - census:177824
+            - census:177826
+            - census:177829
+            - census:188043
+            - census:188055
+            - census:188056
+            - census:191849
+            - census:191850
+            - census:191851
+            - census:191852
+            - census:191855
+            - census:191857
+            - census:191863
+            - census:191869
+            - census:191870
+            - census:191872
+            - census:191881
+            - census:192316
+            - census:192317
+            - census:192318
+            - census:194236
+            - census:194237
+            - census:194238
+            - census:194241
+            - census:194248
+            - census:194253
+            - census:194268
+            - census:202828
+            - census:202842
+            - census:202852
+            - census:202853
+            - census:205680
+            - census:205686
+            - census:205687
+            - census:205694
+            - census:205705
+            - census:205708
+            - census:205710
+            - census:205768
+            - census:209851
+            - census:209854
+            - census:209855
+            - census:209863
+            - census:209865
+            - census:209866
+            - census:209871
+            - census:209872
+            - census:209873
+            - census:209875
+            - census:209884
+            - census:209902
+            - census:209916
+            - census:209917
+            - census:209924
+            - census:209929
+            - census:209931
+            - census:211485
+            - census:211487
+            - census:211897
+            - census:212150
+            - census:212152
+            - census:212154
         title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
@@ -736,21 +1479,35 @@ government_types:
           citation: Wis. Stat. 60.30(4)(a)
         term_limit_terms: null
         term_start:
-          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: tue
+            year_offset: 0
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
-          quote: 'The regular term of elected town officers, other than the town assessor, commences on the 3rd Tuesday of April in the year of their election.'
-          citation: 'Wis. Stat. 60.30(4)(b)'
+          quote: The regular term of elected town officers, other than the town assessor, commences on the 3rd Tuesday of April in the year of their election.
+          citation: Wis. Stat. 60.30(4)(b)
         schedule: wi_muni_town
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/5.02
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)
         powers:
           - power: election-administration
             relevance: 3
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/33
-            quote: 'Perform the duties required by chs. 5 to 12 relating to elections.'
-            citation: 'Wis. Stat. 60.33(4)(a). Election duties of the town clerk.'
+            quote: Perform the duties required by chs. 5 to 12 relating to elections.
+            citation: Wis. Stat. 60.33(4)(a). Election duties of the town clerk.
         pay:
           local: true
+          set_by: town_meeting
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/32
+          quote: the town meeting shall establish the compensation of elective town offices
+          citation: Wis. Stat. § 60.32(1)(a)
         pay_range: null
         benefits: null
         eligibility:
@@ -780,7 +1537,240 @@ government_types:
         roster_url: null
       - key: wi-muni-town-treasurer
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:115139
+            - census:115150
+            - census:115153
+            - census:115154
+            - census:115159
+            - census:115164
+            - census:115165
+            - census:115166
+            - census:115167
+            - census:115169
+            - census:115170
+            - census:115172
+            - census:115173
+            - census:115174
+            - census:115177
+            - census:115181
+            - census:115183
+            - census:115194
+            - census:115196
+            - census:115197
+            - census:115198
+            - census:115205
+            - census:115206
+            - census:115208
+            - census:115227
+            - census:115240
+            - census:115242
+            - census:115243
+            - census:115270
+            - census:115271
+            - census:115272
+            - census:115273
+            - census:115275
+            - census:115277
+            - census:115279
+            - census:115287
+            - census:115289
+            - census:115291
+            - census:115310
+            - census:136611
+            - census:136612
+            - census:136613
+            - census:136616
+            - census:136620
+            - census:136628
+            - census:136630
+            - census:136664
+            - census:136689
+            - census:136692
+            - census:136724
+            - census:136725
+            - census:136730
+            - census:136732
+            - census:136736
+            - census:136747
+            - census:136763
+            - census:136766
+            - census:136767
+            - census:136771
+            - census:136780
+            - census:136781
+            - census:136790
+            - census:136797
+            - census:136798
+            - census:136799
+            - census:136801
+            - census:136802
+            - census:136806
+            - census:140780
+            - census:140789
+            - census:140791
+            - census:140793
+            - census:140794
+            - census:140797
+            - census:140815
+            - census:140816
+            - census:177303
+            - census:177304
+            - census:177306
+            - census:177307
+            - census:177308
+            - census:177309
+            - census:177310
+            - census:177313
+            - census:177314
+            - census:177315
+            - census:177316
+            - census:177317
+            - census:177318
+            - census:177319
+            - census:177323
+            - census:177329
+            - census:177330
+            - census:177332
+            - census:177337
+            - census:177338
+            - census:177339
+            - census:177342
+            - census:177358
+            - census:177387
+            - census:177388
+            - census:177389
+            - census:177390
+            - census:177394
+            - census:177395
+            - census:177396
+            - census:177397
+            - census:177398
+            - census:177412
+            - census:177413
+            - census:177414
+            - census:177415
+            - census:177424
+            - census:177428
+            - census:177431
+            - census:177479
+            - census:177484
+            - census:177486
+            - census:177500
+            - census:177502
+            - census:177572
+            - census:177573
+            - census:177597
+            - census:177600
+            - census:177602
+            - census:177603
+            - census:177605
+            - census:177608
+            - census:177633
+            - census:177635
+            - census:177646
+            - census:177650
+            - census:177690
+            - census:177693
+            - census:177697
+            - census:177698
+            - census:177699
+            - census:177700
+            - census:177701
+            - census:177702
+            - census:177703
+            - census:177704
+            - census:177705
+            - census:177710
+            - census:177717
+            - census:177721
+            - census:177723
+            - census:177725
+            - census:177726
+            - census:177727
+            - census:177730
+            - census:177731
+            - census:177756
+            - census:177764
+            - census:177766
+            - census:177768
+            - census:177771
+            - census:177772
+            - census:177773
+            - census:177774
+            - census:177775
+            - census:177778
+            - census:177779
+            - census:177782
+            - census:177787
+            - census:177790
+            - census:177791
+            - census:177792
+            - census:177793
+            - census:177798
+            - census:177800
+            - census:177826
+            - census:177829
+            - census:177830
+            - census:188043
+            - census:188055
+            - census:188056
+            - census:191849
+            - census:191850
+            - census:191851
+            - census:191852
+            - census:191855
+            - census:191857
+            - census:191863
+            - census:191869
+            - census:191872
+            - census:191881
+            - census:191882
+            - census:192316
+            - census:192317
+            - census:192318
+            - census:194236
+            - census:194237
+            - census:194238
+            - census:194241
+            - census:194248
+            - census:194253
+            - census:202842
+            - census:202853
+            - census:205680
+            - census:205686
+            - census:205687
+            - census:205694
+            - census:205701
+            - census:205708
+            - census:205710
+            - census:205768
+            - census:209851
+            - census:209854
+            - census:209855
+            - census:209863
+            - census:209865
+            - census:209866
+            - census:209871
+            - census:209872
+            - census:209873
+            - census:209875
+            - census:209884
+            - census:209902
+            - census:209904
+            - census:209916
+            - census:209917
+            - census:209924
+            - census:209929
+            - census:209931
+            - census:211485
+            - census:212150
+            - census:212152
+            - census:212154
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
@@ -800,21 +1790,35 @@ government_types:
           citation: Wis. Stat. 60.30(4)(a)
         term_limit_terms: null
         term_start:
-          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: tue
+            year_offset: 0
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
-          quote: 'The regular term of elected town officers, other than the town assessor, commences on the 3rd Tuesday of April in the year of their election.'
-          citation: 'Wis. Stat. 60.30(4)(b)'
+          quote: The regular term of elected town officers, other than the town assessor, commences on the 3rd Tuesday of April in the year of their election.
+          citation: Wis. Stat. 60.30(4)(b)
         schedule: wi_muni_town
         track_set: wi_muni_caucus
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/5.02
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
+          citation: Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)
         powers:
           - power: public-fund-investment
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/34
-            quote: 'the funds of the town in the name of the town in the public depository designated by the town board.'
-            citation: 'Wis. Stat. 60.34(2)(a). The board designates the depository. The town treasurer deposits the funds.'
+            quote: the funds of the town in the name of the town in the public depository designated by the town board.
+            citation: Wis. Stat. 60.34(2)(a). The board designates the depository. The town treasurer deposits the funds.
         pay:
           local: true
+          set_by: town_meeting
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/32
+          quote: the town meeting shall establish the compensation of elective town offices
+          citation: Wis. Stat. § 60.32(1)(a)
         pay_range: null
         benefits: null
         eligibility:

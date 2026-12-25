@@ -53,7 +53,11 @@ special_districts:
         # general election by resolution (N.J.S.A. 40A:14-72.1) is a local exception (D-330).
         schedule: 'nj_district_fire'
         track_set: 'nj_district_fire'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+          quote: 'the name of each qualified candidate, without grouping, to be placed according to the alphabetical order of their surnames'
+          citation: 'N.J.S.A. §§ 40A:14-71, 40A:14-73(a)'
         # D-942: the board shares the levy with the district's voters (40A:14-72(e)), and with the
         # municipal governing body when the voters reject the budget (40A:14-78.5(b)).
         powers:

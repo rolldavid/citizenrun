@@ -664,6 +664,36 @@ describe('officeSummaryRows', () => {
     });
   });
 
+  it('a pay minimum and whether the seats are known are returned', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db, {
+      seatsKnown: false,
+      payMinCents: 250000,
+      payMinPeriod: 'month',
+      payMinAnnualCents: 3000000,
+    });
+    const row = await rowFor(db, office.id);
+    expect(row).toMatchObject({
+      seats: 1,
+      seatsKnown: false,
+      payMinCents: 250000,
+      payMinPeriod: 'month',
+      payMinAnnualCents: 3000000,
+      // A minimum is never pay (D-1111).
+      payAnnualCents: null,
+      payMaxCents: null,
+      paySortCents: null,
+    });
+    expect(typeof row.payMinCents).toBe('number');
+    expect(typeof row.payMinAnnualCents).toBe('number');
+    expect(await rowFor(db, (await insertOffice(db)).id)).toMatchObject({
+      seatsKnown: true,
+      payMinCents: null,
+      payMinPeriod: null,
+      payMinAnnualCents: null,
+    });
+  });
+
   it('no maximum gives nulls', async () => {
     const db = getTestDb();
     const office = await insertOffice(db, { payAnnualCents: 1200000, payPeriod: 'year' });

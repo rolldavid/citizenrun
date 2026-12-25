@@ -46,9 +46,10 @@ describe('county salary periods', () => {
       expect(answer?.annual).toBe(12_104_600);
       expect(answer?.filingBasis).toBeNull();
       expect(answer?.current(day)).toBe(true);
-      expect(answer?.current('2028-01-01')).toBe(false);
+      expect(answer?.current('2028-01-01')).toBe(true);
+      expect(answer?.current('2029-01-01')).toBe(false);
     }
-    expect(sheriff('2028-01-01')).toBeNull();
+    expect(sheriff('2029-01-01')).toBeNull();
   });
 
   it('keeps Florida county and school salaries through their separate year ends', () => {
