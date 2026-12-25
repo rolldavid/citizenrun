@@ -336,8 +336,8 @@ describe('Bundle Revision 34 money output wiring', () => {
       target_type: 'finance_link',
       target_key: links[0]?.source_key ?? '',
       value: { target_type: 'finance_link', action: 'withdraw' },
+      source_url: null,
       created_at: NOW,
-      expires_at: null,
       report_id: null,
     };
     const after = applyMoneyOverrides(

@@ -993,7 +993,7 @@ export async function runRecordsBundle(
   if (loadStatus.status !== 'ok') {
     ctx.log.warn('records.load_status_unavailable', { reason: loadStatus.status });
   }
-  const loads = loadStatus.report;
+  const loads = loadStatus.status === 'ok' ? loadStatus.report : null;
   const activeFull = loads?.loads.find((r) => r.kind === 'full')?.active?.version;
   const effectiveFingerprint =
     last !== null &&
@@ -1200,7 +1200,7 @@ export async function runRecordsBundle(
     }
     const resolution = await resolveActiveReferences(
       ctx.bucket,
-      publishLoadStatus.report,
+      publishLoadStatus.status === 'ok' ? publishLoadStatus.report : null,
       loaded.people.fullVersion,
       [...encoded, ...executiveFiles],
     );

@@ -172,6 +172,43 @@ function hasPastYear(text: string, todayYear: number): boolean {
   return false;
 }
 
+function hasHiddenMemberName(html: string): boolean {
+  const $ = load(html);
+  $('script, style, noscript, svg, nav, footer, header, select').remove();
+  const hidden = $('del, s, strike, [hidden], [aria-hidden="true"], .hidden, .d-none').add(
+    $('[style]').filter((_, el) =>
+      /(?:display:\s*none|visibility:\s*hidden|line-through)/iu.test($(el).attr('style') ?? ''),
+    ),
+  );
+  if (hidden.length === 0) return false;
+  for (const el of hidden.toArray()) {
+    const withBreaks = $.html(el).replace(
+      /<\/?(?:p|div|li|tr|h[1-6]|br|td|th|ul|table|section|article|figure|figcaption|dt|dd|button|a)\b[^>]*>/giu,
+      '\n',
+    );
+    const text = load(`<div>${withBreaks}</div>`)
+      .text()
+      .replaceAll('\u00A0', ' ')
+      .replace(/[\u200B\u00AD\uFEFF]/gu, '');
+    for (const rawLine of text.split('\n')) {
+      const cleaned = words(rawLine).replace(/^[•·*|\s]+|[•·*|\s]+$/gu, '');
+      if (cleaned === '') continue;
+      if (parseCandidateName(cleaned) !== null) return true;
+      for (const sep of SAME_LINE_SEPS) {
+        const idx = cleaned.indexOf(sep);
+        if (idx < 0) continue;
+        if (
+          parseCandidateName(cleaned.slice(0, idx)) !== null ||
+          parseCandidateName(cleaned.slice(idx + sep.length)) !== null
+        ) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 function holderNameKey(rawName: string): string | null {
   const holder = holderName(rawName);
   if (holder === null || holder.first === null || holder.last === null) return null;
@@ -384,6 +421,10 @@ export function parseSchoolBoardLines(
 
   if (members.length < 3) {
     return { status: 'too_few', members: [] };
+  }
+
+  if (hasHiddenMemberName(html)) {
+    return { status: 'mixed_page', members: [] };
   }
 
   const presidents = members.filter((m) => isPrimaryChairOrPresident(m.roleLine));

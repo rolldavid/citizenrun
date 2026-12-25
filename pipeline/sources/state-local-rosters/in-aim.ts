@@ -16,6 +16,7 @@ import {
   words,
   type DirectoryRead,
   type DirectoryRow,
+  type FetchFailure,
 } from './types.ts';
 
 export const IN_AIM = {
@@ -825,11 +826,8 @@ async function get(ctx: RunContext, url: string) {
 
 type LtapFetchResult =
   | { readonly kind: 'ok'; readonly entries: LtapCouncilEntry[]; readonly pages: number }
-  | {
-      readonly kind: 'refused' | 'deferred' | 'fetch_error' | 'format';
-      readonly url: string;
-      readonly status?: number | null;
-    };
+  | { readonly kind: 'format'; readonly url: string }
+  | FetchFailure;
 
 async function postLtap(ctx: RunContext, agencyTypeId: 1 | 2): Promise<LtapFetchResult> {
   const kind = agencyTypeId === 1 ? 'town' : 'city';

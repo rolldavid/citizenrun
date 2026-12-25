@@ -279,7 +279,9 @@ export function readBodyPage(page: {
     (page.role === 'members' || page.role === 'home') &&
     page.schoolBoard !== undefined &&
     !/<th\b/iu.test(page.html) &&
-    !/\b(?:term\s+(?:ends?|expires?|expiration)|expires?)\b/iu.test(text)
+    !/\b(?:term(?:\s+of\s+office)?\s*(?::|\b(?:ends?|expires?|expiration|through|thru)\b)|expires?\b)/iu.test(
+      text,
+    )
   ) {
     const parsedLines = parseSchoolBoardLines(page.html, { today: page.today });
     const hasExplicitMemberHeading =

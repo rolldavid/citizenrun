@@ -189,7 +189,11 @@ describe('reviewed hand saves in the results store', () => {
         ),
       ).toEqual([]);
     }
-    for (const unlocked of [flSource, mnSource, neSource, hiResults]) {
+    for (const termsOnly of [flSource, neSource]) {
+      expect(termsOnly.status).toBe('terms');
+      expect(canReadStored(termsOnly)).toBe(true);
+    }
+    for (const unlocked of [mnSource, hiResults]) {
       expect(unlocked.status).toBe('export');
       expect(canReadStored(unlocked)).toBe(true);
     }

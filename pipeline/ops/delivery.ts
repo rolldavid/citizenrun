@@ -138,7 +138,7 @@ export async function deliverySummary(
     '',
   ];
   const loadStatus = await currentLoads(bucket, opts.clock);
-  const loads = loadStatus.report;
+  const loads = loadStatus.status === 'ok' ? loadStatus.report : null;
   if (loadStatus.status !== 'ok')
     warnings.push(`Database load report ${loadStatus.status}. App editions are unconfirmed.`);
   else lines.push('Database checked · ' + loadStatus.report.checked_at, '');
