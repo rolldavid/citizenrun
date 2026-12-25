@@ -357,17 +357,26 @@ describe('derived holders', () => {
     });
     const termStarts = new Map([[DISTRICT_1, FIRST_MONDAY_OF_JANUARY]]);
 
-    // Without a 2026 result yet, the 2022 winner stays seated through 2027-01-03 and ends 2027-01-04.
+    // Without a 2026 result yet, the 2022 winner stays seated through 2027-01-03, is held with
+    // term_ended_on during the 60-day turnover window, and expires after day 60.
     for (const today of ['2026-12-01', '2026-12-24', '2027-01-03']) {
       const only2022 = deriveHolders(input({ today, results: [win2022], termStarts }));
       expect(only2022.people.map((p) => p.name)).toEqual(['Alex Chen']);
       expect(only2022.officeholders).toHaveLength(1);
+      expect(only2022.officeholders[0]?.term_ended_on).toBeUndefined();
       expect(only2022.elects).toEqual([]);
     }
-    const ended = deriveHolders(input({ today: '2027-01-04', results: [win2022], termStarts }));
-    expect(ended.officeholders).toEqual([]);
-    expect(ended.elects).toEqual([]);
-    expect(ended.counts).toEqual({});
+    const held = deriveHolders(input({ today: '2027-01-04', results: [win2022], termStarts }));
+    expect(held.people.map((p) => p.name)).toEqual(['Alex Chen']);
+    expect(held.officeholders).toHaveLength(1);
+    expect(held.officeholders[0]?.term_ended_on).toBe('2027-01-04');
+    expect(held.elects).toEqual([]);
+    expect(held.counts).toEqual({ derived_holders: 1, derived_held_turnover: 1 });
+
+    const expired = deriveHolders(input({ today: '2027-03-06', results: [win2022], termStarts }));
+    expect(expired.officeholders).toEqual([]);
+    expect(expired.elects).toEqual([]);
+    expect(expired.counts).toEqual({});
 
     // With both 2022 and 2026 results: 2022 winner stays current while 2026 winner is held until 2027-01-04.
     for (const today of ['2026-12-01', '2026-12-24', '2027-01-03']) {
@@ -498,18 +507,23 @@ describe('derived holders', () => {
       ['Dana Fox', 'unknown_start'],
     ]);
 
-    // On 1 January 2027, the prior winner's term has ended; the 2026 winner remains held until day 100.
-    for (const today of ['2027-01-01', '2027-02-10']) {
-      const gap = deriveHolders(input({ today, results: [win2022, win2026] }));
-      expect(gap.officeholders).toEqual([]);
-      expect(gap.people).toEqual([]);
-      expect(gap.elects.map((row) => [row.name, row.basis])).toEqual([
+    // From 1 January through 10 February 2027, the prior winner stays seated while the 2026 winner
+    // waits in `elect` state so the office does not drop empty during the handoff gap.
+    for (const today of ['2027-01-01', '2027-01-15', '2027-02-10']) {
+      const waiting = deriveHolders(input({ today, results: [win2022, win2026] }));
+      expect(waiting.people.map((p) => p.name)).toEqual(['Alex Chen']);
+      expect(waiting.officeholders).toHaveLength(1);
+      expect(waiting.officeholders[0]?.since).toBeNull();
+      expect(waiting.officeholders[0]?.term_end).toBeNull();
+      expect(waiting.elects.map((row) => [row.name, row.basis])).toEqual([
         ['Dana Fox', 'unknown_start'],
       ]);
     }
-    expect(seatClaim(win2022, [win2022], null, 4, '2026-12-31')).toMatchObject({
+    expect(seatClaim(win2022, [win2022], null, 4, '2026-12-31')).toEqual({
       state: 'seated',
+      from: '2023-02-16',
       to: '2027-01-01',
+      basis: 'stand_in',
     });
     expect(seatClaim(win2022, [win2022], null, 4, '2027-01-01')).toEqual({ state: 'expired' });
 
@@ -687,7 +701,7 @@ describe('derived holders', () => {
     });
     expect(
       seatClaim(janRunoff, [janRunoff, win2026], FIRST_MONDAY_OF_JANUARY, 4, '2027-01-05'),
-    ).toEqual({ state: 'seated', from: '2027-01-05', to: '2031-01-06' });
+    ).toEqual({ state: 'seated', from: '2027-01-05', to: '2031-01-06', basis: 'cited' });
   });
 
   it('stacks multi-seat cohorts with deduplication and withholds when unique winners exceed seats', () => {
@@ -989,6 +1003,7 @@ describe('derived holders', () => {
       state: 'seated',
       from: '2027-01-05',
       to: '2031-01-07',
+      basis: 'cited',
     });
 
     // roll: first business day in January -> 2027-01-04 (Jan 1 Fri holiday -> Sat -> Sun -> Mon).
@@ -1020,6 +1035,7 @@ describe('derived holders', () => {
       state: 'seated',
       from: '2026-11-17',
       to: '2030-11-12',
+      basis: 'cited',
     });
 
     // window: within 40 days after election -> seated by 2026-12-13.
@@ -1037,6 +1053,7 @@ describe('derived holders', () => {
       state: 'seated',
       from: '2026-12-13',
       to: '2030-12-13',
+      basis: 'cited',
     });
 
     // per_seat: conservative latest across seats (Jan 3).
@@ -1124,5 +1141,198 @@ describe('derived holders', () => {
       }),
     );
     expect(nonpartisan.partyFacts).toEqual([]);
+  });
+
+  it('keeps a 5-seat staggered board full while 2026 winners wait without a cited start rule', () => {
+    const class2022 = result(DISTRICT_1, '2022-11-08', {
+      candidates: [
+        { name: 'Alex Chen', party: null, votes: 1200, winner: true },
+        { name: 'Blair Kim', party: null, votes: 1100, winner: true },
+        { name: 'Casey Diaz', party: null, votes: 1000, winner: true },
+      ],
+    });
+    const class2024 = result(DISTRICT_1, '2024-11-05', {
+      candidates: [
+        { name: 'Jordan Lee', party: null, votes: 1250, winner: true },
+        { name: 'Morgan Park', party: null, votes: 1150, winner: true },
+      ],
+    });
+    const class2026 = result(DISTRICT_1, '2026-11-03', {
+      candidates: [
+        { name: 'Dana Fox', party: null, votes: 1500, winner: true },
+        { name: 'Ellis Ward', party: null, votes: 1400, winner: true },
+        { name: 'Riley Cho', party: null, votes: 1300, winner: true },
+      ],
+    });
+    const board = office(DISTRICT_1, { seats: 5, term_years: 4 });
+
+    // On 2027-01-15, class 2026 is waiting in elect; class 2022 stays seated alongside class 2024.
+    const jan15 = deriveHolders(
+      input({ today: '2027-01-15', offices: [board], results: [class2022, class2024, class2026] }),
+    );
+    expect(jan15.people.map((p) => p.name).sort()).toEqual([
+      'Alex Chen',
+      'Blair Kim',
+      'Casey Diaz',
+      'Jordan Lee',
+      'Morgan Park',
+    ]);
+    expect(jan15.elects.map((e) => e.name).sort()).toEqual(['Dana Fox', 'Ellis Ward', 'Riley Cho']);
+
+    // On 2027-02-11 (day 100), class 2026 takes office and replaces class 2022.
+    const feb11 = deriveHolders(
+      input({ today: '2027-02-11', offices: [board], results: [class2022, class2024, class2026] }),
+    );
+    expect(feb11.people.map((p) => p.name).sort()).toEqual([
+      'Dana Fox',
+      'Ellis Ward',
+      'Jordan Lee',
+      'Morgan Park',
+      'Riley Cho',
+    ]);
+    expect(feb11.elects).toEqual([]);
+  });
+
+  it('keeps certified winner seated when a post-handover directory still lists the outgoing name', () => {
+    const termStarts = new Map([[DISTRICT_1, FIRST_MONDAY_OF_JANUARY]]);
+    const win2022 = result(DISTRICT_1, '2022-11-08', {
+      candidates: [{ name: 'Alex Chen', party: null, votes: 1100, winner: true }],
+    });
+    const win2026 = result(DISTRICT_1, '2026-11-03', {
+      candidates: [
+        { name: 'Dana Fox', party: null, votes: 1400, winner: true },
+        { name: 'Alex Chen', party: null, votes: 1100, winner: false },
+      ],
+      checked_at: '2026-12-01T00:00:00.000Z',
+    });
+    const oldPerson = person('roster:alex', {
+      name: 'Alex Chen',
+      first_name: 'Alex',
+      last_name: 'Chen',
+    });
+    const staleReRead = holder(DISTRICT_1, oldPerson.source_key, {
+      field_meta: {
+        person: {
+          source_url: 'https://example.gov/directory',
+          quote: 'Commissioner Alex Chen',
+          confidence: 'medium',
+          checked_at: '2027-01-10T03:17:00.000Z',
+        },
+      },
+    });
+    // Even though the directory was re-fetched on Jan 10 (after Jan 4 handover), it still names
+    // the outgoing incumbent Alex Chen, so certified winner Dana Fox stays seated.
+    const keptWinner = deriveHolders(
+      input({
+        today: '2027-01-12',
+        termStarts,
+        results: [win2022, win2026],
+        holders: [staleReRead],
+        people: new Map([[oldPerson.source_key, oldPerson]]),
+      }),
+    );
+    expect(keptWinner.people.map((p) => p.name)).toEqual(['Dana Fox']);
+    expect(keptWinner.officeholders[0]).toMatchObject({
+      since: '2027-01-04',
+      term_end: '2031-01-06',
+    });
+    expect(keptWinner.counts.derived_replaced_sourced).toBe(1);
+
+    // A genuinely new post-turnover person with post-turnover turnoverEvidence is NOT overwritten.
+    const appointee = person('roster:carol', {
+      name: 'Carol Stone',
+      first_name: 'Carol',
+      last_name: 'Stone',
+    });
+    const freshRow = holder(DISTRICT_1, appointee.source_key, {
+      field_meta: {
+        person: {
+          source_url: 'https://example.gov/directory',
+          quote: 'Commissioner Carol Stone',
+          confidence: 'medium',
+          checked_at: '2027-01-10T03:17:00.000Z',
+        },
+      },
+    });
+    const respectsNewPerson = deriveHolders(
+      input({
+        today: '2027-01-12',
+        termStarts,
+        results: [win2022, win2026],
+        holders: [freshRow],
+        people: new Map([[appointee.source_key, appointee]]),
+        turnoverEvidence: new Map([
+          [
+            freshRow.source_key,
+            {
+              printedDate: '2027-01-08',
+              baselineTextHash: 'old-hash',
+              currentTextHash: 'new-hash',
+            },
+          ],
+        ]),
+      }),
+    );
+    expect(respectsNewPerson.officeholders).toEqual([]);
+  });
+
+  it('never publishes stand-in election-plus-100-day dates as since or term_end', () => {
+    // A rule that fails to apply for this election year falls back to stand_in; must not publish dates.
+    const badStartRule: TermStartRule = {
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 0, // 2026-01-01 < election date 2026-11-03 -> does not apply -> stand_in
+    };
+    const win2026 = result(DISTRICT_1, '2026-11-03', {
+      candidates: [{ name: 'Dana Fox', party: null, votes: 1400, winner: true }],
+    });
+    const claim = seatClaim(win2026, [win2026], badStartRule, 4, '2027-02-15');
+    expect(claim).toEqual({
+      state: 'seated',
+      from: '2027-02-11',
+      to: '2031-01-01',
+      basis: 'stand_in',
+    });
+
+    const oldPerson = person('roster:old', {
+      name: 'Alex Chen',
+      first_name: 'Alex',
+      last_name: 'Chen',
+    });
+    const oldHolder = holder(DISTRICT_1, oldPerson.source_key, {
+      term_end: '2027-01-01',
+      field_meta: {
+        person: {
+          source_url: 'https://example.gov/directory',
+          quote: 'Commissioner Alex Chen',
+          confidence: 'medium',
+          checked_at: '2026-12-20T00:00:00.000Z',
+        },
+      },
+    });
+    const out = deriveHolders(
+      input({
+        today: '2027-02-15',
+        termStarts: new Map([[DISTRICT_1, badStartRule]]),
+        results: [win2026],
+        holders: [oldHolder],
+        people: new Map([[oldPerson.source_key, oldPerson]]),
+      }),
+    );
+    // Because the rule did not produce a cited claim, stand-in dates are never published.
+    expect(out.officeholders).toEqual([]);
+
+    // Even when there is no sourced holder, stand-in dates stay null on the emitted officeholder.
+    const unseeded = deriveHolders(
+      input({
+        today: '2027-02-15',
+        termStarts: new Map([[DISTRICT_1, badStartRule]]),
+        results: [win2026],
+      }),
+    );
+    expect(unseeded.officeholders).toHaveLength(1);
+    expect(unseeded.officeholders[0]?.since).toBeNull();
+    expect(unseeded.officeholders[0]?.term_end).toBeNull();
   });
 });

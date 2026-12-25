@@ -34,6 +34,8 @@ export type StoredExport = {
   readonly etag: string | null;
   readonly lastModified: string | null;
   readonly fetchedAt: string;
+  /** Most recent instant the stored copy was verified unchanged on the host (e.g. HTTP 304). */
+  readonly verifiedAt?: string;
 };
 
 export type ResultsSourceId =
@@ -124,6 +126,10 @@ export interface StateResultsSource {
    * of a date is read. Absent: the newest download of a date is its one export.
    */
   readonly severalPerDate?: boolean;
+  /** True when each export holds a single county's slice (guards multi-county shared districts). */
+  readonly countyScoped?: boolean;
+  /** True for newly registered sources that should backfill listed past dates a few per run. */
+  readonly backfillListedDates?: boolean;
   /** For a known set of independent files, resume partial dates even after the due window. */
   expectedExportUrls?(date: string): readonly string[];
   /** One stored export's tallies when the file it was stored as decides how it is read (its county's adapter). */

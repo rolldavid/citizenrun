@@ -193,7 +193,7 @@ describe('Idaho municipal family', () => {
       council?.seats,
       council?.body_size,
       council?.stagger,
-      council?.term_years,
+      council?.term_years?.value,
       council?.schedule,
       council?.pay,
     ]).toEqual([
@@ -202,7 +202,7 @@ describe('Idaho municipal family', () => {
       { arrangement: 'at_large', count: null, district_count: null, label_pattern: null },
       null,
       [],
-      null,
+      4,
       ID_MUNI_GENERAL,
       { local: true },
     ]);

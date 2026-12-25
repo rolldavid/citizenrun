@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { refreshOfficeOpeningOrder } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   createMediaAssetWriter,
@@ -1014,6 +1015,39 @@ describe('J-score.offices', () => {
     expect(stored.scale).not.toBeNull();
     expect(stored.pivot).not.toBeNull();
     expect(stored.term_factor).not.toBeNull();
+  });
+
+  it('each run makes the opening order of the office list again from the new scores', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const [scored, ...others] = [
+      (await insertScoredOffice(db, e3Spec(days))).officeId,
+      ...(await Promise.all(Array.from({ length: 29 }, () => insertOffice(db)))).map(
+        (row) => row.id,
+      ),
+    ];
+    // Fifteen states and ten kinds of office, one step apart in Opportunity.
+    await db.execute(
+      sql`update offices o set state = (select r.state from state_rules r order by r.state offset x.n % 15 limit 1), rank_base = 0.9 - x.n * 0.01,
+                 office_type_id = (select t.id from office_types t where t.id not in ('trial-judge', 'state-appellate-judge', 'district-attorney', 'attorney-general') order by t.id offset x.n % 10 limit 1)
+          from unnest(${sql.param(others)}::uuid[]) with ordinality as x(id, n) where o.id = x.id`,
+    );
+    const order = async () =>
+      (
+        await db.execute<{ id: string }>(
+          sql`select office_id as id from office_opening_order order by place`,
+          'objects',
+        )
+      ).map((row) => row.id);
+    expect(await refreshOfficeOpeningOrder(db, '2027-03-05')).toBeGreaterThanOrEqual(24);
+    const before = await order();
+    expect(before).toContain(others[0]);
+    expect(await refreshOfficeOpeningOrder(db, '2027-03-05')).toBe(0);
+    // The job scores none of them, for they have no election, and so ends the order.
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect((await storedScores(scored)).rank_base).not.toBeNull();
+    expect(await order()).toEqual([]);
   });
 
   it('the first offices of each power follow the scores, the powers and the retired offices', async () => {

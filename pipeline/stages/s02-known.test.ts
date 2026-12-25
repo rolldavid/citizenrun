@@ -1223,8 +1223,9 @@ describe('holder since and term end', () => {
     ]);
   });
 
-  it('a legislator with no current role in the seat gets no dates', async () => {
-    const out = buildKnownBodies(
+  it('takes chamber and district from the publisher archive over a mismatched CSV row and holds ended terms', async () => {
+    // CSV places s1 in district 1, while the archive shows s1 serves in district 3.
+    const corrected = buildKnownBodies(
       await knownInput({
         districts: zzDistricts(),
         openStates: [fixtureLegislator('s1', 'upper', '1')],
@@ -1233,12 +1234,95 @@ describe('holder since and term end', () => {
         ]),
       }),
     );
-    expect(holderOf(out, 'openstates:ocd-person/s1')).toMatchObject({
+    expect(holderOf(corrected, 'openstates:ocd-person/s1')).toMatchObject({
+      office_key: 'zz-fixture-state-state-senate-district-3',
+      since: '2023-01-01',
+      term_end: null,
+    });
+    expect(corrected.counts.legislator_seat_corrected).toBe(1);
+
+    // An ended legislator whose CSV row carried the prior row's district is placed on their
+    // own archive seat with term_ended_on during the 60-day hold window.
+    const heldJan10 = buildKnownBodies(
+      await knownInput({
+        today: '2027-01-10',
+        now: new Date('2027-01-10T15:00:00.000Z'),
+        districts: zzDistricts(),
+        openStates: [
+          fixtureLegislator('s1', 'upper', '1'),
+          fixtureLegislator('s2', 'upper', '1'), // corrupted CSV seat copied from s1
+        ],
+        legislature: legislature([
+          roles('s1', {
+            type: 'upper',
+            district: '1',
+            startDate: '2025-01-01',
+            endDate: '2029-01-01',
+          }),
+          roles('s2', {
+            type: 'upper',
+            district: '2',
+            startDate: '2023-01-01',
+            endDate: '2026-12-31',
+          }),
+          roles('s3', {
+            type: 'upper',
+            district: '3',
+            startDate: '2027-01-01',
+            endDate: '2031-01-01',
+          }),
+        ]),
+      }),
+    );
+    expect(holderOf(heldJan10, 'openstates:ocd-person/s2')).toMatchObject({
+      office_key: 'zz-fixture-state-state-senate-district-2',
+      since: '2023-01-01',
+      term_end: '2026-12-31',
+      term_ended_on: '2026-12-31',
+    });
+    expect(
+      holderOf(heldJan10, 'openstates:ocd-person/s2')?.field_meta['term_ended_on'],
+    ).toMatchObject({
+      source_url: 'https://github.com/openstates/people/tree/main/data/zz/legislature',
+      quote: 'ocd-person/s2, end_date 2026-12-31',
+    });
+    expect(heldJan10.counts.legislator_seat_corrected).toBe(1);
+    expect(heldJan10.counts.legislator_held_past_term_end).toBe(1);
+    expect(heldJan10.counts.legislator_archive_only_current).toBe(1);
+
+    // Past the 60-day hold window (2027-03-02), the ended legislator is no longer mapped onto a seat.
+    const expired = buildKnownBodies(
+      await knownInput({
+        today: '2027-03-02',
+        now: new Date('2027-03-02T15:00:00.000Z'),
+        districts: zzDistricts(),
+        openStates: [fixtureLegislator('s2', 'upper', '1')],
+        legislature: legislature([
+          roles('s2', {
+            type: 'upper',
+            district: '2',
+            startDate: '2023-01-01',
+            endDate: '2026-12-31',
+          }),
+        ]),
+      }),
+    );
+    expect(holderOf(expired, 'openstates:ocd-person/s2')).toBeUndefined();
+
+    // A legislator with no archive entry gets no dates.
+    const noArchive = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        openStates: [fixtureLegislator('s1', 'upper', '1')],
+        legislature: legislature([]),
+      }),
+    );
+    expect(holderOf(noArchive, 'openstates:ocd-person/s1')).toMatchObject({
       since: null,
       term_end: null,
       field_meta: {},
     });
-    expect(out.counts.holders_since_known).toBe(0);
+    expect(noArchive.counts.holders_since_known).toBe(0);
   });
 
   it('Congress eligibility', async () => {

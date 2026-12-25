@@ -82,16 +82,11 @@ export function assertPathAllowed(host: string, pathname: string): void {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Tiered refusal cooldowns by consecutive block count: 3d -> 7d -> 14d -> 30d. */
-export const BLOCKED_RETRY_TIERS_MS: readonly number[] = [
-  3 * DAY_MS,
-  7 * DAY_MS,
-  14 * DAY_MS,
-  30 * DAY_MS,
-];
+/** Daily refusal cooldowns so marked hosts are probed every day instead of waiting up to 30 days. */
+export const BLOCKED_RETRY_TIERS_MS: readonly number[] = [1 * DAY_MS];
 
-/** Maximum cooldown before a repeatedly blocked host is tried again from CI (30 days). */
-export const BLOCKED_RETRY_MS = 30 * DAY_MS;
+/** Maximum cooldown before a repeatedly blocked host is tried again from CI (1 day). */
+export const BLOCKED_RETRY_MS = 1 * DAY_MS;
 
 /**
  * A host marked `blocked_from_ci` only for transient HTTP 429 rate limits (`repeated_429`) is
@@ -100,9 +95,28 @@ export const BLOCKED_RETRY_MS = 30 * DAY_MS;
 export const RATE_LIMIT_RETRY_MS = 6 * 60 * 60 * 1000;
 
 /**
+ * Hosts confirmed to answer plain HTTP GET requests whose stale pre-reopen block marks should be
+ * lifted once on CI startup so they resume daily collection immediately.
+ */
+export const PLAIN_GET_REENABLED_HOSTS: readonly string[] = [
+  'lis.njleg.state.nj.us',
+  'query.wikidata.org',
+  'sos.ms.gov',
+  'www.cga.ct.gov',
+  'www.leg.state.nv.us',
+  'www.miamidade.gov',
+  'www.ncleg.gov',
+  'www.sos.ms.gov',
+];
+
+/** Cutoff timestamp before which stale block marks on `PLAIN_GET_REENABLED_HOSTS` are cleared. */
+export const PLAIN_GET_REENABLED_BEFORE = '2026-12-25T00:00:00.000Z';
+
+const PLAIN_GET_REENABLED_SET: ReadonlySet<string> = new Set(PLAIN_GET_REENABLED_HOSTS);
+
+/**
  * Cooldown before a `blocked_from_ci` host is tried again from CI: 6 hours for transient rate
- * limits (`repeated_429`), and tiered backoff (3d -> 7d -> 14d -> 30d) by `consecutive_blocks`
- * for refusals (`challenge`, `first_request_403`).
+ * limits (`repeated_429`), and 1 day for refusals (`challenge`, `first_request_403`).
  */
 export function blockedRetryMs(reason: BlockReason | null, consecutiveBlocks = 1): number {
   if (reason === 'repeated_429') {
@@ -324,8 +338,8 @@ export class HostRegistry {
   }
 
   /**
-   * Blocked and still within its cooldown: tiered backoff (3d -> 7d -> 14d -> 30d) for refusals
-   * (`challenge`, `first_request_403`) and 6 hours for transient rate limits (`repeated_429`).
+   * Blocked and still within its cooldown: 1 day for refusals (`challenge`, `first_request_403`)
+   * and 6 hours for transient rate limits (`repeated_429`).
    * After that one request is allowed and recorded.
    */
   isBlocked(host: string, nowMs: number): boolean {
@@ -364,6 +378,31 @@ export class HostRegistry {
           entry.status === 'blocked_from_ci' &&
           entry.reason === 'first_request_403' &&
           isSharedStorageHost(host),
+      )
+      .map(([host]) => host)
+      .sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+    if (lifted.length > 0) {
+      const removed = new Set(lifted);
+      this.#hosts = Object.fromEntries(
+        Object.entries(this.#hosts).filter(([host]) => !removed.has(host)),
+      );
+    }
+    return lifted;
+  }
+
+  /**
+   * Removes stale `blocked_from_ci` marks recorded before `beforeIso` on hosts verified to answer
+   * plain GET requests (`PLAIN_GET_REENABLED_HOSTS`). Any fresh block recorded on or after
+   * `beforeIso` stays in place.
+   */
+  liftReenabledHostBlocks(beforeIso: string = PLAIN_GET_REENABLED_BEFORE): readonly string[] {
+    const cutoffMs = Date.parse(beforeIso);
+    const lifted = Object.entries(this.#hosts)
+      .filter(
+        ([host, entry]) =>
+          entry.status === 'blocked_from_ci' &&
+          PLAIN_GET_REENABLED_SET.has(host.toLowerCase()) &&
+          Date.parse(entry.since) < cutoffMs,
       )
       .map(([host]) => host)
       .sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));

@@ -174,12 +174,29 @@ describe('records-local --intake', () => {
     const options = new Map(austin.report.vote_values.map((row) => [row.value, row.option]));
     expect(options.get('Yes')).toBe('yes');
     expect(options.get('No')).toBe('no');
-    expect(options.get('Off Dais')).toBeNull();
-    expect(options.get('Withdrawn')).toBeNull();
+    expect(options.get('Off Dais')).toBe('absent');
+    expect(options.get('Withdrawn')).toBe('not_voting');
     expect(austin.report).toMatchObject({
       source: 'socrata',
       hosts: ['datahub.austintexas.gov'],
     });
+    const unknownAustin = await intake('socrata-austin', () =>
+      text(
+        JSON.stringify([
+          {
+            meeting_date: '2025-11-20T00:00:00.000',
+            item_id: '251120_RG_999',
+            voter_name: 'Fixture Member 1',
+            vote_cast: 'Unlisted Value',
+            action_taken: 'Approved',
+            item_description: 'Fixture matter',
+          },
+        ]),
+      ),
+    );
+    expect(unknownAustin.report.vote_values).toEqual([
+      { value: 'Unlisted Value', option: null, count: 1 },
+    ]);
   });
 
   it('a Socrata set is its own main body, with its meetings counted', async () => {

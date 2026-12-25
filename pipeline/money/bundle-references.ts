@@ -415,3 +415,39 @@ export function totalSetAside(counts: AcceptedFilterCounts): number {
     counts.moneyWinBenchmarkWinners
   );
 }
+
+/**
+ * Permits one money rebuild on unchanged inputs when the last published money edition was
+ * rejected by the worker and either the loader changed (`bundles/index/loader.json`) or a full
+ * edition was accepted since that rejected edition was published. Because the newly published
+ * edition's `published_at` moves past that timestamp, a repeated refusal cannot loop.
+ */
+export function shouldRetryRejectedMoney(input: {
+  readonly loads: BundleLoadStatus | null;
+  readonly last: { readonly version: string; readonly published_at: string } | null;
+  readonly loaderUpdatedAt: string | null;
+  readonly now: Date;
+}): boolean {
+  const { loads, last, loaderUpdatedAt, now } = input;
+  if (loads === null || last === null) return false;
+  const money = loads.loads.find((row) => row.kind === 'money');
+  if (money === undefined || money.latest !== last.version || money.status !== 'rejected') {
+    return false;
+  }
+  const lastPublishedMs = Date.parse(last.published_at);
+  const nowMs = now.getTime();
+  if (!Number.isFinite(lastPublishedMs) || !Number.isFinite(nowMs)) return false;
+
+  const loaderUpdatedMs = loaderUpdatedAt === null ? Number.NaN : Date.parse(loaderUpdatedAt);
+  const loaderChangedSince =
+    Number.isFinite(loaderUpdatedMs) &&
+    loaderUpdatedMs > lastPublishedMs &&
+    loaderUpdatedMs <= nowMs;
+
+  const fullActive = loads.loads.find((row) => row.kind === 'full')?.active;
+  const fullLoadedMs = fullActive ? Date.parse(fullActive.loaded_at) : Number.NaN;
+  const fullAcceptedSince =
+    Number.isFinite(fullLoadedMs) && fullLoadedMs > lastPublishedMs && fullLoadedMs <= nowMs;
+
+  return loaderChangedSince || fullAcceptedSince;
+}

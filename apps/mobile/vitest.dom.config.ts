@@ -26,6 +26,9 @@ export default defineConfig({
     setupFiles: [...setupFilesOf(base), path.join(src, 'test', 'setup-dom.ts')],
     name: 'dom:mobile',
     environment: 'jsdom',
+    // In the order they are set, so the setup file unmounts a test's tree before the test file's own
+    // hooks reset the module state that the tree reads.
+    sequence: { ...base.test?.sequence, hooks: 'list' },
     include: ['src/**/*.test.tsx'],
     // Vitest tests each pattern against the resolved file path, so a pattern matches the
     // `/node_modules/<name>/` segment, never a bare specifier. `expo` and `expo-*` are left out:

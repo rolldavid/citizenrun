@@ -268,7 +268,7 @@ describe('Vermont justice register', () => {
     expect(bucket.keys()).toEqual([]);
     expect(attempts).toBe(1);
     const { read } = fixture();
-    expect(directorySchedule(read, new Date('2026-12-26'), ROSTER_REFRESH_DAYS).due).toBe(false);
-    expect(directorySchedule(read, new Date('2026-12-27'), ROSTER_REFRESH_DAYS).due).toBe(true);
+    expect(directorySchedule(read, new Date('2026-12-20'), ROSTER_REFRESH_DAYS).due).toBe(false);
+    expect(directorySchedule(read, new Date('2026-12-21'), ROSTER_REFRESH_DAYS).due).toBe(true);
   });
 });

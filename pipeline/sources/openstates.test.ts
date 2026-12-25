@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { coloradoDistricts, savedText } from '../stages/s02-known.fixtures.ts';
 import { mapperFor } from './openstates-districts/index.ts';
-import { OPENSTATES_HEADER, parseOpenStatesCsv, wikipediaUrls } from './openstates.ts';
+import {
+  OPENSTATES_HEADER,
+  evaluateOpenStatesStaleness,
+  parseOpenStatesCsv,
+  wikipediaUrls,
+} from './openstates.ts';
 import type { OpenStatesPerson } from './openstates.ts';
 
 const OVERWRITTEN = ['123 Fixture St, Testville, ZZ 00000', '555-0100', 'fixture@example.test'];
@@ -145,5 +150,36 @@ describe('wikipediaUrls', () => {
       sources: [],
     };
     expect(wikipediaUrls(person)).toEqual(links.slice(0, 10));
+  });
+
+  it('flags publisher writer staleness when CSV is older than archive or disagrees on members/seats', () => {
+    expect(
+      evaluateOpenStatesStaleness({
+        csvLastModified: '2027-01-12T04:00:00.000Z',
+        archiveCommitDate: '2027-01-11T04:00:00.000Z',
+        archiveOnlyCurrent: 0,
+        seatMismatches: 0,
+      }),
+    ).toEqual({
+      stale: false,
+      reasons: [],
+      csvLastModified: '2027-01-12T04:00:00.000Z',
+      archiveCommitDate: '2027-01-11T04:00:00.000Z',
+      archiveOnlyCurrent: 0,
+      seatMismatches: 0,
+    });
+
+    const stale = evaluateOpenStatesStaleness({
+      csvLastModified: '2027-01-03T04:00:00.000Z',
+      archiveCommitDate: '2027-01-11T09:00:00.000Z',
+      archiveOnlyCurrent: 3,
+      seatMismatches: 2,
+    });
+    expect(stale.stale).toBe(true);
+    expect(stale.reasons).toEqual([
+      'csv_older_than_archive',
+      'archive_members_missing_from_csv',
+      'csv_seat_mismatch',
+    ]);
   });
 });

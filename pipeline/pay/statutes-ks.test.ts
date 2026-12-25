@@ -68,7 +68,10 @@ describe('Kansas 2026 salaries reported by KLRD in December', () => {
       ['2025-12-31', false],
       ['2026-01-01', true],
       ['2026-12-31', true],
-      ['2027-01-01', false],
+      ['2027-01-01', true],
+      ['2027-01-19', true],
+      ['2027-03-31', true],
+      ['2027-04-01', false],
     ] as const) {
       expect(rate(key, type, day).columns.pay_annual_cents).toBe(valid ? dollars * 100 : null);
       expect(cachedPayInForce(proof, day, dollars * 100, type)).toBe(valid);

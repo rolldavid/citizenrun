@@ -162,5 +162,18 @@ describe('IL school and education rules', () => {
     expect(nonpartisan?.petitionDue?.value).toBe('2026-11-23');
     expect(nonpartisan?.petitionOpens?.value).toBe('2026-08-25');
     expect(nonpartisan?.petitionOpens?.citation.citation).toBe('10 ILCS 5/10-4');
+    // Consolidated election canvass: 21 days after election under 10 ILCS 5/22-17.
+    const cert = ilSchoolsPart.certificationDate(
+      { office, contest: CONSOLIDATED_2027 },
+      stateHolidays,
+    );
+    expect(cert?.value).toBe('2027-04-27');
+    expect(cert?.citation.citation).toBe('10 ILCS 5/22-17');
+    expect(
+      rules.certificationDate({
+        office,
+        contest: { date: '2025-04-01', kind: 'general', party: null },
+      })?.value,
+    ).toBe('2025-04-22');
   });
 });

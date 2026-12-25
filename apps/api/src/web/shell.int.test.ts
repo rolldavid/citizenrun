@@ -550,6 +550,8 @@ describe('the web shell and static files', () => {
     await send(testApp, 'GET', '/');
     await send(testApp, 'GET', CHUNK, { 'Accept-Encoding': 'br' });
     expect(await webAssetsFor(testApp.deps)).toBe(first);
+    // The start reads it, and the app has an object of its own with the same settings.
+    expect(await webAssetsFor({ ...testApp.deps })).toBe(first);
     expect(first?.compressed.has(CHUNK)).toBe(true);
     expect(first?.compressed.has('/manifest.json')).toBe(true);
     expect(first?.compressed.has('/vendor-0a1b2c3d.mjs')).toBe(false);

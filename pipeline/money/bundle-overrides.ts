@@ -149,6 +149,29 @@ function resolves(rows: MoneyRows, row: BMoneyReceipt): boolean {
  * and race becomes `race_pending` too (a race shows for every candidate or none); one outside a
  * race is left out, so the person reads `not_covered`.
  */
+/**
+ * Null values for the no-report explanation fields, ready to spread whenever a person cycle's
+ * coverage transitions away from `no_report` once revision 34 bundle columns are enabled.
+ */
+export const CLEARED_NO_REPORT_FIELDS = Object.freeze({
+  no_report_reason: null,
+  no_report_threshold_cents: null,
+  no_report_url: null,
+});
+
+/**
+ * Null values for per-cycle gift figure and small-donor fields, ready to spread whenever a state
+ * filer link is withdrawn once revision 34 bundle columns are enabled.
+ */
+export const CLEARED_GIFT_FIGURE_FIELDS = Object.freeze({
+  gift_donor_count: null,
+  gift_count: null,
+  gift_cents: null,
+  gift_median_cents: null,
+  gift_through: null,
+  small_donor_cents: null,
+});
+
 function afterStateLinkWithdrawn(rows: MoneyRows, link: BFinanceFilerLink): BMoneyPersonCycle[] {
   const own = (p: BMoneyPersonCycle) =>
     p.person_key === link.person_key && p.scope === link.scope && p.cycle === link.cycle;

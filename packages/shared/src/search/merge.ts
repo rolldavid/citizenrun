@@ -53,6 +53,9 @@ function mixBodies(ids: readonly string[], bodyOf: (id: string) => string): stri
  * `nameOffices` that are what it asks for in that state: they come before the other names, which
  * then follow the offices of the powers.
  *
+ * `powersElsewhere`: the query names a place and no office there holds a power, so `powerOffices` are
+ * the others of its state: they come after the offices named like the place, whatever the best score.
+ *
  * `officeBodies` tells which body each office of a power is a seat of. In any ten of them at most two
  * are of one body, as long as there are others. `guessedPeople`, whose name shares no word with the
  * text and is only a little like it, come after the offices of the powers.
@@ -68,6 +71,7 @@ export function mergeSearch(input: {
   placedOffices?: ReadonlySet<string>;
   titledOffices?: ReadonlySet<string>;
   stateOffices?: ReadonlySet<string>;
+  powersElsewhere?: boolean;
   officeBodies?: ReadonlyMap<string, string>;
   guessedPeople?: ReadonlySet<string>;
   people: readonly string[];
@@ -92,19 +96,22 @@ export function mergeSearch(input: {
     ...input.nameOffices.filter((id) => !isElsewhere(id)),
     ...input.nameOffices.filter(isElsewhere),
   ].map((id): SearchHit => ({ type: 'office', id, branch: 'name' }));
+  const elsewhere = input.powersElsewhere === true;
   const isLate = (hit: SearchHit): boolean =>
-    powerOffices.length > 0 && (input.guessedOffices?.has(hit.id) === true || isElsewhere(hit.id));
+    powerOffices.length > 0 &&
+    ((input.guessedOffices?.has(hit.id) === true && !elsewhere) || isElsewhere(hit.id));
   const namedOffices = nameOffices.filter((hit) => !isLate(hit));
   const lateOffices = nameOffices.filter(isLate);
   const people = input.people.map((id): SearchHit => ({ type: 'person', id, branch: 'name' }));
   const isLatePerson = (hit: SearchHit): boolean =>
-    powerOffices.length > 0 && input.guessedPeople?.has(hit.id) === true;
+    powerOffices.length > 0 && (input.guessedPeople?.has(hit.id) === true || powerFirst);
   // L-search-merge: users are left out of `all` when the query starts with a question word.
   const users = input.users.map((id): SearchHit => ({ type: 'user', id, branch: 'name' }));
+  const topicFirst = powerFirst && !elsewhere;
   let ordered: SearchHit[];
   switch (input.type) {
     case 'office':
-      ordered = powerFirst
+      ordered = topicFirst
         ? [...powerOffices, ...nameOffices]
         : [...namedOffices, ...powerOffices, ...lateOffices];
       break;
@@ -116,7 +123,7 @@ export function mergeSearch(input: {
       break;
     case 'all': {
       const allUsers = question ? [] : users;
-      ordered = powerFirst
+      ordered = topicFirst
         ? [...powerOffices, ...nameOffices, ...people, ...allUsers]
         : [
             ...namedOffices,

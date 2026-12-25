@@ -1,0 +1,67 @@
+schema_version: 1
+state: NJ
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed; not to a household member
+    citation: 19:44A-11.2
+    source_url: https://pub.njleg.state.nj.us/statutes/STATUTES-TEXT.zip
+    quote: Expenses incurred by the holder of a public office or a candidate for child care may be paid from campaign contributions received pursuant to P.L.1973, c.83 (C.19:44A-1 et seq.) only if the expenses are for providing care for the well-being and protection of the child outside of the home, in a child care facility, or in the home of the office holder or candidate.
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: all
+    value: 25% of registered voters
+    citation: 19:27A-5
+    source_url: https://nj.gov/state/dos-statutes-elections-19-20-29.shtml
+    quote: ice shall be signed by a number of registered voters of the jurisdiction of the official sought to be recalled equal to at least 25% of the persons registered to vote in that jurisdiction on the date of the general election preceding the date on which the sponsors of the petition file a notice of intention pursuant to section 6 of this act.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request
+    citation: 19:28-1
+    source_url: https://nj.gov/state/dos-statutes-elections-19-20-29.shtml
+    quote: NJSA 19:28-1 Application for recount When any candidate at any election shall have reason to believe that an error has been made in counting the votes of that election, the candidate may, within a period of 3 days after the certification of the results of the election, apply to a judge of the Superior Court assig
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: all
+    value: a losing primary candidate may not run by petition
+    citation: 19:13-8.1
+    source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+    quote: 19:13-9 shall nominate to any elective public office a candidate who unsuccessfully sought the nomination of a political party to that office in the primary election held in the same calendar year and no unsuccessful primary candidate shall sign an acceptance of such a petition for direct nomination.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: the office is vacant
+    citation: 19:3-25
+    source_url: https://pub.njleg.state.nj.us/statutes/STATUTES-TEXT.zip
+    quote: When an equal number of votes shall have been given to two or more persons to fill any office for which they shall by law be qualified, the office shall be deemed to be vacant.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: city council
+    value: remaining members vote on an appointment
+    citation: 40A:16-7
+    source_url: https://pub.njleg.state.nj.us/statutes/STATUTES-TEXT.zip
+    quote: An appointment to fill a vacancy in the membership of a governing body shall be by a majority vote of the remaining members of the governing body.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county commissioners
+    value: next general election
+    citation: 40:41A-145.1
+    source_url: https://pub.njleg.state.nj.us/statutes/STATUTES-TEXT.zip
+    quote: When any vacancy occurs on the board of chosen freeholders otherwise than by expiration of term, it shall be filled by election for the unexpired term only at the next general election occurring not less than 60 days after the occurrence of the vacancy, except that no such vacancy shall be filled at the general election which immediately precedes the expiration of the term in which the vacancy occurs.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: elected boards
+    value: county superintendent, if the seat is not filled within 65 days
+    citation: 18A:12-15
+    source_url: https://pub.njleg.state.nj.us/statutes/STATUTES-TEXT.zip
+    quote: By the county superintendent, if the vacancy is caused by the absence of candidates for election to the school board or by the removal of a member because of lack of qualifications, or is not filled within 65 days following its occurrence;
+    valid_from: null
+    valid_to: null

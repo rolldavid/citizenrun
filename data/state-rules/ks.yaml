@@ -1,0 +1,59 @@
+schema_version: 1
+state: KS
+rules:
+  - field: recall_signatures
+    applies_to: local
+    value: 40% of votes cast for the office
+    citation: 25-4325
+    source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_043_0025.html
+    quote: The recall committee may file the petition only if signed by registered electors in the election district of the local officer sought to be recalled equal in number to not less than 40% of the votes cast for all candidates for the office of the local officer sought to be recalled, such percentage to be based upon the last general election for the current term of office of the l
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request; the state pays at 0.5% or less
+    citation: 25-3107
+    source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_031_0007.html
+    quote: (2) Whenever the election returns reflect that a candidate for office was defeated by ½ of 1% or less of the total number of votes cast and if the candidate requests a recount in one or more counties, no bond shall be required and the state shall bear the cost of any recount performed using the method by which the ballots were counted originally.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: county
+    value: by lot
+    citation: 25-3108
+    source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_031_0008.html
+    quote: (a) In any election for which the county board of canvassers makes the final canvass, if any two or more persons have a tie vote, such board shall determine by lot which person is nominated or elected, as the case may be.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: state
+    value: by lot
+    citation: 25-3208
+    source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_032_0008.html
+    quote: (a) In any election for which the state board of canvassers makes the final canvass, if any two or more persons have a tie vote, such board shall determine by lot which person is nominated or elected, as the case may be, except in general election of the governor and lieutenant governor.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: all
+    value: governing body appoints within 60 days
+    citation: 12-104a
+    source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_001_0004a.html
+    quote: (c) Except as provided in subsection (d), the governing body of any municipality where a vacancy exists shall appoint, by a majority vote of the remaining members, a person to fill the vacancy within 60 days of the vacancy.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county commissioners
+    value: appointment until the next election
+    citation: 19-203
+    source_url: https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0003.html
+    quote: When a vacancy occurs before May 1 of the first even-numbered year following the commencement of a term of office, such vacancy shall be filled by the appointment of a resident of such district who shall serve until a successor is elected and qualified at the next general election.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: board appoints after public notice
+    citation: 25-2022
+    source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_020_0022.html
+    quote: When a vacancy occurs, the board shall publish a notice one time in a newspaper having general circulation in the school district stating that the vacancy has occurred and that it will be filled by appointment by the board not sooner than 15 days after such publication.
+    valid_from: null
+    valid_to: null

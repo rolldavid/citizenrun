@@ -238,7 +238,11 @@ government_types:
           quote: a council consisting of either four (4) or six (6) members
           citation: Idaho Code § 50-701
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH7/SECT50-702/'
+          quote: 'Each councilman elected at a general city election, except as otherwise specifically provided, shall hold office for a term of four (4) years, and until his successor is elected and qualified.'
+          citation: 'Idaho Code § 50-702'
         term_limit_terms: null
         term_start:
           value:

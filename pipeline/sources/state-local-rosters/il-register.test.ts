@@ -102,7 +102,9 @@ describe('Illinois elected official registers', () => {
     ).toBe(true);
     expect(parseIllinoisRegister(book, [page.slice(1)], today)).toBeNull();
     expect(parseIllinoisRegister({ ...book, date: '8/29/2026' }, [page], today)).toBeNull();
-    expect(parseIllinoisRegister(book, [page], '2027-01-01')).toBeNull();
+    expect(parseIllinoisRegister(book, [page], '2027-01-01')).toHaveLength(10);
+    expect(parseIllinoisRegister(book, [page], '2027-04-30')).toHaveLength(10);
+    expect(parseIllinoisRegister(book, [page], '2027-05-01')).toBeNull();
     expect(parseIllinoisRegister(rockIsland, [page], today)).toBeNull();
   });
   it('excludes vacancies, appointments, incomplete groups, mixed terms and changed columns', () => {

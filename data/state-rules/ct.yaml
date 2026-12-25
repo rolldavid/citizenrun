@@ -1,0 +1,35 @@
+schema_version: 1
+state: CT
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed
+    citation: 9-607
+    source_url: https://www.cga.ct.gov/current/pub/chap_155.htm
+    quote: (L) compensation for campaign or committee staff, fringe benefits, payroll taxes and child care services, provided (i) the candidate and any member of his immediate family shall not receive compensation, and (ii) compensation for child care services is reasonable and customary for the services rendered;
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: automatic under 0.5% and 2,000 votes, or under 20 votes
+    citation: 9-311a
+    source_url: https://www.cga.ct.gov/current/pub/chap_148.htm
+    quote: vote for a defeated candidate receiving the next highest number of votes was either (1) less than a vote equivalent to one-half of one per cent of the total number of votes cast for the office but not more than two thousand votes, or (2) less than twenty votes, there shall be a recanvass of the returns of the voting tabulator or voting tabul
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: town
+    value: selectmen fill until an election
+    citation: 9-220
+    source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+    quote: fill the vacancy at the next town election or at a special election called for such purpose in accordance with the provisions of section 9-164, but, until such vacancy is so filled, it shall be filled by the selectmen.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: remaining members appoint
+    citation: 10-219
+    source_url: https://www.cga.ct.gov/current/pub/chap_170.htm
+    quote: If a vacancy occurs in the office of any member of the local board of education, unless otherwise provided by charter or special act, such vacancy shall be filled by the remaining members of said board until the next regular town election, at which election a successor shall be elected for the unexpired portion of the term, the official ballot specifying the vacancy to be fille
+    valid_from: null
+    valid_to: null

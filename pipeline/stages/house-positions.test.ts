@@ -136,7 +136,8 @@ describe('positions elected separately within a House district', () => {
       legislature: { rows, checkedAt: id.openStatesCheckedAt },
     });
     expect(out.officeholders).toEqual([]);
-    expect(out.counts.holder_position_unknown).toBe(3);
+    // 1A (contradictory) and 3A (disputed) remain unpositioned; 2A (ended in 2020) is dropped as expired.
+    expect(out.counts.holder_position_unknown).toBe(2);
   });
 
   const row = fixtureLegislator('wa-one', 'lower', '12', { name: 'Fixture Alpha' });

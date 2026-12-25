@@ -1,0 +1,51 @@
+schema_version: 1
+state: NY
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed for the campaign; other use is personal
+    citation: ELN:14-130
+    source_url: https://legislation.nysenate.gov/pdf/laws/ELN14-130
+    quote: childcare expenses, other than expenses incurred in the campaign or in the execution of the duties of public office or party position.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: automatic at 20 votes, 0.5%, or 5,000 votes in a large contest
+    citation: ELN:9-208
+    source_url: https://legislation.nysenate.gov/pdf/laws/ELN9-208
+    quote: Where the margin of victory is twenty votes or less;
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: town
+    value: town board appoints
+    citation: TWN:64
+    source_url: https://legislation.nysenate.gov/pdf/laws/TWN64
+    quote: Whenever a vacancy shall occur or exist in any town office, the town board or a majority of the members thereof, may appoint a qualified person to fill the vacancy.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: village
+    value: mayor appoints; trustees for mayor
+    citation: VIL:3-312
+    source_url: https://legislation.nysenate.gov/pdf/laws/VIL3-312
+    quote: 'Vacancies in offices caused other than by expiration of the terms thereof shall be filled by the mayor, except the office of mayor which shall be filled by the board of trustees, to the extent and for the periods of time set forth herein: a.'
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: elective offices with no other rule
+    value: governor appoints
+    citation: PBO:43
+    source_url: https://legislation.nysenate.gov/pdf/laws/PBO43
+    quote: If a vacancy shall occur, otherwise than by expiration of term, with no provision of law for filling the same, if the office be elective, the governor shall appoint a person to execute the duties thereof until the vacancy shall be filled by an election.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: union free districts
+    value: board appoints
+    citation: EDN:1709
+    source_url: https://legislation.nysenate.gov/pdf/laws/EDN1709
+    quote: To fill any vacancy which may occur in said board by reason of the death, resignation, removal from office or from the school district, or refusal to serve, of any member or officer of said board;
+    valid_from: null
+    valid_to: null

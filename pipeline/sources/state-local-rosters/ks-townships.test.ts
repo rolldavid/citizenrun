@@ -137,11 +137,16 @@ describe('Kansas township registers', () => {
     expect(change('Taylor Sample', 'Vacant Seat')).toHaveLength(2);
     expect(change('Taylor Sample', 'Acting Officer')).toHaveLength(2);
     expect(change('Taylor Sample', 'omit@example.org')).toHaveLength(2);
-    // On 2027-01-01, only township Clerks stop; Trustees and Treasurers (2025-2029) remain live.
-    const jan2027 = parseKsTownships(butler, [pdf()], '2027-01-01');
-    expect(jan2027.kind).toBe('ok');
-    if (jan2027.kind === 'ok') {
-      expect(jan2027.rows.map((r) => r.officeTitle)).toEqual(['Trustee', 'Treasurer']);
+    // Township Clerks serve through 2027-01-10 (before second Monday in January) and stop on 2027-01-11.
+    const jan10 = parseKsTownships(butler, [pdf()], '2027-01-10');
+    expect(jan10.kind).toBe('ok');
+    if (jan10.kind === 'ok') {
+      expect(jan10.rows.map((r) => r.officeTitle)).toEqual(['Trustee', 'Clerk', 'Treasurer']);
+    }
+    const jan11 = parseKsTownships(butler, [pdf()], '2027-01-11');
+    expect(jan11.kind).toBe('ok');
+    if (jan11.kind === 'ok') {
+      expect(jan11.rows.map((r) => r.officeTitle)).toEqual(['Trustee', 'Treasurer']);
     }
     expect(parseKsTownships(butler, [pdf()], '2029-01-01').kind).toBe('format');
     const suffixed = change('Taylor Sample', 'Taylor Sample, Jr.');
@@ -358,7 +363,7 @@ describe('Kansas township registers', () => {
       const parsed = parseKsTownships(
         source,
         typeof data === 'string' ? data : [data],
-        '2027-01-01',
+        '2027-01-11',
       );
       expect(parsed.kind).toBe('ok');
       if (parsed.kind !== 'ok') throw Error('Expected ok');
@@ -366,8 +371,8 @@ describe('Kansas township registers', () => {
       const base = fixture(data, source);
       const placed = placeDirectoryRows({
         ...base,
-        today: '2027-01-01',
-        checkedAt: '2027-01-01T03:00:00.000Z',
+        today: '2027-01-11',
+        checkedAt: '2027-01-11T03:00:00.000Z',
         rows: stored,
       });
       expect(placed.holdings.map((h) => h.officeKey)).toEqual(['ks-sample-0', 'ks-sample-2']);

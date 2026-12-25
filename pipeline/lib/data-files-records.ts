@@ -942,7 +942,7 @@ const LegistarClientSchema = z
     action_rules: z
       .array(z.strictObject({ action_name: z.string().min(1).max(200), final: z.literal(true) }))
       .min(1)
-      .max(50),
+      .max(100),
     from: IsoDateSchema,
     // PIPE-records-executive: the client's verified veto statuses and history action names, each
     // as the client writes it; absent for a client with none.

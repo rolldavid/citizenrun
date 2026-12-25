@@ -47,6 +47,28 @@ describe('mergeSearch', () => {
     ]);
   });
 
+  it('puts the names of the place first when no office there holds the power', () => {
+    const result = mergeSearch({
+      type: 'all',
+      normalized: 'zoning alder',
+      bestPowerScore: 0.9,
+      ...LISTS,
+      nameOffices: ['n1', 'n2'],
+      guessedOffices: new Set(['n1']),
+      stateOffices: new Set(['n1']),
+      powersElsewhere: true,
+    });
+    expect(result.powerFirst).toBe(true);
+    expect(order(result.hits)).toEqual([
+      'office:n1:name',
+      'office:p1:power',
+      'office:p2:power',
+      'office:n2:name',
+      'person:h1:name',
+      'user:u1:name',
+    ]);
+  });
+
   it('puts names first under the threshold', () => {
     const result = mergeSearch({
       type: 'all',

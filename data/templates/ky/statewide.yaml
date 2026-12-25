@@ -131,7 +131,11 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=78'
       quote: 'The Governor and Lieutenant Governor shall be elected for the term of four years by the qualified voters of the State.'
       citation: 'Ky. Const. § 70'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=90'
+      quote: 'The Lieutenant Governor shall be ineligible to the office of Lieutenant Governor for the succeeding four (4) years after the expiration of any second consecutive term for which he shall have been elected.'
+      citation: 'Ky. Const. § 82'
     schedule: 'ky_statewide'
     track_set: 'ky_partisan'
     partisan: null

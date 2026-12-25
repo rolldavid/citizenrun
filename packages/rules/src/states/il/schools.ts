@@ -5,7 +5,7 @@
 // takes a school district's papers, within the consolidated election window of 10 ILCS 5/10-6(2),
 // which P.A. 103-600 moved 28 days earlier. Write-in declarations follow 10 ILCS 5/17-16.1; a day
 // that falls on a State holiday or a weekend moves to the next business day (10 ILCS 5/1-6(a)).
-import { daysBefore, roll, selectVersion } from '../../dates.ts';
+import { addDays, daysBefore, roll, selectVersion } from '../../dates.ts';
 import type { HolidayCalendar, Versioned } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import type { Citation, Computed, ContestRef, IsoDate, TrackOut } from '../../types.ts';
@@ -174,6 +174,20 @@ function collegeTracks(contest: ContestRef, holidays: StateHolidays): readonly T
   ];
 }
 
+const CONSOLIDATED_CANVASS = cite(
+  '10 ILCS 5/22-17',
+  `${ILCS}001000050K22-17.htm`,
+  '(a) Except as provided in subsection (b), the canvass of votes cast at the consolidated election shall be conducted by the election authority within 21 days after the close of such elections.',
+  '2016-06-30',
+);
+
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.kind !== 'general') {
+    return null;
+  }
+  return computed(addDays(contest.date, 21), CONSOLIDATED_CANVASS);
+}
+
 export const ilSchoolsPart: StateRulesPart = {
   family: 'schools',
   schedules: [],
@@ -187,7 +201,7 @@ export const ilSchoolsPart: StateRulesPart = {
     }
     return collegeTracks(contest, holidays);
   },
-  // The base's canvass rules answer for its schedules; the part has none of its own.
-  certificationDate: () => null,
+  // Consolidated election canvass: 21 days after close of election (10 ILCS 5/22-17).
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan: () => null,
 };

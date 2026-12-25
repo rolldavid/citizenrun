@@ -45,6 +45,7 @@ import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
+import { loadSources } from '../lib/data-files.ts';
 import { loadLegistarDiscovery } from '../lib/data-files-local.ts';
 import type { LegistarDiscovery, LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { FactSchema } from '../lib/facts.ts';
@@ -196,7 +197,11 @@ import {
   isStateJudgeBatch2Directory,
   stateJudgeSeatsBatch2,
 } from './local/state-judges-batch2.ts';
-import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/ca.ts';
+import {
+  CA_ROSTER,
+  holdStaleCaliforniaCityBlocks,
+  readCaliforniaRoster,
+} from '../sources/state-local-rosters/ca.ts';
 import {
   AR_CIRCUITS,
   circuitPeriod,
@@ -399,6 +404,7 @@ import {
   MO_MANUAL,
   inManualPeriod,
   manualOfficeTitle,
+  manualRoleStop,
   missouriManualDue,
   readMissouriManual,
 } from '../sources/state-local-rosters/mo.ts';
@@ -829,6 +835,7 @@ import {
   inSouthDakotaManualPeriod,
   readSouthDakotaManual,
   southDakotaOfficeTitle,
+  southDakotaRoleStop,
 } from '../sources/state-local-rosters/sd.ts';
 import {
   TX_DEMOCRATIC_CHAIRS,
@@ -2790,6 +2797,11 @@ import {
 import { OH_BOE_LOOKUP, readOhioBoeLookup } from '../sources/state-local-rosters/oh-boe-lookup.ts';
 import { MO_SOS_ROSTER, readMoSosRoster } from '../sources/state-local-rosters/mo-sos-roster.ts';
 import {
+  MO_RECORDERS,
+  moRecorderTitle,
+  readMoRecorders,
+} from '../sources/state-local-rosters/mo-recorders.ts';
+import {
   IL_SBE_OFFICIALS,
   readIlSbeOfficials,
 } from '../sources/state-local-rosters/il-sbe-officials.ts';
@@ -3225,7 +3237,7 @@ import { coloradoNotices } from './local/co-notices.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
-import type { BodyMemberRow, BodyOffice, StoredBodyPage } from './local/bodies.ts';
+import type { BodyMemberRow, BodyOffice, BodyWinnerKey, StoredBodyPage } from './local/bodies.ts';
 import {
   LOCAL_HOLDER_COUNTS,
   isCurrentRecord,
@@ -3861,8 +3873,57 @@ function meetingFacts(opts: {
 
 // --- the roster sources (PIPE-known-bodies step 3; D-1016, D-1017 B4) ---
 
-/** Days between two reads of a weekly roster source (D-945). */
-export const ROSTER_REFRESH_DAYS = 7;
+/** Days between two reads of a daily roster source. */
+export const ROSTER_REFRESH_DAYS = 1;
+
+/** Days to retain saved directory rows when a subsequent read fails, preserving the original read date. */
+export const ROSTER_KEEP_DAYS = 21;
+
+/** Days to hold a listed local holder past a printed or statutory term end until superseded. */
+export const LOCAL_TERM_END_HOLD_DAYS = 60;
+
+export type LocalTermHoldResult =
+  | { readonly status: 'current' }
+  | { readonly status: 'held'; readonly termEndedOn: string }
+  | { readonly status: 'expired' };
+
+function normalizeTermEndIso(termEnd: string): string | null {
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(termEnd)) return termEnd;
+  const ym = /^(\d{4})-(\d{2})$/u.exec(termEnd);
+  if (ym !== null) {
+    const year = Number(ym[1]);
+    const month = Number(ym[2]);
+    if (month >= 1 && month <= 12) {
+      return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+    }
+    return null;
+  }
+  if (/^\d{4}$/u.test(termEnd)) return `${termEnd}-12-31`;
+  return null;
+}
+
+/**
+ * Evaluates whether a local holder's printed or statutory term end is still current,
+ * within the shared 60-day turnover hold (setting `termEndedOn`), or expired.
+ */
+export function evaluateLocalTermHold(
+  termEnd: string | null,
+  today: string,
+  holdDays: number = LOCAL_TERM_END_HOLD_DAYS,
+): LocalTermHoldResult {
+  if (termEnd === null) return { status: 'current' };
+  const endedOn = normalizeTermEndIso(termEnd);
+  if (endedOn === null) {
+    return termEnd < today.slice(0, termEnd.length) ? { status: 'expired' } : { status: 'current' };
+  }
+  if (endedOn >= today) return { status: 'current' };
+  const elapsed =
+    (Date.parse(`${today}T00:00:00.000Z`) - Date.parse(`${endedOn}T00:00:00.000Z`)) / 86_400_000;
+  if (elapsed <= holdDays) {
+    return { status: 'held', termEndedOn: endedOn };
+  }
+  return { status: 'expired' };
+}
 
 /** The office types a judge record can hold. */
 const JUDGE_TYPES: ReadonlySet<string> = new Set(['state-appellate-judge', 'trial-judge']);
@@ -3964,9 +4025,12 @@ export type RosterHolding = {
   /** `YYYY-MM-DD` only: a year or month leaves the column null. */
   readonly since: string | null;
   readonly termEnd: string | null;
+  /** Set when holding a local holder past a printed or statutory term end within the hold window. */
+  readonly termEndedOn?: string | null;
   readonly proof: FieldMetaRow;
   readonly sinceProof: FieldMetaRow | null;
   readonly termEndProof: FieldMetaRow | null;
+  readonly termEndedProof?: FieldMetaRow | null;
   /** The person's own page on the body's host (B4 `people.website`). */
   readonly website: string | null;
 };
@@ -4167,6 +4231,14 @@ export type RosterZeroYield = {
   readonly cost: number;
 };
 
+export type RetainedDropSummary = {
+  readonly directory: string;
+  readonly reason: string;
+  readonly count: number;
+  readonly maxAgeDays: number | null;
+  readonly oldestReadOn: string | null;
+};
+
 export type DirectoryPlacement = {
   readonly attempts: readonly Attempt[];
   readonly zeroYields: readonly RosterZeroYield[];
@@ -4178,6 +4250,8 @@ export type DirectoryPlacement = {
   readonly counts: Readonly<Record<string, number>>;
   /** Per-directory zero-PII placement telemetry with match rates and top unmatched structural samples. */
   readonly telemetry: readonly DirectoryMatchTelemetry[];
+  /** Zero-PII structured breakdown of saved directory rows dropped during retention checks. */
+  readonly retainedDrops?: readonly RetainedDropSummary[];
 };
 
 // A county directory includes elected officers who do not sit on its governing board.
@@ -4298,6 +4372,7 @@ const exactTitles = new Map<
   [LA_LSA_SHERIFFS.key, laLsaSheriffTitle],
   [MI_MSA_SHERIFFS.key, miMsaSheriffTitle],
   [MO_MACCEA_CLERKS.key, moMacceaClerkTitle],
+  [MO_RECORDERS.key, moRecorderTitle],
   [OR_OSSA_SHERIFFS.key, orOssaSheriffTitle],
   [SD_SDSA_SHERIFFS.key, sdSdsaSheriffTitle],
   [TN_TNDAGC_ATTORNEYS.key, tnTndagcAttorneyTitle],
@@ -4527,7 +4602,8 @@ export function placeDirectoryRows(input: {
   readonly attemptedAt?: Readonly<Record<string, string>>;
   readonly records?: ReadonlyMap<
     string,
-    Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
+    Pick<BOffice, 'title' | 'placeholder'> &
+      Partial<Pick<BOffice, 'district_key' | 'partisan' | 'seat_count_known'>>
   >;
   readonly rows: readonly DirectoryHolder[];
   readonly units: readonly BJurisdiction[];
@@ -4540,6 +4616,40 @@ export function placeDirectoryRows(input: {
     counts[name] = (counts[name] ?? 0) + 1;
   };
   const telemetry = new DirectoryTelemetryCollector();
+  const retainedDropStats = new Map<
+    string,
+    {
+      directory: string;
+      reason: string;
+      count: number;
+      maxAgeDays: number | null;
+      oldestReadOn: string | null;
+    }
+  >();
+  const noteRetainedDrop = (row: DirectoryHolder, detailReason: string): void => {
+    const key = `${row.directory}|${detailReason}`;
+    const rawAge = (Date.parse(input.today) - Date.parse(row.read_on)) / 86_400_000;
+    const ageDays = Number.isFinite(rawAge) ? Math.floor(rawAge) : null;
+    const existing = retainedDropStats.get(key);
+    if (existing === undefined) {
+      retainedDropStats.set(key, {
+        directory: row.directory,
+        reason: detailReason,
+        count: 1,
+        maxAgeDays: ageDays,
+        oldestReadOn: row.read_on,
+      });
+    } else {
+      existing.count += 1;
+      if (ageDays !== null && (existing.maxAgeDays === null || ageDays > existing.maxAgeDays)) {
+        existing.maxAgeDays = ageDays;
+      }
+      if (existing.oldestReadOn === null || row.read_on < existing.oldestReadOn) {
+        existing.oldestReadOn = row.read_on;
+      }
+    }
+    noteDrop(row, 'retained_expired');
+  };
   const noteDrop = (
     row: DirectoryHolder,
     reason:
@@ -4814,9 +4924,11 @@ export function placeDirectoryRows(input: {
     const attemptedAt = input.attemptedAt?.[row.directory] ?? input.checkedAt;
     const checkedAt = carried ? (row.saved_at ?? original) : attemptedAt;
     // Legacy failed batches have no trustworthy original check time. Withhold those as well as
-    // old rows, even on subsequent days that only re-match a cache without fetching.
-    if (
-      checkedAt === undefined ||
+    // rows older than ROSTER_KEEP_DAYS, recording the specific drop reason.
+    let retainedDropDetail: string | null = null;
+    if (checkedAt === undefined) {
+      retainedDropDetail = 'missing_checked_at';
+    } else if (
       (iowa?.has(row) === true &&
         (row.unit_kind === 'county' || row.unit_kind === 'special_district') &&
         (status !== 'ok' || original !== undefined || checkedAt.slice(0, 10) !== row.read_on)) ||
@@ -4839,35 +4951,53 @@ export function placeDirectoryRows(input: {
         kyLegacyKeys.has(row.directory)) &&
         (checkedAt.slice(0, 10) !== row.read_on ||
           status === 'refused' ||
-          status === 'terms_refused')) ||
-      Date.parse(attemptedAt) > Date.parse(input.checkedAt) ||
-      (carried &&
-        (!original ||
-          checkedAt.slice(0, 10) !== row.read_on ||
-          !(
-            Date.parse(checkedAt) <= Date.parse(original) &&
-            Date.parse(original) <= Date.parse(attemptedAt)
-          ) ||
-          row.read_on > input.today ||
-          (row.as_of !== undefined && row.as_of > row.read_on) ||
-          (row.as_of === undefined &&
-            (ohioCommitteeSource(row.directory) !== undefined ||
-              ohioBatch5Source(row.directory) !== undefined ||
-              ohioBatch4Source(row.directory) !== undefined ||
-              ohioBatch7Source(row.directory) !== undefined ||
-              ohioBatch8Source(row.directory) !== undefined)) ||
-          (!(isMta(row.directory) && input.today < MTA_TERM_END) &&
-            !(
-              Date.parse(input.today) - Date.parse(row.read_on) <=
-              ROSTER_REFRESH_DAYS * 86400000
-            )) ||
-          (row.term_start !== null &&
-            row.term_start > row.read_on.slice(0, row.term_start.length)) ||
-          (row.council_term !== undefined && row.council_term.termEnd < input.today)))
+          status === 'terms_refused'))
     ) {
-      noteDrop(row, 'retained_expired');
+      retainedDropDetail = 'source_status_rejected';
+    } else if (Date.parse(attemptedAt) > Date.parse(input.checkedAt)) {
+      retainedDropDetail = 'attempted_after_checked';
+    } else if (carried) {
+      if (!original) {
+        retainedDropDetail = 'missing_retained_check';
+      } else if (checkedAt.slice(0, 10) !== row.read_on) {
+        retainedDropDetail = 'read_date_mismatch';
+      } else if (!(
+        Date.parse(checkedAt) <= Date.parse(original) &&
+        Date.parse(original) <= Date.parse(attemptedAt)
+      )) {
+        retainedDropDetail = 'timestamp_order_invalid';
+      } else if (row.read_on > input.today) {
+        retainedDropDetail = 'future_read_date';
+      } else if (row.as_of !== undefined && row.as_of > row.read_on) {
+        retainedDropDetail = 'future_as_of';
+      } else if (
+        row.as_of === undefined &&
+        (ohioCommitteeSource(row.directory) !== undefined ||
+          ohioBatch5Source(row.directory) !== undefined ||
+          ohioBatch4Source(row.directory) !== undefined ||
+          ohioBatch7Source(row.directory) !== undefined ||
+          ohioBatch8Source(row.directory) !== undefined)
+      ) {
+        retainedDropDetail = 'missing_as_of';
+      } else if (
+        !(isMta(row.directory) && input.today < MTA_TERM_END) &&
+        !(Date.parse(input.today) - Date.parse(row.read_on) <= ROSTER_KEEP_DAYS * 86400000)
+      ) {
+        retainedDropDetail = 'age_expired';
+      } else if (
+        row.term_start !== null &&
+        row.term_start > row.read_on.slice(0, row.term_start.length)
+      ) {
+        retainedDropDetail = 'future_term_start';
+      } else if (row.council_term !== undefined && row.council_term.termEnd < input.today) {
+        retainedDropDetail = 'council_term_ended';
+      }
+    }
+    if (retainedDropDetail !== null) {
+      noteRetainedDrop(row, retainedDropDetail);
       continue;
     }
+    if (checkedAt === undefined) continue;
     bump('rows');
     telemetry.noteRow(row.directory);
     const texas = row.directory === TX_DEMOCRATIC_CHAIRS.key;
@@ -5088,20 +5218,34 @@ export function placeDirectoryRows(input: {
     const types = new Set(bodyTypes(kind, unitOffices));
     const bodyOffices = unitOffices.filter((office) => types.has(office.officeTypeId));
     const manual = row.directory === MO_MANUAL.key;
-    if (
-      manual &&
-      (unit?.state !== 'MO' ||
+    let periodHeldEndedOn: string | null = null;
+    if (manual) {
+      const manualStop = manualRoleStop(row.office_title ?? '', row.unit_name);
+      const manualHold =
+        manualStop === null
+          ? { status: 'expired' as const }
+          : evaluateLocalTermHold(manualStop, input.today);
+      const manualActiveOrHeld =
+        inManualPeriod(input.today, row.office_title ?? '', row.unit_name) ||
+        (manualHold.status === 'held' &&
+          inManualPeriod(row.read_on, row.office_title ?? '', row.unit_name));
+      if (
+        unit?.state !== 'MO' ||
         unit.kind !== 'county' ||
-        !inManualPeriod(input.today, row.office_title ?? '', row.unit_name) ||
+        !manualActiveOrHeld ||
         !inManualPeriod(row.read_on, row.office_title ?? '', row.unit_name) ||
         row.read_on > input.today ||
         (row.saved_at !== undefined &&
           (row.saved_at.slice(0, 10) !== row.read_on ||
             Date.parse(row.saved_at) > Date.parse(attemptedAt))) ||
-        !row.source_url.startsWith(MO_MANUAL.url + '#page='))
-    ) {
-      noteDrop(row, 'manual_out_of_scope');
-      continue;
+        !row.source_url.startsWith(MO_MANUAL.url + '#page=')
+      ) {
+        noteDrop(row, 'manual_out_of_scope');
+        continue;
+      }
+      if (manualHold.status === 'held') {
+        periodHeldEndedOn = manualHold.termEndedOn;
+      }
     }
     if (
       row.directory === FL_FAC_COMMISSIONERS.key &&
@@ -5120,20 +5264,30 @@ export function placeDirectoryRows(input: {
       continue;
     }
     const dakota = row.directory === SD_MANUAL.key;
-    if (
-      dakota &&
-      (unit?.state !== 'SD' ||
+    if (dakota) {
+      const sdRole = row.office_title ?? undefined;
+      const sdStop = southDakotaRoleStop(sdRole);
+      const sdHold = evaluateLocalTermHold(sdStop, input.today);
+      const sdActiveOrHeld =
+        inSouthDakotaManualPeriod(input.today, sdRole) ||
+        (sdHold.status === 'held' && inSouthDakotaManualPeriod(row.read_on, sdRole));
+      if (
+        unit?.state !== 'SD' ||
         unit.kind !== 'county' ||
         row.unit_kind !== 'county' ||
         row.seat !== null ||
-        !inSouthDakotaManualPeriod(input.today) ||
-        !inSouthDakotaManualPeriod(row.read_on) ||
+        !sdActiveOrHeld ||
+        !inSouthDakotaManualPeriod(row.read_on, sdRole) ||
         row.read_on > input.today ||
         !row.source_url.startsWith(SD_MANUAL.url + '#page=') ||
-        !/^(?:32[5-9]|33[0-3])$/u.test(row.source_url.slice(SD_MANUAL.url.length + 6)))
-    ) {
-      noteDrop(row, 'directory_out_of_scope');
-      continue;
+        !/^(?:32[5-9]|33[0-3])$/u.test(row.source_url.slice(SD_MANUAL.url.length + 6))
+      ) {
+        noteDrop(row, 'directory_out_of_scope');
+        continue;
+      }
+      if (sdHold.status === 'held') {
+        periodHeldEndedOn = sdHold.termEndedOn;
+      }
     }
     const illinois = row.directory === IL_CIRCUIT_CLERKS.key;
     if (
@@ -5192,15 +5346,23 @@ export function placeDirectoryRows(input: {
       continue;
     }
     const anc = row.directory === DC_ANC.key;
-    if (
-      anc &&
-      (unitKey !== 'census:124214' ||
+    if (anc) {
+      const ancHold = evaluateLocalTermHold('2027-01-01', input.today);
+      const ancInScope =
+        inAncScope(row, input.today) ||
+        (ancHold.status === 'held' && inAncScope(row, '2027-01-01'));
+      if (
+        unitKey !== 'census:124214' ||
         unit?.state !== 'DC' ||
         unit.kind !== 'city' ||
-        !inAncScope(row, input.today))
-    ) {
-      noteDrop(row, 'directory_out_of_scope');
-      continue;
+        !ancInScope
+      ) {
+        noteDrop(row, 'directory_out_of_scope');
+        continue;
+      }
+      if (ancHold.status === 'held') {
+        periodHeldEndedOn = ancHold.termEndedOn;
+      }
     }
     const titleFor = exactTitles.get(row.directory);
     const exact =
@@ -5342,12 +5504,19 @@ export function placeDirectoryRows(input: {
       noteDirectoryZeroYield(bodyOffices, row, checkedAt, status);
       continue;
     }
-    if (
-      (row.term_end !== null && row.term_end < input.today.slice(0, row.term_end.length)) ||
-      (row.term_start !== null && row.term_start > input.today.slice(0, row.term_start.length))
-    ) {
+    if (row.term_start !== null && row.term_start > input.today.slice(0, row.term_start.length)) {
       noteDrop(row, 'not_current');
       continue;
+    }
+    const rowTermHold = evaluateLocalTermHold(row.term_end, input.today);
+    if (rowTermHold.status === 'expired') {
+      noteDrop(row, 'not_current');
+      continue;
+    }
+    const heldTermEndedOn =
+      rowTermHold.status === 'held' ? rowTermHold.termEndedOn : periodHeldEndedOn;
+    if (heldTermEndedOn !== null) {
+      bump('held_past_term_end');
     }
     // The biennial SPD directory lists entire boards, including appointees.
     // Its district number has no verified office crosswalk. Matching a name
@@ -5537,6 +5706,7 @@ export function placeDirectoryRows(input: {
       (bodyOffices[0].label === null ||
         bodyOffices[0].jurisdictionDistrictLabel === true ||
         seatKey(bodyOffices[0].label) === 'at-large') &&
+      !isUnsizedBody(input.records?.get(bodyOffices[0].slug)) &&
       input.records?.get(bodyOffices[0].slug)?.placeholder === false
     ) {
       const trimmedSeat = row.seat.trim();
@@ -5580,7 +5750,7 @@ export function placeDirectoryRows(input: {
       bodyOffices[0] !== undefined &&
       PLACEHOLDER_BODY_OFFICE_TYPES.has(bodyOffices[0].officeTypeId) &&
       (bodyOffices[0].label === null || bodyOffices[0].jurisdictionDistrictLabel === true) &&
-      input.records?.get(bodyOffices[0].slug)?.placeholder === true &&
+      isUnsizedBody(input.records?.get(bodyOffices[0].slug)) &&
       PLACEHOLDER_SEAT_LABEL.test(row.seat.trim())
     ) {
       placement = { slug: bodyOffices[0].slug, seat: row.seat };
@@ -5755,7 +5925,7 @@ export function placeDirectoryRows(input: {
               unit?.state,
               input.today,
               checkedAt,
-              ROSTER_REFRESH_DAYS,
+              ROSTER_KEEP_DAYS,
             );
         }
       }
@@ -5776,6 +5946,7 @@ export function placeDirectoryRows(input: {
       seatLabel: nyc || anc || precinctCounty ? row.seat : (placement.seat ?? row.seat),
       since,
       termEnd,
+      ...(heldTermEndedOn === null ? {} : { termEndedOn: heldTermEndedOn }),
       proof: waWinners?.has(row)
         ? { ...proof, rule_citation: 'RCW 29A.80.051, 29A.52.171' }
         : proof,
@@ -5785,6 +5956,13 @@ export function placeDirectoryRows(input: {
         : termEnd === null
           ? null
           : proof,
+      ...(heldTermEndedOn === null
+        ? {}
+        : {
+            termEndedProof: verifiedTerm
+              ? medium(verifiedTerm.sourceUrl, verifiedTerm.quote, checkedAt)
+              : proof,
+          }),
       website: null,
     });
   }
@@ -5801,6 +5979,9 @@ export function placeDirectoryRows(input: {
     });
     bump('directory_roster_zero_yield');
   }
+  const retainedDrops = [...retainedDropStats.values()].sort(
+    (a, b) => byteOrder(a.directory, b.directory) || byteOrder(a.reason, b.reason),
+  );
   return {
     holdings,
     facts,
@@ -5810,6 +5991,7 @@ export function placeDirectoryRows(input: {
     candidates,
     counts,
     telemetry: telemetry.snapshot(),
+    ...(retainedDrops.length > 0 ? { retainedDrops } : {}),
   };
 }
 
@@ -6200,6 +6382,9 @@ export function withoutContactData(holding: RosterHolding): RosterHolding | null
     holding.sinceProof === null ? null : contactFreeProof(holding.sinceProof, holding.name);
   const termEndProof =
     holding.termEndProof === null ? null : contactFreeProof(holding.termEndProof, holding.name);
+  const rawTermEndedProof = holding.termEndedProof ?? null;
+  const termEndedProof =
+    rawTermEndedProof === null ? null : contactFreeProof(rawTermEndedProof, holding.name);
   const seatLabel =
     holding.seatLabel !== null && looksPersonal(holding.seatLabel) ? null : holding.seatLabel;
   const website =
@@ -6208,6 +6393,7 @@ export function withoutContactData(holding: RosterHolding): RosterHolding | null
     proof === holding.proof &&
     sinceProof === holding.sinceProof &&
     termEndProof === holding.termEndProof &&
+    termEndedProof === rawTermEndedProof &&
     seatLabel === holding.seatLabel &&
     website === holding.website
   ) {
@@ -6218,6 +6404,13 @@ export function withoutContactData(holding: RosterHolding): RosterHolding | null
     seatLabel,
     since: holding.sinceProof !== null && sinceProof === null ? null : holding.since,
     termEnd: holding.termEndProof !== null && termEndProof === null ? null : holding.termEnd,
+    ...(holding.termEndedOn !== undefined
+      ? {
+          termEndedOn:
+            rawTermEndedProof !== null && termEndedProof === null ? null : holding.termEndedOn,
+          termEndedProof,
+        }
+      : {}),
     proof,
     sinceProof,
     termEndProof,
@@ -6592,10 +6785,15 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     }
     const safeSince = fullDate(holding.since);
     const safeTermEnd = fullDate(holding.termEnd);
+    const safeTermEndedOn = fullDate(holding.termEndedOn);
     const meta: Record<string, FieldMetaRow> = { person: holding.proof };
     if (safeSince !== null && holding.sinceProof !== null) meta['since'] = holding.sinceProof;
     if (safeTermEnd !== null && holding.termEndProof !== null) {
       meta['term_end'] = holding.termEndProof;
+    }
+    const termEndedProof = holding.termEndedProof ?? null;
+    if (safeTermEndedOn !== null && termEndedProof !== null && termEndedProof.source_url !== null) {
+      meta['term_ended_on'] = termEndedProof;
     }
     const sourceKey = `${holding.officeKey}|${personKey}|${safeSince ?? ''}`;
     rows.set(
@@ -6608,6 +6806,9 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         since: safeSince,
         until: null,
         term_end: safeTermEnd,
+        ...(meta['term_ended_on'] !== undefined && safeTermEndedOn !== null
+          ? { term_ended_on: safeTermEndedOn }
+          : {}),
         seat_up_next: holding.seatUpNext ?? null,
         term_limited: null,
         not_running: null,
@@ -6659,6 +6860,27 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     const isPlaceholderBody = input.placeholderBodies?.has(office) === true && seats === 1;
     let rejected = totalCurrent > seats;
     let keepOnlyNameKeys: Set<string> | null = null;
+    if (rejected && !isPlaceholderBody) {
+      // When a newer current holder arrives on an office that also has a holder held past term
+      // end (`term_ended_on`), drop the held past-term-end rows so the newer holder wins.
+      const nonHeldRows = currentRows.filter((row) => (row.term_ended_on ?? null) === null);
+      const heldRows = currentRows.filter((row) => (row.term_ended_on ?? null) !== null);
+      if (heldRows.length > 0 && nonHeldRows.length > 0 && nonHeldRows.length <= seats) {
+        const dropHeldKeys = new Set(heldRows.map((row) => row.source_key));
+        for (const heldRow of heldRows) {
+          rows.delete(heldRow.source_key);
+          current.get(office)?.delete(heldRow.source_key);
+          bump('roster_held_superseded');
+        }
+        rejected = false;
+        keepOnlyNameKeys = new Set(
+          nonHeldRows.map((row) => keyOf(row.person_key)).filter((nk): nk is string => nk !== null),
+        );
+        for (const heldKey of dropHeldKeys) {
+          keys.delete(heldKey);
+        }
+      }
+    }
     if (rejected && isPlaceholderBody && totalCurrent <= PLACEHOLDER_BODY_MAX_SEATS) {
       // Unsized placeholder governing bodies have `seats: 1` solely as a schema stub. Accept a
       // multi-member roster when one official directory/register provides all new sitting members
@@ -7377,7 +7599,8 @@ async function runRosters(
     const ref = refBySlug.get(office.slug);
     if (
       !duplicateKeys.has(office.slug) &&
-      row?.placeholder === true &&
+      isUnsizedBody(row) &&
+      row !== undefined &&
       row.seats === 1 &&
       row.body_size === null &&
       office.seats === 1 &&
@@ -8394,6 +8617,13 @@ async function runRosters(
       }
     }
     add('directory_', placed.counts);
+    if (placed.retainedDrops && placed.retainedDrops.length > 0) {
+      ctx.log.warn('local.directory_retained_dropped', {
+        state,
+        keepDays: ROSTER_KEEP_DAYS,
+        drops: placed.retainedDrops,
+      });
+    }
     const actionableTelemetry = actionableDirectoryTelemetry(placed.telemetry);
     if (actionableTelemetry.length > 0) {
       ctx.log.info('local.directory_match_telemetry', {
@@ -8461,12 +8691,66 @@ async function runRosters(
   const schoolMembers: BodyMemberRow[] = [];
   const bodies = await deps.bodies(ctx, state);
   if (bodies.bodies.length > 0) {
+    const winnerBuckets = new Map<
+      string,
+      { winners: Set<string>; losers: Set<string>; left: Set<string> }
+    >();
+    const bucketFor = (key: string) => {
+      let entry = winnerBuckets.get(key);
+      if (!entry) {
+        entry = { winners: new Set(), losers: new Set(), left: new Set() };
+        winnerBuckets.set(key, entry);
+      }
+      return entry;
+    };
+    const peopleByKey = new Map(people.map((p) => [p.source_key, p.name]));
+    for (const h of officeholders) {
+      const name = peopleByKey.get(h.person_key);
+      if (!name) continue;
+      const ref = refBySlug.get(h.office_key);
+      for (const k of ref ? [ref.jurisdiction_key, h.office_key] : [h.office_key]) {
+        const b = bucketFor(k);
+        if (h.until === null) b.winners.add(name);
+        else b.left.add(name);
+      }
+    }
+    for (const h of holdings) {
+      const name = h.name;
+      if (!name) continue;
+      const ref = refBySlug.get(h.officeKey);
+      for (const k of ref ? [ref.jurisdiction_key, h.officeKey] : [h.officeKey]) {
+        bucketFor(k).winners.add(name);
+      }
+    }
+    const stateResults = await rowsOf(ctx, 's07-results', state, 'results', BResultSchema);
+    for (const r of stateResults) {
+      if (!r.certified || !r.candidates) continue;
+      const ref = refBySlug.get(r.office_key);
+      for (const c of r.candidates) {
+        if (!c.name) continue;
+        for (const k of ref ? [ref.jurisdiction_key, r.office_key] : [r.office_key]) {
+          const b = bucketFor(k);
+          if (c.winner) b.winners.add(c.name);
+          else b.losers.add(c.name);
+        }
+      }
+    }
+    const winnerKeys = new Map<string, BodyWinnerKey>();
+    for (const [k, b] of winnerBuckets) {
+      if (b.winners.size === 0) continue;
+      winnerKeys.set(k, {
+        winners: [...b.winners],
+        ...(b.losers.size > 0 ? { losers: [...b.losers] } : {}),
+        ...(b.left.size > 0 ? { left: [...b.left] } : {}),
+      });
+    }
     const read = bodyFacts({
       bodies: bodies.bodies,
       offices: bodyOffices,
       pages: bodies.pages,
       today: ctx.today,
       placeholderBodies: placeholderPageBodies,
+      ...(winnerKeys.size > 0 ? { winnerKeys } : {}),
     });
     add('body_', read.counts);
     appendAll(facts, read.facts);
@@ -8579,6 +8863,7 @@ async function runRosters(
     );
     add('co_notices_', notices.counts);
     appendAll(holdings, notices.holdings);
+    if (notices.facts.length > 0) appendAll(facts, notices.facts);
     if (notices.counts.checked > 0)
       record(CO_NOTICE_SOURCE, { read_on: ctx.today }, CO_NOTICE_INDEX);
   }
@@ -8923,29 +9208,64 @@ async function runRosters(
     if (key !== null) derived.push({ officeKey: row.office_key, nameKey: key, sourceUrl: url });
   }
 
-  const merged = mergeRosterHolders({
-    people,
-    officeholders,
-    holdings:
-      state === 'IA' || state === 'SC'
-        ? leagueFallback(holdings, officeholders, input.vacancies)
-        : state === 'WA'
-          ? waElectionFallback(holdings, officeholders, input.vacancies)
-          : state === 'TX'
-            ? txBatch4Fallback(
-                txPartyBatch3Fallback(
-                  txCountyPartyFallback(
-                    txChairFallback(holdings, officeholders, input.vacancies),
-                    officeholders,
-                    input.vacancies,
-                  ),
+  let mergeHoldings =
+    state === 'IA' || state === 'SC'
+      ? leagueFallback(holdings, officeholders, input.vacancies)
+      : state === 'WA'
+        ? waElectionFallback(holdings, officeholders, input.vacancies)
+        : state === 'TX'
+          ? txBatch4Fallback(
+              txPartyBatch3Fallback(
+                txCountyPartyFallback(
+                  txChairFallback(holdings, officeholders, input.vacancies),
                   officeholders,
                   input.vacancies,
                 ),
                 officeholders,
                 input.vacancies,
-              )
-            : holdings,
+              ),
+              officeholders,
+              input.vacancies,
+            )
+          : holdings;
+
+  if (state === 'CA') {
+    const unitKindByKey = new Map(units.map((unit) => [unit.source_key, unit.kind]));
+    const caOffices = new Map(
+      bodyOffices.map((office) => [
+        office.slug,
+        {
+          jurisdictionKey: office.jurisdictionKey,
+          jurisdictionKind: unitKindByKey.get(office.jurisdictionKey) ?? '',
+          officeTypeId: office.officeTypeId,
+        },
+      ]),
+    );
+    const peopleByKey = new Map(people.map((person) => [person.source_key, person]));
+    const existingHolders = officeholders
+      .filter((row) => row.until === null)
+      .flatMap((row) => {
+        const person = peopleByKey.get(row.person_key);
+        if (person === undefined) return [];
+        const key = holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+        return key === null ? [] : [{ officeKey: row.office_key, nameKey: key }];
+      });
+    const filtered = holdStaleCaliforniaCityBlocks({
+      holdings: mergeHoldings,
+      existingHolders,
+      offices: caOffices,
+    });
+    if (filtered.heldRows > 0) {
+      counts['ca_roster_stale_cities_held'] = filtered.heldCities.length;
+      counts['ca_roster_stale_rows_held'] = filtered.heldRows;
+      mergeHoldings = filtered.holdings;
+    }
+  }
+
+  const merged = mergeRosterHolders({
+    people,
+    officeholders,
+    holdings: mergeHoldings,
     seats,
     placeholderBodies,
     placeholderPageBodies,
@@ -9638,6 +9958,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MO_MCTA_TREASURERS.key, readMoMctaTreasurers],
     [MO_CIRCUIT_JUDGES.key, (ctx) => readMoCircuitJudges(ctx)],
     [MO_SOS_ROSTER.key, (ctx) => readMoSosRoster(ctx)],
+    [MO_RECORDERS.key, (ctx) => readMoRecorders(ctx)],
     [MO_CLAY_CENTRAL_COMMITTEE.key, (ctx) => readMoClayEvCentralCommittee(ctx)],
     [MO_JACKSON_CENTRAL_COMMITTEE.key, (ctx) => readMoJacksonCentralCommittee(ctx)],
     [MO_GREENE_CENTRAL_COMMITTEE.key, (ctx) => readMoGreeneCentralCommittee(ctx)],
@@ -10378,6 +10699,125 @@ export function presetLocalBrowser(ctx: RunContext, browser: LocalBrowser): void
   browsers.set(ctx, browser);
 }
 
+/** True when an office has no known seat count (placeholder or explicitly unsized). */
+function isUnsizedBody(
+  row:
+    { readonly placeholder: boolean; readonly seat_count_known?: boolean | undefined } | undefined,
+): boolean {
+  return row !== undefined && (row.placeholder || row.seat_count_known === false);
+}
+
+/** Max distinct hosts polled concurrently when refreshing a state's local directories. */
+export const LOCAL_DIRECTORY_HOSTS_IN_FLIGHT = 8;
+
+/**
+ * Runs `items` across up to `maxInFlight` distinct hosts concurrently while keeping items sharing
+ * the same host strictly serial. Returns results in the original `items` order.
+ */
+export async function runHostPool<T, R>(
+  items: readonly T[],
+  options: {
+    readonly maxInFlight?: number;
+    readonly hostOf: (item: T) => string;
+    readonly run: (item: T) => Promise<R>;
+  },
+): Promise<R[]> {
+  if (items.length === 0) return [];
+  const limit = Math.max(1, Math.floor(options.maxInFlight ?? LOCAL_DIRECTORY_HOSTS_IN_FLIGHT));
+  const pending: number[] = items.map((_, index) => index);
+  const busyHosts = new Set<string>();
+  const results = new Array<R>(items.length);
+  let inFlight = 0;
+  let settled = false;
+  let firstError: unknown = null;
+  let hasError = false;
+
+  await new Promise<void>((resolve, reject) => {
+    const finishIfDone = () => {
+      if (settled || inFlight > 0) return;
+      if (hasError) {
+        settled = true;
+        reject(firstError instanceof Error ? firstError : new Error(String(firstError)));
+        return;
+      }
+      if (pending.length === 0) {
+        settled = true;
+        resolve();
+      }
+    };
+
+    const launch = () => {
+      if (settled || hasError) {
+        finishIfDone();
+        return;
+      }
+      while (inFlight < limit && pending.length > 0) {
+        const slot = pending.findIndex((idx) => !busyHosts.has(options.hostOf(items[idx] as T)));
+        if (slot === -1) break;
+        const idx = pending.splice(slot, 1)[0] as number;
+        const item = items[idx] as T;
+        const host = options.hostOf(item);
+        busyHosts.add(host);
+        inFlight += 1;
+        void Promise.resolve()
+          .then(() => options.run(item))
+          .then(
+            (value) => {
+              results[idx] = value;
+            },
+            (error: unknown) => {
+              if (!hasError) {
+                hasError = true;
+                firstError = error;
+              }
+            },
+          )
+          .finally(() => {
+            busyHosts.delete(host);
+            inFlight -= 1;
+            launch();
+          });
+      }
+      finishIfDone();
+    };
+
+    launch();
+  });
+
+  return results;
+}
+
+let cachedDirectoryHosts: Promise<ReadonlyMap<string, string>> | null = null;
+
+function directoryHostsMap(): Promise<ReadonlyMap<string, string>> {
+  cachedDirectoryHosts ??= loadSources()
+    .then((entries) => {
+      const map = new Map<string, string>();
+      for (const entry of entries) {
+        try {
+          map.set(entry.id, new URL(entry.url).hostname.toLowerCase());
+        } catch {
+          // Ignore entries without a parseable URL.
+        }
+      }
+      return map;
+    })
+    .catch(() => new Map<string, string>());
+  return cachedDirectoryHosts;
+}
+
+function directoryHostKey(directory: string, hosts: ReadonlyMap<string, string>): string {
+  return hosts.get(directory) ?? directory;
+}
+
+function siteHostKey(url: string, fallback: string): string {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return fallback;
+  }
+}
+
 /** The roster readers of the command line, each scoped to one state. */
 export const LOCAL_ROSTERS: LocalRosterDeps = {
   texasWater: loadTexasWater,
@@ -10416,21 +10856,27 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     league = [],
   ) {
     const browser = browsers.get(ctx) ?? null;
-    const reads: DirectoryRead[] = [];
-    for (const [directory, read] of DIRECTORY_READERS[state] ?? []) {
-      if (skip.has(directory)) continue;
-      try {
-        reads.push(await read(ctx, browser));
-      } catch (error) {
-        // One directory's failure is that directory's: the state's other readers still run.
-        ctx.log.warn('local.directory_failed', {
-          state,
-          directory,
-          errorClass: errorClassOf(error),
-        });
-        reads.push({ kind: 'failed', directory });
-      }
-    }
+    const sourceHosts = await directoryHostsMap();
+    const dueReaders = (DIRECTORY_READERS[state] ?? []).filter(
+      ([directory]) => !skip.has(directory),
+    );
+    const reads: DirectoryRead[] = await runHostPool(dueReaders, {
+      maxInFlight: LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
+      hostOf: ([directory]) => directoryHostKey(directory, sourceHosts),
+      run: async ([directory, read]) => {
+        try {
+          return await read(ctx, browser);
+        } catch (error) {
+          // One directory's failure is that directory's: the state's other readers still run.
+          ctx.log.warn('local.directory_failed', {
+            state,
+            directory,
+            errorClass: errorClassOf(error),
+          });
+          return { kind: 'failed' as const, directory };
+        }
+      },
+    });
     if (
       state === 'KY' &&
       !reads.some((r) => r.directory === kySources[2].key && r.kind === 'refused')
@@ -10449,20 +10895,18 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       const due = siteDay(state, ctx.today);
       const hosts = unitHosts(units);
       const sites = sitesFor(state).filter((site) => due.has(site.key) && !skip.has(site.key));
-      // Host uniqueness was checked on registry load. Small independent batches
-      // still use the shared limiter and retain deterministic source order.
-      for (let i = 0; i < sites.length; i += 3) {
-        const batch = await Promise.all(
-          sites.slice(i, i + 3).map(async (site) => {
-            try {
-              return await readOfficerSite(ctx, site, hosts, rules);
-            } catch {
-              return { kind: 'failed' as const, directory: site.key };
-            }
-          }),
-        );
-        appendAll(reads, batch);
-      }
+      const siteReads = await runHostPool(sites, {
+        maxInFlight: LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
+        hostOf: (site) => siteHostKey(site.url, site.key),
+        run: async (site) => {
+          try {
+            return await readOfficerSite(ctx, site, hosts, rules);
+          } catch {
+            return { kind: 'failed' as const, directory: site.key };
+          }
+        },
+      });
+      appendAll(reads, siteReads);
     }
     const registered = await readRegistryRosters(ctx, { states: [state], skip });
     appendAll(reads, registered.reads);

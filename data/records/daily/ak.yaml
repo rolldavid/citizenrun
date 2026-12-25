@@ -1,0 +1,20 @@
+# Daily records configuration (Alaska). Sessions cover the 34th and 35th Legislatures.
+state: AK
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:ak/government'
+  sessions:
+    - id: '34'
+      name: '34th Legislature (2025-2026)'
+      start: 2025-01-21
+      end: 2026-05-20
+    - id: '35'
+      name: '35th Legislature (2027-2028)'
+      start: 2027-01-19
+      end: 2028-05-17
+own_source:
+  host: www.akleg.gov
+  listing_url: 'https://www.akleg.gov/basis/Home/BillsandLaws'
+  format: html
+  parser: null
+  reason: 'no parser yet: floor roll calls are published in the daily House and Senate journals and bill status pages on akleg.gov'
+chambers: [ak-house, ak-senate]

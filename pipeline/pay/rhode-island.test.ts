@@ -78,8 +78,8 @@ describe('Rhode Island executive salaries and limits', () => {
         ['2026-06-30', null],
         ['2026-07-01', current],
         ['2026-12-31', current],
-        ['2027-01-01', null],
-        ['2027-01-04', null],
+        ['2027-01-01', current],
+        ['2027-01-04', current],
         ['2027-01-05', next],
         ['2027-12-31', next],
         ['2028-01-01', null],
@@ -99,7 +99,7 @@ describe('Rhode Island executive salaries and limits', () => {
   it('keeps grade 527 solely a maximum and rejects assigning it as pay', () => {
     for (const [day, limit] of [
       ['2026-12-31', 16329500],
-      ['2027-01-04', null],
+      ['2027-01-04', 16329500],
       ['2027-01-05', 18289000],
       ['2028-01-01', null],
     ] as const) {
@@ -129,7 +129,8 @@ describe('Rhode Island executive salaries and limits', () => {
     expect(
       check('governor', 'statewide-executive-other', '2026-12-21').columns.pay_amount_cents,
     ).toBeNull();
-    expect(maximumInForce(RI_CURRENT, '2027-01-01')).toBe(false);
+    expect(maximumInForce(RI_CURRENT, '2027-01-04')).toBe(true);
+    expect(maximumInForce(RI_CURRENT, '2027-01-05')).toBe(false);
     expect(maximumInForce(RI_NEXT, '2027-01-04')).toBe(false);
     expect(maximumInForce(RI_NEXT, '2028-01-01')).toBe(false);
   });

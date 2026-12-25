@@ -46,7 +46,7 @@ export function holdersQuery(qid: string): string {
     '  OPTIONAL { ?st pq:P580 ?start }',
     '  FILTER(!BOUND(?start) || ?start <= NOW())',
     '  OPTIONAL { ?article schema:about ?person ; schema:isPartOf <https://en.wikipedia.org/> . }',
-    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }',
+    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". }',
     '}',
   ].join('\n');
 }
@@ -325,7 +325,7 @@ export function pastHoldingsQuery(qid: string): string {
     `  ?person p:P39 ?st . ?st ps:P39 wd:${qid} .`,
     ...pastStatementClauses(),
     '  OPTIONAL { ?article schema:about ?person ; schema:isPartOf <https://en.wikipedia.org/> . }',
-    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }',
+    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". }',
     '}',
   ].join('\n');
 }

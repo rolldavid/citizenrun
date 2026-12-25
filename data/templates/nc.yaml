@@ -1410,7 +1410,11 @@ statewide:
       source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
       quote: 'Their term of office shall be four years and shall commence on the first day of January next after their election and continue until their successors are elected and qualified.'
       citation: N.C. Const. art. III, sec. 2(1)
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html'
+      quote: 'No person elected to the office of Governor or Lieutenant Governor shall be eligible for election to more than two consecutive terms of the same office.'
+      citation: 'N.C. Const. art. III, sec. 2(2)'
     term_start:
       value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
       source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
@@ -1508,7 +1512,11 @@ statewide:
       source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
       quote: 'Their term of office shall be four years and shall commence on the first day of January next after their election and continue until their successors are elected and qualified.'
       citation: N.C. Const. art. III, sec. 2(1)
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html'
+      quote: 'No person elected to the office of Governor or Lieutenant Governor shall be eligible for election to more than two consecutive terms of the same office.'
+      citation: 'N.C. Const. art. III, sec. 2(2)'
     term_start:
       value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
       source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html

@@ -53,7 +53,7 @@ const FecEntityKeySchema = z
   .max(200)
   .refine((key) => parseEntityKey(key)?.kind === 'fec', 'not an fec:<committee id> entity key');
 
-const PERSON_KEY = /^(bioguide|openstates|wikidata|irs990|roster):\S/;
+const PERSON_KEY = /^(bioguide|openstates|wikidata|irs990|roster|result):\S/;
 
 /**
  * A local holder's people key as stage 9 writes it from a Legistar office record:
@@ -87,12 +87,17 @@ function issue(ctx: z.RefinementCtx, path: PropertyKey[], message: string): void
 
 // --- data/funding/scopes.yaml (DATA-funding-scopes) ---
 
+const ItemisationThresholdSchema = z.int().min(0).max(10_000_000).nullable().optional();
+const ItemisationRuleUrlSchema = HttpsUrlSchema.nullable().optional();
+
 const FederalScopeSchema = z
   .strictObject({
     scope: z.literal('federal'),
     topic_lines_live: z.boolean(),
     window_rule: z.literal('fec_period'),
     cycles: z.array(CycleSchema).min(1).max(10),
+    itemisation_threshold_cents: ItemisationThresholdSchema,
+    itemisation_rule_url: ItemisationRuleUrlSchema,
   })
   .superRefine((entry, ctx) => {
     entry.cycles.forEach((cycle, i) => {
@@ -101,6 +106,17 @@ const FederalScopeSchema = z
         issue(ctx, ['cycles', i], 'cycles are distinct and ascending');
       }
     });
+    if (
+      entry.itemisation_threshold_cents !== undefined &&
+      entry.itemisation_threshold_cents !== null &&
+      (entry.itemisation_rule_url === undefined || entry.itemisation_rule_url === null)
+    ) {
+      issue(
+        ctx,
+        ['itemisation_rule_url'],
+        'itemisation_threshold_cents needs itemisation_rule_url',
+      );
+    }
   });
 
 type Letter =
@@ -169,6 +185,8 @@ const StateScopeSchema = z
     official_hosts: z.array(HostPatternSchema).min(1).max(20),
     totals_as_filed: z.boolean(),
     state_site_url: HttpsUrlSchema,
+    itemisation_threshold_cents: ItemisationThresholdSchema,
+    itemisation_rule_url: ItemisationRuleUrlSchema,
     // The scope also covers the state's elected statewide offices (PIPE-money "Who is covered").
     statewide: z.boolean().default(false),
     // The scope also covers the local offices of these jurisdictions; a local scope covers only them.
@@ -198,6 +216,17 @@ const StateScopeSchema = z
     }
     if (entry.topic_lines_live && entry.topics_matched_on === null) {
       issue(ctx, ['topics_matched_on'], 'topic_lines_live needs topics_matched_on');
+    }
+    if (
+      entry.itemisation_threshold_cents !== undefined &&
+      entry.itemisation_threshold_cents !== null &&
+      (entry.itemisation_rule_url === undefined || entry.itemisation_rule_url === null)
+    ) {
+      issue(
+        ctx,
+        ['itemisation_rule_url'],
+        'itemisation_threshold_cents needs itemisation_rule_url',
+      );
     }
   });
 

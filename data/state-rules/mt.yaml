@@ -1,0 +1,67 @@
+schema_version: 1
+state: MT
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed
+    citation: 13-37-220
+    source_url: https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0020/section_0200/0130-0370-0020-0200.html
+    quote: While a candidate is engaged in campaign activity, a candidate may use contributions deposited in the candidate's primary campaign depository as provided in 13-37-205 to pay the candidate's reasonable and necessary child-care expenses.
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: state officers 10%, others 15%
+    value: 10% of registered voters for statewide officers
+    citation: 2-16-614
+    source_url: https://mca.legmt.gov/bills/mca/title_0020/chapter_0160/part_0060/section_0140/0020-0160-0060-0140.html
+    quote: (1) Recall petitions for elected or appointed state officers must contain the signatures of qualified electors equaling at least 10% of the number of persons registered to vote at the preceding state general election.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request at 0.25% or less, or 10 votes
+    citation: 13-16-201
+    source_url: https://mca.legmt.gov/bills/mca/title_0130/chapter_0160/part_0020/section_0010/0130-0160-0020-0010.html
+    quote: for in only one county, other than a legislator or a judge of the district court, is defeated by a margin not exceeding 1/4 of 1% of the total votes cast or by a margin not exceeding 10 votes, whichever is greater, and the defeated candidate, within 5 days after the official canvass, files with the election administrator a veri
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: independents
+    value: may not be tied to a party in the year before the petition
+    citation: 13-10-507
+    source_url: https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0050/section_0070/0130-0100-0050-0070.html
+    quote: (1) A person seeking office as an independent candidate may not be associated with a political party for 1 year prior to the submission of the person's nomination petition.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: county
+    value: county commissioners appoint one of the tied
+    citation: 13-16-506
+    source_url: https://mca.legmt.gov/bills/mca/title_0130/chapter_0160/part_0050/section_0060/0130-0160-0050-0060.html
+    quote: If there is a tie vote for clerk of the district court, county attorney, or any county officer except county commissioner, the commissioners shall appoint one of the candidates who tied to fill the office as in other cases of vacancy.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: all
+    value: council appoints
+    citation: 7-4-4112
+    source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0410/section_0120/0070-0040-0410-0120.html
+    quote: Pending an election and qualification, the council shall, by a majority vote of the members, appoint a person within 30 days of the vacancy to hold the office until a successor is elected and qualified.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county commissioners
+    value: remaining commissioners appoint
+    citation: 7-4-2106
+    source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0210/section_0060/0070-0040-0210-0060.html
+    quote: (2) Whenever a vacancy occurs in the board of county commissioners from a failure to elect or otherwise, the remaining county commissioners shall fill the vacancy and the appointee shall hold office until the next general election unless otherwise provided in subsection (3) or (4).
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: remaining trustees appoint within 60 days
+    citation: 20-3-309
+    source_url: https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0090/0200-0030-0030-0090.html
+    quote: (1) Whenever a trustee position becomes vacant in any district, the remaining members of the trustees shall declare the position vacant and they shall appoint, in writing within 60 days, a competent person as a successor.
+    valid_from: null
+    valid_to: null

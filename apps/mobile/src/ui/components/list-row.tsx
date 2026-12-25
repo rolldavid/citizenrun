@@ -20,6 +20,7 @@ import { HoverGroundContext } from './hover-ground';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
 import { Text } from './text';
+import { WordSpace } from './word-space';
 
 export type ListRowProps = {
   /** C-Avatar, C-OfficeTile, C-IssueTile, C-Icon or C-Checkbox. */
@@ -130,8 +131,6 @@ const ACTION_UNDER: ViewStyle = {
   flexDirection: 'row',
   justifyContent: 'flex-end',
 };
-// Out of the row's layout, so a word space takes no room in it.
-const WORD_SPACE: ViewStyle = { position: 'absolute' };
 // Over a target, from its top to its bottom, with what it holds at the middle of that height.
 const OVER: ViewStyle = { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' };
 
@@ -194,21 +193,6 @@ export function printsInitials(leading: ReactNode): leading is ReactElement<Avat
  */
 function printsLabel(action: ReactElement | null): boolean {
   return action !== null && (action.type === Button || action.type === FollowButton);
-}
-
-/**
- * A space between two parts of what a row says. Each part stands in a box of its own with nothing
- * between them in the page's text, where the last word of one would run into the first word of the
- * next. It draws nothing and no screen reader meets it.
- */
-function WordSpace(): JSX.Element {
-  return (
-    <View style={WORD_SPACE}>
-      <Text role="caption" hidden={true}>
-        {' '}
-      </Text>
-    </View>
-  );
 }
 
 /** C-ListRow, with the name a composing row gave it through `RowNameContext`, or null. */

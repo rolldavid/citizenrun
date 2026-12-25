@@ -1,6 +1,5 @@
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
 
 import { useLargerText } from './crowded-beside';
 import { DeadlineLine } from './deadline-line';
@@ -9,6 +8,7 @@ import type { ListRowProps } from './list-row';
 import { OfficeTile } from './office-tile';
 import { Tag } from './tag';
 import { Text } from './text';
+import { WordSpace } from './word-space';
 
 export type OfficeRowProps = {
   /** The office type's illustration id, for a `md` C-OfficeTile. */
@@ -33,24 +33,6 @@ export type OfficeRowProps = {
   href: string;
   testID: string;
 };
-
-// Out of the row's layout, so a word space takes no room in it.
-const WORD_SPACE: ViewStyle = { position: 'absolute' };
-
-/**
- * A space between two parts of what the row says. Each part stands in a box of its own with
- * nothing between them in the page's text, where the last word of one would run into the first
- * word of the next. It draws nothing and no screen reader meets it.
- */
-function WordSpace(): JSX.Element {
-  return (
-    <View style={WORD_SPACE}>
-      <Text role="caption" hidden={true}>
-        {' '}
-      </Text>
-    </View>
-  );
-}
 
 /** A sentence without its full stop: the row's name closes each of its parts itself. */
 function withoutFullStop(sentence: string | null): string | null {

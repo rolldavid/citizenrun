@@ -416,11 +416,18 @@ const CONSOLIDATED_CANVASS = cite(
   '2016-06-30',
 );
 
+const CONSOLIDATED_CERT_SCHEDULES: ReadonlySet<string> = new Set([
+  IL_MUNI_CHICAGO,
+  'il_consolidated',
+  'il_consolidated_primary',
+  'il_township',
+]);
+
 function certificationDate(input: {
   readonly office: OfficeRef;
   readonly contest: ContestRef;
 }): Computed<IsoDate> | null {
-  if (input.office.schedule !== IL_MUNI_CHICAGO || input.contest.kind !== 'general') {
+  if (!CONSOLIDATED_CERT_SCHEDULES.has(input.office.schedule) || input.contest.kind !== 'general') {
     return null;
   }
   return computed(addDays(input.contest.date, 21), CONSOLIDATED_CANVASS);

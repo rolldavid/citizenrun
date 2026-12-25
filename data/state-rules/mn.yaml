@@ -1,0 +1,75 @@
+schema_version: 1
+state: MN
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state
+    value: allowed
+    citation: 10A.01
+    source_url: https://www.revisor.mn.gov/statutes/cite/10A.01
+    quote: (11) costs of child care for the candidate's children when campaigning;
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: county
+    value: 25% of voters at the last election for the office
+    citation: '351.16'
+    source_url: https://www.revisor.mn.gov/statutes/cite/351.16
+    quote: The petitioner must attach to the petition documents which contain the signatures of supporters who are registered voters totaling at least 25 percent of the number of persons who voted in the preceding election for the office which is held by the county official named in the petition.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: county, city, school
+    value: on request, paid by the public under the set margin
+    citation: 204C.36
+    source_url: https://www.revisor.mn.gov/statutes/cite/204C.36
+    quote: request a recount of the votes cast for the nomination or election to that office if the difference between the vote cast for that candidate and for a winning candidate for nomination or election is less than one-quarter of one percent of the total votes counted for that office.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: federal, state, legislature
+    value: paid by the public under the set margin
+    citation: 204C.35
+    source_url: https://www.revisor.mn.gov/statutes/cite/204C.35
+    quote: (1) a state legislative office is less than one-half of one percent of the total number of votes counted for that nomination or is ten votes or less and the total number of votes cast for the nomination is 400 votes or less;
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: by lot
+    citation: 204C.34
+    source_url: https://www.revisor.mn.gov/statutes/cite/204C.34
+    quote: In case of a tie vote for nomination or election to an office, the canvassing board with the responsibility for declaring the results for that office shall determine the tie by lot.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: statutory city
+    value: council appoints
+    citation: '412.02'
+    source_url: https://www.revisor.mn.gov/statutes/cite/412.02
+    quote: Except as otherwise provided in subdivision 2b, a vacancy in an office shall be filled by council appointment until an election is held as provided in this subdivision.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county commissioners
+    value: special election, or appointment near the end
+    citation: '375.101'
+    source_url: https://www.revisor.mn.gov/statutes/cite/375.101
+    quote: If less than one year remains in the unexpired term, the county board may appoint a person to fill the vacancy for the remainder of the unexpired term, unless the vacancy occurs within 90 days of the next county general election, in which case an appointment shall not be made and the vacancy must be filled at the general election.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: board appoints
+    citation: 123B.09
+    source_url: https://www.revisor.mn.gov/statutes/cite/123B.09
+    quote: (a) Any vacancy on the board, other than a vacancy described in subdivision 4, must be filled by board appointment at a regular or special meeting.
+    valid_from: null
+    valid_to: null
+  - field: write_in_filing
+    applies_to: county, state, federal
+    value: must file, by 5 p.m. on day 19 before the general election
+    citation: 204B.09
+    source_url: https://www.revisor.mn.gov/statutes/cite/204B.09
+    quote: A candidate for county, state, or federal office who wants write-in votes for the candidate to be counted must file a written request with the filing office for the office sought not more than 84 days before the primary and no later than the 19th day before the general election.
+    valid_from: null
+    valid_to: null
