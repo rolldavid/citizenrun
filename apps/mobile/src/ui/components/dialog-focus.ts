@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ViewInstance } from 'react-native';
 
-import { inReach, isElement } from './focus-rest';
+import { inReach, isElement, isLost } from './focus-rest';
 
 // How the keyboard's focus stays inside a dialog's frame on the web (DS-focus). The modal under the
 // frame keeps the focus in its window, and takes for "the first" and "the last" any element a
@@ -138,6 +138,14 @@ export function passFocusIntoFrame(frame: HTMLElement): void {
   }
 }
 
+/** Gives the focus to the frame's first Tab stop, or to the frame itself when it holds no control. */
+function passFocusToStart(frame: HTMLElement): void {
+  const page = frame.ownerDocument;
+  if (!focusFirstOf(page, tabStopsOf(frame))) {
+    focusFrame(page, frame);
+  }
+}
+
 /** The dialog in the window `host` fills: its first view. */
 function frameIn(host: HTMLElement): HTMLElement | null {
   const frame = host.firstElementChild;
@@ -196,6 +204,47 @@ function takeFocusFromModal(host: HTMLElement): () => void {
 }
 
 /**
+ * Keeps the focus in the window `host` fills when what held it leaves with the content it stood in,
+ * as a loading block's control does when the content arrives: a page then drops the focus on
+ * itself. It goes to the first Tab stop, where the focus of a dialog starts, unless the new content
+ * took it. A focus the person has put elsewhere stays there. Gives back what stops watching.
+ */
+function keepFocusThroughArrivals(host: HTMLElement): () => void {
+  if (typeof MutationObserver !== 'function') {
+    return () => undefined;
+  }
+  const page = host.ownerDocument;
+  let holder: Element | null = host.contains(page.activeElement) ? page.activeElement : null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const onFocus = ({ target }: FocusEvent): void => {
+    holder = isElement(target) ? target : null;
+  };
+  const hasLost = (): boolean => holder !== null && !holder.isConnected && isLost(page);
+  const restore = (): void => {
+    timer = null;
+    const frame = frameIn(host);
+    if (hasLost() && frame !== null && inReach(frame)) {
+      passFocusToStart(frame);
+    }
+  };
+  const arrivals = new MutationObserver(() => {
+    if (timer === null && hasLost()) {
+      // After the content's own effects, which may place the focus themselves.
+      timer = setTimeout(restore, 0);
+    }
+  });
+  arrivals.observe(host, { childList: true, subtree: true });
+  host.addEventListener('focusin', onFocus);
+  return () => {
+    arrivals.disconnect();
+    host.removeEventListener('focusin', onFocus);
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+  };
+}
+
+/**
  * What keeps the focus of one dialog: the ref of the view that fills the modal's window, whose
  * first view is the frame, and what the scrim does with a focus, which it never keeps.
  */
@@ -217,9 +266,11 @@ export function useDialogFocus(): DialogFocus {
         held = host;
         const release = keepTabInWindow(host);
         const leave = takeFocusFromModal(host);
+        const unwatch = keepFocusThroughArrivals(host);
         return () => {
           release();
           leave();
+          unwatch();
           held = null;
         };
       },

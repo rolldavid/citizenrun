@@ -662,6 +662,66 @@ describe('Dialog', () => {
       expect(frame.hasAttribute('tabindex')).toBe(false);
     });
 
+    /** A dialog over one of two contents: the second takes the place of the first, control and all. */
+    function openWith(content: 'first' | 'second'): JSX.Element {
+      const name = `probe.${content}`;
+      return (
+        <Dialog
+          {...probe({
+            size: 'lg',
+            children: (
+              <View key={content}>
+                <TextInput testID={name} accessibilityLabel={content} />
+                <TextInput testID={`${name}-next`} accessibilityLabel={`${content}, next`} />
+              </View>
+            ),
+          })}
+        />
+      );
+    }
+
+    /** Lets the page, and what waits for its turn, go on. */
+    async function settle(): Promise<void> {
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    }
+
+    it('gives the focus to the first control when what held it left as the content arrived', async () => {
+      cleanup();
+      const view = renderWithProviders(openWith('first'));
+      screen.getByTestId('probe.first').focus();
+      view.rerender(openWith('second'));
+      await settle();
+      expect(document.activeElement).toBe(screen.getByTestId('probe.second'));
+    });
+
+    it('leaves the focus alone when content arrives and the person has put it elsewhere', async () => {
+      cleanup();
+      const view = renderWithProviders(openWith('first'));
+      // A press on the bare dialog takes the focus from the field, which stays.
+      const field = screen.getByTestId('probe.first');
+      field.focus();
+      field.blur();
+      view.rerender(
+        <Dialog
+          {...probe({
+            size: 'lg',
+            children: (
+              <View key="first">
+                <TextInput testID="probe.first" accessibilityLabel="first" />
+                <TextInput testID="probe.first-next" accessibilityLabel="first, next" />
+                <TextInput testID="probe.late" accessibilityLabel="late" />
+              </View>
+            ),
+          })}
+        />,
+      );
+      await settle();
+      expect(screen.getByTestId('probe.first')).toBe(field);
+      expect(document.activeElement).toBe(document.body);
+    });
+
     it('wraps from a text field, which lets no key press past it', () => {
       draw(
         probe({
