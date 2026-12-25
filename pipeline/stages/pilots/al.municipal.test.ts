@@ -148,7 +148,7 @@ describe('Alabama municipal family', () => {
     // Millbrook (17,392) is 12,000 or more: its council's size is the city's own (11-43-63), so it
     // takes the council's placeholder entry.
     expect(rows(MILLBROOK)).toEqual([
-      ['Millbrook city Council', 'city-council', 1, true],
+      ['Millbrook city Council', 'city-council', 1, false],
       ['Millbrook city Mayor', 'mayor', 1, false],
     ]);
     // Eclectic (1,213): the mayor and five aldermen at large (11-43-2(b), (d)).
@@ -341,8 +341,8 @@ describe('Alabama statute pass, municipal', () => {
     }
     // The placeholder council of a city of 12,000 or more (Millbrook) carries the list in the
     // template, but a placeholder office has no power rows (PIPE-expand step 2).
-    expect(entry('municipal-council-placeholder').placeholder).toBe(true);
-    expect(powerRows(MILLBROOK, 'Millbrook city Council')).toEqual([]);
+    expect(entry('municipal-council-placeholder').seat_count_known).toBe(false);
+    expect(powerRows(MILLBROOK, 'Millbrook city Council')).toEqual(eclectic);
 
     // Every mayor: the veto and the supervision of the city's officers, and none of the type's
     // defaults (rent rules; employees' pay is the council's under 11-43-7).

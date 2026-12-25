@@ -102,13 +102,17 @@ describe('notification storage builders', () => {
         closes_time: null,
       },
       groupKey: null,
-      dedupeKey: `deadline:${ELECTION}:filing:14`,
+      dedupeKey: `deadline:${ELECTION}:filing:2027-03-18:14`,
       pinned: false,
     });
     // A followed office has no declaration; a sourced closing time is kept.
     const followed = reminder({ declarationId: null, days: 0, threshold: 1, closesTime: '17:00' });
     expect(followed.target).toMatchObject({ declaration_id: null, closes_time: '17:00', days: 0 });
-    expect(followed.dedupeKey).toBe(`deadline:${ELECTION}:filing:1`);
+    expect(followed.dedupeKey).toBe(`deadline:${ELECTION}:filing:2027-03-18:1`);
+    // The key names the day counted to: another closing day is another reminder.
+    expect(reminder({ closesOn: '2027-03-25' }).dedupeKey).toBe(
+      `deadline:${ELECTION}:filing:2027-03-25:14`,
+    );
   });
 
   it('a changed-deadline row from a bundle and from a correction', () => {

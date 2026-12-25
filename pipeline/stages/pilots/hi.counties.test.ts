@@ -685,12 +685,22 @@ describe('Hawaii statute pass, county', () => {
       expect(start?.citation, title).toBe(citation);
       expect(start === null ? null : termStartDate(start.value, 2026), title).toBe('2026-12-01');
     }
+    // Hawaii County Charter §§ 3-2, 5-1.1, 9-1: noon on the first Monday of December.
+    const firstMonDec = {
+      month: 12,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' as const },
+      year_offset: 0,
+    };
     for (const [key, title] of [
       [HAWAII, 'Hawaii County Mayor'],
       [HAWAII, 'Hawaii County Prosecuting Attorney'],
       [HAWAII, 'Hawaii County Council Member, District 1'],
-    ]) {
-      expect(entryOf(key ?? '', title ?? '').term_start, title).toBeNull();
+    ] as const) {
+      const start = entryOf(key, title).term_start;
+      expect(start?.value, title).toEqual(firstMonDec);
+      expect(start?.citation, title).toBe('Hawaii County Charter 3-2, 5-1.1, 9-1');
+      expect(start === null ? null : termStartDate(start.value, 2026), title).toBe('2026-12-07');
     }
   });
 });

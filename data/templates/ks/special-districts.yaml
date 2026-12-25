@@ -312,7 +312,22 @@ special_districts:
           quote: 'Successors to such persons shall be elected for terms of three years.'
           citation: 'K.S.A. 2-1907'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 2
+              day: 28
+              year_offset: 0
+          source_url: https://www.kslegislature.gov/b2025_26/laws/002_000_0000_chapter/002_019_0000_article/002_019_0007_section/002_019_0007_k/
+          quote: An annual meeting of all qualified electors of the district shall be held in the month of January or February
+          citation: K.S.A. 2-1907
         retention: null
         schedule: 'ks_district_conservation_meeting'
         track_set: 'ks_district_meeting'

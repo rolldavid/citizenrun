@@ -194,7 +194,7 @@ describe('KS school and education rules', () => {
       { kind: 'fixed', count: 50 },
     ]);
     expect(boardTrack.whereToFile?.value).toMatch(/home county of the school district/);
-    expect(boardTrack.opensOn).toBeNull();
+    expect(boardTrack.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     const collegeTrack = trackOf(
       college(),
       { date: '2025-08-05', kind: 'primary', party: null },

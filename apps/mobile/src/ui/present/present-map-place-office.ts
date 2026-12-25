@@ -5,8 +5,9 @@ import {
   formatMoney,
   isAbout,
   localDateTimeIn,
+  payMinimum,
 } from '@citizenrun/shared';
-import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { OfficeSummary, PayMinimum, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 
 import { closingRowText } from '@/ui/components/deadline-line';
@@ -44,6 +45,23 @@ function payWords(period: PayPeriod, amount: string, about: boolean, t: TFunctio
   }
 }
 
+/** The least the law allows, said as the law's and never as what the office pays (D-1111). */
+function payMinimumWords(min: PayMinimum, t: TFunction, ctx: CardContext): string {
+  const amount = formatMoney(min.cents, ctx.locale);
+  switch (min.period) {
+    case 'year':
+      return t('explore:map.placePayAtLeastYear', { amount });
+    case 'month':
+      return t('explore:map.placePayAtLeastMonth', { amount });
+    case 'meeting':
+      return t('explore:map.placePayAtLeastMeeting', { amount });
+    case 'day':
+      return t('explore:map.placePayAtLeastDay', { amount });
+    default:
+      return assertNever(min.period);
+  }
+}
+
 /** What the office pays, for the period its source gives; null where no amount is known. */
 function payOf(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
   if (office.payKind === 'none') return t('explore:map.placeUnpaid');
@@ -56,7 +74,10 @@ function payOf(office: OfficeSummary, t: TFunction, ctx: CardContext): string | 
     return payWords(office.payPeriod, formatMoney(office.payAmountCents, ctx.locale), about, t);
   }
   const max = officePayMaximum(office);
-  if (max === null) return null;
+  if (max === null) {
+    const min = payMinimum(office);
+    return min === null ? null : payMinimumWords(min, t, ctx);
+  }
   // The most the law allows: "up to" stands before the amount.
   const amount = `${t('cards:figure.payUpTo')} ${formatMoney(max.cents, ctx.locale)}`;
   return payWords(max.period, amount, false, t);

@@ -98,3 +98,53 @@ export function formWatchLines(day: string): string[] {
     'Before S12 registration, compare the revised notice with the recorded text. Preserve the official URL, dated capture and scope. Respect access and reuse limits. Verify the original blank PDF and SHA-256, election, office, exact jurisdiction, ballot line and companion documents. Review any field map again.',
   ];
 }
+
+export type CalendarWindowEntry = {
+  readonly scope: string;
+  readonly sourceId: string;
+  readonly lastDueDate: string;
+};
+
+function utcDayMs(day: string): number {
+  const [y, m, d] = day.split('-').map(Number);
+  return Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1);
+}
+
+/**
+ * Lists finance reporting calendars whose last recorded due date has passed or falls within
+ * `windowDays` (default 60) of `day`, so expiring calendars never stall due-day refreshes silently.
+ */
+export function expiringCalendarLines(
+  entries: readonly CalendarWindowEntry[],
+  day: string,
+  windowDays = 60,
+): string[] {
+  if (!z.iso.date().safeParse(day).success || windowDays < 0) return [];
+  const todayMs = utcDayMs(day);
+  const due = entries
+    .filter((entry) => z.iso.date().safeParse(entry.lastDueDate).success)
+    .map((entry) => ({
+      ...entry,
+      daysRemaining: Math.round((utcDayMs(entry.lastDueDate) - todayMs) / 86_400_000),
+    }))
+    .filter((entry) => entry.daysRemaining <= windowDays)
+    .sort((a, b) => a.daysRemaining - b.daysRemaining || a.scope.localeCompare(b.scope));
+
+  if (due.length === 0) return [];
+  return [
+    '',
+    `#### Finance calendars expiring within ${String(windowDays)} days (as of ${day})`,
+    '',
+    '| Scope | Source | Last due date | Status |',
+    '|---|---|---|---|',
+    ...due.map((entry) => {
+      const status =
+        entry.daysRemaining < 0
+          ? `Expired (${String(-entry.daysRemaining)}d ago)`
+          : entry.daysRemaining === 0
+            ? 'Expires today'
+            : `Expires in ${String(entry.daysRemaining)}d`;
+      return `| ${entry.scope} | ${entry.sourceId} | ${entry.lastDueDate} | ${status} |`;
+    }),
+  ];
+}

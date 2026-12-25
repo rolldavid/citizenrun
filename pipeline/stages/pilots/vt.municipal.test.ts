@@ -754,17 +754,23 @@ describe('Vermont statute pass, municipal', () => {
     }
     expect(start('rutland-mayor', 2027)).toBe('2027-03-15');
     expect(start('rutland-aldermen-even', 2026)).toBe('2026-03-15');
-    // Town officers serve "until the next annual meeting and until successors are chosen" (17
-    // V.S.A. § 2646) and no section read fixes a starting day; South Burlington's charter and the
-    // village law fix none either.
+    // Town officers serve from the annual town meeting on the first Tuesday in March (17 V.S.A.
+    // 2646); South Burlington's charter and villages stay null.
+    const firstTueMarch = {
+      month: 3,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' },
+      year_offset: 0,
+    };
     for (const key of [
       'town-selectboard-floor-1',
       'town-clerk-australian-1',
       'town-listers-floor-3',
-      'south-burlington-council',
-      'village-trustees',
-      'village-clerk',
     ]) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual(firstTueMarch);
+      expect(mergedEntry(key).term_start?.citation, key).toBe('17 V.S.A. 2646');
+    }
+    for (const key of ['south-burlington-council', 'village-trustees', 'village-clerk']) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }
   });

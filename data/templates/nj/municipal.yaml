@@ -1096,7 +1096,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   - key: township
     kind: township
     unit_type_codes:
@@ -1182,4 +1182,4 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false

@@ -1564,7 +1564,7 @@ describe('@citizenrun/rules', () => {
         ...txSpecialDistrictsPart.trackSets,
         ...txCourtsPart.trackSets,
       ]);
-      // The milestone 2 party-officer schedule and track set stand.
+      // The party-officer schedule and track set written first stand.
       expect(rules?.schedules).toContain('tx_party_primary');
       expect(rules?.trackSets).toContain('tx_party_office');
       expect(rules?.schedules).toContain('tx_district_may_even');

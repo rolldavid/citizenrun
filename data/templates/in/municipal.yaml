@@ -299,7 +299,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       # A second class city elects a city clerk and a third class city a clerk-treasurer (IC 36-4-10-2).
       - key: city-clerk
         office_type: city-officer
@@ -434,7 +434,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: town-clerk-treasurer
         office_type: city-officer
         applies_to:

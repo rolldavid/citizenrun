@@ -14,8 +14,8 @@ import {
 import type { GroupDescriptor } from './groups.ts';
 import { countUnreadNotifications } from './unread.ts';
 
-// L-notification-groups at the query level (TEST-notify-grouping). Milestone 4 has no likes, so the
-// grouped rows are factory rows of type `like` sharing a group_key.
+// L-notification-groups at the query level (TEST-notify-grouping). The grouped
+// rows are factory rows of type `like` sharing a group_key.
 const NOW = new Date('2027-03-10T12:00:00.000Z');
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;

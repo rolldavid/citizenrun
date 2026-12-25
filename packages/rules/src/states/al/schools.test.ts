@@ -241,7 +241,7 @@ describe('AL school and education rules', () => {
     expect(party?.track).toBe('party_primary');
     expect(party?.closesOn.value).toBe('2026-01-23');
     expect(weekdayOf('2026-01-23')).toBe(FRIDAY);
-    expect(party?.opensOn).toBeNull();
+    expect(party?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(party?.whereToFile?.value).toBe('The county party chairman');
     expect(party?.closesOn.citation.citation).toContain('§ 17-13-5(a)');
     const [state] = tracks(office(stateBoard(8)), {

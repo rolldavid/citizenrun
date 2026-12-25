@@ -5,7 +5,11 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { insertCoveredCycle } from '../funding/testing/worked-examples.ts';
 import { insertM16FundingFixture } from '../funding/testing/m16-funding-fixture.ts';
-import { insertRecordFixture } from '../records/testing/record-fixture.ts';
+import {
+  insertFormerSenator,
+  insertM16RecordFixture,
+  insertRecordFixture,
+} from '../records/testing/record-fixture.ts';
 import type { RecordFixture } from '../records/testing/record-fixture.ts';
 import { personFunding, personRecordKey } from './record-keys.ts';
 
@@ -231,5 +235,29 @@ describe('personRecordKey', () => {
       countedVotes: null,
       topicsWithCounts: null,
     });
+  });
+});
+
+describe('personRecordKey: earlier offices', () => {
+  const BOTH: RecordContext = {
+    switches: { fundingOn: false, recordsOn: true, topicLinesOn: false },
+    scopeRules: new Map([
+      ['US', { lists: 'on', directions: 'on' }],
+      ['ZZ', { lists: 'on', directions: 'on' }],
+    ]),
+    moneyScopes: new Map(),
+  };
+
+  it('an earlier office alone gives its coverage and never a count', async () => {
+    const db = testApp.deps.db;
+    const m = await insertM16RecordFixture(db);
+    const former = await insertFormerSenator(db, m, 'Former Senator');
+    expect(await personRecordKey(db, BOTH, former.id)).toEqual({
+      coverage: 'prior_office_only',
+      countedVotes: null,
+      topicsWithCounts: null,
+    });
+    // The senate's seven counted votes stay out of the sitting member's count.
+    expect((await personRecordKey(db, BOTH, m.member.id))?.countedVotes).toBe(6);
   });
 });

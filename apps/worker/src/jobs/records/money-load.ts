@@ -36,11 +36,17 @@ function rejectedStats(gate: RejectGate): KindBundleStats {
   } satisfies KindBundleStats);
 }
 
-/** Sets a row that is still `loading` to `rejected` with the whole stats object of one failed gate. */
+/**
+ * Sets a row that is still `loading` to `rejected` with the stats of one failed gate, keeping the
+ * ids the notices of an earlier load read (D-1115).
+ */
 async function markRejected(ctx: JobContext, bundleId: string, gate: RejectGate): Promise<void> {
   await ctx.db.execute(
     sql`update data_bundles
         set status = 'rejected', stats = ${JSON.stringify(rejectedStats(gate))}::jsonb
+              || case when stats ? 'new_money_people'
+                      then jsonb_build_object('new_money_people', stats -> 'new_money_people')
+                      else '{}'::jsonb end
         where id = ${bundleId}::uuid and status = 'loading'`,
   );
 }

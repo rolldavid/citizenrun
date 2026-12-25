@@ -7,6 +7,7 @@
 // seats of the statewide retirement systems, which have no public contest; and the run plans of the
 // family's office types.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   MONDAY,
   addDays,
@@ -368,7 +369,7 @@ function primaryPetition(
   const closes = lastDay(due.value, holidays, due.citation);
   return {
     track: 'party_primary',
-    opensOn: null,
+    opensOn: openingNotSet(due.citation, '2026-12-24', [due.citation.citation]),
     closesOn: closes,
     closesTime: computed(FOUR_PM, PETITION_FILED),
     petitionOpens: null,
@@ -396,7 +397,7 @@ function independentPetition(
   const closes = lastDay(primaryDay(year).value, holidays, INDEPENDENT_FILED);
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: openingNotSet(INDEPENDENT_FILED, '2026-12-24', [INDEPENDENT_FILED.citation]),
     closesOn: closes,
     closesTime: computed(FOUR_PM, INDEPENDENT_FILED),
     petitionOpens: null,

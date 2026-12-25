@@ -166,6 +166,7 @@ export const officeDetailFixture: OfficeDetail = {
   completeness: null,
   partisan: null,
   seats: 1,
+  seatsKnown: true,
   bodySize: null,
   seatsUpNext: null,
   payAnnualCents: null,
@@ -175,6 +176,9 @@ export const officeDetailFixture: OfficeDetail = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  payMinCents: null,
+  payMinPeriod: null,
+  payMinAnnualCents: null,
   paySort: { cents: null, basis: null },
   hoursPerWeek: null,
   fitsDayJob: null,
@@ -221,7 +225,6 @@ export const officeDetailFixture: OfficeDetail = {
   termYears: null,
   termLimitTerms: null,
   electorateCount: null,
-  seatsKnown: true,
   benefits: null,
   meetingTimes: null,
   payChangeNote: null,
@@ -302,6 +305,7 @@ export function holderFixture(person: PersonSummary): OfficeDetail['officeholder
     recordPointer: null,
     fundingPointer: null,
     positions: null,
+    trackRecord: { votes: { status: 'not_known', bodies: [] } },
   };
 }
 
@@ -328,6 +332,7 @@ export function candidateFixture(
     recordPointer: null,
     fundingPointer: null,
     positions: null,
+    trackRecord: { votes: { status: 'not_known', bodies: [] } },
   };
 }
 
@@ -352,6 +357,7 @@ export const personDetailFixture: PersonDetail = {
   record: null,
   funding: null,
   positions: null,
+  trackRecord: { votes: { status: 'not_known', bodies: [] } },
   claimedBy: userSummaryFixture,
   followerCount: 0,
   tools: { claims: false, links: false, help: false },

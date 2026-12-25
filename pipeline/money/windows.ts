@@ -5,6 +5,7 @@ import { BMoneyPersonCycleSchema } from '@citizenrun/shared/kinds';
 import { personCycleKey } from '@citizenrun/shared/funding';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
 import { cycleEnd, cycleOfDate, cycleStart } from './period.ts';
+import type { FederalExecutive } from './inputs.ts';
 import type {
   BFinanceFilerLink,
   BMoneyPersonCycle,
@@ -24,6 +25,10 @@ export type WindowInputs = {
   statutoryCandidates?: ReadonlySet<string>;
   today: string;
   legislators: readonly Legislator[];
+  /** Past members of Congress preserving closed-cycle history. */
+  pastLegislators?: readonly Legislator[];
+  /** Current President and Vice President. */
+  executives?: readonly FederalExecutive[];
   officeholders: readonly {
     personKey: string;
     officeKey: string;
@@ -444,6 +449,53 @@ export function buildWindows(inputs: WindowInputs): WindowBuild {
     }
   }
 
+  // Current President and Vice President: build person cycles for each loaded cycle they link in.
+  const executiveKeys = new Set<string>();
+  for (const executive of inputs.executives ?? []) {
+    if (legislatorByKey.has(executive.personKey)) {
+      continue;
+    }
+    executiveKeys.add(executive.personKey);
+    for (const cycle of linkedCycles.get(executive.personKey) ?? []) {
+      plans.push({
+        personKey: executive.personKey,
+        cycle,
+        role: cycle >= current ? 'officeholder' : 'candidate',
+        officeKey: cycle === current ? executive.officeKey : null,
+        electionKey: null,
+        countOffice: executive.officeKey,
+        windowFirst: cycle,
+        seat: { seatClass: null, seatUpInCycle: null, nextElectionYear: null },
+      });
+    }
+  }
+
+  // Departing / past members of Congress: keep closed-cycle person cycles where they have links.
+  for (const past of inputs.pastLegislators ?? []) {
+    if (
+      legislatorByKey.has(past.personKey) ||
+      executiveKeys.has(past.personKey) ||
+      filingsOf.has(past.personKey)
+    ) {
+      continue;
+    }
+    for (const cycle of linkedCycles.get(past.personKey) ?? []) {
+      if (cycle >= current) {
+        continue;
+      }
+      plans.push({
+        personKey: past.personKey,
+        cycle,
+        role: 'candidate',
+        officeKey: null,
+        electionKey: null,
+        countOffice: null,
+        windowFirst: cycle,
+        seat: { seatClass: null, seatUpInCycle: null, nextElectionYear: null },
+      });
+    }
+  }
+
   // A statutory candidate's registration proves activity in that financial period only.
   // It establishes neither current service nor a filing in any particular election.
   for (const personKey of inputs.statutoryCandidates ?? []) {
@@ -451,6 +503,7 @@ export function buildWindows(inputs: WindowInputs): WindowBuild {
       loaded.has(current) &&
       linkedCycles.get(personKey)?.has(current) &&
       !legislatorByKey.has(personKey) &&
+      !executiveKeys.has(personKey) &&
       !filingsOf.has(personKey)
     ) {
       plans.push({

@@ -156,20 +156,30 @@ export async function buildPersonIssueLens(
   );
 
   const relevance = await officeRelevance(tx, personId, order);
+  // An earlier office gives votes only: sponsored measures are read in the current bodies.
   const sponsored = await sponsoredByIssue(
     tx,
     personId,
     order,
-    record.bodies.map((body) => body.bodyKey),
+    record.bodies.filter((body) => body.relation === 'current').map((body) => body.bodyKey),
   );
-  const executive = await executiveByIssue(tx, personId, order, shownScopes(ctx));
+  // No executive block in the Record, no act here.
+  const executive = await executiveByIssue(
+    tx,
+    personId,
+    order,
+    record.executive === null ? [] : shownScopes(ctx),
+  );
   const holds = await executiveHoldsOf(
     tx,
     [...executive.values()].flatMap((entry) => entry.latest.map((row) => row.action.sourceKey)),
   );
 
   const topics = new Map(record.topics.map((topic) => [topic.issueId, topic]));
-  const anyDirected = record.bodies.some((body) => body.stage === 'directed');
+  // An earlier office's votes are never in the count, so its body gives none to send.
+  const anyDirected = record.bodies.some(
+    (body) => body.relation === 'current' && body.stage === 'directed',
+  );
   const lines: IssueLensLine[] = order.map((issueId) => {
     const topic = topics.get(issueId);
     const listed = topic?.listedCount ?? 0;

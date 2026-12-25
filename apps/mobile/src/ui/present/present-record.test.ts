@@ -1750,6 +1750,11 @@ describe('presentRecordSection', () => {
         line('record.no_covered_office', {}),
         'No votes in an office we cover.',
       ],
+      [
+        'prior_office_only',
+        line('record.prior_office_only', {}),
+        'The votes here are from an earlier office, not a current one.',
+      ],
     ] as const;
     for (const [coverage, coverageLine, text] of cases) {
       const { props } = presentRecordSection(

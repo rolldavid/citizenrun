@@ -32,6 +32,17 @@ government_types:
           quote: 'The judges of the probate court shall be elected by the qualified electors of the respective counties for the term of four years.'
           citation: 'S.C. Code § 14-23-30'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 1
+          source_url: https://www.scstatehouse.gov/code/t04c011.php
+          quote: The time for the commencement of the terms of office of the various county officers is the first Tuesday in January next after their election
+          citation: S.C. Code 4-11-10
         schedule: 'sc_court_probate'
         track_set: 'sc_court_probate'
         partisan:

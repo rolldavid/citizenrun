@@ -7,6 +7,7 @@ import type { StateRules } from '../types.ts';
 import { sdCountiesPart } from './sd/counties.ts';
 import { sdCourtsPart } from './sd/courts.ts';
 import { sdHolidays } from './sd/holidays.ts';
+import { sdNoFilerOutcome } from './sd/holdover.ts';
 import { sdMunicipalPart } from './sd/municipal.ts';
 import { sdPartyPart } from './sd/party.ts';
 import { sdSchoolsPart } from './sd/schools.ts';
@@ -25,4 +26,5 @@ export const sdRules: StateRules = composeStateRules({
     sdCourtsPart,
     sdPartyPart,
   ],
+  noFilerOutcome: sdNoFilerOutcome,
 });

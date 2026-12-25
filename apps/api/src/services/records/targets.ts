@@ -47,7 +47,7 @@ import { spendingPeopleOfEntity } from './clock-elections.ts';
 import { topicListsPublished } from './context.ts';
 import { seatSourceUrl } from './person-service.ts';
 import { recordScopeOf } from './record-scope.ts';
-import { recordSectionsOf } from './section-gate.ts';
+import { claimInSection, ownScopeOf, recordSectionsOf } from './section-gate.ts';
 import { topicLineMoneyScope } from './topic-lines.ts';
 
 // The one resolver of a dispute target, shared by the report route, the /support form, the admin
@@ -89,7 +89,7 @@ export type ResolvedTarget = {
   clockBodyId: string | null;
 };
 
-/** Milestone 14's name of the resolved target, kept for its callers. */
+/** The resolved target under its first name, kept for its callers. */
 export type ResolvedMoneyTarget = ResolvedTarget;
 
 type RecordOnlyField =
@@ -811,7 +811,8 @@ async function resolveClaim(
   ctx: RecordContext,
   targetKey: string,
 ): Promise<ResolvedTarget> {
-  if (parseClaimKey(targetKey) === null) {
+  const parts = parseClaimKey(targetKey);
+  if (parts === null) {
     return recordMissing('claim', targetKey);
   }
   // index: position_claims_source_key_key, people_pkey
@@ -840,7 +841,10 @@ async function resolveClaim(
     ),
   ];
   const directed = body !== undefined && bodyStageShown(ctx, body) === 'directed';
-  const shows = directed && (await sectionShows(tx, ctx, row.person_id));
+  const section = directed
+    ? (await recordSectionsOf(tx, ctx, [row.person_id])).get(row.person_id)
+    : undefined;
+  const shows = section !== undefined && claimInSection(section, parts);
   return {
     targetType: 'claim',
     targetKey,
@@ -1144,12 +1148,10 @@ async function resolveTopicLine(
   }
   const section = (await recordSectionsOf(tx, ctx, [row.id])).get(row.id);
   // The lines' money scope: federal, the person's state scope, or none (no line, nothing shows).
+  const recordScope = section === undefined ? null : ownScopeOf(section);
   const moneyScope =
-    section === undefined
-      ? null
-      : await topicLineMoneyScope(tx, ctx, { id: row.id, recordScope: section.scope.scope });
-  const shows =
-    moneyScope !== null && topicLinesShown(ctx, section?.scope.scope ?? null, moneyScope);
+    recordScope === null ? null : await topicLineMoneyScope(tx, ctx, { id: row.id, recordScope });
+  const shows = moneyScope !== null && topicLinesShown(ctx, recordScope, moneyScope);
   const stateMoneyHosts =
     moneyScope === null || moneyScope === FEDERAL
       ? []

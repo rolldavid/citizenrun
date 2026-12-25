@@ -728,7 +728,22 @@ government_types:
           quote: 'The seven members of the Bergen County Board of County Commissioners are elected at-large to three-year, staggered terms.'
           citation: 'County of Bergen, Board of County Commissioners'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 7
+              year_offset: 1
+          source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+          quote: at 12:00 p.m. on either the first or the second day of January or on some other hour on any day during the first week of January
+          citation: N.J.S.A. 40:20-75
         retention: null
         schedule: 'nj_county_annual'
         track_set: 'nj_county_partisan'
@@ -825,7 +840,22 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 7
+              year_offset: 1
+          source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+          quote: at 12:00 p.m. on either the first or the second day of January or on some other hour on any day during the first week of January
+          citation: N.J.S.A. 40:20-75
         retention: null
         schedule: 'nj_county_term'
         track_set: 'nj_county_partisan'
@@ -917,7 +947,22 @@ government_types:
           quote: 'was sworn to his first three-year term on the Ocean County Board of Commissioners during the Board’s reorganization meeting Jan. 3, 2024.'
           citation: 'County of Ocean, Meet the Commissioners'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 7
+              year_offset: 1
+          source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+          quote: at 12:00 p.m. on either the first or the second day of January or on some other hour on any day during the first week of January
+          citation: N.J.S.A. 40:20-75
         retention: null
         schedule: 'nj_county_term'
         track_set: 'nj_county_partisan'
@@ -1009,7 +1054,22 @@ government_types:
           quote: 'Monmouth County is governed by five Commissioners elected at-large for three year terms.'
           citation: 'County of Monmouth, Board of County Commissioners'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 7
+              year_offset: 1
+          source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+          quote: at 12:00 p.m. on either the first or the second day of January or on some other hour on any day during the first week of January
+          citation: N.J.S.A. 40:20-75
         retention: null
         schedule: 'nj_county_term'
         track_set: 'nj_county_partisan'
@@ -1101,7 +1161,22 @@ government_types:
           quote: 'Morris County is governed by a seven-member Board of County Commissioners. The members are elected at large to serve three-year terms.'
           citation: 'County of Morris, Board of County Commissioners'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 7
+              year_offset: 1
+          source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+          quote: at 12:00 p.m. on either the first or the second day of January or on some other hour on any day during the first week of January
+          citation: N.J.S.A. 40:20-75
         retention: null
         schedule: 'nj_county_term'
         track_set: 'nj_county_partisan'
@@ -1193,7 +1268,22 @@ government_types:
           quote: 'By law, Cumberland County is allowed seven commissioners, who serve staggered, overlapping three year terms. Two are elected in two successive years, three in the third year, elected from the county at-large.'
           citation: 'County of Cumberland, Government'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 7
+              year_offset: 1
+          source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+          quote: at 12:00 p.m. on either the first or the second day of January or on some other hour on any day during the first week of January
+          citation: N.J.S.A. 40:20-75
         retention: null
         schedule: 'nj_county_annual'
         track_set: 'nj_county_partisan'
@@ -1290,7 +1380,22 @@ government_types:
           quote: 'As top governing officials of Hunterdon County, the five Commissioners are chosen by popular vote in the November general elections. The term of office is for three years and the current compensation is $16,000 a year, with an extra $1,000 for the Director. One or two of the five members is elected each year.'
           citation: 'County of Hunterdon, Board of County Commissioners'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 7
+              year_offset: 1
+          source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+          quote: at 12:00 p.m. on either the first or the second day of January or on some other hour on any day during the first week of January
+          citation: N.J.S.A. 40:20-75
         retention: null
         schedule: 'nj_county_annual'
         track_set: 'nj_county_partisan'
@@ -1392,7 +1497,22 @@ government_types:
           quote: 'Sussex County is governed by a five member Board of County Commissioners. The members are elected at large to serve three-year terms.'
           citation: 'County of Sussex, Board of County Commissioners'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 7
+              year_offset: 1
+          source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+          quote: at 12:00 p.m. on either the first or the second day of January or on some other hour on any day during the first week of January
+          citation: N.J.S.A. 40:20-75
         retention: null
         schedule: 'nj_county_term'
         track_set: 'nj_county_partisan'

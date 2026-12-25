@@ -569,15 +569,21 @@ describe('Delaware statute pass, municipal', () => {
     }
     const mayor = entry('dover-mayor').term_start;
     expect(mayor === null ? null : termStartDate(mayor.value, 2027)).toBe('2027-05-10');
-    // Milford's day follows its election, which moves for Easter (Charter §§ 2.01(a), 4.02), and no
-    // text read fixes Wilmington's or Middletown's: none is written.
+    // Milford Charter § 4.02 starts elected officers on the second Monday following the annual
+    // election; Wilmington and Middletown stay null.
+    for (const key of ['milford-mayor', 'milford-council']) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'days_after_election',
+        days: null,
+        nth_weekday: { n: 2, weekday: 'mon' },
+      });
+      expect(entry(key).term_start?.citation, key).toBe('Milford charter 4.02');
+    }
     for (const key of [
       'wilmington-mayor',
       'wilmington-council-district',
       'middletown-mayor',
       'middletown-council',
-      'milford-mayor',
-      'milford-council',
     ]) {
       expect(entry(key).term_start, key).toBeNull();
     }

@@ -97,6 +97,19 @@ describe('createEnqueue', () => {
     expect(delayMs).toBeGreaterThanOrEqual(59_000);
   });
 
+  it('a due job of lower priority starts after one sent later', async () => {
+    const boss = await createTestBoss();
+    const enqueue = createEnqueue(boss);
+    const throttle = { seconds: 60, key: 'fixture' };
+    const behind = await enqueue('db.connections-check', {}, { priority: -1, throttle });
+    const fresh = await enqueue('db.connections-check', {});
+    const started: string[] = [];
+    for (let index = 0; index < 2; index += 1) {
+      started.push(...(await boss.fetch('db.connections-check')).map((job) => job.id));
+    }
+    expect(started).toEqual([fresh, behind]);
+  });
+
   it('debounce and throttle together are refused', async () => {
     const boss = await createTestBoss();
     const enqueue = createEnqueue(boss);

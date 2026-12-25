@@ -1,7 +1,8 @@
 import { getOwnerUpload, markUploadCopied, markUploadFailed } from '@citizenrun/db';
 import { OwnerSaveSidecarSchema } from '@citizenrun/shared';
 import type { JobContext } from '../../context.ts';
-import { ObjectTooLargeError, deleteKeys, headObject, putObject } from '../../lib/bucket-ops.ts';
+import { ObjectTooLargeError, headObject, putObject } from '../../lib/bucket-ops.ts';
+import { deleteMediaObjects } from '../../lib/media-delete.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
 import { CopySourceMissingError, copyAcross } from './copy-across.ts';
@@ -50,8 +51,17 @@ async function fail(
   ctx.log.warn('data_ops.save_copy.failed', { uploadId, reason });
 }
 
+// Through the media trash, as every media delete is (OPS-media-trash).
+async function deleteUpload(ctx: JobContext, mediaKey: string): Promise<void> {
+  await deleteMediaObjects(ctx.storage.media, [mediaKey], 'cleanup', {
+    now: ctx.now(),
+    log: ctx.log,
+    signal: ctx.signal,
+  });
+}
+
 async function tooLarge(ctx: JobContext, uploadId: string, mediaKey: string): Promise<void> {
-  await deleteKeys(ctx.storage.media, [mediaKey], { signal: ctx.signal });
+  await deleteUpload(ctx, mediaKey);
   await fail(ctx, uploadId, 'too_large');
 }
 
@@ -61,7 +71,8 @@ async function tooLarge(ctx: JobContext, uploadId: string, mediaKey: string): Pr
  * deleted, when larger than declared), streams it into `data` at `owner-saves/<folder>/u-<upload
  * id>.<ext>` in 64 MiB parts with its SHA-256, writes the sidecar (`via: 'upload'`), sets the copy
  * columns and deletes the media object. A failure is retried; the last attempt's failure sets
- * `copy_failed` before the job fails.
+ * `copy_failed` before the job fails. A run that finds the upload copied deletes the media object an
+ * earlier run could not delete.
  */
 export const dataOpsSaveCopy: JobDefinition<'data-ops.save-copy'> = {
   name: 'data-ops.save-copy',
@@ -74,11 +85,21 @@ export const dataOpsSaveCopy: JobDefinition<'data-ops.save-copy'> = {
       ctx.log.warn('data_ops.save_copy.skipped', { uploadId, reason: 'unknown' });
       return;
     }
+    if (upload.copiedAt !== null) {
+      // The copy is recorded before the delete, so a delete that failed is finished here.
+      const left = await headObject(ctx.storage.media, upload.mediaKey, ctx.signal);
+      if (left !== null) {
+        await deleteUpload(ctx, upload.mediaKey);
+        ctx.log.info('data_ops.save_copy.cleaned', { uploadId });
+        return;
+      }
+    }
     const completedAt = upload.completedAt;
     if (completedAt === null || upload.copiedAt !== null || upload.failedReason !== null) {
       ctx.log.info('data_ops.save_copy.skipped', { uploadId, reason: 'not_pending' });
       return;
     }
+    let recorded = false;
     try {
       const head = await headObject(ctx.storage.media, upload.mediaKey, ctx.signal);
       if (head === null || head.size === 0) {
@@ -138,10 +159,11 @@ export const dataOpsSaveCopy: JobDefinition<'data-ops.save-copy'> = {
         bytes: copied.bytes,
         now: ctx.now(),
       });
-      await deleteKeys(ctx.storage.media, [upload.mediaKey], { signal: ctx.signal });
+      recorded = true;
+      await deleteUpload(ctx, upload.mediaKey);
       ctx.log.info('data_ops.save_copy.done', { uploadId, bytes: copied.bytes });
     } catch (error) {
-      if (ctx.job.isFinalAttempt) {
+      if (ctx.job.isFinalAttempt && !recorded) {
         await fail(ctx, uploadId, 'copy_failed');
       }
       throw error;

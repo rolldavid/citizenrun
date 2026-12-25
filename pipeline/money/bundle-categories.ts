@@ -628,8 +628,10 @@ export function partialsCells(
 export type CategoryAssembly = {
   /** The two files' rows, or null when the bundle lists neither. */
   readonly rows: CategoryRows | null;
-  /** Person rows left out because an override withdrew their person cycle. */
+  /** Person rows left out because an override withdrew or the accepted directory excluded their person cycle. */
   readonly leftOut: number;
+  /** Subset of `leftOut` excluded because their `person_key` is absent from the accepted directory. */
+  readonly leftOutByAccepted?: number;
 };
 
 /**
@@ -637,7 +639,7 @@ export type CategoryAssembly = {
  * state has breakdowns) and breakdowns, with each carried state's breakdowns after them. The files
  * are listed when an output exists, a carried state has breakdowns or the last bundle listed them,
  * so a bundle never drops them silently. A person row whose person cycle the build had and an
- * override withdrew is left out with it, and counted.
+ * override withdrew, or whose person_key is absent from `acceptedPeople`, is left out and counted.
  */
 export function assembleCategoryRows(input: {
   readonly output: CategoriesOutput | null;
@@ -648,12 +650,18 @@ export function assembleCategoryRows(input: {
   /** The person cycles before and after the overrides. */
   readonly builtPersonCycles: ReadonlySet<string>;
   readonly finalPersonCycles: ReadonlySet<string>;
+  /** Accepted full-edition person keys; null or omitted passes through without filtering. */
+  readonly acceptedPeople?: ReadonlySet<string> | null;
 }): CategoryAssembly {
+  const accepted = input.acceptedPeople ?? null;
   const listed = input.output !== null || input.stateBreakdowns.length > 0 || input.previousListed;
   if (!listed) {
-    return { rows: null, leftOut: 0 };
+    return accepted === null
+      ? { rows: null, leftOut: 0 }
+      : { rows: null, leftOut: 0, leftOutByAccepted: 0 };
   }
   let leftOut = 0;
+  let leftOutByAccepted = 0;
   const breakdowns = [...(input.output?.breakdowns ?? []), ...input.stateBreakdowns].filter(
     (row) => {
       const r = row as { person_key?: unknown; scope?: unknown; cycle?: unknown };
@@ -663,6 +671,11 @@ export function assembleCategoryRows(input: {
         typeof r.cycle !== 'number'
       ) {
         return true;
+      }
+      if (accepted !== null && !r.person_key.startsWith('filing:') && !accepted.has(r.person_key)) {
+        leftOut += 1;
+        leftOutByAccepted += 1;
+        return false;
       }
       const key = personCycleKey(r.person_key, r.scope, r.cycle);
       if (input.builtPersonCycles.has(key) && !input.finalPersonCycles.has(key)) {
@@ -678,5 +691,6 @@ export function assembleCategoryRows(input: {
       money_category_breakdowns: sortBreakdowns(breakdowns),
     },
     leftOut,
+    ...(accepted === null ? {} : { leftOutByAccepted }),
   };
 }

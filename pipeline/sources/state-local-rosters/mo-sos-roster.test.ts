@@ -7,8 +7,10 @@ import {
   MO_SOS_ROSTER_DEFAULT_PDF_URL,
   MO_SOS_ROSTER_INDEX_URL,
   discoverMoRosterPdfUrl,
+  inRosterPeriod,
   parseMoSosRosterPages,
   readMoSosRoster,
+  rosterRoleStop,
 } from './mo-sos-roster.ts';
 import type { MoRosterPdfItem } from './mo-sos-roster.ts';
 import { cleanRows, rowCarriesContact } from './types.ts';
@@ -280,5 +282,34 @@ describe('Missouri SOS Roster PDF reader', () => {
     expect(
       parseMoSosRosterPages([], { sourceUrl: MO_SOS_ROSTER_DEFAULT_PDF_URL, readOn: '2026-12-24' }),
     ).toBeNull();
+  });
+
+  it('applies statutory stop dates to the 2025-2026 edition so outgoing officers are not stamped current in January', () => {
+    expect(rosterRoleStop('Presiding Commissioner', 'Boone County', 2026)).toBe('2026-12-31');
+    expect(rosterRoleStop('Collector of Revenue', 'Boone County', 2026)).toBe('2027-02-28');
+    expect(rosterRoleStop('Auditor', 'Boone County', 2026)).toBe('2027-01-03');
+    expect(rosterRoleStop('Treasurer', 'Boone County', 2026)).toBe('2028-12-31');
+    expect(rosterRoleStop('Treasurer', 'Adair County', 2026)).toBe('2026-12-31');
+    expect(rosterRoleStop('Prosecuting Attorney', 'Jackson County', 2026)).toBe('2028-12-31');
+    expect(rosterRoleStop('Prosecuting Attorney', 'Boone County', 2026)).toBe('2026-12-31');
+    expect(rosterRoleStop('Assessor', 'Boone County', 2026)).toBe('2029-08-31');
+    expect(inRosterPeriod('2027-01-01', 'Presiding Commissioner', 'Boone County', 2026)).toBe(
+      false,
+    );
+    expect(inRosterPeriod('2027-01-01', 'Sheriff', 'Boone County', 2026)).toBe(true);
+
+    const jan2027 = parseMoSosRosterPages(SAMPLE_ROSTER_PAGES, {
+      sourceUrl: MO_SOS_ROSTER_DEFAULT_PDF_URL,
+      readOn: '2027-01-02',
+    });
+    expect(jan2027).not.toBeNull();
+    const titles = (jan2027?.rows ?? []).map((r) => r.officeTitle);
+    expect(titles).not.toContain('Presiding Commissioner');
+    expect(titles).not.toContain('Judge, Supreme Court of Missouri');
+    expect(titles).not.toContain('Circuit Judge, Circuit 1');
+    expect(titles).toContain('Governor');
+    expect(titles).toContain('Secretary of State');
+    expect(titles).toContain('Sheriff');
+    expect(titles).toContain('Commissioner, District 1');
   });
 });

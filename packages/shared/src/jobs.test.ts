@@ -841,6 +841,31 @@ describe('the job list', () => {
     expect(schema.safeParse({ scope: 'hourly', extra: 1 }).success).toBe(false);
   });
 
+  it("a bundle's events take the time of their first wait, and parse without it", () => {
+    const deadline = {
+      event: 'deadline_changed',
+      declarationId: SAMPLE_ID,
+      officeId: SAMPLE_ID,
+      electionId: null,
+      bundleId: SAMPLE_ID,
+      changes: [{ field: 'closes_on', old: null, new: '2027-03-12', formId: null }],
+    };
+    const events = [
+      deadline,
+      { event: 'new_candidacy', candidacyId: SAMPLE_ID, bundleId: SAMPLE_ID },
+      { event: 'new_registration', candidacyId: SAMPLE_ID, bundleId: SAMPLE_ID },
+      { event: 'new_votes', bundleId: SAMPLE_ID, bodyKey: 'us-house' },
+      { event: 'new_money', bundleId: SAMPLE_ID, scope: 'federal' },
+    ];
+    for (const event of events) {
+      expect(NotifyEventSchema.parse(event), event.event).toEqual(event);
+      const waiting = { ...event, waitingSinceMs: 1_803_999_600_000 };
+      expect(NotifyEventSchema.parse(waiting), event.event).toEqual(waiting);
+    }
+    const like = { event: 'like', postId: SAMPLE_ID, actorId: SAMPLE_ID };
+    expect(NotifyEventSchema.safeParse({ ...like, waitingSinceMs: 1 }).success).toBe(false);
+  });
+
   it('a record report alert parses', () => {
     for (const kind of ['record_report_due', 'record_report_overdue'] as const) {
       expect(

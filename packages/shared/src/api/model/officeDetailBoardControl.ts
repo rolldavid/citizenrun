@@ -7,7 +7,8 @@ import type { OfficeDetailBoardControlPartySplitItem } from './officeDetailBoard
  * @nullable
  */
 export type OfficeDetailBoardControl = {
-  seats: number;
+  /** @nullable */
+  seats: number | null;
   /** @nullable */
   bodySize: number | null;
   /** @nullable */
