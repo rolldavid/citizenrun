@@ -38,11 +38,13 @@ const FIXTURE = join(
   'special-districts',
 );
 
-// The three blocks with offices, and the watershed district whose board each petition sizes.
+// Elected blocks with offices, including the watershed district whose board each petition sizes.
 const WATER_ONE = 'census:148355'; // 91 - WATER SUPPLY UTILITY, Johnson
 const JOHNSON_CONSERVATION = 'census:148354'; // 88 - SOIL AND WATER CONSERVATION, Johnson
 const AUBRY_CEMETERY = 'census:148353'; // 02 - CEMETERIES, Johnson
 const CROSS_CREEK_WATERSHED = 'census:127493'; // 63 - FLOOD CONTROL, Shawnee
+const MERRIAM_DRAINAGE = 'census:190313'; // 63 - FLOOD CONTROL, Johnson
+const SHERWOOD_IMPROVEMENT = 'census:190337'; // 44 - HIGHWAYS, Shawnee
 // One unit of each block whose board is elected by members, landowners or right holders, or is
 // appointed or ex officio.
 const NO_PUBLIC_BOARD = {
@@ -60,12 +62,9 @@ const NO_PUBLIC_BOARD = {
   'airport-authority': 'census:148734', // Metropolitan Topeka Airport Authority, Shawnee
   'horsethief-reservoir-benefit-district': 'census:245189', // Hodgeman (others/)
 } as const;
-// And districts no block classifies: a drainage district, a gas agency, an improvement district
-// and a hospital district.
+// And districts no block classifies: a gas agency and a hospital district.
 const UNCLASSIFIED = {
-  'census:190313': 'Merriam Drainage District', // 63 - FLOOD CONTROL, Johnson
   'census:213791': 'Kansas Municipal Gas Agency', // 93 - GAS SUPPLY UTILITY, Johnson
-  'census:190337': 'Sherwood Improvement District', // 44 - HIGHWAYS, Shawnee
   'census:138433': 'Linn Bourbon Hospital District 1', // 40 - HOSPITALS, Linn (others/)
 } as const;
 
@@ -189,8 +188,12 @@ describe('Kansas special districts', () => {
     const entries = fragment.template.special_districts.flatMap((b) => b.offices);
     expect(entries.map((o) => o.key)).toEqual([
       'johnson-county-water-district-board',
+      'watershed-district-board',
       'conservation-district-supervisors',
       'cemetery-district-directors',
+      'drainage-district-board',
+      'improvement-district-board',
+      'library-district-board',
     ]);
     expect([...new Set(entries.map((o) => o.schedule))]).toEqual([
       ...ksSpecialDistrictsPart.schedules,
@@ -198,8 +201,8 @@ describe('Kansas special districts', () => {
     expect([...new Set(entries.map((o) => o.track_set))]).toEqual([
       ...ksSpecialDistrictsPart.trackSets,
     ]);
-    // D-321's order: fire, water (each statutory kind), hospital (no block), soil and water; then
-    // the rest, largest unit count first.
+    // Fire, water (each statutory kind), hospital (no block), soil and water; then the rest,
+    // followed by verified district kinds.
     expect(fragment.template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
       ['fire-benefit-district', false],
       ['johnson-county-water-district', true],
@@ -218,10 +221,14 @@ describe('Kansas special districts', () => {
       ['municipal-energy-agency', false],
       ['airport-authority', false],
       ['horsethief-reservoir-benefit-district', false],
+      ['drainage-district', true],
+      ['improvement-district', true],
+      ['library-district', true],
+      ['county-city-or-township-library', false],
     ]);
     for (const block of fragment.template.special_districts) {
       expect(block.elected.source_url, block.key).toMatch(
-        /^https:\/\/www\.ksrevisor\.gov\/statutes\/chapters\/ch/,
+        /^https:\/\/(www\.)?ksrevisor\.gov\/statutes\/chapters\/ch/,
       );
     }
   });
@@ -245,27 +252,53 @@ describe('Kansas special districts', () => {
     expect(offices(AUBRY_CEMETERY)).toEqual([
       [CEMETERY_TITLE, 'special-district-other', 5, false, `county_approx:${AUBRY_CEMETERY}`],
     ]);
+    expect(offices(MERRIAM_DRAINAGE)).toEqual([
+      [
+        'Merriam Drainage District Board',
+        'soil-water-conservation-board',
+        3,
+        false,
+        `county_approx:${MERRIAM_DRAINAGE}`,
+      ],
+    ]);
+    expect(offices(SHERWOOD_IMPROVEMENT)).toEqual([
+      [
+        'Sherwood Improvement District Board',
+        'special-district-other',
+        3,
+        false,
+        `county_approx:${SHERWOOD_IMPROVEMENT}`,
+      ],
+    ]);
     const water = officeTitled(WATER_ONE_TITLE);
     expect([water.body_size, water.term_years, water.partisan]).toEqual([7, 4, false]);
     const conservation = officeTitled(CONSERVATION_TITLE);
     expect([conservation.body_size, conservation.term_years, conservation.partisan]).toEqual([
       5,
       3,
-      null,
+      false,
     ]);
     const cemetery = officeTitled(CEMETERY_TITLE);
-    expect([cemetery.body_size, cemetery.term_years, cemetery.partisan]).toEqual([5, 4, null]);
+    expect([cemetery.body_size, cemetery.term_years, cemetery.partisan]).toEqual([5, 4, false]);
+    const drainage = officeTitled('Merriam Drainage District Board');
+    expect([drainage.body_size, drainage.term_years, drainage.partisan]).toEqual([3, 4, null]);
+    const improvement = officeTitled('Sherwood Improvement District Board');
+    expect([improvement.body_size, improvement.term_years, improvement.partisan]).toEqual([
+      3,
+      2,
+      null,
+    ]);
   });
 
-  it('a watershed district gets the placeholder for its board', () => {
-    // Elected by the district's qualified voters (K.S.A. 24-1211), but its petition sizes the
-    // board (K.S.A. 24-1210): no entry, so the placeholder office of the unit.
+  it('a watershed district gets a board with unknown seat count', () => {
+    // Elected by the district's qualified voters (K.S.A. 24-1211), with board size set by each
+    // district's petition (K.S.A. 24-1210): non-placeholder office with seat_count_known: false.
     expect(offices(CROSS_CREEK_WATERSHED)).toEqual([
       [
-        'Cross Creek Watershed Joint District 42',
-        'special-district-other',
+        'Cross Creek Watershed Joint District 42 Board',
+        'soil-water-conservation-board',
         1,
-        true,
+        false,
         `county_approx:${CROSS_CREEK_WATERSHED}`,
       ],
     ]);
@@ -441,12 +474,18 @@ describe('Kansas statute pass, special-district', () => {
       ...(defaults.get('soil-water-conservation-board') ?? new Map<string, number>()),
     ]).toEqual([['soil-water-conservation', 3]]);
     expect(defaults.has('special-district-other')).toBe(false);
-    // A placeholder office has no template entry and its type no default: no power rows.
+    // A watershed board carries no statute powers, so it keeps its office type's national default.
     const watershed = officesOf(merged, CROSS_CREEK_WATERSHED);
-    expect(watershed.map((o) => o.placeholder)).toEqual([true]);
-    expect(merged.expand.officePowers.filter((p) => p.office_key === watershed[0]?.slug)).toEqual(
-      [],
-    );
+    expect(watershed.map((o) => o.placeholder)).toEqual([false]);
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === watershed[0]?.slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]),
+    ).toEqual([['soil-water-conservation', 3, null, null]]);
+    // A placeholder office has no template entry and its type no default: no power rows.
+    const gas = officesOf(merged, 'census:213791');
+    expect(gas.map((o) => o.placeholder)).toEqual([true]);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === gas[0]?.slug)).toEqual([]);
     expect(powerRows(mergedOthers, 'Linn Bourbon Hospital District 1')).toEqual([]);
     // A member-elected or appointed district has no office at all.
     for (const key of Object.values(NO_PUBLIC_BOARD)) {

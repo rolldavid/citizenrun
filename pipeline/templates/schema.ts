@@ -214,6 +214,9 @@ export const OfficeEntrySchema = z.strictObject({
       name_pattern: z.string().max(200).nullable(), // a regular expression on the jurisdiction name
       population_min: z.int().min(0).nullable(),
       population_max: z.int().min(0).nullable(),
+      // optional explicit place-key/GEOID allowlist and denylist (e.g., census:123456 or FIPS GEOID)
+      unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
+      exclude_unit_keys: z.array(z.string().min(1).max(60)).min(1).optional(),
     })
     .nullable(),
   title: text(200), // pattern: {jurisdiction}, {label}
@@ -267,10 +270,12 @@ export const OfficeEntrySchema = z.strictObject({
   // False when office existence is established by statute (carrying statutory powers, pay,
   // eligibility, and filing tracks) while multi-seat board size varies locally.
   seat_count_known: z.literal(false).optional(),
+  // Statutory list of lawful board sizes (e.g., [4, 6] or [3, 5]); a certified ballot contest
+  // or full-cycle contest sum picks the exact board size from this list.
+  legal_sizes: cited(z.array(z.int().min(1).max(50)).min(2).max(10)).optional(),
   // D-993 item 1: the law elects part of the body at each regular election its schedule gives and
   // states no split, so each of those elections is the body's, with its seats up null ("not known
-  // yet"); cited to the text that elects it in parts. Only on an at-large entry with no stagger
-  // group. Absent: D-923's term check applies.
+  // yet"); cited to the text that elects it in parts. Absent: D-923's term check applies.
   elected_in_part: cited(z.literal(true)).optional(),
   // PIPE-precincts (D-318): the entry's seats are elected precinct by precinct, so in a rollout
   // state it makes one office per voting district (PIPE-expand step 6). Only on a party
@@ -300,6 +305,8 @@ export const SpecialDistrictBlockSchema = z.strictObject({
   classifier: z.strictObject({
     function_names: z.array(text(120)).min(1), // listing FUNCTION_NAME values, e.g. '92 - Electric power utility'
     name_patterns: z.array(z.string().max(200)), // case-insensitive regular expressions; empty: function name alone
+    unit_keys: z.array(z.string().min(1).max(60)).min(1).max(2000).optional(), // exact unit keys; when set, only these units match
+    extra_unit_keys: z.array(z.string().min(1).max(60)).min(1).max(2000).optional(), // additional verified unit keys matched alongside function_names/name_patterns
   }),
   offices: z.array(OfficeEntrySchema).max(20), // D-962
   // D-993 item 4: the board's seats are the template's own `statewide` entries with these keys

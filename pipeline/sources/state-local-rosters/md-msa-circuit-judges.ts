@@ -269,7 +269,7 @@ export function parseMdJudicialJudgesHtml(
         termEnd: parsedLine.termEnd,
         selection: 'elected',
         sourceUrl: source.sourceUrl,
-        quote: `${officeTitle}: ${holder.full}${parsedLine.role ? `, ${parsedLine.role}` : ''}${parsedLine.termEnd ? ` (${parsedLine.termEnd})` : ''}`,
+        quote: `${officeTitle}: ${holder.full}${parsedLine.party ? ` (${parsedLine.party})` : ''}${parsedLine.role ? `, ${parsedLine.role}` : ''}${parsedLine.termEnd ? ` (${parsedLine.termEnd})` : ''}`,
         readOn: source.readOn,
       }),
     );

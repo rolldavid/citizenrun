@@ -200,6 +200,47 @@ describe('traceUnitMatch', () => {
     ]);
   });
 
+  it('special-district blocks narrow by classifier.unit_keys when present', async () => {
+    const t = await template((tt) => {
+      const fire = tt.special_districts[0];
+      if (fire !== undefined) {
+        fire.classifier.unit_keys = ['census:990101'];
+      }
+    });
+    const matched = unit({
+      key: 'census:990101',
+      kind: 'special_district',
+      functionName: '24 - Fire protection',
+      name: 'Fixture Fire District',
+    });
+    const skipped = unit({
+      key: 'census:990102',
+      kind: 'special_district',
+      functionName: '24 - Fire protection',
+      name: 'Fixture Fire District',
+    });
+    expect(matchUnit(matched, t)).toEqual({ kind: 'special_district', index: 0 });
+    expect(matchUnit(skipped, t)).toEqual({ kind: 'none' });
+    expect(traceUnitMatch(skipped, t).considered[0]?.excludedBy).toBe('unit_key');
+  });
+
+  it('special-district blocks match extra_unit_keys even when function or name differs', async () => {
+    const t = await template((tt) => {
+      const water = tt.special_districts[1];
+      if (water !== undefined) {
+        water.classifier.extra_unit_keys = ['census:990202'];
+      }
+    });
+    const extra = unit({
+      key: 'census:990202',
+      kind: 'special_district',
+      functionName: '99 - Other multi-function',
+      name: 'Verified Services District',
+    });
+    expect(matchUnit(extra, t)).toEqual({ kind: 'special_district', index: 1 });
+    expect(traceUnitMatch(extra, t).considered[1]?.matched).toBe(true);
+  });
+
   it('a pattern that does not compile stops the trace where matchUnit throws, and only there', async () => {
     const t = await template((tt) => {
       const water = tt.special_districts[1];

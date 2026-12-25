@@ -194,10 +194,10 @@ describe('OR school and education boards', () => {
         'school-district',
         ['01 - ELEMENTARY ONLY', '02 - SECONDARY ONLY', '03 - ELEMENTARY AND SECONDARY'],
         true,
-        0,
+        1,
       ],
       ['community-college-district', ['04 - POST-SECONDARY'], true, 1],
-      ['education-service-district', ['05 - SPECIAL OR VOCATIONAL EDUCATION'], true, 0],
+      ['education-service-district', ['05 - SPECIAL OR VOCATIONAL EDUCATION'], true, 1],
     ]);
     const rules = composed(fragment.template);
     for (const id of orSchoolsPart.schedules) {
@@ -227,7 +227,20 @@ describe('OR school and education boards', () => {
         ]),
       ),
     ).toEqual([
-      [],
+      [
+        [
+          'school-district',
+          'school-district-board',
+          'school-board',
+          'at_large',
+          null,
+          null,
+          'or_school_regular',
+          'or_school_district',
+          null,
+          false,
+        ],
+      ],
       [
         [
           'community-college-district',
@@ -242,7 +255,20 @@ describe('OR school and education boards', () => {
           true,
         ],
       ],
-      [],
+      [
+        [
+          'education-service-district',
+          'education-service-district-board',
+          'school-board',
+          'at_large',
+          null,
+          null,
+          'or_school_regular',
+          'or_school_district',
+          null,
+          false,
+        ],
+      ],
     ]);
     // School boards have five or seven members as each board or its electors choose (332.011),
     // education service district boards seven, nine or 11 (334.025): no count, so no entry.
@@ -298,7 +324,7 @@ describe('OR school and education boards', () => {
     // regular district elections of 18 May 2027 and 15 May 2029 (255.335(1)): from 40 days before
     // the 61st day before (a Saturday) to 5 p.m. on that Thursday, and for an elected incumbent
     // seven days earlier (255.235(2)(a), 246.021(1), 260.034).
-    expect(elections(PORTLAND_COLLEGE)).toEqual([
+    const districtRegular = [
       [
         '2027-05-18',
         'general',
@@ -313,10 +339,11 @@ describe('OR school and education boards', () => {
         ['incumbent', '2029-02-03', '2029-03-08', '17:00', '2029-03-08'],
         ['nonpartisan', '2029-02-03', '2029-03-15', '17:00', '2029-03-15'],
       ],
-    ]);
-    // Tracks come in track order. A placeholder has no schedule, so no election.
-    expect(elections(PORTLAND_SCHOOLS)).toEqual([]);
-    expect(elections(MULTNOMAH_ESD)).toEqual([]);
+    ];
+    expect(elections(PORTLAND_COLLEGE)).toEqual(districtRegular);
+    // School and ESD placeholder entries carry the nonpartisan regular district schedule.
+    expect(elections(PORTLAND_SCHOOLS)).toEqual(districtRegular);
+    expect(elections(MULTNOMAH_ESD)).toEqual(districtRegular);
   });
 });
 
@@ -419,8 +446,8 @@ describe('Oregon statute pass, school', () => {
         .filter((t) => t.key === 'school-district' || t.key === 'education-service-district')
         .map((t) => [t.key, t.offices.length]),
     ).toEqual([
-      ['school-district', 0],
-      ['education-service-district', 0],
+      ['school-district', 1],
+      ['education-service-district', 1],
     ]);
     for (const key of [PORTLAND_SCHOOLS, HARNEY_UNION_HIGH, JUNTURA_SCHOOLS, MULTNOMAH_ESD]) {
       const office = onlyOffice(key);

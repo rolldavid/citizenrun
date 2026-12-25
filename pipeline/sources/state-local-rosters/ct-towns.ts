@@ -49,7 +49,14 @@ export function ctPeriod(day: string, book?: CtBook | string): boolean {
 }
 export const isCtBook = (id: string) => ctBooks.some((b) => b.key === id);
 
-export function ctOfficer(book: CtBook, town: string, name: string, tag: string, day: string) {
+export function ctOfficer(
+  book: CtBook,
+  town: string,
+  name: string,
+  tag: string,
+  day: string,
+  partyCode?: string | null,
+) {
   const holder = holderName(name);
   // An appointed clerk does not establish that the elected template applies.
   // § 9-192 provides for an appointed replacement in the registrar office.
@@ -68,16 +75,19 @@ export function ctOfficer(book: CtBook, town: string, name: string, tag: string,
     )
   )
     return null;
+  const party = partyCode === 'D' || partyCode === 'R' || partyCode === 'U' ? partyCode : null;
+  const townLabel = party ? `${town} (${party})` : town;
   const row = directoryRow({
     directory: book.key,
     unit: { state: 'CT', kind: null, name: town, county: null },
     officeTitle: book.title,
     holder,
+    party,
     asOf: ctDate,
     readOn: day,
     sourceUrl: book.url,
-    // Omit the party code and every contact line. Keep the printed qualifier.
-    quote: [book.header, book.stamp, name, town, book.title + ' ' + tag].join(' … '),
+    // Omit contact lines. Keep the printed party code (when known) and election qualifier.
+    quote: [book.header, book.stamp, name, townLabel, book.title + ' ' + tag].join(' … '),
   });
   return rowCarriesContact(row) ? null : row;
 }
@@ -103,14 +113,15 @@ export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], da
     for (const [index, cell] of page.entries()) {
       if (!/\b(?:Town Clerk|Registrar Of Voters)\b/i.test(cell.str)) continue;
       const m =
-        /^([A-Za-z ]+) \([A-Z]{1,2}\) (Town Clerk|Registrar Of Voters) (Elec|Re-e|Appo|Unkn)$/.exec(
+        /^([A-Za-z ]+) \(([A-Z]{1,2})\) (Town Clerk|Registrar Of Voters) (Elec|Re-e|Appo|Unkn)$/.exec(
           cell.str,
         );
       const name = page[index - 1];
       if (
         !m?.[1] ||
-        !m[3] ||
-        m[2] !== book.title ||
+        !m[2] ||
+        !m[4] ||
+        m[3] !== book.title ||
         !name ||
         ![32, 331].includes(cell.x) ||
         cell.x !== name.x ||
@@ -118,8 +129,9 @@ export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], da
       )
         return null;
       const town = m[1];
+      const partyCode = m[2];
       const group = towns.get(town) ?? [];
-      group.push(ctOfficer(book, town, name.str, m[3], day));
+      group.push(ctOfficer(book, town, name.str, m[4], day, partyCode));
       towns.set(town, group);
     }
   }

@@ -408,6 +408,7 @@ describe('Arizona, the merged template', () => {
       ['regional-transportation-authority', false],
       ['agricultural-improvement-district', false],
       ['power-district', false],
+      ['flood-control-irrigation-or-drainage-district', false],
     ]);
   });
 
@@ -616,10 +617,10 @@ describe('Arizona, the merged template', () => {
     }
     expect(rows(sd, DAISY_MOUNTAIN_FIRE)).toEqual([
       [
-        'Daisy Mountain Fire District',
-        'special-district-other',
+        'Daisy Mountain Fire District Board',
+        'fire-district-board',
         1,
-        true,
+        false,
         `county_approx:${DAISY_MOUNTAIN_FIRE}`,
       ],
     ]);
@@ -805,7 +806,10 @@ describe('Arizona, the merged template', () => {
         'Northern Apache County Special Health Care District Board of Directors',
       ),
     ).toEqual([]);
-    expect(elections(sd, DAISY_MOUNTAIN_FIRE, 'Daisy Mountain Fire District')).toEqual([]);
+    expect(elections(sd, DAISY_MOUNTAIN_FIRE, 'Daisy Mountain Fire District Board')).toEqual(
+      BOARD_ELECTIONS,
+    );
+    expect(elections(sd, FOUNTAIN_HILLS_SANITARY, 'Fountain Hills Sanitary District')).toEqual([]);
   });
 
   it('every capture passes the expansion checks', () => {
@@ -1028,7 +1032,7 @@ describe('Arizona statute pass, merged', () => {
     ]);
     expect(payOf(sd, MARICOPA_HEALTH, health)).toEqual(['none', 0, 'year', null]);
     // A placeholder office takes no powers.
-    expect(powersOf(sd, DAISY_MOUNTAIN_FIRE, 'Daisy Mountain Fire District')).toEqual([]);
+    expect(powersOf(sd, FOUNTAIN_HILLS_SANITARY, 'Fountain Hills Sanitary District')).toEqual([]);
   });
 
   it('courts: felonies and evictions on the superior court, nothing on the appellate bench', () => {

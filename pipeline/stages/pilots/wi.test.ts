@@ -357,10 +357,8 @@ describe('Wisconsin, the merged template', () => {
     const laValle = 'tiger:place:5542825';
     expect(rows(capture('municipal'), LA_VALLE)).toEqual([
       ['La Valle village Board of Trustees', 'city-council', 2, false, laValle],
-      ['La Valle village Clerk', 'city-officer', 1, false, laValle],
       ['La Valle village Constable', 'city-officer', 1, false, laValle],
       ['La Valle village President', 'mayor', 1, false, laValle],
-      ['La Valle village Treasurer', 'city-officer', 1, false, laValle],
     ]);
     const westAllis = 'tiger:place:5585300';
     expect(rows(capture('municipal'), WEST_ALLIS)).toEqual([

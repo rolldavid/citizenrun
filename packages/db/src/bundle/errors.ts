@@ -50,3 +50,15 @@ export class BundleGeometryManifestError extends Error {
     this.gate = gate;
   }
 }
+
+/**
+ * A bundle to be reverted has lost undo records of rows that are still in place, so a revert would
+ * undo only part of what it wrote. Nothing was undone.
+ */
+export class BundleUndoLostError extends Error {
+  override readonly name = 'BundleUndoLostError';
+
+  constructor() {
+    super('The undo records of the bundle were deleted.');
+  }
+}

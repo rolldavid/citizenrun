@@ -11,6 +11,7 @@ import { errorClassOf } from '../../lib/process-errors.ts';
 import { isDatabaseBusy } from '../../lib/sql-state.ts';
 import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../civic/loaders.ts';
 import { loadPostViews } from '../posts/post-view.ts';
+import { degradedReadsOf } from '../usage/degraded-reads.ts';
 import { candidateStreamPage } from './candidate-stream.ts';
 import { NO_HOME } from './home-districts.ts';
 import { officeToKeep } from './kept-office.ts';
@@ -201,6 +202,11 @@ async function stillRunning(db: Db, ids: readonly string[]): Promise<Set<string>
   return new Set(rows.map((row) => row.id));
 }
 
+function landingFailed(deps: Deps, part: 'offices' | 'strip', error: unknown, now: Date): void {
+  deps.logger.warn('explore.landing_failed', { part, errorClass: errorClassOf(error) });
+  degradedReadsOf(deps).note('landing_failed', now);
+}
+
 /** What was read, and the instant (epoch ms) from which it is read again. */
 type KeptValue<T> = { value: T; staleAt: number };
 type Kept<T> = { get(now: Date): Promise<KeptValue<T>> };
@@ -223,7 +229,7 @@ function kept<T>(
       last = await read(now);
       return { value: last, staleAt: now.getTime() + keepMs };
     } catch (error) {
-      deps.logger.warn('explore.landing_failed', { part, errorClass: errorClassOf(error) });
+      landingFailed(deps, part, error, now);
       return { value: last, staleAt: now.getTime() + LANDING_IDS_RETRY_MS };
     }
   };
@@ -263,7 +269,14 @@ function sourceOf(deps: Deps): Source {
       strip: kept(deps, 'strip', LANDING_STRIP_KEEP_MS, { posts: [], candidates: [] }, (now) =>
         stripIds(deps, now),
       ),
-      shownOffices: createLastGood(deps, 'explore.landing', (offices) => offices.map(officeToKeep)),
+      shownOffices: createLastGood(
+        deps,
+        'explore.landing',
+        (offices) => offices.map(officeToKeep),
+        (now) => {
+          degradedReadsOf(deps).note('last_good', now);
+        },
+      ),
     };
     sources.set(deps, source);
   }
@@ -343,7 +356,7 @@ export async function landingHighlights(deps: Deps, now: Date): Promise<LandingH
     if (!isDatabaseBusy(error)) {
       throw error;
     }
-    deps.logger.warn('explore.landing_failed', { part: 'strip', errorClass: errorClassOf(error) });
+    landingFailed(deps, 'strip', error, now);
     return { offices, strip: [] };
   }
 }

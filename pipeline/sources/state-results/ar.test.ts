@@ -86,11 +86,7 @@ describe('ar-results parse', () => {
     expect(() => parseArRows([header ?? [], changed], null)).toThrow(ResultsFormatError);
   });
 
-  it('party labels are known to data/parties.yaml, but for the ones listed', async () => {
-    // `D` and `R` (one county's codes for the two major parties) are not aliases in
-    // data/parties.yaml, so normaliseParty keeps them as `d` and `r`; they are listed here until the
-    // file gains them, and any other unknown label fails.
-    const unknownToParties = ['D', 'R'];
+  it('party labels are known to data/parties.yaml', async () => {
     const parties = await loadParties();
     const known = new Set(Object.keys(parties.aliases));
     const labels = new Set(
@@ -102,7 +98,7 @@ describe('ar-results parse', () => {
       const key = normaliseParty(label, parties);
       return key !== null && !known.has(key);
     });
-    expect(unknown.sort()).toEqual(unknownToParties);
+    expect(unknown.sort()).toEqual([]);
   });
 });
 

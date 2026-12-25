@@ -367,13 +367,13 @@ describe('HI statewide family', () => {
     ).toBe(false);
   });
 
-  it('keeps the verified executive column through June only and never bases fees on it', async () => {
+  it('keeps the verified executive column in force past its review date and never bases fees on it', async () => {
     const { relevanceDefaults } = await knownInput({});
     for (const [today, verified, amounts] of [
       ['2026-12-20', false, [null, null]],
       ['2026-12-20', true, [22_662_000, 22_532_400]],
       ['2027-06-30', true, [22_662_000, 22_532_400]],
-      ['2027-07-01', true, [null, null]],
+      ['2027-07-01', true, [22_662_000, 22_532_400]],
     ] as const) {
       const grounded = verified
         ? { ...run.template.grounded, 'statewide.0.pay': GROUNDED, 'statewide.1.pay': GROUNDED }

@@ -204,14 +204,15 @@ export async function checkReferences(
   const entityStaged = (column: string): SQL =>
     sql`exists (select 1 from ${staged(b, 'donor_entities')} e where e.source_key = x.data ->> ${column})`;
   // The change log is permanent, so it keeps the rows of a donor that has left the bundle. Such a
-  // subject's log ends with the label removed, or with a platform flag that is false.
-  const labelEnded = sql`exists (
-    select 1 from ${staged(b, 'label_changes')} later
-    where later.data ->> 'subject_type' = x.data ->> 'subject_type'
-      and later.data ->> 'subject_key' = x.data ->> 'subject_key'
-      and later.data ->> 'changed_on' >= x.data ->> 'changed_on'
-      and (later.data ->> 'new_value' is null
-           or later.data -> 'new_value' = '{"is_platform": false}'::jsonb))`;
+  // subject's log ends with the label removed, or with a platform flag that is false. The last day
+  // each subject ended on is found once: looked up in the log for every row, it took minutes.
+  const labelEnds = sql`
+    select l.data ->> 'subject_type' as subject_type, l.data ->> 'subject_key' as subject_key,
+           max(l.data ->> 'changed_on') as last_on
+    from ${staged(b, 'label_changes')} l
+    where l.data ->> 'new_value' is null
+       or l.data -> 'new_value' = '{"is_platform": false}'::jsonb
+    group by 1, 2`;
   const { keys, ids } = personArrays(persons.resolved);
   const unknown = sql.param([...persons.unknown]);
   const personNamespace = sql`
@@ -255,8 +256,11 @@ export async function checkReferences(
     union all
     select 'label_changes', x.line, null::text, null::text
       from ${staged(b, 'label_changes')} x
+      left join (${labelEnds}) ended
+        on ended.subject_type = x.data ->> 'subject_type'
+       and ended.subject_key = x.data ->> 'subject_key'
       where (x.data ->> 'entity_key' is not null and not ${entityStaged('entity_key')}
-             and not ${labelEnded})
+             and not coalesce(ended.last_on >= x.data ->> 'changed_on', false))
          or (x.data ->> 'issue_id' is not null
              and not exists (select 1 from issues i where i.id = x.data ->> 'issue_id'))
     union all

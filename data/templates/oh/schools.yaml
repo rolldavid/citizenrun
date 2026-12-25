@@ -1,45 +1,44 @@
-# Ohio: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/oh/).
 schema_version: 1
-state: 'OH'
+state: OH
 government_types:
-  - key: 'school-district'
-    kind: 'school_district'
+  - key: school-district
+    kind: school_district
     unit_type_codes: null
     school_levels:
-      - '03 - ELEMENTARY AND SECONDARY'
+      - 03 - ELEMENTARY AND SECONDARY
     elected:
       value: true
-      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
-      quote: 'shall be elected at large in their respective districts.'
-      citation: 'R.C. 3313.01'
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.01
+      quote: shall be elected at large in their respective districts.
+      citation: R.C. 3313.01
     offices:
-      - key: 'board-of-education'
-        office_type: 'school-board'
+      - key: board-of-education
+        office_type: school-board
         applies_to:
-          name_pattern: '(Local|Exempted Village) School District$'
+          name_pattern: (Local|Exempted Village) School District$
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Education'
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count:
             value: 5
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
-            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
-            citation: 'R.C. 3313.01'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.01
+            quote: shall consist of five members who shall be electors residing in the territory composing the respective districts
+            citation: R.C. 3313.01
           district_count: null
           label_pattern: null
         body_size:
           value: 5
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
-          quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
-          citation: 'R.C. 3313.01'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.01
+          quote: shall consist of five members who shall be electors residing in the territory composing the respective districts
+          citation: R.C. 3313.01
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.09'
-          quote: 'each such officer shall hold his office for four years, except as otherwise provided by law'
-          citation: 'R.C. 3313.09'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.09
+          quote: each such officer shall hold his office for four years, except as otherwise provided by law
+          citation: R.C. 3313.09
         term_limit_terms: null
         term_start:
           value:
@@ -47,66 +46,70 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.09'
-          quote: 'The terms of office of members of each board of education shall begin on the first day of January after their election'
-          citation: 'R.C. 3313.09'
-        schedule: 'oh_school'
-        track_set: 'oh_nonpartisan'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.09
+          quote: The terms of office of members of each board of education shall begin on the first day of January after their election
+          citation: R.C. 3313.09
+        schedule: oh_school
+        track_set: oh_nonpartisan
         partisan:
           value: false
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3505.04'
-          quote: 'On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,'
-          citation: 'R.C. 3505.04'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,
+          citation: R.C. 3505.04
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.47'
-            quote: 'Each city, exempted village, or local board of education shall have the management and control of all of the public schools of whatever name or character that it operates in its respective district.'
-            citation: 'R.C. 3313.47'
-          - power: 'school-tax-abatements'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.47
+            quote: Each city, exempted village, or local board of education shall have the management and control of all of the public schools of whatever name or character that it operates in its respective district.
+            citation: R.C. 3313.47
+          - power: school-tax-abatements
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3735.671'
-            quote: 'an agreement entered into under this section shall not be approved by the legislative authority unless the board of education of the city, local, or exempted village school district within the territory of which the property is or will be located approves the agreement.'
-            citation: 'R.C. 3735.671(A)(1)'
-          - power: 'property-tax-levy'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3735.671
+            quote: an agreement entered into under this section shall not be approved by the legislative authority unless the board of education of the city, local, or exempted village school district within the territory of which the property is or will be located approves the agreement.
+            citation: R.C. 3735.671(A)(1)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5705.21'
-            quote: 'At any time, the board of education of any city, local, exempted village, cooperative education, or joint vocational school district, by a vote of two-thirds of all its members, may declare by resolution that the amount of taxes that may be raised within the ten-mill limitation by levies on the current tax list will be insufficient to provide an adequate amount for the necessary requirements of the school district, that it is necessary to levy a tax in excess of such limitation for one of the purposes specified in division (A), (D), (F), (H), or (DD) of section 5705.19 of the Revised Code, for general permanent improvements, for the purpose of operating a cultural center, for the purpose of providing for school safety and security, or for the purpose of providing education technology, and that the question of such additional tax levy shall be submitted to the electors of the school district at a special election on a day to be specified in the resolution.'
-            citation: 'R.C. 5705.21(A)'
-          - power: 'public-employee-bargaining'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-5705.21
+            quote: At any time, the board of education of any city, local, exempted village, cooperative education, or joint vocational school district, by a vote of two-thirds of all its members, may declare by resolution that the amount of taxes that may be raised within the ten-mill limitation by levies on the current tax list will be insufficient to provide an adequate amount for the necessary requirements of the school district, that it is necessary to levy a tax in excess of such limitation for one of the purposes specified in division (A), (D), (F), (H), or (DD) of section 5705.19 of the Revised Code, for general permanent improvements, for the purpose of operating a cultural center, for the purpose of providing for school safety and security, or for the purpose of providing education technology, and that the question of such additional tax levy shall be submitted to the electors of the school district at a special election on a day to be specified in the resolution.
+            citation: R.C. 5705.21(A)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3317.14'
-            quote: "Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service."
-            citation: 'R.C. 3317.14'
-          - &board-interim-investment
-            power: public-fund-investment
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3317.14
+            quote: Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service.
+            citation: R.C. 3317.14
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-135.142'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.142
             quote: 'In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:'
-            citation: 'R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits'
+            citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
-          - kind: 'residency'
-            value: 'elector residing in the territory of the district'
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
-            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
-            citation: 'R.C. 3313.01'
+          - kind: residency
+            value: elector residing in the territory of the district
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.01
+            quote: shall consist of five members who shall be electors residing in the territory composing the respective districts
+            citation: R.C. 3313.01
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-      - key: 'city-board-of-education'
-        office_type: 'school-board'
+        elected_in_part:
+          value: true
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.08
+          quote: one half of the remainder, after diminishing the number by one, shall be elected in the year preceding, and the remaining number shall be elected in the year following
+          citation: R.C. 3313.08
+      - key: city-board-of-education
+        office_type: school-board
         applies_to:
           name_pattern: ' City School District$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Education'
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count: null
           district_count: null
           label_pattern: null
@@ -120,85 +123,94 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.09'
-          quote: 'The terms of office of members of each board of education shall begin on the first day of January after their election'
-          citation: 'R.C. 3313.09'
-        schedule: 'oh_school'
-        track_set: 'oh_nonpartisan'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.09
+          quote: The terms of office of members of each board of education shall begin on the first day of January after their election
+          citation: R.C. 3313.09
+        schedule: oh_school
+        track_set: oh_nonpartisan
         partisan:
           value: false
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3505.04'
-          quote: 'On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,'
-          citation: 'R.C. 3505.04'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,
+          citation: R.C. 3505.04
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.47'
-            quote: 'Each city, exempted village, or local board of education shall have the management and control of all of the public schools of whatever name or character that it operates in its respective district.'
-            citation: 'R.C. 3313.47'
-          - power: 'school-tax-abatements'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.47
+            quote: Each city, exempted village, or local board of education shall have the management and control of all of the public schools of whatever name or character that it operates in its respective district.
+            citation: R.C. 3313.47
+          - power: school-tax-abatements
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3735.671'
-            quote: 'an agreement entered into under this section shall not be approved by the legislative authority unless the board of education of the city, local, or exempted village school district within the territory of which the property is or will be located approves the agreement.'
-            citation: 'R.C. 3735.671(A)(1)'
-          - power: 'property-tax-levy'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3735.671
+            quote: an agreement entered into under this section shall not be approved by the legislative authority unless the board of education of the city, local, or exempted village school district within the territory of which the property is or will be located approves the agreement.
+            citation: R.C. 3735.671(A)(1)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5705.21'
-            quote: 'At any time, the board of education of any city, local, exempted village, cooperative education, or joint vocational school district, by a vote of two-thirds of all its members, may declare by resolution that the amount of taxes that may be raised within the ten-mill limitation by levies on the current tax list will be insufficient to provide an adequate amount for the necessary requirements of the school district, that it is necessary to levy a tax in excess of such limitation for one of the purposes specified in division (A), (D), (F), (H), or (DD) of section 5705.19 of the Revised Code, for general permanent improvements, for the purpose of operating a cultural center, for the purpose of providing for school safety and security, or for the purpose of providing education technology, and that the question of such additional tax levy shall be submitted to the electors of the school district at a special election on a day to be specified in the resolution.'
-            citation: 'R.C. 5705.21(A)'
-          - power: 'public-employee-bargaining'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-5705.21
+            quote: At any time, the board of education of any city, local, exempted village, cooperative education, or joint vocational school district, by a vote of two-thirds of all its members, may declare by resolution that the amount of taxes that may be raised within the ten-mill limitation by levies on the current tax list will be insufficient to provide an adequate amount for the necessary requirements of the school district, that it is necessary to levy a tax in excess of such limitation for one of the purposes specified in division (A), (D), (F), (H), or (DD) of section 5705.19 of the Revised Code, for general permanent improvements, for the purpose of operating a cultural center, for the purpose of providing for school safety and security, or for the purpose of providing education technology, and that the question of such additional tax levy shall be submitted to the electors of the school district at a special election on a day to be specified in the resolution.
+            citation: R.C. 5705.21(A)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3317.14'
-            quote: "Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service."
-            citation: 'R.C. 3317.14'
-          - *board-interim-investment
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3317.14
+            quote: Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service.
+            citation: R.C. 3317.14
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.142
+            quote: 'In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:'
+            citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
-          - kind: 'residency'
-            value: 'resident of the school district'
-            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
-            quote: 'Resident of the political subdivision'
-            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
-          - kind: 'registered_voter'
-            value: 'registered elector of the school district'
-            source_url: 'https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf'
-            quote: 'Registered elector of the political subdivision'
-            citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide'
+          - kind: residency
+            value: resident of the school district
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Resident of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
+          - kind: registered_voter
+            value: registered elector of the school district
+            source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf
+            quote: Registered elector of the political subdivision
+            citation: Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
         seat_count_known: false
-      - key: 'edison-local-board-of-education'
-        office_type: 'school-board'
+        elected_in_part:
+          value: true
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.08
+          quote: one half of the remainder, after diminishing the number by one, shall be elected in the year preceding, and the remaining number shall be elected in the year following
+          citation: R.C. 3313.08
+      - key: edison-local-board-of-education
+        office_type: school-board
         applies_to:
-          name_pattern: '^Edison Local \(formerly Berlin-Milan\) School District$'
+          name_pattern: ^Edison Local \(formerly Berlin-Milan\) School District$
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Education'
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count:
             value: 5
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
-            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
-            citation: 'R.C. 3313.01'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.01
+            quote: shall consist of five members who shall be electors residing in the territory composing the respective districts
+            citation: R.C. 3313.01
           district_count: null
           label_pattern: null
         body_size:
           value: 5
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
-          quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
-          citation: 'R.C. 3313.01'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.01
+          quote: shall consist of five members who shall be electors residing in the territory composing the respective districts
+          citation: R.C. 3313.01
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.09'
-          quote: 'each such officer shall hold his office for four years, except as otherwise provided by law'
-          citation: 'R.C. 3313.09'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.09
+          quote: each such officer shall hold his office for four years, except as otherwise provided by law
+          citation: R.C. 3313.09
         term_limit_terms: null
         term_start:
           value:
@@ -206,90 +218,99 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.09'
-          quote: 'The terms of office of members of each board of education shall begin on the first day of January after their election'
-          citation: 'R.C. 3313.09'
-        schedule: 'oh_school'
-        track_set: 'oh_nonpartisan'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.09
+          quote: The terms of office of members of each board of education shall begin on the first day of January after their election
+          citation: R.C. 3313.09
+        schedule: oh_school
+        track_set: oh_nonpartisan
         partisan:
           value: false
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3505.04'
-          quote: 'On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,'
-          citation: 'R.C. 3505.04'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,
+          citation: R.C. 3505.04
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.47'
-            quote: 'Each city, exempted village, or local board of education shall have the management and control of all of the public schools of whatever name or character that it operates in its respective district.'
-            citation: 'R.C. 3313.47'
-          - power: 'school-tax-abatements'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.47
+            quote: Each city, exempted village, or local board of education shall have the management and control of all of the public schools of whatever name or character that it operates in its respective district.
+            citation: R.C. 3313.47
+          - power: school-tax-abatements
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3735.671'
-            quote: 'an agreement entered into under this section shall not be approved by the legislative authority unless the board of education of the city, local, or exempted village school district within the territory of which the property is or will be located approves the agreement.'
-            citation: 'R.C. 3735.671(A)(1)'
-          - power: 'property-tax-levy'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3735.671
+            quote: an agreement entered into under this section shall not be approved by the legislative authority unless the board of education of the city, local, or exempted village school district within the territory of which the property is or will be located approves the agreement.
+            citation: R.C. 3735.671(A)(1)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5705.21'
-            quote: 'At any time, the board of education of any city, local, exempted village, cooperative education, or joint vocational school district, by a vote of two-thirds of all its members, may declare by resolution that the amount of taxes that may be raised within the ten-mill limitation by levies on the current tax list will be insufficient to provide an adequate amount for the necessary requirements of the school district, that it is necessary to levy a tax in excess of such limitation for one of the purposes specified in division (A), (D), (F), (H), or (DD) of section 5705.19 of the Revised Code, for general permanent improvements, for the purpose of operating a cultural center, for the purpose of providing for school safety and security, or for the purpose of providing education technology, and that the question of such additional tax levy shall be submitted to the electors of the school district at a special election on a day to be specified in the resolution.'
-            citation: 'R.C. 5705.21(A)'
-          - power: 'public-employee-bargaining'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-5705.21
+            quote: At any time, the board of education of any city, local, exempted village, cooperative education, or joint vocational school district, by a vote of two-thirds of all its members, may declare by resolution that the amount of taxes that may be raised within the ten-mill limitation by levies on the current tax list will be insufficient to provide an adequate amount for the necessary requirements of the school district, that it is necessary to levy a tax in excess of such limitation for one of the purposes specified in division (A), (D), (F), (H), or (DD) of section 5705.19 of the Revised Code, for general permanent improvements, for the purpose of operating a cultural center, for the purpose of providing for school safety and security, or for the purpose of providing education technology, and that the question of such additional tax levy shall be submitted to the electors of the school district at a special election on a day to be specified in the resolution.
+            citation: R.C. 5705.21(A)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3317.14'
-            quote: "Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service."
-            citation: 'R.C. 3317.14'
-          - *board-interim-investment
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3317.14
+            quote: Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service.
+            citation: R.C. 3317.14
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.142
+            quote: 'In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:'
+            citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
-          - kind: 'residency'
-            value: 'elector residing in the territory of the district'
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
-            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
-            citation: 'R.C. 3313.01'
+          - kind: residency
+            value: elector residing in the territory of the district
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.01
+            quote: shall consist of five members who shall be electors residing in the territory composing the respective districts
+            citation: R.C. 3313.01
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-  - key: 'non-operating-school-district'
-    kind: 'school_district'
+        elected_in_part:
+          value: true
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.08
+          quote: one half of the remainder, after diminishing the number by one, shall be elected in the year preceding, and the remaining number shall be elected in the year following
+          citation: R.C. 3313.08
+  - key: non-operating-school-district
+    kind: school_district
     unit_type_codes: null
     school_levels:
-      - '06 - NON-OPERATING'
+      - 06 - NON-OPERATING
     elected:
       value: true
-      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
-      quote: 'shall be elected at large in their respective districts.'
-      citation: 'R.C. 3313.01'
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.01
+      quote: shall be elected at large in their respective districts.
+      citation: R.C. 3313.01
     offices:
-      - key: 'non-operating-board-of-education'
-        office_type: 'school-board'
+      - key: non-operating-board-of-education
+        office_type: school-board
         applies_to:
           name_pattern: ' Local School District$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Education'
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count:
             value: 5
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
-            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
-            citation: 'R.C. 3313.01'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.01
+            quote: shall consist of five members who shall be electors residing in the territory composing the respective districts
+            citation: R.C. 3313.01
           district_count: null
           label_pattern: null
         body_size:
           value: 5
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
-          quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
-          citation: 'R.C. 3313.01'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.01
+          quote: shall consist of five members who shall be electors residing in the territory composing the respective districts
+          citation: R.C. 3313.01
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.09'
-          quote: 'each such officer shall hold his office for four years, except as otherwise provided by law'
-          citation: 'R.C. 3313.09'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.09
+          quote: each such officer shall hold his office for four years, except as otherwise provided by law
+          citation: R.C. 3313.09
         term_limit_terms: null
         term_start:
           value:
@@ -297,71 +318,80 @@ government_types:
             day: 1
             nth_weekday: null
             year_offset: 1
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.09'
-          quote: 'The terms of office of members of each board of education shall begin on the first day of January after their election'
-          citation: 'R.C. 3313.09'
-        schedule: 'oh_school'
-        track_set: 'oh_nonpartisan'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.09
+          quote: The terms of office of members of each board of education shall begin on the first day of January after their election
+          citation: R.C. 3313.09
+        schedule: oh_school
+        track_set: oh_nonpartisan
         partisan:
           value: false
-          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3505.04'
-          quote: 'On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,'
-          citation: 'R.C. 3505.04'
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,
+          citation: R.C. 3505.04
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.47'
-            quote: 'Each city, exempted village, or local board of education shall have the management and control of all of the public schools of whatever name or character that it operates in its respective district.'
-            citation: 'R.C. 3313.47'
-          - power: 'school-tax-abatements'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.47
+            quote: Each city, exempted village, or local board of education shall have the management and control of all of the public schools of whatever name or character that it operates in its respective district.
+            citation: R.C. 3313.47
+          - power: school-tax-abatements
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3735.671'
-            quote: 'an agreement entered into under this section shall not be approved by the legislative authority unless the board of education of the city, local, or exempted village school district within the territory of which the property is or will be located approves the agreement.'
-            citation: 'R.C. 3735.671(A)(1)'
-          - power: 'property-tax-levy'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3735.671
+            quote: an agreement entered into under this section shall not be approved by the legislative authority unless the board of education of the city, local, or exempted village school district within the territory of which the property is or will be located approves the agreement.
+            citation: R.C. 3735.671(A)(1)
+          - power: property-tax-levy
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5705.21'
-            quote: 'At any time, the board of education of any city, local, exempted village, cooperative education, or joint vocational school district, by a vote of two-thirds of all its members, may declare by resolution that the amount of taxes that may be raised within the ten-mill limitation by levies on the current tax list will be insufficient to provide an adequate amount for the necessary requirements of the school district, that it is necessary to levy a tax in excess of such limitation for one of the purposes specified in division (A), (D), (F), (H), or (DD) of section 5705.19 of the Revised Code, for general permanent improvements, for the purpose of operating a cultural center, for the purpose of providing for school safety and security, or for the purpose of providing education technology, and that the question of such additional tax levy shall be submitted to the electors of the school district at a special election on a day to be specified in the resolution.'
-            citation: 'R.C. 5705.21(A)'
-          - power: 'public-employee-bargaining'
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-5705.21
+            quote: At any time, the board of education of any city, local, exempted village, cooperative education, or joint vocational school district, by a vote of two-thirds of all its members, may declare by resolution that the amount of taxes that may be raised within the ten-mill limitation by levies on the current tax list will be insufficient to provide an adequate amount for the necessary requirements of the school district, that it is necessary to levy a tax in excess of such limitation for one of the purposes specified in division (A), (D), (F), (H), or (DD) of section 5705.19 of the Revised Code, for general permanent improvements, for the purpose of operating a cultural center, for the purpose of providing for school safety and security, or for the purpose of providing education technology, and that the question of such additional tax levy shall be submitted to the electors of the school district at a special election on a day to be specified in the resolution.
+            citation: R.C. 5705.21(A)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3317.14'
-            quote: "Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service."
-            citation: 'R.C. 3317.14'
-          - *board-interim-investment
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3317.14
+            quote: Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service.
+            citation: R.C. 3317.14
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.142
+            quote: 'In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:'
+            citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
-          - kind: 'residency'
-            value: 'elector residing in the territory of the district'
-            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
-            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
-            citation: 'R.C. 3313.01'
+          - kind: residency
+            value: elector residing in the territory of the district
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.01
+            quote: shall consist of five members who shall be electors residing in the territory composing the respective districts
+            citation: R.C. 3313.01
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-  - key: 'joint-vocational-school-district'
-    kind: 'school_district'
+        elected_in_part:
+          value: true
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3313.08
+          quote: one half of the remainder, after diminishing the number by one, shall be elected in the year preceding, and the remaining number shall be elected in the year following
+          citation: R.C. 3313.08
+  - key: joint-vocational-school-district
+    kind: school_district
     unit_type_codes: null
     school_levels:
-      - '05 - SPECIAL OR VOCATIONAL EDUCATION'
+      - 05 - SPECIAL OR VOCATIONAL EDUCATION
     elected:
       value: false
-      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3311.19'
-      quote: 'Members of the joint vocational board shall be appointed by the member school district boards of education.'
-      citation: 'R.C. 3311.19(C)(2)'
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3311.19
+      quote: Members of the joint vocational board shall be appointed by the member school district boards of education.
+      citation: R.C. 3311.19(C)(2)
     offices: []
-  - key: 'community-college-district'
-    kind: 'school_district'
+  - key: community-college-district
+    kind: school_district
     unit_type_codes: null
     school_levels:
-      - '04 - POST-SECONDARY'
+      - 04 - POST-SECONDARY
     elected:
       value: false
-      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3354.05'
-      quote: 'nine persons, all of whom shall be residents of the district, shall be appointed as a board of trustees'
-      citation: 'R.C. 3354.05(A)'
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3354.05
+      quote: nine persons, all of whom shall be residents of the district, shall be appointed as a board of trustees
+      citation: R.C. 3354.05(A)
     offices: []

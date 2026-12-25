@@ -215,7 +215,7 @@ describe('Iowa, the merged template', () => {
       ['county', 'county-public-hospital-trustees', 'hospital-district-board'],
       ['merged-area', 'community-college-board-placeholder', 'community-college-board'],
     ]);
-    // D-321's order, fire, water and soil and water first; three blocks elect a board.
+    // Fire, water, and soil and water first; six blocks elect a board, nine are appointed/landowner.
     expect(template.special_districts.map((s) => [s.key, s.elected.value])).toEqual([
       ['benefited-fire-district', false],
       ['benefited-water-district', true],
@@ -227,6 +227,11 @@ describe('Iowa, the merged template', () => {
       ['drainage-or-levee-district', false],
       ['rural-improvement-zone', true],
       ['airport-authority', false],
+      ['body-made-by-a-28e-agreement', false],
+      ['sanitary-district', true],
+      ['regional-transit-district', false],
+      ['emergency-medical-services-district', true],
+      ['recreational-lake-district', true],
     ]);
   });
 
@@ -389,15 +394,8 @@ describe('Iowa, the merged template', () => {
     ]);
     expect(rows(sd, XENIA_RURAL_WATER)).toEqual([]);
     expect(rows(sd, PIGEON_CREEK_DRAINAGE)).toEqual([]);
-    expect(rows(sd, METRO_WASTE)).toEqual([
-      [
-        'Des Moines Metro Waste Authority',
-        'special-district-other',
-        1,
-        true,
-        `county_approx:${METRO_WASTE}`,
-      ],
-    ]);
+    // Metro Waste Authority is a Chapter 28E intergovernmental entity (appointed, no elected office).
+    expect(rows(sd, METRO_WASTE)).toEqual([]);
   });
 
   it('caucus seats have offices and no elections', () => {

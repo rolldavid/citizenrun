@@ -94,7 +94,16 @@ special_districts:
           citation: 'R.C. 940.05(B)'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: resident of the district,
+              source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf,
+              quote: Resident of the political subdivision,
+              citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide',
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -251,7 +260,16 @@ special_districts:
           citation: 'R.C. 940.05(B)'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          [
+            {
+              kind: residency,
+              value: resident of the district,
+              source_url: https://vote.warrencountyohio.gov/doc/CandIssues/2027_Candidate_Requirement_Guide.pdf,
+              quote: Resident of the political subdivision,
+              citation: 'Ohio Secretary of State, 2027 Ohio Candidate Requirement Guide',
+            },
+          ]
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -498,4 +516,268 @@ special_districts:
         - 'council of gov'
         - 'regional council'
         - '^northeast ohio public energy council$'
+    offices: []
+  - key: joint-fire-ambulance-or-ems-district
+    enabling_statute:
+      value: R.C. 505.371; 505.71 (joint fire, ambulance or EMS district)
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-505.371
+      quote: one representative from each board of township trustees
+      citation: R.C. 505.371; 505.71
+    elected:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-505.371
+      quote: one representative from each board of township trustees
+      citation: R.C. 505.371; 505.71
+    classifier:
+      function_names:
+        - 24 - LOCAL FIRE PROTECTION
+        - 32 - HEALTH
+      name_patterns: []
+      unit_keys:
+        - census:111040
+        - census:111070
+        - census:111071
+        - census:111076
+        - census:111077
+        - census:111085
+        - census:111089
+        - census:111095
+        - census:111108
+        - census:132800
+        - census:132851
+        - census:132856
+        - census:132884
+        - census:132894
+        - census:139587
+        - census:154016
+        - census:154021
+        - census:154025
+        - census:154032
+        - census:154043
+        - census:154060
+        - census:154115
+        - census:154116
+        - census:154124
+        - census:154131
+        - census:154132
+        - census:154141
+        - census:154159
+        - census:154176
+        - census:154177
+        - census:154178
+        - census:154181
+        - census:154186
+        - census:154212
+        - census:154224
+        - census:154225
+        - census:154227
+        - census:154238
+        - census:154242
+        - census:154250
+        - census:154260
+        - census:154268
+        - census:154273
+        - census:154274
+        - census:154278
+        - census:154279
+        - census:192838
+        - census:195950
+        - census:195953
+        - census:196964
+        - census:196965
+        - census:196970
+        - census:196975
+        - census:196980
+        - census:205169
+        - census:207006
+        - census:207017
+        - census:211820
+        - census:212311
+        - census:212937
+        - census:216559
+        - census:216563
+        - census:216578
+        - census:219881
+        - census:224297
+        - census:224299
+        - census:237434
+        - census:237482
+        - census:237483
+        - census:237504
+        - census:237510
+        - census:237515
+        - census:237549
+        - census:237550
+        - census:248165
+        - census:248169
+        - census:248192
+        - census:248206
+        - census:248211
+        - census:248240
+        - census:250338
+        - census:251285
+        - census:251839
+        - census:251841
+        - census:252803
+    offices: []
+  - key: council-of-governments-or-insurance-pool
+    enabling_statute:
+      value: R.C. chapter 167 (council of governments or insurance pool)
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-167.01
+      quote: for establishment of a regional council consisting of such political subdivisions.
+      citation: R.C. chapter 167
+    elected:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-167.01
+      quote: for establishment of a regional council consisting of such political subdivisions.
+      citation: R.C. chapter 167
+    classifier:
+      function_names:
+        - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
+        - 09 - EDUCATION
+        - 32 - HEALTH
+        - 40 - HOSPITALS
+        - 41 - INDUSTRIAL DEVELOPMENT
+        - 44 - HIGHWAYS
+        - 50 - HOUSING AND COMMUNITY DEVELOPMENT
+        - 52 - LIBRARIES
+        - 61 - PARKS AND RECREATION
+        - 62 - POLICE PROTECTION
+        - 87 - SEA AND INLAND PORT FACILITIES
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+      name_patterns: []
+      unit_keys:
+        - census:111075
+        - census:132899
+        - census:132901
+        - census:154105
+        - census:154199
+        - census:216560
+        - census:219885
+        - census:224285
+        - census:237413
+        - census:237416
+        - census:237424
+        - census:237426
+        - census:237430
+        - census:237431
+        - census:237432
+        - census:237433
+        - census:237443
+        - census:237446
+        - census:237450
+        - census:237452
+        - census:237453
+        - census:237454
+        - census:237455
+        - census:237456
+        - census:237457
+        - census:237458
+        - census:237459
+        - census:237460
+        - census:237461
+        - census:237462
+        - census:237463
+        - census:237465
+        - census:237471
+        - census:237476
+        - census:237477
+        - census:237480
+        - census:237484
+        - census:237486
+        - census:237497
+        - census:237498
+        - census:237499
+        - census:237500
+        - census:237501
+        - census:237502
+        - census:237503
+        - census:237507
+        - census:237508
+        - census:237509
+        - census:237512
+        - census:237513
+        - census:237516
+        - census:237518
+        - census:237519
+        - census:237524
+        - census:237525
+        - census:237531
+        - census:237533
+        - census:237534
+        - census:237535
+        - census:237539
+        - census:237542
+        - census:237543
+        - census:237545
+        - census:237548
+        - census:237554
+        - census:237555
+        - census:248203
+        - census:248216
+        - census:248217
+        - census:248218
+        - census:248228
+        - census:248233
+        - census:248499
+        - census:250386
+        - census:251845
+        - census:253295
+    offices: []
+  - key: park-district
+    enabling_statute:
+      value: R.C. 1545.05; 511.19 for townships (park district)
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1545.05
+      quote: their successors shall be appointed by the probate judge for terms of three years.
+      citation: R.C. 1545.05; 511.19 for townships
+    elected:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1545.05
+      quote: their successors shall be appointed by the probate judge for terms of three years.
+      citation: R.C. 1545.05; 511.19 for townships
+    classifier:
+      function_names:
+        - 61 - PARKS AND RECREATION
+      name_patterns: []
+      unit_keys:
+        - census:111066
+        - census:111069
+        - census:111117
+        - census:132806
+        - census:132827
+        - census:132863
+        - census:154030
+        - census:154061
+        - census:154104
+        - census:154113
+        - census:154153
+        - census:154256
+        - census:154264
+        - census:187002
+        - census:187009
+        - census:192841
+        - census:195944
+        - census:195945
+        - census:195946
+        - census:195957
+        - census:206982
+        - census:206997
+        - census:216571
+        - census:224292
+        - census:224294
+        - census:224296
+        - census:224301
+        - census:237417
+        - census:237418
+        - census:237419
+        - census:237420
+        - census:237422
+        - census:237427
+        - census:237469
+        - census:237492
+        - census:237495
+        - census:248168
+        - census:248202
+        - census:250335
     offices: []

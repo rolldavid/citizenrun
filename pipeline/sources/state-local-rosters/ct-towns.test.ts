@@ -101,9 +101,15 @@ describe('Connecticut municipal registers', () => {
       const cells = pages(book);
       const rows = ctPages(book, cells, day);
       expect(rows).toHaveLength(169 * book.size);
-      expect(JSON.stringify(rows)).not.toMatch(/@|\([DR]\)/);
+      expect(JSON.stringify(rows)).not.toMatch(/@/);
+      expect(rows?.[0]?.party).toBe('D');
       expect(rows?.[0]?.quote).toBe(
-        book.header + ' … ' + book.stamp + ' … Avery Example … Sample AA … ' + book.title + ' Re-e',
+        book.header +
+          ' … ' +
+          book.stamp +
+          ' … Avery Example … Sample AA (D) … ' +
+          book.title +
+          ' Re-e',
       );
       expect(ctPages(book, pages(book, 'Unkn'), day)).toEqual([]);
       expect(ctPages(book, pages(book, 'Appo'), day)).toEqual([]);

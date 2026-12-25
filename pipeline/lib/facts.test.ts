@@ -226,7 +226,7 @@ describe('facts', () => {
   it('FactSchema refuses an unknown table', () => {
     const fact = pageFact(SITE);
     expect(FactSchema.parse(fact)).toEqual(fact);
-    expect(FactSchema.safeParse({ ...fact, table: 'people' }).success).toBe(false);
+    expect(FactSchema.safeParse({ ...fact, table: 'unknown_table' }).success).toBe(false);
     expect(FactSchema.safeParse({ ...fact, field: 'Website' }).success).toBe(false);
     expect(FactSchema.safeParse({ ...fact, origin: 's99-none' }).success).toBe(false);
     expect(FactSchema.safeParse({ ...fact, extra: 1 }).success).toBe(false);

@@ -27,7 +27,12 @@ import type { HolderRow } from '../extract/stage6-files.ts';
 import { FILINGS_STAGE, readSourceRows } from '../filings/state-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
-import { loadParties, loadPhotoTerms, loadSources } from '../lib/data-files.ts';
+import {
+  loadParties,
+  loadPhotoTerms,
+  loadSources,
+  loadStatewideWikidata,
+} from '../lib/data-files.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
@@ -62,8 +67,8 @@ import {
 import type { ExecutivePerson } from '../sources/openstates-executive.ts';
 import { loadMunicipalities } from '../sources/openstates-municipalities.ts';
 import type { MunicipalityPerson } from '../sources/openstates-municipalities.ts';
-import { WikidataQueryError, currentHolders } from '../sources/wikidata.ts';
-import type { WikidataHolder } from '../sources/wikidata.ts';
+import { WikidataQueryError, currentHolders, personMedia } from '../sources/wikidata.ts';
+import type { WikidataHolder, WikidataPersonMedia } from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { serviceHistory } from './people/history.ts';
 import { PAST_COUNTS, buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
@@ -925,6 +930,33 @@ async function runState(
     };
   }
 
+  const statewideWikidataFile = await loadStatewideWikidata();
+  const statewideWikidata = new Map(
+    statewideWikidataFile.entries.map((entry) => [entry.person_id, entry.wikidata_qid]),
+  );
+  const execQids = executives
+    .filter((person) => person.roles.some((r) => isCurrentRole(r, ctx.today)))
+    .map((person) => statewideWikidata.get(person.id))
+    .filter((qid): qid is string => qid !== undefined);
+  let executiveMedia: ReadonlyMap<string, WikidataPersonMedia> = new Map();
+  if (execQids.length > 0) {
+    try {
+      executiveMedia = await personMedia(ctx, execQids);
+      datasets.wikidata = {
+        edition: ctx.today,
+        downloaded_on: ctx.today,
+        source_url: WIKIDATA_SOURCE_URL,
+      };
+    } catch (error) {
+      if (error instanceof WikidataQueryError) {
+        wikidataFailed += 1;
+        ctx.log.warn('people.executive_media_failed', { state, reason: error.reason });
+      } else {
+        throw error;
+      }
+    }
+  }
+
   const parties = await loadParties();
   // Office refs do not carry placeholder status. Limit the extra read to states
   // with municipal records, and keep the actual mayor rows for identity checks.
@@ -959,6 +991,8 @@ async function runState(
     jurisdictions,
     committees,
     wikidata,
+    statewideWikidata,
+    executiveMedia,
     parties,
     holderRows,
     photoTerms: await loadPhotoTerms(),

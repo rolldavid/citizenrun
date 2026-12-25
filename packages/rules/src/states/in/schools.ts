@@ -117,10 +117,13 @@ function contestsFor(office: OfficeRef, year: number): readonly ContestOut[] {
   if (office.schedule !== IN_SCHOOL_GENERAL) {
     throw new RangeError(`in schools: unknown schedule ${office.schedule}`);
   }
-  // General elections are held in even-numbered years; a board's seats are on the ones its cycle
-  // names, and no year is given without one (D-923).
+  // General elections are held in even-numbered years; when a board carries an explicit derived
+  // cycle, honor its years, otherwise every even-numbered year has a general election (IC 20-23-4-29.1).
+  if (year % 2 !== 0) {
+    return [];
+  }
   const cycle = cycleOf(office, undefined);
-  if (year % 2 !== 0 || cycle === undefined || !inCycle(cycle, year)) {
+  if (cycle !== undefined && !inCycle(cycle, year)) {
     return [];
   }
   return [

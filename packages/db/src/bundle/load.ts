@@ -52,7 +52,7 @@ export type LoadResult = {
   readonly stats: BundleStats;
 };
 
-export { revertBundle } from './revert.ts';
+export { revertBundle, revertTogether } from './revert.ts';
 export type { RevertOutcome } from './revert.ts';
 export { BundleRestageError, restageForMatch } from './stage.ts';
 
@@ -227,6 +227,25 @@ async function writeStats(
   );
 }
 
+/**
+ * Drops what an earlier load of a bundle recorded once none of its rows are in place: a revert undid
+ * them and cleared `loaded_at`, so a later revert must not undo them a second time. A load that goes
+ * on after its rows were committed has `loaded_at` and keeps its records.
+ */
+async function forgetUndoneLoad(tx: Tx, bundleId: string): Promise<void> {
+  // index: data_bundles_pkey; bundle_changes_bundle
+  await tx.execute(
+    sql`delete from bundle_changes
+        where bundle_id = (select id from data_bundles
+                           where id = ${bundleId}::uuid and loaded_at is null)`,
+  );
+  // Only a bundle the previous code reverted has both, so the row of a new one is not locked here.
+  await tx.execute(
+    sql`update data_bundles set changes_purged_at = null
+        where id = ${bundleId}::uuid and loaded_at is null and changes_purged_at is not null`,
+  );
+}
+
 /** The gates of `stats` with the `assets` entry replaced by a failure. */
 function withAssetFailure(stats: BundleStats, detail: string): BundleStats {
   const failed: GateResult = { name: 'assets', passed: false, detail };
@@ -289,6 +308,8 @@ async function record(
   pendingLinks: number | null,
 ): Promise<BundleStats> {
   return db.transaction(async (tx) => {
+    // A filings bundle has no upsert; the match records its writes after this transaction.
+    await forgetUndoneLoad(tx, prepared.bundleId);
     // index: bundle_changes_bundle
     const changed = await tx.execute<{ id: string }>(
       sql`select distinct (row_key ->> 'office_id')::uuid as id from bundle_changes
@@ -419,6 +440,7 @@ export async function loadBundle(
   let parties: PartyCounts | null = null;
   let pendingLinks: number | null = null;
   await db.transaction(async (tx) => {
+    await forgetUndoneLoad(tx, bundleId);
     ({ pendingLinks } = await applyUpsert(tx, {
       bundleId,
       now: opts.now,

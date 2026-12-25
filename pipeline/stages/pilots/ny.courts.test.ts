@@ -621,6 +621,7 @@ describe('New York statute pass, court', () => {
         'a justice not admitted to practice law in New York completes the prescribed course of education and training before taking office',
         'N.Y. Uniform Justice Court Act § 105(a)',
       ],
+      ['residency', 'resident of the town', 'N.Y. Public Officers Law § 3(1)'],
     ]);
     expect(merged('town-justice').job_restrictions.map((r) => r.citation)).toEqual([
       'N.Y. Uniform Justice Court Act § 105(c)',

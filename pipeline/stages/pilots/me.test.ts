@@ -360,13 +360,13 @@ describe('Maine, the merged template', () => {
         `county_approx:${YARMOUTH_WATER}`,
       ],
     ] as Row[]);
-    // A village corporation no block classifies.
+    // A village corporation on its classified governing board entry (seat_count_known: false).
     expect(rows(r, BUSTINS_ISLAND)).toEqual([
       [
-        'Bustins Island Village Corporation',
+        'Bustins Island Village Corporation Governing Board',
         'special-district-other',
         1,
-        true,
+        false,
         `county_approx:${BUSTINS_ISLAND}`,
       ],
     ] as Row[]);
