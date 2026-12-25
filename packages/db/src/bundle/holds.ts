@@ -314,7 +314,10 @@ export function materialChangeQuery(bundleId: string, today: string): SQL {
     from so
     join offices o on o.source_key = so.source_key
     left join child_changes c on c.office_key = so.source_key   -- union: one row per office key at most
-    where o.retired_at is null
+    -- An office retired with its government has a page that still changes (D-1111).
+    where (o.retired_at is null
+           or exists (select 1 from jurisdictions oj
+                      where oj.id = o.jurisdiction_id and oj.ended_on <= ${day}))
       and ((${direct}) or c.office_key is not null)`;
 }
 

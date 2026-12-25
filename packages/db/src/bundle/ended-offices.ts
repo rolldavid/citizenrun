@@ -5,9 +5,9 @@ import { HOLD_TODAY_ZONE } from './holds.ts';
 
 /**
  * Retires the live offices of every government that has ended by `now` (D-1111) and returns how
- * many. An ended government may stay in its edition, and a load writes its offices as live; every
- * list, search, map, ranking and alert leaves a retired office out, so none offers one of these to
- * run for, while its page and the rows that name it stay.
+ * many. A load retires those that have ended by its own day; this is for a last day that comes with
+ * no load. Every list, search, map, ranking and alert leaves a retired office out, so none offers one
+ * of these to run for, while its page and the rows that name it stay.
  *
  * The day is the loader's: Pacific/Pago_Pago's. Each office is recorded as a `retire` change of the
  * newest loaded full bundle, so a revert of that load gives it back; the scoring that follows a

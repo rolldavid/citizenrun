@@ -324,6 +324,10 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
       jurisdiction_id: sql`j.id`,
       district_id: sql`d.id`,
       state: sql`j.state`,
+      // An office of a government that has ended is retired in the load itself, and keeps the time
+      // it was: written as live, it would be offered again until the next scoring (D-1111).
+      // `retireEndedOffices` does the same on the day itself.
+      retired_at: sql`case when j.ended_on <= ${bound.today} then coalesce(lo.retired_at, ${now}) end`,
       seats_known: seatsKnownValue(
         stagedValue('s', 'seats_known', 'bool'),
         sql`coalesce(${seatsOverridden('lo')}, false)`,
