@@ -34,6 +34,15 @@ export const auth = {
     changeEmail: 'Use a different email',
     sentTo: 'We sent a 6-digit code to {{email}}. It works for 10 minutes.',
     sentToStep: 'We sent it to {{email}}. It works for 10 minutes.',
+    noEmail: {
+      appleOrGoogle:
+        'No email after a few minutes? Check your spam folder, go back and use Apple or Google, or try again tomorrow.',
+      apple:
+        'No email after a few minutes? Check your spam folder, go back and use Apple, or try again tomorrow.',
+      google:
+        'No email after a few minutes? Check your spam folder, go back and use Google, or try again tomorrow.',
+      emailOnly: 'No email after a few minutes? Check your spam folder, or try again tomorrow.',
+    },
     wrong: 'That code did not match. Try again or send a new one.',
     locked: 'Too many tries. Send a new code.',
     expired: 'That code has expired. Send a new one.',
