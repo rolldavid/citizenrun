@@ -17,7 +17,9 @@ export type PersonPhotoProps = {
 };
 
 const BLOCK: ViewStyle = { paddingTop: space.x6 };
-const PHOTO: ViewStyle = { width: '100%', maxWidth: size.personPhoto };
+// The cap stands on a box of its own: on a phone a view that has both a cap and a ratio takes its
+// height from the width before the cap.
+const CAP: ViewStyle = { maxWidth: size.personPhoto };
 const FILL = { width: '100%', height: '100%' } as const;
 
 /**
@@ -32,17 +34,19 @@ export function PersonPhoto({ image, alt, credit, testID }: PersonPhotoProps): J
     width !== null && height !== null && width > 0 && height > 0 ? width / height : 1;
   return (
     <View style={BLOCK} testID={testID}>
-      <View style={[PHOTO, { aspectRatio }]}>
-        <Suspense fallback={null}>
-          <MediaImage
-            source={{ uri: image.url }}
-            recyclingKey={image.key}
-            contentFit="contain"
-            alt={alt}
-            accessibilityLabel={alt}
-            style={FILL}
-          />
-        </Suspense>
+      <View style={CAP}>
+        <View style={{ width: '100%', aspectRatio }}>
+          <Suspense fallback={null}>
+            <MediaImage
+              source={{ uri: image.url }}
+              recyclingKey={image.key}
+              contentFit="contain"
+              alt={alt}
+              accessibilityLabel={alt}
+              style={FILL}
+            />
+          </Suspense>
+        </View>
       </View>
       <PhotoCredit {...credit} />
     </View>

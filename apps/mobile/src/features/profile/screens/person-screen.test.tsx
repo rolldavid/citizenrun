@@ -831,8 +831,13 @@ describe('PersonScreenView', () => {
         expect(document.body.innerHTML.split(address), tab).toHaveLength(2);
       }
       // Its own proportions, square corners.
-      const frame = block.firstElementChild as HTMLElement;
+      const cap = block.firstElementChild as HTMLElement;
+      const frame = cap.firstElementChild as HTMLElement;
       expect(frame.style.aspectRatio).toBe('0.8 / 1');
+      // The width is capped on a box of its own: with both on one view a phone draws it too tall.
+      expect(cap.style.maxWidth).toBe('240px');
+      expect(cap.style.aspectRatio).toBe('');
+      expect(frame.style.maxWidth).toBe('');
       expect(frame.style.borderTopLeftRadius).toBe('');
     }
     draw(fixtures.personOfficeholder);
