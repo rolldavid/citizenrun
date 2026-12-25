@@ -573,6 +573,16 @@ describe('main', () => {
     );
   });
 
+  it('a screen after the gestures that cannot be read stops the run', async () => {
+    // The first dump finds the ready map; the screen is never idle again after the gestures.
+    const h = fakeAdb({ notIdle: (index) => index > 0 });
+    expect(await main(MAP_ARGS, h.deps)).toBe(4);
+    expect(h.printed.at(-1)).toBe(
+      'perf:android: the screen after the gestures could not be read, so the run is not a map figure',
+    );
+    expect(h.written.size).toBe(0);
+  });
+
   it('a map that is not ready stops the run', async () => {
     const h = fakeAdb({ dump: () => LOADING_DUMP });
     expect(await main(MAP_ARGS, h.deps)).toBe(4);
