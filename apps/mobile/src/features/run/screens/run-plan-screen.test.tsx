@@ -2,6 +2,7 @@ import { createI18n } from '@citizenrun/shared';
 import type { FilingTrack, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestNudge } from '@/features/nudges';
@@ -191,6 +192,24 @@ afterEach(() => {
 });
 
 describe('RunPlanScreenView', () => {
+  it('keeps no room for the status bar inside the sheet, which starts below it', () => {
+    setViewport(...COMPACT);
+    renderWithProviders(
+      <SafeAreaInsetsContext.Provider value={{ top: 59, right: 0, bottom: 34, left: 0 }}>
+        <RunPlanScreenView vm={fixtures.runPlanLoading} />
+      </SafeAreaInsetsContext.Provider>,
+    );
+    const above: string[] = [];
+    for (
+      let at = screen.getByTestId('run.close').parentElement;
+      at !== null;
+      at = at.parentElement
+    ) {
+      above.push(getComputedStyle(at).paddingTop);
+    }
+    expect(above).not.toContain('59px');
+  });
+
   it('draws its toast itself while it is the sheet in front, and leaves it to the app otherwise', () => {
     const toastIsInTheRoute = (): boolean => {
       const drawn = screen.getAllByTestId('run.calendar-added');
