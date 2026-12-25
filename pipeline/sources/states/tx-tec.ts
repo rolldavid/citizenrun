@@ -84,6 +84,20 @@ export const TX_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
   CHIEFJUSTICE_COA: 'state-appellate-judge',
   JUSTICE_COA: 'state-appellate-judge',
 };
+/** Specific office keys that disambiguate Texas statewide offices sharing one office type. */
+export const TX_STATEWIDE_OFFICE_KEYS: Readonly<Record<string, string>> = {
+  LTGOVERNOR: 'lieutenant-governor',
+  AGRICULTUR: 'agriculture-commissioner',
+  LANDCOMM: 'land-commissioner',
+  RRCOMM: 'railroad-commissioner',
+  CHIEFJUSTICE_SC: 'supreme-court',
+  JUSTICE_SC: 'supreme-court',
+  PRESIDINGJUDGE_COCA: 'court-of-criminal-appeals',
+  JUDGE_COCA: 'court-of-criminal-appeals',
+  CHIEFJUSTICE_COA: 'court-of-appeals',
+  JUSTICE_COA: 'court-of-appeals',
+};
+
 /** Officeholder, judicial candidate/officeholder, and speaker accounts. */
 export const TX_JOIN_FILER_TYPES: readonly string[] = ['COH', 'JCOH', 'SPK'];
 /** Specific-purpose committees (PIPE-money-state step 2). */
@@ -326,6 +340,15 @@ export const txTecProfile: StateAdapterProfile = {
     }
     const code = officeText.trim().toUpperCase();
     return Object.hasOwn(TX_STATEWIDE_OFFICES, code) ? (TX_STATEWIDE_OFFICES[code] ?? null) : null;
+  },
+  statewideOfficeKeyOf(officeText): string | null {
+    if (officeText === null) {
+      return null;
+    }
+    const code = officeText.trim().toUpperCase();
+    return Object.hasOwn(TX_STATEWIDE_OFFICE_KEYS, code)
+      ? (TX_STATEWIDE_OFFICE_KEYS[code] ?? null)
+      : null;
   },
   termYears: null,
   duplicateRule: 'info_only_flag',

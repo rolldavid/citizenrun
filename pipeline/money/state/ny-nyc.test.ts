@@ -908,6 +908,10 @@ describe('the ny-nyccfb requests and the source', () => {
     await expect(run({ fetcher: analysisFetcher })).rejects.toBeInstanceOf(NycFieldsChanged);
     const empty = fakeFetcher({ page: Buffer.from('<html>no files</html>') });
     await expect(run({ fetcher: empty })).rejects.toBeInstanceOf(NycFieldsChanged);
+    const emptyCsv = fakeFetcher({ contributions: Buffer.alloc(0) });
+    await expect(run({ fetcher: emptyCsv })).rejects.toBeInstanceOf(NycFieldsChanged);
+    const emptySummary = fakeFetcher({ analysis: Buffer.alloc(0) });
+    await expect(run({ fetcher: emptySummary })).rejects.toBeInstanceOf(NycFieldsChanged);
   });
 
   it('a challenge or a refusal throws NycSourceRefused', async () => {

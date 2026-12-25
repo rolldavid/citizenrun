@@ -150,6 +150,8 @@ type FilerView = {
   readonly chamber: Chamber | null;
   /** The statewide office type its office text names; null for any other office. */
   readonly officeType: string | null;
+  /** Optional specific statewide office key when two offices share one `officeType`. */
+  readonly officeSubKey: string | null;
   /**
    * The local office its office and jurisdiction texts name: the office type, the jurisdiction
    * key its name resolves to (null when none or two do) and its compared district label.
@@ -219,14 +221,61 @@ function sameSeat(person: StatePerson, view: FilerView): boolean {
   );
 }
 
-/** A statewide person's office type is the one the filer's office text names. */
+/**
+ * Recognised office-key patterns that distinguish statewide offices sharing one broad
+ * `office_type_id` (such as Lt. Governor vs Auditor, Controller vs Treasurer, Land vs Railroad
+ * Commissioner, or Supreme Court vs Court of Appeals).
+ */
+const STATEWIDE_OFFICE_SUBKEY_PATTERNS: readonly (readonly [string, RegExp])[] = [
+  ['lieutenant-governor', /(?:^|[-:])(?:lieutenant|lt)-governor(?:$|-)/u],
+  ['auditor', /(?:^|[-:])(?:state-)?auditor(?:$|-)/u],
+  ['controller', /(?:^|[-:])(?:state-)?controller(?:$|-)/u],
+  ['treasurer', /(?:^|[-:])(?:state-)?treasurer(?:$|-)/u],
+  ['comptroller', /(?:^|[-:])(?:state-)?comptroller(?:$|-)/u],
+  ['board-of-equalization', /(?:^|[-:])board-of-equalization(?:$|-)/u],
+  ['land-commissioner', /(?:^|[-:])(?:general-)?land-commissioner(?:$|-)/u],
+  ['railroad-commissioner', /(?:^|[-:])railroad-commission(?:er)?(?:$|-)/u],
+  [
+    'agriculture-commissioner',
+    /(?:^|[-:])(?:commissioner-of-agriculture|agriculture-commissioner)(?:$|-)/u,
+  ],
+  ['tax-commissioner', /(?:^|[-:])tax-commissioner(?:$|-)/u],
+  [
+    'superintendent-of-public-instruction',
+    /(?:^|[-:])superintendent-of-public-instruction(?:$|-)/u,
+  ],
+  ['court-of-criminal-appeals', /(?:^|[-:])court-of-criminal-appeals(?:$|-)/u],
+  ['court-of-appeals', /(?:^|[-:])(?:court-of-appeals|appeals-court)(?:$|-)/u],
+  ['supreme-court', /(?:^|[-:])supreme-court(?:$|-)/u],
+];
+
+function statewideSubKeyOf(officeKey: string): string | null {
+  const lower = officeKey.toLowerCase();
+  for (const [subKey, pattern] of STATEWIDE_OFFICE_SUBKEY_PATTERNS) {
+    if (pattern.test(lower)) {
+      return subKey;
+    }
+  }
+  return null;
+}
+
+/** A statewide person's office type (and specific sub-key when disambiguated) is the filer's. */
 function sameStatewideOffice(person: StatePerson, view: FilerView): boolean {
-  return (
-    person.chamber === null &&
-    person.officeTypeId !== undefined &&
-    view.officeType !== null &&
-    view.officeType === person.officeTypeId
-  );
+  if (
+    person.chamber !== null ||
+    person.officeTypeId === undefined ||
+    view.officeType === null ||
+    view.officeType !== person.officeTypeId
+  ) {
+    return false;
+  }
+  if (view.officeSubKey !== null) {
+    const personSubKey = statewideSubKeyOf(person.officeKey);
+    if (personSubKey !== null && personSubKey !== view.officeSubKey) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /** A person of a local office: one whose office has a jurisdiction key. */
@@ -317,6 +366,7 @@ function satisfiesTier(
       // Never cross office groups when the filer's office group is known.
       if (person.chamber !== null && view.officeType !== null) return false;
       if (person.chamber === null && view.chamber !== null) return false;
+      if (isLocalPerson(person) && view.officeType !== null) return false;
       return fullNameMatch(person, view);
     case 'name_office_district_unique':
       return (
@@ -398,6 +448,7 @@ export function proposeLinks(input: {
         filer,
         chamber: profile.chamberOf(filer.officeText),
         officeType: profile.statewideOfficeOf?.(filer.officeText) ?? null,
+        officeSubKey: profile.statewideOfficeKeyOf?.(filer.officeText) ?? null,
         local:
           local === null
             ? null

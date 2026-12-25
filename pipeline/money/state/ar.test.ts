@@ -19,6 +19,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   AR_DATASET_ID,
   AR_DOWNLOADS_PAGE,
+  AR_FIRST_COMPLETE_CYCLE,
   AR_FIRST_FILE_YEAR,
   AR_UNCLASSIFIED,
   ArFieldsChanged,
@@ -690,6 +691,34 @@ describe('the ar-sos exports and the source', () => {
     await expect(
       collect(adapter.contributions(context(), { ...window(), rule: 'latest_campaign' })),
     ).rejects.toBeInstanceOf(ArSosError);
+  });
+
+  it('cycles before the first complete two-year period (2022 lacks 2021 filings) yield no rows', async () => {
+    expect(AR_FIRST_COMPLETE_CYCLE).toBe(2024);
+    const template = rowWhere((row) => kept(row), 'contribution');
+    const row2022 = {
+      ...template,
+      'Transaction Date': '11/15/2022',
+      'Report Filed Date': '12/01/2022',
+    };
+    const session = fakeSession({
+      2022: encodeCsv({ header: CONTRIBUTIONS.header, rows: [row2022] }),
+    });
+    const adapter = makeArSosAdapter({
+      sources: () => Promise.resolve([sourceEntry(CONTRIBUTIONS.header)]),
+      openSession: session.open,
+    });
+    const ctx = context(fakeFetcher(), createMemoryBucket());
+    await collect(adapter.filers(ctx));
+    const window2022: StateWindow = {
+      rule: 'two_year_dated',
+      cycle: 2022,
+      from: '2021-01-01',
+      to: '2022-12-31',
+      chamber: null,
+      filerIds: [col(row2022, 'Filing Entity ID')],
+    };
+    expect(await collect(adapter.contributions(ctx, window2022))).toEqual([]);
   });
 
   it('the adapter writes nothing to the bucket and never calls fetch()', async () => {

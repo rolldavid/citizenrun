@@ -106,6 +106,16 @@ export const CA_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
   APP: 'state-appellate-judge',
 };
 
+/** Specific office keys that disambiguate California statewide offices sharing one office type. */
+export const CA_STATEWIDE_OFFICE_KEYS: Readonly<Record<string, string>> = {
+  LTG: 'lieutenant-governor',
+  CON: 'controller',
+  TRE: 'treasurer',
+  BOE: 'board-of-equalization',
+  SPM: 'supreme-court',
+  APP: 'court-of-appeals',
+};
+
 /** True when a cover office code names a chamber or a statewide office the adapter lists. */
 export function caListedOffice(code: string): boolean {
   return Object.hasOwn(CA_CHAMBER_OFFICES, code) || Object.hasOwn(CA_STATEWIDE_OFFICES, code);
@@ -373,6 +383,15 @@ export const caCalaccessProfile: StateAdapterProfile = {
     }
     const code = officeText.trim().toUpperCase();
     return Object.hasOwn(CA_STATEWIDE_OFFICES, code) ? (CA_STATEWIDE_OFFICES[code] ?? null) : null;
+  },
+  statewideOfficeKeyOf(officeText): string | null {
+    if (officeText === null) {
+      return null;
+    }
+    const code = officeText.trim().toUpperCase();
+    return Object.hasOwn(CA_STATEWIDE_OFFICE_KEYS, code)
+      ? (CA_STATEWIDE_OFFICE_KEYS[code] ?? null)
+      : null;
   },
   termYears: null,
   duplicateRule: 'superseded_original',

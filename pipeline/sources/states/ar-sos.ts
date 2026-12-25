@@ -61,6 +61,13 @@ const AR_STATE = 'AR';
 export const AR_DOWNLOADS_PAGE = 'https://ethics-disclosures.sos.arkansas.gov/public/cf/downloads';
 /** The first filing year the page offers a file for (2022 to 2026 on 2026-12-21). */
 export const AR_FIRST_FILE_YEAR = 2022;
+/**
+ * The first complete two-year dated cycle covered by the portal's files: 2021 has no download file
+ * and 2022 only holds partial filings from late in the year, so cycles before 2024 are omitted
+ * rather than reported as complete.
+ */
+export const AR_FIRST_COMPLETE_CYCLE =
+  AR_FIRST_FILE_YEAR % 2 === 0 ? AR_FIRST_FILE_YEAR + 2 : AR_FIRST_FILE_YEAR + 1;
 /** The page's own control for a filing year's contributions and loans file. */
 export function arExportSelector(year: number): string {
   return `tr:has-text("Contributions") a:text-is("${String(year)}")`;
@@ -937,6 +944,9 @@ export function makeArSosAdapter(deps: ArAdapterDeps = {}): ArSosAdapter {
     async *contributions(ctx, window) {
       if (window.rule !== 'two_year_dated') {
         throw new ArSosError('window_rule_unsupported');
+      }
+      if (window.cycle < AR_FIRST_COMPLETE_CYCLE) {
+        return;
       }
       const { cycles } = await indexed(ctx);
       const wanted = new Set(window.filerIds);

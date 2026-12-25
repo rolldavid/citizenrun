@@ -207,6 +207,12 @@ export type StateAdapterProfile = {
    * any other office. An adapter without it lists no statewide filer.
    */
   statewideOfficeOf?(officeText: string | null): string | null;
+  /**
+   * Optional specific office key (for example `lieutenant-governor` vs `auditor`, `controller` vs
+   * `treasurer`, `land-commissioner` vs `railroad-commissioner`) that disambiguates statewide
+   * offices sharing one broad `office_type_id` in `office_full_name` matching.
+   */
+  statewideOfficeKeyOf?(officeText: string | null): string | null;
   /** election_cycle_by_chamber only: the statewide offices' term, in years. */
   readonly statewideTermYears?: number | null;
   /**
