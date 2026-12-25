@@ -512,6 +512,7 @@ export const officeSummaryFixture: OfficeSummary = {
   winLine: winLineNotKnown,
   fieldMeta: {},
   retiredAt: null,
+  endedOn: null,
   viewer: { following: false, bookmarked: false, running: true, declarationId: DECLARATION_ID },
 };
 
@@ -973,6 +974,7 @@ export const personDetailWithPartyFixture: PersonDetail = {
       termEnd: null,
       timezone: 'America/New_York',
       termEndedOn: null,
+      governmentEndedOn: null,
       fieldMeta: {},
       current: true,
       partyLabel: partyLabelNonpartisanFixture,
@@ -1062,6 +1064,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
       partyLabel: partyLabelUnknownFixture,
       seatLabel: null,
       since: '2023-01-02',
+      until: null,
       termEnd: '2027-01-04',
       termEndedOn: null,
       fieldMeta: { since: HOLDER_PROOF, termEnd: TERM_END_PROOF },
@@ -1094,6 +1097,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   declaredRunners: [],
   declaredRunnersCount: 0,
   financeReports: [],
+  ended: null,
   winPath: winPathNotKnown,
   changedAt: '2027-01-15T10:00:00.000Z',
   fieldMeta: { termYears: SOURCE },
@@ -1223,6 +1227,7 @@ export const runPlanFixture: RunPlan = {
         }
       : item,
   ),
+  governmentEndsOn: { value: null, meta: null },
   whereToFile: { value: 'Fixture County Clerk', meta: SOURCE },
   fee: { value: 5000, meta: SOURCE },
   signatures: { required: { value: 500, meta: SOURCE }, rowsPerSheet: 10, sheetsToPrint: 63 },

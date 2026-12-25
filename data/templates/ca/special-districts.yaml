@@ -1,4 +1,3 @@
-# California: special districts (PIPE-template-schema; the special-districts fragment, D-950).
 schema_version: 1
 state: CA
 special_districts:
@@ -25,6 +24,80 @@ special_districts:
         - 92 - ELECTRIC POWER UTILITY
       name_patterns:
         - county water dist
+      extra_unit_keys:
+        - census:100818
+        - census:100851
+        - census:100860
+        - census:100867
+        - census:100959
+        - census:100980
+        - census:101084
+        - census:123206
+        - census:123286
+        - census:123361
+        - census:123409
+        - census:123429
+        - census:123487
+        - census:123538
+        - census:123540
+        - census:123552
+        - census:123558
+        - census:123650
+        - census:137253
+        - census:137368
+        - census:137576
+        - census:141893
+        - census:141945
+        - census:142207
+        - census:142214
+        - census:142215
+        - census:142216
+        - census:142251
+        - census:142357
+        - census:142364
+        - census:142424
+        - census:142456
+        - census:142459
+        - census:142523
+        - census:142534
+        - census:142608
+        - census:142654
+        - census:142721
+        - census:142763
+        - census:142771
+        - census:142777
+        - census:142807
+        - census:142819
+        - census:143066
+        - census:143162
+        - census:184509
+        - census:184510
+        - census:189691
+        - census:189698
+        - census:189719
+        - census:192407
+        - census:198609
+        - census:201381
+        - census:201406
+        - census:201454
+        - census:204052
+        - census:204103
+        - census:205915
+        - census:205953
+        - census:205971
+        - census:205972
+        - census:205979
+        - census:206008
+        - census:206009
+        - census:206012
+        - census:206042
+        - census:206058
+        - census:206116
+        - census:211647
+        - census:211649
+        - census:211650
+        - census:213303
+        - census:216649
     offices:
       - key: county-water-district-director
         office_type: water-district-board
@@ -79,7 +152,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Voter of the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500
+            quote: each of whom, whether elected or appointed, shall be a voter of the district
+            citation: Cal. Water Code § 30500
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -162,7 +240,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the division that elects the seat.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250
+            quote: Each director shall be a resident of the division from which he is elected.
+            citation: Cal. Water Code § 71250
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -190,6 +273,27 @@ special_districts:
         - 92 - ELECTRIC POWER UTILITY
       name_patterns:
         - irrigation dist
+      extra_unit_keys:
+        - census:101044
+        - census:101119
+        - census:101174
+        - census:123557
+        - census:141908
+        - census:142182
+        - census:142222
+        - census:142272
+        - census:142277
+        - census:142560
+        - census:142649
+        - census:142706
+        - census:142708
+        - census:143112
+        - census:143262
+        - census:143264
+        - census:204001
+        - census:204053
+        - census:205879
+        - census:211916
     offices:
       - key: irrigation-district-director
         office_type: water-district-board
@@ -244,7 +348,22 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the division the seat represents.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100
+            quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term
+            citation: Cal. Water Code § 21100(a)
+          - kind: registered_voter
+            value: Voter in the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100
+            quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term
+            citation: Cal. Water Code § 21100(a)
+          - kind: other
+            value: Owns land in the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21100
+            quote: shall be a voter and a landowner in the district and a resident of the division that he or she represents at the time of his or her nomination or appointment and through his or her entire term
+            citation: Cal. Water Code § 21100(a)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -352,7 +471,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Registered voter living in the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+            quote: each of whom shall be a registered voter residing in the district
+            citation: Cal. Health & Safety Code § 32100
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -385,6 +509,54 @@ special_districts:
         - 89 - OTHER SINGLE FUNCTION DISTRICTS
       name_patterns:
         - community services? dist
+      extra_unit_keys:
+        - census:100855
+        - census:100987
+        - census:101121
+        - census:101125
+        - census:101151
+        - census:101153
+        - census:101178
+        - census:123231
+        - census:123265
+        - census:123313
+        - census:123370
+        - census:123439
+        - census:123524
+        - census:123561
+        - census:123604
+        - census:142005
+        - census:142013
+        - census:142020
+        - census:142021
+        - census:142022
+        - census:142027
+        - census:142030
+        - census:142040
+        - census:142178
+        - census:142217
+        - census:142590
+        - census:142746
+        - census:142867
+        - census:142889
+        - census:143082
+        - census:143084
+        - census:143184
+        - census:143200
+        - census:143244
+        - census:143296
+        - census:143368
+        - census:184479
+        - census:189718
+        - census:191951
+        - census:201370
+        - census:201457
+        - census:204063
+        - census:205877
+        - census:205919
+        - census:206045
+        - census:206071
+        - census:216659
     offices:
       - key: community-services-district-director
         office_type: special-district-other
@@ -433,7 +605,7 @@ special_districts:
           - power: public-employee-bargaining
             relevance: 3
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61060
-            quote: '(f) To appoint employees, to define their qualifications and duties, and to provide a schedule of compensation for performance of their duties.'
+            quote: (f) To appoint employees, to define their qualifications and duties, and to provide a schedule of compensation for performance of their duties.
             citation: Cal. Government Code § 61060(f)
           - power: property-tax-levy
             relevance: 2
@@ -444,7 +616,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Voter of the district (or of the division, for a division seat).
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040
+            quote: No person shall be a candidate for the board of directors unless he or she is a voter of the district or the proposed district.
+            citation: Cal. Gov. Code § 61040(b)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -525,6 +702,10 @@ special_districts:
         - 91 - WATER SUPPLY UTILITY
       name_patterns:
         - sanitary dist
+      extra_unit_keys:
+        - census:123210
+        - census:123385
+        - census:142202
     offices:
       - key: sanitary-district-director
         office_type: water-district-board
@@ -578,13 +759,18 @@ special_districts:
           - power: public-employee-bargaining
             relevance: 3
             source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=6517
-            quote: 'It may employ and pay necessary agents and assistants.'
+            quote: It may employ and pay necessary agents and assistants.
             citation: Cal. Health and Safety Code § 6517
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the district when nomination papers are issued.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person
+            citation: Cal. Gov. Code § 24001
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -687,7 +873,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the ward.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801
+            quote: The directors shall be residents and voters of the respective wards from which they are nominated.
+            citation: Cal. Pub. Util. Code § 11801
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -751,7 +942,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the district when nomination papers are issued.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person
+            citation: Cal. Gov. Code § 24001
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -833,7 +1029,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the ward.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801
+            quote: The directors shall be residents and voters of the respective wards from which they are nominated.
+            citation: Cal. Pub. Util. Code § 11801
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -931,7 +1132,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15952
+            quote: A director at large shall be a resident and qualified elector of the district.
+            citation: Cal. Pub. Util. Code § 15952
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -999,11 +1205,11 @@ special_districts:
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
         powers:
-          - power: 'property-tax-levy'
+          - power: property-tax-levy
             relevance: 3
-            source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1192'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1192
             quote: 'Every district may: (a) Cause to be levied and collected in any year a special tax not to exceed three-tenths of one cent ($0.003) on the one dollar ($1) of assessed valuation of all the taxable property in the district'
-            citation: 'Cal. Mil. & Vet. Code § 1192(a)'
+            citation: Cal. Mil. & Vet. Code § 1192(a)
         pay:
           kind: none
           amount_cents: 0
@@ -1013,7 +1219,17 @@ special_districts:
           citation: Cal. Military and Veterans Code § 1197
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Registered voter living in the district at the election.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197
+            quote: five members who shall be registered electors residing within the district or proposed district at the time of their election
+            citation: Cal. Mil. & Vet. Code § 1197
+          - kind: other
+            value: Most seats are kept for veterans.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197
+            quote: A majority of the seats on the board shall be designated for veterans, as defined in Section 940.
+            citation: Cal. Mil. & Vet. Code § 1197
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1098,7 +1314,12 @@ special_districts:
           citation: Cal. Health and Safety Code § 20069
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=20060
+            quote: each of whom shall be a resident of the district
+            citation: Cal. Health & Safety Code § 20060
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1173,7 +1394,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the district when nomination papers are issued.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person
+            citation: Cal. Gov. Code § 24001
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1248,7 +1474,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=22401
+            quote: Each director shall be a resident of the district.
+            citation: Cal. Pub. Util. Code § 22401
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1328,7 +1559,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the election district.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=28747.6
+            quote: Members of the board shall be residents and voters of the district and of the geographical area making up the election district from which they are elected.
+            citation: Cal. Pub. Util. Code § 28747.6
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1392,7 +1628,12 @@ special_districts:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident and voter of the ward.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=24801
+            quote: The directors shall be residents and voters of the respective wards from which they are nominated.
+            citation: Cal. Pub. Util. Code § 24801
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1449,4 +1690,1430 @@ special_districts:
         - 32 - HEALTH
       name_patterns:
         - citrus pest
+    offices: []
+  - key: joint-powers-authority
+    enabling_statute:
+      value: GOV 6508, 6503.5 (joint powers authority)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        The agency shall possess the common power specified in the agreement and may exercise it in the manner or according
+        to the method provided in the agreement
+      citation: GOV 6508, 6503.5
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        The agency shall possess the common power specified in the agreement and may exercise it in the manner or according
+        to the method provided in the agreement
+      citation: GOV 6508, 6503.5
+    classifier:
+      function_names:
+        - 01 - AIR TRANSPORTATION
+        - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
+        - 09 - EDUCATION
+        - 24 - LOCAL FIRE PROTECTION
+        - 32 - HEALTH
+        - 41 - INDUSTRIAL DEVELOPMENT
+        - 42 - MORTGAGE CREDIT
+        - 44 - HIGHWAYS
+        - 45 - TOLL HIGHWAYS
+        - 50 - HOUSING AND COMMUNITY DEVELOPMENT
+        - 51 - DRAINAGE
+        - 52 - LIBRARIES
+        - 59 - OTHER NATURAL RESOURCES
+        - 61 - PARKS AND RECREATION
+        - 62 - POLICE PROTECTION
+        - 63 - FLOOD CONTROL
+        - 79 - OTHER PUBLIC WELFARE
+        - 80 - SEWERAGE
+        - 81 - SOLID WASTE MANAGEMENT
+        - 86 - RECLAMATION
+        - 88 - SOIL AND WATER CONSERVATION
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 91 - WATER SUPPLY UTILITY
+        - 92 - ELECTRIC POWER UTILITY
+        - 93 - GAS SUPPLY UTILITY
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:100760
+        - census:100777
+        - census:100796
+        - census:100823
+        - census:100849
+        - census:100890
+        - census:100901
+        - census:100903
+        - census:100918
+        - census:100922
+        - census:100940
+        - census:100979
+        - census:101001
+        - census:101002
+        - census:101008
+        - census:101009
+        - census:101019
+        - census:101022
+        - census:101029
+        - census:101030
+        - census:101038
+        - census:101052
+        - census:101090
+        - census:101147
+        - census:101177
+        - census:123173
+        - census:123187
+        - census:123212
+        - census:123213
+        - census:123215
+        - census:123216
+        - census:123219
+        - census:123267
+        - census:123282
+        - census:123302
+        - census:123332
+        - census:123338
+        - census:123340
+        - census:123341
+        - census:123356
+        - census:123381
+        - census:123394
+        - census:123403
+        - census:123404
+        - census:123406
+        - census:123407
+        - census:123416
+        - census:123425
+        - census:123459
+        - census:123460
+        - census:123461
+        - census:123462
+        - census:123472
+        - census:123476
+        - census:123537
+        - census:123547
+        - census:123550
+        - census:123572
+        - census:123574
+        - census:123591
+        - census:123600
+        - census:123610
+        - census:123620
+        - census:123646
+        - census:123662
+        - census:137246
+        - census:137248
+        - census:137275
+        - census:137348
+        - census:137352
+        - census:137353
+        - census:137372
+        - census:137383
+        - census:137384
+        - census:137395
+        - census:137427
+        - census:137433
+        - census:137442
+        - census:137444
+        - census:137453
+        - census:137466
+        - census:137483
+        - census:137488
+        - census:137531
+        - census:137572
+        - census:141871
+        - census:141873
+        - census:141875
+        - census:141882
+        - census:141896
+        - census:141897
+        - census:141921
+        - census:141936
+        - census:141976
+        - census:141978
+        - census:141996
+        - census:141998
+        - census:142016
+        - census:142024
+        - census:142025
+        - census:142066
+        - census:142068
+        - census:142072
+        - census:142073
+        - census:142074
+        - census:142092
+        - census:142109
+        - census:142130
+        - census:142136
+        - census:142138
+        - census:142193
+        - census:142194
+        - census:142286
+        - census:142287
+        - census:142288
+        - census:142290
+        - census:142321
+        - census:142322
+        - census:142323
+        - census:142324
+        - census:142326
+        - census:142327
+        - census:142332
+        - census:142334
+        - census:142335
+        - census:142347
+        - census:142351
+        - census:142360
+        - census:142361
+        - census:142390
+        - census:142392
+        - census:142394
+        - census:142399
+        - census:142400
+        - census:142414
+        - census:142418
+        - census:142421
+        - census:142440
+        - census:142516
+        - census:142517
+        - census:142520
+        - census:142546
+        - census:142566
+        - census:142577
+        - census:142578
+        - census:142579
+        - census:142580
+        - census:142597
+        - census:142635
+        - census:142660
+        - census:142665
+        - census:142667
+        - census:142677
+        - census:142697
+        - census:142730
+        - census:142745
+        - census:142747
+        - census:142748
+        - census:142758
+        - census:142783
+        - census:142787
+        - census:142788
+        - census:142790
+        - census:142796
+        - census:142800
+        - census:142809
+        - census:142816
+        - census:142843
+        - census:142844
+        - census:142845
+        - census:142864
+        - census:142878
+        - census:142881
+        - census:142883
+        - census:142933
+        - census:142969
+        - census:142994
+        - census:143013
+        - census:143018
+        - census:143019
+        - census:143034
+        - census:143038
+        - census:143041
+        - census:143042
+        - census:143044
+        - census:143060
+        - census:143061
+        - census:143077
+        - census:143079
+        - census:143127
+        - census:143128
+        - census:143129
+        - census:143136
+        - census:143156
+        - census:143159
+        - census:143216
+        - census:143274
+        - census:143280
+        - census:143292
+        - census:143314
+        - census:143316
+        - census:143320
+        - census:143322
+        - census:183750
+        - census:184472
+        - census:184478
+        - census:184493
+        - census:184495
+        - census:184524
+        - census:184528
+        - census:184529
+        - census:184534
+        - census:189663
+        - census:189666
+        - census:189667
+        - census:189696
+        - census:189697
+        - census:189716
+        - census:192402
+        - census:192415
+        - census:192418
+        - census:194442
+        - census:194574
+        - census:195576
+        - census:196807
+        - census:198458
+        - census:198612
+        - census:198613
+        - census:198881
+        - census:198909
+        - census:198918
+        - census:201000
+        - census:201001
+        - census:201002
+        - census:201003
+        - census:201004
+        - census:201007
+        - census:201008
+        - census:201009
+        - census:201010
+        - census:201011
+        - census:201013
+        - census:201014
+        - census:201024
+        - census:201028
+        - census:201031
+        - census:201034
+        - census:201036
+        - census:201037
+        - census:201038
+        - census:201040
+        - census:201041
+        - census:201372
+        - census:201383
+        - census:201405
+        - census:201422
+        - census:201425
+        - census:201426
+        - census:201430
+        - census:201444
+        - census:201460
+        - census:201463
+        - census:201467
+        - census:203983
+        - census:204031
+        - census:204049
+        - census:204079
+        - census:204085
+        - census:205827
+        - census:205850
+        - census:205872
+        - census:205885
+        - census:205926
+        - census:205929
+        - census:205930
+        - census:205965
+        - census:205966
+        - census:205975
+        - census:205977
+        - census:205981
+        - census:206005
+        - census:206015
+        - census:206016
+        - census:206022
+        - census:206035
+        - census:206039
+        - census:206044
+        - census:206046
+        - census:206059
+        - census:206066
+        - census:206070
+        - census:206077
+        - census:206079
+        - census:206089
+        - census:206093
+        - census:206106
+        - census:206110
+        - census:211280
+        - census:211638
+        - census:211652
+        - census:211912
+        - census:212187
+        - census:212866
+        - census:212910
+        - census:213299
+        - census:213300
+        - census:213423
+        - census:213919
+        - census:214148
+        - census:214886
+        - census:214894
+        - census:214896
+        - census:214897
+        - census:214898
+        - census:214899
+        - census:215037
+        - census:216441
+        - census:216636
+        - census:216640
+        - census:216645
+        - census:216646
+        - census:216650
+        - census:216651
+        - census:216652
+        - census:216654
+        - census:216656
+        - census:216660
+        - census:216662
+        - census:216664
+        - census:216665
+        - census:216666
+        - census:216667
+        - census:216668
+        - census:216673
+        - census:216674
+        - census:216675
+        - census:216676
+        - census:216679
+        - census:216681
+        - census:216682
+        - census:216684
+        - census:216685
+        - census:216687
+        - census:216833
+        - census:216922
+        - census:216938
+        - census:217182
+        - census:217184
+        - census:217371
+        - census:217643
+        - census:217718
+        - census:218279
+        - census:218280
+        - census:218281
+        - census:218282
+        - census:218283
+        - census:218285
+        - census:218286
+        - census:218288
+        - census:219531
+        - census:219758
+        - census:220810
+        - census:221511
+        - census:221596
+        - census:221597
+        - census:221599
+        - census:221624
+        - census:221634
+        - census:221636
+        - census:221637
+        - census:221640
+        - census:221648
+        - census:223860
+        - census:223863
+        - census:223866
+        - census:223869
+        - census:223873
+        - census:223875
+        - census:224353
+        - census:224417
+        - census:224684
+        - census:224699
+        - census:224704
+        - census:224708
+        - census:224709
+        - census:224712
+        - census:224717
+        - census:224722
+        - census:224723
+        - census:224726
+        - census:224727
+        - census:224729
+        - census:224731
+        - census:224736
+        - census:225491
+        - census:234213
+        - census:234215
+        - census:234216
+        - census:234217
+        - census:234218
+        - census:234219
+        - census:234220
+        - census:234221
+        - census:234224
+        - census:234225
+        - census:234226
+        - census:234228
+        - census:234229
+        - census:234230
+        - census:234231
+        - census:234232
+        - census:234233
+        - census:234234
+        - census:236116
+        - census:237160
+        - census:237162
+        - census:237163
+        - census:240301
+        - census:240303
+        - census:240305
+        - census:240306
+        - census:240308
+        - census:240309
+        - census:240311
+        - census:240312
+        - census:240315
+        - census:240317
+        - census:240319
+        - census:240321
+        - census:240323
+        - census:240325
+        - census:240327
+        - census:240329
+        - census:240331
+        - census:240332
+        - census:240334
+        - census:240336
+        - census:240340
+        - census:240347
+        - census:240351
+        - census:240354
+        - census:240356
+        - census:240357
+        - census:240360
+        - census:240362
+        - census:240365
+        - census:240366
+        - census:240368
+        - census:240370
+        - census:240373
+        - census:240376
+        - census:240379
+        - census:240381
+        - census:240382
+        - census:240383
+        - census:240466
+        - census:241382
+        - census:241387
+        - census:244892
+        - census:244894
+        - census:244896
+        - census:244897
+        - census:244898
+        - census:244899
+        - census:244900
+        - census:244902
+        - census:244903
+        - census:244904
+        - census:244905
+        - census:244907
+        - census:244908
+        - census:244909
+        - census:244910
+        - census:244911
+        - census:244912
+        - census:244913
+        - census:244914
+        - census:244916
+        - census:244917
+        - census:244918
+        - census:244919
+        - census:244920
+        - census:244922
+        - census:244923
+        - census:244924
+        - census:244925
+        - census:244926
+        - census:244928
+        - census:244929
+        - census:244930
+        - census:244931
+        - census:244932
+        - census:244933
+        - census:244935
+        - census:244937
+        - census:244939
+        - census:244942
+        - census:244943
+        - census:244944
+        - census:244945
+        - census:244946
+        - census:244949
+        - census:245119
+        - census:245120
+        - census:245121
+        - census:245122
+        - census:245127
+        - census:245128
+        - census:245129
+        - census:245535
+        - census:245538
+        - census:245658
+        - census:245660
+        - census:245661
+        - census:245662
+        - census:245663
+        - census:245666
+        - census:245668
+        - census:245669
+        - census:245672
+        - census:245673
+        - census:245674
+        - census:245675
+        - census:245676
+        - census:245678
+        - census:245679
+        - census:245680
+        - census:245681
+        - census:245682
+        - census:245692
+        - census:245719
+        - census:247573
+        - census:247578
+        - census:247582
+        - census:247583
+        - census:247584
+        - census:248760
+        - census:248809
+        - census:248810
+        - census:248811
+        - census:248812
+        - census:248813
+        - census:248814
+        - census:248815
+        - census:249191
+        - census:249201
+        - census:250240
+        - census:250241
+        - census:250865
+        - census:250866
+        - census:250867
+        - census:250868
+        - census:250930
+        - census:250931
+        - census:250932
+        - census:250933
+        - census:250934
+        - census:250936
+        - census:250937
+        - census:250938
+        - census:250939
+        - census:250940
+        - census:250941
+        - census:250942
+        - census:250943
+        - census:250944
+        - census:250946
+        - census:250948
+        - census:250949
+        - census:250951
+        - census:250952
+        - census:250953
+        - census:250955
+        - census:250956
+        - census:250957
+        - census:250958
+        - census:250959
+        - census:250960
+        - census:250961
+        - census:250962
+        - census:250963
+        - census:250964
+        - census:250965
+        - census:250966
+        - census:250968
+        - census:251237
+        - census:251318
+        - census:251338
+        - census:251339
+        - census:251340
+        - census:251342
+        - census:251343
+        - census:251361
+        - census:251362
+        - census:251397
+        - census:251431
+        - census:251494
+        - census:251541
+        - census:251573
+        - census:251574
+        - census:251575
+        - census:251576
+        - census:251578
+        - census:251579
+        - census:251581
+        - census:251583
+        - census:251585
+        - census:251586
+        - census:251862
+        - census:251863
+        - census:251864
+        - census:251865
+        - census:251866
+        - census:251867
+        - census:251868
+        - census:251870
+        - census:252145
+        - census:252816
+        - census:252817
+        - census:252818
+        - census:252833
+        - census:252834
+        - census:252835
+        - census:252836
+        - census:252837
+        - census:252838
+        - census:252839
+        - census:252840
+        - census:252841
+        - census:252842
+        - census:252847
+        - census:252848
+        - census:252849
+        - census:252850
+        - census:252851
+        - census:252852
+        - census:253082
+        - census:253083
+        - census:253084
+        - census:253085
+        - census:253086
+        - census:253087
+        - census:253088
+        - census:253090
+        - census:253335
+        - census:253336
+        - census:253337
+        - census:253339
+        - census:253344
+        - census:253345
+        - census:253347
+        - census:253348
+        - census:253351
+        - census:253352
+        - census:253353
+    offices: []
+  - key: california-water-district
+    enabling_statute:
+      value: WAT 34700, 34705, 34708, 35003 (one vote per dollar of land value) (California water district)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote: Each voter shall have one vote for each dollar's worth of land to which he or she holds title
+      citation: WAT 34700, 34705, 34708, 35003 (one vote per dollar of land value)
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote: Each voter shall have one vote for each dollar's worth of land to which he or she holds title
+      citation: WAT 34700, 34705, 34708, 35003 (one vote per dollar of land value)
+    classifier:
+      function_names:
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 91 - WATER SUPPLY UTILITY
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:100820
+        - census:100834
+        - census:100840
+        - census:100850
+        - census:100869
+        - census:100906
+        - census:100938
+        - census:100942
+        - census:100954
+        - census:100993
+        - census:101152
+        - census:101160
+        - census:101162
+        - census:101198
+        - census:123189
+        - census:123204
+        - census:123233
+        - census:123243
+        - census:123251
+        - census:123262
+        - census:123287
+        - census:123303
+        - census:123360
+        - census:123410
+        - census:123442
+        - census:123448
+        - census:123562
+        - census:123606
+        - census:123640
+        - census:123671
+        - census:137360
+        - census:137376
+        - census:141887
+        - census:141920
+        - census:141951
+        - census:141954
+        - census:141960
+        - census:141961
+        - census:142045
+        - census:142053
+        - census:142063
+        - census:142082
+        - census:142095
+        - census:142097
+        - census:142111
+        - census:142114
+        - census:142119
+        - census:142213
+        - census:142236
+        - census:142237
+        - census:142239
+        - census:142420
+        - census:142425
+        - census:142437
+        - census:142446
+        - census:142453
+        - census:142458
+        - census:142460
+        - census:142490
+        - census:142535
+        - census:142587
+        - census:142601
+        - census:142752
+        - census:143140
+        - census:143158
+        - census:143210
+        - census:143232
+        - census:143236
+        - census:143268
+        - census:143282
+        - census:143373
+        - census:184086
+        - census:184474
+        - census:184512
+        - census:189682
+        - census:189685
+        - census:189709
+        - census:189712
+        - census:189715
+        - census:192408
+        - census:198607
+        - census:198608
+        - census:201382
+        - census:201392
+        - census:201395
+        - census:201455
+        - census:201461
+        - census:203997
+        - census:204011
+        - census:204012
+        - census:204015
+        - census:204034
+        - census:204051
+        - census:204067
+        - census:204097
+        - census:205829
+        - census:205840
+        - census:205867
+        - census:205869
+        - census:205878
+        - census:205902
+        - census:205903
+        - census:205904
+        - census:205912
+        - census:205938
+        - census:205957
+        - census:206026
+        - census:206094
+        - census:206096
+        - census:206119
+        - census:211271
+        - census:211278
+        - census:216641
+        - census:249949
+        - census:249955
+        - census:250864
+        - census:251551
+        - census:251871
+        - census:252969
+        - census:253340
+        - census:253349
+        - census:253350
+    offices: []
+  - key: water-conservation-district
+    enabling_statute:
+      value: WAT 74200 (water conservation district)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        The board of directors shall consist of three, five, or seven members, depending on the number of divisions in
+        the district. Each director shall be an elector of the division for which he is elected
+      citation: WAT 74200
+    elected:
+      value: true
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        The board of directors shall consist of three, five, or seven members, depending on the number of divisions in
+        the district. Each director shall be an elector of the division for which he is elected
+      citation: WAT 74200
+    classifier:
+      function_names:
+        - 64 - IRRIGATION
+        - 88 - SOIL AND WATER CONSERVATION
+        - 91 - WATER SUPPLY UTILITY
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:101186
+        - census:123516
+        - census:123543
+        - census:137507
+        - census:142055
+        - census:142913
+        - census:184513
+        - census:184520
+        - census:201427
+        - census:206108
+        - census:206113
+    offices:
+      - key: water-conservation-district-board
+        office_type: soil-water-conservation-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+          quote:
+            The board of directors shall consist of three, five, or seven members, depending on the number of divisions in
+            the district. Each director shall be an elector of the division for which he is elected
+          citation: WAT 74200
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+            - 3
+            - 5
+            - 7
+          source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+          quote:
+            The board of directors shall consist of three, five, or seven members, depending on the number of divisions in
+            the district. Each director shall be an elector of the division for which he is elected
+          citation: WAT 74200
+  - key: transit-district
+    enabling_statute:
+      value:
+        PUC 50060, 98100, 101103, 103100, 105020, 125050, 130052, 132801 (all 11 listed are appointed; AC Transit and BART,
+        not in this list, elect) (transit district)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote: 'The board of directors shall be appointed as follows: (a)Two members shall be appointed by the board of supervisors'
+      citation:
+        PUC 50060, 98100, 101103, 103100, 105020, 125050, 130052, 132801 (all 11 listed are appointed; AC Transit and
+        BART, not in this list, elect)
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote: 'The board of directors shall be appointed as follows: (a)Two members shall be appointed by the board of supervisors'
+      citation:
+        PUC 50060, 98100, 101103, 103100, 105020, 125050, 130052, 132801 (all 11 listed are appointed; AC Transit and
+        BART, not in this list, elect)
+    classifier:
+      function_names:
+        - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:101059
+        - census:101078
+        - census:137513
+        - census:142159
+        - census:143000
+        - census:143025
+        - census:205882
+        - census:205906
+        - census:205980
+        - census:212870
+        - census:219528
+    offices: []
+  - key: fire-protection-district-county-or-city-board-governs
+    enabling_statute:
+      value:
+        HSC 13835 to 13848 (supervisors or cities may appoint instead) (fire protection district, county or city board
+        governs)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        In the case of a district which contains only unincorporated territory in a single county, the district board may
+        be elected or may be appointed by the county board of supervisors which may appoint itself as the district board
+      citation: HSC 13835 to 13848 (supervisors or cities may appoint instead)
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        In the case of a district which contains only unincorporated territory in a single county, the district board may
+        be elected or may be appointed by the county board of supervisors which may appoint itself as the district board
+      citation: HSC 13835 to 13848 (supervisors or cities may appoint instead)
+    classifier:
+      function_names:
+        - 24 - LOCAL FIRE PROTECTION
+      name_patterns: []
+      unit_keys:
+        - census:100788
+        - census:100817
+        - census:123380
+        - census:123469
+        - census:142947
+        - census:143351
+        - census:189648
+        - census:204048
+        - census:224706
+        - census:240307
+    offices: []
+  - key: air-district
+    enabling_statute:
+      value: HSC 40100 and after, not opened (air district)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        the membership of the governing board of each unified district, including any district formed on or after that
+        date, shall include (1) one or more members who are mayors, city council members, or both, and (2) one or more members
+        who are county supervisors
+      citation: HSC 40100 and after, not opened
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        the membership of the governing board of each unified district, including any district formed on or after that
+        date, shall include (1) one or more members who are mayors, city council members, or both, and (2) one or more members
+        who are county supervisors
+      citation: HSC 40100 and after, not opened
+    classifier:
+      function_names:
+        - 32 - HEALTH
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:100845
+        - census:137359
+        - census:137440
+        - census:184504
+        - census:198611
+        - census:206027
+        - census:211276
+        - census:215029
+        - census:253343
+    offices: []
+  - key: library-district
+    enabling_statute:
+      value: EDC 19402 (library district)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        The trustee shall hold office for the term of four years beginning on the last Friday in November next succeeding
+        their appointment or election
+      citation: EDC 19402
+    elected:
+      value: true
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        The trustee shall hold office for the term of four years beginning on the last Friday in November next succeeding
+        their appointment or election
+      citation: EDC 19402
+    classifier:
+      function_names:
+        - 52 - LIBRARIES
+      name_patterns: []
+      unit_keys:
+        - census:100884
+        - census:123440
+        - census:142278
+        - census:142559
+        - census:142688
+        - census:192396
+        - census:205745
+        - census:216629
+    offices:
+      - key: library-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+          quote:
+            The trustee shall hold office for the term of four years beginning on the last Friday in November next succeeding
+            their appointment or election
+          citation: EDC 19402
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+            - 3
+            - 5
+          source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+          quote:
+            The trustee shall hold office for the term of four years beginning on the last Friday in November next succeeding
+            their appointment or election
+          citation: EDC 19402
+  - key: resource-conservation-district-county-or-city-board-governs
+    enabling_statute:
+      value: PRC 9301, 9314 (supervisors may appoint in lieu) (resource conservation district, county or city board governs)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        As an alternative to the election of directors, the board of directors may, by a resolution presented to the board
+        of supervisors of the principal county, request the board of supervisors to appoint directors, except those first elected
+      citation: PRC 9301, 9314 (supervisors may appoint in lieu)
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        As an alternative to the election of directors, the board of directors may, by a resolution presented to the board
+        of supervisors of the principal county, request the board of supervisors to appoint directors, except those first elected
+      citation: PRC 9301, 9314 (supervisors may appoint in lieu)
+    classifier:
+      function_names:
+        - 88 - SOIL AND WATER CONSERVATION
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:123238
+        - census:123345
+        - census:141885
+        - census:143100
+        - census:248725
+        - census:248761
+    offices: []
+  - key: transportation-planning-agency
+    enabling_statute:
+      value: not opened (transportation planning agency)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        a local transportation commission shall be established and composed of three members appointed by the board of
+        supervisors, three members appointed by the city selection committee
+      citation: not opened
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        a local transportation commission shall be established and composed of three members appointed by the board of
+        supervisors, three members appointed by the city selection committee
+      citation: not opened
+    classifier:
+      function_names:
+        - 44 - HIGHWAYS
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:137282
+        - census:194573
+        - census:201423
+        - census:217967
+        - census:219546
+        - census:219568
+    offices: []
+  - key: levee-district
+    enabling_statute:
+      value: WAT 70070 (levee district)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        A district shall have a board of three directors, each of whom shall be an elector of the district. The term of
+        office of the directors shall be four years
+      citation: WAT 70070
+    elected:
+      value: true
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        A district shall have a board of three directors, each of whom shall be an elector of the district. The term of
+        office of the directors shall be four years
+      citation: WAT 70070
+    classifier:
+      function_names:
+        - 51 - DRAINAGE
+        - 63 - FLOOD CONTROL
+      name_patterns: []
+      unit_keys:
+        - census:123368
+        - census:123467
+        - census:142118
+        - census:143117
+        - census:143362
+    offices:
+      - key: levee-district-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+            quote:
+              A district shall have a board of three directors, each of whom shall be an elector of the district. The term
+              of office of the directors shall be four years
+            citation: WAT 70070
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+          quote:
+            A district shall have a board of three directors, each of whom shall be an elector of the district. The term
+            of office of the directors shall be four years
+          citation: WAT 70070
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+          quote:
+            A district shall have a board of three directors, each of whom shall be an elector of the district. The term
+            of office of the directors shall be four years
+          citation: WAT 70070
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: recreation-and-park-district-county-or-city-board-governs
+    enabling_statute:
+      value: PRC 5784, 5784.3 (supervisors or city may appoint) (recreation and park district, county or city board governs)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        the board of directors may be elected or may be appointed by the county board of supervisors which may appoint
+        itself as the district board
+      citation: PRC 5784, 5784.3 (supervisors or city may appoint)
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        the board of directors may be elected or may be appointed by the county board of supervisors which may appoint
+        itself as the district board
+      citation: PRC 5784, 5784.3 (supervisors or city may appoint)
+    classifier:
+      function_names:
+        - 61 - PARKS AND RECREATION
+      name_patterns: []
+      unit_keys:
+        - census:123589
+        - census:141952
+        - census:142684
+        - census:205895
+    offices: []
+  - key: harbor-or-port-district
+    enabling_statute:
+      value: HNC 6050 (harbor or port district)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall
+        hold office for the term of four years
+      citation: HNC 6050
+    elected:
+      value: true
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall
+        hold office for the term of four years
+      citation: HNC 6050
+    classifier:
+      function_names:
+        - 87 - SEA AND INLAND PORT FACILITIES
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:123502
+        - census:123651
+        - census:142146
+        - census:143059
+    offices:
+      - key: harbor-or-port-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+            quote:
+              Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall
+              hold office for the term of four years
+            citation: HNC 6050
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+          quote:
+            Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall
+            hold office for the term of four years
+          citation: HNC 6050
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+          quote:
+            Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall
+            hold office for the term of four years
+          citation: HNC 6050
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: levee-district-county-or-city-board-governs
+    enabling_statute:
+      value: WAT 70070 (levee district, county or city board governs)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        A district shall have a board of three directors, each of whom shall be an elector of the district. The term of
+        office of the directors shall be four years
+      citation: WAT 70070
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        A district shall have a board of three directors, each of whom shall be an elector of the district. The term of
+        office of the directors shall be four years
+      citation: WAT 70070
+    classifier:
+      function_names:
+        - 63 - FLOOD CONTROL
+      name_patterns: []
+      unit_keys:
+        - census:101074
+        - census:205839
+    offices: []
+  - key: harbor-or-port-district-county-or-city-board-governs
+    enabling_statute:
+      value: HNC 6050 (harbor or port district, county or city board governs)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall
+        hold office for the term of four years
+      citation: HNC 6050
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall
+        hold office for the term of four years
+      citation: HNC 6050
+    classifier:
+      function_names:
+        - 87 - SEA AND INLAND PORT FACILITIES
+      name_patterns: []
+      unit_keys:
+        - census:101016
+        - census:142921
+    offices: []
+  - key: community-services-district-county-or-city-board-governs
+    enabling_statute:
+      value: GOV 61040, 61042 (community services district, county or city board governs)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote: a legislative body of five members known as the board of directors shall govern each district
+      citation: GOV 61040, 61042
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote: a legislative body of five members known as the board of directors shall govern each district
+      citation: GOV 61040, 61042
+    classifier:
+      function_names:
+        - 44 - HIGHWAYS
+      name_patterns: []
+      unit_keys:
+        - census:142023
+    offices: []
+  - key: water-conservation-district-county-or-city-board-governs
+    enabling_statute:
+      value: WAT 74200 (water conservation district, county or city board governs)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        The board of directors shall consist of three, five, or seven members, depending on the number of divisions in
+        the district. Each director shall be an elector of the division for which he is elected
+      citation: WAT 74200
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        The board of directors shall consist of three, five, or seven members, depending on the number of divisions in
+        the district. Each director shall be an elector of the division for which he is elected
+      citation: WAT 74200
+    classifier:
+      function_names:
+        - 88 - SOIL AND WATER CONSERVATION
+      name_patterns: []
+      unit_keys:
+        - census:142256
+    offices: []
+  - key: county-water-district-county-or-city-board-governs
+    enabling_statute:
+      value: WAT 30500, 30502 (county water district, county or city board governs)
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        Each district shall have a board of five directors each of whom, whether elected or appointed, shall be a voter
+        of the district
+      citation: WAT 30500, 30502
+    elected:
+      value: false
+      source_url: https://downloads.leginfo.legislature.ca.gov/pubinfo_2027.zip
+      quote:
+        Each district shall have a board of five directors each of whom, whether elected or appointed, shall be a voter
+        of the district
+      citation: WAT 30500, 30502
+    classifier:
+      function_names:
+        - 98 - SEWERAGE AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+        - census:142825
     offices: []

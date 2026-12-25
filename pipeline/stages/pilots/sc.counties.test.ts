@@ -207,6 +207,7 @@ describe('South Carolina counties fragment', () => {
       'lexington-county-council',
       'berkeley-county-council',
       'county-commission-placeholder',
+      'fairfield-county-council',
       'horry-county-council-chairman',
       'berkeley-county-supervisor',
       'sheriff',
@@ -223,24 +224,33 @@ describe('South Carolina counties fragment', () => {
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([SC_COUNTY_PARTISAN]);
     expect(template.county_pay).toBe('local');
     expect(scCountiesPart.countyPay).toBeUndefined();
-    // The election years no text read gives: the auditor's and Charleston's register of deeds'.
+    // The election years no text read gives: Fairfield's nonpartisan council, the auditor's and
+    // Charleston's register of deeds'.
     expect(offices.filter((o) => o.schedule === SC_COUNTY_LOCAL).map((o) => o.key)).toEqual([
+      'fairfield-county-council',
       'auditor',
       'charleston-register-of-deeds',
     ]);
-    // Every office is nominated on the partisan ballot (7-11-10(A)).
+    // Every office except Fairfield County Council is nominated on the partisan ballot (7-11-10(A)).
     for (const office of offices) {
-      expect(office.partisan?.value, office.key).toBe(true);
-      expect(office.partisan?.citation, office.key).toBe('S.C. Code § 7-11-10(A)');
+      if (office.key === 'fairfield-county-council') {
+        expect(office.partisan?.value, office.key).toBe(false);
+      } else {
+        expect(office.partisan?.value, office.key).toBe(true);
+        expect(office.partisan?.citation, office.key).toBe('S.C. Code § 7-11-10(A)');
+      }
     }
   });
 
   it('the placeholder council entry carries no count', () => {
     const entries = countyEntries().filter((o) => o.placeholder === true);
-    expect(entries.map((o) => o.key)).toEqual(['county-commission-placeholder']);
+    expect(entries.map((o) => o.key)).toEqual([
+      'county-commission-placeholder',
+      'fairfield-county-council',
+    ]);
     const [placeholder] = entries;
     expect(placeholder?.office_type).toBe('county-commission');
-    expect(placeholder?.applies_to).toBeNull();
+    expect(placeholder?.applies_to?.name_pattern).toBe('^(?!Fairfield County$).*$');
     expect(placeholder?.title).toBe('{jurisdiction} Council');
     expect(placeholder?.seats).toEqual({
       arrangement: 'at_large',

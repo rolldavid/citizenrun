@@ -15,6 +15,7 @@ import type {
   CandidacyView,
   Confidence,
   ElectionView,
+  EndedGovernment,
   FieldMeta,
   FinanceReportView,
   OfficeDetail,
@@ -66,11 +67,13 @@ export type OfficeDetailRow = {
   budgetCents: number | null;
   budgetYear: number | null;
   jurisdictionFieldMeta: unknown;
+  /** The government that took the place of the office's own, with the office of it to go on to (D-1111). */
+  successor: EndedGovernment['successor'];
   lean: number | null;
   leanBasis: OfficeDetail['lean']['basis'];
 };
 
-/** One current officeholder as read, before its party is put in this office's context. */
+/** One officeholder the page names, as read, before its party is put in this office's context. */
 export type OfficeholderInput = Omit<
   OfficeDetail['officeholders'][number],
   'partyLabel' | 'recordPointer' | 'fundingPointer' | 'positions' | 'trackRecord'
@@ -323,6 +326,31 @@ function effortOf(stored: unknown): OfficeDetail['effort'] {
   };
 }
 
+/**
+ * The office's ended government as its page states it (D-1111): the day, the successor and the
+ * proof of each, stored under the bundle's own column names; null while the government stands.
+ */
+function endedOf(
+  summary: OfficeSummary,
+  row: OfficeDetailRow,
+  now: Date,
+  onInvalidProof: (column: string) => void,
+): OfficeDetail['ended'] {
+  if (summary.endedOn === null) {
+    return null;
+  }
+  const { entries, invalid } = fieldMetaEntries(
+    row.jurisdictionFieldMeta,
+    [
+      ['on', 'ended_on', summary.endedOn],
+      ['successor', 'successor_key', row.successor],
+    ],
+    { table: 'jurisdictions', now },
+  );
+  invalid.forEach(onInvalidProof);
+  return { on: summary.endedOn, successor: row.successor, fieldMeta: entries };
+}
+
 /** The proof of one officeholder's `since`, `termEnd` and `termEndedOn` from its stored `field_meta` (a null date has none); `invalid` names the stored keys that did not parse. */
 export function officeholderFieldMeta(
   stored: unknown,
@@ -472,7 +500,8 @@ export function buildOfficeDetail(
       trackRecord: input.trackRecords.get(holder.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
     holdersNotKnown: input.holdersNotKnown,
-    boardControl: boardControlOf(summary, input.holderParties),
+    // The last holders of an ended government control nothing (D-1111).
+    boardControl: summary.endedOn === null ? boardControlOf(summary, input.holderParties) : null,
     candidates: input.candidates.map((candidacy) => ({
       ...candidacy,
       recordPointer: input.recordPointers.get(candidacy.person.id) ?? null,
@@ -483,9 +512,11 @@ export function buildOfficeDetail(
     candidatesCount: input.candidatesCount,
     raceOutside: input.raceOutside,
     // No declaration exists yet, so no one is a declared runner.
-    declaredRunners: input.declaredRunners,
-    declaredRunnersCount: input.declaredRunnersCount,
-    financeReports: input.financeReports,
+    // Nobody runs for the office of an ended government, and no report of one is due (D-1111).
+    declaredRunners: summary.endedOn === null ? input.declaredRunners : [],
+    declaredRunnersCount: summary.endedOn === null ? input.declaredRunnersCount : 0,
+    financeReports: summary.endedOn === null ? input.financeReports : [],
+    ended: endedOf(summary, row, input.now, onInvalidProof),
     changedAt: row.changedAt,
     fieldMeta,
   };

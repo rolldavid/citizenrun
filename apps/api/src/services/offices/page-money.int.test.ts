@@ -318,6 +318,26 @@ describe('the race on the office page', () => {
     });
   });
 
+  it('leaves out who runs only in an election after the last day of the government', async () => {
+    await turnFundingOn(testApp);
+    const { db } = testApp.deps;
+    const late = await insertElection(db, {
+      officeId: w.offices.ky4.id,
+      kind: 'general_runoff',
+      electionDate: '2026-12-29',
+    });
+    const last = await filed(0, 'Fixture Late', [late.id]);
+    expect((await office()).detail.raceOutside.candidates.map((c) => c.personId)).toContain(
+      last.id,
+    );
+    await db.execute(sql`update jurisdictions set ended_on = '2026-12-28'
+                         where id = (select jurisdiction_id from offices
+                                     where id = ${w.offices.ky4.id}::uuid)`);
+    const { raceOutside } = (await office()).detail;
+    expect(raceOutside.candidates.length).toBeGreaterThan(0);
+    expect(raceOutside.candidates.map((c) => c.personId)).not.toContain(last.id);
+  });
+
   it('shows whom the candidate list shows: a merged person as one, no roster-only person', async () => {
     await turnFundingOn(testApp);
     const { db } = testApp.deps;

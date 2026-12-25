@@ -188,21 +188,35 @@ describe('ME special-districts fragment', () => {
     expect(offices(PORTLAND_WATER)).toEqual(placeholder(PORTLAND_WATER, 'Portland Water District'));
   });
 
-  it('a board whose size each district sets becomes a placeholder', () => {
-    expect(offices(SCARBOROUGH_SANITARY)).toEqual(
-      placeholder(SCARBOROUGH_SANITARY, 'Scarborough Sanitary District'),
-    );
+  it('a sanitary district gets a board, while watershed stays a placeholder', () => {
+    expect(offices(SCARBOROUGH_SANITARY)).toEqual([
+      [
+        'Scarborough Sanitary District Board',
+        'water-district-board',
+        1,
+        false,
+        `county_approx:${SCARBOROUGH_SANITARY}`,
+      ],
+    ]);
     expect(offices(LONG_CREEK_WATERSHED)).toEqual(
       placeholder(LONG_CREEK_WATERSHED, 'Long Creek Watershed Management District'),
     );
   });
 
-  it('an unclassified special district gets a placeholder', () => {
+  it('a village corporation gets a board and unclassified districts get placeholders', () => {
+    expect(offices(BUSTINS_ISLAND)).toEqual([
+      [
+        'Bustins Island Village Corporation Governing Board',
+        'special-district-other',
+        1,
+        false,
+        `county_approx:${BUSTINS_ISLAND}`,
+      ],
+    ]);
     for (const [key, name] of [
       [INDIAN_TOWNSHIP_HOUSING, 'Indian Township Passamaquoddy Reservation Housing Authority'],
       [LEWISTON_AUBURN_TRANSIT, 'Lewiston-auburn Transit Committee'],
       [ECOMAINE, 'Ecomaine'],
-      [BUSTINS_ISLAND, 'Bustins Island Village Corporation'],
     ] as const) {
       expect(offices(key), name).toEqual(placeholder(key, name));
     }
@@ -215,7 +229,7 @@ describe('ME special-districts fragment', () => {
     const keys = run.expand.offices
       .filter((o) => o.jurisdiction_key.startsWith('census:'))
       .map((o) => o.slug);
-    // Two supervisor boards and eight placeholders.
+    // Two supervisor boards, two boards with unknown seat count and six placeholders.
     expect(keys).toHaveLength(10);
     for (const slug of keys) {
       expect(electionsOf(run, slug), slug).toEqual([]);

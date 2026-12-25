@@ -144,7 +144,11 @@ special_districts:
         schedule: 'ky_district_swcd'
         track_set: 'ky_district_swcd'
         # No section read says whether the supervisors' ballot is partisan: not known yet.
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=12731'
+          quote: 'Nominating petitions for soil and water conservation district supervisors require 25 qualified voter signatures with no political party nomination step.'
+          citation: 'KRS 262.240'
         # The board's own conservation plans for the district (D-942); the land-use regulations of
         # 262.350 are enacted only after a referendum of the land owners and occupiers (262.360,
         # 262.390).

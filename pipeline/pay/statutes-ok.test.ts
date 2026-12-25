@@ -82,8 +82,8 @@ describe('Oklahoma district judge state base salary', () => {
     expect(rate(associate, county, '2026-12-20', noMark).columns.pay_amount_cents).toBeNull();
     expect(rate(associate, county, '2026-06-30').columns.pay_annual_cents).toBeNull();
     expect(rate(associate, county, '2027-06-30').columns.pay_annual_cents).toBe(15_467_800);
-    expect(rate(associate, county, '2027-07-01').columns.pay_annual_cents).toBeNull();
-    expect(cachedPayInForce(proof, '2027-07-01', 15_467_800)).toBe(false);
+    expect(rate(associate, county, '2027-07-01').columns.pay_annual_cents).toBe(15_467_800);
+    expect(cachedPayInForce(proof, '2027-07-01', 15_467_800)).toBe(true);
   });
 
   it('excludes mismatched jurisdictions, special judges, and unmodeled seats', () => {
@@ -115,7 +115,7 @@ describe('Oklahoma district judge state base salary', () => {
       ['2026-06-30', false],
       ['2026-07-01', true],
       ['2027-06-30', true],
-      ['2027-07-01', false],
+      ['2027-07-01', true],
     ] as const) {
       expect(rate(judgeship, null, day).columns.pay_annual_cents).toBe(active ? 16_770_300 : null);
       expect(cachedPayInForce(meta, day, 16_770_300)).toBe(active);

@@ -220,6 +220,8 @@ describe('New Hampshire, the merged template', () => {
       'housing-authority',
       'cooperative-alliance-for-seacoast-transportation',
       'greater-derry-salem-cooperative-alliance-for-regional-transportation',
+      'village-district-or-precinct',
+      'village-district-or-precinct-2',
     ]);
     // Each id an entry names is one the module exports, and each id the module exports is named.
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
@@ -326,7 +328,13 @@ describe('New Hampshire, the merged template', () => {
     ]);
     expect(officesOf(districts, CARROLL_CONSERVATION)).toEqual([]);
     expect(rows(districts, ANDOVER_FIRE)).toEqual([
-      ['Andover Fire District', 'special-district-other', 1, true, `county_approx:${ANDOVER_FIRE}`],
+      [
+        'Andover Fire District Board',
+        'fire-district-board',
+        1,
+        false,
+        `county_approx:${ANDOVER_FIRE}`,
+      ],
     ]);
     // Party: one county committee office per county and party, chosen at the convention
     // (RSA 667:22), its size the convention's (a placeholder).
@@ -605,9 +613,9 @@ describe('New Hampshire, the full-state check', () => {
       // 132 boards of three and Oyster River's; 42 on the cooperative, city and interstate
       // placeholder entries; Coos County School District and Pasquaney on step 3's placeholder.
       school_district: { entry: 133, 'placeholder entry': 42, 'step 3 placeholder': 2 },
-      // 64 village districts and precincts on their officers; 33 appointed boards (10 conservation
-      // districts, 21 housing authorities, COAST and CART); 24 no block classifies.
-      special_district: { entry: 64, 'not elected': 33, 'step 3 placeholder': 24 },
+      // 83 village districts and precincts on their entries; 33 appointed boards (10 conservation
+      // districts, 21 housing authorities, COAST and CART); 5 no block classifies.
+      special_district: { entry: 83, 'not elected': 33, 'step 3 placeholder': 5 },
     });
     const uncovered = units.filter((unit) => coverage(unit) === 'uncovered');
     expect(uncovered.map((unit) => unit.name)).toEqual([]);
@@ -826,8 +834,8 @@ describe('New Hampshire statute pass, merged', () => {
     expect(cited('special-districts', FREEDOM_WATER, `Moderator, ${precinct}`)).toEqual([
       ['election-administration', 2, RSA('LXIII/670/670-mrg.htm')],
     ]);
-    // A fire district no statute ties to RSA 52 stays on the placeholder, with no rows.
-    expect(powersOf('special-districts', ANDOVER_FIRE, 'Andover Fire District')).toEqual([]);
+    // Andover Fire District takes the unsized village-district-or-precinct board, with no power rows.
+    expect(powersOf('special-districts', ANDOVER_FIRE, 'Andover Fire District Board')).toEqual([]);
     // RSA 670:2: an officer assumes office on election and qualification, no calendar day.
     const offices = template.special_districts.flatMap((b) => b.offices);
     expect(offices.filter((o) => o.term_start !== null).map((o) => o.key)).toEqual([]);

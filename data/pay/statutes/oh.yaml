@@ -254,3 +254,89 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Full-time courts under R.C. 1901.08 only. Excludes acting assignments and administrative supplements.'
+
+  - key: oh-township-fiscal-officer
+    office_types: ['township-officer']
+    applies_to:
+      jurisdiction_kind: township
+      template_key_pattern: '^township-fiscal-officer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    service_schedule:
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-507.09
+      effective_from: '2027-01-01'
+      review_through: '2027-12-31'
+      base:
+        kind: entitlement
+        amount_cents: 1276300
+        period: year
+        condition: 'Lowest budget class ($250,000 or less), 2027 statutory rate for terms beginning April 1, 2024.'
+        quote: 'In calendar year 2018, the township fiscal officer shall be entitled to compensation as follows'
+        citation: 'R.C. 507.09(A), lowest budget class ($250,000 or less)'
+      alternate:
+        kind: entitlement
+        amount_cents: 3631342
+        period: year
+        condition: 'Highest budget class (over $10,000,000), 2027 statutory rate across the eight budget classes.'
+        quote: 'In calendar year 2019 and in each calendar year thereafter through calendar year 2025, by one and three-quarters per cent. In calendar year 2026 and in each calendar year thereafter through calendar year 2029, by five per cent.'
+        citation: 'R.C. 507.09(A), highest budget class (over $10,000,000)'
+      effective:
+        quote: 'In calendar year 2026 and in each calendar year thereafter through calendar year 2029, by five per cent.'
+        citation: 'R.C. 507.09(A); Ohio Const. art. II, § 20 bars in-term increases'
+      eligibility:
+        quote: 'In calendar year 2018, the township fiscal officer shall be entitled to compensation as follows'
+        citation: 'R.C. 507.09(A)'
+      limits:
+        quote: 'A township fiscal officer may elect to receive less than the compensation the fiscal officer is entitled to'
+        citation: 'R.C. 507.09(C)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Range across eight statutory township budget classes ($12,763.00 to $36,313.42 in 2027); exact class depends on county budget commission certificates.'
+
+  - key: oh-township-trustees
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: township
+      template_key_pattern: '^township-trustee$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    service_schedule:
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-505.24
+      effective_from: '2027-01-01'
+      review_through: '2027-12-31'
+      base:
+        kind: entitlement
+        amount_cents: 4724
+        period: day
+        condition: 'Lowest budget class ($250,000 or less), 2027 daily rate for trustees elected in 2023 ($47.24/day; $50.30/day for trustees elected in 2025), up to 200 days.'
+        quote: 'Each township trustee is entitled to compensation in an amount for each day of service in the business of the township'
+        citation: 'R.C. 505.24(A), lowest budget class ($250,000 or less)'
+      alternate:
+        kind: entitlement
+        amount_cents: 14114
+        period: day
+        condition: 'Highest budget class (over $10,000,000), 2027 daily rate for trustees elected in 2025 ($141.14/day; $132.54/day for 2023 cohort), up to 200 days ($28,228.38 annual ceiling).'
+        quote: 'for not more than two hundred days'
+        citation: 'R.C. 505.24(A), highest budget class (over $10,000,000)'
+      effective:
+        quote: 'In calendar year 2026 and in each calendar year thereafter through calendar year 2029, by five per cent.'
+        citation: 'R.C. 505.24(A); two active cohorts under Ohio Const. art. II, § 20'
+      eligibility:
+        quote: 'Each township trustee is entitled to compensation in an amount for each day of service in the business of the township'
+        citation: 'R.C. 505.24(A)'
+      limits:
+        quote: 'no more than the maximum amount that could be received annually by a trustee if the trustee were paid on a per diem basis'
+        citation: 'R.C. 505.24(C)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Range across eight statutory budget classes and two active term cohorts ($47.24 to $141.14/day, max 200 days/year = $9,447.75 to $28,228.38 annual ceiling in 2027).'

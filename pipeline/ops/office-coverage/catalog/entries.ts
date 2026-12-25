@@ -275,6 +275,31 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     missing: 'null_not_applicable',
     dimensions: ['discovery'],
   }),
+  entry(
+    'office.ended',
+    'collected',
+    [
+      ...onOffice('endedOn'),
+      'EndedGovernment#on',
+      'EndedGovernment#successor.**',
+      'OfficeDetail#officeholders[].until',
+      'RunPlan#governmentEndsOn.value',
+    ],
+    {
+      owner: 'pipeline/s01-base',
+      grain: 'jurisdiction',
+      upstream: ['jurisdictions.ended_on', 'jurisdictions.successor_key'],
+      missing: 'null_not_applicable',
+      dimensions: ['discovery'],
+      note: 'The last day of the government, never the day an edition left it out.',
+    },
+  ),
+  proof('office.ended-proof', ['EndedGovernment#fieldMeta.**', 'RunPlan#governmentEndsOn.meta'], {
+    owner: 'pipeline/s01-base',
+    grain: 'jurisdiction',
+    upstream: ['jurisdictions.field_meta'],
+    dimensions: ['discovery'],
+  }),
   entry('office.completeness', 'derived', onOffice('completeness'), {
     owner: 'pipeline/s10-derive',
     grain: 'office',

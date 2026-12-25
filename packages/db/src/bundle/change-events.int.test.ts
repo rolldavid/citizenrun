@@ -595,6 +595,45 @@ describe('deadline-change detection', () => {
     expect(await detectDeadlineChanges(db, bundleId, FULL, NOW)).toEqual([]);
   });
 
+  /** A declared office of a government with its own row, live and staged, whose track the bundle moves. */
+  async function endingOffice(live: string | null, staged: string | null) {
+    const db = getTestDb();
+    const place = await insertJurisdiction(db, { endedOn: live });
+    const office = await insertOffice(db, { jurisdictionId: place.id });
+    const election = await insertElection(db, { officeId: office.id }, CTX);
+    const track = await insertFilingTrack(db, { electionId: election.id }, CTX);
+    await insertDeclaration(db, { officeId: office.id, electionId: election.id }, CTX);
+    const bundleId = newId();
+    await stageLive(bundleId);
+    await db.execute(
+      sql`insert into staging.bundle_rows (bundle_id, file, line, id, source_key, data)
+          values (${bundleId}::uuid, 'jurisdictions', 1, ${place.id}::uuid, ${place.sourceKey},
+                  ${JSON.stringify({ ended_on: staged })}::jsonb)`,
+    );
+    await move(bundleId, 'filing_tracks', track.sourceKey, 'closes_on', '2027-04-07');
+    return { bundleId, election };
+  }
+
+  it.each([
+    ['ended before and still in the edition', '2027-01-10', '2027-01-10'],
+    ['ended by the edition that is loading', null, '2027-01-14'],
+    ['ends before the election', null, '2027-03-01'],
+  ])('a government that %s raises no notice', async (_name, live, staged) => {
+    const { bundleId } = await endingOffice(live, staged);
+    expect(await detectDeadlineChanges(getTestDb(), bundleId, FULL, NOW)).toEqual([]);
+  });
+
+  it.each([
+    ['ends after the election', null, '2027-12-31'],
+    ['no longer ends', '2027-01-10', null],
+  ])('a government that %s raises its notice', async (_name, live, staged) => {
+    const { bundleId, election } = await endingOffice(live, staged);
+    const notices = await detectDeadlineChanges(getTestDb(), bundleId, FULL, NOW);
+    expect(notices).toMatchObject([
+      { electionId: election.id, changes: [{ field: 'closes_on', new: '2027-04-07' }] },
+    ]);
+  });
+
   it('a filings-only manifest returns nothing', async () => {
     const db = getTestDb();
     const { office, track } = await declaredOffice();

@@ -310,13 +310,16 @@ describe('North Dakota municipal fragment', () => {
     expect(electionDates(MAPLETON, 'Mapleton city Mayor')).toEqual([]);
   });
 
-  it('township officers are elected at the annual meeting with no papers filed', () => {
-    // 58-04-01 leaves the March day to the township board: no election date and no track.
-    for (const title of ['Board of Supervisors', 'Clerk', 'Treasurer', 'Assessor']) {
-      expect(electionDates(MENOKEN_TOWNSHIP, `Menoken township ${title}`), title).toEqual([]);
-    }
+  it('township officers are elected at the annual meeting in March with no papers filed', () => {
+    // N.D.C.C. 58-04-01 & 58-05-04: supervisors annually in March; clerk & treasurer even-year March; assessor undated.
+    expect(
+      electionDates(MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors').length,
+    ).toBeGreaterThan(0);
+    expect(electionDates(MENOKEN_TOWNSHIP, 'Menoken township Clerk').length).toBeGreaterThan(0);
+    expect(electionDates(MENOKEN_TOWNSHIP, 'Menoken township Treasurer').length).toBeGreaterThan(0);
+    expect(electionDates(MENOKEN_TOWNSHIP, 'Menoken township Assessor')).toEqual([]);
     const supervisors = officeByTitle(MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors');
-    expect([supervisors.seats, supervisors.body_size, supervisors.partisan]).toEqual([3, 3, null]);
+    expect([supervisors.seats, supervisors.body_size, supervisors.partisan]).toEqual([3, 3, false]);
   });
 
   it('a city filer petitions by four p.m. of the sixty-fourth day before the election', () => {

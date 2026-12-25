@@ -163,6 +163,7 @@ describe('Maryland special districts', () => {
       ['village-of-drummond', true, 1],
       ['housing-authority', false, 0],
       ['northeast-maryland-waste-disposal-authority', false, 0],
+      ['drainage-or-benefit-association', false, 0],
     ]);
   });
 

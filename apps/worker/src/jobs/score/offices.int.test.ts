@@ -415,6 +415,45 @@ const SCORE_COLUMNS_NULL = {
   retention_only: null,
 };
 
+// D-1111: an office is not scored past the last day of its government.
+describe('J-score.offices, a government that ends', () => {
+  it('no race after the last day counts, and from that day the office is retired and not scored', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const { officeId, electionIds } = await insertScoredOffice(db, e3Spec(days));
+    const other = await insertScoredOffice(db, e3Spec(days));
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect((await storedScores(officeId)).next_election_id).toBe(electionIds.at(-1));
+
+    const lastDay = new Date(clock.now().getTime() + DAY_MS).toISOString().slice(0, 10);
+    await db.execute(
+      sql`update jurisdictions set ended_on = ${lastDay}::date
+          where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+    );
+    const retired = async (id: string): Promise<boolean> => {
+      const [office] = await db.execute<{ retired: boolean }>(
+        sql`select retired_at is not null as retired from offices where id = ${id}::uuid`,
+        'objects',
+      );
+      return office?.retired ?? false;
+    };
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect((await storedScores(officeId)).next_election_id).toBeNull();
+    expect(await retired(officeId)).toBe(false);
+
+    clock.advance(2 * DAY_MS);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await retired(officeId)).toBe(true);
+    expect(await retired(other.officeId)).toBe(false);
+    expect(doneLines().map((line) => [line.offices, line.ended])).toEqual([
+      [2, 0],
+      [2, 0],
+      [1, 1],
+    ]);
+  });
+});
+
 // D-1114: from the day after the last day of a term with no successor on file, the holder gives
 // nothing to Ease or to the entrenched line; the nightly run corrects the stored scores that day.
 describe('J-score.offices, a holder whose term ended', () => {
@@ -1070,6 +1109,7 @@ describe('J-score.offices', () => {
       updated: 1,
       snapshots: 0,
       batches: 1,
+      ended: 0,
       prewarm: true,
     });
     for (const text of [officeId, ...electionIds, 'example.test']) {

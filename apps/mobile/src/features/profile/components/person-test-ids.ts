@@ -3,6 +3,8 @@ export const PERSON_TEST_IDS = {
   screen: 'person.screen',
   loading: 'person.loading',
   header: 'person.header',
+  /** The whole photo under the header, for a licence that keeps it there. */
+  photo: 'person.photo',
   retiredNotice: 'person.notice-retired',
   notFoundAction: 'person.not-found-action',
   retry: 'person.screen-retry',

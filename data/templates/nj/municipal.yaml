@@ -1,7 +1,3 @@
-# New Jersey: boroughs, cities, towns, villages and townships (the municipal fragment, D-950).
-# Each legal kind takes its general-law form by the suffix of its listing name; a municipality that
-# adopted another form keeps the default and the difference is a local exception (D-330), except the
-# units read below (Jersey City, Paterson), which leave the default by name.
 schema_version: 1
 state: NJ
 calendar_pages:
@@ -26,7 +22,7 @@ government_types:
       - key: borough-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^.* borough$'
+          name_pattern: ^.* borough$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -54,7 +50,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
-          quote: "Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law."
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
           citation: N.J.S.A. 40A:9-156
         schedule: nj_muni_general
         track_set: nj_muni_partisan
@@ -67,38 +63,48 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
-            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            quote: Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto.
             citation: N.J.S.A. 40A:60-5(d)
           - power: property-tax-levy
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
-            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            quote: Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto.
             citation: N.J.S.A. 40A:60-5(d)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
-            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            quote: Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto.
             citation: N.J.S.A. 40A:60-5(d)
           - power: tax-abatements
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
-            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            quote: Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto.
             citation: N.J.S.A. 40A:60-5(d)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
-            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            quote: Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto.
             citation: N.J.S.A. 40A:60-5(d)
           - power: local-transport-funding
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
-            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            quote: Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto.
             citation: N.J.S.A. 40A:60-5(d)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -106,7 +112,7 @@ government_types:
       - key: borough-council
         office_type: city-council
         applies_to:
-          name_pattern: '^.* borough$'
+          name_pattern: ^.* borough$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council'
@@ -150,7 +156,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
-          quote: "Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law."
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
           citation: N.J.S.A. 40A:9-156
         schedule: nj_muni_general
         track_set: nj_muni_partisan
@@ -163,7 +169,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
             citation: N.J.S.A. 40:55D-62(a)
           - power: property-tax-levy
             relevance: 3
@@ -173,22 +179,22 @@ government_types:
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
             citation: N.J.S.A. 40A:21-4
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
-            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
             citation: N.J.S.A. 2A:42-84.2(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
             citation: N.J.S.A. 40A:14-118
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
             citation: N.J.S.A. 40A:9-165
           - power: local-transport-funding
             relevance: 2
@@ -199,7 +205,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -207,7 +223,7 @@ government_types:
       - key: city-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^(?!(Jersey City|Paterson) city$).* city$'
+          name_pattern: ^(?!(Jersey City|Paterson) city$).* city$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -235,7 +251,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
-          quote: "Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law."
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
           citation: N.J.S.A. 40A:9-156
         schedule: nj_muni_general
         track_set: nj_muni_partisan
@@ -248,13 +264,23 @@ government_types:
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39589?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The mayor shall be the head of the police department and shall have the power to appoint, suspend or remove all employees of the police department. He shall appoint the chief of police and such captains and sergeants as may be authorized by ordinance, with the advice and consent of council. He shall control and direct the police force of the city and he may appoint such special policemen as he may deem necessary for the preservation of public order.'
+            quote: The mayor shall be the head of the police department and shall have the power to appoint, suspend or remove all employees of the police department. He shall appoint the chief of police and such captains and sergeants as may be authorized by ordinance, with the advice and consent of council. He shall control and direct the police force of the city and he may appoint such special policemen as he may deem necessary for the preservation of public order.
             citation: N.J.S.A. 40A:61-4(f)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -262,7 +288,7 @@ government_types:
       - key: city-council-at-large
         office_type: city-council
         applies_to:
-          name_pattern: '^(?!(Jersey City|Paterson) city$).* city$'
+          name_pattern: ^(?!(Jersey City|Paterson) city$).* city$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council Member at Large'
@@ -294,7 +320,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
-          quote: "Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law."
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
           citation: N.J.S.A. 40A:9-156
         schedule: nj_muni_general
         track_set: nj_muni_partisan
@@ -307,7 +333,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
             citation: N.J.S.A. 40:55D-62(a)
           - power: property-tax-levy
             relevance: 3
@@ -317,22 +343,22 @@ government_types:
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
             citation: N.J.S.A. 40A:21-4
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
-            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
             citation: N.J.S.A. 2A:42-84.2(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
             citation: N.J.S.A. 40A:14-118
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
             citation: N.J.S.A. 40A:9-165
           - power: local-transport-funding
             relevance: 2
@@ -343,7 +369,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -351,7 +387,7 @@ government_types:
       - key: city-council-ward
         office_type: city-council
         applies_to:
-          name_pattern: '^(?!(Jersey City|Paterson) city$).* city$'
+          name_pattern: ^(?!(Jersey City|Paterson) city$).* city$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council Member, {label}'
@@ -384,7 +420,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
-          quote: "Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law."
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
           citation: N.J.S.A. 40A:9-156
         schedule: nj_muni_general
         track_set: nj_muni_partisan
@@ -397,7 +433,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
             citation: N.J.S.A. 40:55D-62(a)
           - power: property-tax-levy
             relevance: 3
@@ -407,22 +443,22 @@ government_types:
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
             citation: N.J.S.A. 40A:21-4
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
-            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
             citation: N.J.S.A. 2A:42-84.2(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
             citation: N.J.S.A. 40A:14-118
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
             citation: N.J.S.A. 40A:9-165
           - power: local-transport-funding
             relevance: 2
@@ -433,7 +469,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the ward.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the ward for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -441,7 +487,7 @@ government_types:
       - key: town-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^.* town$'
+          name_pattern: ^.* town$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -469,7 +515,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
-          quote: "Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law."
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
           citation: N.J.S.A. 40A:9-156
         schedule: nj_muni_general
         track_set: nj_muni_partisan
@@ -482,7 +528,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
             citation: N.J.S.A. 40:55D-62(a)
           - power: property-tax-levy
             relevance: 3
@@ -492,22 +538,22 @@ government_types:
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
             citation: N.J.S.A. 40A:21-4
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
-            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
             citation: N.J.S.A. 2A:42-84.2(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
             citation: N.J.S.A. 40A:14-118
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
             citation: N.J.S.A. 40A:9-165
           - power: local-transport-funding
             relevance: 2
@@ -518,7 +564,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -526,7 +582,7 @@ government_types:
       - key: town-council-ward
         office_type: city-council
         applies_to:
-          name_pattern: '^.* town$'
+          name_pattern: ^.* town$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council Member, {label}'
@@ -559,7 +615,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
-          quote: "Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law."
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
           citation: N.J.S.A. 40A:9-156
         schedule: nj_muni_general
         track_set: nj_muni_partisan
@@ -572,7 +628,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
             citation: N.J.S.A. 40:55D-62(a)
           - power: property-tax-levy
             relevance: 3
@@ -582,22 +638,22 @@ government_types:
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
             citation: N.J.S.A. 40A:21-4
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
-            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
             citation: N.J.S.A. 2A:42-84.2(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
             citation: N.J.S.A. 40A:14-118
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
             citation: N.J.S.A. 40A:9-165
           - power: local-transport-funding
             relevance: 2
@@ -608,7 +664,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the ward.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the ward for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -616,7 +682,7 @@ government_types:
       - key: jersey-city-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^Jersey City city$'
+          name_pattern: ^Jersey City city$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -644,33 +710,43 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37648?f=templates$fn=document-frameset.htm$3.0
-            quote: "Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto."
+            quote: Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto.
             citation: N.J.S.A. 40:69A-41(a)
           - power: property-tax-levy
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
-            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            quote: Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;
             citation: N.J.S.A. 40:69A-40(e)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
-            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            quote: Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;
             citation: N.J.S.A. 40:69A-40(e)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37648?f=templates$fn=document-frameset.htm$3.0
-            quote: "Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto."
+            quote: Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto.
             citation: N.J.S.A. 40:69A-41(a)
           - power: local-transport-funding
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
-            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            quote: Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;
             citation: N.J.S.A. 40:69A-40(e)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -678,7 +754,7 @@ government_types:
       - key: jersey-city-council-at-large
         office_type: city-council
         applies_to:
-          name_pattern: '^Jersey City city$'
+          name_pattern: ^Jersey City city$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council Member at Large'
@@ -710,27 +786,27 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
             citation: N.J.S.A. 40:55D-62(a)
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
             citation: N.J.S.A. 40A:21-4
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
-            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
             citation: N.J.S.A. 2A:42-84.2(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
             citation: N.J.S.A. 40A:14-118
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
             citation: N.J.S.A. 40A:9-165
           - power: local-transport-funding
             relevance: 2
@@ -741,7 +817,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -749,7 +835,7 @@ government_types:
       - key: jersey-city-council-ward
         office_type: city-council
         applies_to:
-          name_pattern: '^Jersey City city$'
+          name_pattern: ^Jersey City city$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council Member, {label}'
@@ -781,27 +867,27 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
             citation: N.J.S.A. 40:55D-62(a)
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
             citation: N.J.S.A. 40A:21-4
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
-            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
             citation: N.J.S.A. 2A:42-84.2(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
             citation: N.J.S.A. 40A:14-118
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
             citation: N.J.S.A. 40A:9-165
           - power: local-transport-funding
             relevance: 2
@@ -812,7 +898,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the ward.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the ward for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -820,7 +916,7 @@ government_types:
       - key: paterson-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^Paterson city$'
+          name_pattern: ^Paterson city$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -848,7 +944,7 @@ government_types:
             nth_weekday: null
             year_offset: 0
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: 'At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election'
+          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
           citation: N.J.S.A. 40:69A-34.1(a)
         schedule: nj_muni_nonpartisan
         track_set: nj_muni_nonpartisan
@@ -857,33 +953,43 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37648?f=templates$fn=document-frameset.htm$3.0
-            quote: "Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto."
+            quote: Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto.
             citation: N.J.S.A. 40:69A-41(a)
           - power: property-tax-levy
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
-            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            quote: Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;
             citation: N.J.S.A. 40:69A-40(e)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
-            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            quote: Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;
             citation: N.J.S.A. 40:69A-40(e)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37648?f=templates$fn=document-frameset.htm$3.0
-            quote: "Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto."
+            quote: Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto.
             citation: N.J.S.A. 40:69A-41(a)
           - power: local-transport-funding
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
-            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            quote: Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;
             citation: N.J.S.A. 40:69A-40(e)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -891,7 +997,7 @@ government_types:
       - key: paterson-council-at-large
         office_type: city-council
         applies_to:
-          name_pattern: '^Paterson city$'
+          name_pattern: ^Paterson city$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council Member at Large'
@@ -919,7 +1025,7 @@ government_types:
             nth_weekday: null
             year_offset: 0
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: 'At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election'
+          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
           citation: N.J.S.A. 40:69A-34.1(a)
         schedule: nj_muni_local
         track_set: nj_muni_local
@@ -928,27 +1034,27 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
             citation: N.J.S.A. 40:55D-62(a)
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
             citation: N.J.S.A. 40A:21-4
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
-            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
             citation: N.J.S.A. 2A:42-84.2(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
             citation: N.J.S.A. 40A:14-118
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
             citation: N.J.S.A. 40A:9-165
           - power: local-transport-funding
             relevance: 2
@@ -959,7 +1065,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -967,7 +1083,7 @@ government_types:
       - key: paterson-council-ward
         office_type: city-council
         applies_to:
-          name_pattern: '^Paterson city$'
+          name_pattern: ^Paterson city$
           population_min: null
           population_max: null
         title: '{jurisdiction} Council Member, {label}'
@@ -995,7 +1111,7 @@ government_types:
             nth_weekday: null
             year_offset: 0
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: 'At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election'
+          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
           citation: N.J.S.A. 40:69A-34.1(a)
         schedule: nj_muni_local
         track_set: nj_muni_local
@@ -1004,27 +1120,27 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
             citation: N.J.S.A. 40:55D-62(a)
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
             citation: N.J.S.A. 40A:21-4
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
-            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
             citation: N.J.S.A. 2A:42-84.2(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
             citation: N.J.S.A. 40A:14-118
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
             citation: N.J.S.A. 40A:9-165
           - power: local-transport-funding
             relevance: 2
@@ -1035,7 +1151,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the ward.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the ward for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1060,27 +1186,27 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
             citation: N.J.S.A. 40:55D-62(a)
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
             citation: N.J.S.A. 40A:21-4
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
-            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
             citation: N.J.S.A. 2A:42-84.2(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
             citation: N.J.S.A. 40A:14-118
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
             citation: N.J.S.A. 40A:9-165
           - power: local-transport-funding
             relevance: 2
@@ -1091,7 +1217,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1118,6 +1254,11 @@ government_types:
           district_count: null
           label_pattern: null
         body_size: null
+        legal_sizes:
+          value: [3, 5]
+          source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+          quote: The township committee shall consist of three or five members elected at large
+          citation: N.J.S.A. 40A:63-3
         stagger: []
         term_years: null
         term_limit_terms: null
@@ -1128,7 +1269,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39605?f=templates$fn=document-frameset.htm$3.0
-          quote: 'All elected officers shall be residents of the township and their terms of office shall begin on January 1 next succeeding their election.'
+          quote: All elected officers shall be residents of the township and their terms of office shall begin on January 1 next succeeding their election.
           citation: N.J.S.A. 40A:63-2(a)(2)
         schedule: nj_muni_general
         track_set: nj_muni_partisan
@@ -1141,7 +1282,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            quote: The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.
             citation: N.J.S.A. 40:55D-62(a)
           - power: property-tax-levy
             relevance: 3
@@ -1151,22 +1292,22 @@ government_types:
           - power: tax-abatements
             relevance: 3
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            quote: The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.
             citation: N.J.S.A. 40A:21-4
           - power: rent-tenant-rules
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
-            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            quote: In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.
             citation: N.J.S.A. 2A:42-84.2(a)
           - power: police-jail-budget
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            quote: The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.
             citation: N.J.S.A. 40A:14-118
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
-            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            quote: The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.
             citation: N.J.S.A. 40A:9-165
           - power: local-transport-funding
             relevance: 2
@@ -1177,7 +1318,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered to vote in the municipality.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
+          - kind: residency
+            value: Resident of the municipality for at least one year before the election.
+            source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+            quote: be eligible to become a candidate for any local elective office, or to be appointed to any local elective office, unless he is registered to vote in the local unit to which the office pertains, and has been a resident of that local unit for at least 1 year immediately prior to the date upon which the election for the office is to be held
+            citation: N.J.S.A. 40A:9-1.13
         job_restrictions: []
         district: null
         wikidata_position: null

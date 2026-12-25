@@ -58,6 +58,7 @@ const TREASURER: PersonDetail['seats'][number] = {
   termEnd: null,
   timezone: 'America/New_York',
   termEndedOn: null,
+  governmentEndedOn: null,
   fieldMeta: {},
   current: true,
   partyLabel: PARTY,

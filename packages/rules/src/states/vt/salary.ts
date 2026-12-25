@@ -12,10 +12,10 @@ export function vermontColumn(today: string) {
   } catch {
     return null;
   }
-  if (today < '2026-07-12' || today > '2027-12-31') return null;
+  if (today < '2026-07-12') return null;
   if (today < '2027-01-10') return { index: 0, validFrom: '2026-07-12', validTo: '2027-01-09' };
   if (today < '2027-07-11') return { index: 1, validFrom: '2027-01-10', validTo: '2027-07-10' };
-  return { index: 2, validFrom: '2027-07-11', validTo: '2027-12-31' };
+  return { index: 2, validFrom: '2027-07-11', validTo: null };
 }
 
 // County GEOID to the two numbered rows. Washington's attorney row wraps

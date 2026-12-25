@@ -128,4 +128,27 @@ describe('createApp', () => {
       error: { code: 'not_found', message: 'Not found.', fields: {} },
     });
   });
+
+  it('only the answers of a person itself can carry the whole photo (D-1111)', () => {
+    const document = buildOpenApiDocument();
+    const schemas = objectAt(document, 'components', 'schemas');
+    const carriers = Object.keys(schemas).filter((name) =>
+      JSON.stringify(schemas[name]).includes('"profilePhoto"'),
+    );
+    expect(carriers).toEqual(['PersonDetail']);
+    const answers: unknown[] = [];
+    for (const path of Object.values(objectAt(document, 'paths'))) {
+      for (const operation of Object.values(path as Record<string, Operation>)) {
+        const text = JSON.stringify(operation['responses'] ?? null);
+        expect(text).not.toContain('"profilePhoto"');
+        if (text.includes('schemas/PersonDetail"')) answers.push(operation['operationId']);
+      }
+    }
+    // No other schema holds a whole person, so nothing else can pass one on.
+    const holders = Object.keys(schemas).filter((name) =>
+      JSON.stringify(schemas[name]).includes('schemas/PersonDetail"'),
+    );
+    expect(holders).toEqual([]);
+    expect(answers.sort()).toEqual(['getPerson', 'setPersonPhoto', 'updatePersonLinks']);
+  });
 });

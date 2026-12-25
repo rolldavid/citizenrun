@@ -476,6 +476,16 @@ describe('FundingSectionScreenView', () => {
     draw(fixtures.fundingReady);
     expect(screen.queryByTestId('funding.sources')).toBeNull();
     expect(screen.getByTestId(SECTION).textContent).not.toContain('Where the money comes from');
+
+    // Nor from an answer that does not have the field.
+    const ready = fixtures.fundingReady;
+    if (ready?.status !== 'ready') throw new Error('the fixture is ready');
+    const money = structuredClone(ready.data.money);
+    for (const period of money.periods) {
+      Reflect.deleteProperty(period, 'sourceLines');
+    }
+    draw({ ...ready, data: { ...ready.data, money } });
+    expect(screen.queryByTestId('funding.sources')).toBeNull();
   });
 
   it('a Washington section', () => {

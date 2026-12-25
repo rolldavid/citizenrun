@@ -6,6 +6,9 @@ import type { Computed, IsoDate } from '../../types.ts';
 import { statute } from './statutes.ts';
 
 const REVIEWED: IsoDate = '2026-12-20';
+/** Effective date of ch. 2026-26, Laws of Florida (foreign-citizenship and qualifications oaths). */
+export const FL_2026_OATHS_FROM: IsoDate = '2026-04-01';
+const CH_2026_26 = 'https://laws.flrules.org/2026/26';
 const SECTION = 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=';
 const QUALIFY = SECTION + '0000-0099/0099/Sections/0099.061.html';
 const OATH = SECTION + '0000-0099/0099/Sections/0099.021.html';
@@ -56,6 +59,69 @@ const WRITE_IN: Note = {
   quote:
     'Each person seeking election as a write-in candidate shall subscribe to the oath prescribed in this section in order to be entitled to have write-in ballots cast for him or her counted.',
 };
+
+const CH99_CITIZENSHIP_OATH: Note = {
+  sourceUrl: CH_2026_26,
+  ruleCitation: 's. 99.061(7)(a), F.S. (ch. 2026-26, s. 12, effective April 1, 2026)',
+  quote:
+    'An oath or affirmation in writing that states whether the candidate is a citizen of another country in addition to being a citizen of the United States, and, if so, discloses any other country',
+};
+const CH105_CITIZENSHIP_OATH: Note = {
+  sourceUrl: CH_2026_26,
+  ruleCitation: 's. 105.031(5)(a), F.S. (ch. 2026-26, s. 26, effective April 1, 2026)',
+  quote:
+    'An oath or affirmation in writing that states whether the candidate is a citizen of another country in addition to being a citizen of the United States, and, if so, discloses any other country',
+};
+const QUALIFICATIONS_OATH: Note = {
+  sourceUrl: CH_2026_26,
+  ruleCitation: 's. 106.023(3), F.S. (ch. 2026-26, s. 27, effective April 1, 2026)',
+  quote:
+    'At the time of filing the statement of candidacy, a candidate must also provide an oath or affirmation in writing that states that he or she meets, or will meet at the time of election for the office sought or at the time of assuming the office, as applicable, all statutory and constitutional qualifications for the office sought.',
+};
+
+/**
+ * Adds Florida's two ch. 2026-26 oaths (effective April 1, 2026) to a run plan template:
+ * the qualifications oath filed with the statement of candidacy (s. 106.023(3), F.S.) and, for
+ * chapter 99 and chapter 105 offices, the foreign-citizenship disclosure oath due by the end of
+ * qualifying (s. 99.061(7)(a) or s. 105.031(5)(a), F.S.).
+ */
+export function with2026Oaths(
+  plan: RunPlanTemplate,
+  on: IsoDate,
+  chapter: '99' | '105' | 'municipal',
+): RunPlanTemplate {
+  if (on < FL_2026_OATHS_FROM) return plan;
+  const citizenship = chapter === '105' ? CH105_CITIZENSHIP_OATH : CH99_CITIZENSHIP_OATH;
+  const steps = plan.steps.map((s): RunPlanTemplateStep => {
+    if (s.id === 'check_eligibility' && s.note === null) {
+      return { ...s, note: QUALIFICATIONS_OATH };
+    }
+    if (s.id === 'prepare_declaration') {
+      if (chapter === 'municipal') {
+        return s.note === null ? { ...s, note: QUALIFICATIONS_OATH } : s;
+      }
+      if (s.note === null) {
+        return { ...s, note: citizenship };
+      }
+      const combinedCitation = [
+        s.note.ruleCitation,
+        citizenship.ruleCitation,
+        QUALIFICATIONS_OATH.ruleCitation,
+      ]
+        .filter((part): part is string => part !== null)
+        .join('; ');
+      return {
+        ...s,
+        note: {
+          ...s.note,
+          ruleCitation: combinedCitation,
+        },
+      };
+    }
+    return s;
+  });
+  return { ...plan, steps };
+}
 
 export function chapter99Plan(
   on: IsoDate,
@@ -123,12 +189,16 @@ export function chapter99Plan(
       });
     }
   }
-  return {
-    state: 'FL',
-    validFrom: REVIEWED,
-    steps,
-    notarizationCents: null,
-    requiredAdsCents: null,
-    campaignFundsChildcare: null,
-  };
+  return with2026Oaths(
+    {
+      state: 'FL',
+      validFrom: REVIEWED,
+      steps,
+      notarizationCents: null,
+      requiredAdsCents: null,
+      campaignFundsChildcare: null,
+    },
+    on,
+    '99',
+  );
 }

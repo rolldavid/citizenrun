@@ -27,6 +27,7 @@ import {
   fixtureUser,
 } from '@/lib/view-models/__fixtures__/social';
 import { AVATAR_PHOTO_FIXTURE } from '@/ui/components/__fixtures__/avatar-photo';
+import { FIXTURE_PHOTO_4X5 } from '@/ui/components/__fixtures__/media';
 
 import type { PublicPageChrome } from '@/features/nudges';
 
@@ -79,6 +80,7 @@ const TREASURER_SEAT: Seat = {
   termEnd: null,
   timezone: 'America/Chicago',
   termEndedOn: null,
+  governmentEndedOn: null,
   fieldMeta: {},
   current: true,
   partyLabel: DEMOCRATIC_LABEL,
@@ -92,6 +94,7 @@ const DEPUTY_SEAT: Seat = {
   termEnd: null,
   timezone: 'America/Chicago',
   termEndedOn: null,
+  governmentEndedOn: null,
   fieldMeta: {},
   current: false,
   partyLabel: DEMOCRATIC_LABEL,
@@ -281,6 +284,30 @@ export const personPhotoCredit: PersonViewModel = ready(
   ),
 );
 
+/** A share-alike photo: the initials in the header, and the whole photo under it (D-1111). */
+export const personWholePhoto: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      profilePhoto: {
+        media: {
+          ...FIXTURE_PHOTO,
+          key: FIXTURE_PHOTO_4X5.key,
+          url: FIXTURE_PHOTO_4X5.url,
+          width: 320,
+          height: 400,
+        },
+        credit: 'Fixture Photographer',
+        licenseId: 'CC-BY-SA-4.0',
+        licenseName: 'CC BY-SA 4.0',
+        licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+        sourceUrl: 'https://commons.example/carol-whole',
+      },
+    },
+    true,
+  ),
+);
+
 export const personFromFilings: PersonViewModel = ready(
   dataOf({ ...CAROL_WYNN, nameAsFiled: 'WYNN, CAROL', origin: 'filing' }, true),
 );
@@ -413,6 +440,30 @@ export const personTermEnded = ready(
 /** The same seat once the days it is shown for are over: who holds it is not known. */
 export const personSeatNotKnown = ready(
   dataOf({ ...CAROL_WYNN, seats: [{ ...ENDED_SEAT, current: false }, DEPUTY_SEAT] }, false),
+);
+/** The seat closed with its government, on the day it ended (D-1111). */
+export const personGovernmentEnded = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      seats: [
+        {
+          ...TREASURER_SEAT,
+          current: false,
+          until: '2026-06-30',
+          governmentEndedOn: '2026-06-30',
+          fieldMeta: {
+            governmentEndedOn: depthProof(
+              'https://www.wrentown.example/merger-act',
+              'The village shall cease to exist after June 30, 2026.',
+            ),
+          },
+        },
+        DEPUTY_SEAT,
+      ],
+    },
+    false,
+  ),
 );
 export const personNoCurrentSeat = ready(dataOf({ ...CAROL_WYNN, seats: [DEPUTY_SEAT] }, false));
 
@@ -605,6 +656,7 @@ const DANA_BASE: PersonDetail = {
       termEnd: '2027-12-31',
       timezone: 'America/New_York',
       termEndedOn: null,
+      governmentEndedOn: null,
       fieldMeta: {},
       current: true,
       partyLabel: UNKNOWN_LABEL,
@@ -985,6 +1037,7 @@ export const personNonpartisanJudge: PersonViewModel = ready(
           termEnd: '2029-01-01',
           timezone: 'America/Chicago',
           termEndedOn: null,
+          governmentEndedOn: null,
           fieldMeta: {},
           current: true,
           partyLabel: NONPARTISAN_SEAT_LABEL,
@@ -1098,6 +1151,7 @@ export const personPresident: PersonViewModel = ready(
           termEnd: '2029-01-20',
           timezone: 'America/Chicago',
           termEndedOn: null,
+          governmentEndedOn: null,
           fieldMeta: {},
           current: true,
           partyLabel: PRESIDENT_LABEL,

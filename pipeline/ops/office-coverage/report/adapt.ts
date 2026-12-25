@@ -328,6 +328,7 @@ export function wireHolder(row: BOfficeholder, named: boolean, proof: ProofConte
     partyLabel: UNKNOWN_PARTY,
     seatLabel: null,
     since: row.since,
+    until: null,
     termEnd: row.term_end,
     termEndedOn: row.term_ended_on ?? null,
     fieldMeta: entries,

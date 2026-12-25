@@ -10,6 +10,7 @@ import {
   presentPersonHeader,
   presentPersonOrigin,
   presentPersonSupport,
+  presentWholePhoto,
 } from '@/features/profile/components/present-person';
 import { useRecordParts } from '@/features/profile/components/record-parts';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
@@ -42,6 +43,7 @@ import { PersonAside } from './person-aside';
 import { PersonFilings } from './person-filings';
 import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
+import { PersonPhoto } from './person-photo';
 import { PersonTabs, personTabsOf } from './person-tabs';
 import type { PersonTab } from './person-tabs';
 import { PERSON_TEST_IDS } from './person-test-ids';
@@ -206,6 +208,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       ctx={ctx}
     />
   );
+  const photo = presentWholePhoto(person, t);
   const top = (
     <View style={compact ? TOP : TOP_NO_BAR}>
       <CandidateHeader
@@ -234,6 +237,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         }
         testID={PERSON_TEST_IDS.header}
       />
+      {photo === null ? null : <PersonPhoto {...photo} />}
       <PersonNotices
         data={data}
         onTryPhotoAgain={owner === null ? nothing : owner.onChoosePhoto}

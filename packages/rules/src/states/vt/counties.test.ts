@@ -303,8 +303,9 @@ describe('Vermont counties family rules', () => {
     expect(pay({ ...probate, state: 'NH' })).toBeNull();
     for (const countyGeoid of [null, '50000', '50004', '50029', '33001'])
       expect(pay({ ...probate, countyGeoid })).toBeNull();
-    for (const asOf of ['2026-07-11', '2026-11-31', '2027-02-29', '2028-01-01'])
+    for (const asOf of ['2026-07-11', '2026-11-31', '2027-02-29'])
       expect(pay(probate, asOf)).toBeNull();
+    expect(pay(probate, '2028-01-01')?.value.amountCents).toBe(18_924_300);
     expect(rules.countyPay({ office: probate, year: 2027, asOf: '2026-12-31' })).toBeNull();
   });
 

@@ -1,5 +1,5 @@
 import type { CardContext } from '@citizenrun/cards';
-import { seatsNotKnown } from '@citizenrun/shared';
+import { seatsNotKnown, sentOrNull } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -310,7 +310,7 @@ export function OfficePage({
               <OfficeFirstFacts {...block} />
             </Block>
             <Block id="notices" enter={2} onPlace={place}>
-              <OfficeNotices data={data} t={t} />
+              <OfficeNotices {...block} />
             </Block>
             {hasDeal(data, t) ? (
               <Block id="deal" enter={3} style={SECTION} onPlace={place}>
@@ -341,7 +341,7 @@ export function OfficePage({
                 <OfficeResults {...block} />
               </Block>
             ) : null}
-            {data.depth.electoral === null ? null : (
+            {data.depth.electoral === null || sentOrNull(office.endedOn) !== null ? null : (
               <Block id="electoral" style={SECTION} onPlace={place}>
                 <OfficeElectoral {...block} />
               </Block>
@@ -362,13 +362,15 @@ export function OfficePage({
               </Block>
             )}
             {data.officeholders.length === 0 &&
-            office.holdersNotKnown === 0 &&
-            !seatsNotKnown(office) ? null : (
+            (sentOrNull(office.endedOn) !== null ||
+              ((sentOrNull(office.holdersNotKnown) ?? 0) === 0 &&
+                !seatsNotKnown(office))) ? null : (
               <Block id="holders" style={SECTION} onPlace={place}>
                 <OfficeHolders {...block} />
               </Block>
             )}
-            {office.bodyPageUrl === null && office.contactUrl === null ? null : (
+            {sentOrNull(office.bodyPageUrl) === null &&
+            sentOrNull(office.contactUrl) === null ? null : (
               <Block id="links" style={SECTION} onPlace={place}>
                 <OfficeLinks {...block} />
               </Block>

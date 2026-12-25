@@ -5,6 +5,7 @@ import {
   payMinimum,
   payMinimumSentence,
   seatsNotKnown,
+  sentOrNull,
 } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
 import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
@@ -99,6 +100,10 @@ type Status =
  * margin under the sleeper ratio of the votes cast. A margin with no total of votes is no status.
  */
 function statusOf(data: RunAgainstData): Status | null {
+  // An invitation to run, whichever it is: none for an office whose government ended (D-1111).
+  if (sentOrNull(data.office.endedOn) !== null) {
+    return null;
+  }
   if (data.office.openSeat !== null) {
     return { kind: 'openSeat' };
   }
@@ -158,6 +163,10 @@ function statusSentence(status: Status, t: TFunction): string | null {
  * when one of the first two is missing.
  */
 function canvasSourceLines(office: OfficeSummary, t: TFunction, ctx: CardContext): SourceLines {
+  // The canvas of an office whose government ended draws none of the three figures (D-1111).
+  if (sentOrNull(office.endedOn) !== null) {
+    return [];
+  }
   const lines = officeSourceLines(office, t, ctx);
   const lineOf = (field: 'pay' | 'payLaw' | 'filing' | 'votes'): string[] =>
     lines.filter((entry) => entry.field === field).map((entry) => entry.line);
@@ -188,7 +197,7 @@ export function buildRunAgainstModel(
       sticker: options.stickerAllowed && status !== null ? stickerText(status, t) : null,
       // No photo of a person whose term ended: the canvas does not name them (D-1111).
       photoHref:
-        featuredPerson === null || office.featuredHolderTermEndedOn !== null
+        featuredPerson === null || sentOrNull(office.featuredHolderTermEndedOn) !== null
           ? null
           : options.photoHrefFor(featuredPerson),
       illustrationId: illustrationFor(office.officeTypeId),
@@ -196,7 +205,7 @@ export function buildRunAgainstModel(
     big,
     facts,
     sources: canvasSourceLines(office, t, ctx),
-    winLine: winLineOf(office, t, ctx),
+    winLine: sentOrNull(office.endedOn) === null ? winLineOf(office, t, ctx) : null,
   };
 }
 
@@ -226,7 +235,7 @@ export function holderSentence(data: RunAgainstData, t: TFunction): string | nul
     return null;
   }
   const { name } = featuredPerson;
-  if (office.featuredHolderTermEndedOn !== null) {
+  if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
     return t('cards:alt.holderTermEnded', { name });
   }
   const party = holderLine(data, t)?.party ?? null;
@@ -340,13 +349,22 @@ export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: Ca
   }
 }
 
+/** The sentence of an office whose government ended: the day, and that nobody can run for it. */
+export function endedAltSentence(endedOn: string, t: TFunction, ctx: CardContext): string {
+  return t('cards:alt.governmentEnded', { date: formatDate(endedOn, ctx.locale, 'long') });
+}
+
 /**
  * The alt text of the canvas as sentences, in order: the title, the holder when there is one, the
  * status when there is one, the pay, the votes to win and the filing deadline. Each is one catalog
  * sentence, and names are as written, never folded. The status is said whether or not the sticker
- * is drawn.
+ * is drawn. An office whose government ended has the title and that alone.
  */
 export function altTextSentences(data: RunAgainstData, t: TFunction, ctx: CardContext): string[] {
+  const endedOn = sentOrNull(data.office.endedOn);
+  if (endedOn !== null) {
+    return [titleSentence(data, t), endedAltSentence(endedOn, t, ctx)];
+  }
   const holder = holderSentence(data, t);
   const status = statusOf(data);
   const statusLine = status === null ? null : statusSentence(status, t);

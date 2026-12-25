@@ -521,4 +521,61 @@ describe('helpers', () => {
       ]),
     ).toEqual({ party_known: 2, party_two_sources: 1, party_conflict: 1, party_unknown: 1 });
   });
+
+  it('looks back across runoffs, specials, and staggered-board elections', () => {
+    const staggered = [
+      result({
+        election_date: '2022-11-08',
+        candidates: [{ name: 'ADA MEMBER', party: 'democratic', votes: 600, winner: true }],
+      }),
+      result({
+        election_date: '2024-11-05',
+        candidates: [{ name: 'OTHER WINNER', party: 'republican', votes: 700, winner: true }],
+      }),
+    ];
+    const found = partyEvidence(
+      input({ holdings: [{ officeKey: OFFICE, since: '2023-01-08' }], results: staggered }),
+    );
+    expect(found.evidence.map((item) => item.partyKey)).toEqual(['democratic']);
+
+    const runoff = result({
+      election_date: '2024-12-03',
+      kind: 'general_runoff',
+      candidates: [{ name: 'ADA MEMBER', party: 'republican', votes: 500, winner: true }],
+    });
+    const runoffFound = partyEvidence(
+      input({ holdings: [{ officeKey: OFFICE, since: '2025-01-08' }], results: [runoff] }),
+    );
+    expect(runoffFound.evidence.map((item) => item.partyKey)).toEqual(['republican']);
+  });
+
+  it('resolves party switches by the date the source speaks for rather than fetch time', () => {
+    const olderResultRefetchedToday: PartyEvidence = {
+      family: 'results',
+      partyKey: 'democratic',
+      label: null,
+      sourceUrl: MEDSL_URL,
+      quote: `${OFFICE}|2024-11-05|general|, party democratic`,
+      checkedAt: '2026-12-20T00:00:00.000Z',
+      effectiveDate: '2024-11-05',
+      rank: 1,
+    };
+    const newerFilingFetchedEarlier: PartyEvidence = {
+      family: 'state',
+      partyKey: 'republican',
+      label: 'Republican',
+      sourceUrl: LIST_URL,
+      quote: 'zz-sos, party Republican',
+      checkedAt: '2026-12-10T00:00:00.000Z',
+      effectiveDate: '2026-03-10',
+      rank: 0,
+    };
+    const resolved = resolveParty(
+      LEGISLATOR.source_key,
+      [olderResultRefetchedToday, newerFilingFetchedEarlier],
+      NOW,
+    );
+    expect(resolved.party).toBe('republican');
+    expect(resolved.meta?.conflict?.map((c) => c.value)).toEqual(['democratic']);
+  });
 });

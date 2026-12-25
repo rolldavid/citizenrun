@@ -2,6 +2,8 @@ import {
   NOTIFICATION_INSERT_MAX,
   REMINDER_THRESHOLDS,
   deadlineReminderRow,
+  electionStandsAloneSql,
+  electionStandsSql,
   insertNotificationRows,
 } from '@citizenrun/db';
 import type { Db, NotificationInsert, ReminderThreshold } from '@citizenrun/db';
@@ -120,6 +122,7 @@ async function declaredIds(
         join declarations d on d.office_id = o.id and d.ended_at is null
         join users u on u.id = d.user_id and u.status = 'active'
         where t.closes_on between ${window.from}::date and ${window.to}::date
+          and ${electionStandsAloneSql('e')}
           and d.id > ${after}::uuid
         order by d.id
         limit ${BATCH_SIZE}`,
@@ -155,7 +158,7 @@ async function declaredPairs(
         join elections e on e.office_id = o.id and e.retired_at is null
         join filing_tracks t on t.election_id = e.id
           and t.closes_on between ${window.from}::date and ${window.to}::date
-        where d.id = any(${sql.param(ids)}::uuid[])`,
+        where d.id = any(${sql.param(ids)}::uuid[]) and ${electionStandsSql('e', 'j')}`,
     'objects',
   );
   const unchosen = [
@@ -166,9 +169,10 @@ async function declaredPairs(
   const electionsByOffice = new Map<string, ElectionFacts[]>();
   if (unchosen.length > 0) {
     const elections = await db.execute<ElectionRow>(
-      sql`select id, office_id, kind, party, filing_deadline::text as filing_deadline
-          from elections
-          where office_id = any(${sql.param(unchosen)}::uuid[]) and retired_at is null`,
+      sql`select e.id, e.office_id, e.kind, e.party, e.filing_deadline::text as filing_deadline
+          from elections e
+          where e.office_id = any(${sql.param(unchosen)}::uuid[]) and e.retired_at is null
+            and ${electionStandsAloneSql('e')}`,
       'objects',
     );
     for (const election of elections) {
@@ -250,7 +254,7 @@ async function followedPairs(
         join users u on u.id = f.follower_id and u.status = 'active'
         where o.state = ${state} and o.retired_at is null and not o.placeholder
           and o.next_filing_deadline between ${window.from}::date and ${window.to}::date
-          and e.filing_deadline is not null
+          and e.filing_deadline is not null and ${electionStandsSql('e', 'j')}
           and not exists (select 1 from declarations d
                           where d.user_id = f.follower_id and d.office_id = o.id
                             and d.ended_at is null)

@@ -225,14 +225,33 @@ describe('Louisiana pilot expansion', () => {
   });
 
   it('every active unit of an elected type is an office holder or a placeholder', () => {
-    // No listing row of the two parishes is inactive, and no captured unit matches a block or a
-    // type the template marks not elected, so every unit has an office or one placeholder.
+    // No listing row of the two parishes is inactive. Appointed crime prevention districts and the
+    // East Baton Rouge Recreation and Park Commission get no office; every other unit has an office
+    // or one placeholder.
     expect(units.listing.filter((row) => !row.active)).toEqual([]);
+    const appointedSpecialDistricts = new Set([
+      'census:214816',
+      'census:251365',
+      'census:251366',
+      'census:251367',
+      'census:251368',
+      'census:251369',
+      'census:251370',
+      'census:251372',
+      'census:251408',
+      'census:251505',
+      'census:251511',
+      'census:252829',
+    ]);
     for (const jurisdiction of units.jurisdictions) {
       if (!jurisdiction.source_key.startsWith('census:')) {
         continue;
       }
       const offices = officesOf(run, jurisdiction.source_key);
+      if (appointedSpecialDistricts.has(jurisdiction.source_key)) {
+        expect(offices, jurisdiction.name).toEqual([]);
+        continue;
+      }
       expect(offices.length, jurisdiction.name).toBeGreaterThan(0);
       if (jurisdiction.kind === 'school_district' || jurisdiction.kind === 'special_district') {
         expect(offices, jurisdiction.name).toHaveLength(1);
@@ -250,12 +269,9 @@ describe('Louisiana pilot expansion', () => {
         ]);
       }
     }
-    // Special districts (17): the twelve crime prevention, security and development districts of
-    // function 89 with the East Baton Rouge Redevelopment Authority (89), the recreation and park
-    // commission (61), the school risk management agency (09), the municipal natural gas authority
-    // (93) and the Capital Area Groundwater Conservation District (88): no block of the template
-    // classifies them.
-    expect(placeholderCount(run, 'special_district')).toBe(17);
+    // Special districts (5): the remaining unclassified districts (11 crime prevention / security
+    // districts and the recreation and park commission are now classified as appointed).
+    expect(placeholderCount(run, 'special_district')).toBe(5);
     // School districts (5): East Baton Rouge Parish, West Baton Rouge Parish, City of Baker,
     // Zachary Community and Central Community: boards each unit sets, no general entry.
     expect(placeholderCount(run, 'school_district')).toBe(5);
@@ -265,7 +281,7 @@ describe('Louisiana pilot expansion', () => {
     // Parishes (1): West Baton Rouge Parish gets a governing-authority placeholder beside its four
     // constitutional officers.
     expect(placeholderCount(run, 'county')).toBe(1);
-    expect(placeholderCount(run)).toBe(37);
+    expect(placeholderCount(run)).toBe(25);
   });
 
   it('the published 2026 qualifying dates', () => {
@@ -329,6 +345,7 @@ describe('Louisiana pilot expansion', () => {
       'district-court-19-division-b': 1,
       'district-attorney-18': 1,
       'district-attorney-19': 1,
+      'school-board-placeholder': 5,
     };
     const byKey: Record<string, number> = {};
     for (const ref of run.expand.officeRefs) {
@@ -341,7 +358,7 @@ describe('Louisiana pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(44);
+    expect(run.expand.counts['election_years_unknown']).toBe(49);
     // The four-year parish and statewide offices of the gubernatorial cycle keep 2027 only.
     for (const office of officesOf(run, 'state:LA').filter(
       (o) => o.office_type_id === 'governor' || o.office_type_id === 'state-education-board',

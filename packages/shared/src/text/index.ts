@@ -6,6 +6,7 @@ export { partyLabel } from './party-label.ts';
 export { payMinimum, payMinimumSentence } from './pay-minimum.ts';
 export { reasonLabelKey } from './reason-label.ts';
 export { seatsNotKnown } from './seats-known.ts';
+export { sentOrNull } from './sent-or-null.ts';
 export { winLineText, winPathSentences } from './win-path.ts';
 export type { DealInput } from './deal-line.ts';
 export type { PayMinimum, PayMinimumInput } from './pay-minimum.ts';

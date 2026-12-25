@@ -439,6 +439,18 @@ describe('matchFilings', () => {
     expect(stats.map((r) => r.n)).toEqual([0, 2]);
   });
 
+  it('a filing for an election after the last day of its government is kept and not told', async () => {
+    await db.execute(
+      sql`update jurisdictions set ended_on = '2027-11-01' where id = ${zz.jurisdictionId}::uuid`,
+    );
+    const { result } = await run([
+      named('Fixture Filed'),
+      named('Fixture Registered', { raw: { status: 'committee_registered' } }),
+    ]);
+    expect(result.match.created).toBe(2);
+    expect(await noticeJobs(db)).toEqual([]);
+  });
+
   it('a committee_registered filing enqueues one new_registration and no new_candidacy', async () => {
     const row = named('Jane Committee', { raw: { status: 'committee_registered' } });
     const { bundleId, result } = await run([row]);

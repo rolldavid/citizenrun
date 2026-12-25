@@ -140,6 +140,8 @@ import { legislativeProofs } from './legislative-proofs.ts';
 import { housePositions } from './house-positions.ts';
 import { NATION_STATE, buildNational } from './national.ts';
 import type { NationalInput } from './national.ts';
+import { chamberPageFields, loadChamberPages } from './known/chamber-pages.ts';
+import type { ChamberPageIndex } from './known/chamber-pages.ts';
 import { groundPresidency } from './presidency.ts';
 
 export type SlugRequest = { identity: string; base: string };
@@ -171,6 +173,8 @@ export type KnownInput = {
   readonly congressTerms?: HolderFile<ReadonlyMap<string, CongressMember>> | null;
   /** The Open States legislator files by person id; absent or null: legislators get no dates. */
   readonly legislature?: HolderFile<ReadonlyMap<string, LegislatorRoles>> | null;
+  /** Verified legislative chamber and contact pages (`data/chamber-pages.yaml`). */
+  readonly chamberPages?: ChamberPageIndex;
 };
 
 /** A holder file's rows and the instant it was read. */
@@ -1430,6 +1434,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       federalPending.push({ ref, contests });
     }
     const next = nextElecting(contests, input.today);
+    const chamberLinks = chamberPageFields(state, draft.typeId, input.chamberPages);
     officeRefs.push(ref);
     offices.push(
       BOfficeSchema.parse({
@@ -1466,7 +1471,13 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           congressional === null
             ? chamberEligibility(template, draft.typeId, draft.identity)
             : congressEligibility(congressional.officeTypeId, input.federalMarks),
-        field_meta: draft.fieldMeta,
+        ...(chamberLinks.body_page_url !== undefined
+          ? { body_page_url: chamberLinks.body_page_url }
+          : {}),
+        ...(chamberLinks.contact_url !== undefined
+          ? { contact_url: chamberLinks.contact_url }
+          : {}),
+        field_meta: { ...draft.fieldMeta, ...chamberLinks.fieldMeta },
       } satisfies BOffice),
     );
     for (const power of draft.powers) {
@@ -1701,11 +1712,16 @@ export function makeS02Known(deps: {
   rulesFor: (s: string) => StateRules | null;
   mapperFor?: (state: string, stateFips: string) => DistrictMapper;
 }): StageModule {
-  let reference: Promise<{ relevance: RelevanceDefaults; parties: PartiesFile }> | null = null;
+  let reference: Promise<{
+    relevance: RelevanceDefaults;
+    parties: PartiesFile;
+    chamberPages: ChamberPageIndex;
+  }> | null = null;
   const loadReference = () =>
     (reference ??= (async () => ({
       relevance: await loadRelevanceDefaults(repoRoot()),
       parties: await loadParties(),
+      chamberPages: await loadChamberPages(),
     }))());
   const parsedLegislators = new WeakMap<RunContext, Promise<ParsedLegislators>>();
   const legislatorsOf = (ctx: RunContext): Promise<ParsedLegislators> => {
@@ -1885,7 +1901,7 @@ export function makeS02Known(deps: {
             : undefined,
         );
       const federalMarks = await groundFederalTerms(ctx);
-      const { relevance, parties } = await loadReference();
+      const { relevance, parties, chamberPages } = await loadReference();
       const failures: string[] = [];
       const assigner =
         (registry: SlugRegistry) =>
@@ -1910,6 +1926,7 @@ export function makeS02Known(deps: {
         federalMarks,
         relevanceDefaults: relevance,
         parties,
+        chamberPages,
         assignSlugs: assigner(await loadSlugRegistry(ctx.bucket, 'offices')),
         assignPersonSlugs: assigner(await loadSlugRegistry(ctx.bucket, 'people')),
         openStatesCheckedAt: checkedAt,

@@ -22,6 +22,7 @@ export const OFFICE_TEST_IDS = {
   /** Base: one id per kind of notice. */
   notice: 'office.notice',
   noticeClerk: 'office.notice-clerk',
+  noticeSuccessor: 'office.notice-successor',
   /** Base: one line per section that names what the section does not know. */
   missing: 'office.missing',
   /** Base: its way to tell a source. */

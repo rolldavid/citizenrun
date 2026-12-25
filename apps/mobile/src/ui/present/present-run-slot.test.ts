@@ -4,7 +4,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import type { OfficeActions } from '@/lib/view-models/common.types';
 
-import { presentRunSlot } from './present-run-slot';
+import { presentOfficeToggles, presentRunSlot } from './present-run-slot';
 
 // The typed t accepts catalog keys only; the presenter passes each key as a plain string.
 const t = createI18n().getFixedT('en') as unknown as TFunction;
@@ -33,6 +33,7 @@ describe('presentRunSlot', () => {
     const labels = (
       [
         ['placeholder', 'No filing details yet'],
+        ['ended', 'Government ended'],
         ['retired', 'No longer listed'],
         ['noElection', 'No election scheduled'],
         ['closed', 'Filing closed'],
@@ -50,5 +51,32 @@ describe('presentRunSlot', () => {
     expect(() => presentRunSlot({ runState: 'unavailable', runUnavailable: null }, t)).toThrow(
       'An unavailable Run needs its reason.',
     );
+  });
+});
+
+describe('presentOfficeToggles', () => {
+  const onToggleFollow = (): void => undefined;
+  const onToggleBookmark = (): void => undefined;
+  const actions = { following: false, bookmarked: false, onToggleFollow, onToggleBookmark };
+
+  it('offers both on an office of a government that stands', () => {
+    expect(presentOfficeToggles({ endedOn: null }, actions)).toEqual(actions);
+  });
+
+  it('offers neither once the government has ended, and keeps one that is on so it can be undone', () => {
+    const ended = { endedOn: '2026-06-30' };
+    expect(presentOfficeToggles(ended, actions)).toEqual({
+      ...actions,
+      onToggleFollow: null,
+      onToggleBookmark: null,
+    });
+    expect(presentOfficeToggles(ended, { ...actions, following: true })).toMatchObject({
+      onToggleFollow,
+      onToggleBookmark: null,
+    });
+    expect(presentOfficeToggles(ended, { ...actions, bookmarked: true })).toMatchObject({
+      onToggleFollow: null,
+      onToggleBookmark,
+    });
   });
 });

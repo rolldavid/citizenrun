@@ -4030,6 +4030,17 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officeRetired',
     auth: 'none',
   },
+  { id: 'office-slug-office-ended', path: '/dev/screens/office-slug/officeEnded', auth: 'none' },
+  {
+    id: 'office-slug-office-ended-followed',
+    path: '/dev/screens/office-slug/officeEndedFollowed',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-ended-no-successor',
+    path: '/dev/screens/office-slug/officeEndedNoSuccessor',
+    auth: 'none',
+  },
   {
     id: 'office-slug-office-term-ended',
     path: '/dev/screens/office-slug/officeTermEnded',
@@ -4218,6 +4229,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-run-run-plan-not-running',
     path: '/dev/screens/office-slug-run/runPlanNotRunning',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-government-ended',
+    path: '/dev/screens/office-slug-run/runPlanGovernmentEnded',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-government-ends',
+    path: '/dev/screens/office-slug-run/runPlanGovernmentEnds',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-government-ends-no-election',
+    path: '/dev/screens/office-slug-run/runPlanGovernmentEndsNoElection',
     auth: 'none',
   },
   {
@@ -4420,6 +4446,12 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'c-slug-person-not-found', path: '/dev/screens/c-slug/personNotFound', auth: 'none' },
   { id: 'c-slug-person-no-photo', path: '/dev/screens/c-slug/personNoPhoto', auth: 'none' },
   { id: 'c-slug-person-photo-credit', path: '/dev/screens/c-slug/personPhotoCredit', auth: 'none' },
+  { id: 'c-slug-person-whole-photo', path: '/dev/screens/c-slug/personWholePhoto', auth: 'none' },
+  {
+    id: 'c-slug-person-government-ended',
+    path: '/dev/screens/c-slug/personGovernmentEnded',
+    auth: 'none',
+  },
   { id: 'c-slug-person-from-filings', path: '/dev/screens/c-slug/personFromFilings', auth: 'none' },
   { id: 'c-slug-person-retired', path: '/dev/screens/c-slug/personRetired', auth: 'none' },
   { id: 'c-slug-person-all-unknown', path: '/dev/screens/c-slug/personAllUnknown', auth: 'none' },

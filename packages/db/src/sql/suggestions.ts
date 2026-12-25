@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { suggestions } from '../schema/feed.ts';
 import type { NewSuggestionRow } from '../schema/feed.ts';
+import { electionStandsAloneSql } from './ended-government.ts';
 
 /** The scores and bounds of the nightly suggestions (J-suggestions.build, Plan choices). */
 export const SUGGESTION_RULES = {
@@ -180,6 +181,7 @@ function suggestionsStatement(viewerIds: readonly string[], now: Date): SQL {
       select e.office_id, c.person_id
       from elections e join candidacies c on c.election_id = e.id
       where e.election_date >= ${today}::date and e.retired_at is null
+        and ${electionStandsAloneSql('e')}
         and c.status in ('committee_registered', 'filed', 'qualified', 'on_ballot', 'advanced')
     ),
     cand_district as (

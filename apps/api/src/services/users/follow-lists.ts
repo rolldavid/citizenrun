@@ -1,4 +1,13 @@
-import { activeOffices, activePeople, offices, people, users, visibleUser } from '@citizenrun/db';
+import {
+  activeOffices,
+  activePeople,
+  governmentEndedOnSql,
+  offices,
+  officeTodaySql,
+  people,
+  users,
+  visibleUser,
+} from '@citizenrun/db';
 import { ApiError, LIMITS } from '@citizenrun/shared';
 import type {
   FollowListItem,
@@ -192,6 +201,7 @@ export async function listUserFollowing(
         left join ${users} ${tu} on f.target_type = 'user' and ${tu.id} = f.target_id
         left join ${people} ${tp} on f.target_type = 'person' and ${tp.id} = f.target_id
         left join ${offices} ${tof} on f.target_type = 'office' and ${tof.id} = f.target_id
+        left join jurisdictions toj on toj.id = ${tof.jurisdictionId}
         where f.follower_id = ${user.id}::uuid
           and (${at}::timestamptz is null
                or (f.created_at, f.target_type, f.target_id)
@@ -200,7 +210,8 @@ export async function listUserFollowing(
             or (f.target_type = 'person' and ${tp.id} is not null and ${activePeople(tp)}
                 and (${isOwner}::boolean or ${tp.claimedBy} is not null))
             or (f.target_type = 'office' and ${isOwner}::boolean and ${tof.id} is not null
-                and ${activeOffices(tof)}))
+                and (${activeOffices(tof)}
+                     or (${governmentEndedOnSql('toj', officeTodaySql(sql`toj.timezone`, now))}) is not null)))
         order by f.created_at desc, f.target_type desc, f.target_id desc
         limit ${take}`,
     'objects',

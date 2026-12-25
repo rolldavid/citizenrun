@@ -114,9 +114,18 @@ export function laPeriod(s: Source, today: string) {
 export function laOfficer(s: Source, evidence: readonly string[], day: string) {
   const committee = 'party' in s;
   if (committee && (evidence[1] !== 'at Large' || evidence.at(-3) !== s.marker)) return null;
-  const parts = committee
-    ? evidence.filter((_, i) => i !== 1 && i !== evidence.length - 3)
-    : evidence;
+  const laPartyRe =
+    /^(?:Republican|Democrat(?:ic)?|Independent|No Party|Libertarian|Other|Green)$/iu;
+  let printedParty: string | null = null;
+  let parts: readonly string[];
+  if (committee) {
+    parts = evidence.filter((_, i) => i !== 1 && i !== evidence.length - 3);
+  } else if (evidence.length >= 6 && laPartyRe.test(evidence.at(-3) ?? '')) {
+    printedParty = evidence.at(-3) ?? null;
+    parts = evidence.filter((_, i) => i !== evidence.length - 3);
+  } else {
+    parts = evidence;
+  }
   const [title, first, last] = parts;
   const suffix = parts.length === 6 ? parts[3] : '';
   const expiry = parts.at(-2),
@@ -174,7 +183,7 @@ export function laOfficer(s: Source, evidence: readonly string[], day: string) {
       name: committee ? parish.name + ' Parish ' + s.label + ' Party' : parish.name,
       county: null,
     },
-    party: committee ? s.marker : null,
+    party: committee ? s.marker : printedParty,
     officeTitle: s.title,
     holder,
     termEnd: termEnd(s),
@@ -221,7 +230,7 @@ export function parseLaOfficials(s: Source, csv: string, day: string): Directory
       if (group.length > 5 || group.some((r) => r[0] !== s.title || r[1] !== 'at Large')) continue;
     } else if (group.length !== 1 || group[0]?.[0] !== s.title || group[0][1] !== '') return bad;
     for (const cells of group) {
-      const indices = 'party' in s ? [0, 1, 2, 3, 4, 10, 13, 14] : [0, 2, 3, 4, 13, 14];
+      const indices = 'party' in s ? [0, 1, 2, 3, 4, 10, 13, 14] : [0, 2, 3, 4, 10, 13, 14];
       const parts = indices.map((i) => words(cells[i] ?? ''));
       const fact = laOfficer(s, parts, day);
       if (fact) facts.push(fact);

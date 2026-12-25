@@ -94,7 +94,13 @@ statewide:
         source_url: 'https://delcode.delaware.gov/title29/c083/sc01/index.html'
         quote: 'Four other members who shall be appointed by the Governor with the consent of a majority of the members elected to the Senate;'
         citation: '29 Del. C. § 8308(e)(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18509600
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Governor ($185,096)
     pay_range: null
     benefits: null
     eligibility:
@@ -165,7 +171,13 @@ statewide:
         source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
         quote: 'the Lieutenant Governor shall be President of the Senate, but shall have no vote unless the Senate be equally divided.'
         citation: 'Del. Const. art. III, § 19(a)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 9444100
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Lieutenant Governor ($94,441)
     pay_range: null
     benefits: null
     eligibility:
@@ -236,7 +248,13 @@ statewide:
         source_url: 'https://delcode.delaware.gov/title18/c025/index.html'
         quote: 'If within 30 days after a specific inland marine rate on a risk specially rated by a rating organization subject to § 2504(b) of this title, or a special surety or guaranty bond subject to § 2506(b) of this title, has become effective, or if upon review of any other filing, the Commissioner finds that such filing does not meet the requirements of this chapter, the Commissioner shall issue an order disapproving the filing and state that a hearing will be granted within 20 days after request in writing by the insurer or rating organization which made such filing.'
         citation: '18 Del. C. § 2507'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 14812200
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Insurance Commissioner ($148,122)
     pay_range: null
     benefits: null
     eligibility: []
@@ -307,7 +325,13 @@ statewide:
         source_url: 'https://delcode.delaware.gov/title19/c011/index.html'
         quote: 'In addition to pursuing penalties under this section, the Department may provide findings, and supporting evidence, from a completed investigation under this section to the Department of Justice for consideration of prosecution under § 841D of Title 11.'
         citation: '19 Del. C. § 1102A(l)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17721000
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Attorney General ($177,210)
     pay_range: null
     benefits: null
     eligibility: []
@@ -373,7 +397,13 @@ statewide:
         source_url: 'https://delcode.delaware.gov/title29/c027/index.html'
         quote: 'The investment of money belonging to the State shall be made by the State Treasurer in accordance with policies established by the Board and subject to the terms, conditions and other matters, including the designation of permissible investments relating to the investment of the money belonging to the State, except for money deposited in any state pension fund or funds of the State Deferred Compensation Program.'
         citation: '29 Del. C. § 2716(e)(1)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 14812200
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, State Treasurer ($148,122)
     pay_range: null
     benefits: null
     eligibility: []
@@ -439,7 +469,13 @@ statewide:
         source_url: 'https://delcode.delaware.gov/title29/c029/index.html'
         quote: 'The Auditor shall conduct audits of all the financial transactions of all state agencies. To the extent possible, the Auditor shall conduct the audits at least once every 2 years.'
         citation: '29 Del. C. § 2906(a)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 14812200
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Auditor of Accounts ($148,122)
     pay_range: null
     benefits: null
     eligibility: []
@@ -477,7 +513,13 @@ legislature:
       source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
       quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
       citation: '15 Del. C. § 3101A'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 5430800
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Senator base salary ($54,308; excludes leadership pay and expense allowance)
     schedule: 'de_senate'
     track_set: 'de_partisan'
     powers:
@@ -548,7 +590,13 @@ legislature:
       source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
       quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
       citation: '15 Del. C. § 3101A'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 5430800
+      period: year
+      source_url: https://legis.delaware.gov/json/BillDetail/GetPdfDocument?fileAttachmentId=655594
+      quote: The salaries displayed below represent the salary effective on the first day of the first full pay cycle of the fiscal year.
+      citation: 85 Del. Laws ch. 324 (FY 2027 Budget Act, SB 335) § 10, Representative base salary ($54,308; excludes leadership pay and expense allowance)
     schedule: 'de_house'
     track_set: 'de_partisan'
     powers:

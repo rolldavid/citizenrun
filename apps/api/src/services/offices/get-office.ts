@@ -1,4 +1,9 @@
-import { endedTermSql, officeTodaySql } from '@citizenrun/db';
+import {
+  electionStandsAloneSql,
+  endedTermSql,
+  governmentEndedOnSql,
+  officeTodaySql,
+} from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   FieldMetaRowSchema,
@@ -73,8 +78,12 @@ type DetailRead = OfficeDetailRow & {
   jurisdictionPopulationMeta: unknown;
 };
 
+/**
+ * The detail columns. The successor's office is one of the same office type, the page a reader of an
+ * ended office goes on to; a successor with none is named alone, never by another office (D-1111).
+ */
 async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | null> {
-  // index: offices_pkey, office_types_pkey, jurisdictions_pkey, districts_pkey
+  // index: offices_pkey, office_types_pkey, jurisdictions_pkey, districts_pkey, offices_jurisdiction
   const rows = await db.execute<DetailRead>(
     sql`select t.name as "officeTypeName",
                o.term_years::float8 as "termYears",
@@ -97,6 +106,11 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                j.budget_cents::float8 as "budgetCents",
                j.budget_year as "budgetYear",
                j.field_meta as "jurisdictionFieldMeta",
+               case when s.id is not null then jsonb_build_object(
+                 'name', s.name, 'kind', s.kind, 'state', s.state::text,
+                 'office', case when so.slug is not null
+                                then jsonb_build_object('slug', so.slug, 'title', so.title) end)
+               end as successor,
                d.lean::float8 as lean,
                d.lean_basis as "leanBasis",
                o.scale::float8 as scale,
@@ -110,6 +124,15 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
         join office_types t on t.id = o.office_type_id
         join jurisdictions j on j.id = o.jurisdiction_id
         join districts d on d.id = o.district_id
+        left join jurisdictions s on s.id = j.successor_id
+        left join lateral (
+          select o2.slug, o2.title
+          from offices o2
+          where o2.jurisdiction_id = s.id and o2.office_type_id = o.office_type_id
+            and o2.retired_at is null and not o2.placeholder
+          order by o2.title, o2.slug
+          limit 1
+        ) so on true
         where o.id = ${officeId}::uuid`,
     'objects',
   );
@@ -204,6 +227,7 @@ async function readElections(
         where e.office_id = ${input.officeId}::uuid
           and e.retired_at is null
           and e.election_date >= ${input.today}::date
+          and ${electionStandsAloneSql('e')}
         order by e.election_date,
                  array_position(array['primary', 'primary_runoff', 'general', 'general_runoff',
                                       'special', 'retention']::text[], e.kind),
@@ -248,6 +272,8 @@ type HolderRow = {
   personId: string;
   seatLabel: string | null;
   since: string | null;
+  /** The day the office's government ended; null while it stands. */
+  until: string | null;
   termEnd: string | null;
   termEndedOn: string | null;
   /** False once a term that ended has no successor on file for longer than its holder is shown. */
@@ -265,7 +291,8 @@ type HolderRow = {
 /**
  * Current officeholders, roster directors included (D-316) and those still in their term first
  * (D-1114), the party of each holder, and how many seats have a last holder whose term ended too
- * long ago to name them (D-1111).
+ * long ago to name them (D-1111). For an office whose government ended these are its last holders,
+ * each until that day: a holding said to have begun after it is not one of them.
  */
 async function readOfficeholders(
   db: Db,
@@ -275,15 +302,18 @@ async function readOfficeholders(
   parties: Array<string | null>;
   notKnown: number;
 }> {
-  const ended = endedTermSql('oh', officeTodaySql(sql`j.timezone`, input.now));
+  const today = officeTodaySql(sql`j.timezone`, input.now);
+  const ended = endedTermSql('oh', today);
+  const governmentEndedOn = governmentEndedOnSql('j', today);
   // index: officeholders_office, people_pkey, offices_pkey, jurisdictions_pkey
   const read = await db.execute<HolderRow>(
     sql`select oh.person_id as "personId",
                oh.seat_label as "seatLabel",
                oh.since::text as since,
+               g.ended_on::text as until,
                oh.term_end::text as "termEnd",
-               (${ended.endedOn})::text as "termEndedOn",
-               ${ended.shown} as shown,
+               case when g.ended_on is null then (${ended.endedOn})::text end as "termEndedOn",
+               (g.ended_on is not null or ${ended.shown}) as shown,
                oh.field_meta as "fieldMeta",
                oh.seat_up_next as "seatUpNext",
                oh.term_limited as "termLimited",
@@ -296,8 +326,11 @@ async function readOfficeholders(
         join people p on p.id = oh.person_id
         join offices o on o.id = oh.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
+        cross join lateral (select ${governmentEndedOn} as ended_on) g
         where oh.office_id = ${input.officeId}::uuid
-          and oh.until is null
+          and case when g.ended_on is null then oh.until is null
+                   else oh.until = g.ended_on
+                        or (oh.until is null and (oh.since is null or oh.since <= g.ended_on)) end
         order by ${ended.inTerm} desc, oh.seat_up_next desc nulls last, oh.since asc nulls last,
                  p.name`,
     'objects',
@@ -324,6 +357,7 @@ async function readOfficeholders(
         person,
         seatLabel: row.seatLabel,
         since: row.since,
+        until: row.until,
         termEnd: row.termEnd,
         termEndedOn: row.termEndedOn,
         fieldMeta: proof.entries,

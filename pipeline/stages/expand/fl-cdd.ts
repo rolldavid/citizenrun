@@ -199,7 +199,7 @@ export function flCddPlan(input: Scope, cleared: ReadonlySet<string> = approved)
       base.ref.jurisdiction_kind !== 'special_district' ||
       base.ref.seats !== 1 ||
       base.ref.body_size !== null ||
-      base.ref.partisan !== null ||
+      base.ref.partisan === true ||
       base.ref.schedule !== null ||
       !base.office.placeholder ||
       base.office.office_type_id !== 'special-district-other' ||
@@ -208,7 +208,7 @@ export function flCddPlan(input: Scope, cleared: ReadonlySet<string> = approved)
       base.office.district_key !== unit.ownDistrictKey ||
       base.office.seats !== 1 ||
       base.powers.length ||
-      Object.keys(base.office.field_meta).length
+      Object.keys(base.office.field_meta).some((field) => field !== 'partisan')
     )
       return original;
     return {

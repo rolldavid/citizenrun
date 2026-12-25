@@ -13,6 +13,7 @@
 // every rule is cited to the Election Division's own publication that states it and names the
 // section.
 import { IN_NO_FEE } from './statewide.ts';
+import { IN_TOWN_CLERK_TREASURER_FIRST_YEAR, IN_TOWN_COUNCIL_SCHEDULE } from './cycle-data.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -178,7 +179,64 @@ function municipalContests(year: number): readonly ContestOut[] {
   return primaryAndGeneral(year, novemberElectionDay(year), MUNICIPAL_ELECTION);
 }
 
+const TOWN_GENERAL_ELECTION = cite(
+  'IC 3-10-7-2.7(c)(3)',
+  MANUAL_2026,
+  'The municipal elections for town offices shall be held during a general election.',
+);
+
 function townContests(office: OfficeRef, year: number): readonly ContestOut[] {
+  const unitKey = office.jurisdictionKey ?? null;
+  if (unitKey !== null && office.templateKey === 'town-clerk-treasurer') {
+    const first = IN_TOWN_CLERK_TREASURER_FIRST_YEAR.get(unitKey);
+    if (first !== undefined) {
+      if (year % 2 !== 0 || (year - first) % 4 !== 0) {
+        return [];
+      }
+      return isSmallTown(office)
+        ? [
+            {
+              date: novemberElectionDay(year),
+              kind: 'general',
+              party: null,
+              dateCitation: TOWN_GENERAL_ELECTION,
+              electsOutright: false,
+            },
+          ]
+        : primaryAndGeneral(year, novemberElectionDay(year), TOWN_GENERAL_ELECTION, PRIMARY);
+    }
+  }
+  if (unitKey !== null && office.templateKey === 'town-council') {
+    const schedule = IN_TOWN_COUNCIL_SCHEDULE.get(unitKey);
+    if (schedule !== undefined) {
+      const electedThisYear =
+        (schedule === 'even_2028' && year % 2 === 0 && (year - 2028) % 4 === 0) ||
+        (schedule === 'even_2030' && year % 2 === 0 && (year - 2030) % 4 === 0) ||
+        (schedule === 'even_2' && year % 2 === 0) ||
+        (schedule === 'split_2027_2030' &&
+          (inCycle(year, MUNICIPAL_CYCLE) || (year % 2 === 0 && (year - 2030) % 4 === 0)));
+      if (!electedThisYear) {
+        return [];
+      }
+      const citation = year % 2 === 0 ? TOWN_GENERAL_ELECTION : MUNICIPAL_ELECTION;
+      return isSmallTown(office)
+        ? [
+            {
+              date: novemberElectionDay(year),
+              kind: 'general',
+              party: null,
+              dateCitation: citation,
+              electsOutright: false,
+            },
+          ]
+        : primaryAndGeneral(
+            year,
+            novemberElectionDay(year),
+            citation,
+            year % 2 === 0 ? PRIMARY : LARGE_TOWN_PRIMARY,
+          );
+    }
+  }
   if (!inCycle(year, MUNICIPAL_CYCLE)) {
     return [];
   }

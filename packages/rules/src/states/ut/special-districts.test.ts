@@ -107,13 +107,13 @@ describe('Utah special-district part', () => {
   it('ids carry the family prefix', () => {
     // The pipeline's family test checks that data/templates/ut/special-districts.yaml names no id.
     expect(utSpecialDistrictsPart.family).toBe('special-districts');
-    expect(utSpecialDistrictsPart.schedules).toEqual([]);
-    expect(utSpecialDistrictsPart.trackSets).toEqual([]);
+    expect(utSpecialDistrictsPart.schedules).toEqual(['ut_district_local']);
+    expect(utSpecialDistrictsPart.trackSets).toEqual(['ut_district_local']);
     for (const id of [...utSpecialDistrictsPart.schedules, ...utSpecialDistrictsPart.trackSets]) {
       expect(id).toMatch(/^ut_district_[a-z0-9_]+$/);
     }
-    expect(rules.schedules).toEqual([]);
-    expect(rules.trackSets).toEqual([]);
+    expect(rules.schedules).toEqual(['ut_district_local']);
+    expect(rules.trackSets).toEqual(['ut_district_local']);
   });
 
   it('composes beside parts that own other ids', () => {
@@ -133,8 +133,8 @@ describe('Utah special-district part', () => {
       holidays: federalHolidayCalendar('UT'),
       parts: [utSpecialDistrictsPart, other],
     });
-    expect(composed.schedules).toEqual(['ut_municipal']);
-    expect(composed.trackSets).toEqual(['ut_nonpartisan']);
+    expect(composed.schedules).toEqual(['ut_district_local', 'ut_municipal']);
+    expect(composed.trackSets).toEqual(['ut_district_local', 'ut_nonpartisan']);
   });
 
   it('one track of each kind', async () => {

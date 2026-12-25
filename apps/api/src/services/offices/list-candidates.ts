@@ -1,3 +1,4 @@
+import { electionStandsAloneSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import {
   ApiError,
@@ -71,9 +72,13 @@ function statusOrder(): SQL {
   return sql`${sql.param([...CANDIDACY_STATUS_ORDER])}::text[]`;
 }
 
-/** The elections, as `e`, whose candidacies an office lists when none is asked for. */
+/**
+ * The elections, as `e`, whose candidacies an office lists when none is asked for: none after the
+ * last day of its government.
+ */
 function upcoming(today: string): SQL {
-  return sql`e.retired_at is null and e.election_date >= ${today}::date`;
+  return sql`e.retired_at is null and e.election_date >= ${today}::date
+             and ${electionStandsAloneSql('e')}`;
 }
 
 /**
@@ -92,7 +97,9 @@ export async function listCandidacyIds(
 ): Promise<Array<{ id: string; key: CandidacyKey }>> {
   const order = statusOrder();
   const which =
-    input.electionId === null ? upcoming(input.today) : sql`e.id = ${input.electionId}::uuid`;
+    input.electionId === null
+      ? upcoming(input.today)
+      : sql`e.id = ${input.electionId}::uuid and ${electionStandsAloneSql('e')}`;
   const after =
     input.after === null
       ? sql``

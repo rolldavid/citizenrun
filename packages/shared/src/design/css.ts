@@ -380,6 +380,8 @@ function publicHeroRules(): string[] {
     '.os-hero__media--photo{background:none;max-width:320px;box-shadow:none}',
     `.os-hero__media--photo img{border:${hairline}}`,
     `.os-hero__credit{font:${meta};color:var(--text-secondary);padding-top:${px(space.x1)}}`,
+    `.os-hero__photo{max-width:${px(size.personPhoto)};padding-top:${px(space.x2)}}`,
+    '.os-hero__photo img{display:block;width:100%;height:auto}',
     `.os-hero__avatar{order:-1;width:${px(size.avatar.xl)};height:${px(size.avatar.xl)};border-radius:50%;background:var(--well);object-fit:cover}`,
     `.os-hero__title{${title}}`,
     `.os-hero__subtitle,.os-hero__author{font:${cssFont('caption')};color:var(--text-secondary)}`,
