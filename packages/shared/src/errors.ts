@@ -170,6 +170,7 @@ export const ERROR_CODES = {
   confidence_not_allowed: { status: 422, message: 'High confidence needs two sources.' },
   removal_target_invalid: { status: 422, message: 'The removal target does not exist.' },
   suppress_invalid: { status: 422, message: 'That suppression is not allowed.' },
+  settle_claim_first: { status: 409, message: 'The page is claimed; settle the claim first.' },
   hold_destroyed: { status: 409, message: "The hold's material was destroyed." },
   not_expired: { status: 422, message: 'The hold has not expired.' },
   flag_not_editable: { status: 422, message: 'This switch can only be turned on here.' },

@@ -38,6 +38,21 @@ describe('undoGroups', () => {
     ]);
   });
 
+  it('undoes an older bundle that wrote before the one asked for with it, never after it', () => {
+    // One attempt can stop between two groups, and a retry stops at an asked bundle already reverted.
+    expect(
+      undoGroups([bundle('c', 31, 40), bundle('held', 1, 10), bundle('asked', 11, 30)]),
+    ).toEqual([['c'], ['asked', 'held']]);
+    expect(
+      undoGroups([
+        bundle('older', 1, 5),
+        bundle('held', 6, 10),
+        bundle('same', null, null),
+        bundle('asked', 11, 30),
+      ]),
+    ).toEqual([['same'], ['asked', 'held', 'older']]);
+  });
+
   it('ends with the bundle asked for when bundles changed nothing', () => {
     expect(undoGroups([bundle('b', null, null), bundle('asked', 1, 10)])).toEqual([
       ['b'],

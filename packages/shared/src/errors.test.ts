@@ -373,6 +373,11 @@ const ADMIN_MODERATION_CODES: Record<string, { status: number; message: string; 
     message: 'The removal target does not exist.',
     text: "That item wasn't found. Check the link or the id.",
   },
+  settle_claim_first: {
+    status: 409,
+    message: 'The page is claimed; settle the claim first.',
+    text: "This person's page is claimed. Settle the claim first, then decide this request.",
+  },
   suppress_invalid: {
     status: 422,
     message: 'That suppression is not allowed.',
@@ -407,7 +412,7 @@ const ADMIN_MODERATION_CODES: Record<string, { status: number; message: string; 
 
 describe('error registry', () => {
   it('admin moderation error codes', () => {
-    expect(Object.keys(ADMIN_MODERATION_CODES)).toHaveLength(32);
+    expect(Object.keys(ADMIN_MODERATION_CODES)).toHaveLength(33);
     const registered = Object.fromEntries(
       Object.keys(ADMIN_MODERATION_CODES).map((code) => [
         code,

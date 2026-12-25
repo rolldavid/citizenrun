@@ -297,6 +297,32 @@ beforeEach(async () => {
 });
 
 describe('J-filings.match', () => {
+  it('a bundle loaded again after its revert brings its new runner back', async () => {
+    const office = await seat();
+    const row = filing(office, 'Newcomer');
+    const bundle = await publish([row]);
+    await loadAndMatch(bundle.id);
+    const reverted = await runJob(
+      bundleRevert,
+      { bundleId: bundle.id, adminId: newId() },
+      { clock: clock() },
+    );
+    expect(reverted.outcome, String(reverted.error)).toBe('completed');
+    expect(await candidacyStatus(row.filing_key)).toBeUndefined();
+
+    await db.execute(sql`update data_bundles set status = 'loading' where id = ${bundle.id}::uuid`);
+    await db.execute(sql`delete from pgboss.job where name = 'filings.match'`);
+    await loadAndMatch(bundle.id, 'reload');
+    expect(await candidacyStatus(row.filing_key)).toBe('filed');
+    expect(
+      await count(
+        sql`select count(*)::int as n from people
+            where id = ${civicId('people', `filing:${row.filing_key}`)}::uuid and retired_at is null`,
+      ),
+    ).toBe(1);
+    expect((await statsOf(bundle.id)).match).toMatchObject({ created: 1, skipped: 0 });
+  });
+
   it('a revert undoes only the last match of a filings bundle that was reverted and loaded again', async () => {
     const office = await seat();
     // The holder of the office files, so the match writes the candidacy and creates no person.
@@ -315,16 +341,28 @@ describe('J-filings.match', () => {
       expect(ran.outcome, String(ran.error)).toBe('completed');
       expect(await statusOf(bundleId)).toBe('reverted');
     };
+    // The load is dated by the clock that dates its records, as in production.
+    const load = async (bundleId: string, mode: 'new' | 'reload') => {
+      const [started] = await db.execute<{ at: string }>(
+        sql`select clock_timestamp()::text as at`,
+        'objects',
+      );
+      await loadAndMatch(bundleId, mode);
+      await db.execute(
+        sql`update data_bundles set loaded_at = ${started?.at ?? ''}::timestamptz
+            where id = ${bundleId}::uuid`,
+      );
+    };
     const loadAgain = async (bundleId: string) => {
       await db.execute(
         sql`update data_bundles set status = 'loading' where id = ${bundleId}::uuid`,
       );
       await db.execute(sql`delete from pgboss.job where name = 'filings.match'`);
-      await loadAndMatch(bundleId, 'reload');
+      await load(bundleId, 'reload');
     };
     await revert(older.id);
     const newer = await publish([row]);
-    await loadAndMatch(newer.id);
+    await load(newer.id, 'new');
     await revert(newer.id);
     expect(await candidacyStatus(row.filing_key)).toBeUndefined();
 
@@ -373,7 +411,8 @@ describe('J-filings.match', () => {
     const receipt = FilingMatchReceiptSchema.parse(JSON.parse(text));
     expect(receipt.version).toBe(bundle.version);
     expect(receipt.status).toBe('matched');
-    expect(receipt.outcome).toEqual(stats.match);
+    // The receipt keeps to its six counts, which its readers check strictly.
+    expect({ ...receipt.outcome, skipped: 0 }).toEqual(stats.match);
     expect(receipt.inventory.active).toBeGreaterThan(0);
     expect(text).not.toContain(row.filing_key);
     expect(text).not.toContain('Newcomer');
@@ -384,6 +423,7 @@ describe('J-filings.match', () => {
       queued: 0,
       gone: 0,
       results_closed: 0,
+      skipped: 0,
     });
     expect(await count(sql`select count(*)::int as n from staging.bundle_rows`)).toBe(0);
     const matched = captureLogs()

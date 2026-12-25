@@ -1,4 +1,4 @@
-import { activeOffices, offices } from '@citizenrun/db';
+import { activeOffices, offices, personTakenDown } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -41,7 +41,8 @@ export async function filedCounts(
                case when c.election_id is null then null
                     else (select count(*) from candidacies c2
                           where c2.election_id = c.election_id
-                            and c2.status = any(${sql.param(FILED_STATUSES)}::text[]))
+                            and c2.status = any(${sql.param(FILED_STATUSES)}::text[])
+                            and not ${personTakenDown(sql`c2.person_id`)})
                end as filed
         from candidacies c
         where c.id = any(${sql.param(ids)}::uuid[])`,
@@ -101,7 +102,8 @@ export async function storyCounts(
                  coalesce(${so.seatsUpNext}, case when ${so.seatsKnown} then ${so.seats} end) as seats,
                  (select count(*) from candidacies c
                   where c.election_id = ${so.nextElectionId}
-                    and c.status = any(${sql.param(FILED_STATUSES)}::text[])) as filed
+                    and c.status = any(${sql.param(FILED_STATUSES)}::text[])
+                    and not ${personTakenDown(sql`c.person_id`)}) as filed
           from story s
           join ${offices} ${so} on ${so.officeTypeId} = s.office_type_id and ${so.state} = any(s.states)
           join elections e on e.id = ${so.nextElectionId}

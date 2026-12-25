@@ -1,9 +1,9 @@
 // E-WEB-19 and L-media-key-resolver: the one way public pages and previews show public media
 // from the private bucket. Only a key whose row allows it is ever signed (INV-54).
-import { forms, people, postMedia, posts, users } from '@citizenrun/db';
+import { forms, people, personTakenDown, postMedia, posts, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { mediaUrl } from '@citizenrun/shared/storage';
-import { and, eq, or, sql } from 'drizzle-orm';
+import { and, eq, not, or, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import type { Context } from 'hono';
 import type { Deps } from '../deps.ts';
@@ -114,7 +114,11 @@ async function rowAllows(db: Db, key: string, media: PublicMedia): Promise<boole
     }
     case 'civicPhoto': {
       // index: people_photo_key
-      const rows = await db.select({ found }).from(people).where(eq(people.photoKey, key)).limit(1);
+      const rows = await db
+        .select({ found })
+        .from(people)
+        .where(and(eq(people.photoKey, key), not(personTakenDown(sql`${people.id}`))))
+        .limit(1);
       return rows.length > 0;
     }
     case 'personPhoto': {
@@ -122,7 +126,13 @@ async function rowAllows(db: Db, key: string, media: PublicMedia): Promise<boole
       const rows = await db
         .select({ found })
         .from(people)
-        .where(and(eq(people.id, media.personId), eq(people.photoKey, key)))
+        .where(
+          and(
+            eq(people.id, media.personId),
+            eq(people.photoKey, key),
+            not(personTakenDown(sql`${people.id}`)),
+          ),
+        )
         .limit(1);
       return rows.length > 0;
     }

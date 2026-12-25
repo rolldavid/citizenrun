@@ -277,6 +277,7 @@ describe('matchFilings', () => {
       queued: 0,
       gone: 0,
       results_closed: 0,
+      skipped: 0,
     });
     const second = await run([row], { now: LATER });
     expect(second.result.match).toEqual({
@@ -286,6 +287,7 @@ describe('matchFilings', () => {
       queued: 0,
       gone: 0,
       results_closed: 0,
+      skipped: 0,
     });
     expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(1);
     const jobs = await noticeJobs(db);
@@ -630,6 +632,7 @@ describe('matchFilings', () => {
       queued: 0,
       gone: 0,
       results_closed: 0,
+      skipped: 2,
     });
     expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(0);
     expect(await count(sql`select count(*)::int as n from people`)).toBe(0);
@@ -692,6 +695,7 @@ describe('matchFilings', () => {
       queued: 0,
       gone: 0,
       results_closed: 0,
+      skipped: 0,
     });
     const candidacy = await candidacyOf(resolved.filing_key);
     expect(candidacy).toMatchObject({ person_id: person, match_confidence: '1' });
@@ -876,6 +880,7 @@ describe('matchFilings', () => {
       'queued',
       'gone',
       'results_closed',
+      'skipped',
     ]);
     expect(
       await count(
