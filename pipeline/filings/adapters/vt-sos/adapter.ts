@@ -66,23 +66,6 @@ const WRITE_IN = [
   'Middle Name',
   'Last Name',
 ];
-const VOTES = [
-  'ONE',
-  'TWO',
-  'THREE',
-  'FOUR',
-  'FIVE',
-  'SIX',
-  'SEVEN',
-  'EIGHT',
-  'NINE',
-  'TEN',
-  'ELEVEN',
-  'TWELVE',
-  'THIRTEEN',
-  'FOURTEEN',
-  'FIFTEEN',
-];
 
 function listUrl(list: List, year: string): string {
   return FILES + year + '_' + LISTS[list].file + '_qualified_candidates.xlsx';
@@ -291,9 +274,8 @@ function parseList(raw: Uint8Array, ctx: ParseContext, list: List): ParseResult 
         officeHint &&
         ctx.offices.some((o) => o.slug === officeHint && !o.placeholder)
       ) {
+        // Vote for Count is seats on the ballot this cycle, not the board size.
         const term = cell(cells, 13) ?? '';
-        const votes = cell(cells, 14) ?? '';
-        const seats = VOTES.indexOf(votes) + 1;
         const proof = {
           table: 'offices',
           key: officeHint,
@@ -307,15 +289,6 @@ function parseList(raw: Uint8Array, ctx: ParseContext, list: List): ParseResult 
               field: 'term_years',
               value: Number(term),
               quote: row.office_text + '; Term Length(Years)=' + term,
-            }),
-          );
-        if (seats > 0)
-          facts.push(
-            datasetFact({
-              ...proof,
-              field: 'seats',
-              value: seats,
-              quote: row.office_text + '; Vote for Count=' + votes,
             }),
           );
       }

@@ -428,14 +428,13 @@ describe('the Virginia adapter', () => {
   it('office facts ride on the rows of their office', () => {
     const sheriff = parsed.rows.find((filing) => filing.row.name === 'Gary C. Hash');
     expect(sheriff?.facts.map((fact) => [fact.field, fact.value, fact.key])).toEqual([
-      ['seats', 1, 'va-galax-city-sheriff'],
       ['term_years', 4, 'va-galax-city-sheriff'],
     ]);
     // A placeholder office (a town council with no template) gets none.
     expect(parsed.rows.find((filing) => filing.row.name === 'Anne F. Brown')?.facts).toEqual([]);
     const merged = mergeFacts(parsed.rows.flatMap((filing) => filing.facts));
     expect(merged.conflicts).toBe(0);
-    expect(merged.facts.filter((fact) => fact.field === 'seats')).toHaveLength(5);
+    expect(merged.facts.filter((fact) => fact.field === 'seats')).toHaveLength(0);
   });
 
   it('parses .xlsx candidate spreadsheets across multiple header layouts and drops contact columns', async () => {

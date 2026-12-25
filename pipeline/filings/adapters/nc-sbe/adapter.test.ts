@@ -216,30 +216,18 @@ describe('the North Carolina adapter', () => {
   it('facts check the template', () => {
     const atLarge = recordOf('CITY OF RALEIGH CITY COUNCIL AT-LARGE');
     const three = ncSbe.parse(body([withField(atLarge, 'vote_for', '3')]), ncParseContext);
-    const seats = three.rows[0]?.facts.find((fact) => fact.field === 'seats');
-    expect(seats).toMatchObject({
-      table: 'offices',
-      key: 'nc-raleigh-city-council-at-large',
-      field: 'seats',
-      value: 3,
-      origin: 's08-filings',
-      evidence: {
-        kind: 'dataset',
-        value: 3,
-        source_url: NC_LIST_PAGE,
-        quote: 'CITY OF RALEIGH CITY COUNCIL AT-LARGE; vote_for=3',
-        checked_at: ncParseContext.checkedAt,
-      },
-    });
+    // vote_for is seats on the ballot this cycle, never an office board-size fact.
+    expect(three.rows[0]?.facts.some((fact) => fact.field === 'seats')).toBe(false);
     expect(three.rows[0]?.facts.find((fact) => fact.field === 'partisan')?.value).toBe(false);
+    expect(three.rows[0]?.facts.find((fact) => fact.field === 'term_years')?.value).toBe(4);
 
     const oddTerm = ncSbe.parse(body([withField(atLarge, 'term', '2.5')]), ncParseContext);
-    expect(oddTerm.rows[0]?.facts.map((fact) => fact.field)).toEqual(['seats', 'partisan']);
+    expect(oddTerm.rows[0]?.facts.map((fact) => fact.field)).toEqual(['partisan']);
     const oddPartisan = ncSbe.parse(
       body([withField(atLarge, 'is_partisan', 'YES')]),
       ncParseContext,
     );
-    expect(oddPartisan.rows[0]?.facts.map((fact) => fact.field)).toEqual(['seats', 'term_years']);
+    expect(oddPartisan.rows[0]?.facts.map((fact) => fact.field)).toEqual(['term_years']);
 
     // An unplaced row, and a row placed on a placeholder office, give no fact.
     expect(parsed.rows.find((filing) => filing.row.name === 'Rani Dasi')?.facts).toEqual([]);
@@ -247,15 +235,11 @@ describe('the North Carolina adapter', () => {
     expect(dobson?.officeHint).toBe('nc-dobson-town');
     expect(dobson?.facts).toEqual([]);
 
-    const second = withField(
-      withField(atLarge, 'name_on_ballot', 'Fixture Person'),
-      'vote_for',
-      '3',
-    );
+    const second = withField(withField(atLarge, 'name_on_ballot', 'Fixture Person'), 'term', '2');
     const disagreeing = ncSbe.parse(body([atLarge, second]), ncParseContext);
     expect(disagreeing.rows).toHaveLength(2);
     const merged = mergeFacts(disagreeing.rows.flatMap((filing) => filing.facts));
-    expect(merged.facts.some((fact) => fact.field === 'seats')).toBe(false);
+    expect(merged.facts.some((fact) => fact.field === 'term_years')).toBe(false);
     expect(merged.conflicts).toBe(1);
   });
 

@@ -257,7 +257,7 @@ describe('Vermont candidate lists', () => {
     expect(result.rows[0]).toMatchObject({ officeHint: null, facts: [] });
   });
 
-  it('uses the district in the filing key and cross-checks the term and vote limit', () => {
+  it('uses the district in the filing key and cross-checks term without emitting vote-limit seats', () => {
     const filing = vtSos.parse(general.bytes, ctx).rows[8];
     if (!filing) throw new Error('missing senator');
     const { row } = filing;
@@ -270,10 +270,7 @@ describe('Vermont candidate lists', () => {
         rawName: row.name,
       }),
     ).toBe('VT|vt-sos|2026-11-03|state senator, chi ct 1|Sample Fixtureabl');
-    expect(filing.facts.map((f) => [f.field, f.value])).toEqual([
-      ['term_years', 2],
-      ['seats', 3],
-    ]);
+    expect(filing.facts.map((f) => [f.field, f.value])).toEqual([['term_years', 2]]);
     expect(vtSos.parse(general.bytes, ctx).rows[15]?.facts).toEqual([]);
   });
 
