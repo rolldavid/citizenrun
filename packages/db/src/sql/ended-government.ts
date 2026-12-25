@@ -21,7 +21,7 @@ export function electionStandsSql(election: string, jurisdiction: string): SQL {
   return sql`(${day} is null or ${sql.identifier(election)}.election_date <= ${day})`;
 }
 
-/** electionStandsSql for a statement that reads the election alone. */
+/** electionStandsSql for a statement that reads the election alone: any row with its `office_id` and `election_date`. */
 export function electionStandsAloneSql(election: string): SQL {
   const e = sql.identifier(election);
   // index: offices_pkey, jurisdictions_pkey
