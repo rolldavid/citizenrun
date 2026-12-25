@@ -639,6 +639,15 @@ special_districts:
           quote: 'Thereafter the term of office of all commissioners shall be four (4) years.'
           citation: 'Idaho Code § 40-1305(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://legislature.idaho.gov/wp-content/uploads/statutesrules/idstat/Title40/T40CH13.pdf
+          quote: shall take office on July 1 following their election
+          citation: Idaho Code 40-1304
         schedule: 'id_district_may_odd'
         track_set: 'id_district_nonpartisan'
         partisan: null

@@ -110,16 +110,13 @@ export const TRACK_NOT_KNOWN: TrackRecord = {
   funding: { status: 'not_known', period: null },
 };
 
-/** A person of a race as answered, with their name and page. */
-type RacePerson = RaceOutsideMoney['candidates'][number] & { name: string; slug: string | null };
-
 /** One person of a race: their totals, or what is said without one. */
 export function racePerson(
   n: number,
   name: string,
   totals: (name: string) => MoneyOutsideTotal[],
   none: ((name: string) => RenderedLine) | null = null,
-): RacePerson {
+): RaceOutsideMoney['candidates'][number] {
   const sent = totals(name);
   return {
     personId: `01890000-0000-7000-8000-${String(9_000 + n).padStart(12, '0')}`,
@@ -151,11 +148,19 @@ export const RACE_KNOWN: RaceOutsideMoney = {
   candidates: [CAROL, LUIS, racePerson(3, 'Dana Okafor', () => [], noneReported)],
   support: {
     cents: 124_350_000,
-    line: line('money.race_outside_support', { amountCents: 124_350_000, cycle: CYCLE }),
+    line: line('money.race_outside_support', {
+      amountCents: 124_350_000,
+      year: CYCLE,
+      cycle: CYCLE,
+    }),
   },
   oppose: {
     cents: 129_125_000,
-    line: line('money.race_outside_oppose', { amountCents: 129_125_000, cycle: CYCLE }),
+    line: line('money.race_outside_oppose', {
+      amountCents: 129_125_000,
+      year: CYCLE,
+      cycle: CYCLE,
+    }),
   },
   counted: null,
 };
@@ -174,7 +179,7 @@ export const RACE_MANY: RaceOutsideMoney = {
         ])
       : racePerson(n, name, () => [], n % 5 === 0 ? null : noneReported);
   }),
-  counted: line('money.race_outside_counted', { counted: 20, listed: 24 }),
+  counted: line('money.race_outside_counted', { year: CYCLE, counted: 20, listed: 24 }),
 };
 
 /** A race with candidates and nothing read of any of them. */
@@ -185,5 +190,5 @@ export const RACE_NOT_KNOWN: RaceOutsideMoney = {
   ),
   support: null,
   oppose: null,
-  counted: line('money.race_outside_counted', { counted: 0, listed: 2 }),
+  counted: line('money.race_outside_counted', { year: CYCLE, counted: 0, listed: 2 }),
 };

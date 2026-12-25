@@ -354,12 +354,14 @@ describe('renderLine', () => {
     ).toMatch(
       /^Independent spending opposing Fixture Person, .*\$700, from the spenders identified so far\.$/,
     );
-    expect(render('money.race_outside_state_support', { amountCents, ...window })).toMatch(
-      /^Independent spending supporting the candidates listed here, .*identified so far\.$/,
+    expect(
+      render('money.race_outside_state_support', { amountCents, year: 2026, ...window }),
+    ).toMatch(
+      /^Independent spending supporting the candidates in this race, 2026 election year, .*identified so far\.$/,
     );
     // Where campaigns are kept by election year the line names it, and no day.
     expect(render('money.race_outside_state_support_year', { amountCents, year: 2026 })).toBe(
-      'Independent spending supporting the candidates listed here, 2026 election year: $700, from the spenders identified so far.',
+      'Independent spending supporting the candidates in this race, 2026 election year: $700, from the spenders identified so far.',
     );
     expect(
       render('money.state_total', {
@@ -377,12 +379,14 @@ describe('renderLine', () => {
     );
   });
 
-  it("a race's totals name the period, never the election", () => {
-    expect(render('money.race_outside_support', { amountCents: 70_000, cycle: 2026 })).toBe(
-      'Independent spending supporting the candidates listed here in 2025-26: $700.',
+  it("a race's totals name the election year and the period, and speak of the race", () => {
+    expect(
+      render('money.race_outside_support', { amountCents: 70_000, year: 2026, cycle: 2026 }),
+    ).toBe(
+      'Independent spending supporting the candidates in this race, 2026 election year, in 2025-26: $700.',
     );
-    expect(render('money.race_outside_counted_review', { counted: 1, listed: 3 })).toBe(
-      'Counted in full for 1 of 3 candidates. At least one entry about the others is under review.',
+    expect(render('money.race_outside_counted_review', { counted: 1, listed: 3, year: 2026 })).toBe(
+      'Counted in full for 1 of 3 candidates in this race, 2026 election year. At least one entry about the others is under review.',
     );
   });
 

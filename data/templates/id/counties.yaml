@@ -49,7 +49,17 @@ government_types:
             first: 2024
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://legislature.idaho.gov/wp-content/uploads/statutesrules/idstat/Title59/T59CH4.pdf
+          quote: The oath of office of county elective officers shall be taken … on the second Monday of January succeeding each general election
+          citation: Idaho Code 59-404
         retention: null
         schedule: 'id_county_commission'
         track_set: 'id_county_partisan'
@@ -168,7 +178,17 @@ government_types:
           quote: '(1) At the general election, 1974, and every four (4) years thereafter, a clerk of the district court shall be elected in every county. The clerk of the district court shall be the ex officio auditor and recorder.'
           citation: 'Idaho Code § 34-619(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://legislature.idaho.gov/wp-content/uploads/statutesrules/idstat/Title59/T59CH4.pdf
+          quote: The oath of office of county elective officers shall be taken … on the second Monday of January succeeding each general election
+          citation: Idaho Code 59-404
         retention: null
         schedule: 'id_county_officer'
         track_set: 'id_county_partisan'
@@ -237,7 +257,17 @@ government_types:
           quote: '(1) At the general election, 1972, and every four (4) years thereafter, a sheriff shall be elected in every county.'
           citation: 'Idaho Code § 34-618(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://legislature.idaho.gov/wp-content/uploads/statutesrules/idstat/Title59/T59CH4.pdf
+          quote: The oath of office of county elective officers shall be taken … on the second Monday of January succeeding each general election
+          citation: Idaho Code 59-404
         retention: null
         schedule: 'id_county_officer'
         track_set: 'id_county_partisan'
@@ -301,7 +331,17 @@ government_types:
           quote: '(1) At the general election, 1974, and every four (4) years thereafter, a county treasurer shall be elected in every county. The county treasurer shall be the ex officio public administrator and ex officio tax collector.'
           citation: 'Idaho Code § 34-620(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://legislature.idaho.gov/wp-content/uploads/statutesrules/idstat/Title59/T59CH4.pdf
+          quote: The oath of office of county elective officers shall be taken … on the second Monday of January succeeding each general election
+          citation: Idaho Code 59-404
         retention: null
         schedule: 'id_county_officer'
         track_set: 'id_county_partisan'
@@ -365,7 +405,17 @@ government_types:
           quote: '(1) At the general election, 1974, and every four (4) years thereafter, a county assessor shall be elected in every county.'
           citation: 'Idaho Code § 34-621(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://legislature.idaho.gov/wp-content/uploads/statutesrules/idstat/Title59/T59CH4.pdf
+          quote: The oath of office of county elective officers shall be taken … on the second Monday of January succeeding each general election
+          citation: Idaho Code 59-404
         retention: null
         schedule: 'id_county_officer'
         track_set: 'id_county_partisan'
@@ -429,7 +479,17 @@ government_types:
           quote: '(1) At the general election, 1986, and every four (4) years thereafter, a coroner shall be elected in every county.'
           citation: 'Idaho Code § 34-622(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://legislature.idaho.gov/wp-content/uploads/statutesrules/idstat/Title59/T59CH4.pdf
+          quote: The oath of office of county elective officers shall be taken … on the second Monday of January succeeding each general election
+          citation: Idaho Code 59-404
         retention: null
         schedule: 'id_county_officer'
         track_set: 'id_county_partisan'
@@ -498,7 +558,17 @@ government_types:
           quote: '(1) At the general election, 1984, and every four (4) years thereafter, a prosecuting attorney shall be elected in every county.'
           citation: 'Idaho Code § 34-623(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://legislature.idaho.gov/wp-content/uploads/statutesrules/idstat/Title59/T59CH4.pdf
+          quote: The oath of office of county elective officers shall be taken … on the second Monday of January succeeding each general election
+          citation: Idaho Code 59-404
         retention: null
         schedule: 'id_county_officer'
         track_set: 'id_county_partisan'

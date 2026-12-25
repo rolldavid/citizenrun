@@ -59,8 +59,8 @@ export type TrackRecordFunding = z.infer<typeof TrackRecordFundingSchema>;
 const RaceOutsideTotalSchema = z.object({ cents: Cents, line: RenderedLineSchema });
 
 /**
- * Outside spending in a race (D-1117): each listed candidate in the order given, and the race's
- * independent spending for and against. For and against are never added together; communications to
+ * Outside spending in a race (D-1117): everyone in the race, in the candidate list's order, whether
+ * or not a page lists them, and the race's independent spending for and against. For and against are never added together; communications to
  * members and those that only name a candidate stay a candidate's own figures (L-29).
  */
 export const RaceOutsideMoneySchema = z
@@ -69,6 +69,9 @@ export const RaceOutsideMoneySchema = z
     candidates: z.array(
       z.object({
         personId: z.uuid(),
+        name: z.string(),
+        /** Null when the person has no public page. */
+        slug: z.string().nullable(),
         /** Null when the candidate has no period for the election. */
         cycle: z.number().int().nullable(),
         through: Day.nullable(),
@@ -79,7 +82,7 @@ export const RaceOutsideMoneySchema = z
     ),
     support: RaceOutsideTotalSchema.nullable(),
     oppose: RaceOutsideTotalSchema.nullable(),
-    /** How many of the candidates the two totals count, when it is not all of them. */
+    /** How many of the race's candidates the two totals count, when it is not all of them. */
     counted: RenderedLineSchema.nullable(),
   })
   .meta({ id: 'RaceOutsideMoney' });

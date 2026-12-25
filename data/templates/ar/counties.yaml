@@ -528,6 +528,15 @@ government_types:
           quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
           citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+          quote: On or before January 1 succeeding his or her election and before entering upon or discharging any of the duties of his or her office, every assessor shall take and subscribe
+          citation: Ark. Code 14-15-201; 21-1-102
         schedule: 'ar_county_partisan'
         track_set: 'ar_county_partisan'
         partisan:

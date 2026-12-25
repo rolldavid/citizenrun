@@ -205,7 +205,7 @@ describe('Nevada, the merged template', () => {
     expect(keys.filter((k) => k.startsWith('district-court-judge-2-'))).toHaveLength(16);
     expect(keys.filter((k) => k.startsWith('district-court-judge-8-'))).toHaveLength(58);
     expect(keys).toHaveLength(6 + 4 + 13 + 7 + 3 + 16 + 58 + 9);
-    // One county set per judicial district (R-055).
+    // One county set per judicial district.
     expect(template.county_sets).toHaveLength(11);
     expect(template.county_pay).toBe('mixed');
     expect(template.parties_with_primaries).toEqual(['democratic', 'republican']);

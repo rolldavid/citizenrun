@@ -36,6 +36,7 @@ import type { StoredNotification } from './push-load.ts';
 // The brand's support address as a case sets it: null, as brand.json holds it until the owner
 // gives it, or the fixture brand's.
 const brand = vi.hoisted(() => ({ supportEmail: null as string | null }));
+const NOW = new Date('2027-03-02T18:00:00.000Z');
 
 vi.mock('@citizenrun/shared', async (importOriginal) => {
   const real = await importOriginal<typeof Shared>();
@@ -140,7 +141,7 @@ describe('loadPushRows', () => {
           },
         },
       });
-      const rows = await loadPushRows(counting, recipient.id, stored, log);
+      const rows = await loadPushRows(counting, recipient.id, stored, log, NOW);
       expect(statements).toBe(3);
       expect(rows).toHaveLength(4);
       // Newest first: the ids are time-ordered.
@@ -176,7 +177,7 @@ describe('loadPushRows', () => {
     const follower = await insertUser(db);
 
     const read = async (userId: string) => {
-      const [row] = await loadPushRows(db, userId, [reminderRow(target.id)], log);
+      const [row] = await loadPushRows(db, userId, [reminderRow(target.id)], log, NOW);
       if (row?.type !== 'deadline_reminder') {
         throw new Error('A reminder row was expected.');
       }
@@ -208,7 +209,7 @@ describe('loadPushRows', () => {
       [open.id, { generic: false, declared: true }],
       [ended.id, { generic: false, declared: false }],
     ] as const) {
-      const [row] = await loadPushRows(db, userId, [reminderRow(target.id)], log);
+      const [row] = await loadPushRows(db, userId, [reminderRow(target.id)], log, NOW);
       expect(
         row?.type === 'deadline_reminder' ? { generic: row.generic, declared: row.declared } : null,
       ).toEqual(expected);
@@ -228,7 +229,7 @@ describe('loadPushRows', () => {
       groupKey: null,
     };
     const good = declarationRow(target.id, actor.id);
-    const rows = await loadPushRows(db, recipient.id, [broken, good], log);
+    const rows = await loadPushRows(db, recipient.id, [broken, good], log, NOW);
     expect(rows.map((row) => row.id)).toEqual([good.id]);
     const lines = captureLogs().lines.filter(
       (line) => line.parsed.event === 'notify.push.target_invalid',
@@ -248,6 +249,7 @@ describe('loadPushRows', () => {
       recipient.id,
       [declarationRow(target.id, nameless.id), changedRow(newId(), newId())],
       log,
+      NOW,
     );
     expect(rows).toEqual([]);
   });
@@ -289,6 +291,7 @@ describe('loadPushRows', () => {
         },
       ],
       log,
+      NOW,
     );
     expect(rows).toEqual([
       {
@@ -335,7 +338,7 @@ async function countStatements(
         },
       },
     });
-    const loaded = await loadPushRows(counting, recipientId, rows, log);
+    const loaded = await loadPushRows(counting, recipientId, rows, log, NOW);
     return { statements, loaded: loaded.length };
   } finally {
     await pool.end();
@@ -408,7 +411,7 @@ describe('loadPushRows, the social and account notice types', () => {
     const follow = storedOf(
       followRow({ recipientId: recipient.id, actorId: actor.id, utcDate: '2027-03-05' }),
     );
-    const rows = await loadPushRows(db, recipient.id, [like, follow], log);
+    const rows = await loadPushRows(db, recipient.id, [like, follow], log, NOW);
     expect(rows).toEqual(
       expect.arrayContaining([
         {
@@ -452,7 +455,7 @@ describe('loadPushRows, the social and account notice types', () => {
       groupKey: null,
     };
     const reasonOf = async (): Promise<unknown> => {
-      const [row] = await loadPushRows(db, recipient.id, [notice], log);
+      const [row] = await loadPushRows(db, recipient.id, [notice], log, NOW);
       return row?.type === 'account_notice' ? row.suspendedReason : undefined;
     };
     expect(await reasonOf()).toBe('spam');
@@ -481,7 +484,7 @@ describe('loadPushRows, the social and account notice types', () => {
       groupKey: null,
     });
     const kept = notice(person.id);
-    const rows = await loadPushRows(db, recipient.id, [kept, notice(newId())], log);
+    const rows = await loadPushRows(db, recipient.id, [kept, notice(newId())], log, NOW);
     expect(rows).toEqual([
       {
         type: 'account_notice',
@@ -521,7 +524,7 @@ describe('loadPushRows, the social and account notice types', () => {
     const stored = [{ id: newId(), ...row }] as StoredNotification[];
     const flags = { isOn: () => Promise.resolve(true) } as unknown as FlagReader;
     const read = async () =>
-      (await loadPushRows(db, recipient.id, stored, log, flags)).map((each) => each.type);
+      (await loadPushRows(db, recipient.id, stored, log, NOW, flags)).map((each) => each.type);
     expect(await read()).toEqual(['new_money']);
     await insertRecordOverride(db, {
       targetType: 'finance_link',

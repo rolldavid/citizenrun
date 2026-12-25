@@ -9,6 +9,7 @@
 // others (K.S.A. 25-1906(b)); candidates file with the Secretary of State (K.S.A. 25-1903).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   MONDAY,
   SUNDAY,
@@ -271,7 +272,7 @@ function localTracks(
   return [
     {
       track: 'nonpartisan',
-      opensOn: null,
+      opensOn: openingNotSet(LOCAL_DEADLINE, '2026-12-24', [LOCAL_DEADLINE.citation]),
       closesOn: computed(closes, LOCAL_DEADLINE),
       closesTime: computed('12:00', LOCAL_DEADLINE),
       petitionOpens: null,
@@ -450,7 +451,7 @@ function emptyTrack(
 ): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
-    opensOn: null,
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
     closesOn,
     closesTime: null,
     petitionOpens: null,

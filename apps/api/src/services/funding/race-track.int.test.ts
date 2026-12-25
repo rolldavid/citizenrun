@@ -52,8 +52,8 @@ async function context() {
   return resolveRecordContext(testApp.deps, testApp.deps.clock.now());
 }
 
-function listed(person: { person: { id: string; name: string } }): RaceCandidate {
-  return { personId: person.person.id, name: person.person.name };
+function listed(person: { person: { id: string; name: string; slug: string } }): RaceCandidate {
+  return { personId: person.person.id, name: person.person.name, slug: person.person.slug };
 }
 
 async function race(candidates: readonly RaceCandidate[]): Promise<RaceOutsideMoney> {
@@ -61,10 +61,15 @@ async function race(candidates: readonly RaceCandidate[]): Promise<RaceOutsideMo
     id: w.offices.primary.id,
     officeId: w.offices.ky4.id,
     officeTypeId: 'us-house',
-    date: w.offices.primary.electionDate,
+    date: '2026-05-19',
   };
   return RaceOutsideMoneySchema.parse(
-    await raceOutsideMoney(db, await context(), { scope: 'federal', election, candidates }),
+    await raceOutsideMoney(db, await context(), {
+      scope: 'federal',
+      election,
+      candidates,
+      unread: 0,
+    }),
   );
 }
 
@@ -91,7 +96,7 @@ describe('raceOutsideMoney', () => {
     const unread = await insertPerson(db, { name: 'Fixture Unread', slug: 'fixture-unread' });
     const found = await race([
       listed(w.people.massie),
-      { personId: unread.id, name: unread.name },
+      { personId: unread.id, name: unread.name, slug: unread.slug },
       // Listed twice, in a primary and its runoff: one candidate.
       listed(w.people.massie),
     ]);
@@ -99,7 +104,7 @@ describe('raceOutsideMoney', () => {
       null,
       'money.ie_unchecked',
     ]);
-    expect(found.counted?.values).toEqual({ counted: 1, listed: 2 });
+    expect(found.counted?.values).toEqual({ counted: 1, listed: 2, year: 2026 });
     expect(found.oppose?.cents).toBe(w.rows.massieOppose.amountNetCents);
   });
 
@@ -110,7 +115,7 @@ describe('raceOutsideMoney', () => {
     const found = await race([w.people.massie, w.people.gallrein].map(listed));
     expect(found.oppose).toBeNull();
     expect(found.candidates[0]?.none?.template).toBe('money.ie_unchecked');
-    expect(found.counted?.values).toEqual({ counted: 1, listed: 2 });
+    expect(found.counted?.values).toEqual({ counted: 1, listed: 2, year: 2026 });
   });
 
   it("spending on the candidate's other race is not in this race's total", async () => {
@@ -193,9 +198,10 @@ describe('raceOutsideMoney', () => {
           date: '2026-11-03',
         },
         candidates: [
-          { personId: m.waLegislator.id, name: 'Fixture WA Legislator' },
-          { personId: rival.id, name: rival.name },
+          { personId: m.waLegislator.id, name: 'Fixture WA Legislator', slug: null },
+          { personId: rival.id, name: rival.name, slug: rival.slug },
         ],
+        unread: 0,
       }),
     );
     expect(found.oppose).toEqual({
@@ -235,6 +241,7 @@ describe('raceOutsideMoney', () => {
         date: '2026-05-19',
       },
       candidates: [listed(w.people.massie)],
+      unread: 0,
     });
     expect(found).toEqual({
       status: 'off',
@@ -253,11 +260,11 @@ describe('raceOutsideMoney', () => {
       id: w.offices.primary.id,
       officeId: w.offices.ky4.id,
       officeTypeId: 'us-house',
-      date: w.offices.primary.electionDate,
+      date: '2026-05-19',
     };
     const count = async (candidates: RaceCandidate[]) => {
       testApp.resetStatementCount();
-      await raceOutsideMoney(db, ctx, { scope: 'federal', election, candidates });
+      await raceOutsideMoney(db, ctx, { scope: 'federal', election, candidates, unread: 0 });
       return testApp.statementCount();
     };
     const one = await count([listed(w.people.massie)]);

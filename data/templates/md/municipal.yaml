@@ -123,6 +123,16 @@ government_types:
           source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/IV/index.full.html
           quote: A Mayor shall not hold office for more than 2 consecutive full terms of office and in no event shall hold the office for more than 8 years during any 12 year period.
           citation: Baltimore City Charter, Art. IV, § 1(d)
+        term_start:
+          value:
+            kind: on_or_after
+            month: 12
+            from_day: 2
+            weekday: tue
+            year_offset: 0
+          source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/IV/index.full.html
+          quote: Tuesday next after the first Monday in December
+          citation: Baltimore City Charter art. IV, sec. 1(b); art. V, sec. 1(a)(3)
         schedule: md_muni_baltimore
         track_set: md_muni_baltimore_filing
         partisan:
@@ -193,6 +203,16 @@ government_types:
           source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/V/index.full.html
           quote: (5) A Comptroller shall not hold office for more than 2 consecutive full terms of office
           citation: Baltimore City Charter, Art. V, § 1(a)(5)
+        term_start:
+          value:
+            kind: on_or_after
+            month: 12
+            from_day: 2
+            weekday: tue
+            year_offset: 0
+          source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/IV/index.full.html
+          quote: Tuesday next after the first Monday in December
+          citation: Baltimore City Charter art. IV, sec. 1(b); art. V, sec. 1(a)(3)
         schedule: md_muni_baltimore
         track_set: md_muni_baltimore_filing
         partisan:
@@ -244,6 +264,16 @@ government_types:
           source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
           quote: The President of the City Council shall not hold office for more than 2 consecutive full terms of office and in no event shall hold the office for more than 8 years during any 12 year period.
           citation: Baltimore City Charter, Art. III, § 3(c)
+        term_start:
+          value:
+            kind: on_or_after
+            month: 12
+            from_day: 2
+            weekday: tue
+            year_offset: 0
+          source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/IV/index.full.html
+          quote: Tuesday next after the first Monday in December
+          citation: Baltimore City Charter art. IV, sec. 1(b); art. V, sec. 1(a)(3)
         schedule: md_muni_baltimore
         track_set: md_muni_baltimore_filing
         partisan:
@@ -309,6 +339,16 @@ government_types:
           source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
           quote: A member of the City Council shall not hold office for more than 2 consecutive full terms of office and in no event shall hold the office for more than 8 years during any 12 year period.
           citation: Baltimore City Charter, Art. III, § 2(e)
+        term_start:
+          value:
+            kind: on_or_after
+            month: 12
+            from_day: 4
+            weekday: thu
+            year_offset: 0
+          source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+          quote: shall commence on the Thursday next after the first Monday in December succeeding their election
+          citation: Baltimore City Charter art. III, sec. 2(a)(2)
         schedule: md_muni_baltimore
         track_set: md_muni_baltimore_filing
         partisan:

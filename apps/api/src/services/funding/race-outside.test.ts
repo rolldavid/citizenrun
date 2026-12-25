@@ -7,7 +7,6 @@ import type { PeriodOutside } from './outside.ts';
 import {
   candidateLetterOf,
   periodOfElection,
-  raceOfListed,
   raceOutsideOf,
   sendsRaceMoney,
 } from './race-outside.ts';
@@ -52,7 +51,7 @@ function race(
     | null
   >,
   spendingThrough: string | null = '2026-10-14',
-  over: { scope?: Partial<ScopeFacts>; heldNone?: readonly number[] } = {},
+  over: { scope?: Partial<ScopeFacts>; heldNone?: readonly number[]; unread?: number } = {},
 ) {
   const periods = new Map<string, MoneyPersonCycleRow>();
   const outside = new Map<string, PeriodOutside>();
@@ -72,6 +71,7 @@ function race(
     return {
       personId,
       name: `Fixture Candidate ${String(index + 1)}`,
+      slug: `fixture-candidate-${String(index + 1)}`,
       key: `zz:person:${String(index)}`,
     };
   });
@@ -83,6 +83,8 @@ function race(
   return raceOutsideOf(
     {
       candidates,
+      unread: over.unread ?? 0,
+      year: 2026,
       periods,
       scope: { ...scope(spendingThrough), ...over.scope },
       candidateLetter: 'H',
@@ -111,11 +113,17 @@ describe('raceOutsideOf', () => {
     expect(found.candidates.map((c) => c.personId)).toEqual(IDS);
     expect(found.support).toEqual({
       cents: 1_000,
-      line: { template: 'money.race_outside_support', values: { amountCents: 1_000, cycle: 2026 } },
+      line: {
+        template: 'money.race_outside_support',
+        values: { amountCents: 1_000, year: 2026, cycle: 2026 },
+      },
     });
     expect(found.oppose).toEqual({
       cents: 350,
-      line: { template: 'money.race_outside_oppose', values: { amountCents: 350, cycle: 2026 } },
+      line: {
+        template: 'money.race_outside_oppose',
+        values: { amountCents: 350, year: 2026, cycle: 2026 },
+      },
     });
     expect(found.counted).toBeNull();
     // Messages to members and ads that only name a candidate stay the candidate's own.
@@ -139,11 +147,11 @@ describe('raceOutsideOf', () => {
     expect([found.support?.cents, found.oppose?.cents]).toEqual([10, 20]);
     expect(found.support?.line).toEqual({
       template: 'money.race_outside_state_support',
-      values: { amountCents: 10, from: '2025-01-01', to: '2026-12-31' },
+      values: { amountCents: 10, year: 2026, from: '2025-01-01', to: '2026-12-31' },
     });
     // The file was read, and a spender in it may still be unidentified: never "none".
     expect(found.candidates[2]?.none?.template).toBe('money.ie_unchecked');
-    expect(found.counted?.values).toEqual({ counted: 2, listed: 3 });
+    expect(found.counted?.values).toEqual({ counted: 2, listed: 3, year: 2026 });
   });
 
   it("campaigns kept by election year are one period whatever each campaign's own dates are", () => {
@@ -179,18 +187,33 @@ describe('raceOutsideOf', () => {
     expect(found.candidates[1]?.none?.template).toBe('money.under_review');
     expect(found.counted).toEqual({
       template: 'money.race_outside_counted_review',
-      values: { counted: 1, listed: 2 },
+      values: { counted: 1, listed: 2, year: 2026 },
     });
     const other = race([{ totals: [], otherOffice: true }], undefined, { heldNone: [0] });
     expect(other.candidates[0]?.none?.template).toBe('money.under_review');
     expect(other.status).toBe('not_known');
   });
 
+  it('people past those read are in how many the totals count', () => {
+    const all = [{ totals: [support(5)] }, { totals: [oppose(7)] }];
+    expect(race(all).counted).toBeNull();
+    expect(race(all, undefined, { unread: 40 }).counted).toEqual({
+      template: 'money.race_outside_counted',
+      values: { counted: 2, listed: 42, year: 2026 },
+    });
+  });
+
+  it('names each candidate, one of whom nothing is known too', () => {
+    const [known, unknown] = race([{ totals: [support(5)] }, null]).candidates;
+    expect(known).toMatchObject({ name: 'Fixture Candidate 1', slug: 'fixture-candidate-1' });
+    expect(unknown).toMatchObject({ name: 'Fixture Candidate 2', slug: 'fixture-candidate-2' });
+  });
+
   it('a candidate whose link is in dispute is said to be under review', () => {
     const found = race([{ totals: [support(5)] }, { totals: [], withheld: true }]);
     expect(found.counted).toEqual({
       template: 'money.race_outside_counted_review',
-      values: { counted: 1, listed: 2 },
+      values: { counted: 1, listed: 2, year: 2026 },
     });
   });
 
@@ -199,14 +222,14 @@ describe('raceOutsideOf', () => {
     expect(found.support?.cents).toBe(12);
     expect(found.counted).toEqual({
       template: 'money.race_outside_counted_review',
-      values: { counted: 1, listed: 2 },
+      values: { counted: 1, listed: 2, year: 2026 },
     });
   });
 
   it('nobody with spending and some unchecked still says how many were checked', () => {
     const found = race([{ totals: [] }, null]);
     expect(found).toMatchObject({ status: 'known', support: null, oppose: null });
-    expect(found.counted?.values).toEqual({ counted: 1, listed: 2 });
+    expect(found.counted?.values).toEqual({ counted: 1, listed: 2, year: 2026 });
   });
 
   it('spending about another office of the candidate is never denied', () => {
@@ -228,7 +251,7 @@ describe('raceOutsideOf', () => {
   it('two periods are never added: the totals are of the newest', () => {
     const found = race([{ totals: [support(5)] }, { totals: [support(9)], cycle: 2024 }]);
     expect(found.support?.cents).toBe(5);
-    expect(found.counted?.values).toEqual({ counted: 1, listed: 2 });
+    expect(found.counted?.values).toEqual({ counted: 1, listed: 2, year: 2026 });
   });
 
   it('a candidate with none says so only when the period is covered and the file was read', () => {
@@ -269,7 +292,7 @@ describe('raceOutsideOf', () => {
     const found = race([{ totals: [support(5)] }, null, { totals: [] }]);
     expect(found.counted).toEqual({
       template: 'money.race_outside_counted',
-      values: { counted: 2, listed: 3 },
+      values: { counted: 2, listed: 3, year: 2026 },
     });
   });
 
@@ -335,37 +358,7 @@ describe('periodOfElection', () => {
   });
 });
 
-describe('raceOfListed', () => {
-  const office = { id: 'office-1', officeTypeId: 'us-house' };
-  const listed = (n: number, electionId: string, electionDate: string) => ({
-    electionId,
-    electionDate,
-    person: { id: `person-${String(n)}`, name: `Fixture ${String(n)}` },
-  });
-
-  it("is the first listed candidate's election with everyone of its year, in list order", () => {
-    expect(
-      raceOfListed(office, [
-        listed(2, 'primary', '2026-06-02'),
-        listed(1, 'primary', '2026-06-02'),
-        listed(3, 'general', '2026-11-03'),
-        listed(4, 'later', '2028-11-07'),
-      ]),
-    ).toEqual({
-      election: {
-        id: 'primary',
-        officeId: 'office-1',
-        officeTypeId: 'us-house',
-        date: '2026-06-02',
-      },
-      candidates: [2, 1, 3].map((n) => ({
-        personId: `person-${String(n)}`,
-        name: `Fixture ${String(n)}`,
-      })),
-    });
-    expect(raceOfListed(office, [])).toEqual({ election: null, candidates: [] });
-  });
-
+describe('sendsRaceMoney', () => {
   it('a race with any candidate is never kept by a cache', () => {
     expect(sendsRaceMoney(race([null]))).toBe(true);
     expect(sendsRaceMoney({ ...race([]), candidates: [] })).toBe(false);

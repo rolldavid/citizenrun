@@ -6,6 +6,9 @@ import type { RaceOutsideMoneyCandidatesItemNone } from './raceOutsideMoneyCandi
 
 export type RaceOutsideMoneyCandidatesItem = {
   personId: string;
+  name: string;
+  /** @nullable */
+  slug: string | null;
   /** @nullable */
   cycle: number | null;
   /** @nullable */

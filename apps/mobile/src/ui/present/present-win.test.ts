@@ -21,7 +21,7 @@ import type { WinPathBind } from './present-win';
 const t = createI18n().getFixedT('en') as unknown as TFunction;
 const ctx = { locale: 'en', now: new FakeClock('2026-11-15T17:00:00.000Z').now() };
 
-type WinOffice = Pick<OfficeDetail, 'winPath' | 'fieldMeta' | 'seats' | 'title'>;
+type WinOffice = Pick<OfficeDetail, 'winPath' | 'fieldMeta' | 'seats' | 'seatsKnown' | 'title'>;
 
 // Every page here is invented: the filing page of Fixture Wren County.
 const DEADLINE_PROOF: FieldMeta = {
@@ -41,6 +41,7 @@ function office(winPath: WinPath, deadline: FieldMeta = DEADLINE_PROOF): WinOffi
     winPath,
     fieldMeta: { filingDeadline: deadline },
     seats: 1,
+    seatsKnown: true,
     title: 'County Treasurer',
   };
 }

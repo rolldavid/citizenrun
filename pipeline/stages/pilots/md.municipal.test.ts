@@ -716,18 +716,26 @@ describe('Maryland statute pass, municipal', () => {
     expect(day('gaithersburg-council', 2033)).toBe('2033-11-14');
     expect(day('bowie-mayor', 2027)).toBe('2027-11-15');
     expect(day('hagerstown-council', 2028)).toBe('2028-11-27');
-    // No rule the schema holds: Baltimore City's terms begin on the Tuesday (Mayor, Comptroller) or
-    // Thursday (Council) next after the first Monday in December, which is no fixed nth weekday;
-    // Rockville's charter fixes no day; each unread charter sets its own.
-    for (const key of [
-      'baltimore-mayor',
-      'baltimore-comptroller',
-      'baltimore-council-president',
-      'baltimore-council',
-      'rockville-mayor',
-      'rockville-council',
-      'municipal-legislative-body',
-    ]) {
+    // Baltimore City Charter: Mayor, Comptroller, and Council President start on the Tuesday next
+    // after the first Monday in December (on or after Dec 2); Council starts on the Thursday next
+    // after the first Monday in December (on or after Dec 4). Rockville and unread charters stay null.
+    for (const key of ['baltimore-mayor', 'baltimore-comptroller', 'baltimore-council-president']) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'on_or_after',
+        month: 12,
+        from_day: 2,
+        weekday: 'tue',
+        year_offset: 0,
+      });
+    }
+    expect(entry('baltimore-council').term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 12,
+      from_day: 4,
+      weekday: 'thu',
+      year_offset: 0,
+    });
+    for (const key of ['rockville-mayor', 'rockville-council', 'municipal-legislative-body']) {
       expect(entry(key).term_start, key).toBeNull();
     }
   });

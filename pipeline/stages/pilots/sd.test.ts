@@ -315,9 +315,9 @@ describe('South Dakota, the merged template', () => {
       ['Sioux Falls city Mayor', 'mayor', 1, false],
     ]);
     expect(rows(r, VALLEY_SPRINGS)).toEqual([
-      ['Valley Springs city Governing Body', 'city-council', 1, true],
+      ['Valley Springs city Governing Body', 'city-council', 1, false],
     ]);
-    expect(rows(r, SHERMAN)).toEqual([['Sherman town Governing Body', 'city-council', 1, true]]);
+    expect(rows(r, SHERMAN)).toEqual([['Sherman town Governing Body', 'city-council', 1, false]]);
     expect(rows(r, WALL_LAKE)).toEqual([
       ['Wall Lake township Board of Supervisors', 'township-board', 3, false],
       ['Wall Lake township Clerk', 'township-officer', 1, false],
@@ -334,10 +334,10 @@ describe('South Dakota, the merged template', () => {
       ['Sioux Valley School District 05-5 School Board', 'school-board', 5, false],
     ]);
     expect(rows(r, HARRISBURG)).toEqual([
-      ['Harrisburg School District 41-2 School Board', 'school-board', 1, true],
+      ['Harrisburg School District 41-2 School Board', 'school-board', 1, false],
     ]);
     expect(rows(r, ELK_MOUNTAIN)).toEqual([
-      ['Elk Mountain School District 16-2 School Board', 'school-board', 1, true],
+      ['Elk Mountain School District 16-2 School Board', 'school-board', 1, false],
     ]);
   });
 

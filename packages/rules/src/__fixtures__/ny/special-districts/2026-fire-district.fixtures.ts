@@ -27,7 +27,7 @@ export const fixture: RulesFixture = {
       id: 'ny-2026-fire-fireCommissioner',
       office: FIRE_COMMISSIONER,
       contest: { date: '2026-12-08', kind: 'general', party: null },
-      expect: [{ track: 'nonpartisan', opensOn: null, closesOn: '2026-11-18', closesTime: null }],
+      expect: [{ track: 'nonpartisan', opensOn: 'not_set_by_law', closesOn: '2026-11-18', closesTime: null }],
       quote:
         'Any candidates for District Office shall have filed their names and the position they are seeking with the Secretary of the Copake Fire District, at the fire house at 390 County Route 7A (Center Hill Road), Copake, New York, no later than twenty days before the election, November 18, 2026.',
     },

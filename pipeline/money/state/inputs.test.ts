@@ -713,4 +713,107 @@ describe('reading the local inputs', () => {
     const plain = await loadStatePersons(ctx, 'ZZ');
     expect(plain).toEqual({ persons: [read.persons[0]], missing: [] });
   });
+
+  it('reads statewide officers from s02-known, s09-people, s09-local and s10-derive, includes s10-derive elects, and preserves departing linked members', async () => {
+    const bucket = createMemoryBucket();
+    const { ctx } = buildContext(bucket, '2026-12-24T12:00:00.000Z', 'fixture-statewide-all');
+    const govOffice = office('zz-governor', { office_type_id: 'governor' });
+    const agOffice = office('zz-attorney-general', { office_type_id: 'attorney-general' });
+    const sosOffice = office('zz-secretary-of-state', { office_type_id: 'secretary-of-state' });
+    const treasOffice = office('zz-treasurer', { office_type_id: 'state-treasurer' });
+    const govKey = 'openstates:ocd-person/zz-gov';
+    const agKey = 'wikidata:Q990001';
+    const sosKey = 'roster:zz-sos:fixture-002';
+    const treasKey = 'result:zz-treasurer:fixture-003';
+    const departingKey = 'openstates:ocd-person/zz-departing';
+    const electKey = 'result:zz-house-9:fixture-newcomer';
+
+    await writeStage(ctx, 's02-known', 'ZZ', {
+      offices: [...OFFICES, govOffice],
+      officeholders: [
+        ANDREW_HOLDS,
+        holder(SENATE, departingKey, { until: '2026-12-01' }),
+        holder('zz-governor', govKey),
+      ],
+      people: [
+        ANDREW,
+        person(departingKey, {
+          name: 'Dana Departing',
+          first_name: 'Dana',
+          last_name: 'Departing',
+        }),
+        person(govKey, { name: 'Grace Governor', first_name: 'Grace', last_name: 'Governor' }),
+      ],
+    });
+    await writeStage(ctx, 's04-expand', 'ZZ', {
+      elections: [],
+      offices: [agOffice, sosOffice, treasOffice],
+    });
+    await writeStage(ctx, 's08-filings', 'ZZ', { zz_sos: [] });
+    await writeStage(ctx, 's09-people', 'ZZ', {
+      officeholders: [holder('zz-attorney-general', agKey)],
+      people: [
+        person(agKey, { name: 'Arthur General', first_name: 'Arthur', last_name: 'General' }),
+      ],
+    });
+    await writeStage(ctx, 's09-local', 'ZZ', {
+      officeholders: [holder('zz-secretary-of-state', sosKey)],
+      people: [
+        person(sosKey, { name: 'Sonia Secretary', first_name: 'Sonia', last_name: 'Secretary' }),
+      ],
+    });
+    await writeStage(ctx, 's10-derive', 'ZZ', {
+      officeholders: [holder('zz-treasurer', treasKey)],
+      people: [
+        person(treasKey, { name: 'Toby Treasurer', first_name: 'Toby', last_name: 'Treasurer' }),
+      ],
+      elects: [
+        {
+          office_key: HOUSE,
+          person_key: electKey,
+          name: 'Nora Newcomer',
+          result_key: 'zz-house-9|2026-11-03|general',
+          election_date: '2026-11-03',
+          takes_office_on: '2027-01-11',
+          basis: 'cited_term_start',
+          source_url: 'https://fixture.example/results',
+          checked_at: '2026-12-01T00:00:00.000Z',
+        },
+        // Incumbent re-elected on the same office is not duplicated under a second key.
+        {
+          office_key: HOUSE,
+          person_key: 'result:zz-house-9:fixture-andrew-dup',
+          name: 'Andrew Fixture',
+          result_key: 'zz-house-9|2026-11-03|general',
+          election_date: '2026-11-03',
+          takes_office_on: '2027-01-11',
+          basis: 'cited_term_start',
+          source_url: 'https://fixture.example/results',
+          checked_at: '2026-12-01T00:00:00.000Z',
+        },
+      ],
+    });
+
+    const loaded = await loadStatePersons(ctx, 'ZZ', {
+      statewide: true,
+      linkedPersonKeys: new Set([departingKey]),
+    });
+    expect(loaded.missing).toEqual([]);
+    expect(
+      loaded.persons.map((p) => [p.personKey, p.officeTypeId, p.role, p.electionYear]),
+    ).toEqual([
+      [ANDREW_KEY, 'state-house', 'officeholder', null],
+      [departingKey, 'state-senate', 'officeholder', null],
+      [govKey, 'governor', 'officeholder', null],
+      [electKey, 'state-house', 'candidate', 2026],
+      [treasKey, 'state-treasurer', 'officeholder', null],
+      [sosKey, 'secretary-of-state', 'officeholder', null],
+      [agKey, 'attorney-general', 'officeholder', null],
+    ]);
+
+    // Without linkedPersonKeys, the departing member is not included.
+    const withoutLinked = await loadStatePersons(ctx, 'ZZ', { statewide: true });
+    expect(withoutLinked.persons.some((p) => p.personKey === departingKey)).toBe(false);
+    expect(withoutLinked.persons.some((p) => p.personKey === electKey)).toBe(true);
+  });
 });

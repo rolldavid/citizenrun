@@ -732,14 +732,21 @@ describe('Arkansas statute pass, county', () => {
         unit,
       ).toEqual([]);
     }
-    // No section read fixes when the other county officers', the justices' or the prosecuting
-    // attorneys' terms begin; none has a rule.
+    // Assessors take office on or before January 1 succeeding election (Ark. Code 14-15-201).
+    const assessorStart = mergedEntry('assessor').term_start;
+    expect(assessorStart?.value).toEqual({
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    expect(assessorStart?.citation).toBe('Ark. Code 14-15-201; 21-1-102');
+    // No other county officer's, justice's or prosecuting attorney's term start is loaded here.
     for (const key of [
       'county-judge',
       'sheriff',
       'circuit-clerk',
       'county-clerk',
-      'assessor',
       'coroner',
       'treasurer',
       'surveyor',

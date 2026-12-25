@@ -540,8 +540,13 @@ describe('Illinois statute pass, municipal', () => {
         'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2027%20Candidates%20Guide.pdf',
       );
     }
-    // 65 ILCS 5/3.1-10-15 starts every other municipal term at the first meeting after the results,
-    // a day no rule fixes.
+    // 65 ILCS 5/3.1-10-15 starts every other municipal term at the first meeting after receipt of
+    // official election results, no later than June 30 of the election year.
+    const municipalWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'fixed', month: 6, day: 30, year_offset: 0 },
+    };
     for (const key of [
       'mayor',
       'village-president',
@@ -553,7 +558,8 @@ describe('Illinois statute pass, municipal', () => {
       'city-treasurer',
       ...ALDERPERSON_KEYS,
     ]) {
-      expect(entry(key).term_start, key).toBeNull();
+      expect(entry(key).term_start?.value, key).toEqual(municipalWindow);
+      expect(entry(key).term_start?.citation, key).toBe('65 ILCS 5/3.1-10-15');
     }
     const highwayStart = entry('highway-commissioner').term_start;
     expect(highwayStart?.value).toEqual({

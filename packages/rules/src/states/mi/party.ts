@@ -9,6 +9,7 @@
 // the polls close (MCL 168.737a(3)). The two parties that hold the August primary are the ones the
 // Bureau of Elections' calendars name; the others nominate by caucus or convention.
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -161,7 +162,7 @@ function affidavitTrack(primary: IsoDate): TrackOut {
   const closesOn = daysBefore(primary, THIRTEEN_TUESDAYS);
   return {
     track: 'party_primary',
-    opensOn: null,
+    opensOn: openingNotSet(AFFIDAVIT, '2026-12-24', [AFFIDAVIT.citation]),
     closesOn: computed(closesOn, AFFIDAVIT),
     closesTime: computed(FOUR_PM, AFFIDAVIT),
     petitionOpens: null,
@@ -186,7 +187,7 @@ function affidavitTrack(primary: IsoDate): TrackOut {
 function writeInTrack(primary: IsoDate): TrackOut {
   return {
     track: 'write_in',
-    opensOn: null,
+    opensOn: openingNotSet(WRITE_IN, '2026-12-24', [WRITE_IN.citation]),
     closesOn: computed(daysBefore(primary, FRIDAY_BEFORE), WRITE_IN),
     closesTime: computed(FOUR_PM, WRITE_IN),
     petitionOpens: null,

@@ -400,12 +400,15 @@ describe('Florida statute pass, special-district', () => {
     );
     expect(entryOf('mosquito-control-district').term_start?.value).toEqual(firstTuesdayJan);
     expect(entryOf('mosquito-control-district').term_start?.citation).toBe('s. 388.101(1), F.S.');
-    for (const blockKey of [
-      'independent-special-fire-control-district',
-      'mobile-home-park-recreation-district',
-    ]) {
-      expect(entryOf(blockKey).term_start, blockKey).toBeNull();
-    }
+    expect(entryOf('independent-special-fire-control-district').term_start?.value).toEqual({
+      kind: 'days_after_election',
+      days: 10,
+      nth_weekday: null,
+    });
+    expect(entryOf('independent-special-fire-control-district').term_start?.citation).toBe(
+      'Fla. Stat. 191.005(3)',
+    );
+    expect(entryOf('mobile-home-park-recreation-district').term_start).toBeNull();
   });
 
   it('school and district pay and ceilings', () => {

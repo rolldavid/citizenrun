@@ -98,8 +98,14 @@ describe('Alaska courts part', () => {
           contest: { date: general, kind: 'retention', party: null },
         });
         expect(
-          tracks.map((t) => [t.track, t.opensOn, t.closesOn.value, t.withdrawalDeadline?.value]),
+          tracks.map((t) => [
+            t.track,
+            t.opensOn?.value ?? null,
+            t.closesOn.value,
+            t.withdrawalDeadline?.value,
+          ]),
         ).toEqual([['incumbent', null, closes, withdrawal]]);
+        expect(tracks[0]?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
       }
     }
     expect(AK_COURTS_FIXTURES.map((f) => f.source.sha256)).toEqual([

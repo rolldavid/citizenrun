@@ -263,6 +263,10 @@ government_types:
             citation: 'MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.'
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-95'
+          quote: 'are entitled to the salary as determined by resolution adopted by the township board at least 30 days prior to the annual meeting'
+          citation: 'MCL 41.95(1)'
         pay_range: null
         benefits: null
         eligibility:

@@ -13,7 +13,8 @@ import {
 import { LandingHighlightsSchema } from '@citizenrun/shared';
 import type { LandingHighlights } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LAST_GOOD_KEEP_MS } from '../../lib/last-good.ts';
 import { LANDING_OFFICES_KEEP_MS, LANDING_STRIP_KEEP_MS } from '../../services/explore/landing.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -33,6 +34,16 @@ beforeEach(async () => {
   testApp = await createTestApp();
   testApp.deps.clock.set(NOW);
 });
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+/** Every read of the app fails from here on, as a statement cut off at its time limit does. */
+function databaseBusy(code = '57014'): void {
+  const failure = Object.assign(new Error('the database gave no answer'), { code });
+  vi.spyOn(testApp.deps.db, 'execute').mockRejectedValue(failure);
+}
 
 function inDays(days: number): string {
   return new Date(NOW.getTime() + days * DAY_MS).toISOString().slice(0, 10);
@@ -155,5 +166,32 @@ describe('GET /v1/landing', () => {
     expect((await landing()).offices).toHaveLength(1);
     testApp.deps.clock.set(new Date(NOW.getTime() + LANDING_OFFICES_KEEP_MS));
     expect((await landing()).offices).toHaveLength(2);
+  });
+
+  it('while the database is busy the last offices are shown and no post is', async () => {
+    const officeId = await seat();
+    await postOn(officeId);
+    const shown = await landing();
+    expect(shown.strip).toHaveLength(1);
+    databaseBusy();
+    testApp.fakes.clock.advance(LAST_GOOD_KEEP_MS);
+    expect(await landing()).toEqual({ offices: shown.offices, strip: [] });
+    vi.restoreAllMocks();
+    expect((await landing()).strip).toHaveLength(1);
+  });
+
+  it('while the database is busy an answer older than an hour is not shown', async () => {
+    await seat();
+    await landing();
+    databaseBusy();
+    testApp.fakes.clock.advance(LAST_GOOD_KEEP_MS + 1);
+    expect((await testApp.request.get('/v1/landing', { auth: null })).status).toBe(503);
+  });
+
+  it('a failure that is not a busy database is not hidden', async () => {
+    await seat();
+    await landing();
+    databaseBusy('42703');
+    expect((await testApp.request.get('/v1/landing', { auth: null })).status).toBe(500);
   });
 });

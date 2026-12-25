@@ -14,6 +14,8 @@ type Inputs = Pick<
   | 'elections'
   | 'officeholders'
   | 'legislators'
+  | 'pastLegislators'
+  | 'executives'
   | 'filedCandidates'
   | 'links'
   | 'checked'
@@ -127,8 +129,13 @@ function registered(
 
 export async function windowLinks(input: Inputs, readRegistry: () => Promise<Registry>) {
   const { filingsOf, legislatorByKey } = windowPeople(input);
+  const executiveByKey = new Set((input.executives ?? []).map((e) => e.personKey));
+  const pastByKey = new Set((input.pastLegislators ?? []).map((m) => m.personKey));
   const loaded = new Set(input.cycles);
-  const ordinary = (person: string) => legislatorByKey.has(person) || filingsOf.has(person);
+  const ordinary = (person: string) =>
+    legislatorByKey.has(person) || filingsOf.has(person) || executiveByKey.has(person);
+  const historical = (person: string, cycle: number) =>
+    cycle < input.currentCycle && pastByKey.has(person);
   const unmatched = new Map<string, BFinanceFilerLink[]>();
   for (const link of input.links) {
     if (
@@ -156,6 +163,7 @@ export async function windowLinks(input: Inputs, readRegistry: () => Promise<Reg
       l.scope !== 'federal' ||
       (loaded.has(l.cycle) &&
         (ordinary(l.person_key) ||
+          historical(l.person_key, l.cycle) ||
           (l.cycle === input.currentCycle && statutoryCandidates.has(l.person_key))))
     )
       return true;

@@ -169,7 +169,7 @@ async function match(
 /** J-bundle.load, then this job with the payload the load queued. */
 async function loadAndMatch(
   bundleId: string,
-  mode: 'new' | 'approved' = 'new',
+  mode: 'new' | 'approved' | 'reload' = 'new',
 ): Promise<RunJobResult> {
   const loaded = await runJob(bundleLoad, { bundleId, mode }, { clock: clock() });
   expect(loaded.outcome, String(loaded.error)).toBe('completed');
@@ -796,6 +796,59 @@ describe('J-filings.match', () => {
     await loadAndMatch(bundle.id, 'approved');
     expect(await statusOf(bundle.id)).toBe('loaded');
     expect(await candidacyStatus(row.filing_key)).toBe('filed');
+  });
+
+  it('notices of a filings bundle loaded again after a full one, and held, wait', async () => {
+    const heldSeat = await seat({ window: 'none' });
+    const open = await seat({ state: 'ZY', jurisdiction: 'Fixture Other County' });
+    const fan = await insertUser(db);
+    await insertFollow(db, {
+      followerId: fan.id,
+      targetType: 'office',
+      targetId: open.officeId,
+    });
+    const rows = [
+      filing(heldSeat, 'Held'),
+      filing(open, 'Matched', { state: 'ZY', source: 'zy-list' }),
+    ];
+    const bundle = await publish(rows, [
+      fixtureFilingSource('zz-list', 1),
+      fixtureFilingSource('zy-list', 1, { state: 'ZY' }),
+    ]);
+    // Rejected before its rows were written; a full bundle of a later time then loaded.
+    await db.execute(
+      sql`update data_bundles set status = 'rejected' where id = ${bundle.id}::uuid`,
+    );
+    const full = (time: string, loadedAt: number) =>
+      insertDataBundle(db, {
+        kind: 'full',
+        version: fixtureVersion(time, 'full'),
+        status: 'loaded',
+        loadedAt: new Date(loadedAt),
+      });
+    await full('2027-01-15T09:00:00Z', NOW.getTime() - 3_600_000);
+
+    // E-ADM-03: the row back to loading and a reload, whose match holds it.
+    await db.execute(sql`update data_bundles set status = 'loading' where id = ${bundle.id}::uuid`);
+    await loadAndMatch(bundle.id, 'reload');
+    expect(await statusOf(bundle.id)).toBe('held');
+    const notify = async (): Promise<number> => {
+      const queued = await notices();
+      expect(queued).toHaveLength(1);
+      await db.execute(sql`delete from pgboss.job where name = 'notify.event'`);
+      const ran = await runJob(notifyEvent, queued[0]?.data as JobPayload<'notify.event'>, {
+        clock: clock(),
+      });
+      expect(ran.outcome, String(ran.error)).toBe('completed');
+      return count(
+        sql`select count(*)::int as n from notifications where user_id = ${fan.id}::uuid`,
+      );
+    };
+    expect(await notify()).toBe(0);
+    // The next full bundle holds these rows.
+    await full('2027-01-15T10:00:00Z', NOW.getTime() + 3_600_000);
+    expect(await notify()).toBe(1);
+    expect(await notices()).toEqual([]);
   });
 
   it('the job re-stages after a crash', async () => {

@@ -20,7 +20,6 @@ import type { Deps } from '../../deps.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { recordSectionsOf } from '../records/section-gate.ts';
 import { loadTrackRecords } from '../records/track-record.ts';
-import { officeRaceOutside } from '../funding/race-outside.ts';
 import {
   civicReadContextOf,
   loadCandidacyViews,
@@ -43,6 +42,7 @@ import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts
 import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
+import { officeRaceOutside } from '../funding/office-race.ts';
 import { resolveOffice } from './resolve-office.ts';
 import { buildWinPathMoney } from './win-path-money.ts';
 import type { HolderUpNextRef } from './win-path-money.ts';
@@ -80,7 +80,6 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                o.term_years::float8 as "termYears",
                o.term_limit_terms as "termLimitTerms",
                o.electorate,
-               o.seats_known as "seatsKnown",
                o.benefits,
                o.meeting_times as "meetingTimes",
                o.pay_change_note as "payChangeNote",
@@ -384,7 +383,7 @@ async function readCandidates(
 /** The current holders up next in L-holders-up-next order, at most WIN_MONEY_HOLDERS, as the win path builders take them. */
 export function winHoldersUpNext(
   officeholders: readonly OfficeholderInput[],
-  office: Pick<OfficeDetail, 'seats' | 'seatsKnown' | 'bodySize'>,
+  office: Pick<OfficeSummary, 'seats' | 'seatsKnown' | 'bodySize'>,
 ): HolderUpNextRef[] {
   const byPerson = new Map(officeholders.map((holder) => [holder.person.id, holder]));
   return holdersUpNext(
@@ -485,9 +484,8 @@ export async function loadOfficeDetail(
   const viewerIssuesRead = readViewerIssues(db, viewerId);
   const detailRow = readDetailRow(db, officeId);
   // Parts (c) and (d) of the win path: one call of each builder once the holders and issues are read.
-  const winParts = Promise.all([people, viewerIssuesRead]).then(async ([[holderList], issues]) => {
-    const seatsKnown = (await detailRow)?.seatsKnown ?? false;
-    const holders = winHoldersUpNext(holderList.officeholders, { ...summary, seatsKnown });
+  const winParts = Promise.all([people, viewerIssuesRead]).then(([[holderList], issues]) => {
+    const holders = winHoldersUpNext(holderList.officeholders, summary);
     return Promise.all([
       buildWinPathMoney(deps, {
         officeId,
@@ -569,9 +567,9 @@ export async function loadOfficeDetail(
     listedRead.then(({ context, listed, sections }) =>
       loadTrackRecords(db, context, { people: listed, sections }),
     ),
-    // Outside spending in the race, for the candidates listed, in their order (D-1117).
-    Promise.all([people, recordCtx]).then(([[, candidateList], context]) =>
-      officeRaceOutside(db, context, { ...summary, id: officeId }, candidateList.candidates),
+    // Outside spending in the race, of everyone in it, in the candidate list's order (D-1117).
+    recordCtx.then((context) =>
+      officeRaceOutside(db, context, { office: { ...summary, id: officeId }, today }),
     ),
     viewerIssuesRead,
     listDeclaredRunners(db, {

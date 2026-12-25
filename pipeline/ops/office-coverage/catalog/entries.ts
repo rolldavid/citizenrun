@@ -287,22 +287,17 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['districts.geom_hash'],
     missing: 'null_not_known',
   }),
-  entry(
-    'office.seats',
-    'collected',
-    [...onOffice('seats', 'bodySize', 'seatsUpNext'), 'OfficeDetail#seatsKnown'],
-    {
-      ...OFFICES,
-      upstream: [
-        'offices.seats',
-        'offices.seats_known',
-        'offices.body_size',
-        'offices.seats_up_next',
-      ],
-      dimensions: ['discovery', 'holder'],
-      note: 'Seat capacity; indistinguishable at-large seats are a pool, never numbered positions.',
-    },
-  ),
+  entry('office.seats', 'collected', onOffice('seats', 'seatsKnown', 'bodySize', 'seatsUpNext'), {
+    ...OFFICES,
+    upstream: [
+      'offices.seats',
+      'offices.seats_known',
+      'offices.body_size',
+      'offices.seats_up_next',
+    ],
+    dimensions: ['discovery', 'holder'],
+    note: 'Seat capacity; indistinguishable at-large seats are a pool, never numbered positions.',
+  }),
   entry('office.terms', 'collected', ['OfficeDetail#termYears', 'OfficeDetail#termLimitTerms'], {
     ...OFFICES,
     upstream: ['offices.term_years', 'offices.term_limit_terms'],
@@ -392,6 +387,9 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'payMaxCents',
       'payMaxPeriod',
       'payMaxAnnualCents',
+      'payMinCents',
+      'payMinPeriod',
+      'payMinAnnualCents',
     ),
     {
       ...PAY,
@@ -403,8 +401,11 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
         'offices.pay_max_cents',
         'offices.pay_max_period',
         'offices.pay_max_annual_cents',
+        'offices.pay_min_cents',
+        'offices.pay_min_period',
+        'offices.pay_min_annual_cents',
       ],
-      note: 'A statutory maximum is never pay; an explicit unpaid role is a valid zero.',
+      note: 'A statutory maximum or minimum is never pay; an explicit unpaid role is a valid zero.',
     },
   ),
   entry('office.pay-note', 'collected', ['OfficeDetail#payChangeNote', 'OfficeDetail#benefits[]'], {
@@ -1188,18 +1189,29 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   entry(
     'person.keys',
     'internal',
-    ['PersonSummary#id', 'PersonSummary#slug', 'PersonSummary#retiredAt'],
+    [
+      'PersonSummary#id',
+      'PersonSummary#slug',
+      'PersonSummary#retiredAt',
+      'RaceOutsideMoney#candidates[].personId',
+      'RaceOutsideMoney#candidates[].slug',
+    ],
     {
       ...PERSON,
       upstream: ['people.source_key', 'people.slug'],
     },
   ),
-  entry('person.name', 'collected', ['PersonSummary#name', 'PersonSummary#rosterOnly'], {
-    ...PERSON,
-    upstream: ['people.name', 'people.roster_only'],
-    missing: 'always_present',
-    dimensions: ['holder'],
-  }),
+  entry(
+    'person.name',
+    'collected',
+    ['PersonSummary#name', 'PersonSummary#rosterOnly', 'RaceOutsideMoney#candidates[].name'],
+    {
+      ...PERSON,
+      upstream: ['people.name', 'people.roster_only'],
+      missing: 'always_present',
+      dimensions: ['holder'],
+    },
+  ),
   entry('person.party', 'collected', ['PersonSummary#party'], {
     ...PERSON,
     upstream: ['people.party'],
@@ -1933,7 +1945,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['money:periods', 'money:rows', 'money:coverage'],
     freshness: 'money',
     dimensions: ['funding'],
-    note: 'Outside spending about the candidates an office page lists; for and against stand apart, a line says how many candidates they count, and a status says off or not known.',
+    note: 'Outside spending about everyone in the race, whether or not the page lists them; for and against stand apart, a line says how many of the race they count, and a status says off or not known.',
   }),
   entry('funding.history', 'derived', ['MoneyHistoryEntry#**'], {
     ...MONEY,

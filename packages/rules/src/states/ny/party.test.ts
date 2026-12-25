@@ -277,7 +277,7 @@ describe('New York party part', () => {
     const write = rules
       .filingTracks({ office: erie, contest: primaryOf(2030) })
       .find((t) => t.track === 'write_in');
-    expect(write?.opensOn).toBeNull();
+    expect(write?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(write?.closesOn).toEqual({ value: '2030-04-11', citation: OTB_DEADLINE });
     expect(write?.petitionDue).toEqual(write?.closesOn);
     expect(write?.petitionOpens).toEqual({ value: '2030-03-19', citation: OTB_SIGNING_WINDOW });

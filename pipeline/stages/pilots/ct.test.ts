@@ -779,9 +779,15 @@ describe('Connecticut statute pass, merged', () => {
     expect(powersOf('courts', WEST_HARTFORD, 'Judge of probate, West Hartford town')).toEqual(
       defaults,
     );
-    // § 45a-18(b)'s Wednesday after the first Monday is no rule the schema states.
+    // § 45a-18(b): Wednesday after the first Monday in January (on or after January 3).
     expect(
-      template.statewide.find((o) => o.key === 'probate-tobacco-valley')?.term_start,
-    ).toBeNull();
+      template.statewide.find((o) => o.key === 'probate-tobacco-valley')?.term_start?.value,
+    ).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 3,
+      weekday: 'wed',
+      year_offset: 1,
+    });
   });
 });

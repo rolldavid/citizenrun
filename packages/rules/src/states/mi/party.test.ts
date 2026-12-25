@@ -198,7 +198,7 @@ describe('Michigan party part', () => {
         );
         expect(affidavit?.fee?.value).toEqual({ kind: 'none' });
         expect(affidavit?.signatures?.value).toEqual({ kind: 'none' });
-        expect(affidavit?.opensOn).toBeNull();
+        expect(affidavit?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
         expect(writeIn?.track).toBe('write_in');
         expect(writeIn?.closesOn).toEqual({ value: '2026-07-31', citation: WRITE_IN });
         expect(writeIn?.closesTime?.value).toBe('16:00');

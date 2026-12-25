@@ -176,7 +176,7 @@ describe('Idaho, the merged template', () => {
 
     // Municipal: Eagle's mayor and the council's placeholder office (no count read for it).
     expect(rows(capture('municipal'), EAGLE)).toEqual([
-      ['Eagle city Council', 'city-council', 1, true, 'tiger:place:1623410'],
+      ['Eagle city Council', 'city-council', 1, false, 'tiger:place:1623410'],
       ['Eagle city Mayor', 'mayor', 1, false, 'tiger:place:1623410'],
     ]);
 
@@ -444,7 +444,18 @@ describe('Idaho statute pass, merged', () => {
       ['zoning-land-use', 2, `${LAW}/idstat/Title50/T50CH6/SECT50-611/`],
     ]);
     const council = officeByTitle(run, EAGLE, 'Eagle city Council');
-    expect(powersOf(run, council.slug)).toEqual([]);
+    expect(powersOf(run, council.slug).map((r) => [r[0], r[1]])).toEqual([
+      ['building-energy-codes', 2],
+      ['local-transport-funding', 2],
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 3],
+      ['public-health-programs', 2],
+      ['public-hospital-governance', 2],
+      ['public-power-governance', 2],
+      ['transit-service-fares', 2],
+      ['utility-rates', 2],
+      ['zoning-land-use', 3],
+    ]);
   });
 
   it("schools: a Melba trustee's powers, term start and pay", () => {

@@ -19,6 +19,13 @@ entries:
       source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1251.html'
       quote: 'Compensation for attendance at a school board meeting shall be between $10 and $25 per meeting.'
       citation: '20-A M.R.S. 1251(4)'
+    pay_min:
+      amount_cents: 1000
+      period: 'meeting'
+      annual_floor_cents: null
+      source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1251.html'
+      quote: 'Compensation for attendance at a school board meeting shall be between $10 and $25 per meeting.'
+      citation: '20-A M.R.S. 1251(4)'
     benefits: null
     full_time: null
     hours_per_week: null
@@ -37,6 +44,13 @@ entries:
       amount_cents: 2500
       period: 'meeting'
       annual_cap_cents: null
+      source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1471.html'
+      quote: 'Compensation for attendance at a regional school unit board meeting must be between $10 and $25 per meeting for each director.'
+      citation: '20-A M.R.S. 1471(3)'
+    pay_min:
+      amount_cents: 1000
+      period: 'meeting'
+      annual_floor_cents: null
       source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1471.html'
       quote: 'Compensation for attendance at a regional school unit board meeting must be between $10 and $25 per meeting for each director.'
       citation: '20-A M.R.S. 1471(3)'

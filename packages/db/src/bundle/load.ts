@@ -440,11 +440,18 @@ export async function loadBundle(
       if (prepared.manifest.files.some((file) => file.name === 'field_report_resolutions')) {
         await markFieldReportsFixed(tx, bundleId, opts.now); // PIPE-loader-field-reports
       }
-      await writeCompleteness(tx, bundleId, opts.now); // PIPE-loader-completeness
+      // PIPE-loader-completeness
+      const labels = await writeCompleteness(tx, bundleId, opts.now);
+      progress('completeness_complete', { targets: labels.offices, written: labels.changed });
     }
     // After the last upsert, so the notices commit exactly when the changed rows do.
     await enqueueDeadlineNotices(tx, opts.enqueue, bundleId, notices);
     await recordDeadlineNoticeCount(tx, bundleId, notices.length, prepared.stats);
+    // Written with the rows, so it tells that they are in place however the load ends (D-1115).
+    await tx.execute(
+      sql`update data_bundles set loaded_at = ${opts.now.toISOString()}::timestamptz
+          where id = ${bundleId}::uuid`,
+    );
   });
 
   progress('merge_committed');

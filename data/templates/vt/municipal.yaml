@@ -777,6 +777,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -836,6 +847,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -885,6 +907,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -934,6 +967,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -983,6 +1027,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -1032,6 +1087,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -1081,6 +1147,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -1130,6 +1207,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -1179,6 +1267,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -1228,6 +1327,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -1277,6 +1387,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -1326,6 +1447,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -1368,6 +1500,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -1415,6 +1558,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -1462,6 +1616,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -1509,6 +1674,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -1556,6 +1732,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -1603,6 +1790,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -1650,6 +1848,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -1697,6 +1906,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -1744,6 +1964,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -1786,6 +2017,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -1828,6 +2070,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -1870,6 +2123,17 @@ government_types:
           quote: 'At the annual meeting, a town shall choose from among its registered voters the following town officers, who shall serve until the next annual meeting and until successors are chosen, unless otherwise provided by law:'
           citation: '17 V.S.A. § 2646'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -1912,6 +2176,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -1959,6 +2234,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2001,6 +2287,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2043,6 +2340,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2085,6 +2393,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2127,6 +2446,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2169,6 +2499,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2211,6 +2552,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -2253,6 +2605,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -2295,6 +2658,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -2337,6 +2711,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -2379,6 +2764,17 @@ government_types:
           quote: 'The term of office for a town clerk shall be for one year, unless a town votes that the clerk shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -2421,6 +2817,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2468,6 +2875,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2510,6 +2928,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2552,6 +2981,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2594,6 +3034,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2636,6 +3087,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2678,6 +3140,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2720,6 +3193,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -2762,6 +3246,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -2804,6 +3299,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -2846,6 +3352,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -2888,6 +3405,17 @@ government_types:
           quote: 'The term of office of a town treasurer shall be for one year, unless a town votes that a town treasurer shall be elected for a term of three years.'
           citation: '17 V.S.A. § 2646(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -2937,6 +3465,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -2991,6 +3530,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3040,6 +3590,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3089,6 +3650,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3138,6 +3710,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3187,6 +3770,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3236,6 +3830,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3285,6 +3890,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -3334,6 +3950,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -3383,6 +4010,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -3432,6 +4070,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -3481,6 +4130,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -3530,6 +4190,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3579,6 +4250,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3628,6 +4310,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3677,6 +4370,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3726,6 +4430,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3775,6 +4490,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3824,6 +4550,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -3873,6 +4610,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -3922,6 +4670,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -3971,6 +4730,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -4020,6 +4790,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -4069,6 +4850,17 @@ government_types:
           quote: 'Except as otherwise provided, at each annual meeting, one selectboard member, one lister, and one auditor shall be elected, each for a term of three years.'
           citation: '17 V.S.A. § 2649(a)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -4111,6 +4903,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -4153,6 +4956,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -4195,6 +5009,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -4237,6 +5062,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -4279,6 +5115,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -4321,6 +5168,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -4363,6 +5221,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
@@ -4405,6 +5274,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -4447,6 +5327,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -4489,6 +5380,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -4531,6 +5433,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
@@ -4573,6 +5486,17 @@ government_types:
           quote: 'The terms of office of the first and second constable elected or appointed shall be for one year unless a town votes that they shall be elected or appointed for terms of two years.'
           citation: '17 V.S.A. § 2646(7)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: tue
+            year_offset: 0
+          source_url: https://legislature.vermont.gov/statutes/section/17/055/02646
+          quote: shall serve until the next annual meeting and until successors are chosen
+          citation: 17 V.S.A. 2646
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null

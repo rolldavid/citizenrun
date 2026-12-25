@@ -123,6 +123,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   completeness: null,
   partisan: false,
   seats: 1,
+  seatsKnown: true,
   bodySize: null,
   seatsUpNext: 1,
   payAnnualCents: 5290000,
@@ -132,6 +133,9 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  payMinCents: null,
+  payMinPeriod: null,
+  payMinAnnualCents: null,
   paySort: { cents: null, basis: null },
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
@@ -627,6 +631,34 @@ export const runAgainstPayUpTo: RunAgainstData = dataFor({
       ...PAY_PROOF,
       sourceUrl: 'https://elections.wrencounty.example/code-treasurer-pay',
       quote: 'The treasurer may be paid up to $12,000 a year.',
+    },
+  },
+});
+
+/**
+ * The pay not known and the least the law allows $30,000 a year, in an office whose number of seats
+ * is not known: the votes keep the figure tile, and the minimum is the first fact (D-1111).
+ */
+export const runAgainstPayAtLeast: RunAgainstData = dataFor({
+  ...FIXTURE_OFFICE,
+  seatsKnown: false,
+  payAnnualCents: null,
+  payKind: null,
+  payAmountCents: null,
+  payPeriod: null,
+  payMinCents: 3000000,
+  payMinPeriod: 'year',
+  payMinAnnualCents: 3000000,
+  paySort: { cents: null, basis: null },
+  fieldMeta: {
+    hoursPerWeek: LOW_PROOF,
+    ...(FIXTURE_OFFICE.fieldMeta.filingDeadline === undefined
+      ? {}
+      : { filingDeadline: FIXTURE_OFFICE.fieldMeta.filingDeadline }),
+    payMinCents: {
+      ...PAY_PROOF,
+      sourceUrl: 'https://elections.wrencounty.example/code-treasurer-pay',
+      quote: 'The salary of the treasurer shall be not less than $30,000 a year.',
     },
   },
 });

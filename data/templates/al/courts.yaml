@@ -3389,6 +3389,16 @@ government_types:
           quote: District Court Judge 6
           citation: Alabama Election Cycle Calendar (Secretary of State)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
+          quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
+          citation: Ala. Code 36-3-2
         schedule: al_court_judicial
         track_set: al_court_state
         partisan:
@@ -3463,6 +3473,16 @@ government_types:
           quote: District Court Judge 6
           citation: Alabama Election Cycle Calendar (Secretary of State)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
+          quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
+          citation: Ala. Code 36-3-2
         schedule: al_court_judicial
         track_set: al_court_state
         partisan:
@@ -3537,6 +3557,16 @@ government_types:
           quote: District Court Judge 6
           citation: Alabama Election Cycle Calendar (Secretary of State)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
+          quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
+          citation: Ala. Code 36-3-2
         schedule: al_court_judicial
         track_set: al_court_state
         partisan:
@@ -3611,6 +3641,16 @@ government_types:
           quote: District Court Judge 6
           citation: Alabama Election Cycle Calendar (Secretary of State)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
+          quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
+          citation: Ala. Code 36-3-2
         schedule: al_court_judicial
         track_set: al_court_state
         partisan:
@@ -3685,6 +3725,16 @@ government_types:
           quote: District Court Judge 6
           citation: Alabama Election Cycle Calendar (Secretary of State)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
+          quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
+          citation: Ala. Code 36-3-2
         schedule: al_court_judicial
         track_set: al_court_state
         partisan:
@@ -3759,6 +3809,16 @@ government_types:
           quote: District Court Judge 6
           citation: Alabama Election Cycle Calendar (Secretary of State)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
+          quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
+          citation: Ala. Code 36-3-2
         schedule: al_court_judicial
         track_set: al_court_state
         partisan:
@@ -3833,6 +3893,16 @@ government_types:
           quote: District Court Judge 6
           citation: Alabama Election Cycle Calendar (Secretary of State)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
+          quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
+          citation: Ala. Code 36-3-2
         schedule: al_court_judicial
         track_set: al_court_state
         partisan:
@@ -3908,6 +3978,16 @@ government_types:
           quote: A probate judge shall be elected by the qualified voters of each county, who shall hold office for a term of six years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.
           citation: Ala. Code § 12-13-30
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 14
+            weekday: mon
+            year_offset: 1
+          source_url: https://law.onecle.com/alabama/title-36/36-3-2.html
+          quote: for the term of six years from the first Monday after the second Tuesday in January next after their election
+          citation: Ala. Code 36-3-2
         schedule: al_court_judicial
         track_set: al_court_county
         partisan:
