@@ -9,12 +9,31 @@ import { appendAll } from '../../../../lib/arrays.ts';
 /** Items whose baselines differ by no more than this many points share a line. */
 const SAME_LINE = 2;
 
+/** Horizontal gap threshold in points: closer adjacent items join with a space, wider gaps with a tab. */
+export const PDF_COLUMN_GAP_PTS = 9;
+
 /** The line that separates two pages. */
 export const PAGE_BREAK = '\f';
 
-type Item = { readonly x: number; readonly y: number; readonly text: string };
+export type PdfLinesOptions = {
+  /** 1-based page numbers to read; absent reads every page. */
+  readonly pages?: readonly number[];
+  /**
+   * When set, adjacent items on a line whose horizontal gap is strictly less than this many points
+   * join with a single space instead of a tab (preventing split names from breaking into columns).
+   */
+  readonly joinGapPts?: number;
+};
 
-function linesOf(items: readonly Item[]): string[] {
+type Item = {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly text: string;
+};
+
+/** Rebuilds visual lines from positioned PDF text items, sorted top-to-bottom then left-to-right. */
+export function buildPdfItemLines(items: readonly Item[], joinGapPts?: number): string[] {
   const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
   const lines: Item[][] = [];
   for (const item of sorted) {
@@ -26,20 +45,35 @@ function linesOf(items: readonly Item[]): string[] {
       lines.push([item]);
     }
   }
-  return lines.map((line) =>
-    [...line]
-      .sort((a, b) => a.x - b.x)
-      .map((item) => item.text)
-      .join('\t'),
-  );
+  return lines.map((line) => {
+    const ordered = [...line].sort((a, b) => a.x - b.x);
+    if (joinGapPts === undefined) {
+      return ordered.map((item) => item.text).join('\t');
+    }
+    let out = '';
+    for (let i = 0; i < ordered.length; i += 1) {
+      const current = ordered[i];
+      if (current === undefined) continue;
+      if (i > 0) {
+        const prev = ordered[i - 1];
+        const gap = prev === undefined ? joinGapPts : current.x - (prev.x + prev.width);
+        out += gap < joinGapPts ? ' ' : '\t';
+      }
+      out += current.text;
+    }
+    return out;
+  });
 }
 
-/** The PDF's pages (all, or those listed, counted from 1) as tab-separated item lines. */
-export async function pdfItemLines(bytes: Uint8Array, pages?: readonly number[]): Promise<string> {
+/** Extracts each PDF page's rebuilt lines separately along with the document's total page count. */
+export async function pdfItemPages(
+  bytes: Uint8Array,
+  opts: PdfLinesOptions = {},
+): Promise<{ readonly pages: number; readonly pageTexts: readonly string[] }> {
   // The reader may take over the buffer it is given, so it gets a copy.
   const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
-  const out: string[] = [];
-  const wanted = pages ?? Array.from({ length: pdf.numPages }, (_, i) => i + 1);
+  const wanted = opts.pages ?? Array.from({ length: pdf.numPages }, (_, i) => i + 1);
+  const pageTexts: string[] = [];
   for (const number of wanted) {
     if (number < 1 || number > pdf.numPages) continue;
     const page = await pdf.getPage(number);
@@ -50,10 +84,29 @@ export async function pdfItemLines(bytes: Uint8Array, pages?: readonly number[])
       const text = item.str.replace(/\s+/gu, ' ').trim();
       if (text === '') continue;
       const transform = item.transform as readonly number[];
-      items.push({ x: transform[4] ?? 0, y: transform[5] ?? 0, text });
+      const width = 'width' in item && typeof item.width === 'number' ? item.width : 0;
+      items.push({ x: transform[4] ?? 0, y: transform[5] ?? 0, width, text });
     }
+    pageTexts.push(buildPdfItemLines(items, opts.joinGapPts).join('\n'));
+  }
+  return { pages: pdf.numPages, pageTexts };
+}
+
+/** The PDF's pages (all, or those listed, counted from 1) as tab-separated item lines. */
+export async function pdfItemLines(
+  bytes: Uint8Array,
+  pagesOrOpts?: readonly number[] | PdfLinesOptions,
+): Promise<string> {
+  const opts: PdfLinesOptions = Array.isArray(pagesOrOpts)
+    ? { pages: pagesOrOpts }
+    : ((pagesOrOpts as PdfLinesOptions | undefined) ?? {});
+  const { pageTexts } = await pdfItemPages(bytes, opts);
+  const out: string[] = [];
+  for (const pageText of pageTexts) {
     if (out.length > 0) out.push(PAGE_BREAK);
-    appendAll(out, linesOf(items));
+    if (pageText !== '') {
+      appendAll(out, pageText.split('\n'));
+    }
   }
   return `${out.join('\n')}\n`;
 }

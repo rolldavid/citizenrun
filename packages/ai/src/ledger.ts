@@ -24,7 +24,14 @@ export type LedgerWorkflow = (typeof LEDGER_WORKFLOWS)[number];
  * sub-cap inside it (D-946), the `minutes` sub-cap of the two minutes passes (D-942 O-Q) and the
  * `summaries` sub-cap of the position summaries (D-943).
  */
-export const LEDGER_LINES = ['pages', 'labels', 'donors', 'minutes', 'summaries'] as const;
+export const LEDGER_LINES = [
+  'pages',
+  'labels',
+  'donors',
+  'minutes',
+  'summaries',
+  'escalation',
+] as const;
 export type LedgerLine = (typeof LEDGER_LINES)[number];
 /** The lines with a sub-cap of their own inside the pipeline's share. */
 type SubCapLine = Exclude<LedgerLine, 'pages'>;
@@ -34,7 +41,9 @@ export type ReserveRefusal =
   | 'labels_exhausted'
   | 'donors_exhausted'
   | 'minutes_exhausted'
-  | 'summaries_exhausted';
+  | 'summaries_exhausted'
+  | 'escalation_exhausted'
+  | 'escalation_daily_exhausted';
 export type ReserveResult<R extends ReserveRefusal = ReserveRefusal> =
   | { readonly ok: true; readonly reservationId: string }
   | { readonly ok: false; readonly reason: R };
@@ -48,6 +57,7 @@ export const ReserveEntrySchema = z.strictObject({
   batch_id: z.string().min(1).max(100).nullable(),
   micro_usd: z.int().min(0),
   line: LineSchema,
+  model: z.string().min(1).max(100).optional(),
 });
 export const SettleEntrySchema = z.strictObject({
   kind: z.literal('settle'),
@@ -58,6 +68,7 @@ export const SettleEntrySchema = z.strictObject({
   cache_read_tokens: z.int().min(0),
   cache_write_tokens: z.int().min(0),
   line: LineSchema,
+  model: z.string().min(1).max(100).optional(),
 });
 export const LedgerObjectSchema = z.strictObject({
   run_id: z.string().min(1).max(60),
@@ -115,6 +126,50 @@ export function monthState(objects: readonly LedgerObject[], line?: LedgerLine):
   return { settledMicroUsd, reservedMicroUsd };
 }
 
+/**
+ * Settled micro_usd plus open-reservation micro_usd attributed to a single UTC day (`YYYY-MM-DD`).
+ * A settle whose reservation appears in `objects` counts on its reservation's UTC day so that a
+ * batch created on day 1 and settled on day 2 charges day 1's daily ceiling rather than day 2's.
+ */
+export function dayState(
+  objects: readonly LedgerObject[],
+  day: string,
+  line?: LedgerLine,
+): MonthState {
+  const reserveDays = new Map<string, string>();
+  for (const object of objects) {
+    const objectDay = object.created_at.slice(0, 10);
+    for (const entry of object.entries) {
+      if (entry.kind === 'reserve' && !reserveDays.has(entry.reservation_id)) {
+        reserveDays.set(entry.reservation_id, objectDay);
+      }
+    }
+  }
+  let settledMicroUsd = 0;
+  for (const object of objects) {
+    const objectDay = object.created_at.slice(0, 10);
+    for (const entry of object.entries) {
+      if (entry.kind !== 'settle' || (line !== undefined && entry.line !== line)) {
+        continue;
+      }
+      const attributedDay = reserveDays.get(entry.reservation_id) ?? objectDay;
+      if (attributedDay === day) {
+        settledMicroUsd += entry.micro_usd;
+      }
+    }
+  }
+  let reservedMicroUsd = 0;
+  for (const entry of openReservations(objects).values()) {
+    if (
+      (line === undefined || entry.line === line) &&
+      reserveDays.get(entry.reservation_id) === day
+    ) {
+      reservedMicroUsd += entry.micro_usd;
+    }
+  }
+  return { settledMicroUsd, reservedMicroUsd };
+}
+
 /** A budget in US dollars as micro-USD. */
 export function shareMicroUsd(budgetUsd: number): number {
   return Math.round(budgetUsd * 1_000_000);
@@ -135,14 +190,14 @@ const EXHAUSTED: { readonly [L in SubCapLine]: ReserveRefusal } = {
   donors: 'donors_exhausted',
   minutes: 'minutes_exhausted',
   summaries: 'summaries_exhausted',
+  escalation: 'escalation_exhausted',
 };
 
 /**
  * One run's ledger writes. The session never throws for a refusal: it returns share_exhausted (the
- * pipeline's share, every line), labels_exhausted (the `labels` sub-cap), donors_exhausted (the
- * `donors` sub-cap) or minutes_exhausted (the `minutes` sub-cap) and the caller stops. A settle of
- * a reservation made by an earlier run raises the settled amount and leaves this session's
- * reserved figure as it was, so its later checks err on the side of refusing.
+ * pipeline's share, every line) or the line's sub-cap refusal and the caller stops or defers. A
+ * settle of a reservation made by an earlier run raises the settled amount and leaves this
+ * session's reserved figure as it was, so its later checks err on the side of refusing.
  */
 export class LedgerSession {
   readonly #runId: string;
@@ -154,6 +209,7 @@ export class LedgerSession {
   readonly #reserves = new Map<string, MutableReserve>();
   readonly #settled = new Set<string>();
   readonly #subCaps: { readonly [L in SubCapLine]: SubCap };
+  readonly #escalationDaily: SubCap;
   #settledMicroUsd: number;
   #reservedMicroUsd: number;
 
@@ -179,6 +235,14 @@ export class LedgerSession {
     readonly summariesCapMicroUsd?: number | null;
     /** The month's `summaries` line state (monthState(objects, 'summaries')); absent reads as none. */
     readonly summariesState?: MonthState;
+    /** The monthly `escalation` sub-cap; null or absent refuses every `escalation` reservation. */
+    readonly escalationCapMicroUsd?: number | null;
+    /** The month's `escalation` line state (monthState(objects, 'escalation')); absent reads as none. */
+    readonly escalationState?: MonthState;
+    /** The daily `escalation` sub-cap; null or absent disables the separate daily ceiling. */
+    readonly escalationDailyCapMicroUsd?: number | null;
+    /** The UTC day's `escalation` line state (dayState(objects, today, 'escalation')). */
+    readonly escalationDailyState?: MonthState;
     readonly newId: () => string;
   }) {
     this.#runId = opts.runId;
@@ -209,40 +273,67 @@ export class LedgerSession {
         settled: opts.summariesState?.settledMicroUsd ?? 0,
         reserved: opts.summariesState?.reservedMicroUsd ?? 0,
       },
+      escalation: {
+        cap: opts.escalationCapMicroUsd ?? null,
+        settled: opts.escalationState?.settledMicroUsd ?? 0,
+        reserved: opts.escalationState?.reservedMicroUsd ?? 0,
+      },
+    };
+    this.#escalationDaily = {
+      cap: opts.escalationDailyCapMicroUsd ?? null,
+      settled: opts.escalationDailyState?.settledMicroUsd ?? 0,
+      reserved: opts.escalationDailyState?.reservedMicroUsd ?? 0,
     };
   }
 
   /**
-   * Refuses with share_exhausted when settled + reserved of every line + this would exceed the cap
-   * (D-283, checked first); then a `labels` reservation with labels_exhausted when the line's
-   * settled + reserved + this would exceed the labels cap (L-15), a `donors` reservation with
-   * donors_exhausted when the line's would exceed the donors cap (D-946), a `minutes` one with
-   * minutes_exhausted against the minutes cap (D-942 O-Q), and a `summaries` one with
-   * summaries_exhausted against the summaries cap (D-943).
+   * Refuses with share_exhausted when settled + reserved of every line + this would exceed the cap;
+   * then enforces the sub-cap of the requested line (including both monthly and daily ceilings for
+   * `escalation`).
    */
-  reserve(customId: string, microUsd: number, line?: 'pages'): ReserveResult<'share_exhausted'>;
+  reserve(
+    customId: string,
+    microUsd: number,
+    line?: 'pages',
+    model?: string,
+  ): ReserveResult<'share_exhausted'>;
   reserve(
     customId: string,
     microUsd: number,
     line: 'labels',
+    model?: string,
   ): ReserveResult<'share_exhausted' | 'labels_exhausted'>;
   reserve(
     customId: string,
     microUsd: number,
     line: 'donors',
+    model?: string,
   ): ReserveResult<'share_exhausted' | 'donors_exhausted'>;
   reserve(
     customId: string,
     microUsd: number,
     line: 'minutes',
+    model?: string,
   ): ReserveResult<'share_exhausted' | 'minutes_exhausted'>;
   reserve(
     customId: string,
     microUsd: number,
     line: 'summaries',
+    model?: string,
   ): ReserveResult<'share_exhausted' | 'summaries_exhausted'>;
-  reserve(customId: string, microUsd: number, line: LedgerLine): ReserveResult;
-  reserve(customId: string, microUsd: number, line: LedgerLine = 'pages'): ReserveResult {
+  reserve(
+    customId: string,
+    microUsd: number,
+    line: 'escalation',
+    model?: string,
+  ): ReserveResult<'share_exhausted' | 'escalation_exhausted' | 'escalation_daily_exhausted'>;
+  reserve(customId: string, microUsd: number, line: LedgerLine, model?: string): ReserveResult;
+  reserve(
+    customId: string,
+    microUsd: number,
+    line: LedgerLine = 'pages',
+    model?: string,
+  ): ReserveResult {
     assertMicroUsd(microUsd);
     if (this.#settledMicroUsd + this.#reservedMicroUsd + microUsd > this.#cap) {
       return { ok: false, reason: 'share_exhausted' };
@@ -252,8 +343,16 @@ export class LedgerSession {
       if (sub.cap === null || sub.settled + sub.reserved + microUsd > sub.cap) {
         return { ok: false, reason: EXHAUSTED[line] };
       }
+      if (
+        line === 'escalation' &&
+        this.#escalationDaily.cap !== null &&
+        this.#escalationDaily.settled + this.#escalationDaily.reserved + microUsd >
+          this.#escalationDaily.cap
+      ) {
+        return { ok: false, reason: 'escalation_daily_exhausted' };
+      }
     }
-    return { ok: true, reservationId: this.#addReserve(customId, null, microUsd, line) };
+    return { ok: true, reservationId: this.#addReserve(customId, null, microUsd, line, model) };
   }
 
   assignBatch(reservationIds: readonly string[], batchId: string): void {
@@ -274,19 +373,23 @@ export class LedgerSession {
       this.#reservedMicroUsd -= entry.micro_usd;
       if (entry.line !== 'pages') {
         this.#subCaps[entry.line].reserved -= entry.micro_usd;
+        if (entry.line === 'escalation') {
+          this.#escalationDaily.reserved -= entry.micro_usd;
+        }
       }
     }
   }
 
   /**
-   * Replaces a reservation with its cost; failed batch items settle at 0 (D-283). The settle takes
-   * the line of its reservation: copied from this session's reservation, or for one made by an
-   * earlier run the `line` the caller read from it.
+   * Replaces a reservation with its cost; failed batch items settle at 0. The settle takes the
+   * line of its reservation: copied from this session's reservation, or for one made by an earlier
+   * run the `line` the caller read from it.
    */
   settle(
     reservationId: string,
     cost: { readonly microUsd: number; readonly usage: AiUsage },
     line: LedgerLine = 'pages',
+    model?: string,
   ): void {
     assertMicroUsd(cost.microUsd);
     if (this.#settled.has(reservationId)) {
@@ -295,15 +398,22 @@ export class LedgerSession {
     this.#settled.add(reservationId);
     const own = this.#reserves.get(reservationId);
     const settledLine = own ? own.line : line;
+    const settledModel = model ?? own?.model;
     if (own) {
       this.#reservedMicroUsd -= own.micro_usd;
       if (own.line !== 'pages') {
         this.#subCaps[own.line].reserved -= own.micro_usd;
+        if (own.line === 'escalation') {
+          this.#escalationDaily.reserved -= own.micro_usd;
+        }
       }
     }
     this.#settledMicroUsd += cost.microUsd;
     if (settledLine !== 'pages') {
       this.#subCaps[settledLine].settled += cost.microUsd;
+      if (settledLine === 'escalation') {
+        this.#escalationDaily.settled += cost.microUsd;
+      }
     }
     const usage = cost.usage;
     this.#entries.push({
@@ -315,6 +425,7 @@ export class LedgerSession {
       cache_read_tokens: usage.cacheReadTokens,
       cache_write_tokens: usage.cacheWrite5mTokens + usage.cacheWrite1hTokens,
       line: settledLine,
+      ...(settledModel === undefined ? {} : { model: settledModel }),
     });
   }
 
@@ -324,9 +435,10 @@ export class LedgerSession {
     batchId: string,
     microUsd: number,
     line: LedgerLine = 'pages',
+    model?: string,
   ): string {
     assertMicroUsd(microUsd);
-    return this.#addReserve(customId, batchId, microUsd, line);
+    return this.#addReserve(customId, batchId, microUsd, line, model);
   }
 
   /** The run's ledger object, or null when there is no entry. */
@@ -347,6 +459,7 @@ export class LedgerSession {
     batchId: string | null,
     microUsd: number,
     line: LedgerLine,
+    model?: string,
   ): string {
     const reservationId = this.#newId();
     const entry: MutableReserve = {
@@ -356,12 +469,16 @@ export class LedgerSession {
       batch_id: batchId,
       micro_usd: microUsd,
       line,
+      ...(model === undefined ? {} : { model }),
     };
     this.#entries.push(entry);
     this.#reserves.set(reservationId, entry);
     this.#reservedMicroUsd += microUsd;
     if (line !== 'pages') {
       this.#subCaps[line].reserved += microUsd;
+      if (line === 'escalation') {
+        this.#escalationDaily.reserved += microUsd;
+      }
     }
     return reservationId;
   }

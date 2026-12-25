@@ -5,6 +5,7 @@ import {
   LEDGER_WORKFLOWS,
   LedgerObjectSchema,
   LedgerSession,
+  dayState,
   monthState,
   openReservations,
   shareMicroUsd,
@@ -439,7 +440,14 @@ describe('the donors line', () => {
   }
 
   it('donors is a ledger line', () => {
-    expect(LEDGER_LINES).toEqual(['pages', 'labels', 'donors', 'minutes', 'summaries']);
+    expect(LEDGER_LINES).toEqual([
+      'pages',
+      'labels',
+      'donors',
+      'minutes',
+      'summaries',
+      'escalation',
+    ]);
   });
 
   it('a donors reservation over the sub-cap is refused with donors_exhausted while pages go on', () => {
@@ -703,6 +711,141 @@ describe('the summaries line', () => {
       reason: 'summaries_exhausted',
     });
     expect(second.reserve('P3', 400, 'summaries').ok).toBe(true);
+  });
+});
+
+describe('the escalation line, daily ceiling, and model recording', () => {
+  it('enforces both daily and monthly ceilings on escalation while allowing standard pages', () => {
+    const s = new LedgerSession({
+      runId: 'esc-1',
+      workflow: 'ai-submit',
+      now: NOW,
+      capMicroUsd: shareMicroUsd(500),
+      state: EMPTY,
+      labelsCapMicroUsd: null,
+      labelsState: EMPTY,
+      escalationCapMicroUsd: shareMicroUsd(150),
+      escalationState: { settledMicroUsd: shareMicroUsd(148), reservedMicroUsd: 0 },
+      escalationDailyCapMicroUsd: shareMicroUsd(5),
+      escalationDailyState: { settledMicroUsd: shareMicroUsd(1), reservedMicroUsd: 0 },
+      newId: ids(500),
+    });
+    // Remaining monthly is $2, remaining daily is $4: $2 fits, $2.01 hits monthly cap first.
+    expect(s.reserve('e1', shareMicroUsd(2.01), 'escalation', 'claude-opus-5-6')).toEqual({
+      ok: false,
+      reason: 'escalation_exhausted',
+    });
+    const ok = s.reserve('e1', shareMicroUsd(2), 'escalation', 'claude-opus-5-6');
+    expect(ok.ok).toBe(true);
+    // Standard pages continue unaffected.
+    expect(s.reserve('p1', 900, 'pages', 'claude-haiku-5-5').ok).toBe(true);
+    const obj = object(s);
+    expect(obj.entries).toEqual([
+      expect.objectContaining({
+        kind: 'reserve',
+        custom_id: 'e1',
+        line: 'escalation',
+        model: 'claude-opus-5-6',
+      }),
+      expect.objectContaining({
+        kind: 'reserve',
+        custom_id: 'p1',
+        line: 'pages',
+        model: 'claude-haiku-5-5',
+      }),
+    ]);
+  });
+
+  it('refuses when the daily escalation cap is reached even if monthly headroom remains', () => {
+    const s = new LedgerSession({
+      runId: 'esc-daily',
+      workflow: 'ai-submit',
+      now: NOW,
+      capMicroUsd: shareMicroUsd(500),
+      state: EMPTY,
+      labelsCapMicroUsd: null,
+      labelsState: EMPTY,
+      escalationCapMicroUsd: shareMicroUsd(150),
+      escalationState: { settledMicroUsd: shareMicroUsd(10), reservedMicroUsd: 0 },
+      escalationDailyCapMicroUsd: shareMicroUsd(5),
+      escalationDailyState: { settledMicroUsd: shareMicroUsd(4), reservedMicroUsd: 0 },
+      newId: ids(600),
+    });
+    expect(s.reserve('e1', shareMicroUsd(1.5), 'escalation', 'claude-opus-5-6')).toEqual({
+      ok: false,
+      reason: 'escalation_daily_exhausted',
+    });
+    const ok = s.reserve('e1', shareMicroUsd(1), 'escalation', 'claude-opus-5-6');
+    expect(ok.ok).toBe(true);
+    expect(s.reserve('e2', 1, 'escalation', 'claude-opus-5-6')).toEqual({
+      ok: false,
+      reason: 'escalation_daily_exhausted',
+    });
+    // Dropping frees daily headroom again.
+    if (!ok.ok) throw new Error('expected ok');
+    s.drop([ok.reservationId]);
+    expect(s.reserve('e2', shareMicroUsd(1), 'escalation', 'claude-opus-5-6').ok).toBe(true);
+  });
+
+  it('dayState attributes settled spend to the reservation UTC day and records model on settle', () => {
+    const day1 = new Date('2026-11-20T22:00:00.000Z');
+    const day2 = new Date('2026-11-21T02:00:00.000Z');
+    const submit1 = new LedgerSession({
+      runId: 'sub-day1',
+      workflow: 'ai-submit',
+      now: day1,
+      capMicroUsd: shareMicroUsd(500),
+      state: EMPTY,
+      labelsCapMicroUsd: null,
+      labelsState: EMPTY,
+      escalationCapMicroUsd: shareMicroUsd(150),
+      escalationState: EMPTY,
+      escalationDailyCapMicroUsd: shareMicroUsd(5),
+      escalationDailyState: EMPTY,
+      newId: ids(700),
+    });
+    const r1 = submit1.reserve('e1', 50_000, 'escalation', 'claude-opus-5-6');
+    const r2 = submit1.reserve('e2', 40_000, 'escalation', 'claude-opus-5-6');
+    if (!r1.ok || !r2.ok) throw new Error('expected ok');
+    const obj1 = object(submit1);
+
+    const collect2 = new LedgerSession({
+      runId: 'col-day2',
+      workflow: 'ai-collect',
+      now: day2,
+      capMicroUsd: shareMicroUsd(500),
+      state: monthState([obj1]),
+      labelsCapMicroUsd: null,
+      labelsState: EMPTY,
+      newId: ids(800),
+    });
+    collect2.settle(
+      r1.reservationId,
+      { microUsd: 25_000, usage: USAGE },
+      'escalation',
+      'claude-opus-5-6',
+    );
+    const obj2 = object(collect2);
+    expect(obj2.entries[0]).toMatchObject({
+      kind: 'settle',
+      line: 'escalation',
+      model: 'claude-opus-5-6',
+      micro_usd: 25_000,
+    });
+
+    // Both r1 (settled) and r2 (open) belong to 2026-11-20, leaving 2026-11-21 fresh.
+    expect(dayState([obj1, obj2], '2026-11-20', 'escalation')).toEqual({
+      settledMicroUsd: 25_000,
+      reservedMicroUsd: 40_000,
+    });
+    expect(dayState([obj1, obj2], '2026-11-21', 'escalation')).toEqual({
+      settledMicroUsd: 0,
+      reservedMicroUsd: 0,
+    });
+    expect(monthState([obj1, obj2], 'escalation')).toEqual({
+      settledMicroUsd: 25_000,
+      reservedMicroUsd: 40_000,
+    });
   });
 });
 
