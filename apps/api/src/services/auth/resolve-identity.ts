@@ -68,7 +68,7 @@ function banHashes(input: IdentityInput, ring: KeyRing): string[] {
  * `banned_identities` row under any key of the ring, so a ban made before a rotation still matches.
  * No hash, subject or email is logged.
  */
-async function isBanned(db: Db | Tx, input: IdentityInput, ring: KeyRing): Promise<boolean> {
+export async function isBanned(db: Db | Tx, input: IdentityInput, ring: KeyRing): Promise<boolean> {
   // index: banned_identities primary key
   const [banned] = await db
     .select({ one: sql<number>`1` })
@@ -120,6 +120,14 @@ export async function resolveIdentity(
 }
 
 /**
+ * Takes the identity's lock, before any `users` row is locked, so that a ban of it being written is
+ * waited for and one written later finds what this transaction writes.
+ */
+export async function lockIdentity(tx: Tx, input: IdentityInput, ring: KeyRing): Promise<void> {
+  await lockIdentityHashes(tx, banHashes(input, ring));
+}
+
+/**
  * resolveIdentity for the transaction that writes. Before it answers that an identity is new or
  * joins an account, it takes the identity's lock and looks again: a ban being written then is seen
  * once it is there, and one written later finds the account this transaction makes.
@@ -133,7 +141,7 @@ export async function resolveIdentityForWrite(
   if (seen.kind === 'refused' || (seen.kind === 'existing' && !seen.attachedNow)) {
     return seen;
   }
-  await lockIdentityHashes(tx, banHashes(input, ring));
+  await lockIdentity(tx, input, ring);
   return resolveIdentity(tx, input, ring);
 }
 
