@@ -20,6 +20,7 @@ export function isShownInActivity(n: NotificationView): boolean {
       return n.actors.length > 0;
     case 'deadline_reminder':
     case 'deadline_changed':
+    case 'government_ends':
     case 'like':
     case 'comment':
     case 'reply':
@@ -74,6 +75,7 @@ export function activityHref(n: NotificationView): Href | null {
         generic: false,
       });
     case 'deadline_changed':
+    case 'government_ends':
       return notificationDeepLink({ type: n.type, officeSlug: n.office.slug, generic: false });
     case 'like':
     case 'comment':

@@ -25,6 +25,12 @@ export type DeclarationNotice = {
   readonly changes: readonly DeadlineChange[];
 };
 
+/** An open run whose government the bundle gives its first last day. */
+export type GovernmentEndNotice = {
+  readonly declarationId: string;
+  readonly officeId: string;
+};
+
 /** Declarations read per page. */
 const PAGE_ROWS = 1000;
 /** The zone of a jurisdiction with none (L-days-until). */
@@ -562,6 +568,67 @@ export async function detectDeadlineChanges(
     notices: notices.length,
   });
   return notices;
+}
+
+/**
+ * PIPE-loader-change-events rule 10: the open runs of every government that has no last day in the
+ * live rows and gets one, with its source, from the bundle. An edition may leave out the office of
+ * a government that ended, so the staged offices are not read. Before any civic write; full
+ * bundles only. The day is not carried: the notice reads it when it is sent.
+ */
+export async function detectGovernmentEnds(
+  db: Db,
+  bundleId: string,
+  manifest: BundleManifest,
+  log?: Logger,
+): Promise<GovernmentEndNotice[]> {
+  if (manifest.kind !== 'full' || !manifest.files.some((file) => file.name === 'jurisdictions')) {
+    return [];
+  }
+  const notices: GovernmentEndNotice[] = [];
+  let after = FIRST_ID;
+  for (;;) {
+    // index: bundle_rows_key; jurisdictions_source_key_key; offices_jurisdiction; declarations_office
+    const rows = await db.execute<{ id: string; office_id: string }>(
+      sql`select d.id, d.office_id
+          from declarations d
+          join offices o on o.id = d.office_id
+          join jurisdictions j on j.id = o.jurisdiction_id and j.ended_on is null
+          join staging.bundle_rows sj on sj.bundle_id = ${bundleId}::uuid
+               and sj.file = 'jurisdictions' and sj.source_key = j.source_key
+          where d.ended_at is null and d.id > ${after}::uuid
+            and sj.data ->> 'ended_on' is not null
+            and coalesce(sj.data -> 'field_meta' -> 'ended_on' ->> 'source_url', '') <> ''
+          order by d.id
+          limit ${PAGE_ROWS}`,
+      'objects',
+    );
+    notices.push(...rows.map((row) => ({ declarationId: row.id, officeId: row.office_id })));
+    after = rows.at(-1)?.id ?? after;
+    if (rows.length < PAGE_ROWS) {
+      break;
+    }
+  }
+  log?.info('bundle.government_ends', { bundleId, notices: notices.length });
+  return notices;
+}
+
+/** One notify.event per run, startAfter 1800 as the deadline notices, inside the transaction it is given. */
+export async function enqueueGovernmentEnds(
+  tx: Tx,
+  enqueue: Enqueue,
+  bundleId: string,
+  notices: readonly GovernmentEndNotice[],
+): Promise<void> {
+  for (const notice of notices) {
+    const payload = JOB_PAYLOADS['notify.event'].parse({
+      event: 'government_ends',
+      declarationId: notice.declarationId,
+      officeId: notice.officeId,
+      bundleId,
+    });
+    await enqueue('notify.event', payload, { tx, startAfter: DEADLINE_NOTICE_DELAY_SECONDS });
+  }
 }
 
 /** Rule 3: one notify.event per notice, startAfter 1800, inside the transaction it is given. */

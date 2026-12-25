@@ -7,6 +7,7 @@ import {
   deadlineChangedRow,
   declarations,
   followRow,
+  governmentEndsRow,
   helpOfferRow,
   likeRow,
   likes,
@@ -1847,6 +1848,179 @@ describe('J-notify.event admin alerts', () => {
   });
 });
 
+describe('J-notify.event government_ends', () => {
+  const LAST_DAY = '2027-12-31';
+  const LAW = 'https://laws.example.test/order';
+
+  /** Sets the last day of the office's government, with the page that states it. */
+  async function endOn(officeId: string, day: string | null, sourceUrl: string | null = LAW) {
+    await getTestDb().execute(
+      sql`update jurisdictions set ended_on = ${day}::date,
+                 field_meta = ${JSON.stringify(sourceUrl === null ? {} : { ended_on: { source_url: sourceUrl } })}::jsonb
+          where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+    );
+  }
+
+  /** A run for an office whose government a loaded bundle just gave a last day. */
+  async function endingRun(
+    options: { settings?: Record<string, unknown>; electionDate?: string | null } = {},
+  ) {
+    const db = getTestDb();
+    const { id: officeId } = await office();
+    const { electionDate = null } = options;
+    const election =
+      electionDate === null ? null : await insertElection(db, { officeId, electionDate });
+    const user = await insertUser(db, { notificationSettings: options.settings ?? {} });
+    const declaration = await insertDeclaration(db, {
+      userId: user.id,
+      officeId,
+      electionId: election?.id ?? null,
+    });
+    const bundle = await insertDataBundle(db, { status: 'loaded' });
+    await endOn(officeId, LAST_DAY);
+    const payload = {
+      event: 'government_ends',
+      declarationId: declaration.id,
+      officeId,
+      bundleId: bundle.id,
+    } as const satisfies NotifyEvent;
+    return { officeId, user, declaration, bundle, payload };
+  }
+
+  const dropped = () =>
+    logLines('notify.event.dropped').map((line) => [line['notifyEvent'], line['reason']]);
+
+  async function expectNothing(reason: string): Promise<void> {
+    expect(await rows()).toEqual([]);
+    expect(await peekQueue('notify.push')).toEqual([]);
+    expect(await peekQueue('notify.email')).toEqual([]);
+    expect(dropped()).toEqual([['government_ends', reason]]);
+  }
+
+  it('writes one pinned row, a push and an email', async () => {
+    const { officeId, user, declaration, bundle, payload } = await endingRun();
+    await run(payload);
+    const expected = governmentEndsRow({
+      declarationId: declaration.id,
+      officeId,
+      bundleId: bundle.id,
+    });
+    expect(await rows()).toEqual([stored(expected, user.id)]);
+    const [notificationId] = (
+      await getTestDb().select({ id: notifications.id }).from(notifications)
+    ).map((row) => row.id);
+    const pushes = await peekQueue('notify.push');
+    expect(pushes.map((job) => job.data)).toEqual([
+      { kind: 'notification', notificationId, sessionIds: null },
+    ]);
+    expect(pushes[0]?.startAfter.getTime()).toBeLessThanOrEqual(Date.now() + 3000);
+    expect((await peekQueue('notify.email')).map((job) => job.data)).toEqual([
+      { template: 'government_ends', notificationId },
+    ]);
+  });
+
+  it('is told once per run, also when a later bundle moves the day', async () => {
+    const { officeId, payload } = await endingRun();
+    await run(payload);
+    await run(payload);
+    await endOn(officeId, '2028-06-30');
+    const later = await insertDataBundle(getTestDb(), { status: 'loaded' });
+    await run({ ...payload, bundleId: later.id });
+    expect(await rows()).toHaveLength(1);
+    expect(await peekQueue('notify.push')).toHaveLength(1);
+    expect(await peekQueue('notify.email')).toHaveLength(1);
+  });
+
+  it('follows the switches of a changed deadline', async () => {
+    const { payload } = await endingRun({
+      settings: { deadline_changed: { push: false, email: false } },
+    });
+    await run(payload);
+    expect(await rows()).toHaveLength(1);
+    expect(await peekQueue('notify.push')).toEqual([]);
+    expect(await peekQueue('notify.email')).toEqual([]);
+  });
+
+  it('is told of a government that has ended already', async () => {
+    const { officeId, payload } = await endingRun({ electionDate: '2027-11-02' });
+    await endOn(officeId, '2027-02-28');
+    await run(payload);
+    expect(await rows()).toHaveLength(1);
+  });
+
+  it.each([
+    ['whose day was taken back', null, LAW],
+    ['whose day has no source', LAST_DAY, null],
+    ['whose day has an empty source', LAST_DAY, ''],
+  ])('is not told of a government %s', async (_name, day, sourceUrl) => {
+    const { officeId, payload } = await endingRun();
+    await endOn(officeId, day, sourceUrl);
+    await run(payload);
+    await expectNothing('undone');
+  });
+
+  it('is not told to a run that was withdrawn', async () => {
+    const { declaration, payload } = await endingRun();
+    await getTestDb()
+      .update(declarations)
+      .set({ endedAt: new Date('2027-03-01T00:00:00Z') })
+      .where(eq(declarations.id, declaration.id));
+    await run(payload);
+    await expectNothing('ended');
+  });
+
+  it('is not told to a run that is past', async () => {
+    const { payload } = await endingRun({ electionDate: '2027-03-01' });
+    await run(payload);
+    await expectNothing('contest_passed');
+  });
+
+  it('a later election that will not be held does not keep a past run going, one that will does', async () => {
+    const db = getTestDb();
+    const { officeId, payload } = await endingRun({ electionDate: '2027-03-01' });
+    await insertElection(db, { officeId, electionDate: '2028-03-07' });
+    await run(payload);
+    await expectNothing('contest_passed');
+    await insertElection(db, { officeId, electionDate: '2027-11-02' });
+    await run(payload);
+    expect(await rows()).toHaveLength(1);
+  });
+
+  it('on the day of the election the run is not past', async () => {
+    const { payload } = await endingRun({ electionDate: TODAY });
+    await run(payload);
+    expect(await rows()).toHaveLength(1);
+  });
+
+  it('a run for another office, a gone run and a suspended runner get nothing', async () => {
+    const { payload } = await endingRun();
+    const other = await office();
+    await run({ ...payload, officeId: other.id });
+    await run({ ...payload, declarationId: newId() });
+    const suspended = await endingRun();
+    await getTestDb().execute(
+      sql`update users set status = 'suspended', suspended_at = now()
+          where id = ${suspended.user.id}::uuid`,
+    );
+    await run(suspended.payload);
+    expect(await rows()).toEqual([]);
+    expect(dropped().map(([, reason]) => reason)).toEqual([
+      'office_mismatch',
+      'gone',
+      'recipient_inactive',
+    ]);
+  });
+
+  it('a notice of a reverted bundle is dropped', async () => {
+    const { bundle, payload } = await endingRun();
+    await getTestDb().execute(
+      sql`update data_bundles set status = 'reverted' where id = ${bundle.id}::uuid`,
+    );
+    await run(payload);
+    await expectNothing('bundle_not_loaded');
+  });
+});
+
 describe('J-notify.event deadline_changed from an admin', () => {
   it('a correction from an admin is pinned and emailed', async () => {
     const db = getTestDb();
@@ -2828,7 +3002,13 @@ describe('J-notify.event new_money', () => {
 describe('J-notify.event while the bundle of a notice has not settled', () => {
   type BundleEvent = Extract<NotifyEvent, { bundleId: string | null }>;
   type Scene = { payload: BundleEvent; userId: string };
-  type RowType = 'deadline_changed' | 'new_filing' | 'new_registration' | 'new_vote' | 'new_money';
+  type RowType =
+    | 'deadline_changed'
+    | 'government_ends'
+    | 'new_filing'
+    | 'new_registration'
+    | 'new_vote'
+    | 'new_money';
 
   const NOW_MS = Date.parse(NOW);
   const DAY_MS = 24 * 60 * 60 * 1000;
@@ -2864,6 +3044,21 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
       changes: [{ field: 'closes_on', old: '2027-03-05', new: '2027-03-12', formId: null }],
     } satisfies NotifyEvent;
     return { payload, userId: user.id };
+  }
+
+  async function endsScene(bundleId: string): Promise<Scene> {
+    const { id: officeId } = await office();
+    await getTestDb().execute(
+      sql`update jurisdictions set ended_on = '2027-12-31',
+                 field_meta = '{"ended_on": {"source_url": "https://laws.example.test/order"}}'::jsonb
+          where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+    );
+    const user = await insertUser(getTestDb());
+    const declaration = await insertDeclaration(getTestDb(), { userId: user.id, officeId });
+    return {
+      payload: { event: 'government_ends', declarationId: declaration.id, officeId, bundleId },
+      userId: user.id,
+    };
   }
 
   async function votesScene(bundleId: string): Promise<Scene> {
@@ -2939,6 +3134,7 @@ describe('J-notify.event while the bundle of a notice has not settled', () => {
     (bundleId: string) => Promise<Scene>,
   ][] = [
     ['deadline_changed', 'full', 'deadline_changed', deadlineScene],
+    ['government_ends', 'full', 'government_ends', endsScene],
     ['new_candidacy', 'full', 'new_filing', (id) => candidacyScene('new_candidacy', id)],
     ['new_candidacy', 'filings', 'new_filing', (id) => candidacyScene('new_candidacy', id)],
     [

@@ -17,7 +17,9 @@ import {
 import {
   DEADLINE_NOTICES_MAX,
   detectDeadlineChanges,
+  detectGovernmentEnds,
   enqueueDeadlineNotices,
+  enqueueGovernmentEnds,
   recordDeadlineNoticeCount,
 } from './change-events.ts';
 import { writeCompleteness } from './completeness.ts';
@@ -416,11 +418,12 @@ export async function loadBundle(
 
   // Before anything is written: the live rows are still the old ones (PIPE-loader-change-events).
   const notices = await detectDeadlineChanges(db, bundleId, prepared.manifest, opts.now, opts.log);
+  const ends = await detectGovernmentEnds(db, bundleId, prepared.manifest, opts.log);
 
   if (!opts.approved) {
     const today = localDateTimeIn(HOLD_TODAY_ZONE, opts.now).date;
     const { holds } = await evaluateHolds(db, bundleId, today, contactPointCounts(prepared));
-    if (notices.length > DEADLINE_NOTICES_MAX) {
+    if (notices.length + ends.length > DEADLINE_NOTICES_MAX) {
       holds.push('deadline_notices');
     }
     if (holds.length > 0) {
@@ -488,6 +491,7 @@ export async function loadBundle(
     await retireTakenDownContactPoints(tx, sql`${opts.now.toISOString()}::timestamptz`);
     // After the last upsert, so the notices commit exactly when the changed rows do.
     await enqueueDeadlineNotices(tx, opts.enqueue, bundleId, notices);
+    await enqueueGovernmentEnds(tx, opts.enqueue, bundleId, ends);
     await recordDeadlineNoticeCount(tx, bundleId, notices.length, prepared.stats);
     // After the last write of an office: a title correction locks its office first, then its words.
     await addOfficeWords(tx, upserted.searched);

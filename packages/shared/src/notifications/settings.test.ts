@@ -109,6 +109,17 @@ describe('resolveNotificationSettings', () => {
 });
 
 describe('resolveNotificationSetting', () => {
+  it('the end of a government follows the switches of a changed deadline', () => {
+    expect(resolveNotificationSetting({}, 'government_ends', 'push')).toBe(true);
+    expect(resolveNotificationSetting({}, 'government_ends', 'email')).toBe(true);
+    const off = { deadline_changed: { push: false, email: false } };
+    expect(resolveNotificationSetting(off, 'government_ends', 'push')).toBe(false);
+    expect(resolveNotificationSetting(off, 'government_ends', 'email')).toBe(false);
+    // It has no switch of its own: a stored one is never read.
+    const own = { government_ends: { push: false, email: false } };
+    expect(resolveNotificationSetting(own, 'government_ends', 'push')).toBe(true);
+  });
+
   it('one flag', () => {
     expect(resolveNotificationSetting({}, 'like', 'email')).toBe(false);
     expect(resolveNotificationSetting({}, 'deadline_changed', 'email')).toBe(true);

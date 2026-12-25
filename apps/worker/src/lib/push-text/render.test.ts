@@ -66,6 +66,19 @@ function changed(generic = false): Extract<PushRow, { type: 'deadline_changed' }
   return { type: 'deadline_changed', id: rowId(), office: TREASURER, generic };
 }
 
+function ends(
+  overrides: Partial<Extract<PushRow, { type: 'government_ends' }>> = {},
+): Extract<PushRow, { type: 'government_ends' }> {
+  return {
+    type: 'government_ends',
+    id: rowId(),
+    endsOn: '2027-12-31',
+    office: TREASURER,
+    generic: false,
+    ...overrides,
+  };
+}
+
 function strings(push: RenderedPush): string {
   return JSON.stringify(push);
 }
@@ -228,6 +241,43 @@ describe('renderPush', () => {
     );
     expect(generic.data.url).toBe('/profile');
     expect(generic.body).not.toContain(TREASURER.title);
+  });
+
+  it('the end of a government names the office and its day, and opens the run plan', () => {
+    const row = ends();
+    const push = renderPush([row], ctx);
+    expect(push.title).toBe('A government ends');
+    expect(push.body).toBe(
+      'The government of Fixture County Treasurer ends on December 31, 2027. No later election will be held.',
+    );
+    expect(push.data).toEqual({
+      url: '/office/zz-fixture-county-treasurer/run',
+      nid: row.id,
+      t: 'government_ends',
+    });
+    expect(push).toMatchObject({
+      priority: 'high',
+      ttl: 604_800,
+      channelId: 'deadlines',
+      collapseId: `n:government_ends:${TREASURER.id}`,
+    });
+    // From the last day on, which starts in the zone of the office.
+    const last = new Date('2027-12-31T05:00:00Z');
+    expect(renderPush([ends()], { ...ctx, now: last }).body).toBe(
+      'The government of Fixture County Treasurer ended on December 31, 2027. No one can run for this office.',
+    );
+    const before = new Date('2027-12-31T04:59:00Z');
+    expect(renderPush([ends()], { ...ctx, now: before }).body).toContain(' ends on ');
+  });
+
+  it('the end of a government names no office or day for a private run', () => {
+    const push = renderPush([ends({ generic: true })], ctx);
+    expect(push.body).toBe(
+      "The government of an office you're running for has an end date. Check your run plan.",
+    );
+    expect(push.data.url).toBe('/profile');
+    expect(strings(push)).not.toContain(TREASURER.title);
+    expect(strings(push)).not.toContain('2027');
   });
 
   it('the export notice opens settings', () => {

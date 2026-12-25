@@ -3,6 +3,7 @@ import {
   daysUntil,
   formatDate,
   formatMoney,
+  localDateTimeIn,
   notificationDeepLink,
 } from '@citizenrun/shared';
 import type { SuspendedReason } from '@citizenrun/shared';
@@ -84,6 +85,14 @@ export type PushRow =
       generic: boolean;
     }
   | { type: 'deadline_changed'; id: string; office: PushOfficeFacts; generic: boolean }
+  | {
+      type: 'government_ends';
+      id: string;
+      /** The last day of the office's government, read from current rows when sending. */
+      endsOn: string;
+      office: PushOfficeFacts;
+      generic: boolean;
+    }
   | {
       type: 'new_filing';
       id: string;
@@ -169,6 +178,7 @@ type ReportOutcomeRow = Extract<PushRow, { type: 'report_outcome' }>;
 type PublicDeclarationRow = Extract<PushRow, { type: 'public_declaration' }>;
 type DeadlineReminderRow = Extract<PushRow, { type: 'deadline_reminder' }>;
 type DeadlineChangedRow = Extract<PushRow, { type: 'deadline_changed' }>;
+type GovernmentEndsRow = Extract<PushRow, { type: 'government_ends' }>;
 type AccountNoticeRow = Extract<PushRow, { type: 'account_notice' }>;
 type NewFilingRow = Extract<PushRow, { type: 'new_filing' }>;
 type ClaimPromptRow = Extract<PushRow, { type: 'claim_prompt' }>;
@@ -310,6 +320,28 @@ function deadlineChangedText(row: DeadlineChangedRow, t: NotificationsT): PushTe
       : t('notifications:deadlineChanged.body', { office: row.office.title, ...PLAIN_TEXT }),
     url: notificationDeepLink({
       type: 'deadline_changed',
+      officeSlug: row.office.slug,
+      generic: row.generic,
+    }),
+  };
+}
+
+// A government has ended from its last day on, in the zone of the office (D-1111).
+function governmentEndsText(row: GovernmentEndsRow, ctx: RenderContext): PushText {
+  const values = {
+    office: row.office.title,
+    date: formatDate(row.endsOn, ctx.locale ?? 'en', 'long'),
+    ...PLAIN_TEXT,
+  };
+  const named =
+    row.endsOn <= localDateTimeIn(row.office.timezone, ctx.now).date
+      ? ctx.t('notifications:governmentEnds.ended', values)
+      : ctx.t('notifications:governmentEnds.ends', values);
+  return {
+    title: ctx.t('notifications:governmentEnds.title', PLAIN_TEXT),
+    body: row.generic ? ctx.t('notifications:governmentEnds.generic', PLAIN_TEXT) : named,
+    url: notificationDeepLink({
+      type: 'government_ends',
       officeSlug: row.office.slug,
       generic: row.generic,
     }),
@@ -868,6 +900,15 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
         row.type,
         row.id,
         `n:deadline_changed:${row.office.id}`,
+      );
+    }
+    case 'government_ends': {
+      const row = onlyRow(sameType(rows, 'government_ends'));
+      return finish(
+        governmentEndsText(row, ctx),
+        row.type,
+        row.id,
+        `n:government_ends:${row.office.id}`,
       );
     }
     case 'account_notice': {

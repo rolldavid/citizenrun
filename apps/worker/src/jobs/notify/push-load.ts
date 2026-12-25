@@ -1,4 +1,9 @@
-import { periodLinkWithdrawnSql, personTakenDown, targetSchemaFor } from '@citizenrun/db';
+import {
+  governmentEndSourceSql,
+  periodLinkWithdrawnSql,
+  personTakenDown,
+  targetSchemaFor,
+} from '@citizenrun/db';
 import type { Db, FlagReader } from '@citizenrun/db';
 import {
   BRAND,
@@ -58,7 +63,7 @@ type Parsed =
       closesOn: string;
       closesTime: string | null;
     }
-  | { type: 'deadline_changed'; id: string; officeId: string }
+  | { type: 'deadline_changed' | 'government_ends'; id: string; officeId: string }
   | { type: 'new_filing'; id: string; officeId: string; personId: string }
   | { type: 'claim_prompt'; id: string; officeId: string; personId: string; candidacyId: string }
   | { type: 'new_registration'; id: string; officeId: string; personId: string }
@@ -204,8 +209,9 @@ function parseRow(row: StoredNotification): Parsed | null {
           }
         : null;
     }
-    case 'deadline_changed': {
-      const target = targetSchemaFor('deadline_changed').safeParse(row.target);
+    case 'deadline_changed':
+    case 'government_ends': {
+      const target = targetSchemaFor(row.type).safeParse(row.target);
       return target.success
         ? { type: row.type, id: row.id, officeId: target.data.office_id }
         : null;
@@ -304,6 +310,22 @@ async function loadOffices(
     'objects',
   );
   return new Map(rows.map((row) => [row.id, row]));
+}
+
+// The last day of the governments of the offices, each only while a source states it.
+async function loadEndDays(db: Db, officeIds: readonly string[]): Promise<Map<string, string>> {
+  if (officeIds.length === 0) {
+    return new Map();
+  }
+  // index: offices_pkey; jurisdictions_pkey
+  const rows = await db.execute<{ id: string; ends_on: string }>(
+    sql`select o.id, j.ended_on::text as ends_on
+        from offices o join jurisdictions j on j.id = o.jurisdiction_id
+        where o.id = any(${sql.param(officeIds)}::uuid[])
+          and (${governmentEndSourceSql('j')}) is not null`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.id, row.ends_on]));
 }
 
 type PersonFacts = { slug: string; name: string };
@@ -532,7 +554,7 @@ async function loadOpenDeclarations(
 /**
  * The render input for rows of one recipient, newest first: a fixed number of queries for the
  * whole set, whatever its size and types. Rows whose target fails its schema, whose office is gone,
- * whose actor has no handle or whose deadline no row states any more are left out; a target that
+ * whose actor has no handle or whose deadline or last day no row states any more are left out; a target that
  * fails logs `notify.push.target_invalid` with the row's id, and an unknown deadline
  * `notify.push.skipped` `deadline_unknown`. `now` tells which filing tracks have closed. A
  * suspension notice while the support address is not known is left out with `notify.push.skipped`
@@ -570,7 +592,10 @@ export async function loadPushRows(
   const electionIds = [
     ...new Set(parsed.flatMap((row) => (row.type === 'deadline_reminder' ? [row.electionId] : []))),
   ];
-  const [offices, handles, declared, suspendedReason, people, votes, totals, elections] =
+  const endingOfficeIds = [
+    ...new Set(parsed.flatMap((row) => (row.type === 'government_ends' ? [row.officeId] : []))),
+  ];
+  const [offices, handles, declared, suspendedReason, people, votes, totals, elections, endDays] =
     await Promise.all([
       loadOffices(db, officeIds),
       loadHandles(db, actorIds),
@@ -580,6 +605,7 @@ export async function loadPushRows(
       loadVoteFacts(db, parsed, flags),
       loadMoneyFacts(db, parsed, flags),
       loadReminderElections(db, electionIds),
+      loadEndDays(db, endingOfficeIds),
     ]);
 
   const supportEmail = supportAddress();
@@ -638,6 +664,7 @@ export async function loadPushRows(
       case 'public_declaration':
       case 'deadline_reminder':
       case 'deadline_changed':
+      case 'government_ends':
       case 'new_filing':
       case 'claim_prompt':
       case 'new_registration':
@@ -687,6 +714,18 @@ export async function loadPushRows(
       case 'deadline_changed':
         out.push({ type: row.type, id: row.id, office, generic });
         break;
+      case 'government_ends': {
+        // A run withdrawn since the row was written, or a day no source states any more.
+        const endsOn = endDays.get(row.officeId);
+        if (declaration === null || endsOn === undefined) {
+          log.info('notify.push.skipped', {
+            reason: declaration === null ? 'declaration_ended' : 'end_day_unknown',
+          });
+          break;
+        }
+        out.push({ type: row.type, id: row.id, endsOn, office, generic });
+        break;
+      }
       case 'new_filing': {
         const person = people.get(row.personId);
         if (person !== undefined) {
