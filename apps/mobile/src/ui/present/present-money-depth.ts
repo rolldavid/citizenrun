@@ -63,6 +63,8 @@ export type HistoryEntryShape = {
   smallDonors: { cents: number; shareBp: number | null } | null;
   gifts: { giftCount: number; averageCents: number; covered: RenderedLine } | null;
   outside: readonly Omit<OutsideTotalShape, 'line'>[];
+  /** Whether a side with no total was looked at; an older answer does not say. */
+  outsideChecked?: boolean | undefined;
   outsideNone: RenderedLine | null;
   sourceUrl: string | null;
 };
@@ -176,7 +178,12 @@ export function presentGiftFigures(
               : {
                   of: small.shareBp / 10_000,
                   label: t('funding:ui.gifts.ofIndividuals', {
-                    share: formatShare(small.shareBp, ctx.locale),
+                    share: formatShare(
+                      small.shareBp,
+                      ctx.locale,
+                      t as unknown as TFunction,
+                      'start',
+                    ),
                   }),
                 },
           line: smallLine,
@@ -421,11 +428,20 @@ function amountLine(entry: HistoryEntryShape, t: FundingT, ctx: PresentCtx): str
   return t('funding:ui.history.contributions');
 }
 
+/** The period a page shows over its history: the total that stands there, and whether a conflict is said. */
+export type ShownPeriod = {
+  scope: string;
+  cycle: number;
+  /** Null where no total stands. */
+  cents: number | null;
+  conflict: boolean;
+};
+
 function presentEntry(
   entry: HistoryEntryShape,
   t: FundingT,
   ctx: PresentCtx,
-  above: boolean,
+  above: ShownPeriod | null,
   testID: string,
 ): { props: MoneyHistoryEntryProps; dropped: number } {
   const covered = entry.coverage === 'covered';
@@ -453,13 +469,14 @@ function presentEntry(
     outsideLabel: t('funding:ui.history.byOthers'),
     testID,
   };
-  if (above) {
+  if (above !== null) {
     return {
       props: {
         ...head,
         shownAbove: t('funding:ui.history.shownAbove'),
         office: null,
-        lines: amount === null && first !== null ? [first] : [],
+        // That the reports disagree is said once: above, or else here.
+        lines: entry.totalsConflict && !above.conflict ? [t('funding:ui.history.conflict')] : [],
         figures: [],
         covered: null,
         outside: [],
@@ -474,16 +491,21 @@ function presentEntry(
   if (small !== null) {
     const label = t('funding:ui.history.smallDonors');
     const amountGiven = formatMoney(small.cents, ctx.locale);
-    if (small.shareBp === null) {
+    const { shareBp } = small;
+    if (shareBp === null) {
       figures.push(figure('small', label, amountGiven, t));
     } else {
-      const share = formatShare(small.shareBp, ctx.locale);
+      const share = (place: 'start' | 'within'): string =>
+        formatShare(shareBp, ctx.locale, t as unknown as TFunction, place);
       figures.push({
         id: 'small',
         label,
         value: amountGiven,
-        detail: t('funding:ui.gifts.ofIndividuals', { share }),
-        said: t('funding:ui.history.smallDonorsSaid', { amount: amountGiven, share }),
+        detail: t('funding:ui.gifts.ofIndividuals', { share: share('start') }),
+        said: t('funding:ui.history.smallDonorsSaid', {
+          amount: amountGiven,
+          share: share('within'),
+        }),
       });
     }
   }
@@ -501,7 +523,7 @@ function presentEntry(
     );
   }
   const outside = presentOutsideKinds(entry.outside, t, ctx, {
-    checked: true,
+    checked: entry.outsideChecked === true,
     // The days of a state's or a place's period are those of the money raised, so its spending is
     // named by the election.
     period: entry.level === 'federal' ? null : t('funding:ui.outside.year', { year: entry.cycle }),
@@ -539,22 +561,28 @@ function presentEntry(
 
 /**
  * Every period on record, in the order sent; null with none, or from a server that sends none. The
- * entry of the period the page shows above, found by its scope and period, is its head alone.
+ * entry of the period the page shows above, found by its scope and period, is its head alone where
+ * its amount stands there.
  */
 export function presentMoneyHistory(
   history: readonly HistoryEntryShape[] | undefined,
   t: FundingT,
   ctx: PresentCtx,
-  above: { scope: string; cycle: number } | null,
+  above: ShownPeriod | null,
   testID: string,
 ): { props: MoneyHistoryProps | null; dropped: number } {
   if (history === undefined || history.length === 0) {
     return { props: null, dropped: 0 };
   }
   const isAbove = (entry: HistoryEntryShape): boolean =>
-    above !== null && entry.scope === above.scope && entry.cycle === above.cycle;
+    above !== null &&
+    entry.scope === above.scope &&
+    entry.cycle === above.cycle &&
+    entry.coverage === 'covered' &&
+    entry.raisedCents !== null &&
+    entry.raisedCents === above.cents;
   const entries = history.map((entry, index) =>
-    presentEntry(entry, t, ctx, isAbove(entry), `${testID}-${String(index)}`),
+    presentEntry(entry, t, ctx, isAbove(entry) ? above : null, `${testID}-${String(index)}`),
   );
   const whole = history.filter((entry) => !isAbove(entry));
   return {

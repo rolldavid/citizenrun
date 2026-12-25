@@ -239,6 +239,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   });
   let periodProps = null;
   let periodDropped = 0;
+  let periodTotal: { cents: number | null; conflict: boolean } | null = null;
   if (period !== null) {
     const { cycle } = period;
     const showAll: Record<string, ShowAllState<MoneyRow> | undefined> = {};
@@ -302,6 +303,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
       onClearTopicRows: data.committees?.onClear ?? nothing,
     });
     periodDropped = presented.dropped;
+    periodTotal = presented.total;
     periodProps =
       sources.props === null
         ? presented.props
@@ -319,7 +321,9 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
     onRecord,
     funding,
     ctx,
-    period === null || periodLoading ? null : { scope: money.scope, cycle: period.cycle },
+    period === null || periodTotal === null || periodLoading
+      ? null
+      : { scope: money.scope, cycle: period.cycle, ...periodTotal },
     FUNDING_DEPTH_TEST_IDS.history,
   );
   const notShown = worded(money.notShown, funding);

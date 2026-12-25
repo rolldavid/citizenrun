@@ -5,6 +5,7 @@ import { cycleLabel } from '../funding/window.ts';
 import { formatDate } from './format/date.ts';
 import { formatMoney } from './format/money.ts';
 import { formatPercent, formatShare } from './format/percent.ts';
+import type { TFunction } from './format/t-function.ts';
 
 // The one place an i18next instance is made: the full root's createI18n (the API, the worker and
 // the tests) and the app entry's (whose record, funding and method catalogs load on demand) both
@@ -48,9 +49,12 @@ function percentFormat(value: unknown, lng: string | undefined): string {
     : '';
 }
 
-/** Basis points through formatShare. */
-function shareFormat(value: unknown, lng: string | undefined): string {
-  return typeof value === 'number' && Number.isFinite(value) ? formatShare(value, lng ?? 'en') : '';
+/** Basis points through formatShare, whose words are the instance's own. */
+function shareFormat(value: unknown, lng: string | undefined, instance: i18n): string {
+  const locale = lng ?? 'en';
+  return typeof value === 'number' && Number.isFinite(value)
+    ? formatShare(value, locale, instance.getFixedT(locale) as unknown as TFunction)
+    : '';
 }
 
 /** What a caller may set on a new instance. */
@@ -89,6 +93,6 @@ export function initI18n(
   formatter.add('date', dateFormat);
   formatter.add('cycle', cycleFormat);
   formatter.add('percent', percentFormat);
-  formatter.add('share', shareFormat);
+  formatter.add('share', (value: unknown, lng) => shareFormat(value, lng, instance));
   return instance;
 }

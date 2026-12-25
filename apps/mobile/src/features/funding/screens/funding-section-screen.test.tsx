@@ -214,7 +214,7 @@ function stringsOf(branch: unknown): string[] {
 describe('FundingSectionScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(53);
+    expect(Object.keys(FIXTURES)).toHaveLength(54);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -910,6 +910,26 @@ describe('FundingSectionScreenView', () => {
       within(screen.getByTestId('funding.period')).getByText('Jan 1, 2026 to Dec 31, 2027 so far'),
     ).toBeTruthy();
     expect(screen.getByTestId(SECTION).textContent).not.toMatch(/\b20\d\d-\d\d\b/u);
+  });
+
+  it("a state's earlier period has its own total over its short entry, and its conflict once", () => {
+    draw(fixtures.fundingEarlierPeriod);
+    const section = screen.getByTestId(SECTION);
+    const lead = screen.getByTestId('funding.raised');
+    expect(lead.textContent).toContain('$98,700');
+    expect(lead.textContent).toContain('$99,900');
+    const entries = within(screen.getByTestId('funding.history')).getAllByRole('listitem');
+    expect(entries.map((each) => each.textContent.includes('Shown above'))).toEqual([false, true]);
+    expect(entries[1]?.textContent).toContain('$98,700');
+    expect(section.textContent).not.toContain(
+      "The reports' own summary pages state another total.",
+    );
+  });
+
+  it('a period with no report still leads to every campaign on record', () => {
+    draw(fixtures.fundingNoReport);
+    fireEvent.click(screen.getByTestId('funding.history-link'));
+    expect(screen.getByTestId('funding.history').contains(document.activeElement)).toBe(true);
   });
 
   it('draws nothing for a section that is off', () => {

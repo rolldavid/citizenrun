@@ -7002,6 +7002,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'funding-section-funding-earlier-period',
+    path: '/dev/screens/funding-section/fundingEarlierPeriod',
+    auth: 'none',
+  },
+  {
     id: 'funding-section-funding-odd-years',
     path: '/dev/screens/funding-section/fundingOddYears',
     auth: 'none',

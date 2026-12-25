@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import { formatDate, formatMoney, formatNumber, formatShare } from '@citizenrun/shared';
-import type { TrackRecordFunding } from '@citizenrun/shared';
+import type { TrackRecordFunding, TFunction as ShareT } from '@citizenrun/shared';
 import { SMALL_DONOR_LIMIT_CENTS } from '@citizenrun/shared/funding';
 
 import type { TrackRecordHalf, TrackRecordProps } from '@/ui/components/track-record';
@@ -93,7 +93,7 @@ function moneyOf(
       ...(form === 'card' && smallDonorShareBp !== null
         ? [
             t('record:ui.track.smallDonors', {
-              share: formatShare(smallDonorShareBp, ctx.locale),
+              share: formatShare(smallDonorShareBp, ctx.locale, t as unknown as ShareT),
               limit: formatMoney(SMALL_DONOR_LIMIT_CENTS, ctx.locale),
             }),
           ]

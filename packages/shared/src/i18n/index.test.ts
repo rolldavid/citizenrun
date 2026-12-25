@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BRAND } from '../brand.ts';
 import { ERROR_CODES } from '../errors.ts';
 import type { ErrorCode } from '../errors.ts';
-import { NAMESPACES, RESOURCES, createI18n, formatDate } from './index.ts';
+import { NAMESPACES, RESOURCES, createI18n, formatDate, formatShare } from './index.ts';
+import type { TFunction } from './index.ts';
 
 // Held in constants so the catalog check does not read them as catalog keys.
 const PLURAL_NAMESPACE = 'pluralFixture';
@@ -112,6 +113,20 @@ describe('the money, date, cycle, percent and share formatters', () => {
     expect(formatted('share', 2660)).toBe('[26.6%]');
     expect(formatted('share', 0)).toBe('[0%]');
     expect(formatted('share', 10_000)).toBe('[100%]');
+  });
+
+  it('a share above none never reads 0%, and one below all never reads 100%', () => {
+    for (const basisPoints of [1, 4]) {
+      expect(formatted('share', basisPoints)).toBe('[under 0.1%]');
+    }
+    expect(formatted('share', 5)).toBe('[0.1%]');
+    for (const basisPoints of [9_995, 9_999]) {
+      expect(formatted('share', basisPoints)).toBe('[99.9%]');
+    }
+    const t = createI18n().getFixedT('en') as unknown as TFunction;
+    expect(formatShare(4, 'en', t, 'start')).toBe('Under 0.1%');
+    expect(formatShare(4, 'en', t)).toBe('under 0.1%');
+    expect(formatShare(9_996, 'en', t, 'start')).toBe('99.9%');
   });
 
   it('each returns the empty string for null or a value of the wrong type', () => {

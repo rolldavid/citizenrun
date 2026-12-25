@@ -63,6 +63,7 @@ function entry(over: Partial<HistoryEntryShape> = {}): HistoryEntryShape {
     smallDonors: null,
     gifts: null,
     outside: [],
+    outsideChecked: true,
     outsideNone: null,
     sourceUrl: 'https://www.fec.gov/data/candidate/H6ZZ00001/',
     ...over,
@@ -103,6 +104,18 @@ describe('small donors and gifts', () => {
     ]);
     expect(props?.gifts?.lines.join(' ')).toContain('more than $200');
     expect(props?.gifts?.rule?.url).toBe('https://www.fec.gov/rule/');
+  });
+
+  it('a share too small to round to a figure is said to be under one', () => {
+    const few = { cents: 1_000, baseCents: 245_700_000, shareBp: 1 };
+    const { props } = presentGiftFigures(
+      { smallDonors: { ...few, line: smallDonorLine(few) } },
+      t,
+      ctx,
+      'funding.gifts',
+    );
+    expect(props?.smallDonors?.share?.label).toBe('Under 0.1% of the money from individuals');
+    expect(props?.smallDonors?.line).toContain(', under 0.1% of the $2,457,000');
   });
 
   it('a share that is not known is an amount and no bar', () => {
@@ -268,6 +281,18 @@ describe('every campaign on record', () => {
     );
   });
 
+  it('a side with no total is denied only where the server says it was looked at', () => {
+    const outside = [{ channel: 'ie_support', position: 'support', cents: 500 }] as const;
+    const against = (over: Partial<HistoryEntryShape>) =>
+      one({ outside, ...over }).outside[0]?.sides[1];
+    expect(against({})?.none).toBe('No spending against this person is listed');
+    const unknown = { id: 'oppose', label: 'Against', value: null, said: null };
+    // A row under review, or a file nobody read; an older answer does not say.
+    expect(against({ outsideChecked: false })).toEqual(unknown);
+    const { outsideChecked: _checked, ...older } = entry({ outside });
+    expect(history(older).props?.entries[0]?.outside[0]?.sides[1]).toEqual(unknown);
+  });
+
   it('the period shown above is found by its scope and period, and is its head alone', () => {
     const outside = [{ channel: 'ie_oppose', position: 'oppose', cents: 500 }] as const;
     const smallDonors = { cents: 1, shareBp: 5000 };
@@ -277,7 +302,7 @@ describe('every campaign on record', () => {
       [federal, state],
       t,
       ctx,
-      { scope: 'federal', cycle: 2024 },
+      { scope: 'federal', cycle: 2024, cents: 287_610_900, conflict: false },
       'funding.history',
     );
     expect(props?.entries.map((each) => each.shownAbove)).toEqual(['Shown above', null]);
@@ -291,6 +316,37 @@ describe('every campaign on record', () => {
     });
     // Nothing drawn needs a note.
     expect(props?.notes).toEqual([]);
+  });
+
+  it('an entry is shortened only where its amount stands above', () => {
+    const drawn = (over: Partial<HistoryEntryShape>, cents: number | null, conflict = false) => {
+      const above = { scope: 'federal', cycle: 2024, cents, conflict };
+      const { props } = presentMoneyHistory([entry(over)], t, ctx, above, 'funding.history');
+      return props?.entries[0];
+    };
+    // The section shows no amount, or another one.
+    for (const cents of [null, 1]) {
+      expect(drawn({}, cents)).toMatchObject({
+        shownAbove: null,
+        lines: ['Raised, in reports through Dec 31, 2024'],
+        source: { text: 'Source: fec.gov' },
+      });
+    }
+    const unknown = { raisedCents: null, raisedNotKnown: line('money.total_not_known', {}) };
+    expect(drawn(unknown, null)).toMatchObject({
+      shownAbove: null,
+      lines: ['The total raised is not known yet.'],
+    });
+    // That the reports disagree is said above, or else here.
+    const conflict = "The reports' own summary pages state another total.";
+    expect(drawn({ totalsConflict: true }, 287_610_900, true)).toMatchObject({
+      shownAbove: 'Shown above',
+      lines: [],
+    });
+    expect(drawn({ totalsConflict: true }, 287_610_900, false)).toMatchObject({
+      shownAbove: 'Shown above',
+      lines: [conflict],
+    });
   });
 
   it('an amount that is not known keeps its place and says why', () => {

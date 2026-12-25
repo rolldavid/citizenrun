@@ -1208,7 +1208,7 @@ const noReport = (coverageLine: RenderedLine): PersonMoney =>
         ],
       }),
     ],
-    history: HISTORY.slice(4),
+    history: [...HISTORY.slice(4), ...HISTORY.slice(1, 4)],
   });
 
 export const fundingNoReport: FundingSectionModel = sectionReady(
@@ -1227,6 +1227,8 @@ function statePeriods(
     to: string;
     raisedCents: number;
     soFar?: boolean;
+    /** What the same reports' summary pages state, where it is another amount. */
+    statedCents?: number;
   }[],
 ): PersonMoney {
   const [newest] = windows;
@@ -1237,13 +1239,31 @@ function statePeriods(
     scope,
     scopes: [scope],
     defaultCycle: newest.cycle,
-    periods: windows.map(({ cycle, from, to, soFar = false }) => {
+    periods: windows.map(({ cycle, from, to, raisedCents, soFar = false, statedCents }) => {
       const spent = { from, to };
       return moneyPeriod({
         cycle,
         soFar,
         outside: [outsideTotal('state_ie', 'support', 8_120_000, NAME, spent, cycle)],
         sourceUrl: `https://${LA.host}/candidates/F-2001`,
+        totalsCheck: {
+          agreement: statedCents === undefined ? 'no_second_source' : 'conflict',
+          rowsCents: raisedCents,
+          secondSourceCents: statedCents ?? null,
+          secondSourceUrl:
+            statedCents === undefined ? null : `https://${LA.host}/candidates/F-2001/summary`,
+          line:
+            statedCents === undefined
+              ? null
+              : line('money.totals_conflict', {
+                  name: NAME,
+                  agency,
+                  rowsCents: raisedCents,
+                  secondSourceCents: statedCents,
+                  from,
+                  to,
+                }),
+        },
         groups: [
           moneyGroup('others', [
             stateRow({
@@ -1288,7 +1308,7 @@ function statePeriods(
       floorCents: 100_000,
     }),
     stateSiteUrl: `https://${LA.host}/search`,
-    history: windows.map(({ cycle, from, to, raisedCents, soFar = false }) =>
+    history: windows.map(({ cycle, from, to, raisedCents, soFar = false, statedCents }) =>
       historyEntry({
         scope,
         level: 'state',
@@ -1297,6 +1317,7 @@ function statePeriods(
         to,
         through: soFar ? FIXTURE_THROUGH : to,
         raisedCents,
+        totalsConflict: statedCents !== undefined,
         outside: [{ channel: 'state_ie', position: 'support', cents: 8_120_000 }],
         sourceUrl: `https://${LA.host}/candidates/F-2001`,
       }),
@@ -1310,6 +1331,21 @@ export const fundingFourYears: FundingSectionModel = sectionReady(
     { cycle: 2024, from: '2021-01-01', to: '2024-12-31', raisedCents: 18_450_000 },
     { cycle: 2020, from: '2017-01-01', to: '2020-12-31', raisedCents: 9_870_000 },
   ]),
+);
+
+/** An earlier period of a state is chosen, and its reports state two totals. */
+export const fundingEarlierPeriod: FundingSectionModel = sectionReady(
+  statePeriods('LA', [
+    { cycle: 2024, from: '2021-01-01', to: '2024-12-31', raisedCents: 18_450_000 },
+    {
+      cycle: 2020,
+      from: '2017-01-01',
+      to: '2020-12-31',
+      raisedCents: 9_870_000,
+      statedCents: 9_990_000,
+    },
+  ]),
+  { selectedCycle: 2020 },
 );
 
 /** Periods that end in an odd year, the newest still open. */

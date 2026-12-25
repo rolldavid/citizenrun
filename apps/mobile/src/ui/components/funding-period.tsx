@@ -53,6 +53,7 @@ export type FundingPeriodProps = {
   totals: readonly {
     id:
       | 'raised'
+      | 'totalsConflict'
       | 'noCommitteeMoney'
       | 'typeBreakdown'
       | 'typeBreakdownRow'
@@ -517,17 +518,20 @@ export function FundingPeriod({
         !group.noneLine?.underReview &&
         group.rows.every((row) => !row.focused && !row.underReview),
     );
+  const toHistory =
+    historyLink === null ? null : (
+      <View style={LINK}>
+        <Button variant="quiet" size="sm" {...historyLink} />
+      </View>
+    );
+  const leads = figures !== null || gifts !== null;
   const details = shown.map((group) => <FundingGroup key={group.id} group={group} />);
   return (
     <View style={PERIOD} testID={testID}>
-      {figures === null && gifts === null ? null : (
+      {!leads ? null : (
         <View style={FIGURES}>
           {figures === null ? null : <Figures figures={figures} />}
-          {historyLink === null ? null : (
-            <View style={LINK}>
-              <Button variant="quiet" size="sm" {...historyLink} />
-            </View>
-          )}
+          {toHistory}
           {gifts === null ? null : <GiftFigures {...gifts} />}
           {source === null ? null : <SourceLine {...source} />}
         </View>
@@ -558,6 +562,8 @@ export function FundingPeriod({
           {coverageLink === null ? null : <SourceLine {...coverageLink} />}
         </View>
       )}
+      {/* With no amount to stand under, the way to the other campaigns follows the period's words. */}
+      {leads ? null : toHistory}
       {coverageLine !== null || sources === undefined ? null : sources}
       {preview ? (
         <ProfileDisclosure kind="funding">

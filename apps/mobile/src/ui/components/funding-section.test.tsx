@@ -723,6 +723,24 @@ describe('FundingSection', () => {
     expect(document.activeElement).toBe(
       within(root).getByRole('region', { name: HISTORY.default.title }),
     );
+    // A period with no amount of its own has the link under its one line.
+    const uncovered = draw({
+      ...STATES.covered,
+      period: {
+        ...STATES.covered.period,
+        figures: null,
+        gifts: null,
+        totals: [],
+        groups: [],
+        coverageLine: 'The campaign declared it would stay under $1,000.',
+      },
+      history: HISTORY.default,
+      historyLink,
+    });
+    fireEvent.click(within(uncovered).getByTestId(historyLink.testID));
+    expect(document.activeElement).toBe(
+      within(uncovered).getByRole('region', { name: HISTORY.default.title }),
+    );
     // With no list there is nowhere to go.
     const alone = draw({ ...STATES.covered, historyLink });
     expect(within(alone).queryByTestId(historyLink.testID)).toBeNull();

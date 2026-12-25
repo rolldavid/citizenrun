@@ -633,7 +633,11 @@ describe('presentFundingPeriod', () => {
         ctx,
         bind(),
       ).props;
-    const totals = drawn({ outside, sourceUrl: 'https://www.fec.gov/data/candidate/H6ZZ00001/' });
+    const totals = drawn({
+      outside,
+      outsideChecked: true,
+      sourceUrl: 'https://www.fec.gov/data/candidate/H6ZZ00001/',
+    });
     expect(totals.groups.map((each) => each.id)).toEqual(['campaign']);
     expect(totals.outsideGroups?.map((each) => each.heading)).toEqual([
       { text: 'Who spent it', sentence: false },
@@ -644,10 +648,11 @@ describe('presentFundingPeriod', () => {
     );
     // With no totals over them the rows keep the sentence that says whose money it is.
     expect(drawn({}).outsideGroups?.[0]?.heading.sentence).toBe(true);
-    // A row under review may be the side with no total.
-    const held = { ...others, rows: others.rows.map((each) => ({ ...each, underReview: true })) };
-    const review = drawn({ outside, groups: [held] });
-    expect(review.outside?.kinds[0]?.sides[1]).toMatchObject({ value: null, said: null });
+    // A row under review may be the side with no total, and may be too small to be sent; an older
+    // answer does not say.
+    for (const period of [{ outside, outsideChecked: false }, { outside }]) {
+      expect(drawn(period).outside?.kinds[0]?.sides[1]).toMatchObject({ value: null, said: null });
+    }
   });
 
   it('no none from an empty list', () => {
@@ -1228,6 +1233,85 @@ describe('funding scopes', () => {
       const older = render({ cycle: 2024 }, { stateSummary, ...options });
       expect(labelOf(older)).toBe('Raised, 2023-24');
     }
+  });
+
+  describe('the total its own check holds', () => {
+    const check = {
+      agreement: 'no_second_source',
+      rowsCents: 9_870_000,
+      secondSourceCents: null,
+      secondSourceUrl: null,
+      line: null,
+    } as const;
+    const conflict = {
+      ...check,
+      agreement: 'conflict',
+      secondSourceCents: 9_990_000,
+      line: line('money.totals_conflict', {
+        name: 'Dana Fixture',
+        agency: 'the Fixture Disclosure Commission',
+        rowsCents: 9_870_000,
+        secondSourceCents: 9_990_000,
+        from: '2023-01-01',
+        to: '2024-12-31',
+      }),
+    } as const;
+    const state = {
+      level: 'state',
+      days: { from: '2023-01-01', to: '2024-12-31' },
+      stateSummary,
+    } as const;
+    // A state's period is sent with no sentence of what was raised.
+    const ofState = (fields: Partial<MoneyPeriod>) => render({ raised: null, ...fields }, state);
+    const generic = "The reports' own summary pages state another total.";
+
+    it('leads a period the summary is not of', () => {
+      const older = ofState({ cycle: 2024, totalsCheck: check, through: '2024-12-31' });
+      expect(older.props.figures?.total).toEqual({
+        label: 'Contributions reported, Jan 1, 2023 to Dec 31, 2024',
+        value: '$98,700',
+        lines: ['Built from reports through Tuesday, December 31, 2024.'],
+        testID: 'funding.raised',
+      });
+      expect(older.total).toEqual({ cents: 9_870_000, conflict: false });
+      // Nothing is sent in its place where the period has no total.
+      const none = ofState({ cycle: 2024, totalsCheck: { ...check, rowsCents: null } });
+      expect(none.total).toEqual({ cents: null, conflict: false });
+      expect(ofState({ cycle: 2024 }).total).toEqual({ cents: null, conflict: false });
+    });
+
+    it('says a conflict under the amount, whichever sentence the amount came from', () => {
+      const older = ofState({ cycle: 2024, totalsCheck: conflict });
+      expect(older.props.figures?.total?.lines).toEqual([expect.stringContaining('$99,900')]);
+      expect(older.total).toEqual({ cents: 9_870_000, conflict: true });
+      const current = ofState({
+        cycle: 2026,
+        totalsCheck: { ...conflict, rowsCents: 18_450_000 },
+      });
+      expect(current.props.figures?.total?.value).toBe('$184,500');
+      expect(current.props.figures?.total?.lines).toEqual([
+        expect.stringContaining('$184,500 in contributions'),
+        expect.stringContaining('Both figures are shown as filed.'),
+      ]);
+      expect(current.total).toEqual({ cents: 18_450_000, conflict: true });
+    });
+
+    it('a conflict with no sentence, or none this build has words for, is still said', () => {
+      for (const sent of [null, newer()]) {
+        const older = ofState({ cycle: 2024, totalsCheck: { ...conflict, line: sent } });
+        expect(older.props.figures?.total?.lines).toEqual([generic]);
+        expect(older.total.conflict).toBe(true);
+      }
+      // With no amount to stand under it is a line of its own.
+      const alone = ofState({ cycle: 2024, totalsCheck: { ...conflict, rowsCents: null } });
+      expect(alone.props.totals.map((each) => each.text)).toEqual([
+        expect.stringContaining('$99,900'),
+      ]);
+    });
+
+    it('a federal period has its amount from the sentence sent', () => {
+      expect(render({}).total).toEqual({ cents: 125_000_000, conflict: false });
+    });
   });
 
   it('as filed under the summary', () => {
