@@ -1,13 +1,14 @@
-import type { RecordStage } from '@citizenrun/shared';
-import { bodyStageShown } from '@citizenrun/shared/record';
+import { personLabelledVoteCount } from '@citizenrun/db/records';
+import { personRecordLine } from '@citizenrun/shared';
+import type { PersonRecord, RecordStage, RenderedLine, TFunction } from '@citizenrun/shared';
+import { bodyStageShown, renderLine } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { resolveRecordContext } from './context.ts';
 import { resolveRecordSection } from './section-gate.ts';
 
-// What the web shells read of the Record (E-RWEB-03 to E-RWEB-07): the only record code the web
-// shell calls. Each answers yes or no, or the one name a page head needs; none returns a count, a
-// label or a quote.
+// What the web shells read of the Record (E-RWEB-03 to E-RWEB-07, and the head of E-WEB-16). Each
+// answers yes or no, or the one name or line a page head needs; none returns a label or a quote.
 
 type MeasureBodyDbRow = {
   identifier: string;
@@ -35,6 +36,45 @@ export async function recordSectionShown(
     return false;
   }
   return (await resolveRecordSection(deps.db, ctx, personId)) !== 'not_found';
+}
+
+/**
+ * The person's record line of a page head: how many recorded votes the record page lists, over the
+ * bodies it shows, a roll call under two topics counted once. Null when the section does not show or
+ * lists no vote.
+ */
+export async function personRecordHeadLine(
+  deps: Deps,
+  now: Date,
+  personId: string,
+  t: TFunction,
+): Promise<string | null> {
+  const ctx = await resolveRecordContext(deps, now);
+  if (!ctx.switches.recordsOn) {
+    return null;
+  }
+  const section = await resolveRecordSection(deps.db, ctx, personId);
+  if (section === 'not_found') {
+    return null;
+  }
+  const shown = [...section.bodies, ...section.priorBodies.map(({ body }) => body)].filter(
+    (body) => bodyStageShown(ctx, body) !== 'off',
+  );
+  const count = await personLabelledVoteCount(deps.db, {
+    personId: section.person.id,
+    bodyIds: shown.map((body) => body.id),
+  });
+  return count === 0 ? null : personRecordLine({ count }, t);
+}
+
+/** A sent line as a page head's text: the head's translator reads the same catalogs. */
+export function headText(sent: RenderedLine, t: TFunction): string | null {
+  return renderLine(sent, t as unknown as Parameters<typeof renderLine>[1]);
+}
+
+/** What a record page with no vote to list says: the section's own reason, or null for none. */
+export function recordGapLine(record: PersonRecord, t: TFunction): string | null {
+  return record.coverageLine === null ? null : headText(record.coverageLine, t);
 }
 
 /**

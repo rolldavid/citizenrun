@@ -10,6 +10,7 @@ export {
   notFoundPageMeta,
   officePageMeta,
   officePlace,
+  personFundingLine,
   personPageMeta,
   personRecordLine,
   postPageMeta,
@@ -18,6 +19,7 @@ export {
   userPageMeta,
 } from './page-meta.ts';
 export type {
+  FundingFigure,
   MetaOfficeRef,
   MethodPage,
   OfficeMetaInput,

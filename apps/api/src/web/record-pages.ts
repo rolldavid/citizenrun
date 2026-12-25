@@ -15,7 +15,13 @@ import type { Deps } from '../deps.ts';
 import { buildCommitteeDetail } from '../services/funding/committee.ts';
 import { buildMoneyMethod } from '../services/funding/method.ts';
 import { buildPersonMoney } from '../services/funding/person-money.ts';
-import { committeePageName, fundingVisible } from '../services/funding/web-status.ts';
+import {
+  committeePageName,
+  committeeReceipts,
+  fundingGapLine,
+  fundingVisible,
+  personFundingHeadLine,
+} from '../services/funding/web-status.ts';
 import { loadPersonDetail } from '../services/people/get-person.ts';
 import { resolveRecordContext } from '../services/records/context.ts';
 import { listCorrections } from '../services/records/corrections.ts';
@@ -27,6 +33,8 @@ import { buildVoteRowsPage } from '../services/records/votes.ts';
 import {
   issueExists,
   measurePageIdentifier,
+  personRecordHeadLine,
+  recordGapLine,
   recordSectionShown,
   recordsVisible,
 } from '../services/records/web-status.ts';
@@ -94,9 +102,12 @@ async function personFundingPage(input: PageInput, slug: string): Promise<Record
     return NOT_FOUND;
   }
   const path = `/c/${person.slug}/funding`;
+  const line =
+    (await personFundingHeadLine(input.deps, input.now, person.id, input.t)) ??
+    fundingGapLine(money, input.t);
   return {
     kind: 'page',
-    meta: recordPageMeta({ name: person.name, path }, input.t, input.origin),
+    meta: recordPageMeta({ name: person.name, path, line }, input.t, input.origin),
     data: {
       v: 1,
       route: 'person_funding',
@@ -122,7 +133,11 @@ async function committeePage(input: PageInput, fecId: string): Promise<RecordPag
   }
   return {
     kind: 'page',
-    meta: committeePageMeta({ name, path: `/committees/${fecId}` }, input.t, input.origin),
+    meta: committeePageMeta(
+      { name, path: `/committees/${fecId}`, receipts: committeeReceipts(detail) },
+      input.t,
+      input.origin,
+    ),
     data: { v: 1, route: 'committee', params: { fecId }, mode: 'placeholder', data: detail },
   };
 }
@@ -282,9 +297,12 @@ async function subjectPage(
   }
   if (view.kind === 'record') {
     const path = `/c/${gate.slug}/record`;
+    const line =
+      (await personRecordHeadLine(input.deps, input.now, gate.id, input.t)) ??
+      recordGapLine(record, input.t);
     return {
       kind: 'page',
-      meta: recordPageMeta({ name: gate.name, path }, input.t, input.origin),
+      meta: recordPageMeta({ name: gate.name, path, line }, input.t, input.origin),
       data: {
         v: 1,
         route: 'person_record',

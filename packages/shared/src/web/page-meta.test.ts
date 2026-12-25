@@ -14,6 +14,7 @@ import {
   methodPageMeta,
   notFoundPageMeta,
   officePageMeta,
+  personFundingLine,
   personPageMeta,
   personRecordLine,
   postPageMeta,
@@ -69,6 +70,35 @@ describe('the record page heads', () => {
     expect(meta.appleItunesApp).toBeNull();
   });
 
+  it('committeePageMeta: the receipts of its newest period when they are known', () => {
+    const meta = committeePageMeta(
+      {
+        name: 'Fixture PAC',
+        path: '/committees/C99999901',
+        receipts: { cents: 123_456_700, cycle: 2026 },
+      },
+      t,
+      ORIGIN,
+    );
+    expect(meta.description).toBe('Fixture PAC reported $1,234,567 in receipts for 2025-26.');
+    expect(
+      committeePageMeta(
+        { name: 'Fixture PAC', path: '/committees/C99999901', receipts: null },
+        t,
+        ORIGIN,
+      ).description,
+    ).toBe('Committee');
+  });
+
+  it('personFundingLine: a period raised, and a state window as it was filed', () => {
+    expect(personFundingLine({ cents: 400_000_000, cycle: 2026 }, t)).toBe(
+      'Raised $4,000,000 in 2025-26.',
+    );
+    expect(personFundingLine({ cents: 5_000_050, from: '2025-01-01', to: '2026-06-30' }, t)).toBe(
+      'Reported $50,000.50 in itemized contributions from January 1, 2025 to June 30, 2026.',
+    );
+  });
+
   it('methodPageMeta: how we count and corrections', () => {
     const count = methodPageMeta({ page: 'how_we_count', path: '/how-we-count' }, t, ORIGIN);
     expect(count.title).toBe('How we count | Fixture App');
@@ -103,9 +133,9 @@ describe('the record page heads', () => {
       ORIGIN,
     );
     expect(one.title).toBe('Fixture Person: Record | Fixture App');
-    expect(one.description).toBe('1 recorded vote.');
+    expect(one.description).toBe('1 recorded vote, listed by topic.');
     expect(one.canonicalUrl).toBe('https://example.org/c/fixture-person/record');
-    expect(personRecordLine({ count: 1200 }, t)).toBe('1200 recorded votes.');
+    expect(personRecordLine({ count: 1200 }, t)).toBe('1,200 recorded votes, listed by topic.');
     const topic = recordPageMeta(
       {
         name: 'Fixture Person',
@@ -284,6 +314,28 @@ describe('the public page heads', () => {
     expect(long.charAt(head.length)).toBe(' ');
   });
 
+  it('the win line follows the civic sentences, whole or in its longest form that fits', () => {
+    const long = 'Won by 120 votes in 2026 \u00b7 Fixture Holder raised $4,000,000';
+    const short = 'Fixture Holder raised $4,000,000';
+    const civic = 'Pays $52,900 a year. About 2,100 votes to win.';
+    expect(officePageMeta(OFFICE, SENTENCES, ctx(), [long, short]).description).toBe(
+      `${civic} ${long}`,
+    );
+    const filler = sentence(100, 'pay');
+    const tight = officePageMeta(OFFICE, ['A.', civic, filler], ctx(), [long, short]);
+    expect(tight.description).toBe(`${civic} ${filler} ${short}`);
+    expect(tight.description.length).toBeLessThanOrEqual(200);
+    // With no room for any form, the last civic sentences give way to the shortest.
+    const full = [civic, sentence(70, 'pay'), sentence(70, 'date')];
+    const cut = officePageMeta(OFFICE, ['A.', ...full], ctx(), [long, short]);
+    expect(cut.description).toBe(`${full[0] ?? ''} ${full[1] ?? ''} ${short}`);
+    expect(cut.description.length).toBeLessThanOrEqual(200);
+    // One sentence that leaves no room stands alone.
+    const alone = officePageMeta(OFFICE, ['A.', sentence(195, 'clerk')], ctx(), [short]);
+    expect(alone.description).toBe(sentence(195, 'clerk'));
+    expect(officePageMeta(OFFICE, SENTENCES, ctx(), []).description).toBe(civic);
+  });
+
   it('no image gives a summary card', () => {
     const meta = officePageMeta(OFFICE, SENTENCES, ctx({ image: null }));
     expect(meta.image).toBeNull();
@@ -382,6 +434,22 @@ describe('the public page heads', () => {
       ctx(),
     );
     expect(retired.robots).toBe('noindex');
+  });
+
+  it("a person's money and record lines follow the sentence, each whole or not at all", () => {
+    const said = 'Fixture Person won the election for Mayor, Fixture City, ZZ.';
+    const money = 'Raised $4,000,000 in 2025-26.';
+    const record = '45 recorded votes, listed by topic.';
+    expect(personPageMeta(person('won'), ctx(), [money, record]).description).toBe(
+      `${said} ${money} ${record}`,
+    );
+    expect(personPageMeta(person('won'), ctx(), [null, record]).description).toBe(
+      `${said} ${record}`,
+    );
+    const long = sentence(180, 'money');
+    expect(personPageMeta(person('won'), ctx(), [long, record]).description).toBe(
+      `${said} ${record}`,
+    );
   });
 
   it('no person description uses advocacy words', () => {
