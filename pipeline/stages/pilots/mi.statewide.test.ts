@@ -350,14 +350,20 @@ describe('MI statewide family', () => {
       ...run.template.grounded,
       'legislature.0.pay': GROUNDED,
       'legislature.1.pay': GROUNDED,
+      'legislature.0.next_pay': GROUNDED,
+      'legislature.1.next_pay': GROUNDED,
     };
-    for (const [today, active] of [
-      ['2024-12-31', false],
-      ['2025-01-01', true],
-      ['2026-12-31', true],
-      ['2027-01-01', true],
-      ['2028-12-31', true],
-      ['2029-01-01', false],
+    const manual =
+      'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf';
+    const socc =
+      'https://www.michigan.gov/mdcs/-/media/Project/Websites/mdcs/SOCC/SOCC-2025-Determination.pdf';
+    for (const [today, amount, source] of [
+      ['2024-12-31', null, undefined],
+      ['2025-01-01', 7_168_500, manual],
+      ['2026-12-31', 7_168_500, manual],
+      ['2027-01-01', 7_168_500, socc],
+      ['2028-12-31', 7_168_500, socc],
+      ['2029-01-01', null, undefined],
     ] as const) {
       const known = buildKnownBodies({
         ...input,
@@ -368,12 +374,8 @@ describe('MI statewide family', () => {
       expect(known.offices.filter((o) => o.office_type_id === 'state-house')).toHaveLength(110);
       expect(known.offices.filter((o) => o.office_type_id === 'state-senate')).toHaveLength(38);
       for (const member of known.offices) {
-        expect(member.pay_annual_cents, today).toBe(active ? 7_168_500 : null);
-        expect(member.field_meta['pay_annual_cents']?.source_url, today).toBe(
-          active
-            ? 'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf'
-            : undefined,
-        );
+        expect(member.pay_annual_cents, today).toBe(amount);
+        expect(member.field_meta['pay_annual_cents']?.source_url, today).toBe(source);
       }
       expect(known.officeRefs.every((r) => r.pay_annual_cents === null)).toBe(true);
     }

@@ -322,7 +322,13 @@ describe('Vermont, the merged template', () => {
       ['Treasurer, Algiers Fire District 1', 'special-district-other', 1, false, algiers],
     ]);
     expect(rows(family('special-districts'), MILTON_FIRE)).toEqual([
-      ['Milton Fire District 1', 'special-district-other', 1, true, `county_approx:${MILTON_FIRE}`],
+      [
+        'Milton Fire District 1 Board',
+        'fire-district-board',
+        1,
+        false,
+        `county_approx:${MILTON_FIRE}`,
+      ],
     ]);
     const efud = `county_approx:${EDWARD_FARRAR}`;
     expect(rows(family('special-districts'), EDWARD_FARRAR)).toEqual([
@@ -602,9 +608,9 @@ describe('Vermont, the full-state check', () => {
       // 53 boards with cited counts, 67 on the charter or articles placeholder entries, Buels
       // Gore and the Jay/Westfield joint district on step 3's placeholder.
       school_district: { entry: 53, 'placeholder entry': 67, 'step 3 placeholder': 2 },
-      // 70 fire districts and the utility district; 50 units of appointed or landowner-elected
-      // blocks; 36 unclassified units on step 3's placeholder.
-      special_district: { entry: 71, 'not elected': 50, 'step 3 placeholder': 36 },
+      // 95 fire/water/utility districts on entries; 56 units of appointed or landowner-elected
+      // blocks; 6 unclassified units on step 3's placeholder.
+      special_district: { entry: 95, 'not elected': 56, 'step 3 placeholder': 6 },
     });
     const uncovered = units.filter((unit) => coverage(unit) === 'uncovered');
     expect(uncovered.map((unit) => unit.name)).toEqual([]);

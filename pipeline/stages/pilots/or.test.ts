@@ -167,7 +167,7 @@ describe('Oregon, the merged template', () => {
       expect(entry.wikidata_position, entry.key).toBeNull();
     }
     // D-321's order: fire, then the water kinds, then health and soil and water.
-    expect(template.special_districts).toHaveLength(25);
+    expect(template.special_districts).toHaveLength(28);
     expect(template.special_districts.slice(0, 2).map((b) => b.key)).toEqual([
       'rural-fire-protection-district',
       'domestic-water-supply-district',
