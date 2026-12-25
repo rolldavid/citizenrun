@@ -9,6 +9,7 @@ import { contentTypeOf, extOf, matchSave } from '../../owner-saves/match.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
+import { SOURCE as akSource } from './ak.ts';
 import { SOURCE as flSource } from './fl.ts';
 import { SOURCE as okSource } from './ok.ts';
 import { SOURCE as miSource } from './mi.ts';
@@ -16,7 +17,7 @@ import { SOURCE as mnSource } from './mn.ts';
 import { SOURCE as neSource } from './ne.ts';
 import { hiElectionOf, hiMediaUrls, hiResults } from './hi.ts';
 import { runHistory } from './history.ts';
-import { runStateResults } from './index.ts';
+import { certifiedOf, runStateResults } from './index.ts';
 import { laResults, laWorkbookUrl } from './la.ts';
 import { MD_SOURCES, mdDataPageUrls, mdPartDate, mdPartLink } from './md.ts';
 import { ExportSidecarSchema, exportKey, listReadableExports, readDateTallies } from './store.ts';
@@ -24,6 +25,7 @@ import {
   REVIEWED_EXPORTS,
   SAMPLED_EXPORTS,
   canReadStored,
+  reviewedFor,
   withVerifiedSaves,
 } from './verified-saves.ts';
 
@@ -189,14 +191,35 @@ describe('reviewed hand saves in the results store', () => {
     }
   });
 
-  it('reads the full Louisiana file offline for one date and for a history run, without certifying it', async () => {
+  it('certifies reviewed hand saves for LA when fetched after certification day, and keeps saves on or before certification uncertified', async () => {
     const { bytes } = await readSavedSample(LA);
     const { ctx, bucket, objectKey } = await stage('la', NAME, bytes);
-    const dates = new Map(laResultsParseContext.elections.map((e) => [e.key, '2026-07-01']));
-    const first = await runHistory(ctx, laResults, DATE, laResultsParseContext, dates);
+    const parseWith2026 = {
+      ...laResultsParseContext,
+      elections: [
+        ...laResultsParseContext.elections,
+        ...laResultsParseContext.offices.map((office) => ({
+          key: `${office.slug}|${DATE}|primary|`,
+          officeSlug: office.slug,
+          date: DATE,
+          kind: 'primary' as const,
+          party: null,
+        })),
+        ...laResultsParseContext.offices.map((office) => ({
+          key: `${office.slug}|${DATE}|general|`,
+          officeSlug: office.slug,
+          date: DATE,
+          kind: 'general' as const,
+          party: null,
+        })),
+      ],
+    };
+    // The reviewed LA 2026-06-27 save has fetchedAt 2026-12-04: after 2026-07-01 certification.
+    const afterCertDates = new Map(parseWith2026.elections.map((e) => [e.key, '2026-07-01']));
+    const first = await runHistory(ctx, laResults, DATE, parseWith2026, afterCertDates);
     const second = await runStateResults(ctx, 'LA', {
-      parseContext: laResultsParseContext,
-      certificationByElectionKey: dates,
+      parseContext: parseWith2026,
+      certificationByElectionKey: afterCertDates,
       archivedCertification: () => '2026-07-01',
       history: { fromYear: 2018 },
       sources: [laResults],
@@ -204,11 +227,112 @@ describe('reviewed hand saves in the results store', () => {
     for (const result of [first, second]) {
       expect(result.coverage).toMatchObject({ status: 'loaded', dates: 1, contests: 134 });
       expect(result.rows.length).toBeGreaterThan(0);
-      expect(result.rows.every((row) => !row.certified)).toBe(true);
+      expect(result.rows.every((row) => row.certified)).toBe(true);
       expect(result.datasets[laResults.id]?.source_url).toBe(laWorkbookUrl(DATE));
       expect(JSON.stringify(result)).not.toContain(objectKey);
     }
     expect(bucket.keys().filter((key) => key.startsWith(bucketKeys.datasetsRoot()))).toEqual([]);
+
+    // When certification day is on or after the save's fetch date (2026-12-04), stay uncertified.
+    for (const certDay of ['2026-12-04', '2026-12-05']) {
+      const notAfter = new Map(parseWith2026.elections.map((e) => [e.key, certDay]));
+      const hist = await runHistory(ctx, laResults, DATE, parseWith2026, notAfter);
+      const stateRun = await runStateResults(ctx, 'LA', {
+        parseContext: parseWith2026,
+        certificationByElectionKey: notAfter,
+        archivedCertification: () => certDay,
+        history: { fromYear: 2018 },
+        sources: [laResults],
+      });
+      expect(
+        hist.rows.every((row) => !row.certified),
+        certDay,
+      ).toBe(true);
+      expect(
+        stateRun.rows.every((row) => !row.certified),
+        certDay,
+      ).toBe(true);
+    }
+  });
+
+  it('certifies MD, MI, OK, AK, and LA reviewed 2026 saves dated after certification while holding saves on or before certification', () => {
+    const [mdGeneral] = MD_SOURCES;
+    if (mdGeneral === undefined) throw new Error('missing Maryland general results source');
+    const cases = [
+      { state: 'MD', source: mdGeneral, date: '2026-11-03', certifiedOn: '2026-12-03' },
+      { state: 'MI', source: miSource, date: '2026-11-03', certifiedOn: '2026-11-23' },
+      { state: 'OK', source: okSource, date: '2026-11-03', certifiedOn: '2026-11-10' },
+      { state: 'AK', source: akSource, date: '2026-11-03', certifiedOn: '2026-12-01' },
+      { state: 'LA', source: laResults, date: '2026-11-03', certifiedOn: '2026-11-16' },
+    ] as const;
+
+    for (const item of cases) {
+      const entry = REVIEWED_EXPORTS.find(
+        (e) => e.state === item.state && e.source === item.source.id && e.date === item.date,
+      );
+      expect(entry, `${item.state} reviewed entry`).toBeDefined();
+      if (entry === undefined) continue;
+      const stored = {
+        date: entry.date,
+        objectKey: bucketKeys.ownerSave(
+          item.state.toLowerCase(),
+          'u-00000000-0000-4000-8000-000000000000',
+          extOf(entry.name),
+        ),
+        url: entry.url,
+        sha256: entry.sha256,
+        etag: null,
+        lastModified: null,
+        fetchedAt: entry.fetchedAt,
+      };
+      expect(reviewedFor(item.source, entry.date, stored), item.state).toBe(true);
+      const contest = {
+        officeSlug: `${item.state.toLowerCase()}-fixture-office`,
+        kind: 'general' as const,
+        party: null,
+        electionKey: `${item.state.toLowerCase()}-fixture-office|${entry.date}|general|`,
+      };
+      // Fetched after certification day -> certified: true.
+      expect(
+        certifiedOf({
+          today: '2026-12-24',
+          contest,
+          date: entry.date,
+          fetchedAt: stored.fetchedAt,
+          certifiedStated: false,
+          certification: new Map([[contest.electionKey, item.certifiedOn]]),
+          archivedCertification: null,
+        }),
+        `${item.state} after cert`,
+      ).toBe(true);
+      // Fetched on certification day -> certified: false.
+      const fetchDay = stored.fetchedAt.slice(0, 10);
+      expect(
+        certifiedOf({
+          today: '2026-12-24',
+          contest,
+          date: entry.date,
+          fetchedAt: stored.fetchedAt,
+          certifiedStated: false,
+          certification: new Map([[contest.electionKey, fetchDay]]),
+          archivedCertification: null,
+        }),
+        `${item.state} on cert day`,
+      ).toBe(false);
+      // Fetched before certification day -> certified: false.
+      expect(
+        certifiedOf({
+          today: '2026-12-24',
+          contest,
+          date: entry.date,
+          fetchedAt: stored.fetchedAt,
+          certifiedStated: false,
+          certification: new Map([[contest.electionKey, '2026-12-20']]),
+          archivedCertification: null,
+        }),
+        `${item.state} before cert`,
+      ).toBe(false);
+    }
   });
 
   it('never replaces a native source/date, regardless of download order', async () => {

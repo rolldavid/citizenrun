@@ -1161,7 +1161,12 @@ function certificationDate(office: OfficeRef, contest: ContestRef): Computed<Iso
     return null;
   }
   const month = Number(contest.date.slice(5, 7));
-  if (month === 4) {
+  if (
+    month === 4 ||
+    office.schedule === CONSOLIDATED ||
+    office.schedule === CONSOLIDATED_PRIMARY ||
+    office.schedule === TOWNSHIP
+  ) {
     return computed(addDays(contest.date, 21), CONSOLIDATED_CANVASS);
   }
   return stateBoardFiler(office)

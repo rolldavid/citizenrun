@@ -6,6 +6,12 @@ import { getDocumentProxy } from 'unpdf';
 import { ContestAccumulator, cleanCell, sortTallies } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
+import {
+  isPageFurnitureName,
+  normalizeWinnerKey,
+  repeatedFileWinners,
+  suspiciousWinnerReason,
+} from './winner-guard.ts';
 
 export const SOURCE_IDS = ['county-canvass-pdf'] as const;
 
@@ -14,7 +20,11 @@ const DEFAULT_SOURCE = 'county-canvass-pdf';
 export type CanvassVendor = 'electionware' | 'dominion' | 'hart' | 'unknown';
 
 export type CanvassVerificationStatus =
-  'verified' | 'unverified_no_total' | 'withheld_arithmetic_mismatch' | 'withheld_no_total';
+  | 'verified'
+  | 'unverified_no_total'
+  | 'withheld_arithmetic_mismatch'
+  | 'withheld_no_total'
+  | 'withheld_suspicious_winner';
 
 export type CanvassContestFlags = {
   readonly unexpired: boolean;
@@ -50,7 +60,8 @@ export type WithheldCanvassContest = {
   readonly printedTotalVotes: number | null;
   readonly computedTotalVotes: number;
   readonly delta: number | null;
-  readonly verification: 'withheld_arithmetic_mismatch' | 'withheld_no_total';
+  readonly verification:
+    'withheld_arithmetic_mismatch' | 'withheld_no_total' | 'withheld_suspicious_winner';
   readonly tally: ContestTally;
 };
 
@@ -168,7 +179,7 @@ const UNOFFICIAL_BANNER =
 const PRELIMINARY_BANNER = /\b(?:preliminary|draft\s+results?|unverified)\b/iu;
 const ELECTION_NIGHT_BANNER = /\belection\s+night\b/iu;
 const EXPLICIT_CERTIFIED_BANNER =
-  /\b(?:official\s+(?:results?|summary|canvass|final|certified|statement|abstract|election\s+results?)|certified\s+(?:official|final|canvass|results?|statement|abstract|election)|final\s+official|official\s+final|statement\s+of\s+votes\s+cast)\b/iu;
+  /\b(?:official\s+(?:results?|summary|canvass|final|certified|statement|abstract|election\s+results?)|certified\s+(?:official|final|canvass|results?|statement|abstract|election)|final\s+official|official\s+final)\b/iu;
 const POST_CANVASS_OVERRIDE =
   /\b(?:official\s+canvass|certified\s+(?:official|final|canvass|results?)|official\s+final\s+results?|final\s+certified|official\s+certified)\b/iu;
 
@@ -619,6 +630,90 @@ function isContestMetadataLine(line: string): boolean {
   return false;
 }
 
+const PRECINCT_MATRIX_HEADER_RE =
+  /^(?:Precinct|Jurisdiction|District)\b.*\b(?:Reg\.?\s*Voters|Registered\s+Voters|Times\s+Counted|Total\s+Voters|Ballots\s+Cast|Turnout|Total)\b/iu;
+const CANDIDATE_COLUMN_HEADER_RE = /^(?:Candidate|Choice)\b/iu;
+
+function tallyWinnerNames(tally: ContestTally): readonly string[] {
+  const ranked = [...tally.candidates]
+    .filter((c) => c.votes > 0)
+    .sort((a, b) => b.votes - a.votes || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const seats = tally.magnitude !== null && tally.magnitude >= 1 ? tally.magnitude : 1;
+  return ranked.slice(0, seats).map((c) => c.name);
+}
+
+function contestMergeKey(record: CanvassContestRecord): string {
+  return [
+    record.tally.contestName.trim().toLowerCase().replace(/\s+/gu, ' '),
+    record.tally.partyText ?? '',
+    record.flags.unexpired ? 'u' : '',
+    record.flags.shortTerm ? 's' : '',
+    record.flags.special ? 'x' : '',
+  ].join('\u0000');
+}
+
+function mergePrecinctContests(
+  sourceId: string,
+  jurisdictionText: string | null,
+  records: readonly CanvassContestRecord[],
+): CanvassContestRecord[] {
+  const byKey = new Map<string, CanvassContestRecord[]>();
+  const order: string[] = [];
+  for (const record of records) {
+    const key = contestMergeKey(record);
+    let group = byKey.get(key);
+    if (group === undefined) {
+      group = [];
+      byKey.set(key, group);
+      order.push(key);
+    }
+    group.push(record);
+  }
+  const merged: CanvassContestRecord[] = [];
+  for (const key of order) {
+    const group = byKey.get(key) ?? [];
+    const [first] = group;
+    if (first === undefined) continue;
+    if (group.length === 1) {
+      merged.push(first);
+      continue;
+    }
+    const acc = new ContestAccumulator(first.tally.contestName, {
+      districtText: first.tally.districtText,
+      partyText: first.tally.partyText,
+      electionLabel: first.tally.electionLabel,
+    });
+    let printedSum = 0;
+    let allPrinted = true;
+    for (const part of group) {
+      for (const candidate of part.tally.candidates) {
+        acc.add({
+          choice: candidate.name,
+          namedWriteIn: candidate.writeIn ? candidate.name : null,
+          partyText: candidate.partyText,
+          votes: candidate.votes,
+          place: jurisdictionText,
+          magnitude: part.tally.magnitude,
+        });
+      }
+      acc.writeInTotal += part.tally.writeInTotal;
+      if (part.printedTotalVotes === null) allPrinted = false;
+      else printedSum += part.printedTotalVotes;
+    }
+    const tally = acc.tally(sourceId, jurisdictionText);
+    const computedTotalVotes =
+      tally.candidates.reduce((sum, c) => sum + c.votes, 0) + tally.writeInTotal;
+    merged.push({
+      tally,
+      flags: first.flags,
+      printedTotalVotes: allPrinted ? printedSum : null,
+      computedTotalVotes,
+      verification:
+        allPrinted && computedTotalVotes === printedSum ? 'verified' : 'unverified_no_total',
+    });
+  }
+  return merged;
+}
 type OpenContest = {
   readonly rawTitle: string;
   magnitude: number | null;
@@ -679,6 +774,9 @@ export function parseCountyCanvassLines(
   const contests: CanvassContestRecord[] = [];
   const withheld: WithheldCanvassContest[] = [];
   let skippedBallotQuestions = 0;
+  const hasSovcHeader = /\bStatement\s+of\s+Votes\s+Cast\b/iu.test(lines.slice(0, 60).join('\n'));
+  let sawCandidateColumnHeader = false;
+  let sawPrecinctMatrixHeader = false;
 
   let pendingHeading: string[] = [];
   let pendingMagnitude: number | null = null;
@@ -861,7 +959,12 @@ export function parseCountyCanvassLines(
     if (isContestMetadataLine(line)) {
       continue;
     }
+    if (PRECINCT_MATRIX_HEADER_RE.test(line)) {
+      sawPrecinctMatrixHeader = true;
+      continue;
+    }
     if (COLUMN_HEADER_RE.test(line)) {
+      if (CANDIDATE_COLUMN_HEADER_RE.test(line)) sawCandidateColumnHeader = true;
       const detected = detectTotalColumnPosition(line);
       if (detected !== null) totalColPos = detected;
       continue;
@@ -994,7 +1097,7 @@ export function parseCountyCanvassLines(
       }
 
       const { name, partyText } = extractCandidateParty(label);
-      if (name !== '') {
+      if (name !== '' && !isPageFurnitureName(name)) {
         target.candidates.push({
           name,
           partyText,
@@ -1018,12 +1121,50 @@ export function parseCountyCanvassLines(
 
   closeContest();
 
+  const mergedContests = mergePrecinctContests(sourceId, jurisdictionText, contests);
+  const isPrecinctMatrixSovc =
+    hasSovcHeader && (!sawCandidateColumnHeader || sawPrecinctMatrixHeader);
+  const repeatedWinners = repeatedFileWinners(
+    mergedContests.map((record) => ({
+      contestKey: record.tally.contestName,
+      winners: tallyWinnerNames(record.tally),
+    })),
+  );
+  const acceptedContests: CanvassContestRecord[] = [];
+  for (const record of mergedContests) {
+    const winners = tallyWinnerNames(record.tally);
+    const hasBadWinner =
+      isPrecinctMatrixSovc ||
+      winners.some(
+        (name) =>
+          suspiciousWinnerReason(name) !== null || repeatedWinners.has(normalizeWinnerKey(name)),
+      );
+    if (hasBadWinner) {
+      withheld.push({
+        contestName: record.tally.contestName,
+        districtText: record.tally.districtText,
+        partyText: record.tally.partyText,
+        flags: record.flags,
+        printedTotalVotes: record.printedTotalVotes,
+        computedTotalVotes: record.computedTotalVotes,
+        delta:
+          record.printedTotalVotes === null
+            ? null
+            : record.computedTotalVotes - record.printedTotalVotes,
+        verification: 'withheld_suspicious_winner',
+        tally: record.tally,
+      });
+      continue;
+    }
+    acceptedContests.push(record);
+  }
+
   return {
     vendor,
     certification,
     electionLabel,
-    tallies: sortTallies(contests.map((c) => c.tally)),
-    contests,
+    tallies: sortTallies(acceptedContests.map((c) => c.tally)),
+    contests: acceptedContests,
     withheld,
     skippedBallotQuestions,
   };
