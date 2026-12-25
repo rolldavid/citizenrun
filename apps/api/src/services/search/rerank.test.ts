@@ -54,5 +54,15 @@ describe('rulesOfficeOrder', () => {
         lists: { powerOffices: [], nameOffices: [] },
       }),
     ).toEqual([]);
+    // An office named by the whole query leads the order the model is given.
+    expect(
+      rulesOfficeOrder({
+        type,
+        normalized: 'fixture county board',
+        bestPowerScore: 0.7,
+        lists: { powerOffices: ['o1', 'o2'], nameOffices: ['o4', 'o5'] },
+        exactOffices: new Set(['o5']),
+      }),
+    ).toEqual(['o5', 'o1', 'o2', 'o4']);
   });
 });

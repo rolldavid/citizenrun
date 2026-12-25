@@ -55,7 +55,7 @@ type PageScrollProps = {
  */
 function PageScroll({ scrollRef, children }: PageScrollProps): JSX.Element {
   const layout = useBreakpoint();
-  const told = useScreenScrollProps();
+  const told = useScreenScrollProps(scrollRef);
   const side = layout.gutter + Math.max(0, (layout.mainWidth - size.longForm) / 2);
   return (
     <ScrollView

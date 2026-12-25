@@ -40,12 +40,7 @@ onFlowComplete:
 - tapOn:
     id: 'post.repost-note'
 - inputText: A line from the phone.
-# The dialog does not move for the keyboard, which covers its buttons on a small Android screen.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
+# The keyboard is up, and the dialog stands clear of it.
 - tapOn:
     id: 'post.repost-confirm'
 # The dialog closes once the repost is stored.
@@ -75,11 +70,7 @@ onFlowComplete:
 - launchApp:
     stopApp: true
     clearState: false
-# A link opened before the app has started is lost, so Home shows first.
-- extendedWaitUntil:
-    visible:
-      id: 'shell.tab-home'
-    timeout: 30000
+# The app is still starting: the link opens its page once it has.
 - openLink: ${APP_SCHEME}://p/${output.repost.postId}
 - tapOn:
     text: 'Open'
