@@ -1,4 +1,9 @@
-import { endedTermSql, officeTodaySql, personTakenDown } from '@citizenrun/db';
+import {
+  endedTermSql,
+  officeTodaySql,
+  periodLinkWithdrawnSql,
+  personTakenDown,
+} from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import { NOTIFY_BATCH_SIZE } from './batching.ts';
@@ -8,7 +13,8 @@ import { NOTIFY_BATCH_SIZE } from './batching.ts';
 // holds or is a filed candidate for in its next election, by one rule for every candidate in the
 // race (D-414 rule 7). The one reader of the money tables on the notification path (INV-85): its
 // statement opens with the `alert-new-money` marker and reads no record table. A person whose
-// finance link is held sends nothing (L-record-hold: every row resting on it is under review).
+// finance link is held sends nothing (L-record-hold: every row resting on it is under review), nor
+// does one whose newest period rests on a withdrawn link.
 
 /** The marker the money statements of the money alert open with. */
 export const ALERT_NEW_MONEY_MARKER = '/* alert-new-money */';
@@ -35,7 +41,7 @@ type MoneyOfficeDbRow = { office_id: string; person_id: string; cycle: number };
 /**
  * The offices of the event's people: for each person id in `stats.new_money_people[scope]` of the
  * bundle, the newest covered cycle of the scope's loaded cycles with a total, unless a finance link
- * of the person is held; then each unretired office the person holds (`officeholders.until` null, and
+ * of the person is held or the period's was withdrawn (no older period stands in); then each unretired office the person holds (`officeholders.until` null, and
  * the term not ended at `now` on the office's own day, D-1114)
  * or has a filed candidacy for in the office's next election. One statement.
  */
@@ -45,7 +51,7 @@ export async function readMoneyOffices(
 ): Promise<MoneyOffice[]> {
   const { inTerm } = endedTermSql('oh', officeTodaySql(sql`hj.timezone`, input.now));
   // index: data_bundles_pkey, money_person_cycles_person_key, money_scopes_scope_key,
-  // record_holds_active_person, officeholders_person, offices_pkey, jurisdictions_pkey,
+  // record_holds_active_person, finance_filer_links_person, record_overrides_one_target, officeholders_person, offices_pkey, jurisdictions_pkey,
   // candidacies_person
   const rows = await db.execute<MoneyOfficeDbRow>(
     sql`/* alert-new-money */
@@ -57,8 +63,8 @@ export async function readMoneyOffices(
                  then d.stats -> 'new_money_people' -> ${input.scope} else '[]'::jsonb end) as v
           where d.id = ${input.bundleId}::uuid and v ~ ${UUID}
         ),
-        cycles as (
-          select distinct on (pc.person_id) pc.person_id, pc.cycle
+        newest as (
+          select distinct on (pc.person_id) pc.person_id, pc.scope, pc.cycle
           from ids
           join money_person_cycles pc on pc.person_id = ids.id and pc.scope = ${input.scope}
                                      and pc.coverage = 'covered'
@@ -69,6 +75,11 @@ export async function readMoneyOffices(
             where h.status = 'active' and h.target_type = 'finance_link'
               and h.person_id = pc.person_id)
           order by pc.person_id, pc.cycle desc
+        ),
+        cycles as (
+          select newest.person_id, newest.cycle
+          from newest
+          where not ${periodLinkWithdrawnSql('newest')}
         ),
         seats as (
           select oh.person_id, oh.office_id

@@ -92,9 +92,16 @@ export type RowContext = {
   held: boolean;
   /** bundled_3l rows: form3lFacts of the row's filings; absent reads null. */
   form3l?: Form3lFacts | null;
-  /** State rows: the person-cycle's window_from and window_to; absent reads null. */
-  stateWindow?: { from: string; to: string } | null;
+  /** State rows: the days or the election year spending is kept by; absent reads null. */
+  stateWindow?: StateSpan | null;
 };
+
+/**
+ * What a state period's spending is kept by: the window's days, or the campaign's election year in
+ * a scope whose rule is `latest_campaign`. There a stored window is the days of the campaign's own
+ * contributions, which say nothing of when anybody else spent.
+ */
+export type StateSpan = { from: string; to: string } | { year: number };
 
 /** A state money scope's official hosts and its agency (L-money-links). */
 export type StateScopeFacts = { officialHosts: readonly string[]; agency: string | null };

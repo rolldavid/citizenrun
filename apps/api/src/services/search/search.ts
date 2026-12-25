@@ -1,5 +1,7 @@
 import {
+  electionStandsAloneSql,
   endedTermSql,
+  governmentEndedOnSql,
   nameOffices,
   officeTodaySql,
   powerHitsForOffices,
@@ -135,7 +137,7 @@ async function personOffices(
             (select e.office_id, 0 as tier
              from candidacies c
              join elections e on e.id = c.election_id
-             where c.person_id = pe.id
+             where c.person_id = pe.id and ${electionStandsAloneSql('e')}
              order by e.election_date desc, c.id
              limit 1)
             union all
@@ -144,6 +146,7 @@ async function personOffices(
              join offices ho on ho.id = oh.office_id
              join jurisdictions hj on hj.id = ho.jurisdiction_id
              where oh.person_id = pe.id and oh.until is null and ${shown}
+               and (${governmentEndedOnSql('hj', officeTodaySql(sql`hj.timezone`, now))}) is null
              order by ${inTerm} desc, oh.since asc nulls last, oh.id
              limit 1)
           ) pick

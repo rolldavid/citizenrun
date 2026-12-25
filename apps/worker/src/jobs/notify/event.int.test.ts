@@ -246,6 +246,27 @@ describe('J-notify.event public_declaration', () => {
     expect((await announcedAt(declaration.id))?.toISOString()).toBe(NOW);
   });
 
+  it('a declaration for an office whose government has ended notifies nobody', async () => {
+    const { officeId, declaration } = await scene();
+    const endOn = (day: string) =>
+      getTestDb().execute(
+        sql`update jurisdictions set ended_on = ${day}::date
+            where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+      );
+    await endOn(TODAY);
+    await run({ event: 'public_declaration', declarationId: declaration.id });
+    expect(await rows()).toEqual([]);
+    expect(await peekQueue('notify.push')).toEqual([]);
+    expect(await announcedAt(declaration.id)).toBeNull();
+    expect(logLines('notify.event.dropped')).toEqual([
+      expect.objectContaining({ notifyEvent: 'public_declaration', reason: 'contest_passed' }),
+    ]);
+    // The day before the last day it is still told.
+    await endOn('2027-03-03');
+    await run({ event: 'public_declaration', declarationId: declaration.id });
+    expect(await rows()).toHaveLength(2);
+  });
+
   it('a declaration that is no longer public notifies nobody', async () => {
     const db = getTestDb();
     const { id: officeId } = await office();
@@ -474,6 +495,72 @@ describe('J-notify.event deadline_changed', () => {
       expect.objectContaining({ reason: 'ended' }),
     ]);
   });
+
+  it.each([
+    ['a bundle', 'the government has ended', '2027-03-01', 'bundle'],
+    ['an admin correction', 'the government has ended', '2027-03-01', null],
+    ['a bundle', 'the election comes after the last day', '2027-04-01', 'bundle'],
+  ])('a notice of %s is dropped once %s', async (_from, _name, lastDay, from) => {
+    const db = getTestDb();
+    const { officeId, election, declaration } = await scene();
+    await db.execute(
+      sql`update jurisdictions set ended_on = ${lastDay}::date
+          where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+    );
+    const bundle = from === null ? null : await insertDataBundle(db, { status: 'loaded' });
+    await run({
+      event: 'deadline_changed',
+      declarationId: declaration.id,
+      officeId,
+      electionId: election?.id ?? null,
+      bundleId: bundle?.id ?? null,
+      changes: CHANGES,
+    });
+    expect(await rows()).toEqual([]);
+    expect(await peekQueue('notify.push')).toEqual([]);
+    expect(await peekQueue('notify.email')).toEqual([]);
+    expect(logLines('notify.event.dropped')).toEqual([
+      expect.objectContaining({ notifyEvent: 'deadline_changed', reason: 'contest_passed' }),
+    ]);
+  });
+
+  it.each([
+    ['no line', null, false],
+    ['independent', 'independent', false],
+    ['a party', 'party:green', true],
+  ])(
+    'an admin correction goes to the standing election of a run with %s that stores a later one',
+    async (_name, ballotLine, primary) => {
+      const db = getTestDb();
+      const { officeId, declaration, user } = await scene();
+      await db.update(declarations).set({ ballotLine }).where(eq(declarations.id, declaration.id));
+      await db.execute(
+        sql`update jurisdictions set ended_on = '2027-04-01'
+            where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+      );
+      const correction = {
+        event: 'deadline_changed',
+        declarationId: declaration.id,
+        officeId,
+        electionId: null,
+        bundleId: null,
+        changes: CHANGES,
+      } as const;
+      await run(correction);
+      expect(await rows(user.id)).toEqual([]);
+      const standing = await insertElection(db, {
+        officeId,
+        electionDate: '2027-03-30',
+        filingDeadline: null,
+        ...(primary ? { kind: 'primary', party: 'green' } : { kind: 'general' }),
+      });
+      await run(correction);
+      expect((await rows(user.id))[0]?.target).toMatchObject({
+        type: 'election',
+        id: standing.id,
+      });
+    },
+  );
 
   it('a notice for another office is dropped', async () => {
     const { election, declaration } = await scene();

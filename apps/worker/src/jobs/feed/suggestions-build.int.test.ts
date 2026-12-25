@@ -233,6 +233,24 @@ describe('J-suggestions.build', () => {
     expect(rows.some((row) => row.target_id === claimant.id)).toBe(false);
   });
 
+  it('no candidate of an election after the last day of its government', async () => {
+    const db = getTestDb();
+    const { viewer, officeId, jurisdictionId } = await viewerInDistrict(db);
+    const election = await insertElection(db, { officeId, electionDate: '2099-11-03' });
+    const person = await insertPerson(db);
+    await insertCandidacy(db, { personId: person.id, electionId: election.id, status: 'filed' });
+    const endOn = (day: string) =>
+      db.execute(
+        sql`update jurisdictions set ended_on = ${day}::date where id = ${jurisdictionId}::uuid`,
+      );
+    await endOn('2099-11-03');
+    await build();
+    expect((await rowsOf(db, viewer)).map((row) => row.target_id)).toEqual([person.id]);
+    await endOn('2099-11-02');
+    await build();
+    expect(await rowsOf(db, viewer)).toEqual([]);
+  });
+
   it('candidates on your issues', async () => {
     const db = getTestDb();
     const { viewer, jurisdictionId } = await viewerInDistrict(db);

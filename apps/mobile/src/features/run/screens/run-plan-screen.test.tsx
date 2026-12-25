@@ -1541,6 +1541,39 @@ describe('RunPlanScreenView', () => {
     draw(fixtures.runPlanHidden);
     expect(screen.getByText('This listing was hidden by a moderator.')).toBeTruthy();
 
+    // Once the government has ended nothing is left to plan: the notice, the office, the way to stop.
+    draw(fixtures.runPlanGovernmentEnded);
+    expect(screen.getByTestId('run.notice-government-ended').textContent).toMatch(
+      /^This government ended on .+\. No one can run for this office\.$/u,
+    );
+    expect(screen.queryByTestId('run.notice-no-election')).toBeNull();
+    expect(screen.getByTestId('run.office-link')).toBeTruthy();
+    expect(screen.getByTestId('run.withdraw')).toBeTruthy();
+    expect(screen.queryByTestId('run.filed')).toBeNull();
+    expect(screen.queryByTestId('run.public')).toBeNull();
+    expect(screen.queryByText('Confirm with the election office before you file.')).toBeNull();
+
+    // While its last day is still to come the plan says that day, with its source.
+    draw(fixtures.runPlanGovernmentEnds);
+    expect(screen.getByTestId('run.notice-government-ends').textContent).toMatch(
+      /^This government ends on [A-Z][a-z]+ \d+, \d{4}\./u,
+    );
+    expect(screen.getByTestId('run.notice-government-ends-source')).toBeTruthy();
+    expect(screen.getByTestId('run.deadline-live')).toBeTruthy();
+    expect(screen.queryByTestId('run.notice-no-election')).toBeNull();
+
+    draw(fixtures.runPlanGovernmentEndsNoElection);
+    expect(screen.getByTestId('run.notice-government-ends').textContent).toContain(
+      'No election is scheduled for this line before then.',
+    );
+    expect(screen.queryByTestId('run.notice-no-election')).toBeNull();
+
+    // An answer kept from before the day was sent says nothing of one.
+    const older = planOf(fixtures.runPlanOpen);
+    const { governmentEndsOn: _unsent, ...plan } = older.plan;
+    draw(planWith(fixtures.runPlanOpen, { plan: plan as PlanData['plan'] }));
+    expect(screen.queryByTestId('run.notice-government-ends')).toBeNull();
+
     draw(fixtures.runPlanConflict);
     const deadline = screen.getByTestId('run.deadline-live');
     expect(within(deadline).getByText(/^Two sources give different dates/u)).toBeTruthy();

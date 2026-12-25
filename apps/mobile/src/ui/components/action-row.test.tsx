@@ -807,6 +807,19 @@ describe('ActionRow', () => {
     expect(wordsOf(screen.getByTestId(idle.follow))).toBe('Follow');
   });
 
+  it('a control with nothing to do is not drawn, in the row, the bar and the card', () => {
+    const none = { onToggleFollow: null, onToggleBookmark: null } as const;
+    for (const layout of ['row', 'sticky', 'stacked'] as const) {
+      const props = { ...STATES.rowRunIdle, layout, ...none };
+      expect(within(draw(props)).getAllByRole('button'), layout).toEqual([
+        screen.getByTestId(ids(props).run),
+      ]);
+      const followed = { ...props, following: true, onToggleFollow: (): void => undefined };
+      expect(within(draw(followed)).getAllByRole('button'), layout).toHaveLength(2);
+      expect(screen.getByTestId(ids(props).follow).textContent, layout).toBe('Following');
+    }
+  });
+
   it('slots keep their size', () => {
     // A done state changes nothing that sizes a slot.
     expect(slotShapes(STATES.runningFollowingBookmarked)).toEqual(slotShapes(STATES.rowRunIdle));

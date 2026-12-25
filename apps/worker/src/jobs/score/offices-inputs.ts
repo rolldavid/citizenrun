@@ -1,4 +1,9 @@
-import { endedTermSql, officeTodaySql, personTakenDown } from '@citizenrun/db';
+import {
+  electionStandsAloneSql,
+  endedTermSql,
+  officeTodaySql,
+  personTakenDown,
+} from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { scoreBenchmarkKey, scoreBenchmarkRows } from '@citizenrun/db/records';
 import type { ScoreBenchmarkGroup } from '@citizenrun/db/records';
@@ -484,6 +489,7 @@ async function readElections(tx: Tx, ids: readonly string[]): Promise<ElectionRo
           limit 1
         ) hp on true
         where e.office_id = any(${sql.param([...ids])}::uuid[]) and e.retired_at is null
+          and ${electionStandsAloneSql('e')}
         order by e.office_id, e.election_date, e.id`,
     'objects',
   );

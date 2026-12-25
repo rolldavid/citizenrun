@@ -207,6 +207,14 @@ describe('preview frame model', () => {
     expect(previewDealSentences(unpaid, t, ctx).pay).toBe('Unpaid.');
   });
 
+  it('an office whose government has ended says so in place of the deal', () => {
+    const model = build(officeInput(dataOf(officeWith({ endedOn: '2026-06-30' }))));
+    expect(thirdOf(model)).toBe('Ended Jun 30, 2026. No one can run for this office.');
+    expect(model.alt).toContain('This government ended on June 30, 2026.');
+    // Nobody files for it, so there is no word about confirming before you file.
+    expect(model.caution).toEqual([]);
+  });
+
   it('a past deadline has no closing sentence', () => {
     // The day before the fixtures' instant in the county's zone.
     const past = dataOf(officeWith({ filingDeadline: deadlineOn('2026-11-14') }));

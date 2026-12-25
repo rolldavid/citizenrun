@@ -1,4 +1,4 @@
-import { officeSummaryRows, personTakenDown } from '@citizenrun/db';
+import { electionStandsAloneSql, officeSummaryRows, personTakenDown } from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
   BallotTrackSchema,
@@ -476,7 +476,7 @@ function toOfficeSummary(
     next?.filingDeadline == null
       ? null
       : { date: next.filingDeadline, time: next.filingDeadlineTime, timezone: zone };
-  const filingStatus = officeFilingStatus(
+  const status = officeFilingStatus(
     {
       next:
         next === null
@@ -492,6 +492,8 @@ function toOfficeSummary(
     },
     input.now,
   );
+  // The office of a government that ended has no election to file for (D-1111).
+  const filingStatus = row.endedOn === null ? status : 'no_election';
   // An open filing window shortens the target of the registrations family (PIPE-freshness).
   const windowOpen = filingStatus === 'open';
   const pay = officePayForReader(row);
@@ -634,11 +636,12 @@ function toOfficeSummary(
     featuredHolderTermEnd,
     featuredHolderTermEndedOn: row.featuredHolderTermEndedOn,
     featuredHolderParty,
-    openSeat: openSeatOf(row),
+    openSeat: row.endedOn === null ? openSeatOf(row) : null,
     lastResult: lastResultOf(row),
     electoral: electoralOf(row, input.ctx),
     fieldMeta,
     retiredAt: row.retiredAt,
+    endedOn: row.endedOn,
     // L-office-summary step 4: the viewer's open declaration, null when logged out (00 6.10).
     viewer: {
       following: row.following,
@@ -1673,6 +1676,7 @@ export async function loadFinanceReports(
                     where e.office_id = o.id
                       and e.retired_at is null
                       and e.election_date >= o.today
+                      and ${electionStandsAloneSql('e')}
                     order by e.election_date,
                              array_position(array['primary', 'primary_runoff', 'general',
                                                   'general_runoff', 'special', 'retention']::text[],

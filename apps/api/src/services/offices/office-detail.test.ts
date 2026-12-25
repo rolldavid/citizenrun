@@ -6,6 +6,7 @@ import {
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
+  OfficeDetail,
   OfficeSummary,
   PartyLabel,
   PersonPosition,
@@ -82,6 +83,7 @@ function holder(who: PersonSummary): OfficeholderInput {
     person: who,
     seatLabel: null,
     since: null,
+    until: null,
     termEnd: null,
     termEndedOn: null,
     fieldMeta: {},
@@ -178,6 +180,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     },
     fieldMeta: {},
     retiredAt: null,
+    endedOn: null,
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },
     ...overrides,
   };
@@ -249,6 +252,7 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     budgetCents: null,
     budgetYear: null,
     jurisdictionFieldMeta: {},
+    successor: null,
     lean: null,
     leanBasis: null,
     ...overrides,
@@ -301,6 +305,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     recordPointers: new Map(),
     positions: new Map(),
     trackRecords: new Map(),
+    raceOutside: NO_RACE,
     fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
@@ -309,6 +314,14 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     ...overrides,
   };
 }
+
+const NO_RACE: OfficeDetail['raceOutside'] = {
+  status: 'not_known',
+  candidates: [],
+  support: null,
+  oppose: null,
+  counted: null,
+};
 
 describe('buildOfficeDetail', () => {
   it('carries the win path built from its own keys', () => {
@@ -764,6 +777,7 @@ describe('buildOfficeDetail', () => {
         person: person(),
         seatLabel: null,
         since: '2023-01-02',
+        until: null,
         termEnd: '2027-01-04',
         termEndedOn: null,
         fieldMeta: proof.entries,
@@ -1083,6 +1097,7 @@ describe('buildOfficeDetail track record', () => {
           },
         ],
       },
+      funding: { status: 'not_known', period: null },
     };
     const detail = buildOfficeDetail(
       input({

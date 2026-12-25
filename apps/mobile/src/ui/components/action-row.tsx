@@ -46,8 +46,9 @@ export type ActionRowProps =
       following: boolean;
       bookmarked: boolean;
       onRun: () => void;
-      onToggleFollow: () => void;
-      onToggleBookmark: () => void;
+      /** Null: the control is not offered and is not drawn. */
+      onToggleFollow: (() => void) | null;
+      onToggleBookmark: (() => void) | null;
       /** The item the row acts on: a done state stamps once for each press on it. */
       itemKey: string;
       /** The ids a screen names for the row's parts; a part without one is `<testID>-<part>` (D-522). */
@@ -390,23 +391,26 @@ function OfficeActions({
     partTestIDs?.[part] ?? `${testID}-${part}`;
 
   const runControl = <RunControl run={run} layout={layout} onRun={onRun} testID={idOf('run')} />;
-  const follow = (
-    <FollowControl
-      on={following}
-      onToggle={onToggleFollow}
-      layout={layout}
-      testID={idOf('follow')}
-    />
-  );
-  const bookmarkControl = (
-    <BookmarkControl
-      on={bookmarked}
-      onToggle={onToggleBookmark}
-      layout={layout}
-      testID={idOf('bookmark')}
-    />
-  );
-  const bookmark = <View style={SLOT_FIXED}>{bookmarkControl}</View>;
+  const follow =
+    onToggleFollow === null ? null : (
+      <FollowControl
+        on={following}
+        onToggle={onToggleFollow}
+        layout={layout}
+        testID={idOf('follow')}
+      />
+    );
+  const bookmarkControl =
+    onToggleBookmark === null ? null : (
+      <BookmarkControl
+        on={bookmarked}
+        onToggle={onToggleBookmark}
+        layout={layout}
+        testID={idOf('bookmark')}
+      />
+    );
+  const bookmark =
+    bookmarkControl === null ? null : <View style={SLOT_FIXED}>{bookmarkControl}</View>;
 
   switch (layout) {
     case 'row':
@@ -416,7 +420,7 @@ function OfficeActions({
         <StickyFrame testID={testID} sideRoom={sideRoom}>
           {/* Run takes the free width; Follow keeps its own. */}
           <View style={SLOT}>{runControl}</View>
-          <View style={SLOT_NATURAL}>{follow}</View>
+          {follow === null ? null : <View style={SLOT_NATURAL}>{follow}</View>}
           {bookmark}
         </StickyFrame>
       );
@@ -424,10 +428,12 @@ function OfficeActions({
       return (
         <View testID={testID} style={STACKED}>
           {runControl}
-          <View style={STACKED_ROW}>
-            <View style={SLOT}>{follow}</View>
-            {bookmark}
-          </View>
+          {follow === null && bookmark === null ? null : (
+            <View style={STACKED_ROW}>
+              {follow === null ? null : <View style={SLOT}>{follow}</View>}
+              {bookmark}
+            </View>
+          )}
         </View>
       );
     default:

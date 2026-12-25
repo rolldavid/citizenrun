@@ -17,12 +17,14 @@ const FILING_STATUSES: readonly FilingStatus[] = [
 
 function office(overrides: {
   placeholder?: boolean;
+  endedOn?: string | null;
   retiredAt?: string | null;
   running?: boolean;
   filingStatus?: FilingStatus;
 }): RunStateInput {
   return {
     placeholder: overrides.placeholder ?? false,
+    endedOn: overrides.endedOn ?? null,
     retiredAt: overrides.retiredAt ?? null,
     filingStatus: overrides.filingStatus ?? 'open',
     viewer: { running: overrides.running ?? false },
@@ -45,6 +47,30 @@ describe('runStateFor', () => {
     expect(runStateFor(office({ retiredAt: RETIRED_AT, running: true }), true)).toEqual({
       runState: 'unavailable',
       runUnavailable: 'retired',
+    });
+  });
+
+  it('an answer without the last day of the government leaves the run open', () => {
+    const older = office({});
+    Reflect.deleteProperty(older, 'endedOn');
+    expect(runStateFor(older, true)).toEqual(runStateFor(office({}), true));
+    expect(runStateFor(older, true).runUnavailable).toBeNull();
+  });
+
+  it('nobody can start a run once the government has ended, and a runner reaches the plan', () => {
+    const ended = { endedOn: '2026-06-30', retiredAt: RETIRED_AT };
+    expect(runStateFor(office(ended), true)).toEqual({
+      runState: 'unavailable',
+      runUnavailable: 'ended',
+    });
+    // Before the nightly run retires it, too.
+    expect(runStateFor(office({ endedOn: '2026-06-30' }), true)).toEqual({
+      runState: 'unavailable',
+      runUnavailable: 'ended',
+    });
+    expect(runStateFor(office({ ...ended, running: true }), true)).toEqual({
+      runState: 'running',
+      runUnavailable: null,
     });
   });
 

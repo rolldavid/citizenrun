@@ -22,6 +22,7 @@ import type { TestApp } from '../../testing/app.ts';
 import { buildOgInput } from '../../web/og.ts';
 import { resolvePublicMediaKey } from '../../web/media-redirect.ts';
 import { filedCounts } from '../feed/read-page-facts.ts';
+import { listRaceCandidates } from '../offices/list-candidates.ts';
 
 // D-1124: a person under a whole-row takedown has no page, and no list, count, card or image names
 // them, also while the row is still live.
@@ -64,7 +65,7 @@ async function world() {
   await insertFollow(db, { followerId: viewer.id, targetType: 'person', targetId: person.id });
   const post = await insertPost(db, { status: 'live' });
   await insertPostTag(db, { postId: post.id, targetType: 'person', targetId: person.id });
-  return { office, election, person, merged, candidacy, rival, viewer, post };
+  return { office, election, person, other, merged, candidacy, rival, viewer, post };
 }
 
 type World = Awaited<ReturnType<typeof world>>;
@@ -107,6 +108,16 @@ async function filed(w: World): Promise<number | null | undefined> {
   );
 }
 
+async function inRace(w: World): Promise<{ ids: string[]; unread: number }> {
+  const today = testApp.deps.clock.now().toISOString().slice(0, 10);
+  const race = await listRaceCandidates(testApp.deps.db, {
+    officeId: w.office.id,
+    today,
+    limit: 1,
+  });
+  return { ids: race.candidates.map(({ personId }) => personId), unread: race.unread };
+}
+
 describe('a person under a takedown', () => {
   it.each(['taken down by the decision', 'still live until the next load'])(
     'is named by no public answer when %s',
@@ -123,6 +134,7 @@ describe('a person under a takedown', () => {
       expect(await imageFound(w)).toBe(true);
       expect(await resolvePublicMediaKey(db, PHOTO)).toBe(PHOTO);
       expect(await filed(w)).toBe(2);
+      expect((await inRace(w)).unread).toBe(1);
 
       await insertSuppression(db, {
         targetTable: 'people',
@@ -160,6 +172,7 @@ describe('a person under a takedown', () => {
       expect(await imageFound(w)).toBe(false);
       expect(await resolvePublicMediaKey(db, PHOTO)).toBeNull();
       expect(await filed(w)).toBe(1);
+      expect(await inRace(w)).toEqual({ ids: [w.other.id], unread: 0 });
 
       // Lifted, and brought back by a load.
       await db.execute(sql`delete from suppressions`);

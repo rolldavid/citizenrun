@@ -166,6 +166,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     partyLabel: who.partyLabel,
     seatLabel: null,
     since,
+    until: null,
     termEnd: null,
     termEndedOn: null,
     fieldMeta: {},
@@ -178,7 +179,10 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     fundingPointer: null,
     recordPointer: null,
     positions: null,
-    trackRecord: { votes: { status: 'not_known', bodies: [] } },
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
   };
 }
 
@@ -448,6 +452,7 @@ const OFFICE: OfficeDetail = {
   electoral: null,
   winLine: fixtureWinLineNotKnown,
   retiredAt: null,
+  endedOn: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
   officeTypeName: 'County Treasurer',
   termYears: 4,
@@ -568,12 +573,20 @@ const OFFICE: OfficeDetail = {
   electorContests: [],
   officeholders: [CAROL_HOLDER],
   holdersNotKnown: 0,
+  raceOutside: {
+    status: 'not_known',
+    candidates: [],
+    support: null,
+    oppose: null,
+    counted: null,
+  },
   boardControl: null,
   candidates: [],
   candidatesCount: 0,
   declaredRunners: [],
   declaredRunnersCount: 0,
   financeReports: [],
+  ended: null,
   winPath: fixtureWinPathNotKnown,
   changedAt: CHECKED_AT,
   fieldMeta: {
@@ -868,7 +881,10 @@ function candidacy(
     fundingPointer: null,
     recordPointer: null,
     positions: null,
-    trackRecord: { votes: { status: 'not_known', bodies: [] } },
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
   };
 }
 
@@ -1251,6 +1267,74 @@ export const officeRecordPartial: OfficeViewModel = ready(
 
 export const officeRetired: OfficeViewModel = ready(
   withOffice({ retiredAt: '2026-10-01T00:00:00.000Z' }),
+);
+
+const LAST_DAY = '2026-06-30';
+const MERGER_ACT = 'https://www.wrentown.example/merger-act';
+const VILLAGE = { ...OFFICE.jurisdiction, name: 'Fixture Harbor Village', kind: 'city' as const };
+
+/** An office whose government ended (D-1111): its holder left that day, and no run is offered. */
+function endedData(office: Partial<OfficeDetail>): OfficeReadyData {
+  const last: Officeholder = { ...CAROL_HOLDER, until: LAST_DAY };
+  return {
+    ...withOffice({
+      ...NO_ELECTION,
+      jurisdiction: VILLAGE,
+      endedOn: LAST_DAY,
+      retiredAt: '2026-07-01T11:10:00.000Z',
+      ended: {
+        on: LAST_DAY,
+        successor: {
+          name: 'Fixture Wren town',
+          kind: 'city',
+          state: 'ZZ',
+          office: { slug: 'select-board-member-wren-zz', title: 'Select Board Member' },
+        },
+        fieldMeta: {
+          on: proof(MERGER_ACT, 'The village shall cease to exist after June 30, 2026.'),
+          successor: proof(MERGER_ACT, 'The town succeeds to all rights of the village.'),
+        },
+      },
+      officeholders: [last],
+      featuredOfficeholder: null,
+      featuredHolderSince: null,
+      entrenched: null,
+      candidates: [],
+      candidatesCount: 0,
+      declaredRunners: [],
+      declaredRunnersCount: 0,
+      fieldMeta: fieldMetaWithout('filingDeadline'),
+      ...office,
+    }),
+    candidates: { ...officeReadyData.candidates, entries: [], total: 0 },
+    declaredRunners: { entries: [], total: 0, onShowAll: null },
+    fieldReport: null,
+    officeholders: [
+      { holder: last, entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null } },
+    ],
+  };
+}
+
+export const officeEnded: OfficeViewModel = ready(endedData({}));
+
+/** The same for a person who follows it, saved it and runs for it: each stays theirs to undo. */
+export const officeEndedFollowed: OfficeViewModel = (() => {
+  const data = endedData({
+    viewer: { following: true, bookmarked: true, running: true, declarationId: DECLARATION_ID },
+  });
+  return ready({ ...data, actions: { ...data.actions, following: true, bookmarked: true } });
+})();
+
+/** A government whose successor no source names, with no result and nothing else on record. */
+export const officeEndedNoSuccessor: OfficeViewModel = ready(
+  endedData({
+    results: [],
+    ended: {
+      on: LAST_DAY,
+      successor: null,
+      fieldMeta: { on: proof(MERGER_ACT, 'The village shall cease to exist after June 30, 2026.') },
+    },
+  }),
 );
 
 export const officeBoard: OfficeViewModel = ready({

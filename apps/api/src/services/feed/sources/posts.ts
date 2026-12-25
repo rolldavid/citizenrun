@@ -1,6 +1,7 @@
 import {
   activeElections,
   activeOffices,
+  electionStandsAloneSql,
   elections,
   establishedAuthor,
   offices,
@@ -436,6 +437,7 @@ export async function taggedPosts(tx: Tx, ctx: ViewerContext, now: Date): Promis
           join people pe on pe.id = c.person_id
           where ${so.districtId} = any(${uuidArray(districtIds)}::uuid[]) and ${activeOffices(so)}
             and ${activeElections(se)} and ${se.electionDate} >= ${ctx.todayPagoPago}::date
+            and ${electionStandsAloneSql('e')}
             and c.status = any(${sql.param(RUNNING_STATUSES)}::text[])
             and pe.claimed_by is not null
           group by pe.claimed_by

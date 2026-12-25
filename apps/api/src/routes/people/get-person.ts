@@ -58,7 +58,7 @@ type GetPersonInput = {
 
 /**
  * The handler of E-PPL-01. A logged-out answer is private to the browser (L-cache-headers); one
- * that sends positions or known votes is no-store (PC12C-01).
+ * that sends positions, known votes or known money is no-store (PC12C-01).
  */
 export function getPersonHandler(deps: Deps): Handler<RouterEnv, string, GetPersonInput> {
   return async (c) => {

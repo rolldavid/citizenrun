@@ -1,10 +1,12 @@
 import {
   assertNever,
   filingWindowState,
+  formatDate,
   formatLocalTime,
   formatMoney,
   isAbout,
   payMinimum,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type { OfficeSummary, PayMinimum, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
@@ -92,10 +94,15 @@ function payMinimumLine(place: string, min: PayMinimum, t: TFunction, ctx: CardC
  * One row line: the place and the pay, by office:row.line.*. The pay is written for the period its
  * source gives and is never turned into a yearly figure; "about" where its proof is at low
  * confidence; "up to" the most the law allows when that is all that is known, else "by law at
- * least" the least it allows; "pay not known yet" when no amount is known.
+ * least" the least it allows; "pay not known yet" when no amount is known. The place alone once the
+ * government has ended.
  */
 export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const place = officeRowPlace(office, t);
+  // An office whose government has ended pays nobody (D-1111).
+  if (sentOrNull(office.endedOn) !== null) {
+    return place;
+  }
   if (office.payKind === 'none') {
     return t('office:row.line.unpaid', { place });
   }
@@ -144,13 +151,23 @@ export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardCont
  * The closing row text of an office at `ctx.now`, and the flag label when filing is open with seven
  * days or fewer left. The state is the one the office card's closing line takes: no election gives
  * `none`, an office with no date to name gives `unknown` whatever its status says, and a closed
- * status gives `closed`.
+ * status gives `closed`. Once the government has ended the text says so, with the day.
  */
 export function officeRowClosing(
   office: OfficeSummary,
   t: TFunction,
   ctx: CardContext,
 ): { state: ClosingInput['state']; text: string; flagLabel: string | null } {
+  const endedOn = sentOrNull(office.endedOn);
+  if (endedOn !== null) {
+    return {
+      state: 'none',
+      text: t('common:ui.closingRow.ended', {
+        date: formatDate(endedOn, ctx.locale, 'medium'),
+      }),
+      flagLabel: null,
+    };
+  }
   const deadline = office.filingDeadline;
   const zone = deadline?.timezone ?? office.jurisdiction.timezone;
   let state: ClosingInput['state'];

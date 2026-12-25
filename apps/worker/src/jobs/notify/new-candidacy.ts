@@ -1,4 +1,4 @@
-import { personTakenDown } from '@citizenrun/db';
+import { electionStandsSql, personTakenDown } from '@citizenrun/db';
 import type { Db, FlagReader, Tx } from '@citizenrun/db';
 import { FALLBACK_TIME_ZONE } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -50,6 +50,7 @@ export async function readFilingSubject(
   const [subject] = await db.execute<Subject>(
     sql`select c.id, c.person_id, c.status, o.id as office_id, o.state,
                (e.retired_at is null and o.retired_at is null and j.retired_at is null
+                and ${electionStandsSql('e', 'j')}
                 and e.election_date >= (${input.now.toISOString()}::timestamptz
                     at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date) as current_contest,
                exists (select 1 from reports r

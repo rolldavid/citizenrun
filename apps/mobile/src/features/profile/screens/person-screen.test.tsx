@@ -71,9 +71,10 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
 });
 
 // The image library does not load in this environment. This stands in for its view: a picture
-// named by nothing.
+// named by nothing but its address.
 vi.mock('expo-image', () => ({
-  Image: (): ReactElement => createElement('div', { 'data-stand-in': 'photo' }),
+  Image: ({ source }: { source?: { uri?: string } }): ReactElement =>
+    createElement('div', { 'data-stand-in': 'photo', 'data-address': source?.uri }),
 }));
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
@@ -282,7 +283,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(54);
+    expect(Object.keys(FIXTURES)).toHaveLength(56);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -800,6 +801,120 @@ describe('PersonScreenView', () => {
     expect(within(header).getByText('Photo: Fixture Photographer, CC-BY-4.0.')).toBeTruthy();
     draw(fixtures.personOfficeholder);
     expect(screen.queryByText(/^Photo/u)).toBeNull();
+  });
+
+  it('a share-alike photo stands whole under the header, which keeps the initials', async () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.personWholePhoto);
+      const header = screen.getByTestId('person.header');
+      const block = screen.getByTestId('person.photo');
+      const { profilePhoto } = dataOf(fixtures.personWholePhoto).person;
+      if (profilePhoto === null) throw new Error('the fixture has a whole photo');
+      expect(header.contains(block)).toBe(false);
+      expect(header.textContent).toContain('CW');
+      expect(block.textContent).toBe(
+        'Photo: Fixture Photographer. CC BY-SA 4.0 Source: commons.example',
+      );
+      expect(
+        within(block)
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('href')),
+      ).toEqual([profilePhoto.licenseUrl, profilePhoto.sourceUrl]);
+      // Drawn once on the whole page, whatever tab is open: in no avatar, row or card of it.
+      const address = profilePhoto.media.url;
+      await waitFor(() => {
+        expect(block.innerHTML).toContain(address);
+      });
+      for (const tab of ['filings', 'posts'] as const) {
+        openTab(tab);
+        expect(document.body.innerHTML.split(address), tab).toHaveLength(2);
+      }
+      // Its own proportions, square corners.
+      const cap = block.firstElementChild as HTMLElement;
+      const frame = cap.firstElementChild as HTMLElement;
+      expect(frame.style.aspectRatio).toBe('0.8 / 1');
+      // The width is capped on a box of its own: with both on one view a phone draws it too tall.
+      expect(cap.style.maxWidth).toBe('240px');
+      expect(cap.style.aspectRatio).toBe('');
+      expect(frame.style.maxWidth).toBe('');
+      expect(frame.style.borderTopLeftRadius).toBe('');
+    }
+    draw(fixtures.personOfficeholder);
+    expect(screen.queryByTestId('person.photo')).toBeNull();
+  });
+
+  it('an answer without the end of a term, its sources and the name as filed says nothing of them', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.personOfficeholder;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const person = { ...structuredClone(vm.data.person), nameAsFiled: null };
+    for (const seat of person.seats) {
+      seat.timezone = null;
+      seat.fieldMeta = {};
+    }
+    const read = (): string => {
+      draw({
+        ...vm,
+        data: {
+          ...vm.data,
+          person,
+          seats: vm.data.seats.flatMap((each, index) => {
+            const seat = person.seats[index];
+            return seat === undefined ? [] : [{ ...each, seat }];
+          }),
+          depth: personDepthOf(person),
+        },
+      });
+      const words = document.body.textContent;
+      openTab('filings');
+      return words + document.body.textContent;
+    };
+    const before = read();
+    Reflect.deleteProperty(person, 'nameAsFiled');
+    for (const seat of person.seats) {
+      Reflect.deleteProperty(seat, 'termEndedOn');
+      Reflect.deleteProperty(seat, 'timezone');
+      Reflect.deleteProperty(seat, 'fieldMeta');
+    }
+    expect(read()).toBe(before);
+    expect(screen.queryByTestId('person.name-as-filed')).toBeNull();
+    expect(before).not.toContain('Term ended');
+  });
+
+  it('an answer without the whole photo and the end of a government draws the page without them', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.personOfficeholder;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const read = (): string => {
+      const words = document.body.textContent;
+      openTab('filings');
+      return words + document.body.textContent;
+    };
+    draw(vm);
+    const before = read();
+    const person = structuredClone(vm.data.person);
+    Reflect.deleteProperty(person, 'profilePhoto');
+    for (const seat of person.seats) {
+      Reflect.deleteProperty(seat, 'governmentEndedOn');
+    }
+    draw({ ...vm, data: { ...vm.data, person } });
+    expect(read()).toBe(before);
+    expect(screen.queryByTestId('person.photo')).toBeNull();
+  });
+
+  it('a seat whose government ended closes on that day, with its source', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personGovernmentEnded);
+    // Nobody is in an office that is no more.
+    expect(screen.queryByTestId('person.badge')).toBeNull();
+    openTab('filings');
+    expect(screen.getByTestId('person.seat-county-treasurer-wren').textContent).toContain(
+      'Until Jun 30, 2026, when this government ended',
+    );
+    expect(screen.getByTestId('person.term-source-county-treasurer-wren').textContent).toContain(
+      'wrentown.example',
+    );
   });
 
   it('created from public filings', () => {

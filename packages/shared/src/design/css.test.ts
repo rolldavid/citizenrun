@@ -104,6 +104,8 @@ const PUBLIC_HERO_RULE_LINES = [
   '.os-hero__media--photo{background:none;max-width:320px;box-shadow:none}',
   '.os-hero__media--photo img{border:1px solid var(--rule-soft)}',
   '.os-hero__credit{font:600 12px/16px var(--font-sans);color:var(--text-secondary);padding-top:4px}',
+  '.os-hero__photo{max-width:240px;padding-top:8px}',
+  '.os-hero__photo img{display:block;width:100%;height:auto}',
   '.os-hero__avatar{order:-1;width:80px;height:80px;border-radius:50%;background:var(--well);object-fit:cover}',
   '.os-hero__title{font:700 28px/32px var(--font-sans);letter-spacing:-0.025em}',
   '.os-hero__subtitle,.os-hero__author{font:400 13px/18px var(--font-sans);color:var(--text-secondary)}',
@@ -133,6 +135,7 @@ const PUBLIC_HERO_SELECTORS = [
   '.os-hero__media--card',
   '.os-hero__media--photo',
   '.os-hero__credit',
+  '.os-hero__photo',
   '.os-hero__avatar',
   '.os-hero__title',
   '.os-hero__subtitle',
@@ -448,7 +451,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('PUBLIC_HERO_CSS is the hero stylesheet, exactly', () => {
-    expect(PUBLIC_HERO_RULE_LINES.length).toBe(33);
+    expect(PUBLIC_HERO_RULE_LINES.length).toBe(35);
     expect(publicHeroRules().split('\n')).toEqual(PUBLIC_HERO_RULE_LINES);
     // Joined as the document page joins its parts: one line feed between the properties and each rule.
     expect(PUBLIC_HERO_CSS).toBe([tokensCss(), ...PUBLIC_HERO_RULE_LINES].join('\n'));

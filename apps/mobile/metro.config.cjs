@@ -14,6 +14,11 @@ const ZOD_LOCALES_REQUEST = '../locales/index.js';
 const ZOD_ENTRY_FOLDER = /[\\/]node_modules[\\/]zod[\\/]v4[\\/](?:core|classic|mini)[\\/][^\\/]+$/;
 const ZOD_LOCALES = path.join(__dirname, 'src', 'lib', 'zod-locales.ts');
 
+// The app's entry installs Intl.PluralRules for Hermes, which has none. Every browser the app runs
+// in has its own, with the same answers for English, the one language the installed data holds, so
+// the web build leaves the polyfill and its data out: about 25 KB gzipped of every page's first load.
+const PLURAL_RULES_REQUEST = /^@formatjs\/intl-pluralrules\//;
+
 // babel.config.cjs turns each value imported by name from the generated API client's entry into the
 // request `@citizenrun/shared/api/<name>`. It resolves to the one generated file that defines the
 // name, read from the client's files at each resolution so a regenerated client is never stale; a
@@ -139,6 +144,9 @@ function resolveUpstream(context, moduleName, platform) {
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName === ZOD_LOCALES_REQUEST && ZOD_ENTRY_FOLDER.test(context.originModulePath)) {
     return { type: 'sourceFile', filePath: ZOD_LOCALES };
+  }
+  if (platform === 'web' && PLURAL_RULES_REQUEST.test(moduleName)) {
+    return { type: 'empty' };
   }
   const apiName = API_NAME_REQUEST.exec(moduleName);
   if (apiName) {

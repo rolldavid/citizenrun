@@ -379,7 +379,7 @@ export async function insertM16FundingFixture(db: Db): Promise<M16FundingFixture
   const waCouncil = await stateRow(db, {
     ...waRow(council, 4),
     channel: 'state_ie',
-    cents: 500_000,
+    cents: 1_500_000,
     count: null,
     position: 'oppose',
   });

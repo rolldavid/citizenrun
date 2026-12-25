@@ -58,6 +58,7 @@ const TREASURER: PersonDetail['seats'][number] = {
   termEnd: null,
   timezone: 'America/New_York',
   termEndedOn: null,
+  governmentEndedOn: null,
   fieldMeta: {},
   current: true,
   partyLabel: PARTY,
@@ -96,7 +97,10 @@ const CAROL: PersonDetail = {
   funding: { cycle: 2026 },
   record: null,
   positions: null,
-  trackRecord: { votes: { status: 'not_known', bodies: [] } },
+  trackRecord: {
+    votes: { status: 'not_known', bodies: [] },
+    funding: { status: 'not_known', period: null },
+  },
   viewer: {
     following: false,
     isOwner: false,
