@@ -477,6 +477,7 @@ function targetNameReadings(target: PartyJoinTarget): readonly string[] {
 export function joinOfficialPartyTable(
   targets: readonly PartyJoinTarget[],
   table: readonly OfficialPartyRow[],
+  opts: { readonly allowUniqueSurnameFallback?: boolean } = {},
 ): PartyJoinResult {
   const counts = {
     matched: 0,
@@ -538,7 +539,7 @@ export function joinOfficialPartyTable(
         }
       }
     }
-    if (matches.length === 0) {
+    if (matches.length === 0 && opts.allowUniqueSurnameFallback !== false) {
       const fallback = matchUniquePartyPerson(
         tParts,
         targetsByScope.get(base) ?? [],

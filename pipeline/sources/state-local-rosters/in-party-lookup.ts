@@ -739,7 +739,9 @@ export function joinIndianaPartyTable(
   const normalizedTable = safeTable.map((r) =>
     r.place !== null ? { ...r, county: null, seat: null } : r,
   );
-  const exact = joinOfficialPartyTable(normalizedTargets, normalizedTable);
+  const exact = joinOfficialPartyTable(normalizedTargets, normalizedTable, {
+    allowUniqueSurnameFallback: false,
+  });
   const exactFilledKeys = new Set(exact.fills.map((f) => f.personKey));
 
   const fills: PartyJoinFill[] = [...exact.fills];
