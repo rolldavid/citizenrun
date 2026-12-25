@@ -164,6 +164,8 @@ describe('CorrectionsScreenView', () => {
         const how = within(root).getByTestId('corrections.how');
         expect(how.textContent, name).toBe('How we count');
         expect(how.getAttribute('href'), name).toBe(vm.data.howHref);
+        const row = how.querySelector<HTMLElement>('[style*="min-height"]');
+        expect(row?.style.minHeight, name).toBe('44px');
         expect(rows(), name).toHaveLength(vm.data.items.items.length);
       }
     }

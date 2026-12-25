@@ -36,6 +36,11 @@ type Tab = TabsProps['tabs'][number];
 // The room a focused tab's ring takes round it. The row gives it inside what it scrolls and takes
 // it back outside, so the ring is drawn whole and the first pill still starts on the column's edge.
 const RING_ROOM = rule.focus + rule.focusGap;
+/**
+ * How far the row's own box reaches past the box it stands in. A list right under the tabs leaves
+ * this much, or the two boxes overlap and Android reads the tabs after the list they switch.
+ */
+export const TABS_OVERHANG = RING_ROOM;
 // A sideways scroller grows down its column unless it is told not to.
 const SCROLLER: ViewStyle = { flexGrow: 0, margin: -RING_ROOM };
 const ROW: ViewStyle = { flexDirection: 'row', gap: space.x1, padding: RING_ROOM };

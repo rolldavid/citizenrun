@@ -81,6 +81,7 @@ export const links: Links = {
   },
   reloadOnce: () => false,
   loadAgain: () => false,
+  keysSupported: false,
   subscribeKeyDown: () => () => undefined,
   fontsReady: () => Promise.resolve(true), // the faces are in the binary
   // The phone apps hand nothing over: the visitor is already in the app.

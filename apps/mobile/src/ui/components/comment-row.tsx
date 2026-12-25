@@ -57,6 +57,20 @@ const AUTHOR: ViewStyle = { flexDirection: 'row', alignItems: 'baseline', gap: s
 const NAME: ViewStyle = { flexShrink: 1 };
 // The handle takes the room the name leaves, and is cut short before the name is.
 const HANDLE: ViewStyle = { flex: 1, minWidth: 0 };
+/**
+ * The avatar's place, from the author's link: the picture is part of the link's target, which is as
+ * high as the smallest one there. The name alone has no such room: the words stand right under it,
+ * and the row above ends right over it. A target may not reach over either.
+ */
+function overAvatar(side: number): ViewStyle {
+  return {
+    position: 'absolute',
+    top: -space.x2,
+    left: -(side + space.x3),
+    width: size.target,
+    height: size.target,
+  };
+}
 const UNDER: ViewStyle = { marginTop: space.x1 };
 const META: ViewStyle = {
   flexDirection: 'row',
@@ -147,6 +161,7 @@ export function CommentRow({
           label={author.name === null ? handle : `${author.name}. ${handle}`}
           testID={`${testID}-author`}
         >
+          <View style={overAvatar(size.avatar[isReply ? 'xs' : 'sm'])} />
           {author.name === null ? (
             <Text role="label" numberOfLines={1}>
               {handle}

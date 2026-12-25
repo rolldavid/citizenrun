@@ -12,6 +12,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule } from '@/ui/tokens';
 
 import { Pressable, useInteractionPreview, useOnGradientSurface } from './pressable';
+import type { PressableProps } from './pressable';
 import { Text, useInTextRun } from './text';
 
 export type LinkProps = {
@@ -33,6 +34,18 @@ export type LinkProps = {
   userContent?: boolean;
   /** The accessible name; without it the name is the link's own text. */
   label?: string;
+  /**
+   * The visible size of a link that stands on a line of its own, from which its target is brought up
+   * to the smallest one (C-Pressable). A link inside a line of text takes no notice of it.
+   */
+  drawn?: PressableProps['drawn'];
+  /** With `drawn`: the free room over and under the link, up to the next target. */
+  room?: PressableProps['room'];
+  /**
+   * The box of a row that an underlined link fills alone, at least as high as the smallest target.
+   * All of it answers a press, however many lines the words take, and the underline stays on them.
+   */
+  row?: ViewStyle;
   /** Called with nothing before an underlined in-app link in a line of text is followed. */
   onPress?: () => void;
   testID: string;
@@ -185,6 +198,9 @@ export function Link({
   tone = 'default',
   userContent = false,
   label,
+  drawn,
+  room,
+  row,
   onPress,
   testID,
   children,
@@ -253,13 +269,15 @@ export function Link({
       hover="none"
       radius={radius.none}
       label={accessibleName}
+      {...(drawn === undefined ? {} : { drawn })}
+      {...(room === undefined ? {} : { room })}
       testID={testID}
     >
       {variant === 'bare'
         ? content
         : ({ hovered, focused }) => {
             const thick = hovered || focused;
-            return (
+            const underlined = (
               <View
                 style={{
                   alignSelf: 'flex-start',
@@ -272,6 +290,7 @@ export function Link({
                 {content}
               </View>
             );
+            return row === undefined ? underlined : <View style={row}>{underlined}</View>;
           }}
     </Pressable>
   );

@@ -219,8 +219,12 @@ export function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
     <View ref={content} collapsable={false} style={PAGE}>
       <View role="list" testID={CONTENTS_TEST_ID}>
         {listed.map((each) => (
-          <View key={each} role="listitem" style={LINK_ROW}>
-            <Link href={`/how-we-count#${each}`} testID={`${CONTENTS_TEST_ID}-${each}`}>
+          <View key={each} role="listitem">
+            <Link
+              href={`/how-we-count#${each}`}
+              row={LINK_ROW}
+              testID={`${CONTENTS_TEST_ID}-${each}`}
+            >
               {titles[each]}
             </Link>
           </View>
@@ -291,20 +295,21 @@ export function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
       >
         <Paragraphs texts={[t('method:corrections.intro')]} />
         <View>
-          <View style={LINK_ROW}>
-            <Link href={correctionsHref} testID={`${sectionTestID('corrections')}-log`}>
-              {t('method:corrections.title')}
-            </Link>
-          </View>
-          <View style={LINK_ROW}>
-            <Link
-              href={supportHref}
-              external={true}
-              testID={`${sectionTestID('corrections')}-form`}
-            >
-              {t('record:ui.report.form')}
-            </Link>
-          </View>
+          <Link
+            href={correctionsHref}
+            row={LINK_ROW}
+            testID={`${sectionTestID('corrections')}-log`}
+          >
+            {t('method:corrections.title')}
+          </Link>
+          <Link
+            href={supportHref}
+            external={true}
+            row={LINK_ROW}
+            testID={`${sectionTestID('corrections')}-form`}
+          >
+            {t('record:ui.report.form')}
+          </Link>
         </View>
       </MethodSection>
 

@@ -7,7 +7,7 @@ import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { Link } from './link';
 import { Pressable } from './pressable';
@@ -43,6 +43,8 @@ const MEASURE: ViewStyle = {
   pointerEvents: 'none',
 };
 const MORE: ViewStyle = { alignSelf: 'flex-start' };
+// The next row of a card's meta block stands this close under the word.
+const MORE_ROOM = { bottom: space.x2 };
 
 /**
  * Text a person wrote, in one line of type: every https link in it is a link that opens outside the
@@ -135,6 +137,7 @@ export function LinkifiedText({
             role="button"
             label={moreLabel}
             drawn={{ width: size.target, height: line }}
+            room={MORE_ROOM}
             testID={`${testID}-more`}
             onPress={() => {
               setExpanded(true);
