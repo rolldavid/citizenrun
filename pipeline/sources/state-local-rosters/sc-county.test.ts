@@ -147,7 +147,9 @@ describe('South Carolina county directory', () => {
       expect(pair(text)).toBeNull();
     expect(scPrint([...print, cell(60, 761, area)])).toBeNull();
     expect(scPrint([cell(60, 761, 'Fairfeld County')])).toBeNull();
-    expect(scPeriod('2027-01-01')).toBe(false);
+    expect(scPeriod('2027-01-01', 'Probate Judge')).toBe(false);
+    expect(scPeriod('2027-06-30', 'Treasurer')).toBe(true);
+    expect(scPeriod('2027-07-01', 'Treasurer')).toBe(false);
   });
   it('rechecks every placed observation against the slot, source and date', () => {
     const { input, r, ref } = fixture();

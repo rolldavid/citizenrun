@@ -262,6 +262,9 @@ describe('California single county offices', () => {
       expect((await readCaCounty(ctx, s)).kind).toBe('ok');
       expect((await readCaCounty({ ...ctx, today: s.stop }, s)).kind).toBe('not_found');
     }
-    expect(calls).toEqual([sheriff.url, assessor.url]);
+    expect(assessor.stop).toBe('2027-01-04');
+    expect((await readCaCounty({ ...ctx, today: '2027-01-03' }, assessor)).kind).toBe('ok');
+    expect((await readCaCounty({ ...ctx, today: '2027-01-04' }, assessor)).kind).toBe('not_found');
+    expect(calls).toEqual([sheriff.url, assessor.url, assessor.url]);
   });
 });

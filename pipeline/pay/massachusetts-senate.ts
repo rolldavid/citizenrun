@@ -25,7 +25,12 @@ export const MA_SENATE_AGGREGATE =
     $group: 'year,department_code,position_title,position_type',
     $limit: '2',
   }).toString();
-export const MA_SENATE_PERIOD = { from: '2026-12-21', through: '2026-12-31', series: 'ma-senate' };
+export const MA_SENATE_PERIOD = {
+  from: '2026-12-21',
+  through: '2026-12-31',
+  holdThrough: '2027-03-31',
+  series: 'ma-senate',
+};
 export const MA_SENATE_CENTS = 8_204_432;
 export const MA_SENATE_QUOTE =
   '"2026","SEN","Senator","Full Time Employee","40","40","40","82044.32","82044.32","40"';
@@ -36,7 +41,7 @@ const HEADER =
 // payroll periods. Ignore an update until all 40 records reach the same
 // closed pay period. A new year or a different rate needs a fresh review.
 export function verifiedSenateAggregate(csv: string, today: string): boolean {
-  if (today < MA_SENATE_PERIOD.from || today > MA_SENATE_PERIOD.through) return false;
+  if (today < MA_SENATE_PERIOD.from || today > MA_SENATE_PERIOD.holdThrough) return false;
   const [header, row, ...extra] = csv.replaceAll('\r\n', '\n').trimEnd().split('\n');
   if (header !== HEADER || !row || extra.length) return false;
   const period = /^,"(2026-(?:11-28|12-12|12-26))T00:00:00\.000","\1T00:00:00\.000"$/u.exec(

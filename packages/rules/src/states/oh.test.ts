@@ -1220,6 +1220,37 @@ describe('Ohio rules beyond the fixtures', () => {
     expect(pay('county-auditor', null, 2024)).toBeNull();
   });
 
+  it('uses the 2027 step of the prior schedule for county auditors until March while keeping commissioners withheld', () => {
+    const auditorRef = {
+      ...COMMISSIONER,
+      templateKey: 'county-auditor',
+      officeTypeId: 'county-clerk',
+      countyGeoid: '39001',
+      population: 27_477,
+    };
+    const commissionerRef = {
+      ...COMMISSIONER,
+      templateKey: 'county-commissioner',
+      officeTypeId: 'county-commission',
+      countyGeoid: '39001',
+      population: 27_477,
+    };
+    const jan2027 = ohRules.countyPay({ office: auditorRef, year: 2027, asOf: '2027-01-15' });
+    expect(jan2027?.value).toEqual({ amountCents: 7_978_400, period: 'year' });
+    expect(jan2027?.citation).toMatchObject({
+      sourceUrl: 'https://codes.ohio.gov/ohio-revised-code/section-325.18/12-27-2018',
+      validFrom: '2027-01-01',
+      validTo: '2027-03-07',
+    });
+    expect(
+      ohRules.countyPay({ office: auditorRef, year: 2027, asOf: '2027-03-07' }),
+    ).not.toBeNull();
+    expect(ohRules.countyPay({ office: auditorRef, year: 2027, asOf: '2027-03-08' })).toBeNull();
+    expect(
+      ohRules.countyPay({ office: commissionerRef, year: 2027, asOf: '2027-01-15' }),
+    ).toBeNull();
+  });
+
   it("the campaign committee's treasurer follows the ordinary declaration", () => {
     const calls = [
       ['county-commission', 'party_primary', '2026-02-04'],

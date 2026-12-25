@@ -42,18 +42,21 @@ const offices = [
   ['Treasurer', 'treasurer', 'county-treasurer'],
 ] as const;
 const byTitle = new Map<string, (typeof offices)[number]>(offices.map((s) => [s[0], s]));
-export const scPeriod = (day: string) => day >= '2026-12-20' && day < '2027-01-01';
+export const scRoleStop = (role?: string): string =>
+  role === 'Treasurer' ? '2027-06-30' : '2026-12-31';
+export const scPeriod = (day: string, role?: string) =>
+  day >= '2026-12-20' && day <= (role === undefined ? '2027-06-30' : scRoleStop(role));
 const urlFor = (area: string) =>
   host + '/county/' + area.toLowerCase().replace(' ', '-') + '/directory';
 
 function fact(parts: readonly string[], day: string) {
   const [file, area, role, name] = parts;
   if (
-    !scPeriod(day) ||
+    !role ||
+    !scPeriod(day, role) ||
     parts.length !== 4 ||
     file !== SC_DIRECTORY.pdf ||
     !area ||
-    !role ||
     !name ||
     !byTitle.has(role)
   )
@@ -84,7 +87,9 @@ function fact(parts: readonly string[], day: string) {
 }
 export function scRule(title: string) {
   const spec = byTitle.get(title);
-  return spec ? { template: spec[1], type: spec[2], period: scPeriod, fact } : null;
+  return spec
+    ? { template: spec[1], type: spec[2], period: (day: string) => scPeriod(day, title), fact }
+    : null;
 }
 
 export type ScPage = { area: string; names: ReadonlyMap<string, string> };

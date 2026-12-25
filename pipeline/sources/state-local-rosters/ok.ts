@@ -73,15 +73,19 @@ export function okCardRole(site: OkCounty, title: string) {
   return site.fips === '40153' && title === 'Assessor' ? 'County Assessor' : title;
 }
 // The four-year cycles in 19 O.S. § 131(A)-(C) match the templates in
-// data/templates/ok/counties.yaml. Stop before each possible turnover.
+// data/templates/ok/counties.yaml. County treasurers serve to July (stop 2027-07-01);
+// other 2026-cycle county officers serve through 2027-01-03 before the first Monday in January.
 export function okCurrent(title: string, day: string) {
   if (!titles.has(title) || day < '2026-12-20') return false;
-  return (
-    day <
-    (['County Clerk', 'Court Clerk', 'County Sheriff', 'Commissioner District 2'].includes(title)
-      ? '2029-01-01'
-      : '2027-01-01')
-  );
+  if (
+    ['County Clerk', 'Court Clerk', 'County Sheriff', 'Commissioner District 2'].includes(title)
+  ) {
+    return day < '2029-01-01';
+  }
+  if (title === 'County Treasurer') {
+    return day <= '2027-07-01';
+  }
+  return day <= '2027-01-03';
 }
 export function okOfficer(value: string) {
   if (

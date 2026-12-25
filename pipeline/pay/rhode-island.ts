@@ -5,9 +5,9 @@ export const RI_CURRENT =
 export const RI_NEXT =
   'https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20January%201%2C%202027.pdf';
 export const riIssues = new Map([
-  [RI_CURRENT, { from: '2026-07-01', through: '2026-12-31', effective: 'January 1, 2023' }],
-  // The sheet says January 1. R.I. Gen. Laws §§ 36-6-1 and 36-6-2 adjust
-  // at term start, January 5 (Art. IV § 1). Withhold the intervening days.
+  // R.I. Gen. Laws §§ 36-6-1 and 36-6-2 adjust salaries at term start on January 5
+  // (Art. IV § 1), so the prior schedule remains in force through January 4.
+  [RI_CURRENT, { from: '2026-07-01', through: '2027-01-04', effective: 'January 1, 2023' }],
   [RI_NEXT, { from: '2027-01-05', through: '2027-12-31', effective: 'January 1, 2027' }],
 ]);
 export const RI_TITLE =

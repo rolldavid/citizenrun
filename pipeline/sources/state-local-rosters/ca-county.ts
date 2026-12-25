@@ -36,7 +36,7 @@ export const caCountySources = [
     template: 'county-assessor',
     type: 'county-assessor',
     earliest: '2026-09-01',
-    stop: '2027-01-01',
+    stop: '2027-01-04',
   },
 ] as const;
 export type CaCountySource = (typeof caCountySources)[number];

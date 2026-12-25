@@ -88,7 +88,7 @@ describe('Massachusetts Senate Annual Rate', () => {
   it('withholds on unknown query, year, chamber, or unverified response even after a prior success', async () => {
     for (const result of [
       await ground(csv, url.replace('SEN', 'HOU')),
-      await ground(csv, url, '2027-01-01'),
+      await ground(csv, url, '2027-04-01'),
       await ground(csv, url, today, 'RI'),
     ]) {
       expect(result.requests).toHaveLength(0);
@@ -135,7 +135,10 @@ describe('Massachusetts Senate Annual Rate', () => {
     expect(cachedPayInForce({ ...node, quote: null }, today, 8204432, 'state-senate')).toBe(false);
     expect(cachedPayInForce(node, today, 8204432, 'state-senate')).toBe(true);
     expect(cachedPayInForce(node, today, 8204432, 'state-house')).toBe(false);
-    for (const date of ['2026-12-20', '2027-01-01'])
+    for (const date of ['2026-12-20', '2027-04-01'])
       expect(cachedPayInForce(node, date, 8204432, 'state-senate')).toBe(false);
+    // Keep the last published 2026 figure across early 2027 until a 2027 rate is published.
+    for (const date of ['2027-01-01', '2027-01-19', '2027-03-31'])
+      expect(cachedPayInForce(node, date, 8204432, 'state-senate')).toBe(true);
   });
 });
