@@ -39,7 +39,12 @@ describe('payMinimum', () => {
   });
 
   it('says nothing for an answer that does not have the fields', () => {
-    const { payMinCents: _cents, payMinPeriod: _period, ...older } = AT_LEAST;
+    const older: PayMinimumInput = {
+      payKind: null,
+      payAnnualCents: null,
+      payAmountCents: null,
+      payMaxCents: null,
+    };
     expect(payMinimum(older)).toBeNull();
     expect(payMinimum({ ...older, payMinCents: 3_000_000 })).toBeNull();
     expect(payMinimum({ ...older, payMinPeriod: 'year' })).toBeNull();
