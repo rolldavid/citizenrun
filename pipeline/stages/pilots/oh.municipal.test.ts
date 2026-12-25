@@ -331,6 +331,8 @@ describe('Ohio municipal family', () => {
           population: 79_350,
           payAnnualCents: null,
           termYears: 2,
+          staggerGroup: null,
+          derivedCycle: null,
         },
         contest: { date: '2027-05-04', kind: 'primary', party: 'democratic' },
       });
