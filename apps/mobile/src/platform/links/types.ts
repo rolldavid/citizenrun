@@ -105,6 +105,10 @@ export interface Links {
   readPublicPageData(): PublicPageData | null;
   /** Web: removes #os-hero. Idempotent. Phones: does nothing. */
   removePublicHero(): void;
+  /** Web: until the returned function is called, what the router writes over the current history entry
+   *  leaves the address as it stands; for the time the navigator is gone and starts again on its first
+   *  route. Phones: returns a function that does nothing. */
+  keepAddress(): Unsubscribe;
   /** Web: records a logged-out nudge click through POST /r/:nudgeId (E-WEB-34) without delaying navigation.
    *  Phones: does nothing. */
   sendBeacon(nudgeId: NudgeId, target: BeaconTarget | null): void;
