@@ -46,7 +46,8 @@ import { resolvePerson } from '../people/resolve-person.ts';
 import { spendingPeopleOfEntity } from './clock-elections.ts';
 import { topicListsPublished } from './context.ts';
 import { seatSourceUrl } from './person-service.ts';
-import { recordSectionsOf, sectionScopeOf } from './section-gate.ts';
+import { recordScopeOf } from './record-scope.ts';
+import { ownScopeOf, recordSectionsOf } from './section-gate.ts';
 import { topicLineMoneyScope } from './topic-lines.ts';
 
 // The one resolver of a dispute target, shared by the report route, the /support form, the admin
@@ -905,7 +906,7 @@ async function resolvePersonQuote(
     return recordMissing('person_quote', targetKey);
   }
   const target = { targetType: 'person_quote' as const, targetKey };
-  const scope = await sectionScopeOf(tx, ctx, row.person_id);
+  const scope = await recordScopeOf(tx, row.person_id);
   const shows =
     ownWordsShown(ctx, scope?.scope ?? null) &&
     !withdrawn(await activeOverridesFor(tx, [target]), target);
@@ -1143,12 +1144,10 @@ async function resolveTopicLine(
   }
   const section = (await recordSectionsOf(tx, ctx, [row.id])).get(row.id);
   // The lines' money scope: federal, the person's state scope, or none (no line, nothing shows).
+  const recordScope = section === undefined ? null : ownScopeOf(section);
   const moneyScope =
-    section === undefined
-      ? null
-      : await topicLineMoneyScope(tx, ctx, { id: row.id, recordScope: section.scope.scope });
-  const shows =
-    moneyScope !== null && topicLinesShown(ctx, section?.scope.scope ?? null, moneyScope);
+    recordScope === null ? null : await topicLineMoneyScope(tx, ctx, { id: row.id, recordScope });
+  const shows = moneyScope !== null && topicLinesShown(ctx, recordScope, moneyScope);
   const stateMoneyHosts =
     moneyScope === null || moneyScope === FEDERAL
       ? []

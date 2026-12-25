@@ -162,7 +162,13 @@ export async function buildPersonIssueLens(
     order,
     record.bodies.map((body) => body.bodyKey),
   );
-  const executive = await executiveByIssue(tx, personId, order, shownScopes(ctx));
+  // No executive block in the Record, no act here.
+  const executive = await executiveByIssue(
+    tx,
+    personId,
+    order,
+    record.executive === null ? [] : shownScopes(ctx),
+  );
   const holds = await executiveHoldsOf(
     tx,
     [...executive.values()].flatMap((entry) => entry.latest.map((row) => row.action.sourceKey)),

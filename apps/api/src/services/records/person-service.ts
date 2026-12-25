@@ -23,7 +23,8 @@ import {
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
-import { sectionScopeOf } from './section-gate.ts';
+import { recordScopeOf } from './record-scope.ts';
+import { recordSectionsOf } from './section-gate.ts';
 
 // A person's committee seats and attendance (`GET /v1/people/:id/service`), behind the Record
 // section's switches: committees of the scopes of the person's current seats' bodies, attendance
@@ -203,8 +204,14 @@ export async function getPersonService(
   if (person === null) {
     return 'not_found';
   }
-  const scope = await sectionScopeOf(tx, ctx, person.id);
-  if (scope === null || !recordShownForScope(ctx, scope.scope)) {
+  const scope = await recordScopeOf(tx, person.id);
+  if (scope === null) {
+    // No seat and no candidacy: only an earlier office's Record, which has neither list.
+    return (await recordSectionsOf(tx, ctx, [person.id])).has(person.id)
+      ? { personId: person.id, committees: [], attendance: [] }
+      : 'not_found';
+  }
+  if (!recordShownForScope(ctx, scope.scope)) {
     return 'not_found';
   }
   // Current seats only: an earlier office's body gives neither committees nor attendance.

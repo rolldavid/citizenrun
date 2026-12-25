@@ -7,7 +7,7 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { loadRecordChanges } from './read-changes.ts';
-import { resolveRecordSection } from './section-gate.ts';
+import { ownScopeOf, resolveRecordSection } from './section-gate.ts';
 
 // A person's own words (E-REC-08, and the current quote of each topic of E-REC-01): the quotes
 // with a page date that are not a vote explanation, a held quote with its text hidden and a
@@ -192,7 +192,7 @@ export async function listPersonQuotes(
 ): Promise<Page<PersonQuote> | 'not_found'> {
   const after = input.cursor === null ? null : decodeCursor(QuotesCursorSchema, input.cursor);
   const section = await resolveRecordSection(tx, ctx, input.personId);
-  if (section === 'not_found' || !ownWordsShown(ctx, section.scope.scope)) {
+  if (section === 'not_found' || !ownWordsShown(ctx, ownScopeOf(section))) {
     return 'not_found';
   }
   const person = { id: section.person.id, key: section.person.key, slug: section.person.slug };

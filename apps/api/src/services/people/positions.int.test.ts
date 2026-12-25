@@ -1,6 +1,8 @@
 import type { Db } from '@citizenrun/db';
 import {
   captureStatements,
+  insertCandidacy,
+  insertElection,
   insertIssueFamily,
   insertMeasure,
   insertMeasureLabel,
@@ -11,6 +13,7 @@ import {
   insertPerson,
   insertPersonQuote,
   insertPositionSummary,
+  insertRecordBodyMember,
   insertRecordHold,
   insertRollCall,
   insertUser,
@@ -273,6 +276,32 @@ describe('personPositions', () => {
     const positions = await positionsFor([mayor, f.member], { viewerIssueIds: [f.issueId] });
     expect(positions.get(mayor.id)).toBeNull();
     expect(positions.get(f.member.id)).toHaveLength(1);
+  });
+
+  it('an earlier office alone gives null, as its rival with no office gets', async () => {
+    const f = await insertRecordFixture(db, { stage: 'listed', auditStatus: 'none' });
+    await recordsOn();
+    const former = await insertPerson(db, { name: 'Fixture Former Member' });
+    const rival = await insertPerson(db, { name: 'Fixture Rival' });
+    await insertRecordBodyMember(db, {
+      body: { id: f.bodyId, sourceKey: f.bodyKey },
+      person: { id: former.id, sourceKey: former.sourceKey },
+      firstDay: '2019-01-03',
+      lastDay: '2021-01-03',
+      isCurrent: false,
+    });
+    const office = await insertOffice(db, { officeTypeId: 'mayor' });
+    const election = await insertElection(db, { officeId: office.id });
+    for (const person of [former, rival]) {
+      await insertCandidacy(db, { personId: person.id, electionId: election.id });
+      await insertPersonQuote(db, {
+        person: { id: person.id, sourceKey: person.sourceKey },
+        issueId: f.issueId,
+      });
+    }
+    const positions = await positionsFor([former, rival], { viewerIssueIds: [f.issueId] });
+    expect(positions.get(former.id)).toBeNull();
+    expect(positions.get(rival.id)).toBeNull();
   });
 
   it('no shown item on any chosen issue gives []', async () => {

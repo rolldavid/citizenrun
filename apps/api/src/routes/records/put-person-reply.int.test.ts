@@ -374,7 +374,7 @@ describe('PUT /v1/people/:id/replies/:issueId', () => {
     await expectEnvelope(await put({ auth: owner.auth }, outsider.id), 'not_found');
   });
 
-  it("an earlier office opens no reply while the seat's own scope is off", async () => {
+  it("an earlier office opens no reply, with the seat's own scope off or with no seat", async () => {
     const db = testApp.deps.db;
     const senate = await insertRecordBody(db, { stage: 'listed', listedOn: '2026-06-01' });
     await insertRecordBodyMember(db, {
@@ -394,6 +394,20 @@ describe('PUT /v1/people/:id/replies/:issueId', () => {
     // The section itself shows, by the earlier office.
     expect((await testApp.request.get(`/v1/people/${f.member.id}/record`)).status).toBe(200);
     await expectEnvelope(await put({ auth: owner.auth }), 'not_found');
+    expect(await storedReplies()).toEqual([]);
+    // Nor does it for a person with no seat and no candidacy, whose Record it is.
+    const former = await insertPerson(db);
+    await insertRecordBodyMember(db, {
+      body: { id: senate.id, sourceKey: senate.sourceKey },
+      person: { id: former.id, sourceKey: former.sourceKey },
+      firstDay: '2019-01-14',
+      lastDay: '2020-12-31',
+      isCurrent: false,
+    });
+    await claim(f.member.id, null);
+    await claim(former.id, owner.userId);
+    expect((await testApp.request.get(`/v1/people/${former.id}/record`)).status).toBe(200);
+    await expectEnvelope(await put({ auth: owner.auth }, former.id), 'not_found');
     expect(await storedReplies()).toEqual([]);
   });
 });

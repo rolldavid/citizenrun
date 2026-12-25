@@ -7,7 +7,7 @@ import { bodyStageShown, personCoverage, recordShownForScope } from '@citizenrun
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
-import { recordScopeOf, recordScopesWithBodiesOf } from './record-scope.ts';
+import { recordScopesWithBodiesOf } from './record-scope.ts';
 import type { PersonRecordScope } from './record-scope.ts';
 
 // Whether a person's Record section shows, and what it rests on (E-REC-01 steps 1 and 2,
@@ -24,10 +24,11 @@ export type RecordSection = {
     toolsState: string | null;
   };
   /**
-   * The scope of the person's seat or candidacy, shown or not; for a person with neither, the
-   * scope of the first of `priorBodies`, by `prior_office`.
+   * The scope of the person's seat or candidacy, shown or not; null for a person with neither. An
+   * earlier office never gives it, so own words, replies, topic lines and executive acts do not
+   * show by one: such a person's section holds the earlier votes and nothing else.
    */
-  scope: PersonRecordScope;
+  scope: PersonRecordScope | null;
   /**
    * True when the person has a seat or candidacy whose own record does not show, so that only the
    * earlier offices do: nothing here says a word about the current one.
@@ -101,12 +102,14 @@ function shownVotesBody(ctx: RecordContext, body: RecordBodyRow | undefined): bo
   return body !== undefined && body.coverage === 'votes' && bodyStageShown(ctx, body) !== 'off';
 }
 
-/** The scope of a person with no seat and no candidacy: the newest earlier office's; null with none. */
-function priorScopeOf(priorBodies: RecordSection['priorBodies']): PersonRecordScope | null {
-  const [newest] = priorBodies;
-  return newest === undefined
-    ? null
-    : { scope: newest.body.scope, via: 'prior_office', bodyIds: [], fixedOffices: [] };
+/** The scope own words, replies and topic lines follow: the seat's or candidacy's, else null. */
+export function ownScopeOf(section: RecordSection): string | null {
+  return section.scope?.scope ?? null;
+}
+
+/** Whether the section shows the person's seat or candidacy, not an earlier office alone. */
+export function currentOfficeShown(section: RecordSection): boolean {
+  return section.scope !== null && !section.currentWithheld;
 }
 
 /**
@@ -165,8 +168,7 @@ export async function recordSectionsOf(
   for (const personId of ids) {
     const person = people.get(personId);
     const priorBodies = priorOf.get(personId) ?? [];
-    const scope = scopes.get(personId) ?? priorScopeOf(priorBodies);
-    if (person === undefined || scope === null) {
+    if (person === undefined) {
       continue;
     }
     // Nothing of a seat or candidacy whose scope does not show is read, a fixed state included.
@@ -211,7 +213,7 @@ export async function recordSectionsOf(
         claimedBy: person.claimed_by,
         toolsState: person.tools_state,
       },
-      scope,
+      scope: scopes.get(personId) ?? null,
       currentWithheld:
         scopes.has(personId) && shown?.via !== 'candidacy' && currentBodies.length === 0,
       bodies: shownBodies,
@@ -230,22 +232,6 @@ export async function recordSectionsOf(
     });
   }
   return sections;
-}
-
-/**
- * The record scope the person's own words, committees and attendance follow: the seat's or the
- * candidacy's, shown or not, else a shown earlier office's; null for a person with none of them.
- */
-export async function sectionScopeOf(
-  tx: Db | Tx,
-  ctx: RecordContext,
-  personId: string,
-): Promise<PersonRecordScope | null> {
-  return (
-    (await recordScopeOf(tx, personId)) ??
-    (await recordSectionsOf(tx, ctx, [personId])).get(personId)?.scope ??
-    null
-  );
 }
 
 /**

@@ -775,7 +775,7 @@ describe('resolveRecordTarget', () => {
     expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: false });
   });
 
-  it('a vote and a quote of a person whose Record is an earlier office alone show', async () => {
+  it('of a person whose Record is an earlier office alone a vote shows and a quote does not', async () => {
     const key = `${measure(0).rollCallKey}|${f.member.key}`;
     await db.execute(
       sql`update officeholders set until = '2026-01-03' where person_id = ${f.member.id}::uuid`,
@@ -787,7 +787,7 @@ describe('resolveRecordTarget', () => {
           where person_id = ${f.member.id}::uuid`,
     );
     expect(await record('member_vote', key)).toMatchObject({ exists: true, shows: true });
-    expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: true });
+    expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: false });
   });
 
   it('a placement while the lists are not published does not show', async () => {

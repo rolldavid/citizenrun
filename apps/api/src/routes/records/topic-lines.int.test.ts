@@ -15,10 +15,16 @@ import {
   insertPerson,
   insertPersonQuote,
   insertRecordBody,
+  insertRecordBodyMember,
   insertRecordHold,
 } from '@citizenrun/db/testing';
 import type { EntityRef, PersonRef } from '@citizenrun/db/testing';
-import { ISSUE_IDS, PersonRecordSchema } from '@citizenrun/shared';
+import {
+  ISSUE_IDS,
+  OfficeDetailSchema,
+  PersonDetailSchema,
+  PersonRecordSchema,
+} from '@citizenrun/shared';
 import type { PersonRecord, TopicMoneyLine } from '@citizenrun/shared';
 import { topicLineToRendered } from '@citizenrun/shared/funding';
 import { sql } from 'drizzle-orm';
@@ -628,5 +634,72 @@ describe('topic lines of a state official (TEST-topic-lines, INV-78)', () => {
     const body = await record(official.id);
     expect(body.topics.map((topic) => topic.issueId)).toEqual([issue(ISSUE_A)]);
     expect(statuses(body)).toEqual(['not_live']);
+  });
+
+  it('a former member and a rival in one uncovered race get the same kinds of lines', async () => {
+    const former = await member('Fixture Former Member', 'fixture-former-member');
+    const rival = await member('Fixture Rival', 'fixture-rival');
+    for (const person of [former, rival]) {
+      await insertDirect(db, w.aipac, person.link.fecCommitteeId ?? '', 1_000_000);
+      await insertPersonQuote(db, {
+        person: person.ref,
+        issueId: issue(ISSUE_A),
+        pageDate: '2026-02-01',
+      });
+    }
+    await on();
+    // In their House seats both have own words and a topic line that names a committee.
+    for (const person of [former, rival]) {
+      const topic = (await record(person.person.id)).topics.find(
+        (item) => item.issueId === issue(ISSUE_A),
+      );
+      expect(topic?.ownWords).not.toBeNull();
+      expect(topic?.moneyLine.status).toBe('names');
+    }
+    // Both leave and run for mayor; only one has an ended membership on file.
+    await db.execute(sql`update officeholders set until = '2026-01-03'`);
+    const [house] = await db.execute<{ id: string; source_key: string }>(
+      sql`select id, source_key from record_bodies`,
+      'objects',
+    );
+    await insertRecordBodyMember(db, {
+      body: { id: house?.id ?? '', sourceKey: house?.source_key ?? '' },
+      person: former.ref,
+      firstDay: '2023-01-03',
+      lastDay: '2026-01-03',
+      isCurrent: false,
+    });
+    const office = await insertOffice(db, { officeTypeId: 'mayor' });
+    const election = await insertElection(db, { officeId: office.id });
+    for (const person of [former, rival]) {
+      await insertCandidacy(db, { personId: person.person.id, electionId: election.id });
+    }
+    // The former member's Record is the earlier votes alone: no topic by own words or by money.
+    const body = await record(former.person.id);
+    expect(body.bodies.map((item) => item.relation)).toEqual(['prior_office']);
+    expect(body.topics).toEqual([]);
+    expect(body.executive).toBeNull();
+    const rivalRecord = await testApp.request.get(`/v1/people/${rival.person.id}/record`);
+    expect(rivalRecord.status).toBe(404);
+    for (const person of [former, rival]) {
+      const base = `/v1/people/${person.person.id}`;
+      expect((await testApp.request.get(`${base}/quotes`)).status).toBe(404);
+      const response = await testApp.request.get(base);
+      expect(response.status).toBe(200);
+      const detail = PersonDetailSchema.parse(await response.json());
+      expect(detail.positions).toBeNull();
+    }
+    const page = OfficeDetailSchema.parse(
+      await okBody(await testApp.request.get(`/v1/offices/${office.id}`)),
+    );
+    expect(page.candidates.map((item) => item.positions)).toEqual([null, null]);
+    expect(page.candidates.map((item) => item.recordPointer)).toEqual([null, null]);
+    // The one thing that differs is the votes themselves, in the same shape for both.
+    const votes = new Map(page.candidates.map((item) => [item.person.id, item.trackRecord.votes]));
+    expect(votes.get(former.person.id)).toMatchObject({
+      status: 'known',
+      bodies: [{ relation: 'prior_office', years: { from: 2023, to: 2026 } }],
+    });
+    expect(votes.get(rival.person.id)).toEqual({ status: 'not_known', bodies: [] });
   });
 });

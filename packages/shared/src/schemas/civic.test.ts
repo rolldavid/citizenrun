@@ -20,6 +20,7 @@ import {
   FormViewSchema,
   JurisdictionKindSchema,
   MeetingTimeSchema,
+  NOT_KNOWN_TRACK_RECORD,
   OFFICE_USER_CONTENT_KEYS,
   OfficeCandidateViewSchema,
   OfficeDetailSchema,
@@ -44,6 +45,7 @@ import {
   RunPlanSchema,
   RunPlanStepSchema,
   SearchItemSchema,
+  TrackRecordSchema,
   WIN_MONEY_HOLDERS,
   WIN_MONEY_INDUSTRIES,
   WIN_RECORD_LATEST,
@@ -1090,6 +1092,7 @@ describe('PersonPosition', () => {
       recordPointer: null,
       fundingPointer: null,
       positions: personPositionsTemplate,
+      trackRecord: NOT_KNOWN_TRACK_RECORD,
     };
     expect(OfficeCandidateViewSchema.parse(candidate)).toEqual(candidate);
     expect(OfficeCandidateViewSchema.safeParse(without(candidate, 'positions')).success).toBe(
@@ -1100,6 +1103,34 @@ describe('PersonPosition', () => {
     expect(PersonDetailSchema.parse(personDetailWithPartyFixture).positions).toBeNull();
     // CandidacyView elsewhere (a person's own timeline, search) gains nothing.
     expect(Object.keys(CandidacyViewSchema.shape)).not.toContain('positions');
+  });
+
+  it('a track record is on every listed person and the person page, and known only with a body', () => {
+    const [holder] = officeDetailWithTermEnd.officeholders;
+    expect(
+      OfficeDetailSchema.safeParse({
+        ...officeDetailWithTermEnd,
+        officeholders: [{ ...holder, trackRecord: null }],
+      }).success,
+    ).toBe(false);
+    expect(
+      PersonDetailSchema.safeParse(without(personDetailWithPartyFixture, 'trackRecord')).success,
+    ).toBe(false);
+    const body = {
+      bodyKey: 'zz-senate',
+      name: 'Fixture State Senate',
+      relation: 'prior_office',
+      years: { from: 2019, to: 2024 },
+      votesCast: null,
+    };
+    const parse = (status: string, bodies: unknown[]) =>
+      TrackRecordSchema.safeParse({ votes: { status, bodies } }).success;
+    expect(parse('known', [body])).toBe(true);
+    expect(parse('known', [])).toBe(false);
+    expect(parse('not_known', [])).toBe(true);
+    expect(parse('not_known', [body])).toBe(false);
+    expect(parse('off', [])).toBe(true);
+    expect(parse('off', [body])).toBe(false);
   });
 
   it('the position limits are the contract values', () => {

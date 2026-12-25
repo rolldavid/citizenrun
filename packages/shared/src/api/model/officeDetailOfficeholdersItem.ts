@@ -7,6 +7,7 @@ import type { OfficeDetailOfficeholdersItemRecordPointer } from './officeDetailO
 import type { PartyLabel } from './partyLabel.ts';
 import type { PersonPosition } from './personPosition.ts';
 import type { PersonSummary } from './personSummary.ts';
+import type { TrackRecord } from './trackRecord.ts';
 
 export type OfficeDetailOfficeholdersItem = {
   person: PersonSummary | null;
@@ -50,4 +51,5 @@ export type OfficeDetailOfficeholdersItem = {
   fundingPointer: OfficeDetailOfficeholdersItemFundingPointer;
   /** @nullable */
   positions: PersonPosition[] | null;
+  trackRecord: TrackRecord;
 };

@@ -17,6 +17,7 @@ import {
   familyLines,
   line,
   ownWordsShown,
+  recordShownForScope,
   replyShown,
   sideRule,
   summaryLines,
@@ -32,7 +33,7 @@ import { loadShownClaims } from './claims.ts';
 import type { ShownClaim } from './claims.ts';
 import { personExecutiveBlock } from './executive-actions.ts';
 import { currentQuotes } from './quotes.ts';
-import { memberCoverageOf, resolveRecordSection } from './section-gate.ts';
+import { memberCoverageOf, ownScopeOf, resolveRecordSection } from './section-gate.ts';
 import type { RecordSection } from './section-gate.ts';
 import { NOT_LIVE_LINE, topicLinesFor } from './topic-lines.ts';
 import type { TopicLineContext } from './topic-lines.ts';
@@ -393,7 +394,7 @@ export async function buildPersonRecord(
     return 'not_found';
   }
   const { person } = section;
-  const recordScope = section.scope.scope;
+  const recordScope = ownScopeOf(section);
   const shownBodies: BodyShown[] = section.bodies.flatMap((body) => {
     const stage = bodyStageShown(ctx, body);
     return stage === 'off' ? [] : [{ body, stage, prior: null }];
@@ -592,8 +593,11 @@ export async function buildPersonRecord(
     });
   }
 
-  // The executive block: acts of the scopes whose record shows, as E-REC-12 lists them.
-  const executive = await personExecutiveBlock(tx, ctx, { id: person.id, slug: person.slug });
+  // The executive block: acts of the scopes whose record shows, as E-REC-12 lists them. A section
+  // of earlier offices alone holds their votes and nothing else.
+  const executive = recordShownForScope(ctx, recordScope)
+    ? await personExecutiveBlock(tx, ctx, { id: person.id, slug: person.slug })
+    : null;
 
   return {
     personId: person.id,

@@ -13,7 +13,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { resetRecordContextCache, resolveRecordContext } from './context.ts';
-import { memberCoverageOf, recordSectionsOf, resolveRecordSection } from './section-gate.ts';
+import {
+  currentOfficeShown,
+  memberCoverageOf,
+  ownScopeOf,
+  recordSectionsOf,
+  resolveRecordSection,
+} from './section-gate.ts';
 import type { RecordSection } from './section-gate.ts';
 import {
   insertFormerSenator,
@@ -124,7 +130,7 @@ describe('recordSectionsOf', () => {
     if (section === 'not_found') {
       throw new Error('expected a section');
     }
-    expect(section.scope.via).toBe('candidacy');
+    expect(section.scope?.via).toBe('candidacy');
     expect(section.bodies).toEqual([]);
     expect(section.coverage).toBe('no_covered_office');
     expect(section.person.toolsState).toBe('ZZ');
@@ -255,7 +261,7 @@ describe('recordSectionsOf: earlier offices and the fixed states', () => {
 
   it('a candidate who served before keeps that body', async () => {
     const section = await sectionOf(await zzOn(), m.formerMemberCandidate.id);
-    expect(section.scope.via).toBe('candidacy');
+    expect(section.scope?.via).toBe('candidacy');
     // The person has votes in an office the app covers, so the line names the earlier office.
     expect(section.coverage).toBe('prior_office_only');
     expect(section.currentWithheld).toBe(false);
@@ -347,12 +353,10 @@ describe('recordSectionsOf: earlier offices and the fixed states', () => {
     expect(section.priorBodies.map(({ body }) => body.sourceKey)).toEqual(['zz-senate']);
     expect(section.bodies).toEqual([]);
     expect(section.fixedBodies).toEqual([]);
-    expect(section.scope).toEqual({
-      scope: 'ZZ',
-      via: 'prior_office',
-      bodyIds: [],
-      fixedOffices: [],
-    });
+    // The earlier office is no scope of the person's own: nothing but its votes shows by it.
+    expect(section.scope).toBeNull();
+    expect(ownScopeOf(section)).toBeNull();
+    expect(currentOfficeShown(section)).toBe(false);
     expect(section.coverage).toBe('prior_office_only');
     expect(section.minutesUrl).toBeNull();
     expect(section.currentWithheld).toBe(false);
@@ -369,7 +373,7 @@ describe('recordSectionsOf: earlier offices and the fixed states', () => {
     expect(sections.size).toBe(3);
     for (const section of sections.values()) {
       expect(section.coverage).toBe('prior_office_only');
-      expect(section.scope.via).toBe('prior_office');
+      expect(section.scope).toBeNull();
       expect(section.bodies).toEqual([]);
       expect(section.priorBodies.map(({ body }) => body.sourceKey)).toEqual(['zz-senate']);
     }

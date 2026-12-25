@@ -21,7 +21,7 @@ import {
 import type { LabelChangeRefs, RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { topicListsPublished } from './context.ts';
-import { recordSectionsOf } from './section-gate.ts';
+import { currentOfficeShown, ownScopeOf, recordSectionsOf } from './section-gate.ts';
 import type { RecordSection } from './section-gate.ts';
 
 // The change-log items: logged label changes and the corrections in force, for the money feature,
@@ -328,9 +328,9 @@ function recordIssueOf(
 }
 
 /**
- * Whether the person's Record section shows the part a correction is on. Only a section that
- * withholds the current office needs the question: its votes and claims show in the earlier bodies
- * alone, and the rest follows the person's own scope.
+ * Whether the person's Record section shows the part a correction is on. Only a section of earlier
+ * offices alone needs the question: its votes and claims show in those bodies, and the rest
+ * follows the scope of the person's seat or candidacy.
  */
 function shownInSection(
   ctx: RecordContext,
@@ -338,7 +338,7 @@ function shownInSection(
   row: ActiveOverrideRow,
   votePlaces: ReadonlyMap<string, RollCallPlace>,
 ): boolean {
-  if (!section.currentWithheld) {
+  if (currentOfficeShown(section)) {
     return true;
   }
   const earlier = section.priorBodies.map(({ body }) => body);
@@ -351,7 +351,7 @@ function shownInSection(
     const bodyKey = parseClaimKey(row.targetKey)?.bodyKey;
     return earlier.some((body) => body.sourceKey === bodyKey);
   }
-  return recordShownForScope(ctx, section.scope.scope);
+  return recordShownForScope(ctx, ownScopeOf(section));
 }
 
 type Found = {

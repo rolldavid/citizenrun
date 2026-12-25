@@ -137,6 +137,10 @@ describe('buildWinPathRecord', () => {
     expect((await partFor(m, [m.issueId])).status).toBe('not_shown');
     // A mayor who was a senator: the senate's votes are not the mayor's record on this office.
     const mayor = await insertFormerSenator(db, m, 'Former Now Mayor');
+    await insertPersonQuote(db, {
+      person: { id: mayor.id, sourceKey: mayor.key },
+      issueId: m.issueId,
+    });
     const [seat] = await db.execute<{ office_id: string }>(
       sql`select office_id from officeholders where person_id = ${m.mayor.id}::uuid`,
       'objects',
@@ -150,6 +154,7 @@ describe('buildWinPathRecord', () => {
     });
     expect(part.status).toBe('not_known');
     expect(part.topics.every((topic) => topic.listedCount === 0)).toBe(true);
+    expect(part.topics.every((topic) => topic.ownWords === null)).toBe(true);
   });
 
   it('a listed body gives counts []', async () => {

@@ -25,7 +25,6 @@ import {
   ISSUE_IDS,
   PersonDetailSchema,
   PersonIssueLensSchema,
-  PersonQuotePageSchema,
   PersonRecordSchema,
   PersonServiceSchema,
   RecordVoteRowPageSchema,
@@ -884,7 +883,10 @@ describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed 
       years: { from: 2021, to: 2021 },
     });
     expect(topicOf(body).listedCount).toBe(2);
-    expect(topicOf(body).ownWords).not.toBeNull();
+    // The votes and nothing else: own words never show by an earlier office.
+    expect(topicOf(body).ownWords).toBeNull();
+    expect(topicOf(body).reply).toBeNull();
+    expect(body.executive).toBeNull();
     expect(templates(body.footers)).toEqual([
       'record.footer_recorded_only',
       'record.footer_one_part',
@@ -894,10 +896,7 @@ describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed 
       await okBody(await testApp.request.get(`${base}/record/${f.issueId}/votes`)),
     );
     expect(votes.items.map((row) => row.bodyKey)).toEqual(['zz-senate', 'zz-senate']);
-    const quotes = PersonQuotePageSchema.parse(
-      await okBody(await testApp.request.get(`${base}/quotes`)),
-    );
-    expect(quotes.items).toHaveLength(1);
+    await expectEnvelope(await testApp.request.get(`${base}/quotes`), 'not_found');
     // No current seat: no committees and no attendance, and not an unknown person either.
     expect(
       PersonServiceSchema.parse(await okBody(await testApp.request.get(`${base}/service`))),
@@ -918,6 +917,21 @@ describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed 
       coverage: 'prior_office_only',
       countedVotes: null,
       topicsWithCounts: null,
+    });
+    expect(detail.positions).toBeNull();
+    expect(detail.trackRecord).toEqual({
+      votes: {
+        status: 'known',
+        bodies: [
+          {
+            bodyKey: 'zz-senate',
+            name: 'Fixture State Senate',
+            relation: 'prior_office',
+            years: { from: 2019, to: 2024 },
+            votesCast: 2,
+          },
+        ],
+      },
     });
   });
 

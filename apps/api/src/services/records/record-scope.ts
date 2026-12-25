@@ -24,8 +24,7 @@ export type FixedOffice = {
 
 export type PersonRecordScope = {
   scope: string;
-  /** `prior_office` is a section's only (`recordSectionsOf`): no read of this file gives it. */
-  via: 'seat' | 'candidacy' | 'prior_office';
+  via: 'seat' | 'candidacy';
   bodyIds: string[];
   /** The person's fixed seat offices, by office type id, then office id; `[]` by candidacy. */
   fixedOffices: FixedOffice[];
