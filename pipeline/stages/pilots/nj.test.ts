@@ -235,6 +235,7 @@ describe('New Jersey, the merged template', () => {
       ['county', 'county', 21],
       ['city', 'city', 14],
       ['township', 'township', 1],
+      ['type-i-appointed-school-district', 'school_district', 0],
       ['school-district', 'school_district', 2],
     ]);
     // Both chambers on one group elected every second year from 2023: the Senate's years come from

@@ -72,6 +72,11 @@ export const TX_APPOINTED_GROUNDWATER_DISTRICTS: readonly RegExp[] = [
 
 const MAX_BYTES = 2_000_000;
 
+/** Default maximum number of TCEQ water district pages fetched in one run. */
+export const DEFAULT_TX_TCEQ_WATER_MAX_DISTRICTS = 400;
+
+const QUOTE_DISTRICT_NUMBER_RE = /\(TCEQ\s+(\d{2,12})\)/u;
+
 const CONSULTANT_OR_STAFF_TITLE_RE =
   /\b(?:attorney|counsel|lawyer|engineer|bookkeeper|accountant|cpa|tax\s+assessor|collector|general\s+manager|district\s+manager|manager|operator|consultant|advisor|auditor|architect|hydrologist|geologist|administrator|staff|contact|bond\s+counsel)\b/iu;
 
@@ -455,6 +460,157 @@ export type TxTceqWaterDistrictTarget = {
   readonly county?: string | null;
 };
 
+export type TxTceqWaterPriorRow = {
+  readonly sourceUrl?: string | null;
+  readonly source_url?: string | null;
+  readonly quote?: string | null;
+  readonly readOn?: string | null;
+  readonly read_on?: string | null;
+  readonly checkedAt?: string | null;
+  readonly checked_at?: string | null;
+};
+
+export type TxTceqWaterBatchOptions = {
+  /** Maximum number of water district pages fetched in one run (default: 400). */
+  readonly maxDistricts?: number;
+  /**
+   * Prior stored `DirectoryRow` rows for `tx-tceq-water-reports`. Used to order targets
+   * oldest-checked first and to preserve rows for districts not fetched (or that failed,
+   * refused, or deferred) in this run.
+   */
+  readonly priorRows?: readonly DirectoryRow[];
+  /**
+   * Optional per-district last-checked timestamps or ISO dates (including districts that
+   * previously succeeded with zero rows) used alongside `priorRows` to order targets
+   * oldest-checked first.
+   */
+  readonly checkedByDistrict?: ReadonlyMap<string, string> | Readonly<Record<string, string>>;
+  /** Invoked for each district whose page was fetched and parsed cleanly in this run. */
+  readonly onDistrictChecked?: (districtNumber: string, rows: readonly DirectoryRow[]) => void;
+};
+
+/** Extracts the numeric TCEQ district number from a stored or parsed row's URL or quote. */
+export function tceqDistrictNumberOfRow(row: TxTceqWaterPriorRow): string | null {
+  const url = row.sourceUrl ?? row.source_url ?? null;
+  if (url !== null) {
+    try {
+      const param = new URL(url).searchParams.get('districtnumber');
+      if (param !== null && /^\d{2,12}$/u.test(param)) return param;
+    } catch {
+      // Fall back to quote extraction when the URL cannot be parsed.
+    }
+  }
+  const quote = row.quote ?? null;
+  if (quote !== null) {
+    const match = QUOTE_DISTRICT_NUMBER_RE.exec(quote);
+    if (match?.[1] !== undefined) return match[1];
+  }
+  return null;
+}
+
+function isStringMap(
+  value: ReadonlyMap<string, string> | Readonly<Record<string, string>>,
+): value is ReadonlyMap<string, string> {
+  return value instanceof Map;
+}
+
+/**
+ * Builds a map from normalized district number to the latest known check timestamp/date
+ * across prior stored rows and any explicit per-district check records.
+ */
+export function txTceqDistrictLastChecked(
+  priorRows: readonly TxTceqWaterPriorRow[] = [],
+  checkedByDistrict?: ReadonlyMap<string, string> | Readonly<Record<string, string>>,
+): Map<string, string> {
+  const lastChecked = new Map<string, string>();
+  const note = (districtNumber: string, stamp: string | null | undefined): void => {
+    const id = words(districtNumber);
+    if (id === '' || stamp === null || stamp === undefined || stamp === '') return;
+    const prev = lastChecked.get(id);
+    if (prev === undefined || stamp > prev) {
+      lastChecked.set(id, stamp);
+    }
+  };
+  if (checkedByDistrict !== undefined) {
+    if (isStringMap(checkedByDistrict)) {
+      for (const [id, stamp] of checkedByDistrict) note(id, stamp);
+    } else {
+      for (const [id, stamp] of Object.entries(checkedByDistrict)) note(id, stamp);
+    }
+  }
+  for (const row of priorRows) {
+    const id = tceqDistrictNumberOfRow(row);
+    if (id === null) continue;
+    const stamp = row.checkedAt ?? row.checked_at ?? row.readOn ?? row.read_on ?? null;
+    note(id, stamp);
+  }
+  return lastChecked;
+}
+
+/**
+ * Orders TCEQ water district targets oldest-checked first (never-checked districts first, then
+ * oldest `checked_at` / `read_on`, breaking ties by district number) and caps the returned batch
+ * to `maxDistricts` (default 400).
+ */
+export function selectTxTceqWaterBatch(
+  targets: readonly TxTceqWaterDistrictTarget[],
+  opts: {
+    readonly maxDistricts?: number;
+    readonly priorRows?: readonly TxTceqWaterPriorRow[];
+    readonly checkedByDistrict?: ReadonlyMap<string, string> | Readonly<Record<string, string>>;
+  } = {},
+): TxTceqWaterDistrictTarget[] {
+  const limit = Math.max(0, Math.floor(opts.maxDistricts ?? DEFAULT_TX_TCEQ_WATER_MAX_DISTRICTS));
+  if (limit === 0 || targets.length === 0) return [];
+
+  const unique: TxTceqWaterDistrictTarget[] = [];
+  const seen = new Set<string>();
+  for (const target of targets) {
+    const id = words(target.districtNumber);
+    if (id === '' || seen.has(id)) continue;
+    seen.add(id);
+    unique.push(target);
+  }
+
+  const lastChecked = txTceqDistrictLastChecked(opts.priorRows, opts.checkedByDistrict);
+  unique.sort((a, b) => {
+    const idA = words(a.districtNumber);
+    const idB = words(b.districtNumber);
+    const checkedA = lastChecked.get(idA) ?? '';
+    const checkedB = lastChecked.get(idB) ?? '';
+    if (checkedA !== checkedB) {
+      if (checkedA === '') return -1;
+      if (checkedB === '') return 1;
+      return byteOrder(checkedA, checkedB);
+    }
+    return byteOrder(idA, idB);
+  });
+
+  return unique.slice(0, limit);
+}
+
+/**
+ * Merges freshly fetched district rows with prior stored rows, preserving every prior row whose
+ * district was not cleanly replaced in this run (including unfetched, failed, refused, and
+ * deferred districts).
+ */
+export function mergeTxTceqWaterRows<T extends TxTceqWaterPriorRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+  succeededDistricts: ReadonlySet<string>,
+): T[] {
+  const merged: T[] = [];
+  for (const row of priorRows) {
+    const id = tceqDistrictNumberOfRow(row);
+    if (id !== null && succeededDistricts.has(id)) continue;
+    merged.push(row);
+  }
+  for (const row of freshRows) {
+    merged.push(row);
+  }
+  return merged;
+}
+
 /** Streams and parses one TCEQ IWUD per-district report in memory without persisting contact fields. */
 export async function readTxTceqWaterReport(
   ctx: Pick<RunContext, 'fetcher' | 'today'>,
@@ -486,7 +642,7 @@ export async function readTxTceqWaterReport(
     return { kind: 'fetch_error', directory, url: streamed.finalUrl };
   }
 
-  const html = Buffer.from(Buffer.concat(chunks)).toString('utf8');
+  const html = Buffer.concat(chunks).toString('utf8');
   const parsed = parseTxTceqWaterReportHtml(html, {
     districtNumber: target.districtNumber,
     ...(target.districtName !== undefined ? { districtName: target.districtName } : {}),
@@ -508,43 +664,73 @@ export async function readTxTceqWaterReport(
   };
 }
 
-/** Reads a batch of TCEQ IWUD per-district reports and aggregates them into one `DirectoryRead`. */
+/**
+ * Reads a bounded batch of TCEQ IWUD per-district reports (at most `maxDistricts`, default 400,
+ * prioritized oldest-checked / never-checked first) and merges freshly read rows with any
+ * preserved `priorRows` for districts not replaced in this run.
+ */
 export async function readTxTceqWaterReports(
   ctx: Pick<RunContext, 'fetcher' | 'today'>,
   targets: readonly TxTceqWaterDistrictTarget[],
+  opts: TxTceqWaterBatchOptions = {},
 ): Promise<DirectoryRead> {
   const directory = TX_TCEQ_WATER_REPORTS.key;
-  const allRows: DirectoryRow[] = [];
+  const batch = selectTxTceqWaterBatch(targets, opts);
+  const freshRows: DirectoryRow[] = [];
   const refused: string[] = [];
   const failed: string[] = [];
   const unreadLines: string[] = [];
+  const succeededDistricts = new Set<string>();
   let documents = 0;
   let droppedContact = 0;
+  let deferred = false;
 
-  for (const target of targets) {
-    const res = await readTxTceqWaterReport(ctx, target);
+  for (const target of batch) {
+    const districtNumber = words(target.districtNumber);
+    let res: DirectoryRead;
+    try {
+      res = await readTxTceqWaterReport(ctx, target);
+    } catch {
+      failed.push(districtNumber);
+      continue;
+    }
     if (res.kind === 'ok') {
-      allRows.push(...res.rows);
+      succeededDistricts.add(districtNumber);
+      opts.onDistrictChecked?.(districtNumber, res.rows);
+      for (const row of res.rows) freshRows.push(row);
       documents += res.counts.documents;
       droppedContact += res.counts.droppedContact;
-      unreadLines.push(...res.unreadLines);
+      for (const line of res.unreadLines) unreadLines.push(line);
     } else if (res.kind === 'refused') {
       refused.push(res.url);
     } else if (res.kind === 'deferred') {
+      deferred = true;
       break;
     } else if (res.kind === 'fetch_error' || res.kind === 'format') {
       failed.push(res.url);
     }
   }
 
-  if (allRows.length === 0) {
+  const mergedRows = mergeTxTceqWaterRows(opts.priorRows ?? [], freshRows, succeededDistricts);
+  if (documents === 0 && mergedRows.length === 0) {
+    if (deferred && refused.length === 0 && failed.length === 0) {
+      return { kind: 'deferred', directory };
+    }
     if (refused.length > 0 && failed.length === 0) {
-      return { kind: 'refused', directory, url: TX_TCEQ_IWUD_REPORT_BASE, status: null };
+      return {
+        kind: 'refused',
+        directory,
+        url: refused[0] ?? TX_TCEQ_IWUD_REPORT_BASE,
+        status: null,
+      };
+    }
+    if (failed.length > 0) {
+      return { kind: 'fetch_error', directory, url: failed[0] ?? TX_TCEQ_IWUD_REPORT_BASE };
     }
     return { kind: 'format', directory, url: TX_TCEQ_IWUD_REPORT_BASE };
   }
 
-  const clean = cleanRows(allRows);
+  const clean = cleanRows(mergedRows);
   return {
     kind: 'ok',
     directory,

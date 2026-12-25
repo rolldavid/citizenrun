@@ -47,12 +47,23 @@ describe('verified local election-year schedules', () => {
     });
     // 112 to 98 days before 2028-11-07 -> July/August window, not January.
     expect(tracks?.[0]?.closesOn.value.slice(0, 7)).toBe('2028-08');
-    // Expanded verified set of Minnesota November-even towns (Aitkin Township, etc.).
-    expect(MN_NOVEMBER_TOWNS.size).toBe(715);
-    expect(MN_NOVEMBER_TOWNS.has('census:128796')).toBe(true);
-    const aitkin = { ...novTown, jurisdictionKey: 'census:128796' };
-    expect(mn?.contests({ office: aitkin, year: 2027 })).toEqual([]);
-    expect(mn?.contests({ office: aitkin, year: 2028 }).map((c) => c.date)).toEqual(['2028-11-07']);
+    // Expanded verified set of Minnesota November-even towns (Aitkin, Teien, Morristown, Nereson, Gentilly, etc.).
+    expect(MN_NOVEMBER_TOWNS.size).toBe(719);
+    for (const key of [
+      'census:128796',
+      'census:168047',
+      'census:168348',
+      'census:168368',
+      'census:208558',
+    ]) {
+      expect(MN_NOVEMBER_TOWNS.has(key), key).toBe(true);
+      const town = { ...novTown, jurisdictionKey: key };
+      expect(mn?.contests({ office: town, year: 2027 }), key).toEqual([]);
+      expect(
+        mn?.contests({ office: town, year: 2028 }).map((c) => c.date),
+        key,
+      ).toEqual(['2028-11-07']);
+    }
   });
 
   it('fixes Indiana town clerk-treasurer even-year general cycles and dates prosecutors and county officers', () => {

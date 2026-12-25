@@ -40,7 +40,7 @@ const QUINTANA = 'census:113552'; // a town whose governing body was not read
 const MUSTANG = 'census:176321'; // inactive in the listing
 
 /** The ids milestone 2 wrote, which the base keeps (Election Code §§ 41.001, 143.007). */
-const BASE_IDS = ['tx_uniform_may', 'tx_uniform_november', 'tx_local'];
+const BASE_IDS = ['tx_uniform_november', 'tx_local'];
 
 /** The part alone with the federal holiday list. */
 const PART_RULES: StateRules = composeStateRules({
