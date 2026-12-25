@@ -125,6 +125,14 @@ export const office = {
     cash: 'Campaign cash',
     cashAsOf: '{{amount}} on {{date}}',
   },
+  // A certified winner who does not hold the office yet (D-1134).
+  incoming: {
+    takesOffice: 'Elected, takes office on {{date}}',
+    notKnown: 'Elected, first day not known yet',
+    // The first day has passed and nobody has confirmed that the winner took the seat.
+    began: 'Elected for the term that began on {{date}}, not yet confirmed in office',
+    result: 'Election result',
+  },
   candidate: {
     filedOn: 'Filed {{date}} · created from public filings',
     committee: 'Registered a campaign committee',
