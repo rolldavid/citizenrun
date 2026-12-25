@@ -151,7 +151,7 @@ export type HoldersOutput = {
   readonly officeholders: readonly BOfficeholder[];
   readonly committees: readonly BLegislativeCommittee[];
   readonly committeeMemberships: readonly BCommitteeMembership[];
-  readonly committeeUnknownMemberAlarm: CommitteeUnknownMemberAlarm | null;
+  readonly committeeUnknownMemberAlarm?: CommitteeUnknownMemberAlarm | null;
   readonly candidates: readonly PhotoCandidate[];
   readonly counts: Record<string, number>;
   /** The statewide term ends whose two sources disagree (`reports/conflicts/s09-people/<ST>`). */

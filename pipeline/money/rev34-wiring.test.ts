@@ -4,7 +4,7 @@ import {
   BMoneyPersonCycleSchema,
   BMoneyScopeSchema,
 } from '@citizenrun/shared/kinds';
-import type { OverrideRow } from '../lib/overrides.ts';
+import type { RecordOverrideExportRow } from '@citizenrun/shared/kinds';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
 import { composeScope } from './build.ts';
 import { withGiftFigures } from './bundle-categories.ts';
@@ -61,6 +61,7 @@ function emptyMoneyRows(overrides: Partial<MoneyRows> = {}): MoneyRows {
     money_scopes: [],
     donor_entities: [],
     donor_entity_names: [],
+    entity_groups: [],
     entity_links: [],
     finance_filer_links: [],
     money_filers: [],
@@ -129,17 +130,15 @@ describe('Bundle Revision 34 money output wiring', () => {
     const person: StatePerson = {
       personKey: 'openstates:wa-1',
       role: 'officeholder',
+      name: 'Alex Rivera',
       officeKey: 'wa-house-district-1-pos-1',
       electionKey: 'wa-house-district-1-pos-1|2026-11-03|general|',
       raceKey: 'wa-house-district-1-pos-1|2026-11-03|general|',
       electionYear: 2026,
       chamber: 'house',
-      district: '1',
+      district: 1,
       firstName: 'Alex',
       lastName: 'Rivera',
-      fullName: 'Alex Rivera',
-      officeTitle: 'State Representative',
-      jurisdictionName: null,
     };
     const link: UsedLink = {
       personKey: person.personKey,
@@ -172,9 +171,9 @@ describe('Bundle Revision 34 money output wiring', () => {
       giftFiguresOf: () =>
         acc.computeForFilers(['WA-F1'], {
           unitemisedCents: second?.unitemisedCents ?? null,
-          itemisationThresholdCents: WA_SCOPE_ENTRY.itemisation_threshold_cents,
+          itemisationThresholdCents: WA_SCOPE_ENTRY.itemisation_threshold_cents ?? null,
         }),
-      itemisationThresholdCents: WA_SCOPE_ENTRY.itemisation_threshold_cents,
+      itemisationThresholdCents: WA_SCOPE_ENTRY.itemisation_threshold_cents ?? null,
       now: NOW,
     });
 
@@ -234,24 +233,22 @@ describe('Bundle Revision 34 money output wiring', () => {
     const candA: StatePerson = {
       personKey: 'openstates:wa-a',
       role: 'candidate',
+      name: 'Jordan Lee',
       officeKey: 'wa-house-district-2',
       electionKey: raceKey,
       raceKey,
       electionYear: 2026,
       chamber: 'house',
-      district: '2',
+      district: 2,
       firstName: 'Jordan',
       lastName: 'Lee',
-      fullName: 'Jordan Lee',
-      officeTitle: 'State Representative',
-      jurisdictionName: null,
     };
     const candB: StatePerson = {
       ...candA,
       personKey: 'openstates:wa-b',
+      name: 'Taylor Kim',
       firstName: 'Taylor',
       lastName: 'Kim',
-      fullName: 'Taylor Kim',
     };
     const linkA: UsedLink = {
       personKey: candA.personKey,
@@ -286,7 +283,7 @@ describe('Bundle Revision 34 money output wiring', () => {
       }),
       partyClassFiled: false,
       giftFiguresOf: () => ({ ...gifts, small_donor_cents: 50_000 }),
-      itemisationThresholdCents: WA_SCOPE_ENTRY.itemisation_threshold_cents,
+      itemisationThresholdCents: WA_SCOPE_ENTRY.itemisation_threshold_cents ?? null,
       noReportOf: (personKey) =>
         personKey === candB.personKey
           ? {
@@ -334,16 +331,15 @@ describe('Bundle Revision 34 money output wiring', () => {
 
     // Withdrawing candA's state link drops both candidates to race_pending, clears candA's gift
     // figures, and clears candB's no_report_* fields.
-    const withdrawOverride: OverrideRow = {
+    const withdrawOverride: RecordOverrideExportRow = {
       id: 'ov-1',
       target_type: 'finance_link',
       target_key: links[0]?.source_key ?? '',
-      action: 'withdraw',
       value: { target_type: 'finance_link', action: 'withdraw' },
-      report_id: null,
       reason: 'test withdrawal',
       created_at: NOW,
       expires_at: null,
+      report_id: null,
     };
     const after = applyMoneyOverrides(
       emptyMoneyRows({
@@ -351,7 +347,18 @@ describe('Bundle Revision 34 money output wiring', () => {
         money_person_cycles: personCycles,
         finance_filer_links: links,
       }),
-      [{ override: withdrawOverride, applied: true }],
+      [
+        {
+          override: withdrawOverride,
+          resolution: {
+            source_key: 'ov-1',
+            override_id: 'ov-1',
+            status: 'applied',
+            reason: null,
+            resolved_at: NOW,
+          },
+        },
+      ],
       EMPTY_FUNDING_FILES,
     );
     const afterA = BMoneyPersonCycleSchema.parse(
@@ -409,8 +416,7 @@ describe('Bundle Revision 34 money output wiring', () => {
           district: '01',
           senateClass: null,
           fecIds: ['H6WA01001'],
-          name: 'Test Member',
-          party: 'D',
+          nameTokens: ['test', 'member'],
         },
       ],
       officeholders: [

@@ -1222,7 +1222,7 @@ describe('runFilings', () => {
       bucketKeys.stageFailed('s08-filings', 'ZZ', 'msg-run'),
       SourceFailureSchema,
     );
-    expect(storedFailure.detail).toBe(
+    expect(storedFailure?.detail).toBe(
       'fetch_failed: the page links no candidate list book at [redacted-url]',
     );
   });

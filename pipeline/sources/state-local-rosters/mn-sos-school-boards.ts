@@ -577,8 +577,10 @@ export async function readMnSosSchoolBoards(
 
   const parsed = parseMnSdraceFiles(cycles, {
     readOn: ctx.today,
-    districtNames: opts.districtNames,
-    includeFutureTerms: opts.includeFutureTerms,
+    ...(opts.districtNames !== undefined ? { districtNames: opts.districtNames } : {}),
+    ...(opts.includeFutureTerms !== undefined
+      ? { includeFutureTerms: opts.includeFutureTerms }
+      : {}),
   });
   if (parsed === null || parsed.rows.length === 0) {
     return { kind: 'format', directory, url: MN_SOS_SCHOOL_BOARDS.url };

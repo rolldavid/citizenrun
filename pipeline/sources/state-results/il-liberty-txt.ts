@@ -674,9 +674,10 @@ export function parseLibertyTxt(
       const cutoff = ranked[seats - 1];
       const next = ranked[seats];
       tieAtCutoff = cutoff !== undefined && next !== undefined && cutoff.votes === next.votes;
-      const top = tieAtCutoff
-        ? ranked.filter((entry) => entry.votes > cutoff.votes)
-        : ranked.slice(0, seats);
+      const top =
+        tieAtCutoff && cutoff !== undefined
+          ? ranked.filter((entry) => entry.votes > cutoff.votes)
+          : ranked.slice(0, seats);
       for (const entry of top) {
         if (entry.kind === 'writein') {
           openWriteInSeats += 1;

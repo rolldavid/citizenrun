@@ -489,8 +489,8 @@ export async function readTxTceqWaterReport(
   const html = Buffer.from(Buffer.concat(chunks)).toString('utf8');
   const parsed = parseTxTceqWaterReportHtml(html, {
     districtNumber: target.districtNumber,
-    districtName: target.districtName,
-    county: target.county,
+    ...(target.districtName !== undefined ? { districtName: target.districtName } : {}),
+    ...(target.county !== undefined ? { county: target.county } : {}),
     sourceUrl: streamed.finalUrl,
     readOn: ctx.today,
   });

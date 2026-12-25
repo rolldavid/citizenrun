@@ -477,7 +477,7 @@ describe('nextScheduledContests', () => {
     });
     // Window from 2027-07-01 ends 2030-06-30, so the May 2030 primary is in-window and Nov 2030 general is past it.
     const inWindow = contestsInWindow(sheriff, 'ZZ', ZZ_RULES, '2027-07-01');
-    expect(summary(inWindow).filter((c) => c[0].startsWith('2030'))).toEqual([
+    expect(summary(inWindow).filter((c) => String(c[0]).startsWith('2030'))).toEqual([
       ['2030-05-07', 'primary', 'democratic', 1],
       ['2030-05-07', 'primary', 'republican', 1],
     ]);
