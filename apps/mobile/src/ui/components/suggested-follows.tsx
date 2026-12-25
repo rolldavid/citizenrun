@@ -44,6 +44,8 @@ export type SuggestedFollowsProps = {
 export const SUGGESTED_FOLLOWS_MAX = { feed: 3, aside: 5 } as const;
 /** The lines a long office title takes beside the button in the narrow right column. */
 const ASIDE_TITLE_LINES = 4;
+/** The lines the reason takes there: every reason of the catalog is whole in three. */
+const ASIDE_REASON_LINES = 3;
 
 const AT = '@';
 
@@ -59,7 +61,8 @@ const IN_FEED: ViewStyle = { paddingVertical: space.x3 };
  * button beside the row's link. An item nobody can follow yet has no button and stays a link. It
  * draws the first items it is given, up to three in the feed and five in the right column, and
  * nothing at all without items. In the right column the name keeps to four lines and the reason to
- * two, and the button stays beside the name. The reason is printed as given: the component never builds one.
+ * three, and the button stays beside the name. The reason is printed as given: the component never
+ * builds one.
  */
 export function SuggestedFollows({
   title,
@@ -114,7 +117,7 @@ export function SuggestedFollows({
                 }
                 title={shown}
                 {...(placement === 'aside' ? { titleLines: ASIDE_TITLE_LINES } : {})}
-                // In the feed the reason wraps. The narrow right column holds it to two lines, and
+                // In the feed the reason wraps. The narrow right column holds it to three lines, and
                 // with larger text no line is cut.
                 subtitle={
                   <>
@@ -122,7 +125,9 @@ export function SuggestedFollows({
                     <Text
                       role="caption"
                       tone="secondary"
-                      {...(placement === 'aside' && !larger ? { numberOfLines: 2 } : {})}
+                      {...(placement === 'aside' && !larger
+                        ? { numberOfLines: ASIDE_REASON_LINES }
+                        : {})}
                     >
                       {item.line}
                     </Text>
