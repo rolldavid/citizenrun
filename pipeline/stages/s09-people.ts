@@ -1004,7 +1004,7 @@ async function runState(
     officeRefs,
     local: await localHeld(ctx, state),
   });
-  const committeeAlarm = built.committeeUnknownMemberAlarm;
+  const committeeAlarm = built.committeeUnknownMemberAlarm ?? null;
   if (committeeAlarm !== null) {
     ctx.log.warn('people.committee_members_unknown_alarm', {
       state: committeeAlarm.state,

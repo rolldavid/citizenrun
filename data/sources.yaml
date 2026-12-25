@@ -62596,3 +62596,41 @@
   notes: 'Opt-in non-scheduled adapter registered in OPT_IN_FILING_ADAPTERS only; never scheduled while host refuses automated HTTP requests.'
   cadence: daily
   schedule: { none: 'Opt-in non-scheduled adapter; host refused plain HTTP client with 403.' }
+
+- id: id-soil-water
+  kind: crawl_host
+  name: 'Idaho Association of Soil Conservation Districts — Supervisors Directory'
+  publisher: 'Idaho Association of Soil Conservation Districts'
+  url: https://www.iascd.org/district-info.html
+  terms_url: https://www.iascd.org/district-info.html
+  terms_read_on: 2026-12-24
+  basis: 'Public directory of sitting supervisors across Idaho soil and water conservation districts; drops all contact info.'
+  licence_spdx: null
+  attribution: 'Idaho Association of Soil Conservation Districts'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: ID
+  hosts: [www.iascd.org, iascd.org]
+  fetch_class: adapter
+  notes: 'Single-page HTML directory covering Idaho soil and water conservation district boards; holds >7-seat boards and keeps last-good rows on fetch failure.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-erie-schools
+  kind: crawl_host
+  name: 'Erie County Association of School Boards — Member Districts Directory'
+  publisher: 'Erie County Association of School Boards'
+  url: https://www.ecasb.org/member-districts
+  terms_url: https://www.ecasb.org/member-districts
+  terms_read_on: 2026-12-24
+  basis: 'Public directory of sitting school boards for Erie County public school districts; drops all contact info.'
+  licence_spdx: null
+  attribution: 'Erie County Association of School Boards'
+  robots_checked_on: 2026-12-24
+  ci_status: unknown
+  state: NY
+  hosts: [www.ecasb.org, ecasb.org]
+  fetch_class: adapter
+  notes: 'Single-page HTML directory covering Erie County public school district Boards of Education; skips BOCES boards and keeps last-good rows on fetch failure.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

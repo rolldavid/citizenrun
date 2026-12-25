@@ -332,11 +332,10 @@ describe('Bundle Revision 34 money output wiring', () => {
     // Withdrawing candA's state link drops both candidates to race_pending, clears candA's gift
     // figures, and clears candB's no_report_* fields.
     const withdrawOverride: RecordOverrideExportRow = {
-      id: 'ov-1',
+      override_id: 'ov-1',
       target_type: 'finance_link',
       target_key: links[0]?.source_key ?? '',
       value: { target_type: 'finance_link', action: 'withdraw' },
-      reason: 'test withdrawal',
       created_at: NOW,
       expires_at: null,
       report_id: null,
@@ -353,9 +352,9 @@ describe('Bundle Revision 34 money output wiring', () => {
           resolution: {
             source_key: 'ov-1',
             override_id: 'ov-1',
-            status: 'applied',
-            reason: null,
-            resolved_at: NOW,
+            target_type: 'finance_link',
+            target_key: links[0]?.source_key ?? '',
+            source: 'bucket',
           },
         },
       ],

@@ -3257,6 +3257,11 @@ import type {
 } from './local/directory-match.ts';
 import { coloradoNotices } from './local/co-notices.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
+import { ID_SOIL_WATER, readIdSoilWater } from '../sources/state-local-rosters/id-soil-water.ts';
+import {
+  NY_ERIE_SCHOOLS,
+  readNyErieSchools,
+} from '../sources/state-local-rosters/ny-erie-schools.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
 import type { BodyMemberRow, BodyOffice, BodyWinnerKey, StoredBodyPage } from './local/bodies.ts';
@@ -9819,6 +9824,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [ID_ISA_SHERIFFS.key, readIdIsaSheriffs],
     [ID_BOISE_COUNCIL.key, readIdBoiseCouncil],
     [ID_EV_PRECINCT_COMMITTEEMEN.key, (ctx) => readIdEvPrecinctCommitteemen(ctx)],
+    [ID_SOIL_WATER.key, (ctx) => readIdSoilWater(ctx)],
   ],
   IN: [
     [IN_AIM.key, readInAim],
@@ -10117,6 +10123,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NY_MONROE_TOWNS.key, readNyMonroeTowns],
     [NY_NYSSA_SHERIFFS.key, readNyNyssaSheriffs],
     [NY_ERIE_LEGISLATURE.key, readNyErieLegislature],
+    [NY_ERIE_SCHOOLS.key, (ctx) => readNyErieSchools(ctx)],
     [
       NY_DEMOCRATIC_STATE_COMMITTEE.key,
       (ctx) => readStatePartyBatch19(ctx, 'ny-democratic-state-committee'),
