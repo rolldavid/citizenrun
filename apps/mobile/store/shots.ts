@@ -31,7 +31,7 @@ export const STORE_SHOTS: readonly StoreShot[] = [
     order: 2,
     id: 'office',
     screen: 'office-slug',
-    fixture: 'officeReady',
+    fixture: 'officeStore',
     titleKey: 'shots.office',
     settleMs: 4000,
   },
@@ -39,7 +39,7 @@ export const STORE_SHOTS: readonly StoreShot[] = [
     order: 3,
     id: 'exploreMap',
     screen: 'explore',
-    fixture: 'exploreMapSelected',
+    fixture: 'exploreMapStore',
     titleKey: 'shots.exploreMap',
     // The map loads its style and tiles.
     settleMs: 12_000,
@@ -48,7 +48,7 @@ export const STORE_SHOTS: readonly StoreShot[] = [
     order: 4,
     id: 'runPlan',
     screen: 'office-slug-run',
-    fixture: 'runPlanOpen',
+    fixture: 'runPlanStore',
     titleKey: 'shots.runPlan',
     settleMs: 4000,
   },
@@ -74,7 +74,7 @@ export const STORE_SHOTS: readonly StoreShot[] = [
 export const CAPTURE_SIZES: Readonly<
   Record<StorePlatform, { width: number; height: number; device: string }>
 > = {
-  ios: { width: 1320, height: 2868, device: 'iPhone 17 Pro Max' },
+  ios: { width: 1320, height: 2868, device: 'iPhone 18 Pro Max' },
   android: { width: 1080, height: 2400, device: 'api34' },
 };
 

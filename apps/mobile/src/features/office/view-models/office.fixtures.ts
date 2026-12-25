@@ -18,6 +18,7 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 
+import { inStoreNames } from '@/lib/view-models/__fixtures__/store-names';
 import {
   fixtureBlockFlow,
   fixtureItemMenu,
@@ -1006,6 +1007,9 @@ export const officeNotFound: OfficeViewModel = {
 };
 
 export const officeReady: OfficeViewModel = ready(officeReadyData);
+
+// DS-store-assets: officeReady with its place under the store art's name.
+export const officeStore: OfficeViewModel = inStoreNames(officeReady);
 
 export const officeSignedOut: OfficeViewModel = ready({
   ...withOffice({

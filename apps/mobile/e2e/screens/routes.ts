@@ -3940,6 +3940,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'office-slug-office-ready', path: '/dev/screens/office-slug/officeReady', auth: 'none' },
+  { id: 'office-slug-office-store', path: '/dev/screens/office-slug/officeStore', auth: 'none' },
   { id: 'office-slug-office-gaps', path: '/dev/screens/office-slug/officeGaps', auth: 'none' },
   {
     id: 'office-slug-office-ready-sources',
@@ -4269,6 +4270,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-run-run-plan-government-ends-no-election',
     path: '/dev/screens/office-slug-run/runPlanGovernmentEndsNoElection',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-store',
+    path: '/dev/screens/office-slug-run/runPlanStore',
     auth: 'none',
   },
   {
@@ -6643,6 +6649,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'explore-explore-map-cleared-from-office',
     path: '/dev/screens/explore/exploreMapClearedFromOffice',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-store',
+    path: '/dev/screens/explore/exploreMapStore',
     auth: 'none',
   },
   {

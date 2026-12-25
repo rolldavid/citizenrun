@@ -130,9 +130,9 @@ describe('shots', () => {
   });
 
   it('paths and links', () => {
-    expect(shotPath(shotOf(3))).toBe('/dev/screens/explore/exploreMapSelected');
+    expect(shotPath(shotOf(3))).toBe('/dev/screens/explore/exploreMapStore');
     expect(devLink(shotOf(3), 'fixture-scheme')).toBe(
-      'fixture-scheme://dev/screens/explore/exploreMapSelected',
+      'fixture-scheme://dev/screens/explore/exploreMapStore',
     );
   });
 
@@ -152,7 +152,7 @@ describe('parseArgs', () => {
       platforms: ['ios'],
       themes: ['light'],
       only: ['home', 'thread'],
-      iosDevice: 'iPhone 17 Pro Max',
+      iosDevice: 'iPhone 18 Pro Max',
     });
     expect(parseArgs([...argv, '--theme', 'all']).themes).toEqual(['light', 'dark']);
     expect(parseArgs(['--out', 'x']).platforms).toEqual(['ios', 'android']);
