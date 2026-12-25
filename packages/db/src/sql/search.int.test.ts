@@ -575,6 +575,27 @@ describe('nameOffices', () => {
     }
   });
 
+  it('marks the offices whose whole title is the text, and no other', async () => {
+    const db = getTestDb();
+    const where = await place(db, 'Harbor County');
+    const spec = { type: 'special-district-other' };
+    const whole = await searchable(db, where, {
+      ...spec,
+      title: 'Harbor County Commissioner, District 3',
+    });
+    // The same words in another order are as similar, and the place's name is the whole text.
+    const turned = await searchable(db, where, {
+      ...spec,
+      title: 'District 3 Commissioner, Harbor County',
+    });
+    const rows = await nameOffices(db, 'harbor county commissioner district 3');
+    expect(rows.filter((row) => row.exact).map((row) => row.officeId)).toEqual([whole]);
+    expect(ids(rows)).toContain(turned);
+    const ofPlace = await nameOffices(db, 'harbor county');
+    expect(ofPlace[0]?.score).toBeCloseTo(1, 9);
+    expect(ofPlace.some((row) => row.exact)).toBe(false);
+  });
+
   it('ranks every match when no part is full, and the nearest titles first when one is', async () => {
     const db = getTestDb();
     const wheres = [
@@ -638,14 +659,17 @@ describe('nameOffices', () => {
       '"harbor works"',
     ];
     for (const q of queries) {
-      expect(await nameOffices(db, q), q).toEqual((await ranked(q)).slice(0, 50));
+      const found = (await nameOffices(db, q)).map(({ officeId, score }) => ({ officeId, score }));
+      expect(found, q).toEqual((await ranked(q)).slice(0, 50));
     }
     // Two offices by their words and ten by their title: the ten nearest titles lead.
     const capped = await nameOffices(db, 'harbor master', { words: 2, titles: 10, places: 10 });
     const all = await ranked('harbor master');
     expect(capped.length).toBeGreaterThanOrEqual(10);
     expect(capped.length).toBeLessThanOrEqual(22);
-    expect(capped.slice(0, 8)).toEqual(all.slice(0, 8));
+    expect(capped.slice(0, 8).map(({ officeId, score }) => ({ officeId, score }))).toEqual(
+      all.slice(0, 8),
+    );
     // Nothing of the setting is left behind in a caller's transaction.
     await db.transaction(async (tx) => {
       await nameOffices(tx, 'harbor');

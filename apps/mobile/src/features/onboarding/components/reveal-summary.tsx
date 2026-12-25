@@ -29,9 +29,11 @@ const FIGURES = { n: <Figure /> };
 /** The sentence with its two real numbers, written once: no figure counts up. */
 function Sentence({ districtCount, officeCount }: Figures): JSX.Element {
   const { t, i18n } = useTranslation(['onboarding']);
+  // The language the sentence is written in, which is not the device's when that has no catalog:
+  // its plural rules pick the sentence.
   const summary = revealSummaryProps(
     { exactDistrictCount: districtCount, officeCount },
-    i18n.language,
+    i18n.resolvedLanguage ?? i18n.language,
   );
   return <Trans t={t} i18nKey={summary.i18nKey} values={summary.values} components={FIGURES} />;
 }

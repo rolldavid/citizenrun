@@ -43,6 +43,7 @@ import { useOnReselect } from '@/ui/shells/reselect';
 import { RightColumn } from '@/ui/shells/right-column';
 import { SideInsetsProvider, useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type { Layout } from '@/ui/shells/use-breakpoint';
+import { useFollowsFocus } from '@/ui/opening-focus';
 import { StatusBar } from '@/ui/status-bar';
 import { useTheme } from '@/ui/theme';
 import { gutter, radius, rule, size, space, z } from '@/ui/tokens';
@@ -253,19 +254,32 @@ export function useHeroTop(): HeroTop | null {
 const SCROLL_EVENTS_MS = 16;
 
 export type ScreenScrollProps = {
-  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
-  scrollEventThrottle: number;
+  scrollsChildToFocus: boolean;
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  scrollEventThrottle?: number;
 };
 
-const ScreenScrollContext = createContext<ScreenScrollProps | null>(null);
+type ScreenScroll = {
+  props: ScreenScrollProps;
+  /** Tells the screen of the page's own scroll area; the returned function takes it back. */
+  keepArea: (area: ScrollViewInstance | null) => () => void;
+};
+
+const ScreenScrollContext = createContext<ScreenScroll | null>(null);
 
 /**
  * For the scroll area of a screen that does not scroll itself (`scroll={false}`): the props that
- * tell the screen how far its content has scrolled, so the status bar leaves the hero's colors
- * when the hero has scrolled away. Null where the screen has no use for them.
+ * keep it at its top while the screen opens, and that tell the screen how far its content has
+ * scrolled where it has a use for that, so the status bar leaves the hero's colors when the hero
+ * has scrolled away. Null outside a screen.
  */
-export function useScreenScrollProps(): ScreenScrollProps | null {
-  return useContext(ScreenScrollContext);
+export function useScreenScrollProps(
+  scrollRef: RefObject<ScrollViewInstance | null>,
+): ScreenScrollProps | null {
+  const scroll = useContext(ScreenScrollContext);
+  const keepArea = scroll?.keepArea;
+  useEffect(() => keepArea?.(scrollRef.current), [keepArea, scrollRef]);
+  return scroll?.props ?? null;
 }
 
 /** Brings a view of the content to the top of the screen's scroll area. */
@@ -545,9 +559,24 @@ export function Screen({
   }, []);
   // Only where there is a status bar to stand on the hero: on the web nothing listens.
   const watchesScroll = heroOnTop && topInset > 0;
-  const scrollProps = useMemo<ScreenScrollProps | null>(
-    () => (watchesScroll ? { onScroll, scrollEventThrottle: SCROLL_EVENTS_MS } : null),
-    [watchesScroll, onScroll],
+  // The page's own scroll area, where the screen does not scroll.
+  const pageArea = useRef<ScrollViewInstance | null>(null);
+  const keepArea = useCallback((area: ScrollViewInstance | null) => {
+    pageArea.current = area;
+    return () => {
+      pageArea.current = null;
+    };
+  }, []);
+  const { follows: followsFocus, onFocus } = useFollowsFocus(scroll ? scrollRef : pageArea);
+  const scrollProps = useMemo<ScreenScroll>(
+    () => ({
+      props: {
+        scrollsChildToFocus: followsFocus,
+        ...(watchesScroll ? { onScroll, scrollEventThrottle: SCROLL_EVENTS_MS } : {}),
+      },
+      keepArea,
+    }),
+    [followsFocus, watchesScroll, onScroll, keepArea],
   );
   // The status bar stands on the hero in its colors until the hero has scrolled away.
   const onHero = heroOnTop && !heroGone;
@@ -624,7 +653,12 @@ export function Screen({
 
   return (
     // A touch held anywhere on the screen holds the ambient motion of its gradient surfaces (MO-drift).
-    <View style={[FILL, { backgroundColor: theme.color.bg }]} testID={testID} {...ambientTouch}>
+    <View
+      style={[FILL, { backgroundColor: theme.color.bg }]}
+      testID={testID}
+      onFocus={onFocus}
+      {...ambientTouch}
+    >
       {/* The same style for whatever reads the app's own status bar, as a layer over the screen does. */}
       <StatusBar style={barStyle} />
       {barScrolls ? null : bar}
@@ -653,6 +687,7 @@ export function Screen({
                             keyboardShouldPersistTaps="handled"
                             // A keyboard can reach and scroll the area even when it holds only text (WCAG 2.1.1).
                             focusable={true}
+                            scrollsChildToFocus={followsFocus}
                             testID={`${testID}-scroll`}
                             onScroll={watchesScroll ? onScroll : undefined}
                             scrollEventThrottle={SCROLL_EVENTS_MS}

@@ -1,17 +1,18 @@
 import type { ExploreItemPage, OfficeSummary } from '@citizenrun/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { StackedTabsContext } from '@/lib/stacked-tabs';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubRoute } from '@/test/api-stub';
 import { renderWithProviders, setViewport } from '@/test/render';
-import { resetRouterMock } from '@/test/router-mock';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import {
   FIXTURE_COVERAGE_ONE,
@@ -20,6 +21,7 @@ import {
   FIXTURE_OFFICE_TYPES,
 } from '../map/__fixtures__/office-map.fixtures';
 import { ExploreScreen } from '../screens/explore-screen';
+import type { ExploreScreenProps } from '../screens/explore-screen';
 
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import { clearFirstOpenSession } from './first-open-session';
@@ -78,11 +80,18 @@ const PAGE: ExploreItemPage = {
 };
 let stub: ApiStub;
 
-function open(width: number, height: number): void {
+function open(
+  width: number,
+  height: number,
+  props: ExploreScreenProps = { view: null },
+  stacked = false,
+): void {
   setViewport(width, height);
   renderWithProviders(
     <QueryClientProvider client={queryClient.get()}>
-      <ExploreScreen view={null} />
+      <StackedTabsContext value={stacked}>
+        <ExploreScreen {...props} />
+      </StackedTabsContext>
     </QueryClientProvider>,
   );
 }
@@ -167,4 +176,28 @@ it('a read that fails ends in the error with its retry, which works', async () =
   });
   await gridDrawn();
   expect(await screen.findByTestId(`explore.grid-${OFFICES[0]?.id ?? ''}`)).toBeTruthy();
+});
+
+it.each([
+  ['a phone', 390, 844],
+  ['a tablet', 820, 1180],
+  ['a desktop', 1440, 900],
+])(
+  'an office map opened from its page has a way back to it on %s',
+  async (_name, width, height) => {
+    useRoutes(json(200, PAGE));
+    const slug = OFFICES[0]?.slug ?? '';
+    open(width, height, { view: 'map', office: slug }, true);
+    await screen.findByTestId('explore.search-field');
+    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
+    // The test's router has nothing under this screen, so back falls to the office's own page.
+    expect(routerCalls).toEqual([{ op: 'replace', path: `/office/${slug}` }]);
+  },
+);
+
+it("has no back button in the app's own tabs", async () => {
+  useRoutes(json(200, PAGE));
+  open(390, 844, { view: 'map', office: OFFICES[0]?.slug ?? '' });
+  await screen.findByTestId('explore.search-field');
+  expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
 });

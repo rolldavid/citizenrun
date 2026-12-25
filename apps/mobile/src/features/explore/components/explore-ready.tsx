@@ -16,6 +16,7 @@ import { radius, size, space, rule } from '@/ui/tokens';
 import type { OfficeMapHandle } from '../map/office-map.types';
 import type { ExploreViewModel } from '../view-models/explore.types';
 
+import { useExploreAppBar } from './explore-app-bar';
 import { ExploreChipRow } from './explore-chip-row';
 import { ExploreGrid } from './explore-grid';
 import { ExploreMapPane, ExploreSheet, mapIssueOf } from './explore-map-pane';
@@ -98,6 +99,7 @@ function HeadingFocus({ target }: { target: RefObject<TextInstance | null> }): n
 /** A phone: one column, the grid or the map under the rows of controls. */
 function PhoneLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.Element {
   const layout = useBreakpoint();
+  const appBar = useExploreAppBar();
   const { data } = vm;
   const { search, map } = data;
   // What runs to the screen's edges leaves the gutters the screen holds its rows in.
@@ -149,7 +151,7 @@ function PhoneLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.E
   return (
     <Screen
       width="full"
-      appBar={null}
+      appBar={appBar}
       scroll={false}
       offline={vm.stale}
       testID={EXPLORE_TEST_IDS.screen}
@@ -187,6 +189,7 @@ function PairLayout({
 }: LayoutProps): JSX.Element {
   const { t } = useExploreT();
   const layout = useBreakpoint();
+  const appBar = useExploreAppBar();
   const { data } = vm;
   const { search, map } = data;
   const { sheet } = map;
@@ -294,7 +297,7 @@ function PairLayout({
     return (
       <Screen
         width="split"
-        appBar={null}
+        appBar={appBar}
         scroll={false}
         offline={vm.stale}
         testID={EXPLORE_TEST_IDS.screen}
@@ -319,7 +322,7 @@ function PairLayout({
   return (
     <Screen
       width="full"
-      appBar={null}
+      appBar={appBar}
       scroll={false}
       offline={vm.stale}
       testID={EXPLORE_TEST_IDS.screen}
