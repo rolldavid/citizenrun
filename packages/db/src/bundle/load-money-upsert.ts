@@ -247,6 +247,7 @@ function specs(c: MoneyUpsertContext): Partial<Record<MoneyKindFileName, UpsertS
         text('state_site_url'),
         instant('checked_at'),
         json('category_split'),
+        text('itemisation_rule_url'),
       ],
       from: fromStaged(b, 'money_scopes'),
     },
@@ -413,6 +414,17 @@ function specs(c: MoneyUpsertContext): Partial<Record<MoneyKindFileName, UpsertS
         text('coverage'),
         day('through'),
         instant('checked_at'),
+        // Absent from a bundle before GIFT_FIGURES_REVISION, so null.
+        int('gift_donor_count'),
+        int('gift_count'),
+        big('gift_cents'),
+        big('gift_median_cents'),
+        day('gift_through'),
+        big('small_donor_cents'),
+        big('itemisation_threshold_cents'),
+        text('no_report_reason'),
+        big('no_report_threshold_cents'),
+        text('no_report_url'),
       ],
       from: sql`staging.money_records_rows s join pm on pm.key = s.data ->> 'person_key'
                 where s.bundle_id = ${b}::uuid and s.file = 'money_person_cycles' and s.part = ''`,
@@ -636,7 +648,10 @@ function specs(c: MoneyUpsertContext): Partial<Record<MoneyKindFileName, UpsertS
         ),
         day('changed_on'),
       ],
-      from: fromStaged(b, 'label_changes'),
+      // A donor that left before it was ever loaded has no row to hang its log on.
+      from: sql`${fromStaged(b, 'label_changes')}
+                and exists (select 1 from donor_entities e
+                            where e.source_key = s.data ->> 'entity_key')`,
     },
   };
 }

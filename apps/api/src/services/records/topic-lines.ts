@@ -234,6 +234,7 @@ async function linesByIssue(
     kept: readonly TopicRow[];
     factsOf: (entityId: string) => ListedFacts | undefined;
     racePending: boolean;
+    noReport: boolean;
     window: readonly number[];
     loadedCycles: readonly number[];
     campaignLinkEveryCycle: boolean;
@@ -292,6 +293,7 @@ async function linesByIssue(
       financeLinkHeld,
       topicLineOverride,
       racePending: input.racePending,
+      noReport: input.noReport,
       window: input.window,
       loadedCycles: input.loadedCycles,
       campaignLinkEveryCycle: input.campaignLinkEveryCycle,
@@ -375,6 +377,7 @@ async function federalLines(
     kept,
     factsOf: (entityId) => facts.get(entityId),
     racePending: cycleRows.get(topicNewest)?.coverage === 'race_pending',
+    noReport: topicWin.some((cycle) => cycleRows.get(cycle)?.coverage === 'no_report'),
     window: topicWin,
     loadedCycles: ctx.moneyScopes.get(FEDERAL)?.loadedCycles ?? [],
     campaignLinkEveryCycle: topicWin.every((cycle) =>
@@ -443,6 +446,7 @@ async function stateLines(
     kept,
     factsOf: () => facts,
     racePending: cycleRows.get(newest)?.coverage === 'race_pending',
+    noReport: cycles.some((row) => row.coverage === 'no_report'),
     window,
     loadedCycles,
     campaignLinkEveryCycle: window.every((cycle) =>
