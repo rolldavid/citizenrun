@@ -155,8 +155,13 @@ export function pageText(value: string, host: HostUnit, unit: UnitWords): string
 }
 
 /** The page a source is shown as: itself when its address says nothing of anybody, else its site's first page. */
-export function sourcePage(url: URL, host: HostUnit, unit: UnitWords): string {
-  return knownPage(url, host, unit) ?? siteBegin(url, host).front;
+export function sourcePage(
+  url: URL,
+  host: HostUnit,
+  unit: UnitWords,
+): { page: string; isKnown: boolean } {
+  const page = knownPage(url, host, unit);
+  return { page: page ?? siteBegin(url, host).front, isKnown: page !== null };
 }
 
 const PLATFORMS: ReadonlyMap<string, string> = new Map([

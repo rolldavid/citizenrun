@@ -430,6 +430,14 @@ const POSTS: ReadonlySet<ContactDesk> = new Set([
 ]);
 export const isPost = (desk: ContactDesk): boolean => POSTS.has(desk);
 
+const POST_SLUGS = [...POSTS]
+  .flatMap((desk) => NAMES[desk].split('|'))
+  .map((name) => wordsOf(name).join(''))
+  .filter((name) => !/office|department|hall/.test(name));
+/** True for the name of a mailbox that is a post's: "townclerk", and not "clerksoffice". */
+export const isPostSlug = (name: string): boolean =>
+  !/office|dept|department|hall/.test(name) && POST_SLUGS.some((slug) => name.includes(slug));
+
 function deskOf(text: string, unit: UnitWords | null): ContactDesk | null {
   for (const form of formsOf(wordsOf(text), unit)) {
     const desk = DESK_OF.get(form);
