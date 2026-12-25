@@ -1977,7 +1977,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['money:periods', 'money:rows', 'money:coverage'],
     freshness: 'money',
     dimensions: ['funding'],
-    note: 'One entry per stored period over every shown level; a period with no data says so and nothing is summed over periods.',
+    note: 'One entry per stored period over every shown level; a period with no data says so, nothing is summed over periods, and a flag says whether a side with no outside total was looked at.',
   }),
   entry(
     'funding.totals-check',

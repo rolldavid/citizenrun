@@ -7952,6 +7952,9 @@
               ]
             }
           },
+          "outsideChecked": {
+            "type": "boolean"
+          },
           "outsideNone": {
             "allOf": [
               {
@@ -7991,6 +7994,7 @@
           "smallDonors",
           "gifts",
           "outside",
+          "outsideChecked",
           "outsideNone",
           "sourceUrl"
         ]
@@ -8575,6 +8579,9 @@
               "$ref": "#/components/schemas/MoneyOutsideTotal"
             }
           },
+          "outsideChecked": {
+            "type": "boolean"
+          },
           "platformTotals": {
             "type": "array",
             "items": {
@@ -8691,6 +8698,7 @@
           "gifts",
           "smallDonors",
           "outside",
+          "outsideChecked",
           "platformTotals",
           "sources",
           "sourceLines",

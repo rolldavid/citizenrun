@@ -286,6 +286,46 @@ describe('outside totals', () => {
     expect(short(money.history[0]?.outside ?? [])).toEqual([['ie_support', 'support', 1_100_000]]);
   });
 
+  it('a side with no total counts as looked at only with no row held or withheld and a file read', async () => {
+    const checked = async (personId: string, cycle = 2026) => {
+      const money = await moneyOf(personId);
+      const entry = money.history.find((each) => each.cycle === cycle);
+      return [periodOf(money, cycle).outsideChecked, entry?.outsideChecked];
+    };
+    const person = await candidate();
+    await spend('ie_support', 2_000_000);
+    expect(await checked(person.person.id)).toEqual([true, true]);
+
+    // Too small for a line of its own, so nothing sent in the groups says that it is held.
+    const held = await spend('ie_oppose', 60_000);
+    expect(await checked(person.person.id)).toEqual([true, true]);
+    const hold = { targetKey: held, targetId: civicId('money_receipts', held) };
+    await insertRecordHold(db, hold);
+    const money = await moneyOf(person.person.id);
+    expect(short(periodOf(money, 2026).outside)).toEqual([['ie_support', 'support', 2_000_000]]);
+    expect(money.history[0]?.outsideNone).toBeNull();
+    expect(
+      periodOf(money, 2026)
+        .groups.flatMap((g) => g.rows)
+        .some((r) => r.underReview),
+    ).toBe(false);
+    expect(await checked(person.person.id)).toEqual([false, false]);
+  });
+
+  it('a spending file nobody read leaves every side of a period not looked at', async () => {
+    const person = await candidate();
+    await spend('ie_support', 2_000_000);
+    await db.execute(
+      sql`update money_scopes set periods =
+            '[{"cycle":2026,"summary_through":"2026-09-30","spending_through":null}]'::jsonb
+          where scope = 'federal'`,
+    );
+    const money = await moneyOf(person.person.id);
+    expect(short(periodOf(money, 2026).outside)).toEqual([['ie_support', 'support', 2_000_000]]);
+    expect(periodOf(money, 2026).outsideChecked).toBe(false);
+    expect(money.history[0]?.outsideChecked).toBe(false);
+  });
+
   it('spending under the row floor never stands beside a line that says there is none', async () => {
     const person = await candidate();
     const before = periodOf(await moneyOf(person.person.id), 2026);
@@ -309,6 +349,10 @@ describe('outside totals', () => {
     const expected = [['ie_oppose', 'oppose', 2_000_000]];
     expect(short(periodOf(money, 2026).outside)).toEqual(expected);
     expect(short(money.history[0]?.outside ?? [])).toEqual(expected);
+    expect([periodOf(money, 2026).outsideChecked, money.history[0]?.outsideChecked]).toEqual([
+      true,
+      true,
+    ]);
     expect(money.coverageLine).toEqual({
       template: 'money.no_report_none_on_file',
       values: { thresholdCents: 500_000 },
@@ -448,6 +492,7 @@ describe('a campaign link in dispute', () => {
       expect([period.raised, period.outside, money.history[0]?.outside]).toEqual([null, [], []]);
       expect(period.ieNone?.template).toBe('money.ie_unchecked');
       expect(money.history[0]?.outsideNone?.template).toBe('money.ie_unchecked');
+      expect([period.outsideChecked, money.history[0]?.outsideChecked]).toEqual([false, false]);
     },
   );
 
@@ -560,6 +605,7 @@ describe('history', () => {
       smallDonors: null,
       outside: [],
       outsideNone: null,
+      outsideChecked: false,
     });
   });
 

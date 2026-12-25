@@ -50,6 +50,7 @@ export interface MoneyPeriod {
   gifts: MoneyGifts | null;
   smallDonors: MoneySmallDonors | null;
   outside: MoneyOutsideTotal[];
+  outsideChecked: boolean;
   platformTotals: RenderedLine[];
   sources: MoneySources | null;
   sourceLines: MoneySourceLines | null;
