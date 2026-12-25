@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   MN_SOS_SCHOOL_BOARDS,
+  mnDistrictNamesFromUnits,
   mnFederalDistrictId,
   mnSchoolTermStart,
   mnSdraceUrl,
@@ -251,6 +252,49 @@ describe('Minnesota Secretary of State sdrace.txt school boards reader', () => {
     if (read.kind === 'ok') {
       expect(read.counts.holders).toBe(1);
       expect(read.rows[0]?.holder?.full).toBe('Samuel Chen');
+    }
+
+    const districtNames = mnDistrictNamesFromUnits([
+      {
+        state: 'MN',
+        kind: 'school_district',
+        name: 'Aitkin Independent School District No. 1',
+      },
+      {
+        state: 'MN',
+        kind: 'school_district',
+        name: 'Minneapolis Special School District No. 1',
+      },
+      {
+        state: 'MN',
+        kind: 'school_district',
+        name: 'Brainerd Independent School District No. 9',
+      },
+      {
+        state: 'MN',
+        kind: 'school_district',
+        name: 'Anoka-Hennepin Public School District 11',
+      },
+      {
+        state: 'WI',
+        kind: 'school_district',
+        name: 'Other State School District No. 9',
+      },
+    ]);
+    expect(districtNames.get('ISD #1')).toBe('Aitkin Independent School District No. 1');
+    expect(districtNames.get('MN-010001')).toBe('Aitkin Independent School District No. 1');
+    expect(districtNames.get('SSD #1')).toBe('Minneapolis Special School District No. 1');
+    expect(districtNames.get('MN-030001')).toBe('Minneapolis Special School District No. 1');
+    expect(districtNames.get('ISD #9')).toBe('Brainerd Independent School District No. 9');
+    expect(districtNames.get('ISD #11')).toBe('Anoka-Hennepin Public School District 11');
+
+    const namedRead = await readMnSosSchoolBoards(ctx, {
+      dates: ['2024-11-05'],
+      districtNames,
+    });
+    expect(namedRead.kind).toBe('ok');
+    if (namedRead.kind === 'ok') {
+      expect(namedRead.rows[0]?.unit.name).toBe('Brainerd Independent School District No. 9');
     }
   });
 });

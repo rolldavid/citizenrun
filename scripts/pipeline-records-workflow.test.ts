@@ -1112,7 +1112,7 @@ describe('pipeline-records workflow', () => {
     expect(runOf(list[check] ?? {})).toBe(
       `set -o pipefail\npnpm -s run pipeline records-minutes --state all | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"\n`,
     );
-    expect(list[check]?.['continue-on-error']).toBeUndefined();
+    expect(list[check]?.['continue-on-error']).toBe(true);
     expect(plan).toBeGreaterThan(check);
     expect(runOf(list[plan] ?? {})).toBe(
       `pnpm -s run pipeline records-local --plan | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"`,

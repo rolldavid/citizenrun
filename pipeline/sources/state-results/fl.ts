@@ -168,7 +168,8 @@ export function parseFlText(text: string): readonly ContestTally[] {
 export const SOURCE: StateResultsSource = {
   id: SOURCE_ID,
   state: 'FL',
-  status: 'export',
+  // Keep disabled for automated fetching until listDates and fetchDate are wired.
+  status: 'terms',
   resolver: 'inventory',
   certifiedLabel: null,
   parserVersion: 2,

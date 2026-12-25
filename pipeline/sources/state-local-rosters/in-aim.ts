@@ -397,6 +397,121 @@ export function isLtapCouncilTitle(title: string) {
   return LTAP_COUNCIL_INCLUDE.test(text) && !LTAP_COUNCIL_EXCLUDE.test(text);
 }
 
+// Official Indiana 1-based county numbering (1..92, matching Census FIPS 18001..18183 where
+// St. Joseph sorts as Saint Joseph at 71 before Scott at 72).
+export const IN_COUNTIES: readonly string[] = Object.freeze([
+  'Adams',
+  'Allen',
+  'Bartholomew',
+  'Benton',
+  'Blackford',
+  'Boone',
+  'Brown',
+  'Carroll',
+  'Cass',
+  'Clark',
+  'Clay',
+  'Clinton',
+  'Crawford',
+  'Daviess',
+  'Dearborn',
+  'Decatur',
+  'DeKalb',
+  'Delaware',
+  'Dubois',
+  'Elkhart',
+  'Fayette',
+  'Floyd',
+  'Fountain',
+  'Franklin',
+  'Fulton',
+  'Gibson',
+  'Grant',
+  'Greene',
+  'Hamilton',
+  'Hancock',
+  'Harrison',
+  'Hendricks',
+  'Henry',
+  'Howard',
+  'Huntington',
+  'Jackson',
+  'Jasper',
+  'Jay',
+  'Jefferson',
+  'Jennings',
+  'Johnson',
+  'Knox',
+  'Kosciusko',
+  'LaGrange',
+  'Lake',
+  'LaPorte',
+  'Lawrence',
+  'Madison',
+  'Marion',
+  'Marshall',
+  'Martin',
+  'Miami',
+  'Monroe',
+  'Montgomery',
+  'Morgan',
+  'Newton',
+  'Noble',
+  'Ohio',
+  'Orange',
+  'Owen',
+  'Parke',
+  'Perry',
+  'Pike',
+  'Porter',
+  'Posey',
+  'Pulaski',
+  'Putnam',
+  'Randolph',
+  'Ripley',
+  'Rush',
+  'St. Joseph',
+  'Scott',
+  'Shelby',
+  'Spencer',
+  'Starke',
+  'Steuben',
+  'Sullivan',
+  'Switzerland',
+  'Tippecanoe',
+  'Tipton',
+  'Union',
+  'Vanderburgh',
+  'Vermillion',
+  'Vigo',
+  'Wabash',
+  'Warren',
+  'Warrick',
+  'Washington',
+  'Wayne',
+  'Wells',
+  'White',
+  'Whitley',
+]);
+
+/** Resolves an Indiana county name or 1..92 county number (numeric or string) to the county name. */
+export function inCountyName(raw: string | number | null | undefined): string | null {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'number') {
+    if (!Number.isInteger(raw) || raw < 1 || raw > IN_COUNTIES.length) return null;
+    return IN_COUNTIES[raw - 1] ?? null;
+  }
+  const cleaned = cleanCountyName(raw);
+  if (cleaned === '') return null;
+  if (/^\d{1,2}$/u.test(cleaned)) {
+    const num = Number(cleaned);
+    return num >= 1 && num <= IN_COUNTIES.length ? (IN_COUNTIES[num - 1] ?? null) : null;
+  }
+  return cleaned;
+}
+
+const ltapCountyValue = z.union([z.string(), z.number().int()]).nullish();
+
 // Parse only non-contact fields; unknown fields (email, phone, address) are stripped by Zod.
 const ltapRowSchema = z.object({
   fullName: z.string().nullish(),
@@ -407,8 +522,9 @@ const ltapRowSchema = z.object({
   position: z.string().nullish(),
   agencyName: z.string().nullish(),
   agency: z.string().nullish(),
-  countyName: z.string().nullish(),
-  county: z.string().nullish(),
+  countyName: ltapCountyValue,
+  county: ltapCountyValue,
+  countyNumber: ltapCountyValue,
 });
 
 const ltapPageSchema = z.object({
@@ -448,8 +564,7 @@ export function parseLtapResponse(
     if (!title || !isLtapCouncilTitle(title)) continue;
     const place = cleanAgencyName(r.agencyName ?? r.agency ?? '');
     if (!place) continue;
-    const countyRaw = cleanCountyName(r.countyName ?? r.county ?? '');
-    const county = countyRaw || null;
+    const county = inCountyName(r.countyName ?? r.county ?? r.countyNumber);
     const fullRaw = words(
       r.fullName ?? r.name ?? [r.firstName ?? '', r.lastName ?? ''].filter(Boolean).join(' '),
     );
@@ -708,10 +823,19 @@ async function get(ctx: RunContext, url: string) {
   return { kind: 'ok', modified, text: Buffer.concat(chunks).toString('utf8') } as const;
 }
 
-async function postLtap(ctx: RunContext, agencyTypeId: 1 | 2): Promise<LtapCouncilEntry[] | null> {
+type LtapFetchResult =
+  | { readonly kind: 'ok'; readonly entries: LtapCouncilEntry[]; readonly pages: number }
+  | {
+      readonly kind: 'refused' | 'deferred' | 'fetch_error' | 'format';
+      readonly url: string;
+      readonly status?: number | null;
+    };
+
+async function postLtap(ctx: RunContext, agencyTypeId: 1 | 2): Promise<LtapFetchResult> {
   const kind = agencyTypeId === 1 ? 'town' : 'city';
   const length = 1000;
   const entries: LtapCouncilEntry[] = [];
+  let pages = 0;
   for (let page = 0; page < 20; page++) {
     const start = page * length;
     const payload = Buffer.from(ltapRequestBody(agencyTypeId, start, page + 1, length), 'utf8');
@@ -736,19 +860,17 @@ async function postLtap(ctx: RunContext, agencyTypeId: 1 | 2): Promise<LtapCounc
         return 'done';
       },
     );
-    if (
-      response.kind !== 'streamed' ||
-      response.aborted ||
-      response.status !== 200 ||
-      response.finalUrl !== IN_LTAP.url
-    )
-      return null;
+    if (response.kind !== 'streamed') return failureOf(IN_LTAP.url, response);
+    if (response.aborted || response.status !== 200 || response.finalUrl !== IN_LTAP.url) {
+      return { kind: 'fetch_error', url: IN_LTAP.url };
+    }
     const parsed = parseLtapResponse(Buffer.concat(chunks).toString('utf8'), kind);
-    if (!parsed) return null;
+    if (!parsed) return { kind: 'format', url: IN_LTAP.url };
+    pages += 1;
     entries.push(...parsed.entries);
     if (parsed.rawCount < length || start + parsed.rawCount >= parsed.total) break;
   }
-  return entries;
+  return { kind: 'ok', entries, pages };
 }
 
 function hasCouncilmembersField(json: string) {
@@ -780,11 +902,19 @@ export async function readInAim(ctx: RunContext): Promise<DirectoryRead> {
   let pages = 2;
   if (hasCouncilmembersField(data.text)) {
     const towns = await postLtap(ctx, 1);
-    const cities = await postLtap(ctx, 2);
-    if (towns && cities) {
-      ltap = buildLtapCouncilIndex([...towns, ...cities]);
-      pages += 2;
+    if (towns.kind !== 'ok') {
+      return towns.kind === 'format'
+        ? { kind: 'format', directory, url: IN_LTAP.url }
+        : readFailure(directory, towns);
     }
+    const cities = await postLtap(ctx, 2);
+    if (cities.kind !== 'ok') {
+      return cities.kind === 'format'
+        ? { kind: 'format', directory, url: IN_LTAP.url }
+        : readFailure(directory, cities);
+    }
+    ltap = buildLtapCouncilIndex([...towns.entries, ...cities.entries]);
+    pages += towns.pages + cities.pages;
   }
   const rows = aimRows(data.text, data.modified, ctx.now, ltap);
   if (!rows?.length) return { kind: 'format', directory, url };

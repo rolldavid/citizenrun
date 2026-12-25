@@ -297,4 +297,79 @@ describe('la-parish adapter', () => {
       adapter.fetch({ run: challengedRun, parse: parseCtx(), previous: null }),
     ).rejects.toThrow(FilingFetchError);
   });
+
+  it('maps Unopposed, Deceased, and Other/Disq parish filing outcomes with zero errors', () => {
+    const part = parishPart(18, '10/09/2027', [
+      [
+        '10/09/2027',
+        'Mayor',
+        'City of Baker',
+        '1',
+        'Avery',
+        'Broussard',
+        '',
+        '100 Main St',
+        'Baker',
+        'LA',
+        '70714',
+        'N',
+        '225-555-0101',
+        'avery@example.test',
+        'Democrat',
+        'Black',
+        'Female',
+        '08/01/2027',
+        'Unopposed',
+      ],
+      [
+        '10/09/2027',
+        'Council Member',
+        'District 1, City of Baker',
+        '1',
+        'Jordan',
+        'Fontenot',
+        '',
+        '200 Oak St',
+        'Baker',
+        'LA',
+        '70714',
+        'N',
+        '225-555-0102',
+        'jordan@example.test',
+        'Republican',
+        'White',
+        'Male',
+        '08/02/2027',
+        'Deceased',
+      ],
+      [
+        '10/09/2027',
+        'Council Member',
+        'District 2, City of Baker',
+        '1',
+        'Taylor',
+        'Landry',
+        '',
+        '300 Pine St',
+        'Baker',
+        'LA',
+        '70714',
+        'N',
+        '225-555-0103',
+        'taylor@example.test',
+        'No Party',
+        'White',
+        'Female',
+        '08/03/2027',
+        'Other/Disq',
+      ],
+    ]);
+    const parsed = parseLaParishLists(combineLaParishParts([part]), parseCtx());
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows.map((r) => [r.row.name, r.row.status])).toEqual([
+      ['Broussard, Avery', 'qualified'],
+      ['Fontenot, Jordan', 'withdrawn'],
+      ['Landry, Taylor', 'disqualified'],
+    ]);
+  });
 });

@@ -107,6 +107,82 @@ export function mnFederalDistrictId(kind: 'ISD' | 'SSD', districtNumber: number)
   return `MN-${prefix}${String(districtNumber).padStart(4, '0')}`;
 }
 
+const MN_UNIT_ISD_SSD_RE =
+  /\b(?<kind>isd|independent\s+school\s+district|ssd|special\s+school\s+district)\s*(?:no\.?\s*|#\s*)?0*(?<num>\d{1,4})\b/iu;
+const MN_UNIT_GENERIC_RE =
+  /\b(?:(?:public\s+)?school\s+district\s*(?:no\.?\s*|#\s*)?|no\.?\s*)0*(?<num>\d{1,4})\b/iu;
+
+function parseMnUnitDistrictId(
+  name: string,
+): { readonly kind: 'ISD' | 'SSD' | null; readonly num: number } | null {
+  const explicit = MN_UNIT_ISD_SSD_RE.exec(name);
+  if (explicit?.groups?.['num'] !== undefined) {
+    const num = Number(explicit.groups['num']);
+    if (!Number.isSafeInteger(num) || num <= 0) return null;
+    const rawKind = (explicit.groups['kind'] ?? '').toLowerCase();
+    return { kind: rawKind.startsWith('s') ? 'SSD' : 'ISD', num };
+  }
+  const generic = MN_UNIT_GENERIC_RE.exec(name);
+  if (generic?.groups?.['num'] !== undefined) {
+    const num = Number(generic.groups['num']);
+    if (!Number.isSafeInteger(num) || num <= 0) return null;
+    return { kind: null, num };
+  }
+  return null;
+}
+
+/**
+ * Builds an unambiguous lookup from `ISD #N` / `SSD #N` and `MN-01NNNN` / `MN-03NNNN` to canonical
+ * Minnesota school district jurisdiction names so `sdrace.txt` winners match their state units.
+ */
+export function mnDistrictNamesFromUnits(
+  units: readonly { readonly state: string; readonly kind: string; readonly name: string }[],
+): ReadonlyMap<string, string> {
+  const explicit = new Map<string, string | null>();
+  const genericByNum = new Map<number, string[]>();
+
+  const record = (map: Map<string, string | null>, key: string, name: string): void => {
+    const existing = map.get(key);
+    if (existing === undefined) map.set(key, name);
+    else if (existing !== name) map.set(key, null);
+  };
+
+  for (const unit of units) {
+    if (unit.state !== 'MN' || unit.kind !== 'school_district') continue;
+    const parsed = parseMnUnitDistrictId(unit.name);
+    if (parsed === null) continue;
+    if (parsed.kind !== null) {
+      record(explicit, `${parsed.kind} #${String(parsed.num)}`, unit.name);
+      record(explicit, mnFederalDistrictId(parsed.kind, parsed.num), unit.name);
+    } else {
+      const list = genericByNum.get(parsed.num) ?? [];
+      if (!list.includes(unit.name)) list.push(unit.name);
+      genericByNum.set(parsed.num, list);
+    }
+  }
+
+  const out = new Map<string, string>();
+  for (const [key, name] of explicit) {
+    if (name !== null) out.set(key, name);
+  }
+  for (const [num, names] of genericByNum) {
+    const [only] = names;
+    if (names.length !== 1 || only === undefined) continue;
+    const isdCode = `ISD #${String(num)}`;
+    const isdLeaid = mnFederalDistrictId('ISD', num);
+    const ssdCode = `SSD #${String(num)}`;
+    const ssdLeaid = mnFederalDistrictId('SSD', num);
+    if (!explicit.has(isdCode)) {
+      out.set(isdCode, only);
+      out.set(isdLeaid, only);
+    } else if (!explicit.has(ssdCode)) {
+      out.set(ssdCode, only);
+      out.set(ssdLeaid, only);
+    }
+  }
+  return out;
+}
+
 /** First Monday of January following a November election (Minnesota statutory school board start). */
 export function mnSchoolTermStart(electionDate: string): string {
   const year = Number(electionDate.slice(0, 4)) + 1;

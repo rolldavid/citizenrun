@@ -821,6 +821,7 @@ import {
   readRegistryRosters,
   SC_SPD_DIRECTORY,
 } from '../sources/state-local-rosters/registries.ts';
+import { holderName } from '../sources/state-local-rosters/types.ts';
 import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
 import {
   TN_COMPTROLLER,
@@ -1766,7 +1767,10 @@ import {
   CA_GOV_JUDICIAL_APPOINTMENTS,
   readCaGovJudicialAppointments,
 } from '../sources/state-local-rosters/ca-gov-judicial-appointments.ts';
-import { validateRosterRead } from '../sources/state-local-rosters/straighten.ts';
+import {
+  stripTrailingOfficeRole,
+  validateRosterRead,
+} from '../sources/state-local-rosters/straighten.ts';
 import { readSharedSystemDirectories } from './local/shared-systems.ts';
 import {
   TX_HOUSTON_COUNCIL,
@@ -2807,6 +2811,7 @@ import {
 } from '../sources/state-local-rosters/tx-tea-school-boards.ts';
 import {
   MN_SOS_SCHOOL_BOARDS,
+  mnDistrictNamesFromUnits,
   readMnSosSchoolBoards,
 } from '../sources/state-local-rosters/mn-sos-school-boards.ts';
 import {
@@ -5378,7 +5383,7 @@ export function placeDirectoryRows(input: {
       const ancHold = evaluateLocalTermHold('2027-01-01', input.today);
       const ancInScope =
         inAncScope(row, input.today) ||
-        (ancHold.status === 'held' && inAncScope(row, '2027-01-01'));
+        (ancHold.status === 'held' && inAncScope(row, input.today, { held: true }));
       if (
         unitKey !== 'census:124214' ||
         unit?.state !== 'DC' ||
@@ -8489,7 +8494,9 @@ async function runRosters(
             !txCountyPartyConfig(key) &&
             !txPartyBatch3Config(key) &&
             !txBatch4Config(key) &&
-            (interrupted.has(read.kind) || (isMta(key) && read.kind === 'format')) &&
+            (interrupted.has(read.kind) ||
+              ((isMta(key) || key === IN_AIM.key) && read.kind === 'format') ||
+              (key === DC_ANC.key && read.kind === 'not_found')) &&
             at !== undefined &&
             previous.length > 0;
           if (keep) {
@@ -8517,7 +8524,19 @@ async function runRosters(
           counts['nyc_council_directory'] = read.rows.length;
           counts['nyc_council_terms'] = terms?.size ?? 0;
         }
-        const guard = validateRosterRead({ rows: read.rows });
+        const cleanedRows = read.rows.map((row) => {
+          if (row.holder === null) return row;
+          const stripped = stripTrailingOfficeRole(row.holder.full);
+          if (stripped.role === null) return row;
+          const nextHolder = holderName(stripped.name);
+          if (nextHolder === null) return row;
+          return {
+            ...row,
+            holder: nextHolder,
+            role: row.role ?? stripped.role,
+          };
+        });
+        const guard = validateRosterRead({ rows: cleanedRows });
         const blockedIndices = new Set<number>();
         if (!guard.ok) {
           for (const violation of guard.violations) {
@@ -8541,7 +8560,7 @@ async function runRosters(
         const start = rows.length;
         let readerPartyPrinted = 0;
         let readerPartyKept = 0;
-        for (const [rowIndex, row] of read.rows.entries()) {
+        for (const [rowIndex, row] of cleanedRows.entries()) {
           if (blockedIndices.has(rowIndex)) {
             dropped += 1;
             continue;
@@ -9471,7 +9490,11 @@ export const StoredDistrictsSchema = z.strictObject({
 /** A directory's key and its reader, through the fetcher. */
 type DirectoryReader = readonly [
   directory: string,
-  read: (ctx: RunContext, browser: LocalBrowser | null) => Promise<DirectoryRead>,
+  read: (
+    ctx: RunContext,
+    browser: LocalBrowser | null,
+    units?: readonly BJurisdiction[],
+  ) => Promise<DirectoryRead>,
 ];
 
 /**
@@ -9984,7 +10007,15 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MN_MASWCD_SWCD_WEBSITES.key, readMnMaswcdSwcdWebsites],
     ...MN_BATCH23_READERS,
     [MN_CFB_OFFICIALS.key, (ctx) => readMnCfbOfficials(ctx)],
-    [MN_SOS_SCHOOL_BOARDS.key, (ctx) => readMnSosSchoolBoards(ctx)],
+    [
+      MN_SOS_SCHOOL_BOARDS.key,
+      (ctx, _browser, units) =>
+        readMnSosSchoolBoards(ctx, {
+          ...(units !== undefined && units.length > 0
+            ? { districtNames: mnDistrictNamesFromUnits(units) }
+            : {}),
+        }),
+    ],
   ],
   MO: [
     [MO_MANUAL.key, readMissouriManual],
@@ -10909,7 +10940,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       hostOf: ([directory]) => directoryHostKey(directory, sourceHosts),
       run: async ([directory, read]) => {
         try {
-          return await read(ctx, browser);
+          return await read(ctx, browser, units);
         } catch (error) {
           // One directory's failure is that directory's: the state's other readers still run.
           ctx.log.warn('local.directory_failed', {
