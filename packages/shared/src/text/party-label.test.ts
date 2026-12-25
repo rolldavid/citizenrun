@@ -25,7 +25,7 @@ describe('partyLabel', () => {
     expect(partyLabel('independent', t)).toBe('Independent');
   });
 
-  it('any other key is shown with spaces', () => {
-    expect(partyLabel('democratic_farmer_labor', t)).toBe('democratic farmer labor');
+  it('any other key is shown with spaces and a first capital', () => {
+    expect(partyLabel('democratic_farmer_labor', t)).toBe('Democratic farmer labor');
   });
 });
