@@ -1,0 +1,123 @@
+import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTheme } from '@/ui/theme';
+import { numeralWidth } from '@/ui/numeral-width';
+import { size, space, textScale } from '@/ui/tokens';
+
+import { WordSpace } from './fact-row';
+import { FigureCard } from './figure-head';
+import { Tag } from './tag';
+import { Text } from './text';
+
+/** One half of a track record: a figure under its label, and the lines that say what it is of. */
+export type TrackRecordHalf = {
+  label: string;
+  /** Null reads "not known yet". */
+  figure: string | null;
+  lines: readonly string[];
+};
+
+export type TrackRecordProps = {
+  /** Names the two figures for a screen reader. */
+  label: string;
+  /** Votes cast in current and earlier offices; null while no one's votes are shown. */
+  votes: TrackRecordHalf | null;
+  /** The money of one campaign period; null while no one's money is shown. */
+  money: TrackRecordHalf | null;
+  /** 'card' on a person's own page; 'row' under a person's row in a list. */
+  form: 'card' | 'row';
+  testID: string;
+};
+
+const HALVES: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  columnGap: space.x4,
+  rowGap: space.x3,
+};
+const STACKED: ViewStyle = { gap: space.x3 };
+const HALF: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: 0 };
+const VALUE: ViewStyle = { marginTop: space.pip, alignItems: 'flex-start' };
+const LINE: ViewStyle = { marginTop: space.pip };
+// Under a row the figures start where the row's words do, past its small avatar, as the lines under
+// them do; a phone has no room for that beside two figures, and starts them at the row's own edge.
+const ROW: ViewStyle = { paddingHorizontal: space.rowPadding, paddingVertical: space.x1 };
+const ROW_WIDE: ViewStyle = {
+  ...ROW,
+  paddingLeft: space.rowPadding + size.avatar.sm + space.x3,
+};
+
+/** One half; `scale` is the text's, and null where the halves stand one under another. */
+function Half({ half, scale }: { half: TrackRecordHalf; scale: number | null }): JSX.Element {
+  return (
+    <View
+      style={
+        // A figure too long for its half takes a row of its own.
+        scale === null ? null : [HALF, { minWidth: numeralWidth(half.figure ?? '', scale) }]
+      }
+    >
+      <Text role="caption" tone="secondary">
+        {half.label}
+      </Text>
+      <WordSpace />
+      <View style={VALUE}>
+        {half.figure === null ? (
+          <Tag variant="unknown" />
+        ) : (
+          <Text role="numeralHeading" tabular={true}>
+            {half.figure}
+          </Text>
+        )}
+      </View>
+      {half.lines.map((line) => (
+        <View key={line} style={LINE}>
+          <WordSpace />
+          <Text role="caption" tone="secondary">
+            {line}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/**
+ * C-TrackRecord: a person's record in two figures, votes and money, the same for everyone listed. A
+ * figure that is not known keeps its place and says so. Nothing ranks a person or compares two:
+ * there is no bar, no color and no order but the page's own.
+ */
+export function TrackRecord({
+  label,
+  votes,
+  money,
+  form,
+  testID,
+}: TrackRecordProps): JSX.Element | null {
+  const theme = useTheme();
+  const layout = useBreakpoint();
+  const scale = Math.max(layout.fontScale, theme.textScale);
+  const stacked = scale >= textScale.tightFrom;
+  const drawnAt = stacked ? null : scale;
+  const compact = layout.breakpoint === 'compact';
+  if (votes === null && money === null) {
+    return null;
+  }
+  const halves = (
+    <View style={stacked ? STACKED : HALVES}>
+      {votes === null ? null : <Half half={votes} scale={drawnAt} />}
+      {money === null ? null : <Half half={money} scale={drawnAt} />}
+    </View>
+  );
+  return (
+    <View role="group" aria-label={label} testID={testID}>
+      {form === 'card' ? (
+        <FigureCard>{halves}</FigureCard>
+      ) : (
+        <View style={compact ? ROW : ROW_WIDE}>{halves}</View>
+      )}
+    </View>
+  );
+}

@@ -5,6 +5,12 @@ import type { PersonReadyData, PersonViewModel } from '@/features/profile';
 import { recordSectionFixtures } from '@/features/record/fixtures';
 import type { RecordSectionModel } from '@/features/record';
 
+import {
+  TRACK_KNOWN,
+  TRACK_NOT_KNOWN,
+  TRACK_STATE,
+} from '@/lib/view-models/__fixtures__/track-record';
+
 import * as fundingSectionFixtures from './funding-section.fixtures';
 import type { FundingSectionModel } from './funding-section.types';
 
@@ -176,3 +182,15 @@ export const personRecordOnly: PersonViewModel = withSections({
   record: recordSectionFixtures.recordDirected,
   soliciting: false,
 });
+
+// The person's votes and money in two figures over the tabs: in a present and an earlier office, in
+// an earlier one alone with a state campaign, and not known.
+const withTrack = (trackRecord: PersonDetail['trackRecord']): PersonViewModel =>
+  withFunding({
+    person: { trackRecord },
+    section: fundingSectionFixtures.fundingDepth,
+    soliciting: false,
+  });
+export const personTrackRecord: PersonViewModel = withTrack(TRACK_KNOWN);
+export const personTrackRecordState: PersonViewModel = withTrack(TRACK_STATE);
+export const personTrackRecordNotKnown: PersonViewModel = withTrack(TRACK_NOT_KNOWN);

@@ -1090,6 +1090,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
     support: null,
     oppose: null,
     counted: null,
+    sourceUrl: null,
   },
   boardControl: null,
   candidates: [],

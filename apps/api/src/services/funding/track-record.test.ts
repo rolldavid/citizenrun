@@ -44,6 +44,7 @@ describe('trackFundingOf', () => {
       period: {
         scope: 'WA',
         level: 'state',
+        scopeName: null,
         cycle: 2025,
         from: '2023-07-01',
         to: '2025-06-30',
@@ -83,6 +84,17 @@ describe('trackFundingOf', () => {
     expect(trackFundingOf(rows).period?.scope).toBe('federal');
     expect(trackFundingOf(rows.slice(0, 2)).period?.scope).toBe('WA');
     expect(trackFundingOf(rows.slice(0, 2).toReversed()).period?.scope).toBe('WA');
+  });
+
+  it('a local campaign is named by the place of its office, and no other is', () => {
+    const office = '00000000-0000-7000-8000-0000000000aa';
+    const places = new Map([[office, 'Fixture City']]);
+    const nameOf = (scope: string, officeId: string | null) =>
+      trackFundingOf([reported({ scope, officeId, cycle: 2025 })], places).period?.scopeName;
+    expect(nameOf('ZZ-TOWN', office)).toBe('Fixture City');
+    expect(nameOf('ZZ-TOWN', null)).toBeNull();
+    expect(nameOf('ZZ', office)).toBeNull();
+    expect(nameOf('federal', office)).toBeNull();
   });
 
   it('gifts of fewer than five donors leave no count or average', () => {

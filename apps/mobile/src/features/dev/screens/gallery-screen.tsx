@@ -103,6 +103,11 @@ import { Meter } from '@/ui/components/meter';
 import { MeterInputs } from '@/ui/components/meter-inputs';
 import { MiniMapStill } from '@/ui/components/mini-map-still';
 import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
+import { GiftFigures } from '@/ui/components/gift-figures';
+import { MoneyHistory } from '@/ui/components/money-history';
+import { OutsideTotals } from '@/ui/components/outside-totals';
+import { RaceOutside } from '@/ui/components/race-outside';
+import { TrackRecord } from '@/ui/components/track-record';
 import { MoneyRow } from '@/ui/components/money-row';
 import { MoneyRowDetail } from '@/ui/components/money-row-detail';
 import { Notice } from '@/ui/components/notice';
@@ -353,6 +358,11 @@ import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures'
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
+import * as giftFiguresFixtures from '@/ui/components/gift-figures.fixtures';
+import * as moneyHistoryFixtures from '@/ui/components/money-history.fixtures';
+import * as outsideTotalsFixtures from '@/ui/components/outside-totals.fixtures';
+import * as raceOutsideFixtures from '@/ui/components/race-outside.fixtures';
+import * as trackRecordFixtures from '@/ui/components/track-record.fixtures';
 import * as moneyRowFixtures from '@/ui/components/money-row.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
 import * as notificationRowFixtures from '@/ui/components/notification-row.fixtures';
@@ -3055,6 +3065,11 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   ),
   section('C-ReceiptLinks', 'receipt-links', 'wide', ReceiptLinks, receiptLinksFixtures),
   section('C-FundingFooter', 'funding-footer', 'wide', FundingFooter, fundingFooterFixtures),
+  section('C-GiftFigures', 'gift-figures', 'wide', GiftFigures, giftFiguresFixtures),
+  section('C-MoneyHistory', 'money-history', 'wide', MoneyHistory, moneyHistoryFixtures),
+  section('C-OutsideTotals', 'outside-totals', 'wide', OutsideTotals, outsideTotalsFixtures),
+  section('C-RaceOutside', 'race-outside', 'wide', RaceOutside, raceOutsideFixtures),
+  section('C-TrackRecord', 'track-record', 'wide', TrackRecord, trackRecordFixtures),
   section('C-FundingPointer', 'funding-pointer', 'wide', FundingPointer, fundingPointerFixtures),
   section('C-UnderReview', 'under-review', 'wide', UnderReview, underReviewFixtures),
   // The committee, dispute and method components.

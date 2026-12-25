@@ -1,5 +1,5 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { peopleCyclesInScopes } from '@citizenrun/db/records';
+import { officeJurisdictionNames, peopleCyclesInScopes } from '@citizenrun/db/records';
 import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
 import type { TrackRecordFunding } from '@citizenrun/shared';
 import { giftFigures, smallDonorFigures } from '@citizenrun/shared/funding';
@@ -18,13 +18,22 @@ const FEDERAL = 'federal';
 const NOT_KNOWN: TrackRecordFunding = { status: 'not_known', period: null };
 const OFF: TrackRecordFunding = { status: 'off', period: null };
 
+/** The newest period the campaign has reported on, over all levels. */
+function newestReported(cycles: readonly MoneyPersonCycleRow[]): MoneyPersonCycleRow | undefined {
+  return cycles.filter((c) => c.campaignReportFiled).sort(compareHistory)[0];
+}
+
 /**
  * One person's money from their periods over all levels. The period is the newest the campaign has
  * reported on. When that period has no total to show, or two that disagree, the answer is not
  * known: an older period never stands in for it. A period whose campaign link is in dispute has none.
  */
-export function trackFundingOf(cycles: readonly MoneyPersonCycleRow[]): TrackRecordFunding {
-  const [pc] = cycles.filter((c) => c.campaignReportFiled).sort(compareHistory);
+export function trackFundingOf(
+  cycles: readonly MoneyPersonCycleRow[],
+  /** The government each local campaign's office is of, by the office's id. */
+  places: ReadonlyMap<string, string> = new Map(),
+): TrackRecordFunding {
+  const pc = newestReported(cycles);
   if (
     pc === undefined ||
     coverageOf(pc.coverage) !== 'covered' ||
@@ -39,6 +48,11 @@ export function trackFundingOf(cycles: readonly MoneyPersonCycleRow[]): TrackRec
     period: {
       scope: pc.scope,
       level: levelOf(pc.scope),
+      // A state is named by its scope; a local scope's code names nothing a reader knows.
+      scopeName:
+        levelOf(pc.scope) === 'local' && pc.officeId !== null
+          ? (places.get(pc.officeId) ?? null)
+          : null,
       cycle: pc.cycle,
       from: pc.windowFrom,
       to: pc.windowTo,
@@ -53,7 +67,8 @@ export function trackFundingOf(cycles: readonly MoneyPersonCycleRow[]): TrackRec
 
 /**
  * Each listed person's money, by person id (every id given has an entry): `off` for everyone while
- * `funding_on` is off, with no statement. Three statements whatever the number of people and levels.
+ * `funding_on` is off, with no statement. Three statements whatever the number of people and
+ * levels, and one more where anyone's newest campaign was a local one.
  */
 export async function trackRecordFunding(
   tx: Db | Tx,
@@ -75,5 +90,12 @@ export async function trackRecordFunding(
   for (const row of withoutDisputedFigures(await applyRaceRule(tx, stored), disputed)) {
     byPerson.set(row.personId, [...(byPerson.get(row.personId) ?? []), row]);
   }
-  return new Map(personIds.map((id) => [id, trackFundingOf(byPerson.get(id) ?? [])]));
+  const localOffices = [...byPerson.values()].flatMap((cycles) => {
+    const pc = newestReported(cycles);
+    return pc !== undefined && pc.officeId !== null && levelOf(pc.scope) === 'local'
+      ? [pc.officeId]
+      : [];
+  });
+  const places = await officeJurisdictionNames(tx, localOffices);
+  return new Map(personIds.map((id) => [id, trackFundingOf(byPerson.get(id) ?? [], places)]));
 }

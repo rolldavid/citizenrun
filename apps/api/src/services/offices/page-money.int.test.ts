@@ -99,6 +99,7 @@ describe('money on the office, candidate list and person answers', () => {
       support: null,
       oppose: null,
       counted: null,
+      sourceUrl: null,
     });
     expect(cache).toBe('private, no-cache');
     expect((await candidates()).cache).toBe('private, no-cache');
@@ -130,6 +131,21 @@ describe('money on the office, candidate list and person answers', () => {
       await (await testApp.request.get(`/v1/people/${holder.id}`)).json(),
     );
     expect(person.trackRecord).toEqual(seated?.trackRecord);
+  });
+
+  it("links the race's spending to the page of the election at the FEC", async () => {
+    await turnFundingOn(testApp);
+    // A district with no census code has no page to link.
+    expect((await office()).detail.raceOutside.sourceUrl).toBeNull();
+    await testApp.deps.db.execute(
+      sql`update districts set source_key = 'tiger:cd:2104'
+          where id = (select district_id from offices where id = ${w.offices.ky4.id}::uuid)`,
+    );
+    const { detail } = await office();
+    const year = Number(w.offices.primary.electionDate.slice(0, 4));
+    expect(detail.raceOutside.sourceUrl).toBe(
+      `https://www.fec.gov/data/elections/house/${detail.state}/04/${String(year + (year % 2))}/#independent-expenditures`,
+    );
   });
 
   it('a person on a board roster only has no money, as their Funding is not found', async () => {

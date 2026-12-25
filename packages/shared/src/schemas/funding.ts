@@ -311,6 +311,9 @@ export const MoneyPeriodSchema = z
     smallDonors: MoneySmallDonorsSchema.nullable(),
     // L-29: one total per kind and side with a listed row, none added to another.
     outside: z.array(MoneyOutsideTotalSchema),
+    // Whether a side with no total in `outside` was looked at: the spending file was read, and no
+    // row is under review or withheld.
+    outsideChecked: z.boolean(),
     // L-35, D-721: one `money.platform_total` per platform; `[]` for a state or uncovered period.
     platformTotals: LinesSchema,
     // D-946: where the money comes from in this period; null when neither giver row exists.
@@ -423,6 +426,8 @@ export const MoneyHistoryEntrySchema = z
       })
       .nullable(),
     outside: z.array(MoneyOutsideTotalSchema.omit({ line: true })),
+    /** Whether a side with no total in `outside` was looked at, as `MoneyPeriod.outsideChecked`. */
+    outsideChecked: z.boolean(),
     /** For a covered period with no total in `outside`: none reported, or not known. */
     outsideNone: RenderedLineSchema.nullable(),
     sourceUrl: HttpsUrlSchema.nullable(),

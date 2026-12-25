@@ -1,7 +1,7 @@
-import type { RaceOutsideMoney, TrackRecordFunding } from '@citizenrun/shared';
+import type { RaceOutsideMoney, TrackRecord, TrackRecordFunding } from '@citizenrun/shared';
 
-// The campaign money of the people an office lists, and outside spending in their race (D-1117), as
-// a screen reads them. An API not yet redeployed, or an answer held from one, sends neither, so
+// The track record of the people an office lists, and outside spending in their race (D-1117), as a
+// screen reads them. An API not yet redeployed, or an answer held from one, sends neither, so
 // both are optional here whatever the client's own types say: absent reads as nothing to draw.
 
 /** An office answer that may be older than its race's outside spending. */
@@ -22,4 +22,26 @@ export function raceOutsideOf(office: MaybeRaceOutside): RaceOutsideMoney | null
 export function trackFundingOf(row: MaybeTrackFunding): TrackRecordFunding | null {
   const funding = row.trackRecord?.funding;
   return funding === undefined || funding.status === 'off' ? null : funding;
+}
+
+/** A listed person, or the person page's own answer, that may be older than their track record. */
+export type MaybeTrackRecord = {
+  readonly trackRecord?: {
+    readonly votes?: TrackRecord['votes'];
+    readonly funding?: TrackRecordFunding;
+  };
+};
+
+/** The two halves of a track record, each null while it is shown for no one or was not sent. */
+export type TrackRecordHalves = {
+  votes: TrackRecord['votes'] | null;
+  funding: TrackRecordFunding | null;
+};
+
+/** A person's track record; null with no half to draw. */
+export function trackRecordOf(row: MaybeTrackRecord): TrackRecordHalves | null {
+  const sent = row.trackRecord?.votes;
+  const votes = sent === undefined || sent.status === 'off' ? null : sent;
+  const funding = trackFundingOf(row);
+  return votes === null && funding === null ? null : { votes, funding };
 }

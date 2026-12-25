@@ -45,6 +45,7 @@ export interface MoneyHistoryEntry {
   /** @nullable */
   gifts: MoneyHistoryEntryGifts;
   outside: MoneyHistoryEntryOutsideItem[];
+  outsideChecked: boolean;
   outsideNone: MoneyHistoryEntryOutsideNone;
   /** @nullable */
   sourceUrl: string | null;

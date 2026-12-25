@@ -683,6 +683,24 @@ export const recordPriorOffice = ready({
   ],
 });
 
+// A person with no present office or race that shows: the earlier office's votes alone, and no reply
+// to write, whoever reads it.
+export const recordPriorOfficeOnly = ready({
+  ...DIRECTED,
+  coverage: 'prior_office_only',
+  coverageLine: line('record.prior_office_only'),
+  bodies: [PRIOR_BODY],
+  topics: [
+    {
+      ...TOPIC_A_VOTES,
+      ownWords: null,
+      reply: null,
+      listedCount: 5,
+      families: [PRIOR_FAMILY],
+    },
+  ],
+});
+
 // The record in depth: committee seats and attendance under the body, executive actions for an
 // office that takes them, filed documents, and the lens over the topics.
 

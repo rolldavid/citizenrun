@@ -6,6 +6,7 @@ import type { JSX, ReactElement } from 'react';
 import { BackHandler, View } from 'react-native';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { loadTrackRecordParts } from '@/features/track-record';
 import { loadOfficeFundingPointer } from '@/features/office/components/funding-pointer-loader';
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
@@ -2777,8 +2778,12 @@ describe('funding pointer lines on the office page', () => {
       const data = dataOf(fixtures.officeFundingPointers);
       const lines = screen.getAllByTestId('office.funding-pointer');
       expect(lines).toHaveLength(3);
-      // The same words for the holder and for each person who filed.
-      expect(lines.map((line) => line.textContent)).toEqual([POINTER, POINTER, POINTER]);
+      // The same words for the holder and for each person who filed, whatever their figures say.
+      expect(lines.map((line) => line.textContent)).toEqual([
+        'See funding',
+        'See funding',
+        'See funding',
+      ]);
       // Each leads to its own person's Funding.
       const slugs = [
         ...data.candidates.entries.map(({ candidacy }) => candidacy.person.slug),
@@ -2817,9 +2822,14 @@ describe('funding pointer lines on the office page', () => {
     setViewport(...COMPACT);
   });
 
-  it('a person with no period reads the line with none', () => {
+  it('with no figures over it, the line says the period, or none for a person without one', () => {
     setViewport(...COMPACT);
     const data = dataOf(fixtures.officeFundingPointers);
+    // An answer from before the figures.
+    const bare = <T extends { trackRecord: unknown }>(row: T): T => {
+      const { trackRecord: _track, ...rest } = row;
+      return rest as T;
+    };
     draw({
       status: 'ready',
       refreshing: false,
@@ -2828,8 +2838,15 @@ describe('funding pointer lines on the office page', () => {
         ...data,
         officeholders: data.officeholders.map((item) => ({
           ...item,
-          holder: { ...item.holder, fundingPointer: { cycle: null } },
+          holder: bare({ ...item.holder, fundingPointer: { cycle: null } }),
         })),
+        candidates: {
+          ...data.candidates,
+          entries: data.candidates.entries.map((each) => ({
+            ...each,
+            candidacy: bare(each.candidacy),
+          })),
+        },
       },
     });
     const lines = screen.getAllByTestId('office.funding-pointer');
@@ -2849,7 +2866,7 @@ describe('funding pointer lines on the office page', () => {
       expect(candidacy.fundingPointer).toBeNull();
     }
     expect(screen.queryAllByTestId('office.funding-pointer')).toEqual([]);
-    expect(screen.queryByText(/See funding\./u)).toBeNull();
+    expect(screen.queryByText(/See funding/u)).toBeNull();
   });
 
   it('no other fixture of the page draws one', { timeout: 90_000 }, () => {
@@ -4001,5 +4018,100 @@ describe('the office page at medium and expanded widths', () => {
         expect([inside.paddingLeft, inside.paddingRight], where).toEqual([room, room]);
       }
     }
+  });
+});
+
+describe('track records and outside spending on the office page', () => {
+  // Their code and words load on demand; loaded first, the page draws them on its first render.
+  beforeAll(async () => {
+    await loadTrackRecordParts();
+    await loadOfficeFundingPointer();
+  });
+
+  const TRACK = 'office.track-record';
+  const RACE = 'office.race-outside';
+
+  it('stand under every person who holds the office or filed, in one shape', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeTrackRecords);
+      const strips = screen.getAllByTestId(TRACK);
+      expect(strips).toHaveLength(3);
+      for (const strip of strips) {
+        expect(strip.getAttribute('aria-label')).toMatch(/^Track record of /u);
+        expect(strip.textContent).toContain('Recorded votes');
+      }
+      const unknown = strips.filter((strip) => strip.textContent.includes('Campaign money'));
+      expect(unknown).toHaveLength(1);
+      expect(unknown[0]?.textContent.match(/not known yet/gu)).toHaveLength(2);
+      // One line for everyone, that says nothing of what is on record beside the figures.
+      const pointers = screen.getAllByTestId('office.funding-pointer');
+      expect(pointers.map((each) => each.textContent)).toEqual([
+        'See funding',
+        'See funding',
+        'See funding',
+      ]);
+      expect(pointers[0]?.getAttribute('aria-label')).toMatch(/^See funding of .+/u);
+      expect(screen.queryByText(/Funding on record/u)).toBeNull();
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('an answer from before the fields, or with them off, draws none', () => {
+    setViewport(...COMPACT);
+    const data = dataOf(fixtures.officeRaceOutside);
+    const { raceOutside: _race, ...office } = data.office;
+    const bare = <T extends { trackRecord: unknown }>(row: T): T => {
+      const { trackRecord: _track, ...rest } = row;
+      return rest as T;
+    };
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: {
+        ...data,
+        office: office as typeof data.office,
+        officeholders: data.officeholders.map((each) => ({ ...each, holder: bare(each.holder) })),
+        candidates: {
+          ...data.candidates,
+          entries: data.candidates.entries.map((each) => ({
+            ...each,
+            candidacy: bare(each.candidacy),
+          })),
+        },
+      },
+    });
+    expect(screen.queryAllByTestId(TRACK)).toEqual([]);
+    expect(screen.queryByTestId(RACE)).toBeNull();
+    // With no figures over it the line says what is on record.
+    const pointers = screen.getAllByTestId('office.funding-pointer');
+    expect(pointers).toHaveLength(3);
+    expect(pointers[0]?.textContent).toMatch(/^Funding on record/u);
+  });
+
+  it('the race lists its own people, whoever the page lists', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRaceOutside);
+    const race = screen.getByTestId(RACE);
+    const names = within(race)
+      .getAllByRole('listitem')
+      .map((row) => within(row).getByRole('heading', { level: 3 }).textContent);
+    expect(names).toEqual(['Carol Wynn', 'Luis Marrero', 'Dana Okafor']);
+    expect(within(race).getByTestId(`${RACE}-source`).getAttribute('href')).toMatch(
+      /^https:\/\/www\.fec\.gov\/data\/elections\//u,
+    );
+    draw(fixtures.officeRaceOutsideMany);
+    const many = screen.getByTestId(RACE);
+    // A card for each person with spending; the rest are in the lines under them.
+    expect(within(many).getAllByRole('listitem')).toHaveLength(3);
+    expect(many.textContent).toContain('Not known yet: Fixture Candidate 5');
+    expect(many.textContent).toContain('This covers 24 people.');
+    fireEvent.click(screen.getByTestId(`${RACE}-all`));
+    expect(within(many).getAllByRole('listitem')).toHaveLength(24);
+    draw(fixtures.officeRaceOutsideNotKnown);
+    expect(screen.getByTestId(RACE).textContent).toContain(
+      'Outside spending in this race is not known yet.',
+    );
   });
 });

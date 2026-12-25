@@ -15,4 +15,6 @@ export interface RaceOutsideMoney {
   /** @nullable */
   oppose: RaceOutsideMoneyOppose;
   counted: RaceOutsideMoneyCounted;
+  /** @nullable */
+  sourceUrl: string | null;
 }
