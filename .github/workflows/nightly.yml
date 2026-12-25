@@ -228,6 +228,17 @@ jobs:
           adb reverse tcp:8080 tcp:8080
           adb reverse tcp:8090 tcp:8090
           adb reverse tcp:8333 tcp:8333
+          # The app starts a screen again whose view layer failed, and the flow goes on: the run says it.
+          adb logcat -G 16M && adb logcat -c
+          restarts() {
+            adb logcat -d > "$RUNNER_TEMP/device.log" || return 0
+            if grep -q 'handleHostException' "$RUNNER_TEMP/device.log"; then
+              mkdir -p "$RUNNER_TEMP/screen-restarts"
+              mv "$RUNNER_TEMP/device.log" "$RUNNER_TEMP/screen-restarts/device.log"
+              echo "::warning::The app's view layer failed during the flows; the device log is in maestro-screen-restarts."
+            fi
+          }
+          trap restarts EXIT
           args=(-e "APP_ID=\$(jq -r .variants.development.androidPackage brand.json)")
           args+=(-e "APP_SCHEME=\$(jq -r .variants.development.scheme brand.json)")
           args+=(-e "HELPER_EMAIL=seed_user_17@example.test")
@@ -265,6 +276,14 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash "$RUNNER_TEMP/maestro-run.sh"
+      - name: Upload the log of a failed view layer
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maestro-screen-restarts
+          path: ${{ runner.temp }}/screen-restarts/device.log
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Upload the text-scale screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
