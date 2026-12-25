@@ -47,7 +47,7 @@ import { spendingPeopleOfEntity } from './clock-elections.ts';
 import { topicListsPublished } from './context.ts';
 import { seatSourceUrl } from './person-service.ts';
 import { recordScopeOf } from './record-scope.ts';
-import { ownScopeOf, recordSectionsOf } from './section-gate.ts';
+import { claimInSection, ownScopeOf, recordSectionsOf } from './section-gate.ts';
 import { topicLineMoneyScope } from './topic-lines.ts';
 
 // The one resolver of a dispute target, shared by the report route, the /support form, the admin
@@ -811,7 +811,8 @@ async function resolveClaim(
   ctx: RecordContext,
   targetKey: string,
 ): Promise<ResolvedTarget> {
-  if (parseClaimKey(targetKey) === null) {
+  const parts = parseClaimKey(targetKey);
+  if (parts === null) {
     return recordMissing('claim', targetKey);
   }
   // index: position_claims_source_key_key, people_pkey
@@ -840,7 +841,10 @@ async function resolveClaim(
     ),
   ];
   const directed = body !== undefined && bodyStageShown(ctx, body) === 'directed';
-  const shows = directed && (await sectionShows(tx, ctx, row.person_id));
+  const section = directed
+    ? (await recordSectionsOf(tx, ctx, [row.person_id])).get(row.person_id)
+    : undefined;
+  const shows = section !== undefined && claimInSection(section, parts);
   return {
     targetType: 'claim',
     targetKey,

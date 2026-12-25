@@ -263,6 +263,10 @@ function familyClaimOut(
   prior: PriorMembershipRow | null,
 ): FamilyClaim | null {
   const { claim, family, recomputed } = shown;
+  if (claim.kind === 'sponsorship' && prior !== null) {
+    // An earlier office gives votes only.
+    return null;
+  }
   const { advances, reverses, kSide, mCounted, fastTrack, bodyPassed, years, category } =
     recomputed.counts;
   const priorOffice =

@@ -156,11 +156,12 @@ export async function buildPersonIssueLens(
   );
 
   const relevance = await officeRelevance(tx, personId, order);
+  // An earlier office gives votes only: sponsored measures are read in the current bodies.
   const sponsored = await sponsoredByIssue(
     tx,
     personId,
     order,
-    record.bodies.map((body) => body.bodyKey),
+    record.bodies.filter((body) => body.relation === 'current').map((body) => body.bodyKey),
   );
   // No executive block in the Record, no act here.
   const executive = await executiveByIssue(

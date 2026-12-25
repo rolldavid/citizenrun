@@ -13,6 +13,7 @@ import {
   insertPerson,
   insertPersonQuote,
   insertPersonReply,
+  insertPositionClaim,
   insertRateCounter,
   insertRecordBody,
   insertRecordHold,
@@ -770,6 +771,38 @@ describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed 
     const empty = await record(m.member.id);
     expect(empty.bodies[1]?.years).toBeNull();
     expect(topicOf(empty).families.map((family) => family.bodyKey)).toEqual(['us-house']);
+  });
+
+  it('an earlier body gives no line for measures the person sponsored there', async () => {
+    await m16();
+    const [family] = await db.execute<{ id: string }>(
+      sql`select id from issue_families where source_key = ${f.familyKey}`,
+      'objects',
+    );
+    for (const [index, body] of [
+      { id: m.bodyId, sourceKey: m.bodyKey },
+      { id: m.earlierBodyId, sourceKey: m.earlierBodyKey },
+    ].entries()) {
+      const measure = index === 0 ? m.measures[0] : m.earlierMeasures[0];
+      const claim = await insertPositionClaim(db, {
+        person: memberRef(),
+        body,
+        family: { id: family?.id ?? '', sourceKey: f.familyKey, issueId: f.issueId },
+        kind: 'sponsorship',
+      });
+      await db.execute(
+        sql`insert into position_claim_evidence
+              (claim_id, ordinal, type, measure_id, measure_label_id, yes_means, counted)
+            select ${claim.id}::uuid, 1, 'measure', l.measure_id, l.id, 'advances', true
+            from measure_labels l where l.measure_id = ${measure?.id ?? ''}::uuid limit 1`,
+      );
+    }
+    const families = topicOf(await record(m.member.id)).families;
+    expect(families.map((item) => [item.bodyKey, item.kind]).sort()).toEqual([
+      ['us-house', 'sponsorship'],
+      ['us-house', 'votes'],
+      ['zz-senate', 'prior_office_votes'],
+    ]);
   });
 
   it('an earlier body shown listed gives its rows and no family', async () => {

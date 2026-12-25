@@ -844,6 +844,32 @@ describe('resolveRecordTarget', () => {
     expect(line?.targetKey).toBe(topicLineKey(f.member.key, f.issueId));
   });
 
+  it('a sponsorship claim shows in a current body and not in an earlier one', async () => {
+    const [family] = await db.execute<{ id: string }>(
+      sql`select id from issue_families where source_key = ${f.familyKey}`,
+      'objects',
+    );
+    const sponsored = await insertPositionClaim(db, {
+      person: { id: f.member.id, sourceKey: f.member.key },
+      body: { id: f.bodyId, sourceKey: 'us-house' },
+      family: { id: family?.id ?? '', sourceKey: f.familyKey, issueId: f.issueId },
+      kind: 'sponsorship',
+    });
+    expect((await record('claim', sponsored.sourceKey))?.shows).toBe(true);
+    await db.execute(
+      sql`update officeholders set until = '2026-01-03' where person_id = ${f.member.id}::uuid`,
+    );
+    await db.execute(
+      sql`update record_body_members set is_current = false, last_day = '2026-01-03'
+          where person_id = ${f.member.id}::uuid`,
+    );
+    expect(await record('claim', sponsored.sourceKey)).toMatchObject({
+      exists: true,
+      shows: false,
+    });
+    expect((await record('claim', f.claimKeys.member))?.shows).toBe(true);
+  });
+
   it('an item link of a claim finds the votes claim, then the sponsorship claim', async () => {
     const path = `/record/${f.issueId}?family=${encodeURIComponent(f.familyKey)}&body=us-house`;
     const votes = await resolveItemUrl(
