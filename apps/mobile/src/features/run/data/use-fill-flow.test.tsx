@@ -272,6 +272,43 @@ describe('useFillFlow', () => {
     expect(result.current.fill?.failure).toBeNull();
   });
 
+  it('a filled form is made again with the edited details, and the old one is discarded', async () => {
+    const fill = vi.spyOn(pdf, 'fill');
+    const discard = vi.spyOn(pdf, 'discard');
+    const { result } = renderFill();
+    await fillOpen(result, DECLARATION_FORM.id);
+    const edited = { ...VALUES, address: '2 Fixture Way, Wren County' };
+
+    act(() => {
+      result.current.fill?.onFill(edited, false, PACKET);
+    });
+    expect(result.current.fill?.status).toBe('filling');
+    expect(discard).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(result.current.fill?.status).toBe('filled');
+    });
+    expect(fill.mock.calls.map((call) => call[1].address)).toEqual([
+      VALUES.address,
+      edited.address,
+    ]);
+  });
+
+  it('a second press while the form is being made starts nothing', async () => {
+    const fill = vi.spyOn(pdf, 'fill');
+    const { result } = renderFill();
+    act(() => {
+      result.current.onOpenForm(DECLARATION_FORM.id);
+    });
+    act(() => {
+      result.current.fill?.onFill(VALUES, false, PACKET);
+      result.current.fill?.onFill(VALUES, false, PACKET);
+    });
+    await waitFor(() => {
+      expect(result.current.fill?.status).toBe('filled');
+    });
+    expect(fill).toHaveBeenCalledTimes(1);
+  });
+
   it('outputs are called during the press', async () => {
     const { result } = renderFill();
     await fillOpen(result, DECLARATION_FORM.id);
