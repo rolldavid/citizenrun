@@ -23,6 +23,8 @@ import type { LayerOp } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
 import { attachPinchZoom } from './pinch-zoom';
 import { layersAttribute, statusAttributes } from './test-attributes';
+import { createTileRetries } from './tile-retry';
+import type { TileRetries } from './tile-retry';
 import type {
   MapCamera,
   MapFeature,
@@ -294,6 +296,8 @@ type Track = {
   webStyleKey: string | null;
   /** `<layerId>:<id>` of the feature under the pointer, or null. */
   hoverKey: string | null;
+  /** The tiles that will be asked for again; null before there is a map. */
+  tileRetries: TileRetries | null;
 };
 
 function Surface(props: MapSurfaceProps): JSX.Element {
@@ -328,6 +332,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     attribution: null,
     webStyleKey: null,
     hoverKey: null,
+    tileRetries: null,
   });
   const [surface, setSurface] = useState<Attached | null>(null);
   // Counts the caller's sources and layers being added on `style.load`; the change effects run again after it.
@@ -478,7 +483,17 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         latest.current.onKeyCommand?.(command);
       });
 
+      const tileRetries = createTileRetries((sourceId, tile) => {
+        try {
+          map.refreshTiles(sourceId, [tile]);
+        } catch {
+          // Library errors stay inside the module (PM-map).
+        }
+      });
+      t.tileRetries = tileRetries;
+
       map.on('error', (event: MapLibre.ErrorEvent) => {
+        if (t.ready) tileRetries.failed(event);
         const url = (event.error as { url?: unknown } | undefined)?.url;
         fail(url === t.styleUrl ? 'map.style_failed' : 'map.load_failed');
       });
@@ -573,6 +588,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     return () => {
       cancelled = true;
       releasePinch?.();
+      t.tileRetries?.clear();
+      t.tileRetries = null;
       created?.remove();
       t.attribution?.release();
       t.surface = null;
@@ -591,6 +608,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     t.styleUrl = styleUrl;
     t.ready = false;
     t.applied = [];
+    t.tileRetries?.clear();
     announce({ kind: 'loading' });
     try {
       // A diffed style swap fires no `style.load` and drops the caller's layers.

@@ -1,20 +1,25 @@
 import type { TFunction } from '@citizenrun/shared';
 import { useState } from 'react';
 import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
-import { useExploreMapParts } from '@/features/explore/map-entry';
+import { DistrictMapCreditRoom, useExploreMapParts } from '@/features/explore/map-entry';
 import { useScreenFocused } from '@/lib/navigation';
 import { MapCard } from '@/ui/components/map-card';
 import type { MapCardProps } from '@/ui/components/map-card';
 import { miniMapText } from '@/ui/components/mini-map-still';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useTheme } from '@/ui/theme';
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import type { PersonReadyData } from '../view-models/person.types';
 
 /** The id of the map card, and of its parts after a hyphen. */
 const TEST_ID = 'person.mini-map';
+/** The loading block is as tall as the card: its picture, the line under it and the credit. */
+const LOADING: ViewStyle = { gap: space.x2 };
+const CARD_HEIGHT = size.mapCard + size.target;
 
 type Ready = Extract<PersonReadyData['where'], { status: 'ready' }>;
 type MapStatus = 'loading' | 'ready' | 'unsupported' | 'error';
@@ -45,6 +50,7 @@ function WhereCard({
     approximateText,
     openLabel,
     onPress: onOpen,
+    creditRoom: outline === null ? null : <DistrictMapCreditRoom />,
     testID: TEST_ID,
   };
   const failed = status === 'error' || status === 'unsupported';
@@ -96,7 +102,12 @@ export function PersonWhere({
   const theme = useTheme();
   if (where === null) return null;
   if (where.status === 'loading') {
-    return <Skeleton shape="block" height={size.mapCard} />;
+    return (
+      <View style={LOADING} testID={`${TEST_ID}-loading`}>
+        <Skeleton shape="block" height={CARD_HEIGHT} />
+        <DistrictMapCreditRoom />
+      </View>
+    );
   }
   const { district, outline, style } = where.map;
   const styleUrl =

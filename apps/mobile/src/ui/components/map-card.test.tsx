@@ -156,6 +156,21 @@ describe('MapCard', () => {
     expect(screen.queryByTestId('probe.credit')).toBeNull();
   });
 
+  it("the credit's place is held until the map is drawn, so nothing under the card moves", () => {
+    const words = {
+      credit: <span data-testid="probe.credit" />,
+      creditRoom: <span data-testid="probe.room" />,
+    };
+    for (const state of ['shape', 'mapLoading'] as const) {
+      const card = draw({ ...STATES[state], ...words });
+      expect(screen.queryByTestId('probe.credit'), state).toBeNull();
+      expect(card.contains(screen.getByTestId('probe.room')), state).toBe(false);
+    }
+    draw({ ...STATES.mapReady, ...words });
+    expect(screen.getByTestId('probe.credit')).toBeTruthy();
+    expect(screen.queryByTestId('probe.room')).toBeNull();
+  });
+
   it('keeps one height of picture whatever it shows', () => {
     for (const state of ['shape', 'mapLoading', 'mapReady'] as const) {
       draw(ALL[state]);

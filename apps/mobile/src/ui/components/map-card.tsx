@@ -35,6 +35,8 @@ export type MapCardProps = {
   mapReady?: boolean;
   /** The live map's credit, drawn under the card while the map is shown. */
   credit?: ReactNode;
+  /** Holds the credit's place until the map is shown, so what stands under the card never moves. */
+  creditRoom?: ReactNode;
   testID: string;
 };
 
@@ -96,6 +98,7 @@ export function MapCard({
   map = null,
   mapReady = false,
   credit = null,
+  creditRoom = null,
   testID,
 }: MapCardProps): JSX.Element {
   const theme = useTheme();
@@ -168,7 +171,7 @@ export function MapCard({
           {face}
         </Pressable>
       )}
-      {drawn ? credit : null}
+      {drawn ? credit : creditRoom}
     </View>
   );
 }

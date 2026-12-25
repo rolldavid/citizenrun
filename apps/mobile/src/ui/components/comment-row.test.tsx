@@ -196,6 +196,21 @@ describe('CommentRow', () => {
     warnings.mockRestore();
   });
 
+  it("the author's picture is part of the link, which is 44 points high there and nowhere over the words", () => {
+    for (const state of ['live', 'reply', 'noName'] as const) {
+      draw(ALL[state]);
+      const link = screen.getByTestId(`${ALL[state].testID}-author`);
+      const { position, top, left, width, height } = (link.firstElementChild as HTMLElement).style;
+      const side = ALL[state].isReply ? size.avatar.xs : size.avatar.sm;
+      expect([position, width, height], state).toEqual(['absolute', '44px', '44px']);
+      // From the row's own top edge, and from the picture's left edge.
+      expect(top, state).toBe(`-${String(space.x2)}px`);
+      expect(left, state).toBe(`-${String(side + space.x3)}px`);
+      // The words start past the picture and its gap, so nothing in them is covered.
+      expect(size.target, state).toBeLessThanOrEqual(size.avatar.sm + space.x3);
+    }
+  });
+
   it('the fixtures hold the ten states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.live).toMatchObject({

@@ -157,6 +157,11 @@ function pressKey(key: string): void {
   });
 }
 
+/** The posts and cards Home draws, by their own test id. */
+function items(): HTMLElement[] {
+  return screen.getAllByTestId('feed.item');
+}
+
 function cells(): HTMLElement[] {
   return screen.getAllByTestId(CELL);
 }
@@ -253,6 +258,19 @@ describe('Home, the nudge and the card', () => {
 });
 
 describe('Home, the keyboard', () => {
+  it('a phone has no box round each item, and so no stop "Item 1" before a post', () => {
+    draw(feed(homeFeed, 2));
+    expect(cells().map((cell) => cell.getAttribute('aria-label'))).toEqual(['Item 1', 'Item 2']);
+    expect(cells().every((cell) => cell.getAttribute('role') === 'group')).toBe(true);
+    const drawn = items().length;
+
+    linksFake.setKeysSupported(false);
+    draw(feed(homeFeed, 2));
+    expect(screen.queryAllByTestId(CELL)).toEqual([]);
+    expect(screen.queryByLabelText('Item 1')).toBeNull();
+    expect(items()).toHaveLength(drawn);
+  });
+
   it('a covered Home registers no keys', () => {
     setScreenFocused(false);
     draw(feed(homeFeed, 2));

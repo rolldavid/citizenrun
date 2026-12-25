@@ -233,6 +233,9 @@ describe('SourcesSheet', () => {
       expect(link.getAttribute('target')).toBe('_blank');
       expect(link.getAttribute('rel')).toBe('noopener noreferrer nofollow');
       expect(link.textContent).toBe('wrencounty.example');
+      // 18 high, and 44 to press: nothing else is pressed in the room over and under it.
+      const reach = link.firstElementChild as HTMLElement;
+      expect([reach.style.top, reach.style.bottom]).toEqual(['-13px', '-13px']);
     }
     // A low confidence source with no link draws none, and its line says so.
     const low = draw(STATES.lowNoLink);

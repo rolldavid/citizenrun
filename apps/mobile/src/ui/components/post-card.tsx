@@ -1,3 +1,4 @@
+import { typeRoles } from '@citizenrun/shared';
 import { useRecyclingState } from '@shopify/flash-list';
 import { useCallback } from 'react';
 import type { JSX, ReactElement } from 'react';
@@ -6,6 +7,9 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { playHaptic } from '@/ui/haptic';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTheme } from '@/ui/theme';
+import { size } from '@/ui/tokens';
 
 import { ActionRow } from './action-row';
 import type { ActionRowProps } from './action-row';
@@ -64,6 +68,9 @@ const DOT = ' · ';
 /** The lines a sharer's note shows in the feed before the word that draws the rest (PC6A-33). */
 export const NOTE_LINES = 3;
 
+// The word over the line, and a tagged office's row, may end their targets right over it. Under it are
+// the card's edge and the gap to the next card, so the target takes all it lacks there.
+const COMMENTS_ROOM = { top: 0 };
 const LAST_LINE: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' };
 
 export type PostCaptionProps = {
@@ -138,6 +145,10 @@ export function PostCard({
     },
     [setIndex],
   );
+  const theme = useTheme();
+  const layout = useBreakpoint();
+  // One line of the comments' words at the text size in use: what their target is drawn as high as.
+  const line = typeRoles.caption.lineHeight * theme.textScale * layout.fontScale;
   const handle = AT + author.handle;
   const named = author.name !== null;
   // Under a name: the handle, then the context. Under a handle: the context alone.
@@ -253,12 +264,14 @@ export function PostCard({
                   {...(onOpen === undefined ? {} : { onPress: onOpen })}
                   href={href}
                   label={commentsLabel ?? ''}
+                  drawn={{ width: size.target, height: line }}
+                  room={COMMENTS_ROOM}
                   testID={`${testID}-comments`}
                 >
                   {comments}
                 </Pressable>
               )}
-              <Text role="caption" tone="secondary">
+              <Text role="caption" tone="secondary" hidden={true}>
                 {DOT}
               </Text>
               {age}

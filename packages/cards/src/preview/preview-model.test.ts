@@ -167,6 +167,26 @@ describe('preview frame model', () => {
     }
   });
 
+  it('a title too long for 52 steps down until no word is cut, and leaves the deal its line', () => {
+    const titled = (title: string): PreviewFrameModel =>
+      build(officeInput({ ...known, office: { ...known.office, title } }));
+    const seat = titled('Fixture Northern Unified School District Board of Education, District 4');
+    expect(seat.title.size).toBe(46);
+    expect(seat.title.lines.map((line) => line.text)).toEqual([
+      'Fixture Northern Unified',
+      'School District Board of',
+      'Education, District 4',
+    ]);
+    const longest = titled(
+      'Fixture Northern County Democratic Party Precinct Committeeman and Committeewoman, District 4',
+    );
+    expect(longest.title.size).toBe(38);
+    expect(longest.title.lines).toHaveLength(4);
+    expect(longest.title.lines.some((line) => line.text.endsWith('…'))).toBe(false);
+    // Four lines at the smallest size still leave the first line of the deal its room.
+    expect(longest.third).toHaveLength(1);
+  });
+
   it('the deal joins the known sentences', () => {
     const deal = previewDealSentences(known, t, ctx);
     expect(deal).toEqual({

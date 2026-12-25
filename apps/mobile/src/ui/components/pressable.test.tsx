@@ -516,6 +516,20 @@ describe('Pressable', () => {
     expect(hitSlopFor(undefined)).toBeUndefined();
   });
 
+  it('a target never reaches past the room it is given, and takes what it lacks on the other side', () => {
+    const line = { width: 60, height: 18 };
+    // 26 points are missing: 13 on each side where there is room.
+    expect(hitSlopFor(line)).toMatchObject({ top: 13, bottom: 13 });
+    expect(hitSlopFor(line, { top: 20, bottom: 20 })).toMatchObject({ top: 13, bottom: 13 });
+    expect(hitSlopFor(line, { top: 0 })).toMatchObject({ top: 0, bottom: 26 });
+    expect(hitSlopFor(line, { bottom: 8 })).toMatchObject({ top: 18, bottom: 8 });
+    // With no room for all of it on either side the target stays short, and overlaps nothing.
+    expect(hitSlopFor(line, { top: 4, bottom: 8 })).toMatchObject({ top: 4, bottom: 8 });
+    const reach = reachOf(draw({ drawn: line, room: { top: 0 } }));
+    expect([reach?.style.top, reach?.style.bottom]).toEqual(['0px', '-26px']);
+    expect(nativeProps().hitSlop).toMatchObject({ top: 0, bottom: 26 });
+  });
+
   it('the drawn size reaches the press target as hit slop', () => {
     drawState('small');
     expect(nativeProps().hitSlop).toEqual({ top: 4, bottom: 4, left: 4, right: 4 });

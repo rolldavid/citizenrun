@@ -143,6 +143,9 @@ describe('SettingsDeleteAccountScreenView', () => {
     const link = screen.getByTestId('settings.delete-export-first');
     expect(screen.getByRole('link', { name: 'Export your data first' })).toBe(link);
     expect(link.getAttribute('href')).toBe('/settings/export');
+    // A line of words, and 44 to press.
+    const reach = link.firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-11px', '-11px']);
 
     expect(screen.queryByTestId('settings.delete-dialog')).toBeNull();
     expect(screen.queryByTestId('auth.reauth-sheet')).toBeNull();
