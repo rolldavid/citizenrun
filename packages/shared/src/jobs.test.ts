@@ -352,6 +352,15 @@ describe('the job list', () => {
     ).toBe(true);
   });
 
+  it('the degraded reads alert kind', () => {
+    expect(
+      JOB_PAYLOADS['ops.alert'].safeParse({
+        kind: 'reads_degraded',
+        values: { read: 'last_good', minutes: 15, threshold: 15 },
+      }).success,
+    ).toBe(true);
+  });
+
   it('the push credentials alert kind', () => {
     const kinds = OpsAlertKindSchema.options;
     const at = kinds.indexOf('push_credentials');

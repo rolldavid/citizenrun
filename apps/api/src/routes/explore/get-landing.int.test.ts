@@ -1,4 +1,4 @@
-import { posts, users } from '@citizenrun/db';
+import { posts, usageCounters, users } from '@citizenrun/db';
 import type { NewOfficeRow } from '@citizenrun/db';
 import {
   insertBlock,
@@ -16,6 +16,7 @@ import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LAST_GOOD_KEEP_MS } from '../../lib/last-good.ts';
 import { LANDING_OFFICES_KEEP_MS, LANDING_STRIP_KEEP_MS } from '../../services/explore/landing.ts';
+import { degradedReadsOf } from '../../services/usage/degraded-reads.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
@@ -178,6 +179,26 @@ describe('GET /v1/landing', () => {
     expect(await landing()).toEqual({ offices: shown.offices, strip: [] });
     vi.restoreAllMocks();
     expect((await landing()).strip).toHaveLength(1);
+  });
+
+  it('a landing page shown from its last answer is counted for the alert', async () => {
+    const { deps } = testApp;
+    await postOn(await seat());
+    await landing();
+    databaseBusy();
+    await landing();
+    await degradedReadsOf(deps).settled();
+    vi.restoreAllMocks();
+    // The busy database took neither count: each goes with the next minute's.
+    testApp.fakes.clock.advance(60_000);
+    degradedReadsOf(deps).note('last_good', deps.clock.now());
+    degradedReadsOf(deps).note('landing_failed', deps.clock.now());
+    await degradedReadsOf(deps).settled();
+    const rows = await deps.db.select().from(usageCounters).orderBy(usageCounters.name);
+    expect(rows.map(({ name, count }) => [name, count])).toEqual([
+      ['explore.landing_failed.day', 2],
+      ['read.last_good.day', 2],
+    ]);
   });
 
   it('while the database is busy an answer older than an hour is not shown', async () => {

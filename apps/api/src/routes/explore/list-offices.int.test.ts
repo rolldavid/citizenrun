@@ -1,4 +1,4 @@
-import { offices, refreshOfficeSearch } from '@citizenrun/db';
+import { offices, refreshOfficeSearch, usageCounters } from '@citizenrun/db';
 import type { OfficeRow } from '@citizenrun/db';
 import {
   insertBookmark,
@@ -24,7 +24,7 @@ import {
   roundHalfAwayFromZero,
 } from '@citizenrun/shared';
 import type { ErrorCode, OfficeListPage, OfficeSort } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LAST_GOOD_KEEP_MS } from '../../lib/last-good.ts';
 import {
@@ -34,6 +34,7 @@ import {
 } from '../../services/explore/testing/ranked-fixture.ts';
 import type { RankedFixture } from '../../services/explore/testing/ranked-fixture.ts';
 import { signIn } from '../../testing/auth.ts';
+import { degradedReadsOf } from '../../services/usage/degraded-reads.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -1095,6 +1096,26 @@ describe('GET /v1/offices while the database is busy', () => {
     expect((await list(null, { sort: 'pay', limit: '5' })).status).toBe(503);
     testApp.fakes.clock.advance(1);
     expect((await list(null, query)).status).toBe(503);
+  });
+
+  it('a list given again is counted for the alert', async () => {
+    const { deps } = testApp;
+    await insertOffice(deps.db, { nextFilingDeadline: plus(TODAY, 30) });
+    const query = { sort: 'deadline', limit: '5' };
+    await list(null, query);
+    databaseBusy();
+    expect((await list(null, query)).status).toBe(200);
+    await degradedReadsOf(deps).settled();
+    vi.restoreAllMocks();
+    // The busy database did not take the count: it goes with the next minute's.
+    testApp.fakes.clock.advance(60_000);
+    degradedReadsOf(deps).note('last_good', deps.clock.now());
+    await degradedReadsOf(deps).settled();
+    const rows = await deps.db
+      .select({ count: usageCounters.count })
+      .from(usageCounters)
+      .where(eq(usageCounters.name, 'read.last_good.day'));
+    expect(rows).toEqual([{ count: 2 }]);
   });
 
   it('the kept list names no holder, so a person removed since is not shown', async () => {
