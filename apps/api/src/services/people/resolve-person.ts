@@ -1,3 +1,4 @@
+import { personTakenDown } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -10,11 +11,17 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SLUG_MAX = 120;
 
-type ResolveRow = { id: string; mergedInto: string | null; rosterOnly: boolean };
+type ResolveRow = {
+  id: string;
+  mergedInto: string | null;
+  rosterOnly: boolean;
+  takenDown: boolean;
+};
 
 async function readPerson(db: Db | Tx, where: SQL): Promise<ResolveRow | null> {
   const rows = await db.execute<ResolveRow>(
-    sql`select id, merged_into as "mergedInto", roster_only as "rosterOnly"
+    sql`select id, merged_into as "mergedInto", roster_only as "rosterOnly",
+               ${personTakenDown(sql`people.id`)} as "takenDown"
         from people
         where ${where}`,
     'objects',
@@ -27,7 +34,7 @@ function readById(db: Db | Tx, id: string): Promise<ResolveRow | null> {
   return readPerson(db, sql`id = ${id}::uuid`);
 }
 
-/** The surviving person for an id or slug (rules 1 to 3): null when the value matches neither pattern, nothing is found, the merge chain is longer than five or loops, or the person is roster-only. */
+/** The surviving person for an id or slug (rules 1 to 3): null when the value matches neither pattern, nothing is found, the merge chain is longer than five or loops, or the person is roster-only or taken down. */
 export async function resolvePerson(db: Db | Tx, idOrSlug: string): Promise<{ id: string } | null> {
   let row: ResolveRow | null;
   if (UUID_PATTERN.test(idOrSlug)) {
@@ -47,8 +54,8 @@ export async function resolvePerson(db: Db | Tx, idOrSlug: string): Promise<{ id
     }
     row = await readById(db, row.mergedInto);
   }
-  // D-316: a director on a board roster only has no profile.
-  if (row === null || row.rosterOnly) {
+  // D-316: a director on a board roster only has no profile. D-1124: nor has one taken down.
+  if (row === null || row.rosterOnly || row.takenDown) {
     return null;
   }
   return { id: row.id };

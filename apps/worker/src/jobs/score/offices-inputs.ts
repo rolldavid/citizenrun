@@ -1,4 +1,4 @@
-import { endedTermSql, officeTodaySql } from '@citizenrun/db';
+import { endedTermSql, officeTodaySql, personTakenDown } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { scoreBenchmarkKey, scoreBenchmarkRows } from '@citizenrun/db/records';
 import type { ScoreBenchmarkGroup } from '@citizenrun/db/records';
@@ -535,6 +535,7 @@ async function readHolders(
         join jurisdictions j on j.id = o.jurisdiction_id
         cross join lateral (select ${inTerm} as known) k
         where h.office_id = any(${sql.param([...ids])}::uuid[])
+          and not ${personTakenDown(sql`h.person_id`)}
         order by h.office_id, h.id`,
     'objects',
   );

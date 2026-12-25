@@ -1,4 +1,4 @@
-import { endedTermSql } from '@citizenrun/db';
+import { endedTermSql, personTakenDown } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { peopleCycles } from '@citizenrun/db/records';
 import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
@@ -23,6 +23,7 @@ async function listedPeople(tx: Db | Tx, officeId: string, today: string): Promi
     sql`select oh.person_id
         from officeholders oh
         where oh.office_id = ${officeId}::uuid and oh.until is null and ${shown}
+          and not ${personTakenDown(sql`oh.person_id`)}
         union
         select c.person_id
         from candidacies c
@@ -32,7 +33,8 @@ async function listedPeople(tx: Db | Tx, officeId: string, today: string): Promi
           and e.retired_at is null
           and e.election_date >= ${today}::date
           and c.status <> 'withdrawn'
-          and not p.roster_only`,
+          and not p.roster_only
+          and not ${personTakenDown(sql`c.person_id`)}`,
     'objects',
   );
   return rows.map((row) => row.person_id);

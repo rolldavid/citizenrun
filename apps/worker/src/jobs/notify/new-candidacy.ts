@@ -1,3 +1,4 @@
+import { personTakenDown } from '@citizenrun/db';
 import type { Db, FlagReader, Tx } from '@citizenrun/db';
 import { FALLBACK_TIME_ZONE } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -58,7 +59,7 @@ export async function readFilingSubject(
         join elections e on e.id = c.election_id
         join offices o on o.id = e.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
-        where c.id = ${input.candidacyId}::uuid`,
+        where c.id = ${input.candidacyId}::uuid and not ${personTakenDown(sql`c.person_id`)}`,
     'objects',
   );
   if (subject === undefined) {

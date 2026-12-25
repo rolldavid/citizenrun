@@ -1,4 +1,4 @@
-import { endedTermSql, officeTodaySql } from '@citizenrun/db';
+import { endedTermSql, officeTodaySql, personTakenDown } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   FieldMetaRowSchema,
@@ -297,6 +297,7 @@ async function readOfficeholders(
         join jurisdictions j on j.id = o.jurisdiction_id
         where oh.office_id = ${input.officeId}::uuid
           and oh.until is null
+          and not ${personTakenDown(sql`oh.person_id`)}
         order by ${ended.inTerm} desc, oh.seat_up_next desc nulls last, oh.since asc nulls last,
                  p.name`,
     'objects',

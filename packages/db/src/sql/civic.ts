@@ -68,9 +68,10 @@ export function activeElections(e: ElectionsTable): SQL {
   return sql`${e.retiredAt} is null`;
 }
 
-/** retired_at is null, merged_into is null and not roster_only (D-316). */
+/** retired_at is null, merged_into is null, not roster_only (D-316) and under no takedown (D-1124). */
 export function activePeople(p: PeopleTable): SQL {
-  return sql`(${p.retiredAt} is null and ${p.mergedInto} is null and not ${p.rosterOnly})`;
+  return sql`(${p.retiredAt} is null and ${p.mergedInto} is null and not ${p.rosterOnly}
+    and not ${personTakenDown(sql`${p.id}`)})`;
 }
 
 /**

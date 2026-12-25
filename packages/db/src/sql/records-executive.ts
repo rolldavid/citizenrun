@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { personTakenDown } from './civic.ts';
 
 // The executive action reads of E-REC-12 and E-REC-13: a person's or an office's acts, newest
 // first then by key, one page per statement, each joined to its office, its holder when resolved
@@ -133,13 +134,13 @@ async function executiveActionsWhere(
              or (e.action_date = ${q.cursor.date}::date and e.source_key > ${q.cursor.key}))`;
   const rows = await db.execute<ExecutiveActionDbRow>(
     sql`select e.source_key, e.kind, e.scope, e.office_id, o.title as office_title,
-               e.person_id, p.name as person_name, e.holder_basis, e.holder_conflict,
+               p.id as person_id, p.name as person_name, e.holder_basis, e.holder_conflict,
                e.action_date::text as action_date, e.action_text, e.identifier, e.title, e.number,
                e.agreement_model, e.measure_key, m.slug as measure_slug, e.source_url,
                e.document_url, e.checked_at
         from executive_actions e
         join offices o on o.id = e.office_id
-        left join people p on p.id = e.person_id
+        left join people p on p.id = e.person_id and not ${personTakenDown(sql`p.id`)}
         left join measures m on m.id = e.measure_id
         where ${where}
           and e.scope = any(${sql.param([...q.scopes])}::text[])

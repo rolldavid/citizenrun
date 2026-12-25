@@ -1,4 +1,4 @@
-import { targetSchemaFor } from '@citizenrun/db';
+import { personTakenDown, targetSchemaFor } from '@citizenrun/db';
 import type { Db, FlagReader } from '@citizenrun/db';
 import {
   BRAND,
@@ -314,7 +314,8 @@ async function loadPeople(db: Db, personIds: readonly string[]): Promise<Map<str
     return new Map();
   }
   const rows = await db.execute<{ id: string; slug: string; name: string }>(
-    sql`select id, slug, name from people where id = any(${sql.param(personIds)}::uuid[])`,
+    sql`select id, slug, name from people
+        where id = any(${sql.param(personIds)}::uuid[]) and not ${personTakenDown(sql`people.id`)}`,
     'objects',
   );
   return new Map(

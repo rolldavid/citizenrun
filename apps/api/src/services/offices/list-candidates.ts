@@ -1,3 +1,4 @@
+import { personTakenDown } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import {
   ApiError,
@@ -19,7 +20,7 @@ import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts
 import { resolveOfficeById } from './resolve-office.ts';
 
 // E-OFF-02: an office's candidacies, by election date, status, name and id (PB-32). People on a
-// board roster only never appear (D-316).
+// board roster only never appear (D-316), nor one taken down (D-1124).
 
 /** The order of candidacy statuses within an election (PB-32). */
 export const CANDIDACY_STATUS_ORDER = [
@@ -101,6 +102,7 @@ export async function listCandidacyIds(
         where e.office_id = ${input.officeId}::uuid
           and ${which}
           and not p.roster_only
+          and not ${personTakenDown(sql`c.person_id`)}
           ${after}
         order by e.election_date, array_position(${order}, c.status), p.name, c.id
         limit ${input.limit + 1}`,
@@ -123,7 +125,8 @@ export async function countUpcomingCandidacies(
         where e.office_id = ${input.officeId}::uuid
           and e.retired_at is null
           and e.election_date >= ${input.today}::date
-          and not p.roster_only`,
+          and not p.roster_only
+          and not ${personTakenDown(sql`c.person_id`)}`,
     'objects',
   );
   return rows[0]?.n ?? 0;
