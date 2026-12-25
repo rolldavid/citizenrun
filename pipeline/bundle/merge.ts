@@ -23,7 +23,8 @@ import { checkWashingtonMap } from './wa-precincts.ts';
 import { oregonPrecinct, MULTNOMAH } from '../sources/or-precincts.ts';
 import { checkedOregonCounties } from './or-precincts.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
-import { FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
+import { EVIDENCE_RANK, FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
+import type { Evidence } from '../lib/confidence.ts';
 import {
   UnknownFactFieldError,
   factKey,
@@ -51,6 +52,7 @@ import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { Assembled, AssembledRows, AssembledState, OriginIndex } from './assemble.ts';
 import { settleDeadlineNotices } from './notices.ts';
 import type { NoticeOffice } from './notices.ts';
+import type { HeldRow } from './row-hold.ts';
 import { fieldReportFacts, fieldReportNotices } from './field-report-resolutions.ts';
 import type { MergedValue } from './field-report-resolutions.ts';
 import { readFieldReportState } from '../extract/field-reports.ts';
@@ -239,10 +241,39 @@ function dropPlaceholderValues(
   });
 }
 
+const PAGE_SEATS_KINDS: ReadonlySet<Evidence['kind']> = new Set([
+  'page',
+  'page_two_pass',
+  'scanned',
+]);
+
+function hasConflictingPageSeats(evidence: readonly Evidence[]): boolean {
+  let maxRank = -1;
+  for (const item of evidence) {
+    const rank = EVIDENCE_RANK[item.kind];
+    if (rank > maxRank) maxRank = rank;
+  }
+  const top = evidence.filter((item) => EVIDENCE_RANK[item.kind] === maxRank);
+  if (top.length < 2 || !top.every((item) => PAGE_SEATS_KINDS.has(item.kind))) {
+    return false;
+  }
+  const values = new Set(top.map((item) => JSON.stringify(item.value)));
+  return values.size > 1;
+}
+
+function isValidSeatCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 1000;
+}
+
 // The amount, period and kind share a proof on governing-body pages. Exclude
 // unsupported groups before they can displace an independent verified rate.
+// Candidate-list vote_for counts are seats up in one election, never board size.
 function* currentFacts(facts: readonly Fact[], dropped?: Dropped): Generator<Fact> {
   for (const fact of facts) {
+    if (fact.table === 'offices' && fact.field === 'seats' && fact.origin === 's08-filings') {
+      if (dropped) count(dropped, 'filings_seats_ignored');
+      continue;
+    }
     if (
       fact.table === 'offices' &&
       (fact.origin === 's09-local' || fact.origin === 's06-extract') &&
@@ -278,7 +309,16 @@ export function mergeFacts(
   const today = now.toISOString().slice(0, 10);
   const daily = new Map<string, BOffice>();
   const dropped: Dropped = {};
-  const grouped = groupFacts(currentFacts(facts, dropped));
+  const rawGrouped = groupFacts(currentFacts(facts, dropped));
+  const grouped = new Map<string, readonly Evidence[]>();
+  for (const [key, evidence] of rawGrouped) {
+    const [table, , field] = splitFactKey(key);
+    if (table === 'offices' && field === 'seats' && hasConflictingPageSeats(evidence)) {
+      count(dropped, 'seats_page_conflict');
+      continue;
+    }
+    grouped.set(key, evidence);
+  }
   const maximum = ['pay_max_cents', 'pay_max_period', 'pay_max_annual_cents'] as const;
   const currentOffices = rows.offices.map((office) => {
     // A district-specific payment may be for additional duties. Withhold the
@@ -329,6 +369,14 @@ export function mergeFacts(
         if (value === null || value === undefined || origin === undefined) {
           return null;
         }
+        // When seat count is unknown, seats=1 is a placeholder and must not compete with facts.
+        if (
+          table === 'offices' &&
+          field === 'seats' &&
+          (row.seats_known === false || row.seat_count_known === false)
+        ) {
+          return null;
+        }
         return metaToEvidence(
           table,
           origin.origin,
@@ -354,7 +402,31 @@ export function mergeFacts(
         const fixed = estimateUrl(meta, evidence);
         if (fixed !== meta) fieldMeta = { ...fieldMeta, [field]: fixed };
       }
-      return fieldMeta === row.field_meta ? row : { ...row, field_meta: fieldMeta };
+      let nextRow = fieldMeta === row.field_meta ? row : { ...row, field_meta: fieldMeta };
+      if (
+        table === 'offices' &&
+        grouped.has(factKey({ table: 'offices', key: row.source_key, field: 'seats' }))
+      ) {
+        const officeRow = nextRow;
+        const prior = before.get(row.source_key) as BOffice | undefined;
+        if (isValidSeatCount(officeRow.seats)) {
+          if (officeRow.seats_known === false || officeRow.seat_count_known === false) {
+            const cleared = { ...officeRow };
+            delete cleared.seats_known;
+            delete cleared.seat_count_known;
+            nextRow = cleared;
+          }
+        } else if (prior !== undefined && isValidSeatCount(prior.seats)) {
+          const restoredMeta = { ...officeRow.field_meta };
+          if (prior.field_meta['seats'] === undefined) {
+            delete restoredMeta['seats'];
+          } else {
+            restoredMeta['seats'] = prior.field_meta['seats'];
+          }
+          nextRow = { ...officeRow, seats: prior.seats, field_meta: restoredMeta };
+        }
+      }
+      return nextRow;
     });
     conflicts += merged.conflicts.length;
   }
@@ -405,8 +477,13 @@ export function applyDeadlineNotices(
   today: string,
   now: Date,
   stage4FinishedAt: ReadonlyMap<string, string>,
-): { rows: AssembledRows; counts: Record<string, number>; settled: readonly string[] } {
-  if (notices.length === 0) return { rows, counts: {}, settled: [] };
+): {
+  rows: AssembledRows;
+  counts: Record<string, number>;
+  settled: readonly string[];
+  heldRows: readonly HeldRow[];
+} {
+  if (notices.length === 0) return { rows, counts: {}, settled: [], heldRows: [] };
   const jurisdictions = new Map(rows.jurisdictions.map((row) => [row.source_key, row]));
   const offices = new Map<string, NoticeOffice>();
   const officeState = new Map<string, string>();
@@ -427,6 +504,7 @@ export function applyDeadlineNotices(
   );
   const counts: Record<string, number> = {};
   const settled: string[] = [];
+  const heldRows: HeldRow[] = [];
   let elections: BElection[] = rows.elections.filter(
     (election) => electionState.get(election.source_key) === undefined,
   );
@@ -457,6 +535,7 @@ export function applyDeadlineNotices(
     for (const key of result.settledElectionDates) {
       settled.push(factKey({ table: 'elections', key, field: 'election_date' }));
     }
+    appendAll(heldRows, result.heldRows);
   }
   // Rows keep the order they came in; the writer sorts every file by key.
   const order = new Map(rows.elections.map((election, i) => [election.source_key, i]));
@@ -471,6 +550,7 @@ export function applyDeadlineNotices(
     },
     counts,
     settled,
+    heldRows,
   };
 }
 
