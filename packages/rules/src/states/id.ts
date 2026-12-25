@@ -7,6 +7,7 @@ import type { StateRules } from '../types.ts';
 import { idCountiesPart } from './id/counties.ts';
 import { idCourtsPart } from './id/courts.ts';
 import { idHolidays } from './id/holidays.ts';
+import { idNoFilerOutcome } from './id/holdover.ts';
 import { idMunicipalPart } from './id/municipal.ts';
 import { idPartyPart } from './id/party.ts';
 import { idSchoolsPart } from './id/schools.ts';
@@ -25,4 +26,5 @@ export const idRules: StateRules = composeStateRules({
     idCourtsPart,
     idPartyPart,
   ],
+  noFilerOutcome: idNoFilerOutcome,
 });

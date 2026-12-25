@@ -9,6 +9,7 @@ import {
   KEY_COLUMNS,
   LOADER_COLUMNS,
   beforeObject,
+  changedBeforeObject,
   keyMatch,
   loaderColumnNames,
   nameLiteral,
@@ -29,7 +30,7 @@ import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressio
 import type { FullFile } from './tables.ts';
 
 // The upsert of PIPE-loader (P8-53), run in one transaction. Each table's statement
-// captures the prior row, upserts and writes its bundle_changes rows in one data-modifying
+// captures the prior values, upserts and writes its bundle_changes rows in one data-modifying
 // statement; a row whose values all equal the live ones is dropped before the insert, so it is
 // neither written, locked nor recorded, and a second load of the same rows writes nothing. Every
 // statement binds the load's `now`, and no bucket is touched here.
@@ -82,7 +83,11 @@ type UpsertSpec = {
   where?: (incoming: string) => SQL;
 };
 
-/** The upsert of one table with its bundle_changes rows: `insert` (before null) or `update` (the prior LOADER columns). */
+/**
+ * The upsert of one table with its bundle_changes rows: `insert` (before null) or `update` (the prior
+ * values of the LOADER columns whose value changes, and of no other). The steps after an upsert read
+ * a key of `before` as "this column changed".
+ */
 function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
   const { table } = spec;
   const keys = KEY_COLUMNS[table];
@@ -92,9 +97,9 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
     const value = sql`${id(incoming)}.${id(name)}`;
     return keep === null ? value : sql`case when ${keep} then t.${id(name)} else ${value} end`;
   };
-  const setItems = nonKey.map(
-    (name) => sql`${id(name)} = ${spec.set?.[name] ?? resolved(name, 'excluded')}`,
-  );
+  const written = (name: string, incoming: string): SQL =>
+    spec.set?.[name] ?? resolved(name, incoming);
+  const setItems = nonKey.map((name) => sql`${id(name)} = ${written(name, 'excluded')}`);
   const compared = nonKey.filter((name) => !(spec.notCompared ?? []).includes(name));
   const differs = (incoming: string): SQL => {
     if (spec.where !== undefined) {
@@ -104,14 +109,20 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
     return spec.orWhere === undefined ? changed : sql`(${changed} or ${spec.orWhere})`;
   };
   const columns = list(spec.columns.map(id));
-  const isNew = list(keys.map((key) => sql`t.${id(key)}`));
+  const isNew = sql`(${list(keys.map((key) => sql`t.${id(key)}`))}) is null`;
+  const prior = changedBeforeObject(table, 't', (name) =>
+    keys.includes(name) ? null : written(name, 'src'),
+  );
   // ON CONFLICT DO UPDATE locks every conflicting row, even one its WHERE then leaves alone: that
   // dirties the row's page and logs it. So only new and differing rows reach the insert.
-  return sql`with src as (${spec.source}),
-    todo as (
-      select src.* from src left join ${id(table)} t on ${keyMatch(table, 'src', 't')}
-      where (${isNew}) is null or ${differs('src')}),
-    prior as (select t.* from ${id(table)} t join todo on ${keyMatch(table, 'todo', 't')}),
+  // The prior values are taken in the same read of the live row that finds it differing. `offset 0`
+  // keeps the source a query of its own, so a staged value is read out of its JSON once and not again
+  // at each place that names it.
+  return sql`with src as (${spec.source} offset 0),
+    todo as materialized (
+      select src.*, case when not (${isNew}) then ${prior} end as prior_values
+      from src left join ${id(table)} t on ${keyMatch(table, 'src', 't')}
+      where ${isNew} or ${differs('src')}),
     up as (
       insert into ${id(table)} as t (${columns})
       select ${columns} from todo
@@ -121,8 +132,8 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
     insert into bundle_changes (bundle_id, table_name, row_key, op, before)
     select ${bound.b}, ${nameLiteral(table)}, ${rowKeyObject(table, 'up')},
            case when up.inserted then 'insert' else 'update' end,
-           case when up.inserted then null else ${beforeObject(table, 'prior')} end
-    from up left join prior on ${keyMatch(table, 'prior', 'up')}`;
+           case when up.inserted then null else todo.prior_values end
+    from up join todo on ${keyMatch(table, 'todo', 'up')}`;
 }
 
 /**
@@ -361,18 +372,29 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
-/** The offices whose children a full child file replaces: staged, retired by this load, or named by a staged child row. */
+/**
+ * The offices whose children a full child file replaces: staged, retired by this load, named by a
+ * staged child row, or retired earlier with a government whose passed last day this load took back
+ * or moved to a day later than today. The last are offices merely absent from the edition again, so
+ * nothing kept for the end stays.
+ */
 function officeParents(
   bound: Bound,
   child: 'office_powers' | 'office_pay_years' | 'officeholders',
 ): SQL {
-  const { b } = bound;
-  // index: bundle_rows_key; bundle_changes_bundle; offices_source_key_key
+  const { b, today } = bound;
+  // index: bundle_rows_key; bundle_changes_bundle; offices_source_key_key; offices_jurisdiction
   return sql`select s.id from staging.bundle_rows s where s.bundle_id = ${b} and s.file = 'offices'
     union select (c.row_key ->> 'id')::uuid from bundle_changes c
           where c.bundle_id = ${b} and c.table_name = 'offices' and c.op = 'retire'
     union select o.id from staging.bundle_rows s join offices o on o.source_key = s.data ->> 'office_key'
-          where s.bundle_id = ${b} and s.file = ${nameLiteral(child)}`;
+          where s.bundle_id = ${b} and s.file = ${nameLiteral(child)}
+    union select o.id from bundle_changes c
+          join jurisdictions j on j.id = (c.row_key ->> 'id')::uuid
+            and (j.ended_on is null or j.ended_on > ${today})
+          join offices o on o.jurisdiction_id = j.id and o.retired_at is not null
+          where c.bundle_id = ${b} and c.table_name = 'jurisdictions' and c.op = 'update'
+            and (c.before ->> 'ended_on')::date <= ${today}`;
 }
 
 /**
@@ -548,19 +570,37 @@ async function resultsStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
+/** The track columns L-headline-deadline reads. */
+const HEADLINE_TRACK_COLUMNS = [
+  'election_id',
+  'opens_on',
+  'closes_on',
+  'closes_time',
+  'petition_due',
+  'basis',
+] as const;
+
+/** Whether an `update` change of the upsert names one of these columns (upsertWithChanges). */
+function changedOneOf(change: string, names: readonly string[]): SQL {
+  return sql`${id(change)}.before ?| array[${list(names.map(nameLiteral))}]`;
+}
+
 async function headlineStep(tx: Tx, bound: Bound): Promise<void> {
   const { b } = bound;
+  // The five columns come from the tracks alone. A track whose proof date is all that changed cannot
+  // move them, and nearly every track is like that when a new edition is loaded.
   // index: bundle_changes_bundle; filing_tracks_pkey
   const electionIds = await ids(
     tx,
     sql`select (c.row_key ->> 'id')::uuid as id from bundle_changes c
-        where c.bundle_id = ${b} and c.table_name = 'elections' and c.op in ('insert', 'update')
+        where c.bundle_id = ${b} and c.table_name = 'elections' and c.op = 'insert'
         union
         select (c.before ->> 'election_id')::uuid from bundle_changes c
         where c.bundle_id = ${b} and c.table_name = 'filing_tracks' and c.before ->> 'election_id' is not null
         union
         select t.election_id from bundle_changes c join filing_tracks t on t.id = (c.row_key ->> 'id')::uuid
-        where c.bundle_id = ${b} and c.table_name = 'filing_tracks' and c.op in ('insert', 'update')
+        where c.bundle_id = ${b} and c.table_name = 'filing_tracks'
+          and (c.op = 'insert' or c.op = 'update' and ${changedOneOf('c', HEADLINE_TRACK_COLUMNS)})
         order by 1`,
   );
   for (const piece of chunk(electionIds, ID_CHUNK)) {
@@ -1053,27 +1093,36 @@ async function committeeMembershipsStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
+/** The office columns L-office-search reads: its title and the three rows whose names it holds. */
+const SEARCH_OFFICE_COLUMNS = [
+  'title',
+  'jurisdiction_id',
+  'district_id',
+  'office_type_id',
+] as const;
+
 async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<void> {
   const { b } = bound;
-  // A parent's row counts only when its name, the one part the vector holds, changed: a new proof
-  // date on a county is no reason to write its offices again.
+  // A row counts only when a part the vector holds changed: a new proof date on an office or on its
+  // county is no reason to build the vector again.
   // index: bundle_changes_bundle; jurisdictions_pkey; districts_pkey; offices_jurisdiction; offices_district
   const officeIds = await ids(
     tx,
     sql`select (c.row_key ->> 'id')::uuid as id from bundle_changes c
-        where c.bundle_id = ${b} and c.table_name = 'offices' and c.op in ('insert', 'update')
+        where c.bundle_id = ${b} and c.table_name = 'offices'
+          and (c.op = 'insert' or c.op = 'update' and ${changedOneOf('c', SEARCH_OFFICE_COLUMNS)})
         union
         select o.id from bundle_changes c
           join jurisdictions j on j.id = (c.row_key ->> 'id')::uuid
           join offices o on o.jurisdiction_id = j.id
         where c.bundle_id = ${b} and c.table_name = 'jurisdictions' and c.op = 'update'
-          and c.before ->> 'name' is distinct from j.name
+          and c.before ? 'name'
         union
         select o.id from bundle_changes c
           join districts d on d.id = (c.row_key ->> 'id')::uuid
           join offices o on o.district_id = d.id
         where c.bundle_id = ${b} and c.table_name = 'districts' and c.op = 'update'
-          and c.before ->> 'name' is distinct from d.name
+          and c.before ? 'name'
         order by 1`,
   );
   let written = 0;

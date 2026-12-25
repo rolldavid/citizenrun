@@ -7,8 +7,8 @@ import type { Paged } from '@/lib/view-models/common.types';
 
 import { nextCursorOf, usePagedControls } from './user-queries';
 
-export const FOLLOW_PAGE_SIZE = 50; // E-USR-03 and E-USR-04 (R-112)
-export const FOLLOW_LIST_CAP = 1000; // the entries a non-owner may page through (R-112)
+export const FOLLOW_PAGE_SIZE = 50; // E-USR-03 and E-USR-04
+export const FOLLOW_LIST_CAP = 1000; // the entries a non-owner may page through
 
 export type FollowPages<T> = {
   items: readonly T[];
@@ -25,7 +25,7 @@ function lastCursor(data: { pages: readonly Page<unknown>[] } | undefined): stri
 
 /**
  * E-USR-03, page by page. Only enabled while the list is open and a session exists: a visitor is
- * answered 401 (R-112).
+ * answered 401.
  */
 export function useFollowerPages(handle: string, enabled: boolean): FollowPages<UserSummary> {
   const query = useListUserFollowersInfinite<

@@ -9,6 +9,7 @@
 // no contest (D-330). County officers' pay is each county council's, so the part gives no countyPay
 // (D-317). Write-in candidates file nothing, so there is no write_in track.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import { scLocalCertification } from '../statutory-certification.ts';
 import {
   SATURDAY,
@@ -338,7 +339,7 @@ function independentTrack(office: OfficeRef, contest: ContestRef): TrackOut {
   const dueOn = computed(due, PETITION_DUE);
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: openingNotSet(PETITION_DUE, '2026-12-24', [PETITION_DUE.citation]),
     closesOn: dueOn,
     closesTime: computed('12:00', PETITION_DUE),
     petitionOpens: null,

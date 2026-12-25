@@ -248,7 +248,7 @@ describe('Oregon, the merged template', () => {
       ['Portland city Mayor', 'mayor', 1, false, portland],
     ]);
     expect(rows(capture('municipal'), GRESHAM)).toEqual([
-      ['Gresham city Council', 'city-council', 1, true, 'tiger:place:4131250'],
+      ['Gresham city Council', 'city-council', 1, false, 'tiger:place:4131250'],
     ]);
 
     // Schools: the community college's seven members (341.275(1)); a school district's board of
@@ -589,8 +589,18 @@ describe('Oregon statute pass, merged', () => {
       ['utility-rates', 2],
       ['zoning-land-use', 3],
     ]);
-    // The placeholder entry cites seven rows, which reach no office (PIPE-expand step 2).
-    expect(powersOf(capture('municipal'), GRESHAM, 'Gresham city Council')).toEqual([]);
+    // The council entry (seat_count_known: false) expands its seven statutory powers.
+    expect(
+      powersOf(capture('municipal'), GRESHAM, 'Gresham city Council').map((r) => [r[0], r[1]]),
+    ).toEqual([
+      ['local-wage-labor-standards', 2],
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['tax-abatements', 2],
+      ['utility-rates', 2],
+      ['zoning-land-use', 3],
+    ]);
   });
 
   it("schools: a community college board's supervision, levy and employees", () => {

@@ -411,6 +411,9 @@ const OFFICE: OfficeDetail = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  payMinCents: null,
+  payMinPeriod: null,
+  payMinAnnualCents: null,
   paySort: { cents: 5290000, basis: 'annual' },
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
@@ -1287,6 +1290,23 @@ export const officeBoard: OfficeViewModel = ready({
   })),
 });
 
+/** The same board where nobody can say how many of its seats this office is (D-1111). */
+export const officeSeatsNotKnown: OfficeViewModel = ready({
+  ...withOffice({
+    seatsKnown: false,
+    bodySize: 7,
+    seatsUpNext: 3,
+    holdersNotKnown: 0,
+    boardControl: {
+      seats: null,
+      bodySize: 7,
+      seatsUpNext: 3,
+      majority: 4,
+      partySplit: null,
+    },
+  }),
+});
+
 const TOWN_PAGE = 'https://www.wrentown.example/select-board';
 const TOWN_CONTACT = 'https://www.wrentown.example/contact';
 const TOWN = { ...OFFICE.jurisdiction, name: 'Fixture Wren town', kind: 'city' as const };
@@ -2073,6 +2093,34 @@ export const officePayUpTo: OfficeViewModel = ready(
       ]),
       payMaxCents: proof(PAY_CODE_SOURCE, 'The treasurer may be paid up to $12,000 a year.'),
       payMaxPeriod: proof(PAY_CODE_SOURCE, 'The treasurer may be paid up to $12,000 a year.'),
+    },
+  }),
+);
+
+const PAY_FLOOR = 'The salary of the treasurer shall be not less than $30,000 a year.';
+
+// The pay not known; the least the law allows is $30,000 a year (D-1111: never the pay itself).
+export const officePayAtLeast: OfficeViewModel = ready(
+  depthData({
+    ...DEPTH_OFFICE,
+    ...PAY_UNKNOWN,
+    payMaxCents: null,
+    payMaxPeriod: null,
+    payMaxAnnualCents: null,
+    payMinCents: 3000000,
+    payMinPeriod: 'year',
+    payMinAnnualCents: 3000000,
+    paySort: { cents: null, basis: null },
+    fieldMeta: {
+      ...without(DEPTH_OFFICE.fieldMeta, [
+        'payKind',
+        'payAmountCents',
+        'payAnnualCents',
+        'payPeriod',
+        'payMaxCents',
+        'payMaxPeriod',
+      ]),
+      payMinCents: proof(PAY_CODE_SOURCE, PAY_FLOOR),
     },
   }),
 );

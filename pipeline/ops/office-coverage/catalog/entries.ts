@@ -287,22 +287,17 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['districts.geom_hash'],
     missing: 'null_not_known',
   }),
-  entry(
-    'office.seats',
-    'collected',
-    [...onOffice('seats', 'bodySize', 'seatsUpNext'), 'OfficeDetail#seatsKnown'],
-    {
-      ...OFFICES,
-      upstream: [
-        'offices.seats',
-        'offices.seats_known',
-        'offices.body_size',
-        'offices.seats_up_next',
-      ],
-      dimensions: ['discovery', 'holder'],
-      note: 'Seat capacity; indistinguishable at-large seats are a pool, never numbered positions.',
-    },
-  ),
+  entry('office.seats', 'collected', onOffice('seats', 'seatsKnown', 'bodySize', 'seatsUpNext'), {
+    ...OFFICES,
+    upstream: [
+      'offices.seats',
+      'offices.seats_known',
+      'offices.body_size',
+      'offices.seats_up_next',
+    ],
+    dimensions: ['discovery', 'holder'],
+    note: 'Seat capacity; indistinguishable at-large seats are a pool, never numbered positions.',
+  }),
   entry('office.terms', 'collected', ['OfficeDetail#termYears', 'OfficeDetail#termLimitTerms'], {
     ...OFFICES,
     upstream: ['offices.term_years', 'offices.term_limit_terms'],
@@ -392,6 +387,9 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'payMaxCents',
       'payMaxPeriod',
       'payMaxAnnualCents',
+      'payMinCents',
+      'payMinPeriod',
+      'payMinAnnualCents',
     ),
     {
       ...PAY,
@@ -403,8 +401,11 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
         'offices.pay_max_cents',
         'offices.pay_max_period',
         'offices.pay_max_annual_cents',
+        'offices.pay_min_cents',
+        'offices.pay_min_period',
+        'offices.pay_min_annual_cents',
       ],
-      note: 'A statutory maximum is never pay; an explicit unpaid role is a valid zero.',
+      note: 'A statutory maximum or minimum is never pay; an explicit unpaid role is a valid zero.',
     },
   ),
   entry('office.pay-note', 'collected', ['OfficeDetail#payChangeNote', 'OfficeDetail#benefits[]'], {

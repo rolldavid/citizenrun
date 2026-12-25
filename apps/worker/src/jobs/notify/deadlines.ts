@@ -82,6 +82,7 @@ type DeclaredRow = {
   declaration_id: string;
   user_id: string;
   office_id: string;
+  /** Null also when the stored election is retired or past (L-ballot-select rule 5). */
   stored_election_id: string | null;
   ballot_line: string | null;
   notification_settings: unknown;
@@ -128,7 +129,8 @@ async function declaredIds(
 }
 
 // The tracks the declarations' ballot lines select, in the window, ordered per declaration by
-// closing date then track, so the earliest closing track writes a shared key first.
+// closing date, the runner's own before the incumbent track, then track: of the tracks closing on
+// one day, which share a dedupe key, the first gives the row its closing time.
 async function declaredPairs(
   db: Db,
   ids: readonly string[],
@@ -136,7 +138,10 @@ async function declaredPairs(
 ): Promise<ReminderPair[]> {
   const candidates = await db.execute<DeclaredRow>(
     sql`select d.id as declaration_id, d.user_id, d.office_id,
-               d.election_id as stored_election_id, d.ballot_line,
+               (select s.id from elections s
+                where s.id = d.election_id and s.retired_at is null
+                  and s.election_date >= ${window.today}::date) as stored_election_id,
+               d.ballot_line,
                u.notification_settings, o.partisan, o.next_election_id, j.timezone,
                t.election_id, t.track,
                (select array_agg(ft.track order by ft.track) from filing_tracks ft
@@ -194,6 +199,7 @@ async function declaredPairs(
     (a, b) =>
       compareText(a.declaration_id, b.declaration_id) ||
       compareText(a.closes_on, b.closes_on) ||
+      Number(a.track === 'incumbent') - Number(b.track === 'incumbent') ||
       compareText(a.track, b.track),
   );
   return kept.map((row) => ({
@@ -420,8 +426,9 @@ async function runFollowed(
 /**
  * J-notify.deadlines: the daily filing-deadline reminders at 30, 14, 7, 3 and 1 days, for declared
  * offices (the track the ballot line selects) and followed offices (the headline deadline), with a
- * push for both and the opted-in email for a declared office at 14 and 3 days. The dedupe key
- * makes a late, repeated or caught-up run correct; the log holds counts only.
+ * push for both and the opted-in email for a declared office at 14 and 3 days. The dedupe key, one
+ * per user, election, closing day and threshold, makes a late, repeated or caught-up run correct;
+ * the log holds counts only.
  */
 export const notifyDeadlines: JobDefinition<'notify.deadlines'> = {
   name: 'notify.deadlines',

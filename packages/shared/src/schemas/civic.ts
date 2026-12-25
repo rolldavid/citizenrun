@@ -666,7 +666,8 @@ export const OfficeWinLineSchema = z
           year: z.number().int(),
           marginVotes: z.number().int(),
           marginPoints: z.number().nullable(),
-          seats: z.number().int(),
+          /** Null when the number of seats is not known (D-1111). */
+          seats: nullableInt,
           certified: z.boolean(),
         }),
         z.object({
@@ -747,6 +748,8 @@ export const OfficeSummarySchema = z
     completeness: z.enum(['complete', 'partial', 'minimal']).nullable(),
     partisan: z.boolean().nullable(),
     seats: z.number().int(),
+    /** False when the number of seats is not known: `seats` is then 1 and says nothing (D-1111). */
+    seatsKnown: z.boolean(),
     bodySize: nullableInt,
     seatsUpNext: nullableInt,
     payAnnualCents: nullableInt,
@@ -758,6 +761,14 @@ export const OfficeSummarySchema = z
     payMaxPeriod: PayMaxPeriodSchema.nullable(),
     /** offices.pay_max_annual_cents: the statute's yearly cap, or the monthly maximum times 12. */
     payMaxAnnualCents: nullableInt,
+    /**
+     * offices.pay_min_cents: the least a statute lets the body pay, shown as the law's minimum only
+     * where neither the pay nor a maximum is known; never pay, and read by no sort or filter (D-1111).
+     */
+    payMinCents: nullableInt,
+    payMinPeriod: PayMaxPeriodSchema.nullable(),
+    /** offices.pay_min_annual_cents: the statute's yearly minimum, or the monthly one times 12. */
+    payMinAnnualCents: nullableInt,
     /** offices.pay_sort_cents and pay_sort_basis: what the pay sorts and the combined rank read (L-pay-rank). */
     paySort: PaySortSchema,
     hoursPerWeek: z.number().nullable(),
@@ -812,6 +823,8 @@ export const OfficeSummarySchema = z
       payAnnualCents: FieldMetaSchema.optional(),
       payAmountCents: FieldMetaSchema.optional(),
       payMaxCents: FieldMetaSchema.optional(),
+      /** The law's page, with its words as the quote. */
+      payMinCents: FieldMetaSchema.optional(),
       hoursPerWeek: FieldMetaSchema.optional(),
       filingFeeCents: FieldMetaSchema.optional(),
       filingDeadline: FieldMetaSchema.optional(),
@@ -1256,8 +1269,6 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   termYears: nullableInt,
   termLimitTerms: nullableInt,
   electorateCount: nullableInt,
-  /** False when the number of seats is not known: `seats` is then 1 and says nothing (D-1111). */
-  seatsKnown: z.boolean(),
   benefits: z.array(BenefitSchema).nullable(),
   meetingTimes: z.array(MeetingTimeSchema).nullable(),
   payChangeNote: nullableText,
@@ -1423,7 +1434,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   holdersNotKnown: z.number().int().min(0),
   boardControl: z
     .object({
-      seats: z.number().int(),
+      /** Null when the number of seats is not known (D-1111). */
+      seats: nullableInt,
       bodySize: nullableInt,
       seatsUpNext: nullableInt,
       majority: nullableInt,
@@ -1451,6 +1463,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     payMaxCents: FieldMetaSchema.optional(),
     payMaxPeriod: FieldMetaSchema.optional(),
     payMaxAnnualCents: FieldMetaSchema.optional(),
+    /** The law's page, with its words as the quote. */
+    payMinCents: FieldMetaSchema.optional(),
     benefits: FieldMetaSchema.optional(),
     hoursPerWeek: FieldMetaSchema.optional(),
     fullTime: FieldMetaSchema.optional(),

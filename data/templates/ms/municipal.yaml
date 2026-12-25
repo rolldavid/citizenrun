@@ -33,6 +33,16 @@ government_types:
           quote: (1) A general municipal election shall be held in each city, town or village on the first Tuesday after the first Monday of June 1985, and every four (4) years thereafter, for the election of all municipal officers elected by the people.
           citation: Miss. Code Ann. 23-15-173(1)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 7
+            day: 1
+            skip: weekend
+            year_offset: 0
+          source_url: https://billstatus.ls.state.ms.us/documents/2023/html/HB/1300-1399/HB1312IN.htm
+          quote: the first day of July after such general election that is not on a weekend
+          citation: Miss. Code 21-15-1
         schedule: ms_muni_regular
         track_set: ms_muni_partisan
         partisan:
@@ -87,6 +97,16 @@ government_types:
           quote: (1) A general municipal election shall be held in each city, town or village on the first Tuesday after the first Monday of June 1985, and every four (4) years thereafter, for the election of all municipal officers elected by the people.
           citation: Miss. Code Ann. 23-15-173(1)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 7
+            day: 1
+            skip: weekend
+            year_offset: 0
+          source_url: https://billstatus.ls.state.ms.us/documents/2023/html/HB/1300-1399/HB1312IN.htm
+          quote: the first day of July after such general election that is not on a weekend
+          citation: Miss. Code 21-15-1
         schedule: ms_muni_regular
         track_set: ms_muni_partisan
         partisan:

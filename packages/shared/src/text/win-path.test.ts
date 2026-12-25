@@ -9,8 +9,10 @@ import { winLineText, winPathSentences } from './win-path.ts';
 
 const t = englishT();
 const LOCALE = 'en';
-const ONE_SEAT = { seats: 1, title: 'Fixture Office' };
-const THREE_SEATS = { seats: 3, title: 'Fixture Board' };
+const ONE_SEAT = { seats: 1, seatsKnown: true, title: 'Fixture Office' };
+const THREE_SEATS = { seats: 3, seatsKnown: true, title: 'Fixture Board' };
+/** How an office whose number of seats is not known is sent: `seats` is 1 and says nothing (D-1111). */
+const SEATS_NOT_KNOWN = { seats: 1, seatsKnown: false, title: 'Fixture Office' };
 
 const RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f90';
 const SECOND_HOLDER_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f91';
@@ -145,6 +147,28 @@ describe('winPathSentences result', () => {
     expect(winPathSentences(path, THREE_SEATS, t, LOCALE).result).toEqual([
       'The closest seat was won by 210 votes (2.1 points) in 2025.',
     ]);
+  });
+
+  it('a race whose number of seats is not known is decided, never won by one person', () => {
+    const said = (general: Partial<typeof GENERAL>): string | undefined => {
+      const path = withResult({ general: { ...GENERAL, ...general }, turnout: null });
+      return winPathSentences(path, SEATS_NOT_KNOWN, t, LOCALE).result[0];
+    };
+    expect(said({})).toBe('Decided by 5,400 votes (10.4 points) in 2024.');
+    expect(said({ certified: false })).toBe(
+      'Decided by 5,400 votes (10.4 points) in 2024, unofficial.',
+    );
+    expect(said({ marginPoints: null })).toBe('Decided by 5,400 votes in 2024.');
+    expect(said({ marginPoints: null, certified: false })).toBe(
+      'Decided by 5,400 votes in 2024, unofficial.',
+    );
+    expect(said({ contested: false })).toBe('The race was uncontested in 2024.');
+    expect(said({ contested: false, certified: false })).toBe(
+      'The race was uncontested in 2024, unofficial.',
+    );
+    expect(winPathSentences(winPathFull, SEATS_NOT_KNOWN, t, LOCALE).headline[0]).toBe(
+      'Decided by 5,400 votes (10.4 points) in 2024.',
+    );
   });
 
   it('W5 a retention result kept the holder', () => {
@@ -683,6 +707,20 @@ describe('winLineText', () => {
     expect(winLineText(winLineNotKnown, 1, t, LOCALE)).toBeNull();
   });
 
+  it('the line of a race whose number of seats is not known', () => {
+    const result = {
+      kind: 'margin' as const,
+      year: 2024,
+      marginVotes: 5_400,
+      marginPoints: 10.4,
+      seats: null,
+      certified: true,
+    };
+    expect(winLineText({ ...winLineNotKnown, result }, 1, t, LOCALE)).toBe(
+      'Decided by 5,400 votes in 2024',
+    );
+  });
+
   it('W21 card line with money and record', () => {
     expect(winLineText(officeWinLineFull, 1, t, LOCALE)).toBe(
       'Unopposed in 2024 · 31.0% turnout · About 2,200 votes to win · Fixture Holder raised $1,520,000 (winners: about $980,000) · Voted yes on H.R. 1834 (Housing costs) · File by March 3, 2027 · $50 fee',
@@ -879,6 +917,7 @@ describe('the win path keys', () => {
     for (const path of paths) {
       winPathSentences(path, ONE_SEAT, recording, LOCALE, new Map([['naics-52', 'Fixture']]));
       winPathSentences(path, THREE_SEATS, recording, LOCALE);
+      winPathSentences(path, SEATS_NOT_KNOWN, recording, LOCALE);
     }
     winPathSentences(
       withResult({
@@ -954,6 +993,17 @@ describe('the win path keys', () => {
       {
         ...winLineNotKnown,
         result: { kind: 'not_retained', year: 2024, yesPoints: 40, certified: true },
+      },
+      {
+        ...winLineNotKnown,
+        result: {
+          kind: 'margin',
+          year: 2024,
+          marginVotes: 2,
+          marginPoints: null,
+          seats: null,
+          certified: true,
+        },
       },
       {
         ...winLineNotKnown,

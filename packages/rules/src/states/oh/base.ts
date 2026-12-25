@@ -32,6 +32,7 @@ import type {
   TrackOut,
 } from '../../types.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
+import { openingNotSet } from '../../opening.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
 import { CHARTER_KEY_CYCLES, charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
@@ -669,7 +670,7 @@ function emptyTrack(
 ): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track,
-    opensOn: null,
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
     closesOn,
     closesTime: null,
     petitionOpens: null,

@@ -437,25 +437,30 @@ describe('Nebraska statute pass, special-district', () => {
     expect(hospital === null ? null : termStartDate(hospital.value, 2026)).toBe('2026-06-02');
     expect(road === null ? null : termStartDate(road.value, 2027)).toBe('2027-10-04');
     // Metropolitan utilities directors start on the first Tuesday after the first Monday in January
-    // (32-540; exact as first Tuesday in January for 2027 and 2029), and county airport authority
-    // members follow Neb. Const. art. XVII, sec. 5 (first Thursday in January for 2027 and 2029).
+    // (32-540: on or after Jan 2), county airport authority members follow Neb. Const. art. XVII,
+    // sec. 5 (first Thursday on or after Jan 3), and city airport authorities take office with
+    // city officers at the first December meeting (32-547: window Dec 1 to Dec 31). Fire
+    // protection districts stay null.
     expect(entry('metropolitan-utilities-directors').term_start?.value).toEqual({
+      kind: 'on_or_after',
       month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'tue' },
+      from_day: 2,
+      weekday: 'tue',
       year_offset: 1,
     });
     expect(entry('county-airport-authority-members').term_start?.value).toEqual({
+      kind: 'on_or_after',
       month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'thu' },
+      from_day: 3,
+      weekday: 'thu',
       year_offset: 1,
     });
-    // No fixed start date: fire protection annual budget meeting and city airport December council
-    // meeting.
-    for (const key of ['fire-protection-directors', 'city-airport-authority-members']) {
-      expect(entry(key).term_start, key).toBeNull();
-    }
+    expect(entry('city-airport-authority-members').term_start?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'fixed', month: 12, day: 1, year_offset: 0 },
+      not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
+    });
+    expect(entry('fire-protection-directors').term_start).toBeNull();
   });
 
   it('school and district pay and ceilings', () => {

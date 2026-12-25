@@ -20,6 +20,7 @@
 // so the filing rules are cited to the Secretary of State's calendars and guides, which name each
 // section, and the dates of elections to the Constitution and to the enrolled acts.
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import { MONDAY, TUESDAY, addDays, nthWeekdayOfMonth, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -406,7 +407,7 @@ function track(
 ): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
-    opensOn: null,
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
     closesOn,
     closesTime: null,
     petitionOpens: null,

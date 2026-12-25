@@ -15,6 +15,7 @@
 // secular day (MCL 168.13). The board of state canvassers announces its determination not later
 // than the twentieth day after the election (MCL 168.842(1)).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -371,7 +372,7 @@ function nominatingPetition(
     : { value: { kind: 'none' }, citation: rule.deadline };
   return {
     track: 'party_primary',
-    opensOn: null,
+    opensOn: openingNotSet(rule.deadline, '2026-12-24', [rule.deadline.citation]),
     closesOn: { value: closesOn, citation: rule.deadline },
     closesTime: { value: FOUR_PM, citation: rule.deadline },
     petitionOpens: null,
@@ -399,7 +400,7 @@ function qualifyingPetition(
   const closesOn = moved(daysBefore(general, QUALIFYING_DAYS_BEFORE), holidays);
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: openingNotSet(QUALIFYING_DEADLINE, '2026-12-24', [QUALIFYING_DEADLINE.citation]),
     closesOn: { value: closesOn, citation: QUALIFYING_DEADLINE },
     closesTime: { value: FOUR_PM, citation: QUALIFYING_DEADLINE },
     petitionOpens: null,
@@ -422,7 +423,7 @@ function qualifyingPetition(
 function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
   return {
     track: 'write_in',
-    opensOn: null,
+    opensOn: openingNotSet(WRITE_IN, '2026-12-24', [WRITE_IN.citation]),
     closesOn: {
       value: moved(daysBefore(election, SECOND_FRIDAY_BEFORE), holidays),
       citation: WRITE_IN,

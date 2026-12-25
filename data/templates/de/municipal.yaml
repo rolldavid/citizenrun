@@ -691,6 +691,16 @@ government_types:
           quote: 'After January 1, 2026, any newly elected/appointed Mayor for the 2026 election, and for each election thereafter, shall serve for a term of 3 years.'
           citation: 'Milford Charter § 4.01'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+          source_url: https://charters.delaware.gov/milford.html
+          quote: At 6:00 p.m. on the second Monday following the annual election, the Mayor and City Council … shall assume the duties of their offices
+          citation: Milford charter 4.02
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan: null
@@ -738,6 +748,16 @@ government_types:
           quote: 'After January 1, 2027, any newly elected/appointed Councilmember for the 2027 and 2028 elections respectively, and for each election thereafter, shall serve for a term of 3 years.'
           citation: 'Milford Charter § 4.01'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+          source_url: https://charters.delaware.gov/milford.html
+          quote: At 6:00 p.m. on the second Monday following the annual election, the Mayor and City Council … shall assume the duties of their offices
+          citation: Milford charter 4.02
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan: null

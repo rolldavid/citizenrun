@@ -314,3 +314,287 @@ describe('weekly federal campaign continuation', () => {
     }
   });
 });
+
+describe('departing members and federal executives', () => {
+  it('preserves closed-cycle links for past/departing members and links/proposes President and Vice President through buildWindows and gate12', async () => {
+    const pastPerson = 'bioguide:P000001';
+    const pastCandidate = 'H4ZZ02001';
+    const pastCmte = 'C99400001';
+    const presPerson = 'uspres:999001';
+    const presCandidate = 'P80009999';
+    const presCmte = 'C99500001';
+    const vpPerson = 'bioguide:V000001';
+    const vpCandidate = 'S2ZZ00099';
+    const vpCmte = 'C99600001';
+
+    const cnRows: CnRow[] = [
+      {
+        cycle: 2024,
+        candidateId: pastCandidate,
+        officeState: 'ZZ',
+        name: 'PAST, FIXTURE',
+        office: 'H',
+        district: '02',
+        incumbentChallenger: 'I',
+        status: 'C',
+        electionYear: 2024,
+        principalCommitteeId: pastCmte,
+      },
+      {
+        cycle: 2024,
+        candidateId: presCandidate,
+        officeState: null,
+        name: 'PRESIDENT, FIXTURE',
+        office: 'P',
+        district: '00',
+        incumbentChallenger: 'C',
+        status: 'C',
+        electionYear: 2024,
+        principalCommitteeId: presCmte,
+      },
+      {
+        cycle: 2024,
+        candidateId: vpCandidate,
+        officeState: 'ZZ',
+        name: 'VICE, FIXTURE',
+        office: 'S',
+        district: '00',
+        incumbentChallenger: 'I',
+        status: 'C',
+        electionYear: 2024,
+        principalCommitteeId: vpCmte,
+      },
+    ];
+    const cclRows = [
+      {
+        cycle: 2024,
+        candidateId: pastCandidate,
+        candidateElectionYear: 2024,
+        fecElectionYear: 2024,
+        committeeId: pastCmte,
+        committeeType: 'H',
+        designation: 'P',
+        linkageId: '101',
+      },
+      {
+        cycle: 2024,
+        candidateId: presCandidate,
+        candidateElectionYear: 2024,
+        fecElectionYear: 2024,
+        committeeId: presCmte,
+        committeeType: 'P',
+        designation: 'P',
+        linkageId: '102',
+      },
+      {
+        cycle: 2024,
+        candidateId: vpCandidate,
+        candidateElectionYear: 2024,
+        fecElectionYear: 2024,
+        committeeId: vpCmte,
+        committeeType: 'S',
+        designation: 'P',
+        linkageId: '103',
+      },
+    ];
+    const cmRows: LinkInputs['cm'] = [
+      {
+        cycle: 2024,
+        committeeId: pastCmte,
+        name: 'PAST FIXTURE COMMITTEE',
+        designation: 'P',
+        type: 'H',
+        filingFrequency: null,
+        orgType: null,
+        connectedOrgName: null,
+        candidateId: pastCandidate,
+      },
+      {
+        cycle: 2024,
+        committeeId: presCmte,
+        name: 'PRESIDENT FIXTURE COMMITTEE',
+        designation: 'P',
+        type: 'P',
+        filingFrequency: null,
+        orgType: null,
+        connectedOrgName: null,
+        candidateId: presCandidate,
+      },
+      {
+        cycle: 2024,
+        committeeId: vpCmte,
+        name: 'VICE FIXTURE COMMITTEE',
+        designation: 'P',
+        type: 'S',
+        filingFrequency: null,
+        orgType: null,
+        connectedOrgName: null,
+        candidateId: vpCandidate,
+      },
+    ];
+    const pastLegislators = [
+      {
+        personKey: pastPerson,
+        bioguideId: 'P000001',
+        fecIds: [pastCandidate],
+        senateClass: null,
+        chamber: 'house' as const,
+        state: 'ZZ',
+        district: '02',
+        nameTokens: ['FIXTURE', 'PAST'],
+      },
+    ];
+    const executives = [
+      {
+        personKey: presPerson,
+        officeKey: 'president-of-the-united-states',
+        officeType: 'us-president' as const,
+        nameTokens: ['FIXTURE', 'PRESIDENT'],
+        fecIds: [],
+      },
+      {
+        personKey: vpPerson,
+        officeKey: 'vice-president-of-the-united-states',
+        officeType: 'us-vice-president' as const,
+        nameTokens: ['FIXTURE', 'VICE'],
+        fecIds: [vpCandidate],
+      },
+    ];
+
+    // Before links.yaml approves the presidential candidate, buildLinks proposes it and links past + VP fec_ids.
+    const unreviewed = buildLinks(
+      {
+        legislators: [],
+        pastLegislators,
+        executives,
+        filedCandidates: [],
+        cn: cnRows,
+        ccl: cclRows,
+        cm: cmRows,
+        links: [],
+        loadedCycles: [2024, 2026],
+        previous: [],
+      },
+      FIXTURE_NOW,
+    );
+    expect(unreviewed.queue).toContainEqual(
+      expect.objectContaining({
+        kind: 'new_candidate_id',
+        personKey: presPerson,
+        candidateId: presCandidate,
+        cycle: 2024,
+      }),
+    );
+    expect(unreviewed.rows.map((r) => [r.person_key, r.filer_kind, r.cycle])).toEqual([
+      [pastPerson, 'fec_committee', 2024],
+      [pastPerson, 'fec_candidate', 2024],
+      [vpPerson, 'fec_committee', 2024],
+      [vpPerson, 'fec_candidate', 2024],
+    ]);
+
+    // Once links.yaml approves the presidential candidate, all three link and pass windowLinks + buildWindows + gate12.
+    const reviewed = buildLinks(
+      {
+        legislators: [],
+        pastLegislators,
+        executives,
+        filedCandidates: [],
+        cn: cnRows,
+        ccl: cclRows,
+        cm: cmRows,
+        links: [
+          {
+            scope: 'federal',
+            person: presPerson,
+            cycle: 2024,
+            decision: 'link',
+            fec_candidate_id: presCandidate,
+            fec_committee_id: null,
+            state_filer_id: null,
+            link_kind: null,
+            decided_on: '2026-12-20',
+          },
+        ],
+        loadedCycles: [2024, 2026],
+        previous: [],
+      },
+      FIXTURE_NOW,
+    );
+    const receipts = [
+      receipt({
+        channel: 'direct',
+        committeeId: 'C99100004',
+        candidateId: pastCandidate,
+        cycle: 2024,
+        cents: 5000,
+        recipient: pastCmte,
+      }),
+      receipt({
+        channel: 'direct',
+        committeeId: 'C99100004',
+        candidateId: presCandidate,
+        cycle: 2024,
+        cents: 8000,
+        recipient: presCmte,
+      }),
+      receipt({
+        channel: 'direct',
+        committeeId: 'C99100004',
+        candidateId: vpCandidate,
+        cycle: 2024,
+        cents: 7000,
+        recipient: vpCmte,
+      }),
+    ];
+    const winInput: WindowInputs = {
+      ...input,
+      cycles: [2024, 2026],
+      currentCycle: 2026,
+      legislators: [],
+      pastLegislators,
+      executives,
+      links: reviewed.rows,
+      checked: new Map(reviewed.checked.map((c) => [`${c.personKey}|${String(c.cycle)}`, c])),
+      ccl: cclRows,
+      cm: new Map(cmRows.map((row) => [`${String(row.cycle)}|${row.committeeId}`, row])),
+      rows: receipts,
+    };
+    const kept = await windowLinks(winInput, () => {
+      throw new Error('unexpected fallback');
+    });
+    expect(kept.heldLinks).toBe(0);
+    expect(kept.links).toHaveLength(6);
+    const windows = buildWindows({ ...winInput, links: kept.links });
+    expect(windows.personCycles.map((c) => [c.person_key, c.cycle, c.coverage])).toEqual([
+      [pastPerson, 2024, 'covered'],
+      [vpPerson, 2024, 'covered'],
+      [presPerson, 2024, 'covered'],
+    ]);
+    const base = {
+      ...passRows(),
+      finance_filer_links: kept.links,
+      money_receipts: receipts,
+      money_person_cycles: windows.personCycles,
+    };
+    expect(gate12(base).passed).toBe(true);
+
+    // Departing member whose previous closed-cycle links exist keeps them even without pastLegislators.
+    const preserved = buildLinks(
+      {
+        legislators: [],
+        filedCandidates: [],
+        cn: [],
+        ccl: [],
+        cm: [],
+        links: [],
+        loadedCycles: [2024, 2026],
+        previous: unreviewed.rows.filter((r) => r.person_key === pastPerson),
+      },
+      FIXTURE_NOW,
+    );
+    expect(preserved.rows.map((r) => [r.person_key, r.cycle])).toEqual([
+      [pastPerson, 2024],
+      [pastPerson, 2024],
+    ]);
+  });
+});

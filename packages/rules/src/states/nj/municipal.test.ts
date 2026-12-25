@@ -226,13 +226,14 @@ describe('New Jersey municipal family', () => {
     // municipal clerk (19:23-6, 19:23-14); declination within three days after (19:23-13).
     const track = trackOf(BOROUGH_COUNCIL, PRIMARY_2026, 'party_primary');
     expect([
-      track.opensOn,
+      track.opensOn?.value ?? null,
       track.closesOn.value,
       track.petitionDue?.value,
       track.closesTime?.value,
       track.whereToFile?.value,
       track.withdrawalDeadline?.value,
     ]).toEqual([null, '2026-03-23', '2026-03-23', '16:00', 'the municipal clerk', '2026-03-26']);
+    expect(track.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(track.closesOn.citation.citation).toBe('N.J.S.A. 19:23-14');
     expect(track.withdrawalDeadline?.citation.citation).toBe('N.J.S.A. 19:23-13');
   });
