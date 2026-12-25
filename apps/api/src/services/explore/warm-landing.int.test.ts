@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WARM_UP_APPLICATION } from '../../lib/warm-read.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { landingSource } from '../../web/public-pages/landing.ts';
 import { landingOfficeIds } from './landing.ts';
 import { startLandingWarmUp, waitAtMost } from './warm-landing.ts';
 
@@ -73,6 +74,10 @@ describe('startLandingWarmUp', () => {
     execute.mockRejectedValue(Object.assign(new Error('no answer'), { code: '57014' }));
     expect((await landingOfficeIds(app.deps, app.deps.clock.now())).value).toEqual([officeId]);
     expect(await landingIds()).toEqual([officeId]);
+    // So is the sample that the server writes into the page itself.
+    const source = landingSource(app.deps, app.deps.env);
+    const sample = await source.get(app.deps.clock.now());
+    expect(sample.offices.map((office) => office.id)).toEqual([officeId]);
   });
 
   it('a read past its limit keeps nothing, and the next visit reads for itself', async () => {

@@ -376,6 +376,31 @@ export const officePowerTops = pgTable(
 );
 
 /**
+ * The first offices of the office list for someone who named no place, issue or filter, by place:
+ * the strongest, with few of one state and of one kind in any page. Made from the stored scores at the
+ * end of each scoring run; without a row the list keeps the order of the scores.
+ */
+export const officeOpeningOrder = pgTable(
+  'office_opening_order',
+  {
+    place: integer('place').notNull(),
+    officeId: uuid('office_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ name: 'office_opening_order_pkey', columns: [table.place] }),
+    foreignKey({
+      name: 'office_opening_order_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    check('office_opening_order_place_check', sql`${table.place} > 0`),
+    // An office removed takes its place with it, and the list after these leaves them out.
+    index('office_opening_order_office').on(table.officeId),
+  ],
+);
+
+/**
  * An office's pay for one year and period, as a source states it (T-office_pay_years, D-1024).
  * Loaded from the bundle's office_pay_years file and replaced with its office by each load: a year
  * the file no longer holds is deleted. The office's own pay columns stay its current pay.

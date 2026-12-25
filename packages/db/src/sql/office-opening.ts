@@ -1,0 +1,114 @@
+import { sql } from 'drizzle-orm';
+import type { Db, Tx } from '../client.ts';
+
+// L-office-list, "The opening order": what the office list shows someone who named no place, no issue
+// and no filter. By Opportunity alone it opens with the judges of a few states, so the first offices
+// are mixed: the strongest that fits next, with few of one state and of one kind in any page.
+
+/** As many as a visitor reads in all. */
+export const OPENING_PLACES = 480;
+/** The rows of a page, and the most of one state and of one office type in any page of them. */
+const PAGE = 24;
+const OF_ONE_STATE = 2;
+const OF_ONE_TYPE = 3;
+/** The first offices, none of which needs a licence that few people hold. */
+const OPEN_TO_ALL = 12;
+/** The offices of one type in one state that are looked at, as many as fit at two in a page. */
+const CANDIDATES = 40;
+
+/** A stored requirement that names a licence, a bar admission or a certificate. */
+export const LICENCE_WORDS =
+  '(licen[sc]|attorney|lawyer|admitted to (the )?(practice|bar)|state bar|certifi)';
+/** Kinds of office, and words of a title, of a seat for a lawyer or another licensed profession. */
+const LICENSED_TYPES = [
+  'attorney-general',
+  'district-attorney',
+  'state-appellate-judge',
+  'trial-judge',
+] as const;
+const LICENSED_TITLES =
+  '\\m(judge|justice|magistrate|chancellor|attorney|solicitor|prosecutor|public defender|counsel|surveyor|engineer|coroner|medical examiner)\\M';
+
+/** An office that may open the list. */
+export type OpeningOffice = {
+  id: string;
+  state: string;
+  officeTypeId: string;
+  /** It asks for a licence or a profession, or may. */
+  licensed: boolean;
+};
+
+/**
+ * The first offices of the list, of `offices` in the order of the list: at each place the first that
+ * keeps every page it is in mixed, wherever the page starts. It ends where none fits; [] when that is
+ * within one page.
+ */
+export function openingOrder(offices: readonly OpeningOffice[]): OpeningOffice[] {
+  const order: OpeningOffice[] = [];
+  const left = new Set(offices);
+  while (order.length < OPENING_PLACES) {
+    const before = order.slice(-(PAGE - 1));
+    const fits = (office: OpeningOffice): boolean =>
+      !(office.licensed && order.length < OPEN_TO_ALL) &&
+      before.filter((row) => row.state === office.state).length < OF_ONE_STATE &&
+      before.filter((row) => row.officeTypeId === office.officeTypeId).length < OF_ONE_TYPE;
+    let next: OpeningOffice | undefined;
+    for (const office of left) {
+      if (fits(office)) {
+        next = office;
+        break;
+      }
+    }
+    if (next === undefined) {
+      break;
+    }
+    order.push(next);
+    left.delete(next);
+  }
+  return order.length < PAGE ? [] : order;
+}
+
+/**
+ * Rewrites `office_opening_order` from the stored scores. By Opportunity as a page shows it, in whole
+ * points; at equal points an office whose filing has not closed by `today` comes first. A seat that is
+ * only kept or lost by a yes or no vote is left out. Writes only what changed, in one statement, so a
+ * list never sees half an order. Returns the rows written.
+ */
+export async function refreshOfficeOpeningOrder(db: Db | Tx, today: string): Promise<number> {
+  const rank = sql`round(o.rank_base * 100) desc, (o.next_filing_deadline >= ${today}::date) is true desc, o.rank_base desc, o.id`;
+  const offices = await db.execute<OpeningOffice>(
+    sql`-- index: none, every live office is read once per scoring run
+with ranked as materialized (
+  select o.id, row_number() over (partition by o.state, o.office_type_id order by ${rank}) as n
+  from offices o
+  where o.retired_at is null and not o.placeholder and o.rank_base is not null
+    and o.retention_only is not true
+)
+select o.id, o.state::text as state, o.office_type_id as "officeTypeId",
+       o.office_type_id = any(${sql.param([...LICENSED_TYPES])}::text[])
+       or o.title ~* ${LICENSED_TITLES}
+       or coalesce(o.eligibility::text ~* ${LICENCE_WORDS}, false) as licensed
+from ranked join offices o on o.id = ranked.id
+where ranked.n <= ${CANDIDATES}
+order by ${rank}`,
+    'objects',
+  );
+  const ids = openingOrder(offices).map((office) => office.id);
+  const [row] = await db.execute<{ n: number }>(
+    sql`-- index: office_opening_order_pkey
+with wanted as materialized (
+  select w.id, w.place::int as place from unnest(${sql.param(ids)}::uuid[]) with ordinality as w(id, place)
+), gone as (
+  delete from office_opening_order p where p.place > ${ids.length}::int returning 1
+), put as (
+  insert into office_opening_order as p (place, office_id)
+  select place, id from wanted order by place
+  on conflict (place) do update set office_id = excluded.office_id
+  where p.office_id <> excluded.office_id
+  returning 1
+)
+select ((select count(*) from gone) + (select count(*) from put))::int as n`,
+    'objects',
+  );
+  return row?.n ?? 0;
+}

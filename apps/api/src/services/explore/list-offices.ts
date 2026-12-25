@@ -3,8 +3,10 @@ import {
   SET_PATH_MAX,
   countSetCandidates,
   lookupDistrictsAtPoint,
+  narrows,
   officeListRankedPage,
   officeListSetPage,
+  officeOpeningPage,
 } from '@citizenrun/db';
 import type {
   Db,
@@ -48,6 +50,12 @@ export type OfficeListOptions = {
   excludeViewerDistricts: boolean;
   /** Leave out the offices of these states (L-explore-mix's nation phase). */
   excludeStates: readonly string[];
+  /**
+   * Begin the nation's list with the opening order when nothing narrows or weighs it (L-office-list):
+   * `unasked` when the query leaves the scope open too, `placeless` when the caller knows that the viewer
+   * has no place.
+   */
+  opening?: 'unasked' | 'placeless';
 };
 
 export const NO_OFFICE_LIST_OPTIONS: OfficeListOptions = {
@@ -227,6 +235,53 @@ export function officeListFiltersOf(
   };
 }
 
+/** Whether the list has every office: no filter, no typed words, nothing left out. */
+function isUnfiltered(filters: OfficeListFilters): boolean {
+  return (
+    !narrows(filters) &&
+    filters.q === null &&
+    (filters.excludeDistrictsOf ?? null) === null &&
+    (filters.excludeDistrictIds ?? null) === null &&
+    (filters.excludeStates ?? null) === null
+  );
+}
+
+/** At most `want` + 1 offices outside the opening order after `after`, by Opportunity. */
+type OpeningRead = (after: OfficeListAfter, want: number) => Promise<OfficeListDbRow[]>;
+
+/**
+ * A page of the list that begins with the opening order and goes on with every other office by
+ * Opportunity. Null for a first page while no scoring run has made the order yet: the list is then
+ * by Opportunity from its start.
+ */
+async function openingRows(
+  db: Db,
+  input: { cursor: OfficeListCursor | null; limit: number; rest: OpeningRead },
+): Promise<{ rows: OfficeListRow[]; hasMore: boolean; total: null } | null> {
+  const { cursor, limit, rest } = input;
+  const place = cursor?.w ?? 0;
+  const first = place === 'past' ? [] : await officeOpeningPage(db, { place, limit: limit + 1 });
+  if (cursor === null && first.length === 0) {
+    return null;
+  }
+  const found: OfficeListRow[] = first.map((row) => ({
+    id: row.id,
+    resume: { v: 1, s: 'opportunity', k: row.k, id: row.id, p: false, w: row.place },
+  }));
+  if (found.length <= limit) {
+    const after =
+      place === 'past' && cursor !== null ? { k: cursor.k, id: cursor.id, p: false } : null;
+    const others = await rest(after, limit - found.length);
+    found.push(
+      ...others.map((row): OfficeListRow => ({
+        id: row.id,
+        resume: { v: 1, s: 'opportunity', k: row.k, id: row.id, p: false, w: 'past' },
+      })),
+    );
+  }
+  return { rows: found.slice(0, limit), hasMore: found.length > limit, total: null };
+}
+
 /** Whether the row's deadline is within `days` days in its own zone, today included (L-days-until). */
 function withinDays(row: OfficeListDbRow, days: number, now: Date): boolean {
   if (row.nextFilingDeadline === null) {
@@ -280,6 +335,7 @@ export async function listOfficeRows(
     options.bbox !== null ||
     scope === 'mine';
 
+  let opening: OpeningRead | null = null;
   let fetchPage: (after: OfficeListAfter, withTotal: boolean) => Promise<OfficeListDbRow[]>;
   let countable = false;
   if (setPath) {
@@ -375,16 +431,29 @@ export async function listOfficeRows(
         });
       };
     } else {
-      fetchPage = (after) =>
-        officeListRankedPage(db, {
-          states,
-          filters,
-          sort,
-          viewer: listViewer,
-          todayPagoPago,
-          after,
-          limit,
-        });
+      const ranked = { states, filters, sort, viewer: listViewer, todayPagoPago };
+      fetchPage = (after) => officeListRankedPage(db, { ...ranked, after, limit });
+      // A signed-in viewer with districts reads the nation only by asking for it, and keeps its order.
+      const placeless =
+        options.home === null &&
+        (userId === null || query.scope === undefined || options.opening === 'placeless');
+      if (
+        options.opening !== undefined &&
+        scope === 'nation' &&
+        placeless &&
+        sort === 'opportunity' &&
+        isUnfiltered(filters)
+      ) {
+        opening = (after, want) =>
+          officeListRankedPage(db, { ...ranked, after, limit: want, pastOpening: true });
+      }
+    }
+  }
+
+  if (opening !== null && (cursor === null || cursor.w !== undefined)) {
+    const opened = await openingRows(db, { cursor, limit, rest: opening });
+    if (opened !== null) {
+      return opened;
     }
   }
 
@@ -446,7 +515,7 @@ export async function listOffices(
   const { rows, hasMore, total } = await listOfficeRows(
     deps,
     { viewer, query, cursor, limit, now },
-    options,
+    { ...options, opening: 'unasked' },
   );
   const last = rows.at(-1);
   const resume = hasMore && last !== undefined ? officeListCursorOf(query.sort, last.resume) : null;

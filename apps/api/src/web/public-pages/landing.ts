@@ -23,7 +23,11 @@ export const LANDING_RETRY_MS = 60_000;
 export type LandingSample = { offices: OfficeSummary[]; image: PageImage };
 
 /** The cached sample of one app. */
-export type LandingSource = { get(now: Date): Promise<LandingSample> };
+export type LandingSource = {
+  get(now: Date): Promise<LandingSample>;
+  /** Reads the sample over `own`'s connection and keeps it, as `get` does. */
+  fill(own: Deps, now: Date): Promise<void>;
+};
 
 type Entry = {
   staleAt: number;
@@ -70,14 +74,17 @@ export function landingSource(deps: Deps, env: ApiEnv): LandingSource {
   }
   let entry: Entry | null = null;
   let lastOffices: OfficeSummary[] | null = null;
-  const build = async (now: Date): Promise<{ staleAt: number; sample: LandingSample }> => {
-    const image = await landingImage(deps, env, now);
+  const build = async (
+    from: Deps,
+    now: Date,
+  ): Promise<{ staleAt: number; sample: LandingSample }> => {
+    const image = await landingImage(from, env, now);
     const { value: ids, known, staleAt } = await landingOfficeIds(deps, now);
     if (!known) {
       return { staleAt, sample: { offices: lastOffices ?? [], image } };
     }
     try {
-      const offices = await officesOf(deps, ids, now);
+      const offices = await officesOf(from, ids, now);
       lastOffices = offices;
       return { staleAt, sample: { offices, image } };
     } catch (error) {
@@ -93,26 +100,31 @@ export function landingSource(deps: Deps, env: ApiEnv): LandingSource {
       };
     }
   };
+  const keep = (from: Deps, now: Date): Entry => {
+    const built: Entry = {
+      staleAt: now.getTime() + LANDING_OFFICES_KEEP_MS,
+      sample: build(from, now),
+    };
+    entry = built;
+    built.sample.then(
+      ({ staleAt }) => {
+        built.staleAt = staleAt;
+      },
+      () => {
+        if (entry === built) {
+          entry = null;
+        }
+      },
+    );
+    return built;
+  };
   const source: LandingSource = {
     get(now) {
-      if (entry === null || now.getTime() >= entry.staleAt) {
-        const built: Entry = {
-          staleAt: now.getTime() + LANDING_OFFICES_KEEP_MS,
-          sample: build(now),
-        };
-        entry = built;
-        built.sample.then(
-          ({ staleAt }) => {
-            built.staleAt = staleAt;
-          },
-          () => {
-            if (entry === built) {
-              entry = null;
-            }
-          },
-        );
-      }
-      return entry.sample.then(({ sample }) => sample);
+      const { sample } = entry === null || now.getTime() >= entry.staleAt ? keep(deps, now) : entry;
+      return sample.then((built) => built.sample);
+    },
+    async fill(own, now) {
+      await keep(own, now).sample;
     },
   };
   sources.set(deps, source);
