@@ -51,10 +51,11 @@ export type OfficeListOptions = {
   /** Leave out the offices of these states (L-explore-mix's nation phase). */
   excludeStates: readonly string[];
   /**
-   * Begin the nation's list with the opening order when nothing narrows or weighs it (L-office-list). Not
-   * for L-explore-mix, whose grid has an order of its own.
+   * Begin the nation's list with the opening order when nothing narrows or weighs it (L-office-list):
+   * `unasked` when the query leaves the scope open too, `placeless` when the caller knows that the viewer
+   * has no place.
    */
-  opening?: boolean;
+  opening?: 'unasked' | 'placeless';
 };
 
 export const NO_OFFICE_LIST_OPTIONS: OfficeListOptions = {
@@ -433,9 +434,11 @@ export async function listOfficeRows(
       const ranked = { states, filters, sort, viewer: listViewer, todayPagoPago };
       fetchPage = (after) => officeListRankedPage(db, { ...ranked, after, limit });
       // A signed-in viewer with districts reads the nation only by asking for it, and keeps its order.
-      const placeless = options.home === null && (userId === null || query.scope === undefined);
+      const placeless =
+        options.home === null &&
+        (userId === null || query.scope === undefined || options.opening === 'placeless');
       if (
-        options.opening === true &&
+        options.opening !== undefined &&
         scope === 'nation' &&
         placeless &&
         sort === 'opportunity' &&
@@ -512,7 +515,7 @@ export async function listOffices(
   const { rows, hasMore, total } = await listOfficeRows(
     deps,
     { viewer, query, cursor, limit, now },
-    { ...options, opening: true },
+    { ...options, opening: 'unasked' },
   );
   const last = rows.at(-1);
   const resume = hasMore && last !== undefined ? officeListCursorOf(query.sort, last.resume) : null;
