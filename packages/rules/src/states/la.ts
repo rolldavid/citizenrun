@@ -36,7 +36,11 @@ import type {
 import { cycleOf as keyCycleOf, inCycle } from '../cycles.ts';
 import type { KeyCycleLike } from '../cycles.ts';
 import { LA_RUN_PLANS } from './la.run-plan.ts';
+import { deriveLaElectionFromTermEnd, laMunicipalRegisterSchedule } from './la.municipal-cycles.ts';
 import { selectRunPlan } from './run-plan-table.ts';
+
+export { deriveLaElectionFromTermEnd };
+export type { LaMunicipalElection } from './la.municipal-cycles.ts';
 
 // ---------------------------------------------------------------------------------------------
 // Sources. Every quote is the exact text of the page the pipeline's fetcher retrieved.
@@ -520,6 +524,7 @@ const FOURTEENTH_MAGISTRATE_CYCLE = cite(
 const S_GUB = 'la_gubernatorial';
 const S_CONG = 'la_congressional';
 const S_SPRING = 'la_municipal_spring';
+const S_MUNI_REGISTER = 'la_municipal_register';
 const S_ORLEANS = 'la_orleans_odd_year';
 const S_PARTY_CONG = 'la_party_primary_congressional';
 const S_PARTY_GUB = 'la_party_primary_gubernatorial';
@@ -893,6 +898,18 @@ function contestsFor(office: OfficeRef, year: number): readonly ContestOut[] {
     case S_SPRING: {
       const spring = springElections(year);
       return spring === null ? [] : openContests(spring.primary, spring.second);
+    }
+    case S_MUNI_REGISTER: {
+      const reg = laMunicipalRegisterSchedule(office);
+      if (reg === null || reg.year !== year) {
+        return [];
+      }
+      if (reg.season === 'spring') {
+        const spring = springElections(year);
+        return spring === null ? [] : openContests(spring.primary, spring.second);
+      }
+      const fall = fallElections(year);
+      return fall === null ? [] : openContests(fall.primary, fall.general);
     }
     case S_ORLEANS: {
       if (cycle !== 'odd' || year < Number(NEW_CODE_FROM.slice(0, 4))) {
@@ -1312,6 +1329,14 @@ function qualifyingTracks(office: OfficeRef, contest: ContestRef): readonly Trac
     case S_ORLEANS:
       requireNewCode(contest);
       return [openPrimaryTrack(office, contest, office.schedule)];
+    case S_MUNI_REGISTER: {
+      requireNewCode(contest);
+      const month = Number(contest.date.slice(5, 7));
+      const contestYear = Number(contest.date.slice(0, 4));
+      const effectiveSchedule =
+        month <= 6 ? S_SPRING : cycleOf(contestYear) === 'gubernatorial' ? S_GUB : S_CONG;
+      return [openPrimaryTrack(office, contest, effectiveSchedule)];
+    }
     default:
       return [];
   }
@@ -1479,6 +1504,7 @@ export const laRules: StateRules = {
     S_GUB,
     S_CONG,
     S_SPRING,
+    S_MUNI_REGISTER,
     S_ORLEANS,
     S_PARTY_CONG,
     S_PARTY_GUB,

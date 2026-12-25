@@ -152,16 +152,30 @@ describe('Georgia municipal family', () => {
   });
 
   it('a city without a read charter', () => {
-    // PIPE-expand step 3, decided per unit: one placeholder office, every act-on field null and no
-    // election.
-    expect(rows(MOUNTAIN_PARK)).toEqual([['Mountain Park city', 'city-council', 1, true]]);
+    // Ordinary cities without a read charter take the statutory city-council entry with unknown
+    // seat count, odd-year general municipal elections (O.C.G.A. § 21-2-9(c)), and elected_in_part
+    // set so staggered seats receive odd-year dates.
+    expect(rows(MOUNTAIN_PARK)).toEqual([
+      ['Mountain Park city City Council', 'city-council', 1, false],
+    ]);
     const [office] = officesOf(run, MOUNTAIN_PARK);
     expect([office?.term_years, office?.partisan, office?.pay_annual_cents]).toEqual([
       null,
       null,
       null,
     ]);
-    expect(electionsOf(run, office?.slug ?? '')).toEqual([]);
+    expect(datesOf(MOUNTAIN_PARK, 'Mountain Park city City Council')).toEqual([
+      ['2025-11-04', 'general', null],
+      ['2025-12-02', 'general_runoff', null],
+      ['2027-11-02', 'general', null],
+      ['2027-11-30', 'general_runoff', null],
+      ['2029-11-06', 'general', null],
+    ]);
+    const councilEntry = fragment.template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'city-council');
+    expect(councilEntry?.elected_in_part?.value).toBe(true);
+    expect(councilEntry?.seat_count_known).toBe(false);
   });
 
   it('a consolidated government takes its charter mayor and commission', () => {
@@ -283,6 +297,7 @@ function expectedPowers(): Record<string, readonly PowerRow[]> {
     'columbus-council-post-10': COLUMBUS_COUNCIL,
     'macon-bibb-mayor': [['zoning-land-use', 2]],
     'macon-bibb-commission-district': MACON_COMMISSION,
+    'city-council': GOVERNING_BODY,
   };
   for (let n = 1; n <= 10; n += 1) {
     out[`augusta-richmond-commission-district-${String(n)}`] = GOVERNING_BODY;

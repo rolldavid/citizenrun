@@ -202,8 +202,16 @@ describe('Minnesota municipal family', () => {
   });
 
   it('elections follow the schedules', () => {
-    // 205.07: a city's general election in November of every even year.
-    expect(dates(FALCON_HEIGHTS, 'Falcon Heights city Mayor')).toEqual(EVEN_YEARS);
+    // 205.07: even-year cities elect in November of even years (Maple Plain); verified odd-year
+    // cities (Falcon Heights, Minneapolis, St. Paul) elect on their odd-year cycles.
+    expect(dates(FALCON_HEIGHTS, 'Falcon Heights city Mayor')).toEqual([
+      ['2027-11-02', 'general', null],
+    ]);
+    expect(dates(FALCON_HEIGHTS, 'Falcon Heights city Council')).toEqual([
+      ['2025-11-04', 'general', null],
+      ['2027-11-02', 'general', null],
+      ['2029-11-06', 'general', null],
+    ]);
     expect(dates(MAPLE_PLAIN, 'Maple Plain city Council')).toEqual(EVEN_YEARS);
     // New Hope holds a primary on the second Tuesday in August (205.065); two of its four members
     // are elected in 2026 and two in 2028.
@@ -216,9 +224,21 @@ describe('Minnesota municipal family', () => {
     // A four-year mayor of a city electing every two years: which years are the mayor's is not
     // given (D-923), so no election is guessed.
     expect(dates(NEW_HOPE, 'New Hope city Mayor')).toEqual([]);
-    // The charter cities' years are their charters', not read here.
-    expect(dates(MINNEAPOLIS, 'Minneapolis city Mayor')).toEqual([]);
-    expect(dates(ST_PAUL, 'St. Paul city Council')).toEqual([]);
+    // Minneapolis (mayor and all 13 ward council seats) votes on the 2025/2029 cycle; St. Paul's
+    // mayor votes 2025/2029 and council votes 2027.
+    expect(dates(MINNEAPOLIS, 'Minneapolis city Mayor')).toEqual([
+      ['2025-11-04', 'general', null],
+      ['2029-11-06', 'general', null],
+    ]);
+    expect(dates(MINNEAPOLIS, 'Minneapolis city Council Member, Ward 7')).toEqual([
+      ['2025-11-04', 'general', null],
+      ['2029-11-06', 'general', null],
+    ]);
+    expect(dates(ST_PAUL, 'St. Paul city Mayor')).toEqual([
+      ['2025-11-04', 'general', null],
+      ['2029-11-06', 'general', null],
+    ]);
+    expect(dates(ST_PAUL, 'St. Paul city Council')).toEqual([['2027-11-02', 'general', null]]);
     // 205.075: every second Tuesday in March; one supervisor each year, the clerk in even years
     // and the treasurer in odd years (367.03).
     expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors')).toEqual([
@@ -242,9 +262,13 @@ describe('Minnesota municipal family', () => {
     expect(firstTracks(NEW_HOPE, 'New Hope city Council')).toEqual([
       ['nonpartisan', '2026-05-19', '2026-06-02', '17:00'],
     ]);
-    // Without a primary: 14 to 28 July 2026.
-    expect(firstTracks(FALCON_HEIGHTS, 'Falcon Heights city Mayor')).toEqual([
+    // Without a primary: 14 to 28 July 2026 (even-year Maple Plain) and 13 to 27 July 2027
+    // (odd-year Falcon Heights).
+    expect(firstTracks(MAPLE_PLAIN, 'Maple Plain city Mayor')).toEqual([
       ['nonpartisan', '2026-07-14', '2026-07-28', '17:00'],
+    ]);
+    expect(firstTracks(FALCON_HEIGHTS, 'Falcon Heights city Mayor')).toEqual([
+      ['nonpartisan', '2027-07-13', '2027-07-27', '17:00'],
     ]);
     // The March 2026 town election's period closed on 13 January 2026.
     expect(firstTracks(WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([

@@ -192,8 +192,13 @@ function titlesFor(name: string): string[] {
   };
   const ordinary = countyType().offices.filter((e) => e.placeholder !== true && holds(e));
   const types = new Set(ordinary.map((e) => e.office_type));
-  const placeholders = countyType().offices.filter(
+  const matchingPlaceholders = countyType().offices.filter(
     (e) => e.placeholder === true && holds(e) && !types.has(e.office_type),
+  );
+  const placeholders = matchingPlaceholders.filter(
+    (e) =>
+      e.applies_to !== null ||
+      !matchingPlaceholders.some((other) => other !== e && other.office_type === e.office_type),
   );
   return [...ordinary, ...placeholders]
     .map((entry) => entry.title.replace('{jurisdiction}', name))
@@ -223,7 +228,7 @@ describe('New Jersey counties fragment', () => {
 
   it("the fragment names every id of the part, and only the part's", () => {
     const offices = countyType().offices;
-    expect(offices).toHaveLength(20);
+    expect(offices).toHaveLength(21);
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(
       [NJ_COUNTY_ANNUAL, NJ_COUNTY_TERM].sort(),
     );
@@ -283,6 +288,7 @@ describe('New Jersey counties fragment', () => {
       'county-commission-bergen',
       'county-commission-cumberland',
       'county-commission-hunterdon',
+      'county-commission-placeholder',
     ]);
   });
 
@@ -307,7 +313,7 @@ describe('New Jersey counties fragment', () => {
     // The family's share of the full-state check: every county unit takes an office, and every
     // county whose board's size no source read gives takes the board's placeholder entry.
     expect(COUNTIES.filter((short) => titlesFor(`${short} County`).length === 0)).toEqual([]);
-    const placeholder = countyType().offices.find((o) => o.placeholder === true);
+    const placeholders = countyType().offices.filter((o) => o.placeholder === true);
     const boards = countyType().offices.filter(
       (o) => o.office_type === 'county-commission' && o.placeholder !== true,
     );
@@ -315,9 +321,15 @@ describe('New Jersey counties fragment', () => {
       (short) =>
         !boards.some((o) => patternMatches(o.applies_to?.name_pattern ?? '', `${short} County`)),
     );
-    expect(placeholder?.key).toBe('county-commission-placeholder');
+    expect(placeholders.map((o) => o.key)).toEqual([
+      'county-commission-placeholder',
+      'county-commission-hudson',
+    ]);
     expect(onPlaceholder).toEqual(COUNTIES.filter((short) => !BOARD_READ.has(short)));
     expect(onPlaceholder).toHaveLength(13);
+    // Twelve of the thirteen unsized counties elect part of their board annually; Hudson elects
+    // all nine members together every three years and stays on nj_county_term.
+    expect(onPlaceholder.filter((short) => short !== 'Hudson')).toHaveLength(12);
   });
 
   it('a county executive where the charter adopted one', () => {
@@ -391,13 +403,22 @@ describe('New Jersey counties fragment', () => {
     // election to 2029. The other county officers carry no cited years and no derived cycle in a
     // capture, so they get no election (D-923).
     const board = officeTitled(BERGEN, 'Bergen County Board of County Commissioners');
-    expect(dates(board.slug)).toEqual([
+    const annual = [
       '2025-11-04 general',
       ...electionYear('2026-06-02', '2026-11-03'),
       ...electionYear('2027-06-08', '2027-11-02'),
       ...electionYear('2028-06-06', '2028-11-07'),
       ...electionYear('2029-06-05', '2029-11-06'),
-    ]);
+    ];
+    expect(dates(board.slug)).toEqual(annual);
+    // Warren is one of the twelve annual placeholder counties; Hudson elects all nine seats
+    // together every three years and stays undated without a cited or derived cycle.
+    expect(dates(officeTitled(WARREN, 'Warren County Board of County Commissioners').slug)).toEqual(
+      annual,
+    );
+    expect(
+      electionsOf(run, officeTitled(HUDSON, 'Hudson County Board of County Commissioners').slug),
+    ).toEqual([]);
     for (const title of [
       'Bergen County Clerk',
       'Bergen County Executive',
@@ -571,7 +592,7 @@ describe('New Jersey statute pass, county', () => {
     // Every board, executive, sheriff and clerk entry of the fragment carries the statute rows;
     // placeholder offices still emit no power rows, so the boards of Hudson and Warren get none.
     const ofType = (type: string) => countyEntries().filter((o) => o.office_type === type);
-    expect(ofType('county-commission')).toHaveLength(9);
+    expect(ofType('county-commission')).toHaveLength(10);
     expect(
       mergedEntry('county-commission-placeholder').powers.map((p): PowerRow => [
         p.power,

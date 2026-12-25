@@ -28,6 +28,7 @@ import {
   MN_MUNI_WITH_PRIMARY,
   mnMunicipalPart,
 } from './municipal.ts';
+import { MN_ODD_YEAR_CITIES } from './odd-year-cities.ts';
 
 // The family runs alone with the federal holidays (D-951): every date its fixtures hold is a
 // business day under Minnesota's list too (645.44, subd. 5), so no case waits for the state test.
@@ -250,9 +251,72 @@ describe('Minnesota municipal family', () => {
     expect(contestsOf(NEW_HOPE, 2025)).toEqual([]);
     expect(contestsOf(TOWN, 2027)).toEqual([['2027-03-09', 'general', null]]);
     expect(contestsOf(TOWN, 2028)).toEqual([['2028-03-14', 'general', null]]);
-    // A charter city's years are its charter's, which this family does not read.
-    expect(contestsOf(MINNEAPOLIS, 2025)).toEqual([]);
+    // Minneapolis holds odd-year elections on its 2025/2029 four-year cycle; an unkeyed charter
+    // city whose charter was not read still gives no contest.
+    expect(contestsOf(MINNEAPOLIS, 2025)).toEqual([['2025-11-04', 'general', null]]);
     expect(contestsOf(MINNEAPOLIS, 2026)).toEqual([]);
+    expect(contestsOf(MINNEAPOLIS, 2027)).toEqual([]);
+    expect(contestsOf(MINNEAPOLIS, 2029)).toEqual([['2029-11-06', 'general', null]]);
+    const unknownCharter = office({
+      templateKey: 'other-charter-mayor',
+      schedule: MN_MUNI_CITY_CHARTER,
+    });
+    expect(contestsOf(unknownCharter, 2025)).toEqual([]);
+    expect(contestsOf(unknownCharter, 2027)).toEqual([]);
+  });
+
+  it('routes all 17 verified odd-year Minnesota cities to their exact 2027 or 2029 schedules by place code', () => {
+    expect(MN_ODD_YEAR_CITIES.size).toBe(17);
+    const mayor2027: string[] = [];
+    const mayor2029: string[] = [];
+    const council2027: string[] = [];
+    const council2029: string[] = [];
+    for (const [fips, entry] of MN_ODD_YEAR_CITIES) {
+      const districtKey = `tiger:place:27${fips}`;
+      const schedule = fips === '43000' || fips === '58000' ? MN_MUNI_CITY_CHARTER : MN_MUNI_CITY;
+      const mayor = office({
+        templateKey:
+          fips === '43000'
+            ? 'minneapolis-mayor'
+            : fips === '58000'
+              ? 'st-paul-mayor'
+              : 'city-mayor',
+        officeTypeId: 'mayor',
+        schedule,
+        districtKey,
+      });
+      const council = office({
+        templateKey:
+          fips === '43000'
+            ? 'minneapolis-council'
+            : fips === '58000'
+              ? 'st-paul-council'
+              : 'city-council',
+        officeTypeId: 'city-council',
+        schedule,
+        districtKey,
+      });
+      // Odd-year cities never get even-year contests.
+      expect(contestsOf(mayor, 2026), entry.city).toEqual([]);
+      expect(contestsOf(mayor, 2028), entry.city).toEqual([]);
+      expect(contestsOf(council, 2026), entry.city).toEqual([]);
+      expect(contestsOf(council, 2028), entry.city).toEqual([]);
+      if (contestsOf(mayor, 2027).length > 0) mayor2027.push(entry.city);
+      else if (contestsOf(mayor, 2029).length > 0) mayor2029.push(entry.city);
+      if (contestsOf(council, 2027).length > 0) council2027.push(entry.city);
+      else if (contestsOf(council, 2029).length > 0) council2029.push(entry.city);
+    }
+    expect(mayor2027).toHaveLength(13);
+    expect(mayor2029.sort()).toEqual(['Minneapolis', 'Minnetonka', 'St. Paul', 'White Bear Lake']);
+    expect(council2027).toHaveLength(16);
+    expect(council2029).toEqual(['Minneapolis']);
+    // St. Anthony (Stearns County, 2756698) keeps even years; St. Anthony (Hennepin/Ramsey, 2756680) votes 2027.
+    const stAnthonyStearns = office({ districtKey: 'tiger:place:2756698' });
+    const stAnthonyMetro = office({ districtKey: 'tiger:place:2756680' });
+    expect(contestsOf(stAnthonyStearns, 2028)).toEqual([['2028-11-07', 'general', null]]);
+    expect(contestsOf(stAnthonyStearns, 2027)).toEqual([]);
+    expect(contestsOf(stAnthonyMetro, 2027)).toEqual([['2027-11-02', 'general', null]]);
+    expect(contestsOf(stAnthonyMetro, 2028)).toEqual([]);
   });
 
   it('shows the March default and alternative November calendar where the filing dates are sourced', () => {

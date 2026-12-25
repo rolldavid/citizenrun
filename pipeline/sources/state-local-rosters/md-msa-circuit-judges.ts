@@ -6,6 +6,7 @@
 // and `ORPHANS' COURT` ("Elected by Voters to 4-year terms") sections on each county's judicial
 // branch page (`36loc/<x>/html/<x>j.html`). Skips appointed District Court judges, magistrates,
 // examiners, auditors, vacancies, and all street addresses, phone numbers, and emails.
+import { circuitElectionYearFromTermEnd } from '@citizenrun/rules/states/md/courts';
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
@@ -276,6 +277,46 @@ export function parseMdJudicialJudgesHtml(
   }
 
   return { rows, unread };
+}
+
+export type MdCircuitJudgeScheduleSummary = {
+  readonly dated: number;
+  readonly held: number;
+  readonly byUnit: ReadonlyMap<string, ReadonlyMap<number, number>>;
+  readonly heldRows: readonly DirectoryRow[];
+};
+
+/**
+ * Derives next even-year general election years for Maryland Circuit Court judge roster rows from
+ * their stored term-end years (Md. Const. art. IV, §§ 3 and 5), holding rows with even, past, or
+ * missing term-end years.
+ */
+export function deriveMdCircuitJudgeSchedules(
+  rows: readonly DirectoryRow[],
+  minTermEndYear: number = 2027,
+): MdCircuitJudgeScheduleSummary {
+  const byUnit = new Map<string, Map<number, number>>();
+  const heldRows: DirectoryRow[] = [];
+  let dated = 0;
+
+  for (const row of rows) {
+    if (!row.officeTitle?.startsWith('Judge of the Circuit Court for ')) {
+      continue;
+    }
+    const yearMatch = /^(\d{4})\b/u.exec(row.termEnd ?? '');
+    const termEndYear = yearMatch ? Number(yearMatch[1]) : Number.NaN;
+    const electionYear = circuitElectionYearFromTermEnd(termEndYear, minTermEndYear);
+    if (electionYear === null) {
+      heldRows.push(row);
+      continue;
+    }
+    dated += 1;
+    const counts = byUnit.get(row.unit.name) ?? new Map<number, number>();
+    counts.set(electionYear, (counts.get(electionYear) ?? 0) + 1);
+    byUnit.set(row.unit.name, counts);
+  }
+
+  return { dated, held: heldRows.length, byUnit, heldRows };
 }
 
 /** Fetches the Maryland Circuit Courts county index and all 24 county/city judicial branch pages. */

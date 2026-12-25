@@ -365,13 +365,16 @@ describe('the Texas pilot expansion', () => {
       ['district-attorney', 'pension-board', 'school-board'].includes(o.office_type_id),
     );
     expect(noElection).toHaveLength(15);
+    const undatedNoElection = noElection.filter((o) => electionsOf(run, o.slug).length === 0);
+    // Seven Travis/Hays school boards now carry verified AskTED term-end schedules (8 remain undated).
+    expect(undatedNoElection).toHaveLength(8);
     expect(run.expand.counts['election_years_unknown']).toBe(
       noCycle.length +
         libraries.length +
         councils.length +
         defaultMayors.length +
         specialUtilities.length +
-        noElection.length,
+        undatedNoElection.length,
     );
     // The same commissioner under a key the module's table does not hold has no contest.
     const precinct = officesOf(run, TRAVIS).find(

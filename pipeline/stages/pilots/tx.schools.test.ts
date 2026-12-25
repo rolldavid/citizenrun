@@ -130,9 +130,13 @@ describe('TX school and education boards', () => {
     expect(new Set(own.map(({ entry }) => entry.schedule))).toEqual(
       new Set(txSchoolsPart.schedules),
     );
-    expect(new Set(own.map(({ entry }) => entry.track_set))).toEqual(
-      new Set(txSchoolsPart.trackSets),
-    );
+    expect(
+      new Set(
+        own
+          .map(({ entry }) => entry.track_set)
+          .filter((trackSet) => trackSet.startsWith('tx_school_')),
+      ),
+    ).toEqual(new Set(txSchoolsPart.trackSets));
   });
 
   it('each saved unit expands to its offices', () => {
@@ -159,7 +163,10 @@ describe('TX school and education boards', () => {
         o.seat_count_known,
       ]),
     ).toEqual([['community-college-board', 'Austin Community College Trustee', 1, false, false]]);
-    expect(elections('Austin Independent School District Board of Trustees')).toEqual([]);
+    // Austin ISD carries a verified AskTED November even-year schedule (2028-11-07).
+    expect(elections('Austin Independent School District Board of Trustees')).toEqual([
+      ['2028-11-07', 'general', null],
+    ]);
     expect(elections('Austin Community College Trustee')).toEqual([]);
   });
 

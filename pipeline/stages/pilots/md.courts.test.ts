@@ -464,14 +464,30 @@ describe('Maryland courts family', () => {
         ['write_in', '2026-10-15', '17:00'],
       ]);
     }
-    // A circuit judge is elected at the first general election for Congress after the vacancy or
-    // the end of the 15-year term (art. IV, § 5), and an appellate judge stands for retention a year
-    // after appointment and every ten years (art. IV, § 5A): no source gives the years of a seat, so
-    // none has an election (D-923).
+    // Circuit judges stand at the first even-year general election after their 15-year term ends
+    // (art. IV, § 5), while appellate judges stand for retention on appointment-driven cycles
+    // (art. IV, § 5A) with no stored term end here.
+    expect(
+      electionView(officeSlug(BALTIMORE_CITY, 'Judge of the Circuit Court for Baltimore City')),
+    ).toEqual([
+      ['2026-06-23', 'primary', null],
+      ['2026-11-03', 'general', null],
+      ['2028-04-25', 'primary', null],
+      ['2028-11-07', 'general', null],
+    ]);
+    expect(
+      electionView(officeSlug(MONTGOMERY, 'Judge of the Circuit Court for Montgomery County')),
+    ).toEqual([
+      ['2026-06-23', 'primary', null],
+      ['2026-11-03', 'general', null],
+    ]);
+    expect(
+      electionView(officeSlug(ALLEGANY, 'Judge of the Circuit Court for Allegany County')),
+    ).toEqual([['2038-11-02', 'general', null]]);
+    expect(
+      electionView(officeSlug(CARROLL, 'Judge of the Circuit Court for Carroll County')),
+    ).toEqual([['2030-11-05', 'general', null]]);
     for (const [key, title] of [
-      [ALLEGANY, 'Judge of the Circuit Court for Allegany County'],
-      [MONTGOMERY, 'Judge of the Circuit Court for Montgomery County'],
-      [BALTIMORE_CITY, 'Judge of the Circuit Court for Baltimore City'],
       [STATE_KEY, 'Judge of the Appellate Court of Maryland, At Large'],
       [STATE_KEY, 'Justice of the Supreme Court of Maryland, Seventh Appellate Judicial Circuit'],
     ] as const) {

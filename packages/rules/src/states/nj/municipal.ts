@@ -134,6 +134,13 @@ const MAY_ELECTION = cite(
   TITLE_40,
   'Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,',
 );
+const MAY_RUNOFF_ELECTION = cite(
+  'N.J.S.A. 40:45-19',
+  TITLE_40,
+  'If a run-off election is required, it shall be held on the fifth Tuesday next following the regular municipal election.',
+);
+/** A regular municipal run-off falls on the fifth Tuesday after the May election (35 days). */
+const MAY_RUNOFF_DAYS = 35;
 
 type Primary = {
   /** The primary's date. */
@@ -176,6 +183,22 @@ export function mayElectionDay(year: number): IsoDate {
   return nthWeekdayOfMonth(year, MAY, TUESDAY, 2);
 }
 
+/** The fifth Tuesday next following the May municipal election (40:45-19). */
+export function mayRunoffDay(year: number): IsoDate {
+  return addDays(mayElectionDay(year), MAY_RUNOFF_DAYS);
+}
+
+/** The statutory municipal run-off contest for municipalities that adopted run-offs (40:45-18, 40:45-19). */
+export function mayRunoffContest(year: number): ContestOut {
+  return {
+    date: mayRunoffDay(year),
+    kind: 'general_runoff',
+    party: null,
+    dateCitation: MAY_RUNOFF_ELECTION,
+    electsOutright: false,
+  };
+}
+
 function contests(input: {
   readonly office: OfficeRef;
   readonly year: number;
@@ -202,8 +225,8 @@ function contests(input: {
       ];
     }
     case NJ_MUNI_NONPARTISAN:
-      // A run-off (40:45-19) is held only where the voters adopted run-offs (40:45-18): a local
-      // exception the results or notices carry.
+      // A run-off (40:45-19, computed by `mayRunoffDay` / `mayRunoffContest`) is held only where
+      // the voters adopted run-offs (40:45-18).
       return [
         {
           date: mayElectionDay(year),

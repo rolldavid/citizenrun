@@ -7,6 +7,7 @@
 // resolution (204B.09, subd. 3), so no write-in track is given.
 import { LOCAL_FEE_PETITION } from './fee-petition.ts';
 import { MN_NOVEMBER_TOWNS } from './november-towns.ts';
+import { inOddYearCycle, mnOddYearOfficeCycle } from './odd-year-cities.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   TUESDAY,
@@ -76,6 +77,12 @@ const CITY_GENERAL = cite(
   'The municipal general election in each city shall be held on the first Tuesday after the first Monday in November in every even-numbered year.',
   IN_FORCE_2019,
 );
+const CITY_ODD_GENERAL = cite(
+  'Minn. Stat. 205.07, subd. 1',
+  `${STATUTES}205.07`,
+  'Notwithstanding any provision of law to the contrary and subject to the provisions of this section, the governing body of a city may, by ordinance passed at a regular meeting held at least 180 calendar days before the first day to file for candidacy in the next municipal election, decide to hold the election on the first Tuesday after the first Monday in November in either an even- or odd-numbered year.',
+  IN_FORCE_2019,
+);
 const CITY_PRIMARY = cite(
   'Minn. Stat. 205.065, subd. 1',
   `${STATUTES}205.065`,
@@ -119,14 +126,29 @@ function cityGeneral(year: number): ContestOut {
   };
 }
 
+function cityOddGeneral(year: number): ContestOut {
+  return {
+    date: novemberElectionDay(year),
+    kind: 'general',
+    party: null,
+    dateCitation: CITY_ODD_GENERAL,
+    electsOutright: false,
+  };
+}
+
 function contests(input: {
   readonly office: OfficeRef;
   readonly year: number;
 }): readonly ContestOut[] {
   const { year } = input;
   switch (input.office.schedule) {
-    case MN_MUNI_CITY:
+    case MN_MUNI_CITY: {
+      const oddCycle = mnOddYearOfficeCycle(input.office);
+      if (oddCycle !== null) {
+        return inOddYearCycle(oddCycle, year) ? [cityOddGeneral(year)] : [];
+      }
       return isEvenYear(year) ? [cityGeneral(year)] : [];
+    }
     case MN_MUNI_CITY_WITH_PRIMARY:
       return isEvenYear(year)
         ? [
@@ -140,8 +162,13 @@ function contests(input: {
             cityGeneral(year),
           ]
         : [];
-    case MN_MUNI_CITY_CHARTER:
+    case MN_MUNI_CITY_CHARTER: {
+      const oddCycle = mnOddYearOfficeCycle(input.office);
+      if (oddCycle !== null) {
+        return inOddYearCycle(oddCycle, year) ? [cityOddGeneral(year)] : [];
+      }
       return [];
+    }
     case MN_MUNI_TOWN_MARCH:
       if (
         input.office.jurisdictionKey != null &&

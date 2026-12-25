@@ -575,8 +575,10 @@ describe('Wisconsin, the merged template', () => {
       elections(capture('schools'), STONE_BANK, 'Stone Bank School District School Board'),
     ).toEqual(SPRING_EVERY_YEAR);
 
-    // The circuit judges: no source gives each branch's year, so no election.
-    expect(elections(capture('courts'), STATE, 'Circuit Court Judge, Clark County')).toEqual([]);
+    // The circuit judges carry verified branch stagger cycles: Clark County votes spring 2029.
+    expect(elections(capture('courts'), STATE, 'Circuit Court Judge, Clark County')).toEqual([
+      ['2029-04-03', 'general', null, ['nonpartisan:2029-01-02']],
+    ]);
 
     // Lake district commissioners at each district's annual meeting (33.30(1)); step 3's
     // placeholders; the party-meeting offices: no election.

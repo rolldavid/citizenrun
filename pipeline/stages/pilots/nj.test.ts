@@ -232,7 +232,7 @@ describe('New Jersey, the merged template', () => {
     ]);
     expect(template.notes).toContain('nj_senate');
     expect(template.government_types.map((g) => [g.key, g.kind, g.offices.length])).toEqual([
-      ['county', 'county', 20],
+      ['county', 'county', 21],
       ['city', 'city', 14],
       ['township', 'township', 1],
       ['school-district', 'school_district', 2],
@@ -285,6 +285,7 @@ describe('New Jersey, the merged template', () => {
     );
     expect(placeholders).toEqual([
       ['county', 'county-commission-placeholder', 'county-commission'],
+      ['county', 'county-commission-hudson', 'county-commission'],
     ]);
     // The fire districts are the only elected special-district block.
     expect(template.special_districts.map((s) => [s.key, s.elected.value])).toEqual([
@@ -643,17 +644,26 @@ describe('New Jersey, the merged template', () => {
       ['2028-02-19', 'general', null, [['nonpartisan', null, '2028-01-21']]],
       ['2029-02-17', 'general', null, [['nonpartisan', null, '2029-01-19']]],
     ]);
-    // A placeholder office has no election.
+    // Undated placeholder offices have no election (Hudson elects all nine commissioners together
+    // every three years; Warren is one of the twelve annual counties with 8 June / 2 Nov 2027).
     for (const [run, key] of [
       [capture('schools'), MERCER_COLLEGE],
       [capture('special-districts'), TWO_RIVERS],
       [capture('municipal'), PRINCETON],
-      [capture('counties'), WARREN],
+      [capture('counties'), HUDSON],
     ] as const) {
       for (const office of officesOf(run, key).filter((o) => o.placeholder)) {
         expect(electionsOf(run, office.slug), office.title).toEqual([]);
       }
     }
+    const warrenBoard = officesOf(capture('counties'), WARREN).find(
+      (o) => o.title === 'Warren County Board of County Commissioners',
+    );
+    expect(
+      electionsOf(capture('counties'), warrenBoard?.slug ?? '').some(
+        (e) => e.election_date === '2027-11-02' && e.kind === 'general',
+      ),
+    ).toBe(true);
   });
 
   it('every capture passes the expansion checks', () => {

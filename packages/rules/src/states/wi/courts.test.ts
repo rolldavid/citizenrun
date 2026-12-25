@@ -252,6 +252,22 @@ describe('WI courts rules', () => {
     }
   });
 
+  it('the 2027 spring circuit court election and January 5 filing deadline', () => {
+    const spring2027: ContestRef = { date: '2027-04-06', kind: 'general', party: null };
+    expect(contestsOf(MILWAUKEE_CIRCUIT_JUDGE, 2027)).toEqual([['2027-04-06', 'general', null]]);
+    expect(contestsOf(ST_CROIX_CIRCUIT_JUDGE, 2027)).toEqual([['2027-04-06', 'general', null]]);
+    const milwaukee = only(tracksFor(MILWAUKEE_CIRCUIT_JUDGE, spring2027), 'nonpartisan');
+    expect(milwaukee.petitionOpens?.value).toBe('2026-12-01');
+    expect(milwaukee.closesOn.value).toBe('2027-01-05');
+    expect(milwaukee.closesTime?.value).toBe('17:00');
+    expect(milwaukee.signatures?.value).toEqual({ kind: 'range', min: 1000, max: 2000 });
+    const stCroix = only(tracksFor(ST_CROIX_CIRCUIT_JUDGE, spring2027), 'nonpartisan');
+    expect(stCroix.petitionOpens?.value).toBe('2026-12-01');
+    expect(stCroix.closesOn.value).toBe('2027-01-05');
+    expect(stCroix.closesTime?.value).toBe('17:00');
+    expect(stCroix.signatures?.value).toEqual({ kind: 'range', min: 200, max: 400 });
+  });
+
   it('no closing hour without a source', () => {
     for (const fixture of WI_COURTS_FIXTURES) {
       for (const fixtureCase of fixture.cases) {

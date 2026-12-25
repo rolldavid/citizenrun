@@ -9,6 +9,8 @@
 // bucket. Contact and demographic columns (`Address`, `City`, `State`, `Zip`, `Phone`, `Race`,
 // `Gender`) are discarded at parse time, expired or undated rows are skipped, and every
 // emitted row passes `cleanRows`.
+import { deriveLaElectionFromTermEnd } from '@citizenrun/rules/states/la';
+import type { LaMunicipalElection } from '@citizenrun/rules/states/la';
 import { parse } from 'csv-parse/sync';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -170,6 +172,92 @@ export function canonicalLaParish(raw: string): string | null {
   if (key === 'desoto') return 'De Soto';
   if (key === 'la salle') return 'LaSalle';
   return PARISH_CANONICAL.get(key) ?? null;
+}
+
+export type LaDerivedUnitSchedule = {
+  readonly unitName: string;
+  readonly officeKind: 'parish_body' | 'municipal_council' | 'mayor';
+  readonly election: LaMunicipalElection | null;
+  readonly status: 'register_date' | 'held_expired' | 'held_mixed';
+};
+
+/**
+ * Derives next election year and season per `(unit, officeKind)` from parsed LA Voter Portal
+ * official rows using `termEnd` (`ExpDate`), holding expired 2026 terms and mixed-end councils
+ * rather than assuming unverified 2030 dates.
+ */
+export function deriveLaOfficialsNextElections(
+  rows: readonly DirectoryRow[],
+  minElectionYear: number = 2027,
+): readonly LaDerivedUnitSchedule[] {
+  const grouped = new Map<
+    string,
+    {
+      readonly unitName: string;
+      readonly officeKind: LaDerivedUnitSchedule['officeKind'];
+      readonly elections: Set<string>;
+      readonly rawCount: number;
+    }
+  >();
+
+  for (const row of rows) {
+    let officeKind: LaDerivedUnitSchedule['officeKind'] | null = null;
+    if (row.bodyName === 'Police Jury' || row.bodyName === 'Parish Council') {
+      officeKind = 'parish_body';
+    } else if (
+      row.bodyName === 'City Council' ||
+      row.bodyName === 'Board of Aldermen' ||
+      row.bodyName === 'Town Council' ||
+      row.bodyName === 'Village Council'
+    ) {
+      officeKind = 'municipal_council';
+    } else if (/^Mayor$/iu.test(row.officeTitle ?? '')) {
+      officeKind = 'mayor';
+    }
+    if (officeKind === null || row.termEnd === null) continue;
+
+    const key = `${row.unit.name}|${officeKind}`;
+    const bucket = grouped.get(key) ?? {
+      unitName: row.unit.name,
+      officeKind,
+      elections: new Set<string>(),
+      rawCount: 0,
+    };
+    const derived = deriveLaElectionFromTermEnd(row.termEnd, minElectionYear);
+    if (derived !== null) {
+      bucket.elections.add(`${String(derived.year)}|${derived.season}`);
+    }
+    grouped.set(key, { ...bucket, rawCount: bucket.rawCount + 1 });
+  }
+
+  const out: LaDerivedUnitSchedule[] = [];
+  for (const bucket of grouped.values()) {
+    if (bucket.elections.size === 0) {
+      out.push({
+        unitName: bucket.unitName,
+        officeKind: bucket.officeKind,
+        election: null,
+        status: 'held_expired',
+      });
+    } else if (bucket.elections.size > 1) {
+      out.push({
+        unitName: bucket.unitName,
+        officeKind: bucket.officeKind,
+        election: null,
+        status: 'held_mixed',
+      });
+    } else {
+      const [only] = bucket.elections;
+      const [yr, season] = (only ?? '').split('|');
+      out.push({
+        unitName: bucket.unitName,
+        officeKind: bucket.officeKind,
+        election: { year: Number(yr), season: season === 'spring' ? 'spring' : 'fall' },
+        status: 'register_date',
+      });
+    }
+  }
+  return out;
 }
 
 /** Parses `MM/DD/YYYY` into ISO `YYYY-MM-DD`, or null when blank or invalid. */
