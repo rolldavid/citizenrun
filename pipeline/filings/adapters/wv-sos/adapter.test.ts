@@ -277,7 +277,7 @@ describe('the West Virginia adapter', () => {
       'libertarian',
       // Not an alias: the label's own words in snake case, the key of the Mountain Party.
       'mountain',
-      null,
+      'independent',
       null,
       'republican',
     ]);

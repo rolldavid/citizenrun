@@ -5,7 +5,8 @@ special_districts:
     enabling_statute:
       value: Fla. Stat. § 191.005(1)(a) (collectively appointed independent fire district exception)
       source_url: https://www.flsenate.gov/Laws/Statutes/2025/191.005
-      quote: With the exception of districts whose governing boards are appointed collectively by the Governor, the county commission,
+      quote:
+        With the exception of districts whose governing boards are appointed collectively by the Governor, the county commission,
         and any cooperating city within the county
       citation: s. 191.005(1)(a), F.S.
     elected:
@@ -15,9 +16,9 @@ special_districts:
       citation: St. Lucie County Fire District Board of Commissioners; s. 191.005(1)(a), F.S.
     classifier:
       function_names:
-      - 24 - LOCAL FIRE PROTECTION
+        - 24 - LOCAL FIRE PROTECTION
       name_patterns:
-      - ^St\.? Lucie County Fire District$
+        - ^St\.? Lucie County Fire District$
     offices: []
   # D-321: fire first. Chapter 191 governs every independent special fire control district and
   # supersedes the special acts on its board (s. 191.004); a board kept at three members by a
@@ -473,7 +474,8 @@ special_districts:
     offices: []
   - key: water-control-or-drainage-district
     enabling_statute:
-      value: 'Fla. Stat. 298.11 (districts with their own act may elect publicly: one sampled does) (water control or drainage
+      value:
+        'Fla. Stat. 298.11 (districts with their own act may elect publicly: one sampled does) (water control or drainage
         district)'
       source_url: https://www.flsenate.gov/Laws/Statutes/2026/Chapter298/All
       quote: for the purpose of electing a board of three supervisors, to be composed of owners of the lands in the district
@@ -485,44 +487,44 @@ special_districts:
       citation: 'Fla. Stat. 298.11 (districts with their own act may elect publicly: one sampled does)'
     classifier:
       function_names:
-      - 51 - DRAINAGE
-      - 59 - OTHER NATURAL RESOURCES
-      - 63 - FLOOD CONTROL
-      - 88 - SOIL AND WATER CONSERVATION
-      - 91 - WATER SUPPLY UTILITY
-      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 51 - DRAINAGE
+        - 59 - OTHER NATURAL RESOURCES
+        - 63 - FLOOD CONTROL
+        - 88 - SOIL AND WATER CONSERVATION
+        - 91 - WATER SUPPLY UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
-      - census:102027
-      - census:102072
-      - census:102078
-      - census:124301
-      - census:124320
-      - census:124358
-      - census:144449
-      - census:144460
-      - census:144461
-      - census:144464
-      - census:144472
-      - census:144475
-      - census:144476
-      - census:144518
-      - census:144520
-      - census:144522
-      - census:144523
-      - census:144548
-      - census:144599
-      - census:144625
-      - census:144631
-      - census:144658
-      - census:144669
-      - census:144670
-      - census:204200
-      - census:206233
-      - census:216757
-      - census:216758
-      - census:217166
-      - census:219932
+        - census:102027
+        - census:102072
+        - census:102078
+        - census:124301
+        - census:124320
+        - census:124358
+        - census:144449
+        - census:144460
+        - census:144461
+        - census:144464
+        - census:144472
+        - census:144475
+        - census:144476
+        - census:144518
+        - census:144520
+        - census:144522
+        - census:144523
+        - census:144548
+        - census:144599
+        - census:144625
+        - census:144631
+        - census:144658
+        - census:144669
+        - census:144670
+        - census:204200
+        - census:206233
+        - census:216757
+        - census:216758
+        - census:217166
+        - census:219932
     offices: []
   - key: water-management-district
     enabling_statute:
@@ -537,15 +539,15 @@ special_districts:
       citation: Fla. Stat. 373.073
     classifier:
       function_names:
-      - 59 - OTHER NATURAL RESOURCES
-      - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 59 - OTHER NATURAL RESOURCES
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
       name_patterns: []
       unit_keys:
-      - census:124323
-      - census:124356
-      - census:124373
-      - census:144577
-      - census:216759
+        - census:124323
+        - census:124356
+        - census:124373
+        - census:144577
+        - census:216759
     offices: []
   - key: inland-navigation-district
     enabling_statute:
@@ -560,9 +562,9 @@ special_districts:
       citation: Fla. Stat. 374.983
     classifier:
       function_names:
-      - 87 - SEA AND INLAND PORT FACILITIES
+        - 87 - SEA AND INLAND PORT FACILITIES
       name_patterns: []
       unit_keys:
-      - census:144587
-      - census:216795
+        - census:144587
+        - census:216795
     offices: []

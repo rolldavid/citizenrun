@@ -242,13 +242,16 @@ export function kindFromLabel(label: string | null): ElectionKind | null {
   const hasGeneral =
     GENERAL_LABEL.test(text) || (/\bmunicipal\b/u.test(text) && !hasPrimary && !hasSpecial);
   if (hasGeneral && hasSpecial) {
-    return /\bspecial\s+general\b/u.test(text) ? 'special' : null;
+    return /\bspecial\s+general\b/u.test(text) ||
+      (/\bspecial\b.*\bgeneral\b/u.test(text) && !/\band\b|[&/]/u.test(text))
+      ? 'special'
+      : null;
   }
   if (hasPrimary && hasSpecial) {
     return /\bspecial\s+primary\b/u.test(text) ? 'special' : null;
   }
   if (hasGeneral && hasPrimary) {
-    return null;
+    return /\bgeneral\s+primary\b/u.test(text) ? 'primary' : null;
   }
   if (hasSpecial) return 'special';
   if (hasPrimary) return 'primary';

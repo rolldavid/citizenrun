@@ -18,7 +18,7 @@ government_types:
           name_pattern: (Local|Exempted Village) School District$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Education"
+        title: '{jurisdiction} Board of Education'
         seats:
           arrangement: at_large
           count:
@@ -80,7 +80,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://codes.ohio.gov/ohio-revised-code/section-135.142
-            quote: "In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:"
+            quote: 'In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:'
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
@@ -104,10 +104,10 @@ government_types:
       - key: city-board-of-education
         office_type: school-board
         applies_to:
-          name_pattern: " City School District$"
+          name_pattern: ' City School District$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Education"
+        title: '{jurisdiction} Board of Education'
         seats:
           arrangement: at_large
           count: null
@@ -157,7 +157,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://codes.ohio.gov/ohio-revised-code/section-135.142
-            quote: "In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:"
+            quote: 'In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:'
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
@@ -190,7 +190,7 @@ government_types:
           name_pattern: ^Edison Local \(formerly Berlin-Milan\) School District$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Education"
+        title: '{jurisdiction} Board of Education'
         seats:
           arrangement: at_large
           count:
@@ -252,7 +252,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://codes.ohio.gov/ohio-revised-code/section-135.142
-            quote: "In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:"
+            quote: 'In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:'
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true
@@ -287,10 +287,10 @@ government_types:
       - key: non-operating-board-of-education
         office_type: school-board
         applies_to:
-          name_pattern: " Local School District$"
+          name_pattern: ' Local School District$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Education"
+        title: '{jurisdiction} Board of Education'
         seats:
           arrangement: at_large
           count:
@@ -352,7 +352,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://codes.ohio.gov/ohio-revised-code/section-135.142
-            quote: "In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:"
+            quote: 'In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:'
             citation: R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits
         pay:
           local: true

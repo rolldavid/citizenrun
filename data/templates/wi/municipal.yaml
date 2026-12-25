@@ -22,10 +22,10 @@ government_types:
       - key: wi-muni-city-mayor
         office_type: mayor
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -104,10 +104,10 @@ government_types:
       - key: wi-muni-city-alderpersons
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Common Council"
+        title: '{jurisdiction} Common Council'
         seats:
           arrangement: at_large
           count: null
@@ -168,16 +168,16 @@ government_types:
       - key: wi-muni-village-president
         office_type: mayor
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} President"
+        title: '{jurisdiction} President'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
-            quote: "At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable."
+            quote: 'At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable.'
             citation: Wis. Stat. 61.19
           district_count: null
           label_pattern: null
@@ -229,7 +229,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
             quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
             citation: Wis. Stat. 6.02(1), with 61.19
@@ -255,7 +255,7 @@ government_types:
       - key: wi-muni-village-clerk
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
           exclude_unit_keys:
@@ -466,13 +466,13 @@ government_types:
             - census:244878
             - census:244879
             - census:247491
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
-            quote: "At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable."
+            quote: 'At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable.'
             citation: Wis. Stat. 61.19
           district_count: null
           label_pattern: null
@@ -512,7 +512,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
             quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
             citation: Wis. Stat. 6.02(1), with 61.19
@@ -538,7 +538,7 @@ government_types:
       - key: wi-muni-village-treasurer
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
           exclude_unit_keys:
@@ -742,13 +742,13 @@ government_types:
             - census:244878
             - census:244879
             - census:247491
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
-            quote: "At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable."
+            quote: 'At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable.'
             citation: Wis. Stat. 61.19
           district_count: null
           label_pattern: null
@@ -788,7 +788,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
             quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
             citation: Wis. Stat. 6.02(1), with 61.19
@@ -814,16 +814,16 @@ government_types:
       - key: wi-muni-village-constable
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Constable"
+        title: '{jurisdiction} Constable'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
-            quote: "At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable."
+            quote: 'At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable.'
             citation: Wis. Stat. 61.19
           district_count: null
           label_pattern: null
@@ -858,7 +858,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
             quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
             citation: Wis. Stat. 6.02(1), with 61.19
@@ -884,10 +884,10 @@ government_types:
       - key: wi-muni-village-trustees
         office_type: city-council
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: 351
           population_max: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -972,7 +972,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
             quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
             citation: Wis. Stat. 6.02(1), with 61.19
@@ -998,10 +998,10 @@ government_types:
       - key: wi-muni-village-trustees-small
         office_type: city-council
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: 350
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -1086,7 +1086,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
             quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
             citation: Wis. Stat. 6.02(1), with 61.19
@@ -1117,13 +1117,13 @@ government_types:
     elected:
       value: true
       source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
-      quote: "At the annual spring election in odd-numbered years, each town shall elect:"
+      quote: 'At the annual spring election in odd-numbered years, each town shall elect:'
       citation: Wis. Stat. 60.30(1)(a)
     offices:
       - key: wi-muni-town-board
         office_type: township-board
         applies_to: null
-        title: "{jurisdiction} Board Supervisor"
+        title: '{jurisdiction} Board Supervisor'
         seats:
           arrangement: at_large
           count:
@@ -1179,7 +1179,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
             quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
             citation: Wis. Stat. 6.02(1), with 60.30(2)(a)
@@ -1460,7 +1460,7 @@ government_types:
             - census:212150
             - census:212152
             - census:212154
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -1512,7 +1512,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
             quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
             citation: Wis. Stat. 6.02(1), with 60.30(2)(a)
@@ -1771,7 +1771,7 @@ government_types:
             - census:212150
             - census:212152
             - census:212154
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -1823,7 +1823,7 @@ government_types:
         benefits: null
         eligibility:
           - kind: min_age
-            value: "18"
+            value: '18'
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/6/i/02
             quote: Every U.S. citizen age 18 or older who has resided in an election district or ward for 28 consecutive days before any election where the citizen offers to vote is an eligible elector.
             citation: Wis. Stat. 6.02(1), with 60.30(2)(a)

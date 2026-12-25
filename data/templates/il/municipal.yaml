@@ -17,7 +17,7 @@ government_types:
           name_pattern: ^Chicago city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -94,7 +94,7 @@ government_types:
           name_pattern: ^Chicago city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -153,7 +153,7 @@ government_types:
           name_pattern: ^Chicago city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -212,7 +212,7 @@ government_types:
           name_pattern: ^Chicago city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -252,7 +252,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -321,10 +321,10 @@ government_types:
       - key: village-president
         office_type: mayor
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} President"
+        title: '{jurisdiction} President'
         seats:
           arrangement: at_large
           count:
@@ -397,10 +397,10 @@ government_types:
       - key: village-trustees
         office_type: city-council
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -443,7 +443,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -517,10 +517,10 @@ government_types:
       - key: village-clerk
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -582,7 +582,7 @@ government_types:
           name_pattern: ^(?!Chicago city$).* city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -658,7 +658,7 @@ government_types:
           name_pattern: ^(?!Chicago city$).* city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -720,7 +720,7 @@ government_types:
           name_pattern: ^(?!Chicago city$).* city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -779,10 +779,10 @@ government_types:
       - key: city-council
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council"
+        title: '{jurisdiction} Council'
         seats:
           arrangement: at_large
           count: null
@@ -799,7 +799,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "To the end that adequate light, pure air, and safety from fire and other dangers may be secured, that the taxable value of land and buildings throughout the municipality may be conserved, that congestion in the public streets may be lessened or avoided, that the hazards to persons and damage to property resulting from the accumulation or runoff of storm or flood waters may be lessened or avoided, and that the public health, safety, comfort, morals, and welfare may otherwise be promoted, and to insure and facilitate the preservation of sites, areas, and structures of historical, architectural and aesthetic importance; the corporate authorities in each municipality have the following powers:"
+            quote: 'To the end that adequate light, pure air, and safety from fire and other dangers may be secured, that the taxable value of land and buildings throughout the municipality may be conserved, that congestion in the public streets may be lessened or avoided, that the hazards to persons and damage to property resulting from the accumulation or runoff of storm or flood waters may be lessened or avoided, and that the public health, safety, comfort, morals, and welfare may otherwise be promoted, and to insure and facilitate the preservation of sites, areas, and structures of historical, architectural and aesthetic importance; the corporate authorities in each municipality have the following powers:'
             citation: 65 ILCS 5/11-13-1
           - power: property-tax-levy
             relevance: 3
@@ -829,10 +829,10 @@ government_types:
       - key: city-alderpersons-to-3000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: 3000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -875,7 +875,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -944,10 +944,10 @@ government_types:
       - key: city-alderpersons-to-3000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: 3000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -990,7 +990,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -1059,10 +1059,10 @@ government_types:
       - key: city-alderpersons-to-15000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 3001
           population_max: 15000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1105,7 +1105,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -1174,10 +1174,10 @@ government_types:
       - key: city-alderpersons-to-15000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 3001
           population_max: 15000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1220,7 +1220,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -1289,10 +1289,10 @@ government_types:
       - key: city-alderpersons-to-20000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 15001
           population_max: 20000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1335,7 +1335,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -1404,10 +1404,10 @@ government_types:
       - key: city-alderpersons-to-20000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 15001
           population_max: 20000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1450,7 +1450,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -1519,10 +1519,10 @@ government_types:
       - key: city-alderpersons-to-50000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 20001
           population_max: 50000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1565,7 +1565,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -1634,10 +1634,10 @@ government_types:
       - key: city-alderpersons-to-50000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 20001
           population_max: 50000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1680,7 +1680,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -1749,10 +1749,10 @@ government_types:
       - key: city-alderpersons-to-70000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 50001
           population_max: 70000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1795,7 +1795,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -1864,10 +1864,10 @@ government_types:
       - key: city-alderpersons-to-70000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 50001
           population_max: 70000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1910,7 +1910,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -1979,10 +1979,10 @@ government_types:
       - key: city-alderpersons-to-90000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 70001
           population_max: 90000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2025,7 +2025,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -2094,10 +2094,10 @@ government_types:
       - key: city-alderpersons-to-90000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 70001
           population_max: 90000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2140,7 +2140,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -2209,10 +2209,10 @@ government_types:
       - key: city-alderpersons-to-500000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 90001
           population_max: 500000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2255,7 +2255,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -2324,10 +2324,10 @@ government_types:
       - key: city-alderpersons-to-500000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 90001
           population_max: 500000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -2370,7 +2370,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1)
           - power: property-tax-levy
             relevance: 3
@@ -2439,10 +2439,10 @@ government_types:
       - key: town-president
         office_type: mayor
         applies_to:
-          name_pattern: " town$"
+          name_pattern: ' town$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} President"
+        title: '{jurisdiction} President'
         seats:
           arrangement: at_large
           count:
@@ -2481,7 +2481,7 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;"
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
             citation: 65 ILCS 5/11-13-1(1); 65 ILCS 5/1-1-2(2)(b)
           - power: property-tax-levy
             relevance: 2
@@ -2515,10 +2515,10 @@ government_types:
       - key: town-clerk
         office_type: city-officer
         applies_to:
-          name_pattern: " town$"
+          name_pattern: ' town$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -2577,10 +2577,10 @@ government_types:
       - key: town-trustees
         office_type: city-council
         applies_to:
-          name_pattern: " town$"
+          name_pattern: ' town$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count: null
@@ -2611,7 +2611,7 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
-            quote: "To the end that adequate light, pure air, and safety from fire and other dangers may be secured, that the taxable value of land and buildings throughout the municipality may be conserved, that congestion in the public streets may be lessened or avoided, that the hazards to persons and damage to property resulting from the accumulation or runoff of storm or flood waters may be lessened or avoided, and that the public health, safety, comfort, morals, and welfare may otherwise be promoted, and to insure and facilitate the preservation of sites, areas, and structures of historical, architectural and aesthetic importance; the corporate authorities in each municipality have the following powers:"
+            quote: 'To the end that adequate light, pure air, and safety from fire and other dangers may be secured, that the taxable value of land and buildings throughout the municipality may be conserved, that congestion in the public streets may be lessened or avoided, that the hazards to persons and damage to property resulting from the accumulation or runoff of storm or flood waters may be lessened or avoided, and that the public health, safety, comfort, morals, and welfare may otherwise be promoted, and to insure and facilitate the preservation of sites, areas, and structures of historical, architectural and aesthetic importance; the corporate authorities in each municipality have the following powers:'
             citation: 65 ILCS 5/11-13-1
           - power: property-tax-levy
             relevance: 3
@@ -2661,7 +2661,7 @@ government_types:
       - key: township-supervisor
         office_type: township-board
         applies_to: null
-        title: "{jurisdiction} Supervisor"
+        title: '{jurisdiction} Supervisor'
         seats:
           arrangement: at_large
           count:
@@ -2701,17 +2701,17 @@ government_types:
           - power: property-tax-levy
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K235-5.htm
-            quote: "The township board may raise money, by taxation not exceeding the rates established in Section 235-10, for the following purposes:"
+            quote: 'The township board may raise money, by taxation not exceeding the rates established in Section 235-10, for the following purposes:'
             citation: 60 ILCS 1/235-5
           - power: local-transport-funding
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K85-13.htm
-            quote: "(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads)."
+            quote: '(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads).'
             citation: 60 ILCS 1/85-13(a)(1)(C)
           - power: public-health-programs
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K85-13.htm
-            quote: "(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads). (D) Health, including mental, behavioral, eye, dental, or other healthcare."
+            quote: '(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads). (D) Health, including mental, behavioral, eye, dental, or other healthcare.'
             citation: 60 ILCS 1/85-13(a)(1)(D)
           - power: public-fund-investment
             relevance: 2
@@ -2740,7 +2740,7 @@ government_types:
       - key: township-clerk
         office_type: township-officer
         applies_to: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -2804,7 +2804,7 @@ government_types:
       - key: township-trustees
         office_type: township-board
         applies_to: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -2844,17 +2844,17 @@ government_types:
           - power: property-tax-levy
             relevance: 3
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K235-5.htm
-            quote: "The township board may raise money, by taxation not exceeding the rates established in Section 235-10, for the following purposes:"
+            quote: 'The township board may raise money, by taxation not exceeding the rates established in Section 235-10, for the following purposes:'
             citation: 60 ILCS 1/235-5
           - power: local-transport-funding
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K85-13.htm
-            quote: "(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads)."
+            quote: '(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads).'
             citation: 60 ILCS 1/85-13(a)(1)(C)
           - power: public-health-programs
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K85-13.htm
-            quote: "(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads). (D) Health, including mental, behavioral, eye, dental, or other healthcare."
+            quote: '(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads). (D) Health, including mental, behavioral, eye, dental, or other healthcare.'
             citation: 60 ILCS 1/85-13(a)(1)(D)
           - power: public-fund-investment
             relevance: 2
@@ -2883,7 +2883,7 @@ government_types:
       - key: highway-commissioner
         office_type: township-officer
         applies_to: null
-        title: "{jurisdiction} Highway Commissioner"
+        title: '{jurisdiction} Highway Commissioner'
         seats:
           arrangement: at_large
           count:

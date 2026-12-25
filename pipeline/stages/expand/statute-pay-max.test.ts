@@ -420,6 +420,7 @@ describe('readPayInputs', () => {
       'mt-secretary-base',
       'mt-instruction-base',
       'mt-auditor-base',
+      'mt-county-attorney-full-time',
     ]);
     // An injected file stands in for the repository's.
     const none = await readPayInputs(ctx, 'MT', () => Promise.resolve(null));

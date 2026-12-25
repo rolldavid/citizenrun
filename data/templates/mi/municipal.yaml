@@ -18,13 +18,13 @@ government_types:
       - key: mi-muni-township-supervisor
         office_type: township-board
         applies_to: null
-        title: "{jurisdiction} Supervisor"
+        title: '{jurisdiction} Supervisor'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-358
-            quote: "At the 1980 general November election, there shall be elected by ballot all of the following township officers: (a) A supervisor. (b) A clerk. (c) A treasurer. (d) Two trustees."
+            quote: 'At the 1980 general November election, there shall be elected by ballot all of the following township officers: (a) A supervisor. (b) A clerk. (c) A treasurer. (d) Two trustees.'
             citation: MCL 168.358(1)
           district_count: null
           label_pattern: null
@@ -80,13 +80,13 @@ government_types:
       - key: mi-muni-township-clerk
         office_type: township-officer
         applies_to: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-358
-            quote: "At the 1980 general November election, there shall be elected by ballot all of the following township officers: (a) A supervisor. (b) A clerk. (c) A treasurer. (d) Two trustees."
+            quote: 'At the 1980 general November election, there shall be elected by ballot all of the following township officers: (a) A supervisor. (b) A clerk. (c) A treasurer. (d) Two trustees.'
             citation: MCL 168.358(1)
           district_count: null
           label_pattern: null
@@ -147,13 +147,13 @@ government_types:
       - key: mi-muni-township-treasurer
         office_type: township-officer
         applies_to: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-358
-            quote: "At the 1980 general November election, there shall be elected by ballot all of the following township officers: (a) A supervisor. (b) A clerk. (c) A treasurer. (d) Two trustees."
+            quote: 'At the 1980 general November election, there shall be elected by ballot all of the following township officers: (a) A supervisor. (b) A clerk. (c) A treasurer. (d) Two trustees.'
             citation: MCL 168.358(1)
           district_count: null
           label_pattern: null
@@ -212,7 +212,7 @@ government_types:
           name_pattern: ^(?!(.* charter|Gun Plain|Mount Morris|Mundy|Alpine|Raisin|Chesterfield|Frenchtown|Eureka|Vienna|East China|China|Scio|Northville) township$).* township$
           population_min: null
           population_max: 4999
-        title: "{jurisdiction} Trustee"
+        title: '{jurisdiction} Trustee'
         seats:
           arrangement: at_large
           count:
@@ -285,7 +285,7 @@ government_types:
           name_pattern: ^(.* charter|Gun Plain|Mount Morris|Mundy|Alpine|Raisin|Chesterfield|Frenchtown|Eureka|Vienna|East China|China|Scio|Northville) township$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Trustee"
+        title: '{jurisdiction} Trustee'
         seats:
           arrangement: at_large
           count:
@@ -355,7 +355,7 @@ government_types:
     elected:
       value: true
       source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3
-      quote: "Each city charter shall provide for all of the following: (a) The election of a mayor, who shall be the chief executive officer of the city, and of a body vested with legislative power, and for the election or appointment of a clerk, a treasurer, an assessor or board of assessors, a board of review, and other officers considered necessary."
+      quote: 'Each city charter shall provide for all of the following: (a) The election of a mayor, who shall be the chief executive officer of the city, and of a body vested with legislative power, and for the election or appointment of a clerk, a treasurer, an assessor or board of assessors, a board of review, and other officers considered necessary.'
       citation: MCL 117.3(a)
     offices:
       - key: detroit-mayor
@@ -364,7 +364,7 @@ government_types:
           name_pattern: ^Detroit city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -439,7 +439,7 @@ government_types:
           name_pattern: ^Detroit city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council, At-Large"
+        title: '{jurisdiction} Council, At-Large'
         seats:
           arrangement: at_large
           count:
@@ -491,7 +491,7 @@ government_types:
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
-            quote: "the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:"
+            quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
             citation: MCL 207.559(2)
           - power: police-jail-budget
             relevance: 2
@@ -511,7 +511,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
-            quote: "Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:"
+            quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
             citation: MCL 129.91(1)
         pay:
           local: true
@@ -538,7 +538,7 @@ government_types:
           name_pattern: ^Detroit city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -590,7 +590,7 @@ government_types:
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
-            quote: "the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:"
+            quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
             citation: MCL 207.559(2)
           - power: police-jail-budget
             relevance: 2
@@ -610,7 +610,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
-            quote: "Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:"
+            quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
             citation: MCL 129.91(1)
         pay:
           local: true
@@ -642,7 +642,7 @@ government_types:
           name_pattern: ^Detroit city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -680,7 +680,7 @@ government_types:
           - power: election-administration
             relevance: 2
             source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
-            quote: "The Department of Elections is headed by the Election Commission composed of: 1. The City Clerk, who is Chairperson; 2. The President of the City Council; and 3. The Corporation Counsel."
+            quote: 'The Department of Elections is headed by the Election Commission composed of: 1. The City Clerk, who is Chairperson; 2. The President of the City Council; and 3. The Corporation Counsel.'
             citation: Detroit City Charter, sec. 3-102
           - power: poll-worker-appointments
             relevance: 2
@@ -712,7 +712,7 @@ government_types:
           name_pattern: ^Detroit city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Police Commissioners, {label}"
+        title: '{jurisdiction} Board of Police Commissioners, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -754,7 +754,7 @@ government_types:
           - power: police-jail-budget
             relevance: 2
             source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
-            quote: "The Board shall: 1. In consultation with the Chief of Police, and with the approval of the Mayor establish policies, rules and regulations; 2. Review and approve the departmental budget before its submission to the Mayor;"
+            quote: 'The Board shall: 1. In consultation with the Chief of Police, and with the approval of the Mayor establish policies, rules and regulations; 2. Review and approve the departmental budget before its submission to the Mayor;'
             citation: Detroit City Charter, sec. 7-803
         pay:
           local: true
@@ -786,7 +786,7 @@ government_types:
           name_pattern: ^Grand Rapids city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -818,7 +818,7 @@ government_types:
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
-            quote: "the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:"
+            quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
             citation: MCL 207.559(2)
           - power: election-administration
             relevance: 2
@@ -828,7 +828,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
-            quote: "Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:"
+            quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
             citation: MCL 129.91(1)
         pay:
           local: true
@@ -845,7 +845,7 @@ government_types:
           name_pattern: ^Grand Rapids city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} City Commissioner, {label} (presidential-year seat)"
+        title: '{jurisdiction} City Commissioner, {label} (presidential-year seat)'
         seats:
           arrangement: by_district
           count: null
@@ -877,7 +877,7 @@ government_types:
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
-            quote: "the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:"
+            quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
             citation: MCL 207.559(2)
           - power: election-administration
             relevance: 2
@@ -887,7 +887,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
-            quote: "Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:"
+            quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
             citation: MCL 129.91(1)
         pay:
           local: true
@@ -904,7 +904,7 @@ government_types:
           name_pattern: ^Grand Rapids city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} City Commissioner, {label} (gubernatorial-year seat)"
+        title: '{jurisdiction} City Commissioner, {label} (gubernatorial-year seat)'
         seats:
           arrangement: by_district
           count: null
@@ -936,7 +936,7 @@ government_types:
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
-            quote: "the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:"
+            quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
             citation: MCL 207.559(2)
           - power: election-administration
             relevance: 2
@@ -946,7 +946,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
-            quote: "Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:"
+            quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
             citation: MCL 129.91(1)
         pay:
           local: true
@@ -963,7 +963,7 @@ government_types:
           name_pattern: ^Grand Rapids city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Comptroller"
+        title: '{jurisdiction} Comptroller'
         seats:
           arrangement: at_large
           count:
@@ -997,7 +997,7 @@ government_types:
           name_pattern: ^Grand Rapids city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Public Library Commissioner"
+        title: '{jurisdiction} Public Library Commissioner'
         seats:
           arrangement: at_large
           count:
@@ -1036,7 +1036,7 @@ government_types:
         elected_in_part:
           value: true
           source_url: https://www.grandrapidsmi.gov/departments/clerks-office/elections/running-for-elected-office/
-          quote: "Offices to be elected in a Governor election cycle: Comptroller, City Commissioner (1 per ward), Library Commissioners, GRPS School Board (5)"
+          quote: 'Offices to be elected in a Governor election cycle: Comptroller, City Commissioner (1 per ward), Library Commissioners, GRPS School Board (5)'
           citation: City of Grand Rapids, Running for Elected Office
       - key: warren-mayor
         office_type: mayor
@@ -1044,13 +1044,13 @@ government_types:
           name_pattern: ^Warren city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://cityofwarren.org/wp-content/uploads/2023/10/2023.11.07_Notice_Election.pdf
-            quote: "PLEASE TAKE NOTICE that the purpose of the election is to vote on candidates for the following offices: MAYOR CLERK TREASURER COUNCIL AT-LARGE COUNCIL DISTRICT 1 COUNCIL DISTRICT 2 COUNCIL DISTRICT 3 COUNCIL DISTRICT 4 COUNCIL DISTRICT 5"
+            quote: 'PLEASE TAKE NOTICE that the purpose of the election is to vote on candidates for the following offices: MAYOR CLERK TREASURER COUNCIL AT-LARGE COUNCIL DISTRICT 1 COUNCIL DISTRICT 2 COUNCIL DISTRICT 3 COUNCIL DISTRICT 4 COUNCIL DISTRICT 5'
             citation: City of Warren, Notice of Election, November 7, 2023
           district_count: null
           label_pattern: null
@@ -1078,7 +1078,7 @@ government_types:
           name_pattern: ^Warren city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council, At-Large"
+        title: '{jurisdiction} Council, At-Large'
         seats:
           arrangement: at_large
           count:
@@ -1118,7 +1118,7 @@ government_types:
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
-            quote: "the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:"
+            quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
             citation: MCL 207.559(2)
           - power: election-administration
             relevance: 2
@@ -1128,7 +1128,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
-            quote: "Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:"
+            quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
             citation: MCL 129.91(1)
         pay:
           local: true
@@ -1145,7 +1145,7 @@ government_types:
           name_pattern: ^Warren city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1185,7 +1185,7 @@ government_types:
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
-            quote: "the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:"
+            quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
             citation: MCL 207.559(2)
           - power: election-administration
             relevance: 2
@@ -1195,7 +1195,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
-            quote: "Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:"
+            quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
             citation: MCL 129.91(1)
         pay:
           local: true
@@ -1212,13 +1212,13 @@ government_types:
           name_pattern: ^Warren city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://cityofwarren.org/wp-content/uploads/2023/10/2023.11.07_Notice_Election.pdf
-            quote: "PLEASE TAKE NOTICE that the purpose of the election is to vote on candidates for the following offices: MAYOR CLERK TREASURER COUNCIL AT-LARGE COUNCIL DISTRICT 1 COUNCIL DISTRICT 2 COUNCIL DISTRICT 3 COUNCIL DISTRICT 4 COUNCIL DISTRICT 5"
+            quote: 'PLEASE TAKE NOTICE that the purpose of the election is to vote on candidates for the following offices: MAYOR CLERK TREASURER COUNCIL AT-LARGE COUNCIL DISTRICT 1 COUNCIL DISTRICT 2 COUNCIL DISTRICT 3 COUNCIL DISTRICT 4 COUNCIL DISTRICT 5'
             citation: City of Warren, Notice of Election, November 7, 2023
           district_count: null
           label_pattern: null
@@ -1251,13 +1251,13 @@ government_types:
           name_pattern: ^Warren city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://cityofwarren.org/wp-content/uploads/2023/10/2023.11.07_Notice_Election.pdf
-            quote: "PLEASE TAKE NOTICE that the purpose of the election is to vote on candidates for the following offices: MAYOR CLERK TREASURER COUNCIL AT-LARGE COUNCIL DISTRICT 1 COUNCIL DISTRICT 2 COUNCIL DISTRICT 3 COUNCIL DISTRICT 4 COUNCIL DISTRICT 5"
+            quote: 'PLEASE TAKE NOTICE that the purpose of the election is to vote on candidates for the following offices: MAYOR CLERK TREASURER COUNCIL AT-LARGE COUNCIL DISTRICT 1 COUNCIL DISTRICT 2 COUNCIL DISTRICT 3 COUNCIL DISTRICT 4 COUNCIL DISTRICT 5'
             citation: City of Warren, Notice of Election, November 7, 2023
           district_count: null
           label_pattern: null
@@ -1287,16 +1287,16 @@ government_types:
       - key: mi-muni-village-president
         office_type: mayor
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} President"
+        title: '{jurisdiction} President'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-1
-            quote: "Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer."
+            quote: 'Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer.'
             citation: MCL 62.1(1)
           district_count: null
           label_pattern: null
@@ -1338,7 +1338,7 @@ government_types:
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
-            quote: "the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:"
+            quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
             citation: MCL 207.559(2)
           - power: local-transport-funding
             relevance: 3
@@ -1348,7 +1348,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
-            quote: "Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:"
+            quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
             citation: MCL 129.91(1)
         pay:
           local: true
@@ -1367,23 +1367,23 @@ government_types:
       - key: mi-muni-village-trustees
         office_type: city-council
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Trustee"
+        title: '{jurisdiction} Trustee'
         seats:
           arrangement: at_large
           count:
             value: 6
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-1
-            quote: "Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer."
+            quote: 'Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer.'
             citation: MCL 62.1(1)
           district_count: null
           label_pattern: null
         body_size:
           value: 6
           source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-1
-          quote: "Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer."
+          quote: 'Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer.'
           citation: MCL 62.1(1)
         stagger:
           - group: A
@@ -1430,7 +1430,7 @@ government_types:
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-207-559
-            quote: "the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:"
+            quote: 'the legislative body of the local governmental unit shall not approve an application and the commission shall not grant an industrial facilities exemption certificate unless the applicant complies with all of the following requirements:'
             citation: MCL 207.559(2)
           - power: local-transport-funding
             relevance: 3
@@ -1440,7 +1440,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91
-            quote: "Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:"
+            quote: 'Except as provided in section 5, the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
             citation: MCL 129.91(1)
         pay:
           local: true
@@ -1459,7 +1459,7 @@ government_types:
       - key: mi-muni-village-clerk
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
           exclude_unit_keys:
@@ -1659,13 +1659,13 @@ government_types:
             - census:212036
             - census:213144
             - census:225264
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-1
-            quote: "Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer."
+            quote: 'Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer.'
             citation: MCL 62.1(1)
           district_count: null
           label_pattern: null
@@ -1711,7 +1711,7 @@ government_types:
       - key: mi-muni-village-treasurer
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
           exclude_unit_keys:
@@ -1910,13 +1910,13 @@ government_types:
             - census:212036
             - census:213144
             - census:225264
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
             value: 1
             source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-1
-            quote: "Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer."
+            quote: 'Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer.'
             citation: MCL 62.1(1)
           district_count: null
           label_pattern: null

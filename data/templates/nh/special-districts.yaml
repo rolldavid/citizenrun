@@ -799,66 +799,66 @@ special_districts:
       citation: RSA 52:8; RSA 670
     classifier:
       function_names:
-      - 24 - LOCAL FIRE PROTECTION
-      - 44 - HIGHWAYS
-      - 61 - PARKS AND RECREATION
-      - 80 - SEWERAGE
-      - 91 - WATER SUPPLY UTILITY
-      - 96 - FIRE PROTECTION AND WATER SUPPLY
-      - 98 - SEWERAGE AND WATER SUPPLY
-      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 24 - LOCAL FIRE PROTECTION
+        - 44 - HIGHWAYS
+        - 61 - PARKS AND RECREATION
+        - 80 - SEWERAGE
+        - 91 - WATER SUPPLY UTILITY
+        - 96 - FIRE PROTECTION AND WATER SUPPLY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
-      - census:108981
-      - census:130768
-      - census:130769
-      - census:130776
-      - census:130778
-      - census:130793
-      - census:130794
-      - census:139265
-      - census:139276
-      - census:152168
-      - census:152198
-      - census:152217
-      - census:152228
-      - census:152246
-      - census:186524
-      - census:190890
-      - census:216980
-      - census:216983
-      - census:221008
+        - census:108981
+        - census:130768
+        - census:130769
+        - census:130776
+        - census:130778
+        - census:130793
+        - census:130794
+        - census:139265
+        - census:139276
+        - census:152168
+        - census:152198
+        - census:152217
+        - census:152228
+        - census:152246
+        - census:186524
+        - census:190890
+        - census:216980
+        - census:216983
+        - census:221008
     offices:
-    - key: village-district-or-precinct-board
-      office_type: fire-district-board
-      applies_to: null
-      title: '{jurisdiction} Board'
-      seats:
-        arrangement: at_large
-        count: null
-        district_count: null
-        label_pattern: null
-      body_size: null
-      stagger: []
-      term_years:
-        value: 3
-        source_url: https://gc.nh.gov/rsa/html/III/52/52-mrg.htm
-        quote: The moderator, clerk, treasurer and commissioners shall severally qualify and possess the same powers
-        citation: RSA 52:8; RSA 670
-      term_limit_terms: null
-      schedule: nh_district_village_meeting
-      track_set: nh_district_village_nomination
-      partisan: null
-      powers: []
-      pay: null
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
-      seat_count_known: false
+      - key: village-district-or-precinct-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://gc.nh.gov/rsa/html/III/52/52-mrg.htm
+          quote: The moderator, clerk, treasurer and commissioners shall severally qualify and possess the same powers
+          citation: RSA 52:8; RSA 670
+        term_limit_terms: null
+        schedule: nh_district_village_meeting
+        track_set: nh_district_village_nomination
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   - key: village-district-or-precinct-2
     enabling_statute:
       value: RSA 52:8 (village district or precinct)
@@ -872,63 +872,63 @@ special_districts:
       citation: RSA 52:8
     classifier:
       function_names:
-      - 24 - LOCAL FIRE PROTECTION
-      - 44 - HIGHWAYS
-      - 61 - PARKS AND RECREATION
-      - 80 - SEWERAGE
-      - 91 - WATER SUPPLY UTILITY
-      - 96 - FIRE PROTECTION AND WATER SUPPLY
-      - 98 - SEWERAGE AND WATER SUPPLY
-      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 24 - LOCAL FIRE PROTECTION
+        - 44 - HIGHWAYS
+        - 61 - PARKS AND RECREATION
+        - 80 - SEWERAGE
+        - 91 - WATER SUPPLY UTILITY
+        - 96 - FIRE PROTECTION AND WATER SUPPLY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
-      - census:108981
-      - census:130768
-      - census:130769
-      - census:130776
-      - census:130778
-      - census:130793
-      - census:130794
-      - census:139265
-      - census:139276
-      - census:152168
-      - census:152198
-      - census:152217
-      - census:152228
-      - census:152246
-      - census:186524
-      - census:190890
-      - census:216980
-      - census:216983
-      - census:221008
+        - census:108981
+        - census:130768
+        - census:130769
+        - census:130776
+        - census:130778
+        - census:130793
+        - census:130794
+        - census:139265
+        - census:139276
+        - census:152168
+        - census:152198
+        - census:152217
+        - census:152228
+        - census:152246
+        - census:186524
+        - census:190890
+        - census:216980
+        - census:216983
+        - census:221008
     offices:
-    - key: village-district-or-precinct-2-board
-      office_type: fire-district-board
-      applies_to: null
-      title: '{jurisdiction} Board'
-      seats:
-        arrangement: at_large
-        count: null
-        district_count: null
-        label_pattern: null
-      body_size: null
-      stagger: []
-      term_years:
-        value: 3
-        source_url: https://gc.nh.gov/rsa/html/III/52/52-mrg.htm
-        quote: The moderator, clerk, treasurer and commissioners shall severally qualify and possess the same powers
-        citation: RSA 52:8
-      term_limit_terms: null
-      schedule: nh_district_village_meeting
-      track_set: nh_district_village_nomination
-      partisan: null
-      powers: []
-      pay: null
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
-      seat_count_known: false
+      - key: village-district-or-precinct-2-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://gc.nh.gov/rsa/html/III/52/52-mrg.htm
+          quote: The moderator, clerk, treasurer and commissioners shall severally qualify and possess the same powers
+          citation: RSA 52:8
+        term_limit_terms: null
+        schedule: nh_district_village_meeting
+        track_set: nh_district_village_nomination
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false

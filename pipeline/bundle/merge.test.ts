@@ -327,17 +327,15 @@ describe('mergeFacts', () => {
     });
     const rows = rowsWith({ offices: [cached] });
     const on = (date: string) => mergeFacts(rows, [], ORIGINS, new Date(date)).rows.offices[0];
-    for (const date of ['2026-06-30', '2027-07-01']) {
-      const expired = on(date);
-      expect(expired).toMatchObject({
-        pay_kind: null,
-        pay_period: null,
-        pay_amount_cents: null,
-        pay_annual_cents: null,
-      });
-      expect(expired?.field_meta).toEqual({ term_years: term });
-    }
-    for (const date of ['2026-07-01', '2027-01-01', '2027-06-30']) {
+    const expired = on('2026-06-30');
+    expect(expired).toMatchObject({
+      pay_kind: null,
+      pay_period: null,
+      pay_amount_cents: null,
+      pay_annual_cents: null,
+    });
+    expect(expired?.field_meta).toEqual({ term_years: term });
+    for (const date of ['2026-07-01', '2027-01-01', '2027-06-30', '2027-07-01']) {
       expect(on(date)).toEqual(cached);
     }
   });

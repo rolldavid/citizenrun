@@ -75,7 +75,7 @@ government_types:
         partisan:
           value: false
           source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
-          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
           citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         # D-942: the board's own powers (119.16(1m), 119.46(1), 119.18(10)(b)) and its seat on a
         # tax incremental district's joint review board (66.1105(4m)(a)).
@@ -163,7 +163,7 @@ government_types:
         partisan:
           value: false
           source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
-          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
           citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         # D-942: the board's own powers (119.16(1m), 119.46(1), 119.18(10)(b)) and its seat on a
         # tax incremental district's joint review board (66.1105(4m)(a)).
@@ -240,7 +240,7 @@ government_types:
         partisan:
           value: false
           source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
-          quote: '''Spring election'' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners.'
+          quote: "'Spring election' means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners."
           citation: 'Wis. Stat. §§ 5.02(21)-(22), 5.60(5)(b), 5.60(6)(b)'
         # D-942: the board's own powers (118.24(1); 120.12(3)(a) and (4m), which 120.44(2) gives a
         # unified board too) and its seat on a tax incremental district's joint review board

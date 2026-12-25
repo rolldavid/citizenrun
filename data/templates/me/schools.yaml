@@ -25,10 +25,10 @@ government_types:
       - key: sad-board-of-directors
         office_type: school-board
         applies_to:
-          name_pattern: "^School Administrati(?:ve|on) District "
+          name_pattern: '^School Administrati(?:ve|on) District '
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Directors"
+        title: '{jurisdiction} Board of Directors'
         seats:
           arrangement: at_large
           count: null
@@ -80,10 +80,10 @@ government_types:
       - key: rsu-board-of-directors
         office_type: school-board
         applies_to:
-          name_pattern: "^Regional School Unit "
+          name_pattern: '^Regional School Unit '
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Directors"
+        title: '{jurisdiction} Board of Directors'
         seats:
           arrangement: at_large
           count: null
@@ -138,7 +138,7 @@ government_types:
           name_pattern: ^(?:Boothbay-Boothbay Harbor|Deer Isle-Stonington|Wells-Ogunquit) Community School District$
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Committee"
+        title: '{jurisdiction} School Committee'
         seats:
           arrangement: at_large
           count: null
@@ -188,7 +188,7 @@ government_types:
           name_pattern: ^(?!Boothbay-Boothbay Harbor |Deer Isle-Stonington |Wells-Ogunquit ).* Community School District
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count: null
@@ -210,7 +210,7 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://legislature.maine.gov/statutes/20-A/title20-Asec1702.html
-            quote: "The district board of trustees may borrow funds to pay for: A. Current operational expenditures of the community school district in an amount not to exceed the gross budget approved by the voters at the annual meeting."
+            quote: 'The district board of trustees may borrow funds to pay for: A. Current operational expenditures of the community school district in an amount not to exceed the gross budget approved by the voters at the annual meeting.'
             citation: 20-A M.R.S. 1702(1)(A)
         pay:
           local: true
@@ -233,7 +233,7 @@ government_types:
           name_pattern: ^(?!School Administrati(?:ve|on) District |Regional School Unit |.* Community School District|Indian Island$|Indian Township$|Pleasant Point$|Education of Children in Unorganized)
           population_min: null
           population_max: null
-        title: "{jurisdiction} School Committee"
+        title: '{jurisdiction} School Committee'
         seats:
           arrangement: at_large
           count: null

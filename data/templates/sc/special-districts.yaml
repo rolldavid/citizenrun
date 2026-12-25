@@ -215,96 +215,96 @@ special_districts:
       citation: S.C. Code 6-11-70 and each act
     classifier:
       function_names:
-      - 01 - AIR TRANSPORTATION
-      - 24 - LOCAL FIRE PROTECTION
-      - 40 - HOSPITALS
-      - 61 - PARKS AND RECREATION
-      - 80 - SEWERAGE
-      - 81 - SOLID WASTE MANAGEMENT
-      - 91 - WATER SUPPLY UTILITY
-      - 93 - GAS SUPPLY UTILITY
-      - 94 - PUBLIC MASS TRANSIT UTILITY
-      - 98 - SEWERAGE AND WATER SUPPLY
-      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 01 - AIR TRANSPORTATION
+        - 24 - LOCAL FIRE PROTECTION
+        - 40 - HOSPITALS
+        - 61 - PARKS AND RECREATION
+        - 80 - SEWERAGE
+        - 81 - SOLID WASTE MANAGEMENT
+        - 91 - WATER SUPPLY UTILITY
+        - 93 - GAS SUPPLY UTILITY
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
-      - census:112915
-      - census:112926
-      - census:112936
-      - census:134481
-      - census:134482
-      - census:134484
-      - census:134485
-      - census:134489
-      - census:134490
-      - census:134508
-      - census:134516
-      - census:134529
-      - census:134534
-      - census:140197
-      - census:140203
-      - census:156533
-      - census:156534
-      - census:156535
-      - census:156546
-      - census:156549
-      - census:156551
-      - census:156554
-      - census:156559
-      - census:156564
-      - census:156570
-      - census:156579
-      - census:156581
-      - census:156585
-      - census:156597
-      - census:156598
-      - census:156602
-      - census:156603
-      - census:156604
-      - census:156607
-      - census:156610
-      - census:156611
-      - census:156624
-      - census:156626
-      - census:156632
-      - census:156645
-      - census:156646
-      - census:156648
-      - census:156652
-      - census:156660
-      - census:156661
-      - census:156662
-      - census:156665
-      - census:156666
-      - census:156667
-      - census:187466
-      - census:187471
-      - census:191487
-      - census:192925
-      - census:202554
-      - census:202557
-      - census:202558
-      - census:205366
-      - census:205368
-      - census:205370
-      - census:205372
-      - census:205374
-      - census:207161
-      - census:207162
-      - census:207165
-      - census:207174
-      - census:211851
-      - census:219284
-      - census:219285
-      - census:220134
-      - census:220203
-      - census:221615
-      - census:221617
-      - census:221643
-      - census:221665
-      - census:221671
-      - census:221672
-      - census:221694
+        - census:112915
+        - census:112926
+        - census:112936
+        - census:134481
+        - census:134482
+        - census:134484
+        - census:134485
+        - census:134489
+        - census:134490
+        - census:134508
+        - census:134516
+        - census:134529
+        - census:134534
+        - census:140197
+        - census:140203
+        - census:156533
+        - census:156534
+        - census:156535
+        - census:156546
+        - census:156549
+        - census:156551
+        - census:156554
+        - census:156559
+        - census:156564
+        - census:156570
+        - census:156579
+        - census:156581
+        - census:156585
+        - census:156597
+        - census:156598
+        - census:156602
+        - census:156603
+        - census:156604
+        - census:156607
+        - census:156610
+        - census:156611
+        - census:156624
+        - census:156626
+        - census:156632
+        - census:156645
+        - census:156646
+        - census:156648
+        - census:156652
+        - census:156660
+        - census:156661
+        - census:156662
+        - census:156665
+        - census:156666
+        - census:156667
+        - census:187466
+        - census:187471
+        - census:191487
+        - census:192925
+        - census:202554
+        - census:202557
+        - census:202558
+        - census:205366
+        - census:205368
+        - census:205370
+        - census:205372
+        - census:205374
+        - census:207161
+        - census:207162
+        - census:207165
+        - census:207174
+        - census:211851
+        - census:219284
+        - census:219285
+        - census:220134
+        - census:220203
+        - census:221615
+        - census:221617
+        - census:221643
+        - census:221665
+        - census:221671
+        - census:221672
+        - census:221694
     offices: []
   - key: special-purpose-district-2
     enabling_statute:
@@ -319,74 +319,74 @@ special_districts:
       citation: S.C. Code 6-11-70 and each act
     classifier:
       function_names:
-      - 24 - LOCAL FIRE PROTECTION
-      - 61 - PARKS AND RECREATION
-      - 80 - SEWERAGE
-      - 91 - WATER SUPPLY UTILITY
-      - 98 - SEWERAGE AND WATER SUPPLY
-      - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 24 - LOCAL FIRE PROTECTION
+        - 61 - PARKS AND RECREATION
+        - 80 - SEWERAGE
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
-      - census:112900
-      - census:112902
-      - census:112911
-      - census:112925
-      - census:112942
-      - census:134476
-      - census:134504
-      - census:134518
-      - census:134521
-      - census:134523
-      - census:134524
-      - census:134525
-      - census:134528
-      - census:156538
-      - census:156543
-      - census:156545
-      - census:156592
-      - census:156608
-      - census:156609
-      - census:156625
-      - census:156649
-      - census:156654
-      - census:187463
-      - census:187469
-      - census:191499
-      - census:192918
-      - census:202551
-      - census:202556
-      - census:207158
-      - census:207175
-      - census:219287
-      - census:219289
-      - census:221680
+        - census:112900
+        - census:112902
+        - census:112911
+        - census:112925
+        - census:112942
+        - census:134476
+        - census:134504
+        - census:134518
+        - census:134521
+        - census:134523
+        - census:134524
+        - census:134525
+        - census:134528
+        - census:156538
+        - census:156543
+        - census:156545
+        - census:156592
+        - census:156608
+        - census:156609
+        - census:156625
+        - census:156649
+        - census:156654
+        - census:187463
+        - census:187469
+        - census:191499
+        - census:192918
+        - census:202551
+        - census:202556
+        - census:207158
+        - census:207175
+        - census:219287
+        - census:219289
+        - census:221680
     offices:
-    - key: special-purpose-district-2-board
-      office_type: fire-district-board
-      applies_to: null
-      title: '{jurisdiction} Board'
-      seats:
-        arrangement: at_large
-        count: null
-        district_count: null
-        label_pattern: null
-      body_size: null
-      stagger: []
-      term_years: null
-      term_limit_terms: null
-      schedule: sc_district_swcd
-      track_set: sc_district_nonpartisan
-      partisan: null
-      powers: []
-      pay: null
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
-      seat_count_known: false
+      - key: special-purpose-district-2-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: sc_district_swcd
+        track_set: sc_district_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   - key: special-purpose-district-part-elected
     enabling_statute:
       value: S.C. Code 6-11-70 and each act (special purpose district)
@@ -400,40 +400,40 @@ special_districts:
       citation: S.C. Code 6-11-70 and each act
     classifier:
       function_names:
-      - 24 - LOCAL FIRE PROTECTION
-      - 61 - PARKS AND RECREATION
-      - 91 - WATER SUPPLY UTILITY
+        - 24 - LOCAL FIRE PROTECTION
+        - 61 - PARKS AND RECREATION
+        - 91 - WATER SUPPLY UTILITY
       name_patterns: []
       unit_keys:
-      - census:112923
-      - census:156565
-      - census:221679
-      - census:245807
-      - census:249113
+        - census:112923
+        - census:156565
+        - census:221679
+        - census:245807
+        - census:249113
     offices:
-    - key: special-purpose-district-part-elected-board
-      office_type: fire-district-board
-      applies_to: null
-      title: '{jurisdiction} Board'
-      seats:
-        arrangement: at_large
-        count: null
-        district_count: null
-        label_pattern: null
-      body_size: null
-      stagger: []
-      term_years: null
-      term_limit_terms: null
-      schedule: sc_district_swcd
-      track_set: sc_district_nonpartisan
-      partisan: null
-      powers: []
-      pay: null
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
-      seat_count_known: false
+      - key: special-purpose-district-part-elected-board
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: sc_district_swcd
+        track_set: sc_district_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
