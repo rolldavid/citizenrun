@@ -1328,6 +1328,17 @@ describe('OfficeScreenView', () => {
     expect(still.closest('a')).toBeNull();
   });
 
+  it("the credit's place is held before the map is drawn, so nothing under it moves", () => {
+    setViewport(...COMPACT);
+    const { where } = dataOf(fixtures.officeReady);
+    expect(where.outline).not.toBeNull();
+    draw(readyWith({ where }));
+    expect(screen.getByText('Map data').closest('[aria-hidden="true"]')).toBeTruthy();
+    // With no shape there is no map to come, and nothing to hold a place for.
+    draw(readyWith({ where: { ...where, outline: null } }));
+    expect(screen.queryByText('Map data')).toBeNull();
+  });
+
   it('a figure of the deal opens the panel its score is worked out in', () => {
     setViewport(...COMPACT);
     // A page with no "What it takes to win" block: every part of it is switched off.
@@ -1581,6 +1592,51 @@ describe('OfficeScreenView', () => {
     });
     expect(screen.queryByRole('button', { name: 'Tell us a source' })).toBeNull();
     expect(screen.getByTestId('office.still-collecting')).toBeTruthy();
+  });
+
+  it('"Tell us a source" pressed before it is known who is here waits, then opens the report or sign-in', () => {
+    setViewport(...COMPACT);
+    const data = dataOf(fixtures.officeGaps);
+    const onSignInToReport = vi.fn();
+    const unknown = {
+      ...data,
+      signedIn: false,
+      fieldReport: null,
+      reportWaits: true,
+      onSignInToReport,
+    };
+    const visitor = { ...unknown, reportWaits: false };
+    const member = { ...data, reportWaits: false, onSignInToReport: null };
+    const Page = ({ answer }: { answer: OfficeReadyData }): JSX.Element => {
+      const [shown, setShown] = useState<OfficeReadyData>(unknown);
+      return (
+        <>
+          <OfficeScreenView
+            vm={{ status: 'ready', refreshing: false, stale: false, data: shown }}
+          />
+          <button
+            type="button"
+            data-testid="answer"
+            onClick={() => {
+              setShown(answer);
+            }}
+          />
+        </>
+      );
+    };
+    for (const answer of [member, visitor]) {
+      cleanup();
+      onSignInToReport.mockClear();
+      renderWithProviders(<Page answer={answer} />);
+      const [tell] = screen.getAllByRole('button', { name: 'Tell us a source' });
+      if (tell === undefined) throw new Error('the page asks for a source');
+      fireEvent.click(tell);
+      expect(onSignInToReport).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('office.report-sheet')).toBeNull();
+      fireEvent.click(screen.getByTestId('answer'));
+      expect(onSignInToReport).toHaveBeenCalledTimes(answer === visitor ? 1 : 0);
+      expect(screen.queryByTestId('office.report-sheet') === null).toBe(answer === visitor);
+    }
   });
 
   it('prefixes low-confidence figures with about', () => {

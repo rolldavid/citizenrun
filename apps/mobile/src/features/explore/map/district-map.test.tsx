@@ -10,7 +10,7 @@ import { space } from '@/ui/tokens';
 import { districtMapStyle } from '@/lib/view-models/district-map';
 import { FIXTURE_MAP_META } from './__fixtures__/office-map.fixtures';
 import { DistrictMap, districtOverlay } from './district-map';
-import { DistrictMapCredit } from './district-map-credit';
+import { DistrictMapCredit, DistrictMapCreditRoom } from './district-map-credit';
 import { boundsAtMaxZoom } from './home-bounds';
 import { buildDistrictMapLayers } from './layers';
 
@@ -169,5 +169,22 @@ describe('District preview', () => {
     }
     // Where they take two lines, the lines stand far enough apart that no two targets overlap.
     expect(screen.getByTestId('fixture.credit').style.rowGap).toBe('28px');
+  });
+  it('the place of the credits holds the same words, unseen, unread and with nothing to press', () => {
+    const { container, unmount } = renderWithProviders(
+      <DistrictMapCredit testID="fixture.credit" />,
+    );
+    const words = container.textContent;
+    const { rowGap, columnGap, flexWrap } = screen.getByTestId('fixture.credit').style;
+    unmount();
+    const room = renderWithProviders(<DistrictMapCreditRoom />).container;
+    expect(room.textContent).toBe(words);
+    expect(room.querySelectorAll('a, button, [tabindex]')).toHaveLength(0);
+    const held = room.querySelector<HTMLElement>('[aria-hidden="true"]');
+    expect(held?.textContent).toBe(words);
+    expect(held?.style.opacity).toBe('0');
+    // It breaks into lines as the credits do, as far apart, so it is as high as they are.
+    expect(rowGap).toBe('28px');
+    expect(held?.style).toMatchObject({ rowGap, columnGap, flexWrap });
   });
 });

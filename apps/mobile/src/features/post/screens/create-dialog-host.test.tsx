@@ -1,0 +1,139 @@
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import type { JSX } from 'react';
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import { renderWithProviders } from '@/test/render';
+import { linksFake } from '@/test/platform/links';
+import { Dialog } from '@/ui/components/dialog';
+
+import { CreateDialogHost } from './create-dialog-host';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('an interface icon loads no asset');
+  },
+}));
+
+const FILE = 'https://app.example.test/_expo/static/js/web/create-dialog-0123456789abcdef.js';
+/** The requests for the dialog's code, each answered when a case says so. */
+const code = vi.hoisted(() => ({
+  asked: [] as { come: () => void; fail: () => void }[],
+  forget: (): void => undefined,
+}));
+
+vi.mock('@/lib/on-demand', async (importOriginal) => {
+  type Source = { useParts: () => unknown };
+  const actual = await importOriginal<{ onDemand: (fetch: () => Promise<unknown>) => Source }>();
+  return {
+    ...actual,
+    onDemand: (fetchParts: () => Promise<unknown>) => {
+      const fresh = (): Source =>
+        actual.onDemand(
+          () =>
+            new Promise((resolve, reject) => {
+              code.asked.push({
+                come: () => {
+                  resolve(fetchParts());
+                },
+                fail: () => {
+                  reject(new Error(`Loading module ${FILE} failed.\n(error: ${FILE})`));
+                },
+              });
+            }),
+        );
+      let source = fresh();
+      code.forget = () => {
+        source = fresh();
+      };
+      return { useParts: () => source.useParts() };
+    },
+  };
+});
+
+// What the code draws: a dialog of the app in the same frame.
+vi.mock('./create-dialog', () => ({
+  CreateDialog: ({
+    onClose,
+    takesOver,
+  }: {
+    onClose: () => void;
+    takesOver: boolean;
+  }): JSX.Element => (
+    <Dialog
+      open={true}
+      takesOver={takesOver}
+      size="media"
+      title="Create"
+      onClose={onClose}
+      testID="probe.create"
+    >
+      <span>{takesOver ? 'stands' : 'enters'}</span>
+    </Dialog>
+  ),
+}));
+
+beforeEach(() => {
+  // Each case starts with none of the dialog's code loaded.
+  code.forget();
+  code.asked = [];
+});
+
+function draw(): () => void {
+  const onClose = vi.fn<() => void>();
+  renderWithProviders(<CreateDialogHost onClose={onClose} />);
+  return onClose;
+}
+
+it('stands at once with loading blocks and a way out, and gives its place to Create', async () => {
+  const onClose = draw();
+  expect(screen.getByTestId('post.create-dialog')).toBeDefined();
+  expect(screen.getByTestId('post.studio-waiting')).toBeDefined();
+  fireEvent.click(screen.getByTestId('post.close'));
+  expect(onClose).toHaveBeenCalledTimes(1);
+
+  await act(async () => {
+    code.asked[0]?.come();
+    await Promise.resolve();
+  });
+  const create = await screen.findByTestId('probe.create');
+  expect(screen.queryByTestId('post.create-dialog')).toBeNull();
+  // It stands at once: the dialog does not leave and come again.
+  expect(create.textContent).toBe('stands');
+  // And taking the place closes nothing.
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+it('opens Create itself once the code is there, with its own entrance', async () => {
+  draw();
+  await act(async () => {
+    code.asked[0]?.come();
+    await Promise.resolve();
+  });
+  await screen.findByTestId('probe.create');
+  cleanup();
+  draw();
+  expect(screen.getByTestId('probe.create').textContent).toBe('enters');
+  expect(code.asked).toHaveLength(1);
+});
+
+it('says that the code did not come, and tries again', async () => {
+  draw();
+  await act(async () => {
+    code.asked[0]?.fail();
+    await Promise.resolve();
+  });
+  expect(await screen.findByTestId('post.studio-failed')).toBeDefined();
+  expect(screen.getByTestId('post.create-dialog')).toBeDefined();
+  expect(linksFake.calls.filter((call) => call.op === 'reloadOnce')).toEqual([]);
+
+  fireEvent.click(screen.getByTestId('post.studio-retry'));
+  expect(await screen.findByTestId('post.studio-waiting')).toBeDefined();
+  await act(async () => {
+    code.asked[1]?.come();
+    await Promise.resolve();
+  });
+  expect(await screen.findByTestId('probe.create')).toBeDefined();
+});

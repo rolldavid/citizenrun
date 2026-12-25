@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { useExploreMapParts } from '@/features/explore/map-entry';
+import { DistrictMapCreditRoom, useExploreMapParts } from '@/features/explore/map-entry';
 import { useScreenFocused } from '@/lib/navigation';
 import { DistrictCard } from '@/ui/components/district-card';
 import { SectionHeader } from '@/ui/components/section-header';
@@ -24,7 +24,12 @@ export function OfficeWhere({ data, t }: Pick<OfficeBlockProps, 'data' | 't'>): 
   return (
     <View>
       <SectionHeader label={t('office:section.where')} />
-      <DistrictCard {...where.map} style={data.where.style} parts={parts} />
+      <DistrictCard
+        {...where.map}
+        style={data.where.style}
+        parts={parts}
+        creditRoom={where.map.outline === null ? null : <DistrictMapCreditRoom />}
+      />
       {where.membersLine === null ? null : (
         <View style={MEMBERS}>
           <Text role="caption" tone="secondary">

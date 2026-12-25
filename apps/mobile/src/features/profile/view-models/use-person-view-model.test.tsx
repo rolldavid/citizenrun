@@ -7,7 +7,7 @@ import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { takePendingAction } from '@/lib/pending-action';
 import { resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
-import { resetSessionPresence } from '@/lib/session-state';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { resetViewerPresenceForTests, setViewerPresence } from '@/lib/viewer';
@@ -494,6 +494,7 @@ describe('usePersonViewModel on a public page', () => {
   it("without a session Follow, Message and I'll help ask in place, and claim leads to sign-in", async () => {
     const carol = readyOf(personUnclaimed).person;
     const dana = readyOf(personClaimed).person;
+    setSessionPresence('absent');
     expect(dana.help).not.toBeNull();
     stub.use([
       personRoute(carol.slug, json(200, carol)),
@@ -561,6 +562,46 @@ describe('usePersonViewModel on a public page', () => {
       `/c/${carol.slug}`,
     ]);
     expect(stub.requests.filter((request) => request.method !== 'GET')).toEqual([]);
+  });
+
+  it('a press on claim before it is known who is here waits, then opens the dialog', async () => {
+    const carol = readyOf(personUnclaimed).person;
+    page.answer = personPage(carol);
+    stub.use([personRoute(carol.slug, json(200, carol)), officeRoute(HANG), postsRoute(HANG)]);
+    const hook = await loaded(carol.slug);
+    act(() => {
+      readyOf(hook.result.current).claim?.onOpen();
+    });
+    expect(readyOf(hook.result.current).claim?.dialog).toBe('closed');
+    expect(routerCalls).toEqual([]);
+
+    act(() => {
+      writeMeToCache(queryClient.get(), fixtureMe());
+    });
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).claim?.dialog).toBe('form');
+    });
+    expect(routerCalls).toEqual([]);
+    act(() => {
+      readyOf(hook.result.current).claim?.onClose();
+    });
+    expect(readyOf(hook.result.current).claim?.dialog).toBe('closed');
+  });
+
+  it('a press on claim before it is known who is here leads to sign-in once nobody is', async () => {
+    const carol = readyOf(personUnclaimed).person;
+    page.answer = personPage(carol);
+    stub.use([personRoute(carol.slug, json(200, carol)), officeRoute(HANG), postsRoute(HANG)]);
+    const hook = await loaded(carol.slug);
+    act(() => {
+      readyOf(hook.result.current).claim?.onOpen();
+    });
+    expect(routerCalls).toEqual([]);
+    act(() => {
+      setSessionPresence('absent');
+    });
+    expect(routerCalls.map((call) => nextOf(call.path ?? ''))).toEqual([`/c/${carol.slug}`]);
+    expect(readyOf(hook.result.current).claim?.dialog).toBe('closed');
   });
 
   it("a signed-in visitor's hero is removed once on the first ready render", async () => {
