@@ -93,9 +93,13 @@ describe('the office facts', () => {
   it('says that the number of seats is not known beside whoever is on file', () => {
     const who = (over: Partial<OfficeDetail>) =>
       fact('Who holds it now', { seatsKnown: false, ...over });
-    expect(who({})).toBe('None listed, number of seats not known yet');
+    expect(who({})).toBe('None listed. How many people hold this office is not known yet.');
     expect(who({ officeholders: [holderFixture(personSummaryFixture)] })).toBe(
-      'Fixture Person, number of seats not known yet',
+      'Fixture Person. How many people hold this office is not known yet.',
+    );
+    const junior = { ...personSummaryFixture, name: 'Fixture Person Jr.' };
+    expect(who({ officeholders: [holderFixture(junior)] })).toBe(
+      'Fixture Person Jr. How many people hold this office is not known yet.',
     );
   });
 

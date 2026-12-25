@@ -2394,7 +2394,7 @@ describe('the office in depth', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeSeatsNotKnown);
     expect(screen.getByTestId('office.seats-not-known').textContent).toBe(
-      'Number of seats not known yet.',
+      'How many people hold this office is not known yet.',
     );
     // What is known of the body is still said, and the office can be run for.
     expect(screen.getByTestId('office.field-seatsUpNext').textContent).toContain(

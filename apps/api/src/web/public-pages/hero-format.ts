@@ -13,6 +13,7 @@ import {
   partyLabel,
   payMinimum,
   payMinimumSentence,
+  seatsNotKnown,
 } from '@citizenrun/shared';
 import type {
   CandidacyStatus,
@@ -262,14 +263,11 @@ export function officialLinks(detail: OfficeDetail, t: TFunction): string {
 }
 
 /**
- * The holders as one line: the names, then how many seats have a holder nobody can name, then that
- * the number of seats is not known, where it is not (D-1111).
+ * The holders as one line: the names, then how many seats have a holder nobody can name. Where the
+ * number of seats is not known, the sentence of the app's page that says so follows (D-1111).
  */
-function holdersText(
-  names: readonly string[],
-  { holdersNotKnown: notKnown, seatsKnown }: OfficeDetail,
-  t: TFunction,
-): string {
+function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunction): string {
+  const { holdersNotKnown: notKnown } = detail;
   const parts = [...names];
   if (names.length === 0) {
     parts.push(
@@ -278,10 +276,12 @@ function holdersText(
   } else if (notKnown > 0) {
     parts.push(t('office:publicPage.holdersNotKnown', { count: notKnown }));
   }
-  if (!seatsKnown) {
-    parts.push(t('office:publicPage.seatsNotKnown'));
+  const holders = parts.join(', ');
+  if (!seatsNotKnown(detail)) {
+    return holders;
   }
-  return parts.join(', ');
+  // A name may end with the period of "Jr.".
+  return `${holders}${holders.endsWith('.') ? '' : '.'} ${t('office:holder.seatsNotKnown')}`;
 }
 
 /**
