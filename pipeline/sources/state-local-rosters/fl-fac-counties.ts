@@ -66,6 +66,10 @@ const FL_VOLUSIA_START_2027 = '2027-01-05';
 const FL_CONSTITUTIONAL_TERM_END = '2029-01-02';
 const FL_COMMISSION_2024_TERM_END = '2028-11-21';
 const FL_COMMISSION_2026_TERM_END = '2030-11-19';
+const FL_VOLUSIA_2026_TERM_END = '2031-01-07';
+const FL_DUVAL_CONSOLIDATED_TERM_END = '2027-06-30';
+const FL_ORANGE_MAYOR_2026_TERM_END = '2030-12-03';
+const FL_SPECIAL_OR_UNEXPIRED_RE = /\b(?:special|unexpired|remainder|vacancy|short\s+term)\b/iu;
 
 /** Per-county Board of County Commissioners / County Council seat caps (excluding County Mayor/Chair). */
 export const FL_COUNTY_COMMISSION_CAPS: Readonly<Record<string, number>> = Object.freeze({
@@ -190,20 +194,28 @@ export function decodeHtmlEntities(input: string): string {
     .replaceAll('\u2019', "'");
 }
 
-/**
- * Extracts and parses the JSON object assigned to `window.FAC26=` inside the rendered WordPress
- * page HTML. Uses string-aware balanced-brace scanning so trailing script code is ignored safely.
- */
-export function extractFac26Payload(renderedHtml: string): unknown {
-  const decoded = decodeHtmlEntities(renderedHtml);
-  const marker = /window\.FAC26\s*=\s*/u.exec(decoded);
+function decodeEntitiesDeep(value: unknown): unknown {
+  if (typeof value === 'string') return decodeHtmlEntities(value);
+  if (Array.isArray(value)) return value.map((item) => decodeEntitiesDeep(item));
+  if (typeof value === 'object' && value !== null) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[decodeHtmlEntities(k)] = decodeEntitiesDeep(v);
+    }
+    return out;
+  }
+  return value;
+}
+
+function scanBalancedJson(source: string): unknown {
+  const marker = /window\.FAC26\s*=\s*/u.exec(source);
   if (marker === null) return null;
 
   const startSearch = marker.index + marker[0].length;
   let openIdx = -1;
   let openChar = '';
-  for (let i = startSearch; i < decoded.length; i += 1) {
-    const ch = decoded[i];
+  for (let i = startSearch; i < source.length; i += 1) {
+    const ch = source[i];
     if (ch === '{' || ch === '[') {
       openIdx = i;
       openChar = ch;
@@ -218,8 +230,8 @@ export function extractFac26Payload(renderedHtml: string): unknown {
   let inString = false;
   let escaped = false;
 
-  for (let i = openIdx; i < decoded.length; i += 1) {
-    const ch = decoded[i];
+  for (let i = openIdx; i < source.length; i += 1) {
+    const ch = source[i];
     if (inString) {
       if (escaped) {
         escaped = false;
@@ -237,7 +249,7 @@ export function extractFac26Payload(renderedHtml: string): unknown {
     } else if (ch === closeChar) {
       depth -= 1;
       if (depth === 0) {
-        const snippet = decoded.slice(openIdx, i + 1);
+        const snippet = source.slice(openIdx, i + 1);
         try {
           return JSON.parse(snippet) as unknown;
         } catch {
@@ -247,6 +259,21 @@ export function extractFac26Payload(renderedHtml: string): unknown {
     }
   }
   return null;
+}
+
+/**
+ * Extracts and parses the JSON object assigned to `window.FAC26=` inside the rendered WordPress
+ * page HTML. Scans and parses raw JSON first so HTML entities inside string values never break
+ * quoting, then decodes entities inside parsed values; falls back to outer entity decoding when
+ * WordPress encoded the structural quotes themselves.
+ */
+export function extractFac26Payload(renderedHtml: string): unknown {
+  const rawParsed = scanBalancedJson(renderedHtml);
+  if (rawParsed !== null) {
+    return decodeEntitiesDeep(rawParsed);
+  }
+  const decodedParsed = scanBalancedJson(decodeHtmlEntities(renderedHtml));
+  return decodedParsed === null ? null : decodeEntitiesDeep(decodedParsed);
 }
 
 type CanonicalOffice = {
@@ -418,8 +445,13 @@ function extractCountyRaces(countyObj: Record<string, unknown>): NormalizedRace[
         .join(' ');
 
       const candidates: NormalizedCandidate[] = [];
-      if (Array.isArray(rec['candidates'])) {
-        for (const c of rec['candidates']) {
+      const rawCandidates = Array.isArray(rec['candidates'])
+        ? rec['candidates']
+        : Array.isArray(rec['cands'])
+          ? rec['cands']
+          : null;
+      if (rawCandidates !== null) {
+        for (const c of rawCandidates) {
           const parsed = normalizeCandidate(c, seatNotUp);
           if (parsed !== null) candidates.push(parsed);
         }
@@ -434,6 +466,71 @@ function extractCountyRaces(countyObj: Record<string, unknown>): NormalizedRace[
     }
   }
   return races;
+}
+
+function isOddCommissionDistrict(seat: string | null): boolean {
+  if (seat === null) return false;
+  const match = /\bDistrict\s+(\d+)\b/iu.exec(seat);
+  if (!match?.[1]) return false;
+  const num = Number.parseInt(match[1], 10);
+  return Number.isInteger(num) && num % 2 === 1;
+}
+
+/**
+ * Resolves the statutory or charter term-end date per county and office rather than applying
+ * one fixed constant across Florida's differing county cycles. Returns `null` for special or
+ * unexpired-term elections whose remaining term cannot be inferred safely from a standard cycle.
+ */
+export function resolveFlFacTermEnd(input: {
+  readonly county: string;
+  readonly officeTitle: string;
+  readonly family: 'commission' | 'single';
+  readonly seat: string | null;
+  readonly isNewlyElected2026: boolean;
+  readonly raceText: string;
+}): string | null {
+  if (FL_SPECIAL_OR_UNEXPIRED_RE.test(input.raceText)) {
+    return null;
+  }
+
+  // Consolidated Jacksonville/Duval County officers serve four-year terms ending June 30, 2027.
+  if (input.county === 'Duval') {
+    return FL_DUVAL_CONSOLIDATED_TERM_END;
+  }
+
+  if (input.officeTitle === 'County Mayor') {
+    if (input.county === 'Miami-Dade') {
+      return input.isNewlyElected2026 ? null : FL_COMMISSION_2024_TERM_END;
+    }
+    if (input.county === 'Orange') {
+      return input.isNewlyElected2026 ? FL_ORANGE_MAYOR_2026_TERM_END : null;
+    }
+    return input.isNewlyElected2026 ? FL_COMMISSION_2026_TERM_END : FL_COMMISSION_2024_TERM_END;
+  }
+
+  if (input.officeTitle === 'County Chair') {
+    if (input.county === 'Volusia') {
+      return input.isNewlyElected2026 ? FL_VOLUSIA_2026_TERM_END : FL_CONSTITUTIONAL_TERM_END;
+    }
+    return input.isNewlyElected2026 ? FL_COMMISSION_2026_TERM_END : FL_COMMISSION_2024_TERM_END;
+  }
+
+  if (input.family === 'commission') {
+    // Under Fla. Stat. § 100.041(2)(a), odd-numbered county commission districts are elected in
+    // presidential years (2024/2028); an odd-numbered district elected in 2026 is a special or
+    // unexpired-term election, so leave termEnd empty rather than asserting a 2030 end date.
+    if (input.isNewlyElected2026 && isOddCommissionDistrict(input.seat)) {
+      return null;
+    }
+    if (input.county === 'Volusia') {
+      return input.isNewlyElected2026 ? FL_VOLUSIA_2026_TERM_END : FL_CONSTITUTIONAL_TERM_END;
+    }
+    return input.isNewlyElected2026 ? FL_COMMISSION_2026_TERM_END : FL_COMMISSION_2024_TERM_END;
+  }
+
+  // Constitutional officers elected in 2024 serve until January 2, 2029 (Fla. Stat. § 100.041(4));
+  // any 2026 constitutional-officer race is an unexpired-term special election.
+  return input.isNewlyElected2026 ? null : FL_CONSTITUTIONAL_TERM_END;
 }
 
 function extractCountiesList(
@@ -578,12 +675,14 @@ export function parseFlFacCounties(
       if (seenCountyKeys.has(dedupeKey)) continue;
       seenCountyKeys.add(dedupeKey);
 
-      const termEnd =
-        classified.family === 'commission'
-          ? isNewlyElected2026
-            ? FL_COMMISSION_2026_TERM_END
-            : FL_COMMISSION_2024_TERM_END
-          : FL_CONSTITUTIONAL_TERM_END;
+      const termEnd = resolveFlFacTermEnd({
+        county,
+        officeTitle: classified.officeTitle,
+        family: classified.family,
+        seat,
+        isNewlyElected2026,
+        raceText: `${race.officeRaw} ${race.statusText} ${winner.statusText}`,
+      });
 
       const row = directoryRow({
         directory: FL_FAC_COUNTIES.key,

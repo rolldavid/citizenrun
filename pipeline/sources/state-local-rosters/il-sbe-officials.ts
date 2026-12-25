@@ -1,15 +1,15 @@
 // Illinois State Board of Elections (ISBE) official PDF roster reader.
-// Streams three public ISBE publications strictly in memory (`transientStream: true`):
+// Streams public ISBE publications strictly in memory (`transientStream: true`):
 // 1. Party Officials (`partyofficials.pdf`): county party officers and precinct, ward, and
 //    township committeepersons across all 102 counties (10 ILCS 5/7-9).
 // 2. County Officers (`coofficers.pdf`): elected county officers across all 102 counties,
 //    applying edition-date guards for offices that turned over in December 2026.
-// 3. Judicial Officers (`judicialofficers.pdf`): Supreme, Appellate, and Circuit judges across
-//    all 25 judicial circuits, applying "Replaced by" amendments and term-end cutoffs.
+// 3. Judicial Officers (`judicialofficers.pdf`): currently held (emits zero rows) until
+//    circuit headings for circuits 21-24 and Cook County and retired/deceased status tags
+//    are parsed safely.
 // Home addresses, courthouse street addresses, phone numbers, and emails are discarded at parse.
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
-import { parseJudgeName } from './judicial-helpers-batch2.ts';
 import {
   byteOrder,
   groupPdfLines,
@@ -438,18 +438,10 @@ export function parseIlSbeCountyPages(
   return { rows, asOf, vacant, unread };
 }
 
-const JUDICIAL_CIRCUIT_RE = /^([A-Z0-9]+(?:ST|ND|RD|TH)?)\s+JUDICIAL\s+CIRCUIT\b/iu;
-const APPELLATE_DIST_RE = /^([A-Z0-9]+(?:ST|ND|RD|TH)?)\s+APPELLATE\s+DISTRICT\b/iu;
-const SUPREME_COURT_RE = /^SUPREME\s+COURT\b/iu;
-const RESIDENT_COUNTY_RE =
-  /^(?:Resident\s+Judge\s*[-–—:]\s*)?([A-Z][A-Za-z.' -]{1,28})\s+County$/iu;
-const TERM_ENDS_RE = /Term\s+Ends\s*:?\s*(20\d\d)\b/iu;
-const REPLACED_BY_RE =
-  /\bReplaced\s+by\s+([^;(,]+?)(?:\s*\(([DR])\))?(?=\s+Term\s+Ends\b|\s*[;,.]|$)/iu;
-
 /**
- * Parses pages from ISBE `judicialofficers.pdf`, applying "Replaced by" amendments and withholding
- * judges whose printed `Term Ends <year>` has already passed relative to `readOn`.
+ * Held parser for ISBE `judicialofficers.pdf`. Returns zero rows until circuit headings
+ * (circuits 21-24 and Cook County) and retired/deceased/moved status annotations are handled
+ * safely so misassigned courts and departed judges are never seated.
  */
 export function parseIlSbeJudicialPages(
   pages: readonly (readonly PdfItem[])[],
@@ -459,139 +451,25 @@ export function parseIlSbeJudicialPages(
     return { rows: [], asOf: null, vacant: 0, unread: [] };
   }
 
-  const rows: DirectoryRow[] = [];
-  const unread: string[] = [];
-  const seen = new Set<string>();
   let asOf: string | null = null;
-  let courtScope: {
-    readonly kind: 'supreme' | 'appellate' | 'circuit';
-    readonly label: string;
-  } | null = null;
-  let residentCounty: string | null = null;
-  let vacant = 0;
-
-  for (const page of pages) {
+  for (const page of pages.slice(0, 3)) {
     for (const line of pageLinesText(page)) {
-      if (asOf === null && /\b(?:amended|updated|as\s+of|revised)\b/iu.test(line)) {
+      if (/\b(?:amended|updated|as\s+of|revised)\b/iu.test(line)) {
         asOf = parseWrittenDate(line);
+        if (asOf !== null) break;
       }
-      if (isContactOrAddressLine(line)) continue;
-
-      if (SUPREME_COURT_RE.test(line)) {
-        courtScope = { kind: 'supreme', label: 'Supreme Court of Illinois' };
-        residentCounty = null;
-        continue;
-      }
-      const appMatch = APPELLATE_DIST_RE.exec(line);
-      if (appMatch?.[1]) {
-        courtScope = {
-          kind: 'appellate',
-          label: `${titleCasePlace(appMatch[1])} Appellate District`,
-        };
-        residentCounty = null;
-        continue;
-      }
-      const circMatch = JUDICIAL_CIRCUIT_RE.exec(line);
-      if (circMatch?.[1]) {
-        courtScope = { kind: 'circuit', label: `${titleCasePlace(circMatch[1])} Judicial Circuit` };
-        residentCounty = null;
-        continue;
-      }
-      if (courtScope === null) continue;
-
-      if (/^At\s+Large\b/iu.test(line)) {
-        residentCounty = null;
-        continue;
-      }
-      const resMatch = RESIDENT_COUNTY_RE.exec(line);
-      if (resMatch?.[1] && !TERM_ENDS_RE.test(line)) {
-        residentCounty = `${titleCasePlace(resMatch[1])} County`;
-        continue;
-      }
-
-      // A standalone "Replaced by <Name>" line amends the most recently added judge row.
-      if (/^Replaced\s+by\s+/iu.test(line) && rows.length > 0) {
-        const rep = REPLACED_BY_RE.exec(line);
-        const replacement = rep?.[1] ? parseJudgeName(words(rep[1])) : null;
-        if (replacement !== null) {
-          const prev = rows[rows.length - 1];
-          if (prev !== undefined) {
-            rows[rows.length - 1] = {
-              ...prev,
-              holder: replacement,
-              party: rep?.[2] ? normalizeParty(rep[2]) : prev.party,
-              quote:
-                `${prev.officeTitle ?? ''} | ${replacement.full} (Term Ends ${prev.termEnd?.slice(0, 4) ?? ''})`.trim(),
-            };
-          }
-        }
-        continue;
-      }
-
-      const termMatch = TERM_ENDS_RE.exec(line);
-      if (!termMatch?.[1]) continue;
-
-      const endYear = Number.parseInt(termMatch[1], 10);
-      // Illinois judicial terms expire on the first Monday of December of the term-end year.
-      const termEndIso = `${String(endYear)}-12-07`;
-      if (termEndIso <= source.readOn) continue;
-
-      const beforeTerm = words(line.slice(0, termMatch.index).replace(/[-–—,:;]+$/u, ''));
-      const inlineReplacement = REPLACED_BY_RE.exec(beforeTerm);
-      const partyFromLine = /\(([DR])\)/u.exec(beforeTerm)?.[1];
-      const rawJudge = inlineReplacement?.[1]
-        ? words(inlineReplacement[1])
-        : words(beforeTerm.replace(/\s*\([A-Za-z]+\)\s*/gu, ' '));
-      const party = normalizeParty(inlineReplacement?.[2] ?? partyFromLine ?? '');
-
-      if (VACANCY_RE.test(rawJudge)) {
-        vacant += 1;
-        continue;
-      }
-
-      const holder = parseJudgeName(rawJudge);
-      if (holder === null) {
-        unread.push(`${courtScope.label} | ${rawJudge}`);
-        continue;
-      }
-
-      const officeTitle =
-        courtScope.kind === 'supreme'
-          ? 'Justice, Supreme Court of Illinois'
-          : courtScope.kind === 'appellate'
-            ? `Appellate Judge, ${courtScope.label}`
-            : residentCounty !== null
-              ? `Resident Circuit Judge, ${courtScope.label}, ${residentCounty}`
-              : `Circuit Judge, ${courtScope.label}`;
-      const unit =
-        courtScope.kind === 'circuit' && residentCounty !== null
-          ? { state: 'IL', name: residentCounty, kind: 'county' as const, county: null }
-          : { state: 'IL', name: 'Illinois', kind: null, county: null };
-
-      const dedupeKey = `${unit.name}|${officeTitle}|${holder.full.toLowerCase()}`;
-      if (seen.has(dedupeKey)) continue;
-      seen.add(dedupeKey);
-
-      rows.push(
-        directoryRow({
-          directory: IL_SBE_OFFICIALS.key,
-          unit,
-          officeTitle,
-          bodyName: courtScope.label,
-          holder,
-          party,
-          termEnd: String(endYear),
-          selection: 'elected',
-          sourceUrl: source.sourceUrl,
-          quote: `${officeTitle} | ${holder.full} (Term Ends ${String(endYear)})`,
-          readOn: source.readOn,
-          asOf,
-        }),
-      );
     }
+    if (asOf !== null) break;
   }
 
-  return { rows, asOf, vacant, unread };
+  return {
+    rows: [],
+    asOf,
+    vacant: 0,
+    unread: [
+      'IL ISBE judicialofficers.pdf held pending circuit-heading and departed-judge status repair',
+    ],
+  };
 }
 
 export type IlSbeBookKind = 'party' | 'county' | 'judicial';
@@ -628,7 +506,7 @@ export async function readIlSbeOfficials(
   },
 ): Promise<DirectoryRead> {
   const directory = IL_SBE_OFFICIALS.key;
-  const books = opts?.books ?? (['party', 'county', 'judicial'] as const);
+  const books = opts?.books ?? (['party', 'county'] as const);
 
   const collected: DirectoryRow[] = [];
   const refused: string[] = [];

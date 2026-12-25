@@ -158,20 +158,16 @@ describe('Illinois State Board of Elections PDF readers', () => {
     ]);
   });
 
-  it('parses judicial officers, applies Replaced by notes, and withholds expired 2026 terms', () => {
+  it('holds the judicial book and emits zero judicial rows until circuit headings and status tags are fixed', () => {
     const pages = [
       linesToPage([
         'Judicial Officers Amended April 21, 2026',
         'SUPREME COURT',
         'Mary Jane Theis (D) Term Ends 2032',
-        'SEVENTH JUDICIAL CIRCUIT',
-        'Sangamon County',
-        'Adam Giganti (R) Term Ends 2028',
-        'Replaced by Jennifer Ascher (R)',
-        'Brian Otwell (D) Term Ends 2026',
-        'At Large',
-        'Ryan Cadagin (R) Replaced by Karen Tharp (R) Term Ends 2030',
-        '200 S. Ninth St., Springfield, IL 62701',
+        'TWENTY-THIRD JUDICIAL CIRCUIT',
+        'Kendall County',
+        'COOK COUNTY',
+        'Doe, Jane (D) (Retired) Term Ends 2028',
       ]),
     ];
 
@@ -180,25 +176,16 @@ describe('Illinois State Board of Elections PDF readers', () => {
       readOn: '2026-12-24',
     });
     expect(parsed.asOf).toBe('2026-04-21');
-    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.termEnd])).toEqual(
-      [
-        ['Illinois', 'Justice, Supreme Court of Illinois', 'Mary Jane Theis', '2032'],
-        [
-          'Sangamon County',
-          'Resident Circuit Judge, Seventh Judicial Circuit, Sangamon County',
-          'Jennifer Ascher',
-          '2028',
-        ],
-        ['Illinois', 'Circuit Judge, Seventh Judicial Circuit', 'Karen Tharp', '2030'],
-      ],
-    );
-    expect(JSON.stringify(parsed.rows)).not.toMatch(/Ninth St|62701|Brian Otwell/iu);
+    expect(parsed.rows).toEqual([]);
+    expect(parsed.unread.some((line) => line.includes('judicialofficers.pdf held'))).toBe(true);
   });
 
-  it('combines books gracefully even when one book is refused and handles empty input', async () => {
+  it('skips the held judicial book by default, handles refused books, and handles empty input', async () => {
     const ctx = { today: '2026-12-24', now: new Date('2026-12-24T12:00:00Z') } as RunContext;
+    const requestedUrls: string[] = [];
     const result = await readIlSbeOfficials(ctx, {
       readPages: (url) => {
+        requestedUrls.push(url);
         if (url === IL_SBE_COUNTY_PDF_URL) {
           return Promise.resolve({
             kind: 'error',
@@ -222,10 +209,11 @@ describe('Illinois State Board of Elections PDF readers', () => {
       },
     });
 
+    expect(requestedUrls).toEqual([IL_SBE_PARTY_PDF_URL, IL_SBE_COUNTY_PDF_URL]);
     expect(result.kind).toBe('ok');
     if (result.kind !== 'ok') return;
     expect(result.directory).toBe(IL_SBE_OFFICIALS.key);
-    expect(result.rows).toHaveLength(2);
+    expect(result.rows).toHaveLength(1);
     expect(result.refused).toEqual([IL_SBE_COUNTY_PDF_URL]);
 
     const empty = await readIlSbeOfficials(ctx, {

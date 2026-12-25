@@ -1128,7 +1128,9 @@ export type CanonicalRowOfficerFamily =
   | 'highway_superintendent'
   | 'high_bailiff'
   | 'public_advocate'
-  | 'police_chief';
+  | 'police_chief'
+  | 'board_of_assessment_appeals'
+  | 'board_of_finance';
 
 const NON_PRINCIPAL_OFFICER =
   /\b(?:deputy|assistant|asst\.?|associate|under-?sheriff|undersheriff|chief\s+deputy|acting|interim|former|retired|candidate|elect|vacant|vacancy|pro\s+tem)\b/iu;
@@ -1189,7 +1191,17 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   high_bailiff: new Set(['county-row-other']),
   public_advocate: new Set(['city-officer']),
   police_chief: new Set(['city-officer', 'township-officer']),
+  board_of_assessment_appeals: new Set(['township-officer', 'city-officer']),
+  board_of_finance: new Set(['township-officer', 'city-officer']),
 };
+
+/** Canonical elected officer families that legitimately sit on multi-seat boards or offices. */
+const MULTI_SEAT_ROW_FAMILIES: ReadonlySet<CanonicalRowOfficerFamily> = new Set([
+  'board_of_assessment_appeals',
+  'board_of_finance',
+  'constable',
+  'elections_supervisor',
+]);
 
 function cleanRolePhrase(raw: string): string {
   return raw
@@ -1392,6 +1404,11 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
     /^(?:(?:city|town|village|municipal)\s+)?(?:chief\s+of\s+police|police\s+chief|marshal)$/u,
     'police_chief',
   ],
+  [
+    /^(?:(?:town|city)\s+)?board\s+of\s+assessment\s+appeals(?:\s+member)?$/u,
+    'board_of_assessment_appeals',
+  ],
+  [/^(?:(?:town|city)\s+)?board\s+of\s+finance(?:\s+member)?$/u, 'board_of_finance'],
 ];
 
 /** Classifies a raw or unit-stripped office title into a canonical row-officer family, or null. */
@@ -1536,8 +1553,9 @@ export function matchCanonicalRowOfficer(input: {
   const exactFamilyMatches: BodyOffice[] = [];
   const compatFamilyMatches: BodyOffice[] = [];
 
+  const allowMultiSeat = MULTI_SEAT_ROW_FAMILIES.has(rowFamily);
   for (const office of input.unitOffices) {
-    if (office.seats !== 1) continue;
+    if (office.seats !== 1 && !allowMultiSeat) continue;
     const record = input.records.get(office.slug);
     if (record === undefined || record.placeholder) continue;
     if (!allowedTypes.has(office.officeTypeId)) continue;
