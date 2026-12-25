@@ -97,6 +97,7 @@ const CAROL: PersonDetail = {
   funding: { cycle: 2026 },
   record: null,
   positions: null,
+  trackRecord: { votes: { status: 'not_known', bodies: [] } },
   viewer: {
     following: false,
     isOwner: false,

@@ -14,16 +14,16 @@ const METHOD_PATHS = ['/how-we-count', '/corrections'] as const;
 /**
  * The `record_page` paths that show, in this order: `/c/<slug>/funding` for each person with a
  * federal period reached through a finance link no active hold covers; `/committees/<id>` for each
- * rule-M committee page (L-39); `/c/<slug>/record` for each person whose Record section shows
- * (E-REC-01's rule); `/c/<slug>/record/<issue id>` for each topic with listed rows;
- * `/measures/<slug>` for each measure of a body shown not `off`; then `/how-we-count` and
- * `/corrections`. Each part by its slug, id or path.
+ * rule-M committee page (L-39); `/c/<slug>/record` for each person whose Record section shows by a
+ * seat, a candidacy or an earlier office (E-REC-01's rule); `/c/<slug>/record/<issue id>` for each
+ * topic with listed rows; `/measures/<slug>` for each measure of a body shown not `off`; then
+ * `/how-we-count` and `/corrections`. Each part by its slug, id or path.
  */
 export async function* recordSitemapPaths(db: Db): AsyncIterable<string> {
   // index: money_person_cycles_person_key, finance_filer_links_person, record_holds_one_target,
   // donor_entities_major, officeholders_person, candidacies_person_election_key,
-  // record_bodies_scope, member_votes_person, measure_labels_measure, measures_slug_key,
-  // roll_calls_measure
+  // record_bodies_scope, record_body_members_person, member_votes_person, measure_labels_measure,
+  // measures_slug_key, roll_calls_measure
   const rows = await db.execute<PathRow>(
     sql`/* sitemap-record-paths */
         with shown as (
@@ -70,6 +70,14 @@ export async function* recordSitemapPaths(db: Db): AsyncIterable<string> {
           where not exists (select 1 from seats s where s.person_id = nc.person_id)
           order by nc.person_id, b.sort, b.source_key
         ),
+        priors as (
+          select m.person_id, m.body_id, m.first_day, m.last_day
+          from record_body_members m
+          join record_bodies b on b.id = m.body_id and b.coverage = 'votes'
+          where not m.is_current and m.body_id in (select id from shown_bodies)
+            and not exists (select 1 from seats s
+                            where s.person_id = m.person_id and s.body_id = m.body_id)
+        ),
         record_people as (
           select p.id, p.slug
           from people p
@@ -85,14 +93,29 @@ export async function* recordSitemapPaths(db: Db): AsyncIterable<string> {
           join candidacy_scopes cs on cs.person_id = p.id
           where cs.scope in (select scope from listed_scopes)
             and p.merged_into is null and not p.roster_only and p.retired_at is null
+          union
+          select p.id, p.slug
+          from people p
+          where exists (select 1 from priors pr where pr.person_id = p.id)
+            and p.merged_into is null and not p.roster_only and p.retired_at is null
+        ),
+        vote_spans as (
+          select s.person_id, s.body_id, null::date as first_day, null::date as last_day
+          from seats s
+          join seat_scopes ss on ss.person_id = s.person_id
+            and ss.scope in (select scope from listed_scopes)
+          where s.coverage = 'votes' and s.body_id in (select id from shown_bodies)
+          union
+          select pr.person_id, pr.body_id, pr.first_day, pr.last_day
+          from priors pr
         ),
         record_topics as (
           select distinct rp.slug, ml.issue_id
           from record_people rp
-          join seats s on s.person_id = rp.id and s.coverage = 'votes'
-            and s.body_id in (select id from shown_bodies)
+          join vote_spans vs on vs.person_id = rp.id
           join member_votes mv on mv.person_id = rp.id
-          join roll_calls rc on rc.id = mv.roll_call_id and rc.body_id = s.body_id
+          join roll_calls rc on rc.id = mv.roll_call_id and rc.body_id = vs.body_id
+            and (vs.first_day is null or rc.vote_date between vs.first_day and vs.last_day)
           join measure_labels ml on ml.measure_id = rc.measure_id
             and ml.status in ('tagged', 'audited') and ml.method <> 'title_only'
         ),

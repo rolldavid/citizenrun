@@ -308,6 +308,7 @@ export function holderFixture(person: PersonSummary): OfficeDetail['officeholder
     recordPointer: null,
     fundingPointer: null,
     positions: null,
+    trackRecord: { votes: { status: 'not_known', bodies: [] } },
   };
 }
 
@@ -334,6 +335,7 @@ export function candidateFixture(
     recordPointer: null,
     fundingPointer: null,
     positions: null,
+    trackRecord: { votes: { status: 'not_known', bodies: [] } },
   };
 }
 
@@ -358,6 +360,7 @@ export const personDetailFixture: PersonDetail = {
   record: null,
   funding: null,
   positions: null,
+  trackRecord: { votes: { status: 'not_known', bodies: [] } },
   claimedBy: userSummaryFixture,
   followerCount: 0,
   tools: { claims: false, links: false, help: false },

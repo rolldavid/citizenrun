@@ -1,10 +1,16 @@
-import { OfficeDetailSchema, toFieldMeta, fieldFamily } from '@citizenrun/shared';
+import {
+  NOT_KNOWN_TRACK_RECORD,
+  OfficeDetailSchema,
+  toFieldMeta,
+  fieldFamily,
+} from '@citizenrun/shared';
 import type {
   CandidacyView,
   OfficeSummary,
   PartyLabel,
   PersonPosition,
   PersonSummary,
+  TrackRecord,
   WinMoneyPart,
   WinRecordPart,
 } from '@citizenrun/shared';
@@ -297,6 +303,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     candidatesCount: 0,
     recordPointers: new Map(),
     positions: new Map(),
+    trackRecords: new Map(),
     fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
@@ -780,6 +787,7 @@ describe('buildOfficeDetail', () => {
         recordPointer: null,
         fundingPointer: null,
         positions: null,
+        trackRecord: NOT_KNOWN_TRACK_RECORD,
       })),
     );
   });
@@ -1059,6 +1067,38 @@ describe('buildOfficeDetail positions', () => {
     ]);
     // A person the read left out gets null, never an invented entry.
     expect(detail.candidates.map((c) => c.positions)).toEqual([[], null]);
+  });
+});
+
+describe('buildOfficeDetail track record', () => {
+  it('every holder and candidate has one, and a person the read left out reads not known', () => {
+    const former = person(DEMOCRATIC);
+    const rival = { ...person(), id: '00000000-0000-7000-8000-000000000006' };
+    const known: TrackRecord = {
+      votes: {
+        status: 'known',
+        bodies: [
+          {
+            bodyKey: 'zz-senate',
+            name: 'Fixture State Senate',
+            relation: 'prior_office',
+            years: { from: 2019, to: 2022 },
+            votesCast: 812,
+          },
+        ],
+      },
+    };
+    const detail = buildOfficeDetail(
+      input({
+        officeholders: [holder(rival)],
+        candidates: [candidacy(former), candidacy(rival)],
+        candidatesCount: 2,
+        trackRecords: new Map([[former.id, known]]),
+      }),
+    );
+    expect(OfficeDetailSchema.parse(detail)).toEqual(detail);
+    expect(detail.officeholders.map((h) => h.trackRecord)).toEqual([NOT_KNOWN_TRACK_RECORD]);
+    expect(detail.candidates.map((c) => c.trackRecord)).toEqual([known, NOT_KNOWN_TRACK_RECORD]);
   });
 });
 

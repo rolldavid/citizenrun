@@ -427,6 +427,7 @@ export function personDetail(
     record: { coverage: 'covered', countedVotes: 40, topicsWithCounts: 1 },
     funding: null,
     positions: null,
+    trackRecord: { votes: { status: 'not_known', bodies: [] } },
     claimedBy: null,
     followerCount: 0,
     tools: { claims: false, links: false, help: false },

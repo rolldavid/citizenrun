@@ -1,6 +1,11 @@
 import { electionStandsAloneSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
-import { ApiError, IsoDateSchema, localDateTimeIn } from '@citizenrun/shared';
+import {
+  ApiError,
+  IsoDateSchema,
+  localDateTimeIn,
+  NOT_KNOWN_TRACK_RECORD,
+} from '@citizenrun/shared';
 import type { OfficeCandidateView, Page } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -9,6 +14,8 @@ import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf, loadCandidacyViews } from '../civic/loaders.ts';
 import { officeRowPositions } from '../people/positions.ts';
 import { resolveRecordContext } from '../records/context.ts';
+import { recordSectionsOf } from '../records/section-gate.ts';
+import { trackRecordsOf } from '../records/track-record.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import { resolveOfficeById } from './resolve-office.ts';
 
@@ -137,7 +144,8 @@ async function isElectionOf(db: Db | Tx, electionId: string, officeId: string): 
 
 /**
  * E-OFF-02: one page of an office's candidacies with the viewer's flags, the office's one Funding
- * pointer and each person's positions on the viewer's issues (D-949 item 4), each in one batch.
+ * pointer, and each person's track record and positions on the viewer's issues (D-949 item 4), each
+ * in one batch.
  */
 export async function listOfficeCandidates(
   deps: Deps,
@@ -180,30 +188,36 @@ export async function listOfficeCandidates(
     now: input.now,
     ctx: civicReadContextOf(deps),
   });
-  const [[loaded, recordPointers], fundingPointer, positions] = await Promise.all([
+  // Every person's Record section, read once for the pointers, the positions and the track records.
+  const people = Promise.all([views, recordCtx]).then(async ([loadedViews, context]) => {
+    const listed = [...loadedViews.values()].map((view) => ({
+      personId: view.person.id,
+      slug: view.person.slug,
+    }));
+    const personIds = [...new Set(listed.map((person) => person.personId))];
+    const sections = await recordSectionsOf(deps.db, context, personIds);
+    return { context, listed, personIds, sections };
+  });
+  const [loaded, recordPointers, trackRecords, fundingPointer, positions] = await Promise.all([
+    views,
     // Every person on the page gets a record pointer, in one batch.
-    Promise.all([views, recordCtx]).then(async ([loadedViews, context]) => {
-      const pointers = await officeRecordPointers(deps.db, context, {
-        personIds: [...loadedViews.values()].map((view) => view.person.id),
-        viewerId: input.viewerId,
-      });
-      return [loadedViews, pointers] as const;
-    }),
+    people.then(({ context, personIds, sections }) =>
+      officeRecordPointers(deps.db, context, { personIds, viewerId: input.viewerId, sections }),
+    ),
+    people.then(({ context, personIds, sections }) => trackRecordsOf(context, sections, personIds)),
     // A federal office's pointer reads the federal scope, any other office's its state's scope.
     recordCtx.then((context) =>
       officeFundingPointer(deps.db, context, { id: office.id, level: office.level, today }),
     ),
     // Every person on the page gets positions, in one batch.
-    views.then((loadedViews) =>
+    people.then(({ listed, sections }) =>
       officeRowPositions(deps, {
         officeId: office.id,
-        people: [...loadedViews.values()].map((view) => ({
-          personId: view.person.id,
-          slug: view.person.slug,
-        })),
+        people: listed,
         viewerId: input.viewerId,
         publicPage: false,
         now: input.now,
+        sections,
       }),
     ),
   ]);
@@ -217,6 +231,7 @@ export async function listOfficeCandidates(
             recordPointer: recordPointers.get(view.person.id) ?? null,
             fundingPointer,
             positions: positions.get(view.person.id) ?? null,
+            trackRecord: trackRecords.get(view.person.id) ?? NOT_KNOWN_TRACK_RECORD,
           },
         ];
   });

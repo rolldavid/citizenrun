@@ -133,6 +133,7 @@ const CAROL_WYNN: PersonDetail = {
   funding: null,
   record: null,
   positions: null,
+  trackRecord: { votes: { status: 'not_known', bodies: [] } },
   viewer: {
     following: false,
     isOwner: false,
@@ -663,6 +664,7 @@ const DANA_BASE: PersonDetail = {
   record: null,
   funding: null,
   positions: null,
+  trackRecord: { votes: { status: 'not_known', bodies: [] } },
   claimedBy: DANA_OWNER,
   followerCount: 31,
   tools: { claims: false, links: true, help: true },

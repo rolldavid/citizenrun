@@ -7,7 +7,12 @@ import {
   visibleUser,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { fieldFamily, fieldMetaEntries, toFieldMeta } from '@citizenrun/shared';
+import {
+  fieldFamily,
+  fieldMetaEntries,
+  NOT_KNOWN_TRACK_RECORD,
+  toFieldMeta,
+} from '@citizenrun/shared';
 import type { CandidacyView, PartyLabel, PersonDetail, UserSummary } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -22,6 +27,8 @@ import { candidateToolsOn } from '../help/candidate-tools.ts';
 import { helpAvailability } from '../help/eligibility.ts';
 import { officeholderFieldMeta, partyLabelInOffice } from '../offices/office-detail.ts';
 import { resolveRecordContext } from '../records/context.ts';
+import { recordSectionsOf } from '../records/section-gate.ts';
+import { trackRecordsOf } from '../records/track-record.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { personPositions, viewerPositionIssues } from './positions.ts';
 import { personFunding, personRecordKey } from './record-keys.ts';
@@ -427,18 +434,24 @@ export async function loadPersonDetail(
   if (summary === undefined) {
     return null;
   }
-  // The record context is resolved once for the request; both keys read it.
-  const recordCtx = resolveRecordContext(deps, now);
-  const [detail, seats, candidacies, links, record, funding, positions] = await Promise.all([
+  // The record context and the person's sections are read once for the request.
+  const recordRead = resolveRecordContext(deps, now).then(async (context) => ({
+    context,
+    sections: await recordSectionsOf(db, context, [summary.id]),
+  }));
+  const [detail, seats, candidacies, links, recordKeys, funding, positions] = await Promise.all([
     readDetail(db, summary.id),
     readSeats(db, { personId: summary.id, partyLabel: summary.partyLabel, now, ctx }),
     readCandidacies(db, { personId: summary.id, viewerId, now, ctx }),
     loadCampaignLinks(db, { ids: [summary.id] }),
-    recordCtx.then((context) => personRecordKey(db, context, summary.id)),
-    recordCtx.then((context) => personFunding(db, context, summary.id)),
+    recordRead.then(async ({ context, sections }) => ({
+      record: await personRecordKey(db, context, summary.id, sections),
+      trackRecord: trackRecordsOf(context, sections, [summary.id]).get(summary.id),
+    })),
+    recordRead.then(({ context }) => personFunding(db, context, summary.id)),
     // The person page's "On your issues" (D-949 item 4): the viewer's issues, else the person's own.
-    (publicPage ? Promise.resolve([]) : viewerPositionIssues(db, viewerId)).then(
-      async (viewerIssueIds) =>
+    Promise.all([publicPage ? [] : viewerPositionIssues(db, viewerId), recordRead]).then(
+      async ([viewerIssueIds, { sections }]) =>
         (
           await personPositions(deps, {
             people: [{ personId: summary.id, slug: summary.slug }],
@@ -447,6 +460,7 @@ export async function loadPersonDetail(
             mode: 'page',
             publicPage,
             now,
+            sections,
           })
         ).get(summary.id) ?? null,
     ),
@@ -480,9 +494,10 @@ export async function loadPersonDetail(
     seats,
     candidacies,
     campaignLinks: (links.get(summary.id) ?? []).map((entry) => entry.view),
-    record,
+    record: recordKeys.record,
     funding,
     positions,
+    trackRecord: recordKeys.trackRecord ?? NOT_KNOWN_TRACK_RECORD,
     claimedBy: candidate.claimedBy,
     followerCount: detail.followerCount,
     tools: candidate.tools,
