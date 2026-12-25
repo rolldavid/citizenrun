@@ -6,6 +6,7 @@ import {
   formatMoney,
   isAbout,
   payMinimum,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type { OfficeSummary, PayMinimum, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
@@ -99,7 +100,7 @@ function payMinimumLine(place: string, min: PayMinimum, t: TFunction, ctx: CardC
 export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const place = officeRowPlace(office, t);
   // An office whose government has ended pays nobody (D-1111).
-  if (office.endedOn !== null) {
+  if (sentOrNull(office.endedOn) !== null) {
     return place;
   }
   if (office.payKind === 'none') {
@@ -157,11 +158,12 @@ export function officeRowClosing(
   t: TFunction,
   ctx: CardContext,
 ): { state: ClosingInput['state']; text: string; flagLabel: string | null } {
-  if (office.endedOn !== null) {
+  const endedOn = sentOrNull(office.endedOn);
+  if (endedOn !== null) {
     return {
       state: 'none',
       text: t('common:ui.closingRow.ended', {
-        date: formatDate(office.endedOn, ctx.locale, 'medium'),
+        date: formatDate(endedOn, ctx.locale, 'medium'),
       }),
       flagLabel: null,
     };

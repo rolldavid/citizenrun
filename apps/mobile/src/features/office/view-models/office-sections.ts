@@ -1,4 +1,4 @@
-import { payMinimum } from '@citizenrun/shared';
+import { payMinimum, sentOrNull } from '@citizenrun/shared';
 import type { OfficeDetail } from '@citizenrun/shared';
 
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
@@ -257,7 +257,7 @@ export function officeSectionsOf(input: {
   run: RunDepth;
 }): OfficeSections {
   const { office, depth, win, run } = input;
-  if (office.endedOn !== null) {
+  if (sentOrNull(office.endedOn) !== null) {
     return endedSectionsOf(office);
   }
   const byId: Readonly<Record<OfficeSectionId, OfficeSection>> = {

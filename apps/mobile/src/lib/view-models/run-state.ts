@@ -1,3 +1,4 @@
+import { sentOrNull } from '@citizenrun/shared';
 import type { OfficeSummary } from '@citizenrun/shared';
 
 import type { OfficeActions, RunUnavailableReason } from './common.types';
@@ -21,7 +22,7 @@ export function runStateFor(office: RunStateInput, milestoneHasRun: true): RunSt
     return { runState: 'unavailable', runUnavailable: 'placeholder' };
   }
   // Whoever was running when the government ended keeps the way to the plan, which says so (D-1111).
-  if (office.endedOn !== null) {
+  if (sentOrNull(office.endedOn) !== null) {
     return office.viewer.running
       ? { runState: 'running', runUnavailable: null }
       : { runState: 'unavailable', runUnavailable: 'ended' };

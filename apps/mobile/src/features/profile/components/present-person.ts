@@ -1,4 +1,10 @@
-import { SOURCE_URL_MAX, formatDate, parseSafeUrl, termHasRun } from '@citizenrun/shared';
+import {
+  SOURCE_URL_MAX,
+  formatDate,
+  parseSafeUrl,
+  termHasRun,
+  sentOrNull,
+} from '@citizenrun/shared';
 import type { CandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
@@ -110,7 +116,7 @@ function photoCreditText(person: PersonDetail, t: TFunction): string {
  * the licence by the name people read, and where it came from. Null for every other person.
  */
 export function presentWholePhoto(person: PersonDetail, t: TFunction): PersonPhotoProps | null {
-  const { profilePhoto } = person;
+  const profilePhoto = sentOrNull(person.profilePhoto);
   if (profilePhoto === null) {
     return null;
   }
@@ -374,6 +380,7 @@ export function presentSeat(
   const since = seat.since === null ? null : yearOf(seat.since);
   const end = seat.termEnd === null ? null : formatDate(seat.termEnd, ctx.locale, 'medium');
   const over = seat.termEnd !== null && termHasRun(seat.termEnd, seat.timezone, ctx.now);
+  const closedOn = sentOrNull(seat.governmentEndedOn);
   let subtitle: string;
   let line: string | null = null;
   if (seat.termEndedOn !== null) {
@@ -396,9 +403,9 @@ export function presentSeat(
     line = over
       ? t('profile:seat.termRan', { office, end })
       : t('profile:seat.termEnds', { office, end });
-  } else if (seat.governmentEndedOn !== null) {
+  } else if (closedOn !== null) {
     subtitle = t('profile:seat.governmentEnded', {
-      end: formatDate(seat.governmentEndedOn, ctx.locale, 'medium'),
+      end: formatDate(closedOn, ctx.locale, 'medium'),
     });
   } else if (!seat.current && seat.until !== null) {
     subtitle = t('profile:person.until', { year: yearOf(seat.until) });
@@ -445,7 +452,8 @@ export function presentSeatSource(
   ctx: PresentCtx,
   bind: FieldProofBind,
 ): SeatSource | null {
-  const { governmentEndedOn, fieldMeta } = item.seat;
+  const { fieldMeta } = item.seat;
+  const governmentEndedOn = sentOrNull(item.seat.governmentEndedOn);
   const { value = null, proof = null } =
     governmentEndedOn === null
       ? (facts?.termEndedOn ?? {})

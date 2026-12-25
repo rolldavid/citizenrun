@@ -1,3 +1,4 @@
+import { sentOrNull } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { useEffect, useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
@@ -132,7 +133,7 @@ export function RunPlanContent({
     setSources({ kind, open: true });
   };
 
-  if (declaration.office.endedOn !== null) {
+  if (sentOrNull(declaration.office.endedOn) !== null) {
     return (
       <View style={inSheet ? END_SHEET : END}>
         <Section first={true}>

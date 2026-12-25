@@ -6,6 +6,7 @@ import {
   isAbout,
   localDateTimeIn,
   payMinimum,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type { OfficeSummary, PayMinimum, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
@@ -391,7 +392,7 @@ export function officeFigures(
   t: TFunction,
   ctx: CardContext,
 ): { big: BigNumberModel; facts: [FactModel, FactModel] } {
-  if (office.endedOn !== null) {
+  if (sentOrNull(office.endedOn) !== null) {
     return endedFigures(t);
   }
   const pay = officePay(office);

@@ -404,6 +404,14 @@ describe('officeRowClosing', () => {
     });
   });
 
+  it('an answer without the last day of the government reads as an office that stands', () => {
+    const standing = office({});
+    const older = structuredClone(standing);
+    Reflect.deleteProperty(older, 'endedOn');
+    expect(officeRowLine(older, t, ctx)).toBe(officeRowLine(standing, t, ctx));
+    expect(officeRowClosing(older, t, ctx)).toEqual(officeRowClosing(standing, t, ctx));
+  });
+
   it('same closing state as the office card', () => {
     const offices: OfficeSummary[] = [
       ...Object.values(OFFICE_FIXTURES),

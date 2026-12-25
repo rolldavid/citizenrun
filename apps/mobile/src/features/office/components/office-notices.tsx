@@ -1,3 +1,4 @@
+import { sentOrNull } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -61,7 +62,7 @@ function EndedNotice({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
 /** Block 2: the notices that stand under the hero. Nothing, and no room, where none holds. */
 export function OfficeNotices({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
   const notices = presentNotices(data.office, t, data.onOpenSource, data.depth.partySeat);
-  if (data.office.ended === null && notices.length === 0) {
+  if (sentOrNull(data.office.ended) === null && notices.length === 0) {
     return null;
   }
   return (

@@ -1,5 +1,5 @@
 import type { CardContext } from '@citizenrun/cards';
-import { seatsNotKnown } from '@citizenrun/shared';
+import { seatsNotKnown, sentOrNull } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -338,7 +338,7 @@ export function OfficePage({
                 <OfficeResults {...block} />
               </Block>
             ) : null}
-            {data.depth.electoral === null || office.endedOn !== null ? null : (
+            {data.depth.electoral === null || sentOrNull(office.endedOn) !== null ? null : (
               <Block id="electoral" style={SECTION} onPlace={place}>
                 <OfficeElectoral {...block} />
               </Block>
@@ -354,8 +354,8 @@ export function OfficePage({
               </Block>
             ) : null}
             {data.officeholders.length === 0 &&
-            office.holdersNotKnown === 0 &&
-            !seatsNotKnown(office) ? null : (
+            (sentOrNull(office.endedOn) !== null ||
+              (office.holdersNotKnown === 0 && !seatsNotKnown(office))) ? null : (
               <Block id="holders" style={SECTION} onPlace={place}>
                 <OfficeHolders {...block} />
               </Block>

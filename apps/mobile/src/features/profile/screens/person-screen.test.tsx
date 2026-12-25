@@ -844,6 +844,27 @@ describe('PersonScreenView', () => {
     expect(screen.queryByTestId('person.photo')).toBeNull();
   });
 
+  it('an answer without the whole photo and the end of a government draws the page without them', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.personOfficeholder;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const read = (): string => {
+      const words = document.body.textContent;
+      openTab('filings');
+      return words + document.body.textContent;
+    };
+    draw(vm);
+    const before = read();
+    const person = structuredClone(vm.data.person);
+    Reflect.deleteProperty(person, 'profilePhoto');
+    for (const seat of person.seats) {
+      Reflect.deleteProperty(seat, 'governmentEndedOn');
+    }
+    draw({ ...vm, data: { ...vm.data, person } });
+    expect(read()).toBe(before);
+    expect(screen.queryByTestId('person.photo')).toBeNull();
+  });
+
   it('a seat whose government ended closes on that day, with its source', () => {
     setViewport(...COMPACT);
     draw(fixtures.personGovernmentEnded);

@@ -1,4 +1,4 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 
 import type { OfficeActions, RunUnavailableReason } from '@/lib/view-models/common.types';
@@ -59,7 +59,7 @@ export function presentOfficeToggles(
   onToggleBookmark: (() => void) | null;
 } {
   const { following, bookmarked, onToggleFollow, onToggleBookmark } = actions;
-  const offered = office.endedOn === null;
+  const offered = sentOrNull(office.endedOn) === null;
   return {
     following,
     bookmarked,

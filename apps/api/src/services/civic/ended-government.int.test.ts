@@ -1,3 +1,4 @@
+import { jurisdictions } from '@citizenrun/db';
 import {
   insertBookmark,
   insertCandidacy,
@@ -18,6 +19,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import type { TestAuth } from '../../testing/request.ts';
+import { officeImageMeta, ogCacheKey } from '../../web/og.ts';
 import { resetRecordContextCache } from '../records/context.ts';
 
 // D-1111: a government that ended keeps the pages of its offices. From its last day on, on its own
@@ -310,6 +312,39 @@ describe('an office whose government has ended', () => {
     expect(description).toContain('This government ended on June 30, 2026.');
     const alt = /<meta property="og:image:alt" content="([^"]*)"/.exec(html)?.[1] ?? '';
     expect(alt).toContain('This government ended on June 30, 2026.');
+  });
+
+  it('its images change address and stored copy on the last day, so no old picture is kept', async () => {
+    const made = await world();
+    const images = async (at: string): Promise<{ page: string[]; keys: string[] }> => {
+      testApp.deps.clock.set(new Date(at));
+      const meta = await officeImageMeta(testApp.deps, { id: made.officeId, now: new Date(at) });
+      if (meta === null) throw new Error('the office has images');
+      const page = [meta.previewHash, meta.shareLightHash, meta.shareDarkHash];
+      return {
+        page,
+        keys: page.map((dataHash) =>
+          ogCacheKey({
+            type: 'office',
+            id: made.officeId,
+            format: 'share',
+            theme: 'light',
+            locale: 'en',
+            bundleVersion: 'none',
+            dataHash,
+          }),
+        ),
+      };
+    };
+    const before = await images(BEFORE);
+    const on = await images(ON);
+    expect(before.page.filter((hash) => on.page.includes(hash))).toEqual([]);
+    expect(before.keys.filter((key) => on.keys.includes(key))).toEqual([]);
+    // The end alone does it: on one and the same day, an office with an end has other images.
+    const { db } = testApp.deps;
+    await db.update(jurisdictions).set({ endedOn: null });
+    const standing = await images(ON);
+    expect(standing.page.filter((hash) => on.page.includes(hash))).toEqual([]);
   });
 
   it("the holder's public page says until when the seat was held, and why it closed", async () => {

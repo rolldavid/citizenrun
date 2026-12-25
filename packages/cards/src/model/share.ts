@@ -1,3 +1,4 @@
+import { sentOrNull } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
@@ -42,7 +43,7 @@ export function buildShareModel(
   const link = displayLink(options.link.host, options.link.path, options.brand);
   return {
     canvas: { ...canvas, sources: [] },
-    caution: data.office.endedOn === null ? t('cards:caution.shared') : '',
+    caution: sentOrNull(data.office.endedOn) === null ? t('cards:caution.shared') : '',
     link: Array.from(link).length <= SHARE_LINK_MAX_CHARS ? link : null,
   };
 }

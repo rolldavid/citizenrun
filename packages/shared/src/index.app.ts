@@ -33,6 +33,7 @@ export { leanLabel } from './text/lean-label.ts';
 export { partyLabel } from './text/party-label.ts';
 export { payMinimum, payMinimumSentence } from './text/pay-minimum.ts';
 export { seatsNotKnown } from './text/seats-known.ts';
+export { sentOrNull } from './text/sent-or-null.ts';
 export type { DealInput } from './text/deal-line.ts';
 export type { PayMinimum, PayMinimumInput } from './text/pay-minimum.ts';
 // The win path's sentences are drawn only by the pages that show them. Import

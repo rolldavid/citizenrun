@@ -50,6 +50,13 @@ describe('runStateFor', () => {
     });
   });
 
+  it('an answer without the last day of the government leaves the run open', () => {
+    const older = office({});
+    Reflect.deleteProperty(older, 'endedOn');
+    expect(runStateFor(older, true)).toEqual(runStateFor(office({}), true));
+    expect(runStateFor(older, true).runUnavailable).toBeNull();
+  });
+
   it('nobody can start a run once the government has ended, and a runner reaches the plan', () => {
     const ended = { endedOn: '2026-06-30', retiredAt: RETIRED_AT };
     expect(runStateFor(office(ended), true)).toEqual({

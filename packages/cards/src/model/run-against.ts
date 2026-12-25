@@ -5,6 +5,7 @@ import {
   payMinimum,
   payMinimumSentence,
   seatsNotKnown,
+  sentOrNull,
 } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
 import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
@@ -100,7 +101,7 @@ type Status =
  */
 function statusOf(data: RunAgainstData): Status | null {
   // An invitation to run, whichever it is: none for an office whose government ended (D-1111).
-  if (data.office.endedOn !== null) {
+  if (sentOrNull(data.office.endedOn) !== null) {
     return null;
   }
   if (data.office.openSeat !== null) {
@@ -163,7 +164,7 @@ function statusSentence(status: Status, t: TFunction): string | null {
  */
 function canvasSourceLines(office: OfficeSummary, t: TFunction, ctx: CardContext): SourceLines {
   // The canvas of an office whose government ended draws none of the three figures (D-1111).
-  if (office.endedOn !== null) {
+  if (sentOrNull(office.endedOn) !== null) {
     return [];
   }
   const lines = officeSourceLines(office, t, ctx);
@@ -204,7 +205,7 @@ export function buildRunAgainstModel(
     big,
     facts,
     sources: canvasSourceLines(office, t, ctx),
-    winLine: office.endedOn === null ? winLineOf(office, t, ctx) : null,
+    winLine: sentOrNull(office.endedOn) === null ? winLineOf(office, t, ctx) : null,
   };
 }
 
@@ -360,8 +361,9 @@ export function endedAltSentence(endedOn: string, t: TFunction, ctx: CardContext
  * is drawn. An office whose government ended has the title and that alone.
  */
 export function altTextSentences(data: RunAgainstData, t: TFunction, ctx: CardContext): string[] {
-  if (data.office.endedOn !== null) {
-    return [titleSentence(data, t), endedAltSentence(data.office.endedOn, t, ctx)];
+  const endedOn = sentOrNull(data.office.endedOn);
+  if (endedOn !== null) {
+    return [titleSentence(data, t), endedAltSentence(endedOn, t, ctx)];
   }
   const holder = holderSentence(data, t);
   const status = statusOf(data);

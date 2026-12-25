@@ -2147,6 +2147,26 @@ describe('OfficeScreenView', () => {
     expect(screen.getByTestId('office.bookmark-button')).toBeTruthy();
   });
 
+  it('an ended office with seats not known says so in the past, beside when the seat closed', () => {
+    setViewport(...COMPACT);
+    const base = fixtures.officeEnded;
+    if (base.status !== 'ready') throw new Error('the fixture is ready');
+    const office = { ...base.data.office, seatsKnown: false, holdersNotKnown: 2 };
+    draw({ ...base, data: { ...base.data, office } });
+    const block = screen.getByTestId('office.seats-not-known');
+    expect(block.textContent).toBe('How many people held this office is not known.');
+    expect(document.body.textContent).toContain('Held the seat from 2019 until Jun 30, 2026');
+    expect(document.body.textContent).not.toContain('hold this office');
+    expect(screen.queryByTestId('office.holders-not-known')).toBeNull();
+    // With nobody on record there is no one to name last, so the block is not there.
+    draw({
+      ...base,
+      data: { ...base.data, office: { ...office, officeholders: [] }, officeholders: [] },
+    });
+    expect(document.body.textContent).not.toContain('Who held it last');
+    expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+  });
+
   it('a government that ended with no successor on record names none', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeEndedNoSuccessor);
@@ -2460,6 +2480,28 @@ describe('the office in depth', () => {
     expect(screen.getAllByTestId(/^office\.run/u).length).toBeGreaterThan(0);
     draw(fixtures.officeReady);
     expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+  });
+
+  it('an answer without the fields of an ended government draws the page of an office that stands', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.officeReady;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    draw(vm);
+    const before = document.body.textContent;
+    const office = structuredClone(vm.data.office);
+    Reflect.deleteProperty(office, 'endedOn');
+    Reflect.deleteProperty(office, 'ended');
+    const officeholders = structuredClone(vm.data.officeholders.map(({ holder }) => holder)).map(
+      (holder, index) => {
+        Reflect.deleteProperty(holder, 'until');
+        const entry = vm.data.officeholders[index]?.entry;
+        if (entry === undefined) throw new Error('each holder has an entry');
+        return { holder, entry };
+      },
+    );
+    draw({ ...vm, data: { ...vm.data, office, officeholders } });
+    expect(document.body.textContent).toBe(before);
+    expect(screen.queryByTestId('office.notice-ended')).toBeNull();
   });
 
   it('an answer without the minimum and seat fields draws the page as it was drawn before them', () => {

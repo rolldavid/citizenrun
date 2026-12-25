@@ -584,6 +584,16 @@ describe('the depth cases', () => {
     expect(sentencesOf(runAgainstPresident)).toContain('Votes to win not known yet.');
   });
 
+  it('an answer without the last day of the government draws the card of an office that stands', () => {
+    const standing = dataOf(officeWith({}));
+    const older = structuredClone(standing);
+    Reflect.deleteProperty(older.office, 'endedOn');
+    expect(modelOf(older)).toEqual(modelOf(standing));
+    expect(altTextSentences(older, t, FIXTURE_CTX)).toEqual(
+      altTextSentences(standing, t, FIXTURE_CTX),
+    );
+  });
+
   it('an office whose government has ended invites nobody to run', () => {
     // Everything that would sell it is still on the row: a margin, a pay, votes and a deadline.
     const ended = dataOf(officeWith({ endedOn: '2026-06-30', openSeat: 'vacant' }));

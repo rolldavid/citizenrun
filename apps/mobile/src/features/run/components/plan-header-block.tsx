@@ -1,4 +1,4 @@
-import { formatDate } from '@citizenrun/shared';
+import { formatDate, sentOrNull } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -68,7 +68,7 @@ export function PlanHeaderBlock({
     notices.push({ key: 'ended', kind: 'info', text: t('run:notice.ended') });
   }
   // The day the government ended says why there is no deadline and no election (D-1111).
-  const { endedOn } = declaration.office;
+  const endedOn = sentOrNull(declaration.office.endedOn);
   if (endedOn !== null) {
     notices.push({
       key: 'government-ended',

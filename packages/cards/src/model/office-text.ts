@@ -1,4 +1,4 @@
-import { assertNever, formatDate, isIssueId, partyLabel } from '@citizenrun/shared';
+import { assertNever, formatDate, isIssueId, partyLabel, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSummary, PartyLabel, TFunction } from '@citizenrun/shared';
 import { hasOfficeType } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
@@ -89,8 +89,9 @@ export function placeAltText(office: OfficeSummary, t: TFunction): string {
  * office whose government ended has the day it ended in this line's place (D-1111).
  */
 export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
-  if (office.endedOn !== null) {
-    return t('cards:election.ended', { date: formatDate(office.endedOn, ctx.locale, 'medium') });
+  const endedOn = sentOrNull(office.endedOn);
+  if (endedOn !== null) {
+    return t('cards:election.ended', { date: formatDate(endedOn, ctx.locale, 'medium') });
   }
   const election = office.nextElection;
   if (election === null) {

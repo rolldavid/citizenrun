@@ -1,3 +1,4 @@
+import { sentOrNull } from '@citizenrun/shared';
 import { useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -24,7 +25,7 @@ const NEEDS: ViewStyle = { marginTop: space.x2 };
 export function ClosingBlocks({ data, t, writable, stale }: BlockProps & WriteState): JSX.Element {
   const [asking, setAsking] = useState(false);
   const filed = t('run:filed.label');
-  const ended = data.declaration.office.endedOn !== null;
+  const ended = sentOrNull(data.declaration.office.endedOn) !== null;
   const close = (): void => {
     setAsking(false);
   };

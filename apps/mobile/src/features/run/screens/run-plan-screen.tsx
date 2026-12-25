@@ -1,4 +1,4 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, sentOrNull } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -168,7 +168,7 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
       }
       // At the widest size the calendar stands beside the steps, alone in the right column.
       // A run for an ended government has no dates and no filing to ask about (D-1111).
-      const over = data.declaration.office.endedOn !== null;
+      const over = sentOrNull(data.declaration.office.endedOn) !== null;
       const beside = !over && calendarIsAside(breakpoint) && data.calendar.events.length > 0;
       return (
         <Frame

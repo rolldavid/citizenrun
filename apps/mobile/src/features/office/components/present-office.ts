@@ -17,6 +17,7 @@ import {
   payMinimum,
   roundDiv,
   termHasRun,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -969,7 +970,7 @@ export function presentEndedNotice(
   ctx: CardContext,
   page: OfficePageActions,
 ): EndedNotice | null {
-  const { ended } = office;
+  const ended = sentOrNull(office.ended);
   if (ended === null) {
     return null;
   }
@@ -1009,7 +1010,7 @@ export function presentNotices(
   partySeat: OfficeDepth['partySeat'] = officeDepthOf(office).partySeat,
 ): OfficeNotice[] {
   const notices: OfficeNotice[] = [];
-  if (office.endedOn !== null) {
+  if (sentOrNull(office.endedOn) !== null) {
     return notices;
   }
   const idOf = (kind: string): string => `${OFFICE_TEST_IDS.notice}-${kind}`;
@@ -2110,16 +2111,17 @@ function holderParts(
     ctx,
   );
   // A seat that closed with its government states that day, not its term's.
-  const termEnd = holder.until === null ? shownTermEnd(each) : null;
+  const closedOn = sentOrNull(holder.until);
+  const termEnd = closedOn === null ? shownTermEnd(each) : null;
   const end = termEnd === null ? null : formatDate(termEnd, ctx.locale, 'medium');
   const ended = holder.termEndedOn !== null;
   // A term that ended by law is over on the API's word, whatever this clock says.
   const over = ended || termOver(office, termEnd, ctx);
   const year = holder.since === null ? null : holder.since.slice(0, 4);
   let line: string;
-  if (holder.until !== null) {
+  if (closedOn !== null) {
     // The seat closed with its government, whatever the term's own end was to be (D-1111).
-    const last = formatDate(holder.until, ctx.locale, 'medium');
+    const last = formatDate(closedOn, ctx.locale, 'medium');
     line =
       holder.seatLabel !== null && holder.seatLabel !== ''
         ? t('office:holder.endedSeat', { seat: holder.seatLabel, end: last })
@@ -3211,7 +3213,7 @@ export function presentActionCard(
   }
   const meters: ActionCardProps['meters'] = [];
   // Nobody can run once the government has ended, so how hard a run would be is not said (D-1111).
-  if (office.endedOn !== null) {
+  if (sentOrNull(office.endedOn) !== null) {
     return { filing, meters };
   }
   if (office.ease !== null) {

@@ -1,4 +1,4 @@
-import { filingWindowState } from '@citizenrun/shared';
+import { filingWindowState, sentOrNull } from '@citizenrun/shared';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { officeDepthOf } from '@/lib/view-models/depth';
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
@@ -310,7 +310,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
     where: districtMapModel(office, input.meta ?? null, callbacks.onOpenMap),
     // A report about an ended government is refused, so none is offered (D-1111).
     fieldReport:
-      signedIn && office.endedOn === null
+      signedIn && sentOrNull(office.endedOn) === null
         ? {
             status: fieldReport.status,
             errorCode: fieldReport.errorCode,
@@ -318,7 +318,8 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
             onReset: fieldReport.reset,
           }
         : null,
-    onSignInToReport: signedIn || office.endedOn !== null ? null : callbacks.onSignInToReport,
+    onSignInToReport:
+      signedIn || sentOrNull(office.endedOn) !== null ? null : callbacks.onSignInToReport,
     onOpenSource: callbacks.onOpenSource,
     onRefresh: callbacks.onRefresh,
   };

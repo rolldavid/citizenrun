@@ -1,3 +1,4 @@
+import { sentOrNull } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 
@@ -37,7 +38,7 @@ export function officeWinLine(
   budget: number,
 ): string | null {
   // Nobody can win an office whose government has ended: only how its last election went is said.
-  const view = office.endedOn === null ? winLineOf(office) : null;
+  const view = sentOrNull(office.endedOn) === null ? winLineOf(office) : null;
   let text = view === null ? null : presentWinLine(view, t, ctx.locale);
   if (view === null || text === null) {
     return presentLastResult(office, t, ctx);
