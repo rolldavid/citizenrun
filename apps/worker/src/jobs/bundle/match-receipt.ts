@@ -28,11 +28,13 @@ export async function recordMatchReceipt(
         from unmatched_filings where resolution is null`,
       'objects',
     );
+    // The receipt's readers take no other count; `skipped` is in the bundle's stats.
+    const { known, matched, created, queued, gone, results_closed } = result.match;
     const receipt = FilingMatchReceiptSchema.parse({
       version,
       checked_at: ctx.now().toISOString(),
       status: result.status,
-      outcome: result.match,
+      outcome: { known, matched, created, queued, gone, results_closed },
       inventory,
       ...(recheck === undefined ? {} : { recheck }),
     });

@@ -1,4 +1,4 @@
-import { electionStandsAloneSql, officeSummaryRows } from '@citizenrun/db';
+import { electionStandsAloneSql, officeSummaryRows, personTakenDown } from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
   BallotTrackSchema,
@@ -1002,7 +1002,9 @@ export async function loadElectionViews(
                e.deadline_conflict as "deadlineConflict",
                e.field_meta -> 'election_date' as "electionDateMeta",
                j.timezone,
-               (select count(*) from candidacies c where c.election_id = e.id)::int as "candidatesCount",
+               (select count(*) from candidacies c
+                where c.election_id = e.id
+                  and not ${personTakenDown(sql`c.person_id`)})::int as "candidatesCount",
                coalesce((
                  select jsonb_agg(jsonb_build_object(
                           'id', ft.id,
