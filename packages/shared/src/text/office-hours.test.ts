@@ -16,7 +16,11 @@ describe('the hours of an office', () => {
     expect(officeHoursLines('Walk-in  by appointment')).toEqual(['Walk-in by appointment']);
     expect(officeHoursLines('Tuesday 9-12, closed Wednesday')).toEqual([
       'Tuesday 9 – 12',
-      'closed Wednesday',
+      'Closed Wednesday',
+    ]);
+    expect(officeHoursLines('Monday 9:00 - 5:00; by appointment')).toEqual([
+      'Monday 9:00 – 5:00',
+      'By appointment',
     ]);
   });
 
