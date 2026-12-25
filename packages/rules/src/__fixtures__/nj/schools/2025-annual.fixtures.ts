@@ -28,7 +28,7 @@ export const fixture: RulesFixture = {
       expect: [
         {
           track: 'nonpartisan',
-          opensOn: null,
+          opensOn: 'not_set_by_law',
           closesOn: '2025-02-24',
           petitionDue: '2025-02-24',
           closesTime: '16:00',

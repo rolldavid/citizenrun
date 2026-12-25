@@ -39,6 +39,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/376.pdf
+          quote: Terms of city officers begin and end at noon on the first day in January which is not a Sunday or legal holiday, following a regular city election
+          citation: Iowa Code 376.2
         schedule: ia_muni_regular
         track_set: ia_muni_petition
         partisan:
@@ -125,6 +135,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/376.pdf
+          quote: Terms of city officers begin and end at noon on the first day in January which is not a Sunday or legal holiday, following a regular city election
+          citation: Iowa Code 376.2
         schedule: ia_muni_regular
         track_set: ia_muni_petition
         partisan:
@@ -207,6 +227,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/376.pdf
+          quote: Terms of city officers begin and end at noon on the first day in January which is not a Sunday or legal holiday, following a regular city election
+          citation: Iowa Code 376.2
         schedule: ia_muni_regular
         track_set: ia_muni_petition
         partisan:
@@ -305,6 +335,16 @@ government_types:
           quote: Except as otherwise provided by state law or the city charter, terms for elective offices are two years.
           citation: Iowa Code § 376.2(2)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/376.pdf
+          quote: Terms of city officers begin and end at noon on the first day in January which is not a Sunday or legal holiday, following a regular city election
+          citation: Iowa Code 376.2
         schedule: ia_muni_regular
         track_set: ia_muni_petition
         partisan:
@@ -380,6 +420,16 @@ government_types:
           quote: Except as otherwise provided by state law or the city charter, terms for elective offices are two years.
           citation: Iowa Code § 376.2(2)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/376.pdf
+          quote: Terms of city officers begin and end at noon on the first day in January which is not a Sunday or legal holiday, following a regular city election
+          citation: Iowa Code 376.2
         schedule: ia_muni_regular
         track_set: ia_muni_petition
         partisan:

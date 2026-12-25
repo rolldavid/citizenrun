@@ -8,6 +8,7 @@
 // a letter of intent five days before the election (6 AAC 27.036(b)).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import { FRIDAY, TUESDAY, daysBefore, nthWeekdayOfMonth } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -138,7 +139,7 @@ function track(
   // The regulations name "close of business" and no hour, so no closing time is given (LR-2).
   return {
     track: kind,
-    opensOn: null,
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
     closesOn,
     closesTime: null,
     petitionOpens: null,

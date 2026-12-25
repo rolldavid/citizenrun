@@ -98,6 +98,7 @@ export type OfficeFactKey =
   | 'vacant'
   | 'payAmountCents'
   | 'payMaxCents'
+  | 'payMinCents'
   | 'hoursPerWeek'
   | 'termYears'
   | 'benefits'

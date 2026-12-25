@@ -408,7 +408,10 @@ describe('Ohio municipal council party petitions', () => {
             validTo: '2027-12-31',
           },
         });
-        expect(tracks['party_primary']?.opensOn).toBeNull();
+        expect(tracks['party_primary']?.opensOn).toMatchObject({
+          kind: 'not_set_by_law',
+          value: null,
+        });
         expect(tracks['write_in']?.fee).toBeNull();
       }
       const second = general({ ...ref, population: 105000 });
@@ -498,7 +501,7 @@ describe('Ohio municipal council party petitions', () => {
       for (const party of ['democratic', 'republican']) {
         const tracks = primary(ref, party);
         expect(tracks['party_primary']).toMatchObject({
-          opensOn: null,
+          opensOn: { kind: 'not_set_by_law', value: null },
           closesOn: { value: '2027-02-03' },
           closesTime: { value: '16:00' },
           signatures: {
@@ -624,7 +627,7 @@ describe('Ohio rules beyond the fixtures', () => {
         signatures: { value: { kind: 'fixed', count: 25 } },
         closesOn: { value: '2027-08-04' },
         closesTime: { value: '16:00' },
-        opensOn: null,
+        opensOn: { kind: 'not_set_by_law', value: null },
       });
       expect(tracks(ref)['write_in']).toMatchObject({
         fee: {
@@ -1001,7 +1004,7 @@ describe('Ohio rules beyond the fixtures', () => {
           signatures: null,
           petitionDue: null,
           alternatives: [],
-          opensOn: null,
+          opensOn: { kind: 'not_set_by_law', value: null },
         });
         expect(result['write_in']?.fee).toEqual(result['party_primary']?.fee);
         expect(result['write_in']?.fee?.citation.quote).toContain(

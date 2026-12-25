@@ -56,6 +56,53 @@ describe('the office facts', () => {
     );
   });
 
+  it('says "up to" of a pay known only as its maximum', () => {
+    const upTo = { payMaxCents: 1_200_000, payMaxPeriod: 'year' } as const;
+    expect(fact('Pay', upTo)).toBe('Pays up to $12,000 a year.');
+    expect(fact('Pay', { ...upTo, payMinCents: 600_000, payMinPeriod: 'year' })).toBe(
+      'Pays up to $12,000 a year.',
+    );
+  });
+
+  it("says the law's minimum after a pay that is not known, in the law's words and with their source", () => {
+    const atLeast = {
+      payMinCents: 3_000_000,
+      payMinPeriod: 'year',
+      fieldMeta: {
+        payMinCents: {
+          ...fixtureProof('high'),
+          sourceUrl: 'https://www.example.test/code?a=1&b=2',
+          quote: 'not less than <b>$30,000</b> a year',
+        },
+      },
+    } as const;
+    expect(fact('Pay', atLeast)).toBe(
+      'Pay not known yet. By law, the pay is at least $30,000 a year. ' +
+        '“not less than &lt;b&gt;$30,000&lt;/b&gt; a year” ' +
+        '<a class="os-hero__source" href="https://www.example.test/code?a=1&amp;b=2" rel="nofollow noopener noreferrer">example.test</a>',
+    );
+    // With no proof on file the sentence stands alone, and a known pay stands without it.
+    expect(fact('Pay', { ...atLeast, fieldMeta: {} })).toBe(
+      'Pay not known yet. By law, the pay is at least $30,000 a year.',
+    );
+    expect(
+      fact('Pay', { ...atLeast, payKind: 'salary', payAmountCents: 5_200_000, payPeriod: 'year' }),
+    ).toBe('Pays $52,000 a year.');
+  });
+
+  it('says that the number of seats is not known beside whoever is on file', () => {
+    const who = (over: Partial<OfficeDetail>) =>
+      fact('Who holds it now', { seatsKnown: false, ...over });
+    expect(who({})).toBe('None listed. How many people hold this office is not known yet.');
+    expect(who({ officeholders: [holderFixture(personSummaryFixture)] })).toBe(
+      'Fixture Person. How many people hold this office is not known yet.',
+    );
+    const junior = { ...personSummaryFixture, name: 'Fixture Person Jr.' };
+    expect(who({ officeholders: [holderFixture(junior)] })).toBe(
+      'Fixture Person Jr. How many people hold this office is not known yet.',
+    );
+  });
+
   it('names each election kind with a long date', () => {
     const election = (
       kind: 'primary' | 'primary_runoff' | 'general' | 'general_runoff' | 'special' | 'retention',

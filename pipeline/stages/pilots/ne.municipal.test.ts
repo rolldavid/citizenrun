@@ -120,21 +120,21 @@ describe('Nebraska municipal family', () => {
     // A city of the first class (12,290 in the listing; 16-101): its mayor (32-534), and its
     // council, whose wards the city sets (32-534(1)), as the body's placeholder.
     expect(rows(BEATRICE)).toEqual([
-      ['Beatrice city City Council', 'city-council', 1, true],
+      ['Beatrice city City Council', 'city-council', 1, false],
       ['Beatrice city Mayor', 'mayor', 1, false],
     ]);
     // Cities of the second class (17-101), one of them below 800 in the listing.
     expect(rows(WYMORE)).toEqual([
-      ['Wymore city City Council', 'city-council', 1, true],
+      ['Wymore city City Council', 'city-council', 1, false],
       ['Wymore city Mayor', 'mayor', 1, false],
     ]);
     expect(rows(BLUE_SPRINGS)).toEqual([
-      ['Blue Springs city City Council', 'city-council', 1, true],
+      ['Blue Springs city City Council', 'city-council', 1, false],
       ['Blue Springs city Mayor', 'mayor', 1, false],
     ]);
-    // A village: a board of three or five trustees (17-202), the board's placeholder.
+    // A village: a board of three or five trustees (17-202), unsized statutory board.
     expect(rows(CORTLAND)).toEqual([
-      ['Cortland village Board of Trustees', 'city-council', 1, true],
+      ['Cortland village Board of Trustees', 'city-council', 1, false],
     ]);
     // A township: the three officers of the township board (32-530).
     expect(rows(ADAMS_TOWNSHIP)).toEqual([
@@ -142,7 +142,7 @@ describe('Nebraska municipal family', () => {
     ]);
     // Lincoln: the mayor (15-310) and the council its charter sizes (32-537(1)).
     expect(rows(LINCOLN)).toEqual([
-      ['Lincoln city City Council', 'city-council', 1, true],
+      ['Lincoln city City Council', 'city-council', 1, false],
       ['Lincoln city Mayor', 'mayor', 1, false],
     ]);
   });
@@ -366,7 +366,9 @@ describe('Nebraska statute pass, municipal', () => {
       [LINCOLN, 'Lincoln city City Council', 'lincoln-city-council'],
     ] as const) {
       expect(entry(entryKey).powers.length, entryKey).toBeGreaterThan(0);
-      expect(powersOf(mergedOffice(key, title).slug), title).toEqual([]);
+      expect(powersOf(mergedOffice(key, title).slug).length, title).toBe(
+        entry(entryKey).powers.length,
+      );
     }
     expect(
       entry('village-board-of-trustees').powers.map((p) => [p.power, p.relevance, p.citation]),
@@ -383,30 +385,39 @@ describe('Nebraska statute pass, municipal', () => {
     ]);
   });
 
-  it('terms that begin at a council meeting or weeks after the election carry no term start', () => {
-    // Omaha's terms "commence on the fourth Monday after such election" (14-201(1)); first-class
-    // terms on "the first regular meeting of the city council in December" (16-302.01); the
-    // second-class mayor and council and the village board likewise (17-107(1), 17-104, 17-202).
-    // A term start is a month with a day or an nth weekday, so none of these is written; Lincoln's
-    // is its charter's. Township boards follow Neb. Const. art. XVII, sec. 5 (first Thursday in
-    // January for 2027 and 2029).
+  it('terms start as the law says for Omaha, statutory mayors, and township boards', () => {
+    // Omaha's terms commence on the fourth Monday after the election (14-201); first- and
+    // second-class mayors begin at the first regular council meeting in December (17-107,
+    // 16-302.01: window Dec 1 to Dec 31); township boards follow Neb. Const. art. XVII, sec. 5
+    // (first Thursday on or after Jan 3). Lincoln and council/village placeholders stay null.
+    for (const key of ['omaha-mayor', 'omaha-city-council']) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'days_after_election',
+        days: null,
+        nth_weekday: { n: 4, weekday: 'mon' },
+      });
+    }
+    for (const key of ['first-class-mayor', 'second-class-mayor']) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'window',
+        not_before: { kind: 'fixed', month: 12, day: 1, year_offset: 0 },
+        not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
+      });
+    }
     for (const key of [
-      'omaha-mayor',
-      'omaha-city-council',
       'lincoln-mayor',
       'lincoln-city-council',
-      'first-class-mayor',
       'first-class-city-council',
-      'second-class-mayor',
       'second-class-city-council',
       'village-board-of-trustees',
     ]) {
       expect(entry(key).term_start, key).toBeNull();
     }
     expect(entry('township-board').term_start?.value).toEqual({
+      kind: 'on_or_after',
       month: 1,
-      day: null,
-      nth_weekday: { n: 1, weekday: 'thu' },
+      from_day: 3,
+      weekday: 'thu',
       year_offset: 1,
     });
   });

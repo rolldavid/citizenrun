@@ -683,12 +683,20 @@ describe('Wyoming statute pass, special-district', () => {
     }
   });
 
-  it('terms start as the law says: no district entry has a calendar start', () => {
-    // The Special District Elections Act leaves term commencement to the Secretary of State's
-    // rules (22-29-114(a)), and no district's own act names a day a term begins; the senior
-    // trustees' general election (18-15-105(b)) names none either. Every entry stays null.
+  it('terms start as the law says: senior citizen service districts qualify within 10 days', () => {
+    // W.S. 18-15-108 requires senior citizen service district trustees to take the oath within ten
+    // days after election (0-to-10-day window); other special districts stay null.
     for (const key of Object.keys(CITED)) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+      if (key === 'senior-citizen-service-district-trustees') {
+        expect(mergedEntry(key).term_start?.value, key).toEqual({
+          kind: 'window',
+          not_before: { kind: 'days_after_election', days: 0 },
+          not_after: { kind: 'days_after_election', days: 10 },
+        });
+        expect(mergedEntry(key).term_start?.citation, key).toBe('W.S. 18-15-108');
+      } else {
+        expect(mergedEntry(key).term_start, key).toBeNull();
+      }
     }
   });
 

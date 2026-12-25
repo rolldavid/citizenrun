@@ -96,9 +96,11 @@ import {
   loadCertifiedSenateResults,
   loadCurrentOfficeholders,
   loadFederalElections,
+  loadFederalExecutives,
   loadFederalFilings,
   loadFederalOffices,
   loadLegislators,
+  loadPastLegislators,
   writeStageRows,
 } from './inputs.ts';
 import { federalCycles, filedCandidatesOf, readBulkRows } from './links.ts';
@@ -1843,12 +1845,16 @@ async function fullBuild(
       'no complete current membership for federal links',
     );
   }
+  const pastLegislators = await loadPastLegislators(ctx);
+  const executives = await loadFederalExecutives(ctx, pastLegislators);
   const holders = federalHolders(snapshot.holders, snapshot.offices);
   const eligible = await windowLinks(
     {
       cycles,
       currentCycle,
       legislators,
+      pastLegislators,
+      executives,
       officeholders: holders,
       filedCandidates: snapshot.filed,
       elections: snapshot.elections,
@@ -2112,6 +2118,8 @@ async function fullBuild(
   const windows = windowsOf(shared, {
     statutoryCandidates: eligible.statutoryCandidates,
     legislators,
+    pastLegislators,
+    executives,
     holders,
     certified: new Set(certified.filter((r) => r.kind === 'general').map((r) => r.office_key)),
     rows: receipts,
@@ -2287,6 +2295,8 @@ function windowsOf(
   extra: {
     statutoryCandidates: ReadonlySet<string>;
     legislators: Awaited<ReturnType<typeof loadLegislators>>;
+    pastLegislators?: Awaited<ReturnType<typeof loadPastLegislators>>;
+    executives?: Awaited<ReturnType<typeof loadFederalExecutives>>;
     holders: ReturnType<typeof federalHolders>;
     certified: ReadonlySet<string>;
     rows: readonly BMoneyReceipt[];
@@ -2298,6 +2308,8 @@ function windowsOf(
     today: shared.now.slice(0, 10),
     statutoryCandidates: extra.statutoryCandidates,
     legislators: extra.legislators,
+    ...(extra.pastLegislators === undefined ? {} : { pastLegislators: extra.pastLegislators }),
+    ...(extra.executives === undefined ? {} : { executives: extra.executives }),
     officeholders: extra.holders,
     filedCandidates: shared.filed,
     elections: shared.elections,

@@ -37,6 +37,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -103,6 +113,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -169,6 +189,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -235,6 +265,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -306,6 +346,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -377,6 +427,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -448,6 +508,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -514,6 +584,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -580,6 +660,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -646,6 +736,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -717,6 +817,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -788,6 +898,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -859,6 +979,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -930,6 +1060,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1001,6 +1141,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1076,6 +1226,16 @@ government_types:
           quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
           citation: 'RSA 653:1'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_biennial'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1142,6 +1302,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1208,6 +1378,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1274,6 +1454,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1340,6 +1530,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1406,6 +1606,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1472,6 +1682,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1542,6 +1762,16 @@ government_types:
           quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
           citation: 'RSA 653:1'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_biennial'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1608,6 +1838,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1674,6 +1914,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1740,6 +1990,16 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_commission'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1810,6 +2070,16 @@ government_types:
           quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
           citation: 'RSA 653:1'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_biennial'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1865,6 +2135,16 @@ government_types:
           quote: 'provided that, at the 2022 state general election, and at each subsequent state general election, any such officer in Rockingham county shall be chosen in the county by the voters for a 4-year term;'
           citation: 'RSA 653:1, V'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_four_year'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1920,6 +2200,16 @@ government_types:
           quote: 'provided that, at the 2024 state general election, and at each subsequent state general election, any such officer in Coos county shall be chosen in the county by the voters for a 4-year term;'
           citation: 'RSA 653:1, V'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_four_year'
         track_set: 'nh_county_partisan'
         partisan:
@@ -1975,6 +2265,16 @@ government_types:
           quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
           citation: 'RSA 653:1'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_biennial'
         track_set: 'nh_county_partisan'
         partisan:
@@ -2030,6 +2330,16 @@ government_types:
           quote: 'provided that, at the 2022 state general election, and at each subsequent state general election, any such officer in Rockingham county shall be chosen in the county by the voters for a 4-year term;'
           citation: 'RSA 653:1, V'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_four_year'
         track_set: 'nh_county_partisan'
         partisan:
@@ -2085,6 +2395,16 @@ government_types:
           quote: 'provided that, at the 2024 state general election, and at each subsequent state general election, any such officer in Coos county shall be chosen in the county by the voters for a 4-year term;'
           citation: 'RSA 653:1, V'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_four_year'
         track_set: 'nh_county_partisan'
         partisan:
@@ -2140,6 +2460,16 @@ government_types:
           quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
           citation: 'RSA 653:1'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_biennial'
         track_set: 'nh_county_partisan'
         partisan:
@@ -2195,6 +2525,16 @@ government_types:
           quote: 'provided that, at the 2022 state general election, and at each subsequent state general election, any such officer in Rockingham county shall be chosen in the county by the voters for a 4-year term;'
           citation: 'RSA 653:1, V'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_four_year'
         track_set: 'nh_county_partisan'
         partisan:
@@ -2250,6 +2590,16 @@ government_types:
           quote: 'provided that, at the 2024 state general election, and at each subsequent state general election, any such officer in Coos county shall be chosen in the county by the voters for a 4-year term;'
           citation: 'RSA 653:1, V'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_four_year'
         track_set: 'nh_county_partisan'
         partisan:
@@ -2305,6 +2655,16 @@ government_types:
           quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
           citation: 'RSA 653:1'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_biennial'
         track_set: 'nh_county_partisan'
         partisan:
@@ -2355,6 +2715,16 @@ government_types:
           quote: 'provided that, at the 2022 state general election, and at each subsequent state general election, any such officer in Rockingham county shall be chosen in the county by the voters for a 4-year term;'
           citation: 'RSA 653:1, V'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_four_year'
         track_set: 'nh_county_partisan'
         partisan:
@@ -2405,6 +2775,16 @@ government_types:
           quote: 'provided that, at the 2024 state general election, and at each subsequent state general election, any such officer in Coos county shall be chosen in the county by the voters for a 4-year term;'
           citation: 'RSA 653:1, V'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_four_year'
         track_set: 'nh_county_partisan'
         partisan:
@@ -2455,6 +2835,16 @@ government_types:
           quote: 'At every state general election, the following officers shall be elected for 2-year terms except as otherwise provided:'
           citation: 'RSA 653:1'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_biennial'
         track_set: 'nh_county_partisan'
         partisan:
@@ -2510,6 +2900,16 @@ government_types:
           quote: 'provided that, at the 2022 state general election, and at each subsequent state general election, any such officer in Rockingham county shall be chosen in the county by the voters for a 4-year term;'
           citation: 'RSA 653:1, V'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_four_year'
         track_set: 'nh_county_partisan'
         partisan:
@@ -2565,6 +2965,16 @@ government_types:
           quote: 'provided that, at the 2024 state general election, and at each subsequent state general election, any such officer in Coos county shall be chosen in the county by the voters for a 4-year term;'
           citation: 'RSA 653:1, V'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: wed
+            year_offset: 1
+          source_url: https://gc.nh.gov/rsa/html/LXIII/653/653-10.htm
+          quote: County officers-elect shall assume office on the first Wednesday after the first Tuesday in January
+          citation: RSA 653:10
         schedule: 'nh_county_four_year'
         track_set: 'nh_county_partisan'
         partisan:

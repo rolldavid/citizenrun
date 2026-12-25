@@ -20,6 +20,7 @@
 // board of county canvassers concludes its canvass no later than the fourteenth day after the
 // election (MCL 168.822(1)).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -392,7 +393,7 @@ function petitionTrack(input: {
 }): TrackOut {
   return {
     track: input.track,
-    opensOn: null,
+    opensOn: openingNotSet(input.deadline, '2026-12-24', [input.deadline.citation]),
     closesOn: { value: input.closesOn, citation: input.deadline },
     closesTime: { value: FOUR_PM, citation: input.hour ?? input.deadline },
     petitionOpens: null,
@@ -483,7 +484,7 @@ function nonpartisanPetition(input: {
 function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
   return {
     track: 'write_in',
-    opensOn: null,
+    opensOn: openingNotSet(WRITE_IN, '2026-12-24', [WRITE_IN.citation]),
     closesOn: {
       value: moved(daysBefore(election, SECOND_FRIDAY_BEFORE), holidays),
       citation: WRITE_IN,

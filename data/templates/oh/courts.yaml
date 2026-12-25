@@ -4938,6 +4938,25 @@ government_types:
           quote: Each judge of a court of common pleas shall be elected for six years at the general election
           citation: R.C. 2301.01(B)
         term_limit_terms: null
+        term_start:
+          value:
+            kind: per_seat
+            seats:
+              - seat_label: Seat 1
+                start:
+                  month: 1
+                  day: 1
+                  nth_weekday: null
+                  year_offset: 1
+              - seat_label: Seat 2
+                start:
+                  month: 2
+                  day: 10
+                  nth_weekday: null
+                  year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Champaign county, two judges, one to be elected in 1952, term to begin January 1, 1953, and one to be elected in 2008, term to begin February 10, 2009
+          citation: R.C. 2301.02
         schedule: oh_judicial
         track_set: oh_judicial
         partisan:

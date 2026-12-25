@@ -137,7 +137,7 @@ describe('Arkansas municipal family', () => {
     expect(rows(LITTLE_ROCK)).toEqual([
       ['Little Rock city City Attorney', 'city-officer', 1, false],
       ['Little Rock city City Clerk', 'city-officer', 1, false],
-      ['Little Rock city City Council', 'city-council', 1, true],
+      ['Little Rock city City Council', 'city-council', 1, false],
       ['Little Rock city City Treasurer', 'city-officer', 1, false],
       ['Little Rock city Mayor', 'mayor', 1, false],
     ]);
@@ -148,7 +148,7 @@ describe('Arkansas municipal family', () => {
       expect(rows(key), name).toEqual([
         [`${name} City Attorney`, 'city-officer', 1, false],
         [`${name} City Clerk`, 'city-officer', 1, false],
-        [`${name} City Council`, 'city-council', 1, true],
+        [`${name} City Council`, 'city-council', 1, false],
         [`${name} City Treasurer`, 'city-officer', 1, false],
         [`${name} Mayor`, 'mayor', 1, false],
       ]);
@@ -159,7 +159,7 @@ describe('Arkansas municipal family', () => {
     ] as const) {
       expect(rows(key), name).toEqual([
         [`${name} City Attorney`, 'city-officer', 1, false],
-        [`${name} City Council`, 'city-council', 1, true],
+        [`${name} City Council`, 'city-council', 1, false],
         [`${name} Mayor`, 'mayor', 1, false],
         [`${name} Treasurer or Clerk-Treasurer`, 'city-officer', 1, false],
       ]);
@@ -168,7 +168,7 @@ describe('Arkansas municipal family', () => {
       ['Poyen town Mayor', 'mayor', 1, false],
       ['Poyen town Recorder-Treasurer', 'city-officer', 1, false],
       ['Poyen town Town Attorney', 'city-officer', 1, false],
-      ['Poyen town Town Council', 'city-council', 1, true],
+      ['Poyen town Town Council', 'city-council', 1, false],
     ]);
   });
 
@@ -363,8 +363,10 @@ describe('Arkansas statute pass, municipal', () => {
       [WRIGHTSVILLE, 'Wrightsville city City Council'],
       [POYEN, 'Poyen town Town Council'],
     ] as const) {
-      expect(officesOf(merged, unit).find((o) => o.title === title)?.placeholder, title).toBe(true);
-      expect(powerRows(unit, title), title).toEqual([]);
+      const council = officesOf(merged, unit).find((o) => o.title === title);
+      expect(council?.placeholder, title).toBe(false);
+      expect(council?.seat_count_known, title).toBe(false);
+      expect(powerRows(unit, title).length, title).toBeGreaterThan(0);
     }
   });
 

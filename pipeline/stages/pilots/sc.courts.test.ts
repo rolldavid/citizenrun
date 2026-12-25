@@ -345,10 +345,13 @@ describe('South Carolina statute pass, court', () => {
     }
   });
 
-  it('a judge of probate has no term start the law does not state', () => {
-    // S.C. Code § 14-23-40 says only that the judges "shall qualify within thirty days after the
-    // election is declared"; no section read names the day a term begins.
-    expect(mergedCourts().map((e) => e.term_start)).toEqual([null]);
+  it('a judge of probate starts on the first Tuesday in January under S.C. Code 4-11-10', () => {
+    // S.C. Code 4-11-10 starts county officers, including judges of probate, on the first Tuesday
+    // in January next after their election.
+    expect(mergedCourts().map((e) => e.term_start?.value)).toEqual([
+      { month: 1, day: null, nth_weekday: { n: 1, weekday: 'tue' }, year_offset: 1 },
+    ]);
+    expect(mergedCourts().map((e) => e.term_start?.citation)).toEqual(['S.C. Code 4-11-10']);
   });
 
   it('defaults are replaced only where the statute speaks', () => {

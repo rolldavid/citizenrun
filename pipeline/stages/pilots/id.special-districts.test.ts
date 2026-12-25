@@ -698,13 +698,21 @@ describe('Idaho statute pass, special-district', () => {
       expect(termStartDate(fire.term_start.value, 2029)).toBe('2030-01-14');
     }
     expect(termStartDate(JAN1_NEXT_YEAR, 2026)).toBe('2027-01-01');
-    // The water and sewer, hospital, cemetery, highway, library and auditorium acts fix the term
-    // and the election but no day a term begins.
+    // Highway district commissioners take office on July 1 following their May election (40-1304).
+    expect(entryOf('highway-district-commissioners').term_start?.value).toEqual({
+      month: 7,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 0,
+    });
+    expect(entryOf('highway-district-commissioners').term_start?.citation).toBe(
+      'Idaho Code 40-1304',
+    );
+    // The water and sewer, hospital, cemetery, library and auditorium acts stay null.
     for (const key of [
       'water-sewer-district-directors',
       'hospital-district-trustees',
       'cemetery-maintenance-district-commissioners',
-      'highway-district-commissioners',
       'library-district-trustees',
       'auditorium-district-directors',
     ]) {
