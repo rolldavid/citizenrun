@@ -180,13 +180,16 @@ function untranslatedCanvasLines(lines: readonly string[], data: ReadonlySet<str
   return found;
 }
 
-/** The text under an element without its text nodes that are wholly one of the `data` strings. */
+/**
+ * The text under an element without its text nodes that are wholly one of the `data` strings, or
+ * wholly one pseudo string of their own (a source named under a sentence).
+ */
 function textBesideData(element: Element, data: ReadonlySet<string>): string {
   let text = '';
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     const value = node.textContent ?? '';
-    if (!data.has(value.trim())) {
+    if (!data.has(value.trim()) && !whollyBracketed(value.trim())) {
       text += value;
     }
   }
@@ -510,6 +513,18 @@ describe('pseudo-locale renders', () => {
       'County',
       'Treasurer',
     ]);
+  });
+
+  it('accepts a sentence in parts with a second translated string under it, and nothing typed', () => {
+    const container = document.createElement('div');
+    const data = new Set(['Fixture Treasurer']);
+    const sentence = '[The government of <b>Fixture Treasurer</b> ends.~~~~]';
+    container.innerHTML = `<p>${sentence}<span>\n[Source: laws.example.test~~~]</span></p>`;
+    expect(untranslatedText(container, data)).toEqual([]);
+    container.innerHTML = `<p>${sentence}<span>\nTyped by hand</span></p>`;
+    expect(untranslatedText(container, data)).toContain('Typed by hand');
+    container.innerHTML = `<p>${sentence} typed<span>\n[Source: laws.example.test~~~]</span></p>`;
+    expect(untranslatedText(container, data)).toContain('ends.~~~~] typed');
   });
 
   it("accepts the two lines of an address suggestion's label", () => {
