@@ -443,6 +443,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       // expo-age-range ships no config plugin in this SDK; its one setting is the entitlement above.
       '@maplibre/maplibre-react-native',
       'react-native-compressor',
+      './newest-link.config.ts',
     ],
   };
 }

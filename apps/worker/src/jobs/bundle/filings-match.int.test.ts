@@ -28,6 +28,7 @@ import {
 } from '@citizenrun/db/testing';
 import {
   civicId,
+  newId,
   personSlug,
   filingMatchReceiptKey,
   FilingMatchReceiptSchema,
@@ -42,6 +43,7 @@ import type { RunJobOverrides, RunJobResult } from '../../testing/job.ts';
 import { notifyEvent } from '../notify/event.ts';
 import { filingsMatch } from './filings-match.ts';
 import { bundleLoad } from './load.ts';
+import { bundleRevert } from './revert.ts';
 
 // TEST-filings-match, the job half: filings-only bundles of the fixture state ZZ go through
 // J-bundle.load and this job, and the notices it queues through J-notify.event.
@@ -295,6 +297,46 @@ beforeEach(async () => {
 });
 
 describe('J-filings.match', () => {
+  it('a revert undoes only the last match of a filings bundle that was reverted and loaded again', async () => {
+    const office = await seat();
+    // The holder of the office files, so the match writes the candidacy and creates no person.
+    const holder = await insertPerson(db, {
+      name: 'Fixture Holder',
+      firstName: 'Fixture',
+      lastName: 'Holder',
+    });
+    await insertOfficeholder(db, { officeId: office.officeId, personId: holder.id });
+    const row = filing(office, 'Holder');
+    const older = await publish([row]);
+    await loadAndMatch(older.id);
+    // What the older bundle wrote is undone, so the newer one inserts the candidacy itself.
+    const revert = async (bundleId: string) => {
+      const ran = await runJob(bundleRevert, { bundleId, adminId: newId() }, { clock: clock() });
+      expect(ran.outcome, String(ran.error)).toBe('completed');
+      expect(await statusOf(bundleId)).toBe('reverted');
+    };
+    const loadAgain = async (bundleId: string) => {
+      await db.execute(
+        sql`update data_bundles set status = 'loading' where id = ${bundleId}::uuid`,
+      );
+      await db.execute(sql`delete from pgboss.job where name = 'filings.match'`);
+      await loadAndMatch(bundleId, 'reload');
+    };
+    await revert(older.id);
+    const newer = await publish([row]);
+    await loadAndMatch(newer.id);
+    await revert(newer.id);
+    expect(await candidacyStatus(row.filing_key)).toBeUndefined();
+
+    // Now the older one inserts it, and the newer one only sees it again.
+    await loadAgain(older.id);
+    expect(await candidacyStatus(row.filing_key)).toBe('filed');
+    await loadAgain(newer.id);
+    await revert(newer.id);
+    expect(await candidacyStatus(row.filing_key)).toBe('filed');
+    expect(await statusOf(older.id)).toBe('loaded');
+  });
+
   it('a new filing becomes a profile and a notice', async () => {
     const office = await seat();
     const follower = await insertUser(db);

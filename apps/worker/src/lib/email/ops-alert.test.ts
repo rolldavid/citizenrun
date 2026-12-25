@@ -178,6 +178,23 @@ describe('renderOpsAlert', () => {
     }
   });
 
+  it('the degraded reads alert says which read failed, and in how many minutes', () => {
+    const email = (read: 'last_good' | 'landing_failed') =>
+      renderOpsAlert(
+        { kind: 'reads_degraded', values: { read, minutes: 16, threshold: 15 }, env: 'ci' },
+        t,
+      );
+    expect(email('last_good').subject).toBe(
+      `[${BRAND.displayName} ci] Public pages are showing old or empty lists`,
+    );
+    expect(email('last_good').text).toContain('a public list of offices');
+    expect(email('landing_failed').text).toContain('a part of the landing page');
+    for (const read of ['last_good', 'landing_failed'] as const) {
+      expect(email(read).text).toContain('In 16 minutes of today');
+      expect(email(read).text).toContain('sent at 15 minutes');
+    }
+  });
+
   it('a null value reads not known yet', () => {
     const rendered = renderOpsAlert(
       { kind: 'dump_stale', values: { hoursSinceNewest: null }, env: 'ci' },

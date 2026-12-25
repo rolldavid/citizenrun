@@ -8,11 +8,15 @@ import { versionTime } from './match-order.ts';
 
 type BundleRef = { kind: string; version: string };
 
-/** Only a bundle whose load came after the row's own rows were last written, `loaded_at` of both. */
+/**
+ * Only a bundle whose load came after the row's own rows were last written, `loaded_at` of both; any
+ * bundle when the row has none in place.
+ */
 function loadedAfter(rowId: string | undefined): SQL {
   return rowId === undefined
     ? sql``
-    : sql`and loaded_at > (select own.loaded_at from data_bundles own where own.id = ${rowId}::uuid)`;
+    : sql`and loaded_at > (select coalesce(own.loaded_at, '-infinity') from data_bundles own
+                           where own.id = ${rowId}::uuid)`;
 }
 
 /**

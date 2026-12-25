@@ -9,13 +9,18 @@ export type SearchHit = {
   branch: 'power' | 'name';
 };
 
-/** The ordered, de-duplicated hits of one search; a null best power score never puts power first. */
+/**
+ * The ordered, de-duplicated hits of one search; a null best power score never puts power first. The
+ * offices of `exactOffices`, whose whole title is the query, come before every other hit and keep
+ * the order the branches give them.
+ */
 export function mergeSearch(input: {
   type: SearchType;
   normalized: string;
   bestPowerScore: number | null;
   powerOffices: readonly string[];
   nameOffices: readonly string[];
+  exactOffices?: ReadonlySet<string>;
   people: readonly string[];
   users: readonly string[];
 }): { hits: SearchHit[]; powerFirst: boolean } {
@@ -67,5 +72,10 @@ export function mergeSearch(input: {
       hits.push(hit);
     }
   }
-  return { hits, powerFirst };
+  const isExact = (hit: SearchHit): boolean =>
+    hit.type === 'office' && input.exactOffices?.has(hit.id) === true;
+  return {
+    hits: [...hits.filter(isExact), ...hits.filter((hit) => !isExact(hit))],
+    powerFirst,
+  };
 }

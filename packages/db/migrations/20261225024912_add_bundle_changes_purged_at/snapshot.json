@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "2bec6a38-290c-4c53-808a-e52d56b85beb",
+  "prevIds": [
+    "129a80d0-d0c9-4641-81b3-3c8502756ce6"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "data_bundles",
+        "changes_purged_at"
+      ],
+      "writes": [
+        "s|col|public.data_bundles.changes_purged_at",
+        "n|col|public.data_bundles.changes_purged_at",
+        "e|col|public.data_bundles.changes_purged_at"
+      ],
+      "reads": [
+        "n|tbl|public.data_bundles",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "data_bundles",
+        "name": "changes_purged_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

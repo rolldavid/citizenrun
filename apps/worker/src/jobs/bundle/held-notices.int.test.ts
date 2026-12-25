@@ -138,7 +138,11 @@ async function settle(bundleId: string, status: 'loading' | 'rejected'): Promise
 }
 
 /** J-bundle.load and the J-filings.match it queued, at one time. */
-async function loadAndMatch(bundleId: string, mode: 'new' | 'approved', at: number): Promise<void> {
+async function loadAndMatch(
+  bundleId: string,
+  mode: 'new' | 'approved' | 'reload',
+  at: number,
+): Promise<void> {
   const clock = new FakeClock(new Date(at));
   await db.execute(sql`delete from pgboss.job where name = 'filings.match'`);
   const loaded = await runJob(bundleLoad, { bundleId, mode }, { clock });
@@ -422,6 +426,32 @@ describe('a bundle its filings match held', () => {
       bundleRevert,
       { bundleId: held.bundleId, adminId: held.runnerId },
       { clock: new FakeClock(new Date(approvedAt + 24 * HOUR)) },
+    );
+    expect(reverted.outcome, String(reverted.error)).toBe('completed');
+    expect(await statusOf(held.bundleId)).toBe('reverted');
+    expect(await live(held)).toEqual({ closes_on: held.before, zz: false, zy: false });
+  });
+
+  it('is undone whole by a revert after an admin rejected it, the cleanup ran and it was loaded again', async () => {
+    const held = await heldBundle();
+    const heldAt = START + 24 * HOUR;
+    await settle(held.bundleId, 'rejected');
+    await nightlyCleanup(heldAt + 12 * HOUR);
+
+    // Loaded again it finds its rows in place, and its match holds it for ZZ as before.
+    const reloadedAt = heldAt + 24 * HOUR;
+    await settle(held.bundleId, 'loading');
+    await loadAndMatch(held.bundleId, 'reload', reloadedAt);
+    expect(await statusOf(held.bundleId)).toBe('held');
+    await settle(held.bundleId, 'loading');
+    await loadAndMatch(held.bundleId, 'approved', reloadedAt + HOUR);
+    expect(await statusOf(held.bundleId)).toBe('loaded');
+    expect(await live(held)).toEqual({ closes_on: held.closesOn, zz: true, zy: true });
+
+    const reverted = await runJob(
+      bundleRevert,
+      { bundleId: held.bundleId, adminId: held.runnerId },
+      { clock: new FakeClock(new Date(reloadedAt + 24 * HOUR)) },
     );
     expect(reverted.outcome, String(reverted.error)).toBe('completed');
     expect(await statusOf(held.bundleId)).toBe('reverted');
