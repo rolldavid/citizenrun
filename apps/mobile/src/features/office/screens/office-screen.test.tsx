@@ -249,7 +249,8 @@ function follows(earlier: Element, later: Element): boolean {
 
 // What draws a loaded office arrives on demand: loaded first, every case draws the page at once.
 beforeAll(async () => {
-  await loadOfficePage();
+  // The parts a person's rows load for themselves, so every case draws the whole page.
+  await Promise.all([loadOfficePage(), loadTrackRecordParts()]);
 });
 
 describe('OfficeScreenView', () => {
@@ -276,7 +277,8 @@ describe('OfficeScreenView', () => {
           ? screen.getByTestId('office.loading')
           : screen.getByTestId('office.screen');
       expect(root.textContent, name).not.toContain('{{');
-      expect(root.textContent, name).not.toContain('office:');
+      // A key drawn as it is has no space after the colon; "Earlier office: ..." is copy.
+      expect(root.textContent, name).not.toMatch(/office:\S/u);
       // Every control has a role, a name and an id a test can find it by.
       const controls = [
         ...screen.queryAllByRole('button'),
