@@ -1741,4 +1741,57 @@ describe('derived holders', () => {
     expect(out.counts['derived_holders']).toBe(4);
     expect(out.counts['seat_empty']).toBeUndefined();
   });
+
+  it('keeps January held winners on full-roster seats and never empties multi-seat boards on a single vacancy', () => {
+    const congressStart: TermStartRule = {
+      month: 1,
+      day: 3,
+      nth_weekday: null,
+      year_offset: 1,
+    };
+    const houseSeat = office('zz-us-house-district-2', {
+      office_type_id: 'us-house',
+      term_years: 2,
+    });
+    const held = deriveHolders(
+      input({
+        today: '2027-01-05', // 2 days after term ended 2027-01-03 -> held cohort has newestClaim === null
+        offices: [houseSeat],
+        termStarts: new Map([[houseSeat.slug, congressStart]]),
+        results: [result(houseSeat.slug, '2024-11-05')],
+        fullRosterOffices: new Set([houseSeat.slug]),
+      }),
+    );
+    expect(held.officeholders.map((row) => row.office_key)).toEqual([houseSeat.slug]);
+    expect(held.officeholders[0]?.term_ended_on).toBe('2027-01-03');
+    expect(held.counts['derived_held_turnover']).toBe(1);
+    expect(held.counts['seat_empty']).toBeUndefined();
+
+    // Even if vacantOffices names a multi-seat board, the active winners on the board are not dropped.
+    const board = office('zz-metro-school-board-at-large', {
+      office_type_id: 'school-board',
+      seats: 5,
+      term_years: 4,
+    });
+    const boardOut = deriveHolders(
+      input({
+        today: '2026-06-15',
+        offices: [board],
+        termStarts: new Map([[board.slug, FIRST_MONDAY_OF_JANUARY]]),
+        results: [
+          result(board.slug, '2024-11-05', {
+            candidates: [
+              { name: 'Alex Rivera', party: null, votes: 2100, winner: true },
+              { name: 'Blair Chen', party: null, votes: 2000, winner: true },
+              { name: 'Casey Diaz', party: null, votes: 1900, winner: true },
+              { name: 'Dana Fox', party: null, votes: 1800, winner: true },
+            ],
+          }),
+        ],
+        vacantOffices: new Set([board.slug]),
+      }),
+    );
+    expect(boardOut.officeholders).toHaveLength(4);
+    expect(boardOut.counts['seat_empty']).toBeUndefined();
+  });
 });

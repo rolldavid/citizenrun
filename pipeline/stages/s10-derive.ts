@@ -258,12 +258,19 @@ const OPENSTATES_STALE_CHECKS: ReadonlySet<string> = new Set([
   `holder_dates:${OPENSTATES_PEOPLE_DATASET}`,
 ]);
 
+/** True when a verified roster covers all but at most 10% (or 1 seat) of the body's offices. */
+function isCompleteCoverage(total: number, covered: number): boolean {
+  if (total === 0 || covered === 0) return false;
+  return total - covered <= Math.max(1, Math.floor(total * 0.1));
+}
+
 /**
  * Offices covered by a verified complete current roster read for the state:
- * - Congressional seats only when `congress-legislators` is present in `knownDatasets`
+ * - Congressional seats only when `congress-legislators` is present in `knownDatasets` and current
+ *   `bioguide:` holders cover all but at most 10% (or 1 seat) of the state's congressional seats
  * - State legislative chambers only when `openstates-people` is present in `knownDatasets` without
- *   a failed OpenStates freshness/archive check and current `openstates:` holders cover at least
- *   half of the chamber's offices
+ *   a failed OpenStates freshness/archive check and current `openstates:` holders cover all but at
+ *   most 10% (or 1 seat) of the chamber's offices
  * - Any office explicitly marked complete by its reader via `explicitFullRosterOffices`
  *
  * Multi-district local bodies are never inferred from sibling seats having a sourced holder.
@@ -279,10 +286,17 @@ export function resolveFullRosterOffices(input: {
   const out = new Set<string>(input.explicitFullRosterOffices ?? []);
 
   if (input.knownDatasets?.[CONGRESS_DATASET] !== undefined) {
-    for (const office of input.offices) {
-      if (office.office_type_id === 'us-house' || office.office_type_id === 'us-senate') {
-        out.add(office.slug);
-      }
+    const congressOffices = input.offices.filter(
+      (o) => o.office_type_id === 'us-house' || o.office_type_id === 'us-senate',
+    );
+    const congressCurrentSlugs = new Set(
+      input.sourced
+        .filter((h) => isCurrentHolder(h, input.today) && h.person_key.startsWith('bioguide:'))
+        .map((h) => h.office_key),
+    );
+    const covered = congressOffices.filter((o) => congressCurrentSlugs.has(o.slug)).length;
+    if (isCompleteCoverage(congressOffices.length, covered)) {
+      for (const office of congressOffices) out.add(office.slug);
     }
   }
 
@@ -297,9 +311,8 @@ export function resolveFullRosterOffices(input: {
     );
     for (const chamber of ['state-senate', 'state-house'] as const) {
       const chamberOffices = input.offices.filter((o) => o.office_type_id === chamber);
-      if (chamberOffices.length === 0) continue;
-      const coveredCount = chamberOffices.filter((o) => openStatesCurrentSlugs.has(o.slug)).length;
-      if (coveredCount > 0 && coveredCount * 2 >= chamberOffices.length) {
+      const covered = chamberOffices.filter((o) => openStatesCurrentSlugs.has(o.slug)).length;
+      if (isCompleteCoverage(chamberOffices.length, covered)) {
         for (const office of chamberOffices) out.add(office.slug);
       }
     }
@@ -379,18 +392,6 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         FactSchema,
       );
       const stated = await rows('s09-local', S09_LOCAL_FILES.vacancies, VacancyRowSchema);
-      const vacantOffices = new Set<string>([
-        ...stated.map((row) => row.office_key),
-        ...extractFacts
-          .filter(
-            (f) =>
-              f.table === 'offices' &&
-              f.field === 'vacant_seats_up_next' &&
-              typeof f.value === 'number' &&
-              f.value > 0,
-          )
-          .map((f) => f.key),
-      ]);
       const fullRosterOffices = resolveFullRosterOffices({
         today: ctx.today,
         offices,
@@ -439,7 +440,6 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         datasetOf: datasetOf(resultsMeta),
         holders: sourced,
         people,
-        vacantOffices,
         fullRosterOffices,
       });
 

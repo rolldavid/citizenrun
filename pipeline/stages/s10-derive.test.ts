@@ -2,6 +2,7 @@ import { BOfficeholderSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { holder, office, person } from '../bundle/testing/rows.ts';
+import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
@@ -321,107 +322,74 @@ describe('s10-derive', () => {
     expect(resolved.has(noRuleSlug)).toBe(false);
   });
 
-  it('identifies full-roster offices strictly from verified complete datasets and never from local sibling heuristics', () => {
-    const house1 = office('zz-us-house-district-1', {
-      office_type_id: 'us-house',
-      jurisdiction_key: 'state:ZZ',
-    });
-    const house2 = office('zz-us-house-district-2', {
-      office_type_id: 'us-house',
-      jurisdiction_key: 'state:ZZ',
-    });
-    const sen1 = office('zz-state-senate-district-1', {
-      office_type_id: 'state-senate',
-      jurisdiction_key: 'state:ZZ',
-    });
-    const sen2 = office('zz-state-senate-district-2', {
-      office_type_id: 'state-senate',
-      jurisdiction_key: 'state:ZZ',
-    });
-    const sen3 = office('zz-state-senate-district-3', {
-      office_type_id: 'state-senate',
-      jurisdiction_key: 'state:ZZ',
-    });
-    const sen4 = office('zz-state-senate-district-4', {
-      office_type_id: 'state-senate',
-      jurisdiction_key: 'state:ZZ',
-    });
-    const senateSeats = [sen1, sen2, sen3, sen4];
-    const rep1 = office('zz-state-house-district-1', {
-      office_type_id: 'state-house',
-      jurisdiction_key: 'state:ZZ',
-    });
-    const rep2 = office('zz-state-house-district-2', {
-      office_type_id: 'state-house',
-      jurisdiction_key: 'state:ZZ',
-    });
-    const rep3 = office('zz-state-house-district-3', {
-      office_type_id: 'state-house',
-      jurisdiction_key: 'state:ZZ',
-    });
-    const rep4 = office('zz-state-house-district-4', {
-      office_type_id: 'state-house',
-      jurisdiction_key: 'state:ZZ',
-    });
-    const houseSeats = [rep1, rep2, rep3, rep4];
-    const c1 = office('zz-metro-city-council-district-1', {
-      office_type_id: 'city-council',
-      jurisdiction_key: 'census:990100',
-    });
-    const c2 = office('zz-metro-city-council-district-2', {
-      office_type_id: 'city-council',
-      jurisdiction_key: 'census:990100',
-    });
-    const c3 = office('zz-metro-city-council-district-3', {
-      office_type_id: 'city-council',
-      jurisdiction_key: 'census:990100',
-    });
-    const c4 = office('zz-metro-city-council-district-4', {
-      office_type_id: 'city-council',
-      jurisdiction_key: 'census:990100',
-    });
-    const c5 = office('zz-metro-city-council-district-5', {
-      office_type_id: 'city-council',
-      jurisdiction_key: 'census:990100',
-    });
-    const council = [c1, c2, c3, c4, c5];
+  it('identifies full-roster offices only when complete datasets cover all but at most 10% (or 1 seat), never from local siblings', () => {
+    const congress10 = Array.from({ length: 10 }, (_, idx) =>
+      office(`zz-us-house-district-${String(idx + 1)}`, {
+        office_type_id: 'us-house',
+        jurisdiction_key: 'state:ZZ',
+      }),
+    );
+    const senate20 = Array.from({ length: 20 }, (_, idx) =>
+      office(`zz-state-senate-district-${String(idx + 1)}`, {
+        office_type_id: 'state-senate',
+        jurisdiction_key: 'state:ZZ',
+      }),
+    );
+    const house20 = Array.from({ length: 20 }, (_, idx) =>
+      office(`zz-state-house-district-${String(idx + 1)}`, {
+        office_type_id: 'state-house',
+        jurisdiction_key: 'state:ZZ',
+      }),
+    );
+    const council = Array.from({ length: 5 }, (_, idx) =>
+      office(`zz-metro-city-council-district-${String(idx + 1)}`, {
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:990100',
+      }),
+    );
     const soloTown = office('zz-tiny-town-mayor', {
       office_type_id: 'mayor',
       jurisdiction_key: 'census:990200',
     });
-    const allOffices = [house1, house2, ...senateSeats, ...houseSeats, ...council, soloTown];
+    const allOffices = [...congress10, ...senate20, ...house20, ...council, soloTown];
 
-    // Without congress-legislators or openstates-people in knownDatasets, single-seat sourced
-    // holders never mark Congress, legislative chambers, or local councils as full-roster.
+    // Without congress-legislators or openstates-people in knownDatasets, sourced holders never
+    // mark Congress, legislative chambers, or local councils as full-roster.
     const noDatasets = resolveFullRosterOffices({
       today: '2026-12-25',
       offices: allOffices,
       sourced: [
-        holder(house1.slug, 'bioguide:Z000001'),
-        holder(sen1.slug, 'openstates:ocd-person/1'),
-        holder(sen2.slug, 'openstates:ocd-person/2'),
-        holder(sen3.slug, 'openstates:ocd-person/3'),
-        holder(c1.slug, 'legistar:zz-metro:1'),
+        ...congress10
+          .slice(0, 9)
+          .map((o, i) => holder(o.slug, `bioguide:Z${String(i).padStart(6, '0')}`)),
+        ...senate20
+          .slice(0, 18)
+          .map((o, i) => holder(o.slug, `openstates:ocd-person/${String(i)}`)),
+        ...council.slice(0, 1).map((o) => holder(o.slug, 'legistar:zz-metro:1')),
       ],
       knownDatasets: { openstates: {} },
     });
     expect(noDatasets.size).toBe(0);
 
-    // With congress-legislators and openstates-people loaded:
-    // - Congress seats are full-roster
-    // - State senate (3/4 openstates holders) is full-roster
-    // - State house (only 1/4 openstates holder) is NOT full-roster
+    // With complete datasets loaded:
+    // - Congress (9/10 -> 1 missing <= max(1, floor(10*0.1))=1) IS full-roster
+    // - State senate (18/20 -> 2 missing <= max(1, floor(20*0.1))=2) IS full-roster
+    // - State house (17/20 -> 3 missing > 2) is NOT full-roster
     // - Local 5-district city council with 1 sourced holder is NEVER full-roster
     const verified = resolveFullRosterOffices({
       today: '2026-12-25',
       offices: allOffices,
       sourced: [
-        holder(house1.slug, 'bioguide:Z000001'),
-        holder(sen1.slug, 'openstates:ocd-person/1'),
-        holder(sen2.slug, 'openstates:ocd-person/2'),
-        holder(sen3.slug, 'openstates:ocd-person/3'),
-        holder(rep1.slug, 'openstates:ocd-person/10'),
-        holder(c1.slug, 'legistar:zz-metro:1'),
+        ...congress10
+          .slice(0, 9)
+          .map((o, i) => holder(o.slug, `bioguide:Z${String(i).padStart(6, '0')}`)),
+        ...senate20
+          .slice(0, 18)
+          .map((o, i) => holder(o.slug, `openstates:ocd-person/${String(i)}`)),
+        ...house20
+          .slice(0, 17)
+          .map((o, i) => holder(o.slug, `openstates:ocd-person/h-${String(i)}`)),
+        ...council.slice(0, 1).map((o) => holder(o.slug, 'legistar:zz-metro:1')),
       ],
       knownDatasets: {
         'congress-legislators': {},
@@ -429,22 +397,28 @@ describe('s10-derive', () => {
         'openstates-people': {},
       },
     });
-    expect(verified.has(house1.slug)).toBe(true);
-    expect(verified.has(house2.slug)).toBe(true);
-    for (const seat of senateSeats) expect(verified.has(seat.slug)).toBe(true);
-    for (const seat of houseSeats) expect(verified.has(seat.slug)).toBe(false);
+    for (const seat of congress10) expect(verified.has(seat.slug)).toBe(true);
+    for (const seat of senate20) expect(verified.has(seat.slug)).toBe(true);
+    for (const seat of house20) expect(verified.has(seat.slug)).toBe(false);
     for (const seat of council) expect(verified.has(seat.slug)).toBe(false);
     expect(verified.has(soloTown.slug)).toBe(false);
+
+    // Congress missing >10% (8/10 -> 2 missing > 1) is NOT marked full-roster.
+    const partialCongress = resolveFullRosterOffices({
+      today: '2026-12-25',
+      offices: congress10,
+      sourced: congress10
+        .slice(0, 8)
+        .map((o, i) => holder(o.slug, `bioguide:Z${String(i).padStart(6, '0')}`)),
+      knownDatasets: { 'congress-legislators': {} },
+    });
+    expect(partialCongress.size).toBe(0);
 
     // Non-openstates holders on a state chamber do not mark the chamber full-roster.
     const partialCrawlChamber = resolveFullRosterOffices({
       today: '2026-12-25',
-      offices: senateSeats,
-      sourced: [
-        holder(sen1.slug, 'directory:zz:1'),
-        holder(sen2.slug, 'directory:zz:2'),
-        holder(sen3.slug, 'directory:zz:3'),
-      ],
+      offices: senate20,
+      sourced: senate20.slice(0, 19).map((o, i) => holder(o.slug, `directory:zz:${String(i)}`)),
       knownDatasets: { 'openstates-people': {} },
     });
     expect(partialCrawlChamber.size).toBe(0);
@@ -452,29 +426,29 @@ describe('s10-derive', () => {
     // A failed OpenStates freshness check prevents treating legislative chambers as full-roster.
     const staleOpenStates = resolveFullRosterOffices({
       today: '2026-12-25',
-      offices: senateSeats,
-      sourced: [
-        holder(sen1.slug, 'openstates:ocd-person/1'),
-        holder(sen2.slug, 'openstates:ocd-person/2'),
-        holder(sen3.slug, 'openstates:ocd-person/3'),
-      ],
+      offices: senate20,
+      sourced: senate20
+        .slice(0, 19)
+        .map((o, i) => holder(o.slug, `openstates:ocd-person/${String(i)}`)),
       knownDatasets: { 'openstates-people': {} },
       knownChecks: [{ name: 'openstates_csv_freshness', passed: false }],
     });
     expect(staleOpenStates.size).toBe(0);
 
     // Explicit full-roster office flags are still respected.
+    const explicitSeat = council[1];
+    expect(explicitSeat).toBeDefined();
     const explicit = resolveFullRosterOffices({
       today: '2026-12-25',
       offices: council,
       sourced: [],
       knownDatasets: null,
-      explicitFullRosterOffices: new Set([c2.slug]),
+      explicitFullRosterOffices: new Set(explicitSeat ? [explicitSeat.slug] : []),
     });
-    expect([...explicit]).toEqual([c2.slug]);
+    expect([...explicit]).toEqual(explicitSeat ? [explicitSeat.slug] : []);
   });
 
-  it('keeps all 4 certified winners seated on a 5-district council >60 days after term start when 1 member has a sourced holder', () => {
+  it('keeps 5-district council winners, >10% missing chamber winners, and January held winners while leaving <=10% missing chamber seats empty', () => {
     const firstMondayJan: TermStartRule = {
       month: 1,
       day: null,
@@ -507,43 +481,62 @@ describe('s10-derive', () => {
       term_years: 4,
     });
     const council = [c1, c2, c3, c4, c5];
-    const house1 = office('zz-us-house-district-1', {
-      office_type_id: 'us-house',
-      jurisdiction_key: 'state:ZZ',
-      term_years: 2,
-    });
-    const house2 = office('zz-us-house-district-2', {
-      office_type_id: 'us-house',
-      jurisdiction_key: 'state:ZZ',
-      term_years: 2,
-    });
-    const vacantCoroner = office('zz-county-coroner', {
-      office_type_id: 'county-row-other',
-      jurisdiction_key: 'census:990100',
-      term_years: 4,
-    });
-    const offices = [...council, house1, house2, vacantCoroner];
+    const senate20 = Array.from({ length: 20 }, (_, idx) =>
+      office(`zz-state-senate-district-${String(idx + 1).padStart(2, '0')}`, {
+        office_type_id: 'state-senate',
+        jurisdiction_key: 'state:ZZ',
+        term_years: 4,
+      }),
+    );
+    const house20 = Array.from({ length: 20 }, (_, idx) =>
+      office(`zz-state-house-district-${String(idx + 1).padStart(2, '0')}`, {
+        office_type_id: 'state-house',
+        jurisdiction_key: 'state:ZZ',
+        term_years: 4,
+      }),
+    );
+    const offices = [...council, ...senate20, ...house20];
+    // Senate has 18/20 (10% missing -> full roster); House has 17/20 (15% missing -> NOT full roster).
     const sourced = [
       holder(c1.slug, 'legistar:zz-metro:1'),
-      holder(house1.slug, 'bioguide:Z000001'),
+      ...senate20
+        .slice(0, 18)
+        .map((o, i) => holder(o.slug, `openstates:ocd-person/sen-${String(i)}`)),
+      ...house20
+        .slice(0, 17)
+        .map((o, i) => holder(o.slug, `openstates:ocd-person/rep-${String(i)}`)),
     ];
     const people = new Map([
       ['legistar:zz-metro:1', person('legistar:zz-metro:1', { name: 'Morgan Ellis' })],
-      ['bioguide:Z000001', person('bioguide:Z000001', { name: 'Taylor Quinn' })],
+      ...senate20
+        .slice(0, 18)
+        .map(
+          (_, i) =>
+            [
+              `openstates:ocd-person/sen-${String(i)}`,
+              person(`openstates:ocd-person/sen-${String(i)}`, { name: `Sen Holder ${String(i)}` }),
+            ] as const,
+        ),
+      ...house20
+        .slice(0, 17)
+        .map(
+          (_, i) =>
+            [
+              `openstates:ocd-person/rep-${String(i)}`,
+              person(`openstates:ocd-person/rep-${String(i)}`, { name: `Rep Holder ${String(i)}` }),
+            ] as const,
+        ),
     ]);
     const today = '2026-06-15'; // > 60 days after January 2025 term start
     const fullRosterOffices = resolveFullRosterOffices({
       today,
       offices,
       sourced,
-      knownDatasets: { 'congress-legislators': {} },
+      knownDatasets: { 'openstates-people': {} },
     });
-    const termStarts = new Map<string, TermStartRule>([
-      ...council.map((seat) => [seat.slug, firstMondayJan] as const),
-      [house1.slug, CONGRESS_TERM_START.value],
-      [house2.slug, CONGRESS_TERM_START.value],
-      [vacantCoroner.slug, firstMondayJan],
-    ]);
+    const termStarts = new Map<string, TermStartRule>(
+      offices.map((seat) => [seat.slug, firstMondayJan] as const),
+    );
     const councilWinners: readonly (readonly [string, string])[] = [
       [c2.slug, 'Alex Rivera'],
       [c3.slug, 'Blair Chen'],
@@ -556,12 +549,18 @@ describe('s10-derive', () => {
           candidates: [{ name, party: null, votes: 1200, winner: true }],
         }),
       ),
-      result(house2.slug, '2024-11-05', {
-        candidates: [{ name: 'Departed Rep', party: null, votes: 50000, winner: true }],
-      }),
-      result(vacantCoroner.slug, '2024-11-05', {
-        candidates: [{ name: 'Former Coroner', party: null, votes: 4000, winner: true }],
-      }),
+      ...senate20.slice(18).map((seat, idx) =>
+        result(seat.slug, '2024-11-05', {
+          candidates: [
+            { name: `Departed Sen ${String(idx)}`, party: null, votes: 9000, winner: true },
+          ],
+        }),
+      ),
+      ...house20.slice(17).map((seat, idx) =>
+        result(seat.slug, '2024-11-05', {
+          candidates: [{ name: `Kept Rep ${String(idx)}`, party: null, votes: 8000, winner: true }],
+        }),
+      ),
     ];
 
     const derived = deriveHolders({
@@ -574,18 +573,108 @@ describe('s10-derive', () => {
       datasetOf: () => 'zz-results',
       holders: sourced,
       people,
-      vacantOffices: new Set([vacantCoroner.slug]),
       fullRosterOffices,
     });
 
-    // All 4 council winners stay seated; departed Congress seat and explicitly vacant coroner stay empty.
-    expect(derived.officeholders.map((row) => row.office_key)).toEqual([
-      c2.slug,
-      c3.slug,
-      c4.slug,
-      c5.slug,
-    ]);
-    expect(derived.counts['derived_holders']).toBe(4);
+    // All 4 council winners + all 3 >10%-missing house winners stay seated; 2 <=10%-missing senate seats stay empty.
+    expect(derived.officeholders.map((row) => row.office_key)).toEqual(
+      [c2.slug, c3.slug, c4.slug, c5.slug, ...house20.slice(17).map((s) => s.slug)].sort(),
+    );
+    expect(derived.counts['derived_holders']).toBe(7);
     expect(derived.counts['seat_empty']).toBe(2);
+
+    // Held winner (newestClaim === null when term ended in January) is NOT dropped on a full-roster seat.
+    const usHouse1 = office('zz-us-house-district-1', {
+      office_type_id: 'us-house',
+      jurisdiction_key: 'state:ZZ',
+      term_years: 2,
+    });
+    const usHouse2 = office('zz-us-house-district-2', {
+      office_type_id: 'us-house',
+      jurisdiction_key: 'state:ZZ',
+      term_years: 2,
+    });
+    const janHoldFullRoster = resolveFullRosterOffices({
+      today: '2027-01-05',
+      offices: [usHouse1, usHouse2],
+      sourced: [holder(usHouse1.slug, 'bioguide:Z000001')],
+      knownDatasets: { 'congress-legislators': {} },
+    });
+    expect(janHoldFullRoster.has(usHouse2.slug)).toBe(true);
+    const janHold = deriveHolders({
+      today: '2027-01-05',
+      state: STATE,
+      offices: [usHouse1, usHouse2],
+      termStarts: new Map([
+        [usHouse1.slug, CONGRESS_TERM_START.value],
+        [usHouse2.slug, CONGRESS_TERM_START.value],
+      ]),
+      results: [
+        result(usHouse2.slug, '2024-11-05', {
+          candidates: [{ name: 'Alex Chen', party: null, votes: 42000, winner: true }],
+        }),
+      ],
+      resultsCheckedAt: '2027-01-05T00:00:00.000Z',
+      datasetOf: () => 'zz-results',
+      holders: [holder(usHouse1.slug, 'bioguide:Z000001')],
+      people: new Map([['bioguide:Z000001', person('bioguide:Z000001', { name: 'Taylor Quinn' })]]),
+      fullRosterOffices: janHoldFullRoster,
+    });
+    expect(janHold.officeholders.map((row) => row.office_key)).toEqual([usHouse2.slug]);
+    expect(janHold.officeholders[0]?.term_ended_on).toBe('2027-01-03');
+    expect(janHold.counts['derived_held_turnover']).toBe(1);
+    expect(janHold.counts['seat_empty']).toBeUndefined();
+  });
+
+  it('does not empty a multi-seat board when one seat is reported vacant', async () => {
+    const boardSlug = 'zz-metro-school-board-at-large';
+    const bucket = createMemoryBucket();
+    await seedDeriveInputs(bucket);
+    const base = fixtureRows();
+    await writeOutput(bucket, 's04-expand', {
+      offices: [
+        ...base.offices,
+        office(boardSlug, { office_type_id: 'school-board', seats: 5, term_years: 4 }),
+      ],
+      elections: base.elections,
+    });
+    await writeOutput(bucket, 's06-extract', {
+      [S06_EXTRACT_FILES.facts]: [
+        {
+          table: 'offices',
+          key: boardSlug,
+          field: 'vacant_seats_up_next',
+          value: 1,
+          evidence: {
+            kind: 'page',
+            value: 1,
+            source_url: 'https://example.test/zz/school-board',
+            quote: 'One seat vacant on five-member board',
+            rule_citation: null,
+            checked_at: '2027-03-15T00:00:00.000Z',
+          },
+          origin: 's06-extract',
+        },
+      ],
+    });
+    await writeOutput(bucket, 's07-results', {
+      results: [
+        ...base.results,
+        result(boardSlug, '2024-11-05', {
+          candidates: [
+            { name: 'Alex Rivera', party: null, votes: 2100, winner: true },
+            { name: 'Blair Chen', party: null, votes: 2000, winner: true },
+            { name: 'Casey Diaz', party: null, votes: 1900, winner: true },
+            { name: 'Dana Fox', party: null, votes: 1800, winner: true },
+          ],
+        }),
+      ],
+    });
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const boardHolders = (await rows(bucket, 'officeholders', BOfficeholderSchema)).filter(
+      (row) => row.office_key === boardSlug,
+    );
+    expect(boardHolders).toHaveLength(4);
   });
 });

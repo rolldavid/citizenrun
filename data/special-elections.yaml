@@ -1578,7 +1578,7 @@
       where_to_file: 'Maine Secretary of State'
       basis: scraped
       rule_citation: null
-  source_url: https://www.maine.gov/sos/elections-voting/upcoming
+  source_url: https://www.maine.gov/sos/elections-voting/upcoming-elections
   quote: 'Maine Senate District 29 special election on March 9, 2027; party nominations and non-party petitions due January 8, 2027 at 5:00 p.m.; write-in declarations due January 15, 2027 at 5:00 p.m.'
   rule_citation: null
   verified_on: 2026-12-25
@@ -1591,7 +1591,7 @@
   election_date: 2027-04-06
   primary_date: null
   party: null
-  elects_outright: true
+  elects_outright: false
   term_end: null
   seats: 1
   target:

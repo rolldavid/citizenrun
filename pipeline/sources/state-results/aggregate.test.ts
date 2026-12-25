@@ -377,8 +377,12 @@ describe('choiceRole', () => {
     expect(choiceRole('WRITE-IN')).toBe('aggregate_writein');
     expect(choiceRole('Write-in')).toBe('aggregate_writein');
     expect(choiceRole('Write-Ins')).toBe('aggregate_writein');
+    expect(choiceRole('Write-in Votes')).toBe('aggregate_writein');
+    expect(choiceRole('Write-In Vote')).toBe('aggregate_writein');
     expect(choiceRole('Rejected write-ins')).toBe('non_vote');
     expect(choiceRole('Rejected Write-In')).toBe('non_vote');
+    expect(choiceRole('Invalid write-ins')).toBe('non_vote');
+    expect(choiceRole('Invalid Write-In')).toBe('non_vote');
     expect(choiceRole('Total Votes Cast')).toBe('non_vote');
     expect(choiceRole('Total Ballots Cast')).toBe('non_vote');
     expect(choiceRole('Vi Lyles')).toBe('candidate');

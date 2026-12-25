@@ -9,11 +9,11 @@ import { parseSeatCountFromTitle } from './read.ts';
 import type { ContestTally } from './types.ts';
 
 /** Export-only non-vote lines matched as whole labels only, never substrings of candidate names. */
-const EXPORT_NON_VOTE_LINE = /^rejected write[- ]?ins?$/iu;
+const EXPORT_NON_VOTE_LINE = /^(?:rejected|invalid) write[- ]?ins?$/iu;
 
-/** A state export's own write-in lines with no person's name: `Write-In (Miscellaneous)`, `Miscellaneous (Write-In)`, `Unassigned write-ins`. */
+/** A state export's own write-in lines with no person's name: `Write-In (Miscellaneous)`, `Miscellaneous (Write-In)`, `Unassigned write-ins`, `Write-in Votes`. */
 const EXPORT_WRITEIN_LINE =
-  /^(?:write-in \(.*\)|miscellaneous \(write-in\)|unassigned write[- ]?ins?)$/iu;
+  /^(?:write-in \(.*\)|miscellaneous \(write-in\)|unassigned write[- ]?ins?|write[- ]?in votes?)$/iu;
 
 /**
  * How a choice of an export is counted: a non-vote marker (never counted), an aggregated write-in

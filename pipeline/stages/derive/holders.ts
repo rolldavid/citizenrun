@@ -1143,11 +1143,13 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
 
     if (sourced.length === 0 || replacingSourced) {
       if (sourced.length === 0) {
-        const isStatedVacant = input.vacantOffices?.has(office.slug) === true;
+        const isStatedVacant = office.seats === 1 && input.vacantOffices?.has(office.slug) === true;
         const inFullRoster = input.fullRosterOffices?.has(office.slug) === true;
-        const termStartDate = newestClaim !== null ? newestClaim.from : general.election_date;
-        const termAgeDays = dayNumber(input.today) - dayNumber(termStartDate);
-        if (isStatedVacant || (inFullRoster && termAgeDays > SEAT_EMPTY_TERM_AGE_DAYS)) {
+        const absentFromFullRoster =
+          inFullRoster &&
+          newestClaim !== null &&
+          dayNumber(input.today) - dayNumber(newestClaim.from) > SEAT_EMPTY_TERM_AGE_DAYS;
+        if (isStatedVacant || absentFromFullRoster) {
           bump(counts, 'seat_empty');
           continue;
         }
