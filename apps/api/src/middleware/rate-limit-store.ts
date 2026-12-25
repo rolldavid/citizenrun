@@ -52,6 +52,11 @@ export function emailCodeKey(emailHash: string): string {
   return `em:${emailHash}:code:1h`;
 }
 
+/** The per-email key of the emails a day from the part kept for accounts: `em:<hash>:kept_code:1d`. */
+export function keptCodeKey(emailHash: string): string {
+  return `em:${emailHash}:kept_code:1d`;
+}
+
 /** One upsert (D-240): adds `units` to the window's row of `key` and returns the new count. */
 export async function countWindow(
   db: Db | Tx,

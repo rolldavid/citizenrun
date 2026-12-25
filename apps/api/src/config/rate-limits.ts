@@ -1,4 +1,9 @@
-import { EMAIL_CODES_PER_NETWORK_PER_HOUR, VISITOR_PAGE_MAX } from '@citizenrun/shared';
+import {
+  EMAIL_CODES_PER_ADDRESS_PER_HOUR,
+  EMAIL_CODES_PER_NETWORK_PER_DAY,
+  EMAIL_CODES_PER_NETWORK_PER_HOUR,
+  VISITOR_PAGE_MAX,
+} from '@citizenrun/shared';
 
 /** One rule of a rate-limit policy (L-rate-limit-memory, L-rate-limit-db). */
 export type RateLimitRule = {
@@ -42,12 +47,25 @@ const VISITOR_NETWORK_HOUR = {
 export const RATE_LIMIT_POLICIES = {
   // E-AUTH-01
   'auth.emailStart': [
-    { subject: 'ip', action: 'auth_code', limit: 10, window: '1h', store: 'db' },
+    {
+      subject: 'ip',
+      action: 'auth_code',
+      limit: EMAIL_CODES_PER_ADDRESS_PER_HOUR,
+      window: '1h',
+      store: 'db',
+    },
     {
       subject: 'network',
       action: 'auth_code',
       limit: EMAIL_CODES_PER_NETWORK_PER_HOUR,
       window: '1h',
+      store: 'db',
+    },
+    {
+      subject: 'network',
+      action: 'auth_code',
+      limit: EMAIL_CODES_PER_NETWORK_PER_DAY,
+      window: '1d',
       store: 'db',
     },
   ],
@@ -200,7 +218,11 @@ export const RATE_LIMIT_POLICIES = {
   web_wellknown: [
     { subject: 'ip', action: 'web_wellknown', limit: 120, window: '1m', store: 'memory' },
   ], // E-WEB-20 to E-WEB-23
-  web_form: [{ subject: 'ip', action: 'rmv', limit: 5, window: '1h', store: 'db' }], // E-WEB-31, E-WEB-33
+  // E-WEB-31, E-WEB-33. A day of one network's requests stays under the ceiling of one form.
+  web_form: [
+    { subject: 'ip', action: 'rmv', limit: 5, window: '1h', store: 'db' },
+    { subject: 'network', action: 'rmv', limit: 20, window: '1h', store: 'db' },
+  ],
   web_beacon: [{ subject: 'ip', action: 'web_beacon', limit: 30, window: '1m', store: 'memory' }], // E-WEB-34
   'funding.read': [
     { subject: 'user', action: 'funding_read', limit: 600, window: '1m', store: 'db' },

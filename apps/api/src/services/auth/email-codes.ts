@@ -9,6 +9,7 @@ import {
   SIGNIN_EMAIL_ALERT_AT,
   SIGNIN_EMAIL_DAILY_CEILING,
   SIGNIN_EMAIL_OPEN_CEILING,
+  SIGNIN_EMAILS_KEPT_PER_EMAIL_PER_DAY,
   brandVariant,
   newId,
   variantForAppEnv,
@@ -28,10 +29,15 @@ import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
-import { countWindow, emailCodeKey, retryAfterSeconds } from '../../middleware/rate-limit-store.ts';
+import {
+  countWindow,
+  emailCodeKey,
+  keptCodeKey,
+  retryAfterSeconds,
+} from '../../middleware/rate-limit-store.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { applyAdminElevation } from './admin-elevation.ts';
-import { sendCodeEmail } from './code-email.ts';
+import { sendCodeAfterAnswer, sendCodeEmail } from './code-email.ts';
 import { finishSignIn } from './complete-sign-in.ts';
 import { applyExistingIdentity, isUniqueViolation, resolveIdentity } from './resolve-identity.ts';
 import type { IdentityInput } from './resolve-identity.ts';
@@ -57,35 +63,13 @@ function addMs(at: Date, ms: number): Date {
   return new Date(at.getTime() + ms);
 }
 
-// The code emails sent after their answer, until each has settled.
-const laterEmails = new WeakMap<Deps, Set<Promise<void>>>();
-
-/** Resolves when every code email that is sent after its answer has settled. */
-export async function codeEmailsSettled(deps: Deps): Promise<void> {
-  await Promise.all([...(laterEmails.get(deps) ?? [])]);
-}
-
-function sendAfterAnswer(deps: Deps, send: () => Promise<void>): void {
-  const sending = laterEmails.get(deps) ?? new Set<Promise<void>>();
-  laterEmails.set(deps, sending);
-  const sent = new Promise((resolve) => {
-    setImmediate(resolve); // the answer goes first
-  })
-    .then(send)
-    .catch(() => {
-      deps.logger.warn('auth.code_send_failed');
-    })
-    .finally(() => sending.delete(sent));
-  sending.add(sent);
-}
-
 /**
  * E-AUTH-01 (L-email-code): starts a challenge for `email`, or resends the code of the live
  * challenge `pendingToken` names, and sends the code email after the write commits. The answer
  * has the same shape for every address (D-243). Once the day's codes reach
- * SIGNIN_EMAIL_OPEN_CEILING, only an address with an account is sent one: every address still gets
- * the same answer, and gets it before any email is sent, so neither the answer nor its time says
- * which has an account. Never logs the email, the code or the token.
+ * SIGNIN_EMAIL_OPEN_CEILING, only an address with an account is sent one, a few a day: every address
+ * still gets the same answer after the same statements, and gets it before any email is sent, so
+ * neither the answer nor its time says which has an account. Never logs the email, the code or the token.
  */
 export async function startEmailSignIn(
   deps: Deps,
@@ -128,13 +112,9 @@ export async function startEmailSignIn(
     }
   }
 
+  const emailHash = keyedHash(keyRing, { kind: 'email', email });
   // The per-email limit lives in rate_limits, so a deleted challenge never resets it (D-400).
-  const sends = await countWindow(
-    db,
-    emailCodeKey(keyedHash(keyRing, { kind: 'email', email })),
-    '1h',
-    now,
-  );
+  const sends = await countWindow(db, emailCodeKey(emailHash), '1h', now);
   if (sends > EMAIL_CODES_PER_EMAIL_PER_HOUR) {
     throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds('1h', now) });
   }
@@ -147,12 +127,14 @@ export async function startEmailSignIn(
   let sending: 'none' | 'now' | 'after_answer' = 'none';
   if (!isReview) {
     // Only codes that are sent count, so new addresses cannot use up what is kept for accounts.
-    const today = await takeUsage(
-      db,
-      'email.signin.day',
-      dayPeriod(now),
-      user === undefined ? SIGNIN_EMAIL_OPEN_CEILING : SIGNIN_EMAIL_DAILY_CEILING,
-    );
+    const take = (ceiling: number) => takeUsage(db, 'email.signin.day', dayPeriod(now), ceiling);
+    let today = await take(SIGNIN_EMAIL_OPEN_CEILING);
+    if (!today.taken && today.count < SIGNIN_EMAIL_DAILY_CEILING) {
+      // Every address runs the same statements here; only an account's can take one of the rest.
+      const kept = await countWindow(db, keptCodeKey(emailHash), '1d', now);
+      const mayTake = user !== undefined && kept <= SIGNIN_EMAILS_KEPT_PER_EMAIL_PER_DAY;
+      today = await take(mayTake ? SIGNIN_EMAIL_DAILY_CEILING : SIGNIN_EMAIL_OPEN_CEILING);
+    }
     if (!today.taken && today.count >= SIGNIN_EMAIL_DAILY_CEILING) {
       throw new ApiError('email_signin_paused');
     }
@@ -250,7 +232,7 @@ export async function startEmailSignIn(
       sendCount,
     });
   if (sending === 'after_answer') {
-    sendAfterAnswer(deps, send);
+    sendCodeAfterAnswer(deps, send);
   }
   if (sending === 'now') {
     try {

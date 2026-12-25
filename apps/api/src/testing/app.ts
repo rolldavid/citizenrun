@@ -23,7 +23,7 @@ import type { Lifecycle } from '../lib/lifecycle.ts';
 import { isCaptureMailer } from '../lib/mailer.ts';
 import { devMailboxEnabled } from '../routes/dev/index.ts';
 import { dailyReadsSettled } from '../middleware/daily-reads.ts';
-import { codeEmailsSettled } from '../services/auth/email-codes.ts';
+import { codeEmailsSettled } from '../services/auth/code-email.ts';
 import { createModelCache } from '../services/feed/model-cache.ts';
 import { createSearchRerankCache } from '../services/search/rerank-cache.ts';
 import { loadLegalDocuments } from '../web/documents/load.ts';

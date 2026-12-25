@@ -7,7 +7,8 @@ import { marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addressHashOf, networkHashOf } from '../../middleware/rate-limit.ts';
-import { codeEmailsSettled, startEmailSignIn } from '../../services/auth/email-codes.ts';
+import { codeEmailsSettled } from '../../services/auth/code-email.ts';
+import { startEmailSignIn } from '../../services/auth/email-codes.ts';
 import { createTestApp } from '../../testing/app.ts';
 import { withWritesHeld } from '../../testing/held-writes.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -28,7 +29,7 @@ const SIGNUP = {
   },
 };
 const STANDARD_LOG_KEYS = ['event', 'level', 'service', 'time'];
-const PER_ADDRESS_HOURLY = 10;
+const PER_ADDRESS_HOURLY = 30;
 
 type StartResult = { pendingToken: string; expiresAt: string; resendAvailableAt: string };
 type Envelope = { error: { code: string; message: string; fields: Record<string, string> } };
@@ -206,7 +207,7 @@ describe('POST /v1/auth/email/start', () => {
       const response = await start(`limited${String(n)}@example.test`, { ip });
       expect(response.status, `start ${String(n)}`).toBe(200);
     }
-    const limited = await start('limited11@example.test', { ip });
+    const limited = await start('limited31@example.test', { ip });
     await expectError(limited, 429, 'rate_limited');
     const now = testApp.deps.clock.now().getTime();
     const toHourEnd = Math.ceil((Math.ceil(now / HOUR_MS) * HOUR_MS - now) / SECOND_MS);
@@ -366,17 +367,17 @@ describe('POST /v1/auth/email/start', () => {
     expect(testApp.fakes.mailer.sent).toHaveLength(3);
   });
 
-  it('ten an hour per address', async () => {
-    for (let n = 1; n <= 10; n += 1) {
+  it('thirty an hour per address', async () => {
+    for (let n = 1; n <= 30; n += 1) {
       const response = await start(`address${String(n)}@example.test`, { ip: '203.0.113.7' });
       expect(response.status, `start ${String(n)}`).toBe(200);
     }
-    const eleventh = await start('address11@example.test', { ip: '203.0.113.7' });
-    await expectError(eleventh, 429, 'rate_limited');
+    const refused = await start('address31@example.test', { ip: '203.0.113.7' });
+    await expectError(refused, 429, 'rate_limited');
     const now = testApp.deps.clock.now().getTime();
     const toHourEnd = Math.ceil((Math.ceil(now / HOUR_MS) * HOUR_MS - now) / SECOND_MS);
-    expect(eleventh.headers.get('retry-after')).toBe(String(toHourEnd));
-    const other = await start('address12@example.test', { ip: '203.0.113.8' });
+    expect(refused.headers.get('retry-after')).toBe(String(toHourEnd));
+    const other = await start('address32@example.test', { ip: '203.0.113.8' });
     expect(other.status).toBe(200);
   });
 
@@ -547,22 +548,84 @@ describe('POST /v1/auth/email/start', () => {
     expect((await challengeRows())[0]?.pendingTokenHash).toBe(sha256Hex(result.pendingToken));
   });
 
-  it('one IPv6 network asks for at most fifty codes an hour, whatever its addresses', async () => {
+  it('three emails a day per address from the part kept for accounts, and no answer shows it', async () => {
+    const period = dayPeriod(testApp.deps.clock.now());
+    const known = await insertUser(testApp.deps.db, { email: 'member@example.test' });
+    const other = await insertUser(testApp.deps.db, { email: 'other@example.test' });
+    const knownEmail = known.email ?? '';
+    await insertUsageCounter(testApp.deps.db, { name: 'email.signin.day', period, count: 1500 });
+    const answers: unknown[] = [];
+    for (let n = 0; n < 5; n += 1) {
+      if (n === 3) {
+        // The limit of the hour ends, the one of the day does not.
+        testApp.deps.clock.advance(HOUR_MS);
+      }
+      const statements: number[] = [];
+      for (const email of ['stranger@example.test', knownEmail]) {
+        const response = await start(email);
+        statements.push(testApp.statementCount());
+        answers.push([response.status, Object.keys(await response.json<StartResult>())]);
+      }
+      expect(statements[0], String(n)).toBe(statements[1]);
+    }
+    expect(new Set(answers.map((answer) => JSON.stringify(answer))).size).toBe(1);
+    expect(testApp.fakes.mailer.sent.map((message) => message.to).flat()).toEqual([
+      knownEmail,
+      knownEmail,
+      knownEmail,
+    ]);
+    expect(await counter('email.signin.day')).toBe(1503);
+    // Another account still has its own three.
+    await startOk(other.email ?? '');
+    expect(codeOf(other.email ?? '')).toMatch(/^[0-9]{6}$/);
+  });
+
+  it('the codes of an address below the kept part are not counted against it', async () => {
+    const period = dayPeriod(testApp.deps.clock.now());
+    const known = await insertUser(testApp.deps.db, { email: 'member@example.test' });
+    await insertUsageCounter(testApp.deps.db, { name: 'email.signin.day', period, count: 1497 });
+    for (let n = 0; n < 3; n += 1) {
+      await startOk(known.email ?? '');
+    }
+    expect(await counter('email.signin.day')).toBe(1500);
+    testApp.deps.clock.advance(HOUR_MS);
+    await startOk(known.email ?? '');
+    expect(testApp.fakes.mailer.sent).toHaveLength(4);
+  });
+
+  it('one IPv6 network asks for at most a thousand codes a day', async () => {
+    const now = testApp.deps.clock.now();
+    const network = networkHashOf(testApp.deps.keyRing, '2001:db8:5:1::1', now) ?? '';
+    await insertRateCounter(testApp.deps.db, {
+      key: `ip:${network}:network_auth_code:1d`,
+      windowStart: new Date(`${dayPeriod(now)}T00:00:00.000Z`),
+      count: 999,
+    });
+    await startOk('thousandth@example.test', { ip: '2001:db8:5:1::1' });
+    await expectError(
+      await start('next@example.test', { ip: '2001:db8:5:2::1' }),
+      429,
+      'rate_limited',
+    );
+    await startOk('elsewhere@example.test', { ip: '2001:db8:6:1::1' });
+  });
+
+  it('one IPv6 network asks for at most 200 codes an hour, whatever its addresses', async () => {
     const now = testApp.deps.clock.now();
     const network = networkHashOf(testApp.deps.keyRing, '2001:db8:5:1::1', now) ?? '';
     await insertRateCounter(testApp.deps.db, {
       key: `ip:${network}:network_auth_code:1h`,
       windowStart: new Date(Math.floor(now.getTime() / HOUR_MS) * HOUR_MS),
-      count: 49,
+      count: 199,
     });
-    await startOk('fiftieth@example.test', { ip: '2001:db8:5:1::1' });
+    await startOk('last@example.test', { ip: '2001:db8:5:1::1' });
     const refused = await start('next@example.test', { ip: '2001:db8:5:2::1' });
     await expectError(refused, 429, 'rate_limited');
     expect(refused.headers.get('retry-after')).toBe(String(55 * 60));
     // Another network and an IPv4 address go on.
     await startOk('elsewhere@example.test', { ip: '2001:db8:6:1::1' });
     await startOk('fourth@example.test');
-    // The refused address was not counted, so it keeps its own ten.
+    // The refused address was not counted, so it keeps its own thirty.
     const own = addressHashOf(testApp.deps.keyRing, '2001:db8:5:2::1', now);
     const keys = await testApp.deps.db.select({ key: rateLimits.key }).from(rateLimits);
     expect(keys.map((row) => row.key)).not.toContain(`ip:${own}:auth_code:1h`);

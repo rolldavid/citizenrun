@@ -551,6 +551,22 @@ describe('the public forms', () => {
     expect(await alerts(givenApp)).toEqual([]);
   });
 
+  it('one IPv6 network sends at most twenty requests an hour, whatever its addresses', async () => {
+    const testApp = await createTestApp();
+    const from = async (ip: string, n: number) => {
+      const token = await openForm(testApp, '/report-intimate-image');
+      const contact = `requester${String(n)}@example.test`;
+      const fields = imageFields(token, { contact, description: 'On a post.' });
+      return (await postForm(testApp, '/report-intimate-image', fields, { ip })).status;
+    };
+    for (let n = 0; n < 20; n += 1) {
+      expect(await from(`2001:db8:5:${String(n)}::1`, n), String(n)).toBe(200);
+    }
+    expect(await from('2001:db8:5:99::1', 20)).toBe(429);
+    expect(await from('2001:db8:6:1::1', 21)).toBe(200);
+    expect(await dailyCount(testApp, 'removal.intimate.day')).toBe(21);
+  });
+
   it('each form has a daily ceiling of its own', async () => {
     const testApp = await createTestApp();
     await setDailyCount(testApp, 500);

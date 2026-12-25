@@ -19,29 +19,38 @@ export const EMAIL_CODE_MAX_ATTEMPTS = 5;
 /** Code emails one address receives in an hour (L-account-constants, D-400). */
 export const EMAIL_CODES_PER_EMAIL_PER_HOUR = 3;
 
-/** Email sign-in starts one network address may make in an hour (L-account-constants). */
-export const EMAIL_CODES_PER_ADDRESS_PER_HOUR = 10;
-
 /**
- * Email sign-in starts one IPv6 /48 may make in an hour, all its addresses together. A whole day of
- * them stays under SIGNIN_EMAIL_OPEN_CEILING, so no one network uses that up.
+ * Email sign-in starts one network address may make in an hour (L-account-constants): a phone
+ * network or a campus can stand behind one address.
  */
-export const EMAIL_CODES_PER_NETWORK_PER_HOUR = 50;
+export const EMAIL_CODES_PER_ADDRESS_PER_HOUR = 30;
+
+/** Email sign-in starts one IPv6 /48 may make in an hour, all its addresses together. */
+export const EMAIL_CODES_PER_NETWORK_PER_HOUR = 200;
+
+/** The same for a UTC day: below SIGNIN_EMAIL_OPEN_CEILING, so no one network uses that up. */
+export const EMAIL_CODES_PER_NETWORK_PER_DAY = 1000;
 
 /** Milliseconds between two sends of one challenge's code (L-account-constants). */
 export const EMAIL_CODE_RESEND_MIN_MS = 30 * SECOND_MS;
 
-/** Sign-in code emails sent in one UTC day before email sign-in pauses (L-account-constants). */
+/**
+ * Sign-in code emails sent in one UTC day before email sign-in pauses (L-account-constants). To allow
+ * more, change this number alone: the open part and the alert follow it.
+ */
 export const SIGNIN_EMAIL_DAILY_CEILING = 2000;
 
 /**
  * Of SIGNIN_EMAIL_DAILY_CEILING, what an address with no account may use; the rest is kept for the
  * addresses that have one (L-account-constants).
  */
-export const SIGNIN_EMAIL_OPEN_CEILING = 1500;
+export const SIGNIN_EMAIL_OPEN_CEILING = Math.floor((SIGNIN_EMAIL_DAILY_CEILING * 3) / 4);
 
-/** The day's sign-in email count that raises the cost alert (L-account-constants). */
-export const SIGNIN_EMAIL_ALERT_AT = 1000;
+/** Code emails one address with an account receives in a UTC day from the part kept for accounts. */
+export const SIGNIN_EMAILS_KEPT_PER_EMAIL_PER_DAY = 3;
+
+/** The day's sign-in email count that raises the cost alert: half the ceiling (L-account-constants). */
+export const SIGNIN_EMAIL_ALERT_AT = Math.floor(SIGNIN_EMAIL_DAILY_CEILING / 2);
 
 /** Milliseconds a session lives from its last extension (L-account-constants). */
 export const SESSION_TTL_MS = 90 * DAY_MS;

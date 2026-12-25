@@ -58,8 +58,9 @@ describe('rate-limit policies', () => {
   it("the policies hold the registry's numbers", () => {
     expect(RATE_LIMIT_POLICIES).toEqual({
       'auth.emailStart': [
-        { subject: 'ip', action: 'auth_code', limit: 10, window: '1h', store: 'db' },
-        { subject: 'network', action: 'auth_code', limit: 50, window: '1h', store: 'db' },
+        { subject: 'ip', action: 'auth_code', limit: 30, window: '1h', store: 'db' },
+        { subject: 'network', action: 'auth_code', limit: 200, window: '1h', store: 'db' },
+        { subject: 'network', action: 'auth_code', limit: 1000, window: '1d', store: 'db' },
       ],
       'auth.emailVerify': [
         { subject: 'ip', action: 'auth_verify', limit: 60, window: '1h', store: 'db' },
@@ -213,7 +214,10 @@ describe('rate-limit policies', () => {
       web_wellknown: [
         { subject: 'ip', action: 'web_wellknown', limit: 120, window: '1m', store: 'memory' },
       ],
-      web_form: [{ subject: 'ip', action: 'rmv', limit: 5, window: '1h', store: 'db' }],
+      web_form: [
+        { subject: 'ip', action: 'rmv', limit: 5, window: '1h', store: 'db' },
+        { subject: 'network', action: 'rmv', limit: 20, window: '1h', store: 'db' },
+      ],
       web_beacon: [
         { subject: 'ip', action: 'web_beacon', limit: 30, window: '1m', store: 'memory' },
       ],

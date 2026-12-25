@@ -16,7 +16,7 @@ import {
   installProcessErrorHandlers,
   serverErrorHandler,
 } from './lib/process-errors.ts';
-import { codeEmailsSettled } from './services/auth/email-codes.ts';
+import { codeEmailsSettled } from './services/auth/code-email.ts';
 import {
   LANDING_START_WAIT_MS,
   startLandingWarmUp,
