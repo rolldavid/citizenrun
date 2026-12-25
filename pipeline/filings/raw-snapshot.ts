@@ -38,13 +38,14 @@ export const FilingSidecarSchema = SnapshotSidecarSchema.extend({
 });
 export type FilingSidecar = z.infer<typeof FilingSidecarSchema>;
 
-export type RawExt = 'csv' | 'html' | 'json' | 'txt';
+export type RawExt = 'csv' | 'html' | 'json' | 'txt' | 'xlsx';
 
 const CONTENT_TYPES: Readonly<Record<RawExt, string>> = {
   csv: 'text/csv',
   html: 'text/html',
   json: 'application/json',
   txt: 'text/plain',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
 
 /** How far back an `unchanged` sidecar is resolved: the raw prefix's retention (D-327). */

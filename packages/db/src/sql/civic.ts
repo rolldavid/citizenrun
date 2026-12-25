@@ -1689,6 +1689,8 @@ type RankedPageInput = {
   todayPagoPago: string;
   after: OfficeListAfter;
   limit: number;
+  /** Leave out the offices of the opening order, which came before these. */
+  pastOpening?: boolean;
 };
 
 /** What every listed office of the ranked path passes, besides its state, the filters and the cursor. */
@@ -1699,7 +1701,41 @@ function listedSql(input: RankedPageInput): SQL[] {
     ...(input.sort === 'deadline'
       ? [sql`o.next_filing_deadline >= ${input.todayPagoPago}::date`]
       : []),
+    ...(input.pastOpening === true
+      ? [sql`not exists (select from office_opening_order w where w.office_id = o.id)`]
+      : []),
   ];
+}
+
+/**
+ * The offices of the opening order (L-office-list) after `place`, at most `limit`, with their places. An
+ * office retired since the last scoring run is left out.
+ */
+export async function officeOpeningPage(
+  db: Db | Tx,
+  input: { place: number; limit: number },
+): Promise<(OfficeListRow & { place: number })[]> {
+  // index: office_opening_order_pkey, offices_pkey, jurisdictions_pkey
+  const rows = await db.execute<OfficeListDbRow & { place: number }>(
+    sql`select o.id, (o.rank_base::float8)::text as k, false as p, w.place,
+               o.next_filing_deadline::text as "nextFilingDeadline", j.timezone, null::int as total
+        from office_opening_order w
+        join offices o on o.id = w.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        where w.place > ${input.place}::int and o.retired_at is null and not o.placeholder
+        order by w.place
+        limit ${input.limit}`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    k: numberKey(row.k),
+    p: row.p,
+    nextFilingDeadline: row.nextFilingDeadline,
+    timezone: row.timezone,
+    total: row.total,
+    place: row.place,
+  }));
 }
 
 /**

@@ -78,6 +78,20 @@ describe('Virginia page labels', () => {
     });
   });
 
+  it('a concurrent special election label takes the shared election date of its month', () => {
+    expect(
+      resolveVaElection(
+        '2026 November Virginia House of Delegates, District 20 Special Election',
+        null,
+        vaParseContext,
+      ),
+    ).toEqual({
+      date: '2026-11-03',
+      kind: 'special',
+      party: null,
+    });
+  });
+
   it('an unreadable label gives null', () => {
     expect(parseVaLabel('Candidate List')).toBeNull();
     expect(resolveVaElection('Candidate List', null, vaParseContext)).toBeNull();

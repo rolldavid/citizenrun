@@ -1,0 +1,43 @@
+schema_version: 1
+state: ID
+rules:
+  - field: recall_signatures
+    applies_to: state and legislature
+    value: 20% of registered voters
+    citation: 34-1702
+    source_url: https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH17/SECT34-1702/
+    quote: (1) If the petition seeks recall of any of the officers named in subsection (1)(a) of section 34-1701, Idaho Code, the petition shall be filed with the secretary of state and must be signed by registered electors equal in number to twenty percent (20%) of the number of electors registered to vote at the last general election held to elect a governor.
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: all
+    value: a losing primary candidate may not appear in November for another party or as an independent
+    citation: 34-704
+    source_url: https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/
+    quote: (4) Candidates who file a declaration of candidacy under a party name and are not nominated at the primary election shall not be allowed to appear on the general election ballot under any other political party name or as an independent candidate.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: council
+    value: mayor names, council confirms
+    citation: 50-704
+    source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH7/SECT50-704/
+    quote: (1) A vacancy on the council shall be filled by nomination made by the mayor.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county commissioners
+    value: governor appoints from a party list
+    citation: 59-906A
+    source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH9/SECT59-906A/
+    quote: The county central committee of the same political party, if any, of the former member whose seat is vacant shall submit, within fifteen (15) days, a list of three (3) nominations to the governor.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county offices but commissioners
+    value: county commissioners appoint
+    citation: 59-906
+    source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH9/SECT59-906/
+    quote: of the several counties of the state, except that of the county commissioners (who shall be appointed by the governor), shall be filled by appointment by the county commissioners of the county in which the vacancy occurs in accordance with the procedure prescribed below until the next general election, when such vacancy shall be filled by election.
+    valid_from: null
+    valid_to: null

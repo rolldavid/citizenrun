@@ -11,6 +11,10 @@ openstates:
       name: '2026 Regular Session'
       start: 2026-01-06
       end: 2026-04-15
+    - id: '2027RS'
+      name: '2027 Regular Session'
+      start: 2027-01-05
+      end: 2027-03-30
 own_source:
   host: apps.legislature.ky.gov
   listing_url: 'https://apps.legislature.ky.gov/record/26RS/record.html'

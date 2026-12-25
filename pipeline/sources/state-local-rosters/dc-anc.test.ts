@@ -139,7 +139,7 @@ describe('DC Advisory Neighborhood Commissioners', () => {
     const p = profile('1a');
     const html = roster('1A', p.seats);
     expect(readAncProfile(html, p, '2026-12-31')).toHaveLength(10);
-    expect(readAncProfile(html, p, '2027-01-01')).toBeNull();
+    expect(readAncProfile(html, p, '2027-01-01')).toHaveLength(10);
     expect(readAncProfile(html, p, '2027-01-02')).toBeNull();
   });
   it('requires an exact district, date, source, city and single-seat record even for cached rows', () => {

@@ -23,7 +23,7 @@ import { repoRoot } from '../shared/repo.ts';
 
 export const VerifiedBoardSourceSchema = z.strictObject({
   url: SafeUrlSchema,
-  quote: z.string().min(1).max(2000),
+  quote: z.string().min(1).max(2000).nullable().optional(),
 });
 
 export const VerifiedBoardSizeRowSchema = z.strictObject({
@@ -38,6 +38,9 @@ export const VerifiedBoardSizeRowSchema = z.strictObject({
     'official_source',
   ]),
   source: z.int().min(0),
+  derived_from: z.string().min(1).max(2000).optional(),
+  arrangement: z.enum(['at_large', 'district', 'mixed']).optional(),
+  grade: z.enum(['A', 'B']).optional(),
 });
 
 export const VerifiedBoardRemovalRowSchema = z.strictObject({
@@ -64,7 +67,10 @@ export type VerifiedBoardSizeEntry = {
   readonly seats: number;
   readonly basis: z.infer<typeof VerifiedBoardSizeRowSchema>['basis'];
   readonly sourceUrl: string;
-  readonly quote: string;
+  readonly quote: string | null;
+  readonly derivedFrom?: string | undefined;
+  readonly arrangement?: 'at_large' | 'district' | 'mixed' | undefined;
+  readonly grade?: 'A' | 'B' | undefined;
 };
 
 export type VerifiedBoardRemovalEntry = {
@@ -124,7 +130,10 @@ export function verifiedBoardSizesForState(
       seats: row.seats,
       basis: row.basis,
       sourceUrl: src.url,
-      quote: src.quote,
+      quote: src.quote ?? null,
+      ...(row.derived_from !== undefined ? { derivedFrom: row.derived_from } : {}),
+      ...(row.arrangement !== undefined ? { arrangement: row.arrangement } : {}),
+      ...(row.grade !== undefined ? { grade: row.grade } : {}),
     });
   }
   const removals = new Map<string, VerifiedBoardRemovalEntry>();
@@ -204,7 +213,7 @@ export function applyVerifiedBoardSizes(
         const meta: FieldMetaRow = FieldMetaRowSchema.parse({
           source_url: entry.sourceUrl,
           quote: entry.quote,
-          confidence: 'medium',
+          confidence: entry.quote === null ? 'low' : 'medium',
           checked_at: input.checkedAt,
         });
         const rest = { ...office };

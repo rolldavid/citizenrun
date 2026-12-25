@@ -2,9 +2,11 @@
 // spring election on the first Tuesday in April (Wis. Stat. 5.02(21)). A city's candidates file
 // nomination papers circulated from December 1 and filed by 5 p.m. on the first Tuesday in January,
 // or the next day if that Tuesday is a holiday (8.10(2)(a)), with their declarations of candidacy
-// (8.21(1)). Towns and villages nominate by caucus unless they provide for nomination papers
-// (8.05(1)(a), (3), (4)(a)); the caucus date is set by each governing body, so the caucus track set
-// gives no dated track (D-330). The spring primary is held only when more than twice the seats
+// (8.21(1)). Towns and villages nominate by caucus (January 2 to January 21 under 8.05(1)(a))
+// unless they provide for nomination papers (8.05(3)(a), (4)(a)), which circulate from December 1
+// and close at 5 p.m. on the first Tuesday in January (8.10(2)(a)). Both routes are exposed for
+// town and village offices so candidates see both the caucus window and the nomination-papers
+// deadline. The spring primary is held only when more than twice the seats
 // file (8.11(1)(d), (1m)(d)), so it is not a contest. A city's officers other than the mayor and
 // the alderpersons are chosen by a method each city sets (62.09(3)(b)), so no city officer is
 // given here.
@@ -40,7 +42,7 @@ export const WI_MUNI_VILLAGE_TRUSTEES = 'wi_muni_village_trustees';
 export const WI_MUNI_TOWN = 'wi_muni_town';
 /** Nomination papers and the declaration of candidacy for a city office (8.10(2)(a), 8.21). */
 export const WI_MUNI_PAPERS = 'wi_muni_papers';
-/** Nomination at a town or village caucus whose date the governing body sets (8.05(1)). */
+/** Nomination by caucus (January 2 to January 21, 8.05(1)(a)) or optional nomination papers (8.05(3), (4)). */
 export const WI_MUNI_CAUCUS = 'wi_muni_caucus';
 
 /**
@@ -143,6 +145,16 @@ const PAPERS = cite(
   '8.10',
   'Nomination papers for offices to be filled at the spring election may be circulated no sooner than December 1 preceding the election and may be filed no later than 5 p.m. on the first Tuesday in January preceding the election, or the next day if Tuesday is a holiday, except as authorized in this paragraph.',
 );
+const TOWN_VILLAGE_PAPERS = cite(
+  'Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)',
+  '8.10',
+  'Nomination papers for offices to be filled at the spring election may be circulated no sooner than December 1 preceding the election and may be filed no later than 5 p.m. on the first Tuesday in January preceding the election, or the next day if Tuesday is a holiday, except as authorized in this paragraph.',
+);
+const CAUCUS_WINDOW = cite(
+  'Wis. Stat. 8.05(1)(a)',
+  '8.05',
+  'The date of the caucus may be established between January 2 and January 21.',
+);
 const WHERE_TO_FILE = cite(
   'Wis. Stat. 8.10(6)(c)',
   '8.10',
@@ -194,21 +206,65 @@ export function papersDeadline(electionYear: number, holidays: StateHolidays): I
   return isBusinessDay(tuesday, holidays(electionYear)) ? tuesday : addDays(tuesday, 1);
 }
 
-function papersTrack(office: OfficeRef, contest: ContestRef, holidays: StateHolidays): TrackOut {
+/** Statutory caucus establishment window for a town or village spring election (Wis. Stat. 8.05(1)(a)). */
+export type CaucusWindow = {
+  readonly opensOn: Computed<IsoDate>;
+  readonly closesOn: Computed<IsoDate>;
+  readonly citation: Citation;
+};
+
+/** Both filing routes available to Wisconsin towns and villages: caucus window and nomination papers. */
+export type TownVillageDualRoutes = {
+  readonly caucus: CaucusWindow;
+  readonly nominationPapers: TrackOut;
+};
+
+/** Statutory January 2 to January 21 caucus window for `electionYear` (Wis. Stat. 8.05(1)(a)). */
+export function caucusWindow(electionYear: number): CaucusWindow {
+  const year = String(electionYear);
+  return {
+    opensOn: computed(`${year}-01-02`, CAUCUS_WINDOW),
+    closesOn: computed(`${year}-01-21`, CAUCUS_WINDOW),
+    citation: CAUCUS_WINDOW,
+  };
+}
+
+function papersTrack(
+  office: OfficeRef,
+  contest: ContestRef,
+  holidays: StateHolidays,
+  papersCitation: Citation = PAPERS,
+): TrackOut {
   const year = Number(contest.date.slice(0, 4));
-  const due = computed(papersDeadline(year, holidays), PAPERS);
+  const due = computed(papersDeadline(year, holidays), papersCitation);
   return {
     track: 'nonpartisan',
     opensOn: null,
     closesOn: due,
-    closesTime: computed(CLOSING_TIME, PAPERS),
-    petitionOpens: computed(`${String(year - 1)}-${String(DECEMBER)}-01`, PAPERS),
+    closesTime: computed(CLOSING_TIME, papersCitation),
+    petitionOpens: computed(`${String(year - 1)}-${String(DECEMBER)}-01`, papersCitation),
     petitionDue: due,
-    fee: computed({ kind: 'none' }, PAPERS),
+    fee: computed({ kind: 'none' }, papersCitation),
     signatures: signaturesOf(office),
     alternatives: [],
     whereToFile: computed('the municipal clerk', WHERE_TO_FILE),
     withdrawalDeadline: null,
+  };
+}
+
+/** Both statutory routes for a Wisconsin town or village spring contest: caucus (Jan 2–21) and nomination papers (5 p.m. first Tuesday in January). */
+export function townVillageFilingRoutes(
+  office: OfficeRef,
+  contest: ContestRef,
+  holidays: StateHolidays,
+): TownVillageDualRoutes | null {
+  if (office.trackSet !== WI_MUNI_CAUCUS || contest.kind !== 'general') {
+    return null;
+  }
+  const year = Number(contest.date.slice(0, 4));
+  return {
+    caucus: caucusWindow(year),
+    nominationPapers: papersTrack(office, contest, holidays, TOWN_VILLAGE_PAPERS),
   };
 }
 
@@ -221,9 +277,14 @@ function filingTracks(
     case WI_MUNI_PAPERS:
       return contest.kind === 'general' ? [papersTrack(office, contest, holidays)] : [];
     case WI_MUNI_CAUCUS:
-      // The caucus falls on a day from January 2 to 21 that the governing body sets, and the
-      // nominee's declaration is due five days after the clerk's notice (8.05(1)(a), (j)2.).
-      return [];
+      // Towns and villages nominate either by caucus (January 2 to 21, 8.05(1)(a)) or by
+      // nomination papers when adopted under 8.05(3)(a) or (4)(a), due at 5 p.m. on the first
+      // Tuesday in January (8.10(2)(a)). Expose the nomination-papers deadline track so candidates
+      // do not miss the earlier filing cutoff; the caucus window is exposed in caucusWindow,
+      // townVillageFilingRoutes, and the run plan.
+      return contest.kind === 'general'
+        ? [papersTrack(office, contest, holidays, TOWN_VILLAGE_PAPERS)]
+        : [];
     default:
       throw new RangeError(`wi municipal: unknown track set ${office.trackSet}`);
   }
@@ -279,8 +340,9 @@ function step(
 
 /**
  * The papers plan: the nomination papers are filed with the declaration by the same 5 p.m. deadline
- * (8.10(2)(a), 8.21(1)). The caucus plan (no track): the caucus nominates, and no paper is filed for
- * the nomination; the nominee's declaration follows the clerk's notice.
+ * (8.10(2)(a), 8.21(1)). The caucus plan (no track): the caucus window falls between January 2 and
+ * January 21 (8.05(1)(a)), and towns/villages using nomination papers follow the 5 p.m. deadline
+ * (8.05(3)(a), (4)(a), 8.10(2)(a)).
  */
 function plan(caucus: boolean): RunPlanTemplate {
   return {
@@ -288,7 +350,7 @@ function plan(caucus: boolean): RunPlanTemplate {
     validFrom: RUN_PLAN_FROM,
     steps: [
       // The collection step is hidden when the signature count is unknown.
-      step('check_eligibility', 'always', null, [], caucus ? null : note(PAPERS)),
+      step('check_eligibility', 'always', null, [], caucus ? note(CAUCUS_WINDOW) : note(PAPERS)),
       step('choose_ballot_line', 'partisan', null, [], caucus ? note(CAUCUS) : null),
       step('collect_signatures', 'signatures', 'petition_due', ['petition'], note(PAPERS)),
       step('prepare_declaration', 'always', 'closes_on', ['declaration'], note(DECLARATION)),

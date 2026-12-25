@@ -1,0 +1,59 @@
+schema_version: 1
+state: FL
+rules:
+  - field: recall_signatures
+    applies_to: city and charter county
+    value: 'by registered voters: first petition by size, then 15% on the second'
+    citation: '100.361'
+    source_url: https://www.flsenate.gov/Laws/Statutes/2026/100.361
+    quote: (c) Requisite signatures.—Upon receipt of the “Recall Petition and Defense,” the committee may circulate them to obtain the signatures of 15 percent of the electors.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: automatic at 0.5% or less
+    citation: '102.141'
+    source_url: https://www.flsenate.gov/Laws/Statutes/2026/102.141
+    quote: (7) If the unofficial returns reflect that a candidate for any office was defeated or eliminated by one-half of a percent or less of the votes cast for such office, that a candidate for retention to a judicial office was retained or not retained by one-half of a percent or less of the votes cast on the question of retention, or
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: no party candidates
+    value: must not have been a member of a party in the 365 days before qualifying
+    citation: '99.021'
+    source_url: https://www.flsenate.gov/Laws/Statutes/2026/99.021
+    quote: The person seeking to qualify for office as a candidate with no party affiliation has not been registered without party affiliation for, or has been a registered member of any political party during, the 365-day period preceding the beginning of qualifying.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: by lot
+    citation: '100.181'
+    source_url: https://www.flsenate.gov/Laws/Statutes/2026/100.181
+    quote: In case two or more persons receive an equal and highest number of votes for the same office, such persons shall draw lots to determine who shall be elected to the office.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: all
+    value: the charter or ordinance sets it
+    citation: '166.031'
+    source_url: https://www.flsenate.gov/Laws/Statutes/2026/166.031
+    quote: (6) Each municipality shall, by ordinance or charter provision, provide procedures for filling a vacancy in office caused by death, resignation, or removal from office.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county offices
+    value: governor appoints
+    citation: '114.04'
+    source_url: https://www.flsenate.gov/Laws/Statutes/2026/114.04
+    quote: 114.04 Filling vacancies.—Except as otherwise provided in the State Constitution, the Governor shall fill by appointment any vacancy in a state, district, or county office, other than a member or officer of the Legislature, for the remainder of the term of an appointive officer and for the remainder of the term of an elective office, if there is less than 28 months remaining in
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: governor appoints
+    citation: '1001.38'
+    source_url: https://www.flsenate.gov/Laws/Statutes/2026/1001.38
+    quote: All vacancies on the district school board shall be filled by appointment by the Governor.
+    valid_from: null
+    valid_to: null

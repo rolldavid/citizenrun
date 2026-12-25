@@ -456,6 +456,17 @@ describe('the funding files', () => {
     expect(problemsOf(unordered).length).toBeGreaterThan(0);
   });
 
+  it('scopes refuse itemisation_threshold_cents without itemisation_rule_url and accept both together', async () => {
+    const missingUrl = await fixtureRoot({
+      'scopes.yaml': `${STATE_SCOPE('*.fixture.example')}  itemisation_threshold_cents: 10000\n`,
+    });
+    expect(problemsOf(missingUrl).join('\n')).toContain('itemisation_rule_url');
+    const valid = await fixtureRoot({
+      'scopes.yaml': `${STATE_SCOPE('*.fixture.example')}  itemisation_threshold_cents: 10000\n  itemisation_rule_url: https://law.fixture.example/itemisation\n`,
+    });
+    expect(problemsOf(valid)).toEqual([]);
+  });
+
   it('a row correction set with refund_source and zero refunds fails', async () => {
     const root = await fixtureRoot({
       'row-corrections.yaml': CORRECTION.replace(

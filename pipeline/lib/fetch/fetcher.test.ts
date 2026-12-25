@@ -1205,7 +1205,7 @@ describe('blocked hosts are marked, not evaded', () => {
   it('in CI a first-request 403 mark on shared object storage is lifted; every other mark stays', async () => {
     const bucket = createMemoryBucket();
     const clock = new TestClock('2026-12-15T12:00:00.000Z');
-    const since = '2026-12-14T00:00:00.000Z';
+    const since = '2026-12-15T00:00:00.000Z';
     const mark = (reason: 'first_request_403' | 'challenge') => ({
       status: 'blocked_from_ci' as const,
       since,
@@ -1337,7 +1337,7 @@ describe('blocked hosts are marked, not evaded', () => {
   });
 
   it('an existing repeated_429 entry in CI lifts after 6 hours while challenge and first_request_403 stay blocked', async () => {
-    const sinceMs = Date.parse('2026-11-26T06:00:00.000Z');
+    const sinceMs = Date.parse('2026-12-26T06:00:00.000Z');
     const since = new Date(sinceMs).toISOString();
     const wikidataHost = 'query.wikidata.org';
     const challengeHost = 'walled.example.test';
@@ -2084,8 +2084,8 @@ describe('collection modes (D-1005)', () => {
           mode: 'browser-local',
           consecutive_challenges: 2,
           last_result: 'challenge',
-          last_checked_at: '2026-11-29T02:37:00.000Z',
-          since: '2026-11-29T02:37:00.000Z',
+          last_checked_at: '2026-12-01T02:37:00.000Z',
+          since: '2026-12-01T02:37:00.000Z',
           strike_basis: 'challenge_page',
         },
       },
@@ -2159,8 +2159,8 @@ describe('collection modes (D-1005)', () => {
           mode: 'browser',
           consecutive_challenges: 1,
           last_result: 'challenge',
-          last_checked_at: '2026-11-24T02:37:00.000Z',
-          since: '2026-11-24T02:37:00.000Z',
+          last_checked_at: '2026-12-01T02:37:00.000Z',
+          since: '2026-12-01T02:37:00.000Z',
           strike_basis: 'challenge_page',
         },
       },
@@ -2217,9 +2217,9 @@ describe('collection modes (D-1005)', () => {
       {
         [HOST]: {
           status: 'blocked_from_ci',
-          since: '2026-11-30T12:00:00.000Z',
+          since: '2026-12-01T00:00:00.000Z',
           last_status: 403,
-          last_checked_at: '2026-11-30T12:00:00.000Z',
+          last_checked_at: '2026-12-01T00:00:00.000Z',
           reason: 'challenge',
         },
       },
@@ -2381,8 +2381,8 @@ describe('strikes come from challenge pages only (D-1005)', () => {
           mode: 'browser-local',
           consecutive_challenges: 2,
           last_result: 'challenge',
-          last_checked_at: '2026-11-29T02:37:00.000Z',
-          since: '2026-11-29T02:37:00.000Z',
+          last_checked_at: '2026-12-01T02:37:00.000Z',
+          since: '2026-12-01T02:37:00.000Z',
           strike_basis: 'challenge_page',
         },
       },
@@ -2813,12 +2813,12 @@ describe('live fetch soft-block and magic-byte guard', () => {
     expect(accepted.kind).toBe('ok');
   });
 
-  it('re-probes an expired browser-local host once after 14 days and resets it on clean 200 OK', async () => {
+  it('re-probes an expired browser-local host once after 1 day and resets it on clean 200 OK', async () => {
     const DAY_MS = 24 * 60 * 60 * 1000;
     const t0 = Date.parse('2026-12-01T12:00:00.000Z');
     const since = new Date(t0).toISOString();
-    const probeAt = new Date(t0 + 14 * DAY_MS).toISOString();
-    const clock = new TestClock(new Date(t0 + 13 * DAY_MS).toISOString());
+    const probeAt = new Date(t0 + DAY_MS).toISOString();
+    const clock = new TestClock(new Date(t0 + 12 * 60 * 60 * 1000).toISOString());
 
     const { fetcher, bucket, transport } = await makeFetcher({
       isCi: true,

@@ -492,4 +492,104 @@ describe('county-canvass-pdf', () => {
       expect(agg.completedTallies()).toHaveLength(1);
     });
   });
+
+  describe('winner name and Dominion precinct-matrix guards', () => {
+    it('refuses Dominion-style Statement of Votes Cast precinct tables without seating precincts as winners', () => {
+      const sovcLines = [
+        'Official Canvass - 2025 Consolidated Election',
+        'Statement of Votes Cast',
+        'Dominion Voting Systems',
+        'Coles County, Illinois',
+        'Precinct Reg. Voters Times Counted Total',
+        'Mayor of Charleston',
+        'Vote For 1',
+        'Charleston 1 420 210 185',
+        'Charleston #2 390 195 160',
+        'Ashmore Precinct 310 140 120',
+        'Total Votes 465',
+        'Village of Oakland President',
+        'Vote For 1',
+        'Precinct 01 250 110 95',
+        'Mattoon 3 180 90 80',
+        'Total Votes 175',
+      ];
+      const parsed = parseCountyCanvassLines(sovcLines, { jurisdictionText: 'Coles County' });
+      expect(parsed.tallies).toEqual([]);
+      expect(parsed.contests).toEqual([]);
+      expect(parsed.withheld.length).toBeGreaterThanOrEqual(2);
+      expect(parsed.withheld.every((w) => w.verification === 'withheld_suspicious_winner')).toBe(
+        true,
+      );
+    });
+
+    it('refuses a plain-word precinct label that wins three or more unrelated contests in one file', () => {
+      const lines = [
+        'OFFICIAL RESULTS',
+        '2025 Consolidated Election',
+        'County Clerk',
+        'Vote For 1',
+        'Ashmore 410',
+        'Humboldt 290',
+        'Total Votes Cast 700',
+        'County Treasurer',
+        'Vote For 1',
+        'Ashmore 395',
+        'Oakland 285',
+        'Total Votes Cast 680',
+        'County Coroner',
+        'Vote For 1',
+        'Ashmore 402',
+        'Lerna 210',
+        'Total Votes Cast 612',
+        'Village of Lerna Mayor',
+        'Vote For 1',
+        'Clara Vance 145',
+        'Samuel Reid 110',
+        'Total Votes Cast 255',
+      ];
+      const parsed = parseCountyCanvassLines(lines);
+      // Only the genuine contest with a real winner survives; the three Ashmore contests are withheld.
+      expect(parsed.tallies.map((t) => t.contestName)).toEqual(['Village of Lerna Mayor']);
+      expect(parsed.withheld.map((w) => w.contestName)).toEqual([
+        'County Clerk',
+        'County Treasurer',
+        'County Coroner',
+      ]);
+      expect(parsed.withheld.every((w) => w.verification === 'withheld_suspicious_winner')).toBe(
+        true,
+      );
+    });
+
+    it('does not treat Statement of Votes Cast alone as an official certification banner', () => {
+      expect(evaluateCanvassCertification('Statement of Votes Cast - November 3, 2026')).toEqual({
+        accepted: true,
+        certified: false,
+        reason: 'unmarked_post_canvass',
+      });
+    });
+
+    it('merges repeated precinct blocks of the same contest while skipping page furniture', () => {
+      const lines = [
+        'OFFICIAL RESULTS',
+        '2026 General Election',
+        'County Commissioner District 1',
+        'Vote For 1',
+        'Alice Mercer 120',
+        'David Ortiz 80',
+        'Total Votes Cast 200',
+        'Page 2 of 4',
+        'County Commissioner District 1',
+        'Vote For 1',
+        'Alice Mercer 150',
+        'David Ortiz 170',
+        'Total Votes Cast 320',
+      ];
+      const parsed = parseCountyCanvassLines(lines, { jurisdictionText: 'Saunders County' });
+      expect(parsed.tallies).toHaveLength(1);
+      expect(parsed.tallies[0]?.candidates).toEqual([
+        { name: 'Alice Mercer', partyText: null, votes: 270, writeIn: false },
+        { name: 'David Ortiz', partyText: null, votes: 250, writeIn: false },
+      ]);
+    });
+  });
 });

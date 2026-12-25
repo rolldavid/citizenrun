@@ -29,10 +29,16 @@ export const SD_MANUAL: DirectorySource = {
 
 const EDITION = '03308809051609f272a11a56f30a193278f18eb03663e4ee7e0a26f3532c881d';
 
-// PDF creation date through the last complete calendar year before the next
-// sheriff and register terms start (SDCL 7-7-1 and 7-7-1.1).
-export function inSouthDakotaManualPeriod(day: string): boolean {
-  return day >= '2025-12-02' && day <= '2026-12-31';
+// PDF creation date through the last day before the 2027 terms start:
+// county auditors take office on the first Monday in March (through 2027-02-28);
+// other 2026-cycle county officers take office on the first Monday in January (through 2027-01-03).
+export function southDakotaRoleStop(role?: string): string {
+  return role === 'Auditor' ? '2027-02-28' : '2027-01-03';
+}
+
+export function inSouthDakotaManualPeriod(day: string, role?: string): boolean {
+  if (day < '2025-12-02') return false;
+  return day <= (role === undefined ? '2027-02-28' : southDakotaRoleStop(role));
 }
 
 const titles = new Map([
@@ -155,6 +161,7 @@ export function readSouthDakotaPages(
     const rows = [...offices.values()];
     for (const [role, row] of offices) {
       if (
+        !inSouthDakotaManualPeriod(today, role) ||
         !southDakotaOfficeTitle(county, role) ||
         rows.some((other) => other !== row && other.holder?.full === row.holder?.full)
       ) {

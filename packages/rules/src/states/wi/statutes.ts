@@ -2,6 +2,7 @@
 // The Legislature's document links redirect, which is insufficient for a direct quote check.
 const sectionPages = new Map([
   ['5.02', '5/i/02'],
+  ['8.05', '8/05'],
   ['8.10', '8/10'],
   ['8.15', '8/15'],
   ['8.20', '8/20'],

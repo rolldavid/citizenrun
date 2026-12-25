@@ -1,0 +1,59 @@
+schema_version: 1
+state: WI
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed when it is a direct result of the campaign
+    citation: Ethics Commission 2018 ETH 01
+    source_url: https://ethics.wi.gov/Resources/18-01_UseofCampaignFundsforChildcare.pdf
+    quote: the Commission holds that a candidate is permitted to use campaign funds for childcare expenses to the extent that such expenses would be incurred only as a direct result of campaign activity and would not otherwise exist.
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: all
+    value: 25% of votes cast for governor in the district
+    citation: '9.10'
+    source_url: https://docs.legis.wisconsin.gov/document/statutes/9.10
+    quote: (c), a petition for recall of an officer shall be signed by electors equal to at least 25 percent of the vote cast for the office of governor at the last election within the same district or territory as that of the officeholder being recalled.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request at 1% or less
+    citation: '9.01'
+    source_url: https://docs.legis.wisconsin.gov/document/statutes/9.01
+    quote: (ag) 5., by no more than 1 percent of the total votes cast for that office, as determined under par.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: by lot
+    citation: '5.01'
+    source_url: https://docs.legis.wisconsin.gov/document/statutes/5.01
+    quote: 5.01(4)(a)(a) If 2 or more candidates for the same office receive the greatest, but an equal number of votes, the winner shall be chosen by lot in the presence of the board of canvassers charged with the responsibility to determine the election, or in the case of an election for state or national office or metropolitan sewerage commissioner, if the commissioner is elected under
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: city
+    value: council appoints; may order an election
+    citation: '17.23'
+    source_url: https://docs.legis.wisconsin.gov/document/statutes/17.23
+    quote: 9.10, vacancies in offices of mayor or alderperson of cities operating under the general law or special charter may be filled by the common council, by majority vote, appointing a successor to serve for the residue of the unexpired term or until a special election is held, as ordered by the common council under s.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county board
+    value: board chair appoints with board approval
+    citation: '59.10'
+    source_url: https://docs.legis.wisconsin.gov/document/statutes/59.10
+    quote: If a vacancy occurs on the board, the board chairperson, with the approval of the board, shall appoint a person who is a qualified elector and resident of the supervisory district to fill the vacancy.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: remaining members appoint within 60 days
+    citation: '17.26'
+    source_url: https://docs.legis.wisconsin.gov/document/statutes/17.26
+    quote: (1m), in a common, union high, or unified school district, by appointment by the remaining members.
+    valid_from: null
+    valid_to: null

@@ -13,6 +13,14 @@ openstates:
       name: '2026 Regular Session'
       start: 2026-01-13
       end: 2026-04-02
+    - id: '2027os'
+      name: '2027 Organizational Session'
+      start: 2027-01-12
+      end: 2027-01-21
+    - id: '2027rs'
+      name: '2027 Regular Session'
+      start: 2027-02-02
+      end: 2027-05-17
 own_source:
   host: alaleg.gov
   listing_url: 'https://alaleg.gov/legislation'

@@ -12,6 +12,10 @@ openstates:
       name: '109th Legislature (2025-2026)'
       start: 2025-01-08
       end: 2026-04-19
+    - id: '110'
+      name: '110th Legislature (2027-2028)'
+      start: 2027-01-06
+      end: 2028-04-20
 own_source:
   host: nebraskalegislature.gov
   listing_url: 'https://nebraskalegislature.gov/calendar/calendar.php'

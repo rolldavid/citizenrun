@@ -5,11 +5,160 @@
 // distinct contributors of each total counted from those hashes and capped at SMALL_GROUP_MIN. No
 // name, ZIP code, employer or occupation reaches a total (12b invariant 6).
 import { createHmac, randomBytes } from 'node:crypto';
-import { looksLikePersonName, looksPersonal } from '@citizenrun/shared';
+import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import { SMALL_GROUP_MIN } from '@citizenrun/shared/funding';
 import type { CategoryResult, ContributorHash } from '../categories/classify.ts';
 import { normaliseText } from '../categories/employer-key.ts';
+import { EMPTY_GIFT_FIGURES, computeGiftFigures } from '../categories/gift-figures.ts';
+import type { GiftFigures } from '../categories/gift-figures.ts';
 import type { CategoryCents, StateClassifier, StateContributionRow } from './types.ts';
+
+/** Small-donor cumulative window ceiling in cents ($200.00). */
+export const SMALL_DONOR_CAP_CENTS = 20_000;
+
+/** State and local per-campaign-cycle gift figures and small-donor money. */
+export type StateGiftFigures = GiftFigures & {
+  readonly small_donor_cents: number | null;
+};
+
+/** Suppressed state/local gift figures when privacy floors or required inputs are not met. */
+export const EMPTY_STATE_GIFT_FIGURES: StateGiftFigures = Object.freeze({
+  ...EMPTY_GIFT_FIGURES,
+  small_donor_cents: null,
+});
+
+export type StateGiftFiguresOptions = {
+  /** Unitemised individual contribution total in cents for the window, or null when unknown. */
+  readonly unitemisedCents?: number | null;
+  /**
+   * Scope statutory itemisation threshold in cents (0 means every gift is itemised by law, so
+   * unitemised money is zero even when no separate summary line is filed).
+   */
+  readonly itemisationThresholdCents?: number | null;
+};
+
+type FilerGiftBucket = {
+  readonly donorTotals: Map<ContributorHash, number>;
+  readonly amounts: number[];
+  latestDate: string | null;
+};
+
+/**
+ * In-memory per-filer accumulator for state and local gift figures and small-donor totals.
+ * Counts only positive, named, individual receipts (never candidate self-contributions or refunds),
+ * enforces the five-distinct-donor floor for gift figures, and enforces the two-sided anonymity
+ * floor for small_donor_cents (suppressed whenever donors at or under $200, or donors above $200,
+ * number between 1 and 4). All contributor hashes are wiped on clear().
+ */
+export class StateGiftFiguresAccumulator {
+  readonly #byFiler = new Map<string, FilerGiftBucket>();
+
+  add(part: IndividualPart): void {
+    if (
+      !part.classified ||
+      !part.counted ||
+      part.contributor === null ||
+      !Number.isSafeInteger(part.amountCents) ||
+      part.amountCents <= 0
+    ) {
+      return;
+    }
+    let bucket = this.#byFiler.get(part.filerId);
+    if (bucket === undefined) {
+      bucket = { donorTotals: new Map(), amounts: [], latestDate: null };
+      this.#byFiler.set(part.filerId, bucket);
+    }
+    bucket.donorTotals.set(
+      part.contributor,
+      (bucket.donorTotals.get(part.contributor) ?? 0) + part.amountCents,
+    );
+    bucket.amounts.push(part.amountCents);
+    if (
+      IsoDateSchema.safeParse(part.date).success &&
+      (bucket.latestDate === null || part.date > bucket.latestDate)
+    ) {
+      bucket.latestDate = part.date;
+    }
+  }
+
+  /**
+   * Computes privacy-safe gift figures and small-donor total across all linked filers of one
+   * campaign cycle. Merges cumulative donor totals across filers using the run's keyed hashes so
+   * a donor giving across two filers of the same campaign is evaluated once against $200.
+   */
+  computeForFilers(
+    filerIds: readonly string[],
+    opts: StateGiftFiguresOptions = {},
+  ): StateGiftFigures {
+    const mergedDonors = new Map<ContributorHash, number>();
+    const amounts: number[] = [];
+    let latestDate: string | null = null;
+
+    for (const filerId of new Set(filerIds)) {
+      const bucket = this.#byFiler.get(filerId);
+      if (bucket === undefined) {
+        continue;
+      }
+      for (const [donor, cents] of bucket.donorTotals) {
+        mergedDonors.set(donor, (mergedDonors.get(donor) ?? 0) + cents);
+      }
+      for (const amount of bucket.amounts) {
+        amounts.push(amount);
+      }
+      if (bucket.latestDate !== null && (latestDate === null || bucket.latestDate > latestDate)) {
+        latestDate = bucket.latestDate;
+      }
+    }
+
+    const gifts = computeGiftFigures({
+      distinctDonors: mergedDonors.size,
+      amounts,
+      through: latestDate,
+    });
+
+    let smallDonorCount = 0;
+    let largeDonorCount = 0;
+    let itemisedSmallCents = 0;
+    for (const cumulativeCents of mergedDonors.values()) {
+      if (cumulativeCents <= SMALL_DONOR_CAP_CENTS) {
+        smallDonorCount += 1;
+        itemisedSmallCents += cumulativeCents;
+      } else {
+        largeDonorCount += 1;
+      }
+    }
+
+    const smallInBlockedRange = smallDonorCount >= 1 && smallDonorCount < SMALL_GROUP_MIN;
+    const largeInBlockedRange = largeDonorCount >= 1 && largeDonorCount < SMALL_GROUP_MIN;
+
+    let smallDonorCents: number | null = null;
+    if (!smallInBlockedRange && !largeInBlockedRange) {
+      const unitemised = opts.unitemisedCents ?? null;
+      const threshold = opts.itemisationThresholdCents ?? null;
+      if (unitemised !== null) {
+        if (Number.isSafeInteger(unitemised) && unitemised >= 0) {
+          smallDonorCents = unitemised + itemisedSmallCents;
+        }
+      } else if (threshold === 0 && mergedDonors.size > 0) {
+        smallDonorCents = itemisedSmallCents;
+      }
+    }
+
+    return Object.freeze({
+      ...gifts,
+      small_donor_cents: smallDonorCents,
+    });
+  }
+
+  /** Wipes all in-memory donor hashes and gift amounts. */
+  clear(): void {
+    for (const bucket of this.#byFiler.values()) {
+      bucket.donorTotals.clear();
+      bucket.amounts.length = 0;
+    }
+    this.#byFiler.clear();
+  }
+}
 
 /** The answer for a row nothing classifies: a candidate's own money, or a row with no text. */
 export const NO_CATEGORY: CategoryResult = Object.freeze({ code: null, method: null });
@@ -122,6 +271,7 @@ function byteOrder(a: string, b: string): number {
  */
 export class IndividualSums {
   readonly #sums = new Map<string, Sum>();
+  readonly #gifts = new StateGiftFiguresAccumulator();
   readonly #tally: CategoryCentsTally;
   readonly #reportOrder: (a: string, b: string) => number;
 
@@ -134,6 +284,7 @@ export class IndividualSums {
   }
 
   add(part: IndividualPart): void {
+    this.#gifts.add(part);
     const industryKey = part.classified ? part.category.code : null;
     const key = `${part.filerId}\u0000${part.contributorClass}\u0000${industryKey ?? ''}`;
     let sum = this.#sums.get(key);
@@ -164,6 +315,14 @@ export class IndividualSums {
     if (part.classified) this.#tally.add(part.category, part.amountCents);
   }
 
+  /** Computes gift figures and small-donor totals for the given filers prior to calling rows(). */
+  giftFiguresFor(
+    filerIds: readonly string[],
+    opts: StateGiftFiguresOptions = {},
+  ): StateGiftFigures {
+    return this.#gifts.computeForFilers(filerIds, opts);
+  }
+
   /** The totals, by filer, class and `industryKey` (none first); the hashes are dropped. */
   rows(): StateContributionRow[] {
     const out = [...this.#sums.values()]
@@ -184,6 +343,7 @@ export class IndividualSums {
         contributorsCapped: sum.counted ? Math.min(sum.contributors.size, SMALL_GROUP_MIN) : null,
       }));
     this.#sums.clear();
+    this.#gifts.clear();
     return out;
   }
 }

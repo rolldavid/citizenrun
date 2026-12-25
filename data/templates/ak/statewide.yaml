@@ -162,7 +162,11 @@ statewide:
       source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
       quote: 'There shall be a lieutenant governor. He shall have the same qualifications as the governor and serve for the same term.'
       citation: 'Alaska Const. art. III, § 7'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+      quote: 'There shall be a lieutenant governor. He shall have the same qualifications as the governor and serve for the same term.'
+      citation: 'Alaska Const. art. III, §§ 5, 7'
     term_start:
       value:
         month: 12

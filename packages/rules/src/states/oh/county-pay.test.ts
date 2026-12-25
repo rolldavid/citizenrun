@@ -68,7 +68,15 @@ describe('Ohio regular-term county base salaries', () => {
         return result === null ? null : result.value.amountCents / 100;
       });
     expect(amounts('county-commissioner', 'county-commission')).toEqual([59_917, null, null, null]);
-    expect(amounts('county-auditor', 'county-clerk')).toEqual([78_412, null, 89_210, 93_671]);
+    expect(amounts('county-auditor', 'county-clerk')).toEqual([78_412, 79_784, 89_210, 93_671]);
+    expect(pay(2027)?.citation).toMatchObject({
+      validFrom: '2027-01-01',
+      validTo: '2027-03-07',
+    });
+    expect(ohRules.countyPay({ year: 2027, asOf: '2027-03-07', office })?.value.amountCents).toBe(
+      7_978_400,
+    );
+    expect(ohRules.countyPay({ year: 2027, asOf: '2027-03-08', office })).toBeNull();
     expect(amounts('county-recorder', 'county-row-other')).toEqual([
       58_234, 59_253, 60_290, 69_567,
     ]);

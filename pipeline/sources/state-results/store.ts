@@ -26,12 +26,20 @@ export const EXPORT_MAX_BYTES = 200_000_000;
 export const ExportSidecarSchema = z.strictObject({
   url: z.string().min(1).max(2048),
   fetched_at: IsoInstantSchema,
+  verified_at: IsoInstantSchema.optional(),
   sha256: Hex64Schema,
   etag: z.string().max(500).nullable(),
   last_modified: z.string().max(100).nullable(),
   bytes: z.int().min(0),
 });
 export type ExportSidecar = z.infer<typeof ExportSidecarSchema>;
+
+/** The latest timestamp proving a stored export was current on the host (download or 304 check). */
+export function verifiedAtOf(stored: Pick<StoredExport, 'fetchedAt' | 'verifiedAt'>): string {
+  return stored.verifiedAt !== undefined && stored.verifiedAt > stored.fetchedAt
+    ? stored.verifiedAt
+    : stored.fetchedAt;
+}
 
 const ContestTallySchema = z.strictObject({
   contestName: z.string().min(1).max(500),
@@ -232,8 +240,21 @@ export async function downloadExport(
         fetchedAt,
       };
     }
-    case 'not_modified':
+    case 'not_modified': {
+      if (previous !== null) {
+        const verifiedAt = ctx.now.toISOString();
+        const sidecarKey = `${previous.objectKey}.json`;
+        const existingSidecar = await ctx.bucket.getJson(sidecarKey, ExportSidecarSchema);
+        if (existingSidecar !== null) {
+          await ctx.bucket.putJson(
+            sidecarKey,
+            { ...existingSidecar, verified_at: verifiedAt },
+            ExportSidecarSchema,
+          );
+        }
+      }
       return null;
+    }
     case 'error':
       if (result.status !== null && (input.notPublished ?? [404]).includes(result.status)) {
         return null;
@@ -290,6 +311,7 @@ export async function listStoredExports(
       etag: sidecar.etag,
       lastModified: sidecar.last_modified,
       fetchedAt: sidecar.fetched_at,
+      ...(sidecar.verified_at === undefined ? {} : { verifiedAt: sidecar.verified_at }),
     });
   }
   return stored;

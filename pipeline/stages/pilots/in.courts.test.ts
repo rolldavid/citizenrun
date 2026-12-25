@@ -280,12 +280,12 @@ describe('Indiana courts family', () => {
     // The county units carry no court office: the courts family writes no county entry.
     expect(view(DEARBORN)).toEqual([]);
     expect(view(OHIO)).toEqual([]);
-    // The city courts on their cities (partisan under IC 3-10-6-2(b)); Greendale has none.
+    // The city courts on their cities (partisan under IC 3-10-6-2(b), 4-year term under IC 33-35-1-3(b)); Greendale has none.
     expect(view(LAWRENCEBURG)).toEqual([
-      ['Judge, Lawrenceburg City Court', 'trial-judge', 1, null, true, 'tiger:place:1842462'],
+      ['Judge, Lawrenceburg City Court', 'trial-judge', 1, 4, true, 'tiger:place:1842462'],
     ]);
     expect(view(BEECH_GROVE)).toEqual([
-      ['Judge, Beech Grove City Court', 'trial-judge', 1, null, true, 'tiger:place:1804204'],
+      ['Judge, Beech Grove City Court', 'trial-judge', 1, 4, true, 'tiger:place:1804204'],
     ]);
     expect(view(GREENDALE)).toEqual([]);
   });

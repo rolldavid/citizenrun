@@ -182,4 +182,23 @@ describe('annual state pay columns on reused templates and bundles', () => {
     expect(lines.some((l) => l.includes('#### Pay schedules due for review'))).toBe(true);
     expect(lines.some((l) => l.includes(okUrl))).toBe(true);
   });
+
+  it('holds 2026 pay figures across early January 2027 when no 2027 schedule is published yet', () => {
+    const ksLcc =
+      'https://www.ksrevisor.gov/docs/LCC_Packet20260817/Item%201%20PROPOSED%20MINUTES%20July%2030,%202026.pdf';
+    expect(payInForce(ksLcc, '2027-01-01')).toBe(true);
+    expect(payInForce(ksLcc, '2027-01-19')).toBe(true);
+    expect(payInForce(ksLcc, '2027-04-01')).toBe(false);
+
+    // Cached Ohio 2027 old-schedule county auditor rate stays valid through March 7 and stops March 8.
+    const ohAuditorMeta = {
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-325.18/12-27-2018',
+      rule_citation:
+        'Ohio county base 2027, regular terms only, excluding supplements. R.C. 325.03, 325.18(B) (2018)',
+      quote: null,
+    };
+    expect(cachedPayInForce(ohAuditorMeta, '2027-01-01', 7_978_300, 'county-clerk')).toBe(true);
+    expect(cachedPayInForce(ohAuditorMeta, '2027-03-07', 7_978_300, 'county-clerk')).toBe(true);
+    expect(cachedPayInForce(ohAuditorMeta, '2027-03-08', 7_978_300, 'county-clerk')).toBe(false);
+  });
 });

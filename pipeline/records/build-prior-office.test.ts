@@ -10,7 +10,10 @@ import {
   earlierOfficeInputs,
   earlierOfficeQueue,
   formerMemberships,
+  isVerifiedPriorId,
+  verifiedPriorOfficeWindows,
 } from './build-prior-office.ts';
+import { buildBodyMembers } from './claims-members.ts';
 import { buildContext } from './build-testing.ts';
 import { readPeopleFacts } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
@@ -205,5 +208,78 @@ describe('the earlier-office record in records-build', () => {
     expect(queue.scope).toBe('ZZ');
     expect(queue.counts['former']).toBe(2);
     expect(queue.unnamed.map((row) => row.earlier_person)).toContain(EARLIER);
+  });
+
+  it('auto-emits past memberships for matching bioguide and openstates IDs while keeping unverified keys manual', () => {
+    const formerStateRep = 'openstates:ocd-person/00000000-0000-4000-8000-000000000055';
+    const formerHouseRep = 'bioguide:Z900055';
+    const unverifiedLocal = 'legistar:fixture-city:55';
+    const currentMember = 'openstates:ocd-person/00000000-0000-4000-8000-000000000001';
+
+    expect(isVerifiedPriorId(formerStateRep)).toBe(true);
+    expect(isVerifiedPriorId(formerHouseRep)).toBe(true);
+    expect(isVerifiedPriorId(unverifiedLocal)).toBe(false);
+
+    const known = new Set([formerStateRep, formerHouseRep, unverifiedLocal, currentMember]);
+    const current = new Map([[currentMember, 'zz-house-1']]);
+    const votes = [
+      ...votesOf(currentMember),
+      ...votesOf(formerStateRep).slice(0, 2),
+      ...votesOf(formerHouseRep).slice(0, 2),
+      ...votesOf(unverifiedLocal).slice(0, 2),
+    ];
+    const windows = verifiedPriorOfficeWindows({
+      known,
+      current,
+      votes,
+      rollCallDates: DATES,
+      service: [
+        { personKey: formerStateRep, firstDay: '2023-01-09', lastDay: '2024-12-31' },
+        { personKey: formerHouseRep, firstDay: '2023-01-03', lastDay: '2024-12-31' },
+      ],
+      reviewed: new Map(),
+    });
+    expect(windows.get(formerStateRep)).toEqual({ from: '2023-01-09', to: '2024-12-31' });
+    expect(windows.get(formerHouseRep)).toEqual({ from: '2023-01-03', to: '2024-12-31' });
+    expect(windows.has(unverifiedLocal)).toBe(false);
+    expect(windows.has(currentMember)).toBe(false);
+
+    const chamberRollCalls = [...DATES.entries()].map(([key, date]) => ({
+      key,
+      date,
+      hasMemberVotes: true,
+    }));
+    const members = buildBodyMembers({
+      body: { key: 'zz-house', windowFrom: '2023-01-09' },
+      chamberRollCalls,
+      votes: votes.map((v) => ({
+        rollCallKey: v.roll_call_key,
+        personKey: v.person_key,
+        option: v.option,
+      })),
+      service: [
+        { personKey: currentMember, firstDay: '2023-01-09', lastDay: null },
+        { personKey: formerStateRep, firstDay: '2023-01-09', lastDay: '2024-12-31' },
+      ],
+      current,
+      priorOffice: windows,
+    });
+    expect(members.find((m) => m.person_key === formerStateRep)).toMatchObject({
+      body_key: 'zz-house',
+      person_key: formerStateRep,
+      office_key: null,
+      is_current: false,
+      first_day: '2023-01-09',
+      last_day: '2024-12-31',
+      votes_cast: 2,
+    });
+    expect(members.find((m) => m.person_key === formerHouseRep)).toMatchObject({
+      body_key: 'zz-house',
+      person_key: formerHouseRep,
+      office_key: null,
+      is_current: false,
+      votes_cast: 2,
+    });
+    expect(members.some((m) => m.person_key === unverifiedLocal)).toBe(false);
   });
 });

@@ -1,0 +1,75 @@
+schema_version: 1
+state: AZ
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed when it is a direct result of the campaign
+    citation: Attorney General Opinion I24-014
+    source_url: https://www.azag.gov/opinions/i24-014-r24-009
+    quote: Arizona’s campaign finance law permits the use of privately raised[1] campaign money for dependent care if, and only if, the expenses are for the purpose of enabling the candidate or other person to perform campaign activities.
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: all elected
+    value: 25% of votes cast for the office at the last general election
+    citation: 19-201
+    source_url: https://www.azleg.gov/ars/19/00201.htm
+    quote: A number of qualified electors equaling twenty-five percent of the number of votes cast at the last preceding general election for all the candidates for the office held by the officer, even if the officer was not elected at that election, divided by the number of offices that were being filled at that election, by recall petition, may demand the officer's recall.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: automatic at 0.5% or less
+    citation: 16-661
+    source_url: https://www.azleg.gov/ars/16/00661.htm
+    quote: the greatest number of votes for a particular office, or between the number of votes cast for and against initiated or referred measures or proposals to amend the Constitution of Arizona, is less than or equal to one-half of one percent of the number of votes cast for both such candidates or on such measures or proposals.
+    valid_from: null
+    valid_to: null
+  - field: resign_to_run
+    applies_to: salaried elected offices, not in the last year of the term
+    value: must resign first
+    citation: 38-296
+    source_url: https://www.azleg.gov/ars/38/00296.htm
+    quote: Except during the final year of the term being served, no incumbent of a salaried elective office, whether holding by election or appointment, may offer himself for nomination or election to any salaried local, state or federal office.
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: write-in
+    value: a losing primary candidate may not file as a write-in
+    citation: 16-312
+    source_url: https://www.azleg.gov/ars/16/00312.htm
+    quote: For a candidate in the general election, the candidate ran in the immediately preceding primary election and failed to be nominated to the office sought in the current election.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: by lot
+    citation: 16-649
+    source_url: https://www.azleg.gov/ars/16/00649.htm
+    quote: other candidate, whether upon the canvass by the secretary of state or the county board of supervisors, or upon recount by a court, the officer or board whose duty it is to declare the result shall determine by lot and in the presence of the candidates which candidate shall be declared elected.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: council
+    value: council appoints
+    citation: 9-235
+    source_url: https://www.azleg.gov/ars/9/00235.htm
+    quote: The council shall fill a vacancy that may occur by appointment until the next regularly scheduled council election if the vacancy occurs more than thirty days before the nomination petition deadline, otherwise the appointment is for the unexpired term.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county offices
+    value: county board appoints
+    citation: 11-251
+    source_url: https://www.azleg.gov/ars/11/00251.htm
+    quote: Fill by appointment all vacancies occurring in county or precinct offices.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: county school superintendent appoints
+    citation: 15-302
+    source_url: https://www.azleg.gov/ars/15/00302.htm
+    quote: Within thirty days after notification of a vacancy, the school district governing board may submit up to three names to the county school superintendent for consideration of an appointment to fill the vacancy.
+    valid_from: null
+    valid_to: null

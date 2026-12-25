@@ -12,7 +12,7 @@ on:
       crawl_minutes:
         description: Crawl budget per state in minutes (1-330)
         type: string
-        default: '120'
+        default: '45'
 
 permissions:
   contents: read
@@ -48,7 +48,7 @@ jobs:
       - id: plan
         env:
           STATES: ${{ inputs.states || 'all' }}
-          CRAWL_MINUTES: ${{ inputs.crawl_minutes || '120' }}
+          CRAWL_MINUTES: ${{ inputs.crawl_minutes || '45' }}
         run: |
           pnpm run pipeline crawl --state "$STATES" --crawl-scope registered --budget-minutes "$CRAWL_MINUTES" --plan-out "$RUNNER_TEMP/plan.json"
           echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
@@ -86,5 +86,5 @@ jobs:
       - uses: ./.github/actions/setup
       - env:
           STATE: ${{ matrix.state }}
-          CRAWL_MINUTES: ${{ inputs.crawl_minutes || '120' }}
+          CRAWL_MINUTES: ${{ inputs.crawl_minutes || '45' }}
         run: pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope registered

@@ -211,10 +211,12 @@ describe('Calvert County 2026 chapter 574', () => {
     expect(proof?.quote).toContain('$5,500 as compensation for calendar year 2026');
     expect(cachedPayInForce(proof, '2026-12-31', 550_000, 'school-board')).toBe(true);
     expect(cachedPayInForce(proof, '2026-12-31', 750_000, 'school-board')).toBe(false);
-    expect(cachedPayInForce(proof, '2027-01-01', 550_000, 'school-board')).toBe(false);
+    expect(cachedPayInForce(proof, '2027-01-01', 550_000, 'school-board')).toBe(true);
+    expect(cachedPayInForce(proof, '2027-04-01', 550_000, 'school-board')).toBe(false);
     expect(expand('2026-12-31', 750_000)?.pay_annual_cents).toBeNull();
     expect(expand('2026-12-31', 550_000, false)?.pay_annual_cents).toBeNull();
-    expect(expand('2027-01-01')?.pay_annual_cents).toBeNull();
+    expect(expand('2027-01-01')?.pay_annual_cents).toBe(550_000);
+    expect(expand('2027-04-01')?.pay_annual_cents).toBeNull();
     expect(payForRules(550_000, stated.source_url)).toBeNull();
   });
 });

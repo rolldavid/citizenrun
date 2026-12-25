@@ -1,0 +1,43 @@
+schema_version: 1
+state: UT
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state
+    value: allowed
+    citation: 20A-11-104
+    source_url: https://le.utah.gov/xcode/Title20A/Chapter11/C20A-11-S104_2026050620260506.html
+    quote: '(n) to pay childcare expenses of: (i) a candidate while the candidate is engaging in campaign activity;'
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request at 0.25% or less
+    citation: 20A-4-401
+    source_url: https://le.utah.gov/xcode/Title20A/Chapter4/C20A-4-S401_2025101420251206.html
+    quote: (3) (a) Except as provided in Subsection (2) or (3)(b), for a race between candidates, if the difference between the number of votes cast for a winning candidate in the race and a losing candidate in the race is equal to or less than .25% of the total number of votes cast for all candidates in the race, the losing candidate may file a request for a recount in accordance with Su
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: by lot
+    citation: 20A-1-304
+    source_url: https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S304_2025050720250507.html
+    quote: (a) determine the winning candidate, by lot, in whatever manner the election officer determines;
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: all
+    value: council appoints within 30 days
+    citation: 20A-1-510
+    source_url: https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S510_2026050620260506.html
+    quote: pal legislative body, the municipal legislative body shall, in accordance with the requirements of this section, within 30 calendar days after the day on which the municipal legislative body receives the letter of resignation, appoint a registered voter in the municipality who meets the qualifications for office described in Section 1
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county offices
+    value: county legislative body appoints from the party
+    citation: 20A-1-508
+    source_url: https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S508_2025110620251206.html
+    quote: (3) (a) Until a replacement is selected as provided in this section and has qualified, the county legislative body shall appoint an interim replacement to fill the vacant office by following the procedures and requirements of this Subsection (3).
+    valid_from: null
+    valid_to: null

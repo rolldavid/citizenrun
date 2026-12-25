@@ -13,6 +13,10 @@ openstates:
       name: '2026 Extra Session 1'
       start: 2026-10-07
       end: 2026-10-08
+    - id: '2027'
+      name: '2027-2028 Session'
+      start: 2027-01-13
+      end: 2028-07-01
 own_source:
   host: www.ncleg.gov
   listing_url: 'https://www.ncleg.gov/Legislation/Votes'

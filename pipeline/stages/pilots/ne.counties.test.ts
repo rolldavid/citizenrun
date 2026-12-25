@@ -168,7 +168,7 @@ describe('Nebraska counties fragment', () => {
     const whole = await fragmentTemplateForTest(FRAGMENT);
     const county = whole.template.government_types.filter((t) => t.kind === 'county');
     const offices = county.flatMap((t) => t.offices);
-    expect(offices).toHaveLength(21);
+    expect(offices).toHaveLength(22);
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([NE_COUNTY_PARTISAN]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([NE_COUNTY_PARTISAN]);
     expect(neCountiesPart.schedules).toEqual([NE_COUNTY_PARTISAN]);
@@ -219,10 +219,10 @@ describe('Nebraska counties fragment', () => {
       ['Douglas County Treasurer', 'county-treasurer', 1, false],
     ];
     expect(countyOffices(DOUGLAS_COUNTY)).toEqual(douglas.sort(byTitle));
-    // Lancaster County: the same officers, on the three-member default board (23-148).
+    // Lancaster County: the same officers, on an expanded commissioner board with unverified seat count.
     expect(countyOffices(LANCASTER_COUNTY)).toEqual(
       [
-        ...districts('Lancaster County Board of Commissioners', 3),
+        ['Lancaster County Board of Commissioners', 'county-commission', 1, false],
         ...douglas
           .filter(([title]) => !String(title).includes('Commissioners'))
           .map(([title, ...rest]) => [String(title).replace('Douglas', 'Lancaster'), ...rest]),
@@ -426,9 +426,9 @@ describe('Nebraska statute pass, county', () => {
         BOARD_POWERS,
       ],
       [
-        'county-commissioners',
+        'county-commissioners-expanded',
         LANCASTER_COUNTY,
-        'Lancaster County Board of Commissioners, District 1',
+        'Lancaster County Board of Commissioners',
         BOARD_POWERS,
       ],
       [
@@ -542,7 +542,7 @@ describe('Nebraska statute pass, county', () => {
     // Neb. Const. art. XVII, sec. 5 starts county terms on the first Thursday after the first
     // Tuesday in January (on or after January 3).
     const county = merged.government_types.find((t) => t.key === 'county');
-    expect(county?.offices.length).toBe(21);
+    expect(county?.offices.length).toBe(22);
     const firstThuAfterFirstTue = {
       kind: 'on_or_after',
       month: 1,

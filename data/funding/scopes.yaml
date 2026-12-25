@@ -3,6 +3,8 @@
   topic_lines_live: false
   window_rule: fec_period
   cycles: [2018, 2020, 2022, 2024, 2026, 2028]
+  itemisation_threshold_cents: 20000
+  itemisation_rule_url: https://www.fec.gov/help-candidates-and-committees/registering-candidate/
 - scope: WA
   topic_lines_live: false
   window_rule: latest_campaign
@@ -10,6 +12,8 @@
   official_hosts: [data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov]
   totals_as_filed: false
   state_site_url: https://www.pdc.wa.gov/political-disclosure-reporting-data
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://www.pdc.wa.gov/registration-reporting/candidates-committees/registration-reporting-basics/choosing-mini-or-full-reporting
   statewide: true
   local:
     jurisdictions: all
@@ -20,6 +24,8 @@
   official_hosts: [prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net, www.ethics.texas.gov]
   totals_as_filed: false
   state_site_url: https://www.ethics.texas.gov/data-reports/campaign-finance/search/
+  itemisation_threshold_cents: 11000
+  itemisation_rule_url: https://www.ethics.texas.gov/resources/cf/index.php
   statewide: true
 - scope: VA
   topic_lines_live: false
@@ -28,6 +34,8 @@
   official_hosts: [apps.elections.virginia.gov, cfreports.elections.virginia.gov]
   totals_as_filed: false
   state_site_url: https://cfreports.elections.virginia.gov/
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://www.elections.virginia.gov/candidatepac-info/campaign-finance-disclosure-forms/
   statewide: true
 - scope: NC
   topic_lines_live: false
@@ -36,6 +44,8 @@
   official_hosts: [cf.ncsbe.gov]
   totals_as_filed: false
   state_site_url: https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch
+  itemisation_threshold_cents: 5000
+  itemisation_rule_url: https://www.ncsbe.gov/campaign-finance/reporting-schedules
   statewide: true
 - scope: LA
   topic_lines_live: false
@@ -44,6 +54,8 @@
   official_hosts: [www.ethics.la.gov]
   totals_as_filed: true
   state_site_url: https://www.ethics.la.gov/CampaignFinanceSearch/
+  itemisation_threshold_cents: 0
+  itemisation_rule_url: https://ethics.la.gov/CampaignFinanceSearch/
   statewide: true
 - scope: AR
   topic_lines_live: false
@@ -52,6 +64,8 @@
   official_hosts: [ethics-disclosures.sos.arkansas.gov]
   totals_as_filed: false
   state_site_url: https://ethics-disclosures.sos.arkansas.gov/public/cf/downloads
+  itemisation_threshold_cents: 20000
+  itemisation_rule_url: https://www.sos.arkansas.gov/elections/financial-disclosure
   statewide: true
 - scope: AZ
   topic_lines_live: false
@@ -60,6 +74,8 @@
   official_hosts: [seethemoney.az.gov]
   totals_as_filed: false
   state_site_url: https://seethemoney.az.gov/Reporting/AdvancedSearch/
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://azsos.gov/elections/campaign-finance-reporting
   statewide: true
 - scope: CA
   topic_lines_live: false
@@ -68,6 +84,8 @@
   official_hosts: [campaignfinance.cdn.sos.ca.gov, powersearch.sos.ca.gov]
   totals_as_filed: false
   state_site_url: https://powersearch.sos.ca.gov/
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://www.fppc.ca.gov/learn/campaign-rules.html
   statewide: true
 - scope: CO
   topic_lines_live: false
@@ -76,6 +94,8 @@
   official_hosts: [tracer.sos.colorado.gov]
   totals_as_filed: false
   state_site_url: https://tracer.sos.colorado.gov/PublicSite/Search.aspx
+  itemisation_threshold_cents: 2000
+  itemisation_rule_url: https://www.sos.state.co.us/pubs/elections/CampaignFinance/home.html
 - scope: CT
   topic_lines_live: false
   window_rule: two_year_dated
@@ -83,6 +103,8 @@
   official_hosts: [seec.ct.gov]
   totals_as_filed: false
   state_site_url: https://seec.ct.gov/Portal/eCRIS/CurPreYears
+  itemisation_threshold_cents: 0
+  itemisation_rule_url: https://portal.ct.gov/seec
   statewide: true
 - scope: DC
   topic_lines_live: false
@@ -91,6 +113,8 @@
   official_hosts: [maps2.dcgis.dc.gov, opendata.dc.gov, efiling.ocf.dc.gov]
   totals_as_filed: false
   state_site_url: https://efiling.ocf.dc.gov/ContributionExpenditure
+  itemisation_threshold_cents: 5000
+  itemisation_rule_url: https://ocf.dc.gov/service/campaign-finance-disclosure
   local:
     jurisdictions: [census:124214]
 - scope: GA
@@ -100,6 +124,8 @@
   official_hosts: [peachfile.ethics.ga.gov, api-peachfile.ethics.ga.gov]
   totals_as_filed: false
   state_site_url: https://peachfile.ethics.ga.gov/
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://ethics.ga.gov/campaign-finance/
   statewide: true
 - scope: HI
   topic_lines_live: false
@@ -108,6 +134,8 @@
   official_hosts: [hicscdata.hawaii.gov, ags.hawaii.gov]
   totals_as_filed: false
   state_site_url: https://hicscdata.hawaii.gov/
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://ags.hawaii.gov/campaign/
   statewide: true
   local:
     jurisdictions: all
@@ -118,6 +146,8 @@
   official_hosts: [data.iowa.gov, webapp.iecdb.iowa.gov]
   totals_as_filed: false
   state_site_url: https://webapp.iecdb.iowa.gov/publicReports/searchable-database
+  itemisation_threshold_cents: 2500
+  itemisation_rule_url: https://ethics.iowa.gov/campaigns
   statewide: true
 - scope: ID
   topic_lines_live: false
@@ -126,6 +156,8 @@
   official_hosts: [sunshine.voteidaho.gov, api-sunshine.voteidaho.gov]
   totals_as_filed: false
   state_site_url: https://sunshine.voteidaho.gov/public/cf/downloads
+  itemisation_threshold_cents: 5000
+  itemisation_rule_url: https://sunshine.voteidaho.gov/
   statewide: true
 - scope: KS
   topic_lines_live: false
@@ -134,6 +166,8 @@
   official_hosts: [www.kssos.org]
   totals_as_filed: false
   state_site_url: https://www.kssos.org/elections/cfr_viewer/cfr_examiner_entry.aspx
+  itemisation_threshold_cents: 5000
+  itemisation_rule_url: https://ethics.kansas.gov/campaign-finance/
   statewide: true
 - scope: KY
   topic_lines_live: false
@@ -142,6 +176,8 @@
   official_hosts: [secure.kentucky.gov]
   totals_as_filed: false
   state_site_url: https://secure.kentucky.gov/kref/publicsearch/CandidateSearch
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://kref.ky.gov/Pages/Candidates.aspx
   statewide: true
 - scope: MA
   topic_lines_live: false
@@ -150,6 +186,8 @@
   official_hosts: [ocpf2.blob.core.windows.net, www.ocpf.us]
   totals_as_filed: false
   state_site_url: https://www.ocpf.us/Reports/SearchItems
+  itemisation_threshold_cents: 5000
+  itemisation_rule_url: https://www.ocpf.us/Home/Index
   statewide: true
 - scope: MD
   topic_lines_live: false
@@ -158,6 +196,8 @@
   official_hosts: [campaignfinance.maryland.gov, api-campaignfinance.maryland.gov]
   totals_as_filed: false
   state_site_url: https://campaignfinance.maryland.gov/
+  itemisation_threshold_cents: 0
+  itemisation_rule_url: https://elections.maryland.gov/campaign_finance/index.html
   statewide: true
 - scope: MN
   topic_lines_live: false
@@ -166,6 +206,8 @@
   official_hosts: [cfb.mn.gov]
   totals_as_filed: false
   state_site_url: https://cfb.mn.gov/reports-and-data/viewers/campaign-finance/candidates/
+  itemisation_threshold_cents: 20000
+  itemisation_rule_url: https://cfb.mn.gov/citizen-resources/board-programs/overview/campaign-finance/
   statewide: true
 - scope: ND
   topic_lines_live: false
@@ -174,6 +216,8 @@
   official_hosts: [cfrs.sos.nd.gov, cf.sos.nd.gov]
   totals_as_filed: false
   state_site_url: https://cfrs.sos.nd.gov/public/home
+  itemisation_threshold_cents: 20000
+  itemisation_rule_url: https://sos.nd.gov/elections/campaign-finance-disclosure
   statewide: true
 - scope: NJ
   topic_lines_live: false
@@ -182,6 +226,8 @@
   official_hosts: [www.njelecefilesearch.com, njelecefilestorage1.blob.core.windows.net]
   totals_as_filed: false
   state_site_url: https://www.njelecefilesearch.com/SearchContributionToEntity
+  itemisation_threshold_cents: 20000
+  itemisation_rule_url: https://www.elec.nj.gov/forcandidates/
   statewide: true
 - scope: NY
   topic_lines_live: false
@@ -190,6 +236,8 @@
   official_hosts: [publicreporting.elections.ny.gov]
   totals_as_filed: false
   state_site_url: https://publicreporting.elections.ny.gov/CandidateCommitteeDisclosure/CandidateCommitteeDisclosure
+  itemisation_threshold_cents: 9900
+  itemisation_rule_url: https://elections.ny.gov/campaign-finance
   statewide: true
 - scope: PA
   topic_lines_live: false
@@ -198,6 +246,8 @@
   official_hosts: [www.pa.gov]
   totals_as_filed: false
   state_site_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance
+  itemisation_threshold_cents: 5000
+  itemisation_rule_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance
   statewide: true
 - scope: UT
   topic_lines_live: false
@@ -206,6 +256,8 @@
   official_hosts: [disclosures.utah.gov]
   totals_as_filed: false
   state_site_url: https://disclosures.utah.gov/Search/AdvancedSearch
+  itemisation_threshold_cents: 5000
+  itemisation_rule_url: https://disclosures.utah.gov/
   statewide: true
 - scope: VT
   topic_lines_live: false
@@ -214,6 +266,8 @@
   official_hosts: [campaignfinance.vermont.gov]
   totals_as_filed: false
   state_site_url: https://campaignfinance.vermont.gov/public/cf/downloads
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://sos.vermont.gov/elections/campaign-finance/
   statewide: true
 - scope: WI
   topic_lines_live: false
@@ -222,6 +276,8 @@
   official_hosts: [campaignfinance.wi.gov]
   totals_as_filed: false
   state_site_url: https://campaignfinance.wi.gov/browse-data/transactions
+  itemisation_threshold_cents: 0
+  itemisation_rule_url: https://ethics.wi.gov/Pages/CampaignFinance/CampaignFinance.aspx
   statewide: true
 - scope: WV
   topic_lines_live: false
@@ -230,6 +286,8 @@
   official_hosts: [cfrs.wvsos.gov, wv-cfs-prd-cfrs-sws2jwpi.s3.us-gov-east-1.amazonaws.com]
   totals_as_filed: false
   state_site_url: https://cfrs.wvsos.gov/public/home
+  itemisation_threshold_cents: 0
+  itemisation_rule_url: https://sos.wv.gov/elections/Pages/CampaignFinance.aspx
   statewide: true
 - scope: WY
   topic_lines_live: false
@@ -238,6 +296,8 @@
   official_hosts: [www.wycampaignfinance.gov]
   totals_as_filed: false
   state_site_url: https://www.wycampaignfinance.gov/WYCFWebApplication/GSF_SystemConfiguration/SearchContributions.aspx
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://sos.wyo.gov/Elections/CampaignFinance.aspx
   statewide: true
 - scope: CA-LAC
   topic_lines_live: false
@@ -246,6 +306,8 @@
   official_hosts: [data.lacity.org, ethics.lacity.gov]
   totals_as_filed: false
   state_site_url: https://ethics.lacity.gov/data/campaigns/contributions/
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://ethics.lacity.gov/campaigns/
   local:
     jurisdictions: [census:161174, census:101250]
 - scope: CA-SF
@@ -255,6 +317,8 @@
   official_hosts: [data.sf.gov, sfethics.org]
   totals_as_filed: false
   state_site_url: https://sfethics.org/disclosures/campaign-finance-disclosure/campaign-finance-disclosure-data
+  itemisation_threshold_cents: 10000
+  itemisation_rule_url: https://sfethics.org/disclosures/campaign-finance-disclosure
   local:
     jurisdictions: [census:161258]
 - scope: NY-NYC
@@ -264,6 +328,8 @@
   official_hosts: [www.nyccfb.info]
   totals_as_filed: false
   state_site_url: https://www.nyccfb.info/FTMSearch/Home/FTMSearch
+  itemisation_threshold_cents: 0
+  itemisation_rule_url: https://www.nyccfb.info/candidate-services/
   local:
     jurisdictions: [census:194805]
 - scope: TX-AUS
@@ -273,5 +339,7 @@
   official_hosts: [datahub.austintexas.gov, data.austintexas.gov]
   totals_as_filed: false
   state_site_url: https://datahub.austintexas.gov/City-Government/Campaign-Finance-Transaction-Detail/g4yx-aw9r
+  itemisation_threshold_cents: 11000
+  itemisation_rule_url: https://www.austintexas.gov/department/campaign-finance-reports
   local:
     jurisdictions: [census:176394]

@@ -171,7 +171,11 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
       quote: 'The Governor shall hold his office during four years from the third Tuesday of January next ensuing his election.'
       citation: 'Pa. Const. art. IV, §§ 3 and 4'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+      quote: 'Except for the Governor who may be in office when this amendment is adopted, he shall be eligible to succeed himself for one additional term.'
+      citation: 'Pa. Const. art. IV, §§ 3-4'
     term_start:
       value:
         month: 1

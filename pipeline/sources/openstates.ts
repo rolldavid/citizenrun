@@ -4,7 +4,7 @@ import { Readable } from 'node:stream';
 import { SOURCE_URL_MAX, parseSafeUrl } from '@citizenrun/shared';
 import { readDelimited } from '../lib/csv.ts';
 import type { RunContext } from '../lib/runner.ts';
-import { DatasetFileMissingError, requireDatasetFile } from './dataset.ts';
+import { DatasetFileMissingError, readEditionRecord, requireDatasetFile } from './dataset.ts';
 
 export const SOURCE_IDS = ['openstates'] as const;
 
@@ -241,21 +241,72 @@ export function officialWebsite(links: readonly string[]): string | null {
   return fallback;
 }
 
-/** The state's file for today's edition, downloaded through the fetcher, and its text. */
+export type OpenStatesStalenessInput = {
+  readonly csvLastModified: string | null;
+  readonly archiveCommitDate: string | null;
+  readonly archiveOnlyCurrent: number;
+  readonly seatMismatches: number;
+};
+
+export type OpenStatesStalenessReport = {
+  readonly stale: boolean;
+  readonly reasons: readonly string[];
+  readonly csvLastModified: string | null;
+  readonly archiveCommitDate: string | null;
+  readonly archiveOnlyCurrent: number;
+  readonly seatMismatches: number;
+};
+
+/**
+ * Evaluates whether a state's generated Open States CSV is lagging behind the YAML archive,
+ * catching publisher writer failures (stale Last-Modified timestamp, current archive legislators
+ * missing from the CSV, or CSV rows whose chamber/district disagree with the archive).
+ */
+export function evaluateOpenStatesStaleness(
+  input: OpenStatesStalenessInput,
+): OpenStatesStalenessReport {
+  const reasons: string[] = [];
+  if (input.csvLastModified !== null && input.archiveCommitDate !== null) {
+    const csvMs = Date.parse(input.csvLastModified);
+    const archiveMs = Date.parse(input.archiveCommitDate);
+    if (Number.isFinite(csvMs) && Number.isFinite(archiveMs) && csvMs < archiveMs) {
+      reasons.push('csv_older_than_archive');
+    }
+  }
+  if (input.archiveOnlyCurrent > 0) {
+    reasons.push('archive_members_missing_from_csv');
+  }
+  if (input.seatMismatches > 0) {
+    reasons.push('csv_seat_mismatch');
+  }
+  return {
+    stale: reasons.length > 0,
+    reasons,
+    csvLastModified: input.csvLastModified,
+    archiveCommitDate: input.archiveCommitDate,
+    archiveOnlyCurrent: input.archiveOnlyCurrent,
+    seatMismatches: input.seatMismatches,
+  };
+}
+
+/** The state's file for today's edition, downloaded through the fetcher, its text and last-modified header. */
 export async function loadOpenStates(
   ctx: RunContext,
   state: string,
-): Promise<{ key: string; text: string }> {
+): Promise<{ key: string; text: string; lastModified: string | null }> {
   const st = state.toLowerCase();
+  const fileName = `${st}.csv`;
   const key = await requireDatasetFile(ctx, {
     dataset: OPENSTATES_DATASET,
     edition: ctx.today,
-    file: `${st}.csv`,
-    url: `https://data.openstates.org/people/current/${st}.csv`,
+    file: fileName,
+    url: `https://data.openstates.org/people/current/${fileName}`,
   });
   const bytes = await ctx.bucket.getBytes(key);
   if (bytes === null) {
     throw new DatasetFileMissingError(key);
   }
-  return { key, text: new TextDecoder('utf-8').decode(bytes) };
+  const edition = await readEditionRecord(ctx, OPENSTATES_DATASET, ctx.today).catch(() => null);
+  const lastModified = edition?.files.find((file) => file.name === fileName)?.last_modified ?? null;
+  return { key, text: new TextDecoder('utf-8').decode(bytes), lastModified };
 }

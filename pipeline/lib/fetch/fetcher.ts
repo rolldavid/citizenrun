@@ -47,7 +47,12 @@ import {
 } from './hosts.ts';
 import type { ApiKeyVariable, BlockReason, SourceHostRules } from './hosts.ts';
 import { DailyCapError, HostLimiter, MIN_GAP_MS } from './rate.ts';
-import { readHostModes, recordHostResult, repairHostState } from './host-modes.ts';
+import {
+  liftReenabledHostModes,
+  readHostModes,
+  recordHostResult,
+  repairHostState,
+} from './host-modes.ts';
 import { NO_MODE_RULES, effectiveMode, isBrowserLocalProbeDue } from './modes.ts';
 import type { HostModes, ModeRules } from './modes.ts';
 import { isUrlTermsUnread } from './policy.ts';
@@ -604,6 +609,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         ? (async () => {
             if (deps.isCi) {
               await repairHostState(bucket, log);
+              await liftReenabledHostModes(bucket, log);
             }
             return readHostModes(bucket);
           })()
@@ -623,9 +629,21 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       // (a 403 there is one object's answer): it is lifted, so the host is asked again.
       if (deps.isCi) {
         const lifted = loaded.liftSharedStorageBlocks();
-        if (lifted.length > 0) {
+        const reenabled = loaded.liftReenabledHostBlocks();
+        if (lifted.length > 0 || reenabled.length > 0) {
           await loaded.save();
-          log.info('fetch.hosts_lifted', { reason: 'shared_storage_403', hosts: lifted.join(',') });
+          if (lifted.length > 0) {
+            log.info('fetch.hosts_lifted', {
+              reason: 'shared_storage_403',
+              hosts: lifted.join(','),
+            });
+          }
+          if (reenabled.length > 0) {
+            log.info('fetch.hosts_lifted', {
+              reason: 'plain_get_reenabled',
+              hosts: reenabled.join(','),
+            });
+          }
         }
       }
       return loaded;

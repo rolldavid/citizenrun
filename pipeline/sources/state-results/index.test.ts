@@ -23,13 +23,15 @@ import {
   RESULTS_STATES,
   STATE_RESULTS_SOURCES,
   certifiedOf,
+  dueUntilCertified,
   isArchivedDate,
   runStateResults,
+  stillUncertified,
   yearCounts,
 } from './index.ts';
 import type { ArchivedContest } from './index.ts';
 import { fetchPage } from './read.ts';
-import { downloadExport } from './store.ts';
+import { ExportSidecarSchema, downloadExport, exportKey } from './store.ts';
 import type { ResultsSourceId, StateResultsSource } from './types.ts';
 
 const ENV: PipelineEnv = Object.freeze({
@@ -657,5 +659,558 @@ describe('certifiedOf', () => {
         archivedCertification: null,
       }),
     ).toBe(false);
+  });
+
+  it('accepts verifiedAt strictly after certifiedOn when a stored copy was verified unchanged on 304', () => {
+    const certification = new Map([[contest.electionKey, '2026-12-28']]);
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest,
+        date: '2026-12-12',
+        fetchedAt: '2026-12-28T18:00:00.000Z',
+        verifiedAt: null,
+        certifiedStated: false,
+        certification,
+        archivedCertification: null,
+      }),
+    ).toBe(false);
+    expect(
+      certifiedOf({
+        today: '2026-12-29',
+        contest,
+        date: '2026-12-12',
+        fetchedAt: '2026-12-28T18:00:00.000Z',
+        verifiedAt: '2026-12-29T13:00:00.000Z',
+        certifiedStated: false,
+        certification,
+        archivedCertification: null,
+      }),
+    ).toBe(true);
+  });
+});
+
+describe('post-certification polling and verification', () => {
+  const RUNOFF_DATE = '2026-12-12';
+  const CERT_DAY = '2026-12-28';
+  const ELECTION_KEY = `${SLUG}|${RUNOFF_DATE}|general|`;
+
+  function runoffParse(today: string): ParseContext {
+    const base = parseContext(
+      createRunContext({
+        env: ENV,
+        now: new Date(`${today}T16:00:00.000Z`),
+        bucket: createMemoryBucket(),
+        fetcher: NO_FETCHER,
+        log: captureLogger().log,
+      }),
+    );
+    return {
+      ...base,
+      elections: [
+        {
+          key: ELECTION_KEY,
+          officeSlug: SLUG,
+          date: RUNOFF_DATE,
+          kind: 'general',
+          party: null,
+        },
+      ],
+    };
+  }
+
+  it('keeps polling past certification day until a post-certification copy is fetched or verified on 304, then stops', async () => {
+    const bucket = createMemoryBucket();
+    const certification = new Map([[ELECTION_KEY, CERT_DAY]]);
+    const url = 'https://results.example.test/2026-12-12.txt';
+    const exportBody = Buffer.from('Alice Mercer:420\nDavid Ortiz:310\n', 'utf8');
+
+    const pollSource: StateResultsSource = {
+      id: 'pa-dos-results',
+      state: 'PA',
+      status: 'export',
+      resolver: 'inventory',
+      certifiedLabel: null,
+      parserVersion: 1,
+      listDates: () => Promise.resolve([RUNOFF_DATE]),
+      fetchDate: (ctx, date, previous) =>
+        downloadExport(ctx, pollSource, {
+          date,
+          url,
+          fileName: 'results.txt',
+          previous,
+        }),
+      parse: () =>
+        Promise.resolve([
+          {
+            contestName: 'FIXTUREVILLE CITY MAYOR',
+            jurisdictionText: null,
+            districtText: null,
+            partyText: null,
+            electionLabel: null,
+            magnitude: 1,
+            candidates: [
+              { name: 'Alice Mercer', partyText: null, votes: 420, writeIn: false },
+              { name: 'David Ortiz', partyText: null, votes: 310, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+        ]),
+    };
+
+    // Day of certification (2026-12-28): initial fetch stores copy dated 2026-12-28 -> uncertified.
+    const day0Requests: FetchRequest[] = [];
+    const day0Fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unused')),
+      async download(req, key) {
+        day0Requests.push(req);
+        const written = await bucket.putBytes(key, exportBody, 'text/plain');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'text/plain',
+          etag: '"v-cert"',
+          lastModified: null,
+          sha256: written.sha256,
+          bytes: written.bytes,
+          cacheKey: key,
+        };
+      },
+      stream: () => Promise.reject(new Error('unused')),
+    };
+    const pollInventory: InventoryResolveContext = {
+      ...INVENTORY,
+      rules: INVENTORY.rules.map((r) => ({ ...r, source: 'pa-dos-results' })),
+    };
+
+    const day0Ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-28T18:00:00.000Z'),
+      bucket,
+      fetcher: day0Fetcher,
+      log: captureLogger().log,
+    });
+    const out0 = await runStateResults(day0Ctx, 'PA', {
+      parseContext: runoffParse('2026-12-28'),
+      certificationByElectionKey: certification,
+      inventory: pollInventory,
+      sources: [pollSource],
+    });
+    expect(day0Requests).toHaveLength(1);
+    expect(out0.rows[0]?.certified).toBe(false);
+
+    // Day after certification (2026-12-29): still polls! Host answers 304 Not Modified ->
+    // verification date is recorded, row certifies immediately without re-downloading.
+    const day1Requests: FetchRequest[] = [];
+    const day1Fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unused')),
+      download(req) {
+        day1Requests.push(req);
+        return Promise.resolve({ kind: 'not_modified', finalUrl: req.url });
+      },
+      stream: () => Promise.reject(new Error('unused')),
+    };
+    const day1Ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-29T18:00:00.000Z'),
+      bucket,
+      fetcher: day1Fetcher,
+      log: captureLogger().log,
+    });
+    const out1 = await runStateResults(day1Ctx, 'PA', {
+      parseContext: runoffParse('2026-12-29'),
+      certificationByElectionKey: certification,
+      inventory: pollInventory,
+      sources: [pollSource],
+    });
+    expect(day1Requests).toHaveLength(1);
+    expect(day1Requests[0]?.conditional).toEqual({ etag: '"v-cert"', lastModified: null });
+    expect(out1.rows[0]?.certified).toBe(true);
+
+    // Two days after certification (2026-12-30): verified copy exists after certification -> stops polling!
+    const day2Requests: FetchRequest[] = [];
+    const day2Fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unused')),
+      download(req) {
+        day2Requests.push(req);
+        return Promise.resolve({ kind: 'not_modified', finalUrl: req.url });
+      },
+      stream: () => Promise.reject(new Error('unused')),
+    };
+    const day2Ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-30T18:00:00.000Z'),
+      bucket,
+      fetcher: day2Fetcher,
+      log: captureLogger().log,
+    });
+    const out2 = await runStateResults(day2Ctx, 'PA', {
+      parseContext: runoffParse('2026-12-30'),
+      certificationByElectionKey: certification,
+      inventory: pollInventory,
+      sources: [pollSource],
+    });
+    expect(day2Requests).toHaveLength(0);
+    expect(out2.rows[0]?.certified).toBe(true);
+  });
+
+  it('stillUncertified and dueUntilCertified stay true until a stored copy is dated after certification', () => {
+    const parse = runoffParse('2026-12-29');
+    const certification = new Map([[ELECTION_KEY, CERT_DAY]]);
+    expect(
+      stillUncertified(RUNOFF_DATE, '2026-12-29', parse, certification, {
+        fetchedAt: '2026-12-28T23:00:00.000Z',
+      }),
+    ).toBe(true);
+    expect(
+      stillUncertified(RUNOFF_DATE, '2026-12-29', parse, certification, {
+        fetchedAt: '2026-12-28T23:00:00.000Z',
+        verifiedAt: '2026-12-29T08:00:00.000Z',
+      }),
+    ).toBe(false);
+
+    const oldDate = '2026-10-01';
+    const oldCert = '2026-12-05';
+    const oldParse = {
+      elections: [{ key: `${SLUG}|${oldDate}|general|`, date: oldDate }],
+    } as unknown as Pick<ParseContext, 'elections'>;
+    const oldCertMap = new Map([[`${SLUG}|${oldDate}|general|`, oldCert]]);
+    // Past 60 days and past certification day, but stored copy is pre-certification -> still due.
+    expect(
+      dueUntilCertified({
+        electionDates: [oldDate],
+        localToday: '2026-12-06',
+        parse: oldParse,
+        certification: oldCertMap,
+        storedByDate: new Map([[oldDate, { fetchedAt: '2026-12-05T12:00:00.000Z' }]]),
+      }),
+    ).toEqual([oldDate]);
+    // Once verified after certification day -> no longer due.
+    expect(
+      dueUntilCertified({
+        electionDates: [oldDate],
+        localToday: '2026-12-06',
+        parse: oldParse,
+        certification: oldCertMap,
+        storedByDate: new Map([
+          [
+            oldDate,
+            { fetchedAt: '2026-12-05T12:00:00.000Z', verifiedAt: '2026-12-06T09:00:00.000Z' },
+          ],
+        ]),
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe('results stage winner guard and shared-district guard', () => {
+  const NOV_2026 = '2026-11-03';
+
+  it('refuses rows whose winners contain digits, #, precinct, or win three unrelated offices in one file', async () => {
+    const bucket = createMemoryBucket();
+    const key = exportKey({ id: 'pa-dos-results', state: 'PA' }, NOV_2026, '2026-12-10', 'raw.txt');
+    const written = await bucket.putBytes(key, Buffer.from('ok', 'utf8'), 'text/plain');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url: 'https://example.test/raw.txt',
+        fetched_at: '2026-12-10T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const slugs = [
+      'pa-fixtureville-city-mayor',
+      'pa-fixtureville-city-clerk',
+      'pa-fixtureville-city-treasurer',
+      'pa-fixtureville-city-auditor',
+      'pa-fixtureville-city-controller',
+      'pa-fixtureville-city-assessor',
+    ] as const;
+    const titles = [
+      'FIXTUREVILLE CITY MAYOR',
+      'FIXTUREVILLE CITY CLERK',
+      'FIXTUREVILLE CITY TREASURER',
+      'FIXTUREVILLE CITY AUDITOR',
+      'FIXTUREVILLE CITY CONTROLLER',
+      'FIXTUREVILLE CITY ASSESSOR',
+    ] as const;
+
+    const offices = slugs.map((slug, idx) => ({
+      slug,
+      title: titles[idx] ?? 'Office',
+      jurisdictionKey: UNIT,
+      districtKey: 'tiger:place:4299001',
+      officeTypeId: 'mayor',
+      seats: 1,
+      placeholder: false,
+    }));
+    const inv: InventoryResolveContext = {
+      rules: titles.map((t, idx) => ({
+        state: 'PA',
+        source: 'pa-dos-results',
+        office_pattern: `^(?<unit>.+) CITY ${t.split(' ').at(-1) ?? ''}$`,
+        office_type_id: 'mayor',
+        unit_kind: 'city',
+        unit_from: 'unit',
+        strip_words: ['city'],
+        district_from: 'none',
+        title: titles[idx] ?? 'Office',
+      })),
+      units: INVENTORY.units,
+      offices: offices.map((o) => ({
+        slug: o.slug,
+        identity: `${UNIT}|${o.slug}|tiger:place:4299001`,
+        jurisdiction_key: UNIT,
+        office_type_id: 'mayor',
+        district_key: 'tiger:place:4299001',
+        title: o.title,
+      })),
+    };
+
+    const guardSource: StateResultsSource = {
+      id: 'pa-dos-results',
+      state: 'PA',
+      status: 'export',
+      resolver: 'inventory',
+      certifiedLabel: null,
+      parserVersion: 1,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: () =>
+        Promise.resolve([
+          // Digit winner -> refused
+          {
+            contestName: titles[0],
+            jurisdictionText: null,
+            districtText: null,
+            partyText: null,
+            electionLabel: null,
+            magnitude: 1,
+            candidates: [{ name: 'Ward 4', partyText: null, votes: 300, writeIn: false }],
+            writeInTotal: 0,
+          },
+          // Hash + precinct winner -> refused
+          {
+            contestName: titles[1],
+            jurisdictionText: null,
+            districtText: null,
+            partyText: null,
+            electionLabel: null,
+            magnitude: 1,
+            candidates: [{ name: 'Precinct #2', partyText: null, votes: 250, writeIn: false }],
+            writeInTotal: 0,
+          },
+          // Same plain-word name winning 3 unrelated offices in one file -> all 3 refused
+          ...[titles[2], titles[3], titles[4]].map((contestName) => ({
+            contestName,
+            jurisdictionText: null,
+            districtText: null,
+            partyText: null,
+            electionLabel: null,
+            magnitude: 1,
+            candidates: [{ name: 'Ashmore', partyText: null, votes: 200, writeIn: false }],
+            writeInTotal: 0,
+          })),
+          // Clean winner -> kept
+          {
+            contestName: titles[5],
+            jurisdictionText: null,
+            districtText: null,
+            partyText: null,
+            electionLabel: null,
+            magnitude: 1,
+            candidates: [{ name: 'Clara Vance', partyText: null, votes: 500, writeIn: false }],
+            writeInTotal: 0,
+          },
+        ]),
+    };
+
+    const { ctx } = runOf(bucket, NO_FETCHER);
+    const outcome = await runStateResults(ctx, 'PA', {
+      parseContext: {
+        ...parseContext(ctx),
+        offices,
+        elections: slugs.map((slug) => ({
+          key: `${slug}|${NOV_2026}|general|`,
+          officeSlug: slug,
+          date: NOV_2026,
+          kind: 'general',
+          party: null,
+        })),
+      },
+      certificationByElectionKey: new Map(
+        slugs.map((slug) => [`${slug}|${NOV_2026}|general|`, '2026-12-01']),
+      ),
+      inventory: inv,
+      sources: [guardSource],
+    });
+    expect(outcome.rows.map((r) => r.office_key)).toEqual(['pa-fixtureville-city-assessor']);
+    expect(outcome.rows[0]?.certified).toBe(true);
+  });
+
+  it('withholds single-county partial tallies for multi-county districts and sums votes once all counties report', async () => {
+    const bucket = createMemoryBucket();
+    const sharedUnit = 'census:990555';
+    const sharedSlug = 'pa-valley-school-board';
+    const sharedElectionKey = `${sharedSlug}|${NOV_2026}|general|`;
+    const sharedOffice = {
+      slug: sharedSlug,
+      title: 'School Board',
+      jurisdictionKey: sharedUnit,
+      districtKey: 'tiger:unsd:4299555',
+      officeTypeId: 'school-board',
+      seats: 1,
+      placeholder: false,
+    };
+    const sharedInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'PA',
+          source: 'clarity-enr',
+          office_pattern: '^(?<unit>.+) SCHOOL BOARD$',
+          office_type_id: 'school-board',
+          unit_kind: 'school_district',
+          unit_from: 'unit',
+          strip_words: [],
+          district_from: 'none',
+          title: 'School Board',
+        },
+      ],
+      units: [
+        {
+          key: sharedUnit,
+          kind: 'school_district',
+          name: 'Valley School District',
+          folded: foldUnitName('Valley School District', []),
+          countyGeoids: ['42001', '42003'],
+          active: true,
+        },
+      ],
+      offices: [
+        {
+          slug: sharedSlug,
+          identity: `${sharedUnit}|school-board|tiger:unsd:4299555`,
+          jurisdiction_key: sharedUnit,
+          office_type_id: 'school-board',
+          district_key: 'tiger:unsd:4299555',
+          title: 'School Board',
+        },
+      ],
+    };
+
+    const countySource: StateResultsSource = {
+      id: 'clarity-enr',
+      state: 'PA',
+      status: 'export',
+      resolver: 'inventory',
+      severalPerDate: true,
+      certifiedLabel: null,
+      parserVersion: 1,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: (raw) => {
+        const parsed = JSON.parse(Buffer.from(raw).toString('utf8')) as {
+          readonly a: number;
+          readonly b: number;
+        };
+        return Promise.resolve([
+          {
+            contestName: 'VALLEY SCHOOL DISTRICT SCHOOL BOARD',
+            jurisdictionText: null,
+            districtText: null,
+            partyText: null,
+            electionLabel: null,
+            magnitude: 1,
+            candidates: [
+              { name: 'Jordan Lee', partyText: null, votes: parsed.a, writeIn: false },
+              { name: 'Taylor Kim', partyText: null, votes: parsed.b, writeIn: false },
+            ],
+            writeInTotal: 0,
+          },
+        ]);
+      },
+    };
+
+    const storeCounty = async (fips: string, downloadedOn: string, a: number, b: number) => {
+      const k = exportKey(countySource, NOV_2026, downloadedOn, `${fips}-results.json`);
+      const written = await bucket.putBytes(
+        k,
+        Buffer.from(JSON.stringify({ a, b }), 'utf8'),
+        'application/json',
+      );
+      await bucket.putJson(
+        `${k}.json`,
+        {
+          url: `https://results.enr.clarityelections.com/PA/${fips}/results.json`,
+          fetched_at: `${downloadedOn}T12:00:00.000Z`,
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+
+    const parse = (ctx: RunContext): ParseContext => ({
+      ...parseContext(ctx),
+      offices: [sharedOffice],
+      elections: [
+        {
+          key: sharedElectionKey,
+          officeSlug: sharedSlug,
+          date: NOV_2026,
+          kind: 'general',
+          party: null,
+        },
+      ],
+    });
+    const certMap = new Map([[sharedElectionKey, '2026-12-01']]);
+
+    // Only County 42001 reported (Jordan leads 600-400) -> MUST NOT publish or certify!
+    await storeCounty('42001', '2026-12-10', 600, 400);
+    const { ctx: ctx1 } = runOf(bucket, NO_FETCHER);
+    const partial = await runStateResults(ctx1, 'PA', {
+      parseContext: parse(ctx1),
+      certificationByElectionKey: certMap,
+      inventory: sharedInventory,
+      sources: [countySource],
+    });
+    expect(partial.rows).toEqual([]);
+
+    // Now County 42003 also reports (Taylor leads 500-100 -> Taylor wins 900-700 overall!),
+    // but County 42003 was fetched BEFORE certification (2026-11-10) -> combined row stays uncertified.
+    await storeCounty('42003', '2026-11-10', 100, 500);
+    const { ctx: ctx2 } = runOf(bucket, NO_FETCHER);
+    const mixedCert = await runStateResults(ctx2, 'PA', {
+      parseContext: parse(ctx2),
+      certificationByElectionKey: certMap,
+      inventory: sharedInventory,
+      sources: [countySource],
+    });
+    expect(mixedCert.rows).toHaveLength(1);
+    expect(mixedCert.rows[0]?.winner_votes).toBe(900);
+    expect(mixedCert.rows[0]?.margin_votes).toBe(200);
+    expect(mixedCert.rows[0]?.candidates?.find((c) => c.winner)?.name).toBe('Taylor Kim');
+    expect(mixedCert.rows[0]?.certified).toBe(false);
+
+    // Once County 42003 has a post-certification export (2026-12-10), the combined row certifies!
+    await storeCounty('42003', '2026-12-10', 100, 500);
+    const { ctx: ctx3 } = runOf(bucket, NO_FETCHER);
+    const fullCert = await runStateResults(ctx3, 'PA', {
+      parseContext: parse(ctx3),
+      certificationByElectionKey: certMap,
+      inventory: sharedInventory,
+      sources: [countySource],
+    });
+    expect(fullCert.rows).toHaveLength(1);
+    expect(fullCert.rows[0]?.certified).toBe(true);
+    expect(fullCert.rows[0]?.candidates?.find((c) => c.winner)?.name).toBe('Taylor Kim');
   });
 });

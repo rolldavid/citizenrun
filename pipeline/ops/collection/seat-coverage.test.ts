@@ -113,5 +113,8 @@ describe('office and seat coverage', () => {
     expect(c.overall.disputed).toBe(0);
     expect(c.overall.complete).toBe(0);
     expect(c.overall.linked).toBe(1);
+    expect(c.overall.seats).toBe(0);
+    expect(c.named.seats).toBe(0);
+    expect(c.overall.unresolvedDistricts).toBe(1);
   });
 });

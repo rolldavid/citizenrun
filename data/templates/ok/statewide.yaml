@@ -40,7 +40,11 @@ statewide:
       source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
       quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
       citation: 'Okla. Const. art. VI, § 4(A)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
+      quote: 'No person shall be eligible to serve as Governor for a period of time in excess of eight (8) years. Such years need not be consecutive.'
+      citation: 'Okla. Const. art. VI, § 4(B)(1)'
     term_start:
       value:
         month: 1
@@ -142,7 +146,11 @@ statewide:
       source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
       quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
       citation: 'Okla. Const. art. VI, § 4(A)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
+      quote: 'No person shall be eligible to serve as Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor or Superintendent of Public Instruction for a period of time in excess of eight (8) years.'
+      citation: 'Okla. Const. art. VI, § 4(C)'
     term_start:
       value:
         month: 1
@@ -229,7 +237,11 @@ statewide:
       source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
       quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
       citation: 'Okla. Const. art. VI, § 4(A)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
+      quote: 'No person shall be eligible to serve as Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor or Superintendent of Public Instruction for a period of time in excess of eight (8) years.'
+      citation: 'Okla. Const. art. VI, § 4(C)'
     term_start:
       value:
         month: 1
@@ -311,7 +323,11 @@ statewide:
       source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
       quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
       citation: 'Okla. Const. art. VI, § 4(A)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
+      quote: 'No person shall be eligible to serve as Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor or Superintendent of Public Instruction for a period of time in excess of eight (8) years.'
+      citation: 'Okla. Const. art. VI, § 4(C)'
     term_start:
       value:
         month: 1
@@ -393,7 +409,11 @@ statewide:
       source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
       quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
       citation: 'Okla. Const. art. VI, § 4(A)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
+      quote: 'No person shall be eligible to serve as Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor or Superintendent of Public Instruction for a period of time in excess of eight (8) years.'
+      citation: 'Okla. Const. art. VI, § 4(C)'
     term_start:
       value:
         month: 1
@@ -475,7 +495,11 @@ statewide:
       source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
       quote: 'The term of office of the Governor, Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
       citation: 'Okla. Const. art. VI, § 4(A)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc6.pdf'
+      quote: 'No person shall be eligible to serve as Lieutenant Governor, State Auditor and Inspector, Attorney General, State Treasurer, Commissioner of Labor or Superintendent of Public Instruction for a period of time in excess of eight (8) years.'
+      citation: 'Okla. Const. art. VI, § 4(C)'
     term_start:
       value:
         month: 1
@@ -819,7 +843,11 @@ legislature:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
       quote: 'Each senatorial district, whether single county or multi-county, shall be entitled to one senator, who shall hold office for four years;'
       citation: 'Okla. Const. art. V, § 9A'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 3
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+      quote: 'Any member of the Legislature who is elected to office after the effective date of this amendment shall be eligible to serve no more than 12 years in the Oklahoma State Legislature.'
+      citation: 'Okla. Const. art. V, § 17A'
     partisan:
       value: true
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
@@ -910,7 +938,11 @@ legislature:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
       quote: 'Each Representative nominated and elected shall hold office for two years.'
       citation: 'Okla. Const. art. V, § 10A'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 6
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc5.pdf'
+      quote: 'Any member of the Legislature who is elected to office after the effective date of this amendment shall be eligible to serve no more than 12 years in the Oklahoma State Legislature.'
+      citation: 'Okla. Const. art. V, § 17A'
     partisan:
       value: true
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'

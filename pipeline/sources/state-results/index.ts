@@ -49,9 +49,12 @@ import {
   DUE_DAYS,
   dueElectionDates,
   historyElectionDates,
+  initialBackfillDates,
   isElectionNight,
   localDateTime,
 } from './due.ts';
+import { CrossCountyContestAggregator } from './county-canvass-pdf.ts';
+import { normalizeWinnerKey, repeatedFileWinners, suspiciousWinnerReason } from './winner-guard.ts';
 import { SOURCE as flDosResults } from './fl.ts';
 import { SOURCE as gaSosResults } from './ga.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
@@ -91,6 +94,7 @@ import {
   listReadableExports,
   readDateTallies,
   readListing,
+  verifiedAtOf,
   writeListing,
 } from './store.ts';
 import type { ReadExport } from './store.ts';
@@ -107,7 +111,7 @@ import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
 import { SOURCE as wvSosResults } from './wv.ts';
 import { SOURCE as wySosResults } from './wy.ts';
-import { canReadStored, fromOwnerSave } from './verified-saves.ts';
+import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
 import { appendAll } from '../../lib/arrays.ts';
 
 export type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
@@ -420,47 +424,68 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/**
- * True while a stored, due date should be asked again: until today is after the date's
- * certification date, the latest one known among its elections; with none known, while it is due.
- */
-function stillUncertified(
+/** Latest known statutory certification date among the state's elections on `date`, or undefined. */
+function latestCertificationDate(
   date: string,
-  today: string,
-  parse: ParseContext,
+  parse: Pick<ParseContext, 'elections'>,
   certification: ReadonlyMap<string, string>,
-): boolean {
-  const known = parse.elections
+): string | undefined {
+  return parse.elections
     .filter((election) => election.date === date)
     .map((election) => certification.get(election.key))
     .filter((certifiedOn): certifiedOn is string => certifiedOn !== undefined)
-    .sort();
-  const latest = known.at(-1);
-  return latest === undefined || today <= latest;
+    .sort()
+    .at(-1);
+}
+
+/** Days after a known certification date to keep polling when no post-certification copy is stored yet. */
+const POST_CERT_POLL_GRACE_DAYS = 60;
+
+/**
+ * True while a stored, due date should be asked again: until today is after the date's latest
+ * known certification date AND a stored copy has been fetched or verified strictly after that date.
+ * With no certification date known, stays true while the date is due.
+ */
+export function stillUncertified(
+  date: string,
+  today: string,
+  parse: Pick<ParseContext, 'elections'>,
+  certification: ReadonlyMap<string, string>,
+  stored?: Pick<StoredExport, 'fetchedAt' | 'verifiedAt'> | null,
+): boolean {
+  const latest = latestCertificationDate(date, parse, certification);
+  if (latest === undefined || today <= latest) return true;
+  if (stored === undefined || stored === null) return true;
+  return verifiedAtOf(stored).slice(0, 10) <= latest;
 }
 
 /**
- * The dates more than 45 days past whose latest known certification date is today or later: they
- * stay due daily until certification and on that date (PIPE-results-state rule 8). A date with no
- * certification date known is due for 45 days only (dueElectionDates).
+ * Dates older than `DUE_DAYS` whose latest known certification date has not yet been satisfied by
+ * a post-certification stored copy: stays due through certification day and up to
+ * `POST_CERT_POLL_GRACE_DAYS` after it until one copy is fetched or verified after `latest`.
  */
 export function dueUntilCertified(input: {
   readonly electionDates: readonly string[];
   readonly localToday: string;
   readonly parse: Pick<ParseContext, 'elections'>;
   readonly certification: ReadonlyMap<string, string>;
+  readonly storedByDate?: ReadonlyMap<string, Pick<StoredExport, 'fetchedAt' | 'verifiedAt'>>;
 }): readonly string[] {
   const today = toDayNumber(input.localToday);
   const out = new Set<string>();
   for (const date of input.electionDates) {
     if (today - toDayNumber(date) <= DUE_DAYS) continue;
-    const latest = input.parse.elections
-      .filter((election) => election.date === date)
-      .map((election) => input.certification.get(election.key))
-      .filter((certifiedOn): certifiedOn is string => certifiedOn !== undefined)
-      .sort()
-      .at(-1);
-    if (latest !== undefined && input.localToday <= latest) out.add(date);
+    const latest = latestCertificationDate(date, input.parse, input.certification);
+    if (latest === undefined) continue;
+    if (input.localToday <= latest) {
+      out.add(date);
+      continue;
+    }
+    if (input.localToday > addDays(latest, POST_CERT_POLL_GRACE_DAYS)) continue;
+    const stored = input.storedByDate?.get(date) ?? null;
+    if (stored === null || verifiedAtOf(stored).slice(0, 10) <= latest) {
+      out.add(date);
+    }
   }
   return [...out].sort();
 }
@@ -516,12 +541,19 @@ export function certifiedOf(input: {
   readonly contest: ResolvedResultContest;
   readonly date: string;
   readonly fetchedAt: string;
+  readonly verifiedAt?: string | null;
   readonly certifiedStated: boolean;
   readonly certification: ReadonlyMap<string, string>;
   readonly archivedCertification: ((contest: ArchivedContest) => string | null) | null;
 }): boolean {
   const { contest, today } = input;
-  const fetchedDate = input.fetchedAt.slice(0, 10);
+  const effectiveAt =
+    input.verifiedAt !== undefined &&
+    input.verifiedAt !== null &&
+    input.verifiedAt > input.fetchedAt
+      ? input.verifiedAt
+      : input.fetchedAt;
+  const fetchedDate = effectiveAt.slice(0, 10);
   const certifiedOn =
     contest.electionKey === null ? undefined : input.certification.get(contest.electionKey);
   if (certifiedOn !== undefined) {
@@ -539,6 +571,26 @@ export function certifiedOf(input: {
       party: contest.party,
     }) ?? null;
   return ruled !== null && today > ruled && fetchedDate > ruled;
+}
+
+/** True when each stored export of `source` carries only a single county's vote slice. */
+export function isCountyScopedSource(
+  source: Pick<StateResultsSource, 'id' | 'countyScoped'>,
+): boolean {
+  return (
+    source.countyScoped === true ||
+    source.id === 'clarity-enr' ||
+    source.id === 'enhanced-voting' ||
+    source.id.endsWith('-county-results')
+  );
+}
+
+/** Extracts the 5-digit county FIPS prefix from a stored county export key, or falls back to tally text. */
+function countyKeyOfExport(item: ReadExport, tally: ReadExport['tallies'][number]): string | null {
+  const base = item.stored.objectKey.split('/').at(-1) ?? '';
+  const fips = /^(\d{5})-/u.exec(base)?.[1];
+  if (fips !== undefined) return fips;
+  return tally.jurisdictionText;
 }
 
 // Count the resolved contests before ties, unknown magnitudes and turnout checks.
@@ -611,14 +663,71 @@ function rowsOfDate(input: {
     }
   }
   const top = concurrentTopOffice(seen);
-  const rows: BResult[] = [];
-  const repeated = repeatedResults(date, resolved);
-  for (const { item, tally, contest } of resolved) {
-    if (repeated(contest)) {
-      counts.unplaced.sharedKey++;
-      counts.unmapped++;
-      continue;
+  const unitCountyGeoids = new Map<string, readonly string[]>(
+    (input.inventory?.units ?? []).map((u) => [u.key, u.countyGeoids]),
+  );
+  const countyScoped = isCountyScopedSource(input.source);
+
+  const canCertifyItem = (item: ReadExport, contest: ResolvedResultContest): boolean =>
+    (!fromOwnerSave(item.stored) || reviewedFor(input.source, date, item.stored)) &&
+    certifiedOf({
+      today: ctx.today,
+      contest,
+      date,
+      fetchedAt: item.stored.fetchedAt,
+      verifiedAt: item.stored.verifiedAt ?? null,
+      certifiedStated: item.certifiedStated,
+      certification: input.certification,
+      archivedCertification: input.archivedCertification,
+    });
+
+  const sharedGroups = new Map<
+    string,
+    {
+      readonly expectedCounties: readonly string[];
+      readonly entries: {
+        item: ReadExport;
+        tally: ReadExport['tallies'][number];
+        contest: ResolvedResultContest;
+      }[];
     }
+  >();
+  const ordinary: typeof resolved = [];
+  for (const entry of resolved) {
+    const office = input.offices.get(entry.contest.officeSlug);
+    const expectedCounties =
+      countyScoped && office !== undefined
+        ? unitCountyGeoids.get(office.jurisdictionKey)
+        : undefined;
+    if (expectedCounties !== undefined && expectedCounties.length >= 2) {
+      const k = resultSourceKey(
+        entry.contest.officeSlug,
+        date,
+        entry.contest.kind,
+        entry.contest.kind === 'primary' || entry.contest.kind === 'primary_runoff'
+          ? entry.contest.party
+          : null,
+      );
+      let group = sharedGroups.get(k);
+      if (group === undefined) {
+        group = { expectedCounties, entries: [] };
+        sharedGroups.set(k, group);
+      }
+      group.entries.push(entry);
+    } else {
+      ordinary.push(entry);
+    }
+  }
+
+  const builtWithFile: { readonly fileKey: string; readonly row: BResult }[] = [];
+
+  const emitRow = (
+    fileKey: string,
+    tally: ReadExport['tallies'][number],
+    contest: ResolvedResultContest,
+    certified: boolean,
+    sourceUrl: string,
+  ): void => {
     const office = input.offices.get(contest.officeSlug);
     const magnitude = resolveContestMagnitude({
       tally,
@@ -643,7 +752,7 @@ function rowsOfDate(input: {
     if (turnoutClass === null) {
       counts.unplaced.turnout++;
       counts.unmapped += 1;
-      continue;
+      return;
     }
     counts.mapped += 1;
     const built = tallyToResult({
@@ -655,27 +764,118 @@ function rowsOfDate(input: {
       magnitude,
       electionKey: contest.electionKey,
       turnoutClass,
-      certified:
-        !fromOwnerSave(item.stored) &&
-        certifiedOf({
-          today: ctx.today,
-          contest,
-          date,
-          fetchedAt: item.stored.fetchedAt,
-          certifiedStated: item.certifiedStated,
-          certification: input.certification,
-          archivedCertification: input.archivedCertification,
-        }),
-      sourceUrl: item.stored.url,
+      certified,
+      sourceUrl,
       checkedAt: ctx.now.toISOString(),
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
       else counts.tooMany += 1;
       bumpYear(input.years, date, 'skipped');
+      return;
+    }
+    builtWithFile.push({ fileKey, row: built });
+  };
+
+  // Multi-county shared districts on county-scoped sources: sum across every participating county
+  // via CrossCountyContestAggregator; withhold any partial/single-county slice.
+  if (sharedGroups.size > 0) {
+    const aggregator = new CrossCountyContestAggregator();
+    for (const [sourceKey, group] of sharedGroups) {
+      aggregator.register({
+        contestKey: sourceKey,
+        electionDate: date,
+        expectedCounties: group.expectedCounties,
+      });
+      let invalid = false;
+      for (const entry of group.entries) {
+        const county = countyKeyOfExport(entry.item, entry.tally);
+        if (county === null) {
+          invalid = true;
+          break;
+        }
+        try {
+          aggregator.addCountyTally({
+            electionDate: date,
+            contestKey: sourceKey,
+            county,
+            tally: entry.tally,
+          });
+        } catch {
+          invalid = true;
+          break;
+        }
+      }
+      if (invalid) {
+        counts.unplaced.sharedKey += group.entries.length;
+        counts.unmapped += group.entries.length;
+        continue;
+      }
+      const status = aggregator.resolve(date, sourceKey);
+      if (status.status !== 'complete') {
+        counts.unplaced.sharedKey += group.entries.length;
+        counts.unmapped += group.entries.length;
+        continue;
+      }
+      const [first] = group.entries;
+      if (first === undefined) continue;
+      const allCertified = group.entries.every((e) => canCertifyItem(e.item, e.contest));
+      emitRow('__cross_county__', status.tally, first.contest, allCertified, first.item.stored.url);
+    }
+  }
+
+  const repeated = repeatedResults(date, ordinary);
+  for (const { item, tally, contest } of ordinary) {
+    if (repeated(contest)) {
+      counts.unplaced.sharedKey++;
+      counts.unmapped++;
       continue;
     }
-    rows.push(built);
+    emitRow(item.stored.objectKey, tally, contest, canCertifyItem(item, contest), item.stored.url);
+  }
+
+  // Shared winner guard per stored export file: refuse any winner with a digit, `#`, `precinct`,
+  // page furniture, or winning three or more distinct offices within the same file.
+  const byFile = new Map<
+    string,
+    { readonly row: BResult; readonly winners: readonly string[] }[]
+  >();
+  for (const { fileKey, row } of builtWithFile) {
+    const winners = (row.candidates ?? []).filter((c) => c.winner).map((c) => c.name);
+    let list = byFile.get(fileKey);
+    if (list === undefined) {
+      list = [];
+      byFile.set(fileKey, list);
+    }
+    list.push({ row, winners });
+  }
+  const rows: BResult[] = [];
+  let refusedSuspicious = 0;
+  for (const entries of byFile.values()) {
+    const repeatedWinners = repeatedFileWinners(
+      entries.map((entry) => ({ contestKey: entry.row.office_key, winners: entry.winners })),
+    );
+    for (const { row, winners } of entries) {
+      const bad = winners.some(
+        (name) =>
+          suspiciousWinnerReason(name) !== null || repeatedWinners.has(normalizeWinnerKey(name)),
+      );
+      if (bad) {
+        refusedSuspicious += 1;
+        counts.mapped -= 1;
+        counts.unplaced.unresolved += 1;
+        counts.unmapped += 1;
+        continue;
+      }
+      rows.push(row);
+    }
+  }
+  if (refusedSuspicious > 0) {
+    ctx.log.warn('results_export.suspicious_winner', {
+      state,
+      source: input.source.id,
+      refused: refusedSuspicious,
+    });
   }
   return rows;
 }
@@ -872,8 +1072,15 @@ async function runSource(
   if (night && !readsTonight && !refused) {
     ctx.log.info('results_export.election_night', { state, source: source.id });
   } else if (!refused) {
-    // The 45-day window, and every older date until the day its certification date has passed
-    // (rule 8).
+    // Elections still uncertified stay due past 60 days (up to 120 days) so November results are
+    // not dropped in January before a post-certification copy is stored or verified.
+    const uncertifiedDates = new Set<string>(
+      stateDates.filter((date) => {
+        const prev = stored.get(date) ?? null;
+        if (prev !== null && fromOwnerSave(prev)) return false;
+        return stillUncertified(date, localToday, parse, input.certificationByElectionKey, prev);
+      }),
+    );
     const due = [
       ...new Set([
         ...dueElectionDates({
@@ -882,13 +1089,23 @@ async function runSource(
           zone,
           electionNight: pollsClose !== null,
           pollsCloseLocal: pollsClose,
+          uncertifiedDates,
         }),
         ...dueUntilCertified({
           electionDates: stateDates,
           localToday,
           parse,
           certification: input.certificationByElectionKey,
+          storedByDate: stored,
         }),
+        ...(source.backfillListedDates === true
+          ? initialBackfillDates({
+              listedDates: ownList ?? [],
+              now: ctx.now,
+              zone,
+              storedDates: new Set(stored.keys()),
+            })
+          : []),
       ]),
     ].sort();
     let archived: readonly string[] = stateDates;
@@ -942,7 +1159,13 @@ async function runSource(
         (fromOwnerSave(previous) ||
           (!partial.has(date) &&
             (!dueSet.has(date) ||
-              !stillUncertified(date, ctx.today, parse, input.certificationByElectionKey))))
+              !stillUncertified(
+                date,
+                ctx.today,
+                parse,
+                input.certificationByElectionKey,
+                previous,
+              ))))
       ) {
         continue;
       }

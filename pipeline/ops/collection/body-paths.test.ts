@@ -55,6 +55,60 @@ describe('navigation paths for active government sites', () => {
     ).toBeNull();
     expect(pathFinder('ZZ', [{ ...unit, name: 'Another town' }], today)(file, people)).toBeNull();
   });
+
+  it('keeps verified migrated .gov council pages even when Census holds an old or missing website', () => {
+    const elCerrito = {
+      state: 'CA',
+      source_key: 'census:100656',
+      kind: 'city' as const,
+      name: 'El Cerrito city',
+      census_active: true,
+      website: 'https://elcerrito.org/',
+    };
+    const huron = {
+      state: 'CA',
+      source_key: 'census:100665',
+      kind: 'city' as const,
+      name: 'Huron city',
+      census_active: true,
+      website: null,
+    };
+    const find = pathFinder('CA', [elCerrito, huron], today);
+    const makeRows = (placeSlug: string, urls: string[]) =>
+      ['One', 'Two', 'Three'].map((n) => ({
+        name: `Fixture ${n}`,
+        updated_at: '2026-11-17T12:00:00Z',
+        roles: [
+          {
+            jurisdiction_ocdid: `ocd-jurisdiction/country:us/state:ca/place:${placeSlug}/government`,
+          },
+        ],
+        source_urls: urls,
+      }));
+
+    expect(
+      find(
+        'place_el_cerrito.yml',
+        makeRows('el_cerrito', ['https://elcerrito.gov/113/City-Council']),
+      ),
+    ).toEqual([
+      'CA',
+      'census:100656',
+      'city',
+      'El Cerrito city',
+      'https://elcerrito.gov/113/City-Council',
+    ]);
+    expect(
+      find('place_huron.yml', makeRows('huron', ['https://huronca.gov/city-council/'])),
+    ).toEqual(['CA', 'census:100665', 'city', 'Huron city', 'https://huronca.gov/city-council/']);
+    // Unrelated or social hosts are still rejected even with majority votes.
+    expect(
+      find('place_huron.yml', makeRows('huron', ['https://facebook.com/city-council'])),
+    ).toBeNull();
+    expect(
+      find('place_huron.yml', makeRows('huron', ['https://othercity.gov/city-council'])),
+    ).toBeNull();
+  });
   it('requires a single, still active, unchanged and unshared website at runtime', () => {
     const index = directoryIndex({ revision, paths: [path] });
     expect(activeDirectoryPaths('ZZ', [unit], index).get(unit.source_key)).toBe(url);

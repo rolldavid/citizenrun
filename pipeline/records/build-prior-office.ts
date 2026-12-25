@@ -136,6 +136,61 @@ export function applyBodyLinks(input: {
   };
 }
 
+/** Verified external legislative person ID prefixes eligible for automatic past-membership links. */
+const VERIFIED_PRIOR_ID = /^(bioguide|openstates):/;
+
+/** True when a person key carries a verified Bioguide or Open States external identifier. */
+export function isVerifiedPriorId(personKey: string): boolean {
+  return VERIFIED_PRIOR_ID.test(personKey);
+}
+
+/**
+ * Automatic earlier-office windows for known people whose verified Bioguide or Open States ID
+ * matches votes in a covered legislative body where they are not currently seated.
+ * Reviewed links from `data/records/prior-office.yaml` always take precedence; name-matched or
+ * unverified person keys continue to require explicit review in `data/records/prior-office.yaml`.
+ */
+export function verifiedPriorOfficeWindows(input: {
+  readonly known: ReadonlySet<string>;
+  readonly current: ReadonlyMap<string, string>;
+  readonly votes: readonly { readonly roll_call_key: string; readonly person_key: string }[];
+  readonly rollCallDates: ReadonlyMap<string, string>;
+  readonly service: readonly ServiceWindow[];
+  readonly pastTerms?: ReadonlyMap<string, { readonly from: string | null; readonly to: string }>;
+  readonly reviewed: ReadonlyMap<string, { readonly from: string; readonly to: string }>;
+}): Map<string, { readonly from: string; readonly to: string }> {
+  const out = new Map<string, { readonly from: string; readonly to: string }>(input.reviewed);
+  const voteSpans = new Map<string, { first: string; last: string }>();
+  for (const vote of input.votes) {
+    const date = input.rollCallDates.get(vote.roll_call_key);
+    if (date === undefined) continue;
+    const span = voteSpans.get(vote.person_key);
+    if (span === undefined) {
+      voteSpans.set(vote.person_key, { first: date, last: date });
+    } else {
+      if (date < span.first) span.first = date;
+      if (date > span.last) span.last = date;
+    }
+  }
+  const serviceOf = new Map(input.service.map((row) => [row.personKey, row]));
+  for (const [personKey, span] of voteSpans) {
+    if (
+      !input.known.has(personKey) ||
+      !isVerifiedPriorId(personKey) ||
+      input.current.has(personKey) ||
+      out.has(personKey)
+    ) {
+      continue;
+    }
+    const svc = serviceOf.get(personKey);
+    const term = input.pastTerms?.get(personKey);
+    const from = svc?.firstDay ?? term?.from ?? span.first;
+    const to = svc?.lastDay ?? term?.to ?? span.last;
+    out.set(personKey, to < from ? { from: span.first, to: span.last } : { from, to });
+  }
+  return out;
+}
+
 /**
  * The former memberships of one body: every service row whose person is not current in the body,
  * any key, known or not (taken before the known-people filter), ending on the row's last day or,

@@ -366,6 +366,56 @@ describe('GET /v1/search', () => {
     expect(at).toBeGreaterThan(powers);
   });
 
+  it('a topic with a place leads with the offices of that place (L-search-office-sql)', async () => {
+    const { db } = testApp.deps;
+    const at = async (name: string, state: string, kind: 'city' | 'county', population: number) =>
+      (await insertJurisdiction(db, { name, state, kind, population })).id;
+    const panel = (state: string, id: string, title: string, power = 'utility-rates') =>
+      officeIn(state, title, 'utility-commission', title, power, id);
+    const city = await panel('NC', await at('Alder city', 'NC', 'city', 300_000), 'City Panel');
+    const county = await panel(
+      'NC',
+      await at('Alder County', 'NC', 'county', 340_000),
+      'County Panel',
+    );
+    const smaller = await panel(
+      'TX',
+      await at('Alder city', 'TX', 'city', 20_000),
+      'Smaller Panel',
+    );
+    const reading = await panel(
+      'PA',
+      await at('Reading city', 'PA', 'city', 95_000),
+      'Reading Panel',
+    );
+    const strongest = await panel(
+      'CA',
+      await at('Brindle city', 'CA', 'city', 9_000_000),
+      'Brindle Panel',
+    );
+    const named = await panel(
+      'CA',
+      await at('Cedarville city', 'CA', 'city', 50_000),
+      'Cedarville Mayor',
+      'zoning-land-use',
+    );
+    await refreshOfficePowerTops(db);
+    const first = async (q: string, as: TestAuth | null = auth) => {
+      const result = SearchResultSchema.parse(await (await get({ q }, as)).json());
+      return officeItems(result)[0]?.office.id;
+    };
+    for (const as of [auth, null]) {
+      expect(await first('electric rates alder', as)).toBe(city);
+    }
+    expect(await first('electric rates alder county')).toBe(county);
+    expect(await first('electric rates alder tx')).toBe(smaller);
+    expect(await first('electric rates in Reading')).toBe(reading);
+    expect(await first('reading electric rates')).not.toBe(reading);
+    // Nothing in the place holds the power: what is named like it, then the others of its state.
+    const away = officeItems(await search({ q: 'electric rates cedarville' }));
+    expect(away.slice(0, 2).map((item) => item.office.id)).toEqual([named, strongest]);
+  });
+
   it('a query that is a title leads with the offices of that title, those of the state named first', async () => {
     const asked = await search({ q: 'county board of commissioners' });
     const power = asked.powers[0]?.powerId ?? '';

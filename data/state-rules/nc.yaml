@@ -1,0 +1,59 @@
+schema_version: 1
+state: NC
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed when it is a direct result of the campaign
+    citation: State Board written opinions of 20 April 2020 and 22 June 2023
+    source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Campaign_Finance/Advisory_Opinions/Von-Haefen-WO-2023-06-22-AO.pdf
+    quote: I concluded that when childcare is a direct result of the candidate’s absence from the home due to campaign activities, childcare expenses are permitted under N.C.G.S. § 163-278.16B(a).
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: county items
+    value: on request at 1% or less
+    citation: 163-182.7
+    source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-182.7.html
+    quote: recount of the votes if the difference between the votes for that candidate and the votes for a prevailing candidate is not more than one percent (1%) of the total votes cast in the ballot item, or in the case of a multiseat ballot item not more than one percent (1%) of the votes cast for those two candidates.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: new election if over 5,000 votes, by lot if 5,000 or fewer
+    citation: 163-182.8
+    source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-182.8.html
+    quote: (1) If more than 5,000 voters cast official ballots in the ballot item, the State Board of Elections shall order a new election in which only the candidates or positions tied will be on the official ballot.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: all
+    value: council appoints
+    citation: 160A-63
+    source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_160A/GS_160A-63.html
+    quote: A vacancy that occurs in an elective office of a city shall be filled by appointment of the city council.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county board
+    value: remaining members appoint, after hearing the party
+    citation: 153A-27
+    source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_153A/GS_153A-27.html
+    quote: (a) If a vacancy occurs on the board of commissioners, the remaining members of the board shall appoint a qualified person to fill the vacancy.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: remaining members appoint
+    citation: 115C-37
+    source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_115C/GS_115C-37.html
+    quote: re elected pursuant to the provisions of subsection (a) of this section by death, resignation, or other causes shall be filled by appointment by the remaining members of the board, of a person to serve until the next election of members of such board, at which time the remaining unexpired term of the office in which the vacancy occurs shall be filled by election.
+    valid_from: null
+    valid_to: null
+  - field: write_in_filing
+    applies_to: state
+    value: must file a petition, by noon on day 90 before the election
+    citation: 163-123
+    source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-123.html
+    quote: These petitions shall be filed on or before noon on the 90th day before the general election.
+    valid_from: null
+    valid_to: null

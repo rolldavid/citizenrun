@@ -71,9 +71,11 @@ describe('South Carolina biennial special purpose district directory', () => {
       ]);
     },
   );
-  it('keeps expired rows out, preserving the previous no-unit signal', () => {
+  it('keeps expired rows out after the turnover hold, preserving the previous no-unit signal', () => {
     const input = fixture(false);
-    expect(placeDirectoryRows({ ...input, today: '2029-01-01' }).listed).toEqual([]);
+    // Term ended 2028-12-31 stays within the 60-day turnover hold on 2029-01-01 and expires on 2029-03-02.
+    expect(placeDirectoryRows({ ...input, today: '2029-01-01' }).listed).toHaveLength(1);
+    expect(placeDirectoryRows({ ...input, today: '2029-03-02' }).listed).toEqual([]);
     expect(placeDirectoryRows({ ...input, units: [] }).listed[0]?.reason).toBe('no_unit');
   });
 });

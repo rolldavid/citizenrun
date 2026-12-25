@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import type { PipelineEnv } from '../../env.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
 import { NO_FETCHER, createRunContext } from '../../lib/runner.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { storedZip } from '../../lib/zip.fixtures.ts';
@@ -15,6 +16,7 @@ import {
   ExportSidecarSchema,
   TalliesFileSchema,
   carriesLabel,
+  downloadExport,
   exportKey,
   exportKeyParts,
   exportsByDate,
@@ -23,6 +25,7 @@ import {
   readTallies,
   statesCertified,
   storeIdOf,
+  verifiedAtOf,
 } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
@@ -320,5 +323,55 @@ describe('statesCertified', () => {
       certifiedStored: () => Promise.resolve(false),
     };
     expect(await statesCertified(own, stored, Buffer.from('Official Results', 'utf8'))).toBe(false);
+  });
+});
+
+describe('downloadExport verification tracking on HTTP 304', () => {
+  it('records verified_at on the existing sidecar when the host answers not_modified', async () => {
+    const bucket = createMemoryBucket();
+    const source = fakeSource('clarity-enr');
+    const url = 'https://example.test/results.csv';
+    const key = exportKey(source, DATE, '2026-12-28', 'results.csv');
+    const written = await bucket.putBytes(key, Buffer.from('A', 'utf8'), 'text/csv');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url,
+        fetched_at: '2026-12-28T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: '"v1"',
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+    const [previous] = await listStoredExports(context(bucket), source);
+    expect(previous).toBeDefined();
+    expect(previous?.verifiedAt).toBeUndefined();
+
+    const notModifiedFetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unused')),
+      download: () => Promise.resolve({ kind: 'not_modified', finalUrl: url }),
+      stream: () => Promise.reject(new Error('unused')),
+    };
+    const nextCtx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-29T14:00:00.000Z'),
+      bucket,
+      fetcher: notModifiedFetcher,
+      log: captureLogger().log,
+    });
+    const result = await downloadExport(nextCtx, source, {
+      date: DATE,
+      url,
+      fileName: 'results.csv',
+      previous: previous ?? null,
+    });
+    expect(result).toBeNull();
+
+    const [updated] = await listStoredExports(nextCtx, source);
+    expect(updated?.fetchedAt).toBe('2026-12-28T12:00:00.000Z');
+    expect(updated?.verifiedAt).toBe('2026-12-29T14:00:00.000Z');
+    expect(updated !== undefined ? verifiedAtOf(updated) : null).toBe('2026-12-29T14:00:00.000Z');
   });
 });

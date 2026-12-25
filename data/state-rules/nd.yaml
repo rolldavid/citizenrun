@@ -1,0 +1,67 @@
+schema_version: 1
+state: ND
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed when it is a direct result of the campaign
+    citation: Ethics Commission Advisory Opinion 25-01
+    source_url: https://www.ethicscommission.nd.gov/sites/www/files/documents/Advisory%20Opinion%2025-01.pdf
+    quote: Can the candidate or elected public official reasonably show the expense at issue resulted from campaign or officeholder activities? If the answer is yes, then the use of campaign funds is permitted. If the answer is no, then the use of campaign funds is prohibited.
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: city, park and school boards
+    value: 35% of those who voted for the office
+    citation: 44-08-21.1
+    source_url: https://ndlegis.gov/cencode/t44c08.pdf
+    quote: An individual serving as a member of a governing body of a city, park district, or school board is subject to recall by petition of electors equal in number to thirty-five percent of the voters who voted in the most recent election that the member sought to be recalled was on the ballot, not including other recall elections.
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: county and other local officers
+    value: 25% of those who voted for the office
+    citation: 44-08-21
+    source_url: https://ndlegis.gov/cencode/t44c08.pdf
+    quote: petition of electors equal in number to twenty-five percent of the voters who voted in the most recent election that the official sought to be recalled was on the ballot, not including other recall elections.
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: all
+    value: a losing primary candidate may not be printed on the November ballot for that office
+    citation: 16.1-13-06
+    source_url: https://ndlegis.gov/cencode/t16-1c13.pdf
+    quote: Except to fill a vacancy occurring on the ballot, an individual who was a candidate for nomination by any party or a candidate for a no-party office at any primary election in any year and who was defeated for the nomination may not have that individual's name printed upon the official ballot at the ensuing general election for the same office.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: county
+    value: recount, then drawing of names
+    citation: 16.1-15-29
+    source_url: https://ndlegis.gov/cencode/t16-1c15.pdf
+    quote: The persons then shall publicly decide by a drawing of names which of them must be declared elected.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: council
+    value: council appoints or calls an election
+    citation: 40-08-08
+    source_url: https://ndlegis.gov/cencode/t40c08.pdf
+    quote: If a vacancy occurs in a city council office by death, resignation, or otherwise, the city council may call a special city election to fill the vacancy for the unexpired term, or may, after fifteen days of the date of the vacancy appoint a person from the ward in which the council member previously ho
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county commissioners
+    value: remaining members appoint with other county officers
+    citation: 44-02-05
+    source_url: https://ndlegis.gov/cencode/t44c02.pdf
+    quote: When a vacancy occurs in the board of county commissioners, the remaining members of the board immediately shall appoint some suitable person to fill the vacancy from the district in which the vacancy occurred.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county offices but commissioners
+    value: county commissioners appoint
+    citation: 44-02-04
+    source_url: https://ndlegis.gov/cencode/t44c02.pdf
+    quote: A vacancy in any county office, other than that of county commissioner, must be filled by the board of county commissioners, with the exception that if a vacancy has occurred in the office of state's attorney by reason of removal under section 44-11-01, the appointment must be made by the board of county commissioners by and with the advice and consent of the governor.
+    valid_from: null
+    valid_to: null

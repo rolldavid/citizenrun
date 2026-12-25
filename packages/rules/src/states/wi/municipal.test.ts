@@ -27,6 +27,8 @@ import {
   WI_MUNI_TOWN,
   WI_MUNI_VILLAGE_OFFICERS,
   WI_MUNI_VILLAGE_TRUSTEES,
+  caucusWindow,
+  townVillageFilingRoutes,
   wiMunicipalPart,
 } from './municipal.ts';
 
@@ -282,24 +284,55 @@ describe('Wisconsin municipal family', () => {
     expect(contestsOf(MAYOR, 2027)).toEqual([['2027-04-06', 'general', null]]);
   });
 
-  it('a town nominates by caucus', () => {
-    // 60.30(1)(a): towns elect in odd-numbered years; 8.05(1)(a): a caucus nominates when papers
-    // are not used, on a day the town board sets.
+  it('a town exposes both caucus window and nomination papers route', () => {
+    // 60.30(1)(a): towns elect in odd-numbered years; 8.05(1)(a): caucus established Jan 2–21;
+    // 8.05(3)(a), (4)(a), 8.10(2)(a): optional nomination papers due 5 p.m. first Tuesday in Jan.
     expect(contestsOf(TOWN_SUPERVISORS, 2026)).toEqual([]);
     expect(contestsOf(TOWN_SUPERVISORS, 2027)).toEqual([['2027-04-06', 'general', null]]);
     expect(
       rules.contests({ office: TOWN_SUPERVISORS, year: 2027 })[0]?.dateCitation.sourceUrl,
     ).toBe('https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30');
-    expect(
-      rules.filingTracks({
-        office: TOWN_SUPERVISORS,
-        contest: { date: '2027-04-06', kind: 'general', party: null },
-      }),
-    ).toEqual([]);
+    const spring2027: ContestRef = { date: '2027-04-06', kind: 'general', party: null };
+    const track = trackOf(TOWN_SUPERVISORS, spring2027);
+    expect([
+      track.track,
+      track.petitionOpens?.value,
+      track.closesOn.value,
+      track.closesTime?.value,
+      track.whereToFile?.value,
+    ]).toEqual(['nonpartisan', '2026-12-01', '2027-01-05', '17:00', 'the municipal clerk']);
+    expect(track.closesOn.citation.citation).toBe('Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)');
+    expect(track.closesOn.citation.sourceUrl).toBe(
+      'https://docs.legis.wisconsin.gov/statutes/statutes/8/10',
+    );
+    const dual = townVillageFilingRoutes(TOWN_SUPERVISORS, spring2027, (y) => rules.holidays(y));
+    expect(dual).not.toBeNull();
+    expect([dual?.caucus.opensOn.value, dual?.caucus.closesOn.value]).toEqual([
+      '2027-01-02',
+      '2027-01-21',
+    ]);
+    expect(dual?.caucus.citation.citation).toBe('Wis. Stat. 8.05(1)(a)');
+    expect(dual?.caucus.citation.sourceUrl).toBe(
+      'https://docs.legis.wisconsin.gov/statutes/statutes/8/05',
+    );
+    expect(dual?.caucus.citation.quote).toContain('between January 2 and January 21');
+    expect([
+      dual?.nominationPapers.closesOn.value,
+      dual?.nominationPapers.closesTime?.value,
+    ]).toEqual(['2027-01-05', '17:00']);
+    expect(caucusWindow(2027).opensOn.value).toBe('2027-01-02');
+    expect(caucusWindow(2027).closesOn.value).toBe('2027-01-21');
+    expect(townVillageFilingRoutes(ALDERPERSONS, spring2027, (y) => rules.holidays(y))).toBeNull();
     const plan = rules.runPlan('township-board', null, '2026-12-01');
+    const eligibility = plan?.steps.find((s) => s.id === 'check_eligibility');
+    expect(eligibility?.note?.ruleCitation).toBe('Wis. Stat. 8.05(1)(a)');
+    expect(eligibility?.note?.quote).toContain('between January 2 and January 21');
     const ballotLine = plan?.steps.find((s) => s.id === 'choose_ballot_line');
     expect(ballotLine?.note?.ruleCitation).toBe('Wis. Stat. 8.05(1)(a)');
     expect(ballotLine?.note?.quote).toContain('there shall be a caucus to nominate candidates');
+    expect(ballotLine?.note?.sourceUrl).toBe(
+      'https://docs.legis.wisconsin.gov/statutes/statutes/8/05',
+    );
   });
 
   it('villages elect their officers in odd years, and in Milwaukee County in even years', () => {
@@ -311,10 +344,17 @@ describe('Wisconsin municipal family', () => {
     expect(
       rules.contests({ office: milwaukeeCounty, year: 2026 })[0]?.dateCitation.quote,
     ).toContain('counties having a population of 750,000 or more');
-    // 61.20(1): some trustees every year.
+    // 61.20(1): some trustees every year; dual caucus + nomination papers routes apply.
     expect(contestsOf(VILLAGE_TRUSTEES, 2025)).toEqual([['2025-04-01', 'general', null]]);
     expect(contestsOf(VILLAGE_TRUSTEES, 2026)).toEqual([['2026-04-07', 'general', null]]);
-    expect(rules.filingTracks({ office: VILLAGE_TRUSTEES, contest: SPRING_2026 })).toEqual([]);
+    const trusteeTrack = trackOf(VILLAGE_TRUSTEES, SPRING_2026);
+    expect([trusteeTrack.closesOn.value, trusteeTrack.closesTime?.value]).toEqual([
+      '2026-01-06',
+      '17:00',
+    ]);
+    expect(trusteeTrack.closesOn.citation.citation).toBe(
+      'Wis. Stat. 8.05(3)(a), (4)(a), 8.10(2)(a)',
+    );
   });
 
   it('no closing hour without a source', () => {
@@ -347,7 +387,9 @@ describe('Wisconsin municipal family', () => {
       when: 'always',
       note: { ruleCitation: 'Wis. Stat. 8.10(2)(a)' },
     });
-    expect(rules.runPlan('township-board', null, '2025-12-01')?.steps[0]?.note).toBeNull();
+    expect(rules.runPlan('township-board', null, '2025-12-01')?.steps[0]?.note).toMatchObject({
+      ruleCitation: 'Wis. Stat. 8.05(1)(a)',
+    });
     expect(byId.get('collect_signatures')?.note?.ruleCitation).toBe('Wis. Stat. 8.10(2)(a)');
     expect(byId.get('prepare_declaration')?.note?.ruleCitation).toBe('Wis. Stat. 8.21(1)');
     expect(byId.get('file_paperwork')?.note?.ruleCitation).toBe('Wis. Stat. 8.10(6)(c)');

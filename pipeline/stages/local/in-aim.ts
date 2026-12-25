@@ -281,7 +281,12 @@ export function aimSeats(input: Input): RosterHolding[] {
       (item) => item.fact.identity && localCount.get(item.fact.identity) === 1,
     );
     if (!unique.length) continue;
-    if (!office.placeholder && unique.length > target.ref.seats) continue;
+    if (
+      !office.placeholder &&
+      office.seat_count_known !== false &&
+      unique.length > target.ref.seats
+    )
+      continue;
     for (const { row, fact } of unique) {
       out.push({
         kind: 'directory',

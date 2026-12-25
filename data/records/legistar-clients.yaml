@@ -1,2 +1,102 @@
 # DATA-records-legistar-clients
-[]
+- client: socrata-austin
+  jurisdiction: census:176394
+  body: legistar:socrata-austin
+  office_type_ids: [city-council, mayor]
+  action_rules:
+    - { action_name: 'adopted', final: true }
+    - { action_name: 'approve as amended', final: true }
+    - { action_name: 'approved', final: true }
+    - { action_name: 'approved as amended', final: true }
+    - { action_name: 'approved as amended on 1st reading only', final: true }
+    - { action_name: 'approved as amended on all 3 readings', final: true }
+    - { action_name: 'approved as amended on all three readings', final: true }
+    - { action_name: 'approved as amended on first reading only', final: true }
+    - { action_name: 'approved as amended on second and third readings', final: true }
+    - { action_name: 'approved as amended on third reading', final: true }
+    - { action_name: 'approved as amended with direction', final: true }
+    - { action_name: 'approved on 1st reading', final: true }
+    - { action_name: 'approved on 1st reading only', final: true }
+    - { action_name: 'approved on 2 and 3 readings', final: true }
+    - { action_name: 'approved on 2 reading only', final: true }
+    - { action_name: 'approved on 2nd and 3rd readings', final: true }
+    - { action_name: 'approved on 2nd reading', final: true }
+    - { action_name: 'approved on 2nd reading as amended', final: true }
+    - { action_name: 'approved on all 3 readings', final: true }
+    - { action_name: 'approved on all three meetings as amended', final: true }
+    - { action_name: 'approved on all three readings', final: true }
+    - { action_name: 'approved on all three readings as amended', final: true }
+    - { action_name: 'approved on all three readings as read into the record', final: true }
+    - { action_name: 'approved on all tree readings', final: true }
+    - { action_name: 'approved on consent', final: true }
+    - { action_name: 'approved on first reading', final: true }
+    - { action_name: 'approved on first reading as amended', final: true }
+    - { action_name: 'approved on first reading only', final: true }
+    - { action_name: 'approved on first reading only as amended', final: true }
+    - { action_name: 'approved on second and third reading', final: true }
+    - { action_name: 'approved on second and third reading as amended', final: true }
+    - { action_name: 'approved on second and third readings', final: true }
+    - { action_name: 'approved on second and third readings as amended', final: true }
+    - { action_name: 'approved on second reading', final: true }
+    - { action_name: 'approved on second reading only', final: true }
+    - { action_name: 'approved on third reading', final: true }
+    - { action_name: 'approved ordinance', final: true }
+    - { action_name: "approved staff's recommendation", final: true }
+    - { action_name: 'approved with direction', final: true }
+    - { action_name: 'approved with direction on first reading only', final: true }
+    - { action_name: 'conducted and approved', final: true }
+    - { action_name: 'item reconsidered and staff recommendation approved', final: true }
+    - { action_name: 'public hearing closed and ordinance approved', final: true }
+    - { action_name: 'public hearing conducted and item approved', final: true }
+    - { action_name: 'public hearing conducted and ordinance approved', final: true }
+    - { action_name: 'public hearing conducted and ordinance approved as amended', final: true }
+    - { action_name: 'public hearing conducted and resolution approved', final: true }
+    - { action_name: 'public hearing was conducted and ordinance approved', final: true }
+    - {
+        action_name: 'the public hearing was conducted, and the resolution was approved',
+        final: true,
+      }
+    - {
+        action_name: 'zoning and platting recommendation approved on 1st reading only',
+        final: true,
+      }
+    - { action_name: 'failed', final: true }
+    - { action_name: 'failed due to lack of supermajority vote', final: true }
+    - { action_name: 'motion failed', final: true }
+  from: 2023-01-01
+- client: socrata-dallas
+  jurisdiction: census:187649
+  body: legistar:socrata-dallas
+  office_type_ids: [city-council, mayor]
+  action_rules:
+    - { action_name: 'approved', final: true }
+    - { action_name: 'approved corected', final: true }
+    - { action_name: 'approved corrected', final: true }
+    - { action_name: 'approved corrected on addendum', final: true }
+    - { action_name: 'approved corrected on the addendum', final: true }
+    - { action_name: 'approved corredted', final: true }
+    - { action_name: 'approved cotrrected', final: true }
+    - { action_name: 'approved cpc decision affirmed', final: true }
+    - { action_name: 'approved cpc decision reversed', final: true }
+    - { action_name: 'approved cpc recommendation followed', final: true }
+    - { action_name: 'approved with a correction', final: true }
+    - { action_name: 'approved with correction', final: true }
+    - { action_name: 'approved with corrections', final: true }
+    - {
+        action_name: 'other adopted as requested by the applicant subject to deed restrictions',
+        final: true,
+      }
+    - { action_name: 'other corrected on addendum; approved', final: true }
+    - { action_name: 'other corrected on the addendum; approved as amended', final: true }
+    - { action_name: 'other floor reconsideration; approved', final: true }
+    - { action_name: 'other did not pass', final: true }
+    - {
+        action_name: 'other failed; item required a favorable vote of 3/4 for adoption',
+        final: true,
+      }
+    - { action_name: 'other motion failed; did not pass', final: true }
+    - { action_name: 'other not approved', final: true }
+    - { action_name: 'other not passed', final: true }
+    - { action_name: 'other not passed (required three-fourths vote)', final: true }
+    - { action_name: 'other rejected', final: true }
+  from: 2018-01-01

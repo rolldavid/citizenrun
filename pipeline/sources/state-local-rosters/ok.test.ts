@@ -65,8 +65,16 @@ it('keeps only independently matching official names and roles, without party or
   expect(okPrinted([page, page])).toBeNull();
   expect(okPrinted([page.filter((r) => r.str !== 'Commissioners:')])?.index.size).toBe(5);
 });
-it('keeps only the 2024 cycle after year-end and no role after 2028', () => {
-  expect(records(html, '2027-01-01').map((r) => r.officeTitle)).toEqual([
+it('keeps 2026 cycle through 2027-01-03, treasurers through 2027-07-01, and 2024 cycle through 2028', () => {
+  expect(records(html, '2027-01-03')).toHaveLength(8);
+  expect(records(html, '2027-01-04').map((r) => r.officeTitle)).toEqual([
+    'Court Clerk',
+    'County Clerk',
+    'County Sheriff',
+    'County Treasurer',
+    'Commissioner District 2',
+  ]);
+  expect(records(html, '2027-07-02').map((r) => r.officeTitle)).toEqual([
     'Court Clerk',
     'County Clerk',
     'County Sheriff',

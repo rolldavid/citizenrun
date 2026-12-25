@@ -6,6 +6,7 @@ import {
   BundleLoadStatusSchema,
   BundleManifestSchema,
   BundlePointerSchema,
+  LoaderInfoSchema,
 } from '@citizenrun/shared';
 import type { BundleLoadStatus, BundleManifest } from '@citizenrun/shared';
 import { categoryBreakdownKey, winBenchmarkKey } from '@citizenrun/shared/kinds';
@@ -22,6 +23,7 @@ import {
   filterSpendingByAcceptedPeople,
   isAcceptedPerson,
   loadAcceptedDirectory,
+  shouldRetryRejectedMoney,
 } from './bundle-references.ts';
 import { personCommittees, schemeRows } from './bundle-categories-testing.ts';
 import { assembleCategoryRows, categoryGate, personCycleKeys } from './bundle-categories.ts';
@@ -713,5 +715,138 @@ describe('accepted-directory filtering', () => {
     expect(published2).not.toBe(published1);
     const publishedCycles2 = await readBundleRows(bucket, published2, 'money_person_cycles');
     expect(publishedCycles2.map((r) => r['person_key'])).toContain(MISSING_FEDERAL);
+  }, 60_000);
+
+  it('retries a rejected money edition once when loader.json or an accepted full edition advances, and never loops on repeat rejection', async () => {
+    const bucket = createMemoryBucket();
+    await writeBundleInputs(bucket);
+    await writeFullEdition(bucket, ACTIVE_FULL, [ACCEPTED_PERSON]);
+    await writeLoadStatus(bucket, ACTIVE_FULL);
+
+    const t1 = '2026-12-04T12:00:00.000Z';
+    const first = await rawContext(bucket, new Map());
+    const outcome1 = await runMoneyBundle(first.ctx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      clock: () => new Date(t1),
+    });
+    const v1 = must(outcome1.published, 'initial money version');
+
+    // Mark v1 rejected in load-status.json, with loader and active full still older than v1's published_at.
+    const t2 = '2026-12-04T12:10:00.000Z';
+    const writeMoneyRejected = async (
+      rejectedVersion: string,
+      checkedAt: string,
+      fullLoadedAt: string,
+    ) => {
+      await bucket.putJson(
+        BUNDLE_LOAD_STATUS_KEY,
+        {
+          checked_at: checkedAt,
+          loads: [
+            {
+              kind: 'full',
+              latest: ACTIVE_FULL,
+              status: 'loaded',
+              failed_gate: null,
+              active: { version: ACTIVE_FULL, loaded_at: fullLoadedAt, rows: {} },
+            },
+            {
+              kind: 'money',
+              latest: rejectedVersion,
+              status: 'rejected',
+              failed_gate: 'references',
+              active: null,
+            },
+          ],
+        },
+        BundleLoadStatusSchema,
+      );
+    };
+
+    await writeMoneyRejected(v1, t2, '2026-12-04T11:00:00.000Z');
+    const unchanged = await rawContext(bucket, new Map());
+    const skipped1 = await runMoneyBundle(unchanged.ctx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      clock: () => new Date(t2),
+    });
+    expect(skipped1.published).toBeNull();
+    expect(skipped1.result.checks).toEqual([
+      { name: 'bundle_skipped', passed: true, detail: 'nothing_new' },
+    ]);
+
+    // Update loader.json after v1 was published -> permits exactly one rebuild on unchanged inputs.
+    const t3 = '2026-12-04T12:20:00.000Z';
+    await bucket.putJson(
+      bucketKeys.loaderInfo(),
+      {
+        schema_version: BUNDLE_SCHEMA_VERSION,
+        schema_revision: BUNDLE_SCHEMA_REVISION,
+        updated_at: '2026-12-04T12:15:00.000Z',
+      },
+      LoaderInfoSchema,
+    );
+    await writeMoneyRejected(v1, t3, '2026-12-04T11:00:00.000Z');
+    const retryCtx = await rawContext(bucket, new Map());
+    const retried = await runMoneyBundle(
+      { ...retryCtx.ctx, now: new Date(t3) },
+      {
+        exportsDir: null,
+        artifactDir: null,
+        files: fundingFiles(),
+        clock: () => new Date(t3),
+      },
+    );
+    const v2 = must(retried.published, 'rebuilt money version after loader update');
+    expect(v2).not.toBe(v1);
+
+    // If v2 is also rejected with the same loader timestamp, the next run skips cleanly (no loop).
+    const t4 = '2026-12-04T12:30:00.000Z';
+    await writeMoneyRejected(v2, t4, '2026-12-04T11:00:00.000Z');
+    const noLoopCtx = await rawContext(bucket, new Map());
+    const skipped2 = await runMoneyBundle(
+      { ...noLoopCtx.ctx, now: new Date(t4) },
+      {
+        exportsDir: null,
+        artifactDir: null,
+        files: fundingFiles(),
+        clock: () => new Date(t4),
+      },
+    );
+    expect(skipped2.published).toBeNull();
+    expect(skipped2.result.checks).toEqual([
+      { name: 'bundle_skipped', passed: true, detail: 'nothing_new' },
+    ]);
+
+    // Pure helper also triggers when a full edition is accepted after the rejected money edition.
+    expect(
+      shouldRetryRejectedMoney({
+        loads: BundleLoadStatusSchema.parse({
+          checked_at: t4,
+          loads: [
+            {
+              kind: 'full',
+              latest: ACTIVE_FULL,
+              status: 'loaded',
+              failed_gate: null,
+              active: { version: ACTIVE_FULL, loaded_at: '2026-12-04T12:25:00.000Z', rows: {} },
+            },
+            {
+              kind: 'money',
+              latest: v2,
+              status: 'rejected',
+              failed_gate: 'references',
+              active: null,
+            },
+          ],
+        }),
+        last: { version: v2, published_at: t3 },
+        loaderUpdatedAt: '2026-12-04T12:15:00.000Z',
+        now: new Date(t4),
+      }),
+    ).toBe(true);
   }, 60_000);
 });

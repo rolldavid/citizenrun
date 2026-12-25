@@ -1,0 +1,19 @@
+schema_version: 1
+state: PA
+rules:
+  - field: sore_loser_rule
+    applies_to: political bodies
+    value: a party member from 30 days before the primary may not run for a political body
+    citation: '951.1'
+    source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+    quote: ning with thirty (30) days before the primary and extending through the general or municipal election of that same year shall be ineligible to be the candidate of a political body in a general or municipal election held in that same year nor shall any person who is a registered and enrolled member of a party be eligible to be the candidate of a political body for a special ele
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: by lot
+    citation: '1418'
+    source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+    quote: Tie Votes.--In the case of a tie vote not otherwise provided for by law, the candidates receiving the tie vote shall cast lots before the county board or the Secretary of the Commonwealth, as the case may be, at 12 o'clock noon on the third Friday after the election, and the one to whom the lot shall fall shall be declared elected.
+    valid_from: null
+    valid_to: null

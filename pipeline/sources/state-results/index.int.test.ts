@@ -212,13 +212,28 @@ describe('runStateResults', () => {
       });
       return outcome.rows.find((r) => r.source_key === MAYOR_KEY)?.certified;
     };
-    // Export fetched before certification stays uncertified even once certification day passes.
-    expect(await certifiedOn('2025-11-14T15:00:00.000Z')).toBe(false);
-    expect(await certifiedOn('2025-11-15T15:00:00.000Z')).toBe(false);
-    // Once a post-certification export is stored, it certifies after the statutory date.
-    await storeFixtureAs(bucket, ELECTION, '2025-11-15');
+    // Export fetched before certification stays uncertified on certification day, and once
+    // verified unchanged (HTTP 304) after certification day it certifies without re-downloading.
     expect(await certifiedOn('2025-11-14T15:00:00.000Z')).toBe(false);
     expect(await certifiedOn('2025-11-15T15:00:00.000Z')).toBe(true);
+    // An unverified pre-certification export stays uncertified when no post-cert check occurs.
+    const bucket2 = await data();
+    await storeFixtureAs(bucket2, ELECTION, '2025-11-05');
+    const offline = runOf(bucket2, fakeFetcher(bucket2), '2025-11-15T15:00:00.000Z');
+    await writeListing(offline.ctx, 'NC', [ELECTION]);
+    await storeFixtureAs(bucket2, ELECTION, '2025-11-15');
+    const beforeCert = await runStateResults(
+      runOf(bucket2, fakeFetcher(bucket2, { notModified: true }), '2025-11-14T15:00:00.000Z').ctx,
+      'NC',
+      { parseContext: parseContext(), certificationByElectionKey: certification },
+    );
+    expect(beforeCert.rows.find((r) => r.source_key === MAYOR_KEY)?.certified).toBe(false);
+    const afterCert = await runStateResults(
+      runOf(bucket2, fakeFetcher(bucket2, { notModified: true }), '2025-11-15T15:00:00.000Z').ctx,
+      'NC',
+      { parseContext: parseContext(), certificationByElectionKey: certification },
+    );
+    expect(afterCert.rows.find((r) => r.source_key === MAYOR_KEY)?.certified).toBe(true);
   });
 
   it('certifiedOf checks fetchedAt against certifiedOn and allows recent certifiedStated exports', () => {
@@ -372,9 +387,18 @@ describe('runStateResults', () => {
     expect(stored.map((s) => s.objectKey)).toEqual([
       'datasets/nc-enrs-20251104/2025-11-05/results_pct_20251104.zip',
     ]);
-    // After the certification date the stored copy is no longer asked for.
+    // After certification day, one more conditional check verifies the stored copy (304) and
+    // records verified_at; after that, no further request is made.
+    const verifyFetcher = fakeFetcher(bucket, { notModified: true });
+    const verifyRun = runOf(bucket, verifyFetcher, '2025-11-16T15:00:00.000Z');
+    await writeListing(verifyRun.ctx, 'NC', [ELECTION]);
+    await runStateResults(verifyRun.ctx, 'NC', {
+      parseContext: parseContext(),
+      certificationByElectionKey: certificationMap(),
+    });
+    expect(verifyFetcher.requests).toHaveLength(1);
     const later = fakeFetcher(bucket, { notModified: true });
-    const run = runOf(bucket, later, '2025-11-16T15:00:00.000Z');
+    const run = runOf(bucket, later, '2025-11-17T15:00:00.000Z');
     await writeListing(run.ctx, 'NC', [ELECTION]);
     await runStateResults(run.ctx, 'NC', {
       parseContext: parseContext(),
@@ -385,7 +409,7 @@ describe('runStateResults', () => {
 
   it('nothing due, nothing asked', async () => {
     const bucket = await data();
-    await storeFixtureAs(bucket, ELECTION, '2025-11-05');
+    await storeFixtureAs(bucket, ELECTION, '2025-11-15');
     const fetcher = fakeFetcher(bucket, { listing: listingXml([ELECTION]) });
     const { ctx, lines } = runOf(bucket, fetcher, '2026-01-15T15:00:00.000Z');
     await bucket.putJson(
@@ -438,11 +462,11 @@ describe('runStateResults', () => {
 
   it('a result older than the window stays uncertified', async () => {
     const bucket = await data();
-    // 500 days before the run's date; no election of the context and no certification row.
+    // More than 400 days after `old` and past the 120-day uncertified window for ELECTION.
     const old = '2024-09-02';
     await storeFixtureAs(bucket, old, '2024-09-10');
     const fetcher = fakeFetcher(bucket);
-    const { ctx } = runOf(bucket, fetcher, '2026-01-15T15:00:00.000Z');
+    const { ctx } = runOf(bucket, fetcher, '2026-04-15T15:00:00.000Z');
     await writeListing(ctx, 'NC', [old]);
     const outcome = await runStateResults(ctx, 'NC', {
       parseContext: parseContext(),
@@ -630,7 +654,7 @@ describe('runStateResults', () => {
     expect(keepCertifiedRows([kept], [row('a', true)])[0]).not.toBe(kept);
   });
 
-  it('a date past 60 days stays due until its certification date and on it, then never again', () => {
+  it('a date past 60 days stays due until a post-certification copy is stored or verified', () => {
     const parse = {
       elections: [
         { key: 'fixture-office|2026-03-03|general|', date: '2026-03-03' },
@@ -642,15 +666,38 @@ describe('runStateResults', () => {
       ['fixture-office|2026-01-06|general|', '2026-02-01'],
     ]);
     const electionDates = ['2026-01-06', '2026-03-03', '2026-04-20'];
-    const due = (localToday: string) =>
-      dueUntilCertified({ electionDates, localToday, parse, certification });
+    const due = (
+      localToday: string,
+      storedByDate?: ReadonlyMap<string, { fetchedAt: string; verifiedAt?: string }>,
+    ) =>
+      dueUntilCertified({
+        electionDates,
+        localToday,
+        parse,
+        certification,
+        ...(storedByDate === undefined ? {} : { storedByDate }),
+      });
     // 65 days after 2026-03-03, before its certification date: due; 2026-04-20 is inside the
-    // 60-day window (dueElectionDates gives it), and 2026-01-06 was certified long ago.
+    // 60-day window (dueElectionDates gives it), and 2026-01-06 is past the post-cert grace window.
     expect(due('2026-05-07')).toEqual(['2026-03-03']);
-    // On the certification date: due once more.
+    // On the certification date: due.
     expect(due('2026-05-15')).toEqual(['2026-03-03']);
-    // After it: never again.
-    expect(due('2026-05-16')).toEqual([]);
+    // Day after certification with only a certification-day copy: still due!
+    expect(
+      due('2026-05-16', new Map([['2026-03-03', { fetchedAt: '2026-05-15T18:00:00.000Z' }]])),
+    ).toEqual(['2026-03-03']);
+    // Once a post-certification copy is stored or verified: no longer due.
+    expect(
+      due(
+        '2026-05-16',
+        new Map([
+          [
+            '2026-03-03',
+            { fetchedAt: '2026-05-15T18:00:00.000Z', verifiedAt: '2026-05-16T08:00:00.000Z' },
+          ],
+        ]),
+      ),
+    ).toEqual([]);
   });
 
   it('the county Clarity source is registered for every state data/clarity-elections.yaml lists, after the statewide one', async () => {

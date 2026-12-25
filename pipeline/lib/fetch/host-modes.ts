@@ -6,7 +6,11 @@ import { IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { bucketKeys } from '../bucket.ts';
 import type { DataBucket } from '../bucket.ts';
-import { HostRegistrySchema } from './hosts.ts';
+import {
+  HostRegistrySchema,
+  PLAIN_GET_REENABLED_BEFORE,
+  PLAIN_GET_REENABLED_HOSTS,
+} from './hosts.ts';
 import type { HostRegistryFile } from './hosts.ts';
 import { nextHostMode } from './modes.ts';
 import type { HostModeEntry, HostModes } from './modes.ts';
@@ -137,6 +141,36 @@ export async function repairHostState(
   };
   log.info('host_state.repaired', result);
   return result;
+}
+
+/**
+ * Removes stale `browser` / `browser-local` marks recorded before `beforeIso` on hosts verified to
+ * answer plain GET requests (`PLAIN_GET_REENABLED_HOSTS`). Returns the lifted hosts in byte order.
+ */
+export async function liftReenabledHostModes(
+  bucket: DataBucket,
+  log: Logger,
+  beforeIso: string = PLAIN_GET_REENABLED_BEFORE,
+): Promise<readonly string[]> {
+  const reenabled = new Set(PLAIN_GET_REENABLED_HOSTS);
+  const cutoffMs = Date.parse(beforeIso);
+  const current = await readHostModes(bucket);
+  const lifted = Object.entries(current)
+    .filter(
+      ([host, entry]) => reenabled.has(host.toLowerCase()) && Date.parse(entry.since) < cutoffMs,
+    )
+    .map(([host]) => host)
+    .sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+  if (lifted.length === 0) {
+    return [];
+  }
+  const removed = new Set(lifted);
+  const remaining: Record<string, HostModeEntry> = Object.fromEntries(
+    Object.entries(current).filter(([host]) => !removed.has(host)),
+  );
+  await writeHostModes(bucket, remaining);
+  log.info('host_modes.lifted', { reason: 'plain_get_reenabled', hosts: lifted.join(',') });
+  return lifted;
 }
 
 /**

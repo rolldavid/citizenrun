@@ -5,6 +5,7 @@ import { regularSpecialDistrictElection } from '@citizenrun/rules/states/co/spec
 import { looksPersonal, nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { z } from 'zod';
+import { meetingClassesOf } from '../../crawlers/parsers/bodies/sentences.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { holderName, words } from './types.ts';
 
@@ -98,6 +99,62 @@ const line = z.strictObject({
     .refine((v) => personOf(v) !== null),
   up: z.boolean().nullable(),
 });
+const MeetingClassSchema = z.enum(['daytime', 'evenings', 'weekends']);
+const NON_SCHEDULE_RE =
+  /\b(?:tbd|to be determined|to be announced|tba|no regular meetings?|none|n\/?a|not applicable|as needed|on call|upon call|by call|varies|variable|special meetings? only|unknown)\b/iu;
+
+export type CoNoticeMeeting = {
+  readonly schedule: string;
+  readonly classes: readonly z.infer<typeof MeetingClassSchema>[];
+};
+
+/**
+ * Extracts and classifies the regular board meeting schedule from a Colorado SDA transparency
+ * notice HTML document, dropping placeholders like "TBD", "no regular meetings", and "as needed".
+ */
+export function extractCoNoticeMeeting($: ReturnType<typeof load>): CoNoticeMeeting | null {
+  const cards = $('.SDACO-Notice_card').filter((_, el) =>
+    /regular.*meeting|meeting.*schedule|board\s+meetings?/iu.test(
+      words($(el).children('h2').text()),
+    ),
+  );
+  if (cards.length === 0) return null;
+  const parts: string[] = [];
+  for (const cardEl of cards.toArray()) {
+    for (const rowEl of $(cardEl).find('.SDACO-Notice_row').toArray()) {
+      const label = words($(rowEl).children('.SDACO-Notice_label').text());
+      const val = words($(rowEl).children('.SDACO-Notice_value').text());
+      if (!val || looksPersonal(val)) continue;
+      if (
+        /^(?:day|days|day\(s\)|date|dates|date\(s\)|time|times|time\(s\)|day\s*(?:and|&|\/)\s*time|date\s*(?:and|&|\/)\s*time|schedule|regular\s+meetings?|when)$/iu.test(
+          label,
+        )
+      ) {
+        parts.push(val);
+      }
+    }
+  }
+  if (parts.length === 0) return null;
+  const schedule = parts.join(', ').replace(/\s+/gu, ' ').trim();
+  if (
+    schedule.length < 3 ||
+    schedule.length > 240 ||
+    NON_SCHEDULE_RE.test(schedule) ||
+    looksPersonal(schedule)
+  ) {
+    return null;
+  }
+  const classified = meetingClassesOf(schedule);
+  if (!('classes' in classified)) return null;
+  const classes = classified.classes
+    .split(',')
+    .map((c) => c.trim())
+    .filter(
+      (c): c is z.infer<typeof MeetingClassSchema> => MeetingClassSchema.safeParse(c).success,
+    );
+  return classes.length > 0 ? { schedule, classes } : null;
+}
+
 export const NoticeEvidence = z
   .strictObject({
     district: NoticeLink.shape.name,
@@ -116,6 +173,13 @@ export const NoticeEvidence = z
       .refine((v) => dateOf(v) !== null),
     members: z.array(line).min(1).max(5),
     vacancies: z.int().min(0).max(4),
+    meetingSchedule: z
+      .string()
+      .min(3)
+      .max(240)
+      .refine((v) => !looksPersonal(v))
+      .optional(),
+    meetingTimes: z.array(MeetingClassSchema).min(1).max(3).optional(),
   })
   .refine(
     (n) =>
@@ -239,6 +303,7 @@ export function parseCoNotice(
     if (!personOf(name)) return { kind: 'identity' };
     members.push({ name, up: choice === elected ? true : choice === continuing ? false : null });
   }
+  const meeting = extractCoNoticeMeeting($);
   const row = NoticeEvidence.safeParse({
     district,
     county: location,
@@ -246,6 +311,7 @@ export function parseCoNotice(
     election,
     members,
     vacancies,
+    ...(meeting ? { meetingSchedule: meeting.schedule, meetingTimes: [...meeting.classes] } : {}),
   });
   if (!row.success) return { kind: 'identity' };
   if (!isCurrentNotice(row.data, link, county, day)) return { kind: 'dates' };

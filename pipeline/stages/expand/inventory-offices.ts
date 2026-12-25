@@ -24,6 +24,7 @@ export type InventoryUnitOffice = {
   /** Template properties inherited when a template `placeholder: true` office is replaced. */
   readonly templateKey?: string | null;
   readonly termYears?: number | null;
+  readonly termLimitTerms?: number | null;
   readonly termStart?: TermStartRule | null;
   readonly partisan?: boolean | null;
   readonly schedule?: string | null;
@@ -208,6 +209,7 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     // The contests are newest first: the first is the title's proof.
     const newest = row.contests[0];
     const inheritedTermYears = replacedEntry?.termYears ?? null;
+    const inheritedTermLimitTerms = replacedEntry?.termLimitTerms ?? null;
     const inheritedPartisan = replacedEntry?.partisan ?? null;
     const inheritedSchedule = replacedEntry?.schedule ?? null;
     const inheritedTrackSet = replacedEntry?.trackSet ?? null;
@@ -226,7 +228,7 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
     const resolvedBodySize = legalPick !== null ? legalPick.size : null;
     const inheritedMeta: BOffice['field_meta'] = {};
     if (replacedEntry?.fieldMeta !== undefined) {
-      for (const field of ['term_years', 'partisan', 'eligibility'] as const) {
+      for (const field of ['term_years', 'term_limit_terms', 'partisan', 'eligibility'] as const) {
         const entryMeta = replacedEntry.fieldMeta[field];
         if (entryMeta !== undefined) inheritedMeta[field] = entryMeta;
       }
@@ -257,7 +259,7 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
         seats_up_next: null,
         vacant_seats_up_next: null,
         term_years: inheritedTermYears,
-        term_limit_terms: null,
+        term_limit_terms: inheritedTermLimitTerms,
         partisan: inheritedPartisan,
         party_selection: null,
         electorate: null,
