@@ -1,4 +1,4 @@
-import { refreshOfficePowerTops } from '@citizenrun/db';
+import { addOfficeWords, refreshOfficePowerTops } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { retireEndedOffices } from '@citizenrun/db/bundle';
 import {
@@ -205,6 +205,11 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
             }
             counts.snapshots += await writeSnapshots(tx, snapshotsDue(batch, now));
             counts.updated += await writeScores(tx, records);
+            // Those of an office that a writer without search_words added or brought back.
+            await addOfficeWords(
+              tx,
+              batch.offices.map((office) => office.id),
+            );
             return { size: batch.offices.length, lastId: batch.offices.at(-1)?.id ?? null };
           });
           if (done.size === 0) {

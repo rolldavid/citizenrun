@@ -2,32 +2,50 @@ import { sql } from 'drizzle-orm';
 import { ID_CHUNK, chunk } from '../bundle/chunk.ts';
 import type { Db, Tx } from '../client.ts';
 
-/** The words of the given offices that `search_words` does not hold yet. */
-async function newWords(tx: Db | Tx, officeIds: readonly string[]): Promise<string[]> {
-  const rows = await tx.execute<{ word: string }>(
-    sql`-- index: offices_pkey, search_words_pkey
+/**
+ * Adds the words of the given offices that `search_words`, from which a misspelled word is
+ * corrected, does not hold yet. Two writers of the same new word wait for each other until one
+ * commits. So a transaction writes its words last, after every office it writes, and all of them in
+ * one statement and in word order: then no two wait in a circle. Returns the words added.
+ */
+export async function addOfficeWords(tx: Db | Tx, officeIds: readonly string[]): Promise<number> {
+  const words = new Set<string>();
+  for (const piece of chunk(officeIds, ID_CHUNK)) {
+    const rows = await tx.execute<{ word: string }>(
+      sql`-- index: offices_pkey, search_words_pkey
 select distinct w.word
 from offices o cross join unnest(tsvector_to_array(o.search)) as w(word)
-where o.id = any(${sql.param(officeIds)}::uuid[])
+where o.id = any(${sql.param(piece)}::uuid[])
   and not exists (select from search_words s where s.word = w.word)`,
-    'objects',
-  );
-  return rows.map((row) => row.word);
-}
-
-/**
- * Adds words to `search_words`, from which a misspelled word is corrected. Two writers of the same
- * new word wait for each other until one commits, so a writer adds all of its words in one statement
- * and in word order: then no two wait in a circle.
- */
-async function addSearchWords(tx: Db | Tx, words: readonly string[]): Promise<void> {
-  if (words.length > 0) {
+      'objects',
+    );
+    for (const row of rows) {
+      words.add(row.word);
+    }
+  }
+  if (words.size > 0) {
     await tx.execute(
       sql`insert into search_words (word)
-          select word from unnest(${sql.param(words)}::text[]) as w(word) order by word
+          select word from unnest(${sql.param([...words])}::text[]) as w(word) order by word
           on conflict do nothing`,
     );
   }
+  return words.size;
+}
+
+/**
+ * Rewrites offices.search for the given offices, and then adds their words to `search_words`, also
+ * those of an office left as it is. Give all the offices of a transaction in one call, after its
+ * other writes of offices (addOfficeWords). Returns the rows updated.
+ */
+export async function refreshOfficeSearch(
+  tx: Db | Tx,
+  officeIds: readonly string[],
+  loadTime?: Date,
+): Promise<number> {
+  const written = await rewriteOfficeSearch(tx, officeIds, loadTime);
+  await addOfficeWords(tx, officeIds);
+  return written;
 }
 
 /**
@@ -35,11 +53,10 @@ async function addSearchWords(tx: Db | Tx, words: readonly string[]): Promise<vo
  * (B) and office type name (B); moves updated_at on, never back. Returns the rows updated. An empty
  * list sends no statement. On load, supply the load time. A row already written at that time or
  * later, with an unchanged vector, is left as it is. Only count physical updates in that case.
- * The words of every given office are in `search_words` after it, also of one left as it is. Give
- * all the offices of a transaction in one call: it writes them in parts, and their words once.
+ * A caller that writes offices after it adds their words at its end (addOfficeWords).
  * L-office-search (D-292, D-459): the text-search configuration is always 'english'.
  */
-export async function refreshOfficeSearch(
+export async function rewriteOfficeSearch(
   tx: Db | Tx,
   officeIds: readonly string[],
   loadTime?: Date,
@@ -55,7 +72,6 @@ export async function refreshOfficeSearch(
       : sql`and (o.updated_at < ${when}
         or o.search is null or o.search is distinct from (${vector}))`;
   let written = 0;
-  const words = new Set<string>();
   for (const piece of chunk(officeIds, ID_CHUNK)) {
     const updated = await tx.execute<{ id: string }>(
       sql`update offices o
@@ -71,10 +87,6 @@ export async function refreshOfficeSearch(
       'objects',
     );
     written += updated.length;
-    for (const word of await newWords(tx, piece)) {
-      words.add(word);
-    }
   }
-  await addSearchWords(tx, [...words]);
   return written;
 }

@@ -157,7 +157,7 @@ export {
   type RankedStateCursor,
   type RankedRound,
 } from './sql/civic-ranked.ts';
-export { refreshOfficeSearch } from './sql/office-search.ts';
+export { addOfficeWords, refreshOfficeSearch } from './sql/office-search.ts';
 export {
   escapeLike,
   nameOffices,

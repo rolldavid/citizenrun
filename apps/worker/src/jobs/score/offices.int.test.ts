@@ -1055,6 +1055,25 @@ describe('J-score.offices', () => {
     expect(await tops()).toEqual([]);
   });
 
+  it('adds the words of an office that a writer left out of search_words', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const { officeId } = await insertScoredOffice(db, e3Spec(daysFrom(clock)));
+    await db.execute(
+      sql`update offices set search = to_tsvector('english', 'Quillfeather Warden') where id = ${officeId}::uuid`,
+    );
+    const words = async (): Promise<string[]> => {
+      const rows = await db.execute<{ word: string }>(
+        sql`select word from search_words where word in ('quillfeath', 'warden') order by word`,
+        'objects',
+      );
+      return rows.map((row) => row.word);
+    };
+    expect(await words()).toEqual([]);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await words()).toEqual(['quillfeath', 'warden']);
+  });
+
   it('walks every office in batches', async () => {
     const db = getTestDb();
     const clock = new FakeClock();
