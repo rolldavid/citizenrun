@@ -120,11 +120,14 @@ describe('Table', () => {
             heads.map((head) => head.textContent),
             name,
           ).toEqual(ALL[state].columns.map((column) => column.header));
-          for (const head of heads) {
+          for (const [index, head] of heads.entries()) {
             const words = head.querySelector<HTMLElement>('[dir]');
             expect(words?.style.textTransform, name).toBe('uppercase');
             expect(words?.style.fontFamily, name).toBe('PlusJakartaSans-Bold');
-            expect(head.style.paddingLeft, name).toBe(`${String(space.x2)}px`);
+            // The first head stands further in, clear of the card's edge.
+            expect(head.style.paddingLeft, name).toBe(
+              `${String(index === 0 ? space.x4 : space.x2)}px`,
+            );
           }
           const [head, ...body] = rows;
           const headLine = lineOf(head as HTMLElement);
@@ -352,6 +355,19 @@ describe('Table', () => {
       expect(window.getComputedStyle(within(kept).getByText('about 2,100')).whiteSpace).not.toBe(
         'nowrap',
       );
+    }
+  });
+
+  it('a head of several lines stands clear of the rounded corners of the card', () => {
+    const table = draw(STATES.results);
+    for (const head of within(table).getAllByRole('columnheader')) {
+      const { paddingTop, paddingBottom, paddingLeft } = getComputedStyle(head);
+      expect(paddingBottom).toBe(paddingTop);
+      // How far down the corner's curve still cuts at the edge of the words. The part of a point
+      // over is the room a line keeps above its own letters.
+      const across = radius.card - parseFloat(paddingLeft);
+      const cut = radius.card - Math.sqrt(radius.card ** 2 - across ** 2);
+      expect(parseFloat(paddingTop)).toBeGreaterThanOrEqual(Math.floor(cut));
     }
   });
 

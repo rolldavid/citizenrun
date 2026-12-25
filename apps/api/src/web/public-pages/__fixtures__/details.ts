@@ -220,6 +220,7 @@ export const officeDetailFixture: OfficeDetail = {
     notKnown: ['result', 'votes', 'ballot', 'money', 'record'],
   },
   retiredAt: null,
+  endedOn: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
   officeTypeName: 'County clerk',
   termYears: null,
@@ -232,6 +233,7 @@ export const officeDetailFixture: OfficeDetail = {
   effectiveHourlyCents: null,
   bodyPageUrl: null,
   contactUrl: null,
+  contactPoints: null,
   whereToFile: null,
   partySelection: null,
   eligibility: null,
@@ -268,6 +270,13 @@ export const officeDetailFixture: OfficeDetail = {
   electorContests: [],
   officeholders: [],
   holdersNotKnown: 0,
+  raceOutside: {
+    status: 'not_known',
+    candidates: [],
+    support: null,
+    oppose: null,
+    counted: null, sourceUrl: null,
+  },
   boardControl: null,
   candidates: [],
   candidatesCount: 0,
@@ -281,6 +290,7 @@ export const officeDetailFixture: OfficeDetail = {
   ],
   declaredRunnersCount: 1,
   financeReports: [],
+  ended: null,
   winPath: WIN_PATH_NOT_KNOWN,
   changedAt: '2027-01-15T10:00:00.000Z',
   fieldMeta: {},
@@ -293,6 +303,7 @@ export function holderFixture(person: PersonSummary): OfficeDetail['officeholder
     partyLabel: UNKNOWN_PARTY,
     seatLabel: null,
     since: null,
+    until: null,
     termEnd: null,
     termEndedOn: null,
     fieldMeta: {},
@@ -305,7 +316,10 @@ export function holderFixture(person: PersonSummary): OfficeDetail['officeholder
     recordPointer: null,
     fundingPointer: null,
     positions: null,
-    trackRecord: { votes: { status: 'not_known', bodies: [] } },
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
   };
 }
 
@@ -332,7 +346,10 @@ export function candidateFixture(
     recordPointer: null,
     fundingPointer: null,
     positions: null,
-    trackRecord: { votes: { status: 'not_known', bodies: [] } },
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
   };
 }
 
@@ -357,7 +374,10 @@ export const personDetailFixture: PersonDetail = {
   record: null,
   funding: null,
   positions: null,
-  trackRecord: { votes: { status: 'not_known', bodies: [] } },
+  trackRecord: {
+    votes: { status: 'not_known', bodies: [] },
+    funding: { status: 'not_known', period: null },
+  },
   claimedBy: userSummaryFixture,
   followerCount: 0,
   tools: { claims: false, links: false, help: false },

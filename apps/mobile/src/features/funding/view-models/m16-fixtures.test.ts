@@ -50,7 +50,18 @@ function stateRows(fixture: typeof fundingState) {
 }
 
 it("state rows in the server's order", () => {
-  expect(STATES.map((fixture) => stateRows(fixture).length)).toEqual([5, 3, 3]);
+  expect(STATES.map((fixture) => stateRows(fixture).length)).toEqual([4, 3, 3]);
+  // A state's independent spending is with spending by others, and in no other group.
+  const [first] = STATES;
+  expect(
+    first?.data.money.periods[0]?.groups.map((g) => [
+      g.group,
+      g.rows.filter((row) => row.channel === 'state_ie').length,
+    ]),
+  ).toEqual([
+    ['others', 1],
+    ['state', 0],
+  ]);
   for (const fixture of STATES) {
     const rows = stateRows(fixture);
     for (const [index, row] of rows.entries()) {
@@ -94,7 +105,14 @@ it('a platform total names no row', () => {
   const platform = 'Fixture Pay Platform';
   const [period] = fundingPlatformTotal.data.money.periods;
   expect(period?.platformTotals).toEqual([
-    { template: 'money.platform_total', values: { platform, amountCents: 4_815_000, cycle: 2026 } },
+    {
+      template: 'money.platform_total',
+      values: {
+        platform,
+        amountCents: 4_815_000,
+        cycle: 2026,
+      },
+    },
   ]);
   const [original] = fundingReady.data.money.periods;
   expect(original?.individualsTotal?.template).toBe('money.individuals_total');

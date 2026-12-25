@@ -12,6 +12,12 @@ import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressio
 export const FUTURE_DEADLINES_PERCENT = 2; // PIPE-loader-hold-revert
 export const FUTURE_DEADLINES_MIN = 10; // PIPE-loader-hold-revert
 export const OFFICES_CHANGED_PERCENT = 20; // PIPE-loader-hold-revert
+/** The share of the live contact points a load may retire before it is held, and the least number that counts (D-1125). */
+export const CONTACT_POINTS_RETIRED_PERCENT = 20;
+export const CONTACT_POINTS_RETIRED_MIN = 100;
+/** The share of the file's contact points refused before the load is held, and the least number that counts (D-1125). */
+export const CONTACT_POINTS_REFUSED_PERCENT = 0.5;
+export const CONTACT_POINTS_REFUSED_MIN = 20;
 /** The zone whose calendar date is "today" for the holds: the last United States zone to change date. */
 export const HOLD_TODAY_ZONE = 'Pacific/Pago_Pago';
 
@@ -314,7 +320,10 @@ export function materialChangeQuery(bundleId: string, today: string): SQL {
     from so
     join offices o on o.source_key = so.source_key
     left join child_changes c on c.office_key = so.source_key   -- union: one row per office key at most
-    where o.retired_at is null
+    -- An office retired with its government has a page that still changes (D-1111).
+    where (o.retired_at is null
+           or exists (select 1 from jurisdictions oj
+                      where oj.id = o.jurisdiction_id and oj.ended_on <= ${day}))
       and ((${direct}) or c.office_key is not null)`;
 }
 
@@ -368,14 +377,39 @@ async function officesChanged(
 }
 
 /**
+ * How many live contact points the staged file lacks, of how many: a file that lost a source must
+ * not empty the office pages unseen (D-1125).
+ */
+async function contactPointsRetired(
+  db: Db | Tx,
+  bundleId: string,
+): Promise<{ c: number; d: number }> {
+  const b = sql`${bundleId}::uuid`;
+  // index: bundle_rows_key
+  const [row] = await db.execute<{ c: number; d: number }>(
+    sql`select count(*)::int as d,
+               (count(*) filter (where not exists (
+                 select 1 from staging.bundle_rows s
+                 where s.bundle_id = ${b} and s.file = 'contact_points'
+                   and s.source_key = t.source_key)))::int as c
+        from contact_points t
+        where t.retired_at is null`,
+    'objects',
+  );
+  return { c: row?.c ?? 0, d: row?.d ?? 0 };
+}
+
+/**
  * The holds the staged bundle crosses: `future_deadlines`, then `offices_changed:<ST>` in state
- * order; `detail` gives each crossed hold's `C of D`. `today` is the Pacific/Pago_Pago calendar
- * date of the load.
+ * order, then `contact_points_refused` and `contact_points_retired`; `detail` gives each crossed
+ * hold's `C of D`. `today` is the Pacific/Pago_Pago calendar date of the load, `contactPoints` the
+ * rows of the bundle's contact_points file and how many were refused, null for a bundle without it.
  */
 export async function evaluateHolds(
   db: Db,
   bundleId: string,
   today: string,
+  contactPoints: { readonly rows: number; readonly refused: number } | null = null,
 ): Promise<{ holds: string[]; detail: Record<string, string> }> {
   const holds: string[] = [];
   const detail: Record<string, string> = {};
@@ -393,6 +427,27 @@ export async function evaluateHolds(
       const name = `offices_changed:${state}`;
       holds.push(name);
       detail[name] = `${String(c)} of ${String(d)}`;
+    }
+  }
+  // A bundle without the file leaves the table as it is.
+  if (contactPoints !== null) {
+    const { rows, refused } = contactPoints;
+    if (
+      refused * 100 > rows * CONTACT_POINTS_REFUSED_PERCENT &&
+      refused > CONTACT_POINTS_REFUSED_MIN
+    ) {
+      holds.push('contact_points_refused');
+      detail.contact_points_refused = `${String(refused)} of ${String(rows)}`;
+    }
+    const { c, d } = await contactPointsRetired(db, bundleId);
+    // A file with no row left is a mistake, however few contact points are on file.
+    const emptied = rows === refused && c > 0;
+    if (
+      emptied ||
+      (c * 100 > d * CONTACT_POINTS_RETIRED_PERCENT && c > CONTACT_POINTS_RETIRED_MIN)
+    ) {
+      holds.push('contact_points_retired');
+      detail.contact_points_retired = `${String(c)} of ${String(d)}`;
     }
   }
   return { holds, detail };

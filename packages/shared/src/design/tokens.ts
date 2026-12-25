@@ -570,7 +570,6 @@ export const size = {
   codeBox: { width: 48, height: 56 },
   meter: { feed: 8, page: 10 }, // a meter bar's height under a feed card and on a page
   confidenceDot: 6, // a dot of the confidence badge
-  confidencePip: { width: 4, height: 10, radius: 2 },
   progress: 8, // the height of a step bar and an amount bar
   timelineNode: 12,
   stepDot: 28, // a run-plan checklist step disc
@@ -604,6 +603,7 @@ export const size = {
   miniMap: 96,
   mapCard: 168, // the height of the map in a page's district card
   heroPlate: { base: 104, wide: 120 }, // the drawing's plate on a page's hero; wide at expanded
+  personPhoto: 240, // the widest a whole photo is drawn on a person's page
   qrCode: 160,
   authButtonMax: 400, // the widest a sign-in provider button is drawn
   // layout widths
@@ -721,7 +721,7 @@ export const textScale = {
 
 /** Gesture timings that are not animations. */
 export const gesture = {
-  doubleTapMs: 250,
+  doubleTapMs: 350,
   tooltipHoverDelayMs: 500,
   longPressMs: 500,
 } as const;
@@ -757,7 +757,7 @@ export const mapStyle = {
   bubbleRadius4: 17,
   selectedPinLarge: 44,
   labelSize: 12,
-  labelHalo: 2,
+  labelHalo: 3, // a quarter of labelSize, the widest halo the map library draws
   labelMaxWidthEms: 8,
   labelPadding: 4, // the clear space a name keeps from the next one
   labelSlideEms: 2.4, // how far from its point a name stands to clear the largest pin on that point

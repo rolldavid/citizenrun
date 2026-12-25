@@ -10,11 +10,13 @@ import {
   presentPersonHeader,
   presentPersonOrigin,
   presentPersonSupport,
+  presentWholePhoto,
 } from '@/features/profile/components/present-person';
 import { useRecordParts } from '@/features/profile/components/record-parts';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import type { PostCell } from '@/features/profile/view-models/user-profile.types';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
+import { TrackRecordBlock } from '@/features/track-record';
 import { useNow } from '@/lib/now';
 import type { Paged } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
@@ -41,6 +43,7 @@ import { PersonAside } from './person-aside';
 import { PersonFilings } from './person-filings';
 import { PersonLineText } from './person-line';
 import { PersonNotices } from './person-notices';
+import { PersonPhoto } from './person-photo';
 import { PersonTabs, personTabsOf } from './person-tabs';
 import type { PersonTab } from './person-tabs';
 import { PERSON_TEST_IDS } from './person-test-ids';
@@ -58,6 +61,7 @@ const END: ViewStyle = { paddingBottom: space.x12 };
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 // The tag's holder stands where the tag itself would.
 const TAG: ViewStyle = { alignSelf: 'center' };
+const TRACK: ViewStyle = { marginTop: space.x4 };
 const WAITING_ROWS: ViewStyle = { gap: space.x2 };
 
 /** A handle as it is written. */
@@ -127,7 +131,7 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
 
 /**
  * The page of a candidate or an officeholder: the header every person gets, what the page has to
- * say under it, then its sections as tabs. Posts are the ones that tag the person, as every
+ * say under it and the person's votes and money in two figures, then its sections as tabs. Posts are the ones that tag the person, as every
  * profile's grid; Record and Funding stand in tabs where the page does not ask for help for the
  * person, and are links to their own screens where it does (D-948); Filings holds the timeline, the
  * facts with their footings and the offices held. Beside the tabs at expanded, and under them
@@ -204,6 +208,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       ctx={ctx}
     />
   );
+  const photo = presentWholePhoto(person, t);
   const top = (
     <View style={compact ? TOP : TOP_NO_BAR}>
       <CandidateHeader
@@ -232,11 +237,24 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
         }
         testID={PERSON_TEST_IDS.header}
       />
+      {photo === null ? null : <PersonPhoto {...photo} />}
       <PersonNotices
         data={data}
         onTryPhotoAgain={owner === null ? nothing : owner.onChoosePhoto}
         t={t}
       />
+      {/* A page that asks for help for the person shows no amount: its links lead to the sections. */}
+      {data.soliciting || (data.record === null && data.funding === null) ? null : (
+        <View style={TRACK}>
+          <TrackRecordBlock
+            row={person}
+            name={person.name}
+            ctx={ctx}
+            form="card"
+            testID={PERSON_TEST_IDS.trackRecord}
+          />
+        </View>
+      )}
       <PersonTabs
         data={data}
         active={tab}

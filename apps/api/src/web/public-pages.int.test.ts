@@ -14,6 +14,7 @@ import {
   insertPostMedia,
   insertPostTag,
   insertRepost,
+  insertSuppression,
   insertUser,
 } from '@citizenrun/db/testing';
 import type { OfficeRow, PersonRow, UserRow } from '@citizenrun/db';
@@ -559,6 +560,25 @@ describe('the candidate page', () => {
     expectNotFound(await page(`/c/${roster.slug}`));
   });
 
+  it('a person taken down has no page and is on no office page', async () => {
+    const db = testApp.deps.db;
+    const { office } = await liveOffice();
+    const person = await insertPerson(db, { name: 'Quillon Fixture' });
+    await insertOfficeholder(db, { officeId: office.id, personId: person.id });
+    expect((await page(`/c/${person.slug}`)).status).toBe(200);
+    expect((await page(`/office/${office.slug}`)).html).toContain('Quillon Fixture');
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: person.sourceKey,
+      field: '*',
+    });
+    expectNotFound(await page(`/c/${person.slug}`));
+    const { status, html } = await page(`/office/${office.slug}`);
+    expect(status).toBe(200);
+    expect(html).not.toContain('Quillon Fixture');
+    expect(html).not.toContain(person.slug);
+  });
+
   it('no claiming user in a candidate page', async () => {
     const db = testApp.deps.db;
     const marker = await insertUser(db, { handle: 'test_marker_handle', name: 'Marker Name' });
@@ -608,7 +628,7 @@ describe('the candidate page', () => {
       {
         party: 'working_families',
         partisan: true,
-        subtitle: 'County Clerk, Fixture County, ZZ, working families',
+        subtitle: 'County Clerk, Fixture County, ZZ, Working families',
       },
     ] as const;
     const pages: { slug: string; subtitle: string }[] = [];
@@ -633,7 +653,7 @@ describe('the candidate page', () => {
       const subtitle = /<p class="os-hero__subtitle">([^<]*)<\/p>/.exec(heroOf(html))?.[1];
       expect(subtitle, each.slug).toBe(escapeHtml(each.subtitle));
       const description = metaContent(html, 'name', 'description') ?? '';
-      for (const word of ['Democratic', 'working families']) {
+      for (const word of ['Democratic', 'Working families']) {
         expect(description, each.slug).not.toContain(word);
       }
     }

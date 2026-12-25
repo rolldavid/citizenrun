@@ -36,7 +36,7 @@ import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { FONT_FACES } from '@/ui/fonts';
 
 import { resetColdStartAgeCheck } from '../data/age-signal';
-import { readMeFromCache } from '../data/me';
+import { readMeFromCache, writeMeToCache } from '../data/me';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { resetRestoreKeyAttempt } from '../data/session-restore';
 import { resetSystemState, setThemeChoice } from '../data/system-state';
@@ -186,6 +186,84 @@ describe('useRootViewModel', () => {
       expect(result.current.boot).toBe('ready');
     });
     expect(splash.hidden).toBe(1);
+  });
+
+  describe('the splash (D-195)', () => {
+    /** Me stays on its way until the returned function brings it. */
+    function holdMe(me = fixtureMe()): () => void {
+      stub.use([{ method: 'GET', path: '/v1/me', reply: { kind: 'hang' } }]);
+      return () => {
+        act(() => {
+          writeMeToCache(queryClient.get(), me);
+        });
+      };
+    }
+
+    it('is left to Home for a signed-in person who is done with onboarding', async () => {
+      sessionFake.scriptPresence('present');
+      const answerMe = holdMe();
+      const { result } = await readyHook();
+      await settle();
+      expect(result.current.shell.signedIn).toBe(false);
+      expect(splash.hidden).toBe(0);
+      answerMe();
+      await waitFor(() => {
+        expect(result.current.shell.signedIn).toBe(true);
+      });
+      await settle();
+      expect(splash.hidden).toBe(0);
+    });
+
+    it('goes once Me says that onboarding is not done', async () => {
+      sessionFake.scriptPresence('present');
+      const answerMe = holdMe(fixtureMe({ onboardingStep: 'photo' }));
+      await readyHook();
+      await settle();
+      expect(splash.hidden).toBe(0);
+      answerMe();
+      await waitFor(() => {
+        expect(splash.hidden).toBe(1);
+      });
+    });
+
+    it('goes at once where the first screen is not Home', async () => {
+      sessionFake.scriptPresence('present');
+      setRoute('/activity');
+      holdMe();
+      await readyHook();
+      expect(splash.hidden).toBe(1);
+    });
+
+    it('goes when a system screen takes the place of Home', async () => {
+      sessionFake.scriptPresence('present');
+      const suspension = { reason: 'legal', since: '2027-02-01T00:00:00.000Z' } as const;
+      stub.use([meRoute(fixtureMe({ status: 'suspended', suspension }))]);
+      const { result } = await readyHook();
+      await waitFor(() => {
+        expect(result.current.system).toBe('suspended');
+      });
+      expect(splash.hidden).toBe(1);
+    });
+
+    it('goes when Me does not come', async () => {
+      sessionFake.scriptPresence('present');
+      stub.use([{ method: 'GET', path: '/v1/me', reply: apiError(403, 'forbidden') }]);
+      await readyHook();
+      await waitFor(() => {
+        expect(splash.hidden).toBe(1);
+      });
+      expect(getSessionPresence()).toBe('present');
+    });
+
+    it('goes when the server ends the stored session', async () => {
+      sessionFake.scriptPresence('present');
+      stub.use([{ method: 'GET', path: '/v1/me', reply: apiError(401, 'unauthenticated') }]);
+      await readyHook();
+      await waitFor(() => {
+        expect(splash.hidden).toBe(1);
+      });
+      expect(getSessionPresence()).toBe('absent');
+    });
   });
 
   it('what a visitor pressed is sent once after they land, and not before', async () => {

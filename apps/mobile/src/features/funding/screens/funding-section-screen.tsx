@@ -1,6 +1,5 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, sentOrNull } from '@citizenrun/shared';
 import type { ErrorCode, MoneyGroupName, MoneyRow } from '@citizenrun/shared';
-import { cycleLabel } from '@citizenrun/shared/funding';
 import type { RenderedLine } from '@citizenrun/shared/record';
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
@@ -13,6 +12,7 @@ import { MoneyRowDetail } from '@/ui/components/money-row-detail';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import {
+  COVERAGE_LINK_ID,
   presentFundingPeriod,
   presentFundingScope,
   presentLobbyingGroup,
@@ -29,6 +29,11 @@ import type {
   TopicRowsGroupState,
 } from '@/ui/present/present-funding';
 import { presentLine } from '@/ui/present/present-line';
+import {
+  periodName,
+  presentMoneyHistory,
+  presentSourceLine,
+} from '@/ui/present/present-money-depth';
 import { reportControl } from '@/ui/present/present-report-sheet';
 import { space } from '@/ui/tokens';
 
@@ -39,7 +44,7 @@ import { LANDING, LANDING_STYLE, useLandOnce } from '../components/land-once';
 import { MoneySources } from '../components/money-sources';
 import { ReportSheetHost } from '../components/report-sheet-host';
 import { FUNDING_GROUPS } from '../view-models/constants';
-import { allKey } from '../view-models/funding-section.build';
+import { allKey, historyOf, levelOf } from '../view-models/funding-section.build';
 import type { FundingSectionData, FundingSectionModel } from '../view-models/funding-section.types';
 import { FUNDING_DEPTH_TEST_IDS } from '../view-models/test-ids';
 import { useFundingSection } from '../view-models/use-funding-section';
@@ -212,11 +217,16 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   };
 
   const period = money.periods.find((each) => each.cycle === selectedCycle) ?? null;
+  const level = levelOf(money);
+  const onRecord = historyOf(money);
+  /** The days of a period of this scope, as the history has them; null from an older answer. */
+  const daysOf = (cycle: number): { from: string | null; to: string | null } | null =>
+    onRecord.find((each) => each.scope === money.scope && each.cycle === cycle) ?? null;
   // Where the selected period's money comes from, with the filing the breakdown was read from.
   const sources =
     period === null || period.coverageLine !== null
       ? { props: null, dropped: 0 }
-      : presentMoneySources(period.sourceLines, funding, ctx, {
+      : presentMoneySources(sentOrNull(period.sourceLines), funding, ctx, {
           methodHref: SOURCES_METHOD_HREF,
           receipt: period.sources,
           testID: FUNDING_DEPTH_TEST_IDS.sources,
@@ -229,6 +239,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   });
   let periodProps = null;
   let periodDropped = 0;
+  let periodTotal: { cents: number | null; conflict: boolean } | null = null;
   if (period !== null) {
     const { cycle } = period;
     const showAll: Record<string, ShowAllState<MoneyRow> | undefined> = {};
@@ -260,6 +271,8 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
     }
     const presented = presentFundingPeriod<MoneyRow, MoneyGroupName>(period, funding, ctx, {
       testID: FUNDING_TEST_IDS.sectionPeriod,
+      level,
+      days: daysOf(cycle),
       defaultCycle: money.defaultCycle,
       stateSummary: money.stateSummary,
       asFiled: money.asFiled,
@@ -276,8 +289,9 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
       onShowAll: (group) => {
         const key = allKey(cycle, group);
         setExpanded((current) => new Set([...current, key]));
-        // Pages already held open again with no request.
-        if (data.all[key] === undefined) data.onShowAll(cycle, group);
+        // Pages already held open again with no request, and a group sent whole has none to ask for.
+        const sent = period.groups.find((each) => each.group === group);
+        if (data.all[key] === undefined && sent?.showAll !== null) data.onShowAll(cycle, group);
       },
       onShowFewer: (group) => {
         const key = allKey(cycle, group);
@@ -289,25 +303,36 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
       onClearTopicRows: data.committees?.onClear ?? nothing,
     });
     periodDropped = presented.dropped;
+    periodTotal = presented.total;
     periodProps =
       sources.props === null
         ? presented.props
         : { ...presented.props, sources: <MoneySources {...sources.props} /> };
   }
 
-  const periods = money.periods.map((each) => ({
-    cycle: each.cycle,
-    // A period still open is named by the line sent for it.
-    label: (each.soFar ? worded(each.heading, funding).text : null) ?? cycleLabel(each.cycle),
-  }));
+  const periods = money.periods.map((each) => {
+    const { cycle, soFar } = each;
+    const name = periodName({ level, cycle, ...daysOf(cycle) }, funding, ctx);
+    return { cycle, label: soFar ? t('funding:ui.period.soFar', { period: name }) : name };
+  });
   const coverage = worded(money.coverageLine, funding);
   const seat = worded(money.seat?.line ?? null, funding);
+  const history = presentMoneyHistory(
+    onRecord,
+    funding,
+    ctx,
+    period === null || periodTotal === null || periodLoading
+      ? null
+      : { scope: money.scope, cycle: period.cycle, ...periodTotal },
+    FUNDING_DEPTH_TEST_IDS.history,
+  );
   const notShown = worded(money.notShown, funding);
   const footer = worded(money.footer, funding);
   const dropped =
     periodDropped +
     sources.dropped +
     lobbying.dropped +
+    history.dropped +
     coverage.dropped +
     seat.dropped +
     notShown.dropped +
@@ -368,12 +393,27 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
         lobbying={lobbying.group}
         periodLoading={periodLoading}
         coverageLine={coverage.text}
+        coverageLink={
+          coverage.text === null
+            ? null
+            : presentSourceLine(money.coverageUrl, funding, COVERAGE_LINK_ID)
+        }
         seatLine={seat.text}
         periods={periods}
         periodsLabel={t('funding:ui.screen.title')}
         selectedCycle={selectedCycle}
         onSelectCycle={data.onSelectCycle}
         period={periodProps}
+        history={history.props}
+        historyLink={
+          // With one campaign on record the list has nothing the section does not show.
+          onRecord.length < 2
+            ? null
+            : {
+                label: t('funding:ui.history.link', { total: onRecord.length }),
+                testID: FUNDING_DEPTH_TEST_IDS.historyLink,
+              }
+        }
         notShown={notShown.text === null ? null : { text: notShown.text, href: data.notShownHref }}
         footer={footer.text ?? ''}
         newerLines={dropped > 0 ? t('funding:ui.newerLines') : null}

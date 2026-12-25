@@ -7,17 +7,21 @@ const busy = () => Promise.reject(Object.assign(new Error('canceled'), { code: '
 
 function setup() {
   const warn = vi.fn();
+  const onLastGood = vi.fn();
   return {
     warn,
-    kept: createLastGood<string>({ logger: { warn } }, 'test.read', (value) => value),
+    onLastGood,
+    kept: createLastGood<string>({ logger: { warn } }, 'test.read', (value) => value, onLastGood),
   };
 }
 
 describe('createLastGood', () => {
   it('gives the last answer again while the database is busy, up to its age limit', async () => {
-    const { warn, kept } = setup();
+    const { warn, onLastGood, kept } = setup();
     await kept.get('a', NOW, () => Promise.resolve('one'));
+    expect(onLastGood).not.toHaveBeenCalled();
     expect(await kept.get('a', later(LAST_GOOD_KEEP_MS), busy)).toBe('one');
+    expect(onLastGood.mock.calls).toEqual([[later(LAST_GOOD_KEEP_MS)]]);
     expect(warn).toHaveBeenCalledWith('read.last_good', {
       read: 'test.read',
       ageMs: LAST_GOOD_KEEP_MS,
@@ -49,6 +53,7 @@ describe('createLastGood', () => {
       { logger: { warn: vi.fn() } },
       'test.read',
       (value) => ({ ...value, b: null }),
+      vi.fn(),
     );
     const answer = { a: 1, b: 2 };
     expect(await kept.get('a', NOW, () => Promise.resolve(answer))).toEqual(answer);

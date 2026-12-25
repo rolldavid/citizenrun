@@ -48,4 +48,10 @@ describe('fullCoversFilings', () => {
     await bundle('full', '20270110T060000Z-full', 'loaded', at(6));
     expect(await fullCoversFilings(getTestDb(), filings, filings.id)).toBe('20270110T060000Z-full');
   });
+
+  it('with afterRowsOf, counts every covering bundle when the row has written nothing', async () => {
+    const filings = await bundle('filings', '20270110T040000Z-filings-zz', 'loading', null);
+    const full = await bundle('full', '20270110T040000Z-full', 'loaded', at(3));
+    expect(await fullCoversFilings(getTestDb(), filings, filings.id)).toBe(full.version);
+  });
 });

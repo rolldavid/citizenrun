@@ -137,7 +137,7 @@ describe('presentPersonHeader', () => {
     expect(headerOf(dataOf(fixtures.personNoCurrentSeat)).line).toBeNull();
   });
 
-  it('a party the catalog has no word for is shown as it is stored', () => {
+  it('a party the catalog has no word for is shown in its own words with a first capital', () => {
     const other = reread(OFFICEHOLDER, {
       party: 'zz_harvest_party',
       partyLabel: { ...OFFICEHOLDER.person.partyLabel, key: 'zz_harvest_party' },
@@ -146,11 +146,11 @@ describe('presentPersonHeader', () => {
         partyLabel: { ...each.partyLabel, key: 'zz_harvest_party' },
       })),
     });
-    expect(headerOf(other).line?.values.party).toBe('zz harvest party');
+    expect(headerOf(other).line?.values.party).toBe('Zz harvest party');
     // An independent is a party word like any other, and so is a fusion of two.
     expect(headerOf(dataOf(fixtures.personPresident)).line?.values.party).toBe('Independent');
     expect(headerOf(dataOf(fixtures.personFusion)).line?.values.party).toBe(
-      'Democratic, working families',
+      'Democratic, Working families',
     );
   });
 
@@ -595,6 +595,7 @@ describe('presentSeat', () => {
       until: null,
       termEnd: '2027-01-04',
       termEndedOn: '2027-01-04',
+      governmentEndedOn: null,
     };
     const marked = seat({ ...ended, current: true });
     const shown = presentSeat(marked, null, t, CTX);
@@ -818,7 +819,7 @@ describe('presentPersonFacts', () => {
     const fusion = dataOf(fixtures.personFusion);
     expect(presentPersonFacts(fusion, t, CTX, BIND, true)[0]).toMatchObject({
       id: 'party',
-      value: { text: 'Democratic, working families' },
+      value: { text: 'Democratic, Working families' },
       form: 'wide',
     });
     expect(presentPersonFacts(fusion, t, CTX, BIND, false)[0]?.form).toBe('plain');

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { refreshOfficeOpeningOrder } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   createMediaAssetWriter,
@@ -415,6 +416,45 @@ const SCORE_COLUMNS_NULL = {
   retention_only: null,
 };
 
+// D-1111: an office is not scored past the last day of its government.
+describe('J-score.offices, a government that ends', () => {
+  it('no race after the last day counts, and from that day the office is retired and not scored', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const { officeId, electionIds } = await insertScoredOffice(db, e3Spec(days));
+    const other = await insertScoredOffice(db, e3Spec(days));
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect((await storedScores(officeId)).next_election_id).toBe(electionIds.at(-1));
+
+    const lastDay = new Date(clock.now().getTime() + DAY_MS).toISOString().slice(0, 10);
+    await db.execute(
+      sql`update jurisdictions set ended_on = ${lastDay}::date
+          where id = (select jurisdiction_id from offices where id = ${officeId}::uuid)`,
+    );
+    const retired = async (id: string): Promise<boolean> => {
+      const [office] = await db.execute<{ retired: boolean }>(
+        sql`select retired_at is not null as retired from offices where id = ${id}::uuid`,
+        'objects',
+      );
+      return office?.retired ?? false;
+    };
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect((await storedScores(officeId)).next_election_id).toBeNull();
+    expect(await retired(officeId)).toBe(false);
+
+    clock.advance(2 * DAY_MS);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await retired(officeId)).toBe(true);
+    expect(await retired(other.officeId)).toBe(false);
+    expect(doneLines().map((line) => [line.offices, line.ended])).toEqual([
+      [2, 0],
+      [2, 0],
+      [1, 1],
+    ]);
+  });
+});
+
 // D-1114: from the day after the last day of a term with no successor on file, the holder gives
 // nothing to Ease or to the entrenched line; the nightly run corrects the stored scores that day.
 describe('J-score.offices, a holder whose term ended', () => {
@@ -608,6 +648,19 @@ describe('J-score.offices', () => {
     expect(doneLines().at(-1)).toMatchObject({ offices: 1, updated: 0, snapshots: 0 });
     expect(await storedScores(officeId)).toEqual(first);
     expect(await snapshots()).toEqual([]);
+  });
+
+  it('never takes the write time back', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const { officeId } = await insertScoredOffice(db, e3Spec(daysFrom(clock)));
+    await db.execute(
+      sql`update offices set updated_at = '2999-01-01T00:00:00Z' where id = ${officeId}::uuid`,
+    );
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const stored = await storedScores(officeId);
+    expect(stored.ease).not.toBeNull();
+    expect(stored.updated_at).toBe('2999-01-01T00:00:00.000000Z');
   });
 
   it('the nightly run follows the date', async () => {
@@ -964,6 +1017,102 @@ describe('J-score.offices', () => {
     expect(stored.term_factor).not.toBeNull();
   });
 
+  it('each run makes the opening order of the office list again from the new scores', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const [scored, ...others] = [
+      (await insertScoredOffice(db, e3Spec(days))).officeId,
+      ...(await Promise.all(Array.from({ length: 29 }, () => insertOffice(db)))).map(
+        (row) => row.id,
+      ),
+    ];
+    // Fifteen states and ten kinds of office, one step apart in Opportunity.
+    await db.execute(
+      sql`update offices o set state = (select r.state from state_rules r order by r.state offset x.n % 15 limit 1), rank_base = 0.9 - x.n * 0.01,
+                 office_type_id = (select t.id from office_types t where t.id not in ('trial-judge', 'state-appellate-judge', 'district-attorney', 'attorney-general') order by t.id offset x.n % 10 limit 1)
+          from unnest(${sql.param(others)}::uuid[]) with ordinality as x(id, n) where o.id = x.id`,
+    );
+    const order = async () =>
+      (
+        await db.execute<{ id: string }>(
+          sql`select office_id as id from office_opening_order order by place`,
+          'objects',
+        )
+      ).map((row) => row.id);
+    expect(await refreshOfficeOpeningOrder(db, '2027-03-05')).toBeGreaterThanOrEqual(24);
+    const before = await order();
+    expect(before).toContain(others[0]);
+    expect(await refreshOfficeOpeningOrder(db, '2027-03-05')).toBe(0);
+    // The job scores none of them, for they have no election, and so ends the order.
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect((await storedScores(scored)).rank_base).not.toBeNull();
+    expect(await order()).toEqual([]);
+  });
+
+  it('the first offices of each power follow the scores, the powers and the retired offices', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const kept = (await insertScoredOffice(db, e3Spec(days))).officeId;
+    const retired = (await insertScoredOffice(db, e3Spec(days))).officeId;
+    const [power] = await db.execute<{ id: string }>(
+      sql`select id from powers order by id limit 1`,
+      'objects',
+    );
+    const powerId = power?.id ?? '';
+    for (const officeId of [kept, retired]) {
+      await db.execute(sql`delete from office_powers where office_id = ${officeId}::uuid`);
+      await insertOfficePower(db, { officeId, powerId, relevance: 3 });
+    }
+    const tops = () =>
+      db.execute<{ scope: string; office_id: string; place: number }>(
+        sql`select p.scope, p.office_id, p.rank_base::int as place
+            from office_power_tops p join offices o on o.id = p.office_id
+            where p.power_id = ${powerId}
+            order by p.scope collate "C", o.rank_base desc, o.id`,
+        'objects',
+      );
+    const inBothScopes = (ids: string[]) =>
+      ['ZZ', 'nation'].flatMap((scope) =>
+        ids.map((id, index) => ({ scope, office_id: id, place: -1 - index })),
+      );
+    expect(await tops()).toEqual([]);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect((await storedScores(kept)).rank_base).not.toBeNull();
+    // In the order of the Impact this run stored, equal ones by id.
+    const byImpact = await db.execute<{ id: string }>(
+      sql`select id from offices where id in (${kept}, ${retired}) order by rank_base desc, id`,
+      'objects',
+    );
+    expect(await tops()).toEqual(inBothScopes(byImpact.map((row) => row.id)));
+    await db.execute(sql`update offices set retired_at = now() where id = ${retired}::uuid`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await tops()).toEqual(inBothScopes([kept]));
+    await db.execute(sql`delete from office_powers where office_id = ${kept}::uuid`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await tops()).toEqual([]);
+  });
+
+  it('adds the words of an office that a writer left out of search_words', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const { officeId } = await insertScoredOffice(db, e3Spec(daysFrom(clock)));
+    await db.execute(
+      sql`update offices set search = to_tsvector('english', 'Quillfeather Warden') where id = ${officeId}::uuid`,
+    );
+    const words = async (): Promise<string[]> => {
+      const rows = await db.execute<{ word: string }>(
+        sql`select word from search_words where word in ('quillfeath', 'warden') order by word`,
+        'objects',
+      );
+      return rows.map((row) => row.word);
+    };
+    expect(await words()).toEqual([]);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await words()).toEqual(['quillfeath', 'warden']);
+  });
+
   it('walks every office in batches', async () => {
     const db = getTestDb();
     const clock = new FakeClock();
@@ -1070,6 +1219,7 @@ describe('J-score.offices', () => {
       updated: 1,
       snapshots: 0,
       batches: 1,
+      ended: 0,
       prewarm: true,
     });
     for (const text of [officeId, ...electionIds, 'example.test']) {

@@ -10,6 +10,7 @@ import {
   zzGeometry,
 } from '../testing/index.ts';
 import type { FixtureBundleInput, FixtureRows } from '../testing/index.ts';
+import { refreshOfficeSearch } from '../sql/office-search.ts';
 import { revertBundle } from './revert.ts';
 
 // TEST-bundle-loader: PIPE-loader-completeness on fixture ZZ bundles. Twenty
@@ -179,6 +180,45 @@ describe('the completeness step', () => {
     }
   });
 
+  it("a load and an administrator's title correction never wait for each other in a circle", async () => {
+    const db = getTestDb();
+    const files = bundle();
+    await load(0, files, NOW);
+    // The load writes a new word, and later the label of another office.
+    const second = structuredClone(files);
+    Object.assign(officeRow(second, MINIMAL), { title: 'Fixture Quillfeather Warden' });
+    Object.assign(trackOf(second, COMPLETE), { confidence: 'low' });
+    const waits = async (): Promise<boolean> => {
+      const [row] = await db.execute<{ n: number }>(
+        sql`select count(*)::int as n from pg_stat_activity
+            where datname = current_database() and wait_event_type = 'Lock'`,
+        'objects',
+      );
+      return (row?.n ?? 0) > 0;
+    };
+    const loading = await db.transaction(async (tx) => {
+      const [office] = await tx.execute<{ id: string }>(
+        sql`select id from offices where slug = ${COMPLETE} for update`,
+        'objects',
+      );
+      const running = load(1, second, LATER);
+      running.catch(() => undefined);
+      await expect.poll(waits, { timeout: 30_000 }).toBe(true);
+      await tx.execute(
+        sql`update offices set title = 'Fixture Quillfeather Keeper' where slug = ${COMPLETE}`,
+      );
+      await refreshOfficeSearch(tx, [office?.id ?? '']);
+      // As a function: a promise returned from here would be waited for before the commit.
+      return () => running;
+    });
+    await loading();
+    const words = await db.execute<{ word: string }>(
+      sql`select word from search_words where word in ('quillfeath', 'warden', 'keeper') order by word`,
+      'objects',
+    );
+    expect(words.map((row) => row.word)).toEqual(['keeper', 'quillfeath', 'warden']);
+  });
+
   it('a deleted track recomputes its office', async () => {
     const files = bundle();
     await load(0, files, NOW);
@@ -241,6 +281,61 @@ describe('the completeness step', () => {
     // Midnight in New York: the deadline has passed and no later election has a known one.
     await load(1, second, new Date('2027-03-05T05:00:00Z'));
     expect(await label(COMPLETE)).toBe('partial');
+  });
+
+  it('a deadline or an election day that passed relabels an office no row of which was written', async () => {
+    const files = bundle('America/New_York');
+    await load(0, files, NOW);
+    // Two days on, one office's election has no deadline on file: it is fileable until its day.
+    const second = structuredClone(files);
+    const general = rowsOf(second, 'elections').find((row) => row.office_key === PARTIAL);
+    second.filing_tracks = rowsOf(second, 'filing_tracks').filter(
+      (row) => row.election_key !== general?.source_key,
+    );
+    await load(1, second, LATER);
+    expect(await label(COMPLETE)).toBe('complete');
+    // The day of the deadline: still open.
+    await load(2, second, new Date('2027-03-04T18:00:00Z'));
+    expect(await label(COMPLETE)).toBe('complete');
+    const bundleId = await load(3, second, new Date('2027-03-05T18:00:00Z'));
+    expect(await label(COMPLETE)).toBe('partial');
+    expect(await labelChanges(bundleId)).toEqual([
+      { slug: COMPLETE, before: { completeness: 'complete' } },
+    ]);
+    const [written] = await getTestDb().execute<{ n: number }>(
+      sql`select count(*)::int as n from bundle_changes
+          where bundle_id = ${bundleId}::uuid and not (before ? 'completeness')`,
+      'objects',
+    );
+    expect(written?.n).toBe(0);
+    await revertBundle(getTestDb(), bundleId, new Date('2027-03-05T19:00:00Z'));
+    expect(await label(COMPLETE)).toBe('complete');
+    // The load before the reverted one is the last whose rows are in place, a day and more ago.
+    await load(4, second, new Date('2027-03-09T18:00:00Z'));
+    expect(await label(COMPLETE)).toBe('partial');
+  });
+
+  it('a pause of weeks between two loads leaves no label of a passed deadline', async () => {
+    const files = bundle();
+    await load(0, files, NOW);
+    await load(1, files, new Date('2027-05-20T18:00:00Z'));
+    expect(await label(COMPLETE)).toBe('partial');
+  });
+
+  it('an election that moves to another office relabels the office it left', async () => {
+    const files = bundle();
+    const own = rowsOf(files, 'elections').find((row) => row.office_key === COMPLETE);
+    if (own === undefined) throw new Error('No election.');
+    own.election_date = '2027-06-30';
+    await load(0, files, NOW);
+    expect(await label(COMPLETE)).toBe('complete');
+    const second = structuredClone(files);
+    const moved = rowsOf(second, 'elections').find((row) => row.source_key === own.source_key);
+    Object.assign(moved ?? {}, { office_key: PARTIAL });
+    const bundleId = await load(1, second, LATER);
+    expect(await label(COMPLETE)).toBe('partial');
+    await revertBundle(getTestDb(), bundleId, LAST);
+    expect(await label(COMPLETE)).toBe('complete');
   });
 
   it('the label does not move changed_at', async () => {

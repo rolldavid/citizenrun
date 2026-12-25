@@ -55,7 +55,7 @@ describe('presentPromise', () => {
   it('says what one office pays, asks and decides, with its figures marked', () => {
     const promise = presentPromise(TREASURER, t, 'en');
     expect(promise.sentence.map((run) => run.text).join('')).toBe(
-      'Get paid $52,900 a year, for about 20 hours a week, to have high impact on property taxes. It takes about 2,100 votes to win.',
+      'Get paid $52,900 a year, for about 20 hours a week, to have high impact on property taxes. It takes about 2,100 votes\u00a0to\u00a0win.',
     );
     expect(promise.sentence.filter((run) => run.tag === 'n').map((run) => run.text)).toEqual([
       '$52,900',
@@ -68,9 +68,23 @@ describe('presentPromise', () => {
     expect(promise.sourcesPath).toBeNull();
   });
 
+  it('keeps the last two words of the way to its sources on one line', () => {
+    const proof = {
+      sourceUrl: 'https://example.test/pay',
+      sourceLabel: null,
+      confidence: 'high',
+      verified: true,
+      asOf: '2026-11-09',
+      quote: null,
+    } as unknown as NonNullable<OfficeSummary['fieldMeta']['payAnnualCents']>;
+    const office = { ...TREASURER, fieldMeta: { payAnnualCents: proof, filingDeadline: proof } };
+    const link = presentPromise(office, t, 'en').source?.find((run) => run.tag !== null);
+    expect(link?.text).toBe('See its pay and deadline\u00a0sources');
+  });
+
   it('leaves out the clause of each part that is not known', () => {
     expect(said({ hoursPerWeek: null })).toBe(
-      'Get paid $52,900 a year, to have high impact on property taxes. It takes about 2,100 votes to win.',
+      'Get paid $52,900 a year, to have high impact on property taxes. It takes about 2,100 votes\u00a0to\u00a0win.',
     );
     expect(said({ votesToWin: null, impact: null })).toBe(
       'Get paid $52,900 a year, for about 20 hours a week.',

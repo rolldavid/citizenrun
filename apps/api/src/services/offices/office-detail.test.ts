@@ -6,6 +6,7 @@ import {
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
+  OfficeDetail,
   OfficeSummary,
   PartyLabel,
   PersonPosition,
@@ -82,6 +83,7 @@ function holder(who: PersonSummary): OfficeholderInput {
     person: who,
     seatLabel: null,
     since: null,
+    until: null,
     termEnd: null,
     termEndedOn: null,
     fieldMeta: {},
@@ -178,6 +180,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     },
     fieldMeta: {},
     retiredAt: null,
+    endedOn: null,
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },
     ...overrides,
   };
@@ -249,6 +252,7 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     budgetCents: null,
     budgetYear: null,
     jurisdictionFieldMeta: {},
+    successor: null,
     lean: null,
     leanBasis: null,
     ...overrides,
@@ -301,14 +305,25 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     recordPointers: new Map(),
     positions: new Map(),
     trackRecords: new Map(),
+    raceOutside: NO_RACE,
     fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
     financeReports: [],
+    contactPoints: [],
     win: { row: WIN_ROW, money: MONEY_NOT_SHOWN, record: RECORD_NOT_SHOWN, today: '2027-02-01' },
     ...overrides,
   };
 }
+
+const NO_RACE: OfficeDetail['raceOutside'] = {
+  status: 'not_known',
+  candidates: [],
+  support: null,
+  oppose: null,
+  counted: null,
+  sourceUrl: null,
+};
 
 describe('buildOfficeDetail', () => {
   it('carries the win path built from its own keys', () => {
@@ -708,8 +723,9 @@ describe('buildOfficeDetail', () => {
     const fresh = read(NOW);
     expect(fresh.fieldMeta.payAnnualCents).toMatchObject({ asOf: '2027-02-01', stale: false });
     expect(fresh.budget.meta).toMatchObject({ asOf: '2027-02-01', stale: false });
-    // Two days on: pay is an official page (24 hours), a budget is reference (400 days).
-    const later = read(new Date('2027-02-03T12:00:00.000Z'));
+    // Six days on: pay is an official page (24 hours, and 96 a stored check may lag), a budget is
+    // reference (400 days).
+    const later = read(new Date('2027-02-07T12:00:00.000Z'));
     expect(later.fieldMeta.payAnnualCents).toMatchObject({ stale: true });
     expect(later.budget.meta).toMatchObject({ stale: false });
   });
@@ -764,6 +780,7 @@ describe('buildOfficeDetail', () => {
         person: person(),
         seatLabel: null,
         since: '2023-01-02',
+        until: null,
         termEnd: '2027-01-04',
         termEndedOn: null,
         fieldMeta: proof.entries,
@@ -838,6 +855,22 @@ describe('buildOfficeDetail', () => {
     expect(judge.bodyPageUrl).toBe('https://city.example.test/council');
     expect(judge.contactUrl).toBeNull();
     expect(judge.fieldMeta.contactUrl).toBeUndefined();
+  });
+
+  it('carries the contact points as they were read, and tells none from withheld', () => {
+    const contactPoints: OfficeDetailInput['contactPoints'] = [
+      {
+        ownerKind: 'unit',
+        kind: 'phone',
+        value: '(336) 555-2368',
+        desk: 'main_office',
+        sourceUrl: 'https://city.example.test/contact',
+        checkedOn: '2027-01-10',
+      },
+    ];
+    expect(buildOfficeDetail(input({ contactPoints })).contactPoints).toEqual(contactPoints);
+    expect(buildOfficeDetail(input({ contactPoints: [] })).contactPoints).toEqual([]);
+    expect(buildOfficeDetail(input({ contactPoints: null })).contactPoints).toBeNull();
   });
 
   it('later keys have their empty forms', () => {
@@ -1083,6 +1116,7 @@ describe('buildOfficeDetail track record', () => {
           },
         ],
       },
+      funding: { status: 'not_known', period: null },
     };
     const detail = buildOfficeDetail(
       input({

@@ -1,3 +1,4 @@
+import { electionStandsSql, governmentEndedOnSql, officeTodaySql } from '@citizenrun/db';
 import type { Db, FlagReader, Tx } from '@citizenrun/db';
 import { localDateTimeIn } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -5,7 +6,8 @@ import { candidateToolsOn } from './candidate-tools.ts';
 
 // L-help-eligibility: who can receive "I'll help" offers (D-095, D-480). A user is a candidate
 // through a claimed person with a candidacy or through a public, open, unhidden declaration within
-// E-USR-01's 14-day rule, in a state whose candidate tools are on.
+// E-USR-01's 14-day rule, in a state whose candidate tools are on. A run for an office whose
+// government has ended, or in an election it will not hold, is over (D-1111).
 
 // "Today" for a stored date: the date wherever the day ends last.
 const TODAY_ZONE = 'Pacific/Pago_Pago';
@@ -23,6 +25,8 @@ export async function canReceiveOffers(
   now: Date,
 ): Promise<boolean> {
   const today = localDateTimeIn(TODAY_ZONE, now).date;
+  const stands = sql`(${governmentEndedOnSql('j', officeTodaySql(sql`j.timezone`, now))}) is null
+              and (e.id is null or ${electionStandsSql('e', 'j')})`;
   // index: users_pkey; people_one_owner; candidacies_person_election_key; declarations_user
   const [row] = await tx.execute<CandidateRow>(
     sql`select u.status, u.accepts_help,
@@ -32,15 +36,19 @@ export async function canReceiveOffers(
             join candidacies c on c.person_id = p.id
             join elections e on e.id = c.election_id
             join offices o on o.id = e.office_id
+            join jurisdictions j on j.id = o.jurisdiction_id
             where p.claimed_by = u.id and p.retired_at is null and p.merged_into is null
+              and ${stands}
             union
             select distinct o.state
             from declarations d
             join offices o on o.id = d.office_id
+            join jurisdictions j on j.id = o.jurisdiction_id
             left join elections e on e.id = d.election_id
             where d.user_id = u.id and d.is_public and d.ended_at is null and d.hidden_at is null
               and (d.candidacy_id is not null or e.filing_deadline is null
                    or e.filing_deadline + ${DECLARATION_GRACE_DAYS}::int >= ${today}::date)
+              and ${stands}
           ) as states
         from users u
         where u.id = ${userId}::uuid`,

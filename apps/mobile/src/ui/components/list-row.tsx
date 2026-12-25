@@ -1,3 +1,4 @@
+import { formatNumber } from '@citizenrun/shared';
 import { createContext, isValidElement, useContext, useEffect, useState } from 'react';
 import type { Dispatch, JSX, ReactElement, ReactNode, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,14 +20,17 @@ import { HoverGroundContext } from './hover-ground';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
 import { Text } from './text';
+import { WordSpace } from './word-space';
 
 export type ListRowProps = {
   /** C-Avatar, C-OfficeTile, C-IssueTile, C-Icon or C-Checkbox. */
   leading?: ReactNode;
   title: string;
+  /** The lines a title beside an action may take; every line it needs without it. */
+  titleLines?: number;
   /** After the title on its line: a handle in meta after a name. */
   titleSuffix?: ReactNode;
-  /** A caption line: a string, cut at one line, or C-Text nodes, drawn as given. */
+  /** A caption line: a string, cut at one line unless the text is larger, or C-Text nodes, drawn as given. */
   subtitle?: ReactNode;
   trailing?:
     | { kind: 'chevron' }
@@ -127,8 +131,6 @@ const ACTION_UNDER: ViewStyle = {
   flexDirection: 'row',
   justifyContent: 'flex-end',
 };
-// Out of the row's layout, so a word space takes no room in it.
-const WORD_SPACE: ViewStyle = { position: 'absolute' };
 // Over a target, from its top to its bottom, with what it holds at the middle of that height.
 const OVER: ViewStyle = { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' };
 
@@ -193,25 +195,11 @@ function printsLabel(action: ReactElement | null): boolean {
   return action !== null && (action.type === Button || action.type === FollowButton);
 }
 
-/**
- * A space between two parts of what a row says. Each part stands in a box of its own with nothing
- * between them in the page's text, where the last word of one would run into the first word of the
- * next. It draws nothing and no screen reader meets it.
- */
-function WordSpace(): JSX.Element {
-  return (
-    <View style={WORD_SPACE}>
-      <Text role="caption" hidden={true}>
-        {' '}
-      </Text>
-    </View>
-  );
-}
-
 /** C-ListRow, with the name a composing row gave it through `RowNameContext`, or null. */
 function ListRowParts({
   leading,
   title,
+  titleLines,
   titleSuffix,
   subtitle,
   trailing,
@@ -225,7 +213,7 @@ function ListRowParts({
   given,
 }: ListRowProps & { given: string | null }): JSX.Element {
   const theme = useTheme();
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   // A row card that draws an avatar over its target moves as one with it when pressed.
   const [touch, tell] = useState(UNTOUCHED);
   const press = usePressMotion('control', touch.pressed);
@@ -266,7 +254,7 @@ function ListRowParts({
     trailing?.kind === 'value'
       ? trailing.text
       : trailing?.kind === 'count'
-        ? String(trailing.value)
+        ? formatNumber(trailing.value, i18n.language)
         : null;
   const said = printed === null ? worded : `${worded}. ${printed}`;
   const name = unread ? t('ui.row.unread', { label: said }) : said;
@@ -285,13 +273,15 @@ function ListRowParts({
   const side = initialed === null ? 0 : avatarSide(initialed.props.size);
   const room = initialed === null ? leading : <View style={{ width: side, height: side }} />;
 
-  // An action takes its width off the words, so beside one the title is never cut: it wraps and
-  // the row grows with it. Any other row cuts a long title at two lines.
+  // An action takes its width off the words, so beside one the title is not cut unless the caller
+  // says at how many lines: it wraps and the row grows with it. Any other row cuts a long title at two lines and a caption at one, and
+  // neither where the text is larger: at 130% no text is cut.
+  const cutAt = action === null ? 2 : titleLines;
   const titleText = (
     <Text
       role="label"
       tone={destructive ? 'danger' : 'primary'}
-      {...(action === null ? { numberOfLines: 2 } : {})}
+      {...(cutAt !== undefined && !larger ? { numberOfLines: cutAt } : {})}
     >
       {title}
     </Text>
@@ -310,7 +300,7 @@ function ListRowParts({
       {typeof subtitle === 'string' ? (
         <>
           <WordSpace />
-          <Text role="caption" tone="secondary" numberOfLines={1}>
+          <Text role="caption" tone="secondary" {...(larger ? {} : { numberOfLines: 1 })}>
             {subtitle}
           </Text>
         </>
@@ -364,7 +354,7 @@ function ListRowParts({
       </Text>
     ) : trailing.kind === 'count' ? (
       <Text role="label" tabular={true}>
-        {String(trailing.value)}
+        {printed}
       </Text>
     ) : (
       trailing.node

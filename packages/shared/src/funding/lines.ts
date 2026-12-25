@@ -4,10 +4,12 @@ import { assertNever } from '../errors.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
 import type { MoneyCoverage, MoneyGroupName } from '../schemas/funding.ts';
-import { ROW_FLOOR_CENTS } from './constants.ts';
+import { roundDiv } from '../num/rounding.ts';
+import { PLATFORM_GIFTS_MIN_CENTS, ROW_FLOOR_CENTS } from './constants.ts';
 import { limitLine } from './limit.ts';
 import { medianLine } from './median.ts';
 import { ieNoneSafe, noCommitteeMoneySafe } from './none.ts';
+import { shownSmallDonorCents } from './small-donors.ts';
 import { mayCountPeople } from './small-group.ts';
 import type { MoneyRowInput, PeriodInput, RowContext } from './types.ts';
 
@@ -190,15 +192,21 @@ function laterLines(r: MoneyRowInput, ctx: RowContext): Lines | null {
   }
   if (r.channel === 'state_ie') {
     const position = needs(r.position, 'state_position');
-    const window = needs(ctx.stateWindow, 'state_window');
+    const span = needs(ctx.stateWindow, 'state_window');
+    const values = { entity: r.committee.name, amountCents: amountOf(r), name: ctx.personName };
+    const support = position === 'support';
     return {
-      line: line(position === 'support' ? 'money.state_ie_support' : 'money.state_ie_oppose', {
-        entity: r.committee.name,
-        amountCents: amountOf(r),
-        name: ctx.personName,
-        from: window.from,
-        to: window.to,
-      }),
+      line:
+        'year' in span
+          ? line(support ? 'money.state_ie_support_year' : 'money.state_ie_oppose_year', {
+              ...values,
+              year: span.year,
+            })
+          : line(support ? 'money.state_ie_support' : 'money.state_ie_oppose', {
+              ...values,
+              from: span.from,
+              to: span.to,
+            }),
       sideLine: null,
       notes: [],
     };
@@ -479,7 +487,14 @@ export function groupHeading(group: MoneyGroupName, personName: string): Rendere
   }
 }
 
-function ieNoneLine(p: PeriodInput, personName: string): RenderedLine | null {
+/** What the line about no independent spending reads of a period. */
+export type IeNoneInput = Pick<
+  PeriodInput,
+  'coverage' | 'listedSpendingRows' | 'heldSpendingRows' | 'spendingThrough' | 'ieLineHeld'
+>;
+
+/** `money.ie_none` where it is safe to say, else that it is not checked; null with a listed row or no coverage. */
+export function ieNoneLine(p: IeNoneInput, personName: string): RenderedLine | null {
   if (p.coverage !== 'covered' || p.listedSpendingRows > 0) {
     return null;
   }
@@ -527,8 +542,10 @@ function typeBreakdownLine(p: PeriodInput): RenderedLine | null {
 }
 
 /**
- * One money.platform_total per stored entry of a covered federal period, in stored order. A platform
- * is never a row and never summed with a channel or another platform (L-35).
+ * One line per stored entry of a covered federal period, in stored order. An entry with fewer than
+ * five gifts has none. The line names the number of gifts and their average only from the amount that
+ * proves five givers (D-1120), and the amount alone below it. A platform is never a row and never
+ * summed with a channel or another platform (L-35).
  */
 function platformTotalLines(p: PeriodInput): RenderedLine[] {
   const scope = p.scope ?? 'federal';
@@ -538,13 +555,32 @@ function platformTotalLines(p: PeriodInput): RenderedLine[] {
   }
   return entries
     .filter((e) => e.amountCents > 0 && mayCountPeople(e.contributionCount))
-    .map((e) =>
-      line('money.platform_total', {
+    .map((e) => {
+      const values = {
         platform: e.displayName ?? e.nameAsFiled,
         amountCents: e.amountCents,
         cycle: p.cycle,
-      }),
-    );
+      };
+      return e.amountCents < PLATFORM_GIFTS_MIN_CENTS
+        ? line('money.platform_total', values)
+        : line('money.platform_total_gifts', {
+            ...values,
+            giftCount: e.contributionCount,
+            averageCents: roundDiv(e.amountCents, e.contributionCount),
+          });
+    });
+}
+
+/** What individuals gave; the itemised amount alone when the unitemised one is not known or not shown. */
+function individualsLine(p: PeriodInput): RenderedLine | null {
+  const itemizedCents = p.individualItemisedCents;
+  const unitemizedCents = shownSmallDonorCents(p.individualUnitemisedCents);
+  if (unitemizedCents !== null) {
+    return line('money.individuals_total', { itemizedCents, unitemizedCents, cycle: p.cycle });
+  }
+  return itemizedCents === null
+    ? null
+    : line('money.individuals_itemized', { itemizedCents, cycle: p.cycle });
 }
 
 /** Every line of one period. */
@@ -586,17 +622,40 @@ export function periodLines(
       p.lobbyistPacCents !== null && p.lobbyistPacCents > 0
         ? line('money.registrant_total', { amountCents: p.lobbyistPacCents, cycle: p.cycle })
         : null,
-    individualsTotal:
-      covered && (p.individualItemisedCents !== null || p.individualUnitemisedCents !== null)
-        ? line('money.individuals_total', {
-            itemizedCents: p.individualItemisedCents,
-            unitemizedCents: p.individualUnitemisedCents,
-            cycle: p.cycle,
-          })
-        : null,
+    individualsTotal: covered ? individualsLine(p) : null,
     ieNone: ieNoneLine(p, personName),
     platformTotals: platformTotalLines(p),
   };
+}
+
+/** Why no campaign report is on file (D-1110), with the amount the reason names. */
+export type NoReport = {
+  reason: 'office_exempt' | 'declared_under' | 'none_listed' | 'none_on_file';
+  thresholdCents: number | null;
+};
+
+/** The sentence of a known reason; a reason that names an amount and has none reads as not covered. */
+function noReportLine(r: NoReport | null): RenderedLine {
+  switch (r?.reason) {
+    case 'office_exempt':
+      return line('money.no_report_exempt', {});
+    case 'none_listed':
+      return line('money.no_report_none_listed', {});
+    case 'declared_under':
+    case 'none_on_file':
+      if (r.thresholdCents !== null) {
+        return line(
+          r.reason === 'declared_under'
+            ? 'money.no_report_declared'
+            : 'money.no_report_none_on_file',
+          { thresholdCents: r.thresholdCents },
+        );
+      }
+      break;
+    case undefined:
+      break;
+  }
+  return line('money.not_covered', {});
 }
 
 /** The line of a period or person that is not covered; null when covered. */
@@ -604,6 +663,7 @@ export function coverageLine(
   c: MoneyCoverage,
   personName: string,
   cycle: number | null,
+  noReport: NoReport | null,
 ): RenderedLine | null {
   switch (c) {
     case 'covered':
@@ -616,6 +676,8 @@ export function coverageLine(
       return line('money.race_pending', {});
     case 'window_gap':
       return line('money.window_gap', { cycle });
+    case 'no_report':
+      return noReportLine(noReport);
     case 'not_covered':
     case 'no_data_source':
       return line('money.not_covered', {});

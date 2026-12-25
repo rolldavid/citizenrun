@@ -1,3 +1,4 @@
+import { sentOrNull } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -155,15 +156,16 @@ export function PersonFilings({
   ctx,
 }: PersonFilingsProps): JSX.Element {
   const { person, seats } = data;
+  const nameAsFiled = sentOrNull(person.nameAsFiled);
   return (
     <View>
-      {person.nameAsFiled === null ? null : (
+      {nameAsFiled === null ? null : (
         <View testID={PERSON_TEST_IDS.nameAsFiled}>
           <Text role="caption" tone="secondary">
             {t('profile:person.nameAsFiled')}
           </Text>
           <Text role="body" selectable={true}>
-            {person.nameAsFiled}
+            {nameAsFiled}
           </Text>
         </View>
       )}

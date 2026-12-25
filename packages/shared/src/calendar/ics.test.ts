@@ -6,10 +6,10 @@ import type { BuildCalendarInput, CalendarDate, CalendarDeclaration } from './ic
 
 const t = englishT();
 const SOURCE = 'https://example.test/fixture-calendar';
-const CHECKED = '2027-01-10T15:00:00.000Z';
+const CHANGED = '2027-01-10T15:00:00.000Z';
 const ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f60';
 
-const on = (date: string): CalendarDate => ({ date, sourceUrl: SOURCE, checkedAt: CHECKED });
+const on = (date: string): CalendarDate => ({ date, sourceUrl: SOURCE });
 
 function declaration(change: Partial<CalendarDeclaration> = {}): CalendarDeclaration {
   return {
@@ -22,6 +22,7 @@ function declaration(change: Partial<CalendarDeclaration> = {}): CalendarDeclara
     deadline: { ...on('2027-03-05'), closesTime: '12:00' },
     petition: on('2027-03-01'),
     election: on('2027-11-02'),
+    changedAt: CHANGED,
     ...change,
   };
 }
@@ -97,53 +98,24 @@ describe('L-ics', () => {
       expect(deadline).toContain('LAST-MODIFIED:20270110T150000Z');
       expect(deadline).toContain('DTSTAMP:20270110T150000Z');
 
-      const later = eventOf(
-        unfolded([
-          declaration({
-            deadline: {
-              date: '2027-03-05',
-              sourceUrl: SOURCE,
-              checkedAt: '2027-01-11T15:00:00.000Z',
-              closesTime: '12:00',
-            },
-          }),
-        ]),
-        'deadline',
-      );
-      expect(later).toContain('SEQUENCE:540900');
-      expect(later).toContain('LAST-MODIFIED:20270111T150000Z');
-
-      const unchecked = eventOf(
-        unfolded([
-          declaration({
-            deadline: {
-              date: '2027-03-05',
-              sourceUrl: SOURCE,
-              checkedAt: null,
-              closesTime: '12:00',
-            },
-          }),
-        ]),
-        'deadline',
-      );
-      expect(unchecked.some((line) => line.startsWith('LAST-MODIFIED'))).toBe(false);
-      expect(unchecked).toContain('SEQUENCE:0');
-      expect(unchecked).toContain('DTSTAMP:20260101T000000Z');
+      // Every event of the declaration carries the one time, whichever date it shows.
+      const later = unfolded([
+        declaration({
+          deadline: { ...on('2027-04-05'), closesTime: '12:00' },
+          changedAt: '2027-01-11T15:00:00.000Z',
+        }),
+      ]);
+      for (const kind of ['opens', 'deadline', 'petition', 'election']) {
+        expect(eventOf(later, kind)).toContain('SEQUENCE:540900');
+        expect(eventOf(later, kind)).toContain('LAST-MODIFIED:20270111T150000Z');
+        expect(eventOf(later, kind)).toContain('DTSTAMP:20270111T150000Z');
+      }
     });
   });
 
-  it('a date checked before the epoch has sequence 0', () => {
+  it('a change before the epoch has sequence 0', () => {
     const early = eventOf(
-      unfolded([
-        declaration({
-          deadline: {
-            date: '2027-03-05',
-            sourceUrl: SOURCE,
-            checkedAt: '2025-12-31T23:00:00.000Z',
-            closesTime: '12:00',
-          },
-        }),
-      ]),
+      unfolded([declaration({ changedAt: '2025-12-31T23:00:00.000Z' })]),
       'deadline',
     );
     expect(early).toContain('SEQUENCE:0');
@@ -177,7 +149,6 @@ describe('L-ics', () => {
             deadline: {
               date: '2027-03-05',
               sourceUrl: null,
-              checkedAt: CHECKED,
               closesTime: '12:00',
             },
           }),
@@ -282,5 +253,6 @@ describe('L-ics', () => {
     expect(() => buildCalendar(input([declaration({ opens: on('2027-3-05') })]))).toThrow(
       RangeError,
     );
+    expect(() => buildCalendar(input([declaration({ changedAt: 'soon' })]))).toThrow(RangeError);
   });
 });

@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./bundle": "./src/bundle/index.ts",
     "./records": "./src/records.ts",
-    "./testing": "./src/testing/index.ts"
+    "./testing": "./src/testing/index.ts",
+    "./undo": "./src/undo.ts"
   },
   "scripts": {
     "build": "tsx ../../scripts/build-service.ts src/migrate.ts dist/migrate.js --no-externals",

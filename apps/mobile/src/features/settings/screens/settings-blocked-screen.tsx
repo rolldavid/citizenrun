@@ -142,6 +142,7 @@ function BlockedList({ data, stale }: { data: BlockedData; stale: boolean }): JS
         renderItem={rowOf}
         keyOf={(row) => row.view.user.id}
         loadingShape="row"
+        inset={RING}
         // The list draws its empty state only while it is ready: a list that ended with nothing is that.
         status={none ? 'ready' : blocked.status}
         empty={empty}

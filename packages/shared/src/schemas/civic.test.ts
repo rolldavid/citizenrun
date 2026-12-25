@@ -1143,6 +1143,15 @@ describe('PersonPosition', () => {
     expect(Object.keys(CandidacyViewSchema.shape)).not.toContain('positions');
   });
 
+  it("a track record has its money half, and an office page the race's outside spending", () => {
+    expect(TrackRecordSchema.safeParse(without(NOT_KNOWN_TRACK_RECORD, 'funding')).success).toBe(
+      false,
+    );
+    expect(
+      OfficeDetailSchema.safeParse(without(officeDetailWithTermEnd, 'raceOutside')).success,
+    ).toBe(false);
+  });
+
   it('a track record is on every listed person and the person page, and known only with a body', () => {
     const [holder] = officeDetailWithTermEnd.officeholders;
     expect(
@@ -1162,7 +1171,7 @@ describe('PersonPosition', () => {
       votesCast: null,
     };
     const parse = (status: string, bodies: unknown[]) =>
-      TrackRecordSchema.safeParse({ votes: { status, bodies } }).success;
+      TrackRecordSchema.safeParse({ ...NOT_KNOWN_TRACK_RECORD, votes: { status, bodies } }).success;
     expect(parse('known', [body])).toBe(true);
     expect(parse('known', [])).toBe(false);
     expect(parse('not_known', [])).toBe(true);
@@ -1254,5 +1263,31 @@ describe('the sorts and the combined rank (D-943 item 4)', () => {
       'lean',
       'turnout',
     ]);
+  });
+});
+
+describe('the contact points of an office', () => {
+  const point = {
+    ownerKind: 'unit',
+    kind: 'phone',
+    value: '(336) 555-2368',
+    desk: 'main_office',
+    sourceUrl: 'https://city.example.test/contact',
+    checkedOn: '2026-12-20',
+  };
+  const withPoints = (contactPoints: unknown) =>
+    OfficeDetailSchema.safeParse({ ...officeDetailWithTermEnd, contactPoints }).success;
+
+  it('are a list, empty when none is known, or null, and never left out', () => {
+    expect(withPoints(undefined)).toBe(false);
+    for (const contactPoints of [null, [], [point]]) {
+      expect(withPoints(contactPoints)).toBe(true);
+    }
+  });
+
+  it('each has its source and the day it was checked', () => {
+    for (const key of ['sourceUrl', 'checkedOn', 'desk'] as const) {
+      expect(withPoints([without(point, key)]), key).toBe(false);
+    }
   });
 });

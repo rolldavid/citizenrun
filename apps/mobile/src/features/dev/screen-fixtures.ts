@@ -136,6 +136,7 @@ import { withDistrictStyle, withLiveExploreMap, withLiveRevealMap } from './live
 import { RootLayoutFixtureView } from './screens/fixture-screen';
 import { SafetyPreviewScreenView } from './screens/safety-preview-screen';
 import type { SafetyPreviewViewModel } from './screens/safety-preview-screen';
+import { exploreMapStore, officeStore, runPlanStore } from './view-models/store.fixtures';
 
 /** What stands around a fixture: the app's shell, nothing, or a shell the view draws itself. */
 export type ScreenShell =
@@ -150,8 +151,11 @@ export type ScreenRegistryEntry = {
 
 /** How a screen's fixtures are drawn. */
 export type ScreenOptions = {
-  /** The time useNow answers inside every fixture of the screen, so day counts never move. */
-  now?: Date;
+  /**
+   * The time useNow answers inside every fixture of the screen, so day counts never move; or inside
+   * each fixture named, where only some are written at a fixed time.
+   */
+  now?: Date | Readonly<Record<string, Date>>;
 };
 
 /** A screen whose <Name>ScreenView takes a view-model; `fixtures` is its <name>.fixtures.ts module. */
@@ -163,13 +167,14 @@ export function defineScreen<VM>(
 ): ScreenRegistryEntry {
   // The names a fixtures module lists: what it exports, and nothing it only carries.
   const names = Object.keys(fixtures);
-  const now = options?.now ?? null;
+  const times = options?.now;
   return {
     fixtures: names,
     render: (fixture) => {
       if (!names.includes(fixture)) {
         return null;
       }
+      const now = (times instanceof Date ? times : times?.[fixture]) ?? null;
       const drawn = createElement(view, { vm: fixtures[fixture] as VM });
       return now === null
         ? drawn
@@ -411,7 +416,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   // A fixture with a sentinel tile version draws the running stack's map.
   explore: defineScreen(
     withLiveExploreMap(ExploreScreenView),
-    exploreFixtures,
+    { ...exploreFixtures, exploreMapStore },
     { mode: 'app', active: 'explore' },
     { now: OFFICE_FIXTURE_TIME },
   ),
@@ -436,16 +441,19 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
           ? { ...vm, data: { ...vm.data, where: { ...vm.data.where, style } } }
           : vm,
     ),
-    officeFixtures,
+    { ...officeFixtures, officeStore },
     { mode: 'app', active: null },
     { now: OFFICE_FIXTURE_TIME },
   ),
   // A sheet over the office page on a phone and a pushed page wider: no navigation item lit. Its
-  // fixtures' dates are counted from the day they load, so the time is not fixed.
-  'office-slug-run': defineScreen(RunPlanScreenView, runPlanFixtures, {
-    mode: 'app',
-    active: null,
-  }),
+  // fixtures' dates are counted from the day they load, so the time is not fixed, except in the
+  // store art's, which stands on the office page's day.
+  'office-slug-run': defineScreen(
+    RunPlanScreenView,
+    { ...runPlanFixtures, runPlanStore },
+    { mode: 'app', active: null },
+    { now: { runPlanStore: OFFICE_FIXTURE_TIME } },
+  ),
   // A pushed page too: the officeholder page keeps no navigation item lit on a direct load. Its
   // own states, then its Record and Funding blocks', which the funding feature holds.
   'c-slug': defineScreen(

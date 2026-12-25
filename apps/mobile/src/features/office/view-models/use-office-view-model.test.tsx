@@ -21,6 +21,7 @@ import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import {
   officeCandidates,
+  officeContactPhoneOnly,
   officeDeclaredRunners,
   officeSingleIssue,
   officePosts,
@@ -928,5 +929,20 @@ describe('useOfficeViewModel on a public page', () => {
     });
     expect(readyOf(hook.result.current).publicPage).not.toBeNull();
     expect(heroRemovals()).toBe(0);
+  });
+
+  it('opens a contact point in the app of the device, and says how it went', async () => {
+    page.answer = officePage(readyOf(officeContactPhoneOnly).office);
+    stub.use([ISSUES, detailRoute(HANG), ...OTHER_READS_HANG]);
+    const hook = mount();
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    const { contact, onOpenContact } = readyOf(hook.result.current);
+    const target = contact?.groups[0]?.entries[0]?.target ?? null;
+    if (target === null) throw new Error('the fixture has a number');
+    linksFake.scriptOpen('failed');
+    await expect(onOpenContact(target)).resolves.toBe('failed');
+    expect(linksFake.calls).toContainEqual({ op: 'openContact', kind: 'phone' });
   });
 });

@@ -1,7 +1,9 @@
 import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
+import { getLinkingURL } from 'expo-linking';
 import { BackHandler, Linking, Platform } from 'react-native';
 import { z } from 'zod';
 
+import { contactTargetUrl } from '@/lib/contact-target';
 import { getAppEnv } from '@/lib/env';
 
 import { isIssuedUrlAllowed } from './issued-url';
@@ -43,6 +45,10 @@ export const links: Links = {
     }
     return openUrl('mailto:' + address);
   },
+  openContact: async (target) => {
+    const url = contactTargetUrl(target);
+    return url === null ? 'refused' : openUrl(url);
+  },
   openAppSettings: async () => {
     try {
       await Linking.openSettings();
@@ -72,6 +78,7 @@ export const links: Links = {
   followAppTarget: () => undefined,
   readPublicPageData: () => null,
   removePublicHero: () => undefined,
+  keepAddress: () => () => undefined,
   sendBeacon: () => undefined,
   viewTransitionsSupported: false,
   runViewTransition: async (request) => {
@@ -91,6 +98,11 @@ export const links: Links = {
     return () => {
       subscription.remove();
     };
+  },
+  newestLink: () => {
+    const url = getLinkingURL();
+    // The development build's launcher opens the app with a link of its own.
+    return url === null || url.includes('expo-development-client') ? null : url;
   },
 };
 

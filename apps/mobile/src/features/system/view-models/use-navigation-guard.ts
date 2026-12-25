@@ -3,6 +3,7 @@ import type { RouteClass } from '@citizenrun/shared';
 import { useEffect, useRef } from 'react';
 
 import { dismissTo, isAtLocation, replaceWith } from '@/lib/navigation';
+import { openStartLink } from '@/lib/start-link';
 
 import { useMinorEnded, useUpgradeBlocked } from '../data/system-state';
 
@@ -21,7 +22,10 @@ function leavesSignInFlow(from: RouteClass, to: string): boolean {
   return SIGN_IN_FLOW.has(from) && !SIGN_IN_FLOW.has(routeClassOf(to));
 }
 
-/** Applies the guard's redirects (SCR-root-layout guards); the root layout calls it once. */
+/**
+ * Applies the guard's redirects (SCR-root-layout guards), and opens the link that came while the app
+ * was starting where they end; the root layout calls it once.
+ */
 export function useNavigationGuard(): void {
   const { result, path, next, boot, navigatorReady, input, routeClass } = useGuardState();
   const upgradeBlocked = useUpgradeBlocked();
@@ -38,7 +42,10 @@ export function useNavigationGuard(): void {
     if (boot !== 'ready' || !navigatorReady || upgradeBlocked || minorEnded) return;
     if (path !== '/create') createScreenOpen.current = false;
     else if (target === null && signedIn) createScreenOpen.current = true;
-    if (target === null || isAtLocation(target, path, next)) return;
+    if (target === null || isAtLocation(target, path, next)) {
+      openStartLink();
+      return;
+    }
     if (opensCreateDialog && createScreenOpen.current) return;
     // Dismissing goes back to the target where the stack holds it, and replaces where it does not.
     if (leavesSignInFlow(routeClass, target)) dismissTo(target);

@@ -1,4 +1,6 @@
+import { addOfficeWords, refreshOfficeOpeningOrder, refreshOfficePowerTops } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
+import { retireEndedOffices } from '@citizenrun/db/bundle';
 import {
   EASE_WEIGHTS,
   EaseInputsSchema,
@@ -18,13 +20,22 @@ import type { ScoringBatch } from './offices-inputs.ts';
 import { loadActiveVotesModels } from './votes-models.ts';
 
 // J-score.offices: recomputes every live office's stored scores with scoreOffice, in id order and
-// one transaction per batch, under the civic lock. It writes only the values that changed, never
-// `search` or `changed_at` (D-459), and snapshots Ease as it stood when filing closed.
+// one transaction per batch, under the civic lock. First it retires the offices of the governments
+// that have ended, so nothing scored or listed after it offers one (D-1111). It writes only the
+// values that changed, never `search` or `changed_at` (D-459), and snapshots Ease as it stood when
+// filing closed. Last it rewrites the first offices of each power, which the search reads.
 
 /** Offices per batch (J-score.offices). */
 export const SCORE_BATCH_SIZE = 2_000;
 
-type RunCounts = { offices: number; updated: number; snapshots: number; batches: number };
+type RunCounts = {
+  offices: number;
+  updated: number;
+  snapshots: number;
+  batches: number;
+  /** The offices retired because their government ended (D-1111). */
+  ended: number;
+};
 
 /** One office's new score columns, snake_case, as the update's jsonb_to_recordset reads them. */
 function scoreRecord(id: string, scores: OfficeScores): Record<string, unknown> {
@@ -118,7 +129,8 @@ async function writeScores(tx: Tx, records: readonly Record<string, unknown>[]):
           pay_sort_basis = v.pay_sort_basis, term_pay_cents = v.term_pay_cents,
           effective_hourly_cents = v.effective_hourly_cents, pay_factor = v.pay_factor,
           relevance_basis = v.relevance_basis, confidence_factor = v.confidence_factor,
-          overall_base = v.overall_base, retention_only = v.retention_only, updated_at = now()
+          overall_base = v.overall_base, retention_only = v.retention_only,
+          updated_at = greatest(o.updated_at, now())
         from jsonb_to_recordset(${JSON.stringify(records)}::jsonb) as v(id uuid, scale numeric,
           pivot numeric, term_factor numeric, ease numeric, ease_inputs jsonb, ease_confidence text,
           entrenched boolean, decided_in text, votes_to_win int, votes_low int, votes_high int,
@@ -147,6 +159,9 @@ async function writeScores(tx: Tx, records: readonly Record<string, unknown>[]):
   return updated.length;
 }
 
+// The zone whose date is the earliest anywhere: a filing that is still open somewhere is open on it.
+const TODAY_ZONE = 'Pacific/Pago_Pago';
+
 /** A J-score.offices definition that walks the offices `batchSize` at a time. */
 export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinition<'score.offices'> {
   return {
@@ -157,7 +172,13 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
       // One instant for every batch, so a run that crosses midnight scores one date.
       const now = ctx.now();
       const run = async (): Promise<RunCounts> => {
-        const counts: RunCounts = { offices: 0, updated: 0, snapshots: 0, batches: 0 };
+        const counts: RunCounts = {
+          offices: 0,
+          updated: 0,
+          snapshots: 0,
+          batches: 0,
+          ended: await retireEndedOffices(ctx.db, now),
+        };
         // One read and one compile per run, under the lock and before the first batch (D-638):
         // every batch scores with this set, and the next run reads again.
         const votes = await loadActiveVotesModels(ctx.db, ctx.log);
@@ -187,6 +208,11 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
             }
             counts.snapshots += await writeSnapshots(tx, snapshotsDue(batch, now));
             counts.updated += await writeScores(tx, records);
+            // Those of an office that a writer without search_words added or brought back.
+            await addOfficeWords(
+              tx,
+              batch.offices.map((office) => office.id),
+            );
             return { size: batch.offices.length, lastId: batch.offices.at(-1)?.id ?? null };
           });
           if (done.size === 0) {
@@ -200,6 +226,8 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
             break;
           }
         }
+        await refreshOfficePowerTops(ctx.db);
+        await refreshOfficeOpeningOrder(ctx.db, localDateTimeIn(TODAY_ZONE, now).date);
         return counts;
       };
       const locked = await withCivicLock(ctx.db, run);
@@ -216,6 +244,7 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
         updated: locked.value.updated,
         snapshots: locked.value.snapshots,
         batches: locked.value.batches,
+        ended: locked.value.ended,
         prewarm: queued !== null,
       });
     },

@@ -3,6 +3,7 @@ import { HeadObjectCommand } from '@aws-sdk/client-s3';
 import {
   LOADER_SCHEMA_REVISION,
   civicId,
+  createLogger,
   electionKey,
   newId,
   officeholderKey,
@@ -11,7 +12,9 @@ import {
 import { sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { nameOffices, powerOffices, refreshOfficePowerTops } from '../sql/search.ts';
 import {
+  captureLogs,
   fixtureEnqueue,
   fixtureJobs,
   fixtureVersion,
@@ -160,6 +163,16 @@ beforeEach(async () => {
   await resetStorage();
   await clearStaging(getTestDb());
 });
+
+/** The words of any office's search vector that `search_words` should hold and does not. */
+async function missingWords(): Promise<string[]> {
+  const rows = await getTestDb().execute<{ word: string }>(
+    sql`select distinct w.word from offices o cross join unnest(tsvector_to_array(o.search)) as w(word)
+        where w.word not in (select word from search_words)`,
+    'objects',
+  );
+  return rows.map((row) => row.word);
+}
 
 describe('loadBundle', () => {
   it('loads a ZZ bundle', async () => {
@@ -437,6 +450,7 @@ describe('loadBundle', () => {
       sql`select slug from offices where search @@ to_tsquery('english', 'lighthouse') order by slug`,
     );
     expect(found.map((row) => row.slug)).toEqual(slugsOf(renamedKey));
+    expect(await missingWords()).toEqual([]);
     const written = await query<{ slug: string }>(
       sql`select slug from offices where updated_at = ${LATER.toISOString()}::timestamptz order by slug`,
     );
@@ -703,6 +717,115 @@ describe('loadBundle', () => {
       sql`select slug from offices where search @@ to_tsquery('english', 'lighthouse')`,
     );
     expect(found.map((row) => row.slug)).toEqual([renamed.slug]);
+    expect(await missingWords()).toEqual([]);
+    // A misspelled word of the new title finds the office.
+    const [near] = await nameOffices(db, 'lighthuose');
+    const [office] = await query<{ id: string }>(
+      sql`select id from offices where slug = ${String(renamed.slug)}`,
+    );
+    expect(near?.officeId).toBe(office?.id);
+  });
+
+  it('leaves the first offices of a power live when every office has a new id', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    await loadFixture(db, input(0, files), { now: NOW });
+    const visitor = { keptPowerIds: ['zoning-land-use'], viewerId: null };
+    const before = await powerOffices(db, visitor);
+    expect(before).toHaveLength(20);
+    const renewed = JSON.parse(
+      JSON.stringify(files).replaceAll(/(seat|holder)-(?=\d{3})/g, '$1-new-'),
+    ) as typeof files;
+    await loadFixture(db, input(1, renewed), { now: LATER });
+    const after = await powerOffices(db, visitor);
+    expect(after).toHaveLength(20);
+    expect(after.filter((id) => before.includes(id))).toEqual([]);
+    // The kept rows are the new offices' own, so nothing is left for the scoring to add or drop.
+    expect(await refreshOfficePowerTops(db)).toBe(0);
+  });
+
+  it('rewrites the first offices of a power, and the words, only for a change they are made of', async () => {
+    const db = getTestDb();
+    const slug = officeSlug(1);
+    let minute = 0;
+    /** Loads the edition; the offices whose words it wrote again, and whether it rewrote the first offices. */
+    const load = async (files: FixtureRows) => {
+      // A row of a state without offices, which the next rewrite drops.
+      await db.execute(
+        sql`insert into office_power_tops (scope, power_id, office_id, relevance, level)
+            select 'QQ', power_id, office_id, relevance, 'local' from office_powers limit 1
+            on conflict do nothing`,
+      );
+      const logs = captureLogs();
+      logs.clear();
+      const { result, bundleId } = await loadFixture(db, input(minute, files), {
+        now: new Date(NOW.getTime() + minute * 60_000),
+        log: createLogger({ service: 'worker', level: 'info', sink: logs.sink }),
+      });
+      minute += 1;
+      expect(result.status).toBe('loaded');
+      const left = await query(sql`select from office_power_tops where scope = 'QQ'`);
+      const [changes] = await query<{ n: number }>(
+        sql`select count(*)::int as n from bundle_changes
+            where bundle_id = ${bundleId}::uuid and table_name in ('offices', 'office_powers')
+              and op = 'update'`,
+      );
+      return {
+        updated: changes?.n,
+        words: logs.lines.map((line) => line.parsed).find((line) => line.step === 'search_started')
+          ?.targets,
+        tops: left.length === 0,
+      };
+    };
+    const files = zzBundle({ today: TODAY });
+    const checked = (at: string) => ({
+      source_url: 'https://example.test/fixture-proof',
+      quote: 'Fixture proof quote',
+      confidence: 'high',
+      checked_at: at,
+    });
+    const check = (at: string): void => {
+      for (const office of rowsOf(files, 'offices')) {
+        Object.assign(office, {
+          filing_fee_cents: 2500,
+          field_meta: { filing_fee_cents: checked(at) },
+        });
+      }
+      for (const power of rowsOf(files, 'office_powers')) {
+        power.checked_at = at;
+      }
+    };
+    check('2027-01-01T00:00:00.000Z');
+    await load(files);
+
+    // Checked again within the lag, no row is written; past it, all are, for the check alone.
+    check('2027-01-01T01:00:00.000Z');
+    expect(await load(files)).toEqual({ updated: 0, words: 0, tops: false });
+    check('2027-01-14T00:00:00.000Z');
+    expect(await load(files)).toEqual({ updated: 40, words: 0, tops: false });
+
+    const office = only(rowsOf(files, 'offices').filter((row) => row.source_key === slug));
+    const power = only(rowsOf(files, 'office_powers').filter((row) => row.office_key === slug));
+    office.filing_fee_cents = 3000;
+    power.quote = 'Fixture quote of a power';
+    expect(await load(files)).toEqual({ updated: 2, words: 0, tops: false });
+    office.title = 'Fixture Lighthouse Keeper';
+    expect(await load(files)).toEqual({ updated: 1, words: 1, tops: false });
+    expect(await missingWords()).toEqual([]);
+
+    power.relevance = 1;
+    expect(await load(files)).toEqual({ updated: 1, words: 0, tops: true });
+    expect(await refreshOfficePowerTops(db)).toBe(0);
+    office.office_type_id = 'state-senate';
+    expect(await load(files)).toEqual({ updated: 1, words: 1, tops: true });
+    expect(await refreshOfficePowerTops(db)).toBe(0);
+    // An office that is gone, and one that is back.
+    expect(await load(withoutCityOffice({ ...files, office_pay_years: [] }))).toMatchObject({
+      tops: true,
+    });
+    expect(await refreshOfficePowerTops(db)).toBe(0);
+    expect(await load(files)).toMatchObject({ tops: true });
+    expect(await refreshOfficePowerTops(db)).toBe(0);
   });
 
   it('districts gone stale', async () => {
@@ -1999,7 +2122,7 @@ describe('loadBundle with an ended government', () => {
     await loadFixture(db, input(0, cityBundle()), { now: NOW });
     const second = await loadFixture(db, input(1, cityEnded(cityBundle())), { now: LATER });
     expect(second.result.status).toBe('loaded');
-    expect(await cityOffice()).toMatchObject({ retired: false, until: LAST_CITY_DAY });
+    expect(await cityOffice()).toMatchObject({ retired: true, until: LAST_CITY_DAY });
     const changed = (await office(officeSlug(1))).changed_at;
     expect(changed).toBe(LATER.toISOString());
 
@@ -2192,6 +2315,7 @@ describe('loadBundle with an ended government', () => {
         powers: 1,
         pay_years: 1,
       });
+      expect((await office(officeSlug(1))).changed_at).toBe(LATER.toISOString());
     },
   );
 

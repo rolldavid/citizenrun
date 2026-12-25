@@ -6,6 +6,7 @@ import {
   isAbout,
   localDateTimeIn,
   payMinimum,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type { OfficeSummary, PayMinimum, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
@@ -357,17 +358,43 @@ export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardCon
   }
 }
 
+/** The figure tile and the facts of an office whose government ended. */
+function endedFigures(t: TFunction): { big: BigNumberModel; facts: [FactModel, FactModel] } {
+  return {
+    big: { kind: 'unknown', phrase: t('cards:ended.phrase'), caption: t('cards:ended.caption') },
+    facts: [
+      {
+        kind: 'phrase',
+        phrase: t('cards:fact.filingClosed'),
+        label: t('cards:fact.filing'),
+        dateLine: null,
+      },
+      {
+        kind: 'phrase',
+        phrase: t('cards:fact.noneSet'),
+        label: t('cards:fact.nextElection'),
+        dateLine: null,
+      },
+    ],
+  };
+}
+
 /**
  * The big number and the two facts of an office. Unknown is said once: when pay is not known the
  * next known number takes the big slot under a caption that names only itself, and pay is the
  * first fact, as unknown or as the least the law allows. With nothing known the big slot says so
- * for pay, and the least the law allows, where it is on file, is still the first fact.
+ * for pay, and the least the law allows, where it is on file, is still the first fact. The office
+ * of a government that ended pays nothing, wins no votes and closes on no day, so it has none of
+ * the three (D-1111).
  */
 export function officeFigures(
   office: OfficeSummary,
   t: TFunction,
   ctx: CardContext,
 ): { big: BigNumberModel; facts: [FactModel, FactModel] } {
+  if (sentOrNull(office.endedOn) !== null) {
+    return endedFigures(t);
+  }
   const pay = officePay(office);
   const votes = votesFact(office, t, ctx);
   const days = daysToFileFact(office, t, ctx);

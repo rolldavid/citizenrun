@@ -298,6 +298,13 @@ describe('useRecordSection', () => {
     expect(gets(RUBRIC_PATH)).toEqual([]);
   });
 
+  it('no reply editor where only an earlier office shows, for the owner too', async () => {
+    answer(json(200, { ...RECORD, coverage: 'prior_office_only' }));
+    const hook = render({ isOwner: true });
+    await settle();
+    expect(readyOf(hook.result.current).reply).toBeNull();
+  });
+
   it("the owner's editor lists the other topics in the rubric's order", async () => {
     answer();
     const hook = render({ isOwner: true });

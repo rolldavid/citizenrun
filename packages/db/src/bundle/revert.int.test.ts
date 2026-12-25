@@ -1,5 +1,7 @@
+import { STORED_CHECK_LAG_HOURS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { nameOffices, powerOffices, refreshOfficePowerTops } from '../sql/search.ts';
 import {
   HOLD_FAULTS,
   fixtureEnqueue,
@@ -123,6 +125,16 @@ beforeEach(async () => {
   await clearStaging(getTestDb());
 });
 
+/** The words of any office's search vector that `search_words` should hold and does not. */
+async function missingWords(): Promise<string[]> {
+  const rows = await getTestDb().execute<{ word: string }>(
+    sql`select distinct w.word from offices o cross join unnest(tsvector_to_array(o.search)) as w(word)
+        where w.word not in (select word from search_words)`,
+    'objects',
+  );
+  return rows.map((row) => row.word);
+}
+
 describe('revertBundle', () => {
   it('revert restores the earlier values', async () => {
     const db = getTestDb();
@@ -180,9 +192,27 @@ describe('revertBundle', () => {
       'objects',
     );
     expect(renamed?.hits).toBe(0);
+    expect(await missingWords()).toEqual([]);
+    // The first offices of each power are those of the restored offices.
+    expect(
+      await powerOffices(db, { keptPowerIds: ['zoning-land-use'], viewerId: null }),
+    ).toHaveLength(20);
+    expect(await refreshOfficePowerTops(db)).toBe(0);
+    // The title before the load is found again, misspelled too, and the reverted one is not.
+    const found = async (text: string): Promise<string[]> => {
+      const rows = await db.execute<{ slug: string }>(
+        sql`select slug from offices
+            where id = any(${sql.param((await nameOffices(db, text)).map((row) => row.officeId))}::uuid[])`,
+        'objects',
+      );
+      return rows.map((row) => row.slug);
+    };
+    expect(await found('fixtuer seat 001')).toContain('zz-fixture-seat-001');
+    expect(await found('fixtuer seat 021')).not.toContain('zz-fixture-seat-021');
+    expect(await found('renamd')).toEqual([]);
   });
 
-  it('an edition that only read its sources again records the dates alone, and a revert puts them back', async () => {
+  it('an edition whose check dates alone moved past the limit records them alone, and a revert puts them back', async () => {
     const db = getTestDb();
     const files = zzBundle({ today: TODAY });
     const proof = {
@@ -202,12 +232,13 @@ describe('revertBundle', () => {
     await loadFixture(db, input(0, files), { now: NOW });
     const first = await loaderSnapshot();
     const headlinesFirst = await headlines();
-    // The same facts, each check one day later.
+    // The same facts, each check past the longest time a stored one may lag (D-1119).
+    const moved = STORED_CHECK_LAG_HOURS * 3_600_000;
     const again = JSON.parse(
       JSON.stringify(files).replace(
         /"checked_at":"(\d{4}-\d{2}-\d{2})(T[^"]+)"/g,
         (_text, day: string, time: string) => {
-          const next = new Date(Date.parse(`${day}T00:00:00.000Z`) + 86_400_000).toISOString();
+          const next = new Date(Date.parse(`${day}T00:00:00.000Z`) + moved).toISOString();
           return `"checked_at":"${next.slice(0, 10)}${time}"`;
         },
       ),

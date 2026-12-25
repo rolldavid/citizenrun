@@ -1,5 +1,5 @@
 import { createRoute } from '@hono/zod-openapi';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ApiError } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock, eachZone } from '@citizenrun/shared/testing';
@@ -10,8 +10,10 @@ import { createUnitDeps } from '../testing/unit-deps.ts';
 import { handleError, notFound } from './handle-error.ts';
 import { logRequest } from './log-request.ts';
 import {
+  MEMORY_STORE_MAX_KEYS,
   addressHash,
   addressHashOf,
+  checkRateLimitPolicy,
   checkRateLimitPolicyIn,
   clientAddress,
   createMemoryStore,
@@ -298,10 +300,7 @@ describe('rate limits', () => {
   it('refused requests count', async () => {
     const store = createMemoryStore();
     const now = new Date('2027-03-05T12:00:10.000Z');
-    const counts = [1, 2, 3, 4, 5].map(() => {
-      const result = store.hit('ip:x:fixture:1m', '1m', now);
-      return result === 'full' ? -1 : result.count;
-    });
+    const counts = [1, 2, 3, 4, 5].map(() => store.hit('ip:x:fixture:1m', '1m', now).count);
     expect(counts).toEqual([1, 2, 3, 4, 5]);
 
     // Requests the minute rule refuses still count toward the hour rule.
@@ -349,102 +348,184 @@ describe('rate limits', () => {
     expect((await app.request('/v1/fixture', from(OTHER_ADDRESS))).status).toBe(429);
   });
 
-  it('a full store refuses new keys after dropping past windows', () => {
-    const store = createMemoryStore(3);
+  it('a full store lets go of the keys used longest ago and refuses none', () => {
+    const store = createMemoryStore(4);
     const now = new Date('2027-03-05T12:00:10.000Z');
-    expect(store.hit('a', '1m', now)).not.toBe('full');
-    expect(store.hit('b', '1h', now)).not.toBe('full');
-    expect(store.hit('c', '1m', now)).not.toBe('full');
-    expect(store.hit('d', '1m', now)).toBe('full');
-    // A key it holds still counts while the store is full.
-    expect(store.hit('a', '1m', now)).toEqual({
-      count: 2,
-      windowEnd: new Date('2027-03-05T12:01:00.000Z'),
-    });
+    const minuteEnd = new Date('2027-03-05T12:01:00.000Z');
+    expect(store.hit('busy', '1m', now)).toEqual({ count: 1, windowEnd: minuteEnd });
+    expect(store.hit('idle', '1m', now).count).toBe(1);
+    for (let n = 0; n < 50; n += 1) {
+      // Every new key is counted, and the key in use keeps its count through all of them.
+      expect(store.hit(`new-${String(n)}`, '1m', now)).toEqual({ count: 1, windowEnd: minuteEnd });
+      expect(store.hit('busy', '1m', now).count).toBe(n + 2);
+    }
+    expect(store.read('idle', '1m', now)).toBe(0);
+    expect(store.read('new-0', '1m', now)).toBe(0);
+    expect(store.read('new-49', '1m', now)).toBe(1);
+  });
 
-    const nextMinute = new Date('2027-03-05T12:01:05.000Z');
-    // 'a' and 'c' belong to a past window and are dropped; 'b' (the hour) stays.
-    expect(store.hit('d', '1m', nextMinute)).toEqual({
-      count: 1,
+  it('a key outlasts half a store of other keys', () => {
+    const store = createMemoryStore(100);
+    const now = new Date('2027-03-05T12:00:10.000Z');
+    for (let n = 0; n < 7; n += 1) {
+      store.hit('counted', '1h', now);
+    }
+    for (let n = 0; n < 50; n += 1) {
+      store.hit(`other-${String(n)}`, '1h', now);
+    }
+    expect(store.read('counted', '1h', now)).toBe(7);
+  });
+
+  it('the keys of one window length never push out those of another', () => {
+    const store = createMemoryStore(4);
+    const now = new Date('2027-03-05T12:00:10.000Z');
+    store.hit('minute', '1m', now);
+    store.hit('hour', '1h', now);
+    for (let n = 0; n < 50; n += 1) {
+      store.hit(`h-${String(n)}`, '1h', now);
+    }
+    expect(store.read('minute', '1m', now)).toBe(1);
+    expect(store.read('hour', '1h', now)).toBe(0);
+  });
+
+  it('counts end with their window, and a late reader of the clock does not reset them', () => {
+    const store = createMemoryStore(4);
+    const late = new Date('2027-03-05T12:00:59.999Z');
+    const now = new Date('2027-03-05T12:01:00.001Z');
+    store.hit('a', '1m', late);
+    store.hit('b', '1h', late);
+    expect(store.read('a', '1m', now)).toBe(0);
+    store.hit('a', '1m', now);
+    expect(store.hit('a', '1m', late)).toEqual({
+      count: 2,
       windowEnd: new Date('2027-03-05T12:02:00.000Z'),
     });
-    expect(store.hit('e', '1m', nextMinute)).not.toBe('full');
-    expect(store.hit('f', '1m', nextMinute)).toBe('full');
-    expect(store.hit('b', '1h', nextMinute)).toEqual({
+    expect(store.hit('a', '1m', now).count).toBe(3);
+    expect(store.hit('b', '1h', now)).toEqual({
       count: 2,
       windowEnd: new Date('2027-03-05T13:00:00.000Z'),
     });
   });
 
-  it('a full store walks its keys at most once per window end', () => {
-    const store = createMemoryStore(3);
-    const now = new Date('2027-03-05T12:00:10.000Z');
-    store.hit('a', '1m', now);
-    store.hit('b', '1h', now);
-    store.hit('c', '1m', now);
-    // A walk of the store is one iteration of its map; only the hits below are counted.
-    const iterate = Reflect.get(Map.prototype, Symbol.iterator) as () => Iterator<unknown>;
-    let counting = false;
-    let walks = 0;
-    const spy = vi.spyOn(Map.prototype, Symbol.iterator).mockImplementation(function (
-      this: Map<unknown, unknown>,
-    ) {
-      if (counting) {
-        walks += 1;
-      }
-      return Reflect.apply(iterate, this, []) as MapIterator<[unknown, unknown]>;
-    });
-    const hits = (keys: readonly string[], at: Date): unknown[] => {
-      counting = true;
-      try {
-        return keys.map((key) => store.hit(key, '1m', at));
-      } finally {
-        counting = false;
-      }
-    };
-    try {
-      const flood = Array.from({ length: 50 }, (_, n) => `new-${String(n)}`);
-      // Nothing has ended before 12:01, so 50 new keys are refused without one walk.
-      expect(hits(flood, now)).toEqual(flood.map(() => 'full'));
-      expect(walks).toBe(0);
-
-      // The first new key after 12:01 walks once, drops 'a' and 'c' and is stored.
-      const nextMinute = new Date('2027-03-05T12:01:05.000Z');
-      expect(hits(['d', 'e'], nextMinute)).toEqual([
-        { count: 1, windowEnd: new Date('2027-03-05T12:02:00.000Z') },
-        { count: 1, windowEnd: new Date('2027-03-05T12:02:00.000Z') },
-      ]);
-      expect(walks).toBe(1);
-      // Full again; the earliest end is 12:02, so the flood walks nothing until then.
-      expect(hits(flood, nextMinute)).toEqual(flood.map(() => 'full'));
-      expect(walks).toBe(1);
-      expect(hits(['f'], new Date('2027-03-05T12:02:00.000Z'))).toEqual([
-        { count: 1, windowEnd: new Date('2027-03-05T12:03:00.000Z') },
-      ]);
-      expect(walks).toBe(2);
-    } finally {
-      spy.mockRestore();
-    }
-  });
-
-  it('a full store answers 429 with the seconds left in the window', async () => {
-    const clock = new FakeClock('2027-03-05T12:00:45.000Z');
-    const deps = createUnitDeps({ clock });
-    const table: RateLimitPolicyTable = {
-      roomy: [{ subject: 'ip', action: 'roomy', limit: 1_000_000, window: '1m', store: 'memory' }],
-    };
+  it('a visitor with a new address passes while the store is full', async () => {
+    const deps = createUnitDeps({ clock: new FakeClock('2027-03-05T12:00:45.000Z') });
     const check = (addrHash: string) =>
-      checkRateLimitPolicyIn(deps, table, {
-        policy: 'roomy',
+      checkRateLimitPolicy(deps, {
+        policy: 'explore_list',
         userId: null,
         addrHash,
-        now: clock.now(),
+        networkHash: null,
+        now: deps.clock.now(),
       });
-    // The per-replica map is 100,000 keys; fill it within one minute.
-    for (let n = 0; n < 100_000; n += 1) {
+    for (let n = 0; n < MEMORY_STORE_MAX_KEYS; n += 1) {
       await check(`k${String(n)}`);
     }
-    expect(await check('one-more')).toEqual({ ok: false, retryAfterSeconds: 15 });
+    expect(await check('one-more')).toEqual({ ok: true });
+  });
+
+  it('one IPv6 network cannot free one of its addresses by filling the store', async () => {
+    const clock = new FakeClock('2027-03-05T12:00:10.000Z');
+    const deps = createUnitDeps({ clock });
+    const check = (addrHash: string, networkHash: string | null) =>
+      checkRateLimitPolicy(deps, {
+        policy: 'explore_list',
+        userId: null,
+        addrHash,
+        networkHash,
+        now: clock.now(),
+      });
+    // One address uses its hour: 3,000 requests on a replica, 120 of them a minute.
+    for (let n = 0; n < 3000; n += 1) {
+      if (n > 0 && n % 120 === 0) {
+        clock.advance(60_000);
+      }
+      expect((await check('spent', 'network')).ok).toBe(true);
+    }
+    clock.advance(60_000);
+    expect((await check('spent', 'network')).ok).toBe(false);
+
+    // Its neighbours, each new, then ask 100,000 times. The network is refused at 30,000, and what
+    // it asks after that adds no key.
+    let passed = 0;
+    for (let n = 0; n < 100_000; n += 1) {
+      passed += (await check(`neighbour-${String(n)}`, 'network')).ok ? 1 : 0;
+    }
+    expect(passed).toBe(27_000);
+    // The hour of the first address still counts, asked without its network to see it alone.
+    clock.advance(60_000);
+    expect((await check('spent', null)).ok).toBe(false);
+    // Somebody else is not held back.
+    expect(await check('visitor', 'other-network')).toEqual({ ok: true });
+    expect(await check('visitor', null)).toEqual({ ok: true });
+  });
+
+  it('a full store stays quick under a flood of new keys', () => {
+    const store = createMemoryStore();
+    const now = new Date('2027-03-05T12:00:10.000Z');
+    const keyOf = (n: number): string => addrKey(String(n).padStart(64, '0'), 'visitor_hour', '1h');
+    for (let n = 0; n < MEMORY_STORE_MAX_KEYS; n += 1) {
+      store.hit(keyOf(n), '1h', now);
+    }
+    const flood = Array.from({ length: 200_000 }, (_, n) => keyOf(MEMORY_STORE_MAX_KEYS + n));
+    const started = performance.now();
+    for (const key of flood) {
+      store.hit(key, '1h', now);
+    }
+    // About a microsecond each; a store that searches for the key to drop takes thirty or more.
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
+  it('a network rule counts what the address rules let through', async () => {
+    const deps = createUnitDeps({ clock: new FakeClock('2027-03-05T12:00:20.000Z') });
+    const table: RateLimitPolicyTable = {
+      both: [
+        { subject: 'ip', action: 'fixture_n', limit: 4, window: '1m', store: 'memory' },
+        { subject: 'network', action: 'fixture_n', limit: 10, window: '1h', store: 'memory' },
+      ],
+    };
+    const check = (addrHash: string, networkHash: string | null) =>
+      checkRateLimitPolicyIn(deps, table, {
+        policy: 'both',
+        userId: null,
+        addrHash,
+        networkHash,
+        now: deps.clock.now(),
+      });
+    // One address asks ten times: two pass, and only those count for its network.
+    for (let n = 1; n <= 10; n += 1) {
+      expect((await check('loud', 'net')).ok).toBe(n <= 2);
+    }
+    expect((await check('b', 'net')).ok).toBe(true);
+    expect((await check('b', 'net')).ok).toBe(true);
+    expect((await check('c', 'net')).ok).toBe(true);
+    // Half of ten per replica: the network waits for the hour, IPv4 and other networks do not.
+    expect(await check('d', 'net')).toEqual({ ok: false, retryAfterSeconds: 60 * 60 - 20 });
+    expect((await check('d', null)).ok).toBe(true);
+    expect((await check('d', 'other')).ok).toBe(true);
+  });
+
+  it('the v1 limiter counts the /48 of an IPv6 address', async () => {
+    const deps = createUnitDeps();
+    const { app } = buildApp(
+      deps,
+      {
+        fixture_policy: [
+          { subject: 'network', action: 'fixture_n', limit: 4, window: '1m', store: 'memory' },
+        ],
+      },
+      (router) => {
+        router.openapi(fixtureOperation('/v1/fixture', 'getFixture', 'fixture_policy'), (c) =>
+          c.json({ ok: true }),
+        );
+      },
+    );
+    const statusOf = async (address: string) =>
+      (await app.request('/v1/fixture', from(address))).status;
+    expect(await statusOf('2001:db8:1:1::1')).toBe(200);
+    expect(await statusOf('2001:db8:1:2::1')).toBe(200);
+    expect(await statusOf('2001:db8:1:3::1')).toBe(429);
+    expect(await statusOf('2001:db8:2:1::1')).toBe(200);
+    expect(await statusOf(ADDRESS)).toBe(200);
   });
 
   it('two apps keep separate counters', async () => {

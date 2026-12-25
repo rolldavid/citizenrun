@@ -57,4 +57,11 @@ describe('PERF_POINTS', () => {
     const mn = CAPITOLS.find((capitol) => capitol.state === 'MN');
     expect(mn).toMatchObject({ lat: 44.9551, lng: -93.1022 });
   });
+
+  it('a capitol the Census Geocoder does not match has the address of a state office building beside it', () => {
+    const addresses = new Map(CAPITOLS.map((capitol) => [capitol.state, capitol.address]));
+    expect(addresses.get('WA')).toBe('1111 Washington St SE, Olympia, WA 98501');
+    expect(addresses.get('OH')).toBe('30 E Broad St, Columbus, OH 43215');
+    expect(addresses.get('MN')).toBe('658 Cedar St, Saint Paul, MN 55155');
+  });
 });

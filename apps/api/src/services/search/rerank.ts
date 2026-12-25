@@ -38,6 +38,13 @@ export function rulesOfficeOrder(input: {
   normalized: string;
   bestPowerScore: number | null;
   lists: BranchLists;
+  exactOffices?: ReadonlySet<string>;
+  guessedOffices?: ReadonlySet<string>;
+  placedOffices?: ReadonlySet<string>;
+  titledOffices?: ReadonlySet<string>;
+  stateOffices?: ReadonlySet<string>;
+  powersElsewhere?: boolean;
+  officeBodies?: ReadonlyMap<string, string>;
 }): string[] {
   const { hits } = mergeSearch({
     type: input.type,
@@ -45,6 +52,13 @@ export function rulesOfficeOrder(input: {
     bestPowerScore: input.bestPowerScore,
     powerOffices: input.lists.powerOffices,
     nameOffices: input.lists.nameOffices,
+    ...(input.exactOffices === undefined ? {} : { exactOffices: input.exactOffices }),
+    ...(input.guessedOffices === undefined ? {} : { guessedOffices: input.guessedOffices }),
+    ...(input.placedOffices === undefined ? {} : { placedOffices: input.placedOffices }),
+    ...(input.titledOffices === undefined ? {} : { titledOffices: input.titledOffices }),
+    ...(input.stateOffices === undefined ? {} : { stateOffices: input.stateOffices }),
+    ...(input.powersElsewhere === undefined ? {} : { powersElsewhere: input.powersElsewhere }),
+    ...(input.officeBodies === undefined ? {} : { officeBodies: input.officeBodies }),
     people: [],
     users: [],
   });
@@ -82,6 +96,20 @@ export type RerankInput = {
   bestPowerScore: number | null;
   kept: readonly { powerId: string; score: number }[];
   lists: BranchLists;
+  /** The offices whose whole title is the query: they lead the rules order. */
+  exactOffices: ReadonlySet<string>;
+  /** The offices whose name is only guessed: they come after those of the powers. */
+  guessedOffices: ReadonlySet<string>;
+  /** The offices of the place the query names by a state's name and a word: next after the exact ones. */
+  placedOffices: ReadonlySet<string>;
+  /** The offices whose title the query is, but for the place: they come next. */
+  titledOffices: ReadonlySet<string>;
+  /** When the query names a state, the offices it asks for there: they lead the names. */
+  stateOffices?: ReadonlySet<string>;
+  /** The query names a place and no office there holds a power (`mergeSearch`). */
+  powersElsewhere: boolean;
+  /** The body that each office of a power is a seat of. */
+  officeBodies: ReadonlyMap<string, string>;
   now: Date;
 };
 

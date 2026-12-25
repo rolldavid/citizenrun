@@ -8,6 +8,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 
 import { Button } from './button';
 import { Dialog } from './dialog';
+import { Popover } from './popover';
 import { Sheet } from './sheet';
 
 // Overlays stacked on the web: a sheet opened from inside a dialog. Here the head module is its real
@@ -69,9 +70,11 @@ function Stack(): JSX.Element {
   );
 }
 
-/** The modal root react-native-web draws round an overlay's frame, when it is marked modal. */
-function modalRoot(testID: string): Element | null {
-  return screen.getByTestId(testID).parentElement?.closest('[aria-modal]') ?? null;
+/** Every dialog of the page a screen reader can meet: one that is not inert, by role or by mark. */
+function dialogsInReach(): Element[] {
+  return [
+    ...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [aria-modal]'),
+  ].filter((node) => node.closest('[inert]') === null);
 }
 
 /** Every element of the page that says it is modal without the role that allows it. */
@@ -105,7 +108,8 @@ describe('a sheet over a dialog on the web', () => {
     expect(inert[0]?.contains(screen.getByTestId(DIALOG))).toBe(true);
     expect(inert[0]?.contains(screen.getByTestId(SHEET))).toBe(false);
     expect(inert[0]?.hasAttribute('aria-modal')).toBe(false);
-    expect(modalRoot(SHEET)?.getAttribute('role')).toBe('dialog');
+    expect(dialogsInReach()).toEqual([screen.getByTestId(SHEET)]);
+    expect(screen.getByTestId(SHEET).getAttribute('aria-modal')).toBe('true');
 
     fireEvent.keyUp(document, { key: 'Escape' });
     await settle();
@@ -115,8 +119,67 @@ describe('a sheet over a dialog on the web', () => {
     expect(screen.queryByTestId(SHEET)).toBeNull();
     expect(document.querySelector('[inert]')).toBeNull();
     expect(strayModals()).toEqual([]);
-    expect(modalRoot(DIALOG)?.getAttribute('role')).toBe('dialog');
+    expect(dialogsInReach()).toEqual([screen.getByTestId(DIALOG)]);
+    expect(screen.getByTestId(DIALOG).getAttribute('aria-modal')).toBe('true');
   });
+});
+
+describe('one overlay on the web', () => {
+  const close = (): undefined => undefined;
+  const row = (
+    <Button variant="secondary" label="Fixture row" onPress={close} testID="post.tag-office" />
+  );
+  const anchor = { current: null };
+  it.each([
+    {
+      what: 'a sheet',
+      draw: (title: string) => (
+        <Sheet open={true} onClose={close} title={title} testID={SHEET}>
+          {row}
+        </Sheet>
+      ),
+    },
+    {
+      what: 'a dialog',
+      draw: (title: string) => (
+        <Dialog open={true} onClose={close} title={title} testID={SHEET}>
+          {row}
+        </Dialog>
+      ),
+    },
+    {
+      what: 'a popover',
+      draw: (title: string) => (
+        <Popover open={true} onClose={close} anchor={anchor} label={title} testID={SHEET}>
+          {row}
+        </Popover>
+      ),
+    },
+  ])(
+    '$what is one dialog, by its own name, and stays so when it is drawn again',
+    async ({ draw }) => {
+      for (const [width, height] of [
+        [390, 844],
+        [1440, 900],
+      ] as const) {
+        cleanup();
+        setViewport(width, height);
+        const view = renderWithProviders(draw('First name'));
+        await settle();
+        for (const title of ['First name', 'Second name']) {
+          view.rerender(draw(title));
+          await settle();
+          const frame = screen.getByTestId(SHEET);
+          expect(dialogsInReach(), title).toEqual([frame]);
+          expect(screen.getAllByRole('dialog'), title).toEqual([frame]);
+          expect(screen.getByRole('dialog', { name: title })).toBe(frame);
+          expect(frame.getAttribute('aria-modal')).toBe('true');
+        }
+        // The focus went into the overlay.
+        expect(screen.getByTestId(SHEET).contains(document.activeElement)).toBe(true);
+      }
+    },
+  );
 });
 
 describe('a sheet on its way out on the web', () => {

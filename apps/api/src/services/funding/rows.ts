@@ -46,6 +46,7 @@ import type {
   MoneyRowInput,
   RowContext,
   ShortListRow,
+  StateSpan,
 } from '@citizenrun/shared/funding';
 import { itemUrl } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
@@ -377,17 +378,17 @@ export async function buildPeriodRows(
     changes: MoneyChanges;
     /** The period's money scope. */
     scope: ScopeFacts;
-    /** A state period's person-cycle window_from and window_to; null for federal. */
-    stateWindow: { from: string; to: string } | null;
+    /** What a state period's spending is kept by (spendingSpanOf); null for federal. */
+    stateWindow: StateSpan | null;
     stateEntities?: ReadonlyMap<string, DonorEntityRow>;
   },
-): Promise<{ rows: PeriodRow[]; listedSpendingRows: number; heldSpendingRows: number }> {
+): Promise<{ rows: PeriodRow[] }> {
   const { person, cycle, links, changes } = input;
   const isState = input.scope.isState;
   const stateScope = stateScopeOf(input.scope);
   const receipts = input.receipts.filter((r) => r.cycle === cycle);
   if (receipts.length === 0) {
-    return { rows: [], listedSpendingRows: 0, heldSpendingRows: 0 };
+    return { rows: [] };
   }
   const linkByKey = new Map(links.map((l) => [l.sourceKey, l]));
   const lookups = await loadLookups(tx, cycle, receipts, linkByKey, isState, input.stateEntities);
@@ -401,14 +402,16 @@ export async function buildPeriodRows(
   });
   const principal = principalCommittee(links);
   const rows: PeriodRow[] = [];
-  let listedSpendingRows = 0;
-  let heldSpendingRows = 0;
   for (const r of applyMoneyChanges(prepared, changes)) {
     if (r.hidden || !isListed(r) || !hasRowLine(r)) {
       continue;
     }
     const spending = isSpendingChannel(r.channel);
-    const recipientCommittee = spending ? principal : r.recipientCommittee;
+    // Spending by others is not received by a committee: with none on file it names the candidate.
+    const recipientCommittee = spending
+      ? (principal ??
+        (r.candidateFecId === null ? null : { fecId: r.candidateFecId, name: person.name }))
+      : r.recipientCommittee;
     if (recipientCommittee === null) {
       ctx.log.warn('funding.no_campaign_committee', { key: r.key });
       continue;
@@ -512,13 +515,6 @@ export async function buildPeriodRows(
         smallGroup: r.smallGroup,
       },
     });
-    if (spending) {
-      if (r.held) {
-        heldSpendingRows += 1;
-      } else {
-        listedSpendingRows += 1;
-      }
-    }
   }
-  return { rows, listedSpendingRows, heldSpendingRows };
+  return { rows };
 }

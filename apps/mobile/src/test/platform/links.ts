@@ -1,3 +1,5 @@
+import { contactTargetUrl } from '@/lib/contact-target';
+import type { ContactTarget } from '@/lib/contact-target';
 import type { NudgeId, PublicPageData } from '@citizenrun/shared';
 
 import type {
@@ -11,11 +13,12 @@ import type {
   ReloadReason,
 } from '@/platform/links/types';
 
-/** openIssuedUrl records no URL (a presigned link is a secret); openMail records no address; runViewTransition no node. */
+/** openIssuedUrl records no URL (a presigned link is a secret); openMail and openContact record no address; runViewTransition no node. */
 export type LinksFakeCall =
   | { op: 'openExternal'; url: string }
   | { op: 'openIssuedUrl' }
   | { op: 'openMail' }
+  | { op: 'openContact'; kind: ContactTarget['kind'] }
   | { op: 'openAppSettings' }
   | { op: 'openStoreListing' }
   | { op: 'reloadOnce'; reason: ReloadReason }
@@ -25,6 +28,8 @@ export type LinksFakeCall =
   | { op: 'followAppTarget'; href: string }
   | { op: 'sendBeacon'; nudgeId: NudgeId; target: BeaconTarget | null }
   | { op: 'removePublicHero' }
+  | { op: 'keepAddress' }
+  | { op: 'releaseAddress' }
   | { op: 'runViewTransition'; name: string | null }
   | { op: 'subscribeHistoryStep' };
 
@@ -50,6 +55,7 @@ const state: {
   appTarget: ScriptedAppTarget;
   publicPageData: PublicPageData | null;
   viewTransitionsSupported: boolean;
+  newestLink: string | null;
 } = {
   appSettingsSupported: true,
   storeListingSupported: false,
@@ -60,6 +66,7 @@ const state: {
   appTarget: null,
   publicPageData: null,
   viewTransitionsSupported: false,
+  newestLink: null,
 };
 
 export const links: Links = {
@@ -73,6 +80,13 @@ export const links: Links = {
   },
   openMail: () => {
     calls.push({ op: 'openMail' });
+    return Promise.resolve(state.open);
+  },
+  openContact: (target) => {
+    if (contactTargetUrl(target) === null) {
+      return Promise.resolve('refused');
+    }
+    calls.push({ op: 'openContact', kind: target.kind });
     return Promise.resolve(state.open);
   },
   openAppSettings: () => {
@@ -125,6 +139,12 @@ export const links: Links = {
   removePublicHero: () => {
     calls.push({ op: 'removePublicHero' });
   },
+  keepAddress: () => {
+    calls.push({ op: 'keepAddress' });
+    return () => {
+      calls.push({ op: 'releaseAddress' });
+    };
+  },
   sendBeacon: (nudgeId, target) => {
     calls.push({ op: 'sendBeacon', nudgeId, target });
   },
@@ -155,6 +175,7 @@ export const links: Links = {
       if (at !== -1) backHolds.splice(at, 1);
     };
   },
+  newestLink: () => state.newestLink,
 };
 
 export const linksFake = {
@@ -220,10 +241,14 @@ export const linksFake = {
   setViewTransitionsSupported: (value: boolean): void => {
     state.viewTransitionsSupported = value;
   },
+  /** The link the system opened the app with last (default null). */
+  setNewestLink: (url: string | null): void => {
+    state.newestLink = url;
+  },
   scriptFontsReady: (answer: boolean): void => {
     state.fontsReady = answer;
   },
-  /** The answer of openExternal and openMail. */
+  /** The answer of openExternal, openMail and openContact. */
   scriptOpen: (outcome: OpenOutcome): void => {
     state.open = outcome;
   },
@@ -243,5 +268,6 @@ export const linksFake = {
     state.appTarget = null;
     state.publicPageData = null;
     state.viewTransitionsSupported = false;
+    state.newestLink = null;
   },
 };

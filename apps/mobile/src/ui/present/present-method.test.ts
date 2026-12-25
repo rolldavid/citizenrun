@@ -220,6 +220,16 @@ describe('presentTopicFacts', () => {
       '12',
     ]);
     expect(facts.rows.every((row) => !row.value.about)).toBe(true);
+    // The subject and the two lists are read as sentences; the counts are not.
+    expect(facts.rows.map((row) => row.prose === true)).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
     // The people a list names, by party: one line per party, in words, in the order sent.
     expect(facts.people).toEqual({
       label: 'People named, by party',
@@ -332,14 +342,16 @@ describe('presentRubricIssues', () => {
     expect(issues.map((issue) => issue.version)).toEqual(['Version v2', 'Version v3']);
     const [first, second] = issues[0]?.families ?? [];
     expect(first?.rows).toEqual([
-      { label: 'Outcome', value: { text: 'Fixture outcome B1', about: false } },
+      { label: 'Outcome', value: { text: 'Fixture outcome B1', about: false }, prose: true },
       {
         label: 'Counted as advancing: measures that would',
         value: { text: 'expand fixture program B1', about: false },
+        prose: true,
       },
       {
         label: 'Counted as reversing: measures that would',
         value: { text: 'end fixture program B1', about: false },
+        prose: true,
       },
       {
         label: 'Not included',
@@ -347,6 +359,7 @@ describe('presentRubricIssues', () => {
           text: 'Fixture exclusion for B1 and Fixture exclusion for B1, again',
           about: false,
         },
+        prose: true,
       },
       { label: 'Country', value: { text: 'ZZ', about: false } },
     ]);
@@ -376,6 +389,13 @@ describe('presentMotionRules', () => {
       'Examples',
       'A yes vote',
       'Treated as',
+    ]);
+    // Everything beside the kind is words, and a phone draws them as sentences.
+    expect(senate.table.columns.map((column) => column.prose === true)).toEqual([
+      false,
+      true,
+      true,
+      true,
     ]);
     expect(texts(senate.table, 'kind')).toEqual([
       'Passage',
@@ -483,6 +503,7 @@ describe('presentCoverage', () => {
       {
         label: 'Fixture State House',
         value: { text: 'The fixture chamber publishes no roll calls yet.', about: false },
+        prose: true,
       },
     ]);
     expect(groups[1]?.minutes).toEqual([

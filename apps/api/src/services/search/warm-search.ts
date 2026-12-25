@@ -1,8 +1,8 @@
 import { performance } from 'node:perf_hooks';
-import { createDb, createPool } from '@citizenrun/db';
 import { VISITOR_PAGE_MAX } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
+import { warmRead } from '../../lib/warm-read.ts';
+import type { WarmReadEnd, WarmUp, WarmUpOutcome } from '../../lib/warm-read.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
 import { runSearch } from './search.ts';
 import { synonymsFor } from './synonym-cache.ts';
@@ -30,96 +30,57 @@ export const WARM_SEARCHES = [
 export type WarmUpLimits = { eachMs: number; allMs: number };
 /** The time limits of one search and of all of them, in place of the API's own. */
 export const WARM_UP_LIMITS: WarmUpLimits = { eachMs: 30_000, allMs: 90_000 };
-/** The name its connection has in the database. */
-export const WARM_UP_APPLICATION = 'api-warm-up';
-
-type Outcome = 'done' | 'failed' | 'stopped';
-
-export type SearchWarmUp = {
-  /** Settles when the read has ended, however it ended; never rejects. */
-  done: Promise<void>;
-  /** Ends a read that still runs, so that a stop does not wait for it. */
-  stop: () => Promise<void>;
-};
+/** One visitor's search, its answer dropped. */
+async function searchOnce(own: Deps, q: string): Promise<void> {
+  await runSearch(
+    {
+      db: own.db,
+      keyRing: own.keyRing,
+      ctx: civicReadContextOf(own),
+      synonyms: (now) => synonymsFor(own, own.db, now),
+      rerank: own.searchRerankCache,
+    },
+    { viewerId: null, q, type: 'all', limit: VISITOR_PAGE_MAX, now: own.clock.now() },
+  );
+}
 
 /**
- * Starts the searches, one after another on a connection of their own, and returns at once. The
- * first that fails or passes a limit ends the rest. One line says how it ended, how long it took
- * and how many searches were done; the read is not repeated.
+ * Starts the searches, one after another on a connection of their own, and returns at once. One that
+ * fails or passes its limit is given up and the next one runs; the limit of all, a lost connection
+ * and a stop end the rest. One line says how it ended, how long it took and how many searches were
+ * done; the read is not repeated.
  */
-export function startSearchWarmUp(deps: Deps, limits: WarmUpLimits = WARM_UP_LIMITS): SearchWarmUp {
+export function startSearchWarmUp(deps: Deps, limits: WarmUpLimits = WARM_UP_LIMITS): WarmUp {
   const startedAt = performance.now();
-  // Its own pool of one: a search's branches wait for each other here, not for a request's.
-  const pool = createPool(deps.env.DATABASE_URL, {
-    max: 1,
-    statementTimeoutMs: limits.eachMs,
-    jit: false,
-    applicationName: WARM_UP_APPLICATION,
+  let stop: () => void = () => undefined;
+  const stopped = new Promise<WarmReadEnd>((resolve) => {
+    stop = () => {
+      resolve('stopped');
+    };
   });
-  // A connection lost inside a transaction also raises an event, which nobody else listens to.
-  pool.on('connect', (client) => {
-    client.on('error', () => undefined);
-  });
-  const own: Deps = { ...deps, db: createDb(pool) };
 
-  let end: (outcome: Outcome) => void = () => undefined;
-  const ended = new Promise<Outcome>((resolve) => {
-    end = resolve;
-  });
-  let timer: NodeJS.Timeout | undefined;
-  let backend: number | null = null;
-  let searches = 0;
-
-  const limitNext = (): void => {
-    clearTimeout(timer);
-    const left = limits.allMs - (performance.now() - startedAt);
-    timer = setTimeout(
-      () => {
-        end('failed');
-      },
-      Math.max(0, Math.min(limits.eachMs, left)),
-    );
-  };
-
-  const read = async (): Promise<void> => {
-    limitNext();
-    const [row] = await own.db.execute<{ pid: number }>(
-      sql`select pg_backend_pid() as pid`,
-      'objects',
-    );
-    backend = row?.pid ?? null;
+  const read = async (): Promise<{ outcome: WarmUpOutcome; searches: number }> => {
+    let searches = 0;
     for (const q of WARM_SEARCHES) {
-      limitNext();
-      await runSearch(
-        {
-          db: own.db,
-          keyRing: own.keyRing,
-          ctx: civicReadContextOf(own),
-          synonyms: (now) => synonymsFor(own, own.db, now),
-          rerank: own.searchRerankCache,
-        },
-        { viewerId: null, q, type: 'all', limit: VISITOR_PAGE_MAX, now: own.clock.now() },
+      const left = Math.ceil(limits.allMs - (performance.now() - startedAt));
+      if (left <= 0) {
+        break;
+      }
+      const ended = await warmRead(deps, Math.min(limits.eachMs, left), stopped, (own) =>
+        searchOnce(own, q),
       );
-      searches += 1;
+      if (ended === 'stopped') {
+        return { outcome: 'stopped', searches };
+      }
+      if (ended === 'lost') {
+        break;
+      }
+      searches += ended === 'done' ? 1 : 0;
     }
+    return { outcome: searches === WARM_SEARCHES.length ? 'done' : 'failed', searches };
   };
 
-  read().then(
-    () => {
-      end('done');
-    },
-    () => {
-      end('failed');
-    },
-  );
-
-  const done = ended.then(async (outcome) => {
-    clearTimeout(timer);
-    // From here on the pool starts nothing; what still runs is cancelled below.
-    pool.end().catch(() => undefined);
-    if (outcome !== 'done' && backend !== null) {
-      await deps.db.execute(sql`select pg_cancel_backend(${backend}::int)`).catch(() => undefined);
-    }
+  const done = read().then(({ outcome, searches }) => {
     deps.logger.info('search.warm_up', {
       outcome,
       durationMs: Math.round(performance.now() - startedAt),
@@ -130,7 +91,7 @@ export function startSearchWarmUp(deps: Deps, limits: WarmUpLimits = WARM_UP_LIM
   return {
     done,
     stop: async () => {
-      end('stopped');
+      stop();
       await done;
     },
   };

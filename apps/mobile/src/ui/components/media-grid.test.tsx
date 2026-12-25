@@ -13,7 +13,7 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { presentRowCard } from '@/ui/present/present-row-card';
 import { FIXTURE_NOW, OFFICE_FIXTURES } from '@/ui/present/office-summary.fixtures';
 import { motion } from '@/ui/motion';
-import { color, radius, rule, size, space } from '@/ui/tokens';
+import { color, gutter, radius, rule, size, space } from '@/ui/tokens';
 import { HeroTransitionProvider } from '@/ui/transition';
 
 import { MediaGrid, mediaGridLayout } from './media-grid';
@@ -404,6 +404,29 @@ describe('MediaGrid', () => {
     }
     expect(PREVIEW).toEqual({ hover: { hovered: true }, pressed: { pressed: true } });
     expect(GROUND).toEqual({});
+  });
+
+  it('its failed line keeps the gutter only where the grid runs to the edges of the window', () => {
+    try {
+      for (const [width, height, given, side] of [
+        // From edge to edge of a phone.
+        [360, 740, { gap: 'pip' }, gutter.narrow],
+        [430, 932, { gap: 'pip' }, gutter.regular],
+        [430, 932, { form: 'squares' }, gutter.regular],
+        // Inside the gutter already: as wide as the cells, whose slot is half a gap.
+        [430, 932, { gap: 'x2' }, space.x2 / 2],
+        [1440, 900, { gap: 'x2' }, space.x2 / 2],
+      ] as const) {
+        setViewport(width, height);
+        const { gap: dropped, ...state } = STATES.moreFailed;
+        expect(dropped).toBeDefined();
+        const grid = draw({ ...state, ...given }, width);
+        const line = within(grid).getByRole('alert').parentElement;
+        expect(line?.style.paddingLeft, JSON.stringify([width, given])).toBe(`${String(side)}px`);
+      }
+    } finally {
+      setViewport(1024, 768);
+    }
   });
 
   it('renders the hover state', () => {

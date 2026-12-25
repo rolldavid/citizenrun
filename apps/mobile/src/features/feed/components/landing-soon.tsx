@@ -119,6 +119,8 @@ export function LandingSoon({
         <ScrollView
           horizontal={true}
           showsHorizontalScrollIndicator={false}
+          // Placeholders hold nothing a key can reach, so they do not scroll.
+          scrollEnabled={!loading}
           style={{ width: content + 2 * side, marginHorizontal: -side, marginVertical: -ROOM }}
           testID="landing.soon-scroll"
         >

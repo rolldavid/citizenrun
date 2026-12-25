@@ -965,6 +965,8 @@ describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed 
           },
         ],
       },
+      // The Funding switch is off.
+      funding: { status: 'off', period: null },
     });
   });
 

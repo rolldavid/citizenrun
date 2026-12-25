@@ -113,6 +113,11 @@ import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures'
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
+import * as giftFiguresFixtures from '@/ui/components/gift-figures.fixtures';
+import * as moneyHistoryFixtures from '@/ui/components/money-history.fixtures';
+import * as outsideTotalsFixtures from '@/ui/components/outside-totals.fixtures';
+import * as raceOutsideFixtures from '@/ui/components/race-outside.fixtures';
+import * as trackRecordFixtures from '@/ui/components/track-record.fixtures';
 import * as moneyRowFixtures from '@/ui/components/money-row.fixtures';
 import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as progressCardFixtures from '@/ui/components/progress-card.fixtures';
@@ -187,7 +192,7 @@ import * as railFixtures from '@/ui/shells/rail.fixtures';
 import * as rightColumnFixtures from '@/ui/shells/right-column.fixtures';
 import * as tabBarFixtures from '@/ui/shells/tab-bar.fixtures';
 import * as visitorBarFixtures from '@/ui/shells/visitor-bar.fixtures';
-import { ISSUE_IDS, color, gutter, issue, size } from '@/ui/tokens';
+import { ISSUE_IDS, color, gutter, issue, size, space } from '@/ui/tokens';
 
 import GalleryRoute from '../../../../app/dev/gallery';
 
@@ -570,6 +575,15 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     slug: 'funding-footer',
     states: Object.keys(fundingFooterFixtures.STATES),
   },
+  { id: 'C-GiftFigures', slug: 'gift-figures', states: Object.keys(giftFiguresFixtures.STATES) },
+  { id: 'C-MoneyHistory', slug: 'money-history', states: Object.keys(moneyHistoryFixtures.STATES) },
+  {
+    id: 'C-OutsideTotals',
+    slug: 'outside-totals',
+    states: Object.keys(outsideTotalsFixtures.STATES),
+  },
+  { id: 'C-RaceOutside', slug: 'race-outside', states: Object.keys(raceOutsideFixtures.STATES) },
+  { id: 'C-TrackRecord', slug: 'track-record', states: Object.keys(trackRecordFixtures.STATES) },
   {
     id: 'C-FundingPointer',
     slug: 'funding-pointer',
@@ -963,6 +977,11 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-MoneyRowDetail',
       'C-ReceiptLinks',
       'C-FundingFooter',
+      'C-GiftFigures',
+      'C-MoneyHistory',
+      'C-OutsideTotals',
+      'C-RaceOutside',
+      'C-TrackRecord',
       'C-FundingPointer',
       'C-UnderReview',
       'C-CommitteeHeader',
@@ -1089,12 +1108,13 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     draw({ only: 'right-column' });
     const box = boxOf('gallery.cell-right-column-two-modules');
     const column = [...box.querySelectorAll<HTMLElement>('*')].find(
-      (element) => element.style.width === `${String(size.rightColumn)}px`,
+      (element) => element.style.width === `${String(size.rightColumn + 2 * space.x6)}px`,
     );
     expect(column).toBeDefined();
     // The column brings the gap that parts it from a main column, and a specimen has none beside
-    // it: from the box's edge in, the room and the margins on the way come to nothing.
-    let start = Number.parseFloat(box.style.paddingLeft);
+    // it: from the box's edge in, the room and the margins on the way come to nothing. The
+    // scroller holds room for a card's shadow before its modules.
+    let start = Number.parseFloat(box.style.paddingLeft) + space.x6;
     for (let element = column; element !== undefined && element !== box;) {
       start += Number.parseFloat(element.style.marginLeft || '0');
       element = element.parentElement ?? undefined;

@@ -1,6 +1,6 @@
 import { CANVAS, glowClear } from '../canvas.ts';
 import { measureText } from '../layout-text.ts';
-import { overflowsBigSlot } from '../model/figures.ts';
+import { HERO_INNER_WIDTH, overflowsBigSlot } from '../model/figures.ts';
 import type { FactModel, KickerModel, OfficeTopModel } from '../model/region-models.ts';
 import type { RunAgainstModel } from '../model/run-against.ts';
 import { layoutBigNumber } from './big-number.tsx';
@@ -65,7 +65,7 @@ function bigProblems(model: RunAgainstModel): string[] {
   if (big.kind === 'unknown') {
     if (lengthOf(big.phrase) > BUDGET.unknown) {
       problems.push(`unknown phrase "${big.phrase}" is over ${String(BUDGET.unknown)} characters`);
-    } else if (layout.phrase !== null && layout.phrase.width > layout.tile.width) {
+    } else if (layout.phrase !== null && layout.phrase.width > HERO_INNER_WIDTH) {
       problems.push(`unknown phrase "${big.phrase}" does not fit its tile`);
     }
   }

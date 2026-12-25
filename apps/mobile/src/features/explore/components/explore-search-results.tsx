@@ -17,6 +17,7 @@ import { OfficeTile } from '@/ui/components/office-tile';
 import { PersonRow } from '@/ui/components/person-row';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
+import { WordSpace } from '@/ui/components/word-space';
 import { presentOfficeRow, presentPersonRow } from '@/ui/present';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
@@ -55,9 +56,6 @@ const RESULT: ViewStyle = { paddingTop: space.x2 };
 // A head stands a step below the rows before it.
 const HEAD: ViewStyle = { paddingTop: space.x4 };
 const STATE: ViewStyle = { paddingTop: space.x4 };
-// Out of the row's layout, so a word space takes no room in it.
-const WORD_SPACE: ViewStyle = { position: 'absolute' };
-
 /** A handle as it is written. */
 const AT = '@';
 
@@ -106,20 +104,6 @@ function keyOf(row: Row): string {
     default:
       return assertNever(row);
   }
-}
-
-/**
- * A space between two parts of what the row says: each part stands in a box of its own, with
- * nothing between them in the page's text. It draws nothing and no screen reader meets it.
- */
-function WordSpace(): JSX.Element {
-  return (
-    <View style={WORD_SPACE}>
-      <Text role="caption" hidden={true}>
-        {' '}
-      </Text>
-    </View>
-  );
 }
 
 /**
@@ -366,6 +350,7 @@ export function ExploreSearchResults({
         typeOf={(row) => row.kind}
         status={search.status === 'loading' ? 'loading' : 'ready'}
         loadingShape="row"
+        inset={0}
         empty={<NoMatches search={search} field={field} />}
         renderItem={(row) => {
           switch (row.kind) {

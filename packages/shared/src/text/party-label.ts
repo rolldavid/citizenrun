@@ -1,6 +1,6 @@
 import type { TFunction } from '../i18n/format/t-function.ts';
 
-/** The word for a party key: the catalog's for the five common keys, else the key with underscores as spaces (02 rule A12). */
+/** The word for a party key: the catalog's for the five common keys, else the key's own words with a first capital. */
 export function partyLabel(party: string, t: TFunction): string {
   switch (party) {
     case 'democratic':
@@ -14,7 +14,7 @@ export function partyLabel(party: string, t: TFunction): string {
     case 'independent':
       return t('common:party.independent');
     default:
-      // Any other key is stored data, shown as it is stored (L-party-label).
-      return party.replaceAll('_', ' ');
+      // Any other key is stored data: its own words, begun with a capital as every party's are.
+      return party.charAt(0).toUpperCase() + party.slice(1).replaceAll('_', ' ');
   }
 }

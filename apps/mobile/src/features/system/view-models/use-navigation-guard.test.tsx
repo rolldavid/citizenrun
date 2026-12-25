@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { keepLinkOpener, resetStartLink, routeSystemLink } from '@/lib/start-link';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
@@ -35,6 +36,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
+  resetStartLink();
   resetSessionPresence();
   resetSystemState();
   resetCreateDialog();
@@ -77,6 +79,38 @@ describe('useNavigationGuard', () => {
     await waitFor(() => {
       expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
     });
+  });
+
+  it('opens a link that came during the start over the screen the start ends on, once', async () => {
+    const opened: string[] = [];
+    keepLinkOpener((url) => {
+      opened.push(`${url} after ${String(routerCalls.length)}`);
+    });
+    routeSystemLink('fixture-scheme://messages', false);
+    setSessionPresence('absent');
+    renderHookWithClient(() => {
+      useNavigationGuard();
+    });
+    await settle();
+    expect(opened).toEqual([]);
+
+    act(() => {
+      setBoot('ready');
+    });
+    // The welcome screen takes Home's place first: a replace after the link would take the link's page.
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
+    });
+    await waitFor(() => {
+      expect(opened).toEqual(['fixture-scheme://messages after 1']);
+    });
+    act(() => {
+      setRoute('/messages');
+    });
+    await waitFor(() => {
+      expect(routerCalls.at(-1)).toEqual({ op: 'replace', path: '/sign-in?next=%2Fmessages' });
+    });
+    expect(opened).toHaveLength(1);
   });
 
   it('sends a visitor with no session from / to the welcome screen', async () => {

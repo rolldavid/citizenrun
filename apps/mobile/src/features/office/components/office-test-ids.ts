@@ -22,6 +22,7 @@ export const OFFICE_TEST_IDS = {
   /** Base: one id per kind of notice. */
   notice: 'office.notice',
   noticeClerk: 'office.notice-clerk',
+  noticeSuccessor: 'office.notice-successor',
   /** Base: one line per section that names what the section does not know. */
   missing: 'office.missing',
   /** Base: its way to tell a source. */
@@ -41,6 +42,14 @@ export const OFFICE_TEST_IDS = {
   seatsNotKnown: 'office.seats-not-known',
   payLaw: 'office.pay-law',
   officialLink: 'office.official-link',
+  /** Around the official contact points; and the base of one id per row, by its kind and place. */
+  contact: 'office.contact',
+  /** Base: the button of a row, by the row's part of the id. */
+  contactOpen: 'office.contact-open',
+  /** Base: the source line of a row, or alone the one line for them all. */
+  contactSource: 'office.contact-source',
+  contactShowAll: 'office.contact-show-all',
+  contactNotKnown: 'office.contact-not-known',
   meterEase: 'office.meter-ease',
   meterImpact: 'office.meter-impact',
   easeInputs: 'office.ease-inputs',
@@ -77,6 +86,10 @@ export const OFFICE_TEST_IDS = {
   fundingPointer: 'office.funding-pointer',
   /** The voting-record line under a person's row; every such line on the page has this id. */
   recordPointer: 'office.record-pointer',
+  /** The votes and the money under a listed person's row; every one on the page has this id. */
+  trackRecord: 'office.track-record',
+  /** Outside spending in the race; and the base of its parts, one per person by place. */
+  raceOutside: 'office.race-outside',
   /** Base: one id per declared runner, by its place in the list. */
   declaredRunner: 'office.declared-runner',
   declaredShowAll: 'office.declared-show-all',

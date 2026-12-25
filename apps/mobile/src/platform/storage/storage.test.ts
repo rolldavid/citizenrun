@@ -27,11 +27,15 @@ const fs = vi.hoisted(() => ({
   textFails: false,
 }));
 
+const rn = vi.hoisted(() => ({ Platform: { OS: 'ios' } }));
+vi.mock('react-native', () => rn);
+
+// A file is held under its name, and one of the cache folder under `cache/<name>`.
 vi.mock('expo-file-system', () => {
   class File {
     private readonly name: string;
-    constructor(_directory: unknown, name: string) {
-      this.name = name;
+    constructor(directory: { uri: string }, name: string) {
+      this.name = directory.uri === 'fixture-cache-directory' ? `cache/${name}` : name;
     }
     get exists(): boolean {
       return fs.files.has(this.name);
@@ -56,10 +60,16 @@ vi.mock('expo-file-system', () => {
       }
     }
   }
-  return { File, Paths: { document: { uri: 'fixture-document-directory' } } };
+  const Paths = {
+    document: { uri: 'fixture-document-directory' },
+    cache: { uri: 'fixture-cache-directory' },
+  };
+  return { File, Paths };
 });
 
 const FILE_NAME = 'kv-v1.json';
+const IOS_DRAFTS_FILE = 'cache/kv-drafts-v1.json';
+const ANDROID_DRAFTS_FILE = 'kv-drafts-v1.json';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = new Date('2027-03-10T12:00:00.000Z');
 
@@ -113,8 +123,8 @@ function rejection(promise: Promise<unknown>): Promise<unknown> {
   );
 }
 
-function storedFile(): unknown {
-  const text = fs.files.get(FILE_NAME);
+function storedFile(name: string = FILE_NAME): unknown {
+  const text = fs.files.get(name);
   return text === undefined ? undefined : JSON.parse(text);
 }
 
@@ -126,6 +136,7 @@ beforeEach(() => {
   fs.writes.length = 0;
   fs.nextWrites.length = 0;
   fs.textFails = false;
+  rn.Platform.OS = 'ios';
   local = new FixtureArea();
   session = new FixtureArea();
   vi.stubGlobal('localStorage', local);
@@ -553,6 +564,92 @@ describe('draft:post', () => {
   });
 });
 
+describe('the phone file of the drafts', () => {
+  const KEY = 'draft:message:01890000-0000-7000-8000-000000004203';
+  const old = { text: 'fixture old words', savedAt: NOW.toISOString() };
+  const newer = { text: 'fixture new words', savedAt: NOW.toISOString() };
+
+  beforeEach(() => {
+    vi.setSystemTime(NOW);
+  });
+
+  it('keeps what a person writes out of the file with the settings', async () => {
+    for (const [os, name] of [
+      ['ios', IOS_DRAFTS_FILE],
+      ['android', ANDROID_DRAFTS_FILE],
+    ] as const) {
+      rn.Platform.OS = os;
+      fs.files.clear();
+      const first = await freshNative();
+      await first.hydrate();
+      first.set('theme', 'dark');
+      first.set(KEY, newer);
+      first.set('draft:post', newer);
+      await first.flush();
+      expect(storedFile()).toEqual({ theme: 'dark' });
+      expect(storedFile(name)).toEqual({ [KEY]: newer, 'draft:post': newer });
+      expect([...fs.files.keys()].sort()).toEqual([FILE_NAME, name].sort());
+
+      const second = await freshNative();
+      await second.hydrate();
+      expect(second.get(KEY)).toEqual(newer);
+      expect(second.get('theme')).toBe('dark');
+      second.clearUserData();
+      await second.flush();
+      expect(storedFile(name)).toEqual({});
+    }
+  });
+
+  it('moves the drafts an earlier version kept with the settings', async () => {
+    fs.files.set(FILE_NAME, JSON.stringify({ theme: 'dark', [KEY]: old, 'draft:post': old }));
+    fs.files.set(IOS_DRAFTS_FILE, JSON.stringify({ [KEY]: newer }));
+    const native = await freshNative();
+    await native.hydrate();
+    expect(native.get(KEY)).toEqual(newer);
+    expect(native.get('draft:post')).toEqual(old);
+    await native.flush();
+    expect(storedFile()).toEqual({ theme: 'dark' });
+    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [KEY]: newer, 'draft:post': old });
+  });
+
+  it('an old draft stays where it is until its own file is written', async () => {
+    fs.files.set(FILE_NAME, JSON.stringify({ theme: 'dark', [KEY]: old }));
+    fs.nextWrites.push(() => Promise.reject(new Error('disk full')));
+    const native = await freshNative();
+    await native.hydrate();
+    expect(await rejection(native.flush())).toMatchObject({ code: 'storage.write_failed' });
+    expect(storedFile()).toEqual({ theme: 'dark', [KEY]: old });
+    // The next change tries again and finishes the move.
+    native.set('theme', 'light');
+    await native.flush();
+    expect(storedFile()).toEqual({ theme: 'light' });
+    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [KEY]: old });
+  });
+
+  it('clearUserData takes old drafts off the phone even when their own file fails', async () => {
+    fs.files.set(FILE_NAME, JSON.stringify({ theme: 'dark', [KEY]: old }));
+    const fails = () => Promise.reject(new Error('disk full'));
+    fs.nextWrites.push(fails, fails);
+    const native = await freshNative();
+    await native.hydrate();
+    await rejection(native.flush());
+    native.clearUserData();
+    await rejection(native.flush());
+    expect(storedFile()).toEqual({ theme: 'dark' });
+  });
+
+  it('a drafts file that cannot be written does not hold back the settings', async () => {
+    const native = await freshNative();
+    await native.hydrate();
+    fs.nextWrites.push(() => Promise.reject(new Error('disk full')));
+    native.set(KEY, newer);
+    native.set('theme', 'dark');
+    expect(await rejection(native.flush())).toMatchObject({ code: 'storage.write_failed' });
+    expect(storedFile()).toEqual({ theme: 'dark' });
+    expect(native.get(KEY)).toEqual(newer);
+  });
+});
+
 describe('draft:message', () => {
   const MESSAGE_MAX = 2_000;
   const FIRST = '01890000-0000-7000-8000-000000004201';
@@ -576,7 +673,8 @@ describe('draft:message', () => {
     await native.hydrate();
     expect(native.get(FIRST_KEY)).toEqual(draftAt(0));
     await native.flush();
-    expect(storedFile()).toEqual({ [FIRST_KEY]: draftAt(0) });
+    expect(storedFile()).toEqual({});
+    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [FIRST_KEY]: draftAt(0) });
     const web = await freshWeb();
     await web.hydrate();
     expect(web.get(FIRST_KEY)).toEqual(draftAt(0));
@@ -597,7 +695,8 @@ describe('draft:message', () => {
     expect(native.get(FIRST_KEY)).toBeNull();
     expect(native.get(SECOND_KEY)).toEqual(draftAt(29));
     await native.flush();
-    expect(storedFile()).toEqual({ [SECOND_KEY]: draftAt(29) });
+    expect(storedFile()).toEqual({});
+    expect(storedFile(IOS_DRAFTS_FILE)).toEqual({ [SECOND_KEY]: draftAt(29) });
     const web = await freshWeb();
     await web.hydrate();
     expect(web.get(FIRST_KEY)).toBeNull();

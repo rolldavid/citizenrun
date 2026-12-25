@@ -1,4 +1,11 @@
-import { endedTermSql, officeTodaySql, users, visibleUser } from '@citizenrun/db';
+import {
+  electionStandsAloneSql,
+  endedTermSql,
+  governmentEndedOnSql,
+  officeTodaySql,
+  users,
+  visibleUser,
+} from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   fieldFamily,
@@ -21,7 +28,7 @@ import { helpAvailability } from '../help/eligibility.ts';
 import { officeholderFieldMeta, partyLabelInOffice } from '../offices/office-detail.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { recordSectionsOf } from '../records/section-gate.ts';
-import { trackRecordsOf } from '../records/track-record.ts';
+import { loadTrackRecords } from '../records/track-record.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { personPositions, viewerPositionIssues } from './positions.ts';
 import { personFunding, personRecordKey } from './record-keys.ts';
@@ -63,6 +70,7 @@ type SeatRow = {
   termEnd: string | null;
   timezone: string | null;
   termEndedOn: string | null;
+  governmentEndedOn: string | null;
   current: boolean;
   id: string;
   slug: string;
@@ -73,6 +81,8 @@ type SeatRow = {
   partisan: boolean | null;
   /** officeholders.field_meta as stored: the proof of the seat's dates. */
   fieldMeta: unknown;
+  /** jurisdictions.field_meta.ended_on as stored. */
+  governmentEndedMeta: unknown;
   /** offices.field_meta.partisan as stored. */
   partisanMeta: unknown;
 };
@@ -115,21 +125,32 @@ async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
   return rows[0] ?? null;
 }
 
-/** The person's seats: those still in term first (D-1114), then one whose term ended while the person is still named as the holder, then by end date; each with the person's party in that seat's office's context. */
+/**
+ * The person's seats: those still in term first (D-1114), then one whose term ended while the
+ * person is still named as the holder, then by end date; each with the person's party in that
+ * seat's office's context. Whoever held a seat on the day its government ended left it that day
+ * (D-1111).
+ */
 async function readSeats(
   db: Db,
   input: { personId: string; partyLabel: PartyLabel; now: Date; ctx: CivicReadContext },
 ): Promise<PersonDetail['seats']> {
-  const ended = endedTermSql('oh', officeTodaySql(sql`j.timezone`, input.now));
-  const current = sql`(oh.until is null and ${ended.shown})`;
+  const today = officeTodaySql(sql`j.timezone`, input.now);
+  const ended = endedTermSql('oh', today);
+  const governmentEndedOn = governmentEndedOnSql('j', today);
+  const held = sql`(oh.until is null and g.ended_on is null)`;
+  const current = sql`(${held} and ${ended.shown})`;
+  const until = sql`coalesce(oh.until, case when oh.since is null or oh.since <= g.ended_on then g.ended_on end)`;
   // index: officeholders_person, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<SeatRow>(
     sql`select oh.seat_label as "seatLabel",
                oh.since::text as since,
-               oh.until::text as until,
+               (${until})::text as until,
                oh.term_end::text as "termEnd",
                j.timezone,
-               (${ended.endedOn})::text as "termEndedOn",
+               case when g.ended_on is null then (${ended.endedOn})::text end as "termEndedOn",
+               case when ${until} = g.ended_on then g.ended_on::text end as "governmentEndedOn",
+               j.field_meta -> 'ended_on' as "governmentEndedMeta",
                ${current} as current,
                oh.field_meta as "fieldMeta",
                o.id,
@@ -143,8 +164,9 @@ async function readSeats(
         from officeholders oh
         join offices o on o.id = oh.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
+        cross join lateral (select ${governmentEndedOn} as ended_on) g
         where oh.person_id = ${input.personId}::uuid
-        order by (oh.until is null and ${ended.inTerm}) desc, ${current} desc, oh.until desc, oh.id`,
+        order by (${held} and ${ended.inTerm}) desc, ${current} desc, ${until} desc, oh.id`,
     'objects',
   );
   return rows.map((row) => ({
@@ -162,6 +184,7 @@ async function readSeats(
     termEnd: row.termEnd,
     timezone: row.timezone,
     termEndedOn: row.termEndedOn,
+    governmentEndedOn: row.governmentEndedOn,
     fieldMeta: seatProofs(row, input),
     current: row.current,
     partyLabel: partyLabelInOffice(
@@ -181,7 +204,18 @@ function seatProofs(
   for (const column of proof.invalid) {
     input.ctx.log.warn('civic.field_meta_invalid', { column });
   }
-  return proof.entries;
+  if (row.governmentEndedOn === null || row.governmentEndedMeta === null) {
+    return proof.entries;
+  }
+  const governmentEndedOn = toFieldMeta(row.governmentEndedMeta, {
+    family: fieldFamily('jurisdictions', 'ended_on'),
+    now: input.now,
+  });
+  if (governmentEndedOn === null) {
+    input.ctx.log.warn('civic.field_meta_invalid', { column: 'ended_on' });
+    return proof.entries;
+  }
+  return { ...proof.entries, governmentEndedOn };
 }
 
 /** The proof of a nonpartisan seat's `partisan`; read only when it decides the label. */
@@ -199,7 +233,7 @@ function partisanMetaOf(row: SeatRow, input: { now: Date; ctx: CivicReadContext 
   return meta;
 }
 
-/** Every candidacy of the person, newest election first. */
+/** Every candidacy of the person, newest election first; none for an election after its government's last day (D-1111). */
 async function readCandidacies(
   db: Db,
   input: { personId: string; viewerId: string | null; now: Date; ctx: CivicReadContext },
@@ -209,7 +243,7 @@ async function readCandidacies(
     sql`select c.id
         from candidacies c
         join elections e on e.id = c.election_id
-        where c.person_id = ${input.personId}::uuid
+        where c.person_id = ${input.personId}::uuid and ${electionStandsAloneSql('e')}
         order by e.election_date desc, c.id`,
     'objects',
   );
@@ -405,32 +439,38 @@ export async function loadPersonDetail(
     context,
     sections: await recordSectionsOf(db, context, [summary.id]),
   }));
-  const [detail, seats, candidacies, links, recordKeys, funding, positions] = await Promise.all([
-    readDetail(db, summary.id),
-    readSeats(db, { personId: summary.id, partyLabel: summary.partyLabel, now, ctx }),
-    readCandidacies(db, { personId: summary.id, viewerId, now, ctx }),
-    loadCampaignLinks(db, { ids: [summary.id] }),
-    recordRead.then(async ({ context, sections }) => ({
-      record: await personRecordKey(db, context, summary.id, sections),
-      trackRecord: trackRecordsOf(context, sections, [summary.id]).get(summary.id),
-    })),
-    recordRead.then(({ context }) => personFunding(db, context, summary.id)),
-    // The person page's "On your issues" (D-949 item 4): the viewer's issues, else the person's own.
-    Promise.all([publicPage ? [] : viewerPositionIssues(db, viewerId), recordRead]).then(
-      async ([viewerIssueIds, { sections }]) =>
-        (
-          await personPositions(deps, {
-            people: [{ personId: summary.id, slug: summary.slug }],
-            viewerIssueIds,
-            fallbackIssueId: null,
-            mode: 'page',
-            publicPage,
-            now,
-            sections,
-          })
-        ).get(summary.id) ?? null,
-    ),
-  ]);
+  const [detail, seats, candidacies, links, record, trackRecords, funding, positions] =
+    await Promise.all([
+      readDetail(db, summary.id),
+      readSeats(db, { personId: summary.id, partyLabel: summary.partyLabel, now, ctx }),
+      readCandidacies(db, { personId: summary.id, viewerId, now, ctx }),
+      loadCampaignLinks(db, { ids: [summary.id] }),
+      recordRead.then(({ context, sections }) =>
+        personRecordKey(db, context, summary.id, sections),
+      ),
+      recordRead.then(({ context, sections }) =>
+        loadTrackRecords(db, context, {
+          people: [{ personId: summary.id, rosterOnly: false }],
+          sections,
+        }),
+      ),
+      recordRead.then(({ context }) => personFunding(db, context, summary.id)),
+      // The person page's "On your issues" (D-949 item 4): the viewer's issues, else the person's own.
+      Promise.all([publicPage ? [] : viewerPositionIssues(db, viewerId), recordRead]).then(
+        async ([viewerIssueIds, { sections }]) =>
+          (
+            await personPositions(deps, {
+              people: [{ personId: summary.id, slug: summary.slug }],
+              viewerIssueIds,
+              fallbackIssueId: null,
+              mode: 'page',
+              publicPage,
+              now,
+              sections,
+            })
+          ).get(summary.id) ?? null,
+      ),
+    ]);
   if (detail === null) {
     return null;
   }
@@ -460,10 +500,10 @@ export async function loadPersonDetail(
     seats,
     candidacies,
     campaignLinks: (links.get(summary.id) ?? []).map((entry) => entry.view),
-    record: recordKeys.record,
+    record,
     funding,
     positions,
-    trackRecord: recordKeys.trackRecord ?? NOT_KNOWN_TRACK_RECORD,
+    trackRecord: trackRecords.get(summary.id) ?? NOT_KNOWN_TRACK_RECORD,
     claimedBy: candidate.claimedBy,
     followerCount: detail.followerCount,
     tools: candidate.tools,

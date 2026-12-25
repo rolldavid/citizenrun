@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentRef, JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, View } from 'react-native';
+import { Modal, ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { focusRingStyle } from '@/ui/focus';
+import { useKeyboardCover } from '@/ui/keyboard';
 import { motion, useDialogEnter, useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
@@ -42,6 +43,11 @@ export type DialogProps = {
     testID: string;
   }[];
   dismissible?: boolean;
+  /**
+   * What the small frame holds scrolls by itself, as a list does. Default false: the frame scrolls
+   * its words and its fields over its buttons.
+   */
+  ownScroll?: boolean;
   testID: string;
   children?: ReactNode;
 };
@@ -95,6 +101,20 @@ const FRAME_MEDIA: ViewStyle = { ...FRAME, overflow: 'hidden' };
 const BODY: ViewStyle = { marginTop: space.x2 };
 // It gives way in a frame at its full height, so the buttons under it stay in the window.
 const CONTENT: ViewStyle = { marginTop: space.x4, flexShrink: 1, minHeight: 0 };
+// The words and the fields of a small frame scroll over its buttons where they have less room than
+// they need. The scrolling box runs to the frame's edges, so it cuts no focus ring.
+const SCROLL: ViewStyle = {
+  flexGrow: 0,
+  flexShrink: 1,
+  marginTop: -space.x6,
+  marginHorizontal: -space.x6,
+  marginBottom: -space.x2,
+};
+const SCROLLED: ViewStyle = {
+  paddingTop: space.x6,
+  paddingHorizontal: space.x6,
+  paddingBottom: space.x2,
+};
 const ACTIONS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -172,6 +192,7 @@ export function DialogFrame({
   body,
   actions = NO_ACTIONS,
   dismissible = true,
+  ownScroll = false,
   label,
   width,
   testID,
@@ -187,6 +208,8 @@ export function DialogFrame({
   const enter = useDialogEnter(shown);
   const layer = useShortcutLayer(open);
   const [holdWindow, onScrimFocus] = useDialogFocus();
+  // The frame stands in what the on-screen keyboard leaves of the window.
+  const { covered, onLayout } = useKeyboardCover(mounted);
   // A frame that holds no control holds the focus itself, and shows it as any stop does (DS-focus).
   const [holdsFocus, setHoldsFocus] = useState(false);
 
@@ -208,6 +231,28 @@ export function DialogFrame({
     children
   );
 
+  const words = (
+    <>
+      {heading === null ? null : (
+        <View nativeID={titleId}>
+          <Text role="heading" heading={2}>
+            {heading}
+          </Text>
+        </View>
+      )}
+      {sentence === undefined ? null : (
+        <View style={heading === null ? null : BODY}>
+          <Text role="body" tone="secondary">
+            {sentence}
+          </Text>
+        </View>
+      )}
+      {hasText && hasContent(children) ? <View style={CONTENT}>{content}</View> : content}
+    </>
+  );
+  // The same at every width, so a phone that is turned keeps what is written in the dialog.
+  const scrolls = !large && !ownScroll;
+
   return (
     <>
       <Modal
@@ -222,7 +267,12 @@ export function DialogFrame({
         {/* The gutter stays clear round the small frame, and at each side of the large one. */}
         <View
           ref={holdWindow}
-          style={[ROOT, large ? { paddingHorizontal: layout.gutter } : { padding: layout.gutter }]}
+          onLayout={onLayout}
+          style={[
+            ROOT,
+            large ? { paddingHorizontal: layout.gutter } : { padding: layout.gutter },
+            covered === 0 ? null : { paddingBottom: covered + (large ? 0 : layout.gutter) },
+          ]}
         >
           <Animated.View
             role={destructive ? 'alertdialog' : 'dialog'}
@@ -244,7 +294,13 @@ export function DialogFrame({
                   : FRAME_SM
                 : [
                     FRAME_MEDIA,
-                    { width: media.width, maxHeight: media.maxHeight },
+                    {
+                      width: media.width,
+                      maxHeight:
+                        covered === 0
+                          ? media.maxHeight
+                          : Math.min(media.maxHeight, layout.height - covered),
+                    },
                     media.height === null ? null : { height: media.height },
                   ],
               large || media !== null || width === undefined ? null : { maxWidth: width },
@@ -254,21 +310,19 @@ export function DialogFrame({
               enter,
             ]}
           >
-            {heading === null ? null : (
-              <View nativeID={titleId}>
-                <Text role="heading" heading={2}>
-                  {heading}
-                </Text>
-              </View>
+            {scrolls ? (
+              <ScrollView
+                style={SCROLL}
+                contentContainerStyle={SCROLLED}
+                keyboardShouldPersistTaps="handled"
+                alwaysBounceVertical={false}
+                showsVerticalScrollIndicator={false}
+              >
+                {words}
+              </ScrollView>
+            ) : (
+              words
             )}
-            {sentence === undefined ? null : (
-              <View style={heading === null ? null : BODY}>
-                <Text role="body" tone="secondary">
-                  {sentence}
-                </Text>
-              </View>
-            )}
-            {hasText && hasContent(children) ? <View style={CONTENT}>{content}</View> : content}
             {large || actions.length === 0 ? null : (
               <View style={ACTIONS}>
                 {ordered(actions).map((action) => (

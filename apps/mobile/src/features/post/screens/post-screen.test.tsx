@@ -23,7 +23,7 @@ import { resetRouterMock, routerCalls, setCanGoBack, setScreenFocused } from '@/
 import { ToastHost } from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
 import { useActiveShortcuts } from '@/ui/shortcuts';
-import { radius, size, space } from '@/ui/tokens';
+import { color, radius, size, space } from '@/ui/tokens';
 import { HeroSourceView, HeroTransitionProvider, useHeroSource } from '@/ui/transition';
 import { HeroContext } from '@/ui/transition/provider';
 import type { HeroRuntime } from '@/ui/transition/provider';
@@ -160,6 +160,13 @@ const NAMES = Object.keys(FIXTURES);
 const NOW = new Date('2026-11-15T17:00:00.000Z');
 /** How long the first load of the composer may take before the cases start. */
 const WARM_UP_MS = 8_000;
+/** A color as the page writes it back, so a token and a rendered color compare. */
+function written(value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  return probe.style.color;
+}
+
 const NARROW = [360, 740] as const;
 const COMPACT = [430, 932] as const;
 const MEDIUM = [820, 1180] as const;
@@ -616,6 +623,12 @@ describe('PostScreenView', () => {
       expect(bar.style.paddingLeft, String(viewport[0])).toBe(gutter);
       expect(bar.style.paddingRight, String(viewport[0])).toBe(gutter);
     }
+  });
+
+  it("on a wide window the sign-in line stands on the card's own ground", () => {
+    draw(fixtures.postSignedOut, EXPANDED);
+    const bar = barOf(screen.getByTestId('post.sign-in'));
+    expect(bar.style.backgroundColor).toBe(written(color.light.surface));
   });
 
   it('a refusal above the field keeps the gutter too', () => {
@@ -1124,21 +1137,26 @@ describe('PostScreenView', () => {
     }
   });
 
-  it('the picture fills its side of the dialog, and the page keeps it in the middle of its pane', () => {
+  it('the picture fills its side of the dialog, and of the one card the page draws', () => {
     draw(fixtures.postDialog, EXPANDED);
     const dialog = screen.getByRole('dialog', { name: 'Post' });
     // Sized to the picture: four fifths as wide as it is tall, and the pane of the words.
     const tall = Number.parseFloat(dialog.style.height);
     expect(Number.parseFloat(dialog.style.width)).toBe(Math.round(tall * 0.8) + size.messagesList);
-    /** The most the media's box may take of its pane; '' where it takes all of it. */
-    const widest = (): string => {
+    /** What round the media holds its width in points; null where it takes all of its pane. */
+    const holder = (): HTMLElement | null => {
       let box: HTMLElement | null = screen.getByTestId('post.media');
-      while (box !== null && box.style.maxWidth === '') box = box.parentElement;
-      return box?.style.maxWidth ?? '';
+      while (box !== null && box !== dialog && !/px$/u.test(box.style.width)) {
+        box = box.parentElement;
+      }
+      return box === dialog ? null : box;
     };
-    expect(widest()).toBe('');
+    expect(holder()).toBeNull();
     draw(fixtures.postPhoto, EXPANDED);
-    expect(widest()).toMatch(/px$/u);
+    // The card round both panes: nothing between it and the media holds the media in.
+    const card = holder();
+    expect(card?.contains(screen.getByTestId('post.comments'))).toBe(true);
+    expect(card?.style.borderTopLeftRadius).toBe(`${String(radius.card)}px`);
   });
 
   it('the tags of the two panes are chips that link to what they name', () => {

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { IsoDateSchema } from '../bundle/common.ts';
-import { fieldFamily, isPastTarget } from '../freshness/targets.ts';
+import { fieldFamily, isStoredPastTarget } from '../freshness/targets.ts';
 import type { FreshnessContext, FreshnessFamily } from '../freshness/targets.ts';
 
 // L-party-label (D-944): the one pure function that turns a person's (or a candidacy's) party key
@@ -45,6 +45,8 @@ export type PartyProof = {
   readonly sourceUrl: string | null;
   readonly checkedAt: string | null; // ISO 8601 UTC instant
   readonly conflict: boolean;
+  /** The check time is always the last one, so its age gets no allowance (D-1119). */
+  readonly lastChecked?: boolean;
 };
 
 export type PartyLabelInput = {
@@ -74,11 +76,12 @@ function sourced(
   now: Date,
 ): Pick<PartyLabel, 'sourceUrl' | 'asOf' | 'stale' | 'conflict'> {
   const checkedAt = proof?.checkedAt ?? null;
+  const context = { ...NO_CONTEXT, lastChecked: proof?.lastChecked ?? false };
   return {
     sourceUrl: proof?.sourceUrl ?? null,
     // checkedAt is an ISO instant in UTC, so its first ten characters are its UTC date.
     asOf: checkedAt === null ? null : checkedAt.slice(0, 10),
-    stale: checkedAt === null ? false : isPastTarget(family, checkedAt, now, NO_CONTEXT),
+    stale: checkedAt === null ? false : isStoredPastTarget(family, checkedAt, now, context),
     conflict: proof?.conflict ?? false,
   };
 }

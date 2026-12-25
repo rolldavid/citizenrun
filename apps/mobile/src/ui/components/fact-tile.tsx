@@ -44,7 +44,7 @@ export type FactTileProps = {
   qualifier?: 'about' | 'upTo' | 'atLeast' | null;
   /**
    * One caption under the value, in the line's place: how the value was worked out, that its
-   * sources differ, or when it was last checked (D-945).
+   * sources differ, or when it was checked (D-945).
    */
   mark?: { kind: 'derived' | 'disputed' | 'stale'; text: string } | null;
   /**

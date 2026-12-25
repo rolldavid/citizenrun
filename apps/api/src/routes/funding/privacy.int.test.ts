@@ -313,19 +313,34 @@ describe('TEST-money-privacy, state scopes, Form 3L rows and platform totals', (
     expect(wa.stateSummary?.values['individualsBp']).toBe(3000);
     expect(wa.periods.every((p) => p.individualsTotal === null)).toBe(true);
     const la = PersonMoneySchema.parse(await bodyOf(`/v1/people/${m.laLegislator.id}/money`));
-    expect(la.stateSummary).toBeNull();
+    expect(la.stateSummary?.template).toBe('money.state_total');
     expect(JSON.stringify(la)).not.toContain('individualsBp');
   });
 
-  it("a platform total's count never leaves the server", async () => {
-    const money = PersonMoneySchema.parse(await bodyOf(`/v1/people/${m.memberF.id}/money`));
-    const totals = money.periods.flatMap((p) => p.platformTotals);
-    expect(totals.length).toBeGreaterThan(0);
+  it("a platform total's count never leaves the server below the amount that proves five givers", async () => {
+    const totalsOf = async () =>
+      PersonMoneySchema.parse(await bodyOf(`/v1/people/${m.memberF.id}/money`)).periods.flatMap(
+        (p) => p.platformTotals,
+      );
+    const store = (cents: number) =>
+      app.deps.db.execute(
+        sql`update money_person_cycles set platform_totals = jsonb_build_array(jsonb_build_object(
+              'entity_key', 'fec:C99999951', 'amount_cents', ${cents}::bigint, 'contribution_count', 900))
+            where person_id = ${m.memberF.id}::uuid and scope = 'federal'`,
+      );
+    const stored = await totalsOf();
+    await store(9_999_999);
+    const totals = [...stored, ...(await totalsOf())];
+    expect(stored.length).toBeGreaterThan(0);
     const keys = objectsOf(totals).flatMap((object) => Object.keys(object));
-    expect(keys.filter((key) => /contribution|Count/.test(key))).toEqual([]);
+    expect(keys.filter((key) => /contribution|Count|average/.test(key))).toEqual([]);
     for (const total of totals) {
       expect(total.template).toBe('money.platform_total');
       expect(Object.keys(total.values).sort()).toEqual(['amountCents', 'cycle', 'platform']);
     }
+    await store(10_000_000);
+    expect(await totalsOf()).toMatchObject([
+      { template: 'money.platform_total_gifts', values: { giftCount: 900, averageCents: 11_111 } },
+    ]);
   });
 });

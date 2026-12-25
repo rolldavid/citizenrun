@@ -57,6 +57,8 @@ export const people = pgTable(
     overrides: jsonb('overrides').$type<Record<string, unknown>>().notNull().default({}),
     mergedInto: uuid('merged_into'),
     retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
+    // Equal to retired_at while a bundle revert is what retired the row; never cleared.
+    revertedAt: timestamp('reverted_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [

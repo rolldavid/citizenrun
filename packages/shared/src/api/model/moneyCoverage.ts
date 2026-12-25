@@ -12,4 +12,5 @@ export const MoneyCoverage = {
   window_gap: 'window_gap',
   not_covered: 'not_covered',
   no_data_source: 'no_data_source',
+  no_report: 'no_report',
 } as const;

@@ -15,6 +15,7 @@ import { color, gutter, radius, rule, size, space, z } from '@/ui/tokens';
 import { HeroSourceView, HeroTransitionProvider, useHeroSource } from '@/ui/transition';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
+import { fakeKeyboard, windowRoot } from './__fixtures__/on-screen-keyboard';
 import { Dialog } from './dialog';
 import type { DialogProps } from './dialog';
 import { RadioGroup } from './radio-group';
@@ -870,5 +871,90 @@ describe('Dialog as the host of a shared transition', () => {
     renderWithProviders(<App dialog={probe({ onClose, dismissible: false })} />);
     pressEscape();
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe('over the on-screen keyboard', () => {
+  const keyboard = fakeKeyboard();
+  beforeEach(keyboard.install);
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const withField = (given: Partial<DialogProps> = {}): DialogProps =>
+    probe({
+      children: <TextInput testID="probe.field" />,
+      actions: [
+        { label: 'Leave', variant: 'primary', onPress: () => undefined, testID: 'probe.leave' },
+      ],
+      ...given,
+    });
+
+  it('stands in what the keyboard leaves of the window, and takes the window back', () => {
+    setViewport(320, 640);
+    const root = windowRoot(draw(withField()), 640);
+    const usual = root.style.paddingBottom;
+    keyboard.tell('keyboardWillShow', 357, 283);
+    expect(root.style.paddingBottom).toBe(`${String(283 + gutter.narrow)}px`);
+    // The scrim still covers the whole window.
+    expect(scrimOf(screen.getByTestId(PROBE)).parentElement).toBe(root);
+    keyboard.tell('keyboardWillHide', 640, 283);
+    expect(root.style.paddingBottom).toBe(usual);
+  });
+
+  it('knows a keyboard that gives its height and no place', () => {
+    setViewport(320, 640);
+    const root = windowRoot(draw(withField()), 640);
+    keyboard.tell('keyboardDidShow', 0, 283);
+    expect(root.style.paddingBottom).toBe(`${String(283 + gutter.narrow)}px`);
+  });
+
+  it('keeps its buttons out of what scrolls on a phone', () => {
+    setViewport(320, 640);
+    const frame = draw(withField());
+    const button = within(frame).getByTestId('probe.leave');
+    const field = within(frame).getByTestId('probe.field');
+    const scroller = [...frame.children].find((part) => part.contains(field));
+    if (scroller === undefined) throw new Error('the frame does not hold the field');
+    expect(getComputedStyle(scroller).overflowY).toBe('auto');
+    expect(getComputedStyle(scroller).flexShrink).toBe('1');
+    expect(scroller.contains(button)).toBe(false);
+  });
+
+  it('keeps what is written in it when the phone is turned', () => {
+    setViewport(360, 740);
+    const frame = draw(withField());
+    const field = within(frame).getByTestId('probe.field');
+    act(() => {
+      setViewport(740, 360);
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(within(screen.getByTestId(PROBE)).getByTestId('probe.field')).toBe(field);
+  });
+
+  it('leaves what scrolls by itself alone', () => {
+    setViewport(320, 640);
+    const frame = draw(withField({ ownScroll: true }));
+    const field = within(frame).getByTestId('probe.field');
+    const holder = [...frame.children].find((part) => part.contains(field));
+    expect(holder === undefined ? '' : getComputedStyle(holder).overflowY).not.toBe('auto');
+  });
+
+  it('leaves room for the focus ring of the last field that scrolls', () => {
+    setViewport(320, 640);
+    const frame = draw(withField());
+    const field = within(frame).getByTestId('probe.field');
+    const scroller = [...frame.children].find((part) => part.contains(field));
+    const scrolled = scroller?.firstElementChild;
+    if (scroller === undefined || !scrolled) throw new Error('the frame does not hold the field');
+    const room = Number.parseFloat(getComputedStyle(scrolled).paddingBottom);
+    expect(room).toBeGreaterThanOrEqual(rule.focus + rule.focusGap);
+    // The buttons keep their place: the box gives back the room it takes.
+    expect(Number.parseFloat(getComputedStyle(scroller).marginBottom)).toBe(-room);
+  });
+
+  it('listens only while it is open', () => {
+    renderWithProviders(<Dialog {...withField({ open: false })} />);
+    expect(keyboard.listening()).toBe(0);
   });
 });

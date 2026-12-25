@@ -1,4 +1,4 @@
-import { declarations, offices } from '@citizenrun/db';
+import { declarations, jurisdictions, offices } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, PlanStateSchema, newId } from '@citizenrun/shared';
 import type {
@@ -19,7 +19,9 @@ import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { writeAppEvent } from '../events/app-events.ts';
+import { governmentHasEnded, resolveOfficeById } from '../offices/resolve-office.ts';
 import { assertBallotLine, loadBallotContext, selectBallot } from './ballot-select.ts';
+import type { BallotContext } from './ballot-select.ts';
 import { buildRunPlan } from './build-run-plan.ts';
 import { toDeclarationViews } from './declaration-view.ts';
 import type { RunViewer } from './declaration-view.ts';
@@ -94,6 +96,17 @@ async function openDeclaration(
   return row;
 }
 
+/**
+ * With the last day of the government on file and no election before it, nobody can be elected to
+ * the office again: a new run, and a run that goes public, is refused as on an ended one (D-1111).
+ */
+function noElectionLeft(
+  office: { governmentEndsOn: string | null },
+  ballot: BallotContext,
+): boolean {
+  return office.governmentEndsOn !== null && ballot.upcoming.length === 0;
+}
+
 /** E-RUN-01: a new private declaration, or the open one; the Run-tap limit (CTL-40). */
 export async function runForOffice(
   deps: Deps,
@@ -106,15 +119,21 @@ export async function runForOffice(
     async (tx): Promise<{ created: boolean; row: DeclarationRow }> => {
       await lockRunState(tx, viewer.userId);
       // The office is checked even when an open declaration exists.
-      // index: offices_pkey
+      // index: offices_pkey, jurisdictions_pkey
       const [office] = await tx
-        .select({ retiredAt: offices.retiredAt, placeholder: offices.placeholder })
+        .select({
+          retiredAt: offices.retiredAt,
+          placeholder: offices.placeholder,
+          governmentEndsOn: jurisdictions.endedOn,
+          timezone: jurisdictions.timezone,
+        })
         .from(offices)
+        .innerJoin(jurisdictions, eq(jurisdictions.id, offices.jurisdictionId))
         .where(eq(offices.id, officeId));
       if (office === undefined) {
         throw new ApiError('not_found');
       }
-      if (office.retiredAt !== null) {
+      if (office.retiredAt !== null || governmentHasEnded(office, now)) {
         throw new ApiError('office_retired');
       }
       if (office.placeholder) {
@@ -131,8 +150,11 @@ export async function runForOffice(
         });
         return { created: false, row: existing };
       }
-      await checkRunTapLimit(tx, viewer, now);
       const ballot = await loadBallotContext(tx, officeId, now);
+      if (noElectionLeft(office, ballot)) {
+        throw new ApiError('office_retired');
+      }
+      await checkRunTapLimit(tx, viewer, now);
       assertBallotLine(ballot, ballotLine);
       const selection = selectBallot(ballot, ballotLine);
       // is_public, plan_state and name_in_alerts take their defaults: the declaration is private.
@@ -269,6 +291,15 @@ export async function updateDeclaration(
 
     // The public toggle (CTL-41).
     if (patch.isPublic === true && !row.isPublic) {
+      const office = await resolveOfficeById(tx, row.officeId);
+      if (
+        office !== null &&
+        (governmentHasEnded(office, now) ||
+          noElectionLeft(office, await loadBallotContext(tx, row.officeId, now)))
+      ) {
+        // Nobody can be listed as running for it (D-1111); the plan itself stays the owner's.
+        throw new ApiError('office_retired');
+      }
       await checkCanGoPublic(
         tx,
         {

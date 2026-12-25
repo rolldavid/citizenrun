@@ -1,3 +1,4 @@
+import { electionStandsSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { bodyOfficesSql } from '@citizenrun/db/records';
 import { localDateTimeIn } from '@citizenrun/shared';
@@ -48,6 +49,7 @@ export async function upcomingElectionsForPeople(
         join offices o on o.id = e.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
         where e.retired_at is null and e.election_date >= ${today}::date
+          and ${electionStandsSql('e', 'j')}
         order by e.election_date, e.id`,
     'objects',
   );
@@ -71,7 +73,7 @@ export async function upcomingElectionsForBody(
         join offices o on ${bodyOfficesSql('o', 'b')} and o.retired_at is null
         join elections e on e.office_id = o.id and e.retired_at is null
          and e.election_date >= ${today}::date
-        join jurisdictions j on j.id = o.jurisdiction_id
+        join jurisdictions j on j.id = o.jurisdiction_id and ${electionStandsSql('e', 'j')}
         where b.id = ${bodyId}::uuid
         order by 1, 2`,
     'objects',

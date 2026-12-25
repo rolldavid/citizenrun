@@ -870,7 +870,12 @@ export function presentRecordSection(
     dropped += lines.dropped + summary.dropped + (composition?.dropped ?? 0);
     return {
       id: body.bodyKey,
-      name: bodyNames.several || body.relation === 'prior_office' ? body.name : null,
+      name:
+        body.relation === 'prior_office'
+          ? t('record:ui.priorOffice', { name: body.name })
+          : bodyNames.several
+            ? body.name
+            : null,
       lines: lines.texts,
       summary: summary.props,
       composition: composition === null ? null : composition.texts,

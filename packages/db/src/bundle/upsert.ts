@@ -3,7 +3,9 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { recomputeHeadlineDeadlines } from '../sql/headline-deadline.ts';
-import { refreshOfficeSearch } from '../sql/office-search.ts';
+import { rewriteOfficeSearch } from '../sql/office-search.ts';
+import { refreshChangedPowerTops } from '../sql/search.ts';
+import { nearDeadline, writesDiffering } from './check-dates.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
 import {
   KEY_COLUMNS,
@@ -26,7 +28,10 @@ import {
   seatsOverridden,
 } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
+import { markRefusedContactPoints } from './contact-points.ts';
+import { dropTakenDownContactPoints } from './contact-takedown.ts';
 import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
+import { applyTakedowns } from './takedown.ts';
 import type { FullFile } from './tables.ts';
 
 // The upsert of PIPE-loader (P8-53), run in one transaction. Each table's statement
@@ -81,12 +86,18 @@ type UpsertSpec = {
   orWhere?: SQL;
   /** The whole change test, replacing the default, over the live row `t` and the incoming row's alias. */
   where?: (incoming: string) => SQL;
+  /**
+   * A condition over `t` and the incoming row `src` under which a row is written for its check times
+   * alone; without it such a row waits for its slot (D-1119).
+   */
+  lastChecked?: SQL;
 };
 
 /**
  * The upsert of one table with its bundle_changes rows: `insert` (before null) or `update` (the prior
  * values of the LOADER columns whose value changes, and of no other). The steps after an upsert read
- * a key of `before` as "this column changed".
+ * a key of `before` as "this column changed". The rows left as they are although their check times
+ * moved are counted in load_waiting (D-1119).
  */
 function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
   const { table } = spec;
@@ -113,27 +124,48 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
   const prior = changedBeforeObject(table, 't', (name) =>
     keys.includes(name) ? null : written(name, 'src'),
   );
+  // Whether a new or differing row is written now, or waits because its check times are all that moved.
+  const ready =
+    spec.where === undefined
+      ? sql.join(
+          [
+            isNew,
+            ...(spec.orWhere === undefined ? [] : [spec.orWhere]),
+            ...(spec.lastChecked === undefined ? [] : [sql`(${spec.lastChecked})`]),
+            writesDiffering(table, compared, (name) => resolved(name, 'src')),
+          ],
+          sql` or `,
+        )
+      : sql`true`;
   // ON CONFLICT DO UPDATE locks every conflicting row, even one its WHERE then leaves alone: that
-  // dirties the row's page and logs it. So only new and differing rows reach the insert.
+  // dirties the row's page and logs it. So only the rows to write reach the insert.
   // The prior values are taken in the same read of the live row that finds it differing. `offset 0`
   // keeps the source a query of its own, so a staged value is read out of its JSON once and not again
-  // at each place that names it.
+  // at each place that names it; the one on `v` keeps the verdict from being worked out per column. A
+  // row that waits carries its key alone.
   return sql`with src as (${spec.source} offset 0),
     todo as materialized (
-      select src.*, case when not (${isNew}) then ${prior} end as prior_values
+      select ${list([
+        ...keys.map((key) => sql`src.${id(key)}`),
+        ...nonKey.map((name) => sql`case when v.ready then src.${id(name)} end as ${id(name)}`),
+      ])}, v.ready, case when v.ready and not (${isNew}) then ${prior} end as prior_values
       from src left join ${id(table)} t on ${keyMatch(table, 'src', 't')}
+      cross join lateral (select (${ready}) as ready offset 0) v
       where ${isNew} or ${differs('src')}),
     up as (
       insert into ${id(table)} as t (${columns})
-      select ${columns} from todo
+      select ${columns} from todo where ready
       on conflict (${list(keys.map(id))}) do update set ${list(setItems)}
       where ${differs('excluded')}
-      returning ${list(keys.map((key) => sql`t.${id(key)}`))}, (t.xmax = 0) as inserted)
-    insert into bundle_changes (bundle_id, table_name, row_key, op, before)
-    select ${bound.b}, ${nameLiteral(table)}, ${rowKeyObject(table, 'up')},
-           case when up.inserted then 'insert' else 'update' end,
-           case when up.inserted then null else todo.prior_values end
-    from up join todo on ${keyMatch(table, 'todo', 'up')}`;
+      returning ${list(keys.map((key) => sql`t.${id(key)}`))}, (t.xmax = 0) as inserted),
+    logged as (
+      insert into bundle_changes (bundle_id, table_name, row_key, op, before)
+      select ${bound.b}, ${nameLiteral(table)}, ${rowKeyObject(table, 'up')},
+             case when up.inserted then 'insert' else 'update' end,
+             case when up.inserted then null else todo.prior_values end
+      from up join todo on ${keyMatch(table, 'todo', 'up')})
+    insert into load_waiting (table_name, waiting)
+    select ${nameLiteral(table)}, count(*) from todo where not ready having count(*) > 0`;
 }
 
 /**
@@ -151,11 +183,17 @@ function retireWithChanges(
     | 'people'
     | 'finance_report_deadlines'
     | 'campaign_links'
-    | 'legislative_committees',
+    | 'legislative_committees'
+    | 'contact_points',
   extra: SQL = sql``,
   suppressed: SQL = sql`false`,
 ): SQL {
-  const alsoSet = table === 'offices' ? sql`, updated_at = ${bound.now}` : sql``;
+  const alsoSet =
+    table === 'offices'
+      ? sql`, updated_at = greatest(t.updated_at, ${bound.now})`
+      : table === 'people'
+        ? sql`, reverted_at = case when ${suppressed} then ${bound.now} else t.reverted_at end`
+        : sql``;
   // index: bundle_rows_key
   return sql`with gone as (
       update ${id(table)} t set retired_at = ${bound.now}${alsoSet}
@@ -335,6 +373,10 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
       jurisdiction_id: sql`j.id`,
       district_id: sql`d.id`,
       state: sql`j.state`,
+      // An office of a government that has ended is retired in the load itself, and keeps the time
+      // it was: written as live, it would be offered again until the next scoring (D-1111).
+      // `retireEndedOffices` does the same on the day itself.
+      retired_at: sql`case when j.ended_on <= ${bound.today} then coalesce(lo.retired_at, ${now}) end`,
       seats_known: seatsKnownValue(
         stagedValue('s', 'seats_known', 'bool'),
         sql`coalesce(${seatsOverridden('lo')}, false)`,
@@ -359,8 +401,8 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
       columns,
       kept: officesKept,
       set: {
-        changed_at: sql`case when ${material} then ${now} else t.changed_at end`,
-        updated_at: now,
+        changed_at: sql`case when ${material} then greatest(t.changed_at, ${now}) else t.changed_at end`,
+        updated_at: sql`greatest(t.updated_at, ${now})`,
       },
       notCompared: ['changed_at', 'updated_at'],
       orWhere: material,
@@ -487,6 +529,62 @@ async function officePayYearsStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
+/**
+ * B-contact_points (D-1125): upsert by id; a row the full file lacks is retired. One a takedown names
+ * is never written, and applyTakedowns retires it at the end of the load; one the rules refused is
+ * marked, so that no revert brings it back. A contact point is no material change of an office
+ * (T-offices `changed_at`).
+ */
+async function contactPointsStep(
+  tx: Tx,
+  bound: Bound,
+  { bundleId, now }: { readonly bundleId: string; readonly now: Date },
+): Promise<void> {
+  await markRefusedContactPoints(tx, bundleId, now);
+  await dropTakenDownContactPoints(tx, bundleId);
+  const { b } = bound;
+  const owner = sql`s.data ->> 'owner_kind'`;
+  const key = sql`s.data ->> 'owner_key'`;
+  // index: bundle_rows_key; jurisdictions_source_key_key; offices_source_key_key
+  const source = sql`select s.id, ${stagedColumns('contact_points', {
+    jurisdiction_id: sql`j.id`,
+    office_type_id: sql`case when ${owner} = 'body' then split_part(${key}, '|', 2) end`,
+    office_id: sql`o.id`,
+  })}
+    from staging.bundle_rows s
+    left join jurisdictions j on ${owner} in ('unit', 'body')
+                             and j.source_key = split_part(${key}, '|', 1)
+    left join offices o on ${owner} = 'office' and o.source_key = ${key}
+    where s.bundle_id = ${b} and s.file = 'contact_points'`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'contact_points',
+      source,
+      columns: ['id', ...loaderColumnNames('contact_points')],
+    }),
+  );
+  await run(tx, retireWithChanges(bound, 'contact_points'));
+}
+
+/** The live elections with a track near its deadline, by the staged tracks, or by the live ones of a bundle without them. */
+async function nearElectionsStep(tx: Tx, bound: Bound, staged: boolean): Promise<void> {
+  await run(
+    tx,
+    sql`create temp table load_near_elections (election_id uuid primary key) on commit drop`,
+  );
+  // index: bundle_rows_key; elections_source_key_key
+  const near = staged
+    ? sql`select e.id from staging.bundle_rows s
+          join elections e on e.source_key = s.data ->> 'election_key'
+          where s.bundle_id = ${bound.b} and s.file = 'filing_tracks'
+            and (${nearDeadline(stagedValue('s', 'opens_on', 'date'), stagedValue('s', 'closes_on', 'date'), bound.today)})`
+    : sql`select f.election_id from filing_tracks f
+          where ${nearDeadline(sql`f.opens_on`, sql`f.closes_on`, bound.today)}`;
+  await run(tx, sql`insert into load_near_elections (election_id) ${near} on conflict do nothing`);
+  await run(tx, sql`analyze load_near_elections`);
+}
+
 async function electionsStep(tx: Tx, bound: Bound): Promise<void> {
   const { b } = bound;
   // The five headline columns are derived from the tracks (L-headline-deadline), never taken from the bundle.
@@ -501,6 +599,8 @@ async function electionsStep(tx: Tx, bound: Bound): Promise<void> {
       table: 'elections',
       source,
       columns: ['id', ...loaderColumnNames('elections')],
+      // index: load_near_elections_pkey
+      lastChecked: sql`exists (select 1 from load_near_elections e where e.election_id = t.id)`,
     }),
   );
   await run(tx, retireWithChanges(bound, 'elections'));
@@ -519,6 +619,7 @@ async function filingTracksStep(tx: Tx, bound: Bound): Promise<void> {
       table: 'filing_tracks',
       source,
       columns: ['id', ...loaderColumnNames('filing_tracks')],
+      lastChecked: nearDeadline(sql`src.opens_on`, sql`src.closes_on`, bound.today),
     }),
   );
   // Per parent election: staged, retired by this load, or named by a staged track.
@@ -566,6 +667,8 @@ async function resultsStep(tx: Tx, bound: Bound): Promise<void> {
       table: 'results',
       source,
       columns: ['id', ...loaderColumnNames('results')],
+      // The filing match closes candidacies from the results a load wrote (closeFromResults).
+      lastChecked: sql`true`,
     }),
   );
 }
@@ -737,15 +840,19 @@ async function peopleStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<voi
     }),
   );
   // Only people the bundle created are retired by absence, never a merged row or a survivor a
-  // staged person writes to (PIPE-loader); a '*'-suppressed person reads as absent.
+  // staged person writes to (PIPE-loader). A '*'-suppressed person is retired whatever created them,
+  // unless their page is claimed, with the mark of a takedown (applyTakedowns).
+  const takenDown = sql`(t.claimed_by is null and ${rowSuppressed('people', sql`t.source_key`)})`;
   await run(
     tx,
     retireWithChanges(
       bound,
       'people',
-      sql`and t.origin ->> 'created_by' = 'bundle' and t.merged_into is null
-          and not exists (select 1 from load_person_targets g where g.target_id = t.id)`,
-      rowSuppressed('people', sql`t.source_key`),
+      sql`and t.merged_into is null
+          and (${takenDown}
+               or (t.origin ->> 'created_by' = 'bundle'
+                   and not exists (select 1 from load_person_targets g where g.target_id = t.id)))`,
+      takenDown,
     ),
   );
 }
@@ -802,7 +909,7 @@ async function givenNameAliasesStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
-async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
+async function officeholdersStep(tx: Tx, bound: Bound, now: Date): Promise<void> {
   const { b, today } = bound;
   // A holder of an ended government left on its last day when the file gives no `until` (D-1111).
   // That is the day the holding ended, so no `term_ended_on` stands beside it.
@@ -898,6 +1005,8 @@ async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
              ${beforeObject('officeholders', 'prior')}
       from up join prior on ${keyMatch('officeholders', 'prior', 'up')}`,
   );
+  // A candidacy under a takedown goes in any load; the people and the holders went above.
+  await applyTakedowns(tx, { now });
 }
 
 async function powersStep(tx: Tx, bound: Bound): Promise<void> {
@@ -1101,7 +1210,8 @@ const SEARCH_OFFICE_COLUMNS = [
   'office_type_id',
 ] as const;
 
-async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<void> {
+/** Returns the offices whose words the load adds at its end. */
+async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<string[]> {
   const { b } = bound;
   // A row counts only when a part the vector holds changed: a new proof date on an office or on its
   // county is no reason to build the vector again.
@@ -1125,14 +1235,12 @@ async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promi
           and c.before ? 'name'
         order by 1`,
   );
-  let written = 0;
   ctx.progress?.('search_started', { targets: officeIds.length });
-  for (const piece of chunk(officeIds, ID_CHUNK)) {
-    // L-office-search is part of this load. Bind the same clock in the vector update
-    // instead of sending a second UPDATE that rewrites every matching office again.
-    written += await refreshOfficeSearch(tx, piece, ctx.now);
-  }
+  // L-office-search is part of this load. Bind the same clock in the vector update
+  // instead of sending a second UPDATE that rewrites every matching office again.
+  const written = await rewriteOfficeSearch(tx, officeIds, ctx.now);
   ctx.progress?.('search_complete', { targets: officeIds.length, written });
+  return officeIds;
 }
 
 async function staleDistrictsStep(tx: Tx, bound: Bound): Promise<void> {
@@ -1159,6 +1267,8 @@ async function staleDistrictsStep(tx: Tx, bound: Bound): Promise<void> {
 export type UpsertOutcome = {
   /** Staged campaign links whose `filing:` key is not yet in candidacy_filings; null without the file (D-945). */
   readonly pendingLinks: number | null;
+  /** The offices whose text search was written: the caller adds their words last (addOfficeWords). */
+  readonly searched: readonly string[];
 };
 
 /**
@@ -1187,6 +1297,10 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     tx,
     sql`create temp table load_person_targets (person_key text primary key, target_id uuid not null, depth int not null) on commit drop`,
   );
+  await run(
+    tx,
+    sql`create temp table load_waiting (table_name text primary key, waiting int not null) on commit drop`,
+  );
   if (has('jurisdictions')) {
     await jurisdictionsStep(tx, bound);
   }
@@ -1209,7 +1323,11 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   if (has('office_pay_years')) {
     await officePayYearsStep(tx, bound);
   }
+  if (has('contact_points')) {
+    await contactPointsStep(tx, bound, ctx);
+  }
   if (has('elections')) {
+    await nearElectionsStep(tx, bound, has('filing_tracks'));
     await electionsStep(tx, bound);
   }
   if (has('filing_tracks')) {
@@ -1240,7 +1358,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     await givenNameAliasesStep(tx, bound);
   }
   if (has('officeholders')) {
-    await officeholdersStep(tx, bound);
+    await officeholdersStep(tx, bound, ctx.now);
     ctx.progress?.('officeholders_complete');
   }
   if (has('power_phrases')) {
@@ -1261,7 +1379,17 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   // Results and phrases never feed offices.search (D-292).
   ctx.progress?.('memberships_complete');
-  await officeSearchStep(tx, bound, ctx);
+  // Per table, the rows whose check times moved and whose stored ones stay for now (D-1119).
+  const waiting = await tx.execute<{ table_name: string; waiting: number }>(
+    sql`select table_name, waiting from load_waiting`,
+    'objects',
+  );
+  ctx.progress?.(
+    'check_dates_waiting',
+    Object.fromEntries(waiting.map((row) => [row.table_name, row.waiting])),
+  );
+  const searched = await officeSearchStep(tx, bound, ctx);
+  await refreshChangedPowerTops(tx, [ctx.bundleId]);
   await staleDistrictsStep(tx, bound);
-  return { pendingLinks };
+  return { pendingLinks, searched };
 }

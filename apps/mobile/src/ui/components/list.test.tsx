@@ -607,6 +607,46 @@ describe('List', () => {
     expect(within(root).getByRole('alert').querySelectorAll('[data-testid]')).toHaveLength(0);
   });
 
+  it('a list inside the gutter gives its skeletons and its failed line the room of its rows', () => {
+    const sides = (box: HTMLElement | null | undefined): readonly (string | undefined)[] => [
+      box?.style.paddingLeft,
+      box?.style.paddingRight,
+    ];
+    /** What the list draws of its own in this state: the box round its rows, or round the line. */
+    const drawn = (state: ListProps<Row>, given: { inset?: number }): HTMLElement => {
+      const root = draw(<List<Row> {...state} {...given} />);
+      if (state.status === 'moreFailed') {
+        return within(root).getByRole('alert').parentElement as HTMLElement;
+      }
+      const [first] = within(root).getAllByRole('progressbar');
+      return first?.parentElement?.parentElement as HTMLElement;
+    };
+    const states: readonly ListProps<Row>[] = [
+      STATES.loadingRows,
+      { ...STATES.loadingMore, loadingShape: 'row' },
+      STATES.moreFailed,
+    ];
+    for (const [width, height, page] of [
+      [...COMPACT, gutter.regular],
+      [820, 1180, null],
+    ] as const) {
+      setViewport(width, height);
+      for (const state of states) {
+        const where = `${String(width)} ${state.status}`;
+        // By itself a list keeps the page's gutter.
+        const alone = sides(drawn(state, {}));
+        expect(alone[0], where).toBe(alone[1]);
+        if (page !== null) expect(alone[0], where).toBe(`${String(page)}px`);
+        // Inside it, only what its rows keep: nothing, or the room of a focus ring.
+        expect(sides(drawn(state, { inset: 0 })), where).toEqual(['0px', '0px']);
+        expect(sides(drawn(state, { inset: space.x2 })), where).toEqual([
+          `${String(space.x2)}px`,
+          `${String(space.x2)}px`,
+        ]);
+      }
+    }
+  });
+
   it('end draws the end element', () => {
     setViewport(...COMPACT);
     expect(within(drawState('end')).getByText(END)).toBeDefined();

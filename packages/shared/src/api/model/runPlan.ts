@@ -10,6 +10,7 @@ import type { RunPlanCostToRun } from './runPlanCostToRun.ts';
 import type { RunPlanDeadlineConflictItem } from './runPlanDeadlineConflictItem.ts';
 import type { RunPlanEligibility } from './runPlanEligibility.ts';
 import type { RunPlanFee } from './runPlanFee.ts';
+import type { RunPlanGovernmentEndsOn } from './runPlanGovernmentEndsOn.ts';
 import type { RunPlanIncumbentTrack } from './runPlanIncumbentTrack.ts';
 import type { RunPlanLowestConfidence } from './runPlanLowestConfidence.ts';
 import type { RunPlanNoticeKey } from './runPlanNoticeKey.ts';
@@ -33,6 +34,7 @@ export interface RunPlan {
   phase: FilingStatus;
   eligibility: RunPlanEligibility;
   steps: RunPlanStep[];
+  governmentEndsOn: RunPlanGovernmentEndsOn;
   whereToFile: RunPlanWhereToFile;
   fee: RunPlanFee;
   signatures: RunPlanSignatures;

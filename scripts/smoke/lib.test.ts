@@ -29,8 +29,13 @@ function report(facts: Record<string, unknown>): SmokeReport {
 }
 
 describe('lib', () => {
-  it('refuses a query parameter that sends the connection to another host or port', () => {
-    for (const query of ['host=db.example.test', 'hostaddr=192.0.2.10', 'port=6543']) {
+  it('refuses a query parameter that sends the connection to another host, port or database', () => {
+    for (const query of [
+      'host=db.example.test',
+      'hostaddr=192.0.2.10',
+      'port=6543',
+      'dbname=citizenrun',
+    ]) {
       expect(() => {
         assertLocalDatabaseUrl(`${STANDIN_DB}?${query}`, 'standin');
       }).toThrow(SmokeArgsError);

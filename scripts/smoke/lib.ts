@@ -26,9 +26,9 @@ export class SmokeTransportError extends Error {
 }
 
 const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1']);
-// Query parameters with which `pg` and `psql` replace the URL's host or port, so a URL carrying one is
-// refused: the host the guard reads would not be where it connects.
-const HOST_OVERRIDE_PARAMS: readonly string[] = ['host', 'hostaddr', 'port'];
+// Query parameters with which `pg` and `psql` replace the URL's host, port or database, so a URL carrying one
+// is refused: what the guard reads would not be where it connects.
+const HOST_OVERRIDE_PARAMS: readonly string[] = ['host', 'hostaddr', 'port', 'dbname'];
 const VARIABLE_NAME = /^[a-z_]+$/;
 // A calendar feed token, a pending token or a forged unsubscribe token in a path.
 const TOKEN_IN_PATH = /[A-Za-z0-9_-]{43,}/g;
@@ -53,7 +53,7 @@ export function assertLocalDatabaseUrl(url: string, expected: keyof typeof LOCAL
   }
   if (HOST_OVERRIDE_PARAMS.some((name) => parsed.searchParams.has(name))) {
     throw new SmokeArgsError(
-      '--database-url must not carry a host, hostaddr or port query parameter',
+      '--database-url must not carry a host, hostaddr, port or dbname query parameter',
     );
   }
   if (decodeURIComponent(parsed.pathname.slice(1)) !== LOCAL_DATABASES[expected]) {

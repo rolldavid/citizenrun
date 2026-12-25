@@ -490,6 +490,7 @@ type LabelStyle = {
   level: MapLevel | null;
   /** Drawn with every level chosen, only with its own, or only with another. */
   drawn: 'always' | 'chosen' | 'context';
+  /** The weight on a map with no district selected; with one selected every name is bold. */
   weight: 'bold' | 'regular';
   capitals: boolean;
 };
@@ -605,7 +606,8 @@ function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
         visibility: visibility(labelDrawn(style, state.chosen)),
         'text-field': ['get', 'name'],
         // Each stack is written whole: both map libraries take one font, never a stack worked out.
-        ...(style.weight === 'bold'
+        // On a selected district's strong fill a regular stroke is too thin to read in its own color.
+        ...(style.weight === 'bold' || selected !== null
           ? { 'text-font': [MAP_FONTS.bold] }
           : { 'text-font': [MAP_FONTS.regular] }),
         'text-size': style.capitals ? D.labelStateSize : D.labelSize,

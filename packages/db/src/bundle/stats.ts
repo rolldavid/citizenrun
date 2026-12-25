@@ -38,10 +38,17 @@ export const BundleStatsSchema = z.object({
       queued: z.number().int(),
       gone: z.number().int(),
       results_closed: z.number().int(),
+      /** Absent from a match before it was counted. */
+      skipped: z.number().int().optional(),
     })
     .nullable(),
   /** Campaign links skipped because their `filing:` key is not yet in candidacy_filings (D-945); absent without the file. */
   pending_links: z.number().int().optional(),
+  /**
+   * The rows of a file the load left out, by file and reason, never by value; `counts.<table>.rows`
+   * still has them. Only contact_points has such rows (D-1125); absent without the file.
+   */
+  refused_rows: z.record(z.string(), z.record(z.string(), z.number().int())).optional(),
 });
 export type BundleStats = z.infer<typeof BundleStatsSchema>;
 

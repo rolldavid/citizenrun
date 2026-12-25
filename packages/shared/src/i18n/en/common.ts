@@ -306,6 +306,10 @@ export const common = {
     pr: 'Puerto Rico',
     vi: 'U.S. Virgin Islands',
   },
+  share: {
+    under: 'under {{share}}',
+    underStart: 'Under {{share}}',
+  },
   compact: {
     thousand: '{{value}}K',
     million: '{{value}}M',
@@ -396,8 +400,8 @@ export const common = {
       onPublication: 'Checked when the source publishes',
       yearly: 'Updated each year',
     },
-    stale: 'This was last checked {{date}}, longer ago than we aim for. {{cadence}}.',
-    staleNoCadence: 'This was last checked {{date}}, longer ago than we aim for.',
+    stale: 'Checked {{date}}, longer ago than we aim for. {{cadence}}.',
+    staleNoCadence: 'Checked {{date}}, longer ago than we aim for.',
     someStale: 'Some facts are out of date ·',
   },
   mark: {
@@ -409,7 +413,7 @@ export const common = {
       candidateListUndated: 'From the candidate list.',
     },
     disputed: 'Sources differ.',
-    stale: 'Last checked {{date}}.',
+    stale: 'Checked {{date}}.',
   },
   position: {
     quotes: 'What it is based on',
@@ -496,6 +500,7 @@ export const common = {
       closed: 'closed {{date}}',
       unknown: 'filing deadline not known yet',
       none: 'no election scheduled yet',
+      ended: 'government ended {{date}}',
     },
     actions: {
       run: 'Run',
@@ -642,6 +647,10 @@ export const common = {
       row_one: '{{office}}, {{line}}. {{count}} day left to file.',
       row_other: '{{office}}, {{line}}. {{count}} days left to file.',
       today: '{{office}}, {{line}}. Today.',
+      left_one: '{{count}} day left',
+      left_other: '{{count}} days left',
+      leftToday: 'Closes today',
+      see: 'See this seat',
     },
     carousel: {
       previous: 'Previous',

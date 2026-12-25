@@ -59,7 +59,7 @@ describe('RecordPointer', () => {
           expect(link.style.whiteSpace, name).toBe('normal');
           // A small step under the person's row, in from the edge to where the row's words start.
           const row = rowOf(link);
-          expect(row.style.marginTop, name).toBe(`${String(space.x1)}px`);
+          expect(row.style.marginTop, name).toBe(`${String(space.x2)}px`);
           expect(row.style.paddingLeft, name).toBe(
             `${String(space.rowPadding + size.avatar.sm + space.x3)}px`,
           );

@@ -1602,7 +1602,7 @@ describe('the office in depth', () => {
     expect(
       presentHolders(fusion.office, fusion.officeholders, t, ctx, pageActions(), fusion.depth)[0]
         ?.person.tags,
-    ).toEqual([{ text: 'Democratic, working families', variant: 'neutral' }]);
+    ).toEqual([{ text: 'Democratic, Working families', variant: 'neutral' }]);
 
     const [each] = DEPTH.depth.holders;
     if (each === undefined) {
@@ -1723,14 +1723,12 @@ describe('the office in depth', () => {
     }
     // A stale value keeps its value and its tile; one caption says its age.
     expect(pay.figure.number.value.text).toBe('$52,900');
-    expect(pay.figure.mark).toEqual({ kind: 'stale', text: 'Last checked Mar 2.' });
+    expect(pay.figure.mark).toEqual({ kind: 'stale', text: 'Checked Mar 2.' });
     expect(pay.rows.find((row) => row.key === 'hoursPerWeek')?.mark).toEqual({
       kind: 'stale',
-      text: 'Last checked Mar 2.',
+      text: 'Checked Mar 2.',
     });
-    expect(pay.figure.proof?.stale).toBe(
-      'This was last checked Mar 2, 2026, longer ago than we aim for.',
-    );
+    expect(pay.figure.proof?.stale).toBe('Checked Mar 2, 2026, longer ago than we aim for.');
     expect(pay.sources[0]?.text.startsWith('Some facts are out of date ·')).toBe(true);
     // Disputed and stale: "Sources differ." is the caption, and the sheet says both.
     const budget = budgetOf(data.office, t, ctx, page, data.depth);

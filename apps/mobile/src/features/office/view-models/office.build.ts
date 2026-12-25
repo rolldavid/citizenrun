@@ -1,4 +1,4 @@
-import { filingWindowState } from '@citizenrun/shared';
+import { filingWindowState, sentOrNull } from '@citizenrun/shared';
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { officeDepthOf } from '@/lib/view-models/depth';
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
@@ -27,6 +27,7 @@ import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
+import { officeContactOf } from './office-contact';
 import { officeSectionsOf } from './office-sections';
 import type { OfficeReadyData, OfficeSocialKey, OfficeViewModel } from './office.types';
 
@@ -61,6 +62,7 @@ export type OfficeBuildInput = {
     onShowAll: () => void;
     onSelectIssue: (issueId: string) => void;
     onOpenSource: (url: string) => void;
+    onOpenContact: OfficeReadyData['onOpenContact'];
     onSignInToReport: () => void;
     onRefresh: () => void;
     onOpenMap: (slug: string) => void; // MAP-mini-map: opens Explore's map on the office's district
@@ -276,6 +278,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
   return {
     office,
     depth,
+    contact: officeContactOf(office, input.now),
     ...winPath,
     sections: officeSectionsOf({ office, depth, win: winPath.win, run: winPath.run }),
     actions: {
@@ -308,16 +311,20 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
       entry: personEntry(holder.person, signedIn, callbacks.onToggleFollowPerson),
     })),
     where: districtMapModel(office, input.meta ?? null, callbacks.onOpenMap),
-    fieldReport: signedIn
-      ? {
-          status: fieldReport.status,
-          errorCode: fieldReport.errorCode,
-          onSubmit: fieldReport.submit,
-          onReset: fieldReport.reset,
-        }
-      : null,
-    onSignInToReport: signedIn ? null : callbacks.onSignInToReport,
+    // A report about an ended government is refused, so none is offered (D-1111).
+    fieldReport:
+      signedIn && sentOrNull(office.endedOn) === null
+        ? {
+            status: fieldReport.status,
+            errorCode: fieldReport.errorCode,
+            onSubmit: fieldReport.submit,
+            onReset: fieldReport.reset,
+          }
+        : null,
+    onSignInToReport:
+      signedIn || sentOrNull(office.endedOn) !== null ? null : callbacks.onSignInToReport,
     onOpenSource: callbacks.onOpenSource,
+    onOpenContact: callbacks.onOpenContact,
     onRefresh: callbacks.onRefresh,
   };
 }

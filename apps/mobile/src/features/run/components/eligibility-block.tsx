@@ -65,6 +65,7 @@ export function EligibilityBlock({ data, t }: BlockProps): JSX.Element {
               onPress={() => {
                 setSheet({ index, open: true });
               }}
+              last={index === checks.length - 1}
               testID={`run.eligibility-${String(index)}`}
             />
           ))

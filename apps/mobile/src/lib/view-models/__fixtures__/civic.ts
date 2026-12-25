@@ -230,6 +230,7 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
       ),
     },
     retiredAt: null,
+    endedOn: null,
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },
     ...overrides,
   };
@@ -274,6 +275,7 @@ export function fixtureDeclarationDetail(
       phase: office.filingStatus,
       eligibility: { checks: null, hatchActNotice: false },
       steps: [],
+      governmentEndsOn: { value: null, meta: null },
       whereToFile: { value: null, meta: null },
       fee: { value: null, meta: null },
       signatures: { required: { value: null, meta: null }, rowsPerSheet: null, sheetsToPrint: null },

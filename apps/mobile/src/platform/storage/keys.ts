@@ -316,4 +316,6 @@ export function ruleFor(key: string): StorageKeyRule | null {
 }
 
 export const STORAGE_FILE_NAME = 'kv-v1.json'; // PM-storage
+/** The phone file of the user-data keys, the drafts, apart from the settings. */
+export const DRAFTS_FILE_NAME = 'kv-drafts-v1.json'; // PM-storage
 export const WEB_KEY_PREFIX = 's1:'; // PM-storage

@@ -11,8 +11,8 @@ import { NO_HOME } from './home-districts.ts';
 import type { HomeDistricts } from './home-districts.ts';
 import { listOfficeRows, NO_OFFICE_LIST_OPTIONS, viewerState } from './list-offices.ts';
 import type { OfficeListOptions, OfficeListRow } from './list-offices.ts';
-import { candidateStreamPage } from './candidate-stream.ts';
-import type { CandidateStreamCursor, CandidateStreamPhase } from './candidate-stream.ts';
+import { candidateStreamPage, mixedCandidatePage } from './candidate-stream.ts';
+import type { CandidateStreamPhase, MixedCandidateCursor } from './candidate-stream.ts';
 import { checkOfficeListCursor, OfficeListCursorSchema } from './office-list-cursor.ts';
 import type { OfficeListCursor } from './office-list-cursor.ts';
 import { postStreamPage } from './post-stream.ts';
@@ -55,7 +55,14 @@ const ExploreCursorObjectSchema = z.object({
     .max(SLOT_COUNT - 1),
   o: OfficeListCursorSchema.nullable(),
   oEnd: z.boolean(),
-  c: z.object({ k: z.iso.datetime(), id: z.uuid() }).nullable(),
+  c: z
+    .object({
+      k: z.iso.datetime(),
+      id: z.uuid(),
+      n: z.int().positive().optional(),
+      from: z.iso.datetime().optional(),
+    })
+    .nullable(),
   cEnd: z.boolean(),
   p: z.object({ k: z.number(), id: z.uuid() }).nullable(),
   pEnd: z.boolean(),
@@ -118,7 +125,7 @@ type Filled = {
     | { kind: 'candidate'; id: string; officeId: string }
     | { kind: 'post'; id: string };
   o: OfficeListCursor | null;
-  c: CandidateStreamCursor | null;
+  c: MixedCandidateCursor | null;
   cEnd: boolean;
   p: PostStreamCursor | null;
   pEnd: boolean;
@@ -210,6 +217,13 @@ async function gridPage(
   const start = startOf(input.cursor, phases);
 
   const several = phases.length > 1;
+  // Nothing chosen and no place: the offices begin with the opening order (L-office-list) and the
+  // candidates are mixed alike. A signed-in viewer who asked for the nation by name keeps its order.
+  const opening =
+    home === null &&
+    issues.length === 0 &&
+    phases[0] === 'nation' &&
+    (viewerId === null || scope === null);
   // The state phase reads the given state, else the viewer's.
   const stateOfPhase = phaseState ?? homeState;
   const queryOf = (phase: ExplorePhase, count: number): OfficeListQuery => ({
@@ -226,6 +240,7 @@ async function gridPage(
     // The state phase leaves out the viewer's districts, the nation phase the viewer's state.
     excludeViewerDistricts: several && phase === 'state',
     excludeStates: several && phase === 'nation' && homeState !== null ? [homeState] : [],
+    ...(opening ? { opening: 'placeless' as const } : {}),
   });
   // The post stream reads the same scopes; a nation phase after a state phase leaves that state out.
   const postPhaseOf = (phase: ExplorePhase): PostStreamPhase => ({
@@ -254,7 +269,7 @@ async function gridPage(
   let resume: OfficeListCursor | null = start.o;
   let officesLeft = !start.oEnd;
   // The last candidacy placed, and whether the phase's candidate stream has more.
-  let candidateAt: CandidateStreamCursor | null = start.c;
+  let candidateAt: MixedCandidateCursor | null = start.c;
   let candidatesLeft = !start.cEnd;
   // The last post placed, and whether the phase's post stream has more.
   let postAt: PostStreamCursor | null = start.p;
@@ -266,7 +281,7 @@ async function gridPage(
     }
     let buffer: OfficeListRow[] = [];
     let hasMore = officesLeft;
-    let candidateBuffer: Array<{ id: string; officeId: string; k: string }> = [];
+    let candidateBuffer: Array<{ id: string; officeId: string; at: MixedCandidateCursor }> = [];
     let candidatesMore = candidatesLeft;
     // The place of the last candidacy read, which may be ahead of the last one placed.
     let candidateRead = candidateAt;
@@ -292,18 +307,31 @@ async function gridPage(
         hasMore = read.hasMore && read.rows.length > 0;
       }
       if (candidateBuffer.length === 0 && candidatesMore) {
-        // Batches of `limit`; a batch shorter than that ends the phase's stream.
-        candidateBuffer = await candidateStreamPage(
-          deps.db,
-          homeDistricts,
-          candidatePhaseOf(phase),
-          candidateRead,
-          limit,
-          todayPagoPago,
-        );
-        candidatesMore = candidateBuffer.length === limit;
-        const lastRead = candidateBuffer.at(-1);
-        candidateRead = lastRead === undefined ? candidateRead : { k: lastRead.k, id: lastRead.id };
+        const candidatePhase = candidatePhaseOf(phase);
+        if (opening) {
+          const read = await mixedCandidatePage(
+            deps.db,
+            candidatePhase,
+            candidateRead,
+            limit,
+            todayPagoPago,
+          );
+          candidateBuffer = read.rows;
+          candidatesMore = read.more;
+        } else {
+          // Batches of `limit`; a batch shorter than that ends the phase's stream.
+          const rows = await candidateStreamPage(
+            deps.db,
+            homeDistricts,
+            candidatePhase,
+            candidateRead,
+            limit,
+            todayPagoPago,
+          );
+          candidateBuffer = rows.map(({ id, officeId, k }) => ({ id, officeId, at: { k, id } }));
+          candidatesMore = rows.length === limit;
+        }
+        candidateRead = candidateBuffer.at(-1)?.at ?? candidateRead;
       }
       if (postBuffer.length === 0 && postsMore) {
         // Batches of `limit`; a batch shorter than that ends the phase's stream.
@@ -371,7 +399,7 @@ async function gridPage(
           if (candidate === undefined) {
             throw new Error('The candidate stream offered a row it does not hold.');
           }
-          candidateAt = { k: candidate.k, id: candidate.id };
+          candidateAt = candidate.at;
           filled.push({
             phase,
             slot,

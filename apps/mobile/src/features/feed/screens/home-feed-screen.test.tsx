@@ -20,12 +20,13 @@ import type * as SafetyModule from '@/features/safety';
 import type * as ListModule from '@/ui/components/list';
 import { useScreenTop } from '@/ui/components/screen';
 import { emitReselect } from '@/ui/shells/reselect';
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 import type { Row } from '../components/feed-items';
 import {
   homeExpandedAside,
   homeFeed,
   homeItemDeadline,
+  homeItemResults,
   homeMenuOpen,
   homeWhyOpen,
   uploadFailed,
@@ -98,14 +99,14 @@ it('draws the aside in the one right column the screen gives it', () => {
   if (!aside) throw new Error('missing aside');
   const view = renderWithProviders(draw({ items: [], aside }));
   const modules = screen.getByTestId('feed.right-column');
-  // A column stands a column gap from the feed. A second one inside it would start a gap further
-  // right and be cut by the first.
+  // A column stands a column gap from the feed, less the room it holds for a shadow. A second one
+  // inside it would start further right and be cut by the first.
   const columns: HTMLElement[] = [];
   for (let at = modules.parentElement; at !== null; at = at.parentElement) {
-    if (at.style.marginLeft === `${String(size.columnGap)}px`) columns.push(at);
+    if (at.style.marginLeft === `${String(size.columnGap - space.x6)}px`) columns.push(at);
   }
   expect(columns).toHaveLength(1);
-  expect(columns[0]?.style.width).toBe(`${String(size.rightColumn)}px`);
+  expect(columns[0]?.style.width).toBe(`${String(size.rightColumn + 2 * space.x6)}px`);
   view.unmount();
 });
 
@@ -129,8 +130,11 @@ it('keeps today in the ledger and drops expired and closed deadlines on a cached
   const today = deadlines[1];
   if (!today) throw new Error('missing office closing today');
   expect(links).toHaveLength(3);
-  expect(links[0]?.getAttribute('aria-label')).toContain('closes Tue, Nov 24. Today.');
-  expect(links[0]?.textContent).toContain('Today');
+  // The office closing today leads the module as its featured card.
+  const card = within(ledger).getByTestId('feed.aside-deadlines-live-lead');
+  expect(card.textContent).toContain('closes Tue, Nov 24');
+  expect(card.textContent).toContain('Closes today');
+  expect(card.contains(links[0] ?? null)).toBe(true);
   expect(links[0]?.getAttribute('data-testid')).toBe(
     `feed.aside-deadlines-live-${today.office.id}`,
   );
@@ -141,6 +145,28 @@ it('keeps today in the ledger and drops expired and closed deadlines on a cached
   view.rerender(show('2026-12-19T20:00:00Z'));
   expect(screen.queryByTestId('feed.aside-deadlines-live')).toBeNull();
   expect(screen.getByTestId('feed.aside-people')).toBeTruthy();
+});
+
+it('leads the right column with a featured card, and with none where the feed holds a poster', () => {
+  setViewport(1440, 900);
+  const { aside } = homeExpandedAside.data;
+  const [reminder] = homeItemDeadline.data.items;
+  const [poster] = homeItemResults.data.items;
+  if (!reminder || !poster) throw new Error('missing items');
+  const show = (items: HomeData['items']) => (
+    <NowOverrideContext.Provider value={new Date('2026-11-15T17:00:00Z')}>
+      {draw({ items, aside })}
+    </NowOverrideContext.Provider>
+  );
+  const view = renderWithProviders(show([reminder]));
+  const lead = 'feed.aside-deadlines-live-lead';
+  const count = within(screen.getByTestId('feed.aside-deadlines-live')).getAllByRole('link').length;
+  expect(screen.getByTestId(lead)).toBeTruthy();
+  view.rerender(show([reminder, poster]));
+  expect(screen.queryByTestId(lead)).toBeNull();
+  expect(within(screen.getByTestId('feed.aside-deadlines-live')).getAllByRole('link')).toHaveLength(
+    count,
+  );
 });
 
 it('removes a cached deadline at the stated closing time in the jurisdiction', () => {

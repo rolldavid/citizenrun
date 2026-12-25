@@ -5,12 +5,14 @@ import {
   assertNever,
   daysUntil,
   EffortSchema,
+  fieldFamily,
   fieldMetaEntries,
   GENERIC_ANCHOR_FALLBACK,
   genericRunPlanTemplate,
   localDateTimeIn,
   partisanStepHolds,
   readPlanState,
+  toFieldMeta,
 } from '@citizenrun/shared';
 import type {
   BallotLine,
@@ -64,6 +66,8 @@ export type RunPlanOffice = {
   signaturesRequired: Sourced<number>;
   filingFeeCents: Sourced<number>;
   whereToFile: Sourced<string>;
+  /** The last day of its government while it has not come; null once it has. */
+  governmentEndsOn: Sourced<string>;
   eligibility: RunPlan['eligibility']['checks'];
   effort: RunPlan['costToRun']['effort'];
   winNumber: RunPlan['winNumber'];
@@ -106,6 +110,8 @@ type OfficeDbRow = {
   votes_estimated: boolean | null;
   decided_in: 'primary' | 'general' | null;
   timezone: string | null;
+  government_ends_on: string | null;
+  government_ends_meta: unknown;
 };
 
 /** `offices.effort` with `costCents` the stored `dollars` unchanged, which holds integer cents (PB-05). */
@@ -144,7 +150,8 @@ async function loadRunPlanOffice(
     sql`select o.id, o.state::text as state, o.office_type_id, o.partisan, o.signatures_required,
                o.filing_fee_cents, o.where_to_file, o.field_meta, o.eligibility, o.effort,
                o.votes_to_win, o.votes_low, o.votes_high, o.votes_estimated, o.decided_in,
-               j.timezone
+               j.timezone, j.ended_on::text as government_ends_on,
+               j.field_meta -> 'ended_on' as government_ends_meta
         from offices o
         join jurisdictions j on j.id = o.jurisdiction_id
         where o.id = ${officeId}`,
@@ -169,6 +176,21 @@ async function loadRunPlanOffice(
   for (const column of invalid) {
     ctx.log.warn('civic.field_meta_invalid', { column });
   }
+  const endsOn =
+    row.government_ends_on !== null &&
+    row.government_ends_on > localDateTimeIn(row.timezone, now).date
+      ? row.government_ends_on
+      : null;
+  const endsMeta =
+    endsOn === null || row.government_ends_meta === null
+      ? null
+      : toFieldMeta(row.government_ends_meta, {
+          family: fieldFamily('jurisdictions', 'ended_on'),
+          now,
+        });
+  if (endsOn !== null && endsMeta === null) {
+    ctx.log.warn('civic.field_meta_invalid', { column: 'ended_on' });
+  }
   return {
     id: row.id,
     state: row.state,
@@ -188,6 +210,7 @@ async function loadRunPlanOffice(
       value: whereToFile,
       meta: whereToFile === null ? null : (entries.whereToFile ?? null),
     },
+    governmentEndsOn: { value: endsOn, meta: endsMeta },
     eligibility:
       row.eligibility === null
         ? null
@@ -484,6 +507,7 @@ export function assembleRunPlan(
     phase,
     eligibility: { checks: office.eligibility, hatchActNotice: office.partisan === true },
     steps,
+    governmentEndsOn: office.governmentEndsOn,
     whereToFile,
     fee,
     signatures: {

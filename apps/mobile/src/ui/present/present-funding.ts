@@ -1,7 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { CardContext } from '@citizenrun/cards';
 import { formatDate, formatMoney, parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
-import { cycleLabel } from '@citizenrun/shared/funding';
 import type { RenderedLine } from '@citizenrun/shared/record';
 
 import type { FundingFigure, FundingPeriodProps } from '@/ui/components/funding-period';
@@ -10,6 +9,13 @@ import type { MoneyRowProps } from '@/ui/components/money-row';
 import type { MoneyRowDetailProps } from '@/ui/components/money-row-detail';
 
 import { presentLine, presentLines } from './present-line';
+import {
+  periodName,
+  presentGiftFigures,
+  presentOutsideTotals,
+  presentSourceLine,
+} from './present-money-depth';
+import type { GiftsShape, OutsideTotalShape, PeriodShape } from './present-money-depth';
 
 /** What a presenter is told about the reader: the language and the moment. */
 export type PresentCtx = CardContext;
@@ -98,6 +104,20 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   /** The calendar date the period's reports run through. */
   through: string | null;
   coverageLine: RenderedLine | null;
+  /** The page behind the coverage line; an older server sends none. */
+  coverageUrl?: string | null;
+  /** The filings behind the period's figures. */
+  sourceUrl?: string | null;
+  /** What others spent, one total for each kind and side. */
+  outside?: readonly OutsideTotalShape[];
+  /** Whether a side with no total was looked at; an older answer does not say. */
+  outsideChecked?: boolean;
+  /** A state's or a place's total beside the one the same reports state; null for a federal period. */
+  totalsCheck?: {
+    agreement: string;
+    rowsCents: number | null;
+    line: RenderedLine | null;
+  } | null;
   raised: RenderedLine | null;
   noCommitteeMoney: RenderedLine | null;
   typeBreakdown: RenderedLine | null;
@@ -111,7 +131,7 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   sourceLines?: Pick<MoneySourcesShape, 'lines'> | null;
   /** How the campaign spent in the period, as filed; null or absent with nothing sent. */
   spending?: MoneySpendingShape | null;
-};
+} & GiftsShape;
 
 /** What these presenters read of a link a filed row carries. */
 export type FiledLinkShape = { label: RenderedLine; url: string; host: string };
@@ -199,6 +219,14 @@ const IE_NONE = 'money.ie_none';
 const IE_UNCHECKED = 'money.ie_unchecked';
 const SOURCES_INDIVIDUALS = 'money.sources_individuals';
 
+/** The ids of a period's parts that are no group. */
+const GIFTS_ID = 'funding.gifts';
+/** What every sentence of a period nobody filed a report for starts with. */
+const NO_REPORT = 'money.no_report_';
+const OUTSIDE_ID = 'funding.outside';
+const SOURCE_ID = 'funding.period-source';
+export const COVERAGE_LINK_ID = 'funding.coverage-link';
+
 /** The bases of the ids a period derives for its groups, their rows and controls, and its breakdown. */
 const GROUP_ID = 'funding.group';
 const SHOW_ALL_ID = 'funding.show-all';
@@ -206,6 +234,10 @@ const SHOW_MORE_ID = 'funding.show-more';
 const SHOW_FEWER_ID = 'funding.show-fewer';
 const TOPIC_ROWS_ID = 'funding.topic-rows';
 const TYPE_BREAKDOWN_ID = 'funding.type-breakdown';
+/** The group of what others spent for and against the person. */
+const OTHERS = 'others';
+/** How many rows of a group stand before "Show all". */
+const GROUP_FIRST = 3;
 const SPENDING_GROUP = 'spending';
 const LOBBYING_GROUP = 'lobbying';
 
@@ -292,7 +324,9 @@ export function presentMoneyRow(
   const receiptLabel =
     row.through === null
       ? t('funding:ui.receipt.plain')
-      : t('funding:ui.receipt.through', { date: row.through });
+      : t('funding:ui.receipt.through', {
+          date: formatDate(row.through, ctx.locale, 'medium'),
+        });
   const name = nameOf(row);
   const cents = name === null ? null : amountOf(row);
   return {
@@ -419,7 +453,8 @@ function moreStatus(state: { status: ShowAllState['status'] } | undefined): More
 /**
  * One period's props: its totals in the page's order and its groups and rows in the order they
  * were sent. `dropped` counts every line this build had no words for. Nothing is sorted, summed or
- * compared, and no line is chosen here.
+ * compared, and no line is chosen here. `total` is the amount the period leads with, and whether it
+ * says that its own reports state another.
  */
 export function presentFundingPeriod<Row extends MoneyRowShape, Name extends string>(
   period: MoneyPeriodShape<Row, Name>,
@@ -427,6 +462,9 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
   ctx: PresentCtx,
   bind: {
     testID: string;
+    /** The level of the scope, and the days of the period where they are sent. */
+    level: PeriodShape['level'];
+    days: { from: string | null; to: string | null } | null;
     defaultCycle: number | null;
     stateSummary: RenderedLine | null;
     asFiled: boolean;
@@ -446,7 +484,11 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     /** Opens the detail of a payment row, by its key. Without it a payment row has no receipt. */
     onOpenPayment?: (key: string) => void;
   },
-): { props: FundingPeriodProps; dropped: number } {
+): {
+  props: FundingPeriodProps;
+  dropped: number;
+  total: { cents: number | null; conflict: boolean };
+} {
   let dropped = 0;
   /** The line as text; a line with no words is counted and left out. */
   const text = (line: RenderedLine | null): string | null => {
@@ -460,21 +502,29 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     return rendered;
   };
 
-  if (period.coverageLine !== null) {
-    return {
-      props: {
-        totals: [],
-        coverageLine: text(period.coverageLine),
-        groups: [],
-        testID: bind.testID,
-      },
-      dropped,
-    };
-  }
+  // A period no report covers keeps its one line, with its page, and what others spent.
+  const covered = period.coverageLine === null;
+  const coverageLine = text(period.coverageLine);
+  const gifts = covered
+    ? presentGiftFigures(period, t, ctx, GIFTS_ID)
+    : { props: null, dropped: 0 };
+  const periodLabel = periodName(
+    { level: bind.level, cycle: period.cycle, from: bind.days?.from, to: bind.days?.to },
+    t,
+    ctx,
+  );
+  const outside = presentOutsideTotals(period.outside, t, ctx, {
+    // A row under review is in no total and may not be sent, so only the server can say.
+    checked: period.outsideChecked === true,
+    sourceUrl: period.sourceUrl,
+    testID: OUTSIDE_ID,
+  });
+  dropped += gifts.dropped + outside.dropped;
 
   const totals: Total[] = [];
   const total = (id: Total['id'], rendered: string | null, over: Partial<Total> = {}): void => {
-    if (rendered !== null) {
+    // A period no report covers has no total of its own, whatever came with it.
+    if (covered && rendered !== null) {
       totals.push({
         id,
         text: rendered,
@@ -487,19 +537,30 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       });
     }
   };
-  const summaryLine = period.cycle === bind.defaultCycle ? bind.stateSummary : null;
+  const summaryLine = covered && period.cycle === bind.defaultCycle ? bind.stateSummary : null;
   const summary = text(summaryLine);
   const raised = summary === null ? text(period.raised) : null;
-  const figures = figuresOf(period, t, ctx, {
+  const check = covered ? (period.totalsCheck ?? null) : null;
+  const conflict =
+    check?.agreement === 'conflict' ? (text(check.line) ?? t('funding:ui.history.conflict')) : null;
+  const lead = figuresOf(period, t, ctx, {
+    label:
+      bind.level === 'federal'
+        ? t('funding:ui.lead.raised', { cycle: periodLabel })
+        : t('funding:ui.lead.contributionsIn', { period: periodLabel }),
     summary: summaryLine === null || summary === null ? null : { line: summaryLine, text: summary },
     raised:
       period.raised === null || raised === null ? null : { line: period.raised, text: raised },
+    checkedCents: check?.rowsCents ?? null,
+    conflict,
   });
+  const figures = covered ? (lead?.figures ?? null) : null;
   // A total that leads as a figure carries its sentence there, and is not said twice.
   const leads = figures?.total?.value != null;
   if (!leads) total('stateSummary', summary);
   if (bind.asFiled) total('stateAsFiled', t('funding:ui.state.asFiled'), { quiet: true });
   if (!leads) total('raised', raised, { testID: 'funding.raised' });
+  if (!leads) total('totalsConflict', conflict);
   const moneyHeld = period.noCommitteeMoney?.template === UNDER_REVIEW;
   total('noCommitteeMoney', text(period.noCommitteeMoney), {
     report: moneyHeld ? null : bind.noneReport('committeeMoney'),
@@ -545,6 +606,9 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       : open && state !== undefined && state.rows.length > 0
         ? state.rows
         : group.rows;
+    // A row a link names, and one under review, stand among the first ones wherever they are.
+    const isFirst = (row: MoneyRowProps, at: number): boolean =>
+      at < GROUP_FIRST || row.focused || row.underReview;
     const weighed: Weighed[] = [];
     for (const row of sent) {
       const presented = presentMoneyRow(row, t, ctx, {
@@ -565,7 +629,8 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
         });
       }
     }
-    const rows = withShares(weighed);
+    const all = withShares(weighed);
+    const rows = topicReplacing || open ? all : all.filter(isFirst);
 
     let noneLine: Group['noneLine'] = null;
     let uncheckedLine: string | null = null;
@@ -585,8 +650,15 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
         uncheckedLine = text(period.ieNone);
       }
     }
-    // A heading with nothing under it says nothing: no "none" is ever made from an empty list.
-    if (rows.length === 0 && noneLine === null && uncheckedLine === null && !topicReplacing) {
+    // A heading with nothing under it says nothing: no "none" is ever made from an empty list. Rows
+    // too small for the short list are still behind "Show all".
+    if (
+      rows.length === 0 &&
+      noneLine === null &&
+      uncheckedLine === null &&
+      !topicReplacing &&
+      group.showAll === null
+    ) {
       continue;
     }
 
@@ -600,7 +672,7 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
           label: t('funding:ui.showAll', { count: group.rowCount }),
           onPress: () => {
             bind.onClearTopicRows();
-            if (group.showAll !== null) bind.onShowAll(name);
+            bind.onShowAll(name);
           },
         };
       } else {
@@ -615,7 +687,7 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       }
     } else {
       showAll =
-        group.showAll !== null && !open
+        (group.showAll !== null || rows.length < all.length) && !open
           ? {
               label: t('funding:ui.showAll', { count: group.rowCount }),
               onPress: () => {
@@ -625,7 +697,8 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
           : null;
       more = open
         ? {
-            status: moreStatus(state),
+            // The rows of a group with no more to ask for are all here.
+            status: group.showAll === null ? 'end' : moreStatus(state),
             moreLabel: t('funding:ui.showMore'),
             fewerLabel: t('funding:ui.showFewer'),
             onMore: state?.onMore ?? nothing,
@@ -638,7 +711,12 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     }
 
     let siteLink: Group['siteLink'] = null;
-    if (name === 'state' && bind.stateSiteUrl !== null) {
+    // The state's site is linked once: under its contributions, or under its outside spending in a
+    // period that has no contribution listed.
+    const linksState =
+      name === 'state' ||
+      (name === 'others' && !period.groups.some((other) => other.group === 'state'));
+    if (linksState && bind.stateSiteUrl !== null) {
       const parsed = parseSafeUrl(bind.stateSiteUrl, SOURCE_URL_MAX);
       if (parsed !== null) {
         siteLink = {
@@ -652,7 +730,16 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     groups.push({
       id: name,
       siteLink,
-      heading,
+      // Under the totals of what others spent, which say whose money it is, the rows say who spent it.
+      heading:
+        name === OTHERS && outside.props !== null
+          ? { text: t('funding:ui.outside.who'), sentence: false }
+          : heading,
+      barNote: rows.some((row) => row.figure !== null && row.figure.share !== null)
+        ? name === OTHERS || name === 'state'
+          ? t('funding:ui.bars.amounts')
+          : t('funding:ui.bars.committees')
+        : null,
       rows,
       noneLine,
       uncheckedLine,
@@ -685,12 +772,20 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
   }
 
   // A period sent with nothing in it says that its total is not known, and is never a bare heading.
-  const bare = figures === null && totals.length === 0 && groups.length === 0 && dropped === 0;
+  const bare =
+    covered &&
+    figures === null &&
+    totals.length === 0 &&
+    groups.length === 0 &&
+    gifts.props === null &&
+    outside.props === null &&
+    dropped === 0;
   const unknown: FundingPeriodProps['figures'] = {
     total: {
-      label: period.groups.some((group) => group.group === 'state')
-        ? t('funding:ui.lead.contributions')
-        : t('funding:ui.lead.raised', { cycle: cycleLabel(period.cycle) }),
+      label:
+        bind.level === 'federal'
+          ? t('funding:ui.lead.raised', { cycle: periodLabel })
+          : t('funding:ui.lead.contributionsIn', { period: periodLabel }),
       value: null,
       lines: [],
       testID: 'funding.raised',
@@ -702,11 +797,19 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     props: {
       figures: bare ? unknown : figures,
       totals,
-      coverageLine: null,
-      groups,
+      coverageLine,
+      coverageLabel:
+        period.coverageLine?.template.startsWith(NO_REPORT) === true ? periodLabel : null,
+      coverageLink: covered ? null : presentSourceLine(period.coverageUrl, t, COVERAGE_LINK_ID),
+      gifts: gifts.props,
+      outside: outside.props,
+      source: covered ? presentSourceLine(period.sourceUrl, t, SOURCE_ID) : null,
+      groups: covered ? groups.filter((group) => group.id !== OTHERS) : [],
+      outsideGroups: groups.filter((group) => group.id === OTHERS),
       testID: bind.testID,
     },
     dropped,
+    total: { cents: leads ? (lead?.cents ?? null) : null, conflict: conflict !== null },
   };
 }
 
@@ -731,27 +834,31 @@ function individualsCents(
  * The amounts a period leads with, each one a value of a line that was sent: what was raised, with
  * its whole sentence and the date its reports run through, then what came from committees and from
  * individuals. Nothing is added up to make one. Where one of the two is sent and the other is not
- * known, the other says so; where a line says it in two amounts, the line says it. Null when no
- * amount of the kind was sent.
+ * known, the other says so; where a line says it in two amounts, the line says it. A period no
+ * sentence gives a total of has the one its check holds. Null when no amount of the kind was sent.
  */
 function figuresOf<Row extends MoneyRowShape, Name extends string>(
   period: MoneyPeriodShape<Row, Name>,
   t: FundingT,
   ctx: PresentCtx,
-  lead: { summary: Worded | null; raised: Worded | null },
-): NonNullable<FundingPeriodProps['figures']> | null {
+  lead: {
+    label: string;
+    summary: Worded | null;
+    raised: Worded | null;
+    checkedCents: number | null;
+    /** What is said where the reports state another total; it stands under the amount. */
+    conflict: string | null;
+  },
+): { figures: NonNullable<FundingPeriodProps['figures']>; cents: number | null } | null {
   const money = (cents: number): string => formatMoney(cents, ctx.locale);
   // A state's total is of the contributions reported between its own dates: not what was raised.
-  const label =
-    lead.summary === null
-      ? t('funding:ui.lead.raised', { cycle: cycleLabel(period.cycle) })
-      : t('funding:ui.lead.contributions');
+  const label = lead.summary === null ? lead.label : t('funding:ui.lead.contributions');
   const through =
     period.through === null ? null : t('funding:ui.detail.through', { date: period.through });
   const committees = centsOf(period.typeBreakdown, 'committeeCents');
   const individuals = individualsCents(period);
   const said = lead.summary ?? lead.raised;
-  const cents = centsOf(said?.line, 'totalCents');
+  const cents = said === null ? lead.checkedCents : centsOf(said.line, 'totalCents');
 
   const parts: NonNullable<FundingPeriodProps['figures']>['parts'][number][] = [];
   if (committees !== null || individuals !== null) {
@@ -776,12 +883,16 @@ function figuresOf<Row extends MoneyRowShape, Name extends string>(
   }
 
   let total: FundingFigure | null = null;
-  if (said !== null && cents !== null) {
+  if (cents !== null) {
     total = {
       label,
       value: money(cents),
       // The summary of a state period says its own dates.
-      lines: [said.text, ...(lead.summary !== null || through === null ? [] : [through])],
+      lines: [
+        ...(said === null ? [] : [said.text]),
+        ...(lead.summary !== null || through === null ? [] : [through]),
+        ...(lead.conflict === null ? [] : [lead.conflict]),
+      ],
       testID: 'funding.raised',
     };
   } else if (said === null && (parts.length > 0 || period.individualsTotal !== null)) {
@@ -792,7 +903,7 @@ function figuresOf<Row extends MoneyRowShape, Name extends string>(
       testID: 'funding.raised',
     };
   }
-  return total === null && parts.length === 0 ? null : { total, parts };
+  return total === null && parts.length === 0 ? null : { figures: { total, parts }, cents };
 }
 
 /** The ids of the controls a group has no use for still have their places. */
@@ -1176,20 +1287,30 @@ export function presentMoneySources(
 /**
  * The one funding line under a person's row on an office page, or null when the person has none.
  * It reads the period and nothing else of the person, so every person on a page gets the same words
- * for the same period.
+ * for the same period. Under a person's own figures it is the same two words for everyone, and
+ * `underFigures` is the person's name, for the link's spoken name alone.
  */
 export function presentFundingPointer(
   item: { fundingPointer: { cycle: number | null } | null },
   slug: string,
   t: FundingT,
-): { text: string; href: string } | null {
+  underFigures: string | null = null,
+): { text: string; said?: string; href: string } | null {
   if (item.fundingPointer === null) {
     return null;
+  }
+  const href = `/c/${slug}/funding`;
+  if (underFigures !== null) {
+    return {
+      text: t('funding:ui.pointer.see'),
+      said: t('funding:ui.pointer.said', { name: underFigures }),
+      href,
+    };
   }
   const { cycle } = item.fundingPointer;
   const text =
     cycle === null
       ? presentLine({ template: 'money.office_pointer_no_period', values: {} }, t)
       : presentLine({ template: 'money.office_pointer', values: { cycle } }, t);
-  return text === null ? null : { text, href: `/c/${slug}/funding` };
+  return text === null ? null : { text, href };
 }

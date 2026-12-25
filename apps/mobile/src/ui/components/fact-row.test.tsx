@@ -289,6 +289,9 @@ describe('FactRow', () => {
         );
         expect(spaces, name).toHaveLength(1);
         expect(spaces[0]?.parentElement?.style.position, name).toBe('absolute');
+        // It is as high as the box the parts share, so it is on the screen while any part is.
+        expect(spaces[0]?.parentElement?.style.top, name).toBe('0px');
+        expect(spaces[0]?.parentElement?.style.bottom, name).toBe('0px');
       }
     }
   });

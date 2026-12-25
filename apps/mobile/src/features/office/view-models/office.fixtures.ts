@@ -2,6 +2,7 @@ import { FIXTURE_LIVE_STYLE_URL } from '@/lib/view-models/__fixtures__/district-
 import { officeDepthOf } from '@/lib/view-models/depth';
 import { toPartyLabel } from '@citizenrun/shared';
 import type {
+  ContactPointView,
   OfficeCandidateView,
   ElectionView,
   FieldMeta,
@@ -13,6 +14,7 @@ import type {
   PostView,
   PublicDeclarationView,
   ResultView,
+  TrackRecord,
   UserSummary,
 } from '@citizenrun/shared';
 
@@ -36,6 +38,14 @@ import {
   fixtureWinLineNotKnown,
   fixtureWinPathNotKnown,
 } from '@/lib/view-models/__fixtures__/civic';
+import {
+  RACE_KNOWN,
+  RACE_MANY,
+  RACE_NOT_KNOWN,
+  TRACK_KNOWN,
+  TRACK_NOT_KNOWN,
+  TRACK_STATE,
+} from '@/lib/view-models/__fixtures__/track-record';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { PublicPageChrome } from '@/features/nudges';
@@ -43,6 +53,7 @@ import type { RepostFlow } from '@/features/post';
 
 import { buildCandidates, declaredRunnerEntry, officeWinOf } from './office.build';
 import type { OfficeOpenState } from './office.build';
+import { officeContactOf } from './office-contact';
 import { officeSectionsOf } from './office-sections';
 import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './office.types';
 
@@ -166,6 +177,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     partyLabel: who.partyLabel,
     seatLabel: null,
     since,
+    until: null,
     termEnd: null,
     termEndedOn: null,
     fieldMeta: {},
@@ -178,7 +190,10 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     fundingPointer: null,
     recordPointer: null,
     positions: null,
-    trackRecord: { votes: { status: 'not_known', bodies: [] } },
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
   };
 }
 
@@ -448,6 +463,7 @@ const OFFICE: OfficeDetail = {
   electoral: null,
   winLine: fixtureWinLineNotKnown,
   retiredAt: null,
+  endedOn: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
   officeTypeName: 'County Treasurer',
   termYears: 4,
@@ -461,6 +477,7 @@ const OFFICE: OfficeDetail = {
   effectiveHourlyCents: 5087,
   bodyPageUrl: null,
   contactUrl: null,
+  contactPoints: null,
   whereToFile: 'File in person at the county clerk.',
   partySelection: null,
   eligibility: null,
@@ -568,12 +585,21 @@ const OFFICE: OfficeDetail = {
   electorContests: [],
   officeholders: [CAROL_HOLDER],
   holdersNotKnown: 0,
+  raceOutside: {
+    status: 'not_known',
+    candidates: [],
+    support: null,
+    oppose: null,
+    counted: null,
+    sourceUrl: null,
+  },
   boardControl: null,
   candidates: [],
   candidatesCount: 0,
   declaredRunners: [],
   declaredRunnersCount: 0,
   financeReports: [],
+  ended: null,
   winPath: fixtureWinPathNotKnown,
   changedAt: CHECKED_AT,
   fieldMeta: {
@@ -680,6 +706,7 @@ const officeReadyData: OfficeReadyData = {
   office: OFFICE,
   depth: officeDepth,
   ...officeWinPath,
+  contact: null,
   sections: officeSectionsOf({
     office: OFFICE,
     depth: officeDepth,
@@ -733,6 +760,7 @@ const officeReadyData: OfficeReadyData = {
   publicPage: null,
   userContentPending: false,
   onOpenSource: noop,
+  onOpenContact: () => Promise.resolve('opened'),
   onRefresh: noop,
 };
 
@@ -765,6 +793,7 @@ function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewM
       // The depth facts, the win block and the rows' positions and links are always those of the
       // fixture's own office, as the page builds them.
       depth,
+      contact: officeContactOf(data.office, FIXTURE_PARTY_NOW),
       ...winPath,
       sections: officeSectionsOf({
         office: data.office,
@@ -868,7 +897,10 @@ function candidacy(
     fundingPointer: null,
     recordPointer: null,
     positions: null,
-    trackRecord: { votes: { status: 'not_known', bodies: [] } },
+    trackRecord: {
+      votes: { status: 'not_known', bodies: [] },
+      funding: { status: 'not_known', period: null },
+    },
   };
 }
 
@@ -1253,6 +1285,74 @@ export const officeRetired: OfficeViewModel = ready(
   withOffice({ retiredAt: '2026-10-01T00:00:00.000Z' }),
 );
 
+const LAST_DAY = '2026-06-30';
+const MERGER_ACT = 'https://www.wrentown.example/merger-act';
+const VILLAGE = { ...OFFICE.jurisdiction, name: 'Fixture Harbor Village', kind: 'city' as const };
+
+/** An office whose government ended (D-1111): its holder left that day, and no run is offered. */
+function endedData(office: Partial<OfficeDetail>): OfficeReadyData {
+  const last: Officeholder = { ...CAROL_HOLDER, until: LAST_DAY };
+  return {
+    ...withOffice({
+      ...NO_ELECTION,
+      jurisdiction: VILLAGE,
+      endedOn: LAST_DAY,
+      retiredAt: '2026-07-01T11:10:00.000Z',
+      ended: {
+        on: LAST_DAY,
+        successor: {
+          name: 'Fixture Wren town',
+          kind: 'city',
+          state: 'ZZ',
+          office: { slug: 'select-board-member-wren-zz', title: 'Select Board Member' },
+        },
+        fieldMeta: {
+          on: proof(MERGER_ACT, 'The village shall cease to exist after June 30, 2026.'),
+          successor: proof(MERGER_ACT, 'The town succeeds to all rights of the village.'),
+        },
+      },
+      officeholders: [last],
+      featuredOfficeholder: null,
+      featuredHolderSince: null,
+      entrenched: null,
+      candidates: [],
+      candidatesCount: 0,
+      declaredRunners: [],
+      declaredRunnersCount: 0,
+      fieldMeta: fieldMetaWithout('filingDeadline'),
+      ...office,
+    }),
+    candidates: { ...officeReadyData.candidates, entries: [], total: 0 },
+    declaredRunners: { entries: [], total: 0, onShowAll: null },
+    fieldReport: null,
+    officeholders: [
+      { holder: last, entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null } },
+    ],
+  };
+}
+
+export const officeEnded: OfficeViewModel = ready(endedData({}));
+
+/** The same for a person who follows it, saved it and runs for it: each stays theirs to undo. */
+export const officeEndedFollowed: OfficeViewModel = (() => {
+  const data = endedData({
+    viewer: { following: true, bookmarked: true, running: true, declarationId: DECLARATION_ID },
+  });
+  return ready({ ...data, actions: { ...data.actions, following: true, bookmarked: true } });
+})();
+
+/** A government whose successor no source names, with no result and nothing else on record. */
+export const officeEndedNoSuccessor: OfficeViewModel = ready(
+  endedData({
+    results: [],
+    ended: {
+      on: LAST_DAY,
+      successor: null,
+      fieldMeta: { on: proof(MERGER_ACT, 'The village shall cease to exist after June 30, 2026.') },
+    },
+  }),
+);
+
 export const officeBoard: OfficeViewModel = ready({
   ...withOffice({
     seats: 1,
@@ -1326,6 +1426,116 @@ export const officeTermEnded: OfficeViewModel = (() => {
     ],
   });
 })();
+
+const townContact = (point: Partial<ContactPointView>): ContactPointView => ({
+  ownerKind: 'unit',
+  kind: 'phone',
+  value: '(336) 555-2368',
+  desk: 'main_office',
+  sourceUrl: TOWN_CONTACT,
+  checkedOn: '2026-11-10',
+  ...point,
+});
+
+const townOffice = (contactPoints: readonly ContactPointView[]): OfficeViewModel =>
+  ready(withOffice({ jurisdiction: TOWN, contactPoints: [...contactPoints] }));
+
+/**
+ * Every kind of contact point: the council's own number and clerk before the town's, whose water
+ * office was last checked more than a year ago.
+ */
+export const officeContactPoints: OfficeViewModel = townOffice([
+  townContact({
+    ownerKind: 'office',
+    kind: 'office_mailbox',
+    value: 'clerk@wrentown.example',
+    desk: 'clerk',
+  }),
+  townContact({ ownerKind: 'body', value: '(336) 555-7001', desk: 'council_office' }),
+  townContact({ desk: 'water', checkedOn: '2025-11-01' }),
+  townContact({
+    kind: 'postal_address',
+    value: 'PO Box 12, Fixture Wren, NC 27000',
+    desk: 'mailing_address',
+  }),
+  townContact({
+    kind: 'hours',
+    value: 'Monday - Thursday 8:00 AM - 5:00 PM; Friday 8:00 AM - 12:00 PM',
+    desk: 'main_office',
+  }),
+  townContact({ kind: 'contact_page', value: TOWN_CONTACT, desk: 'main_office' }),
+  townContact({
+    kind: 'meeting_link',
+    value: 'https://www.wrentown.example/agendas',
+    desk: 'main_office',
+  }),
+  townContact({
+    kind: 'social_account',
+    value: 'https://www.facebook.com/fixturewrentown',
+    desk: 'main_office',
+  }),
+]);
+
+/** Contact points of three owners read on several pages, some long, and the town's own contact link. */
+export const officeContactMany: OfficeViewModel = ready(
+  withOffice({
+    jurisdiction: TOWN,
+    contactUrl: TOWN_CONTACT,
+    fieldMeta: { ...OFFICE.fieldMeta, contactUrl: proof(TOWN_CONTACT, 'Contact us') },
+    contactPoints: [
+      townContact({
+        ownerKind: 'office',
+        value: '(336) 555-7010',
+        sourceUrl: TOWN_PAGE,
+        checkedOn: '2025-10-30',
+      }),
+      townContact({
+        ownerKind: 'body',
+        kind: 'office_mailbox',
+        value: 'select-board-and-elections-office@wrentown.example',
+        desk: 'elections',
+        sourceUrl: TOWN_PAGE,
+        checkedOn: '2026-10-30',
+      }),
+      townContact({}),
+      townContact({
+        value: '(336) 555-7044',
+        desk: 'dispatch_non_emergency',
+        checkedOn: '2025-10-30',
+      }),
+      townContact({ value: '(336) 555-7055', desk: 'clerk' }),
+      townContact({
+        kind: 'postal_address',
+        value: '1200 North Main Street, Fl 2, Ste 210, PO Box 1200, Fixture Wren, NC 27000-0012',
+        desk: 'street_address',
+      }),
+      townContact({
+        kind: 'hours',
+        value: 'Monday - Thursday 8:00 AM - 5:00 PM; Friday 8:00 AM - 12:00 PM; by appointment',
+      }),
+      townContact({
+        kind: 'meeting_link',
+        value: 'https://www.wrentown.example/agendas',
+        sourceUrl: 'https://www.wrentown.example/agendas',
+      }),
+    ],
+  }),
+);
+
+/** Only the town's own number is known. */
+export const officeContactPhoneOnly: OfficeViewModel = townOffice([townContact({})]);
+
+/** Only the town's contact page is known. */
+export const officeContactLinkOnly: OfficeViewModel = townOffice([
+  townContact({
+    kind: 'contact_page',
+    value: TOWN_CONTACT,
+    desk: 'main_office',
+  }),
+]);
+
+/** No contact point is known. */
+export const officeContactNotKnown: OfficeViewModel = townOffice([]);
 
 /** One seat, past the days its last holder is named: nobody is listed, and who holds it is not known. */
 export const officeNobodyKnown: OfficeViewModel = ready({
@@ -1878,6 +2088,44 @@ export const officeRecordPointerNoIssues: OfficeViewModel = withRecordPointer({
   ...RECORD_POINTER,
   issuesCounted: null,
 });
+
+/** The federal office of the pointers with track records and the race's outside spending as given. */
+function withDepth(
+  tracks: readonly TrackRecord[],
+  raceOutside: OfficeDetail['raceOutside'],
+): OfficeViewModel {
+  const base = dataOf(officeFundingPointers);
+  const trackOf = (at: number): TrackRecord => tracks[at] ?? TRACK_NOT_KNOWN;
+  const holder: Officeholder = { ...POINTED_HOLDER, trackRecord: trackOf(0) };
+  const candidates = POINTED_CANDIDATES.map((candidacy, index) => ({
+    ...candidacy,
+    trackRecord: trackOf(index + 1),
+  }));
+  return ready({
+    ...base,
+    office: { ...base.office, officeholders: [holder], candidates, raceOutside },
+    officeholders: base.officeholders.map((entry) => ({ ...entry, holder })),
+    candidates: {
+      ...base.candidates,
+      entries: base.candidates.entries.map((entry, index) => ({
+        ...entry,
+        candidacy: candidates[index] ?? entry.candidacy,
+      })),
+    },
+  });
+}
+
+const RACE_NONE = OFFICE.raceOutside;
+
+// The holder with votes in two offices, a candidate with an earlier one, and one nothing is known
+// of: the same two figures under each.
+export const officeTrackRecords: OfficeViewModel = withDepth(
+  [TRACK_KNOWN, TRACK_STATE, TRACK_NOT_KNOWN],
+  RACE_NONE,
+);
+export const officeRaceOutside: OfficeViewModel = withDepth([TRACK_KNOWN, TRACK_STATE], RACE_KNOWN);
+export const officeRaceOutsideMany: OfficeViewModel = withDepth([TRACK_KNOWN], RACE_MANY);
+export const officeRaceOutsideNotKnown: OfficeViewModel = withDepth([], RACE_NOT_KNOWN);
 
 export const officeMapStill = ready(officeReadyData, false, true);
 export const officeMapApproximate = ready(

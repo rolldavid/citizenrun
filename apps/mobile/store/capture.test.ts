@@ -130,9 +130,9 @@ describe('shots', () => {
   });
 
   it('paths and links', () => {
-    expect(shotPath(shotOf(3))).toBe('/dev/screens/explore/exploreMapSelected');
+    expect(shotPath(shotOf(3))).toBe('/dev/screens/explore/exploreMapStore');
     expect(devLink(shotOf(3), 'fixture-scheme')).toBe(
-      'fixture-scheme://dev/screens/explore/exploreMapSelected',
+      'fixture-scheme://dev/screens/explore/exploreMapStore',
     );
   });
 
@@ -152,7 +152,7 @@ describe('parseArgs', () => {
       platforms: ['ios'],
       themes: ['light'],
       only: ['home', 'thread'],
-      iosDevice: 'iPhone 17 Pro Max',
+      iosDevice: 'iPhone 18 Pro Max',
     });
     expect(parseArgs([...argv, '--theme', 'all']).themes).toEqual(['light', 'dark']);
     expect(parseArgs(['--out', 'x']).platforms).toEqual(['ios', 'android']);
@@ -284,6 +284,14 @@ describe('runCapture', () => {
     }
     const sixOfEach = THEMES.flatMap((each) => STORE_SHOTS.map(() => each));
     expect(seen).toEqual({ ios: sixOfEach, android: sixOfEach });
+  });
+
+  it('lets the emulator reach the server, the API and the letters of the map', async () => {
+    const { exec, calls } = fakeDevices();
+    await run({ platforms: ['android'] }, exec);
+    expect(calls.filter((call) => call.includes(' reverse '))).toEqual(
+      ['8081', '8080', '8090'].map((port) => `adb -s ${SERIAL} reverse tcp:${port} tcp:${port}`),
+    );
   });
 
   it('restores the devices', async () => {

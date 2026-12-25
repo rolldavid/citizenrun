@@ -59,6 +59,43 @@ export function reminderElectionId(
   return null;
 }
 
+/** An election of an office that is still to come and will be held. */
+export type UpcomingElection = {
+  id: string;
+  kind: string;
+  party: string | null;
+  electionDate: string;
+};
+
+/**
+ * The election a ballot line selects among the office's upcoming ones, whatever is known of its
+ * filing (L-ballot-line): `party:<k>` that party's earliest primary, `independent` and `write_in`
+ * the earliest general, no line the office's next election, else the earliest. Null when none.
+ */
+export function lineElectionId(
+  line: string | null,
+  nextElectionId: string | null,
+  elections: readonly UpcomingElection[],
+): string | null {
+  const upcoming = [...elections].sort(
+    (a, b) => compareText(a.electionDate, b.electionDate) || compareText(a.id, b.id),
+  );
+  if (line === null) {
+    return (upcoming.find((election) => election.id === nextElectionId) ?? upcoming[0])?.id ?? null;
+  }
+  if (line.startsWith(PARTY_PREFIX)) {
+    const party = line.slice(PARTY_PREFIX.length);
+    return (
+      upcoming.find((election) => election.kind === 'primary' && election.party === party)?.id ??
+      null
+    );
+  }
+  if (line === 'independent' || line === 'write_in') {
+    return upcoming.find((election) => election.kind === 'general')?.id ?? null;
+  }
+  return null;
+}
+
 /**
  * Whether the ballot line selects a track kind of that election; the incumbent track is always kept
  * beside it. On an election whose only filing track is nonpartisan, a null line, `party:<k>` and

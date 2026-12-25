@@ -8,6 +8,7 @@ import {
   TurnoutClassSchema,
 } from '../bundle/common.ts';
 import type { MeetingTime } from '../bundle/fits-day-job.ts';
+import { CONTACT_KINDS, CONTACT_OWNER_KINDS } from '../constants/contact-points.ts';
 import { PartyLabelSchema } from '../party/label.ts';
 import { LIMITS } from '../policy/limits.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
@@ -19,6 +20,7 @@ import {
   sourcedSchema,
 } from './common.ts';
 import { MoneyCoverageSchema } from './money-coverage.ts';
+import { RaceOutsideMoneySchema, TrackRecordFundingSchema } from './race-money.ts';
 import { PersonRecordCoverageSchema } from './record-coverage.ts';
 import { MemberVoteOptionSchema, RenderedLineSchema } from './record-line.ts';
 import { UserSummarySchema } from './users.ts';
@@ -504,13 +506,18 @@ export const TrackRecordSchema = z
         path: ['bodies'],
         message: 'Known votes name a body, and no other status does.',
       }),
+    /** The campaign money of the newest period reported on; `off` is the app-wide switch here too. */
+    funding: TrackRecordFundingSchema,
   })
   .meta({ id: 'TrackRecord' });
 
 export type TrackRecord = z.infer<typeof TrackRecordSchema>;
 
 /** The track record of a person nothing is on file for. */
-export const NOT_KNOWN_TRACK_RECORD: TrackRecord = { votes: { status: 'not_known', bodies: [] } };
+export const NOT_KNOWN_TRACK_RECORD: TrackRecord = {
+  votes: { status: 'not_known', bodies: [] },
+  funding: { status: 'not_known', period: null },
+};
 
 /** A candidacy as an office page lists it: with the two pointers of every listed person (PC12C-13). */
 export const OfficeCandidateViewSchema = CandidacyViewSchema.extend({
@@ -826,6 +833,12 @@ export const OfficeSummarySchema = z
       featuredHolderTermEnd: FieldMetaSchema.optional(),
     }),
     retiredAt: InstantSchema.nullable(),
+    /**
+     * The last day of the office's government, once it has ended (D-1111); null for every other
+     * office, one that is only missing from the current edition (`retiredAt`) included. No election
+     * after it is sent anywhere.
+     */
+    endedOn: nullableDate,
     viewer: z.object({
       following: z.boolean(),
       bookmarked: z.boolean(),
@@ -1257,6 +1270,55 @@ export const WinPathSchema = z
 
 export type WinPath = z.infer<typeof WinPathSchema>;
 
+/**
+ * One official phone, address, mailbox, hours, account, meeting link or contact page (T-contact_points,
+ * D-1125): its value written from its parts, whom it belongs to, its source and the day it was
+ * checked. No part of it is a text of the source, and none is a person's.
+ */
+export const ContactPointViewSchema = z
+  .object({
+    /** The office itself, the body it sits on, or the unit of government. */
+    ownerKind: z.enum(CONTACT_OWNER_KINDS),
+    kind: z.enum(CONTACT_KINDS),
+    /** A phone as (336) 555-2368, an address, a mailbox, hours, or an https link. */
+    value: z.string(),
+    /** The desk, a code of CONTACT_DESKS; a client that does not know it shows a plain word. */
+    desk: z.string(),
+    sourceUrl: z.string(),
+    checkedOn: IsoDateSchema,
+  })
+  .meta({ id: 'ContactPointView' });
+
+export type ContactPointView = z.infer<typeof ContactPointViewSchema>;
+
+/** A government that ended, as the page of each of its offices states it (D-1111). */
+export const EndedGovernmentSchema = z
+  .object({
+    /** Its last day. */
+    on: IsoDateSchema,
+    /** The government that took its place; null when none is on file. */
+    successor: z
+      .object({
+        name: z.string(),
+        kind: JurisdictionKindSchema,
+        state: z.string(),
+        /**
+         * The successor's office a reader goes on to: one of the same office type; null when it has
+         * none here.
+         */
+        office: z.object({ slug: z.string(), title: z.string() }).nullable(),
+      })
+      .nullable(),
+    /** The proof of the day and of the successor, each with its source. */
+    fieldMeta: z.object({
+      on: FieldMetaSchema.optional(),
+      successor: FieldMetaSchema.optional(),
+    }),
+  })
+  .meta({ id: 'EndedGovernment' });
+
+export type EndedGovernment = z.infer<typeof EndedGovernmentSchema>;
+
 /** The office page: every summary key and the page's own. */
 export const OfficeDetailSchema = OfficeSummarySchema.extend({
   officeTypeName: z.string(),
@@ -1276,6 +1338,12 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
    * null without one, and always null for a judge or a prosecutor (D-1110).
    */
   contactUrl: nullableText,
+  /**
+   * The official contact points of the office, then of its body, then of its unit, at most
+   * CONTACT_POINTS_MAX (L-contact-points, D-1125). [] when none is on file; null when the office may
+   * have none: a judge or a prosecutor (D-1110), or an office of a government that has ended (D-1111).
+   */
+  contactPoints: z.array(ContactPointViewSchema).nullable(),
   partySelection: PartySelectionSchema.nullable(),
   eligibility: z
     .array(
@@ -1412,6 +1480,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       }),
       /** As OfficeSummary.featuredHolderTermEndedOn, for this holder. */
       termEndedOn: nullableDate,
+      /** The day this holder's government ended, for one who held the office on that day; else null (D-1111). */
+      until: nullableDate,
       seatUpNext: z.boolean().nullable(),
       termLimited: z.boolean().nullable(),
       notRunning: z.boolean().nullable(),
@@ -1440,10 +1510,14 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     .nullable(),
   candidates: z.array(OfficeCandidateViewSchema),
   candidatesCount: z.number().int().min(0),
+  /** Outside spending in the race, of everyone in it, in the candidate list's order (D-1117). */
+  raceOutside: RaceOutsideMoneySchema,
   declaredRunners: z.array(PublicDeclarationViewSchema),
   declaredRunnersCount: z.number().int().min(0),
   /** The campaign-finance reports due from today for the office's level, type and upcoming elections; at most 12. */
   financeReports: z.array(FinanceReportViewSchema),
+  /** Set exactly when `endedOn` is: the office is then neither open to run for nor held (D-1111). */
+  ended: EndedGovernmentSchema.nullable(),
   /** "What it takes to win" (D-943), built by buildWinPath. */
   winPath: WinPathSchema,
   changedAt: InstantSchema,
@@ -1648,6 +1722,11 @@ export const RunPlanSchema = z
       hatchActNotice: z.boolean(),
     }),
     steps: z.array(RunPlanStepSchema),
+    /**
+     * The last day of the office's government, stated before it has come (D-1111). Null where none is
+     * on file, and from that day on, when the office's own `endedOn` says it.
+     */
+    governmentEndsOn: sourcedSchema(IsoDateSchema),
     whereToFile: sourcedSchema(z.string()),
     fee: sourcedSchema(z.number().int()),
     signatures: z.object({
@@ -1802,11 +1881,17 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
        * (D-1111).
        */
       termEndedOn: nullableDate,
+      /**
+       * The day the seat's government ended, for a person who held the seat on that day; `until` is
+       * then the same day (D-1111). Null for every other seat.
+       */
+      governmentEndedOn: nullableDate,
       /** The proof of each date above that has one, as an office's holder has them. */
       fieldMeta: z.object({
         since: FieldMetaSchema.optional(),
         termEnd: FieldMetaSchema.optional(),
         termEndedOn: FieldMetaSchema.optional(),
+        governmentEndedOn: FieldMetaSchema.optional(),
       }),
       current: z.boolean(),
       /** The person's party in that seat's office's context (D-944). */

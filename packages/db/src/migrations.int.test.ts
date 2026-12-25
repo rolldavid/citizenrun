@@ -10,10 +10,12 @@ import { ISSUE_IDS, STATE_CODES, newId } from '@citizenrun/shared';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import {
   CLIENT_ERRORS_RETENTION_DAYS,
+  contactPoints,
   feedEvents,
   mediaHashBlocklist,
   postMedia,
 } from './index.ts';
+import type { NewContactPointRow } from './index.ts';
 import { revertBundle } from './bundle/load.ts';
 import { clearStaging } from './bundle/stage.ts';
 import { runMigrations } from './migrator.ts';
@@ -514,6 +516,9 @@ const EXPECTED_OBJECTS = {
     'zip_centroids',
     'offices',
     'office_powers',
+    'office_power_tops',
+    'office_opening_order',
+    'search_words',
     'office_issues',
     'elections',
     'filing_tracks',
@@ -634,6 +639,9 @@ const EXPECTED_OBJECTS = {
     'zip_centroids_pkey',
     'offices_pkey',
     'office_powers_pkey',
+    'office_power_tops_pkey',
+    'office_opening_order_pkey',
+    'search_words_pkey',
     'office_issues_pkey',
     'elections_pkey',
     'filing_tracks_pkey',
@@ -671,6 +679,8 @@ const EXPECTED_OBJECTS = {
     'jurisdictions_parent',
     'jurisdictions_name_trgm',
     'jurisdictions_name_near',
+    'jurisdictions_name_by_id',
+    'jurisdictions_lower_name',
     'districts_geom',
     'districts_label_point',
     'districts_jurisdiction',
@@ -693,6 +703,9 @@ const EXPECTED_OBJECTS = {
     'offices_state_pay',
     'offices_state_deadline',
     'office_powers_power',
+    'office_power_tops_office',
+    'office_opening_order_office',
+    'search_words_near',
     'office_issues_issue',
     'office_issues_list',
     'elections_deadline',
@@ -916,6 +929,8 @@ const EXPECTED_OBJECTS = {
     'office_powers_relevance_check',
     'office_powers_confidence_check',
     'office_powers_source_url_check',
+    'office_power_tops_scope_check',
+    'office_opening_order_place_check',
     'office_issues_relevance_check',
     'elections_kind_check',
     'elections_party_check',
@@ -1063,6 +1078,9 @@ const EXPECTED_OBJECTS = {
     'zip_centroids_pkey',
     'offices_pkey',
     'office_powers_pkey',
+    'office_power_tops_pkey',
+    'office_opening_order_pkey',
+    'search_words_pkey',
     'office_issues_pkey',
     'elections_pkey',
     'filing_tracks_pkey',
@@ -1208,6 +1226,9 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   offices_next_election_id_fkey: 'n',
   office_powers_office_id_fkey: 'c',
   office_powers_power_id_fkey: 'a',
+  office_power_tops_office_id_fkey: 'c',
+  office_power_tops_power_id_fkey: 'a',
+  office_opening_order_office_id_fkey: 'c',
   office_issues_office_id_fkey: 'c',
   office_issues_issue_id_fkey: 'a',
   elections_office_id_fkey: 'c',
@@ -1384,6 +1405,9 @@ function runCheck(): Promise<number> {
   });
 }
 
+// Every drop waits for the disk: a dozen of them outlast the suite's hook limit on a busy machine.
+const DROP_TIMEOUT_MS = 300_000;
+
 afterAll(async () => {
   const { databaseUrl } = harnessSettings();
   const admin = await connectHarnessClient(databaseUrl, 'os-test-migrations');
@@ -1397,7 +1421,7 @@ afterAll(async () => {
   for (const folder of scratchFolders) {
     rmSync(folder, { recursive: true, force: true });
   }
-});
+}, DROP_TIMEOUT_MS);
 
 describe('the migrations', () => {
   it('applies from empty', async () => {
@@ -2147,7 +2171,7 @@ describe('the migrations', () => {
           where conname = 'suppressions_target_table_check'`,
     );
     expect(constraint?.definition).toBe(
-      "CHECK ((target_table = ANY (ARRAY['people'::text, 'offices'::text, 'candidacies'::text, 'officeholders'::text])))",
+      "CHECK ((target_table = ANY (ARRAY['people'::text, 'offices'::text, 'candidacies'::text, 'officeholders'::text, 'contact_points'::text])))",
     );
   });
 
@@ -4228,6 +4252,161 @@ describe('the approved facts migrations', () => {
   });
 });
 
+// T-contact_points (D-1125): the table, its named indexes and checks, and the wider suppressions list.
+describe('the contact points migration', () => {
+  const MIGRATION = '_add_contact_points';
+
+  async function expectViolation(
+    attempt: Promise<unknown>,
+    code: string,
+    constraint: string,
+  ): Promise<void> {
+    const error = await attempt.then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+    expect(databaseError(error)).toMatchObject({ code, constraint });
+  }
+
+  it(
+    'applies on a database at the previous head and keeps the suppressions on file',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const ours = readdirSync(source).filter((name) => name.endsWith(MIGRATION));
+      expect(ours).toHaveLength(1);
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+      scratchFolders.push(held);
+      const own = join(folder, ours[0] ?? '');
+      cpSync(own, held, { recursive: true });
+      rmSync(own, { recursive: true, force: true });
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      try {
+        const suppress = (table: string): Promise<unknown> =>
+          client.query(
+            `insert into suppressions (id, target_table, target_key, reason)
+           values (gen_random_uuid(), $1, 'fixture-key', 'other')`,
+            [table],
+          );
+        await suppress('people');
+        await expect(suppress('contact_points')).rejects.toThrow('suppressions_target_table_check');
+        cpSync(held, own, { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        await suppress('contact_points');
+        const kept = await client.query(`select 1 from suppressions where target_table = 'people'`);
+        expect(kept.rowCount).toBe(1);
+        const validated = await client.query<{ convalidated: boolean }>(
+          `select convalidated from pg_constraint where conname = 'suppressions_target_table_check'`,
+        );
+        expect(validated.rows).toEqual([{ convalidated: true }]);
+        const constraints = await client.query<{ name: string }>(
+          `select conname as name from pg_constraint
+         where conrelid = 'contact_points'::regclass and contype <> 'n' order by conname`,
+        );
+        expect(constraints.rows.map((row) => row.name)).toEqual([
+          'contact_points_confirmation_check',
+          'contact_points_desk_check',
+          'contact_points_jurisdiction_id_fkey',
+          'contact_points_kind_check',
+          'contact_points_office_id_fkey',
+          'contact_points_office_type_id_fkey',
+          'contact_points_owner_check',
+          'contact_points_pkey',
+          'contact_points_source_key_key',
+          'contact_points_source_page_check',
+          'contact_points_source_url_check',
+        ]);
+        const indexes = await client.query<{ name: string }>(
+          `select indexname as name from pg_indexes where tablename = 'contact_points' order by 1`,
+        );
+        expect(indexes.rows.map((row) => row.name)).toEqual([
+          'contact_points_jurisdiction',
+          'contact_points_office',
+          'contact_points_pkey',
+          'contact_points_source_key_key',
+        ]);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+
+  it('takes exactly the owner its kind names, and refuses any other value', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    let count = 0;
+    const insert = (values: Partial<NewContactPointRow>): Promise<unknown> => {
+      count += 1;
+      return db.insert(contactPoints).values({
+        id: newId(),
+        sourceKey: `fixture-contact-${String(count)}`,
+        ownerKind: 'unit',
+        jurisdictionId: office.jurisdictionId,
+        kind: 'phone',
+        value: '(336) 555-2368',
+        valueKeys: ['0123456789abcdef0123456789abcdef'],
+        desk: 'main_office',
+        sourceUrl: 'https://unit.example.test/',
+        sourcePage: 'https://unit.example.test/',
+        checkedAt: '2026-12-20',
+        confirmation: 'confirmed',
+        ...values,
+      });
+    };
+    const body = { ownerKind: 'body', officeTypeId: office.officeTypeId };
+    const own = { ownerKind: 'office', jurisdictionId: null, officeId: office.id };
+    await insert({});
+    await insert(body);
+    await insert(own);
+    const wrong: Partial<NewContactPointRow>[] = [
+      { jurisdictionId: null },
+      { officeId: office.id },
+      { officeTypeId: office.officeTypeId },
+      { ownerKind: 'body' },
+      { ...body, officeId: office.id },
+      { ...own, officeId: null },
+      { ...own, jurisdictionId: office.jurisdictionId },
+      { ownerKind: 'person' },
+    ];
+    for (const values of wrong) {
+      await expectViolation(insert(values), CHECK_VIOLATION, 'contact_points_owner_check');
+    }
+    await expectViolation(insert({ kind: 'fax' }), CHECK_VIOLATION, 'contact_points_kind_check');
+    await expectViolation(
+      insert({ desk: 'Office of Jane Roe' }),
+      CHECK_VIOLATION,
+      'contact_points_desk_check',
+    );
+    await expectViolation(
+      insert({ confirmation: 'held' }),
+      CHECK_VIOLATION,
+      'contact_points_confirmation_check',
+    );
+    await expectViolation(
+      insert({ sourceUrl: 'http://unit.example.test/' }),
+      CHECK_VIOLATION,
+      'contact_points_source_url_check',
+    );
+    await expectViolation(
+      insert({ sourcePage: 'http://unit.example.test/' }),
+      CHECK_VIOLATION,
+      'contact_points_source_page_check',
+    );
+    await expectViolation(
+      insert({ sourceKey: 'fixture-contact-1' }),
+      UNIQUE_VIOLATION,
+      'contact_points_source_key_key',
+    );
+  });
+});
+
 // T-office_pay_years and B-office_pay_years (D-1024): the table the pay years migration adds, its
 // checks, and the loader's upsert and delete of the rows a full bundle carries.
 describe('the office pay years migration', () => {
@@ -5515,4 +5694,262 @@ describe('the gift figures migration', () => {
       }
     },
   );
+});
+
+describe('the bounded search migration', () => {
+  it(
+    'takes the words of every office, a retired one too, and the first offices of a power from the live',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_bound_search_reads'));
+      expect(ours).toHaveLength(1);
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      for (const name of ours) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      try {
+        const [jurisdiction, district, live, retired] = [newId(), newId(), newId(), newId()];
+        await client.query(
+          `insert into jurisdictions (id, source_key, kind, name, state)
+           values ($1, 'fixture:quill', 'county', 'Fixture County', 'ZZ')`,
+          [jurisdiction],
+        );
+        await client.query(
+          `insert into districts (id, source_key, jurisdiction_id, name, level, geometry_quality)
+           values ($1, 'fixture:quill', $2, 'Fixture County', 'county', 'exact')`,
+          [district, jurisdiction],
+        );
+        for (const [id, title, retiredAt] of [
+          [live, 'Quillfeather Warden', null],
+          [retired, 'Brindle Keeper', '2026-12-01T00:00:00Z'],
+        ]) {
+          await client.query(
+            `insert into offices (id, source_key, slug, jurisdiction_id, district_id, office_type_id,
+                                  state, title, retired_at, search)
+             values ($1, $2, $2, $3, $4, 'mayor', 'ZZ', $5, $6, to_tsvector('english', $5))`,
+            [id, `fixture-${String(id)}`, jurisdiction, district, title, retiredAt],
+          );
+          await client.query(
+            `insert into office_powers (office_id, power_id, relevance, confidence)
+             values ($1, 'zoning-land-use', 3, 'low')`,
+            [id],
+          );
+        }
+        await runMigrations(url);
+        const words = await client.query<{ word: string }>(
+          `select word from search_words order by word`,
+        );
+        expect(words.rows.map((row) => row.word)).toEqual([
+          'brindl',
+          'keeper',
+          'quillfeath',
+          'warden',
+        ]);
+        const tops = await client.query<{ scope: string; office_id: string }>(
+          `select scope, office_id from office_power_tops order by scope collate "C"`,
+        );
+        expect(tops.rows).toEqual([
+          { scope: 'ZZ', office_id: live },
+          { scope: 'nation', office_id: live },
+        ]);
+        // The searches after it are planned with the offices as they are.
+        const analyzed = await client.query<{ relname: string }>(
+          `select relname from pg_class where relname in ('offices', 'jurisdictions') and reltuples > 0
+           order by relname`,
+        );
+        expect(analyzed.rows.map((row) => row.relname)).toEqual(['jurisdictions', 'offices']);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+});
+
+describe('the undo records migration', () => {
+  it(
+    'says which bundles have their rows in place, and marks those whose undo records are gone',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_add_bundle_changes_purged_at'));
+      expect(ours).toHaveLength(1);
+      const own = ours[0] ?? '';
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      for (const name of names.filter((other) => other >= own)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      const day = (n: number): string => new Date(Date.UTC(2027, 0, n)).toISOString();
+      // A bundle as the previous code left it: `loaded` and `changed` are days, null for none.
+      const bundle = async (
+        name: string,
+        status: string,
+        loaded: number | null,
+        changed: number | null,
+        kind = 'full',
+        stats: Record<string, unknown> | null = null,
+      ): Promise<string> => {
+        const id = newId();
+        await client.query(
+          `insert into data_bundles (id, version, kind, status, loaded_at, stats)
+           values ($1, $2, $3, $4, $5, $6)`,
+          [id, name, kind, status, loaded === null ? null : day(loaded), stats],
+        );
+        if (changed !== null) {
+          await client.query(
+            `insert into bundle_changes (bundle_id, table_name, row_key, op, created_at)
+             values ($1, 'offices', '{}', 'insert', $2)`,
+            [id, day(changed)],
+          );
+        }
+        return id;
+      };
+      const admin = newId();
+      const action = (id: string, name: string, from: string, at: number) =>
+        client.query(
+          `insert into admin_actions (id, admin_id, action, target, created_at)
+           values ($1, $2, $3, $4, $5)`,
+          [newId(), admin, name, { type: 'data_bundle', id, from_status: from }, day(at)],
+        );
+      try {
+        await client.query(`insert into users (id) values ($1)`, [admin]);
+        await bundle('oldest', 'loaded', 1, null);
+        // Seven newer loads; the first two were rejected after a hold and then loaded again.
+        const again = await bundle('again', 'loaded', 10, 10);
+        const whole = await bundle('whole', 'loaded', 11, 8);
+        for (const id of [again, whole]) {
+          await action(id, 'bundle.reject', 'held', 8);
+          await action(id, 'bundle.reload', 'rejected', 9);
+        }
+        for (let n = 12; n <= 15; n += 1) {
+          await bundle(`recent-${String(n)}`, 'loaded', n, n);
+        }
+        await bundle('identical', 'loaded', 16, null);
+        await bundle('rejected-purged', 'rejected', 14, null);
+        await bundle('rejected-today', 'rejected', 16, 16);
+        await bundle('gate-failed', 'rejected', null, null);
+        await bundle('half-loaded', 'rejected', null, 13);
+        await bundle('reverted', 'reverted', 13, null);
+        await bundle('money', 'rejected', 2, null, 'money');
+        // Among the newest seven of their kind once later ones were reverted: what the load and the
+        // match counted says whether there were records. Parties never had any.
+        const counted = (table: string, updated: number) => ({
+          counts: { [table]: { rows: 9, inserted: 0, updated, retired: 0 } },
+        });
+        const matched = (created: number) => ({
+          match: { known: 4, matched: 0, created, queued: 0, gone: 0, results_closed: 0 },
+        });
+        await bundle('few-changed', 'loaded', 1, null, 'filings', counted('offices', 3));
+        await bundle('few-matched', 'loaded', 2, null, 'filings', matched(1));
+        await bundle('few-same', 'loaded', 3, null, 'filings', counted('offices', 0));
+        await bundle('few-parties', 'loaded', 4, null, 'filings', counted('parties', 3));
+        await bundle('few-whole', 'loaded', 5, 5, 'filings', counted('offices', 1));
+
+        cpSync(join(source, own), join(folder, own), { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        const namesWhere = async (where: string): Promise<string[]> =>
+          (
+            await client.query<{ version: string }>(
+              `select version from data_bundles where ${where} order by version`,
+            )
+          ).rows.map((row) => row.version);
+        expect(await namesWhere('changes_purged_at is not null')).toEqual([
+          'again',
+          'few-changed',
+          'few-matched',
+          'oldest',
+          'rejected-purged',
+        ]);
+        expect(await namesWhere('loaded_at is null')).toEqual(['gate-failed', 'reverted']);
+        // The previous code's insert, which does not name the new column.
+        await bundle('after', 'loading', null, null);
+        expect(await namesWhere(`version = 'after' and changes_purged_at is null`)).toHaveLength(1);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+});
+
+describe('the people the previous code retired in a revert (T-people reverted_at)', () => {
+  it('marks those a filing made, and nobody a merge, a takedown or a load retired', async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith('_fill_people_reverted_at'));
+    expect(ours).toHaveLength(1);
+    const own = ours[0] ?? '';
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    for (const name of names.filter((other) => other >= own)) {
+      rmSync(join(folder, name), { recursive: true, force: true });
+    }
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    const retired = '2027-01-10T00:00:00.123456Z';
+    const person = async (
+      key: string,
+      createdBy: string,
+      values: { retiredAt?: string | null; revertedAt?: string; mergedInto?: string } = {},
+    ): Promise<string> => {
+      const id = newId();
+      await client.query(
+        `insert into people (id, source_key, slug, name, origin, retired_at, reverted_at, merged_into)
+         values ($1, $2, $2, 'Fixture Person', $3, $4, $5, $6)`,
+        [
+          id,
+          key,
+          { created_by: createdBy, key, datasets: [] },
+          values.retiredAt === undefined ? retired : values.retiredAt,
+          values.revertedAt ?? null,
+          values.mergedInto ?? null,
+        ],
+      );
+      return id;
+    };
+    try {
+      const live = await person('live', 'filing', { retiredAt: null });
+      await person('reverted', 'filing');
+      await person('merged', 'filing', { mergedInto: live });
+      await person('taken-down', 'filing');
+      await person('photo-removed', 'filing');
+      await person('of-a-bundle', 'bundle');
+      await person('of-an-admin', 'admin');
+      await person('came-back', 'filing', { revertedAt: '2027-01-05T00:00:00Z' });
+      for (const [key, field] of [
+        ['taken-down', '*'],
+        ['photo-removed', 'photo_key'],
+      ]) {
+        await client.query(
+          `insert into suppressions (id, target_table, target_key, field, reason)
+           values ($1, 'people', $2, $3, 'other')`,
+          [newId(), key, field],
+        );
+      }
+
+      await runMigrations(url, { migrationsFolder: source });
+
+      const marked = await client.query<{ source_key: string }>(
+        `select source_key from people where reverted_at = retired_at order by source_key`,
+      );
+      expect(marked.rows.map((row) => row.source_key)).toEqual(['photo-removed', 'reverted']);
+    } finally {
+      await client.end();
+    }
+  });
 });

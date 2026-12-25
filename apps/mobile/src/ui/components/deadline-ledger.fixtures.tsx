@@ -24,6 +24,14 @@ export const STATES = {
     caution: FIXTURE_CAUTION,
     testID: 'gallery.deadline-ledger-five-rows',
   },
+  // The nearest leads as the featured card, and counts among the five.
+  led: {
+    title: TITLE,
+    items: FIXTURE_DEADLINES,
+    lead: true,
+    caution: FIXTURE_CAUTION,
+    testID: 'gallery.deadline-ledger-led',
+  },
   // One more than the ledger draws: the last is left out.
   sixGiven: {
     title: TITLE,

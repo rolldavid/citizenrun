@@ -40,19 +40,8 @@ onFlowComplete:
     id: 'explore.map-sheet-close'
 - assertNotVisible:
     id: 'explore.map-sheet'
-# Android has its back button. An iPhone goes back with a swipe from the left edge, above the map: on the
-# map the swipe moves the map.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - swipe:
-          start: '0%, 22%'
-          end: '90%, 22%'
+# The map stands over the office's page, with the way back to it above the search field.
+- tapOn:
+    id: 'shell.app-bar-back'
 - assertVisible:
     id: 'office.mini-map'

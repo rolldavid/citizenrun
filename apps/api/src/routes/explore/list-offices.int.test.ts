@@ -1,4 +1,9 @@
-import { offices, refreshOfficeSearch } from '@citizenrun/db';
+import {
+  offices,
+  refreshOfficeOpeningOrder,
+  refreshOfficeSearch,
+  usageCounters,
+} from '@citizenrun/db';
 import type { OfficeRow } from '@citizenrun/db';
 import {
   insertBookmark,
@@ -24,7 +29,7 @@ import {
   roundHalfAwayFromZero,
 } from '@citizenrun/shared';
 import type { ErrorCode, OfficeListPage, OfficeSort } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LAST_GOOD_KEEP_MS } from '../../lib/last-good.ts';
 import {
@@ -34,6 +39,7 @@ import {
 } from '../../services/explore/testing/ranked-fixture.ts';
 import type { RankedFixture } from '../../services/explore/testing/ranked-fixture.ts';
 import { signIn } from '../../testing/auth.ts';
+import { degradedReadsOf } from '../../services/usage/degraded-reads.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -1097,6 +1103,26 @@ describe('GET /v1/offices while the database is busy', () => {
     expect((await list(null, query)).status).toBe(503);
   });
 
+  it('a list given again is counted for the alert', async () => {
+    const { deps } = testApp;
+    await insertOffice(deps.db, { nextFilingDeadline: plus(TODAY, 30) });
+    const query = { sort: 'deadline', limit: '5' };
+    await list(null, query);
+    databaseBusy();
+    expect((await list(null, query)).status).toBe(200);
+    await degradedReadsOf(deps).settled();
+    vi.restoreAllMocks();
+    // The busy database did not take the count: it goes with the next minute's.
+    testApp.fakes.clock.advance(60_000);
+    degradedReadsOf(deps).note('last_good', deps.clock.now());
+    await degradedReadsOf(deps).settled();
+    const rows = await deps.db
+      .select({ count: usageCounters.count })
+      .from(usageCounters)
+      .where(eq(usageCounters.name, 'read.last_good.day'));
+    expect(rows).toEqual([{ count: 2 }]);
+  });
+
   it('the kept list names no holder, so a person removed since is not shown', async () => {
     const office = await insertOffice(testApp.deps.db, {
       seats: 1,
@@ -1124,5 +1150,152 @@ describe('GET /v1/offices while the database is busy', () => {
     databaseBusy();
     expect((await list(auth, query)).status).toBe(503);
     expect((await list(null, { q: 'council' })).status).toBe(503);
+  });
+});
+
+describe('the opening order (L-office-list)', () => {
+  type Listed = { id: string; state: string; officeTypeId: string };
+
+  /** Seventy offices in fifteen states, the strongest of them the judges of one; by Opportunity. */
+  async function insertNation(): Promise<Listed[]> {
+    const { db } = testApp.deps;
+    const states = (
+      await db.execute<{ state: string }>(
+        sql`select state::text as state from state_rules order by state limit 15`,
+        'objects',
+      )
+    ).map((row) => row.state);
+    const types = ['mayor', 'city-council', 'sheriff', 'school-board', 'county-clerk', 'township-board', 'county-treasurer', 'county-assessor', 'state-house', 'state-senate', 'county-commission']; // prettier-ignore
+    const rows: Listed[] = [];
+    for (let index = 0; index < 70; index += 1) {
+      const judge = index < 10;
+      const state = states[judge ? 0 : index % 15] ?? '';
+      const officeTypeId = judge ? 'trial-judge' : (types[index % 11] ?? '');
+      const office = await insertOffice(db, {
+        state,
+        officeTypeId,
+        title: judge ? 'Fixture Judge' : 'Fixture Seat',
+        scale: '0.95',
+        pivot: '1',
+        termFactor: '1',
+        ease: '50',
+        overallBase: String(0.95 - index * 0.01),
+        rankBase: String(0.95 - index * 0.01),
+      });
+      rows.push({ id: office.id, state, officeTypeId });
+    }
+    return rows;
+  }
+
+  async function visitorPages(query: Record<string, string> = {}): Promise<string[][]> {
+    const pages: string[][] = [];
+    let cursor: string | null = null;
+    do {
+      const response = await list(null, { ...query, ...(cursor === null ? {} : { cursor }) });
+      expect(response.status).toBe(200);
+      const page: OfficeListPage = OfficeListPageSchema.parse(await response.json());
+      pages.push(idsOf(page));
+      cursor = page.nextCursor;
+    } while (cursor !== null);
+    return pages;
+  }
+
+  function mostOf(ids: readonly string[], rows: readonly Listed[], key: 'state' | 'officeTypeId') {
+    const counts = new Map<string, number>();
+    for (const id of ids) {
+      const value = rows.find((row) => row.id === id)?.[key] ?? '';
+      counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+    return Math.max(...counts.values());
+  }
+
+  it('mixes states and kinds, and pages through every office once', async () => {
+    const nation = await insertNation();
+    const byOpportunity = nation.map((row) => row.id);
+    const { db } = testApp.deps;
+    // Until a scoring run has made it, the list is by Opportunity.
+    expect((await visitorPages({ limit: '24' })).flat()).toEqual(byOpportunity);
+    await refreshOfficeOpeningOrder(db, TODAY);
+    const { auth } = await viewer();
+    for (const pages of [
+      await visitorPages({ limit: '24' }),
+      await visitorPages({ limit: '7', scope: 'nation' }),
+      await allPages(auth, { limit: '10' }),
+    ]) {
+      const ids = pages.flat();
+      const first = ids.slice(0, 24);
+      expect(mostOf(first, nation, 'state')).toBeLessThanOrEqual(2);
+      expect(mostOf(first, nation, 'officeTypeId')).toBeLessThanOrEqual(3);
+      const judges = new Set(byOpportunity.slice(0, 10));
+      expect(ids.slice(0, 12).some((id) => judges.has(id))).toBe(false);
+      expect(ids[0]).toBe(byOpportunity[10]);
+      expect([...ids].sort()).toEqual([...byOpportunity].sort());
+    }
+  });
+
+  it('leaves out an office retired since, and the list goes on', async () => {
+    const nation = await insertNation();
+    const { db } = testApp.deps;
+    await refreshOfficeOpeningOrder(db, TODAY);
+    const [first] = (await visitorPages()).flat();
+    await db
+      .update(offices)
+      .set({ retiredAt: NOW })
+      .where(eq(offices.id, first ?? ''));
+    const ids = (await visitorPages()).flat();
+    expect([...ids].sort()).toEqual(nation.map((row) => row.id).filter((id) => id !== first).sort()); // prettier-ignore
+  });
+
+  it('leaves every other list as it is', async () => {
+    const nation = await insertNation();
+    const { db } = testApp.deps;
+    const plain = await viewer();
+    const withIssue = await viewer();
+    const district = await insertDistrict(db);
+    const placed = await viewer([district.id]);
+    const [issue] = await db.execute<{ id: string }>(
+      sql`select id from issues order by sort limit 1`,
+      'objects',
+    );
+    const issueId = issue?.id ?? '';
+    await setUserIssues(db, withIssue.userId, [{ issueId, starred: true }]);
+    for (const { id } of nation.slice(0, 30)) {
+      await setOfficeIssues(db, id, [{ issueId, relevance: 3 }]);
+    }
+    const state = nation[0]?.state ?? '';
+    const lists = async () => [
+      await allPages(withIssue.auth, { limit: '24' }),
+      await allPages(plain.auth, { limit: '24', issue: issueId }),
+      await allPages(placed.auth, { limit: '24', scope: 'nation' }),
+      ...(await Promise.all(
+        [
+          { state },
+          { level: 'county' },
+          { officeType: 'trial-judge' },
+          { q: 'fixture seat' },
+          { sort: 'impact' },
+          { sort: 'ease' },
+          { sort: 'overall' },
+          { minImpact: '1' },
+        ].map((query) => visitorPages({ limit: '24', ...query })),
+      )),
+    ];
+    const before = await lists();
+    expect(before[2]?.flat().length).toBeGreaterThan(0);
+    expect(await refreshOfficeOpeningOrder(db, TODAY)).toBeGreaterThan(0);
+    expect(await lists()).toEqual(before);
+  });
+
+  it('prefers an office whose filing is still open among equals', async () => {
+    const nation = await insertNation();
+    const { db } = testApp.deps;
+    const open = nation[20]?.id ?? '';
+    await db
+      .update(offices)
+      .set({ rankBase: '0.95' })
+      .where(sql`office_type_id <> 'trial-judge'`);
+    await db.update(offices).set({ nextFilingDeadline: plus(TODAY, 30) }).where(eq(offices.id, open)); // prettier-ignore
+    await refreshOfficeOpeningOrder(db, TODAY);
+    expect((await visitorPages()).flat()[0]).toBe(open);
   });
 });

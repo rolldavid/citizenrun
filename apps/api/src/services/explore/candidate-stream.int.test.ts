@@ -12,8 +12,12 @@ import {
 } from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { candidateStreamPage } from './candidate-stream.ts';
-import type { CandidateStreamCursor, CandidateStreamPhase } from './candidate-stream.ts';
+import { candidateStreamPage, mixedCandidatePage } from './candidate-stream.ts';
+import type {
+  CandidateStreamCursor,
+  CandidateStreamPhase,
+  MixedCandidateCursor,
+} from './candidate-stream.ts';
 
 // L-explore-mix's candidate stream against the same rule worked out here, row by row, from what the
 // test inserted: each person's newest candidacy that qualifies in the phase, newest first, ties by id.
@@ -52,11 +56,18 @@ beforeEach(async () => {
     electionIds: [string, string];
     made: Pick<Made, 'officeId' | 'districtId' | 'state' | 'issues'>;
     retired: boolean;
+    /** The government ends before the coming election is held (D-1111). */
+    ending: boolean;
   }[] = [];
   for (let n = 0; n < 12; n += 1) {
     const state = STATES[n % 3] ?? 'ZX';
     await db.execute(sql`insert into state_rules (state) values (${state}) on conflict do nothing`);
-    const jurisdiction = await insertJurisdiction(db, { state });
+    const ending = n === 3 || n === 10;
+    const jurisdiction = await insertJurisdiction(db, {
+      state,
+      // The last day of a third one is the day of its election, which is still held.
+      endedOn: ending ? '2027-11-01' : n === 5 ? '2027-11-02' : null,
+    });
     const district = await insertDistrict(db, { jurisdictionId: jurisdiction.id });
     const retired = n === 7;
     const office = await insertOffice(db, {
@@ -80,6 +91,7 @@ beforeEach(async () => {
       electionIds: [past.id, coming.id],
       made: { officeId: office.id, districtId: district.id, state, issues },
       retired,
+      ending,
     });
   }
   const people: { id: string; shown: boolean }[] = [];
@@ -116,7 +128,8 @@ beforeEach(async () => {
       id: row.id,
       personId: person.id,
       k,
-      open: person.shown && coming && !ENDED.has(status) && !reported && !seat.retired,
+      open:
+        person.shown && coming && !ENDED.has(status) && !reported && !seat.retired && !seat.ending,
     });
   }
 });
@@ -184,7 +197,7 @@ describe('candidateStreamPage', () => {
             TODAY,
           );
           expect(rows.length).toBeLessThanOrEqual(take);
-          seen.push(...rows);
+          seen.push(...rows.map(({ id, officeId, k }) => ({ id, officeId, k })));
           const last = rows.at(-1);
           if (rows.length < take || last === undefined) {
             break;
@@ -194,5 +207,49 @@ describe('candidateStreamPage', () => {
         expect(seen, `${JSON.stringify(phase)} by ${String(take)}`).toEqual(wanted);
       }
     }
+  });
+});
+
+describe('mixedCandidatePage', () => {
+  it('gives each candidacy of the stream once, whatever is filed while it is read', async () => {
+    const nation: CandidateStreamPhase = {
+      scope: 'nation',
+      state: null,
+      excludeViewerDistricts: false,
+      excludeStates: [],
+      issueIds: [],
+    };
+    const wanted = expected(nation, []).map((row) => row.id);
+    const seen: string[] = [];
+    let cursor: MixedCandidateCursor | null = null;
+    let later: string | undefined;
+    for (;;) {
+      const page = await mixedCandidatePage(db, nation, cursor, 5, TODAY);
+      // Two cards at a time, as a page of the grid places them.
+      const placed = page.rows.slice(0, 2);
+      seen.push(...placed.map((row) => row.id));
+      cursor = placed.at(-1)?.at ?? cursor;
+      if (page.rows.length <= placed.length && !page.more) {
+        break;
+      }
+      if (later === undefined) {
+        const open = made.find((row) => row.id === wanted[0]);
+        const election = await insertElection(db, {
+          officeId: open?.officeId ?? '',
+          electionDate: '2027-12-07',
+        });
+        later = (
+          await insertCandidacy(db, {
+            electionId: election.id,
+            status: 'filed',
+            createdAt: new Date('2027-12-01T00:00:00.000Z'),
+          })
+        ).id;
+      }
+    }
+    expect(seen).toHaveLength(wanted.length);
+    expect([...seen].sort()).toEqual([...wanted].sort());
+    const again = await mixedCandidatePage(db, nation, null, 5, TODAY);
+    expect(again.rows.map((row) => row.id)).toContain(later);
   });
 });

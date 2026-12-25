@@ -1,3 +1,4 @@
+import { electionStandsAloneSql, personTakenDown } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import {
   ApiError,
@@ -7,19 +8,22 @@ import {
 } from '@citizenrun/shared';
 import type { OfficeCandidateView, Page } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf, loadCandidacyViews } from '../civic/loaders.ts';
+import { personNames } from '../civic/person-summary.ts';
+import type { RaceCandidate } from '../funding/race-outside.ts';
 import { officeRowPositions } from '../people/positions.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { recordSectionsOf } from '../records/section-gate.ts';
-import { trackRecordsOf } from '../records/track-record.ts';
+import { loadTrackRecords } from '../records/track-record.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import { resolveOfficeById } from './resolve-office.ts';
 
 // E-OFF-02: an office's candidacies, by election date, status, name and id (PB-32). People on a
-// board roster only never appear (D-316).
+// board roster only never appear (D-316), nor one taken down (D-1124).
 
 /** The order of candidacy statuses within an election (PB-32). */
 export const CANDIDACY_STATUS_ORDER = [
@@ -64,6 +68,19 @@ type CandidacyKey = [string, number, string];
 
 type CandidacyIdRow = { id: string; electionDate: string; rank: number; name: string };
 
+function statusOrder(): SQL {
+  return sql`${sql.param([...CANDIDACY_STATUS_ORDER])}::text[]`;
+}
+
+/**
+ * The elections, as `e`, whose candidacies an office lists when none is asked for: none after the
+ * last day of its government.
+ */
+function upcoming(today: string): SQL {
+  return sql`e.retired_at is null and e.election_date >= ${today}::date
+             and ${electionStandsAloneSql('e')}`;
+}
+
 /**
  * The ids of an office's candidacies in E-OFF-02's order, at most `limit + 1`: those of
  * `electionId` when given, else those of the office's non-retired elections on or after `today`.
@@ -78,11 +95,11 @@ export async function listCandidacyIds(
     limit: number;
   },
 ): Promise<Array<{ id: string; key: CandidacyKey }>> {
-  const order = sql`${sql.param([...CANDIDACY_STATUS_ORDER])}::text[]`;
+  const order = statusOrder();
   const which =
     input.electionId === null
-      ? sql`e.retired_at is null and e.election_date >= ${input.today}::date`
-      : sql`e.id = ${input.electionId}::uuid`;
+      ? upcoming(input.today)
+      : sql`e.id = ${input.electionId}::uuid and ${electionStandsAloneSql('e')}`;
   const after =
     input.after === null
       ? sql``
@@ -101,6 +118,7 @@ export async function listCandidacyIds(
         where e.office_id = ${input.officeId}::uuid
           and ${which}
           and not p.roster_only
+          and not ${personTakenDown(sql`c.person_id`)}
           ${after}
         order by e.election_date, array_position(${order}, c.status), p.name, c.id
         limit ${input.limit + 1}`,
@@ -121,12 +139,86 @@ export async function countUpcomingCandidacies(
         join elections e on e.id = c.election_id
         join people p on p.id = c.person_id
         where e.office_id = ${input.officeId}::uuid
-          and e.retired_at is null
-          and e.election_date >= ${input.today}::date
-          and not p.roster_only`,
+          and ${upcoming(input.today)}
+          and not p.roster_only
+          and not ${personTakenDown(sql`c.person_id`)}`,
     'objects',
   );
   return rows[0]?.n ?? 0;
+}
+
+type RacePersonRow = {
+  personId: string;
+  electionId: string;
+  electionDate: string;
+  total: number;
+};
+
+/**
+ * The race an office's candidates are in, and everyone in it: the soonest upcoming election with a
+ * candidate, and every person E-OFF-02 shows for the office in that calendar year, as for a primary
+ * and its general election, each once at their first place in its order. The next election that can
+ * still be filed for may be another race, so it does not decide. `unread` counts the people past
+ * `limit`.
+ */
+export async function listRaceCandidates(
+  db: Db | Tx,
+  input: { officeId: string; today: string; limit: number },
+): Promise<{
+  election: { id: string; date: string } | null;
+  candidates: RaceCandidate[];
+  unread: number;
+}> {
+  const order = statusOrder();
+  // index: elections_contest_key, candidacies_election
+  const rows = await db.execute<RacePersonRow>(
+    sql`with shown as (
+          select c.person_id, e.id as election_id, e.election_date,
+                 row_number() over (
+                   order by e.election_date, array_position(${order}, c.status), p.name, c.id
+                 ) as place
+          from candidacies c
+          join elections e on e.id = c.election_id
+          join people p on p.id = c.person_id
+          where e.office_id = ${input.officeId}::uuid
+            and ${upcoming(input.today)}
+            and not p.roster_only
+            and not ${personTakenDown(sql`c.person_id`)}
+        ),
+        first as (select election_id, election_date from shown where place = 1)
+        select s.person_id as "personId",
+               f.election_id as "electionId",
+               f.election_date::text as "electionDate",
+               count(*) over ()::int as total
+        from shown s
+        cross join first f
+        where extract(year from s.election_date) = extract(year from f.election_date)
+        group by s.person_id, f.election_id, f.election_date
+        order by min(s.place)
+        limit ${input.limit}`,
+    'objects',
+  );
+  const [first] = rows;
+  if (first === undefined) {
+    return { election: null, candidates: [], unread: 0 };
+  }
+  const names = await personNames(
+    db,
+    rows.map((row) => row.personId),
+  );
+  // A merged person is the one they were merged into, who may be filed too.
+  const candidates = new Map<string, RaceCandidate>();
+  for (const { personId } of rows) {
+    const person = names.get(personId);
+    if (person !== undefined && !candidates.has(person.id)) {
+      candidates.set(person.id, { personId: person.id, name: person.name, slug: person.slug });
+    }
+  }
+  return {
+    election: { id: first.electionId, date: first.electionDate },
+    candidates: [...candidates.values()],
+    unread: first.total - rows.length,
+  };
 }
 
 async function isElectionOf(db: Db | Tx, electionId: string, officeId: string): Promise<boolean> {
@@ -190,6 +282,7 @@ export async function listOfficeCandidates(
     const listed = [...loadedViews.values()].map((view) => ({
       personId: view.person.id,
       slug: view.person.slug,
+      rosterOnly: view.person.rosterOnly,
     }));
     const personIds = [...new Set(listed.map((person) => person.personId))];
     const sections = await recordSectionsOf(deps.db, context, personIds);
@@ -201,7 +294,9 @@ export async function listOfficeCandidates(
     people.then(({ context, personIds, sections }) =>
       officeRecordPointers(deps.db, context, { personIds, viewerId: input.viewerId, sections }),
     ),
-    people.then(({ context, personIds, sections }) => trackRecordsOf(context, sections, personIds)),
+    people.then(({ context, listed, sections }) =>
+      loadTrackRecords(deps.db, context, { people: listed, sections }),
+    ),
     // A federal office's pointer reads the federal scope, any other office's its state's scope.
     recordCtx.then((context) =>
       officeFundingPointer(deps.db, context, { id: office.id, level: office.level, today }),

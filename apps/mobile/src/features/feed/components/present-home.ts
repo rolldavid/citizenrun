@@ -13,7 +13,7 @@ import type { OfficeEntry, SuggestionEntry } from '@/lib/view-models/common.type
 import { runStateFor } from '@/lib/view-models/run-state';
 import type { SuggestedFollowsProps } from '@/ui/components/suggested-follows';
 import { deadlineDate } from '@/ui/present/present-deadline-block';
-import type { HomeData, HomeToast } from '../view-models/home.types';
+import type { HomeData, HomeItem, HomeToast } from '../view-models/home.types';
 
 // A cached page can outlast the filing window in the office's time zone.
 export function feedFilingWindow(office: OfficeSummary, due: LocalDeadline, now: Date) {
@@ -81,6 +81,10 @@ export function currentOfficeEntry(entry: OfficeEntry, now: Date): OfficeEntry {
   return { ...entry, office, actions: { ...entry.actions, ...runStateFor(office, true) } };
 }
 
+/** True for an item drawn as a poster, which counts as a gradient surface of the screen. */
+export function isPoster({ item }: Pick<HomeItem, 'item'>): boolean {
+  return item.type === 'sleeper_win' || item.type === 'results';
+}
 export function presentItemReason(item: FeedItem, t: TFunction, ctx: CardContext): string {
   if (item.type === 'deadline' && item.reason.labelKey === 'feed:why.deadline') {
     // The reminder names this election, even if the office has since moved to another one.
@@ -154,11 +158,13 @@ export function suggestionRows(
         id: office.id,
         image: null,
         illustration: illustrationFor(office.officeTypeId),
-        // Two like offices often share a title: the place tells them apart.
-        name: t('feed:suggestion.officeName', {
-          office: office.title,
-          place: office.jurisdiction.name,
-        }),
+        // Two like offices often share a title: the place tells them apart, unless the title names it.
+        name: office.title.includes(office.jurisdiction.name)
+          ? office.title
+          : t('feed:suggestion.officeName', {
+              office: office.title,
+              place: office.jurisdiction.name,
+            }),
         handle: null,
         line: suggestionLine('similar_office', t),
         href: person.entry.href,

@@ -6,6 +6,7 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
   censusJurisdictionKey,
+  contactPointKey,
   countyApproxDistrictKey,
   districtFallbackKey,
   electionKey,
@@ -20,7 +21,13 @@ import {
   tigerDistrictKey,
   zctaKey,
 } from '@citizenrun/shared';
-import type { AllowedFilingRow, BFiling, BundleManifest } from '@citizenrun/shared';
+import type {
+  AllowedFilingRow,
+  BContactPoint,
+  BFiling,
+  BundleManifest,
+  Logger,
+} from '@citizenrun/shared';
 import { JOB_PAYLOADS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
@@ -665,7 +672,7 @@ export function zzBundle(
   const officeCount = options.offices ?? 20;
   const electionsPerOffice = options.electionsPerOffice ?? 2;
   const hashes = zzGeomHashes(options);
-  // No elector contests, registrations, report deadlines, campaign links or pay years: a test that needs them adds its own rows.
+  // No elector contests, registrations, report deadlines, campaign links, pay years or contact points: a test that needs them adds its own rows.
   const rows: Required<
     Omit<
       FixtureRows,
@@ -677,6 +684,7 @@ export function zzBundle(
       | 'legislative_committees'
       | 'committee_memberships'
       | 'office_pay_years'
+      | 'contact_points'
     >
   > = {
     jurisdictions: [
@@ -898,6 +906,29 @@ export function fixturePhotoRecord(asset: string, today: string): Record<string,
   };
 }
 
+/** One contact_points row (D-1125): a made-up number of the unit, with `change` written over it and its key worked out. */
+export function zzContactPoint(
+  change: Partial<Omit<BContactPoint, 'source_key'>> & Pick<BContactPoint, 'owner_key'>,
+): BContactPoint {
+  const value = change.value ?? '(336) 555-2368';
+  const row: Omit<BContactPoint, 'source_key'> = {
+    owner_kind: 'unit',
+    official_role: null,
+    kind: 'phone',
+    value,
+    label: 'main office',
+    source_id: 'zz-fixture-home-page',
+    source_url: 'https://unit.example.test/contact',
+    quote: `Town Hall: ${value}`,
+    checked_at: '2027-01-10',
+    confirmation: 'confirmed',
+    agreeing_sources: [],
+    recipient_title: null,
+    ...change,
+  };
+  return { source_key: contactPointKey(row), ...row };
+}
+
 /** A 320 by 400 JPEG made with sharp's create input. */
 export async function zzPhotoJpeg(): Promise<Uint8Array> {
   const jpeg = await sharp({
@@ -920,6 +951,7 @@ const SNAPSHOT_TABLES: readonly { table: string; keys: readonly string[] }[] = [
   { table: 'offices', keys: ['id'] },
   { table: 'office_powers', keys: ['office_id', 'power_id'] },
   { table: 'office_pay_years', keys: ['office_id', 'year', 'period'] },
+  { table: 'contact_points', keys: ['id'] },
   { table: 'office_issues', keys: ['office_id', 'issue_id'] },
   { table: 'elections', keys: ['id'] },
   { table: 'filing_tracks', keys: ['id'] },
@@ -1000,6 +1032,8 @@ export async function fixtureJobs(db: Db, name: string): Promise<unknown[]> {
 }
 
 export type LoadFixtureOptions = {
+  /** Where the load logs its progress; nowhere by default. */
+  log?: Logger;
   /** The load's time; defaults to the version's instant. */
   now?: Date;
   approved?: boolean;
@@ -1032,6 +1066,7 @@ export async function loadFixture(
       now: options.now ?? new Date(versionInstant(input.version)),
       enqueue: options.enqueue ?? (await fixtureEnqueue()),
       media: createMediaAssetWriter(testMediaStore()),
+      ...(options.log === undefined ? {} : { log: options.log }),
     },
   );
   return { bundleId, manifestKey, result };

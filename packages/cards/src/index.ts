@@ -55,7 +55,7 @@ export {
   runAgainstAltText,
 } from './model/run-against.ts';
 export type { RunAgainstData, RunAgainstModel } from './model/run-against.ts';
-export { buildOfficeHeroModel, heroAltText } from './model/office-hero.ts';
+export { buildOfficeHeroModel } from './model/office-hero.ts';
 export type { OfficeTopModel } from './model/region-models.ts';
 export {
   carouselHeaderLine,

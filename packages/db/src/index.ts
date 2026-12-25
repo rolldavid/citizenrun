@@ -9,6 +9,7 @@ export {
   countEmailSent,
   dayPeriod,
   monthPeriod,
+  takeUsage,
   withEmailCounters,
 } from './usage-counters.ts';
 export type { UsageCounterName } from './usage-counters.ts';
@@ -122,9 +123,11 @@ export {
   formsForDeclaration,
   narrows,
   officeListRankedPage,
+  officeOpeningPage,
   officeListSetPage,
   officeSummaryRows,
   officesWithLiveRecords,
+  personTakenDown,
   PLACE_SET_MAX,
   placeOfficeCounts,
   SET_PATH_MAX,
@@ -141,7 +144,13 @@ export type {
   PlaceOfficeCount,
   OfficeSummaryRow,
 } from './sql/civic.ts';
+export {
+  electionStandsAloneSql,
+  electionStandsSql,
+  governmentEndedOnSql,
+} from './sql/ended-government.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
+export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
 export { personalImpactSql, singleIssueImpactSql, opportunitySql } from './sql/impact.ts';
 export {
   rankedScanRound,
@@ -151,22 +160,24 @@ export {
   type RankedStateCursor,
   type RankedRound,
 } from './sql/civic-ranked.ts';
-export { refreshOfficeSearch } from './sql/office-search.ts';
+export { addOfficeWords, refreshOfficeSearch } from './sql/office-search.ts';
 export {
   escapeLike,
   nameOffices,
   powerHitsForOffices,
   powerNames,
   powerOffices,
-  powerOfficesInNation,
-  powerOfficesInState,
   powerOfficesInViewerDistricts,
+  powerOfficesOfBodies,
+  refreshOfficePowerTops,
   scorePowers,
   searchPeopleSql,
   searchRerankFacts,
   searchUsersSql,
+  titledOffices,
   toSearchRerankOffice,
   viewerSearchState,
+  withBoundedReads,
   type NameOfficeRow,
   type PowerHitRow,
   type PowerName,
@@ -174,6 +185,8 @@ export {
   type PowerScoreRow,
   type SearchRerankFact,
 } from './sql/search.ts';
+export { LICENCE_WORDS, refreshOfficeOpeningOrder } from './sql/office-opening.ts';
+export { namedPlaces, type OfficeOfBody } from './sql/search-places.ts';
 export { recomputeHeadlineDeadlines } from './sql/headline-deadline.ts';
 export { buildSuggestionsFor } from './sql/suggestions.ts';
 export {
@@ -223,6 +236,7 @@ export { readActiveMatcher } from './bundle/match-model.ts';
 export type { ActiveMatcher } from './bundle/match-model.ts';
 export { filingNameFromRaw, loadNicknamePairs, poolCandidates } from './bundle/match-person.ts';
 export type { FilingName, FilingNameRaw } from './bundle/match-person.ts';
+export { contactTakedownKeysOf } from './bundle/contact-takedown.ts';
 export { closeFromResults } from './bundle/results-close.ts';
 export { applyFilingDecision, FilingDecisionError } from './bundle/apply-filing-decision.ts';
 export type { FilingDecision } from './bundle/apply-filing-decision.ts';

@@ -20,6 +20,7 @@ type TrackNow = {
 };
 
 type PlanNow = {
+  ballot_line: string | null;
   office_fee_cents: number | null;
   office_signatures: number | null;
   election_date: string | null; // null when the election is gone or retired
@@ -34,7 +35,7 @@ async function readPlanNow(
   // index: declarations_pkey; offices_pkey; jurisdictions_pkey; elections_pkey;
   // filing_tracks_track_key
   const [row] = await db.execute<PlanNow>(
-    sql`select o.filing_fee_cents::float8 as office_fee_cents,
+    sql`select d.ballot_line, o.filing_fee_cents::float8 as office_fee_cents,
                o.signatures_required as office_signatures, e.election_date::text as election_date,
                coalesce(e.election_date < (${input.now.toISOString()}::timestamptz
                  at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date, false) as passed,
@@ -77,6 +78,22 @@ function valueNow(plan: PlanNow, field: DeadlineChange['field'], at: DeadlinePla
   }
 }
 
+// The tracks that serve one ballot line alone.
+const LINE_TRACKS: readonly DeadlinePlace[] = ['party_primary', 'independent', 'write_in'];
+
+// The change without the places of a line the runner has left since the bundle was read, or null
+// when it was made on those alone. The nonpartisan and incumbent tracks can serve any line, and a
+// runner who names no line reads every track, so those places stay.
+function ownPlaces(plan: PlanNow, change: DeadlineChange): DeadlineChange | null {
+  const line = plan.ballot_line;
+  if (line === null || change.places === undefined) {
+    return change;
+  }
+  const own = line.startsWith('party:') ? 'party_primary' : line;
+  const places = change.places.filter(({ at }) => at === own || !LINE_TRACKS.includes(at));
+  return places.length === 0 ? null : { ...change, places };
+}
+
 // The change with the values of the first place where it still holds, or null when every place it
 // was made on has its old value back. One that names no place is told: whether it was undone
 // cannot be known.
@@ -90,7 +107,7 @@ function holding(plan: PlanNow, change: DeadlineChange): DeadlineChange | null {
 
 /**
  * The changes of the notice that still hold, in their order, or why it is not sent: every one was
- * undone, or the election is over. A deadline that has passed since is still told: it moved, and
+ * on a ballot line the runner has left or was undone, or the election is over. A deadline that has passed since is still told: it moved, and
  * the notice names no date. A new election date is told even when it lies in the past.
  */
 export async function stillChanged(
@@ -101,14 +118,20 @@ export async function stillChanged(
     changes: readonly DeadlineChange[];
     now: Date;
   },
-): Promise<{ changes: DeadlineChange[] } | { dropped: 'gone' | 'undone' | 'contest_passed' }> {
+): Promise<
+  { changes: DeadlineChange[] } | { dropped: 'gone' | 'not_mine' | 'undone' | 'contest_passed' }
+> {
   const plan = await readPlanNow(db, input);
   if (plan === null) {
     return { dropped: 'gone' };
   }
-  const changes = input.changes
-    .map((change) => holding(plan, change))
+  const own = input.changes
+    .map((change) => ownPlaces(plan, change))
     .filter((change) => change !== null);
+  if (own.length === 0) {
+    return { dropped: 'not_mine' };
+  }
+  const changes = own.map((change) => holding(plan, change)).filter((change) => change !== null);
   if (changes.length === 0) {
     return { dropped: 'undone' };
   }

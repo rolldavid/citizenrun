@@ -55,6 +55,8 @@ type DeclarationRow = {
   jurisdiction_id: string;
   jurisdiction_key: string;
   timezone: string | null;
+  /** The last day of the government the bundle states, else the live one (D-1111). */
+  government_ends_on: string | null;
   filing_fee_cents: number | null;
   signatures_required: number | null;
   where_to_file: string | null;
@@ -107,6 +109,11 @@ function liveKindsOf(rows: ReadonlyMap<string, TrackRow>, electionKey: string | 
   return TRACK_KINDS.filter(
     (kind) => isTrackKind(kind) && rows.has(filingTrackKey(electionKey, kind)),
   );
+}
+
+/** Whether the election is one of its government's, held on or before its last day (electionStandsSql). */
+function stands(election: ElectionRow, d: DeclarationRow): boolean {
+  return d.government_ends_on === null || election.election_date <= d.government_ends_on;
 }
 
 const PARTY_PREFIX = 'party:';
@@ -239,11 +246,15 @@ async function declarationsPage(
     sql`select d.id, d.office_id, d.ballot_line, d.election_id, o.source_key as office_key,
                o.partisan, o.state::text as state, o.office_type_id, o.jurisdiction_id,
                j.source_key as jurisdiction_key, j.timezone,
+               case when sj.id is null then j.ended_on::text else sj.data ->> 'ended_on' end
+                 as government_ends_on,
                o.filing_fee_cents::float8 as filing_fee_cents, o.signatures_required,
                o.where_to_file, o.eligibility, o.overrides
         from declarations d
         join offices o on o.id = d.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
+        left join staging.bundle_rows sj on sj.bundle_id = ${bundleId}::uuid
+             and sj.file = 'jurisdictions' and sj.source_key = j.source_key
         where d.ended_at is null and d.id > ${after}::uuid
           and exists (select 1 from staging.bundle_rows s
                       where s.bundle_id = ${bundleId}::uuid and s.file = 'offices'
@@ -417,11 +428,17 @@ export async function detectDeadlineChanges(
   let compared = 0;
   let after = FIRST_ID;
   for (;;) {
-    const page = await declarationsPage(db, bundleId, after);
-    if (page.length === 0) {
+    const read = await declarationsPage(db, bundleId, after);
+    if (read.length === 0) {
       break;
     }
-    after = page.at(-1)?.id ?? after;
+    after = read.at(-1)?.id ?? after;
+    const todayOf = (d: DeclarationRow): string =>
+      localDateTimeIn(d.timezone ?? FALLBACK_ZONE, now).date;
+    // Nothing is left to file for once the government has ended (D-1111).
+    const page = read.filter(
+      (d) => d.government_ends_on === null || d.government_ends_on > todayOf(d),
+    );
     compared += page.length;
 
     const elections = await liveElections(
@@ -438,15 +455,21 @@ export async function detectDeadlineChanges(
     }
     const chosen = new Map<string, ElectionRow | null>();
     for (const d of page) {
-      const today = localDateTimeIn(d.timezone ?? FALLBACK_ZONE, now).date;
       const stored = d.election_id === null ? null : (byId.get(d.election_id) ?? null);
       // A stored election an earlier load retired is no longer the plan's: the declaration moves to
       // the election its ballot line selects when it is next read (L-ballot-select rule 5), so that
-      // is the one compared, and the retirement is not announced again by every later load.
+      // is the one compared, and the retirement is not announced again by every later load. So it is
+      // with an election after the last day of its government, which will not be held (D-1111).
       chosen.set(
         d.id,
-        d.election_id === null || stored?.retired === true
-          ? lineElection(byOffice.get(d.office_id) ?? [], d.ballot_line, today)
+        d.election_id === null ||
+          stored?.retired === true ||
+          (stored !== null && !stands(stored, d))
+          ? lineElection(
+              (byOffice.get(d.office_id) ?? []).filter((e) => stands(e, d)),
+              d.ballot_line,
+              todayOf(d),
+            )
           : stored,
       );
     }
@@ -529,7 +552,7 @@ export async function detectDeadlineChanges(
         });
       }
     }
-    if (page.length < PAGE_ROWS) {
+    if (read.length < PAGE_ROWS) {
       break;
     }
   }

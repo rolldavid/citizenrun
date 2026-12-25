@@ -33,7 +33,18 @@ vi.mock('expo-router', async () => {
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['threeRows', 'fiveRows', 'sixGiven', 'oneDay', 'today', 'longNames'] as const;
+const STATE_NAMES = [
+  'threeRows',
+  'fiveRows',
+  'led',
+  'sixGiven',
+  'oneDay',
+  'today',
+  'longNames',
+] as const;
+
+/** The states whose offices are all rows. */
+const ROW_STATES = STATE_NAMES.filter((state) => state !== 'led');
 
 const ALL: Readonly<Record<StateName, DeadlineLedgerProps>> = STATES;
 
@@ -99,7 +110,7 @@ describe('DeadlineLedger', () => {
     const warnings = vi.spyOn(console, 'warn');
     for (const theme of ['light', 'dark'] as const) {
       for (const scale of [1, 1.3]) {
-        for (const state of STATE_NAMES) {
+        for (const state of ROW_STATES) {
           const props = ALL[state];
           const root = draw(props, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
@@ -154,7 +165,7 @@ describe('DeadlineLedger', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the six states', () => {
+  it('the fixtures hold the seven states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.deadline-ledger-${kebab(state)}`);
@@ -172,7 +183,7 @@ describe('DeadlineLedger', () => {
   });
 
   it('has a label and a role', () => {
-    for (const state of STATE_NAMES) {
+    for (const state of ROW_STATES) {
       const props = ALL[state];
       const root = draw(props);
       expect(
@@ -191,7 +202,7 @@ describe('DeadlineLedger', () => {
   });
 
   it('has a testID', () => {
-    for (const state of STATE_NAMES) {
+    for (const state of ROW_STATES) {
       const props = ALL[state];
       draw(props);
       expect(props.testID, state).toMatch(TEST_ID);
@@ -209,7 +220,7 @@ describe('DeadlineLedger', () => {
   it('respects reduced motion', () => {
     // Deadlines never animate: the ledger arrives whole and stays still, with motion reduced or not.
     for (const reducedMotion of [true, false]) {
-      for (const state of STATE_NAMES) {
+      for (const state of ROW_STATES) {
         const root = draw(ALL[state], { reducedMotion });
         for (const part of [root, ...root.querySelectorAll<HTMLElement>('*')]) {
           expect(AT_REST, state).toContain(part.style.transform);
@@ -268,7 +279,7 @@ describe('DeadlineLedger', () => {
         .replace(/[^a-z0-9 ]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
-    for (const state of STATE_NAMES) {
+    for (const state of ROW_STATES) {
       const props = ALL[state];
       draw(props);
       for (const [place, row] of rowsOf(props).entries()) {
@@ -292,7 +303,7 @@ describe('DeadlineLedger', () => {
   });
 
   it('each row links to its href', () => {
-    for (const state of STATE_NAMES) {
+    for (const state of ROW_STATES) {
       const props = ALL[state];
       draw(props);
       for (const item of drawnOf(props)) {
@@ -327,7 +338,7 @@ describe('DeadlineLedger', () => {
   });
 
   it('hides the bare day count from screen readers', () => {
-    for (const state of STATE_NAMES) {
+    for (const state of ROW_STATES) {
       const props = ALL[state];
       draw(props);
       for (const [place, row] of rowsOf(props).entries()) {
@@ -359,6 +370,33 @@ describe('DeadlineLedger', () => {
     const other = draw({ ...STATES.threeRows, caution: 'Check with your county clerk.' });
     expect(within(other).getByText('Check with your county clerk.')).toBeDefined();
     expect(within(other).queryByText(CAUTION)).toBeNull();
+  });
+
+  it('leads with the nearest deadline as the one featured card, then rows, five in all', () => {
+    const ledger = draw(STATES.led);
+    const [nearest, ...rest] = drawnOf(STATES.led);
+    if (nearest === undefined) throw new Error('missing deadline');
+    const card = within(ledger).getByTestId(`${STATES.led.testID}-lead`);
+    expect(card.getAttribute('role')).toBe('group');
+    expect(card.textContent).toContain(nearest.office);
+    // The day count keeps its closing date beside it.
+    expect(card.textContent).toContain(`${String(nearest.daysLeft)} days left`);
+    expect(card.textContent).toContain(nearest.line);
+    const links = within(ledger).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      [nearest, ...rest].map((item) => item.href),
+    );
+    expect(links[0]?.textContent).toBe('See this seat');
+    expect(card.contains(links[0] ?? null)).toBe(true);
+    expect(rest.length).toBe(DEADLINE_LEDGER_MAX_ROWS - 1);
+    // On the last day the pill says so, with no number.
+    draw({ ...STATES.today, lead: true });
+    const last = screen.getByTestId(`${STATES.today.testID}-lead`);
+    expect(last.textContent).toContain('Closes today');
+    expect(last.textContent).not.toContain('0 days');
+    // One day is one day.
+    draw({ ...STATES.oneDay, lead: true });
+    expect(screen.getByTestId(`${STATES.oneDay.testID}-lead`).textContent).toContain('1 day left');
   });
 
   it('draws nothing without rows', () => {

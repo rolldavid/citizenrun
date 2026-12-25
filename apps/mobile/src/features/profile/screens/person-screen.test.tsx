@@ -6,6 +6,7 @@ import type { JSX, ReactElement, ReactNode, Ref } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding/fixtures';
+import { loadTrackRecordParts } from '@/features/track-record';
 import { loadPersonFunding } from '@/features/profile/components/funding-parts';
 import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
 import { loadPersonPage } from '@/features/profile/components/person-page-loader';
@@ -71,9 +72,10 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
 });
 
 // The image library does not load in this environment. This stands in for its view: a picture
-// named by nothing.
+// named by nothing but its address.
 vi.mock('expo-image', () => ({
-  Image: (): ReactElement => createElement('div', { 'data-stand-in': 'photo' }),
+  Image: ({ source }: { source?: { uri?: string } }): ReactElement =>
+    createElement('div', { 'data-stand-in': 'photo', 'data-address': source?.uri }),
 }));
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
@@ -282,7 +284,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(54);
+    expect(Object.keys(FIXTURES)).toHaveLength(56);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -643,7 +645,7 @@ describe('PersonScreenView', () => {
     }
     expect([...looks]).toHaveLength(1);
     expect(lines[2]).toMatch(/\u00a0· Nonpartisan$/u);
-    expect(lines[3]).toMatch(/\u00a0· Democratic, working families$/u);
+    expect(lines[3]).toMatch(/\u00a0· Democratic, Working families$/u);
   });
 
   it('a long line wraps and is never cut', () => {
@@ -651,7 +653,7 @@ describe('PersonScreenView', () => {
       setViewport(viewport[0], viewport[1]);
       draw(fixtures.personFusion);
       const words = within(screen.getByTestId('person.header')).getByText(
-        / · Democratic, working families$/u,
+        / · Democratic, Working families$/u,
       );
       expect(words.style.whiteSpace).not.toBe('nowrap');
       expect(words.style.textOverflow).toBe('');
@@ -800,6 +802,120 @@ describe('PersonScreenView', () => {
     expect(within(header).getByText('Photo: Fixture Photographer, CC-BY-4.0.')).toBeTruthy();
     draw(fixtures.personOfficeholder);
     expect(screen.queryByText(/^Photo/u)).toBeNull();
+  });
+
+  it('a share-alike photo stands whole under the header, which keeps the initials', async () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.personWholePhoto);
+      const header = screen.getByTestId('person.header');
+      const block = screen.getByTestId('person.photo');
+      const { profilePhoto } = dataOf(fixtures.personWholePhoto).person;
+      if (profilePhoto === null) throw new Error('the fixture has a whole photo');
+      expect(header.contains(block)).toBe(false);
+      expect(header.textContent).toContain('CW');
+      expect(block.textContent).toBe(
+        'Photo: Fixture Photographer. CC BY-SA 4.0 Source: commons.example',
+      );
+      expect(
+        within(block)
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('href')),
+      ).toEqual([profilePhoto.licenseUrl, profilePhoto.sourceUrl]);
+      // Drawn once on the whole page, whatever tab is open: in no avatar, row or card of it.
+      const address = profilePhoto.media.url;
+      await waitFor(() => {
+        expect(block.innerHTML).toContain(address);
+      });
+      for (const tab of ['filings', 'posts'] as const) {
+        openTab(tab);
+        expect(document.body.innerHTML.split(address), tab).toHaveLength(2);
+      }
+      // Its own proportions, square corners.
+      const cap = block.firstElementChild as HTMLElement;
+      const frame = cap.firstElementChild as HTMLElement;
+      expect(frame.style.aspectRatio).toBe('0.8 / 1');
+      // The width is capped on a box of its own: with both on one view a phone draws it too tall.
+      expect(cap.style.maxWidth).toBe('240px');
+      expect(cap.style.aspectRatio).toBe('');
+      expect(frame.style.maxWidth).toBe('');
+      expect(frame.style.borderTopLeftRadius).toBe('');
+    }
+    draw(fixtures.personOfficeholder);
+    expect(screen.queryByTestId('person.photo')).toBeNull();
+  });
+
+  it('an answer without the end of a term, its sources and the name as filed says nothing of them', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.personOfficeholder;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const person = { ...structuredClone(vm.data.person), nameAsFiled: null };
+    for (const seat of person.seats) {
+      seat.timezone = null;
+      seat.fieldMeta = {};
+    }
+    const read = (): string => {
+      draw({
+        ...vm,
+        data: {
+          ...vm.data,
+          person,
+          seats: vm.data.seats.flatMap((each, index) => {
+            const seat = person.seats[index];
+            return seat === undefined ? [] : [{ ...each, seat }];
+          }),
+          depth: personDepthOf(person),
+        },
+      });
+      const words = document.body.textContent;
+      openTab('filings');
+      return words + document.body.textContent;
+    };
+    const before = read();
+    Reflect.deleteProperty(person, 'nameAsFiled');
+    for (const seat of person.seats) {
+      Reflect.deleteProperty(seat, 'termEndedOn');
+      Reflect.deleteProperty(seat, 'timezone');
+      Reflect.deleteProperty(seat, 'fieldMeta');
+    }
+    expect(read()).toBe(before);
+    expect(screen.queryByTestId('person.name-as-filed')).toBeNull();
+    expect(before).not.toContain('Term ended');
+  });
+
+  it('an answer without the whole photo and the end of a government draws the page without them', () => {
+    setViewport(...COMPACT);
+    const vm = fixtures.personOfficeholder;
+    if (vm.status !== 'ready') throw new Error('the fixture is ready');
+    const read = (): string => {
+      const words = document.body.textContent;
+      openTab('filings');
+      return words + document.body.textContent;
+    };
+    draw(vm);
+    const before = read();
+    const person = structuredClone(vm.data.person);
+    Reflect.deleteProperty(person, 'profilePhoto');
+    for (const seat of person.seats) {
+      Reflect.deleteProperty(seat, 'governmentEndedOn');
+    }
+    draw({ ...vm, data: { ...vm.data, person } });
+    expect(read()).toBe(before);
+    expect(screen.queryByTestId('person.photo')).toBeNull();
+  });
+
+  it('a seat whose government ended closes on that day, with its source', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personGovernmentEnded);
+    // Nobody is in an office that is no more.
+    expect(screen.queryByTestId('person.badge')).toBeNull();
+    openTab('filings');
+    expect(screen.getByTestId('person.seat-county-treasurer-wren').textContent).toContain(
+      'Until Jun 30, 2026, when this government ended',
+    );
+    expect(screen.getByTestId('person.term-source-county-treasurer-wren').textContent).toContain(
+      'wrentown.example',
+    );
   });
 
   it('created from public filings', () => {
@@ -1025,6 +1141,7 @@ describe('Funding on the person page', () => {
   beforeAll(async () => {
     await loadPersonFunding();
     await loadPersonRecord();
+    await loadTrackRecordParts();
   });
 
   const SECTION_FIXTURES: Readonly<Record<string, PersonViewModel>> = sections;
@@ -1040,6 +1157,9 @@ describe('Funding on the person page', () => {
       'personSectionsInline',
       'personSectionsEntry',
       'personRecordOnly',
+      'personTrackRecord',
+      'personTrackRecordState',
+      'personTrackRecordNotKnown',
     ]);
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
@@ -1122,6 +1242,30 @@ describe('Funding on the person page', () => {
       openTab(tab);
       expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
       expect(screen.getByTestId('person.screen').textContent).not.toMatch(/\$\s?\d/u);
+    }
+  });
+
+  it('the votes and money stand over the tabs, and never on a page that asks for help', () => {
+    setViewport(...COMPACT);
+    draw(sections.personTrackRecord);
+    const strip = screen.getByTestId('person.track-record');
+    expect(strip.getAttribute('aria-label')).toBe('Track record of Carol Wynn');
+    expect(strip.textContent).toContain('3,812');
+    expect(strip.textContent).toContain('$4,123,456');
+    draw(sections.personTrackRecordNotKnown);
+    expect(
+      screen.getByTestId('person.track-record').textContent.match(/not known yet/gu),
+    ).toHaveLength(2);
+    const known = dataOf(sections.personTrackRecord).person.trackRecord;
+    for (const vm of [sections.personFundingEntry, sections.personSectionsOff]) {
+      const data = dataOf(vm);
+      draw({
+        status: 'ready',
+        refreshing: false,
+        stale: false,
+        data: { ...data, person: { ...data.person, trackRecord: known } },
+      });
+      expect(screen.queryByTestId('person.track-record')).toBeNull();
     }
   });
 

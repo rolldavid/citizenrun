@@ -782,12 +782,10 @@ async function measureMap(deps: AndroidDeps, args: AndroidArgs): Promise<Measure
     } else {
       doubleTaps += 1;
       const [x, y] = gesture.at.map(String);
-      // One shell session, so the second tap falls inside Android's 300 ms double-tap window.
-      await adbOk(
-        deps,
-        ['shell', `input tap ${x ?? ''} ${y ?? ''} && input tap ${x ?? ''} ${y ?? ''}`],
-        'input tap',
-      );
+      const tap = `input tap ${x ?? ''} ${y ?? ''}`;
+      // One shell session, and the second tap starts 0.1 s after the first without waiting for it to
+      // be handled, so it falls inside Android's 300 ms double-tap window on a busy device too.
+      await adbOk(deps, ['shell', `${tap} & sleep 0.1; ${tap}; wait`], 'input tap');
     }
     await deps.sleep(GESTURE_SETTLE_MS);
     if (layer !== null) {
@@ -815,6 +813,16 @@ async function measureMap(deps: AndroidDeps, args: AndroidArgs): Promise<Measure
     );
   }
   const stats = await readGfx(deps, args);
+  // Two taps read as single ones can open the office under them; the frames after that are not the map's.
+  const after = await dumpScreen(deps);
+  if (after === null) {
+    throw new RunError(
+      'the screen after the gestures could not be read, so the run is not a map figure',
+    );
+  }
+  if (findUiNode(after, MAP_STATUS_TEST_ID) === null) {
+    throw new RunError('the gestures left the Explore map');
+  }
 
   let surfaceView: SurfaceViewFigure | null = null;
   if (layer !== null && refreshPeriodMs !== null) {

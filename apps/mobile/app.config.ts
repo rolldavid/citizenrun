@@ -334,6 +334,8 @@ export function buildConfig(input: BuildInput): ExpoConfig {
     },
     android: {
       package: v.androidPackage,
+      // Unsent drafts are on the phone. A restore key is no part of this backup (D-1078).
+      allowBackup: false,
       adaptiveIcon: icons.adaptive,
       ...(linkHost === null
         ? {}
@@ -443,6 +445,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       // expo-age-range ships no config plugin in this SDK; its one setting is the entitlement above.
       '@maplibre/maplibre-react-native',
       'react-native-compressor',
+      './newest-link.config.ts',
     ],
   };
 }

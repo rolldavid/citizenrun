@@ -25,13 +25,11 @@ import type {
   WinProof,
 } from '@citizenrun/shared';
 import {
-  applyMoneyChanges,
   defaultPeriod,
-  FEC_CANDIDATE_ID,
-  isListed,
+  federalSmallDonorCents,
+  outsideTotals,
   shareBp,
   SPENDING_CHANNELS,
-  sumLikeRows,
 } from '@citizenrun/shared/funding';
 import type { MoneyChanges } from '@citizenrun/shared/funding';
 import { fundingShown } from '@citizenrun/shared/record';
@@ -39,7 +37,9 @@ import type { RecordContext } from '@citizenrun/shared/record';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { loadMoneyChanges } from '../funding/changes.ts';
-import { coverageOf } from '../funding/person-money.ts';
+import { loadDisputedPeriods, withoutDisputedFigures } from '../funding/disputed.ts';
+import type { DisputedPeriods } from '../funding/disputed.ts';
+import { coverageOf, httpsOrNull, periodSourceUrl } from '../funding/figures.ts';
 import { applyRaceRule } from '../funding/race.ts';
 import { resolveRecordContext } from '../records/context.ts';
 
@@ -102,7 +102,6 @@ const FEDERAL_OFFICE_TYPES: ReadonlySet<string> = new Set(['us-house', 'us-senat
 /** The type breakdown's party kind; a state scope's one entry uses it too. */
 const PARTY_KIND = 'party';
 
-type SpendingChannel = (typeof SPENDING_CHANNELS)[number];
 type InsideKind = NonNullable<NonNullable<OfficeWinLine['money']>['largestKind']>;
 type MoneyItem = NonNullable<OfficeWinLine['money']>;
 
@@ -125,11 +124,6 @@ function benchmarkGroupOf(office: { officeTypeId: string; state: string }): WinB
     officeTypeId: office.officeTypeId,
     state: office.state,
   };
-}
-
-/** A stored page link a reader may follow: https only (rule 11). */
-function httpsOrNull(url: string | null | undefined): string | null {
-  return url !== null && url !== undefined && url.startsWith('https://') ? url : null;
 }
 
 /** The stored type breakdown as entries in their stored order; null when not stored or malformed. */
@@ -162,76 +156,25 @@ function defaultRowOf(cycles: readonly WinPathPersonCycleRow[]): WinPathPersonCy
   return cycles.find((row) => row.cycle === defaultCycle) ?? cycles[0] ?? null;
 }
 
-/**
- * The summary's page (the proof of a holder's money): the FEC candidate page of the period for a
- * federal row, by its first well-formed candidate id; the state's search page for a state row.
- */
-function summaryUrlOf(
-  row: WinPathPersonCycleRow,
-  stateSites: ReadonlyMap<string, string>,
-): string | null {
-  if (row.scope !== FEDERAL) {
-    return httpsOrNull(stateSites.get(row.scope));
-  }
-  const candidate = row.candidateIds.find((id) => FEC_CANDIDATE_ID.test(id));
-  return candidate === undefined
-    ? null
-    : `https://www.fec.gov/data/candidate/${candidate}/?cycle=${String(row.cycle)}`;
-}
-
 function proofOf(row: WinPathPersonCycleRow, stateSites: ReadonlyMap<string, string>): WinProof {
-  return { sourceUrl: summaryUrlOf(row, stateSites), checkedAt: row.checkedAt.toISOString() };
-}
-
-function asSpendingChannel(channel: string): SpendingChannel | null {
-  return (SPENDING_CHANNELS as readonly string[]).includes(channel)
-    ? (channel as SpendingChannel)
-    : null;
+  return {
+    sourceUrl: periodSourceUrl(row, stateSites.get(row.scope)),
+    checkedAt: row.checkedAt.toISOString(),
+  };
 }
 
 /**
- * Outside spending of a period, one entry per channel with a listed row, in the channel order: the
- * rows as the holds and overrides in force leave them (a held or hidden row is left out, a
- * corrected one counts at its corrected amount), each channel summed on its own by sumLikeRows and
- * never added to another (L-29).
+ * Outside spending of a period, one entry per federal channel with a listed row, in the channel
+ * order, by the Funding section's own rule (outsideTotals, L-29).
  */
 function outsideOf(
   rows: readonly WinPathSpendingRow[],
   changes: MoneyChanges,
 ): WinMoneyKinds['outside'] {
-  const prepared = rows.flatMap((row) => {
-    const channel = asSpendingChannel(row.channel);
-    if (channel === null) {
-      return [];
-    }
-    return [
-      {
-        key: row.key,
-        entityKey: row.entityKey,
-        financeLinkKey: row.linkKey,
-        channel,
-        cycle: row.cycle,
-        countKind:
-          row.countKind === 'contributions' ? ('contributions' as const) : ('none' as const),
-        smallGroup: row.smallGroup,
-        amountNetCents: row.amountNetCents,
-        count: row.count,
-        electionsInCycle: null,
-        voidsUnloadedCents: null,
-      },
-    ];
-  });
-  const shown = applyMoneyChanges(prepared, changes).filter(
-    (row) => !row.hidden && !row.held && isListed(row) && row.amountNetCents !== null,
-  );
-  return SPENDING_CHANNELS.flatMap((channel) => {
-    const ofChannel = shown.flatMap((row) =>
-      row.channel === channel && row.amountNetCents !== null
-        ? [{ channel: row.channel, amountNetCents: row.amountNetCents }]
-        : [],
-    );
-    return ofChannel.length === 0 ? [] : [{ channel, cents: sumLikeRows(ofChannel) }];
-  });
+  return outsideTotals(
+    rows.map((row) => ({ ...row, financeLinkKey: row.linkKey, position: null })),
+    changes,
+  ).totals.flatMap(({ channel, cents }) => (channel === 'state_ie' ? [] : [{ channel, cents }]));
 }
 
 type IndustryEntry = NonNullable<WinMoneyKinds['industries']>['top'][number];
@@ -292,7 +235,7 @@ function kindsOf(
   const party = breakdown?.filter((entry) => entry.fecKind === PARTY_KIND) ?? null;
   return {
     totalReceiptsCents: row.totalReceiptsCents,
-    smallDonorsCents: row.scope === FEDERAL ? row.individualUnitemisedCents : null,
+    smallDonorsCents: federalSmallDonorCents(row),
     itemisedIndividualsCents: row.individualItemisedCents,
     committees: breakdown ?? [],
     // The party kind's entries, summed like rows of one kind.
@@ -302,6 +245,16 @@ function kindsOf(
     outside,
     industries,
   };
+}
+
+/** Whether anything of the period is known: a figure of the campaign's own, or outside spending. */
+function hasFigure(kinds: WinMoneyKinds): boolean {
+  const { committees, outside, ...others } = kinds;
+  return (
+    committees.length > 0 ||
+    outside.length > 0 ||
+    Object.values(others).some((value) => value !== null)
+  );
 }
 
 /** The largest inside kind (outside spending is never a kind); ties go to the earlier kind; null when every kind is 0. */
@@ -340,17 +293,27 @@ function benchmarkOf(row: WinBenchmarkRead | undefined): WinBenchmark | null {
   };
 }
 
-/** The person-cycles of each person in a scope, after the read-time race rule, newest first. */
+/**
+ * The person-cycles of each person in a scope, newest first, after the read-time race rule and with
+ * no figure of a period whose campaign link is in dispute, and which periods those are.
+ */
 async function cyclesByPerson(
   db: Db,
   rows: readonly WinPathPersonCycleRow[],
-): Promise<Map<string, WinPathPersonCycleRow[]>> {
+): Promise<{ byPerson: Map<string, WinPathPersonCycleRow[]>; disputed: DisputedPeriods }> {
   const byPerson = new Map<string, WinPathPersonCycleRow[]>();
-  for (const row of await applyRaceRule(db, rows)) {
+  const [ruled, disputed] = await Promise.all([
+    applyRaceRule(db, rows),
+    loadDisputedPeriods(db, {
+      personIds: rows.map((row) => row.personId),
+      scopes: rows.map((row) => row.scope),
+    }),
+  ]);
+  for (const row of withoutDisputedFigures(ruled, disputed)) {
     const key = `${row.personId}|${row.scope}`;
     byPerson.set(key, [...(byPerson.get(key) ?? []), row]);
   }
-  return byPerson;
+  return { byPerson, disputed };
 }
 
 /**
@@ -406,7 +369,7 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
     }),
     winBenchmarkRows(db, [group]),
   ]);
-  const byPerson = await cyclesByPerson(db, rows.cycles);
+  const { byPerson, disputed } = await cyclesByPerson(db, rows.cycles);
   const periods = holders.flatMap((holder) => {
     const row = defaultRowOf(byPerson.get(`${holder.personId}|${scope}`) ?? []);
     return row === null ? [] : [{ holder, row, covered: coverageOf(row.coverage) === 'covered' }];
@@ -414,7 +377,10 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
   const covered = periods.filter((period) => period.covered);
   const spending = rows.spending.filter((row) =>
     covered.some(
-      (period) => period.holder.personId === row.personId && period.row.cycle === row.cycle,
+      (period) =>
+        period.holder.personId === row.personId &&
+        period.row.cycle === row.cycle &&
+        !disputed.outside(period.row),
     ),
   );
   const [changes, industryRows, stateSites] = await Promise.all([
@@ -427,11 +393,14 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
     }),
     winPathIndustryRows(
       db,
-      covered.map((period) => ({
-        personId: period.holder.personId,
-        scope,
-        cycle: period.row.cycle,
-      })),
+      // Industries are cut from the period's contributions, so a disputed period shows none.
+      covered
+        .filter((period) => !disputed.figures(period.row))
+        .map((period) => ({
+          personId: period.holder.personId,
+          scope,
+          cycle: period.row.cycle,
+        })),
     ),
     scope === FEDERAL || periods.length === 0
       ? Promise.resolve(new Map<string, string>())
@@ -468,7 +437,7 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
       proof: proofOf(row, stateSites),
     };
   });
-  const known = moneyHolders.some((holder) => holder.kinds !== null);
+  const known = moneyHolders.some(({ kinds }) => kinds !== null && hasFigure(kinds));
   return {
     status: known ? 'known' : 'not_known',
     holders: moneyHolders,
@@ -518,7 +487,7 @@ export const buildWinLineMoney: BuildWinLineMoney = async (deps, input) => {
     ),
     winMoneyScopeSites(db, stateScopes),
   ]);
-  const byPerson = await cyclesByPerson(db, rows.cycles);
+  const { byPerson } = await cyclesByPerson(db, rows.cycles);
   for (const office of shown) {
     const row = defaultRowOf(byPerson.get(`${office.holder.personId}|${office.scope}`) ?? []);
     items.set(

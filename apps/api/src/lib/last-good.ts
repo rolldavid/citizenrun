@@ -22,12 +22,13 @@ export type LastGood<T> = {
 /**
  * `name` is what the log calls the read; the key itself is never logged. `keep` leaves out of an
  * answer what a removal, a hold or a switch may take away before it is given again. `deps` is read
- * only when an answer is given again: routes are registered without any.
+ * only when an answer is given again: routes are registered without any. `onLastGood` is told then too.
  */
 export function createLastGood<T>(
   deps: { logger: Pick<Logger, 'warn'> },
   name: string,
   keep: (value: T) => T,
+  onLastGood: (now: Date) => void,
 ): LastGood<T> {
   const kept = new Map<string, { value: T; at: number }>();
   return {
@@ -52,6 +53,7 @@ export function createLastGood<T>(
           throw error;
         }
         deps.logger.warn('read.last_good', { read: name, ageMs, errorClass: errorClassOf(error) });
+        onLastGood(now);
         return last.value;
       }
     },

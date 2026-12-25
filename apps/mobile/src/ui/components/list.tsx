@@ -70,6 +70,12 @@ export type ListProps<T> = {
   status: 'loading' | 'ready' | 'loadingMore' | 'moreFailed' | 'end';
   /** Default 'row': the shape of the skeletons that stand in for items. */
   loadingShape?: 'card' | 'row' | 'cell';
+  /**
+   * The room the rows keep at each side inside the list, which its own row skeletons and its failed
+   * line keep too. Default: the page's gutter. A list that stands inside the gutter gives the room
+   * its rows have, so theirs is not added to the page's.
+   */
+  inset?: number;
   /** Drawn after the last item at 'end'. */
   end?: ReactElement | null;
   /** Called at the end of the list, and only while the status is 'ready'. */
@@ -650,15 +656,18 @@ function LayoutHandle({ layoutRef }: { layoutRef: RefObject<(() => void) | null>
   return null;
 }
 
-/** Skeletons in the place of items: in the list's columns, and at the gutter where rows are. */
+/** Skeletons in the place of items: in the list's columns, and at the rows' inset where rows are. */
 function Skeletons({
   shape,
   count,
   columns,
+  inset,
 }: {
   shape: LoadingShape;
   count: number;
   columns: Columns;
+  /** The room at each side of a row. */
+  inset: number;
 }): JSX.Element {
   const layout = useBreakpoint();
   const cells = Array.from({ length: count }, (_, index) => index);
@@ -672,13 +681,13 @@ function Skeletons({
             : shape === 'row'
               ? BETWEEN_ROWS
               : null,
-        // A grid cell reaches the edges; a row keeps the gutter; a card stands the feed gap inside
+        // A grid cell reaches the edges; a row keeps the list's inset; a card stands the feed gap inside
         // each edge of a phone and at the start of the feed column from medium up.
         shape === 'cell'
           ? null
           : shape === 'card'
             ? { paddingHorizontal: layout.breakpoint === 'compact' ? space.feedGap : 0 }
-            : { paddingHorizontal: layout.gutter },
+            : { paddingHorizontal: inset },
       ]}
     >
       {cells.map((cell) => (
@@ -722,6 +731,7 @@ export function List<T>({
   empty,
   status,
   loadingShape = 'row',
+  inset: givenInset,
   end,
   onEndReached,
   onRetryMore,
@@ -739,6 +749,7 @@ export function List<T>({
   testID,
 }: ListProps<T>): JSX.Element {
   const layout = useBreakpoint();
+  const inset = givenInset ?? layout.gutter;
   const shell = useShell();
   const theme = useTheme();
   const { t } = useTranslation(['common', 'errors']);
@@ -893,7 +904,7 @@ export function List<T>({
     return (
       <View style={CLIPPED} testID={testID} {...refreshAction}>
         {top}
-        <Skeletons shape={loadingShape} count={LOADING_COUNT} columns={columns} />
+        <Skeletons shape={loadingShape} count={LOADING_COUNT} columns={columns} inset={inset} />
       </View>
     );
   }
@@ -913,10 +924,17 @@ export function List<T>({
       case 'ready':
         return null;
       case 'loadingMore':
-        return <Skeletons shape={loadingShape} count={LOADING_MORE_COUNT} columns={columns} />;
+        return (
+          <Skeletons
+            shape={loadingShape}
+            count={LOADING_MORE_COUNT}
+            columns={columns}
+            inset={inset}
+          />
+        );
       case 'moreFailed':
         return (
-          <View style={[FAILED, { paddingHorizontal: layout.gutter }]}>
+          <View style={[FAILED, { paddingHorizontal: inset }]}>
             <Notice
               kind="error"
               text={t('errors:generic')}

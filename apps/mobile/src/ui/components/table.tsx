@@ -22,6 +22,7 @@ import { GroupCard } from './group-card';
 import { Pressable } from './pressable';
 import { Tag } from './tag';
 import { Text } from './text';
+import { WordSpace } from './word-space';
 
 export type TableProps = {
   /** Repeat labels beside values when a short public table would otherwise scroll sideways. */
@@ -88,11 +89,16 @@ const CELL: ViewStyle = { justifyContent: 'center', paddingHorizontal: space.x2 
 // With larger text the words of a cell wrap and its row grows: the words keep room above and
 // below them, so two lines never touch the rows on either side.
 const CELL_WRAPS: ViewStyle = { paddingVertical: space.x1 };
+// A column head wraps at any text size. Its first and last lines stand clear of the card's corners,
+// which would cut the first letter of a head that fills its row.
+const HEAD_WRAPS: ViewStyle = { paddingVertical: space.x2 };
 // A column with no width of its own shares the room the others leave, and is never narrower than
 // two targets and the room between them. The width is what the row is measured with before the
 // room is shared, so a cell's own content never widens the table.
 const NARROWEST = size.target * 2 + space.x2;
 const SHARED: ViewStyle = { flexGrow: 1, flexBasis: 0, width: NARROWEST, minWidth: NARROWEST };
+// The first and the last column are wider by this much, so words stand clear of the card's edges.
+const EDGE = space.x2;
 // The first column stays while the others pass under it.
 const HELD: ViewStyle = { zIndex: z.sticky };
 // The row with focus stands over its neighbours, so its ring is not drawn under their first cells.
@@ -135,11 +141,21 @@ function endAligned(column: Column): boolean {
   return column.numeric === true || column.align === 'end';
 }
 
-function boxOf(column: Column, wraps: boolean): ViewStyle {
+function boxOf(
+  column: Column,
+  wraps: boolean,
+  head: boolean,
+  edge: { first: boolean; last: boolean },
+): ViewStyle {
+  const more = (edge.first ? EDGE : 0) + (edge.last ? EDGE : 0);
   return {
     ...CELL,
-    ...(wraps ? CELL_WRAPS : {}),
-    ...(column.width === undefined ? SHARED : { width: column.width }),
+    ...(edge.first ? { paddingLeft: space.x2 + EDGE } : {}),
+    ...(edge.last ? { paddingRight: space.x2 + EDGE } : {}),
+    ...(head ? HEAD_WRAPS : wraps ? CELL_WRAPS : {}),
+    ...(column.width === undefined
+      ? { ...SHARED, width: NARROWEST + more, minWidth: NARROWEST + more }
+      : { width: column.width + more }),
     ...(endAligned(column) ? END : START),
   };
 }
@@ -147,24 +163,6 @@ function boxOf(column: Column, wraps: boolean): ViewStyle {
 /** A value as the table words it: "about" before an estimate, and null for one nobody knows. */
 function wordsOf(value: DisplayValue, about: (value: string) => string): string | null {
   return value.text === null ? null : value.about ? about(value.text) : value.text;
-}
-
-// Out of the row's layout, so a word space takes no room in it.
-const WORD_SPACE: ViewStyle = { position: 'absolute' };
-
-/**
- * A space between two cells of a row that is one target. Each cell stands in a box of its own with
- * nothing between them in the page's text, where the last word of one would run into the first
- * word of the next. It draws nothing and no screen reader meets it.
- */
-function WordSpace(): JSX.Element {
-  return (
-    <View style={WORD_SPACE}>
-      <Text role="caption" hidden={true}>
-        {' '}
-      </Text>
-    </View>
-  );
 }
 
 /**
@@ -198,7 +196,7 @@ export function Table({
   const [boxWidth, setBoxWidth] = useState(0);
   const [rowsWidth, setRowsWidth] = useState(0);
   const [headFocused, setHeadFocused] = useState(false);
-  const required = columns.reduce((width, column) => width + (column.width ?? NARROWEST), 0);
+  const required = columns.reduce((width, column) => width + (column.width ?? NARROWEST), 2 * EDGE);
   const stacked = reflow && rows.length > 0 && boxWidth > 0 && boxWidth < required;
   // A column keeps its width at any text size, so larger text needs a second line in it.
   const larger = useLargerText();
@@ -313,12 +311,18 @@ export function Table({
   ): ReactNode =>
     columns.map((column, index) => {
       const content = draw(column);
+      const edge = { first: index === 0, last: index === columns.length - 1 };
       if (index > 0) {
         return (
           <View
             key={column.id}
             role={role ?? undefined}
-            style={boxOf(column, larger && column.singleLine !== true)}
+            style={boxOf(
+              column,
+              larger && column.singleLine !== true,
+              role === 'columnheader',
+              edge,
+            )}
           >
             {/* In a row that is one target, a space keeps its text reading as its name does. */}
             {role === null ? <WordSpace /> : null}
@@ -331,7 +335,7 @@ export function Table({
           key={column.id}
           role={role ?? undefined}
           style={[
-            boxOf(column, larger && column.singleLine !== true),
+            boxOf(column, larger && column.singleLine !== true, role === 'columnheader', edge),
             HELD,
             { backgroundColor: ground },
             held,

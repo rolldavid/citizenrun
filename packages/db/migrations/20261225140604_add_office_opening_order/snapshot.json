@@ -1,0 +1,200 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "6ebf5103-0a07-4985-8e8f-03447a563f93",
+  "prevIds": [
+    "dd95af37-500c-4d69-b8af-6f3f0938c3de",
+    "487fa884-8453-4325-9d82-6897656e875f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_opening_order"
+      ],
+      "writes": [
+        "s|tbl|public.office_opening_order",
+        "n|tbl|public.office_opening_order",
+        "e|tbl|public.office_opening_order",
+        "n|rel|public.office_opening_order",
+        "n|type|public.office_opening_order",
+        "n|rel|public.office_opening_order_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "office_opening_order",
+        "office_opening_order_office"
+      ],
+      "writes": [
+        "s|idx|public.office_opening_order_office",
+        "n|idx|public.office_opening_order_office",
+        "e|idx|public.office_opening_order_office",
+        "n|rel|public.office_opening_order_office"
+      ],
+      "reads": [
+        "n|tbl|public.office_opening_order",
+        "n|sch|public",
+        "n|col|public.office_opening_order.office_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_opening_order"
+      ],
+      "writes": [
+        "s|fk|public.office_opening_order.office_opening_order_office_id_fkey",
+        "n|fk|public.office_opening_order.office_opening_order_office_id_fkey",
+        "e|fk|public.office_opening_order.office_opening_order_office_id_fkey",
+        "n|con|public.office_opening_order.office_opening_order_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.office_opening_order",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.office_opening_order.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "office_opening_order",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_opening_order",
+        "name": "place",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_opening_order",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_opening_order",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_opening_order",
+        "name": "office_opening_order_office",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_opening_order",
+        "name": "office_opening_order_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_opening_order",
+        "name": "office_opening_order_pkey",
+        "columns": [
+          "place"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_opening_order",
+        "name": "office_opening_order_place_check",
+        "value": "\"place\" > 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

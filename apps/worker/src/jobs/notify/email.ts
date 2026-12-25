@@ -19,7 +19,7 @@ import { unsubscribeUrl } from '../../lib/email/unsubscribe.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError, errorClassOf } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
-import { countUserEmail, uncountUserEmail } from './email-cap.ts';
+import { countUserEmail, countUserEmailBelow, uncountUserEmail } from './email-cap.ts';
 import {
   loadAccountNoticeEmailFacts,
   loadDeadlineEmailFacts,
@@ -278,9 +278,9 @@ async function sendDeadlineEmail(payload: DeadlineEmail, ctx: JobContext): Promi
     return;
   }
 
-  // At most 5 reminder and notice emails a UTC day to one user (D-246): the count includes this one.
-  const count = await countUserEmail(ctx.db, facts.userId, now);
-  if (count > LIMITS.reminderEmailsPerDay) {
+  // At most 5 reminder and notice emails a UTC day to one user (D-246): one over that is neither sent
+  // nor counted.
+  if (!(await countUserEmailBelow(ctx.db, facts.userId, now, LIMITS.reminderEmailsPerDay))) {
     skip('cap');
     return;
   }
@@ -394,8 +394,7 @@ async function sendAccountNotice(payload: AccountNoticeEmail, ctx: JobContext): 
     skip(check.skip);
     return;
   }
-  const count = await countUserEmail(ctx.db, facts.userId, now);
-  if (count > LIMITS.reminderEmailsPerDay) {
+  if (!(await countUserEmailBelow(ctx.db, facts.userId, now, LIMITS.reminderEmailsPerDay))) {
     skip('cap');
     return;
   }

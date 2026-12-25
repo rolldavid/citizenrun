@@ -223,7 +223,14 @@ export function PostCard({
           ) : (
             <ListRow
               size="compact"
-              leading={<OfficeTile illustration={taggedOffice.illustration} size="sm" />}
+              leading={
+                // A tag names no office type: the pin stands where the type's glyph would.
+                <OfficeTile
+                  illustration={taggedOffice.illustration}
+                  {...(taggedOffice.illustration === null ? { icon: 'pin' } : {})}
+                  size="sm"
+                />
+              }
               title={taggedOffice.title}
               {...(moreTagsLabel === null ? {} : { subtitle: moreTagsLabel })}
               trailing={{ kind: 'chevron' }}

@@ -113,6 +113,8 @@ export const funding = {
       'Committees registered with the FEC as lobbyist or registrant committees gave {{amountCents, money}} to the campaign in {{cycle, cycle}}, in rows the FEC has itemized.',
     individuals_total:
       'Individuals gave {{itemizedCents, money}} in itemized contributions and {{unitemizedCents, money}} in unitemized contributions in {{cycle, cycle}}, as the campaign reported them.',
+    individuals_itemized:
+      'Individuals gave {{itemizedCents, money}} in itemized contributions in {{cycle, cycle}}, as the campaign reported them.',
     seat_window: "This seat's next election is in {{nextElectionYear}}.",
     link_report:
       "{{committee}}'s {{report}}, {{coverageFrom, date}} to {{coverageThrough, date}}, on the FEC's site. Its Schedule B lists every contribution the committee made, and every earmarked contribution it passed on, in that period, not only these.",
@@ -157,11 +159,17 @@ export const funding = {
       '{{entity}} reported spending {{amountCents, money}} supporting {{name}}, {{from, date}} to {{to, date}}. Independent spending is not a contribution to any candidate.',
     state_ie_oppose:
       '{{entity}} reported spending {{amountCents, money}} opposing {{name}}, {{from, date}} to {{to, date}}. Independent spending is not a contribution to any candidate.',
+    state_ie_support_year:
+      '{{entity}} reported spending {{amountCents, money}} supporting {{name}}, {{year}} election year. Independent spending is not a contribution to any candidate.',
+    state_ie_oppose_year:
+      '{{entity}} reported spending {{amountCents, money}} opposing {{name}}, {{year}} election year. Independent spending is not a contribution to any candidate.',
     link_form3l:
       'The Form 3L {{recipientCommittee}} filed for {{periodFrom, date}} to {{periodTo, date}}.',
     link_state_report: 'The report as filed with {{agency}}.',
     platform_total:
       "Donors' contributions passed on through {{platform}}, a payment platform, as the campaign reported them: {{amountCents, money}} in {{cycle, cycle}}.",
+    platform_total_gifts:
+      "Donors' contributions passed on through {{platform}}, a payment platform, as the campaign reported them: {{amountCents, money}} in {{giftCount, number}} gifts, {{averageCents, money}} on average, in {{cycle, cycle}}.",
     totals_conflict:
       "{{name}}'s campaign reports to {{agency}} list {{rowsCents, money}} in itemized contributions from {{from, date}} to {{to, date}}, while the same reports' summary pages state {{secondSourceCents, money}}. Both figures are shown as filed.",
     own_spending_heading:
@@ -193,6 +201,61 @@ export const funding = {
     sources_smaller: 'Smaller groups together: {{shareBp, percent}}',
     sources_unclassified: 'Not classified: {{shareBp, percent}}',
     sources_method: 'Grouped by employer and occupation; some with an AI model.',
+    gifts_donors:
+      'About {{donorCount, number}} donors gave {{giftCount, number}} itemized gifts, in reports through {{through, date}}.',
+    gifts_average:
+      'The average itemized gift was {{averageCents, money}}; the median was {{medianCents, money}}.',
+    gifts_covered_over:
+      'This covers itemized gifts, from donors who gave more than {{thresholdCents, money}}.',
+    gifts_covered_all: 'This covers every reported gift from an individual.',
+    gifts_covered_itemised: 'This covers itemized gifts from individuals.',
+    small_donors: '{{amountCents, money}} came from donors who gave {{limitCents, money}} or less.',
+    small_donors_share:
+      '{{amountCents, money}} came from donors who gave {{limitCents, money}} or less, {{shareBp, share}} of the {{baseCents, money}} from individuals.',
+    outside_ie_support:
+      'Independent spending supporting {{name}} in {{cycle, cycle}}: {{amountCents, money}}.',
+    outside_ie_oppose:
+      'Independent spending opposing {{name}} in {{cycle, cycle}}: {{amountCents, money}}.',
+    outside_comm_cost_support:
+      "Organizations' communications to their own members supporting {{name}} in {{cycle, cycle}}: {{amountCents, money}}.",
+    outside_comm_cost_oppose:
+      "Organizations' communications to their own members opposing {{name}} in {{cycle, cycle}}: {{amountCents, money}}.",
+    outside_ec:
+      "Electioneering communications that name {{name}} in {{cycle, cycle}}: {{amountCents, money}}, the FEC's calculated share. The reports do not say for or against.",
+    outside_state_support:
+      'Independent spending supporting {{name}}, {{from, date}} to {{to, date}}: {{amountCents, money}}, from the spenders identified so far.',
+    outside_state_oppose:
+      'Independent spending opposing {{name}}, {{from, date}} to {{to, date}}: {{amountCents, money}}, from the spenders identified so far.',
+    state_total:
+      "From {{from, date}} to {{to, date}}, {{name}}'s campaign reported {{totalCents, money}} in itemized contributions to {{agency}}.",
+    total_not_known: 'The total raised is not known yet.',
+    no_report_exempt: 'The law asks for no report from this office.',
+    no_report_declared: 'The campaign declared it would stay under {{thresholdCents, money}}.',
+    no_report_none_listed: 'Filed its reports; none lists a contribution.',
+    no_report_none_on_file:
+      'None on file; the law asks for one only above {{thresholdCents, money}}.',
+    race_outside_support:
+      'Independent spending supporting the candidates in this race, {{year}} election year, in {{cycle, cycle}}: {{amountCents, money}}.',
+    race_outside_oppose:
+      'Independent spending opposing the candidates in this race, {{year}} election year, in {{cycle, cycle}}: {{amountCents, money}}.',
+    race_outside_state_support:
+      'Independent spending supporting the candidates in this race, {{year}} election year, {{from, date}} to {{to, date}}: {{amountCents, money}}, from the spenders identified so far.',
+    race_outside_state_oppose:
+      'Independent spending opposing the candidates in this race, {{year}} election year, {{from, date}} to {{to, date}}: {{amountCents, money}}, from the spenders identified so far.',
+    outside_state_support_year:
+      'Independent spending supporting {{name}}, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
+    outside_state_oppose_year:
+      'Independent spending opposing {{name}}, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
+    race_outside_state_support_year:
+      'Independent spending supporting the candidates in this race, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
+    race_outside_state_oppose_year:
+      'Independent spending opposing the candidates in this race, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
+    race_outside_counted:
+      'Counted for {{counted, number}} of {{listed, number}} candidates in this race, {{year}} election year. The rest are not known yet.',
+    race_outside_counted_review:
+      'Counted in full for {{counted, number}} of {{listed, number}} candidates in this race, {{year}} election year. At least one entry about the others is under review.',
+    race_outside_none:
+      "No independent spending naming {{name}} as a candidate for this office appears in the FEC's processed data or its 24- and 48-hour notices through {{through, date}}. Reports the FEC has not yet processed are not included.",
   },
   purpose: {
     administrative: 'Staff, salaries and overhead',
@@ -269,6 +332,7 @@ export const funding = {
     lead: {
       raised: 'Raised, {{cycle}}',
       contributions: 'Contributions reported',
+      contributionsIn: 'Contributions reported, {{period}}',
       fromCommittees: 'From committees',
       fromIndividuals: 'From individuals',
       ofTotal: '{{percent}} of the total',
@@ -290,12 +354,97 @@ export const funding = {
       group: 'Group',
       share: 'Share',
     },
+    source: 'Source: {{host}}',
+    gifts: {
+      smallDonors: 'From small donors',
+      ofIndividuals: '{{share}} of the money from individuals',
+      count: 'Itemized gifts',
+      average: 'Average gift',
+      median: 'Median gift',
+      rule: 'The rule on naming donors: {{host}}',
+    },
+    outside: {
+      title: 'Outside spending',
+      note: 'Others spent this. The campaign did not receive it, and it is not part of the money raised.',
+      for: 'For',
+      against: 'Against',
+      noSide: 'Side not stated',
+      independent: 'Independent spending',
+      independentSoFar: 'Independent spending, from the spenders identified so far',
+      members: "Organizations' messages to their own members",
+      naming: "Electioneering communications, the FEC's calculated share",
+      period: '{{kind}} ({{period}})',
+      year: '{{year}} election year',
+      span: '{{from}} to {{to}}',
+      said: '{{kind}}. {{side}}: {{amount}}.',
+      sideSaid: '{{kind}}. {{side}}: {{words}}.',
+      noneFor: 'No spending for this person is listed',
+      noneAgainst: 'No spending against this person is listed',
+      who: 'Who spent it',
+    },
+    history: {
+      title: 'Every campaign on record',
+      noteSmall:
+        'A small donor is someone who gave {{limit}} or less in total. The share is of the money from individuals.',
+      noteAverage: "Each average is of the campaign's itemized gifts.",
+      noteOutside: 'Outside spending is spent by others, not received by the campaign.',
+      byOthers: 'Spent by others, not received by the campaign',
+      shownAbove: 'Shown above',
+      link: 'Every campaign on record ({{total, number}})',
+      heading: '{{period}} · {{place}}',
+      raised: 'Raised, as the campaign reported it',
+      raisedThrough: 'Raised, in reports through {{date}}',
+      contributions: 'Contributions reported',
+      conflict: "The reports' own summary pages state another total.",
+      smallDonors: 'Small donors',
+      smallDonorsSaid: 'Small donors: {{amount}}, {{share}} of the money from individuals.',
+      gifts: 'Itemized gifts',
+      average: 'Average gift',
+      said: '{{label}}: {{value}}.',
+      showAll_one: 'Show the 1 campaign',
+      showAll_other: 'Show all {{count, number}} campaigns',
+    },
+    race: {
+      note: 'What others spent for or against the people in this race. Their campaigns did not receive it.',
+      total: 'Independent spending in the race',
+      totalSoFar: 'Independent spending in the race, from the spenders identified so far',
+      countedAll_one: 'Counted for the 1 candidate in this race, {{year}} election year.',
+      countedAll_other:
+        'Counted for all {{count, number}} candidates in this race, {{year}} election year.',
+      noneFor: 'No spending for the people counted is listed',
+      noneAgainst: 'No spending against the people counted is listed',
+      countedEveryone_one: 'Counted for the 1 candidate in this race.',
+      countedEveryone_other: 'Counted for all {{count, number}} candidates in this race.',
+      listDiffers_one:
+        'This covers 1 person. The list above counts a person once for each election they are in, so its number can differ.',
+      listDiffers_other:
+        'This covers {{count, number}} people. The list above counts a person once for each election they are in, so its number can differ.',
+      showAll_one: 'Show the 1 person',
+      showAll_other: 'Show all {{count, number}} people',
+      short_one:
+        '1 of {{listed, number}} people is listed here. A person left out may still have outside spending.',
+      short_other:
+        '{{count, number}} of {{listed, number}} people are listed here. A person left out may still have outside spending.',
+      othersNone_one: 'No independent spending appears for the 1 other person so far.',
+      othersNone_other: 'No independent spending appears for the other {{count, number}} so far.',
+      unknown: 'Not known yet: {{names}}.',
+      notKnown: 'Outside spending in this race is not known yet.',
+      unnamed_one: '1 more person in this race is not known yet.',
+      unnamed_other: '{{count, number}} more people in this race are not known yet.',
+    },
+    level: { federal: 'Federal', state: 'State', local: 'Local' },
+    bars: {
+      committees: 'Bars compare each committee with the largest.',
+      amounts: 'Bars compare each amount with the largest.',
+    },
+    period: { soFar: '{{period}} so far' },
+    pointer: { see: 'See funding', said: 'See funding of {{name}}' },
     showAll_one: 'Show the 1 row',
     showAll_other: 'Show all {{count, number}} rows',
     showMore: 'Show more',
     showFewer: 'Show fewer',
     receipt: {
-      through: 'Filings · reports through {{date, date}}',
+      through: 'Filings · reports through {{date}}',
       plain: 'Filings',
       open: '{{label}}, for this row',
     },

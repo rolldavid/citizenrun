@@ -203,6 +203,26 @@ describe('S1 follow posts', () => {
 });
 
 describe('S2 tagged and district-candidate posts', () => {
+  it('S2 leaves out a candidate of an election after the last day of its government', async () => {
+    const viewer = await insertUser(db);
+    const home = await officeIn('ZX');
+    await setUserDistricts(db, viewer.id, [home.districtId]);
+    const runner = await insertUser(db);
+    const person = await insertPerson(db, { claimedBy: runner.id });
+    const election = await insertElection(db, { officeId: home.id, electionDate: '2099-11-03' });
+    await insertCandidacy(db, { personId: person.id, electionId: election.id, status: 'filed' });
+    const post = await insertPost(db, { authorId: runner.id, createdAt: ago(DAY_MS) });
+    const endOn = (day: string) =>
+      db.execute(
+        sql`update jurisdictions set ended_on = ${day}::date
+            where id = (select jurisdiction_id from offices where id = ${home.id}::uuid)`,
+      );
+    await endOn('2099-11-03');
+    expect((await run(taggedPosts, viewer.id)).map((c) => c.key)).toEqual([postItemKey(post.id)]);
+    await endOn('2099-11-02');
+    expect(await run(taggedPosts, viewer.id)).toEqual([]);
+  });
+
   it('S2 tags of followed offices and people, and district candidates', async () => {
     const viewer = await insertUser(db);
     const home = await officeIn('ZX');

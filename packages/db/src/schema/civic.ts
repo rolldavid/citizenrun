@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import {
   bigint,
   boolean,
@@ -24,6 +25,24 @@ import { tsvector } from '../types.ts';
 import { districts, jurisdictions } from './geo.ts';
 import { candidacies, people } from './people.ts';
 import { issues, officeTypes, powers } from './reference.ts';
+
+/** The last of the title bands, which count from 0. */
+export const LAST_TITLE_BAND = 9;
+
+/**
+ * What an index beside the words of an office holds: the band of its title by how many different
+ * trigrams it has, 0 for the fewest, and its state. Of two titles that hold the same words, the one
+ * with fewer trigrams is the more similar to them. `offices_search` holds this expression, so a
+ * change to it needs a migration.
+ */
+export function officeFacetsSql(title: SQL, state: SQL): SQL {
+  return sql`(array[width_bucket(cardinality(show_trgm(${title})), array[16, 17, 18, 19, 20, 22, 25, 30, 36])::text, ${state}::text])`;
+}
+
+/** The words of `offices.search` that are the title's, those of weight A. `offices_search` holds this expression too. */
+export function titleWordsSql(search: SQL): SQL {
+  return sql`(ts_filter(${search}, '{a}'))`;
+}
 
 /**
  * One elected position, or one multi-seat body elected at large (T-offices). Every fact column
@@ -203,7 +222,16 @@ export const offices = pgTable(
       'offices_relevance_basis_check',
       sql`${table.relevanceBasis} in ('quoted', 'record_activity', 'default')`,
     ),
-    index('offices_search').using('gin', table.search),
+    // The words of an office, those of its title, the title's band and the state, so that the titles
+    // that hold little beside a word are read first, and those of one state alone.
+    index('offices_search')
+      .using(
+        'gin',
+        table.search,
+        titleWordsSql(sql`${table.search}`),
+        officeFacetsSql(sql`${table.title}`, sql`${table.state}`),
+      )
+      .where(sql`${table.retiredAt} is null`),
     // Trigrams, title and id in one index, so the titles near a typed word are ranked without the table.
     index('offices_title_near')
       .using('gist', table.title.op('gist_trgm_ops'))
@@ -306,6 +334,72 @@ export const officePowers = pgTable(
 export type OfficePowerRow = typeof officePowers.$inferSelect;
 export type NewOfficePowerRow = typeof officePowers.$inferInsert;
 
+/** The places in which the first offices of a power are kept: the nation, or one state by its code. */
+export const NATION_SCOPE = 'nation';
+
+/**
+ * The first offices that hold a power, in the nation and in each state, in the order a search lists
+ * them. Made from `office_powers` and the stored scores at the end of each scoring run, so a search
+ * reads these rows and not every office that holds the power. Every row can be made again.
+ * `rankBase` is the place in that order, -1 for the first.
+ */
+export const officePowerTops = pgTable(
+  'office_power_tops',
+  {
+    scope: text('scope').notNull(),
+    powerId: text('power_id').notNull(),
+    officeId: uuid('office_id').notNull(),
+    relevance: smallint('relevance').notNull(),
+    level: text('level').notNull(),
+    rankBase: numeric('rank_base'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'office_power_tops_pkey',
+      columns: [table.scope, table.powerId, table.officeId],
+    }),
+    foreignKey({
+      name: 'office_power_tops_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'office_power_tops_power_id_fkey',
+      columns: [table.powerId],
+      foreignColumns: [powers.id],
+    }),
+    check('office_power_tops_scope_check', sql`${table.scope} ~ '^([A-Z]{2}|nation)$'`),
+    // An office removed takes its rows here with it.
+    index('office_power_tops_office').on(table.officeId),
+  ],
+);
+
+/**
+ * The first offices of the office list for someone who named no place, issue or filter, by place:
+ * the strongest, with few of one state and of one kind in any page. Made from the stored scores at the
+ * end of each scoring run; without a row the list keeps the order of the scores.
+ */
+export const officeOpeningOrder = pgTable(
+  'office_opening_order',
+  {
+    place: integer('place').notNull(),
+    officeId: uuid('office_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ name: 'office_opening_order_pkey', columns: [table.place] }),
+    foreignKey({
+      name: 'office_opening_order_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    check('office_opening_order_place_check', sql`${table.place} > 0`),
+    // An office removed takes its place with it, and the list after these leaves them out.
+    index('office_opening_order_office').on(table.officeId),
+  ],
+);
+
 /**
  * An office's pay for one year and period, as a source states it (T-office_pay_years, D-1024).
  * Loaded from the bundle's office_pay_years file and replaced with its office by each load: a year
@@ -347,6 +441,91 @@ export const officePayYears = pgTable(
 
 export type OfficePayYearRow = typeof officePayYears.$inferSelect;
 export type NewOfficePayYearRow = typeof officePayYears.$inferInsert;
+
+/**
+ * An official phone, address, mailbox, hours, account, meeting link or contact page of a unit, one
+ * of its bodies or one office (T-contact_points, D-1125). Loaded from the bundle's contact_points
+ * file, whose own checks keep people out; retired, never deleted. No person is ever an owner. No value
+ * of this table is logged.
+ */
+export const contactPoints = pgTable(
+  'contact_points',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    ownerKind: text('owner_kind').notNull(),
+    /** The unit; set for a unit and a body, null for an office. */
+    jurisdictionId: uuid('jurisdiction_id'),
+    /** The type of the body's offices; set for a body alone. */
+    officeTypeId: text('office_type_id'),
+    /** Set for an office alone. */
+    officeId: uuid('office_id'),
+    kind: text('kind').notNull(),
+    /** The value written again from its parts (contactPointSet), never as the file had it. */
+    value: text('value').notNull(),
+    /** A hash of each part of the value a takedown can name. */
+    valueKeys: text('value_keys').array().notNull(),
+    /** A code of CONTACT_DESKS; the app has its words. */
+    desk: text('desk').notNull(),
+    /** The source as the file gave it: read by the rules and by an admin, never sent to a visitor. */
+    sourceUrl: text('source_url').notNull(),
+    /** The source as it is shown: an address of known words, or its site's first page. */
+    sourcePage: text('source_page').notNull(),
+    checkedAt: date('checked_at', { mode: 'string' }).notNull(), // a day: the sources state no time
+    confirmation: text('confirmation').notNull(),
+    /** Set by a load whose rules refused the row or its value; no revert brings such a row back. */
+    refusedAt: timestamp('refused_at', { withTimezone: true, mode: 'date' }),
+    retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'contact_points_jurisdiction_id_fkey',
+      columns: [table.jurisdictionId],
+      foreignColumns: [jurisdictions.id],
+    }),
+    foreignKey({
+      name: 'contact_points_office_type_id_fkey',
+      columns: [table.officeTypeId],
+      foreignColumns: [officeTypes.id],
+    }),
+    foreignKey({
+      name: 'contact_points_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }),
+    unique('contact_points_source_key_key').on(table.sourceKey),
+    check(
+      'contact_points_owner_check',
+      sql`case ${table.ownerKind}
+    when 'unit' then ${table.jurisdictionId} is not null and ${table.officeTypeId} is null and ${table.officeId} is null
+    when 'body' then ${table.jurisdictionId} is not null and ${table.officeTypeId} is not null and ${table.officeId} is null
+    when 'office' then ${table.jurisdictionId} is null and ${table.officeTypeId} is null and ${table.officeId} is not null
+    else false end`,
+    ),
+    check(
+      'contact_points_kind_check',
+      sql`${table.kind} in (
+    'phone', 'postal_address', 'office_mailbox', 'hours', 'social_account', 'meeting_link', 'contact_page')`,
+    ),
+    check(
+      'contact_points_confirmation_check',
+      sql`${table.confirmation} in ('confirmed', 'single_source')`,
+    ),
+    check('contact_points_desk_check', sql`${table.desk} ~ '^[a-z]+(_[a-z]+)*$'`),
+    check('contact_points_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    check('contact_points_source_page_check', sql`${table.sourcePage} like 'https://%'`),
+    index('contact_points_office')
+      .on(table.officeId)
+      .where(sql`${table.retiredAt} is null and ${table.officeId} is not null`),
+    index('contact_points_jurisdiction')
+      .on(table.jurisdictionId, table.officeTypeId)
+      .where(sql`${table.retiredAt} is null and ${table.jurisdictionId} is not null`),
+  ],
+);
+
+export type ContactPointRow = typeof contactPoints.$inferSelect;
+export type NewContactPointRow = typeof contactPoints.$inferInsert;
 
 /** Derived: the highest relevance among an issue's powers that the office holds. */
 export const officeIssues = pgTable(
@@ -693,6 +872,20 @@ export const searchSynonyms = pgTable('search_synonyms', {
 
 export type SearchSynonymRow = typeof searchSynonyms.$inferSelect;
 export type NewSearchSynonymRow = typeof searchSynonyms.$inferInsert;
+
+/**
+ * Every word that an office's `search` holds, as the text search stores it: a misspelled word is
+ * corrected from these, and a typed word that is not here is in no office. L-office-search adds the words
+ * of the offices it writes; a word is never removed, and one that no office holds finds nothing.
+ */
+export const searchWords = pgTable(
+  'search_words',
+  {
+    word: text('word').primaryKey(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [index('search_words_near').using('gin', table.word.op('gin_trgm_ops'))],
+);
 
 /**
  * Ease and its inputs as they stood when filing closed for an election, kept to calibrate the

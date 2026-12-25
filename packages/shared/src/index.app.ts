@@ -30,9 +30,12 @@ export { isAbout } from './text/about.ts';
 export { deadlineLabel } from './text/deadline-label.ts';
 export { dealLine } from './text/deal-line.ts';
 export { leanLabel } from './text/lean-label.ts';
+export { officeHoursLines } from './text/office-hours.ts';
 export { partyLabel } from './text/party-label.ts';
 export { payMinimum, payMinimumSentence } from './text/pay-minimum.ts';
 export { seatsNotKnown } from './text/seats-known.ts';
+export { sentOrNull } from './text/sent-or-null.ts';
+export { formatUsPhone, usPhoneHref } from './text/us-phone.ts';
 export type { DealInput } from './text/deal-line.ts';
 export type { PayMinimum, PayMinimumInput } from './text/pay-minimum.ts';
 // The win path's sentences are drawn only by the pages that show them. Import
@@ -97,6 +100,7 @@ export * from './party/index.ts';
 // The funding and record response shapes, as types only: the app's screens read them and they add
 // nothing to the web chunks (D-974).
 export type * from './schemas/funding.ts';
+export type * from './schemas/race-money.ts';
 export type * from './schemas/record.ts';
 // The post, comment and profile shapes, as types only: the social screens read them.
 export type * from './schemas/posts.ts';

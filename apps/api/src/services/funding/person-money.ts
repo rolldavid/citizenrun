@@ -3,6 +3,7 @@ import {
   categoryBreakdownsFor,
   donorCategoryScheme,
   entitiesByIds,
+  peopleCyclesInScopes,
   personCycles,
   personLinks,
   receiptsThroughLinks,
@@ -22,11 +23,11 @@ import type {
   SpendingPayeeRead,
   SpendingReach,
 } from '@citizenrun/db/records';
-import { civicId, displayPersonName, MoneyCoverageSchema } from '@citizenrun/shared';
+import { civicId, displayPersonName } from '@citizenrun/shared';
 import type {
-  MoneyCoverage,
   MoneyGroup,
   MoneyGroupName,
+  MoneyHistoryEntry,
   MoneyPeriod,
   OwnSpending,
   PersonMoney,
@@ -41,6 +42,7 @@ import {
   groupHeading,
   LIMITS_FOOTER,
   noneLineHeld,
+  OUTSIDE_CHANNELS,
   ownSpendingLines,
   periodLines,
   shortList,
@@ -48,6 +50,7 @@ import {
   SPENDING_BASES,
   SPENDING_PURPOSES,
   stateSummaryLine,
+  stateTotalLine,
   TOTALS_AGREEMENTS,
 } from '@citizenrun/shared/funding';
 import type {
@@ -58,12 +61,31 @@ import type {
   SourceCredit,
   TotalsAgreement,
 } from '@citizenrun/shared/funding';
-import { fundingNoneKey, fundingShown, itemUrl, line } from '@citizenrun/shared/record';
-import type { NoneLine } from '@citizenrun/shared/record';
+import { fundingShown, itemUrl, line } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { loadMoneyChanges } from './changes.ts';
+import { loadDisputedPeriods, withoutDisputedFigures } from './disputed.ts';
+import type { DisputedPeriods } from './disputed.ts';
+import {
+  coverageFieldsOf,
+  coverageOf,
+  giftsOf,
+  outsideWire,
+  spendingSpanOf,
+  periodSourceUrl,
+  smallDonorsOf,
+} from './figures.ts';
+import { historyOf, readHistoryFacts } from './history.ts';
 import { personLobbyingLines } from './lobbying.ts';
+import {
+  heldRowsOf,
+  loadOutsideSpending,
+  noneKeysOf,
+  outsideCheckedOf,
+  shownOutside,
+} from './outside.ts';
+import type { OutsideSpending, PeriodOutside } from './outside.ts';
 import { applyRaceRule } from './race.ts';
 import { buildPeriodRows, stateEntitiesFor } from './rows.ts';
 import type { FundingReadContext, PeriodPerson, PeriodReceipt, PeriodRow } from './rows.ts';
@@ -93,9 +115,8 @@ const GROUP_ORDER: readonly MoneyGroupName[] = [
   'jfc',
   'bundled',
 ];
-/** The groups of a state period: `others` always present and never with a row, then `state`. */
+/** The groups of a state period: `others` always present, then the state's contribution rows. */
 const STATE_GROUP_ORDER: readonly MoneyGroupName[] = ['others', 'state'];
-const NONE_LINES: readonly NoneLine[] = ['ie_none', 'no_committee_money'];
 
 /** The person a Funding read names: the survivor of a merge; null for an unknown or roster-only person. */
 export async function resolveMoneyPerson(tx: Db | Tx, ref: string): Promise<PeriodPerson | null> {
@@ -111,15 +132,14 @@ export async function resolveMoneyPerson(tx: Db | Tx, ref: string): Promise<Peri
   return row === undefined ? null : { ...row, name: displayPersonName(row.name) };
 }
 
-/** A stored coverage as the wire vocabulary; a value it does not have (`no_report`, or an unknown one) reads as not covered. */
-export function coverageOf(stored: string): MoneyCoverage {
-  const parsed = MoneyCoverageSchema.safeParse(stored);
-  return parsed.success ? parsed.data : 'not_covered';
-}
-
 /** The person's federal person-cycles, newest first, with the read-time race rule. */
 export async function federalCycles(tx: Db | Tx, personId: string): Promise<MoneyPersonCycleRow[]> {
   return applyRaceRule(tx, await personCycles(tx, personId, FEDERAL));
+}
+
+/** The federal periods among a person's person-cycles. */
+function federalCyclesOf(cycles: readonly MoneyPersonCycleRow[]): number[] {
+  return cycles.flatMap((c) => (c.scope === FEDERAL ? [c.cycle] : []));
 }
 
 /** The default and so-far periods of a person's person-cycles (L-money-window). */
@@ -130,21 +150,6 @@ export function windowOfCycles(cycles: readonly MoneyPersonCycleRow[]): {
   return defaultPeriod(
     cycles.map((c) => ({ cycle: c.cycle, campaignReported: c.campaignReportFiled })),
   );
-}
-
-/** The `funding_none` keys of the person's periods, both lines each; a key the person's key cannot hold is left out. */
-export function noneKeysOf(personKey: string, cycles: readonly number[]): Map<string, string> {
-  const keys = new Map<string, string>();
-  for (const cycle of cycles) {
-    for (const which of NONE_LINES) {
-      try {
-        keys.set(`${String(cycle)}|${which}`, fundingNoneKey(personKey, FEDERAL, cycle, which));
-      } catch {
-        // A person key no "none" key can hold: the line has no target and is never held.
-      }
-    }
-  }
-  return keys;
 }
 
 /** What receiptsThroughLinks reads of the given links. */
@@ -165,13 +170,6 @@ export function stateReachOf(links: readonly FinanceFilerLinkRow[]) {
       ? [{ linkKey: l.sourceKey, cycle: l.cycle, stateFilerId: l.stateFilerId }]
       : [],
   );
-}
-
-/** A state person-cycle's window, or null when either end is not stored. */
-export function stateWindowOf(pc: MoneyPersonCycleRow): { from: string; to: string } | null {
-  return pc.windowFrom === null || pc.windowTo === null
-    ? null
-    : { from: pc.windowFrom, to: pc.windowTo };
 }
 
 /** The money changes of a request: every row, link and giver it may show, and the "none" keys. */
@@ -310,6 +308,11 @@ function roleOf(stored: string): MoneyPeriod['role'] {
   return stored === 'candidate' || stored === 'both' ? stored : 'officeholder';
 }
 
+/** A period's rows in the published order. */
+function sorted(rows: readonly PeriodRow[]): PeriodRow[] {
+  return [...rows].sort((a, b) => compareRows(a.order, b.order));
+}
+
 function groupsOf(
   personName: string,
   rows: readonly PeriodRow[],
@@ -340,30 +343,44 @@ function groupsOf(
   });
 }
 
+/**
+ * A period with no figures of its own. With a known reason for no report, `rows` are what others
+ * spent, in the `others` group; any other coverage has none.
+ */
 function emptyPeriod(
   pc: MoneyPersonCycleRow,
-  coverage: MoneyCoverage,
   soFar: boolean,
   personName: string,
+  scope: ScopeFacts,
+  outside: PeriodOutside,
+  rows: readonly PeriodRow[],
 ): MoneyPeriod {
   return {
     cycle: pc.cycle,
     soFar,
     heading: soFar ? line('money.so_far', { cycle: pc.cycle }) : null,
-    coverage,
-    coverageLine: coverageLine(coverage, personName, pc.cycle),
+    ...coverageFieldsOf(pc, personName),
     role: roleOf(pc.role),
     through: pc.through,
+    sourceUrl: periodSourceUrl(pc, scope.stateSiteUrl),
     raised: null,
     noCommitteeMoney: null,
     typeBreakdown: null,
     typeBreakdownRows: [],
     registrantTotal: null,
     individualsTotal: null,
+    gifts: null,
+    smallDonors: null,
+    outside: outsideWire(outside, personName, pc, scope),
+    outsideChecked: outsideCheckedOf(
+      coverageOf(pc.coverage),
+      spendingThroughFrom(scope, pc.cycle),
+      outside,
+    ),
     platformTotals: [],
     sources: null,
     sourceLines: null,
-    groups: [],
+    groups: rows.length === 0 ? [] : groupsOf(personName, sorted(rows), ['others']),
     ownSpending: null,
     spending: null,
     totalsCheck: null,
@@ -383,6 +400,8 @@ async function coveredPeriod(
     links: readonly FinanceFilerLinkRow[];
     receipts: readonly ReceiptRow[];
     changes: MoneyChanges;
+    outside: OutsideSpending;
+    disputed: DisputedPeriods;
     scope: ScopeFacts;
     noneKeys: ReadonlyMap<string, string>;
     scheme: ReadonlyMap<string, SchemeEntry>;
@@ -393,6 +412,7 @@ async function coveredPeriod(
 ): Promise<MoneyPeriod> {
   const { person, pc, changes } = input;
   const cycle = pc.cycle;
+  const outside = input.outside.of(pc);
   const links = input.links.filter((l) => l.cycle === cycle);
   const built = await buildPeriodRows(tx, ctx, {
     person,
@@ -405,11 +425,9 @@ async function coveredPeriod(
     stateWindow: null,
   });
   // D-946: the period's breakdowns by the givers' category, under the same visibility.
-  const sourceRows = await categoryBreakdownsFor(tx, {
-    personId: person.id,
-    scope: FEDERAL,
-    cycle,
-  });
+  const sourceRows = input.disputed.figures(pc)
+    ? []
+    : await categoryBreakdownsFor(tx, { personId: person.id, scope: FEDERAL, cycle });
   const sources = toMoneySources(sourceRows, input.scheme, ctx.log);
   const ieKey = input.noneKeys.get(`${String(cycle)}|ie_none`) ?? null;
   const moneyKey = input.noneKeys.get(`${String(cycle)}|no_committee_money`) ?? null;
@@ -431,8 +449,10 @@ async function coveredPeriod(
       individualItemisedCents: pc.individualItemisedCents,
       individualUnitemisedCents: pc.individualUnitemisedCents,
       spendingThrough: spendingThroughFrom(input.scope, cycle),
-      listedSpendingRows: built.listedSpendingRows,
-      heldSpendingRows: built.heldSpendingRows,
+      // Every counted row, those under the floor for a line of their own included: the "none" line is
+      // never said beside a total (INV-81).
+      listedSpendingRows: outside.listedRows,
+      heldSpendingRows: heldRowsOf(outside),
       ieLineHeld: ieKey !== null && noneLineHeld(ieKey, changes),
       committeeMoneyLineHeld: moneyKey !== null && noneLineHeld(moneyKey, changes),
       scope: FEDERAL,
@@ -456,22 +476,25 @@ async function coveredPeriod(
     heading: lines.heading,
     coverage: 'covered',
     coverageLine: null,
+    coverageUrl: null,
     role: roleOf(pc.role),
     through: pc.through,
+    sourceUrl: periodSourceUrl(pc, input.scope.stateSiteUrl),
     raised: lines.raised,
     noCommitteeMoney: lines.noCommitteeMoney,
     typeBreakdown: lines.typeBreakdown,
     typeBreakdownRows: lines.typeBreakdownRows,
     registrantTotal: lines.registrantTotal,
     individualsTotal: lines.individualsTotal,
+    gifts: giftsOf(pc, input.scope.itemisationRuleUrl),
+    smallDonors: smallDonorsOf(pc),
+    outside: outsideWire(outside, person.name, pc, input.scope),
+    outsideChecked: outsideCheckedOf('covered', spendingThroughFrom(input.scope, cycle), outside),
     // L-35: period lines only, as periodLines returns them; never in a group or summed.
     platformTotals: lines.platformTotals,
     sources,
     sourceLines: sourceLinesOf(sources),
-    groups: groupsOf(
-      person.name,
-      [...built.rows].sort((a, b) => compareRows(a.order, b.order)),
-    ),
+    groups: groupsOf(person.name, sorted(built.rows)),
     ownSpending: ownSpendingOf(person, cycle, input.spending),
     spending: spendingOf({ name: person.name, cycle }, input.spending, input.payees),
     // D-944: the totals check is a state period's; a federal period reconciles through its filers.
@@ -613,10 +636,10 @@ function totalsCheckOf(
 }
 
 /**
- * A covered state period (L-money-lines for a state scope): its heading, the `others` group with no
- * row, and the `state` group with every listed row. Every other line is null: a state period has no
- * raised, breakdown or "none" line, no platform totals and no seat; the state summary stands in
- * their place.
+ * A covered state period (L-money-lines for a state scope): its heading, the `others` group with
+ * the state's independent spending, and the `state` group with every listed contribution row. It
+ * has no raised, breakdown or "none" line, no platform totals and no seat; the state summary stands
+ * in their place.
  */
 async function coveredStatePeriod(
   tx: Db | Tx,
@@ -630,6 +653,7 @@ async function coveredStatePeriod(
     entities: ReadonlyMap<string, DonorEntityRow>;
     sourceRows: readonly CategoryBreakdownRead[];
     changes: MoneyChanges;
+    outside: OutsideSpending;
     scope: ScopeFacts;
     scheme: ReadonlyMap<string, SchemeEntry>;
     spending: readonly SpendingLineRead[];
@@ -638,6 +662,7 @@ async function coveredStatePeriod(
 ): Promise<MoneyPeriod> {
   const { person, pc } = input;
   const cycle = pc.cycle;
+  const outside = input.outside.of(pc);
   const built = await buildPeriodRows(tx, ctx, {
     person,
     cycle,
@@ -647,7 +672,7 @@ async function coveredStatePeriod(
     stateEntities: input.entities,
     changes: input.changes,
     scope: input.scope,
-    stateWindow: stateWindowOf(pc),
+    stateWindow: spendingSpanOf(pc, input.scope),
   });
   const sources = toMoneySources(input.sourceRows, input.scheme, ctx.log);
   return {
@@ -656,22 +681,24 @@ async function coveredStatePeriod(
     heading: input.soFar ? line('money.so_far', { cycle }) : null,
     coverage: 'covered',
     coverageLine: null,
+    coverageUrl: null,
     role: roleOf(pc.role),
     through: pc.through,
+    sourceUrl: periodSourceUrl(pc, input.scope.stateSiteUrl),
     raised: null,
     noCommitteeMoney: null,
     typeBreakdown: null,
     typeBreakdownRows: [],
     registrantTotal: null,
     individualsTotal: null,
+    gifts: giftsOf(pc, input.scope.itemisationRuleUrl),
+    smallDonors: smallDonorsOf(pc),
+    outside: outsideWire(outside, person.name, pc, input.scope),
+    outsideChecked: outsideCheckedOf('covered', spendingThroughFrom(input.scope, cycle), outside),
     platformTotals: [],
     sources,
     sourceLines: sourceLinesOf(sources),
-    groups: groupsOf(
-      person.name,
-      [...built.rows].sort((a, b) => compareRows(a.order, b.order)),
-      STATE_GROUP_ORDER,
-    ),
+    groups: groupsOf(person.name, sorted(built.rows), STATE_GROUP_ORDER),
     ownSpending: ownSpendingOf(person, cycle, input.spending),
     spending: spendingOf({ name: person.name, cycle }, input.spending, input.payees),
     totalsCheck: totalsCheckOf(person, input.scope, pc),
@@ -681,7 +708,10 @@ async function coveredStatePeriod(
   };
 }
 
-/** money.state_summary of the default period when it is covered; null otherwise (L-money-lines). */
+/**
+ * The sentence of the default period when it is covered (L-money-lines): money.state_summary with
+ * its shares, or money.state_total where the state files no category to take a share of.
+ */
 function stateSummaryOf(
   person: PeriodPerson,
   facts: ScopeFacts,
@@ -690,17 +720,21 @@ function stateSummaryOf(
   if (lead === undefined || coverageOf(lead.coverage) !== 'covered') {
     return null;
   }
-  return stateSummaryLine({
+  const total = {
     personName: person.name,
     agency: facts.agency,
     windowFrom: lead.windowFrom,
     windowTo: lead.windowTo,
     totalReceiptsCents: lead.totalReceiptsCents,
+  };
+  const summary = stateSummaryLine({
+    ...total,
     committeeMoneyCents: lead.committeeMoneyCents,
     individualItemisedCents: lead.individualItemisedCents,
-    // As stored: a null breakdown stays null, so a state that files no party category has no line.
+    // As stored: a null breakdown stays null, so no share is made of a category nobody filed.
     typeBreakdown: typeBreakdownOf(lead.typeBreakdown),
   });
+  return summary ?? stateTotalLine(total);
 }
 
 type ScopeShape = Pick<PersonMoney, 'scope' | 'scopes' | 'scopeViews' | 'asFiled' | 'stateSiteUrl'>;
@@ -709,16 +743,19 @@ function notCovered(
   person: PeriodPerson,
   lobbying: StateLobbyingLine[],
   shape: ScopeShape,
+  history: MoneyHistoryEntry[],
 ): PersonMoney {
   return {
     personId: person.id,
     name: person.name,
     ...shape,
     coverage: 'not_covered',
-    coverageLine: coverageLine('not_covered', person.name, null),
+    coverageLine: coverageLine('not_covered', person.name, null, null),
+    coverageUrl: null,
     seat: null,
     defaultCycle: null,
     periods: [],
+    history,
     notShown: null,
     stateSummary: null,
     lobbying,
@@ -732,25 +769,39 @@ type Kept = {
   facts: ScopeFacts;
   kept: readonly MoneyPersonCycleRow[];
   soFarCycle: number | null;
+  outside: OutsideSpending;
+  disputed: DisputedPeriods;
 };
+
+/** The links of the kept periods that have a known reason for no report. */
+function linksWithNoReport(
+  links: readonly FinanceFilerLinkRow[],
+  kept: readonly MoneyPersonCycleRow[],
+): FinanceFilerLinkRow[] {
+  return links.filter((l) =>
+    kept.some((c) => c.cycle === l.cycle && coverageOf(c.coverage) === 'no_report'),
+  );
+}
 
 /** The federal periods, with Form 3L rows and the platform totals. */
 async function federalPeriods(
   tx: Db | Tx,
   ctx: FundingReadContext,
-  { person, facts, kept, soFarCycle }: Kept,
+  { person, facts, kept, soFarCycle, outside, disputed }: Kept,
 ): Promise<{ periods: MoneyPeriod[]; notShownCount: number }> {
   const keptCycles = kept.map((c) => c.cycle);
   const covered = kept.filter((c) => coverageOf(c.coverage) === 'covered');
   const coveredCycles = covered.map((c) => c.cycle);
   const links = await personLinks(tx, person.id, FEDERAL, keptCycles);
   const coveredLinks = links.filter((l) => coveredCycles.includes(l.cycle));
-  const [receipts, unreconciled, schemeRows, platforms, spending] = await Promise.all([
+  const undisputed = (l: FinanceFilerLinkRow) => !disputed.figures(l);
+  const [receipts, spent, unreconciled, schemeRows, platforms, spending] = await Promise.all([
     receiptsThroughLinks(tx, reachOf(coveredLinks)),
+    receiptsThroughLinks(tx, reachOf(linksWithNoReport(links, kept)), OUTSIDE_CHANNELS),
     unreconciledFilers(tx, keptCycles),
     coveredCycles.length === 0 ? Promise.resolve([]) : donorCategoryScheme(tx),
     platformEntities(tx, covered),
-    spendingLinesOf(tx, FEDERAL, ownFilersOf(coveredLinks)),
+    spendingLinesOf(tx, FEDERAL, ownFilersOf(coveredLinks.filter(undisputed))),
   ]);
   const scheme = schemeOf(schemeRows);
   const payees = await spendingPayeesOf(
@@ -758,7 +809,20 @@ async function federalPeriods(
     spending.map((l) => l.key),
   );
   const noneKeys = noneKeysOf(person.key, coveredCycles);
-  const changes = await loadChangesFor(tx, links, receipts, [...noneKeys.values()]);
+  const changes = await loadChangesFor(tx, links, [...receipts, ...spent], [...noneKeys.values()]);
+  const spentRows = async (pc: MoneyPersonCycleRow): Promise<PeriodRow[]> => {
+    const built = await buildPeriodRows(tx, ctx, {
+      person,
+      cycle: pc.cycle,
+      electionsInCycle: pc.electionsInCycle,
+      links: links.filter((l) => l.cycle === pc.cycle),
+      receipts: spent,
+      changes,
+      scope: facts,
+      stateWindow: null,
+    });
+    return built.rows;
+  };
   const periods: MoneyPeriod[] = [];
   for (const pc of kept) {
     const coverage = coverageOf(pc.coverage);
@@ -772,6 +836,8 @@ async function federalPeriods(
             links: coveredLinks,
             receipts,
             changes,
+            outside,
+            disputed,
             scope: facts,
             noneKeys,
             scheme,
@@ -779,7 +845,14 @@ async function federalPeriods(
             spending,
             payees,
           })
-        : emptyPeriod(pc, coverage, soFar, person.name),
+        : emptyPeriod(
+            pc,
+            soFar,
+            person.name,
+            facts,
+            shownOutside(outside, pc, coverage),
+            coverage === 'no_report' ? await spentRows(pc) : [],
+          ),
     );
   }
   return { periods, notShownCount: new Set(unreconciled.map((f) => f.entityId)).size };
@@ -799,7 +872,7 @@ function byCycle<T extends { cycle: number }>(rows: readonly T[]): Map<number, T
 async function statePeriods(
   tx: Db | Tx,
   ctx: FundingReadContext,
-  { person, facts, kept, soFarCycle }: Kept,
+  { person, facts, kept, soFarCycle, outside, disputed }: Kept,
 ): Promise<MoneyPeriod[]> {
   const coveredCycles = kept
     .filter((c) => coverageOf(c.coverage) === 'covered')
@@ -811,11 +884,18 @@ async function statePeriods(
     kept.map((c) => c.cycle),
   );
   const coveredLinks = links.filter((l) => coveredCycles.includes(l.cycle));
-  const [receipts, schemeRows, breakdowns, spending] = await Promise.all([
+  const undisputed = (l: FinanceFilerLinkRow) => !disputed.figures(l);
+  const [receipts, spent, schemeRows, breakdowns, spending] = await Promise.all([
     stateReceiptsThroughLinks(tx, facts.scope, stateReachOf(coveredLinks)),
+    stateReceiptsThroughLinks(
+      tx,
+      facts.scope,
+      stateReachOf(linksWithNoReport(links, kept)),
+      OUTSIDE_CHANNELS,
+    ),
     coveredCycles.length === 0 ? Promise.resolve([]) : donorCategoryScheme(tx),
     categoryBreakdownsFor(tx, { personId: person.id, scope: facts.scope, cycles: coveredCycles }),
-    spendingLinesOf(tx, facts.scope, ownFilersOf(coveredLinks)),
+    spendingLinesOf(tx, facts.scope, ownFilersOf(coveredLinks.filter(undisputed))),
   ]);
   const scheme = schemeOf(schemeRows);
   const payees = await spendingPayeesOf(
@@ -827,9 +907,23 @@ async function statePeriods(
   const sourcesByCycle = byCycle(breakdowns);
   // A state scope prints no "none" (L-money-lines): no "none" key is read.
   const [changes, entities] = await Promise.all([
-    loadChangesFor(tx, links, receipts, []),
-    stateEntitiesFor(tx, receipts),
+    loadChangesFor(tx, links, [...receipts, ...spent], []),
+    stateEntitiesFor(tx, [...receipts, ...spent]),
   ]);
+  const spentRows = async (pc: MoneyPersonCycleRow): Promise<PeriodRow[]> => {
+    const built = await buildPeriodRows(tx, ctx, {
+      person,
+      cycle: pc.cycle,
+      electionsInCycle: null,
+      links: links.filter((l) => l.cycle === pc.cycle),
+      receipts: spent,
+      stateEntities: entities,
+      changes,
+      scope: facts,
+      stateWindow: spendingSpanOf(pc, facts),
+    });
+    return built.rows;
+  };
   const periods: MoneyPeriod[] = [];
   for (const pc of kept) {
     const coverage = coverageOf(pc.coverage);
@@ -842,15 +936,23 @@ async function statePeriods(
             soFar,
             links: linksByCycle.get(pc.cycle) ?? [],
             receipts: receiptsByCycle.get(pc.cycle) ?? [],
-            sourceRows: sourcesByCycle.get(pc.cycle) ?? [],
+            sourceRows: disputed.figures(pc) ? [] : (sourcesByCycle.get(pc.cycle) ?? []),
             entities,
             changes,
+            outside,
             scope: facts,
             scheme,
             spending,
             payees,
           })
-        : emptyPeriod(pc, coverage, soFar, person.name),
+        : emptyPeriod(
+            pc,
+            soFar,
+            person.name,
+            facts,
+            shownOutside(outside, pc, coverage),
+            coverage === 'no_report' ? await spentRows(pc) : [],
+          ),
     );
   }
   return periods;
@@ -884,9 +986,13 @@ export async function buildPersonMoney(
   if (!fundingShown(ctx, scope)) {
     return 'not_found';
   }
-  const [facts, stored, lobbying, scopeViews] = await Promise.all([
+  // Every shown scope's periods in one read: the answered scope's are the section's window, and all
+  // of them are the history.
+  const read = { personIds: [person.id], scopes: [...new Set([scope, ...scopes])] };
+  const [facts, stored, disputed, lobbying, scopeViews] = await Promise.all([
     scopeFacts(tx, scope, opts.credits),
-    personCycles(tx, person.id, scope),
+    peopleCyclesInScopes(tx, read.personIds, read.scopes),
+    loadDisputedPeriods(tx, read),
     // The answered scope's lobbying lines: `[]` for `federal` (D-942).
     personLobbyingLines(tx, ctx, person.id, scope, person.name),
     scopeViewsOf(tx, scopes, opts.credits),
@@ -902,16 +1008,27 @@ export async function buildPersonMoney(
     asFiled: facts.totalsAsFiled,
     stateSiteUrl: facts.stateSiteUrl,
   };
-  const cycles = await applyRaceRule(tx, stored);
+  const everyCycle = withoutDisputedFigures(await applyRaceRule(tx, stored), disputed);
+  const [outside, historyFacts] = await Promise.all([
+    loadOutsideSpending(tx, {
+      personIds: [person.id],
+      scopes: [...new Set(everyCycle.map((c) => c.scope))],
+      noneKeys: [...noneKeysOf(person.key, federalCyclesOf(everyCycle)).values()],
+      disputed,
+    }),
+    readHistoryFacts(tx, everyCycle, opts.credits),
+  ]);
+  const history = historyOf(person, everyCycle, scopeViews, historyFacts, outside);
+  const cycles = everyCycle.filter((c) => c.scope === scope);
   if (cycles.length === 0) {
-    return notCovered(person, lobbying, shape);
+    return notCovered(person, lobbying, shape, history);
   }
   const { defaultCycle, soFarCycle } = windowOfCycles(cycles);
   const kept = query.cycle === undefined ? cycles : cycles.filter((c) => c.cycle === query.cycle);
   if (kept.length === 0) {
     return 'not_found';
   }
-  const input: Kept = { person, facts, kept, soFarCycle };
+  const input: Kept = { person, facts, kept, soFarCycle, outside, disputed };
   let periods: MoneyPeriod[];
   let notShownCount = 0;
   if (facts.isState) {
@@ -921,18 +1038,27 @@ export async function buildPersonMoney(
   }
   const anyCovered = periods.some((p) => p.coverage === 'covered');
   const lead = kept.find((c) => c.cycle === defaultCycle) ?? kept[0];
-  const leadCoverage = lead === undefined ? 'not_covered' : coverageOf(lead.coverage);
+  const leadFields =
+    lead === undefined
+      ? {
+          coverage: 'not_covered' as const,
+          coverageLine: coverageLine('not_covered', person.name, null, null),
+          coverageUrl: null,
+        }
+      : coverageFieldsOf(lead, person.name);
   const defaultRow = cycles.find((c) => c.cycle === defaultCycle);
   return {
     personId: person.id,
     name: person.name,
     ...shape,
-    coverage: anyCovered ? 'covered' : leadCoverage,
-    coverageLine: anyCovered ? null : coverageLine(leadCoverage, person.name, lead?.cycle ?? null),
+    ...(anyCovered
+      ? { coverage: 'covered' as const, coverageLine: null, coverageUrl: null }
+      : leadFields),
     // A state donor has no money_filers row to be unreconciled, and a state period no seat line.
     seat: facts.isState ? null : seatOf(cycles),
     defaultCycle,
     periods,
+    history,
     notShown: notShownCount > 0 ? line('money.not_shown', { count: notShownCount }) : null,
     stateSummary: facts.isState ? stateSummaryOf(person, facts, defaultRow) : null,
     lobbying,

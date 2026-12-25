@@ -49,6 +49,7 @@ import {
   decideCameraRequest,
   durationOf,
   legendLift,
+  noticeRoom,
   regionAtOpen,
   regionMaxBounds,
   selectionMove,
@@ -302,6 +303,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   );
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [topRowHeight, setTopRowHeight] = useState(0);
+  const [controlsWidth, setControlsWidth] = useState(0);
   const [legend, setLegend] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<{ zoom: number; bounds: LngLatBounds } | null>(null);
   // MAP-first-open-sequence: where the last camera move that counted ended. A surface mounted again
@@ -969,7 +971,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
           <CentreMark />
         </>
       ) : null}
-      <View style={[FREE_AREA, padding]} pointerEvents="box-none">
+      <View
+        style={[
+          FREE_AREA,
+          size === null || controlsBelow ? padding : noticeRoom(padding, size.width, controlsWidth),
+        ]}
+        pointerEvents="box-none"
+      >
         {notice === null || notice === 'zoomIn' ? null : (
           <MapNotice
             kind={notice}
@@ -1012,7 +1020,13 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
           ) : null}
         </View>
         {controlsBelow ? null : (
-          <View style={TOP_RIGHT} pointerEvents="box-none">
+          <View
+            style={TOP_RIGHT}
+            pointerEvents="box-none"
+            onLayout={(event) => {
+              setControlsWidth(event.nativeEvent.layout.width);
+            }}
+          >
             <NearMeButton compact={compact} disabled={loading} onPress={onNearMe} />
             {covered.length < 2 ? null : (
               <JumpControl

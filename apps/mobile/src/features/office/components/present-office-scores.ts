@@ -8,6 +8,7 @@ import {
   leanLabel,
   partyLabel,
   seatsNotKnown,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type {
   DealInput,
@@ -238,6 +239,9 @@ export function hasDeal(
   data: Pick<OfficeReadyData, 'office' | 'issues' | 'sections' | 'singleIssue'>,
   t: TFunction,
 ): boolean {
+  if (sentOrNull(data.office.endedOn) !== null) {
+    return false;
+  }
   return (
     data.singleIssue !== null ||
     data.sections.deal.some((id) => id !== 'impact') ||

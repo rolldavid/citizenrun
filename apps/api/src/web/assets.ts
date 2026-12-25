@@ -124,8 +124,9 @@ async function loadWebAssets(deps: Pick<Deps, 'env' | 'logger'>): Promise<WebAss
   return { shell, csp, root, compressed };
 }
 
-// One read of the export per dependencies object (each app, each replica), made on first use.
-const assetsByDeps = new WeakMap<object, Promise<WebAssets | null>>();
+// One read of the export per environment (each app, each replica), made on first use. The start and the
+// app hold different dependencies objects, and both have the environment of the process.
+const assetsByEnv = new WeakMap<object, Promise<WebAssets | null>>();
 
 /**
  * The web export of these dependencies, read once (D-163): the parsed shell and its policy, and a
@@ -134,10 +135,10 @@ const assetsByDeps = new WeakMap<object, Promise<WebAssets | null>>();
  * the template is invalid.
  */
 export function webAssetsFor(deps: Pick<Deps, 'env' | 'logger'>): Promise<WebAssets | null> {
-  let assets = assetsByDeps.get(deps);
+  let assets = assetsByEnv.get(deps.env);
   if (assets === undefined) {
     assets = loadWebAssets(deps);
-    assetsByDeps.set(deps, assets);
+    assetsByEnv.set(deps.env, assets);
   }
   return assets;
 }

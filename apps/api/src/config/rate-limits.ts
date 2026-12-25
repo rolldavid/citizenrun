@@ -1,8 +1,15 @@
-import { VISITOR_PAGE_MAX } from '@citizenrun/shared';
+import {
+  EMAIL_CODES_PER_ADDRESS_PER_DAY,
+  EMAIL_CODES_PER_ADDRESS_PER_HOUR,
+  EMAIL_CODES_PER_NETWORK_PER_DAY,
+  EMAIL_CODES_PER_NETWORK_PER_HOUR,
+  VISITOR_PAGE_MAX,
+} from '@citizenrun/shared';
 
 /** One rule of a rate-limit policy (L-rate-limit-memory, L-rate-limit-db). */
 export type RateLimitRule = {
-  subject: 'user' | 'ip'; // 'user' rules apply only when a viewer exists
+  // 'user' rules apply only when a viewer exists; 'network' is the /48 of an IPv6 address
+  subject: 'user' | 'ip' | 'network';
   action: string; // the action segment of the key, lower snake_case
   limit: number; // requests allowed per window
   window: '1m' | '1h' | '1d';
@@ -24,9 +31,52 @@ const VISITOR_HOUR = {
   when: 'logged_out',
 } as const satisfies RateLimitRule;
 
+/**
+ * The same budget for all the visitors of one IPv6 /48 together: ten times an address, as in
+ * `DAILY_READ_LIMITS`, since one network holds 65,536 addresses with a budget each.
+ */
+const VISITOR_NETWORK_HOUR = {
+  subject: 'network',
+  action: 'visitor_hour',
+  limit: 60_000,
+  window: '1h',
+  store: 'memory',
+  when: 'logged_out',
+} as const satisfies RateLimitRule;
+
 /** Every rate-limit policy, by name; each route names exactly one. */
 export const RATE_LIMIT_POLICIES = {
-  'auth.emailStart': [{ subject: 'ip', action: 'auth_code', limit: 10, window: '1h', store: 'db' }], // E-AUTH-01
+  // E-AUTH-01
+  'auth.emailStart': [
+    {
+      subject: 'ip',
+      action: 'auth_code',
+      limit: EMAIL_CODES_PER_ADDRESS_PER_HOUR,
+      window: '1h',
+      store: 'db',
+    },
+    {
+      subject: 'ip',
+      action: 'auth_code',
+      limit: EMAIL_CODES_PER_ADDRESS_PER_DAY,
+      window: '1d',
+      store: 'db',
+    },
+    {
+      subject: 'network',
+      action: 'auth_code',
+      limit: EMAIL_CODES_PER_NETWORK_PER_HOUR,
+      window: '1h',
+      store: 'db',
+    },
+    {
+      subject: 'network',
+      action: 'auth_code',
+      limit: EMAIL_CODES_PER_NETWORK_PER_DAY,
+      window: '1d',
+      store: 'db',
+    },
+  ],
   'auth.emailVerify': [
     { subject: 'ip', action: 'auth_verify', limit: 60, window: '1h', store: 'db' },
   ], // E-AUTH-02, D-462
@@ -81,6 +131,7 @@ export const RATE_LIMIT_POLICIES = {
       when: 'logged_out',
     },
     VISITOR_HOUR,
+    VISITOR_NETWORK_HOUR,
   ],
   'uploads.create': [{ subject: 'user', action: 'uploads', limit: 30, window: '1m', store: 'db' }], // E-UPL-01
   'me.pushToken': [{ subject: 'user', action: 'push_token', limit: 30, window: '1h', store: 'db' }], // E-ME-15
@@ -112,6 +163,7 @@ export const RATE_LIMIT_POLICIES = {
       when: 'logged_out',
     },
     VISITOR_HOUR,
+    VISITOR_NETWORK_HOUR,
   ],
   // E-EXP-01, E-EXP-02, E-EXP-03, E-EXP-06, E-EXP-07
   explore_list: [
@@ -125,6 +177,7 @@ export const RATE_LIMIT_POLICIES = {
       when: 'logged_out',
     },
     VISITOR_HOUR,
+    VISITOR_NETWORK_HOUR,
   ],
   // E-EXP-04
   search: [
@@ -138,6 +191,7 @@ export const RATE_LIMIT_POLICIES = {
       when: 'logged_out',
     },
     VISITOR_HOUR,
+    VISITOR_NETWORK_HOUR,
   ],
   search_click: [{ subject: 'user', action: 'sclick', limit: 60, window: '1m', store: 'db' }], // E-EXP-05
   office_toggle: [{ subject: 'user', action: 'toggle', limit: 120, window: '1m', store: 'db' }], // E-OFF-04 to E-OFF-07
@@ -154,8 +208,12 @@ export const RATE_LIMIT_POLICIES = {
   survey: [{ subject: 'user', action: 'survey', limit: 3, window: '1d', store: 'db' }], // E-RUN-06
   // E-RUN-02, E-RUN-03, E-FORM-01, E-CAL-01
   run_read: [{ subject: 'user', action: 'runread', limit: 300, window: '1m', store: 'db' }],
-  // E-CAL-02; the per-token count is checked in the service (D-481)
-  calendar_feed: [{ subject: 'ip', action: 'calfeed', limit: 120, window: '1h', store: 'memory' }],
+  // E-CAL-02; the per-token count is checked in the service (D-481). A calendar service reads the
+  // feeds of many people from one network, so a network has a hundred times an address.
+  calendar_feed: [
+    { subject: 'ip', action: 'calfeed', limit: 120, window: '1h', store: 'memory' },
+    { subject: 'network', action: 'calfeed', limit: 12_000, window: '1h', store: 'memory' },
+  ],
   calendar_token: [{ subject: 'user', action: 'caltok', limit: 10, window: '1h', store: 'db' }], // E-CAL-03 to E-CAL-05
   notifications: [{ subject: 'user', action: 'notif', limit: 120, window: '1m', store: 'db' }], // E-NOTIF-01, E-NOTIF-02
   'notifications.webhook': [
@@ -168,7 +226,12 @@ export const RATE_LIMIT_POLICIES = {
   web_wellknown: [
     { subject: 'ip', action: 'web_wellknown', limit: 120, window: '1m', store: 'memory' },
   ], // E-WEB-20 to E-WEB-23
-  web_form: [{ subject: 'ip', action: 'rmv', limit: 5, window: '1h', store: 'db' }], // E-WEB-31, E-WEB-33
+  // E-WEB-31, E-WEB-33. One network's day is a small part of the ceiling of one form.
+  web_form: [
+    { subject: 'ip', action: 'rmv', limit: 5, window: '1h', store: 'db' },
+    { subject: 'network', action: 'rmv', limit: 20, window: '1h', store: 'db' },
+    { subject: 'network', action: 'rmv', limit: 60, window: '1d', store: 'db' },
+  ],
   web_beacon: [{ subject: 'ip', action: 'web_beacon', limit: 30, window: '1m', store: 'memory' }], // E-WEB-34
   'funding.read': [
     { subject: 'user', action: 'funding_read', limit: 600, window: '1m', store: 'db' },
@@ -181,6 +244,7 @@ export const RATE_LIMIT_POLICIES = {
       when: 'logged_out',
     },
     VISITOR_HOUR,
+    VISITOR_NETWORK_HOUR,
   ],
   'record.read': [
     { subject: 'user', action: 'record_read', limit: 600, window: '1m', store: 'db' },
@@ -193,6 +257,7 @@ export const RATE_LIMIT_POLICIES = {
       when: 'logged_out',
     },
     VISITOR_HOUR,
+    VISITOR_NETWORK_HOUR,
   ],
   'record.report': [
     { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
@@ -205,6 +270,7 @@ export const RATE_LIMIT_POLICIES = {
     { subject: 'user', action: 'pub_read', limit: 300, window: '1m', store: 'db' },
     { subject: 'ip', action: 'pub_read', limit: 120, window: '1m', store: 'memory' },
     VISITOR_HOUR,
+    VISITOR_NETWORK_HOUR,
   ],
   'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }], // E-USR-03, E-USR-04, E-USR-09
   'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }], // E-USR-05, E-USR-06

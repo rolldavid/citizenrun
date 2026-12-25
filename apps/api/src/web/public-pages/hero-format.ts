@@ -20,6 +20,7 @@ import type {
   OfficeDetail,
   OfficeRef,
   OfficeSummary,
+  PersonDetail,
   TFunction,
 } from '@citizenrun/shared';
 import { escapeHtml, isSafeHref } from '../escape.ts';
@@ -263,11 +264,44 @@ export function officialLinks(detail: OfficeDetail, t: TFunction): string {
 }
 
 /**
+ * What the page of an office says first once its government has ended (D-1111): the last day, the
+ * successor where a source gives one, linked to the same office there, and the source of the day.
+ * '' for every other office.
+ */
+export function endedNotice(detail: OfficeDetail, t: TFunction): string {
+  const { ended } = detail;
+  if (ended === null) {
+    return '';
+  }
+  const { successor, fieldMeta } = ended;
+  const parts = [
+    escapeHtml(t('office:notice.ended', { date: formatDate(ended.on, LOCALE, 'long') })),
+  ];
+  if (successor !== null) {
+    const place = officePlace(successor.name, successor.state);
+    parts.push(escapeHtml(t('office:notice.successor', { place })));
+    if (successor.office !== null) {
+      const words = t('office:notice.successorOffice', { office: successor.office.title });
+      parts.push(`<a href="/office/${escapeHtml(successor.office.slug)}">${escapeHtml(words)}</a>`);
+    }
+  }
+  for (const url of new Set([fieldMeta.on?.sourceUrl, fieldMeta.successor?.sourceUrl])) {
+    const domain = url == null ? null : sourceDomain(url);
+    if (url != null && domain !== null) {
+      parts.push(heroLink(url, t('office:notice.source', { domain }), null));
+    }
+  }
+  return `<p class="os-hero__note os-hero__link">${parts.join(' ')}</p>`;
+}
+
+/**
  * The holders as one line: the names, then how many seats have a holder nobody can name. Where the
- * number of seats is not known, the sentence of the app's page that says so follows (D-1111).
+ * number of seats is not known, the sentence of the app's page that says so follows. Of an office
+ * whose government has ended nothing is said to be still looked for (D-1111).
  */
 function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunction): string {
-  const { holdersNotKnown: notKnown } = detail;
+  const ended = detail.ended !== null;
+  const notKnown = ended ? 0 : detail.holdersNotKnown;
   const parts = [...names];
   if (names.length === 0) {
     parts.push(
@@ -281,14 +315,31 @@ function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunctio
     return holders;
   }
   // A name may end with the period of "Jr.".
-  return `${holders}${holders.endsWith('.') ? '' : '.'} ${t('office:holder.seatsNotKnown')}`;
+  const seats = ended ? t('office:holder.seatsNotKnownEnded') : t('office:holder.seatsNotKnown');
+  return `${holders}${holders.endsWith('.') ? '' : '.'} ${seats}`;
 }
 
 /**
  * The eight facts of the office hero, in 03e section 10.3's order. Officeholders and filed
- * candidates are people from public records; no user is ever named here (INV-56).
+ * candidates are people from public records; no user is ever named here (INV-56). An office whose
+ * government has ended has one: who held it last (D-1111).
  */
 export function officeFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
+  if (detail.ended !== null) {
+    // Nothing of a run is offered for a government that has ended: who held the office is what stays.
+    return [
+      {
+        term: t('office:publicPage.factHoldersLast'),
+        definition: escapeHtml(
+          holdersText(
+            detail.officeholders.map(({ person }) => person.name),
+            detail,
+            t,
+          ),
+        ),
+      },
+    ];
+  }
   const holders = detail.officeholders.map(({ person, termEndedOn }) =>
     termEndedOn === null
       ? person.name
@@ -359,4 +410,15 @@ export function personSubtitle(
 ): string {
   const base = `${office.title}, ${officePlace(office.jurisdictionName, office.state)}`;
   return party !== null && partisan === true ? `${base}, ${partyLabel(party, t)}` : base;
+}
+
+/** The seat that closed with its government, for a person who holds none now, or '' (D-1111). */
+export function closedSeatLine(seats: PersonDetail['seats'], t: TFunction): string {
+  const closed = seats.find((seat) => seat.governmentEndedOn !== null);
+  return closed === undefined || closed.governmentEndedOn === null
+    ? ''
+    : t('profile:publicPage.subtitleGovernmentEnded', {
+        office: personSubtitle(closed.office, null, null, t),
+        date: formatDate(closed.governmentEndedOn, LOCALE, 'long'),
+      });
 }

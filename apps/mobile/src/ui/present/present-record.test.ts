@@ -1567,7 +1567,7 @@ describe('presentRecordSection', () => {
       ctx,
       sectionBind(),
     ).props;
-    expect(prior.bodies.map((body) => body.name)).toEqual(['Fixture House']);
+    expect(prior.bodies.map((body) => body.name)).toEqual(['Earlier office: Fixture House']);
 
     const one = presentRecordSection(
       recordOf({
@@ -1594,7 +1594,7 @@ describe('presentRecordSection', () => {
     ).props;
     expect(two.bodies.map((body) => [body.id, body.name])).toEqual([
       ['zz-senate', 'Fixture Senate'],
-      ['zz-house', 'Fixture House'],
+      ['zz-house', 'Earlier office: Fixture House'],
     ]);
     // Each family says which body its lines are from.
     expect(two.topics[0]?.families.map((family) => family.body)).toEqual([

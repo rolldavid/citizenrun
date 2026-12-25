@@ -11,12 +11,13 @@ import {
   insertOffice,
   insertPerson,
   insertReport,
+  insertSuppression,
   insertUser,
 } from '@citizenrun/db/testing';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { newCandidacyFanout, readNewCandidacy } from './new-candidacy.ts';
+import { newCandidacyFanout, readFilingSubject, readNewCandidacy } from './new-candidacy.ts';
 
 // The recipients of a new candidacy: `new_filing` and `claim_prompt`.
 
@@ -97,6 +98,27 @@ describe('newCandidacyFanout', () => {
     expect(fanout?.newFiling).toEqual([declarer.id]);
   });
 
+  it.each([
+    ['filed', 'new_candidacy'],
+    ['committee_registered', 'new_registration'],
+  ] as const)(
+    'a %s candidacy of an election after the last day of its government is no news',
+    async (status, event) => {
+      const db = getTestDb();
+      const subject = await scene(status);
+      const input = { candidacyId: subject.candidacyId, now: NOW };
+      const endOn = (day: string) =>
+        db.execute(
+          sql`update jurisdictions set ended_on = ${day}::date
+              where id = (select jurisdiction_id from offices where id = ${subject.officeId}::uuid)`,
+        );
+      await endOn('2027-11-02');
+      expect(await readFilingSubject(db, input, event)).toHaveProperty('subject');
+      await endOn('2027-11-01');
+      expect(await readFilingSubject(db, input, event)).toEqual({ dropped: 'not_notifiable' });
+    },
+  );
+
   it('the event no longer holds', async () => {
     const db = getTestDb();
     for (const status of ['committee_registered', 'withdrawn', 'disqualified']) {
@@ -114,6 +136,19 @@ describe('newCandidacyFanout', () => {
     expect(
       await readNewCandidacy(db, { candidacyId: reported.candidacyId, now: NOW }, flags()),
     ).toEqual({ dropped: 'reported' });
+    const takenDown = await scene();
+    const [person] = await db.execute<{ key: string }>(
+      sql`select source_key as key from people where id = ${takenDown.personId}::uuid`,
+      'objects',
+    );
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: person?.key ?? '',
+      field: '*',
+    });
+    expect(
+      await readNewCandidacy(db, { candidacyId: takenDown.candidacyId, now: NOW }, flags()),
+    ).toEqual({ dropped: 'gone' });
     const reverted = await insertDataBundle(db, { status: 'reverted' });
     const subject = await scene();
     expect(

@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { focusRingStyle } from '@/ui/focus';
+import { useKeyboardCover } from '@/ui/keyboard';
 import { motion, useFade, useSheetRise } from '@/ui/motion';
 import { useWindowTopInset } from '@/ui/shells/top-chrome';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -96,13 +97,16 @@ function restOf(detents: readonly Detent[]): Detent {
   return detents.includes('half') ? 'half' : 'content';
 }
 
-/** The height the sheet rests at, inside the window less its top inset. */
-function heightOf(detent: Detent): ViewStyle {
+/**
+ * The height the sheet rests at, inside the window less its top inset. While a keyboard covers the
+ * foot of the window, half a window is as much of it as there is over the keyboard.
+ */
+function heightOf(detent: Detent, windowHeight: number, covered: number): ViewStyle {
   switch (detent) {
     case 'content':
       return { maxHeight: '100%' };
     case 'half':
-      return { height: '50%' };
+      return covered === 0 ? { height: '50%' } : { height: windowHeight / 2, maxHeight: '100%' };
     case 'full':
       return { height: '100%' };
     default:
@@ -118,7 +122,7 @@ type CompactSheetProps = Omit<SheetProps, 'detents' | 'dismissible' | 'dialogWid
 /**
  * The compact form (D-035, D-843): a frame of `surface` with its top corners rounded and the
  * overlay shadow, as wide as the window and standing on its bottom edge, over the scrim. It rests
- * at the tallest of its detents. Its content keeps clear of the side and bottom insets; the corners
+ * at the tallest of its detents, over the on-screen keyboard while that is up. Its content keeps clear of the side and bottom insets; the corners
  * and the round grabber belong to the frame, and the grabber is centered on it.
  */
 function CompactSheet({
@@ -146,6 +150,7 @@ function CompactSheet({
   const fade = useFade(shown);
   const layer = useShortcutLayer(open);
   const [holdWindow, onScrimFocus] = useDialogFocus();
+  const { covered, onLayout } = useKeyboardCover(mounted);
   // A frame that holds no control holds the focus itself, and shows it as any stop does (DS-focus).
   const [holdsFocus, setHoldsFocus] = useState(false);
 
@@ -153,7 +158,7 @@ function CompactSheet({
   const fills = detent !== 'content';
   // A toast stands over the sheet's top edge where the window has the room, so it covers nothing
   // of a short sheet; on a tall one it rises from the line above the footer.
-  const clear = layout.height - windowTop - frameHeight;
+  const clear = layout.height - windowTop - covered - frameHeight;
   const toastLift = frameHeight > 0 && clear >= TOAST_ROOM ? outletTop : 0;
   const bar = <View style={[GRABBER, { backgroundColor: theme.color.rule }]} />;
 
@@ -170,7 +175,15 @@ function CompactSheet({
           if (dismissible) onClose();
         }}
       >
-        <View ref={holdWindow} style={[ROOT, { paddingTop: windowTop }]}>
+        <View
+          ref={holdWindow}
+          onLayout={onLayout}
+          style={[
+            ROOT,
+            { paddingTop: windowTop },
+            covered === 0 ? null : { paddingBottom: covered },
+          ]}
+        >
           <Animated.View
             role="dialog"
             aria-modal={true}
@@ -192,13 +205,14 @@ function CompactSheet({
                 ? { ...focusRingStyle(theme, radius.none), outlineOffset: RING_INSET }
                 : null,
               FRAME,
-              heightOf(detent),
+              heightOf(detent, layout.height, covered),
               elevationStyle(theme.name, 'overlay'),
               {
                 backgroundColor: theme.color.surface,
                 paddingLeft: layout.gutter + insets.left,
                 paddingRight: layout.gutter + insets.right,
-                paddingBottom: space.x6 + insets.bottom,
+                // The keyboard stands where the bottom inset was.
+                paddingBottom: space.x6 + (covered === 0 ? insets.bottom : 0),
               },
               rise,
             ]}
@@ -275,7 +289,8 @@ function CompactSheet({
 /**
  * C-Sheet: a panel laid over the screen from the bottom on a phone, and the same content in a
  * centered dialog frame at medium and expanded. One sheet is open at a time. A sheet without a
- * title draws no heading: its caller gives the first child one.
+ * title draws no heading: its caller gives the first child one. An open sheet keeps its form when
+ * the window changes size.
  */
 export function Sheet({
   open,
@@ -289,10 +304,16 @@ export function Sheet({
   testID,
   children,
 }: SheetProps): JSX.Element {
-  const { breakpoint } = useBreakpoint();
+  const compact = useBreakpoint().breakpoint === 'compact';
+  // An open sheet keeps the form it opened in: a phone browser turned on its side passes the compact
+  // width, and the other form would mount the content anew and lose what was typed or chosen in it.
+  const [inSheet, setInSheet] = useState(compact);
+  if (!open && inSheet !== compact) {
+    setInSheet(compact);
+  }
   useOverlay('sheet', open, onClose);
 
-  if (breakpoint === 'compact') {
+  if (inSheet) {
     return (
       <CompactSheet
         open={open}
@@ -317,6 +338,7 @@ export function Sheet({
       {...(label === undefined ? {} : { label })}
       {...(dialogWidth === undefined ? {} : { width: dialogWidth })}
       dismissible={dismissible}
+      ownScroll={true}
       testID={testID}
     >
       {children}

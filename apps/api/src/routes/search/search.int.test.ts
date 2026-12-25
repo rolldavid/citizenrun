@@ -1,7 +1,10 @@
-import { refreshOfficeSearch, scorePowers } from '@citizenrun/db';
+import { refreshOfficePowerTops, refreshOfficeSearch, scorePowers } from '@citizenrun/db';
 import {
   insertBlock,
+  insertDistrict,
+  insertJurisdiction,
   insertOffice,
+  insertOfficePower,
   insertPerson,
   insertRateCounter,
   insertUser,
@@ -237,6 +240,215 @@ describe('GET /v1/search', () => {
     expect(officeItems(result)[0]?.office.id).toBe(world.officeIdByType.get('city-council'));
     expect(officeItems(result)[0]?.via).toBe('name');
     expect(officeItems(result)[0]?.powerId).toBeNull();
+  });
+
+  it("an office's exact name puts it first, before the offices of a power it brings to mind", async () => {
+    const { db } = testApp.deps;
+    const board = await insertOffice(db, {
+      jurisdictionId: world.jurisdictionId,
+      districtId: world.districtId,
+      state: 'ZZ',
+      officeTypeId: 'county-commission',
+      title: 'Durham County Board of Commissioners',
+    });
+    await refreshOfficeSearch(db, [board.id]);
+    for (const q of [
+      'Durham County Board of Commissioners',
+      'durham county  board of commissioners.',
+    ]) {
+      const result = await search({ q });
+      expect(result.intent).toBe('power');
+      const [first, ...others] = officeItems(result);
+      expect(first?.office.id).toBe(board.id);
+      expect(others.some((item) => item.via === 'power')).toBe(true);
+      expect(others.map((item) => item.office.id)).not.toContain(board.id);
+    }
+    // The title alone, without the place, leads too, and the power's offices come after it.
+    const part = officeItems(await search({ q: 'county board of commissioners' }));
+    expect(part[0]?.office.id).toBe(board.id);
+    expect(part[1]?.via).toBe('power');
+    // A text about what an office does is no title: the power's offices lead.
+    const topic = officeItems(await search({ q: 'county property taxes too high' }));
+    expect(topic[0]?.via).toBe('power');
+  });
+
+  /** An office in a county of the state, new unless its id is given, which holds the power. */
+  async function officeIn(
+    state: string,
+    county: string,
+    officeTypeId: string,
+    title: string,
+    powerId: string,
+    jurisdictionId?: string,
+  ): Promise<string> {
+    const { db } = testApp.deps;
+    const id = jurisdictionId ?? (await insertJurisdiction(db, { name: county, state })).id;
+    const district = await insertDistrict(db, { jurisdictionId: id });
+    const office = await insertOffice(db, {
+      jurisdictionId: id,
+      districtId: district.id,
+      state,
+      officeTypeId,
+      title,
+    });
+    await insertOfficePower(db, { officeId: office.id, powerId, relevance: 3 });
+    await refreshOfficeSearch(db, [office.id]);
+    return office.id;
+  }
+
+  it('a state in the query binds the offices of a power, for a visitor and for a viewer', async () => {
+    const [ohio, elsewhere] = [
+      await officeIn(
+        'OH',
+        'Alder County',
+        'utility-commission',
+        'Alder Rates Panel',
+        'utility-rates',
+      ),
+      await officeIn(
+        'PA',
+        'Brindle County',
+        'utility-commission',
+        'Brindle Rates Panel',
+        'utility-rates',
+      ),
+    ];
+    await refreshOfficePowerTops(testApp.deps.db);
+    for (const q of ['electric rates ohio', 'Electric rates OH', 'electric rates in Ohio']) {
+      for (const as of [auth, null]) {
+        const result = SearchResultSchema.parse(await (await get({ q }, as)).json());
+        const items = officeItems(result);
+        expect(items[0]?.office.id, q).toBe(ohio);
+        expect(items.filter((item) => item.via === 'power').map((item) => item.office.id)).toEqual([
+          ohio,
+        ]);
+        expect(items.map((item) => item.office.id)).not.toContain(elsewhere);
+      }
+    }
+    // Without a state, both.
+    const all = officeItems(await search({ q: 'electric rates' })).map((item) => item.office.id);
+    expect(all).toEqual(expect.arrayContaining([ohio, elsewhere]));
+  });
+
+  it('a topic shows no more than two seats of one body in its first ten offices', async () => {
+    const alder = await insertJurisdiction(testApp.deps.db, { name: 'Alder', state: 'TX' });
+    for (let n = 1; n <= 12; n += 1) {
+      const title = `Alder Seat ${String(n)}`;
+      await officeIn('TX', 'Alder', 'city-council', title, 'utility-rates', alder.id);
+    }
+    for (let n = 1; n <= 8; n += 1) {
+      const place = `Brindle ${String(n)} County`;
+      await officeIn('TX', place, 'utility-commission', `${place} Rates Panel`, 'utility-rates');
+    }
+    await refreshOfficePowerTops(testApp.deps.db);
+    for (const q of ['electric rates texas', 'electric rates']) {
+      const titles = officeItems(await search({ q, limit: '50' })).map((item) => item.office.title);
+      const seats = titles.slice(0, 10).filter((title) => title.startsWith('Alder'));
+      expect(seats.length, q).toBeGreaterThan(0);
+      expect(seats.length, q).toBeLessThanOrEqual(2);
+      expect(titles.filter((title) => title.startsWith('Alder'))).toHaveLength(12);
+    }
+  });
+
+  it('a topic does not lead with a person whose name only looks like it', async () => {
+    // Shares no word with the text, and is a little like it.
+    const person = await insertPerson(testApp.deps.db, {
+      name: 'Marik Lawston',
+      rosterOnly: false,
+    });
+    await officeIn('TX', 'Alder', 'state-house', 'Alder Seat', 'state-legislation');
+    await refreshOfficePowerTops(testApp.deps.db);
+    const { items, intent } = await search({ q: 'marijuana laws', limit: '50' });
+    expect(intent).toBe('name');
+    const at = items.findIndex((item) => item.kind === 'person' && item.person.id === person.id);
+    const powers = items.findLastIndex((item) => item.kind === 'office' && item.via === 'power');
+    expect(powers).toBeGreaterThanOrEqual(0);
+    expect(at).toBeGreaterThan(powers);
+  });
+
+  it('a topic with a place leads with the offices of that place (L-search-office-sql)', async () => {
+    const { db } = testApp.deps;
+    const at = async (name: string, state: string, kind: 'city' | 'county', population: number) =>
+      (await insertJurisdiction(db, { name, state, kind, population })).id;
+    const panel = (state: string, id: string, title: string, power = 'utility-rates') =>
+      officeIn(state, title, 'utility-commission', title, power, id);
+    const city = await panel('NC', await at('Alder city', 'NC', 'city', 300_000), 'City Panel');
+    const county = await panel(
+      'NC',
+      await at('Alder County', 'NC', 'county', 340_000),
+      'County Panel',
+    );
+    const smaller = await panel(
+      'TX',
+      await at('Alder city', 'TX', 'city', 20_000),
+      'Smaller Panel',
+    );
+    const reading = await panel(
+      'PA',
+      await at('Reading city', 'PA', 'city', 95_000),
+      'Reading Panel',
+    );
+    const strongest = await panel(
+      'CA',
+      await at('Brindle city', 'CA', 'city', 9_000_000),
+      'Brindle Panel',
+    );
+    const named = await panel(
+      'CA',
+      await at('Cedarville city', 'CA', 'city', 50_000),
+      'Cedarville Mayor',
+      'zoning-land-use',
+    );
+    await refreshOfficePowerTops(db);
+    const first = async (q: string, as: TestAuth | null = auth) => {
+      const result = SearchResultSchema.parse(await (await get({ q }, as)).json());
+      return officeItems(result)[0]?.office.id;
+    };
+    for (const as of [auth, null]) {
+      expect(await first('electric rates alder', as)).toBe(city);
+    }
+    expect(await first('electric rates alder county')).toBe(county);
+    expect(await first('electric rates alder tx')).toBe(smaller);
+    expect(await first('electric rates in Reading')).toBe(reading);
+    expect(await first('reading electric rates')).not.toBe(reading);
+    // Nothing in the place holds the power: what is named like it, then the others of its state.
+    const away = officeItems(await search({ q: 'electric rates cedarville' }));
+    expect(away.slice(0, 2).map((item) => item.office.id)).toEqual([named, strongest]);
+  });
+
+  it('a query that is a title leads with the offices of that title, those of the state named first', async () => {
+    const asked = await search({ q: 'county board of commissioners' });
+    const power = asked.powers[0]?.powerId ?? '';
+    const board = 'County Board of Commissioners';
+    const ohio = await officeIn('OH', 'Alder County', 'county-commission', `Alder ${board}`, power);
+    const texas = await officeIn(
+      'TX',
+      'Brindle County',
+      'county-commission',
+      `Brindle ${board}`,
+      power,
+    );
+    const other = await officeIn(
+      'OH',
+      'Cedar County',
+      'county-treasurer',
+      'Cedar Tax Collector',
+      power,
+    );
+    await refreshOfficePowerTops(testApp.deps.db);
+    const ids = async (q: string): Promise<string[]> => {
+      const result = await search({ q });
+      expect(result.intent, q).toBe('power');
+      return officeItems(result).map((item) => item.office.id);
+    };
+    expect((await ids('county board of commissioners')).slice(0, 2).sort()).toEqual(
+      [ohio, texas].sort(),
+    );
+    for (const q of ['county board of commissioners ohio', 'county board of commissioners OH']) {
+      const found = await ids(q);
+      expect(found[0], q).toBe(ohio);
+      expect(found[1], q).toBe(other);
+    }
   });
 
   it("the viewer's districts come first in the power branch", async () => {

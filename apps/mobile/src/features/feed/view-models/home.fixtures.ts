@@ -764,9 +764,10 @@ function inWrenCounty(summary: OfficeSummary): OfficeSummary {
 
 const IN_WREN_COUNTY = reasonOf('district', 'feed:why.district', { place: 'Wren County' });
 
-// The count and range `officeReady` shows for the same office.
+// The count, the range and the deadline `officeReady` shows for the same office.
 const WREN_TREASURER: OfficeSummary = {
   ...inWrenCounty(TREASURER),
+  filingDeadline: { date: '2026-11-27', time: '17:00', timezone: 'America/New_York' },
   votesToWin: 2100,
   votesLow: 1050,
   votesHigh: 3150,
@@ -999,7 +1000,12 @@ export const homeWhyOpen = feedWith({
 
 export const homeMenuOpen = feedWith({ openMenuItemId: itemIdAt(2) }) satisfies HomeViewModel;
 
-export const homeExpandedAside = ready(FEED_DATA) satisfies HomeViewModel;
+// A feed with no poster: the right column leads with its featured card.
+export const homeExpandedAside = feedWith({
+  items: FEED_DATA.items.filter(
+    ({ item }) => item.type !== 'sleeper_win' && item.type !== 'results',
+  ),
+}) satisfies HomeViewModel;
 
 export const homeExpandedAsideLoading = feedWith({
   aside: { deadlines: 'loading', suggestions: 'loading', showGetAppCard: false },

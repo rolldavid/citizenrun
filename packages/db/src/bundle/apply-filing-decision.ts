@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { attachFiling, insertAliases, insertFilingPerson } from './match-candidacy.ts';
 import type { ChangeRecorder } from './match-changes.ts';
+import { rowSuppressed } from './suppressions.ts';
 
 export type { ChangeRecorder } from './match-changes.ts';
 
@@ -61,14 +62,16 @@ async function lockedRow(tx: Db | Tx, unmatchedId: string): Promise<UnmatchedRow
   return row;
 }
 
-// The person a decision names: an admin's must be live; the worker follows a merge to the end.
+// The person a decision names: an admin's must be live and under no takedown; the worker follows a merge to the end.
 async function livePerson(tx: Db | Tx, personId: string, follow: boolean): Promise<string> {
   let id = personId;
   const seen = new Set<string>();
   for (;;) {
-    // index: people_pkey
+    // index: people_pkey; suppressions_target_key
     const [person] = await tx.execute<{ merged_into: string | null; retired: boolean }>(
-      sql`select merged_into, retired_at is not null as retired from people where id = ${id}::uuid`,
+      sql`select p.merged_into,
+                 (p.retired_at is not null or ${rowSuppressed('people', sql`p.source_key`)}) as retired
+          from people p where p.id = ${id}::uuid`,
       'objects',
     );
     if (person === undefined) {
@@ -218,7 +221,7 @@ export async function applyFilingDecision(
       resolution = 'matched';
     } else {
       const p = decision.person;
-      personId = await insertFilingPerson(tx, {
+      const named = await insertFilingPerson(tx, {
         filingKey: row.filing_key,
         name: p.name,
         first: p.firstName ?? raw.first_name,
@@ -229,9 +232,10 @@ export async function applyFilingDecision(
         createdBy: 'admin',
         record,
       });
-      if (personId === null) {
+      if (named.id === null) {
         throw new FilingDecisionError('person_unavailable');
       }
+      personId = named.id;
       resolution = 'created';
     }
     officeId = decision.officeId;
