@@ -19,6 +19,7 @@ import {
   resetStorage,
   withChange,
 } from '@citizenrun/db/testing';
+import type * as Records from '@citizenrun/db/records';
 import type {
   InsertedMoneyWorld,
   MoneyFixtureOptions,
@@ -28,7 +29,7 @@ import { civicId, newId } from '@citizenrun/shared';
 import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteKeys } from '../../lib/bucket-ops.ts';
 import { withCivicLock } from '../../lib/civic-lock.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
@@ -39,11 +40,26 @@ import { RECORD_OVERRIDES_KEY, recordOverridesExport } from './record-overrides-
 
 // TEST-record-jobs: J-money.load over the money load core, on fixture bundles in the test bucket.
 
+// The core's gate limit, which the job leaves at its default of minutes; null keeps the default.
+const limit = vi.hoisted(() => ({ ms: null as number | null }));
+vi.mock('@citizenrun/db/records', async (importOriginal) => {
+  const actual = await importOriginal<typeof Records>();
+  const load: typeof actual.loadMoneyBundle = (db, reader, path, opts) =>
+    actual.loadMoneyBundle(
+      db,
+      reader,
+      path,
+      limit.ms === null ? opts : { ...opts, gateLimitMs: limit.ms },
+    );
+  return { ...actual, loadMoneyBundle: load };
+});
+
 type Mode = 'new' | 'approved' | 'reload';
 
 let world: InsertedMoneyWorld;
 
 beforeEach(async () => {
+  limit.ms = null;
   await resetStorage();
   world = await insertMoneyWorld(getTestDb());
 });
@@ -658,6 +674,42 @@ describe('J-money.load', () => {
         singletonKey: `money:${bundleId}`,
       },
     ]);
+  });
+
+  it('a gate that runs into its time limit names itself, and a reload loads the version', async () => {
+    const bundleId = await publish(baseMoneyRows(world), 1);
+    limit.ms = 2_000;
+    // money_gate_14 reads the live receipts, so a lock there holds it up.
+    const stopped = await getTestDb().transaction(async (tx) => {
+      await tx.execute(sql`lock table money_receipts in access exclusive mode`);
+      return run(bundleId);
+    });
+    expect(stopped.outcome).toBe('completed');
+    expect(await statusOf(bundleId)).toBe('rejected');
+    expect(await failedGate(bundleId)).toBe('money_gate_14');
+    expect(events('bundle.gate_timeout')).toEqual([
+      expect.objectContaining({
+        level: 'error',
+        kind: 'money',
+        bundleId,
+        gate: 'money_gate_14',
+        limitSeconds: 2,
+      }),
+    ]);
+    expect(await alerts()).toEqual([
+      {
+        data: {
+          kind: 'bundle_rejected',
+          values: { kind: 'money', bundleId, version: version(1), gate: 'money_gate_14' },
+        },
+        singletonKey: `money:${bundleId}`,
+      },
+    ]);
+
+    limit.ms = null;
+    await setStatus(bundleId, 'loading');
+    expect((await run(bundleId, 'reload')).outcome).toBe('completed');
+    expect(await statusOf(bundleId)).toBe('loaded');
   });
 
   it('a last attempt that fails outside the core ends rejected with load_failed', async () => {
