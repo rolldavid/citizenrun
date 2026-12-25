@@ -1,8 +1,9 @@
 import { motion } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { useContext } from 'react';
+import { useContext, useRef } from 'react';
 import type { JSX, ReactElement } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -1441,39 +1442,104 @@ describe('a hero at the top of a screen (C-Hero)', () => {
 });
 
 describe('the focus as a screen opens', () => {
+  let told: (boolean | undefined)[];
+
   beforeEach(() => {
     vi.useFakeTimers();
+    told = [];
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
-  it('a page with its own scroll area keeps its place while the screen opens, then follows the focus', () => {
-    const told: (boolean | undefined)[] = [];
-    function Area(): JSX.Element {
-      told.push(useScreenScrollProps()?.scrollsChildToFocus);
-      return <View testID="probe.area" tabIndex={0} />;
-    }
+  function Area(): JSX.Element {
+    const area = useRef<ScrollViewInstance | null>(null);
+    told.push(useScreenScrollProps(area)?.scrollsChildToFocus);
+    return (
+      <ScrollView ref={area} testID="probe.area">
+        <View testID="probe.first" tabIndex={0} />
+        <View testID="probe.second" tabIndex={0} />
+        <View testID="probe.third" tabIndex={0} />
+      </ScrollView>
+    );
+  }
+
+  /** Opens a page with a scroll area of its own. */
+  async function open(): Promise<void> {
     draw(
       <Screen testID="probe.screen" appBar={null} scroll={false}>
         <Area />
       </Screen>,
     );
-    const wait = (ms: number): void => {
-      act(() => {
-        vi.advanceTimersByTime(ms);
-      });
-    };
-    // A slow start: the system gives its first focus long after the screen has mounted, then moves it.
-    wait(5000);
-    fireEvent.focus(screen.getByTestId('probe.area'));
-    wait(900);
-    fireEvent.focus(screen.getByTestId('probe.area'));
-    wait(900);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+  }
+
+  function wait(ms: number): void {
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  }
+
+  it('the page keeps its place for one second in all from the first focus, however often it moves', async () => {
+    await open();
+    // A slow start: the system gives its first focus long after the screen has mounted.
+    wait(4000);
+    fireEvent.focus(screen.getByTestId('probe.first'));
+    wait(600);
+    fireEvent.focus(screen.getByTestId('probe.second'));
+    wait(399);
+    fireEvent.focus(screen.getByTestId('probe.third'));
     expect(new Set(told)).toEqual(new Set([false]));
-    wait(200);
+    wait(1);
     expect(told.at(-1)).toBe(true);
+  });
+
+  /** Lays the page out as a phone would: the area 400 tall, and each control 40 tall at its own height. */
+  function layOutPage(tops: Record<string, number>): HTMLElement {
+    const area = screen.getByTestId('probe.area');
+    const boxOf = (top: number, height: number): DOMRect => new DOMRect(0, top, 320, height);
+    vi.spyOn(area, 'getBoundingClientRect').mockReturnValue(boxOf(100, 400));
+    const inner = area.firstElementChild;
+    if (inner === null) throw new Error('the scroll area has no content');
+    vi.spyOn(inner, 'getBoundingClientRect').mockReturnValue(boxOf(100, 2000));
+    for (const [name, top] of Object.entries(tops)) {
+      vi.spyOn(screen.getByTestId(name), 'getBoundingClientRect').mockReturnValue(boxOf(top, 40));
+    }
+    return area;
+  }
+
+  it('then shows the control a person has moved to meanwhile', async () => {
+    await open();
+    const area = layOutPage({ 'probe.first': 120, 'probe.second': 700, 'probe.third': 900 });
+    fireEvent.focus(screen.getByTestId('probe.first'));
+    wait(500);
+    fireEvent.focus(screen.getByTestId('probe.second'));
+    wait(200);
+    fireEvent.focus(screen.getByTestId('probe.third'));
+    wait(299);
+    expect(area.scrollTop).toBe(0);
+    wait(101);
+    // 900 to 940 stands in full at the foot of the area, which ends at 500.
+    expect(area.scrollTop).toBe(440);
+  });
+
+  it('stays at its top where the system alone moved the focus: in a moment, or off a control that has gone', async () => {
+    await open();
+    const area = layOutPage({ 'probe.second': 700, 'probe.third': 900 });
+    fireEvent.focus(screen.getByTestId('probe.first'));
+    wait(250);
+    const second = screen.getByTestId('probe.second');
+    fireEvent.focus(second);
+    wait(600);
+    vi.spyOn(second, 'isConnected', 'get').mockReturnValue(false);
+    fireEvent.focus(screen.getByTestId('probe.third'));
+    wait(1000);
+    expect(told.at(-1)).toBe(true);
+    expect(area.scrollTop).toBe(0);
   });
 });
 

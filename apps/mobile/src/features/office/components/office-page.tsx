@@ -139,7 +139,7 @@ type PageScrollProps = {
 
 /** The page's scroll area. It tells the screen how far it has scrolled, for the hero at its top. */
 function PageScroll({ scrollRef, area, inside, pinned, children }: PageScrollProps): JSX.Element {
-  const told = useScreenScrollProps();
+  const told = useScreenScrollProps(scrollRef);
   return (
     <ScrollView
       ref={scrollRef}
