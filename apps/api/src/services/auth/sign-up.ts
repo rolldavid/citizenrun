@@ -56,7 +56,8 @@ function checkAgreements(signup: SignupDetails): void {
   }
 }
 
-// Check 6: at most five new users a UTC day from one address; the count is added on creation.
+// Check 6: at most SIGNUPS_PER_ADDRESS_PER_DAY new users a UTC day from one address; the count is
+// added on creation.
 async function checkAddressLimit(db: Db | Tx, addrHash: string, now: Date): Promise<void> {
   if (
     (await readWindow(db, signupKey(addrHash), SIGNUP_WINDOW, now)) >= SIGNUPS_PER_ADDRESS_PER_DAY

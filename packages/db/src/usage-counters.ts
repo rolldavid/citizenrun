@@ -53,6 +53,36 @@ export async function addUsage(
   return Number(count);
 }
 
+/**
+ * Adds 1 to one counter unless it already stands at `ceiling`, in one statement. `count` is the new
+ * count when the 1 was added, else the count that refused it.
+ */
+export async function takeUsage(
+  db: Db | Tx,
+  name: UsageCounterName,
+  period: string,
+  ceiling: number,
+): Promise<{ taken: boolean; count: number }> {
+  // The last branch reads what the refused upsert found.
+  const rows = await db.execute<{ taken: boolean; count: string | number }>(
+    sql`with added as (
+          insert into usage_counters as u (name, period, count) values (${name}, ${period}, 1)
+          on conflict (name, period) do update set count = u.count + 1 where u.count < ${ceiling}
+          returning count
+        )
+        select true as taken, count from added
+        union all
+        select false, count from usage_counters
+          where name = ${name} and period = ${period} and not exists (select 1 from added)`,
+    'objects',
+  );
+  const [row] = rows;
+  // A refused upsert whose row this statement cannot see yet was made by another one just now.
+  return row === undefined
+    ? { taken: false, count: ceiling }
+    : { taken: row.taken, count: Number(row.count) };
+}
+
 /** Adds 1 to email.day (today) and email.month (this month), in one statement. */
 export async function countEmailSent(db: Db | Tx, now: Date): Promise<void> {
   await db.execute(

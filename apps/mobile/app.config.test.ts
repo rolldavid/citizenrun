@@ -276,6 +276,12 @@ function text(key: string): string {
 }
 
 describe('buildConfig', () => {
+  it('Android backs up nothing of any variant', () => {
+    for (const variant of ['development', 'staging', 'production'] as const) {
+      expect(build(variant).android?.allowBackup, variant).toBe(false);
+    }
+  });
+
   it('development uses the development identifiers', () => {
     const config = build('development');
     const v = brand.variants.development;

@@ -424,21 +424,32 @@ describe('CardShell', () => {
         part instanceof HTMLElement && part.style.width === `${String(size.officeTile.md)}px`,
     );
     expect(tileBox?.style.height).toBe(`${String(size.officeTile.md)}px`);
-    // The reason in `label` on one line, then the subtitle in grey `caption`.
+    // The reason in `label` on two lines at most, then the subtitle in grey `caption`.
     const title = within(header).getByText(REASON);
     expect(title.style.fontFamily).toContain(String(typography.label.style.fontFamily));
     expect(parseFloat(title.style.fontSize)).toBe(typography.label.style.fontSize);
-    expect(window.getComputedStyle(title).whiteSpace).toBe('nowrap');
+    expect(title.style.getPropertyValue('-webkit-line-clamp')).toBe('2');
     const subtitle = within(header).getByText(MATCH);
     expect(parseFloat(subtitle.style.fontSize)).toBe(typography.caption.style.fontSize);
     expect(subtitle.style.color).toBe(written(color.light.textSecondary));
     expect(title.compareDocumentPosition(subtitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // A long reason stays on its one line.
+    // A longer reason is cut after its second line.
     const long = within(headerOf(draw(STATES.longReason))).getByText(
       STATES.longReason.header.title,
     );
-    expect(window.getComputedStyle(long).whiteSpace).toBe('nowrap');
+    expect(long.style.getPropertyValue('-webkit-line-clamp')).toBe('2');
     expect(window.getComputedStyle(long).textOverflow).toBe('ellipsis');
+    // With larger text nothing of a reason is cut.
+    const large = within(headerOf(draw(STATES.longReason, { textScale: 1.3 }))).getByText(
+      STATES.longReason.header.title,
+    );
+    expect(large.style.getPropertyValue('-webkit-line-clamp')).toBe('');
+    expect(window.getComputedStyle(large).whiteSpace).not.toBe('nowrap');
+    // The name over a post keeps to one line.
+    const name = within(headerOf(draw(STATES.withTitleHref))).getByText(
+      STATES.withTitleHref.header.title,
+    );
+    expect(window.getComputedStyle(name).whiteSpace).toBe('nowrap');
   });
 
   it('menu only when asked', () => {

@@ -22,6 +22,7 @@ import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
+import { readCountedCursor, signCountedCursor } from '../../lib/counted-cursor.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf, loadOfficeSummaries, loadPersonSummaries } from '../civic/loaders.ts';
@@ -29,7 +30,7 @@ import { ownedPersonId, resolveVisibleUser } from './resolve-user.ts';
 import { loadUserSummaries } from './user-summary.ts';
 
 // E-USR-03 and E-USR-04 (CTL-28, INV-05). Anyone but the list's owner is served at
-// most FOLLOW_LIST_MAX_FOR_OTHERS entries; `n` in the cursor counts the entries served so far.
+// most FOLLOW_LIST_MAX_FOR_OTHERS entries, counted in a cursor signed for this list of this user.
 // The cursor keeps `at` as the microsecond text SQL wrote: a Date would drop the microseconds and
 // repeat or skip rows that share a millisecond.
 
@@ -37,21 +38,18 @@ import { loadUserSummaries } from './user-summary.ts';
 export const FOLLOW_LIST_MAX_FOR_OTHERS = LIMITS.followListMaxForOthers;
 
 const AT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/;
-const SERVED_MAX = 100_000;
 
-/** The cursor of E-USR-03: the last follow's time and follower, and the entries served. */
+/** The place in E-USR-03's list: the last follow's time and follower. */
 export const FollowersCursorSchema = z.object({
   at: z.string().regex(AT_PATTERN),
   id: z.uuid(),
-  n: z.number().int().min(0).max(SERVED_MAX),
 });
 
-/** The cursor of E-USR-04: the last follow's time and target, and the entries served. */
+/** The place in E-USR-04's list: the last follow's time and target. */
 export const FollowingCursorSchema = z.object({
   at: z.string().regex(AT_PATTERN),
   type: z.enum(['user', 'person', 'office']),
   id: z.uuid(),
-  n: z.number().int().min(0).max(SERVED_MAX),
 });
 
 /** What one page may read: nothing once a non-owner has been served the cap, else up to the cap. */
@@ -90,14 +88,16 @@ export async function listUserFollowers(
   query: ListUserFollowersQuery,
   now: Date,
 ): Promise<Page<UserSummary>> {
-  const cursor =
-    query.cursor === undefined ? null : decodeCursor(FollowersCursorSchema, query.cursor);
   const user = await resolveVisibleUser(deps.db, viewer.userId, handle);
   if (user === null) {
     throw new ApiError('not_found');
   }
+  const own = { list: 'followers', userId: user.id } as const;
+  const from =
+    query.cursor === undefined ? null : readCountedCursor(deps.keyRing, own, query.cursor, now);
+  const cursor = from === null ? null : decodeCursor(FollowersCursorSchema, from.cursor);
   const isOwner = viewer.userId === user.id;
-  const served = cursor?.n ?? 0;
+  const served = from?.taken ?? 0;
   const { take, done } = pageSize(isOwner, served, query.limit);
   if (done) {
     return { items: [], nextCursor: null };
@@ -136,11 +136,15 @@ export async function listUserFollowers(
   const last = page.at(-1);
   const nextCursor =
     last !== undefined && hasMore(rows.length, take, isOwner, served, page.length)
-      ? encodeCursor(FollowersCursorSchema, {
-          at: last.at,
-          id: last.followerId,
-          n: served + page.length,
-        })
+      ? signCountedCursor(
+          deps.keyRing,
+          own,
+          {
+            cursor: encodeCursor(FollowersCursorSchema, { at: last.at, id: last.followerId }),
+            taken: served + page.length,
+          },
+          now,
+        )
       : null;
   const summaries = await loadUserSummaries(
     deps.db,
@@ -177,14 +181,16 @@ export async function listUserFollowing(
   query: ListUserFollowingQuery,
   now: Date,
 ): Promise<Page<FollowListItem>> {
-  const cursor =
-    query.cursor === undefined ? null : decodeCursor(FollowingCursorSchema, query.cursor);
   const user = await resolveVisibleUser(deps.db, viewer.userId, handle);
   if (user === null) {
     throw new ApiError('not_found');
   }
+  const own = { list: 'following', userId: user.id } as const;
+  const from =
+    query.cursor === undefined ? null : readCountedCursor(deps.keyRing, own, query.cursor, now);
+  const cursor = from === null ? null : decodeCursor(FollowingCursorSchema, from.cursor);
   const isOwner = viewer.userId === user.id;
-  const served = cursor?.n ?? 0;
+  const served = from?.taken ?? 0;
   const { take, done } = pageSize(isOwner, served, query.limit);
   if (done) {
     return { items: [], nextCursor: null };
@@ -220,12 +226,19 @@ export async function listUserFollowing(
   const last = page.at(-1);
   const nextCursor =
     last !== undefined && hasMore(rows.length, take, isOwner, served, page.length)
-      ? encodeCursor(FollowingCursorSchema, {
-          at: last.at,
-          type: last.targetType,
-          id: last.targetId,
-          n: served + page.length,
-        })
+      ? signCountedCursor(
+          deps.keyRing,
+          own,
+          {
+            cursor: encodeCursor(FollowingCursorSchema, {
+              at: last.at,
+              type: last.targetType,
+              id: last.targetId,
+            }),
+            taken: served + page.length,
+          },
+          now,
+        )
       : null;
   const idsOf = (type: FollowingRow['targetType']): string[] =>
     page.filter((row) => row.targetType === type).map((row) => row.targetId);
