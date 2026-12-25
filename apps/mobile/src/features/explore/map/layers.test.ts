@@ -702,6 +702,7 @@ describe('layers', () => {
           style.level === null ? color.light.textSecondary : levelColor[style.level].light,
         );
         expect(spec.paint['text-halo-color']).toBe(color.light.bg);
+        expect(spec.layout['text-font']).toEqual(['Noto Sans Bold']);
       }
     }
     const always = ['city', 'county', 'place', 'precinct', 'state', 'township'];
@@ -870,6 +871,24 @@ describe('layers', () => {
           contrastRatio(disc, theme === 'light' ? tintLight : tintDark),
           name,
         ).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it('a name is read against its own halo, whatever fill lies under it', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const layers = buildLayers(stateNamed('pins-hidden'), fixtureDeps(theme, true));
+      for (const id of [...LABEL_LAYERS.map((name) => `cr-label-${name}`), 'cr-sel-label']) {
+        const { layout, paint } = byId(layers, id);
+        const ink = paint['text-color'];
+        const halo = paint['text-halo-color'];
+        if (typeof ink !== 'string' || typeof halo !== 'string') {
+          throw new Error(`${id} has no plain color`);
+        }
+        expect(contrastRatio(ink, halo), `${theme} ${id}`).toBeGreaterThanOrEqual(4.5);
+        // The map library cuts a halo at a quarter of the text's size.
+        expect(paint['text-halo-width'], `${theme} ${id}`).toBe(3);
+        expect(Number(layout['text-size']) / 4, `${theme} ${id}`).toBeGreaterThanOrEqual(3);
       }
     }
   });

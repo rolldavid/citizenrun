@@ -490,28 +490,24 @@ type LabelStyle = {
   level: MapLevel | null;
   /** Drawn with every level chosen, only with its own, or only with another. */
   drawn: 'always' | 'chosen' | 'context';
-  weight: 'bold' | 'regular';
   capitals: boolean;
 };
 
 type LabelText = Omit<LabelStyle, 'drawn'>;
-const STATE_NAME: LabelText = { kinds: ['state'], level: 'state', weight: 'bold', capitals: true };
+const STATE_NAME: LabelText = { kinds: ['state'], level: 'state', capitals: true };
 const COUNTY_NAME: LabelText = {
   kinds: ['county'],
   level: 'county',
-  weight: 'bold',
   capitals: false,
 };
 const CITY_NAME: LabelText = {
   kinds: ['city'],
   level: 'local',
-  weight: 'regular',
   capitals: false,
 };
 const TOWNSHIP_NAME: LabelText = {
   kinds: ['township'],
   level: 'local',
-  weight: 'regular',
   capitals: false,
 };
 
@@ -521,11 +517,10 @@ export const LABEL_STYLES: Readonly<Record<LabelLayer, LabelStyle>> = {
     kinds: ['precinct'],
     level: null,
     drawn: 'always',
-    weight: 'regular',
     capitals: false,
   },
   // A place the Census names that has no government of its own: no level, so no level color.
-  place: { kinds: ['place'], level: null, drawn: 'always', weight: 'regular', capitals: false },
+  place: { kinds: ['place'], level: null, drawn: 'always', capitals: false },
   township: { ...TOWNSHIP_NAME, drawn: 'context' },
   county: { ...COUNTY_NAME, drawn: 'context' },
   city: { ...CITY_NAME, drawn: 'context' },
@@ -534,14 +529,12 @@ export const LABEL_STYLES: Readonly<Record<LabelLayer, LabelStyle>> = {
     kinds: ['water', 'fire', 'hospital', 'soil', 'transit', 'power', 'other'],
     level: 'special',
     drawn: 'chosen',
-    weight: 'regular',
     capitals: false,
   },
   local: {
     kinds: ['school', 'ward'],
     level: 'local',
     drawn: 'chosen',
-    weight: 'regular',
     capitals: false,
   },
   'chosen-township': { ...TOWNSHIP_NAME, drawn: 'chosen' },
@@ -551,7 +544,6 @@ export const LABEL_STYLES: Readonly<Record<LabelLayer, LabelStyle>> = {
     kinds: ['upper', 'lower', 'court'],
     level: 'state',
     drawn: 'chosen',
-    weight: 'regular',
     capitals: false,
   },
   'chosen-state': { ...STATE_NAME, drawn: 'chosen' },
@@ -559,7 +551,6 @@ export const LABEL_STYLES: Readonly<Record<LabelLayer, LabelStyle>> = {
     kinds: ['congress'],
     level: 'federal',
     drawn: 'chosen',
-    weight: 'bold',
     capitals: false,
   },
 };
@@ -604,10 +595,8 @@ function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
       layout: {
         visibility: visibility(labelDrawn(style, state.chosen)),
         'text-field': ['get', 'name'],
-        // Each stack is written whole: both map libraries take one font, never a stack worked out.
-        ...(style.weight === 'bold'
-          ? { 'text-font': [MAP_FONTS.bold] }
-          : { 'text-font': [MAP_FONTS.regular] }),
+        // Bold for every kind: at this size a regular stroke is too thin to reach its own color.
+        'text-font': [MAP_FONTS.bold],
         'text-size': style.capitals ? D.labelStateSize : D.labelSize,
         'text-max-width': D.labelMaxWidthEms,
         'text-padding': D.labelPadding,
