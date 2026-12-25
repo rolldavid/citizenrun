@@ -3,6 +3,7 @@ import type { AllowedFilingRow, Logger } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { ChangeRecorder } from './match-changes.ts';
+import { rowSuppressed } from './suppressions.ts';
 
 // The writes a resolved filing makes (T-candidacy_filings rules 2 and 3, T-people, T-person_aliases),
 // shared by the match core and the filing decision core. Field suppressions (D-354) write null into
@@ -74,25 +75,196 @@ function unless<T>(suppressed: ReadonlySet<Column>, column: Column, value: T): T
   return suppressed.has(column) ? null : value;
 }
 
-/** True when a '*' suppression names the row of `table` whose key is `targetKey` (D-354). */
-export async function wholeRowSuppressed(
+/** Whom a filing may name; or why nobody: a takedown keeps them out, or nothing says why they are retired. */
+export type NamedPerson =
+  { readonly id: string } | { readonly id: null; readonly why: 'takedown' | 'unknown' };
+
+/**
+ * The end of a person's merged_into chain, when that person is live and no takedown names them; one
+ * a revert or a takedown retired, and nothing else did, is made live again first (T-people
+ * `reverted_at`). `anyReason` brings the person back also from an unknown reason: an admin's
+ * decision that names them. A merged person is never made live, and the person they were merged into
+ * only by that mark.
+ */
+export async function livePersonFor(
   tx: Db | Tx,
-  table: 'candidacies' | 'people',
-  targetKey: string,
-): Promise<boolean> {
-  // index: suppressions_target_key
-  const [found] = await tx.execute<{ one: number }>(
-    sql`select 1 as one from suppressions
-        where target_table = ${table} and target_key = ${targetKey} and field = '*'`,
+  personId: string,
+  record: ChangeRecorder | null,
+  anyReason = false,
+): Promise<NamedPerson> {
+  let id = personId;
+  const seen = new Set<string>();
+  for (;;) {
+    // index: people_pkey; suppressions_target_key
+    const [person] = await tx.execute<{
+      merged_into: string | null;
+      retired: boolean;
+      taken_down: boolean;
+    }>(
+      sql`select p.merged_into, p.retired_at is not null as retired,
+                 ${rowSuppressed('people', sql`p.source_key`)} as taken_down
+          from people p where p.id = ${id}::uuid`,
+      'objects',
+    );
+    if (person === undefined || seen.has(id)) {
+      return { id: null, why: 'unknown' };
+    }
+    if (person.merged_into === null) {
+      if (person.taken_down) {
+        return { id: null, why: 'takedown' };
+      }
+      return !person.retired || (await revive(tx, id, record, anyReason && id === personId))
+        ? { id }
+        : { id: null, why: 'unknown' };
+    }
+    seen.add(id);
+    id = person.merged_into;
+  }
+}
+
+const MOVES_MAX = 20;
+
+/**
+ * livePersonFor of the person who has the candidacy `civicId('candidacies', filingKey)` after every
+ * merge and split an admin made (T-person_merges), starting from `personId`, who had it first. A
+ * revert deletes the candidacy and leaves those decisions, and a filing matched again has to respect
+ * them. Moves that never end name nobody.
+ */
+export async function personAfterMoves(
+  tx: Db | Tx,
+  personId: string,
+  filingKey: string,
+  record: ChangeRecorder | null,
+): Promise<NamedPerson> {
+  const id = await holderAfterMoves(tx, personId, filingKey);
+  return id === null ? { id: null, why: 'unknown' } : livePersonFor(tx, id, record);
+}
+
+/** The person the moves of personAfterMoves lead to; null when they never end. */
+async function holderAfterMoves(
+  tx: Db | Tx,
+  personId: string,
+  filingKey: string,
+): Promise<string | null> {
+  const candidacyId = civicId('candidacies', filingKey);
+  let id = personId;
+  let after = sql`true`;
+  for (let moves = 0; moves < MOVES_MAX; moves += 1) {
+    // index: person_merges_from
+    const [move] = await tx.execute<{ id: string; to: string }>(
+      sql`select m.id, m.to_person_id as "to" from person_merges m
+          where m.from_person_id = ${id}::uuid and ${after}
+            and (m.kind = 'merge' or m.moved -> 'candidacy_ids' ? ${candidacyId}::text)
+          order by m.created_at, m.id
+          limit 1`,
+      'objects',
+    );
+    if (move === undefined) {
+      return id;
+    }
+    id = move.to;
+    // The instant is compared in the database, which keeps more digits of it than a Date.
+    after = sql`(m.created_at, m.id) > (select d.created_at, d.id from person_merges d
+                                        where d.id = ${move.id}::uuid)`;
+  }
+  return null;
+}
+
+/**
+ * What the takedowns make of a filing never matched, by the person its own key made: `out` when they,
+ * or whoever has their filing now, stay out; `moved` when they do and the filing is someone else's by
+ * an admin's split; else null. Writes nothing.
+ */
+export async function ownPersonKeptOut(
+  tx: Db | Tx,
+  filingKey: string,
+): Promise<'out' | 'moved' | null> {
+  const sourceKey = `filing:${filingKey}`;
+  const ownId = civicId('people', sourceKey);
+  // index: people_pkey; suppressions_target_key
+  const [own] = await tx.execute<{ made: boolean; suppressed: boolean }>(
+    sql`select exists (select 1 from people p where p.id = ${ownId}::uuid) as made,
+               ${rowSuppressed('people', sql`${sourceKey}::text`)} as suppressed`,
     'objects',
   );
-  return found !== undefined;
+  const suppressed = own?.suppressed === true;
+  if (own?.made !== true) {
+    return suppressed ? 'out' : null;
+  }
+  const holder = await holderAfterMoves(tx, ownId, filingKey);
+  if (holder === null) {
+    return null;
+  }
+  // index: people_pkey; suppressions_target_key
+  const [end] = await tx.execute<{ taken_down: boolean }>(
+    sql`with recursive chain (id, depth) as (
+          select ${holder}::uuid, 0
+          union all
+          select p.merged_into, c.depth + 1 from chain c join people p on p.id = c.id
+          where p.merged_into is not null and c.depth < ${MOVES_MAX}
+        )
+        select ${rowSuppressed('people', sql`p.source_key`)} as taken_down
+        from chain c join people p on p.id = c.id where p.merged_into is null`,
+    'objects',
+  );
+  if (end?.taken_down === true) {
+    return 'out';
+  }
+  return suppressed ? 'moved' : null;
+}
+
+/** Makes live again the people of these candidacies whom only a lifted takedown still keeps retired. */
+export async function reviveNamed(
+  tx: Db | Tx,
+  candidacyIds: readonly string[],
+  record: ChangeRecorder | null,
+): Promise<void> {
+  // index: candidacies_pkey; people_pkey
+  const people = await tx.execute<{ id: string }>(
+    sql`select distinct p.id from candidacies c join people p on p.id = c.person_id
+        where c.id = any(${sql.param([...candidacyIds])}::uuid[]) and p.reverted_at = p.retired_at
+        order by p.id`,
+    'objects',
+  );
+  for (const { id } of people) {
+    await revive(tx, id, record, false);
+  }
+}
+
+async function revive(
+  tx: Db | Tx,
+  id: string,
+  record: ChangeRecorder | null,
+  anyReason: boolean,
+): Promise<boolean> {
+  const reason = anyReason ? sql`true` : sql`p.reverted_at = p.retired_at`;
+  // index: people_pkey; suppressions_target_key
+  const [revived] = await tx.execute<{ retired_at: string }>(
+    sql`with prior as (
+          select p.id, to_jsonb(p.retired_at) #>> '{}' as retired_at from people p
+          where p.id = ${id}::uuid and p.retired_at is not null and p.merged_into is null
+            and ${reason} and not ${rowSuppressed('people', sql`p.source_key`)}
+          for update)
+        update people t set retired_at = null from prior where t.id = prior.id
+        returning prior.retired_at`,
+    'objects',
+  );
+  if (revived === undefined) {
+    return false;
+  }
+  await record?.({
+    table: 'people',
+    rowKey: { id },
+    op: 'update',
+    before: { retired_at: revived.retired_at },
+  });
+  return true;
 }
 
 /**
  * Inserts the person `filing:<key>` (PC-01) with `slug = personSlug(name, source_key)` and the
- * given origin, recording the insert. When that person already exists, returns it if it is live,
- * else null. Returns the person's id.
+ * given origin, recording the insert. When that person already exists, returns personAfterMoves of
+ * them for a filing, and the person themselves for an admin who asks to create them again.
  */
 export async function insertFilingPerson(
   tx: Db | Tx,
@@ -108,7 +280,7 @@ export async function insertFilingPerson(
     record: ChangeRecorder | null;
     log?: Logger;
   },
-): Promise<string | null> {
+): Promise<NamedPerson> {
   const sourceKey = `filing:${input.filingKey}`;
   const id = civicId('people', sourceKey);
   const suppressed = await suppressedColumns(tx, 'people', sourceKey, input.log);
@@ -129,13 +301,11 @@ export async function insertFilingPerson(
   );
   if (inserted.length > 0) {
     await input.record?.({ table: 'people', rowKey: { id }, op: 'insert', before: null });
-    return id;
+    return { id };
   }
-  const [existing] = await tx.execute<{ live: boolean }>(
-    sql`select (retired_at is null and merged_into is null) as live from people where id = ${id}::uuid`,
-    'objects',
-  );
-  return existing?.live === true ? id : null;
+  return input.createdBy === 'admin'
+    ? livePersonFor(tx, id, input.record, true)
+    : personAfterMoves(tx, id, input.filingKey, input.record);
 }
 
 /**

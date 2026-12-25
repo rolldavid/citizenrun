@@ -143,6 +143,8 @@ export const errors = {
   confidence_not_allowed: 'High confidence needs two sources. Choose medium or low.',
   removal_target_invalid: "That item wasn't found. Check the link or the id.",
   suppress_invalid: "That field can't be suppressed for this request.",
+  settle_claim_first:
+    "This person's page is claimed. Settle the claim first, then decide this request.",
   hold_destroyed: "This hold's material was already destroyed.",
   not_expired: "This hold hasn't expired yet.",
   flag_not_editable: 'This switch can only be turned on here.',

@@ -11,6 +11,7 @@ import {
   insertOffice,
   insertPerson,
   insertReport,
+  insertSuppression,
   insertUser,
 } from '@citizenrun/db/testing';
 import { FakeClock } from '@citizenrun/shared/testing';
@@ -135,6 +136,19 @@ describe('newCandidacyFanout', () => {
     expect(
       await readNewCandidacy(db, { candidacyId: reported.candidacyId, now: NOW }, flags()),
     ).toEqual({ dropped: 'reported' });
+    const takenDown = await scene();
+    const [person] = await db.execute<{ key: string }>(
+      sql`select source_key as key from people where id = ${takenDown.personId}::uuid`,
+      'objects',
+    );
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: person?.key ?? '',
+      field: '*',
+    });
+    expect(
+      await readNewCandidacy(db, { candidacyId: takenDown.candidacyId, now: NOW }, flags()),
+    ).toEqual({ dropped: 'gone' });
     const reverted = await insertDataBundle(db, { status: 'reverted' });
     const subject = await scene();
     expect(

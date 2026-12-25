@@ -18,11 +18,11 @@ import {
 } from './columns.ts';
 import type { LoaderTable, RevertTable } from './columns.ts';
 import { retireRefusedContactPoints } from './contact-points.ts';
-import { applyContactTakedowns } from './contact-takedown.ts';
 import { BundleUndoLostError } from './errors.ts';
 import { seatsOverridden } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
-import { columnSuppressed, rowSuppressed } from './suppressions.ts';
+import { columnSuppressed } from './suppressions.ts';
+import { applyTakedowns } from './takedown.ts';
 import { officesKept, peopleKept } from './upsert.ts';
 
 // revertBundle of PIPE-loader-hold-revert and J-bundle.revert: one transaction that
@@ -69,7 +69,14 @@ function undoUpdate(run: Run, now: SQL): SQL {
       keeps === null
         ? sql`c.before ? ${nameLiteral(name)}`
         : sql`c.before ? ${nameLiteral(name)} and not (${keeps})`;
-    const value = sql`case when ${restore} then r.${id(name)} else t.${id(name)} end`;
+    // A person a revert had retired had no candidacy: one that names them now was kept (insertKept).
+    // index: candidacies_person_election_key
+    const stays =
+      run.table === 'people' && name === 'retired_at'
+        ? sql` and not (r.retired_at is not distinct from t.reverted_at and r.retired_at is not null
+                        and exists (select 1 from candidacies k where k.person_id = t.id))`
+        : sql``;
+    const value = sql`case when ${restore}${stays} then r.${id(name)} else t.${id(name)} end`;
     // A number of seats an admin stated is known, whatever the load before said (D-1111).
     return run.table === 'offices' && name === 'seats_known'
       ? sql`${id(name)} = (${seatsOverridden('t')} or ${value})`
@@ -120,11 +127,19 @@ function undoInsert(run: Run<LoaderTable>, now: SQL): SQL {
   const kept = insertKept(run.table);
   const unlessKept = kept === null ? sql`` : sql` and not ${kept}`;
   if (RETIRING_TABLES.includes(run.table)) {
+    // The mark by which a filing that names the person again brings them back (livePersonFor). Someone
+    // already retired by a merge or a takedown keeps that and gets no mark.
+    const people = run.table === 'people';
     const alsoSet =
-      run.table === 'offices' ? sql`, updated_at = greatest(t.updated_at, ${now})` : sql``;
+      run.table === 'offices'
+        ? sql`, updated_at = greatest(t.updated_at, ${now})`
+        : people
+          ? sql`, reverted_at = ${now}`
+          : sql``;
+    const stillLive = people ? sql` and t.retired_at is null` : sql``;
     return sql`update ${id(run.table)} t set retired_at = ${now}${alsoSet}
       from bundle_changes c
-      where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${unlessKept}`;
+      where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${stillLive}${unlessKept}`;
   }
   return sql`delete from ${id(run.table)} t using bundle_changes c
     where c.id = any(${changeIds(run)}) and ${rowKeyMatch(run.table, 't', 'c')}${unlessKept}`;
@@ -265,15 +280,13 @@ function runsOf(changes: readonly Change[]): Run[] {
 }
 
 /**
- * After the walk, among the rows the bundles' changes name: writes null to every suppressed column,
- * retires every '*'-suppressed person and contact point, and every contact point the rules refuse
- * now, and deletes every '*'-suppressed officeholder, so a revert never brings back a removed photo, address or row
- * (PIPE-loader-suppressions).
+ * After the walk: writes null to every suppressed column of the rows the bundles' changes name, and
+ * takes down every row a '*' suppression names, so a revert never brings back a removed photo,
+ * address or row (PIPE-loader-suppressions).
  */
 async function keepSuppressedDown(tx: Tx, bundles: SQL, now: Date): Promise<void> {
-  const at = sql`${now.toISOString()}::timestamptz`;
   // index: bundle_changes_bundle
-  const restored = (table: 'people' | 'offices' | 'officeholders' | 'contact_points'): SQL =>
+  const restored = (table: 'people' | 'offices' | 'contact_points'): SQL =>
     sql`select (c.row_key ->> 'id')::uuid from bundle_changes c
         where c.bundle_id = any(${bundles}) and c.table_name = ${table}`;
   for (const table of ['people', 'offices'] as const) {
@@ -298,20 +311,8 @@ async function keepSuppressedDown(tx: Tx, bundles: SQL, now: Date): Promise<void
       );
     }
   }
-  // index: people_pkey; suppressions_target_key
-  await tx.execute(
-    sql`update people t set retired_at = ${at}
-        where t.id in (${restored('people')}) and t.retired_at is null
-          and ${rowSuppressed('people', sql`t.source_key`)}`,
-  );
-  await applyContactTakedowns(tx, { now });
+  await applyTakedowns(tx, { now });
   await retireRefusedContactPoints(tx, restored('contact_points'), now);
-  // index: officeholders_pkey; suppressions_target_key
-  await tx.execute(
-    sql`delete from officeholders t
-        where t.id in (${restored('officeholders')})
-          and ${rowSuppressed('officeholders', sql`t.source_key`)}`,
-  );
 }
 
 async function readIds(tx: Tx, table: 'revert_elections' | 'revert_offices'): Promise<string[]> {

@@ -29,6 +29,7 @@ import {
 import { refreshPowerSearch } from './power-search.ts';
 import { contactTakedownKeySql } from './contact-takedown.ts';
 import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
+import { applyTakedowns } from './takedown.ts';
 import type { FullFile } from './tables.ts';
 
 // The upsert of PIPE-loader (P8-53), run in one transaction. Each table's statement
@@ -186,7 +187,11 @@ function retireWithChanges(
   suppressed: SQL = sql`false`,
 ): SQL {
   const alsoSet =
-    table === 'offices' ? sql`, updated_at = greatest(t.updated_at, ${bound.now})` : sql``;
+    table === 'offices'
+      ? sql`, updated_at = greatest(t.updated_at, ${bound.now})`
+      : table === 'people'
+        ? sql`, reverted_at = case when ${suppressed} then ${bound.now} else t.reverted_at end`
+        : sql``;
   // index: bundle_rows_key
   return sql`with gone as (
       update ${id(table)} t set retired_at = ${bound.now}${alsoSet}
@@ -831,15 +836,19 @@ async function peopleStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<voi
     }),
   );
   // Only people the bundle created are retired by absence, never a merged row or a survivor a
-  // staged person writes to (PIPE-loader); a '*'-suppressed person reads as absent.
+  // staged person writes to (PIPE-loader). A '*'-suppressed person is retired whatever created them,
+  // unless their page is claimed, with the mark of a takedown (applyTakedowns).
+  const takenDown = sql`(t.claimed_by is null and ${rowSuppressed('people', sql`t.source_key`)})`;
   await run(
     tx,
     retireWithChanges(
       bound,
       'people',
-      sql`and t.origin ->> 'created_by' = 'bundle' and t.merged_into is null
-          and not exists (select 1 from load_person_targets g where g.target_id = t.id)`,
-      rowSuppressed('people', sql`t.source_key`),
+      sql`and t.merged_into is null
+          and (${takenDown}
+               or (t.origin ->> 'created_by' = 'bundle'
+                   and not exists (select 1 from load_person_targets g where g.target_id = t.id)))`,
+      takenDown,
     ),
   );
 }
@@ -896,7 +905,7 @@ async function givenNameAliasesStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
-async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
+async function officeholdersStep(tx: Tx, bound: Bound, now: Date): Promise<void> {
   const { b, today } = bound;
   // A holder of an ended government left on its last day when the file gives no `until` (D-1111).
   // That is the day the holding ended, so no `term_ended_on` stands beside it.
@@ -992,6 +1001,8 @@ async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
              ${beforeObject('officeholders', 'prior')}
       from up join prior on ${keyMatch('officeholders', 'prior', 'up')}`,
   );
+  // A candidacy under a takedown goes in any load; the people and the holders went above.
+  await applyTakedowns(tx, { now });
 }
 
 async function powersStep(tx: Tx, bound: Bound): Promise<void> {
@@ -1342,7 +1353,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     await givenNameAliasesStep(tx, bound);
   }
   if (has('officeholders')) {
-    await officeholdersStep(tx, bound);
+    await officeholdersStep(tx, bound, ctx.now);
     ctx.progress?.('officeholders_complete');
   }
   if (has('power_phrases')) {
