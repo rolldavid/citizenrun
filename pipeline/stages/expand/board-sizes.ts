@@ -194,7 +194,8 @@ export function applyVerifiedBoardSizes(
   let sized = 0;
 
   for (const office of input.offices) {
-    const unsized = office.placeholder || office.seat_count_known === false;
+    const unsized =
+      office.placeholder || office.seats_known === false || office.seat_count_known === false;
     const key = `${office.jurisdiction_key}|${office.office_type_id}`;
     if (unsized && input.data.removals.has(key)) {
       removedSlugs.add(office.slug);
@@ -217,6 +218,7 @@ export function applyVerifiedBoardSizes(
           checked_at: input.checkedAt,
         });
         const rest = { ...office };
+        delete rest.seats_known;
         delete rest.seat_count_known;
         const next = BOfficeSchema.parse({
           ...rest,
