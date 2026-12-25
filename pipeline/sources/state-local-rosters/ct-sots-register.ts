@@ -1,0 +1,827 @@
+// Connecticut Secretary of the State Register and Manual, Section VII:
+// Municipal officers (169 cities and towns across 14 alphabetical pages),
+// borough officers, and regional school district boards (17 districts).
+//
+// Streams every HTML page strictly in memory (`transientStream: true`) and
+// discards all phone numbers, street addresses, post office boxes, emails, and
+// office hours at parse time. Keeps only elected municipal governing bodies,
+// row officers, borough boards, and regional school boards while excluding
+// appointed staff/commissions, known stale town editions, and over-capacity
+// boards.
+import { nameKey } from '@citizenrun/shared';
+import { load } from 'cheerio';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  failureOf,
+  hasUnsafeComma,
+  holderName,
+  readFailure,
+  words,
+} from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource, DirectoryUnitKind } from './types.ts';
+
+export const SOURCE_IDS = ['ct-sots-register'] as const;
+
+export const CT_SOTS_BASE_URL = 'https://portal.ct.gov/sots/register-manual/section-vii/';
+
+export const CT_SOTS_TOWN_SLUGS = [
+  'towns---a-b',
+  'towns---c',
+  'towns---d',
+  'towns---e',
+  'towns---f-g',
+  'towns---h-i-j',
+  'towns---k-l',
+  'towns---m',
+  'towns---n',
+  'towns---o',
+  'towns---p-r',
+  'towns---s',
+  'towns---t-u-v',
+  'towns---w',
+] as const;
+
+export const CT_SOTS_START_URL = `${CT_SOTS_BASE_URL}${CT_SOTS_TOWN_SLUGS[0]}`;
+export const CT_SOTS_REGIONAL_URL = `${CT_SOTS_BASE_URL}regional-councils-of-governments`;
+
+export const CT_SOTS_REGISTER: DirectorySource = {
+  key: SOURCE_IDS[0],
+  state: 'CT',
+  name: 'Connecticut Secretary of the State Register and Manual Section VII',
+  publisher: 'Connecticut Secretary of the State',
+  url: CT_SOTS_START_URL,
+  hosts: ['portal.ct.gov'],
+  form: 'html',
+  cadence: 'weekly',
+  terms: {
+    decision: 'allow',
+    url: 'https://portal.ct.gov/Policies/Disclaimer',
+    sentence:
+      'The State of Connecticut is dedicated to the practice of democracy and strongly believes in the free exchange of ideas.',
+    readOn: '2026-12-24',
+  },
+  fields: ['officeTitle', 'bodyName', 'holder', 'role', 'party', 'termYears', 'selection', 'asOf'],
+  notes:
+    'Streams the 14 alphabetical Section VII town pages and the regional school district page strictly in memory (`transientStream: true`), keeping elected town, consolidated-city, borough, and regional school board officers while excluding appointed staff/commissions, known stale town editions, and all contact data.',
+};
+
+const MAX_HTML_BYTES = 4_000_000;
+
+/** Connecticut's 19 consolidated cities whose Census units are cities. */
+const CT_CONSOLIDATED_CITIES: ReadonlySet<string> = new Set([
+  'Ansonia',
+  'Bridgeport',
+  'Bristol',
+  'Danbury',
+  'Derby',
+  'Hartford',
+  'Meriden',
+  'Middletown',
+  'Milford',
+  'New Britain',
+  'New Haven',
+  'New London',
+  'Norwalk',
+  'Norwich',
+  'Shelton',
+  'Stamford',
+  'Torrington',
+  'Waterbury',
+  'West Haven',
+]);
+
+/** Towns whose Spring 2026 Register entries did not reflect 2025 single-seat winners. */
+export const CT_HELD_STALE_TOWNS: ReadonlySet<string> = new Set([
+  'haddam',
+  'hamden',
+  'lyme',
+  'newtown',
+  'north canaan',
+  'south windsor',
+  'stratford',
+  'voluntown',
+  'willington',
+  'woodbridge',
+]);
+
+const VACANT_OR_PLACEHOLDER_RE =
+  /\b(?:vacant|vacancy|none|unknown|unfilled|acting|interim|pending|tbd|open|resigned|deceased|former)\b/iu;
+
+const APPOINTED_OR_SKIPPED_BODY_RE =
+  /\b(?:regional\s+board\s+of\s+education|town\s+manager|city\s+manager|chief\s+of\s+police|police\s+chief|fire\s+chief|fire\s+marshal|town\s+attorney|city\s+attorney|borough\s+attorney|corporation\s+counsel|legal\s+counsel|assessor|building\s+(?:official|inspector)|director\s+of|superintendent|town\s+engineer|city\s+engineer|sanitarian|health\s+director|tree\s+warden|animal\s+control|civil\s+preparedness|emergency\s+management|librarian|library\s+director|recreation|social\s+services|human\s+services|purchasing|finance\s+director|comptroller|controller|inland\s+wetlands|conservation\s+commission|economic\s+development|historic\s+district|housing\s+authority|water\s+pollution|sewer\s+authority|parks?\s+and\s+recreation|justices?\s+of\s+the\s+peace|probate\s+judge|representative\s+town\s+meeting|town\s+meeting|registrar\s+of\s+vital|tax\s+assessor|public\s+works|highway\s+superintendent|harbor\s+master|shellfish|ethics|charter\s+revision|youth\s+services|aging|veterans|pension|retirement|redevelopment|port\s+authority|transit|parking|golf|cemetery|cable|energy|sustainability|blight|fair\s+rent|human\s+rights|civil\s+service|personnel|pension|dog\s+warden|zoning\s+enforcement|wetlands|flood)\b/iu;
+
+type CtOfficeRule = {
+  readonly pattern: RegExp;
+  readonly officeTitle: string;
+  readonly bodyName: string;
+  readonly maxSeats: number;
+};
+
+const CT_ELECTED_OFFICE_RULES: readonly CtOfficeRule[] = [
+  {
+    pattern: /^Mayor$/iu,
+    officeTitle: 'Mayor',
+    bodyName: 'Office of the Mayor',
+    maxSeats: 1,
+  },
+  {
+    pattern: /^Warden$/iu,
+    officeTitle: 'Warden',
+    bodyName: 'Board of Burgesses',
+    maxSeats: 1,
+  },
+  {
+    pattern: /^(?:Board\s+of\s+Selectmen|Selectmen|First\s+Selectman)$/iu,
+    officeTitle: 'Selectman',
+    bodyName: 'Board of Selectmen',
+    maxSeats: 7,
+  },
+  {
+    pattern:
+      /^(?:Town\s+Council|City\s+Council|Common\s+Council|Board\s+of\s+Alder(?:men|persons)|Board\s+of\s+Representatives|Legislative\s+Council)$/iu,
+    officeTitle: 'Council Member',
+    bodyName: 'Town Council',
+    maxSeats: 40,
+  },
+  {
+    pattern: /^(?:Board\s+of\s+Burgesses|Burgesses)$/iu,
+    officeTitle: 'Burgess',
+    bodyName: 'Board of Burgesses',
+    maxSeats: 12,
+  },
+  {
+    pattern: /^Board\s+of\s+Education$/iu,
+    officeTitle: 'Board of Education Member',
+    bodyName: 'Board of Education',
+    maxSeats: 12,
+  },
+  {
+    pattern: /^Board\s+of\s+Finance$/iu,
+    officeTitle: 'Board of Finance Member',
+    bodyName: 'Board of Finance',
+    maxSeats: 12,
+  },
+  {
+    pattern: /^Board\s+of\s+Assessment\s+Appeals$/iu,
+    officeTitle: 'Board of Assessment Appeals Member',
+    bodyName: 'Board of Assessment Appeals',
+    maxSeats: 7,
+  },
+  {
+    pattern:
+      /^(?:Planning\s+and\s+Zoning\s+Commission|Zoning\s+Commission|Planning\s+Commission)$/iu,
+    officeTitle: 'Planning and Zoning Commission Member',
+    bodyName: 'Planning and Zoning Commission',
+    maxSeats: 12,
+  },
+  {
+    pattern: /^Zoning\s+Board\s+of\s+Appeals$/iu,
+    officeTitle: 'Zoning Board of Appeals Member',
+    bodyName: 'Zoning Board of Appeals',
+    maxSeats: 10,
+  },
+  {
+    pattern: /^(?:Town\s+Clerk|City\s+Clerk|Borough\s+Clerk|Clerk)$/iu,
+    officeTitle: 'Town Clerk',
+    bodyName: 'Office of the Clerk',
+    maxSeats: 1,
+  },
+  {
+    pattern: /^(?:Town\s+Treasurer|City\s+Treasurer|Borough\s+Treasurer|Treasurer)$/iu,
+    officeTitle: 'Treasurer',
+    bodyName: 'Office of the Treasurer',
+    maxSeats: 1,
+  },
+  {
+    pattern: /^(?:Tax\s+Collector|Collector\s+of\s+Revenue)$/iu,
+    officeTitle: 'Tax Collector',
+    bodyName: 'Office of the Tax Collector',
+    maxSeats: 1,
+  },
+  {
+    pattern: /^Registrars?\s+of\s+Voters$/iu,
+    officeTitle: 'Registrar of Voters',
+    bodyName: 'Registrars of Voters',
+    maxSeats: 4,
+  },
+  {
+    pattern: /^Constables?$/iu,
+    officeTitle: 'Constable',
+    bodyName: 'Constables',
+    maxSeats: 7,
+  },
+];
+
+const PARTY_CODES: Readonly<Record<string, string>> = {
+  D: 'Democratic',
+  R: 'Republican',
+  U: 'Unaffiliated',
+  I: 'Independent',
+  W: 'Working Families',
+  G: 'Green',
+  L: 'Libertarian',
+};
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function titleCaseMunicipality(raw: string): string {
+  return words(raw)
+    .toLowerCase()
+    .replace(/\b([a-z])/gu, (_, ch: string) => ch.toUpperCase())
+    .replace(/\bOf\b/gu, 'of')
+    .replace(/\bAnd\b/gu, 'and');
+}
+
+function resolveUnit(rawHeading: string): {
+  readonly name: string;
+  readonly kind: DirectoryUnitKind;
+  readonly county: string | null;
+} | null {
+  let cleaned = words(rawHeading).replace(/\.\s*$/u, '');
+  if (cleaned === '') return null;
+
+  let county: string | null = null;
+  const countyMatch = /\.\s*([A-Za-z ]+?)\s+County\b/iu.exec(cleaned);
+  if (countyMatch?.[1]) {
+    county = titleCaseMunicipality(countyMatch[1]);
+  }
+
+  // Strip trailing metadata after county or dash/period.
+  cleaned = cleaned.replace(/\.\s*[A-Za-z ]+\s+County.*$/iu, '').trim();
+  cleaned = cleaned.replace(/\s*\([^)]*\)\s*$/u, '').trim();
+
+  const boroughMatch = /^Borough\s+of\s+(.+)$/iu.exec(cleaned);
+  if (boroughMatch?.[1]) {
+    const name = titleCaseMunicipality(boroughMatch[1]);
+    return name === '' ? null : { name, kind: 'borough', county };
+  }
+
+  const cityOfMatch = /^City\s+of\s+(.+)$/iu.exec(cleaned);
+  if (cityOfMatch?.[1]) {
+    const name = titleCaseMunicipality(cityOfMatch[1]);
+    return name === '' ? null : { name, kind: 'city', county };
+  }
+
+  const name = titleCaseMunicipality(cleaned);
+  if (name === '' || !/^[A-Za-z][A-Za-z .'-]*$/u.test(name)) return null;
+  if (name.toLowerCase() === 'naugatuck') {
+    return { name: 'Naugatuck', kind: 'borough', county };
+  }
+  if (CT_CONSOLIDATED_CITIES.has(name)) {
+    return { name, kind: 'city', county };
+  }
+  return { name, kind: 'town', county };
+}
+
+/**
+ * Strips phone numbers, emails, street addresses, PO boxes, ZIP codes, and office hours
+ * from raw Register text before name extraction.
+ */
+export function stripCtRegisterContact(raw: string): string {
+  return words(
+    raw
+      .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/gu, ' ')
+      .replace(/https?:\/\/\S+|www\.\S+/giu, ' ')
+      .replace(/\b(?:Tel\.?|FAX|Fax|Phone)\s*[:.]?\s*\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}\b/giu, ' ')
+      .replace(/\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/gu, ' ')
+      .replace(/\bP\.?\s*O\.?\s*Box\s+\d+\b/giu, ' ')
+      .replace(
+        /\b\d{1,5}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,3}\s+(?:St|Ave|Rd|Dr|Ln|Blvd|Way|Pkwy|Hwy|Tpke|Rt|Route|Pl|Ct|Cir|Ter|Sq)\.?\b/giu,
+        ' ',
+      )
+      .replace(/\b06\d{3}(?:-\d{4})?\b/gu, ' '),
+  );
+}
+
+/**
+ * Splits a Register `OFFICERS` body string into office blocks on `.--` (or `.—`),
+ * preserving abbreviations and surnames such as `St. Pierre` or `Jr.`.
+ */
+export function splitCtOfficerBlocks(officersText: string): string[] {
+  const normalized = officersText
+    .replace(/\u2014|\u2013/gu, '--')
+    .replace(/\.--\s*/gu, '\n@@BLOCK@@\n');
+  const rawParts = normalized.split('\n@@BLOCK@@\n');
+  if (rawParts.length <= 1) return [];
+
+  // In CT Register format, `Office Title.--Name 1, Name 2; Next Office.--Name 3.`
+  // Each `.--` separates the office label (at the end of rawParts[i]) from its members (at the start of rawParts[i+1]).
+  const blocks: string[] = [];
+  for (let i = 0; i < rawParts.length - 1; i += 1) {
+    const left = rawParts[i] ?? '';
+    const right = rawParts[i + 1] ?? '';
+
+    // The office label is the final sentence/segment of `left` after the previous entry ended.
+    const labelSegments = left.split(
+      /(?<!\b(?:St|Jr|Sr|Dr|Mr|Mrs|Ms|Chm|Pres|Secy|Asst|Supt|Dep|Rev))\.\s+|;\s+/u,
+    );
+    const officeLabel = words(labelSegments[labelSegments.length - 1] ?? '').replace(
+      /^[,;.\s-]+/u,
+      '',
+    );
+
+    // The member list runs up to the start of the next office label (if another block follows).
+    let memberSegment = right;
+    if (i + 1 < rawParts.length - 1) {
+      const nextParts = right.split(
+        /(?<!\b(?:St|Jr|Sr|Dr|Mr|Mrs|Ms|Chm|Pres|Secy|Asst|Supt|Dep|Rev))\.\s+/u,
+      );
+      if (nextParts.length > 1) {
+        memberSegment = nextParts.slice(0, -1).join('. ');
+      }
+    }
+    if (officeLabel !== '' && words(memberSegment) !== '') {
+      blocks.push(`${officeLabel}.--${words(memberSegment)}`);
+    }
+  }
+  return blocks;
+}
+
+type ParsedPerson = {
+  readonly holder: NonNullable<ReturnType<typeof holderName>>;
+  readonly full: string;
+  readonly role: string | null;
+  readonly party: string | null;
+};
+
+const ROLE_SUFFIX_RE =
+  /,?\s*\b(First\s+Select(?:man|woman|person)|Mayor\s+Pro\s+Tem|Chm\.?|Chair(?:man|woman|person)?|Pres\.?|President|Vice\s+Pres\.?|Vice\s+Chair(?:man|woman|person)?|Secy\.?|Secretary|Deputy\s+Mayor|Moderator|Clerk|Treas\.?|Treasurer|Alt\.?|Alternate)\b\.?$/iu;
+
+function normalizeRole(raw: string): string {
+  const cleaned = words(raw).replace(/\.$/u, '');
+  if (/^Chm$/iu.test(cleaned)) return 'Chair';
+  if (/^Pres$/iu.test(cleaned)) return 'President';
+  if (/^Vice\s+Pres$/iu.test(cleaned)) return 'Vice President';
+  if (/^Secy$/iu.test(cleaned)) return 'Secretary';
+  if (/^Treas$/iu.test(cleaned)) return 'Treasurer';
+  return cleaned;
+}
+
+/**
+ * Parses comma- or semicolon-separated official names with optional `[D]`/`[R]`/`[U]` party
+ * tags and role abbreviations from one CT Register office entry.
+ */
+export function parseCtOfficerNames(rawMembers: string): ParsedPerson[] {
+  const sanitized = stripCtRegisterContact(rawMembers)
+    .replace(/\bAlternates?\s*:.*$/iu, '')
+    .replace(/\bEx\s+Officio\s*:.*$/iu, '')
+    .replace(/\bVacanc(?:y|ies)\b.*$/iu, '')
+    .replace(/\.\s*$/u, '');
+
+  if (sanitized === '') return [];
+
+  // Preserve leading role labels (`First Selectman, Jane Doe`) as colon-delimited before comma splitting.
+  const withRoleColons = sanitized.replace(
+    /(^|;\s*)\b(First\s+Select(?:man|woman|person)|Mayor|Warden|Deputy\s+Mayor|Chair(?:man|woman|person)?|President|Vice\s+President)\s*,\s*/giu,
+    '$1$2: ',
+  );
+
+  // Split on semicolons, or commas NOT followed by a generational suffix or role abbreviation.
+  const segments = withRoleColons
+    .split(
+      /;\s*|,(?!\s*(?:Jr\.?|Sr\.?|II|III|IV|V|VI|Chm\.?|Chair(?:man|woman|person)?|Pres\.?|President|Vice\s+Pres\.?|Vice\s+Chair(?:man|woman|person)?|Secy\.?|Secretary|First\s+Select(?:man|woman|person)|Mayor\s+Pro\s+Tem|Deputy\s+Mayor|Clerk|Treas\.?|Treasurer)\b)/iu,
+    )
+    .map((s) => words(s))
+    .filter((s) => s !== '');
+
+  const out: ParsedPerson[] = [];
+  for (const seg of segments) {
+    // Handle `1st Selectman, Jane Doe (D)` or `Name (R), Chm.` or `Name [D]`.
+    let working = seg;
+    let role: string | null = null;
+    let party: string | null = null;
+
+    // Skip explicit alternates.
+    if (/\b(?:Alt\.?|Alternate)\b/iu.test(working)) continue;
+
+    // Extract party code in brackets or parens: `[D]`, `(R)`, `(U)`.
+    const partyMatch = /[[(]\s*([DRUIWGL])\s*[\])]/u.exec(working);
+    if (partyMatch?.[1]) {
+      party = PARTY_CODES[partyMatch[1]] ?? null;
+      working = words(working.replace(partyMatch[0], ' '));
+    }
+
+    // Extract leading role label if followed by a colon or comma (e.g. `First Selectman, Alice Smith`).
+    const leadingRole =
+      /^(First\s+Select(?:man|woman|person)|Mayor|Warden|Deputy\s+Mayor|Chair(?:man|woman|person)?|President|Vice\s+President)\s*[:,]\s*(.+)$/iu.exec(
+        working,
+      );
+    if (leadingRole?.[1] && leadingRole[2]) {
+      role = normalizeRole(leadingRole[1]);
+      working = words(leadingRole[2]);
+    }
+
+    // Extract trailing role label (e.g. `Alice Smith, Chm.`).
+    const trailingRole = ROLE_SUFFIX_RE.exec(working);
+    if (trailingRole?.[1]) {
+      if (/\b(?:Alt\.?|Alternate)\b/iu.test(trailingRole[1])) continue;
+      if (role === null) role = normalizeRole(trailingRole[1]);
+      working = words(working.slice(0, trailingRole.index));
+    }
+
+    // Strip trailing date notes like `2027` or `(term ends 2027)`.
+    working = words(working.replace(/\([^)]*\)/gu, ' ').replace(/\b20\d{2}\b/gu, ' '));
+    working = working.replace(/^[,;.\s-]+|[,;\s-]+$/gu, '');
+    if (working === '' || VACANT_OR_PLACEHOLDER_RE.test(working)) continue;
+
+    const holder = holderName(working);
+    if (holder === null || hasUnsafeComma(working, holder)) continue;
+    out.push({ holder, full: holder.full, role, party });
+  }
+  return out;
+}
+
+function classifyCtBody(rawLabel: string, unitKind: DirectoryUnitKind): CtOfficeRule | null {
+  const label = words(rawLabel).replace(/\.$/u, '');
+  if (label === '' || APPOINTED_OR_SKIPPED_BODY_RE.test(label)) return null;
+  for (const rule of CT_ELECTED_OFFICE_RULES) {
+    if (rule.pattern.test(label)) {
+      if (rule.officeTitle === 'Council Member') {
+        const bodyName = unitKind === 'city' ? 'City Council' : label;
+        return { ...rule, bodyName };
+      }
+      if (rule.officeTitle === 'Town Clerk') {
+        const officeTitle =
+          unitKind === 'city'
+            ? 'City Clerk'
+            : unitKind === 'borough'
+              ? 'Borough Clerk'
+              : 'Town Clerk';
+        return { ...rule, officeTitle };
+      }
+      return rule;
+    }
+  }
+  return null;
+}
+
+export type ParseCtPageOptions = {
+  readonly sourceUrl: string;
+  readonly readOn: string;
+  readonly editionAsOf?: string | null | undefined;
+  readonly heldStaleTowns?: ReadonlySet<string> | undefined;
+};
+
+export type ParsedCtPage = {
+  readonly rows: readonly DirectoryRow[];
+  readonly unread: readonly string[];
+};
+
+/**
+ * Parses one Connecticut Secretary of the State Section VII alphabetical town page,
+ * handling standard headings, Winchester's alternate heading markup, and separate
+ * borough/City of Groton entries.
+ */
+export function parseCtRegisterTownPage(html: string, opts: ParseCtPageOptions): ParsedCtPage {
+  const $ = load(html);
+  const heldStale = opts.heldStaleTowns ?? CT_HELD_STALE_TOWNS;
+  const rows: DirectoryRow[] = [];
+  const unread: string[] = [];
+
+  // Extract edition year/date if present on the page (e.g. `Spring 2026` or `2026 Edition`).
+  const pageText = words($('body').text());
+  let asOf: string | null = opts.editionAsOf ?? null;
+  if (asOf === null) {
+    const yearMatch = /\b(?:Spring|Edition|Register\s+and\s+Manual)\s+(20\d{2})\b/iu.exec(pageText);
+    if (yearMatch?.[1]) asOf = `${yearMatch[1]}-04-01`;
+  }
+
+  // Collect ordered heading + text blocks from the main content area.
+  const root = $('main, #content, .content, article').first();
+  const container = root.length > 0 ? root : $('body');
+
+  type Section = { readonly heading: string; readonly paragraphs: string[] };
+  const sections: Section[] = [];
+  let current: Section | null = null;
+
+  container.find('h2, h3, h4, p, div').each((_, el) => {
+    const tag = el.tagName.toLowerCase();
+    // Skip wrapper divs that contain child headings or paragraphs.
+    if (tag === 'div' && $(el).find('h2, h3, h4, p').length > 0) return;
+    const text = words($(el).text());
+    if (text === '') return;
+
+    const isHeadingTag = tag === 'h2' || tag === 'h3' || tag === 'h4';
+    const strongFirst = words($(el).children('strong, b').first().text());
+    const looksLikeTownHeading =
+      isHeadingTag ||
+      (/^(?:[A-Z][A-Z .'-]{2,40}|Borough\s+of\s+[A-Za-z .'-]+|City\s+of\s+Groton)\.?$/u.test(
+        strongFirst,
+      ) &&
+        (/\bCounty\b/iu.test(text) || strongFirst === text));
+
+    if (looksLikeTownHeading) {
+      const headingText = isHeadingTag ? text : strongFirst;
+      if (
+        !/^(?:OFFICERS|TOWN\s+OFFICERS|CITY\s+OFFICERS|BOROUGH\s+OFFICERS|Section\s+VII|Municipalities|Towns\s+[A-Z])/iu.test(
+          headingText,
+        ) &&
+        resolveUnit(headingText) !== null
+      ) {
+        current = { heading: headingText, paragraphs: [] };
+        sections.push(current);
+        if (!isHeadingTag && text.length > strongFirst.length) {
+          current.paragraphs.push(text.slice(strongFirst.length).trim());
+        }
+        return;
+      }
+    }
+
+    if (current !== null) {
+      current.paragraphs.push(text);
+    }
+  });
+
+  for (const section of sections) {
+    const unit = resolveUnit(section.heading);
+    if (unit === null) continue;
+
+    if (unit.kind === 'town' && heldStale.has(unit.name.toLowerCase())) {
+      unread.push(`CT Register ${unit.name}: held stale town edition pending post-election update`);
+      continue;
+    }
+
+    const combined = section.paragraphs.join(' ');
+    const officersIdx = combined.search(
+      /\b(?:TOWN|CITY|BOROUGH)?\s*OFFICERS\.?(?:\s*--|(?=\s+[A-Z]))/iu,
+    );
+    if (officersIdx < 0) continue;
+
+    let officersBody = combined.slice(officersIdx);
+    officersBody = officersBody.replace(/^(?:TOWN|CITY|BOROUGH)?\s*OFFICERS\.?\s*(?:--\s*)?/iu, '');
+
+    // Stop before any trailing non-officer narrative sections.
+    const stopIdx = officersBody.search(
+      /\b(?:JUSTICES\s+OF\s+THE\s+PEACE|REPRESENTATIVE\s+TOWN\s+MEETING|STATE\s+SENATORS|STATE\s+REPRESENTATIVES)\b/iu,
+    );
+    if (stopIdx >= 0) {
+      officersBody = officersBody.slice(0, stopIdx);
+    }
+
+    const blocks = splitCtOfficerBlocks(officersBody);
+    for (const block of blocks) {
+      const delimIdx = block.indexOf('.--');
+      if (delimIdx < 0) continue;
+      const rawLabel = words(block.slice(0, delimIdx));
+      const rawMembers = words(block.slice(delimIdx + 3));
+
+      const rule = classifyCtBody(rawLabel, unit.kind);
+      if (rule === null) continue;
+
+      const people = parseCtOfficerNames(rawMembers);
+      if (people.length === 0) continue;
+
+      const byPerson = new Map<string, ParsedPerson>();
+      for (const person of people) {
+        const key = nameKey(person.holder.first, person.holder.last) ?? person.full.toLowerCase();
+        if (!byPerson.has(key)) {
+          byPerson.set(key, person);
+        }
+      }
+
+      if (byPerson.size > rule.maxSeats) {
+        unread.push(
+          `CT Register ${unit.name} ${rule.bodyName}: held oversized board (${String(byPerson.size)} > ${String(rule.maxSeats)})`,
+        );
+        continue;
+      }
+
+      const sorted = [...byPerson.values()].sort((a, b) => byteOrder(a.full, b.full));
+      for (const person of sorted) {
+        const parsedHolder = holderName(person.full);
+        if (parsedHolder === null) continue;
+        const officeTitle =
+          rule.officeTitle === 'Selectman' && person.role === 'First Selectman'
+            ? 'First Selectman'
+            : rule.officeTitle;
+        rows.push(
+          directoryRow({
+            directory: CT_SOTS_REGISTER.key,
+            unit: {
+              state: 'CT',
+              name: unit.name,
+              kind: unit.kind,
+              county: unit.county,
+            },
+            officeTitle,
+            bodyName: rule.bodyName,
+            holder: parsedHolder,
+            role: person.role,
+            party: person.party,
+            selection: 'elected',
+            sourceUrl: opts.sourceUrl,
+            quote: `${unit.name} | ${rule.bodyName} | ${parsedHolder.full}`,
+            readOn: opts.readOn,
+            asOf,
+          }),
+        );
+      }
+    }
+  }
+
+  return { rows, unread };
+}
+
+/**
+ * Parses the Connecticut Register Section VII regional school boards page
+ * (`regional-councils-of-governments`), splitting on `Region <n>` headings
+ * and reading `Bd. Members` / `Board Members` entries (statutory minimum 5 seats,
+ * 4-year terms under C.G.S. § 10-46).
+ */
+export function parseCtRegionalSchoolBoards(html: string, opts: ParseCtPageOptions): ParsedCtPage {
+  const $ = load(html);
+  const rows: DirectoryRow[] = [];
+  const unread: string[] = [];
+
+  const text = words($('main, #content, .content, article').first().text() || $('body').text());
+  let asOf: string | null = opts.editionAsOf ?? null;
+  if (asOf === null) {
+    const yearMatch = /\b(?:Spring|Edition|Register\s+and\s+Manual)\s+(20\d{2})\b/iu.exec(text);
+    if (yearMatch?.[1]) asOf = `${yearMatch[1]}-04-01`;
+  }
+
+  const regionMatches = [
+    ...text.matchAll(/\bRegion(?:al\s+School\s+District(?:\s+No\.?)?)?\s+(\d{1,2})\b/giu),
+  ];
+  for (let i = 0; i < regionMatches.length; i += 1) {
+    const match = regionMatches[i];
+    if (match === undefined) continue;
+    const regionNum = match[1];
+    if (!regionNum) continue;
+    const start = match.index;
+    const end = regionMatches[i + 1]?.index ?? text.length;
+    const chunk = text.slice(start, end);
+
+    const membersMatch =
+      /\b(?:Bd\.?\s*Members|Board\s+Members)\s*(?:\.--|:)\s*([^]+?)(?=\b(?:Supt\.?|Superintendent|Address|Tel\.?|Website|Office|Region\s+\d)\b|$)/iu.exec(
+        chunk,
+      );
+    if (!membersMatch?.[1]) continue;
+
+    const people = parseCtOfficerNames(membersMatch[1]);
+    const byPerson = new Map<string, ParsedPerson>();
+    for (const person of people) {
+      const key = nameKey(person.holder.first, person.holder.last) ?? person.full.toLowerCase();
+      if (!byPerson.has(key)) byPerson.set(key, person);
+    }
+
+    const districtName = `Regional School District ${regionNum}`;
+    if (byPerson.size < 5 || byPerson.size > 15) {
+      unread.push(
+        `CT Register ${districtName}: held board with unexpected size (${String(byPerson.size)})`,
+      );
+      continue;
+    }
+
+    const sorted = [...byPerson.values()].sort((a, b) => byteOrder(a.full, b.full));
+    for (const person of sorted) {
+      const parsedHolder = holderName(person.full);
+      if (parsedHolder === null) continue;
+      rows.push(
+        directoryRow({
+          directory: CT_SOTS_REGISTER.key,
+          unit: {
+            state: 'CT',
+            name: districtName,
+            kind: 'school_district',
+            county: null,
+          },
+          officeTitle: 'Board of Education Member',
+          bodyName: 'Regional Board of Education',
+          holder: parsedHolder,
+          role: person.role,
+          party: person.party,
+          termYears: 4,
+          bodySize: sorted.length,
+          selection: 'elected',
+          sourceUrl: opts.sourceUrl,
+          quote: `${districtName} | Regional Board of Education | ${parsedHolder.full}`,
+          readOn: opts.readOn,
+          asOf,
+        }),
+      );
+    }
+  }
+
+  return { rows, unread };
+}
+
+type StreamTextOutcome =
+  | { readonly kind: 'ok'; readonly url: string; readonly text: string }
+  | { readonly kind: 'refused'; readonly url: string; readonly status: number | null }
+  | { readonly kind: 'deferred' }
+  | { readonly kind: 'fetch_error'; readonly url: string };
+
+async function streamHtml(ctx: RunContext, url: string): Promise<StreamTextOutcome> {
+  const chunks: Uint8Array[] = [];
+  const res = await ctx.fetcher.stream(
+    {
+      url,
+      class: 'adapter',
+      state: 'CT',
+      maxBytes: MAX_HTML_BYTES,
+      transientStream: true,
+    },
+    async (body) => {
+      for await (const chunk of body) {
+        if (!(chunk instanceof Uint8Array)) return 'abort';
+        chunks.push(chunk);
+      }
+      return 'done';
+    },
+  );
+  if (res.kind !== 'streamed') return failureOf(url, res);
+  if (res.aborted || res.status !== 200) return { kind: 'fetch_error', url };
+  return { kind: 'ok', url: res.finalUrl, text: Buffer.concat(chunks).toString('utf8') };
+}
+
+export type CtSotsRegisterOptions = {
+  readonly slugs?: readonly string[];
+  readonly includeRegional?: boolean;
+  readonly editionAsOf?: string | null;
+};
+
+/**
+ * Streams the Connecticut Secretary of the State Register and Manual Section VII
+ * town and regional school district pages strictly in memory.
+ */
+export async function readCtSotsRegister(
+  ctx: RunContext,
+  options: CtSotsRegisterOptions = {},
+): Promise<DirectoryRead> {
+  const directory = CT_SOTS_REGISTER.key;
+  const slugs = options.slugs ?? CT_SOTS_TOWN_SLUGS;
+  const includeRegional = options.includeRegional ?? true;
+
+  let documents = 0;
+  const rawRows: DirectoryRow[] = [];
+  const unreadLines: string[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+
+  for (const slug of slugs) {
+    const url = `${CT_SOTS_BASE_URL}${slug}`;
+    const res = await streamHtml(ctx, url);
+    if (res.kind === 'refused') {
+      refused.push(url);
+      if (documents === 0) return readFailure(directory, res);
+      break;
+    }
+    if (res.kind === 'deferred') {
+      if (documents === 0) return readFailure(directory, res);
+      break;
+    }
+    if (res.kind === 'fetch_error') {
+      failed.push(url);
+      continue;
+    }
+    documents += 1;
+    const parsed = parseCtRegisterTownPage(res.text, {
+      sourceUrl: res.url,
+      readOn: ctx.today,
+      editionAsOf: options.editionAsOf,
+    });
+    rawRows.push(...parsed.rows);
+    unreadLines.push(...parsed.unread);
+  }
+
+  if (includeRegional && refused.length === 0) {
+    const regionalRes = await streamHtml(ctx, CT_SOTS_REGIONAL_URL);
+    if (regionalRes.kind === 'ok') {
+      documents += 1;
+      const parsed = parseCtRegionalSchoolBoards(regionalRes.text, {
+        sourceUrl: regionalRes.url,
+        readOn: ctx.today,
+        editionAsOf: options.editionAsOf,
+      });
+      rawRows.push(...parsed.rows);
+      unreadLines.push(...parsed.unread);
+    } else if (regionalRes.kind === 'refused') {
+      refused.push(CT_SOTS_REGIONAL_URL);
+    } else if (regionalRes.kind === 'fetch_error') {
+      failed.push(CT_SOTS_REGIONAL_URL);
+    }
+  }
+
+  const cleaned = cleanRows(rawRows);
+  if (cleaned.rows.length === 0) {
+    return refused.length > 0
+      ? { kind: 'refused', directory, url: refused[0] ?? CT_SOTS_START_URL, status: 403 }
+      : { kind: 'format', directory, url: CT_SOTS_START_URL };
+  }
+
+  return {
+    kind: 'ok',
+    directory,
+    rows: cleaned.rows,
+    counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, unreadLines.length),
+    refused,
+    failed,
+    unreadLines,
+  };
+}

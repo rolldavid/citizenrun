@@ -1,0 +1,468 @@
+// Alabama League of Municipalities public directory reader.
+//
+// Reads the municipal directory index and per-municipality public roster pages
+// from the Alabama League of Municipalities:
+// - Index: https://alm.imiscloud.com/ALALM/ALALM/About/ALM-Municipal-Directory.aspx
+// - Roster: https://alm.imiscloud.com/ALALM/ALALM/About/ORGpublicProfileRoster.aspx?ID=<id>
+//
+// Streams all HTML responses strictly in memory (`transientStream: true`) so phone
+// numbers, emails, street addresses, and appointed staff details are never persisted.
+// Keeps only Mayor and Councilmember rows, stops immediately before the stale
+// "Legislators" section, skips Huntsville (covered by its own city council directory),
+// and enforces council seat caps (default 5 under Ala. Code § 11-43-2, with known
+// larger-city caps).
+import { nameKey } from '@citizenrun/shared';
+import { load } from 'cheerio';
+import { z } from 'zod';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  failureOf,
+  hasUnsafeComma,
+  holderName,
+  readFailure,
+  words,
+} from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
+
+export const SOURCE_IDS = ['al-alm-municipal'] as const;
+
+export const AL_ALM_DIRECTORY_URL =
+  'https://alm.imiscloud.com/ALALM/ALALM/About/ALM-Municipal-Directory.aspx';
+export const AL_ALM_ROSTER_URL =
+  'https://alm.imiscloud.com/ALALM/ALALM/About/ORGpublicProfileRoster.aspx';
+
+/** Default statutory council seat cap for Alabama cities and towns under 12,000 (Ala. Code § 11-43-2). */
+export const AL_DEFAULT_COUNCIL_CAP = 5;
+
+export const AL_ALM_MUNICIPAL: DirectorySource = {
+  key: SOURCE_IDS[0],
+  state: 'AL',
+  name: 'Alabama League of Municipalities Public Directory',
+  publisher: 'Alabama League of Municipalities',
+  url: AL_ALM_DIRECTORY_URL,
+  hosts: ['alm.imiscloud.com'],
+  form: 'html',
+  cadence: 'weekly',
+  terms: {
+    decision: 'no_terms_found',
+    url: null,
+    sentence: null,
+    readOn: '2026-12-24',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'role', 'selection'],
+  notes:
+    'Streams the Alabama League of Municipalities index (via ShowAll postback) and per-municipality roster pages strictly in memory, keeping only elected Mayor and Councilmember rows while stopping before the Legislators section, skipping Huntsville, and holding over-capacity councils.',
+};
+
+/** Municipalities excluded to avoid conflicting with dedicated municipal readers. */
+const SKIPPED_MUNICIPALITIES: ReadonlySet<string> = new Set(['huntsville']);
+
+/** Known Alabama municipalities with statutory or charter council sizes larger than 5. */
+const LARGER_COUNCIL_CAPS: Readonly<Record<string, number>> = Object.freeze({
+  alabaster: 7,
+  auburn: 8,
+  bessemer: 7,
+  birmingham: 9,
+  dothan: 6,
+  florence: 6,
+  gadsden: 7,
+  homewood: 11,
+  hoover: 7,
+  madison: 7,
+  mobile: 7,
+  montgomery: 9,
+  prattville: 7,
+  selma: 8,
+  tuscaloosa: 7,
+});
+
+const MAX_BYTES = 4_000_000;
+const IsoDateSchema = z.iso.date();
+
+const BLOCKED_NAME_RE =
+  /\b(?:vacant|vacancy|unknown|unfilled|interim|acting|pending|none|tbd|open|resigned|deceased|former)\b/iu;
+
+const NON_ELECTED_TITLE_RE =
+  /\b(?:clerk|treasurer|attorney|lawyer|counsel|administrator|manager|chief|police|fire\s+chief|superintendent|director|engineer|planner|inspector|judge|magistrate|recorder|secretary|finance|revenue|public\s+works|utilities|water\s+board|economic\s+development|librarian|coordinator|assistant|staff|senator|representative|legislator)\b/iu;
+
+const SEAT_RE = /\b((?:District|Ward|Place|Position|Seat|Post)\s+[A-Z0-9-]+|At[- ]Large)\b/iu;
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function normalizeMunicipalityName(raw: string): string {
+  return words(raw)
+    .replace(/^(?:City|Town)\s+of\s+/iu, '')
+    .replace(/,\s*(?:AL|Alabama)$/iu, '')
+    .trim();
+}
+
+function councilCapFor(municipality: string): number {
+  return LARGER_COUNCIL_CAPS[municipality.toLowerCase()] ?? AL_DEFAULT_COUNCIL_CAP;
+}
+
+/** Extracts ASP.NET hidden form fields and the ShowAll postback target from the ALM index page. */
+export function parseAlmIndexForm(html: string): {
+  readonly hiddenFields: Readonly<Record<string, string>>;
+  readonly showAllTarget: string | null;
+  readonly rosterIds: readonly string[];
+} {
+  const $ = load(html);
+  const hiddenFields: Record<string, string> = {};
+  for (const el of $('input[type="hidden"][name]').toArray()) {
+    const name = $(el).attr('name');
+    if (name) hiddenFields[name] = $(el).attr('value') ?? '';
+  }
+
+  let showAllTarget: string | null = null;
+  for (const el of $(
+    'a[href*="__doPostBack"], input[name*="ShowAll"], a[id*="ShowAll"]',
+  ).toArray()) {
+    const href = $(el).attr('href') ?? '';
+    const text = words($(el).text()).toLowerCase();
+    const id = ($(el).attr('id') ?? '').toLowerCase();
+    const name = $(el).attr('name') ?? '';
+    if (
+      /show\s*all/iu.test(text) ||
+      id.includes('showall') ||
+      href.toLowerCase().includes('showall') ||
+      name.toLowerCase().includes('showall')
+    ) {
+      const m = /__doPostBack\('([^']+)'/u.exec(href);
+      if (m !== null) {
+        showAllTarget = m[1] ?? null;
+        break;
+      }
+      if (name !== '') {
+        showAllTarget = name;
+        break;
+      }
+    }
+  }
+
+  return {
+    hiddenFields,
+    showAllTarget,
+    rosterIds: extractAlmRosterIds(html),
+  };
+}
+
+/** Extracts unique numeric municipality roster IDs from an ALM directory HTML page. */
+export function extractAlmRosterIds(html: string): readonly string[] {
+  const ids = new Set<string>();
+  for (const match of html.matchAll(/ORGpublicProfileRoster\.aspx\?[^"'<>]*\bID=(\d+)/giu)) {
+    const id = match[1];
+    if (id !== undefined && id !== '') ids.add(id);
+  }
+  return [...ids].sort((a, b) => Number(a) - Number(b));
+}
+
+function classifyAlmTitle(rawTitle: string): {
+  readonly kind: 'mayor' | 'council';
+  readonly role: string | null;
+  readonly seat: string | null;
+} | null {
+  const title = words(rawTitle);
+  if (title === '' || NON_ELECTED_TITLE_RE.test(title)) return null;
+
+  const seatMatch = SEAT_RE.exec(title);
+  const seat = seatMatch !== null ? words(seatMatch[1] ?? '') : null;
+
+  if (/\bMayor\s+Pro\s+Tem\b/iu.test(title)) {
+    return { kind: 'council', role: 'Mayor Pro Tem', seat };
+  }
+  if (/\bMayor\b/iu.test(title) && !/\b(?:Vice|Deputy|Acting|Assistant)\b/iu.test(title)) {
+    return { kind: 'mayor', role: null, seat: null };
+  }
+  if (/\bCouncil\s*President(?:\s+Pro\s+Tem)?\b/iu.test(title)) {
+    const role = /\bPro\s+Tem\b/iu.test(title) ? 'Council President Pro Tem' : 'Council President';
+    return { kind: 'council', role, seat };
+  }
+  if (
+    /\b(?:Council\s*Member|Councilman|Councilwoman|Councilperson|Councilor|Alderman|Alderwoman)\b/iu.test(
+      title,
+    )
+  ) {
+    return { kind: 'council', role: null, seat };
+  }
+  return null;
+}
+
+/**
+ * Parses one ALM municipality roster page (`ORGpublicProfileRoster.aspx?ID=<id>`).
+ * Stops strictly before any "Legislators" section, keeps only Mayor and Councilmember rows,
+ * skips Huntsville, and enforces mayor (<= 1) and council seat caps.
+ */
+export function parseAlmProfileRosterHtml(
+  html: string,
+  opts: { readonly sourceUrl: string; readonly readOn: string },
+): { readonly rows: readonly DirectoryRow[]; readonly unread: readonly string[] } | null {
+  if (!IsoDateSchema.safeParse(opts.readOn).success) return null;
+
+  // Truncate HTML strictly before any stale Legislators heading/section.
+  const legIndex = html.search(
+    /<(?:h[1-6]|div|span|th|td|caption|p|strong|b)[^>]*>\s*(?:State\s+)?Legislators\b/iu,
+  );
+  const activeHtml = legIndex >= 0 ? html.slice(0, legIndex) : html;
+  const $ = load(activeHtml);
+
+  const rawHeading =
+    words(
+      $('h1, h2, .OrgName, [id*="OrgName"], [id*="CityName"], [id*="Municipality"]').first().text(),
+    ) || words($('title').first().text().split('|')[0] ?? '');
+  const municipality = normalizeMunicipalityName(rawHeading);
+  if (municipality === '') return null;
+
+  if (SKIPPED_MUNICIPALITIES.has(municipality.toLowerCase())) {
+    return { rows: [], unread: [] };
+  }
+
+  let county: string | null = null;
+  const countyMatch =
+    /\bCounty\s*:\s*([A-Z][A-Za-z.\s'-]{1,30}?)(?:\s+County)?(?:\s*\| |$|\n)/u.exec(
+      words($.text()),
+    );
+  if (countyMatch !== null) {
+    const candidate = words((countyMatch[1] ?? '').replace(/\s+County$/iu, ''));
+    if (candidate !== '' && candidate.length <= 30 && !/\d/u.test(candidate)) {
+      county = candidate;
+    }
+  }
+
+  const mayors = new Map<string, { readonly name: string; readonly row: DirectoryRow }>();
+  const council = new Map<string, { readonly name: string; readonly row: DirectoryRow }>();
+  const unread: string[] = [];
+
+  const rows = $('table tr').toArray();
+  for (const tr of rows) {
+    const rowEl = $(tr);
+    const rowText = words(rowEl.text());
+    if (/^(?:State\s+)?Legislators\b/iu.test(rowText)) break;
+
+    const cells = rowEl
+      .find('td')
+      .toArray()
+      .map((td) => words($(td).text()));
+    if (cells.length < 2) continue;
+
+    // ALM tables typically print Title/Position in col 0 and Name in col 1 (or Name in col 0 and Title in col 1).
+    let rawTitle = cells[0] ?? '';
+    let rawName = cells[1] ?? '';
+    let classified = classifyAlmTitle(rawTitle);
+    if (classified === null) {
+      classified = classifyAlmTitle(cells[1] ?? '');
+      if (classified !== null) {
+        rawTitle = cells[1] ?? '';
+        rawName = cells[0] ?? '';
+      }
+    }
+    if (classified === null) continue;
+
+    // Strip honorific prefixes like "Hon." or "Mayor " from the name cell.
+    const cleanNameText = words(
+      rawName.replace(
+        /^(?:Hon\.?|Honorable|Mayor|Councilmember|Council\s+Member|Dr\.?|Mr\.?|Ms\.?|Mrs\.?)\s+/iu,
+        '',
+      ),
+    );
+    if (cleanNameText === '' || BLOCKED_NAME_RE.test(cleanNameText)) {
+      unread.push(`AL ${municipality}: skipped placeholder ${rawTitle}`);
+      continue;
+    }
+
+    const holder = holderName(cleanNameText);
+    if (
+      holder === null ||
+      holder.first === null ||
+      holder.last === null ||
+      hasUnsafeComma(cleanNameText, holder)
+    ) {
+      unread.push(`AL ${municipality}: unparsed ${rawTitle} name`);
+      continue;
+    }
+
+    const personId = nameKey(holder.first, holder.last) ?? holder.full.toLowerCase();
+    const row = directoryRow({
+      directory: AL_ALM_MUNICIPAL.key,
+      unit: {
+        state: 'AL',
+        name: municipality,
+        kind: 'municipality',
+        county,
+      },
+      officeTitle: classified.kind === 'mayor' ? 'Mayor' : 'Council Member',
+      bodyName: classified.kind === 'mayor' ? null : 'City Council',
+      seat: classified.seat,
+      holder,
+      role: classified.role,
+      selection: 'elected',
+      sourceUrl: opts.sourceUrl,
+      quote: words(`${municipality} | ${rawTitle} | ${holder.full}`),
+      readOn: opts.readOn,
+    });
+
+    if (classified.kind === 'mayor') {
+      if (!mayors.has(personId)) mayors.set(personId, { name: holder.full, row });
+    } else if (!council.has(personId)) {
+      council.set(personId, { name: holder.full, row });
+    }
+  }
+
+  const out: DirectoryRow[] = [];
+
+  if (mayors.size === 1) {
+    for (const m of mayors.values()) out.push(m.row);
+  } else if (mayors.size > 1) {
+    unread.push(`AL ${municipality}: held multiple mayors (${String(mayors.size)})`);
+  }
+
+  const cap = councilCapFor(municipality);
+  if (council.size > 0 && council.size <= cap) {
+    const sortedCouncil = [...council.values()].sort((a, b) => byteOrder(a.name, b.name));
+    for (const c of sortedCouncil) out.push(c.row);
+  } else if (council.size > cap) {
+    unread.push(
+      `AL ${municipality}: held oversized council (${String(council.size)} > ${String(cap)})`,
+    );
+  }
+
+  return { rows: out, unread };
+}
+
+type StreamHtmlOutcome =
+  | { readonly kind: 'ok'; readonly url: string; readonly html: string }
+  | { readonly kind: 'refused'; readonly url: string; readonly status: number | null }
+  | { readonly kind: 'deferred' }
+  | { readonly kind: 'fetch_error'; readonly url: string };
+
+async function streamHtml(
+  ctx: RunContext,
+  url: string,
+  formBody?: string,
+): Promise<StreamHtmlOutcome> {
+  const chunks: Uint8Array[] = [];
+  const res = await ctx.fetcher.stream(
+    {
+      url,
+      class: 'adapter',
+      state: 'AL',
+      maxBytes: MAX_BYTES,
+      transientStream: true,
+      ...(formBody !== undefined
+        ? {
+            method: 'POST' as const,
+            headers: { 'content-type': 'application/x-www-form-urlencoded' },
+            body: Buffer.from(formBody, 'utf8'),
+          }
+        : {}),
+    },
+    async (body) => {
+      for await (const chunk of body) {
+        if (!(chunk instanceof Uint8Array)) return 'abort';
+        chunks.push(chunk);
+      }
+      return 'done';
+    },
+  );
+  if (res.kind !== 'streamed') return failureOf(url, res);
+  if (res.aborted || res.status !== 200) return { kind: 'fetch_error', url };
+  return { kind: 'ok', url: res.finalUrl, html: Buffer.concat(chunks).toString('utf8') };
+}
+
+export type AlAlmOptions = {
+  /** Optional cap on profile fetches for incremental or test runs. */
+  readonly maxProfiles?: number;
+};
+
+/**
+ * Streams the Alabama League of Municipalities index (posting ShowAll when present) and
+ * reads each municipality roster page strictly in memory.
+ */
+export async function readAlAlmMunicipal(
+  ctx: RunContext,
+  options: AlAlmOptions = {},
+): Promise<DirectoryRead> {
+  const directory = AL_ALM_MUNICIPAL.key;
+
+  const indexRes = await streamHtml(ctx, AL_ALM_DIRECTORY_URL);
+  if (indexRes.kind !== 'ok') return readFailure(directory, indexRes);
+
+  let documents = 1;
+  const parsedIndex = parseAlmIndexForm(indexRes.html);
+  let rosterIds = parsedIndex.rosterIds;
+
+  if (parsedIndex.showAllTarget !== null && parsedIndex.hiddenFields['__VIEWSTATE']) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(parsedIndex.hiddenFields)) {
+      params.set(key, value);
+    }
+    params.set('__EVENTTARGET', parsedIndex.showAllTarget);
+    params.set('__EVENTARGUMENT', '');
+    const allRes = await streamHtml(ctx, AL_ALM_DIRECTORY_URL, params.toString());
+    if (allRes.kind === 'refused') return readFailure(directory, allRes);
+    if (allRes.kind === 'deferred') return { kind: 'deferred', directory };
+    if (allRes.kind === 'ok') {
+      documents += 1;
+      const expanded = extractAlmRosterIds(allRes.html);
+      if (expanded.length > 0) rosterIds = expanded;
+    }
+  }
+
+  if (rosterIds.length === 0) {
+    return { kind: 'format', directory, url: AL_ALM_DIRECTORY_URL };
+  }
+
+  const targetIds =
+    options.maxProfiles !== undefined ? rosterIds.slice(0, options.maxProfiles) : rosterIds;
+  const rawRows: DirectoryRow[] = [];
+  const unreadLines: string[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+
+  for (const id of targetIds) {
+    const profileUrl = `${AL_ALM_ROSTER_URL}?ID=${id}`;
+    const res = await streamHtml(ctx, profileUrl);
+    if (res.kind === 'refused') {
+      refused.push(profileUrl);
+      break;
+    }
+    if (res.kind === 'deferred') break;
+    if (res.kind === 'fetch_error') {
+      failed.push(profileUrl);
+      continue;
+    }
+    documents += 1;
+
+    const parsed = parseAlmProfileRosterHtml(res.html, {
+      sourceUrl: profileUrl,
+      readOn: ctx.today,
+    });
+    if (parsed === null) {
+      failed.push(profileUrl);
+      continue;
+    }
+    rawRows.push(...parsed.rows);
+    unreadLines.push(...parsed.unread);
+  }
+
+  const cleaned = cleanRows(rawRows);
+  if (cleaned.rows.length === 0) {
+    return refused.length > 0
+      ? { kind: 'refused', directory, url: refused[0] ?? AL_ALM_DIRECTORY_URL, status: 403 }
+      : { kind: 'format', directory, url: AL_ALM_DIRECTORY_URL };
+  }
+
+  return {
+    kind: 'ok',
+    directory,
+    rows: cleaned.rows,
+    counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, unreadLines.length),
+    refused,
+    failed,
+    unreadLines,
+  };
+}

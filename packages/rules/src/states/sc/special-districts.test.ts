@@ -129,7 +129,7 @@ describe('SC special-district rules', () => {
     const [track] = tracksOf(COMMISSIONERS, contest);
     expect(track).toMatchObject({
       track: 'nonpartisan',
-      opensOn: null,
+      opensOn: { kind: 'not_set_by_law', value: null },
       closesOn: { value: '2026-07-15' },
       closesTime: { value: '12:00' },
       petitionDue: { value: '2026-07-15' },

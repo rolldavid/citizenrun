@@ -131,7 +131,7 @@ describe('AK statewide part', () => {
       expect([
         declaration?.closesOn.value,
         declaration?.closesTime?.value,
-        declaration?.opensOn,
+        declaration?.opensOn?.value ?? null,
         declaration?.withdrawalDeadline?.value,
         declaration?.fee?.value,
         declaration?.signatures?.value,
@@ -145,6 +145,7 @@ describe('AK statewide part', () => {
         { kind: 'none' },
         [],
       ]);
+      expect(declaration?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
       expect(declaration?.closesOn.citation).toEqual(AK_JUNE_FIRST);
       expect(declaration?.whereToFile?.value).toBe(
         'Director of Elections or an election supervisor',

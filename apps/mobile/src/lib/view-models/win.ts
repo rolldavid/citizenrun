@@ -230,11 +230,13 @@ export function winHeadlineOf(office: WinOffice): WinHeadlineEntry[] {
 }
 
 /** The win block's facts for an office page. */
-export function winFactsOf(office: WinOffice & Pick<OfficeDetail, 'seats' | 'title'>): WinFacts {
+export function winFactsOf(
+  office: WinOffice & Pick<OfficeDetail, 'seats' | 'seatsKnown' | 'title'>,
+): WinFacts {
   const { record } = office.winPath;
   return {
     path: office.winPath,
-    office: { seats: office.seats, title: office.title },
+    office: { seats: office.seats, seatsKnown: office.seatsKnown, title: office.title },
     headline: winHeadlineOf(office),
     parts: winPartsOf(office),
     holderRecord: record.status === 'not_shown' ? null : record.topics,

@@ -87,7 +87,10 @@ it('enriches only the proven district-wide Texas boards in place and leaves unce
       { schoolLevel: '04 - POST-SECONDARY' },
     ]) {
       const other = unitOffices({ ...unit, ...change }, template, ctx);
-      expect(other.drafts.some((d) => !d.office.placeholder)).toBe(false);
+      expect(other.drafts.some((d) => d.ref.template_key === s.key)).toBe(false);
+      expect(
+        other.drafts.every((d) => d.office.placeholder || d.office.seats_known === false),
+      ).toBe(true);
     }
   }
 });

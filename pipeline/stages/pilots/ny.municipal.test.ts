@@ -136,12 +136,17 @@ function holds(entry: OfficeEntry, name: string): boolean {
  */
 function entriesFor(key: 'city' | 'township', name: string): string[] {
   const offices = typeOf(key).offices;
-  const ordinary = offices.filter((e) => e.placeholder !== true && holds(e, name));
-  const types = new Set(ordinary.map((e) => e.office_type));
-  const placeholders = offices.filter(
-    (e) => e.placeholder === true && holds(e, name) && !types.has(e.office_type),
+  const ordinary = offices.filter(
+    (e) => e.placeholder !== true && e.seat_count_known !== false && holds(e, name),
   );
-  return [...ordinary, ...placeholders].map((e) => e.key).sort();
+  const types = new Set(ordinary.map((e) => e.office_type));
+  const fallbacks = offices.filter(
+    (e) =>
+      (e.placeholder === true || e.seat_count_known === false) &&
+      holds(e, name) &&
+      !types.has(e.office_type),
+  );
+  return [...ordinary, ...fallbacks].map((e) => e.key).sort();
 }
 
 /** Each party's primary and the general election of a year. */
@@ -390,7 +395,9 @@ describe('New York municipal family', () => {
 
   it('every placeholder entry is shaped as validator rule 3 requires and shares no fixed type', () => {
     const placeholders = fragment.template.government_types.flatMap((t) =>
-      t.offices.filter((e) => e.placeholder === true).map((e) => [t.key, e] as const),
+      t.offices
+        .filter((e) => e.placeholder === true || e.seat_count_known === false)
+        .map((e) => [t.key, e] as const),
     );
     expect(placeholders.map(([t, e]) => `${t}:${e.key}:${e.office_type}`)).toEqual([
       'city:city-mayor:mayor',
@@ -411,7 +418,7 @@ describe('New York municipal family', () => {
     // No fixed town entry is city-council, so every town gets the council placeholder.
     expect(
       typeOf('township')
-        .offices.filter((e) => e.placeholder !== true)
+        .offices.filter((e) => e.placeholder !== true && e.seat_count_known !== false)
         .map((e) => e.office_type),
     ).toEqual(['township-board', 'township-officer', 'township-officer']);
   });
@@ -438,7 +445,7 @@ describe('New York municipal family', () => {
     const town = 'tiger:cousub:3610920962';
     expect(familyOffices(DRYDEN_TOWN)).toEqual([
       ['Dryden town Clerk', 'township-officer', 1, town, false],
-      ['Dryden town Council', 'city-council', 1, town, true],
+      ['Dryden town Council', 'city-council', 1, town, false],
       ['Dryden town Superintendent of Highways', 'township-officer', 1, town, false],
       ['Dryden town Supervisor', 'township-board', 1, town, false],
     ]);
@@ -450,7 +457,7 @@ describe('New York municipal family', () => {
     // and no step 3 placeholder beside them. New York City, with its own entries, gets neither.
     const ithaca = 'tiger:place:3638077';
     expect(familyOffices(ITHACA)).toEqual([
-      ['Ithaca city Council', 'city-council', 1, ithaca, true],
+      ['Ithaca city Council', 'city-council', 1, ithaca, false],
       ['Ithaca city Mayor', 'mayor', 1, ithaca, true],
     ]);
     expect(officesOf(run, ITHACA).map((o) => o.title)).toEqual(
@@ -466,11 +473,12 @@ describe('New York municipal family', () => {
     expect(familyOffices(NEW_YORK_CITY).filter((o) => o[4])).toEqual([]);
     // The town council's placeholder stands beside the town's fixed officers.
     const council = officeTitled(DRYDEN_TOWN, 'Dryden town Council');
-    expect([council.placeholder, council.term_years, council.seats_up_next]).toEqual([
-      true,
-      null,
-      null,
-    ]);
+    expect([
+      council.placeholder,
+      council.seat_count_known,
+      council.term_years,
+      council.seats_up_next,
+    ]).toEqual([false, false, null, null]);
   });
 
   it('elections follow the schedules', () => {
@@ -811,7 +819,7 @@ describe('New York statute pass, municipal', () => {
       `${SENATE_PDF}RPT1420/`,
     ]);
     // A placeholder office gets no power rows.
-    expect(powerRows(ITHACA, 'Ithaca city Council')).toEqual([]);
+    expect(powerRows(ITHACA, 'Ithaca city Council').length).toBeGreaterThan(0);
   });
 
   it('terms start as the law says', () => {

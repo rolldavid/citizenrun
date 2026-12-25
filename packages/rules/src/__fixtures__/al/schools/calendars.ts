@@ -69,7 +69,7 @@ export function filerCases(input: FilerInput): readonly FixtureCase[] {
       expect: [
         {
           track: 'party_primary',
-          opensOn: null,
+          opensOn: 'not_set_by_law',
           closesOn: input.declaration,
           closesTime: '17:00',
         },
@@ -83,7 +83,7 @@ export function filerCases(input: FilerInput): readonly FixtureCase[] {
       expect: [
         {
           track: 'independent',
-          opensOn: null,
+          opensOn: 'not_set_by_law',
           closesOn: input.primary,
           closesTime: '17:00',
         },

@@ -498,21 +498,34 @@ describe('Iowa statute pass, special-district', () => {
 
   it('terms start as the law says', () => {
     // Iowa Code 39.8 starts even-year soil conservation, agricultural extension, and county
-    // hospital trustee terms on January 2 (first day of January not a Sunday or legal holiday;
-    // exact through 2031). Benefited water districts (357.13) and rural improvement zones (357H.6)
-    // carry no fixed start date.
+    // hospital trustee terms on the first day of January not a Sunday or legal holiday; rural
+    // improvement zones start immediately after election and certification (357H.6, 0-to-15-day
+    // window). Benefited water districts (357.13) carry no fixed start date.
     const entries = familyEntries();
     expect(entries.map((o) => o.key).sort()).toEqual([...FAMILY_KEYS].sort());
-    const jan2 = { month: 1, day: 2, nth_weekday: null, year_offset: 1 };
-    const jan2Keys = new Set([
+    const rollJan1 = {
+      kind: 'roll',
+      month: 1,
+      day: 1,
+      skip: 'sunday_or_holiday',
+      year_offset: 1,
+    };
+    const rollKeys = new Set([
       'soil-and-water-conservation-district-commissioners',
       'county-agricultural-extension-council',
       'county-public-hospital-trustees',
     ]);
     for (const entry of entries) {
-      if (jan2Keys.has(entry.key)) {
-        expect(entry.term_start?.value, entry.key).toEqual(jan2);
+      if (rollKeys.has(entry.key)) {
+        expect(entry.term_start?.value, entry.key).toEqual(rollJan1);
         expect(entry.term_start?.citation, entry.key).toBe('Iowa Code 39.8');
+      } else if (entry.key === 'rural-improvement-zone-trustees') {
+        expect(entry.term_start?.value, entry.key).toEqual({
+          kind: 'window',
+          not_before: { kind: 'days_after_election', days: 0 },
+          not_after: { kind: 'days_after_election', days: 15 },
+        });
+        expect(entry.term_start?.citation, entry.key).toBe('Iowa Code 357H.6');
       } else {
         expect(entry.term_start, entry.key).toBeNull();
       }

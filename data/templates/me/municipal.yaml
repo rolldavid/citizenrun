@@ -117,6 +117,18 @@ government_types:
           quote: 'If a town fails to fix the number, 3 must be elected. If a town fails to fix the term, it is for one year.'
           citation: '30-A M.R.S. 2526(4)(A)(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 7
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: Before assuming the duties of office, a town official or deputy shall be sworn
+          citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
@@ -273,6 +285,18 @@ government_types:
           quote: 'If a town fails to fix the number, 3 shall be elected. If a town fails to fix the term, it is for one year.'
           citation: '30-A M.R.S. 2526(5)(A)(2), applied to plantations by 7004(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 7
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: Before assuming the duties of office, a town official or deputy shall be sworn
+          citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
@@ -375,6 +399,18 @@ government_types:
           quote: 'Unless otherwise specified, the term of all municipal officials is one year.'
           citation: '30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 7
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: Before assuming the duties of office, a town official or deputy shall be sworn
+          citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
@@ -432,6 +468,18 @@ government_types:
           quote: 'Unless otherwise specified, the term of all municipal officials is one year.'
           citation: '30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 7
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: Before assuming the duties of office, a town official or deputy shall be sworn
+          citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
@@ -489,6 +537,18 @@ government_types:
           quote: 'Unless otherwise specified, the term of all municipal officials is one year.'
           citation: '30-A M.R.S. 2601(2), applied to plantations by 7006(1)(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 7
+          source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2526.html
+          quote: Before assuming the duties of office, a town official or deputy shall be sworn
+          citation: 30-A M.R.S. 2526(9), 7001 to 7004
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null

@@ -14,6 +14,7 @@
 // 4 p.m. on the second Friday before the election (MCL 168.737a). A day falling on a Saturday,
 // Sunday or legal holiday moves to the next secular day (MCL 168.13).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -308,7 +309,7 @@ function boardPetition(office: OfficeRef, election: IsoDate, holidays: StateHoli
   const fee: Computed<FeeRule> = computed({ kind: 'fixed', cents: BOARD_FEE_CENTS }, BOARD_FEE);
   return {
     track: 'nonpartisan',
-    opensOn: null,
+    opensOn: openingNotSet(BOARD_PETITION, '2026-12-24', [BOARD_PETITION.citation]),
     closesOn: computed(closesOn, BOARD_PETITION),
     closesTime: computed(FOUR_PM, BOARD_PETITION),
     petitionOpens: null,
@@ -330,7 +331,7 @@ function wcccdPetition(primary: IsoDate, holidays: StateHolidays): TrackOut {
   const closesOn = moved(daysBefore(primary, FIFTEEN_TUESDAYS), holidays);
   return {
     track: 'nonpartisan',
-    opensOn: null,
+    opensOn: openingNotSet(WCCCD_PETITION, '2026-12-24', [WCCCD_PETITION.citation]),
     closesOn: computed(closesOn, WCCCD_PETITION),
     closesTime: computed(FOUR_PM, WCCCD_PETITION),
     petitionOpens: null,
@@ -355,7 +356,7 @@ function qualifyingPetition(election: IsoDate, holidays: StateHolidays): TrackOu
   const closesOn = moved(daysBefore(election, QUALIFYING_DAYS_BEFORE), holidays);
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: openingNotSet(QUALIFYING_DEADLINE, '2026-12-24', [QUALIFYING_DEADLINE.citation]),
     closesOn: computed(closesOn, QUALIFYING_DEADLINE),
     closesTime: computed(FOUR_PM, QUALIFYING_DEADLINE),
     petitionOpens: null,
@@ -377,7 +378,7 @@ function qualifyingPetition(election: IsoDate, holidays: StateHolidays): TrackOu
 function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
   return {
     track: 'write_in',
-    opensOn: null,
+    opensOn: openingNotSet(WRITE_IN, '2026-12-24', [WRITE_IN.citation]),
     closesOn: computed(moved(daysBefore(election, SECOND_FRIDAY_BEFORE), holidays), WRITE_IN),
     closesTime: computed(FOUR_PM, WRITE_IN),
     petitionOpens: null,

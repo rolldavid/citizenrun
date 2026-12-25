@@ -196,11 +196,12 @@ describe('Alabama party part', () => {
       expect(track?.whereToFile?.value).toContain('chairman');
       expect(track?.whereToFile?.citation.citation).toBe('Ala. Code § 17-13-45');
       // The party sets the qualifying fee (§ 17-13-47) and opens its own period.
-      expect([track?.fee, track?.opensOn, track?.signatures?.value]).toEqual([
+      expect([track?.fee, track?.opensOn?.value ?? null, track?.signatures?.value]).toEqual([
         null,
         null,
         { kind: 'none' },
       ]);
+      expect(track?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
       expect(track?.withdrawalDeadline?.value).toBe('2026-03-09');
     }
   });

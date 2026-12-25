@@ -203,11 +203,12 @@ describe('NJ statewide part', () => {
         'party_primary',
       );
       expect([
-        party.opensOn,
+        party.opensOn?.value ?? null,
         party.closesOn.value,
         party.petitionDue?.value,
         party.closesTime?.value,
       ]).toEqual([null, '2026-03-23', '2026-03-23', '16:00']);
+      expect(party.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
       expect(party.closesOn.citation.citation).toBe('N.J.S.A. 19:23-14');
       expect(party.whereToFile?.value).toBe('New Jersey Secretary of State');
       expect(party.whereToFile?.citation.citation).toBe('N.J.S.A. 19:23-6');

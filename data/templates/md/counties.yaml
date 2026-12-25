@@ -3352,6 +3352,15 @@ government_types:
           quote: 'Since 1934, the County Treasurer has been elected by the voters to a four-year term that begins the first day of January following the election (Chapter 555, Acts of 1933).'
           citation: 'Maryland Manual, Washington County, Executive Branch; Chapter 555, Acts of 1933'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://msa.maryland.gov/msa/mdmanual/36loc/wa/html/functions/waadmin.html
+          quote: a four-year term that begins the first day of January following the election
+          citation: Maryland Manual; Chapter 555, Acts of 1933
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
         partisan:

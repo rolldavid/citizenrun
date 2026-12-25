@@ -881,7 +881,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   - key: 'township'
     kind: 'township'
     unit_type_codes:
@@ -932,7 +932,18 @@ government_types:
           quote: 'In townships with three-member boards of township supervisors, one supervisor must be elected at each annual township meeting and shall hold office for a term of three years.'
           citation: 'N.D.C.C. § 58-05-02'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 15
+          source_url: https://ndlegis.gov/cencode/t58c05.pdf
+          quote: within ten days after the person is notified
+          citation: N.D.C.C. 58-04-18, 58-05-07, 58-05-08
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
         partisan: null
@@ -996,7 +1007,18 @@ government_types:
           quote: 'The other elective officers must be elected every two years and shall hold their respective offices for a term of two years.'
           citation: 'N.D.C.C. § 58-05-02'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 15
+          source_url: https://ndlegis.gov/cencode/t58c05.pdf
+          quote: within ten days after the person is notified
+          citation: N.D.C.C. 58-04-18, 58-05-07, 58-05-08
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
         partisan: null
@@ -1049,7 +1071,18 @@ government_types:
           quote: 'The other elective officers must be elected every two years and shall hold their respective offices for a term of two years.'
           citation: 'N.D.C.C. § 58-05-02'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 15
+          source_url: https://ndlegis.gov/cencode/t58c05.pdf
+          quote: within ten days after the person is notified
+          citation: N.D.C.C. 58-04-18, 58-05-07, 58-05-08
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
         partisan: null
@@ -1120,6 +1153,10 @@ government_types:
             citation: 'N.D.C.C. 57-09-04 and 57-09-06. Assessor values are subject to equalization. Only applies where the office is elected.'
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://ndlegis.gov/cencode/t58c09.pdf'
+          quote: 'is entitled to compensation for services in the sum determined by the board of township supervisors'
+          citation: 'N.D.C.C. § 58-09-02'
         pay_range: null
         benefits: null
         eligibility:

@@ -131,6 +131,14 @@ describe('the deal', () => {
 });
 
 describe('past results', () => {
+  it('nobody is headed the winner while the number of seats is not known', () => {
+    const headingOf = (office: OfficeDetail) =>
+      presentResults(office, t, ctx, resultsPage())?.columns[1]?.header;
+    expect(headingOf({ ...OFFICE, seatsKnown: false })).toBe('Elected');
+    const { seatsKnown: _seats, ...older } = OFFICE;
+    expect(headingOf(older as OfficeDetail)).toBe('Winner');
+  });
+
   it('results rows', () => {
     const page = resultsPage();
     const table = presentResults(OFFICE, t, ctx, page);
