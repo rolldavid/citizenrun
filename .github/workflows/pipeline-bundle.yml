@@ -36,8 +36,8 @@ concurrency:
 
 # A full bundle's stages 3 to 5 and PIPE-derived fan out over a matrix (D-1006): the plan groups the
 # states whose templates name a common host into one job, so each host keeps its two-second spacing
-# in one process. The bundle job then reruns no stage: it publishes only when every planned state's stage
-# outputs were written by this run (--stages-ran), and a failed state's job stops it as before.
+# in one process. The bundle job then reruns no stage: states that did not complete in the matrix
+# fall back to the last accepted full edition up to the fallback limit (--stages-ran).
 jobs:
   # For a base map or template repair, after known and before local-bodies. The
   # roster join needs fresh office keys. Use the same writer group as full and
@@ -217,7 +217,8 @@ jobs:
   bundle:
     needs: [plan, stages]
     # Runs once staging exists: it reads the staging Environment's data bucket (D-561).
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && inputs.kind != 'offices' && needs.plan.result != 'failure' && needs.stages.result != 'failure' && needs.stages.result != 'cancelled' }}
+    # Starts even when a state stage job fails so per-state fallback can publish healthy states.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && inputs.kind != 'offices' && needs.plan.result != 'failure' && needs.stages.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 240

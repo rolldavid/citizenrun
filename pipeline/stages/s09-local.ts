@@ -9866,6 +9866,21 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
   TN_SHERIFFS.key,
 ]);
 
+/**
+ * Omits county-section rows from the Missouri SOS Roster reader while its
+ * two-column county layout can mix adjacent counties; mo-stc-county-officers
+ * supplies county officers, while statewide and judicial roster rows remain.
+ */
+export function withoutMoSosCountyRows(read: DirectoryRead): DirectoryRead {
+  if (read.kind !== 'ok') return read;
+  return {
+    ...read,
+    rows: read.rows.filter(
+      (row) => row.role !== null || (row.unit.kind !== 'county' && row.unit.kind !== 'city'),
+    ),
+  };
+}
+
 /** The directory readers of each state. */
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
   AK: [
@@ -10258,7 +10273,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MO_APPELLATE_JUDGES.key, (ctx) => readMoAppellateJudges(ctx)],
     [MO_MCTA_TREASURERS.key, readMoMctaTreasurers],
     [MO_CIRCUIT_JUDGES.key, (ctx) => readMoCircuitJudges(ctx)],
-    [MO_SOS_ROSTER.key, (ctx) => readMoSosRoster(ctx)],
+    [MO_SOS_ROSTER.key, async (ctx) => withoutMoSosCountyRows(await readMoSosRoster(ctx))],
     [MO_RECORDERS.key, (ctx) => readMoRecorders(ctx)],
     [MO_CLAY_CENTRAL_COMMITTEE.key, (ctx) => readMoClayEvCentralCommittee(ctx)],
     [MO_JACKSON_CENTRAL_COMMITTEE.key, (ctx) => readMoJacksonCentralCommittee(ctx)],

@@ -16,6 +16,8 @@ import { resolve } from '../lib/confidence.ts';
 import type { Evidence } from '../lib/confidence.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
+import { schemaRule } from './row-hold.ts';
+import type { HeldRow } from './row-hold.ts';
 
 export type NoticeOffice = {
   readonly jurisdictionKey: string;
@@ -44,6 +46,8 @@ export type NoticeSettleResult = {
   readonly counts: Record<string, number>;
   /** The elections whose `field_meta.election_date` was resolved here, freshness applied. */
   readonly settledElectionDates: readonly string[];
+  /** Rows held back or reverted because schema validation failed. */
+  readonly heldRows: readonly HeldRow[];
 };
 
 /** The track column each deadline field of a notice settles. */
@@ -256,6 +260,12 @@ function setColumnMeta(work: TrackWork, column: Column, meta: FieldMetaRow): voi
 }
 
 function setValue(work: TrackWork, column: Column, value: string): void {
+  if (column === 'opens_on' && work.track.opening_basis === 'not_set_by_law') {
+    const next = { ...work.track, opens_on: value };
+    delete next.opening_basis;
+    work.track = next;
+    return;
+  }
   work.track = { ...work.track, [column]: value };
 }
 
@@ -275,6 +285,7 @@ function distinctValues(notices: readonly NoticeRow[]): [string, NoticeRow[]][] 
 type Settler = {
   readonly counts: Record<string, number>;
   readonly conflicts: Map<string, DeadlineConflict[]>;
+  readonly heldRows: HeldRow[];
 };
 
 /** Settles one column of one track from its notices (D-330, P8-22, LR-2). */
@@ -525,22 +536,34 @@ function createFromNotices(
   for (const [column, entry] of Object.entries(track.field_meta)) {
     if (!sameProof(entry, track)) meta[column] = entry;
   }
-  track = BFilingTrackSchema.parse({
+  const candidateTrack = {
     ...track,
-    basis: 'scraped',
+    basis: 'scraped' as const,
     rule_citation: null,
     field_meta: meta,
-  });
-  if (implausible(track, pending.date)) {
+  };
+  if (implausible(candidateTrack, pending.date)) {
     bump(s.counts, 'rule_implausible');
     return null;
   }
+  const parsedTrack = BFilingTrackSchema.safeParse(candidateTrack);
+  if (!parsedTrack.success) {
+    bump(s.counts, 'row_held');
+    s.heldRows.push({
+      file: 'filing_tracks',
+      state: office.state,
+      source_key: candidateTrack.source_key,
+      rule: schemaRule(parsedTrack.error),
+    });
+    return null;
+  }
+  track = parsedTrack.data;
   const dateNotice =
     [...qualifying]
       .filter((row) => row.field === 'election_date' && row.value === pending.date)
       .sort(newestFirst)[0] ?? [...qualifying].sort(newestFirst)[0];
   if (dateNotice === undefined) return null;
-  const election = BElectionSchema.parse({
+  const parsedElection = BElectionSchema.safeParse({
     source_key: electionKey,
     office_key: pending.slug,
     election_date: pending.date,
@@ -556,14 +579,25 @@ function createFromNotices(
     deadline_conflict: null,
     field_meta: { election_date: metaOf(noticeProof(dateNotice), 'medium') },
   });
+  if (!parsedElection.success) {
+    bump(s.counts, 'row_held');
+    s.heldRows.push({
+      file: 'elections',
+      state: office.state,
+      source_key: electionKey,
+      rule: schemaRule(parsedElection.error),
+    });
+    return null;
+  }
   bump(s.counts, 'notice_created');
-  return { election, track };
+  return { election: parsedElection.data, track };
 }
 
 /** Settles stage 6's notices against one state's elections and tracks (PIPE-deadline-notices). */
 export function settleDeadlineNotices(input: NoticeSettleInput): NoticeSettleResult {
   const counts: Record<string, number> = {};
-  const s: Settler = { counts, conflicts: new Map() };
+  const heldRows: HeldRow[] = [];
+  const s: Settler = { counts, conflicts: new Map(), heldRows };
   const electionsByOffice = new Map<string, BElection[]>();
   for (const election of input.elections) {
     const list = electionsByOffice.get(election.office_key) ?? [];
@@ -696,7 +730,8 @@ export function settleDeadlineNotices(input: NoticeSettleInput): NoticeSettleRes
     }
   }
 
-  // Settle each track, then drop a settled track that would close after its election.
+  // Settle each track. If scraped notices would make an already-valid dated track implausible,
+  // preserve the original lawful computed track; if an empty-date track turns implausible, drop it.
   const electionByKey = new Map(input.elections.map((election) => [election.source_key, election]));
   const settled = new Map<string, BFilingTrack | null>();
   for (const [key, entry] of [...work.entries()].sort(([a], [b]) => byteOrder(a, b))) {
@@ -706,11 +741,54 @@ export function settleDeadlineNotices(input: NoticeSettleInput): NoticeSettleRes
     }
     settleTrack(entry, entry.original.election_key, s);
     const election = electionByKey.get(entry.original.election_key);
+    const state =
+      election === undefined ? '' : (input.offices.get(election.office_key)?.state ?? '');
     if (election !== undefined && implausible(entry.track, election.election_date)) {
       bump(counts, 'rule_implausible');
-      settled.set(key, null);
+      const existingConflicts = s.conflicts.get(entry.original.election_key);
+      if (existingConflicts !== undefined) {
+        const remaining = existingConflicts.filter((c) => c.track !== entry.original.track);
+        if (remaining.length === 0) s.conflicts.delete(entry.original.election_key);
+        else s.conflicts.set(entry.original.election_key, remaining);
+      }
+      const originalHasDate = entry.original.opens_on !== null || entry.original.closes_on !== null;
+      const originalParsed = originalHasDate ? BFilingTrackSchema.safeParse(entry.original) : null;
+      if (
+        originalParsed !== null &&
+        originalParsed.success &&
+        !implausible(originalParsed.data, election.election_date)
+      ) {
+        settled.set(key, originalParsed.data);
+      } else {
+        settled.set(key, null);
+      }
     } else {
-      settled.set(key, BFilingTrackSchema.parse(entry.track));
+      const parsed = BFilingTrackSchema.safeParse(entry.track);
+      if (parsed.success) {
+        settled.set(key, parsed.data);
+      } else {
+        bump(counts, 'row_held');
+        heldRows.push({
+          file: 'filing_tracks',
+          state,
+          source_key: entry.track.source_key,
+          rule: schemaRule(parsed.error),
+        });
+        const existingConflicts = s.conflicts.get(entry.original.election_key);
+        if (existingConflicts !== undefined) {
+          const remaining = existingConflicts.filter((c) => c.track !== entry.original.track);
+          if (remaining.length === 0) s.conflicts.delete(entry.original.election_key);
+          else s.conflicts.set(entry.original.election_key, remaining);
+        }
+        const originalParsed = BFilingTrackSchema.safeParse(entry.original);
+        settled.set(
+          key,
+          originalParsed.success &&
+            (election === undefined || !implausible(originalParsed.data, election.election_date))
+            ? originalParsed.data
+            : null,
+        );
+      }
     }
   }
 
@@ -741,7 +819,17 @@ export function settleDeadlineNotices(input: NoticeSettleInput): NoticeSettleRes
       if (all.length > MAX_CONFLICTS) bump(counts, 'conflict_overflow', all.length - MAX_CONFLICTS);
       out = { ...out, deadline_conflict: all.slice(0, MAX_CONFLICTS) };
     }
-    return out === election ? election : BElectionSchema.parse(out);
+    if (out === election) return election;
+    const parsed = BElectionSchema.safeParse(out);
+    if (parsed.success) return parsed.data;
+    bump(counts, 'row_held');
+    heldRows.push({
+      file: 'elections',
+      state: input.offices.get(election.office_key)?.state ?? '',
+      source_key: election.source_key,
+      rule: schemaRule(parsed.error),
+    });
+    return election;
   });
 
   const tracks: BFilingTrack[] = [];
@@ -771,5 +859,13 @@ export function settleDeadlineNotices(input: NoticeSettleInput): NoticeSettleRes
     }
   }
 
-  return { elections, tracks, createdElections, createdTracks, counts, settledElectionDates };
+  return {
+    elections,
+    tracks,
+    createdElections,
+    createdTracks,
+    counts,
+    settledElectionDates,
+    heldRows,
+  };
 }
