@@ -13,6 +13,7 @@ import {
   VOIDED_MEMBER_AIPAC_DIRECT,
   WAHAB_JSTREETPAC_EARMARKED,
 } from './__fixtures__/worked-examples.ts';
+import { PLATFORM_GIFTS_MIN_CENTS } from './constants.ts';
 import {
   LIMITS_FOOTER,
   NO_REGISTRATION_THRESHOLD_CENTS,
@@ -1140,15 +1141,11 @@ describe('periodLines platform totals', () => {
       line('money.platform_total', {
         platform: 'Fixture Platform One',
         amountCents: 1_250_000,
-        giftCount: 12,
-        averageCents: 104_167,
         cycle: 2026,
       }),
       line('money.platform_total', {
         platform: 'FIXTURE PLATFORM TWO',
         amountCents: 300_000,
-        giftCount: 5,
-        averageCents: 60_000,
         cycle: 2026,
       }),
     ]);
@@ -1178,6 +1175,25 @@ describe('periodLines platform totals', () => {
   it('a platform total resting on four contributions gives no line and one on five gives one', () => {
     expect(one({ contributionCount: 4 })).toEqual([]);
     expect(one({ contributionCount: 5 })).toHaveLength(1);
+  });
+
+  it('the gifts and their average are named only from the amount that proves five givers', () => {
+    const plain = (amountCents: number) =>
+      line('money.platform_total', { platform: 'FIXTURE PLATFORM TWO', amountCents, cycle: 2026 });
+    expect(PLATFORM_GIFTS_MIN_CENTS).toBe(10_000_000);
+    expect(one({ amountCents: 9_999_999, contributionCount: 900 })).toEqual([plain(9_999_999)]);
+    expect(one({ amountCents: 10_000_000, contributionCount: 900 })).toEqual([
+      line('money.platform_total_gifts', {
+        platform: 'FIXTURE PLATFORM TWO',
+        amountCents: 10_000_000,
+        giftCount: 900,
+        averageCents: 11_111,
+        cycle: 2026,
+      }),
+    ]);
+    // The amount alone does not make four gifts sayable.
+    expect(one({ amountCents: 10_000_000, contributionCount: 4 })).toEqual([]);
+    expect(one({ amountCents: 10_000_000, contributionCount: 5 })[0]?.values['giftCount']).toBe(5);
   });
 
   it('a platform total of zero gives no line', () => {

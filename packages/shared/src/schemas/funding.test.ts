@@ -552,7 +552,7 @@ const BUNDLED_ROW: MoneyRow = {
 function platformTotal(platform: string, amountCents: number) {
   return {
     template: 'money.platform_total' as const,
-    values: { platform, amountCents, giftCount: 5, averageCents: 100, cycle: 2026 },
+    values: { platform, amountCents, cycle: 2026 },
   };
 }
 

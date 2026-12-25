@@ -1,6 +1,8 @@
 export const SMALL_GROUP_MIN = 5; // L-money-small-group: five contributions, or five people
 /** Small-donor money: donors who gave this much or less in total (D-1117). */
 export const SMALL_DONOR_LIMIT_CENTS = 20_000;
+/** From this amount a platform's line names its number of gifts and their average (INV-75, D-1120). */
+export const PLATFORM_GIFTS_MIN_CENTS = 10_000_000;
 export const LAWFUL_MAXIMUM_PEOPLE = 4; // L-money-small-group
 /** Individual limit per election, by two-year period (L-money-small-group). */
 export const INDIVIDUAL_LIMIT_CENTS_BY_CYCLE: Readonly<Record<number, number>> = {

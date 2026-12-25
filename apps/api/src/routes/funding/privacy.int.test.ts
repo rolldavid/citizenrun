@@ -317,22 +317,30 @@ describe('TEST-money-privacy, state scopes, Form 3L rows and platform totals', (
     expect(JSON.stringify(la)).not.toContain('individualsBp');
   });
 
-  it('a platform total says its gifts only from five up, and names no contributor', async () => {
-    const money = PersonMoneySchema.parse(await bodyOf(`/v1/people/${m.memberF.id}/money`));
-    const totals = money.periods.flatMap((p) => p.platformTotals);
-    expect(totals.length).toBeGreaterThan(0);
+  it("a platform total's count never leaves the server below the amount that proves five givers", async () => {
+    const totalsOf = async () =>
+      PersonMoneySchema.parse(await bodyOf(`/v1/people/${m.memberF.id}/money`)).periods.flatMap(
+        (p) => p.platformTotals,
+      );
+    const store = (cents: number) =>
+      app.deps.db.execute(
+        sql`update money_person_cycles set platform_totals = jsonb_build_array(jsonb_build_object(
+              'entity_key', 'fec:C99999951', 'amount_cents', ${cents}::bigint, 'contribution_count', 900))
+            where person_id = ${m.memberF.id}::uuid and scope = 'federal'`,
+      );
+    const stored = await totalsOf();
+    await store(9_999_999);
+    const totals = [...stored, ...(await totalsOf())];
+    expect(stored.length).toBeGreaterThan(0);
     const keys = objectsOf(totals).flatMap((object) => Object.keys(object));
-    expect(keys.filter((key) => /contribut|donor|person/i.test(key))).toEqual([]);
+    expect(keys.filter((key) => /contribution|Count|average/.test(key))).toEqual([]);
     for (const total of totals) {
       expect(total.template).toBe('money.platform_total');
-      expect(Object.keys(total.values).sort()).toEqual([
-        'amountCents',
-        'averageCents',
-        'cycle',
-        'giftCount',
-        'platform',
-      ]);
-      expect(total.values['giftCount']).toBeGreaterThanOrEqual(5);
+      expect(Object.keys(total.values).sort()).toEqual(['amountCents', 'cycle', 'platform']);
     }
+    await store(10_000_000);
+    expect(await totalsOf()).toMatchObject([
+      { template: 'money.platform_total_gifts', values: { giftCount: 900, averageCents: 11_111 } },
+    ]);
   });
 });

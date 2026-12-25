@@ -272,12 +272,21 @@ describe('renderLine', () => {
       render('money.platform_total', {
         platform: 'Fixture Platform One',
         amountCents: 1250000,
-        giftCount: 1234,
-        averageCents: 1013,
         cycle: 2026,
       }),
     ).toBe(
-      "Donors' contributions passed on through Fixture Platform One, a payment platform, as the campaign reported them: $12,500 in 1,234 gifts, $10.13 on average, in 2025-26.",
+      "Donors' contributions passed on through Fixture Platform One, a payment platform, as the campaign reported them: $12,500 in 2025-26.",
+    );
+    expect(
+      render('money.platform_total_gifts', {
+        platform: 'Fixture Platform One',
+        amountCents: 12_500_000,
+        giftCount: 1234,
+        averageCents: 10_130,
+        cycle: 2026,
+      }),
+    ).toBe(
+      "Donors' contributions passed on through Fixture Platform One, a payment platform, as the campaign reported them: $125,000 in 1,234 gifts, $101.30 on average, in 2025-26.",
     );
   });
 

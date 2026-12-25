@@ -1046,8 +1046,6 @@ describe('funding scopes', () => {
     line('money.platform_total', {
       platform: name,
       amountCents: 4_815_000,
-      giftCount: 963,
-      averageCents: 5_000,
       cycle: 2026,
     });
   const stateSiteUrl = 'https://disclosure.example.org/search';
@@ -1194,7 +1192,7 @@ describe('funding scopes', () => {
     expect(props.totals.map(({ id }) => id)).toEqual(['individualsTotal', 'platformTotal']);
     expect(props.totals.at(-1)).toEqual({
       id: 'platformTotal',
-      text: "Donors' contributions passed on through Fixture Pay Platform, a payment platform, as the campaign reported them: $48,150 in 963 gifts, $50 on average, in 2025-26.",
+      text: "Donors' contributions passed on through Fixture Pay Platform, a payment platform, as the campaign reported them: $48,150 in 2025-26.",
       quiet: false,
       report: null,
       underReview: false,

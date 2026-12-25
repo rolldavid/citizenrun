@@ -440,6 +440,7 @@ const M16_TEMPLATES = [
   'money.link_form3l',
   'money.link_state_report',
   'money.platform_total',
+  'money.platform_total_gifts',
   'money.gifts_donors',
   'money.gifts_average',
   'money.gifts_covered_over',

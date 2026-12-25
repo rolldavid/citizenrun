@@ -110,8 +110,6 @@ it('a platform total names no row', () => {
       values: {
         platform,
         amountCents: 4_815_000,
-        giftCount: 963,
-        averageCents: 5_000,
         cycle: 2026,
       },
     },

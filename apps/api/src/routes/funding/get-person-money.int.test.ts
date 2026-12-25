@@ -991,8 +991,6 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
         values: {
           platform: 'Fixture Platform One',
           amountCents: 1_250_000,
-          giftCount: 12,
-          averageCents: 104_167,
           cycle: 2026,
         },
       },
@@ -1001,8 +999,6 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
         values: {
           platform: 'FIXTURE PLATFORM TWO',
           amountCents: 300_000,
-          giftCount: 5,
-          averageCents: 60_000,
           cycle: 2026,
         },
       },

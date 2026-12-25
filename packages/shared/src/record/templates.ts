@@ -200,6 +200,7 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.race_outside_support',
   'money.race_outside_oppose',
   'money.race_outside_counted',
+  'money.platform_total_gifts',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -433,7 +434,9 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.link_form3l': FORM3L_PERIOD,
   'money.link_state_report': ['agency'],
   // `platform` is data: the platform's display name.
-  'money.platform_total': ['platform', 'amountCents', 'giftCount', 'averageCents', 'cycle'],
+  'money.platform_total': ['platform', 'amountCents', 'cycle'],
+  // D-1120: only from the amount that proves five givers.
+  'money.platform_total_gifts': ['platform', 'amountCents', 'giftCount', 'averageCents', 'cycle'],
   'money.totals_conflict': ['name', 'agency', 'rowsCents', 'secondSourceCents', 'from', 'to'],
   // D-942 O-O: `purpose` is a SPENDING_PURPOSES code, rendered as its nested phrase.
   'money.own_spending_heading': ['name', 'cycle', 'totalCents'],

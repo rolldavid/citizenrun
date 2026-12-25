@@ -5,7 +5,7 @@ import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
 import type { MoneyCoverage, MoneyGroupName } from '../schemas/funding.ts';
 import { roundDiv } from '../num/rounding.ts';
-import { ROW_FLOOR_CENTS } from './constants.ts';
+import { PLATFORM_GIFTS_MIN_CENTS, ROW_FLOOR_CENTS } from './constants.ts';
 import { limitLine } from './limit.ts';
 import { medianLine } from './median.ts';
 import { ieNoneSafe, noCommitteeMoneySafe } from './none.ts';
@@ -535,9 +535,10 @@ function typeBreakdownLine(p: PeriodInput): RenderedLine | null {
 }
 
 /**
- * One money.platform_total per stored entry of a covered federal period, in stored order, with its
- * number of gifts and their average. An entry with fewer than five gifts has no line. A platform is
- * never a row and never summed with a channel or another platform (L-35).
+ * One line per stored entry of a covered federal period, in stored order. An entry with fewer than
+ * five gifts has none. The line names the number of gifts and their average only from the amount that
+ * proves five givers (D-1120), and the amount alone below it. A platform is never a row and never
+ * summed with a channel or another platform (L-35).
  */
 function platformTotalLines(p: PeriodInput): RenderedLine[] {
   const scope = p.scope ?? 'federal';
@@ -547,15 +548,20 @@ function platformTotalLines(p: PeriodInput): RenderedLine[] {
   }
   return entries
     .filter((e) => e.amountCents > 0 && mayCountPeople(e.contributionCount))
-    .map((e) =>
-      line('money.platform_total', {
+    .map((e) => {
+      const values = {
         platform: e.displayName ?? e.nameAsFiled,
         amountCents: e.amountCents,
-        giftCount: e.contributionCount,
-        averageCents: roundDiv(e.amountCents, e.contributionCount),
         cycle: p.cycle,
-      }),
-    );
+      };
+      return e.amountCents < PLATFORM_GIFTS_MIN_CENTS
+        ? line('money.platform_total', values)
+        : line('money.platform_total_gifts', {
+            ...values,
+            giftCount: e.contributionCount,
+            averageCents: roundDiv(e.amountCents, e.contributionCount),
+          });
+    });
 }
 
 /** Every line of one period. */

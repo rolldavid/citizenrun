@@ -841,8 +841,6 @@ export const fundingPlatformTotal = sectionReady({
       line('money.platform_total', {
         platform: 'Fixture Pay Platform',
         amountCents: 4_815_000,
-        giftCount: 963,
-        averageCents: 5_000,
         cycle: CYCLE,
       }),
     ],

@@ -218,17 +218,13 @@ describe('state, Form 3L, platform and registrant rows read back', () => {
         values: {
           platform: M16_PLATFORM_NAME,
           amountCents: M16_PLATFORM_CENTS,
-          giftCount: 12,
-          averageCents: 104_167,
           cycle: 2026,
         },
       },
     ]);
     expect(Object.keys(period.platformTotals[0]?.values ?? {}).sort()).toEqual([
       'amountCents',
-      'averageCents',
       'cycle',
-      'giftCount',
       'platform',
     ]);
     const keys = period.groups.flatMap((group) => group.rows.map((row) => row.committee.key));

@@ -133,6 +133,7 @@ export const RenderedLineTemplate = {
   moneyrace_outside_support: 'money.race_outside_support',
   moneyrace_outside_oppose: 'money.race_outside_oppose',
   moneyrace_outside_counted: 'money.race_outside_counted',
+  moneyplatform_total_gifts: 'money.platform_total_gifts',
   recorddirection_line: 'record.direction_line',
   recordall_for: 'record.all_for',
   recordall_against: 'record.all_against',
