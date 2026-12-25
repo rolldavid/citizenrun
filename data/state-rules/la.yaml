@@ -1,0 +1,19 @@
+schema_version: 1
+state: LA
+rules:
+- field: recall_signatures
+  applies_to: all
+  value: 40% of voters if under 1,000, lower shares above
+  citation: 18:1300.2
+  source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81324
+  quote: (3)(a) If fewer than one thousand qualified electors reside within the voting area, the petition shall be signed by at least forty percent of the electors.
+  valid_from: null
+  valid_to: null
+- field: tie_rule
+  applies_to: all
+  value: new general election
+  citation: 18:512
+  source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81617
+  quote: If, as a result of a tie vote in a general election, the number of candidates who would be elected to an office exceeds the number of persons to be elected to the office, the candidates who received the same number of votes for that office in the general election are not elected.
+  valid_from: null
+  valid_to: null

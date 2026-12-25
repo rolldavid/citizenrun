@@ -1,0 +1,51 @@
+schema_version: 1
+state: NE
+rules:
+- field: recall_signatures
+  applies_to: local
+  value: 35% of votes cast for the office
+  citation: 32-1303
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-1303
+  quote: section 32-1302 be submitted to the registered voters shall be signed by registered voters equal in number to at least thirty-five percent of the total vote cast for that office in the last general election, except that (a) for an office for which more than one candidate is chosen, the petition shall be signed by registered voters equal in number to at l
+  valid_from: null
+  valid_to: null
+- field: recount_rule
+  applies_to: all
+  value: automatic at 1% or less, 2% for small counts
+  citation: 32-1119
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-1119
+  quote: '(a) If more than five hundred votes were cast for the office, one percent or less of the votes received by the candidate: (i) Who received the highest number of votes, for offices in which two or fewer candidates are nominated or one candidate is elected;'
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: all
+  value: a losing primary candidate may not run by petition or write-in
+  citation: 32-605
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-605
+  quote: No candidate defeated at a primary election shall be permitted to file an affidavit declaring a write-in candidacy, file by petition, or file a nomination, if nominated by party convention or committee, for the following general election for the same office except as provided in section 32-615, 32-616, or 32-625.
+  valid_from: null
+  valid_to: null
+- field: tie_rule
+  applies_to: local
+  value: by lot
+  citation: 32-1122
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-1122
+  quote: votes for the same nomination for the same county, city, village, or school district office, the county canvassing board shall, in the presence of the candidates or their representatives, determine by lot which of the candidates shall be nominated.
+  valid_from: null
+  valid_to: null
+- field: vacancy_city
+  applies_to: council and board
+  value: mayor names, council approves
+  citation: 32-569
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-569
+  quote: (b) The mayor or chairperson of the board shall call a special meeting of the council or board of trustees or place the issue of filling such vacancy on the agenda at the next regular meeting at which time the mayor or chairperson shall submit the name of a qualified registered voter to fill the vacancy for the balance of the unexpired term.
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: county offices
+  value: county board appoints
+  citation: 32-567
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-567
+  quote: (2) In county offices, by the county board;
+  valid_from: null
+  valid_to: null

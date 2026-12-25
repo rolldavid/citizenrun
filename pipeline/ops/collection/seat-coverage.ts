@@ -67,6 +67,7 @@ export function seatCoverage() {
     // seat credit at `seats` so seat totals are never inflated.
     const conflict = sized && linked > seats;
     const complete = sized && people?.size === seats && sourced === seats;
+    const unsizedBoard = !placeholder && seatCountKnown === false;
     for (const counts of [
       overall,
       party ? partyOffices : publicOffices,
@@ -76,6 +77,10 @@ export function seatCoverage() {
       counts.offices++;
       counts.linked += Number(linked > 0);
       counts.complete += Number(complete);
+      if (unsizedBoard) {
+        counts.unresolvedDistricts += seats;
+        continue;
+      }
       counts.seats += seats;
       if (!sized) counts.unresolvedDistricts += seats;
       if (conflict) {

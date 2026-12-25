@@ -139,7 +139,11 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
       quote: 'A Lieutenant Governor must be chosen at the same time, in the same manner, continue in office for the same period, and be possessed of the same qualifications as the Governor.'
       citation: 'S.C. Const. art. IV, §§ 4, 8(A)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+      quote: 'A Lieutenant Governor must be chosen at the same time, in the same manner, continue in office for the same period, and be possessed of the same qualifications as the Governor.'
+      citation: 'S.C. Const. art. IV, §§ 3, 8(A)'
     schedule: 'sc_lieutenant_governor'
     track_set: 'sc_running_mate'
     partisan:

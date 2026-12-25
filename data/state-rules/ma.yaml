@@ -1,0 +1,59 @@
+schema_version: 1
+state: MA
+rules:
+- field: childcare_from_campaign_funds
+  applies_to: state and local
+  value: allowed, and adult care too
+  citation: '55:6'
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter55/Section6
+  quote: For the purposes of this section the term "personal use'' shall not include expenses relating to the provision of childcare services, provision of adult-care services, the provision of constituent or legislative services or to the opening or maintaining of a legislative district office, provided that (a) said expenses are not otherwise paid, provided or reimbursed by the commonwealth or any other governmental body.
+  valid_from: null
+  valid_to: null
+- field: recount_rule
+  applies_to: statewide
+  value: on request at 0.5% or less
+  citation: 54:135
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section135
+  quote: that the difference in the number of votes cast for the two leading candidates for the office, or in the number of affirmative and negative votes on a question, for which recount is desired is more than one half of one per cent of the total number of votes cast for such office or on such question, the petitions for recount shall be void.
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: all
+  value: an enrolled party member may not run as unenrolled
+  citation: '53:6'
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section6
+  quote: The name of a candidate for election to any office who is nominated otherwise than by a political party, generally referred to as an ''Unenrolled'' candidate, shall not be printed on the ballot at a state election, or on the ballot at any city or town election following a city or town primary, unless a certificate from the regi
+  valid_from: null
+  valid_to: null
+- field: vacancy_city
+  applies_to: town
+  value: remaining board members and selectmen appoint
+  citation: '41:11'
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section11
+  quote: If there is a vacancy in a board consisting of two or more members, except a board whose members have been elected by proportional representation under chapter fifty-four A, the remaining members shall give written notice thereof, within one month of said vacancy, to the selectmen, who, with the remaining member or members of such board, shall, after one week's notice, fill suc
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: county treasurer, register of deeds
+  value: county commissioners may appoint until an election
+  citation: 54:143
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section143
+  quote: Upon a vacancy by removal or otherwise in the office of county treasurer or of register of deeds in a county or district, except in Suffolk and Nantucket counties, the county commissioners shall in like manner issue precepts for an election to fill such vacancy at the next biennial state election for which precepts can be seasonably issued, unless the term of the office expires on the first Wednesday of January following such state election, and may appoint some person to fill such office until a person is elected thereto and qualified.
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: district attorney, register of probate, sheriff
+  value: governor may appoint until an election
+  citation: 54:142
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section142
+  quote: Upon a vacancy in the office of district attorney, register of probate or sheriff, the governor with the advice and consent of the council may appoint some person thereto until a district attorney, register of probate or sheriff is qualified.
+  valid_from: null
+  valid_to: null
+- field: vacancy_school
+  applies_to: town
+  value: remaining members and selectmen appoint
+  citation: '41:11'
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section11
+  quote: If there is a vacancy in a board consisting of two or more members, except a board whose members have been elected by proportional representation under chapter fifty-four A, the remaining members shall give written notice thereof, within one month of said vacancy, to the selectmen, who, with the remaining member or members of such board, shall, after one week's notice, fill suc
+  valid_from: null
+  valid_to: null

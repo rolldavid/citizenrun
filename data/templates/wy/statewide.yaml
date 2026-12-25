@@ -39,7 +39,11 @@ statewide:
       source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
       quote: 'The executive power shall be vested in a governor, who shall hold his office for the term of four (4) years and until his successor is elected and duly qualified.'
       citation: 'Wyo. Const. art. 4, § 1'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: 'The person, by the end of the current term of office will have served, or but for resignation, would have served eight (8) or more years in any sixteen (16) year period in the office for which the candidate is seeking nomination or election, except, that any time served in that particular office prior to January 1, 1993, shall not be counted for purposes of this term limit. This provision shall apply to the office of governor.'
+      citation: 'Wyo. Stat. § 22-5-103(a)(i)'
     term_start:
       value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
       source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'

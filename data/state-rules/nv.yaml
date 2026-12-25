@@ -1,0 +1,59 @@
+schema_version: 1
+state: NV
+rules:
+- field: recall_signatures
+  applies_to: all
+  value: 25% of those who voted in the area when the officer was elected
+  citation: Nev. Const. art. 2, sec. 9
+  source_url: https://www.leg.state.nv.us/const/nvconst.html
+  quote: For this purpose, not less than twenty-five percent (25%) of the number who actually voted in the state or in the county, district, or municipality which he represents, at the election in which he was elected, shall file their petition, in the manner herein provided, demanding his recall by the people.
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: independents
+  value: may not file as an independent while running for a party
+  citation: '293.200'
+  source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+  quote: A person may not file as an independent candidate if he or she is proposing to run as the candidate of a political party.
+  valid_from: null
+  valid_to: null
+- field: vacancy_city
+  applies_to: council
+  value: mayor and council appoint
+  citation: '266.225'
+  source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+  quote: NRS 268.325, any vacancy occurring in the office of council member by death, resignation, removal or otherwise must be filled by the mayor and city council at the first regular meeting after the vacancy, when the council and the mayor, who has the same voting power thereon as a council member, shall by a majority vote elect some person possessing the re
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: county commissioners
+  value: governor appoints
+  citation: '244.040'
+  source_url: https://www.leg.state.nv.us/NRS/NRS-244.html
+  quote: Except in Carson City, the Governor shall appoint a suitable person who is a member of the same political party as the most recent holder of the vacant office.
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: other county offices
+  value: county commissioners appoint
+  citation: '245.170'
+  source_url: https://www.leg.state.nv.us/NRS/NRS-245.html
+  quote: (1) The board of county commissioners shall appoint a suitable person who is an elector of the county to fill the vacancy until the first Monday of January after the next ensuing biennial election;
+  valid_from: null
+  valid_to: null
+- field: vacancy_school
+  applies_to: all
+  value: remaining members appoint in public
+  citation: '386.270'
+  source_url: https://www.leg.state.nv.us/NRS/NRS-386.html
+  quote: Any vacancy occurring among the elected members of a board of trustees must be filled by appointment by the remaining elected members of the board at a public meeting held after notice of the meeting is published at least once each week for 2 weeks in a newspaper qualified pursuant to the provisions of chapter 238 of NRS.
+  valid_from: null
+  valid_to: null
+- field: write_in_filing
+  applies_to: all
+  value: not allowed
+  citation: '293.270'
+  source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+  quote: Except as otherwise provided in chapter 293D of NRS, voting must be only upon candidates whose names appear upon the ballot prepared by the election officers, and no person may write in the name of an additional candidate for any office.
+  valid_from: null
+  valid_to: null

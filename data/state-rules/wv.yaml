@@ -1,0 +1,27 @@
+schema_version: 1
+state: WV
+rules:
+- field: childcare_from_campaign_funds
+  applies_to: state and local
+  value: allowed
+  citation: 3-8-9
+  source_url: https://code.wvlegislature.gov/3-8-9/
+  quote: and (21) For expenses related to caregiving services.
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: all
+  value: a registered party member may not run by certificate
+  citation: 3-5-23
+  source_url: https://code.wvlegislature.gov/3-5-23/
+  quote: (f) For the purposes of this section, any person who, at the time of the filing of the nomination certificate or certificates, is registered and affiliated with a recognized political party as defined in §3-1-8 of this code may not become a candidate for political office by virtue of the nomination-certificate process as set forth in this section.
+  valid_from: null
+  valid_to: null
+- field: vacancy_city
+  applies_to: city
+  value: council fills until the next election
+  citation: 8-5-10
+  source_url: https://code.wvlegislature.gov/8-5-10/
+  quote: the vacancy, until the next succeeding regular municipal election and until the qualification of an elected successor, shall be filled by appointment by the governing body from among the residents of the municipality eligible under this article, with a legally qualified person of the same political party with which the person holdin
+  valid_from: null
+  valid_to: null

@@ -1,0 +1,59 @@
+schema_version: 1
+state: IL
+rules:
+- field: childcare_from_campaign_funds
+  applies_to: state and local
+  value: allowed
+  citation: 10/5:9-8.10
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K9-8.10.htm
+  quote: The provisions of this item (11) do not apply to expenditures by a political committee for expenses related to providing childcare for a minor child or care for a dependent family member if the care is reasonably necessary for the public official or candidate to fulfill political or governmental duties.
+  valid_from: null
+  valid_to: null
+- field: recall_signatures
+  applies_to: governor
+  value: 15% of votes cast for governor, 100 from each of 25 counties
+  citation: Ill. Const. art. III, sec. 7
+  source_url: https://www.ilga.gov/commission/lrb/con3.htm
+  quote: The recall of the Governor may be proposed by a petition signed by a number of electors equal in number to at least 15% of the total votes cast for Governor in the preceding gubernatorial election, with at least 100 signatures from each of at least 25 separate counties.
+  valid_from: null
+  valid_to: null
+- field: recount_rule
+  applies_to: all
+  value: discovery count on request at 95% of the winner's votes
+  citation: 10/5:22-9.1
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K22-9.1.htm
+  quote: (a) any candidate who, in the entire area in which votes may be cast for the office for which he is a candidate, received votes equal in number to at least 95% of the number of votes cast for any successful candidate for the same office;
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: all
+  value: a losing primary candidate may not run as an independent
+  citation: 10/5:10-3
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K10-3.htm
+  quote: A candidate for whom a nomination paper has been filed as a partisan candidate at a primary election, and who is defeated for his or her nomination at the primary election, is ineligible to be placed on the ballot as an independent candidate for election in that general or consolidated election.
+  valid_from: null
+  valid_to: null
+- field: tie_rule
+  applies_to: all
+  value: by lot
+  citation: 10/5:23-27
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K23-27.htm
+  quote: If it appears that two or more persons have, or would have had if the legal ballots cast or intended to be cast for them had been counted, the highest and an equal number of votes for the same office, the persons receiving such votes shall decide by lot, in such manner as the court shall direct, which of them shall be declared duly elected;
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: county offices
+  value: county board chair appoints with board consent
+  citation: 10/5:25-11
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K25-11.htm
+  quote: The vacancy shall be filled within 60 days by appointment of the chair of the county board or board of county commissioners with the advice and consent of the county board or board of county commissioners.
+  valid_from: null
+  valid_to: null
+- field: vacancy_school
+  applies_to: all
+  value: remaining members appoint within 60 days
+  citation: 105/5:10-10
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm
+  quote: Whenever a vacancy occurs, the remaining members shall notify the regional superintendent of that vacancy within 5 days after its occurrence and shall proceed to fill the vacancy until the next regular school election, at which election a successor shall be elected to serve the remainder of the unexpired term.
+  valid_from: null
+  valid_to: null

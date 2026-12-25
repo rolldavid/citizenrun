@@ -1,0 +1,83 @@
+schema_version: 1
+state: CO
+rules:
+- field: childcare_from_campaign_funds
+  applies_to: state and local
+  value: allowed
+  citation: 1-45-103.7(6.5)
+  source_url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2026-title-01.pdf
+  quote: a candidate committee established in the name of a candidate may expend contributions received and accepted by the committee during any particular election cycle to reimburse the candidate for reasonable and necessary expenses for the care of children or other dependents the candidate incurs directly in connection with the candidate's campaign activities during the election cycle.
+  valid_from: null
+  valid_to: null
+- field: recall_signatures
+  applies_to: city
+  value: 25% of votes cast for the office
+  citation: 31-4-502
+  source_url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2026-title-31.pdf
+  quote: (d) A recall petition must be signed by registered electors entitled to vote for a successor of the incumbent sought to be recalled equal in number to twenty-five percent of the entire vote cast for all candidates for that particular office at the last preceding regular election held in the municipality.
+  valid_from: null
+  valid_to: null
+- field: recall_signatures
+  applies_to: school
+  value: 40% of votes cast for the office, at least 10% of electors, at most 15,000
+  citation: 1-12-105
+  source_url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2026-title-01.pdf
+  quote: A petition to recall a school district officer shall be signed by eligible electors of the school district equal in number to at least forty percent of the entire vote cast at the last preceding election for all candidates for the school district director position occupied by the incumbent sought to be recalled.
+  valid_from: null
+  valid_to: null
+- field: recount_rule
+  applies_to: all
+  value: automatic at 0.5% or less of the winner's vote
+  citation: 1-10.5-101
+  source_url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2026-title-01.pdf
+  quote: 1265, § 1, effective June 5, 2001.) (b) A recount of any election contest shall be held if the difference between the highest number of votes cast in that election contest and the next highest number of votes cast in that election contest is less than or equal to one-half of one percent of the highest vote cast in that election contest.
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: all
+  value: a losing primary candidate may not run for the office in November
+  citation: 1-4-105
+  source_url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2026-title-01.pdf
+  quote: No person who has been defeated as a candidate in a primary election shall be eligible for election to the same office by ballot or as a write-in candidate in the next general election unless the party vacancy committee nominates that person;
+  valid_from: null
+  valid_to: null
+- field: tie_rule
+  applies_to: state offices
+  value: by lot, legislature for governor and state officers
+  citation: 1-11-101
+  source_url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2026-title-01.pdf
+  quote: of the university of Colorado, for member of the state board of education, for state senator or state representative, or for district attorney, the secretary of state shall proceed to determine by lot which of the candidates shall be declared elected.
+  valid_from: null
+  valid_to: null
+- field: vacancy_city
+  applies_to: city elective offices
+  value: council appoints within 60 days or orders an election
+  citation: 31-4-108
+  source_url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2026-title-31.pdf
+  quote: 'Within sixty days after a vacancy occurs in any elective office before the regular expiration of the term thereof, the city council shall: (I) Appoint a person possessed of all statutory qualifications to fill the vacancy until the term of office of a successor elected at the next regular election has commenced as provided in section 31-4-105; or'
+  valid_from: null
+  valid_to: null
+- field: vacancy_city
+  applies_to: town
+  value: trustees appoint
+  citation: 31-4-303
+  source_url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2026-title-31.pdf
+  quote: The board of trustees has the power, by appointment, to fill all vacancies in the board or any other office, and the person so appointed shall hold office until the next regular election and until a successor is elected and has complied with section 31-4-401.
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: county commissioners
+  value: party vacancy committee appoints within 10 days
+  citation: 1-12-206
+  source_url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2026-title-01.pdf
+  quote: a vacancy committee constituted as provided in this section shall, by a majority vote of its members present at a meeting called for the purpose, fill the vacancy by appointment within ten days after the occurrence of the vacancy.
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: county offices but commissioners
+  value: county commissioners appoint
+  citation: 1-12-205
+  source_url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2026-title-01.pdf
+  quote: All vacancies in any county office, except that of county commissioner, shall be filled by appointment by the board of county commissioners of the county in which the vacancy occurs.
+  valid_from: null
+  valid_to: null

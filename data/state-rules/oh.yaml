@@ -1,0 +1,43 @@
+schema_version: 1
+state: OH
+rules:
+- field: recall_signatures
+  applies_to: cities under a plan of government
+  value: 15% of votes cast at the last city election
+  citation: '705.92'
+  source_url: https://codes.ohio.gov/ohio-revised-code/section-705.92
+  quote: (A) A petition signed by qualified electors equal in number to at least fifteen per cent of the total votes cast at the most recent regular municipal election, and demanding the election of a successor to the person sought to be removed, shall be filed with the board of elections.
+  valid_from: null
+  valid_to: null
+- field: recount_rule
+  applies_to: county and city
+  value: automatic under 0.5%
+  citation: '3515.011'
+  source_url: https://codes.ohio.gov/ohio-revised-code/section-3515.011
+  quote: election for the declared winning nominee, candidate, question, or issue does not exceed the number of votes cast for the declared defeated nominee, candidate, question, or issue by a margin of one-half of one per cent or more of the total vote, the appropriate board of elections shall order a recount which shall be conducted as provided in sections 3515.04 and 3515.05 of the R
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: all
+  value: a losing primary candidate may not be a November candidate
+  citation: '3513.04'
+  source_url: https://codes.ohio.gov/ohio-revised-code/section-3513.04
+  quote: No person who seeks party nomination for an office or position at a primary election by declaration of candidacy or by declaration of intent to be a write-in candidate and no person who is a first choice for president of candidates seek
+  valid_from: null
+  valid_to: null
+- field: tie_rule
+  applies_to: all
+  value: by lot
+  citation: '3505.33'
+  source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.33
+  quote: If more than the number of candidates to be elected to an office received the largest and an equal number of votes, such tie shall be resolved by lot by the chairperson of the board in the presence of a majority of the members of the board.
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: county offices
+  value: party central committee appoints
+  citation: '305.02'
+  source_url: https://codes.ohio.gov/ohio-revised-code/section-305.02
+  quote: (1) If the last occupant of the office was elected as a partisan candidate, the county central committee of the political party that nominated the last occupant of the office for the current term shall make the appointment.
+  valid_from: null
+  valid_to: null

@@ -1212,7 +1212,11 @@ statewide:
       source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206439
       quote: 'Except as provided in Section 20 of this Article, the governor, lieutenant governor, secretary of state, attorney general, treasurer, commissioner of agriculture, commissioner of insurance, superintendent of education, and commissioner of elections1 each shall be elected for a term of four years by the electors of the state'
       citation: La. Const. art. IV, §3(A)
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=206439'
+      quote: 'more than one and one-half terms in two consecutive terms'
+      citation: 'La. Const. art. IV, § 3(B)'
     term_start:
       value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
       source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206439
@@ -7249,7 +7253,11 @@ legislature:
       source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206419
       quote: '(C) Term. A member of the legislature shall be elected for a four-year term.'
       citation: La. Const. art. III, §4(C)
-    term_limit_terms: null
+    term_limit_terms:
+      value: 3
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=206419'
+      quote: 'No person who has been elected to serve as a member of the Senate for more than two and one-half terms in three consecutive terms, that service being during a term of office that began on or after January 8, 1996, shall be elected to the Senate for the succeeding term.'
+      citation: 'La. Const. art. III, § 4(E)'
     term_start:
       value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
       source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206420
@@ -7317,7 +7325,11 @@ legislature:
       source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206419
       quote: '(C) Term. A member of the legislature shall be elected for a four-year term.'
       citation: La. Const. art. III, §4(C)
-    term_limit_terms: null
+    term_limit_terms:
+      value: 3
+      source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=206419'
+      quote: 'more than two and one-half terms in three consecutive terms'
+      citation: 'La. Const. art. III, § 4(E)'
     term_start:
       value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
       source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206420

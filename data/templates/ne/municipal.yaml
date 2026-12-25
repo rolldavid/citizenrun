@@ -403,7 +403,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-534'
+          quote: '(2) All elected officers in a city of the first class shall serve for terms of four years or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-534(2)'
         term_limit_terms: null
         schedule: ne_muni_city
         track_set: ne_muni_city_filing
@@ -579,7 +583,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-533'
+          quote: 'All elected officers in a city of the second class shall serve for terms of four years or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-533'
         term_limit_terms: null
         schedule: ne_muni_city
         track_set: ne_muni_city_filing

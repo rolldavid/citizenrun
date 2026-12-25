@@ -1,0 +1,56 @@
+schema_version: 1
+state: KY
+rules:
+- field: childcare_from_campaign_funds
+  applies_to: state and local
+  value: allowed when it is a direct result of the campaign
+  citation: Registry of Election Finance letter 2018-003 of 5 October 2018
+  source_url: https://kref.ky.gov/KREF%20Advisory%20Opinions/2018-003%20Opinion.pdf
+  quote: The bottom line is if childcare expenses are incurred as a direct result of campaign activity, then the childcare expenses may be permissibly paid with campaign fund.
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: all
+  value: a losing primary candidate may not be on the November ballot for that office
+  citation: '118.345'
+  source_url: https://raw.githubusercontent.com/unicourt/cic-code-ky/main/transforms/ky/ocky/r87/gov.ky.krs.title.10.html
+  quote: No candidate who has been defeated for the nomination for any office in a primary shall have his or her name placed on ballots in the succeeding regular election as a candidate for the same office for the nomination to which he or she was a candidate in
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: tie_rule
+  applies_to: all
+  value: by lot
+  citation: '118.425'
+  source_url: https://raw.githubusercontent.com/unicourt/cic-code-ky/main/transforms/ky/ocky/r87/gov.ky.krs.title.10.html
+  quote: If the board finds that two (2) or more candidates have received the highest and equal number of votes for the same office, the board shall determine by lot which of the candidates is elected.
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: vacancy_city
+  applies_to: council
+  value: remaining members appoint within 30 days
+  citation: 83A.040
+  source_url: https://raw.githubusercontent.com/unicourt/cic-code-ky/main/transforms/ky/ocky/r87/gov.ky.krs.title.09.html
+  quote: If one (1) or more vacancies on a legislative body occur in a way that one (1) or more members remain seated, the remaining members shall within thirty (30) days fill the vacancies one (1) at a time, giving each new appointee reasonable notice of his selection as will enable him to meet and act with the remaining members in making further appointments until all vacancies are fi
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: vacancy_county
+  applies_to: sheriff, coroner, surveyor, clerk, attorney, jailer, constable
+  value: county judge/executive appoints
+  citation: '63.220'
+  source_url: https://raw.githubusercontent.com/unicourt/cic-code-ky/main/transforms/ky/ocky/r87/gov.ky.krs.title.08.html
+  quote: A vacancy in the office of sheriff, coroner, surveyor, county clerk, county attorney, jailer, or constable, shall be filled by the county judge/executive, or by the mayor in a consolidated local government.
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: vacancy_school
+  applies_to: all
+  value: remaining members appoint within 60 days
+  citation: '160.190'
+  source_url: https://raw.githubusercontent.com/unicourt/cic-code-ky/main/transforms/ky/ocky/r87/gov.ky.krs.title.13.html
+  quote: Any vacancy in any board of education shall be filled by a majority vote of the remaining members of the local board within sixty (60) days after the vacancy occurs.
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page

@@ -1,0 +1,43 @@
+schema_version: 1
+state: OR
+rules:
+- field: childcare_from_campaign_funds
+  applies_to: state and local
+  value: occasional childcare allowed
+  citation: Campaign Finance Manual (Rev. 01/2025), page 57
+  source_url: https://sos.oregon.gov/elections/documents/campaign-finance.pdf
+  quote: occasional childcare expenses incurred by the candidate or public office holder that are a direct result of performing their duties
+  valid_from: null
+  valid_to: null
+- field: recall_signatures
+  applies_to: all
+  value: 15% of votes cast for governor in the district
+  citation: '249.870'
+  source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
+  quote: The requisite number of signers on a recall petition is 15 percent of the total votes cast in the electoral district for all candidates for Governor at the most recent election at which a candidate for Governor was elected to a full term next preceding the filing of the petition for verification of signatures.
+  valid_from: null
+  valid_to: null
+- field: recount_rule
+  applies_to: state and others
+  value: automatic at 0.2% or less
+  citation: '258.280'
+  source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors258.html
+  quote: or (b) The difference in the number of votes cast for a candidate apparently nominated or elected to the office and the votes cast for the closest apparently defeated opponent is not more than one-fifth of one percent of the total votes for both candidates.
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: all
+  value: a losing primary candidate may not run for another party or as nonaffiliated
+  citation: '249.048'
+  source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
+  quote: A candidate for nomination of a major political party to a public office who fails to receive the nomination may not be the candidate of any other political party or a nonaffiliated candidate for the same office at the succeeding general election.
+  valid_from: null
+  valid_to: null
+- field: vacancy_school
+  applies_to: all
+  value: remaining members appoint
+  citation: '332.030'
+  source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors332.html
+  quote: (4) When a vacancy is declared under subsection (1)(a), (b) or (d) to (f) of this section, the remaining member or members of the board shall meet and appoint a person to fill the vacancy.
+  valid_from: null
+  valid_to: null

@@ -1006,7 +1006,11 @@ legislature:
       source_url: 'https://ndlegis.gov/constit/a04.pdf'
       quote: 'Senators and representatives must be elected for terms of four years.'
       citation: 'N.D. Const. art. IV, § 4'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://ndlegis.gov/constit/a15.pdf'
+      quote: 'An individual shall not serve as a member of the senate for a cumulative period of time amounting to more than eight years.'
+      citation: 'N.D. Const. art. XV, § 1'
     term_start:
       value:
         month: 12
@@ -1113,7 +1117,11 @@ legislature:
       source_url: 'https://ndlegis.gov/constit/a04.pdf'
       quote: 'Senators and representatives must be elected for terms of four years.'
       citation: 'N.D. Const. art. IV, § 4'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://ndlegis.gov/constit/a15.pdf'
+      quote: 'An individual shall not serve as a member of the house of representatives for a cumulative period of time amounting to more than eight years.'
+      citation: 'N.D. Const. art. XV, § 1'
     term_start:
       value:
         month: 12

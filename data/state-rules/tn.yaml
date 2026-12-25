@@ -1,0 +1,57 @@
+schema_version: 1
+state: TN
+rules:
+- field: recall_signatures
+  applies_to: school board members under this city charter form
+  value: 66% of the vote for the top board candidate
+  citation: 6-31-301
+  source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+  quote: A petition, signed by registered voters equal in number to at least sixty-six percent (66%) of the total vote cast for the candidate for the board of education receiving the highest number of votes at the last regular election, demanding the recall of the person sought to be removed shall be filed with the county election commission
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: recount_rule
+  applies_to: all
+  value: ordered by a court or other body for listed causes
+  citation: 2-17-117
+  source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html
+  quote: 'Any court, primary board, legislative body, or tribunal having jurisdiction of an election contest pursuant to this chapter may order a recount of the ballots under any of the following circumstances: A tie vote;'
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: sore_loser_rule
+  applies_to: all
+  value: a losing primary candidate may not qualify as an independent
+  citation: 2-5-101
+  source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html
+  quote: No person defeated in a primary election or party caucus shall qualify as an independent for the general election.
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: tie_rule
+  applies_to: county and city
+  value: local body votes or calls a runoff
+  citation: 2-8-111
+  source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html
+  quote: The county legislative body may cast the deciding vote for offices filled by the votes of a single county or civil district, or, in the alternative, the legislative body may by resolution call for a run-off election between the tied candidates;
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: vacancy_county
+  applies_to: county offices
+  value: county legislative body appoints within 120 days
+  citation: 5-1-104
+  source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.05.html
+  quote: The county legislative body shall be required to make an appointment to fill a vacancy within one hundred twenty (120) days of receiving notice of the vacancy unless during that time period there is a general election scheduled in the county and there is sufficient time for the vacancy to be placed on the ballot in accordance with this section.
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: vacancy_school
+  applies_to: all
+  value: local legislative body fills
+  citation: 49-2-201
+  source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.49.html
+  quote: Vacancies occurring on the board shall be filled by the local legislative body.
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page

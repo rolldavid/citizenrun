@@ -1,0 +1,51 @@
+schema_version: 1
+state: OK
+rules:
+- field: recount_rule
+  applies_to: all
+  value: on request
+  citation: 26:8-111
+  source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf
+  quote: Provided, furthermore, that a recount is authorized only after an individual, who is a registered voter and who participated in the election, presents to the appropriate county election board a petition signed by one hundred fifty (150) registered vot
+  valid_from: null
+  valid_to: null
+- field: tie_rule
+  applies_to: all
+  value: by lot
+  citation: 26:8-105
+  source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf
+  quote: the certified list or certificate of election shall, at a public meeting of the board and in the presence of the candidates involved or their designee, if they or any of them desire to be present, select the nominee or electee by lot.
+  valid_from: null
+  valid_to: null
+- field: vacancy_city
+  applies_to: all but mayor
+  value: governing body appoints
+  citation: 11:8-109
+  source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+  quote: When a vacancy occurs in an office of an elected municipal official except the mayor, the governing body shall appoint, by a majority vote of the remaining members, a person to fill the vacancy until the next general municipal election, or the next biennial town meeting if the municipality is subject to the Oklahoma Town Meeting Act, Section 16-301 et seq.
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: county commissioners
+  value: special election called by the governor
+  citation: 26:12-111
+  source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf
+  quote: Whenever a vacancy shall occur in the office of a county commissioner, the vacancy shall be filled at a special election to be called by the Governor within thirty (30) days after the vacancy occurs.
+  valid_from: null
+  valid_to: null
+- field: vacancy_school
+  applies_to: all
+  value: board appoints within 60 days, or an election
+  citation: 26:13A-110
+  source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf
+  quote: If the board of education does not fill the vacancy by appointment within sixty (60) days of the date the board declared the seat vacant, the board of education shall call a special election to fill the vacancy for the unexpired term.
+  valid_from: null
+  valid_to: null
+- field: write_in_filing
+  applies_to: all
+  value: not allowed
+  citation: 26:7-127
+  source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf
+  quote: If the name of any person is written on a ballot, the name shall not be counted;
+  valid_from: null
+  valid_to: null

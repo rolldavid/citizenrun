@@ -211,7 +211,7 @@ export const OfficeEntrySchema = z.strictObject({
   applies_to: z
     .strictObject({
       // optional narrowing inside a government type
-      name_pattern: z.string().max(200).nullable(), // a regular expression on the jurisdiction name
+      name_pattern: z.string().max(400).nullable(), // a regular expression on the jurisdiction name
       population_min: z.int().min(0).nullable(),
       population_max: z.int().min(0).nullable(),
       // optional explicit place-key/GEOID allowlist and denylist (e.g., census:123456 or FIPS GEOID)
