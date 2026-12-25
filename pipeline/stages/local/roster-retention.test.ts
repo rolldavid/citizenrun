@@ -11,7 +11,7 @@ import {
 import { mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { DirectoryHolder, StoredDirectories } from './state.ts';
-import type { BJurisdiction, BOffice } from '@citizenrun/shared';
+import { jurisdiction as rowJurisdiction, office as rowOffice } from '../../bundle/testing/rows.ts';
 
 function makeHolding(
   officeKey: string,
@@ -115,7 +115,7 @@ describe('roster retention helpers', () => {
       resolveDirectoryCheck(
         {
           read_at: attemptAt,
-          payload: { rows: [], outcomes: { [key]: 'fetch_error' } },
+          payload: { outcomes: { [key]: 'fetch_error' } },
         },
         key,
         nowMs,
@@ -128,7 +128,6 @@ describe('roster retention helpers', () => {
         {
           read_at: attemptAt,
           payload: {
-            rows: [],
             outcomes: { [key]: 'ok' },
             retained_checks: { [key]: retainedAt },
           },
@@ -140,9 +139,7 @@ describe('roster retention helpers', () => {
   });
 
   it('emits board facts from carried directory rows using the original last-good check date', () => {
-    const unit: BJurisdiction = {
-      source_key: 'census:999001',
-      slug: 'zz-fixture-city',
+    const unit = rowJurisdiction('census:999001', {
       state: 'ZZ',
       kind: 'city',
       name: 'Fixture City',
@@ -150,12 +147,8 @@ describe('roster retention helpers', () => {
       population: 12000,
       census_active: true,
       website: 'https://fixturecity.gov',
-      website_source_url: null,
-      website_checked_at: null,
-    };
-    const office: BOffice = {
-      source_key: 'zz-fixture-city-council',
-      slug: 'zz-fixture-city-council',
+    });
+    const office = rowOffice('zz-fixture-city-council', {
       jurisdiction_key: unit.source_key,
       district_key: 'tiger:place:9999999',
       office_type_id: 'city-council',
@@ -163,28 +156,13 @@ describe('roster retention helpers', () => {
       placeholder: false,
       seats: 5,
       body_size: 5,
-      seats_up_next: null,
-      vacant_seats_up_next: null,
       term_years: 4,
-      term_limit_terms: null,
       partisan: false,
-      party_selection: null,
-      electorate: null,
-      pay_annual_cents: null,
-      pay_kind: null,
-      pay_amount_cents: null,
-      pay_period: null,
-      pay_change_note: null,
-      term_start_rule: null,
-      election_timing: null,
-      election_timing_note: null,
-      field_meta: {},
-    };
+    });
     const row: DirectoryHolder = {
       directory: 'zz-dir',
       unit_name: 'Fixture City',
       unit_kind: 'city',
-      county: null,
       office_title: 'Council Member',
       body_name: 'City Council',
       role: 'member',
@@ -257,7 +235,6 @@ describe('roster retention helpers', () => {
       holdings: [
         ...sevenCarried,
         makeHolding(board, 'Nadia New', {
-          carried: false,
           seatLabel: 'Seat 1',
           proof: {
             source_url: 'https://county.fixture.gov/board',

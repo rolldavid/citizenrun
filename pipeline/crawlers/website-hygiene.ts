@@ -215,9 +215,9 @@ export function resolveWebsiteHygiene(input: WebsiteHygieneLookup): WebsiteHygie
 
   const govUrl = lookupGovReplacement({
     hostOrUrl: host,
-    unitId: input.unitId,
-    state: input.state,
-    kind: input.kind,
+    unitId: input.unitId ?? null,
+    state: input.state ?? null,
+    kind: input.kind ?? null,
   });
   if (govUrl !== null) {
     return { action: 'replace_gov', url: govUrl, previousHost: host };
@@ -225,9 +225,9 @@ export function resolveWebsiteHygiene(input: WebsiteHygieneLookup): WebsiteHygie
 
   const movedUrl = lookupMovedAddress({
     hostOrUrl: host,
-    unitId: input.unitId,
-    state: input.state,
-    kind: input.kind,
+    unitId: input.unitId ?? null,
+    state: input.state ?? null,
+    kind: input.kind ?? null,
   });
   if (movedUrl !== null) {
     return { action: 'replace_moved', url: movedUrl, previousHost: host };

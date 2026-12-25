@@ -99,13 +99,13 @@ function makeStreamingFetcher(
       requestedUrls.push(req.url);
       const reply = responses[req.url];
       if (reply === undefined) {
-        return { kind: 'error', status: 500, retryable: true, error: 'missing fixture' };
+        return { kind: 'error', status: 500, reason: 'http_status' };
       }
       if (reply.status === 403) {
         return { kind: 'challenge', status: 403 };
       }
       if (reply.status !== 200) {
-        return { kind: 'error', status: reply.status, retryable: true, error: 'http error' };
+        return { kind: 'error', status: reply.status, reason: 'http_status' };
       }
       await consume(Readable.from([reply.body]), {
         status: 200,

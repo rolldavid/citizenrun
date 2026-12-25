@@ -10,6 +10,7 @@
 // Home addresses, courthouse street addresses, phone numbers, and emails are discarded at parse.
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { parseJudgeName } from './judicial-helpers-batch2.ts';
 import {
   byteOrder,
   groupPdfLines,
@@ -506,8 +507,10 @@ export function parseIlSbeJudicialPages(
   const seen = new Set<string>();
   const unread: string[] = [];
   let vacant = 0;
-  let courtScope: { readonly kind: 'supreme' | 'appellate' | 'circuit'; readonly label: string } | null =
-    null;
+  let courtScope: {
+    readonly kind: 'supreme' | 'appellate' | 'circuit';
+    readonly label: string;
+  } | null = null;
   let residentCounty: string | null = null;
 
   for (const page of pages) {

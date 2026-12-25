@@ -4,6 +4,7 @@
 import { citationText } from '../collect/citation-pages.ts';
 import { AL_GRAPHQL_URL, alabamaCodeSection, fetchAlabamaSection } from './al-law.ts';
 import { fetchGaCharterFallback, gaCharterFallbackRoute } from './ga-charters.ts';
+import { groundIndianaCodeItems, isIndianaCodeUrl } from './in-code-zip.ts';
 import {
   NJ_STATUTES_ZIP_URL,
   fetchNjStatutesText,
@@ -393,6 +394,7 @@ export async function groundCited(
       ? await readHawaiiSalaryPages(ctx)
       : null;
   let njStatutesCache: Promise<NjStatutesFetch> | null = null;
+  const indianaItems: GroundItem[] = [];
   let secondCorpusLoaded = false;
   let secondCorpus: SecondPublisherCorpus | null = null;
   const getSecondCorpus = async (): Promise<SecondPublisherCorpus | null> => {
@@ -437,6 +439,10 @@ export async function groundCited(
       continue;
     }
     if (!senate && transport?.retain(url, group, marks)) continue;
+    if (!senate && isIndianaCodeUrl(url)) {
+      indianaItems.push(...group);
+      continue;
+    }
     const alSection = senate ? null : alabamaCodeSection(url);
     const njGateway = !senate && alSection === null && isNjStatuteGatewayUrl(url);
     const nyPdfUrl = !senate && alSection === null && !njGateway ? nyOpenPdfUrl(url) : null;
@@ -741,6 +747,30 @@ export async function groundCited(
       result: result.kind,
       quotes: group.length,
     });
+  }
+  if (indianaItems.length > 0) {
+    const indianaMarks = await groundIndianaCodeItems(ctx, indianaItems, { state: opts.state });
+    for (const { path, node } of indianaItems) {
+      const mark = indianaMarks[path];
+      if (mark === undefined) continue;
+      if (mark.grounded || mark.reason === 'not_found') {
+        marks[path] = mark;
+        continue;
+      }
+      const earlier = opts.previous?.[path];
+      marks[path] =
+        earlier !== undefined &&
+        earlier.grounded &&
+        earlier.source_url === node.source_url &&
+        earlier.quote === node.quote
+          ? {
+              grounded: true,
+              checked_at: earlier.checked_at,
+              text_sha256: earlier.text_sha256,
+              reason: 'carried',
+            }
+          : mark;
+    }
   }
   for (const counts of transport?.report() ?? []) {
     ctx.log.info('templates.transport', { state: opts.state, ...counts });

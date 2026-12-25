@@ -326,7 +326,9 @@ describe('Indiana ENR results parser', () => {
         CurrentElection: '11/07/2023',
         ElectionType: 'G',
         Certified: 'T',
-        PolParties: IN_2024_GENERAL_SETTINGS.Root?.PolParties,
+        ...(IN_2024_GENERAL_SETTINGS.Root?.PolParties === undefined
+          ? {}
+          : { PolParties: IN_2024_GENERAL_SETTINGS.Root.PolParties }),
       },
     };
     const municipalCat: InEnrCategoryDoc = {

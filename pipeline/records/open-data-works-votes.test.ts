@@ -96,10 +96,10 @@ function makeStreamingFetcher(
       requestedUrls.push(req.url);
       const reply = responses[req.url];
       if (reply === undefined) {
-        return { kind: 'error', status: 404, retryable: false, error: 'not found' };
+        return { kind: 'error', status: 404, reason: 'http_status' };
       }
       if (reply.status !== 200) {
-        return { kind: 'error', status: reply.status, retryable: true, error: 'http error' };
+        return { kind: 'error', status: reply.status, reason: 'http_status' };
       }
       await consume(Readable.from([reply.body]), {
         status: 200,

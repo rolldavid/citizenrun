@@ -549,7 +549,7 @@ async function resolveRunIndianaCodeZip(
     try {
       result = await ctx.fetcher.fetch({
         url: zipUrl,
-        class: 'bulk',
+        class: 'dataset',
         method: 'GET',
         maxBytes: INDIANA_CODE_ZIP_MAX_BYTES,
         ...(state === null ? {} : { state }),

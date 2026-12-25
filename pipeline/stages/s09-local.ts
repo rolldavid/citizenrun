@@ -3256,6 +3256,7 @@ import {
   matchCanonicalRowOfficer,
   matchCountySeatOffice,
   matchDirectoryUnit,
+  matchMayorWithoutSeparateOffice,
   matchPartyOffice,
   matchesCombinedPartyOfficeTitle,
   normalizeExactTitle,
@@ -5690,7 +5691,11 @@ export function placeDirectoryRows(input: {
             ? partyPlacement
             : role === null
               ? resolveExactTitle()
-              : placeMember({ role, seat: effectiveSeat }, bodyOffices, unitOffices);
+              : placeMember(
+                  { role, seat: effectiveSeat, title: row.office_title },
+                  bodyOffices,
+                  unitOffices,
+                );
     // County/parish-labeled seats in multi-county or single-county conservation districts
     // (`Appling County`, `Catoosa County`, `Cobb County`).
     if (
@@ -5710,20 +5715,23 @@ export function placeDirectoryRows(input: {
       }
     }
     // Consolidated city-boroughs (`Mayor of Juneau`, `Mayor of Anchorage`) model their mayor under
-    // `county-executive`; similarly, consolidated `Mayor-President` offices sit under `mayor`.
+    // `county-executive`; general-law towns without a separate `mayor` office seat the mayor on
+    // their undivided non-placeholder at-large council.
     if (
       'listed' in placement &&
       placement.listed === 'no_office' &&
       role === 'mayor' &&
       input.records !== undefined
     ) {
-      const execMayors = unitOffices.filter((o) => {
-        if (o.officeTypeId !== 'county-executive' || o.seats !== 1) return false;
-        const rec = input.records?.get(o.slug);
-        return rec !== undefined && !rec.placeholder && /\bmayor\b/iu.test(rec.title);
+      const fallbackMayor = matchMayorWithoutSeparateOffice({
+        role,
+        officeTitle: row.office_title,
+        bodyOffices,
+        unitOffices,
+        records: input.records,
       });
-      if (execMayors.length === 1 && execMayors[0] !== undefined) {
-        placement = { slug: execMayors[0].slug, seat: null };
+      if (fallbackMayor !== null) {
+        placement = fallbackMayor;
       }
     }
     // Multi-seat governing bodies modeled on a single unlabeled office (including charter- or

@@ -483,10 +483,16 @@ describe('Maryland courts family', () => {
     ]);
     expect(
       electionView(officeSlug(ALLEGANY, 'Judge of the Circuit Court for Allegany County')),
-    ).toEqual([['2038-11-02', 'general', null]]);
+    ).toEqual([
+      ['2038-06-22', 'primary', null],
+      ['2038-11-02', 'general', null],
+    ]);
     expect(
       electionView(officeSlug(CARROLL, 'Judge of the Circuit Court for Carroll County')),
-    ).toEqual([['2030-11-05', 'general', null]]);
+    ).toEqual([
+      ['2030-06-25', 'primary', null],
+      ['2030-11-05', 'general', null],
+    ]);
     for (const [key, title] of [
       [STATE_KEY, 'Judge of the Appellate Court of Maryland, At Large'],
       [STATE_KEY, 'Justice of the Supreme Court of Maryland, Seventh Appellate Judicial Circuit'],

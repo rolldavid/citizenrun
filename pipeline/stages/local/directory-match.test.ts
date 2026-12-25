@@ -21,6 +21,8 @@ import {
   placeDirectoryRows,
 } from '../s09-local.ts';
 import { bodyOfficeOf, officeSeatLabel, placeMember } from './bodies.ts';
+import type { BodyOffice } from './bodies.ts';
+import type { DirectoryOfficeRecord } from './directory-match.ts';
 import {
   actionableDirectoryTelemetry,
   canonicalRowOfficerFamily,
@@ -680,11 +682,41 @@ describe('governing-body role classification and canonical row-officer matching'
 
   it('matches Connecticut multi-seat Board of Assessment Appeals, Board of Finance, Constables, and Registrars without routing them to Selectmen', () => {
     const ctOffices: readonly BodyOffice[] = [
-      { slug: 'ct-andover-selectmen', officeTypeId: 'township-board', seats: 2, label: null },
-      { slug: 'ct-andover-baa', officeTypeId: 'township-officer', seats: 3, label: null },
-      { slug: 'ct-andover-bof', officeTypeId: 'township-officer', seats: 7, label: null },
-      { slug: 'ct-andover-constable', officeTypeId: 'township-officer', seats: 7, label: null },
-      { slug: 'ct-andover-registrar', officeTypeId: 'township-officer', seats: 2, label: null },
+      {
+        slug: 'ct-andover-selectmen',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-board',
+        seats: 2,
+        label: null,
+      },
+      {
+        slug: 'ct-andover-baa',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        seats: 3,
+        label: null,
+      },
+      {
+        slug: 'ct-andover-bof',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        seats: 7,
+        label: null,
+      },
+      {
+        slug: 'ct-andover-constable',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        seats: 7,
+        label: null,
+      },
+      {
+        slug: 'ct-andover-registrar',
+        jurisdictionKey: 'census:090001',
+        officeTypeId: 'township-officer',
+        seats: 2,
+        label: null,
+      },
     ];
     const ctRecords = new Map<string, DirectoryOfficeRecord>([
       ['ct-andover-selectmen', { title: 'Selectman, Andover town', placeholder: false }],

@@ -528,7 +528,7 @@ describe('derived holders', () => {
       state: 'seated',
       from: '2023-02-16',
       to: '2027-01-01',
-      basis: 'stand_in',
+      basis: 'unknown_start',
     });
     expect(seatClaim(win2022, [win2022], null, 4, '2027-01-01')).toEqual({ state: 'expired' });
 
@@ -1224,8 +1224,9 @@ describe('derived holders', () => {
             office_key: SHERIFF,
             election_date: '2026-11-03',
             kind: 'general',
+            party: null,
             elects_outright: false,
-            turnout_class: 'even_year_general',
+            turnout_class: 'midterm_general',
             deadline_conflict: null,
             field_meta: {},
           },
@@ -1259,8 +1260,9 @@ describe('derived holders', () => {
             office_key: SHERIFF,
             election_date: '2026-11-03',
             kind: 'general',
+            party: null,
             elects_outright: false,
-            turnout_class: 'even_year_general',
+            turnout_class: 'midterm_general',
             deadline_conflict: null,
             field_meta: {},
           },
@@ -1520,7 +1522,7 @@ describe('derived holders', () => {
       state: 'seated',
       from: '2027-02-11',
       to: '2031-01-01',
-      basis: 'stand_in',
+      basis: 'unknown_start',
     });
 
     const oldPerson = person('roster:old', {
