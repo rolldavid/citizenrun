@@ -160,6 +160,14 @@ describe('District preview', () => {
   });
   it('credits three providers outside the card', () => {
     renderWithProviders(<DistrictMapCredit testID="fixture.credit" />);
-    expect(screen.getAllByRole('link')).toHaveLength(3);
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(3);
+    // Each is 16 high and 44 to press: up to the card over it, and the rest under it.
+    for (const link of links) {
+      const reach = link.firstElementChild as HTMLElement;
+      expect([reach.style.top, reach.style.bottom]).toEqual([`-${String(space.x2)}px`, '-20px']);
+    }
+    // Where they take two lines, the lines stand far enough apart that no two targets overlap.
+    expect(screen.getByTestId('fixture.credit').style.rowGap).toBe('28px');
   });
 });

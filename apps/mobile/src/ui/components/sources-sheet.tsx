@@ -1,9 +1,10 @@
+import { typeRoles } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { rule, space } from '@/ui/tokens';
+import { rule, size, space } from '@/ui/tokens';
 
 import { ConfidenceBadge } from './confidence-badge';
 import { Link } from './link';
@@ -54,6 +55,8 @@ const PROOF: ViewStyle = {
 };
 const LINE: ViewStyle = { flexShrink: 1 };
 const PART: ViewStyle = { marginTop: space.x2 };
+// A source's link stands alone on its line: nothing else is pressed in the room its target takes.
+const LINK_DRAWN = { width: size.target, height: typeRoles.caption.lineHeight };
 const CAUTION: ViewStyle = { marginTop: space.x6 };
 const CREDIT: ViewStyle = { marginTop: space.x3 };
 const FOOTER: ViewStyle = { marginTop: space.x6 };
@@ -122,6 +125,7 @@ export function SourcesSheet({
                   href={source.url}
                   external={true}
                   label={source.domain}
+                  drawn={LINK_DRAWN}
                   testID={`${testID}-link-${source.id}`}
                 >
                   <Text role="caption">{source.domain}</Text>

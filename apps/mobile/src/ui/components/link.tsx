@@ -12,6 +12,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule } from '@/ui/tokens';
 
 import { Pressable, useInteractionPreview, useOnGradientSurface } from './pressable';
+import type { PressableProps } from './pressable';
 import { Text, useInTextRun } from './text';
 
 export type LinkProps = {
@@ -33,6 +34,13 @@ export type LinkProps = {
   userContent?: boolean;
   /** The accessible name; without it the name is the link's own text. */
   label?: string;
+  /**
+   * The visible size of a link that stands on a line of its own, from which its target is brought up
+   * to the smallest one (C-Pressable). A link inside a line of text takes no notice of it.
+   */
+  drawn?: PressableProps['drawn'];
+  /** With `drawn`: the free room over and under the link, up to the next target. */
+  room?: PressableProps['room'];
   /** Called with nothing before an underlined in-app link in a line of text is followed. */
   onPress?: () => void;
   testID: string;
@@ -185,6 +193,8 @@ export function Link({
   tone = 'default',
   userContent = false,
   label,
+  drawn,
+  room,
   onPress,
   testID,
   children,
@@ -253,6 +263,8 @@ export function Link({
       hover="none"
       radius={radius.none}
       label={accessibleName}
+      {...(drawn === undefined ? {} : { drawn })}
+      {...(room === undefined ? {} : { room })}
       testID={testID}
     >
       {variant === 'bare'

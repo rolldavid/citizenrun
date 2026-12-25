@@ -1500,7 +1500,11 @@ describe('RunPlanScreenView', () => {
     expect(nameOf(run)).toBe('Run for this office');
     fireEvent.click(run);
     expect(onRun).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('run.not-running-office').getAttribute('href')).toBe(OFFICE);
+    const office = screen.getByTestId('run.not-running-office');
+    expect(office.getAttribute('href')).toBe(OFFICE);
+    // A line of words, and 44 to press, within the gap to the button over it.
+    const reach = office.firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-11px', '-11px']);
     // Nothing else is on the page.
     expect(screen.queryByRole('heading', { level: 2, name: 'Steps' })).toBeNull();
     fireEvent.click(screen.getByTestId('run.close'));
