@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import type { JSX } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Text } from '@/ui/components/text';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -15,6 +15,12 @@ vi.mock('react-native-safe-area-context', () =>
 );
 
 const PROBE = 'probe.breakpoint';
+
+// The hooks of a test file reset module state. A tree still mounted would answer the reset and start
+// work that the next test meets, so the setup file takes it away first.
+afterEach(() => {
+  expect(document.body.childElementCount).toBe(0);
+});
 
 /** Writes what the layout hook answers: the breakpoint and the window's size. */
 function BreakpointProbe(): JSX.Element {

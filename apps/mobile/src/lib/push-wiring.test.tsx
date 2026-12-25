@@ -16,7 +16,11 @@ import {
   resetNavigationState,
   trackCurrentPath,
 } from './navigation';
-import { resetPushRegistration, usePushRegistration } from './push-registration';
+import {
+  lastPushRegistration,
+  resetPushRegistration,
+  usePushRegistration,
+} from './push-registration';
 import { resetPushWiring, usePushWiring } from './push-wiring';
 import type { PushWiringInput } from './push-wiring';
 import { resetSessionPresence, setSessionPresence } from './session-state';
@@ -227,6 +231,27 @@ describe('usePushWiring', () => {
     await settle();
     expect(callsOf('register')).toHaveLength(1);
     expect(requestsTo(TOKENS)).toHaveLength(1);
+  });
+
+  it("the next account registers while the last one's call is still out", async () => {
+    stub.use([
+      {
+        method: 'POST',
+        path: TOKENS,
+        reply: (_request, index) =>
+          index === 0 ? { kind: 'hang' } : { kind: 'empty', status: 204 },
+      },
+    ]);
+    const { rerender, props } = renderWiring();
+    await initialized();
+    expect(requestsTo(TOKENS)).toHaveLength(1);
+
+    rerender({ ...props, signedIn: false });
+    await settle();
+    rerender({ ...props, signedIn: true });
+    await settle();
+    expect(requestsTo(TOKENS)).toHaveLength(2);
+    expect(lastPushRegistration()).toEqual({ kind: 'sent' });
   });
 
   it('a tap opens its deep link and marks it read', async () => {

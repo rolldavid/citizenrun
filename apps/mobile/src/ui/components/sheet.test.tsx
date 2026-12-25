@@ -578,7 +578,9 @@ describe('over the on-screen keyboard', () => {
 
   it('a phone browser keeps the sheet over its keyboard too, and leaves a zoomed page alone', () => {
     setViewport(360, 740);
-    const view = Object.assign(new EventTarget(), { height: 740, offsetTop: 0, scale: 1 });
+    // With its width too: the window's own size is read from the page view the first time it is asked.
+    const inView = { width: 360, height: 740, offsetTop: 0, scale: 1 };
+    const view = Object.assign(new EventTarget(), inView);
     vi.stubGlobal('visualViewport', view);
     const root = windowRoot(draw(STATES.open), 740);
     expect(root.style.paddingBottom).toBe('');
