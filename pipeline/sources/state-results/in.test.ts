@@ -319,4 +319,130 @@ describe('Indiana ENR results parser', () => {
     expect(await SOURCE.certifiedStored?.(stored, uncertifiedBytes)).toBe(false);
     expect(SOURCE.status).toBe('terms');
   });
+
+  it('propagates explicit isWinner flags from Indiana ENR JSON candidates and rejects uncertified 2026 payloads', () => {
+    const settings2023: InEnrSettingsDoc = {
+      Root: {
+        CurrentElection: '11/07/2023',
+        ElectionType: 'G',
+        Certified: 'T',
+        PolParties: IN_2024_GENERAL_SETTINGS.Root?.PolParties,
+      },
+    };
+    const municipalCat: InEnrCategoryDoc = {
+      Root: {
+        StatewideSummary: {
+          Race: [
+            {
+              OFFICEID: '2101',
+              OFFICE_TITLE: 'Mayor Of Carmel',
+              NumofSeats: '1',
+              Candidates: {
+                Candidate: [
+                  {
+                    NAME_ON_BALLOT: 'Casey Sample',
+                    POLITICALPARTYID: '1018',
+                    PARTY: 'R',
+                    TOTAL: 13840,
+                    isWinner: true,
+                  },
+                  {
+                    NAME_ON_BALLOT: 'Morgan Fixture',
+                    POLITICALPARTYID: '1017',
+                    PARTY: 'D',
+                    TOTAL: 10201,
+                    isWinner: false,
+                  },
+                ],
+              },
+            },
+            {
+              OFFICEID: '2102',
+              OFFICE_TITLE: 'Advance Town Council Member',
+              NumofSeats: '3',
+              Candidates: {
+                Candidate: [
+                  {
+                    NAME_ON_BALLOT: 'Alex Example',
+                    PARTY: 'R',
+                    TOTAL: 92,
+                    IS_WINNER: 'Yes',
+                  },
+                  {
+                    NAME_ON_BALLOT: 'Jordan Sample',
+                    PARTY: 'D',
+                    TOTAL: 41,
+                    IS_WINNER: 'No',
+                  },
+                ],
+              },
+            },
+          ],
+        },
+        OfficeCategory: {
+          OFFICECATEGORYID: '1037',
+          OFFICE_CATEGORY_NAME: 'Town Council',
+          Regions: {
+            Region: [
+              {
+                MAP_JURISDICTION_TYPE: 'Locality',
+                MAP_JURISDICTION_NAME: 'Hamilton',
+                Races: { Race: { OFFICEID: '2101' } },
+              },
+              {
+                MAP_JURISDICTION_TYPE: 'Locality',
+                MAP_JURISDICTION_NAME: 'Boone',
+                Races: { Race: { OFFICEID: '2102' } },
+              },
+            ],
+          },
+        },
+      },
+    };
+
+    const { tallies } = parseInEnrBundle(
+      { settings: settings2023, categories: [municipalCat] },
+      '2023-11-07',
+    );
+    expect(tallies).toHaveLength(2);
+    const mayor = tallies.find((t) => t.contestName === 'Mayor Of Carmel');
+    expect(mayor?.candidates).toEqual([
+      {
+        name: 'Casey Sample',
+        partyText: 'Republican',
+        votes: 13840,
+        writeIn: false,
+        isWinner: true,
+      },
+      {
+        name: 'Morgan Fixture',
+        partyText: 'Democratic',
+        votes: 10201,
+        writeIn: false,
+        isWinner: false,
+      },
+    ]);
+    const townCouncil = tallies.find((t) => t.contestName === 'Advance Town Council Member');
+    expect(townCouncil?.jurisdictionText).toBe('Boone');
+    expect(townCouncil?.candidates).toEqual([
+      { name: 'Alex Example', partyText: 'Republican', votes: 92, writeIn: false, isWinner: true },
+      {
+        name: 'Jordan Sample',
+        partyText: 'Democratic',
+        votes: 41,
+        writeIn: false,
+        isWinner: false,
+      },
+    ]);
+
+    // Uncertified 2026 file (`Certified: 'F'`) must remain rejected.
+    const uncertified2026: InEnrSettingsDoc = {
+      Root: {
+        CurrentElection: '11/03/2026',
+        ElectionType: 'G',
+        Certified: 'F',
+      },
+    };
+    expect(() => validateInSettings(uncertified2026, '2026-11-03')).toThrow(ResultsFormatError);
+  });
 });

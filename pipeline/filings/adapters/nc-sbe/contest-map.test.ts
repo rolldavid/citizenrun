@@ -167,6 +167,7 @@ describe('the North Carolina contest map', () => {
     const covered = new Set([
       ...CASES.map((c) => c.rule),
       'statewide',
+      'district-attorney',
       'hospital-district',
       'water-sewer-district',
     ]);
@@ -700,5 +701,68 @@ describe('North Carolina local contest inventory', () => {
         }),
       ).toBeNull();
     }
+  });
+
+  it('resolves NC District Attorney prosecutorial districts and Clerk of Superior Court variants', () => {
+    const daCtx: ParseContext = {
+      ...ncParseContext,
+      offices: [
+        ...ncParseContext.offices,
+        {
+          slug: 'nc-da-1',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'county_union:NC:district-court-district-1',
+          officeTypeId: 'district-attorney',
+          title: 'District Attorney, Prosecutorial District 1',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nc-da-10',
+          jurisdictionKey: 'state:NC',
+          districtKey: 'county_union:NC:district-court-district-10',
+          officeTypeId: 'district-attorney',
+          title: 'District Attorney, Prosecutorial District 10',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      resolveOffice(row('NC DISTRICT ATTORNEY DISTRICT 01', 'CAMDEN', '2026-11-03'), daCtx),
+    ).toBe('nc-da-1');
+    expect(resolveOffice(row('DISTRICT ATTORNEY DISTRICT 10', 'WAKE', '2026-11-03'), daCtx)).toBe(
+      'nc-da-10',
+    );
+    expect(
+      resolveOffice(
+        row('DISTRICT ATTORNEY PROSECUTORIAL DISTRICT 10', 'WAKE', '2026-11-03'),
+        daCtx,
+      ),
+    ).toBe('nc-da-10');
+    expect(
+      resolveOffice(
+        row('PROSECUTORIAL DISTRICT 1 DISTRICT ATTORNEY', 'CAMDEN', '2026-11-03'),
+        daCtx,
+      ),
+    ).toBe('nc-da-1');
+    expect(
+      resolveOffice(row('NC DISTRICT ATTORNEY DISTRICT 99', 'WAKE', '2026-11-03'), daCtx),
+    ).toBeNull();
+
+    // Clerk of Superior Court with optional "the" or county in jurisdiction_text.
+    expect(
+      resolveOffice(
+        row('DURHAM COUNTY CLERK OF THE SUPERIOR COURT', 'DURHAM', '2026-11-03'),
+        ncParseContext,
+      ),
+    ).toBe('nc-durham-county-clerk-of-superior-court');
+    expect(
+      resolveOffice(row('CLERK OF SUPERIOR COURT', 'DURHAM', '2026-11-03'), ncParseContext),
+    ).toBe('nc-durham-county-clerk-of-superior-court');
+    expect(
+      resolveOffice(row('CLERK OF SUPERIOR COURT', null, '2026-11-03'), ncParseContext),
+    ).toBeNull();
   });
 });

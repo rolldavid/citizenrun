@@ -376,18 +376,50 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
     resolve: districtSeat('state-house'),
   },
   {
-    id: 'county-row-office',
+    id: 'district-attorney',
     test: rx(
-      String.raw`(?<county>.+?) county (?<office>sheriff|clerk of superior court|register of deeds)${NOTE}`,
+      String.raw`(?:(?:nc|north carolina) )?district attorney (?:prosecutorial )?(?:district|dist) (?<code>0*[1-9]\d?[a-z]?)${NOTE}|(?:prosecutorial )?(?:district|dist) (?<code2>0*[1-9]\d?[a-z]?) district attorney${NOTE}`,
     ),
     resolve: (m, row, parse) => {
-      const county = named(m, 'county');
-      const title = `${county} county ${named(m, 'office')}`;
+      const rawCode = (named(m, 'code') || named(m, 'code2'))
+        .replace(/^0+(?=\d)/u, '')
+        .toLowerCase();
+      if (rawCode === '') return null;
+      const wanted = `district attorney, prosecutorial district ${rawCode}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.officeTypeId === 'district-attorney' &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'county-row-office',
+    test: rx(
+      String.raw`(?:(?<county>.+?) county )?(?<office>sheriff|clerk of (?:the )?superior court|register of deeds)${NOTE}`,
+    ),
+    resolve: (m, row, parse) => {
+      const county =
+        named(m, 'county') ||
+        normaliseOfficeText(row.jurisdiction_text ?? '')
+          .replace(/ county$/u, '')
+          .trim();
+      if (county === '') return null;
+      const office = named(m, 'office').replace(
+        /^clerk of the superior court$/u,
+        'clerk of superior court',
+      );
+      const title = `${county} county ${office}`;
       return pickOne(
         officesIn(
           parse,
           countyNamed(parse, county),
-          (office) => normaliseOfficeText(office.title) === title,
+          (officeRec) => normaliseOfficeText(officeRec.title) === title,
         ),
         row,
         parse,

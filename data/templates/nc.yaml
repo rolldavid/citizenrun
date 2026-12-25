@@ -9725,6 +9725,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -9807,6 +9812,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -9889,6 +9899,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -9971,6 +9986,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10053,6 +10073,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10135,6 +10160,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10217,6 +10247,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10299,6 +10334,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10381,6 +10421,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10463,6 +10508,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10545,6 +10595,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10627,6 +10682,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10709,6 +10769,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10791,6 +10856,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10873,6 +10943,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -10955,6 +11030,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11037,6 +11117,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11119,6 +11204,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11201,6 +11291,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11283,6 +11378,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11365,6 +11465,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11447,6 +11552,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11529,6 +11639,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11611,6 +11726,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11693,6 +11813,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11775,6 +11900,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11857,6 +11987,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -11939,6 +12074,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12021,6 +12161,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12103,6 +12248,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12185,6 +12335,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12267,6 +12422,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12349,6 +12509,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12431,6 +12596,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12513,6 +12683,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12595,6 +12770,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12677,6 +12857,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12759,6 +12944,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12841,6 +13031,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -12923,6 +13118,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -13005,6 +13205,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
@@ -13087,6 +13292,11 @@ statewide:
       quote: 'The General Assembly shall, from time to time, divide the State into a convenient number of prosecutorial districts, for each of which a District Attorney shall be chosen for a term of four years by the qualified voters thereof, at the same time and places as members of the General Assembly are elected.'
       citation: N.C. Const. art. IV, sec. 18(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-1.html
+      quote: 'Four years, from the first day of January next after election'
+      citation: 'G.S. 163-1(a)'
     schedule: nc_state_general
     track_set: nc_partisan
     partisan:
