@@ -516,10 +516,17 @@ describe('Pennsylvania municipal family', () => {
       expect(taxItems[1]?.value, title).toContain('qualification examination');
     }
 
+    // Third-class city council (11 Pa.C.S.) and Philadelphia Mayor (Home Rule Charter) carry
+    // grounded eligibility rules.
+    expect(
+      (officeTitled(MCKEESPORT, 'McKeesport city Council').eligibility ?? []).map((e) => e.kind),
+    ).toEqual(['min_age', 'residency', 'outside_employment_ban']);
+    expect(
+      (officeTitled(PHILADELPHIA, 'Philadelphia city Mayor').eligibility ?? []).map((e) => e.kind),
+    ).toEqual(['min_age', 'residency', 'resign_to_run']);
+
     // Offices without statutory rules in this fragment expand to null (never an empty list).
     for (const [unitKey, title] of [
-      [MCKEESPORT, 'McKeesport city Council'],
-      [PHILADELPHIA, 'Philadelphia city Mayor'],
       [PITTSBURGH, 'Pittsburgh city Council'],
       [MOUNT_LEBANON, 'Mount Lebanon municipality Council'],
     ] as const) {

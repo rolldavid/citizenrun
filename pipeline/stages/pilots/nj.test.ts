@@ -235,7 +235,7 @@ describe('New Jersey, the merged template', () => {
       ['county', 'county', 20],
       ['city', 'city', 14],
       ['township', 'township', 1],
-      ['school-district', 'school_district', 1],
+      ['school-district', 'school_district', 2],
     ]);
     // Both chambers on one group elected every second year from 2023: the Senate's years come from
     // the nj_senate schedule (its term is null), the Assembly's two members are elected together.
@@ -614,9 +614,7 @@ describe('New Jersey, the merged template', () => {
     }
     expect(elections(capture('municipal'), NEWARK, 'Newark city Mayor')).toEqual([]);
 
-    // The annual school election, the third Tuesday in April, petitions on the 50th day before:
-    // 21 April 2026 (2 March), 20 April 2027 (1 March), 18 April 2028 (28 February, a leap year)
-    // and 17 April 2029 (26 February).
+    // The November school election (19:60-1.1), petitions due the last Monday in July (19:60-7).
     expect(
       elections(
         capture('schools'),
@@ -624,10 +622,11 @@ describe('New Jersey, the merged template', () => {
         'Trenton City School District Board of Education',
       ),
     ).toEqual([
-      ['2026-04-21', 'general', null, [['nonpartisan', null, '2026-03-02']]],
-      ['2027-04-20', 'general', null, [['nonpartisan', null, '2027-03-01']]],
-      ['2028-04-18', 'general', null, [['nonpartisan', null, '2028-02-28']]],
-      ['2029-04-17', 'general', null, [['nonpartisan', null, '2029-02-26']]],
+      ['2025-11-04', 'general', null, [['nonpartisan', null, '2025-07-28']]],
+      ['2026-11-03', 'general', null, [['nonpartisan', null, '2026-07-27']]],
+      ['2027-11-02', 'general', null, [['nonpartisan', null, '2027-07-26']]],
+      ['2028-11-07', 'general', null, [['nonpartisan', null, '2028-07-31']]],
+      ['2029-11-06', 'general', null, [['nonpartisan', null, '2029-07-30']]],
     ]);
     // The fire district election, the third Saturday in February, petitions 29 days before: 21
     // February 2026 (23 January), 20 February 2027 (22 January), 19 February 2028 (21 January) and

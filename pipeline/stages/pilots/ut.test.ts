@@ -225,8 +225,11 @@ describe('Utah, the merged template', () => {
       template.party_committee.parties,
     ]).toEqual(['party_meeting', 'county', ['democratic', 'republican']]);
     expect(template.parties_with_primaries).toEqual(STATE_PARTIES);
-    // Every special-district block is appointed or landowner-elected (17B-2a, 17D, 35A-8-404).
-    expect(template.special_districts.every((b) => !b.elected.value)).toBe(true);
+    // Every special-district block except public-infrastructure-district (17D-4-202) is appointed
+    // or landowner-elected (17B-2a, 17D, 35A-8-404).
+    expect(template.special_districts.filter((b) => b.elected.value).map((b) => b.key)).toEqual([
+      'public-infrastructure-district',
+    ]);
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
       entries.flatMap((e) => [e.schedule, e.track_set]);
     const named = new Set([

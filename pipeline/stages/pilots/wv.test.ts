@@ -551,6 +551,8 @@ describe('West Virginia statute pass, merged', () => {
     ).toEqual([
       ['wv-conservation-supervisors', null, 15000, 'day'],
       ['wv-school-board-meeting-limit', null, 26000, 'meeting'],
+      ['wv-county-officers-full-time-class-1-5', null, undefined, undefined],
+      ['wv-county-officers-full-time-class-6-9', null, undefined, undefined],
     ]);
     const statute: StatutePayRow[] = file.entries.map((row) => ({
       ...row,
