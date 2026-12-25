@@ -218,6 +218,9 @@ describe('the information pages', () => {
       expect(get.headers.get('cache-control'), path).toBe('no-store');
       expect(get.text, path).toContain('<p>Effective date: December 21, 2026</p>');
       expect(get.text, path).toContain(`<form method="post" action="${path}">`);
+      // The answer to a submission opens at the block under the document, not at the page's top.
+      expect(get.text, path).toContain(`formaction="${path}#request"`);
+      expect(get.text, path).toContain('</article><div id="request">');
       const head = await send(testApp, 'HEAD', path);
       expect(head.status, path).toBe(200);
       expect(head.text, path).toBe('');
@@ -380,6 +383,7 @@ describe('the public forms', () => {
       expect(response.status, path).toBe(200);
       expect(response.text, path).toContain('We received your request.');
       expect(response.text, path).not.toContain('Your request number is');
+      expect(response.text, path).toContain('<div id="request"><p role="status">');
     }
     expect(await requests(testApp)).toEqual([]);
     expect(await dailyCount(testApp)).toBeNull();
@@ -455,10 +459,12 @@ describe('the public forms', () => {
       expect(response.headers.get('cache-control'), field).toBe('no-store');
       const fieldStart = response.text.indexOf(field);
       expect(fieldStart, field).toBeGreaterThan(0);
-      const fieldEnd = response.text.indexOf('<p role="alert">', fieldStart);
+      const fieldEnd = response.text.indexOf('<p role="alert" id="', fieldStart);
       expect(response.text.slice(fieldStart, fieldEnd), field).toContain('aria-invalid="true"');
+      // The field names the error under it.
+      const id = /aria-describedby="([^"]+)"/.exec(response.text.slice(fieldStart, fieldEnd))?.[1];
       expect(response.text.slice(fieldEnd), field).toContain(
-        `<p role="alert">${error.replace("'", '&#39;')}</p>`,
+        `<p role="alert" id="${id ?? ''}">${error.replace("'", '&#39;')}</p>`,
       );
       if (overrides['fullName'] === undefined) {
         expect(response.text, field).toContain('value="&quot;&gt;&lt;b&gt;Fixture&lt;/b&gt;"');
@@ -631,7 +637,7 @@ describe('the public forms', () => {
     const response = await submitImage(testApp);
     expect(response.status).toBe(400);
     expect(response.text).toContain(
-      '<p role="alert">Add a link or describe where the image is, so we can find it.</p>',
+      '<p role="alert" id="description-error">Add a link or describe where the image is, so we can find it.</p>',
     );
     expect(await requests(testApp)).toEqual([]);
   });
@@ -643,7 +649,9 @@ describe('the public forms', () => {
     delete fields['affirm'];
     const response = await postForm(testApp, '/report-intimate-image', fields);
     expect(response.status).toBe(400);
-    expect(response.text).toContain('<p role="alert">Tick the statement to send the request.</p>');
+    expect(response.text).toContain(
+      '<p role="alert" id="affirm-error">Tick the statement to send the request.</p>',
+    );
     expect(await requests(testApp)).toEqual([]);
   });
 

@@ -19,6 +19,7 @@ import {
   renderCeilingNotice,
   renderIntimateImageForm,
   renderSupportForm,
+  requestBlock,
   validateFormFields,
 } from './forms.ts';
 import { LEGAL_PAGES, loadLegalDocuments, prepareLegalDocuments } from './load.ts';
@@ -1355,14 +1356,16 @@ describe('the public forms', () => {
     expect(html).not.toContain('<script>');
     expect(html).toContain(`value="${escaped}"`);
     expect(html).toContain(
-      `<input name="fullName" autocomplete="name" maxlength="200" required value="${escaped}" aria-invalid="true"></label>\n<p role="alert">Enter your full name.</p>`,
+      `<input name="fullName" autocomplete="name" maxlength="200" required value="${escaped}" aria-invalid="true" aria-describedby="fullName-error"></label>\n<p role="alert" id="fullName-error">Enter your full name.</p>`,
     );
     expect(html).toContain('<input name="website" tabindex="-1" autocomplete="off" value="">');
     expect(html).not.toContain('type="hidden" name="website"');
     expect(html).toContain('<input type="hidden" name="formToken" value="fixture.token">');
     expect(html).toContain('<form method="post" action="/support">');
     expect(html).toContain('<input type="radio" name="kind" value="photo" checked>');
-    expect(html).toContain('<button type="submit">Send request</button>');
+    expect(html).toContain(
+      '<button type="submit" formaction="/support#request">Send request</button>',
+    );
     // No error sits inside a label.
     for (const label of html.matchAll(/<label>([\s\S]*?)<\/label>/g)) {
       expect(label[1]).not.toContain('role="alert"');
@@ -1373,6 +1376,47 @@ describe('the public forms', () => {
     );
     expect(image).not.toContain('<script>');
     expect(image).toContain(`>${escaped}</textarea>`);
+  });
+
+  it('every field with an error names it, and a field without one names none', () => {
+    const errors = {
+      kind: 'common:legalPages.fieldErrorKind',
+      fullName: 'common:legalPages.fieldErrorFullName',
+      contact: 'common:legalPages.fieldErrorContact',
+      url: 'common:legalPages.fieldErrorUrl',
+      description: 'common:legalPages.fieldErrorDescription',
+      affirm: 'common:legalPages.fieldErrorAffirm',
+    };
+    const input = { token: FIXTURE_TOKEN, values: {}, errors, notice: null };
+    for (const [html, fields] of [
+      [renderSupportForm(input, t), ['kind', 'fullName', 'contact', 'url', 'description']],
+      [renderIntimateImageForm(input, t), ['fullName', 'contact', 'url', 'description', 'affirm']],
+    ] as const) {
+      const named = [...html.matchAll(/aria-describedby="([^"]*)"/g)].map((match) => match[1]);
+      expect(named).toEqual(fields.map((field) => `${field}-error`));
+      for (const id of named) {
+        expect(html.split(`<p role="alert" id="${id ?? ''}">`)).toHaveLength(2);
+      }
+    }
+    const plain = renderSupportForm({ ...input, errors: {} }, t);
+    expect(plain).not.toContain('aria-describedby');
+  });
+
+  it('the answer to a form opens at the form, under the document', () => {
+    const block = requestBlock('<p role="status">x</p>');
+    expect(block).toBe('<div id="request"><p role="status">x</p></div>');
+    for (const [html, path] of [
+      [
+        renderSupportForm({ token: FIXTURE_TOKEN, values: {}, errors: {}, notice: null }, t),
+        '/support',
+      ],
+      [
+        renderIntimateImageForm({ token: FIXTURE_TOKEN, values: {}, errors: {}, notice: null }, t),
+        '/report-intimate-image',
+      ],
+    ] as const) {
+      expect(html).toContain(`formaction="${path}#request"`);
+    }
   });
 
   it('a radio group error sits after the group', () => {
@@ -1386,10 +1430,12 @@ describe('the public forms', () => {
       t,
     );
     expect(html).toContain(
-      '<div role="radiogroup" aria-labelledby="kind-label" aria-invalid="true">',
+      '<div role="radiogroup" aria-labelledby="kind-label" aria-invalid="true" aria-describedby="kind-error">',
     );
     expect(html).toContain('<p id="kind-label">What would you like us to do?</p>');
-    expect(html).toContain('</div>\n<p role="alert">Choose what you would like us to do.</p>');
+    expect(html).toContain(
+      '</div>\n<p role="alert" id="kind-error">Choose what you would like us to do.</p>',
+    );
     expect(html.indexOf('<p role="status">')).toBeLessThan(html.indexOf('<form'));
     for (const label of [
       'Remove a photo',
@@ -1433,7 +1479,9 @@ describe('the public forms', () => {
     expect(html).toContain('<form method="post" action="/report-intimate-image">');
     expect(html).toContain('<label>Type your full name as your signature<input name="fullName"');
     expect(html).toContain('<textarea name="description" maxlength="4000"></textarea>');
-    expect(html).toContain('<button type="submit">Send removal request</button>');
+    expect(html).toContain(
+      '<button type="submit" formaction="/report-intimate-image#request">Send removal request</button>',
+    );
     const failed = renderIntimateImageForm(
       {
         token: FIXTURE_TOKEN,
@@ -1444,7 +1492,7 @@ describe('the public forms', () => {
       t,
     );
     expect(failed).toContain(
-      `aria-invalid="true"> ${statement}</label>\n<p role="alert">Tick the statement to send the request.</p>`,
+      `aria-invalid="true" aria-describedby="affirm-error"> ${statement}</label>\n<p role="alert" id="affirm-error">Tick the statement to send the request.</p>`,
     );
   });
 

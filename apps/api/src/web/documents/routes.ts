@@ -18,6 +18,7 @@ import {
   renderIntimateImageForm,
   renderReceived,
   renderSupportForm,
+  requestBlock,
   submitPublicForm,
 } from './forms.ts';
 import type { FormErrors, FormValues, PublicFormName } from './forms.ts';
@@ -121,7 +122,13 @@ function formPageHandler(deps: Deps, entry: (typeof FORMS)[number]): Handler<Api
   return async (c) => {
     const now = deps.clock.now();
     const form = await formHtml(deps, entry.form, { values: {}, errors: {}, notice: null }, now);
-    return htmlResponse(c, deps, deps.documents.withForm(entry.page, form), 200, NO_STORE);
+    return htmlResponse(
+      c,
+      deps,
+      deps.documents.withForm(entry.page, requestBlock(form)),
+      200,
+      NO_STORE,
+    );
   };
 }
 
@@ -159,7 +166,7 @@ function submitHandler(deps: Deps, entry: (typeof FORMS)[number]): Handler<ApiEn
     const body = isFormPost(c.req.header('Content-Type')) ? new URLSearchParams(text) : null;
     const outcome = await submitPublicForm(deps, deps.env, entry.form, body, now);
     const page = (afterArticle: string): string =>
-      deps.documents.withForm(entry.page, afterArticle);
+      deps.documents.withForm(entry.page, requestBlock(afterArticle));
     switch (outcome.kind) {
       case 'received':
         if (outcome.number === null) {
