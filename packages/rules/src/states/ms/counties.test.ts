@@ -185,10 +185,7 @@ describe('Mississippi counties family rules', () => {
       expect(independent.petitionDue?.value).toBe('2027-02-01');
       expect(party.petitionDue).toBeNull();
     }
-    expect(trackOf(COMMISSIONER_DISTRICT_2, general, 'nonpartisan').opensOn).toMatchObject({
-      kind: 'not_set_by_law',
-      value: null,
-    });
+    expect(trackOf(COMMISSIONER_DISTRICT_2, general, 'nonpartisan').opensOn).toBeNull();
     expect(trackOf(SHERIFF, { ...general, date: '2031-11-04' }, 'independent').opensOn?.value).toBe(
       '2031-01-01',
     );

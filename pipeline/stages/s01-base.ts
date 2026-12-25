@@ -333,30 +333,32 @@ async function loadListing(ctx: RunContext): Promise<ListingLoad> {
   return { ok: true, rows, checks: [header, counts], countsOk: counts.passed };
 }
 
-async function loadSchool(
+/** The school finance file read into total expenditure by PID6, or whether a hand seed is needed. */
+export async function loadSchool(
   ctx: RunContext,
 ): Promise<{ map: ReadonlyMap<string, string> | null; needsSeed: boolean }> {
   const result = await ensureSchoolFinanceFile(ctx);
-  let key: string | null = 'key' in result ? result.key : null;
-  const needsSeed = 'needsSeed' in result;
-  if (key === null) {
-    key = await storedFile(
+  let key: string;
+  if ('key' in result) {
+    key = result.key;
+  } else {
+    const reason = 'needsSeed' in result ? 'needs_seed' : result.failed;
+    const stored = await storedFile(
       ctx,
       SCHOOL_FINANCE_DATASET,
       SCHOOL_FINANCE_EDITION,
       SCHOOL_FINANCE_FILE,
     );
-    if (key === null) {
-      if (!needsSeed) {
-        throw new DatasetUnavailableError(
-          SCHOOL_FINANCE_DATASET,
-          'failed' in result ? result.failed : 'unavailable',
-        );
+    if (stored === null) {
+      if (reason !== 'needs_seed') {
+        throw new DatasetUnavailableError(SCHOOL_FINANCE_DATASET, reason);
       }
-      return { map: null, needsSeed };
+      return { map: null, needsSeed: true };
     }
+    ctx.log.warn('dataset.previous_file', { dataset: SCHOOL_FINANCE_DATASET, reason });
+    key = stored;
   }
-  return { map: await readSchoolFinance(await openDatasetFile(ctx, key)), needsSeed };
+  return { map: await readSchoolFinance(await openDatasetFile(ctx, key)), needsSeed: false };
 }
 
 async function loadAcs(

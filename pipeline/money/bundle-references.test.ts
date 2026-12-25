@@ -306,7 +306,7 @@ function makeExtraLocalRows(): {
       count: 1,
       count_kind: 'contributions',
       small_group: false,
-      built_from: 'state_agency',
+      built_from: 'state_file',
       earmark_text: false,
       notice_cents: null,
       notices_from: null,

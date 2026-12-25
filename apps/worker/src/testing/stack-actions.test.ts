@@ -95,6 +95,16 @@ describe('stack actions', () => {
     }).not.toThrow();
   });
 
+  it('refuses a query parameter that sends the connection to another host or port', () => {
+    for (const query of ['host=db.example.test', 'hostaddr=192.0.2.10', 'port=6543']) {
+      expect(
+        refusal(() => {
+          assertSeededDatabaseUrl(`${SEEDED_DB}?${query}`);
+        }).message,
+      ).not.toContain(query);
+    }
+  });
+
   it('never a manifest inside the repository', () => {
     refusal(() => {
       assertManifestOutsideRepo(
