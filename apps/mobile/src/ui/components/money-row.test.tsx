@@ -47,7 +47,7 @@ const ALL: Readonly<Record<StateName, MoneyRowProps>> = STATES;
 function receiptName(state: StateName): string {
   return state === 'bundledPeopleSmall'
     ? 'Filings, for this row'
-    : 'Filings · reports through Sep 30, 2026, for this row';
+    : 'Filings · reports through Wednesday, September 30, 2026, for this row';
 }
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;

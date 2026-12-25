@@ -88,8 +88,7 @@ export const STATES = {
     kinds: [
       {
         id: 'independentSoFar',
-        label:
-          'Independent spending, from the spenders identified so far (Jan 1, 2021 to Dec 31, 2024)',
+        label: 'Independent spending, from the spenders identified so far (2024 election year)',
         sides: [
           {
             id: 'support',
@@ -109,8 +108,7 @@ export const STATES = {
     kinds: [
       {
         id: 'independentSoFar',
-        label:
-          'Independent spending, from the spenders identified so far (Jan 1, 2025 to Dec 31, 2026)',
+        label: 'Independent spending, from the spenders identified so far (2026 election year)',
         sides: INDEPENDENT.sides.map((side) => ({ ...side, value: '$1,243,500,000' })),
       },
     ],

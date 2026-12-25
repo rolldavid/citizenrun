@@ -5,13 +5,24 @@ import type { MoneyHistoryEntryProps, MoneyHistoryProps } from './money-history'
 import type { InteractionPreviewState } from './pressable';
 
 // Every campaign and amount here is invented.
+/** The last day the reports of each two years run through, the newest first. */
+const THROUGH = [
+  'Wednesday, September 30, 2026',
+  'Tuesday, December 31, 2024',
+  'Saturday, December 31, 2022',
+  'Thursday, December 31, 2020',
+  'Monday, December 31, 2018',
+  'Saturday, December 31, 2016',
+  'Wednesday, December 31, 2014',
+];
+
 function entry(
   state: string,
   at: number,
   over: Partial<MoneyHistoryEntryProps>,
 ): MoneyHistoryEntryProps {
   const testID = `gallery.money-history-${state}-${String(at)}`;
-  const through = at === 0 ? 'Sep 30, 2026' : `Dec 31, ${String(2026 - at * 2)}`;
+  const through = THROUGH[at] ?? 'Wednesday, September 30, 2026';
   return {
     id: String(at),
     heading: `${String(2025 - at * 2)}-${String(26 - at * 2)} · Federal`,
@@ -31,7 +42,7 @@ function entry(
 }
 const FULL: Partial<MoneyHistoryEntryProps> = {
   amount: '$4,123,456',
-  lines: ['Raised, in reports through Sep 30, 2026'],
+  lines: ['Raised, in reports through Wednesday, September 30, 2026'],
   figures: [
     {
       id: 'small',
@@ -97,7 +108,7 @@ export const STATES = {
     entries: [
       entry('shown-above', 0, { lines: [], source: null, shownAbove: 'Shown above' }),
       entry('shown-above', 1, {
-        heading: 'Jan 1, 2021 to Dec 31, 2024 · Louisiana',
+        heading: '2024 election year · Louisiana',
         amount: '$184,500',
         lines: ['Contributions reported'],
       }),

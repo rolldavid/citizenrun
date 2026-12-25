@@ -7,8 +7,8 @@ const open = (): void => undefined;
 
 // Every committee and every person here is invented.
 const RECEIPT = {
-  label: 'Filings · reports through Sep 30, 2026',
-  accessibilityLabel: 'Filings · reports through Sep 30, 2026, for this row',
+  label: 'Filings · reports through Wednesday, September 30, 2026',
+  accessibilityLabel: 'Filings · reports through Wednesday, September 30, 2026, for this row',
   onPress: open,
 };
 const DIRECT =

@@ -427,7 +427,7 @@ describe('FundingPeriod', () => {
       const receipts = [...fixture.groups, ...(fixture.scopeGroups ?? [])].flatMap((group) =>
         group.rows.filter((row) => row.receipt !== null),
       );
-      const longLabel = 'Filings · reports through Sep 30, 2026, for this row';
+      const longLabel = 'Filings · reports through Wednesday, September 30, 2026, for this row';
       const shortLabel = 'Filings, for this row';
       // A row of a filed fact with no through-date carries the short name.
       const short = receipts.filter((row) => row.receipt?.accessibilityLabel === shortLabel);
