@@ -63747,3 +63747,100 @@
     - office_sought
     - district
     - election_date
+
+- id: fl-ethics-special-districts
+  kind: crawl_host
+  name: 'Florida Commission on Ethics Public Filers — Special Districts'
+  publisher: 'Florida Commission on Ethics'
+  url: https://disclosure.floridaethics.gov/api/PublicFiling/SearchPublicFilers
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public financial disclosure filer search published by the Florida Commission on Ethics under Florida Sunshine public records law.'
+  licence_spdx: null
+  attribution: 'Florida Commission on Ethics'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: FL
+  hosts: [disclosure.floridaethics.gov]
+  fetch_class: api
+  notes: 'Paginated JSON search of Florida special-district filers (organization type 5). Keeps only Board of Supervisors/Commissioners rows joined to verified all-voter-seat districts; drops all personal contact fields on read.'
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: local, cron: '17 6 3 * *' }
+
+- id: fl-dos-election-notices
+  kind: crawl_host
+  name: 'Florida Division of Elections — County Notices of General Election'
+  publisher: 'Florida Department of State, Division of Elections'
+  url: https://dos.fl.gov/elections/for-voters/notices-of-general-election/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official statutory county Notices of General Election published by the Florida Division of Elections under Florida public records law.'
+  licence_spdx: null
+  attribution: 'Florida Department of State, Division of Elections'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: FL
+  hosts: [dos.fl.gov, electionfiles.floridados.gov, files.floridados.gov]
+  fetch_class: crawl
+  notes: 'County general-election notice PDFs across all 67 Florida counties used to identify voter-elected special-district seats across consecutive even-year cycles.'
+  cadence: on_publication
+  publication: { name: 'Florida county Notices of General Election (even years)', every_days: 730 }
+  schedule: { workflow: pipeline-base.yml, job: local, cron: '29 6 1 * *' }
+
+- id: sc-sic-school-councils
+  kind: crawl_host
+  name: 'South Carolina School Improvement Council Network Directory'
+  publisher: 'South Carolina School Improvement Council (University of South Carolina College of Education)'
+  url: https://sic.ed.sc.edu/network/pub_districts.asp
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public read-only school council directory published by the statutory South Carolina School Improvement Council network.'
+  licence_spdx: null
+  attribution: 'South Carolina School Improvement Council'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: SC
+  hosts: [sic.ed.sc.edu]
+  fetch_class: crawl
+  notes: 'Public district, school, and council member directory tables. Retains only current-year Elected Members rows and holds rows flagged tblErrorRow as not yet updated.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: local, cron: '41 6 * * 2' }
+
+- id: nyc-charter-pdf
+  kind: crawl_host
+  name: 'City of New York Charter (Official PDF Copy)'
+  publisher: 'City of New York'
+  url: https://www.nyc.gov/assets/brooklyncb9/downloads/pdf/newyorkcity-ny-1.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public City of New York Charter PDF published on nyc.gov.'
+  licence_spdx: null
+  attribution: 'City of New York'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: NY
+  hosts: [www.nyc.gov]
+  fetch_class: crawl
+  notes: 'Official secondary law-grounding copy of the New York City Charter for non-pay, non-section-4 provisions when American Legal challenges automated requests.'
+  cadence: yearly
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '19 8 15 1 *' }
+
+- id: mo-bluebook-judicial
+  kind: crawl_host
+  name: 'Missouri Official Manual (Blue Book) — Judicial Department'
+  publisher: 'Missouri Secretary of State'
+  url: https://www.sos.mo.gov/cmsimages/bluebook/2025-2026/5_Judicial.pdf
+  terms_url: https://www.sos.mo.gov/ipolicy
+  terms_read_on: 2026-12-25
+  basis: 'Official biennial Missouri Blue Book published by the Missouri Secretary of State.'
+  licence_spdx: null
+  attribution: 'Missouri Secretary of State'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: MO
+  hosts: [www.sos.mo.gov]
+  fetch_class: crawl
+  notes: 'Biennial Chapter 5 Judicial Department PDF listing all 115 Missouri counties and St. Louis City by judicial circuit.'
+  cadence: on_publication
+  publication: { name: 'Missouri Official Manual (biennial)', every_days: 730 }
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '37 8 1 2 *' }

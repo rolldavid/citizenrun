@@ -19,6 +19,12 @@ import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { DocxUnreadable, extractDocxText } from '../crawlers/text-docx.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
+import { isCfbBuffer } from '../crawlers/text-cfb.ts';
+import {
+  LegacyOfficeUnreadable,
+  extractDocText,
+  extractXlsText,
+} from '../crawlers/text-legacy-office.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { extractRtfText } from '../crawlers/text-rtf.ts';
 import { storeText } from '../crawlers/text-store.ts';
@@ -241,9 +247,9 @@ function isIncompleteBrowserHtml(
   return group.every(({ node }) => !isQuoteGrounded(node.quote, keys));
 }
 
-function isDocxUrl(raw: string): boolean {
+function hasUrlExtension(raw: string, ext: string): boolean {
   try {
-    return new URL(raw).pathname.toLowerCase().endsWith('.docx');
+    return new URL(raw).pathname.toLowerCase().endsWith(ext);
   } catch {
     return false;
   }
@@ -261,7 +267,7 @@ async function pageText(
   if (
     media === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
     ((media === 'application/zip' || media === 'application/octet-stream' || media === '') &&
-      isDocxUrl(result.finalUrl))
+      hasUrlExtension(result.finalUrl, '.docx'))
   ) {
     try {
       const text = await extractDocxText(body);
@@ -270,6 +276,42 @@ async function pageText(
         : { kind: 'none', reason: 'unsupported_type' };
     } catch (error) {
       if (error instanceof DocxUnreadable) {
+        return { kind: 'none', reason: 'unsupported_type' };
+      }
+      throw error;
+    }
+  }
+  if (
+    media === 'application/msword' ||
+    ((media === 'application/octet-stream' || media === '') &&
+      hasUrlExtension(result.finalUrl, '.doc') &&
+      isCfbBuffer(body))
+  ) {
+    try {
+      const text = extractDocText(body);
+      return text.trim().length > 0
+        ? { kind: 'text', text }
+        : { kind: 'none', reason: 'unsupported_type' };
+    } catch (error) {
+      if (error instanceof LegacyOfficeUnreadable) {
+        return { kind: 'none', reason: 'unsupported_type' };
+      }
+      throw error;
+    }
+  }
+  if (
+    media === 'application/vnd.ms-excel' ||
+    ((media === 'application/octet-stream' || media === '') &&
+      hasUrlExtension(result.finalUrl, '.xls') &&
+      isCfbBuffer(body))
+  ) {
+    try {
+      const text = extractXlsText(body);
+      return text.trim().length > 0
+        ? { kind: 'text', text }
+        : { kind: 'none', reason: 'unsupported_type' };
+    } catch (error) {
+      if (error instanceof LegacyOfficeUnreadable) {
         return { kind: 'none', reason: 'unsupported_type' };
       }
       throw error;
