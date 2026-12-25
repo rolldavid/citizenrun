@@ -10,7 +10,10 @@ import {
   BLOCKED_RETRY_MS,
   BLOCKED_RETRY_TIERS_MS,
   RATE_LIMIT_RETRY_MS,
+  HOST_429_BACKOFF_BASE_MS,
+  HOST_429_COOLDOWN_MS,
   HOST_MIN_GAP_MS,
+  LEGISTAR_API_HOST,
   blockedRetryMs,
   DOCQUERY_POSTED_PATH,
   FORBIDDEN_PLATFORMS,
@@ -25,11 +28,17 @@ import {
   NEVER_FETCHED_HOSTS,
   hostIsOrUnder,
   hostMinGapMs,
+  hostRateLimitBackoffMs,
+  hostRateLimitCooldownMs,
   keyRegisteredHosts,
   isForbiddenHost,
+  isMultiTenantApiHost,
+  isProcessLocalRateLimitHost,
   isSharedStorageHost,
   keyedApiFor,
   keyedApiGapMs,
+  legistarClientOf,
+  multiTenantKeyOf,
   queueForLocalFetch,
   readQueue,
   removeFromQueue,
@@ -906,5 +915,61 @@ describe('the meeting platforms we do not read (12b 1.8)', () => {
     expect(() => {
       assertHostClass('api.us.socrata.com', 'crawl');
     }).toThrow('host_class');
+  });
+
+  it('scopes multi-tenant Legistar client keys and lifts stale first_request_403 blocks on webapi.legistar.com', async () => {
+    expect(PLAIN_GET_REENABLED_HOSTS).toContain(LEGISTAR_API_HOST);
+    expect(isMultiTenantApiHost('webapi.legistar.com')).toBe(true);
+    expect(isMultiTenantApiHost('example.test')).toBe(false);
+    expect(legistarClientOf(new URL('https://webapi.legistar.com/v1/Seattle/Bodies'))).toBe(
+      'seattle',
+    );
+    expect(multiTenantKeyOf(new URL('https://webapi.legistar.com/v1/a2gov/Events'))).toBe(
+      'webapi.legistar.com/v1/a2gov',
+    );
+    expect(multiTenantKeyOf(new URL('https://webapi.legistar.com/robots.txt'))).toBeNull();
+
+    const bucket = createMemoryBucket();
+    const at = iso(T0);
+    await bucket.putJson(
+      bucketKeys.hosts(),
+      {
+        'webapi.legistar.com': {
+          status: 'blocked_from_ci',
+          since: at,
+          last_status: 403,
+          last_checked_at: at,
+          reason: 'first_request_403',
+        },
+        'other.example.test': {
+          status: 'blocked_from_ci',
+          since: at,
+          last_status: 403,
+          last_checked_at: at,
+          reason: 'first_request_403',
+        },
+      },
+      HostRegistrySchema,
+    );
+    const registry = new HostRegistry(bucket);
+    await registry.load();
+    expect(registry.liftMultiTenantApiBlocks()).toEqual(['webapi.legistar.com']);
+    expect(registry.blockedHosts()).toEqual(['other.example.test']);
+  });
+
+  it('configures >60s retry backoff and process-local 429 handling for query.wikidata.org', () => {
+    expect(isProcessLocalRateLimitHost('query.wikidata.org')).toBe(true);
+    expect(isProcessLocalRateLimitHost('data.example.test')).toBe(false);
+    expect(HOST_429_BACKOFF_BASE_MS['query.wikidata.org']).toBeGreaterThanOrEqual(15_000);
+    expect(HOST_429_COOLDOWN_MS['query.wikidata.org']).toBeGreaterThanOrEqual(60_000);
+    const totalWait =
+      hostRateLimitBackoffMs('query.wikidata.org', 1, 2000) +
+      hostRateLimitBackoffMs('query.wikidata.org', 2, 2000) +
+      hostRateLimitBackoffMs('query.wikidata.org', 3, 2000);
+    expect(totalWait).toBeGreaterThan(60_000);
+    expect(hostRateLimitCooldownMs('query.wikidata.org')).toBeGreaterThanOrEqual(60_000);
+    // Non-Wikidata hosts keep the default exponential backoff.
+    expect(hostRateLimitBackoffMs('data.example.test', 1, 2000)).toBe(4000);
+    expect(hostRateLimitBackoffMs('data.example.test', 2, 2000)).toBe(8000);
   });
 });
