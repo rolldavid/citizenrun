@@ -614,11 +614,10 @@ describe('Missouri statute pass, school', () => {
     }
   });
 
-  it('no school term start is fixed by the law', () => {
-    // Directors qualify by oath at the board's meeting within fourteen days of the election
-    // (RSMo 162.301.1); St. Louis City's members assume their duties "at the first regular meeting
-    // of the board of education after their election" (162.601.5); trustees qualify by oath
-    // (178.830). None names a calendar day, so no entry of this family has a term start.
+  it('school term starts follow RSMo 162.301.1 and 178.820.1 where statewide rules apply', () => {
+    // Seven-director school boards qualify within 14 days of the April election (RSMo 162.301.1),
+    // and community college trustees run to/from the first Tuesday in April (RSMo 178.820.1);
+    // charter and special school districts stay null.
     const own = templateOfficeEntries(mergedMetro.template.template).filter((e) =>
       ['school-district', 'community-college-district', 'special-school-district'].includes(
         e.ownerKey,
@@ -626,7 +625,22 @@ describe('Missouri statute pass, school', () => {
     );
     expect(own).toHaveLength(9);
     for (const { entry } of own) {
-      expect(entry.term_start, entry.key).toBeNull();
+      if (entry.key === 'board-of-education') {
+        expect(entry.term_start?.value, entry.key).toEqual({
+          kind: 'window',
+          not_before: { kind: 'days_after_election', days: 0 },
+          not_after: { kind: 'days_after_election', days: 14 },
+        });
+      } else if (entry.key === 'board-of-trustees') {
+        expect(entry.term_start?.value, entry.key).toEqual({
+          month: 4,
+          day: null,
+          nth_weekday: { n: 1, weekday: 'tue' },
+          year_offset: 0,
+        });
+      } else {
+        expect(entry.term_start, entry.key).toBeNull();
+      }
     }
   });
 

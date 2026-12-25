@@ -392,9 +392,14 @@ describe('Wisconsin statute pass, special-district', () => {
   });
 
   it('terms start as the law says', () => {
-    // Subchapter IV fixes no day on which an elected commissioner takes office: the election is at
-    // an annual meeting each district schedules (33.30 (1)), so no rule is written.
-    expect(commissionersEntry().term_start).toBeNull();
+    // Wis. Stat. 33.28(2)(c) and 33.30(1): lake district annual meetings are scheduled between
+    // May 22 and September 8 of the election year.
+    expect(commissionersEntry().term_start?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'fixed', month: 5, day: 22, year_offset: 0 },
+      not_after: { kind: 'fixed', month: 9, day: 8, year_offset: 0 },
+    });
+    expect(commissionersEntry().term_start?.citation).toBe('Wis. Stat. 33.28(2)(c), 33.30(1)');
   });
 
   it('school and district pay and ceilings', () => {

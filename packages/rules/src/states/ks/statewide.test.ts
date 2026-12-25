@@ -143,11 +143,12 @@ describe('KS statewide part', () => {
     await eachZone(() => {
       // The Candidate Information page: "Primary Election: 12:00 p.m. Monday, June 1, 2026".
       const party = track(REPRESENTATIVE_REF, primaryOf('2026-08-04'), 'party_primary');
-      expect([party?.closesOn.value, party?.closesTime?.value, party?.opensOn]).toEqual([
-        '2026-06-01',
-        '12:00',
-        null,
-      ]);
+      expect([
+        party?.closesOn.value,
+        party?.closesTime?.value,
+        party?.opensOn?.value ?? null,
+      ]).toEqual(['2026-06-01', '12:00', null]);
+      expect(party?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
       expect(party?.closesOn.citation).toEqual(KS_JUNE_FIRST);
       expect(party?.whereToFile?.value).toBe('Secretary of State');
     });

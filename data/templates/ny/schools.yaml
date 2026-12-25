@@ -274,7 +274,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       # Small city school districts: five, seven or nine members (§ 2502(2)); Mount Vernon's
       # district is listed without "City" in its name.
       - key: 'city-board-of-education'
@@ -330,7 +330,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       # Common school districts: a sole trustee or three trustees, as the district resolves (§ 1602).
       - key: 'common-school-trustees'
         office_type: 'school-board'
@@ -385,7 +385,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       # The city school districts of the cities of 125,000 or more (Article 52). New York City's
       # and Yonkers's boards are appointed (§§ 2590-b, 2553(3)) and have no entry.
       - key: 'buffalo-board-at-large'
@@ -416,6 +416,16 @@ government_types:
           quote: 'the term of office of each such member of the board elected at large shall be for five years'
           citation: 'N.Y. Educ. Law § 2553(10)(n)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://legislation.nysenate.gov/pdf/laws/EDN2553
+          quote: shall convene on the first business day in January of each year, at the time of the commencement of their term of office
+          citation: Education Law 2553(10)(o)
         schedule: 'ny_school_large_city'
         track_set: 'ny_school_large_city'
         partisan:
@@ -482,6 +492,16 @@ government_types:
           quote: 'The term of office of each member of such board from a city school subdistrict shall be three years'
           citation: 'N.Y. Educ. Law § 2553(10)(n)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: weekend_or_holiday
+            year_offset: 1
+          source_url: https://legislation.nysenate.gov/pdf/laws/EDN2553
+          quote: shall convene on the first business day in January of each year, at the time of the commencement of their term of office
+          citation: Education Law 2553(10)(o)
         schedule: 'ny_school_large_city'
         track_set: 'ny_school_large_city'
         partisan:

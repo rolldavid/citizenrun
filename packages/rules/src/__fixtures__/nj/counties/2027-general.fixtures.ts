@@ -32,7 +32,7 @@ export const fixture: RulesFixture = {
         {
           track: 'independent',
           petitionOpens: null,
-          opensOn: null,
+          opensOn: 'not_set_by_law',
           closesOn: '2027-06-08',
           petitionDue: '2027-06-08',
           closesTime: '16:00',

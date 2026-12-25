@@ -1,0 +1,375 @@
+# Statutory campaign finance registration, filing-exemption, and individual-contribution
+# itemisation thresholds across federal, state, and local finance scopes.
+# Every monetary amount is stored in integer cents.
+- scope: federal
+  agency_name: Federal Election Commission
+  registration_threshold_cents: 500000
+  filing_exemption_cents: 500000
+  itemisation_threshold_cents: 20000
+  no_report_explanation: >-
+    Under 52 U.S.C. 30101(2), an individual becomes a federal candidate and must register
+    a principal campaign committee and file FEC reports only after raising or spending
+    more than $5,000.
+  statute_citation: 52 U.S.C. 30101(2); 52 U.S.C. 30104(b)(3)(A); 11 CFR 100.3, 104.3(a)(4)
+  source_url: https://www.fec.gov/help-candidates-and-committees/registering-candidate/
+- scope: AR
+  agency_name: Arkansas Secretary of State
+  registration_threshold_cents: 50000
+  filing_exemption_cents: 50000
+  itemisation_threshold_cents: 20000
+  no_report_explanation: >-
+    Under Ark. Code Ann. 7-6-207(a)(1), candidates who receive or spend $500 or less in
+    a campaign are not required to file itemised contribution and expenditure reports.
+  statute_citation: Ark. Code Ann. 7-6-207(a)(1), (b)(1)(B)
+  source_url: https://www.sos.arkansas.gov/elections/financial-disclosure
+- scope: AZ
+  agency_name: Arizona Secretary of State
+  registration_threshold_cents: 140000
+  filing_exemption_cents: 140000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    Under A.R.S. 16-905(B), a candidate must register a candidate committee and file
+    campaign finance reports only after combined contributions and expenditures reach
+    the statutory CPI-adjusted threshold ($1,400).
+  statute_citation: A.R.S. 16-905(B); A.R.S. 16-926(B)(2)(a)
+  source_url: https://azsos.gov/elections/campaign-finance-reporting
+- scope: CA
+  agency_name: California Fair Political Practices Commission
+  registration_threshold_cents: 200000
+  filing_exemption_cents: 200000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    Under Cal. Gov. Code 82013(a) and 84206, candidates who raise and spend less than
+    $2,000 in a calendar year file Form 470 (short form) and are exempt from Form 460
+    itemised campaign statements.
+  statute_citation: Cal. Gov. Code 82013(a), 84206, 84211(f)
+  source_url: https://www.fppc.ca.gov/learn/campaign-rules.html
+- scope: CA-LAC
+  agency_name: Los Angeles City Ethics Commission
+  registration_threshold_cents: 200000
+  filing_exemption_cents: 200000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    Los Angeles city candidates follow California Form 410 and Form 470 thresholds:
+    campaigns raising and spending under $2,000 in a calendar year are exempt from
+    itemised Form 460 statements.
+  statute_citation: L.A.M.C. 49.7.1; Cal. Gov. Code 82013(a), 84206, 84211(f)
+  source_url: https://ethics.lacity.gov/campaigns/
+- scope: CA-SF
+  agency_name: San Francisco Ethics Commission
+  registration_threshold_cents: 200000
+  filing_exemption_cents: 200000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    San Francisco candidates follow California Form 410 and Form 470 thresholds:
+    campaigns raising and spending under $2,000 in a calendar year file Form 470 and
+    are exempt from itemised Form 460 statements.
+  statute_citation: S.F. C&GCC 1.106; Cal. Gov. Code 82013(a), 84206, 84211(f)
+  source_url: https://sfethics.org/disclosures/campaign-finance-disclosure
+- scope: CO
+  agency_name: Colorado Secretary of State
+  registration_threshold_cents: 0
+  filing_exemption_cents: 20000
+  itemisation_threshold_cents: 2000
+  no_report_explanation: >-
+    Under Colo. Const. art. XXVIII s. 2(2) and C.R.S. 1-45-108, candidates must register
+    a candidate committee once contributions or expenditures exceed $200; below $200,
+    only a personal candidate affidavit is required.
+  statute_citation: Colo. Const. art. XXVIII s. 2(2); C.R.S. 1-45-108(1)(a)(I)
+  source_url: https://www.sos.state.co.us/pubs/elections/CampaignFinance/home.html
+- scope: CT
+  agency_name: Connecticut State Elections Enforcement Commission
+  registration_threshold_cents: 100000
+  filing_exemption_cents: 100000
+  itemisation_threshold_cents: 0
+  no_report_explanation: >-
+    Under Conn. Gen. Stat. 9-604(b), candidates who certify on Form SEEC 1B that they
+    will neither receive nor spend more than $1,000 are exempt from forming a candidate
+    committee and filing itemised statements.
+  statute_citation: Conn. Gen. Stat. 9-604(b), 9-608(c)(1)
+  source_url: https://portal.ct.gov/seec
+- scope: DC
+  agency_name: District of Columbia Office of Campaign Finance
+  registration_threshold_cents: 50000
+  filing_exemption_cents: 50000
+  itemisation_threshold_cents: 5000
+  no_report_explanation: >-
+    Under D.C. Code 1-1163.09(d), a candidate who anticipates receiving and spending
+    less than $500 in an election may file an exemption request and is not required to
+    file periodic itemised reports unless that threshold is exceeded.
+  statute_citation: D.C. Code 1-1163.07, 1-1163.09(c)(2), (d)
+  source_url: https://ocf.dc.gov/service/campaign-finance-disclosure
+- scope: GA
+  agency_name: Georgia State Ethics Commission
+  registration_threshold_cents: 0
+  filing_exemption_cents: 250000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    Under O.C.G.A. 21-5-34(d.1), eligible candidates who file an Affidavit of Exemption
+    certifying they will neither accept more than $2,500 in contributions nor spend more
+    than $2,500 in an election cycle are exempt from periodic itemised reports.
+  statute_citation: O.C.G.A. 21-5-34(b)(1)(A), (d.1)
+  source_url: https://ethics.ga.gov/campaign-finance/
+- scope: HI
+  agency_name: Hawaii Campaign Spending Commission
+  registration_threshold_cents: 0
+  filing_exemption_cents: 100000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    Under Haw. Rev. Stat. 11-339, a candidate committee whose aggregate contributions and
+    aggregate expenditures for the election period do not exceed $1,000 may file a
+    single final election-period report instead of intermediate itemised reports.
+  statute_citation: Haw. Rev. Stat. 11-321, 11-333(b), 11-339
+  source_url: https://ags.hawaii.gov/campaign/
+- scope: IA
+  agency_name: Iowa Ethics and Campaign Disclosure Board
+  registration_threshold_cents: 100000
+  filing_exemption_cents: 100000
+  itemisation_threshold_cents: 2500
+  no_report_explanation: >-
+    Under Iowa Code 68A.102(5) and 68A.201, a candidate is required to form a candidate
+    committee and file campaign finance reports only after raising, spending, or
+    incurring indebtedness exceeding $1,000 in a calendar year.
+  statute_citation: Iowa Code 68A.102(5), 68A.201, 68A.402A(1)(b)
+  source_url: https://ethics.iowa.gov/campaigns
+- scope: ID
+  agency_name: Idaho Secretary of State
+  registration_threshold_cents: 0
+  filing_exemption_cents: 50000
+  itemisation_threshold_cents: 5000
+  no_report_explanation: >-
+    Under Idaho Code 67-6607 and 67-6608, local candidates who neither receive nor spend
+    $500 or more are exempt from periodic itemised Sunshine reports until reaching $500.
+  statute_citation: Idaho Code 67-6603, 67-6607, 67-6612(1)(a)
+  source_url: https://sunshine.voteidaho.gov/
+- scope: KS
+  agency_name: Kansas Governmental Ethics Commission
+  registration_threshold_cents: 0
+  filing_exemption_cents: 100000
+  itemisation_threshold_cents: 5000
+  no_report_explanation: >-
+    Under K.S.A. 25-4173, a candidate who files an Affidavit of Exemption certifying
+    they intend to receive and spend $1,000 or less in both the primary and general
+    elections is exempt from periodic itemised Receipts and Expenditures Reports.
+  statute_citation: K.S.A. 25-4144, 25-4148(b)(2), 25-4173
+  source_url: https://ethics.kansas.gov/campaign-finance/
+- scope: KY
+  agency_name: Kentucky Registry of Election Finance
+  registration_threshold_cents: 0
+  filing_exemption_cents: 300000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    Under KRS 121.180(1)(a), candidates who declare an intent to raise and spend $3,000
+    or less in an election are exempt from pre-election itemised campaign finance
+    reports unless they exceed $3,000.
+  statute_citation: KRS 121.180(1)(a), (3)(a)(2)
+  source_url: https://kref.ky.gov/Pages/Candidates.aspx
+- scope: LA
+  agency_name: Louisiana Ethics Administration Program
+  registration_threshold_cents: 0
+  filing_exemption_cents: 250000
+  itemisation_threshold_cents: 0
+  no_report_explanation: >-
+    Under La. R.S. 18:1495.4(E), eligible non-major-office candidates who file an
+    affidavit certifying they did not receive a contribution over $200 and did not spend
+    more than $2,500 in the aggregate are exempt from full itemised reporting.
+  statute_citation: La. R.S. 18:1495.1, 18:1495.4(E), 18:1495.5(B)(4)
+  source_url: https://ethics.la.gov/CampaignFinanceSearch/
+- scope: MA
+  agency_name: Massachusetts Office of Campaign and Political Finance
+  registration_threshold_cents: 0
+  filing_exemption_cents: 0
+  itemisation_threshold_cents: 5000
+  no_report_explanation: >-
+    Under M.G.L. c. 55 s. 18, Massachusetts sets a $0 reporting threshold for state and
+    legislative candidates: every candidate must file periodic reports with OCPF, even
+    when reporting zero financial activity.
+  statute_citation: M.G.L. c. 55 s. 18
+  source_url: https://www.ocpf.us/Home/Index
+- scope: MD
+  agency_name: Maryland State Board of Elections
+  registration_threshold_cents: 0
+  filing_exemption_cents: 100000
+  itemisation_threshold_cents: 0
+  no_report_explanation: >-
+    Under Md. Election Law 13-305, a candidate committee that files an Affidavit of
+    Limited Contributions and Expenditures certifying it will neither raise nor spend
+    $1,000 or more is exempt from full itemised campaign finance reports.
+  statute_citation: Md. Election Law 13-202, 13-304, 13-305
+  source_url: https://elections.maryland.gov/campaign_finance/index.html
+- scope: MN
+  agency_name: Minnesota Campaign Finance and Public Disclosure Board
+  registration_threshold_cents: 75000
+  filing_exemption_cents: 75000
+  itemisation_threshold_cents: 20000
+  no_report_explanation: >-
+    Under Minn. Stat. 10A.14, subd. 1, a state candidate is required to register a
+    principal campaign committee and file CFB reports only after raising or spending
+    more than $750 in a calendar year.
+  statute_citation: Minn. Stat. 10A.14, subd. 1; Minn. Stat. 10A.20, subd. 3(b)
+  source_url: https://cfb.mn.gov/citizen-resources/board-programs/overview/campaign-finance/
+- scope: NC
+  agency_name: North Carolina State Board of Elections
+  registration_threshold_cents: 0
+  filing_exemption_cents: 100000
+  itemisation_threshold_cents: 5000
+  no_report_explanation: >-
+    Under N.C.G.S. 163-278.10A, a candidate committee that files a Certification of
+    Threshold (CRO-3600) stating it will neither receive nor spend more than $1,000 in
+    an election cycle is exempt from periodic disclosure reports.
+  statute_citation: N.C.G.S. 163-278.9, 163-278.10A, 163-278.11(a)(1)
+  source_url: https://www.ncsbe.gov/campaign-finance/reporting-schedules
+- scope: ND
+  agency_name: North Dakota Secretary of State
+  registration_threshold_cents: 0
+  filing_exemption_cents: 0
+  itemisation_threshold_cents: 20000
+  no_report_explanation: >-
+    Under N.D.C.C. 16.1-08.1-02.3, state and legislative candidates file periodic
+    statements regardless of amount raised, while individual contributions aggregating
+    $200 or less in a calendar year are reported only in aggregate without donor detail.
+  statute_citation: N.D.C.C. 16.1-08.1-02.3
+  source_url: https://sos.nd.gov/elections/campaign-finance-disclosure
+- scope: NJ
+  agency_name: New Jersey Election Law Enforcement Commission
+  registration_threshold_cents: 0
+  filing_exemption_cents: 580000
+  itemisation_threshold_cents: 20000
+  no_report_explanation: >-
+    Under N.J.S.A. 19:44A-16 and N.J.A.C. 19:25-9.2, candidates certifying on Form A-1
+    that total spending will not exceed $5,800 in an election are exempt from filing
+    full itemised Form R-1 reports unless they receive a contribution over $200.
+  statute_citation: N.J.S.A. 19:44A-9, 19:44A-16(f); N.J.A.C. 19:25-9.2
+  source_url: https://www.elec.nj.gov/forcandidates/
+- scope: NY
+  agency_name: New York State Board of Elections
+  registration_threshold_cents: 100000
+  filing_exemption_cents: 100000
+  itemisation_threshold_cents: 9900
+  no_report_explanation: >-
+    Under N.Y. Elec. Law 14-124(4), candidates who neither raise nor spend more than
+    $1,000 in an election may file a Claim of Exemption (CF-05) and are exempt from
+    filing itemised financial disclosure statements.
+  statute_citation: N.Y. Elec. Law 14-102(1), 14-124(4)
+  source_url: https://elections.ny.gov/campaign-finance
+- scope: NY-NYC
+  agency_name: New York City Campaign Finance Board
+  registration_threshold_cents: 0
+  filing_exemption_cents: 100000
+  itemisation_threshold_cents: 0
+  no_report_explanation: >-
+    New York City municipal candidates raising and spending $1,000 or less may qualify
+    for the CFB small-campaign exemption; registered committees itemise all contributions
+    from the first dollar.
+  statute_citation: N.Y.C. Admin. Code 3-703(6); 52 RCNY 4-05
+  source_url: https://www.nyccfb.info/candidate-services/
+- scope: PA
+  agency_name: Pennsylvania Department of State
+  registration_threshold_cents: 25000
+  filing_exemption_cents: 25000
+  itemisation_threshold_cents: 5000
+  no_report_explanation: >-
+    Under 25 P.S. 3244(a) and 3246(a), candidates and committees that neither receive
+    nor expend more than $250 in a reporting period may file a short-form statement or
+    waiver affidavit in place of a full itemised campaign finance report.
+  statute_citation: 25 P.S. 3244(a), 3246(a), (b)(1)-(2)
+  source_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance
+- scope: TX
+  agency_name: Texas Ethics Commission
+  registration_threshold_cents: 0
+  filing_exemption_cents: 108000
+  itemisation_threshold_cents: 11000
+  no_report_explanation: >-
+    Under Tex. Elec. Code 254.181 and 1 TAC 18.31, candidates who elect modified
+    reporting and do not exceed $1,080 in political contributions or political
+    expenditures in an election are exempt from 30-day and 8-day pre-election reports.
+  statute_citation: Tex. Elec. Code 253.031, 254.031(a)(1), 254.181; 1 TAC 18.31
+  source_url: https://www.ethics.texas.gov/resources/cf/index.php
+- scope: TX-AUS
+  agency_name: City of Austin Office of the City Clerk
+  registration_threshold_cents: 0
+  filing_exemption_cents: 108000
+  itemisation_threshold_cents: 11000
+  no_report_explanation: >-
+    Austin municipal candidates follow Texas modified-reporting rules ($1,080 election
+    threshold) and Texas Ethics Commission itemisation rules ($110 per reporting period).
+  statute_citation: Austin City Code 2-2-21; Tex. Elec. Code 254.031(a)(1), 254.181
+  source_url: https://www.austintexas.gov/department/campaign-finance-reports
+- scope: UT
+  agency_name: Utah Office of the Lieutenant Governor
+  registration_threshold_cents: 0
+  filing_exemption_cents: 0
+  itemisation_threshold_cents: 5000
+  no_report_explanation: >-
+    Under Utah Code 20A-11-201 and 20A-11-204, state office candidates file financial
+    statements each reporting period regardless of activity level, with contributions of
+    $50 or less permitted in aggregate.
+  statute_citation: Utah Code 20A-11-201, 20A-11-204(4)(c)
+  source_url: https://disclosures.utah.gov/
+- scope: VA
+  agency_name: Virginia Department of Elections
+  registration_threshold_cents: 0
+  filing_exemption_cents: 100000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    Under Va. Code 24.2-948.1, eligible candidates who certify they will neither receive
+    nor spend $1,000 or more may request an exemption from filing periodic itemised
+    campaign finance reports.
+  statute_citation: Va. Code 24.2-947.1, 24.2-947.4(B)(2), 24.2-948.1
+  source_url: https://www.elections.virginia.gov/candidatepac-info/campaign-finance-disclosure-forms/
+- scope: VT
+  agency_name: Vermont Secretary of State
+  registration_threshold_cents: 50000
+  filing_exemption_cents: 50000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    Under 17 V.S.A. 2921 and 2964, candidates who neither raise nor spend $500 or more
+    in an election cycle are not required to register or file campaign finance reports;
+    no filing in the state portal indicates activity under $500.
+  statute_citation: 17 V.S.A. 2921, 2963(b)(1), 2964
+  source_url: https://sos.vermont.gov/elections/campaign-finance/
+- scope: WA
+  agency_name: Washington State Public Disclosure Commission
+  registration_threshold_cents: 0
+  filing_exemption_cents: 700000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    Under RCW 42.17A.235 and WAC 390-16-105, candidates who choose WA PDC mini-reporting
+    agree to raise and spend no more than $7,000 (and accept no more than $500 from any
+    single contributor other than themselves) and are exempt from itemised C-3 and C-4
+    contribution and expenditure reports.
+  statute_citation: RCW 42.17A.205, 42.17A.235, 42.17A.240(2); WAC 390-05-400, 390-16-105
+  source_url: https://www.pdc.wa.gov/registration-reporting/candidates-committees/registration-reporting-basics/choosing-mini-or-full-reporting
+- scope: WI
+  agency_name: Wisconsin Ethics Commission
+  registration_threshold_cents: 0
+  filing_exemption_cents: 250000
+  itemisation_threshold_cents: 0
+  no_report_explanation: >-
+    Under Wis. Stat. 11.0104(1)(a), a registered candidate committee that certifies it
+    will not accept contributions or make disbursements exceeding $2,500 in a calendar
+    year is exempt from filing periodic itemised campaign finance reports.
+  statute_citation: Wis. Stat. 11.0104(1)(a), 11.0202, 11.0204(1)(a)1
+  source_url: https://ethics.wi.gov/Pages/CampaignFinance/CampaignFinance.aspx
+- scope: WV
+  agency_name: West Virginia Secretary of State
+  registration_threshold_cents: 0
+  filing_exemption_cents: 0
+  itemisation_threshold_cents: 0
+  no_report_explanation: >-
+    Under W. Va. Code 3-8-5 and 3-8-5a, state candidates file financial statements for
+    each reporting period regardless of amount raised, and all monetary contributions
+    must be itemised.
+  statute_citation: W. Va. Code 3-8-5, 3-8-5a(a)(3)
+  source_url: https://sos.wv.gov/elections/Pages/CampaignFinance.aspx
+- scope: WY
+  agency_name: Wyoming Secretary of State
+  registration_threshold_cents: 0
+  filing_exemption_cents: 50000
+  itemisation_threshold_cents: 10000
+  no_report_explanation: >-
+    Under Wyo. Stat. 22-25-106(a)(i), candidates who receive and spend $500 or less may
+    file a simplified statement in place of full itemised contribution and expenditure
+    schedules.
+  statute_citation: Wyo. Stat. 22-25-106(a)(i), (iv)
+  source_url: https://sos.wyo.gov/Elections/CampaignFinance.aspx

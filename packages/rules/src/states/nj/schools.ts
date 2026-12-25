@@ -7,6 +7,7 @@ import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import { daysBefore, nthWeekdayOfMonth, TUESDAY } from '../../dates.ts';
 import { NJ_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import { njLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -126,8 +127,7 @@ function petitionTrack(election: IsoDate): TrackOut {
   const twentyFive = election >= TWENTY_FIVE_FROM;
   return {
     track: 'nonpartisan',
-    // No section read names a first day to circulate or file a petition.
-    opensOn: null,
+    opensOn: openingNotSet(PETITION_DUE, '2026-12-24', [PETITION_DUE.citation]),
     closesOn,
     closesTime: computed(CLOSING_HOUR, PETITION_DUE),
     petitionOpens: null,

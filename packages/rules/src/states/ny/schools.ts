@@ -7,6 +7,7 @@
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import { daysBefore, nthWeekdayOfMonth, roll, TUESDAY } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -164,8 +165,7 @@ function boardPetition(election: IsoDate, holidays: StateHolidays): TrackOut {
   const closesOn = lastDay(election, BOARD_PETITION_DAYS, BOARD_PETITION_DUE, holidays);
   return {
     track: 'nonpartisan',
-    // No section read says when a petition may first be signed or filed.
-    opensOn: null,
+    opensOn: openingNotSet(BOARD_PETITION_DUE, '2026-12-24', [BOARD_PETITION_DUE.citation]),
     closesOn,
     closesTime: computed(CLOSING_HOUR, BOARD_PETITION_DUE),
     petitionOpens: null,
@@ -188,7 +188,7 @@ function cityPetition(election: IsoDate, holidays: StateHolidays): TrackOut {
   const closesOn = lastDay(election, days, rule, holidays);
   return {
     track: 'nonpartisan',
-    opensOn: null,
+    opensOn: openingNotSet(rule, '2026-12-24', [rule.citation]),
     closesOn,
     closesTime: computed(CLOSING_HOUR, rule),
     petitionOpens: null,

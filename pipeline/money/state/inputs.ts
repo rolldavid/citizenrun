@@ -38,7 +38,8 @@ import {
 import type { RunContext, StageId } from '../../lib/runner.ts';
 import { DataFileError } from '../../lib/yaml.ts';
 import { metaFileName } from '../../filings/state-files.ts';
-import { S10_DERIVE_FILES } from '../../stages/derive/output.ts';
+import { ElectRowSchema, S10_DERIVE_FILES } from '../../stages/derive/output.ts';
+import type { ElectRow } from '../../stages/derive/output.ts';
 import { nameTokens, readStageRows } from '../inputs.ts';
 import { nicknameHit } from './join.ts';
 import {
@@ -183,22 +184,25 @@ function namesAgree(
   return nicknameHit(holder.firstName, filing.raw.first_name, null, filingNickname, pairs);
 }
 
-/** The current holders of the covered offices who have a people row, keyed by person key; the first row of a person wins. */
+/**
+ * The current holders of the covered offices who have a people row, keyed by person key; the first
+ * row of a person wins. When `linkedPersonKeys` is given, departing holders (`until` set) who hold
+ * a reviewed link are preserved after current holders so their history is not dropped on turnover.
+ */
 function addHolders(
   holders: Map<string, StatePerson>,
   covered: ReadonlyMap<string, CoveredOffice>,
   officeholders: readonly BOfficeholder[],
   people: readonly BPerson[],
+  linkedPersonKeys?: ReadonlySet<string>,
 ): void {
   const byKey = new Map(people.map((person) => [person.source_key, person]));
-  for (const row of [...officeholders].sort((a, b) => byteOrder(a.source_key, b.source_key))) {
+  const sorted = [...officeholders].sort((a, b) => byteOrder(a.source_key, b.source_key));
+  const addRow = (row: BOfficeholder): void => {
     const office = covered.get(row.office_key);
     const person = byKey.get(row.person_key);
-    if (row.until !== null || office === undefined || person === undefined) {
-      continue;
-    }
-    if (holders.has(row.person_key)) {
-      continue;
+    if (office === undefined || person === undefined || holders.has(row.person_key)) {
+      return;
     }
     holders.set(row.person_key, {
       personKey: row.person_key,
@@ -215,7 +219,36 @@ function addHolders(
       electionYear: null,
       ...localFields(office),
     });
+  };
+  for (const row of sorted) {
+    if (row.until === null) {
+      addRow(row);
+    }
   }
+  if (linkedPersonKeys !== undefined && linkedPersonKeys.size > 0) {
+    for (const row of sorted) {
+      if (row.until !== null && linkedPersonKeys.has(row.person_key)) {
+        addRow(row);
+      }
+    }
+  }
+}
+
+/** True when an elect's parsed name agrees with an existing holder's name. */
+function electMatchesHolder(
+  holder: { firstName: string | null; lastName: string | null },
+  elect: { first: string | null; last: string | null; nickname: string | null },
+  pairs: ReadonlySet<string>,
+): boolean {
+  if (!sameTokens(nameTokens(holder.lastName ?? ''), nameTokens(elect.last ?? ''))) {
+    return false;
+  }
+  const a = holder.firstName === null ? null : nameKey(holder.firstName, null);
+  const b = elect.first === null ? null : nameKey(elect.first, null);
+  if (a !== null && a === b) {
+    return true;
+  }
+  return nicknameHit(holder.firstName, elect.first, null, elect.nickname, pairs);
 }
 
 /**
@@ -245,6 +278,10 @@ export function buildStatePersons(input: {
   localOffices?: readonly BOffice[];
   localHolders?: readonly BOfficeholder[];
   localPeople?: readonly BPerson[];
+  /** Certified general winners whose terms have not yet begun (from `s10-derive/elects`). */
+  elects?: readonly ElectRow[];
+  /** Person keys with reviewed links; departing holders in this set are preserved. */
+  linkedPersonKeys?: ReadonlySet<string>;
 }): StatePerson[] {
   const jurisdiction = `state:${input.state}`;
   const legislature = new Map<string, CoveredOffice>();
@@ -262,11 +299,12 @@ export function buildStatePersons(input: {
   }
   const statewide = new Map<string, CoveredOffice>();
   if (input.statewide === true) {
-    for (const office of input.statewideOffices ?? []) {
+    for (const office of [...input.offices, ...(input.statewideOffices ?? [])]) {
       if (
         !STATEWIDE_TYPES.has(office.office_type_id) ||
         office.jurisdiction_key !== jurisdiction ||
-        legislature.has(office.slug)
+        legislature.has(office.slug) ||
+        statewide.has(office.slug)
       ) {
         continue;
       }
@@ -307,11 +345,24 @@ export function buildStatePersons(input: {
   }
   const covered = new Map<string, CoveredOffice>([...legislature, ...statewide, ...local]);
 
-  // Officeholders: the current holders of a covered office who have a people row.
+  // Officeholders: the current holders of a covered office who have a people row, plus any
+  // departing holder carrying a reviewed link.
   const holders = new Map<string, StatePerson>();
-  addHolders(holders, legislature, input.officeholders, input.people);
-  addHolders(holders, statewide, input.statewideHolders ?? [], input.statewidePeople ?? []);
-  addHolders(holders, local, input.localHolders ?? [], input.localPeople ?? []);
+  addHolders(holders, legislature, input.officeholders, input.people, input.linkedPersonKeys);
+  addHolders(
+    holders,
+    statewide,
+    input.statewideHolders ?? [],
+    input.statewidePeople ?? [],
+    input.linkedPersonKeys,
+  );
+  addHolders(
+    holders,
+    local,
+    input.localHolders ?? [],
+    input.localPeople ?? [],
+    input.linkedPersonKeys,
+  );
 
   // Filed candidates: running, for a covered office, in an election on or after today. The
   // earliest election first, so an officeholder who filed twice takes the nearest race.
@@ -371,6 +422,40 @@ export function buildStatePersons(input: {
       officeTypeId: office.officeTypeId,
       district: office.district,
       ...race,
+      ...localFields(office),
+    });
+  }
+
+  // Certified general winners whose terms have not yet begun: added so newly elected officials can
+  // be drafted and linked before taking office, skipping incumbents already represented.
+  const sortedElects = [...(input.elects ?? [])].sort(
+    (a, b) => byteOrder(a.person_key, b.person_key) || byteOrder(a.office_key, b.office_key),
+  );
+  for (const elect of sortedElects) {
+    const office = covered.get(elect.office_key);
+    if (office === undefined || persons.has(elect.person_key)) {
+      continue;
+    }
+    const parsed = parseName(elect.name, 'auto');
+    const sameHolder = [...holders.values()].some(
+      (h) => h.officeKey === elect.office_key && electMatchesHolder(h, parsed, input.pairs),
+    );
+    if (sameHolder) {
+      continue;
+    }
+    persons.set(elect.person_key, {
+      personKey: elect.person_key,
+      role: 'candidate',
+      name: elect.name,
+      firstName: parsed.first,
+      lastName: parsed.last,
+      officeKey: elect.office_key,
+      chamber: office.chamber,
+      officeTypeId: office.officeTypeId,
+      district: office.district,
+      raceKey: null,
+      electionKey: null,
+      electionYear: Number(elect.election_date.slice(0, 4)),
       ...localFields(office),
     });
   }
@@ -458,6 +543,8 @@ async function loadLocalRows(
     known: { offices: BOffice[]; officeholders: BOfficeholder[]; people: BPerson[] } | null;
     expandOffices: BOffice[] | null;
     people: { officeholders: BOfficeholder[]; people: BPerson[] } | null;
+    localStage: { officeholders: BOfficeholder[] | null; people: BPerson[] | null };
+    deriveStage: { officeholders: BOfficeholder[] | null; people: BPerson[] | null };
   },
 ): Promise<LocalRows> {
   const missing = new Set<LocalStageInput>();
@@ -484,27 +571,12 @@ async function loadLocalRows(
     ),
   };
   const local = {
-    officeholders: take(
-      's09-local',
-      await optionalFile(ctx, 's09-local', state, 'officeholders', BOfficeholderSchema),
-    ),
-    people: take('s09-local', await optionalFile(ctx, 's09-local', state, 'people', BPersonSchema)),
+    officeholders: take('s09-local', read.localStage.officeholders),
+    people: take('s09-local', read.localStage.people),
   };
   const derive = {
-    officeholders: take(
-      's10-derive',
-      await optionalFile(
-        ctx,
-        's10-derive',
-        state,
-        S10_DERIVE_FILES.officeholders,
-        BOfficeholderSchema,
-      ),
-    ),
-    people: take(
-      's10-derive',
-      await optionalFile(ctx, 's10-derive', state, S10_DERIVE_FILES.people, BPersonSchema),
-    ),
+    officeholders: take('s10-derive', read.deriveStage.officeholders),
+    people: take('s10-derive', read.deriveStage.people),
   };
   const base = take(
     's01-base',
@@ -571,6 +643,7 @@ export async function loadStatePersons(
     readonly legislature?: boolean;
     readonly local?: LocalCoverage | null;
     readonly localTypes?: ReadonlySet<string>;
+    readonly linkedPersonKeys?: ReadonlySet<string>;
   } = {},
 ): Promise<{
   persons: StatePerson[];
@@ -636,6 +709,32 @@ export async function loadStatePersons(
       missing.push('s09-people');
     }
   }
+  // Read optional local roster and derived certified-winner outputs for statewide, legislative,
+  // and local offices.
+  const localStage =
+    statewide || coverage !== null
+      ? {
+          officeholders: await optionalFile(
+            ctx,
+            's09-local',
+            state,
+            'officeholders',
+            BOfficeholderSchema,
+          ),
+          people: await optionalFile(ctx, 's09-local', state, 'people', BPersonSchema),
+        }
+      : { officeholders: null, people: null };
+  const deriveStage = {
+    officeholders: await optionalFile(
+      ctx,
+      's10-derive',
+      state,
+      S10_DERIVE_FILES.officeholders,
+      BOfficeholderSchema,
+    ),
+    people: await optionalFile(ctx, 's10-derive', state, S10_DERIVE_FILES.people, BPersonSchema),
+    elects: await optionalFile(ctx, 's10-derive', state, S10_DERIVE_FILES.elects, ElectRowSchema),
+  };
   const localRows =
     coverage === null
       ? null
@@ -643,29 +742,54 @@ export async function loadStatePersons(
           known,
           expandOffices: expand?.offices ?? null,
           people: holders,
+          localStage,
+          deriveStage,
         });
   const { pairs } = await loadNicknamePairs(ctx);
+  const persons = buildStatePersons({
+    state,
+    today: ctx.today,
+    offices: known?.offices ?? [],
+    officeholders: [...(known?.officeholders ?? []), ...(deriveStage.officeholders ?? [])],
+    people: [...(known?.people ?? []), ...(deriveStage.people ?? [])],
+    filings: filings ?? [],
+    elections: expand?.elections ?? [],
+    pairs,
+    statewide,
+    statewideOffices: statewide ? [...(known?.offices ?? []), ...(expand?.offices ?? [])] : [],
+    statewideHolders: statewide
+      ? [
+          ...(known?.officeholders ?? []),
+          ...(holders?.officeholders ?? []),
+          ...(localStage.officeholders ?? []),
+          ...(deriveStage.officeholders ?? []),
+        ]
+      : [],
+    statewidePeople: statewide
+      ? [
+          ...(known?.people ?? []),
+          ...(holders?.people ?? []),
+          ...(localStage.people ?? []),
+          ...(deriveStage.people ?? []),
+        ]
+      : [],
+    legislature: opts.legislature !== false,
+    local: coverage,
+    localTypes: opts.localTypes ?? new Set(),
+    localOffices: localRows?.offices ?? [],
+    localHolders: localRows?.holders ?? [],
+    localPeople: localRows?.people ?? [],
+    elects: deriveStage.elects ?? [],
+    ...(opts.linkedPersonKeys === undefined ? {} : { linkedPersonKeys: opts.linkedPersonKeys }),
+  });
+  if (statewide) {
+    const statewideCount = persons.filter(
+      (p) => p.chamber === null && (p.jurisdictionKey === undefined || p.jurisdictionKey === null),
+    ).length;
+    ctx.log.info('money_state.statewide_persons', { state, count: statewideCount });
+  }
   return {
-    persons: buildStatePersons({
-      state,
-      today: ctx.today,
-      offices: known?.offices ?? [],
-      officeholders: known?.officeholders ?? [],
-      people: known?.people ?? [],
-      filings: filings ?? [],
-      elections: expand?.elections ?? [],
-      pairs,
-      statewide,
-      statewideOffices: statewide ? (expand?.offices ?? []) : [],
-      statewideHolders: statewide ? (holders?.officeholders ?? []) : [],
-      statewidePeople: statewide ? (holders?.people ?? []) : [],
-      legislature: opts.legislature !== false,
-      local: coverage,
-      localTypes: opts.localTypes ?? new Set(),
-      localOffices: localRows?.offices ?? [],
-      localHolders: localRows?.holders ?? [],
-      localPeople: localRows?.people ?? [],
-    }),
+    persons,
     missing,
     ...(localRows === null
       ? {}
@@ -687,6 +811,7 @@ export function loadScopePersons(
   scope: string,
   entry: Pick<StateScopeEntry, 'statewide' | 'local'>,
   repoRoot: string,
+  extra: { readonly linkedPersonKeys?: ReadonlySet<string> } = {},
 ): ReturnType<typeof loadStatePersons> {
   const local = entry.local ?? null;
   return loadStatePersons(ctx, stateOfScope(scope), {
@@ -694,6 +819,7 @@ export function loadScopePersons(
     legislature: !isLocalScope(scope),
     local,
     ...(local === null ? {} : { localTypes: loadLocalOfficeTypes(repoRoot) }),
+    ...(extra.linkedPersonKeys === undefined ? {} : { linkedPersonKeys: extra.linkedPersonKeys }),
   });
 }
 

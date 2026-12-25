@@ -45,6 +45,18 @@ government_types:
           quote: 'Members of the Charleston County School District Board of Trustees elected at the General Election of 2024, and thereafter, shall be elected to four-year terms.'
           citation: 'Act 340 of 1967, § 2(B)(2), as amended by Act 182 of 2020'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 21
+          source_url: https://www.scstatehouse.gov/code/t59c019.php
+          quote: The term of office of every elected trustee of a school district must commence one week following the certification of his election
+          citation: S.C. Code 59-19-315
         schedule: 'sc_school_general'
         track_set: 'sc_school_statement'
         partisan:
@@ -105,6 +117,18 @@ government_types:
           quote: 'the members of the board must be elected in a nonpartisan election to be held at the same time as the general election for terms of four years.'
           citation: 'Act 518 of 1982, § 2(A)(1), as amended by Act 251 of 2022'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 21
+          source_url: https://www.scstatehouse.gov/code/t59c019.php
+          quote: The term of office of every elected trustee of a school district must commence one week following the certification of his election
+          citation: S.C. Code 59-19-315
         schedule: 'sc_school_general'
         track_set: 'sc_school_statement'
         partisan:
@@ -169,6 +193,18 @@ government_types:
           quote: 'Beginning with the 2024 election, the at-large member shall be elected to a four-year term.'
           citation: 'Act 518 of 1982, § 2(A)(2), as amended by Act 251 of 2022'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 7
+            not_after:
+              kind: days_after_election
+              days: 21
+          source_url: https://www.scstatehouse.gov/code/t59c019.php
+          quote: The term of office of every elected trustee of a school district must commence one week following the certification of his election
+          citation: S.C. Code 59-19-315
         schedule: 'sc_school_general'
         track_set: 'sc_school_statement'
         partisan:

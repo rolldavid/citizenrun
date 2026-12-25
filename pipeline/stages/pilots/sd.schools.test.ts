@@ -172,10 +172,10 @@ describe('SD school and education boards', () => {
     // A board of five, seven or nine (13-8-2) that no official source read sizes: the placeholder
     // board of the `placeholder: true` entry (PIPE-expand step 2), an elementary district included.
     expect(own(HARRISBURG)).toEqual([
-      ['school-board', 'Harrisburg School District 41-2 School Board', 1, true],
+      ['school-board', 'Harrisburg School District 41-2 School Board', 1, false],
     ]);
     expect(own(ELK_MOUNTAIN)).toEqual([
-      ['school-board', 'Elk Mountain School District 16-2 School Board', 1, true],
+      ['school-board', 'Elk Mountain School District 16-2 School Board', 1, false],
     ]);
   });
 
@@ -297,8 +297,11 @@ describe('South Dakota statute pass, school', () => {
     );
     // A placeholder board carries no rows (PIPE-expand step 2), its entry's list notwithstanding.
     const harrisburg = mergedOffice('Harrisburg School District 41-2 School Board');
-    expect(harrisburg.placeholder).toBe(true);
-    expect(merged.expand.officePowers.filter((p) => p.office_key === harrisburg.slug)).toEqual([]);
+    expect(harrisburg.placeholder).toBe(false);
+    expect(harrisburg.seat_count_known).toBe(false);
+    expect(
+      merged.expand.officePowers.filter((p) => p.office_key === harrisburg.slug).length,
+    ).toBeGreaterThan(0);
   });
 
   it('defaults are replaced only where the statute speaks', () => {
@@ -321,11 +324,17 @@ describe('South Dakota statute pass, school', () => {
     }
   });
 
-  it('school terms start at the first meeting after the canvass, which no calendar rule states', () => {
-    // 13-8-14: a newly elected member assumes membership "at the first meeting of the school board
-    // following the canvass of the votes", a day each board sets: no entry has a term start.
+  it('school terms start at the first meeting after the canvass (0-to-45-day window)', () => {
+    // SDCL 13-8-14: a newly elected member qualifies and assumes membership at the first school
+    // board meeting following the canvass (0-to-45-day window).
+    const canvassWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 45 },
+    };
     for (const key of OWN) {
-      expect(entries.get(key)?.term_start, key).toBeNull();
+      expect(entries.get(key)?.term_start?.value, key).toEqual(canvassWindow);
+      expect(entries.get(key)?.term_start?.citation, key).toBe('SDCL 13-8-14');
     }
   });
 

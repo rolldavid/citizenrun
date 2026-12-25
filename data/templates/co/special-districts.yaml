@@ -44,7 +44,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -141,7 +152,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -237,7 +259,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -333,7 +366,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -449,7 +493,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -574,7 +629,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -665,7 +731,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'
@@ -789,7 +866,18 @@ special_districts:
           quote: 'Except as provided in subsection (3)(b) of this section, the basic term of office for directors, after the original terms provided in subsection (2) of this section, is four years.'
           citation: 'C.R.S. 32-1-305.5(3)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
         retention: null
         schedule: 'co_district_regular'
         track_set: 'co_district_self_nomination'

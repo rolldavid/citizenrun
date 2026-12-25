@@ -2233,6 +2233,22 @@ government_types:
           quote: each member of a board of directors shall be elected by ballot by the registered voters of the school district and shall hold office for a term of four years
           citation: RCW 28A.343.300
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 11
+              day: 23
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: begins his or her term of office at the first official meeting of the board of directors after certification of the election results
+          citation: RCW 29A.60.280(1)
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:
@@ -2293,6 +2309,22 @@ government_types:
           quote: each member of a board of directors shall be elected by ballot by the registered voters of the school district and shall hold office for a term of four years
           citation: RCW 28A.343.300
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 11
+              day: 23
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: begins his or her term of office at the first official meeting of the board of directors after certification of the election results
+          citation: RCW 29A.60.280(1)
         schedule: wa_local_odd_year
         track_set: wa_filing_week
         partisan:

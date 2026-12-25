@@ -504,23 +504,26 @@ describe('Connecticut statute pass, court', () => {
 
   it('terms start as the law says', () => {
     // § 45a-18(b): a judge of probate holds office from "the Wednesday after the first Monday in
-    // January" after the election. The fourteen single-municipality probate courts carry the first
-    // Wednesday of January (exact for 2027 and 2029); the multi-town district courts remain null.
-    const nth = (n: number) => ({
+    // January" after the election (on or after January 3). All 54 probate courts carry this rule.
+    const wedAfterFirstMon = {
+      kind: 'on_or_after' as const,
       month: 1,
-      day: null,
-      nth_weekday: { n, weekday: 'wed' as const },
+      from_day: 3,
+      weekday: 'wed' as const,
       year_offset: 1,
-    });
-    expect([termStartDate(nth(1), 2026), termStartDate(nth(1), 2028)]).toEqual([
-      '2027-01-06',
-      '2029-01-03',
-    ]);
+    };
+    expect([
+      termStartDate(wedAfterFirstMon, 2026),
+      termStartDate(wedAfterFirstMon, 2028),
+      termStartDate(wedAfterFirstMon, 2030),
+    ]).toEqual(['2027-01-06', '2029-01-03', '2031-01-08']);
     const dated = mergedCourts().filter((e) => e.term_start !== null);
-    expect(dated).toHaveLength(14);
+    expect(dated).toHaveLength(54);
     for (const entry of dated) {
-      expect(entry.term_start?.value, entry.key).toEqual(nth(1));
-      expect(entry.term_start?.citation, entry.key).toBe('Conn. Gen. Stat. 45a-18(b)');
+      expect(entry.term_start?.value, entry.key).toEqual(wedAfterFirstMon);
+      expect(entry.term_start?.citation, entry.key).toMatch(
+        /^Conn\. Gen\. Stat\. §? ?45a-18\(b\)$/,
+      );
     }
     expect(mergedCourts().filter((e) => e.term_years?.quote !== TERM_QUOTE)).toEqual([]);
   });

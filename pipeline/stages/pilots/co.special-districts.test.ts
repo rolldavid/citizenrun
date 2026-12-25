@@ -521,11 +521,23 @@ describe('Colorado statute pass, special-district', () => {
   });
 
   it('terms start as the law says', () => {
-    // A district director's term begins within thirty days of the certified result or at the
-    // board's next meeting (1-13.5-112 (1)), and article 9 fixes no day for the transit directors
-    // elected before 2028: no fixed day, so no entry of this family has a term start.
+    // Title 32 district directors take office at the earlier of the next board meeting after the
+    // election or within thirty days after certification (C.R.S. 1-13.5-112(1)), modeled as a
+    // 0-to-44-day window; RTD transit directors and unclassified placeholders stay null.
+    const windowRule = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 44 },
+    };
     const entries = merged.template.template.special_districts.flatMap((b) => b.offices);
-    expect(entries.map((e) => [e.key, e.term_start])).toEqual(entries.map((e) => [e.key, null]));
+    for (const entry of entries) {
+      if (entry.key === 'rtd-director' || entry.placeholder === true) {
+        expect(entry.term_start, entry.key).toBeNull();
+      } else {
+        expect(entry.term_start?.value, entry.key).toEqual(windowRule);
+        expect(entry.term_start?.citation, entry.key).toBe('C.R.S. 1-13.5-112(1)');
+      }
+    }
   });
 
   it('school and district pay and ceilings', () => {

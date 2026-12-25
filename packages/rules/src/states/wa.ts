@@ -23,6 +23,7 @@ import type {
   ContestRef,
   FeeRule,
   IsoDate,
+  NoFilerRule,
   OfficeRef,
   StateRules,
   TrackOut,
@@ -592,6 +593,48 @@ function holidays(year: number): HolidayCalendar {
   return { state: STATE, year, holidays: list };
 }
 
+const WA_NO_FILER_HOLDOVER = cite(
+  '29A.24.201',
+  'the incumbent occupying such position shall remain in office and continue to serve until a successor is elected at the next election when such positions are voted upon',
+  EARLIEST_PUBLISHED_APPLICATION,
+);
+
+const WA_DIKING_DRAINAGE_VACANT = cite(
+  '85.38',
+  'the position shall be treated as vacant at the expiration of the term',
+  EARLIEST_PUBLISHED_APPLICATION,
+);
+
+function noFilerOutcome(office: OfficeRef): Computed<NoFilerRule> | null {
+  if (
+    office.jurisdictionKind !== 'city' &&
+    office.jurisdictionKind !== 'township' &&
+    office.jurisdictionKind !== 'school_district' &&
+    office.jurisdictionKind !== 'special_district'
+  ) {
+    return null;
+  }
+  const label = `${office.templateKey} ${office.officeTypeId}`.toLowerCase();
+  if (/\b(?:diking|drainage|flood[-_\s]?control)\b/u.test(label)) {
+    return computed(
+      {
+        outcome: 'vacant_at_term_end',
+        createsVacancy: true,
+        electionHeld: false,
+      },
+      WA_DIKING_DRAINAGE_VACANT,
+    );
+  }
+  return computed(
+    {
+      outcome: 'incumbent_holds_over',
+      createsVacancy: false,
+      electionHeld: false,
+    },
+    WA_NO_FILER_HOLDOVER,
+  );
+}
+
 // ---------------------------------------------------------------------------------------------
 // County pay (D-317): RCW 36.17.020 leaves the salaries to each county and sets only a least
 // amount, so county_pay is local and countyPay answers null.
@@ -617,4 +660,5 @@ export const waRules: StateRules = {
   certificationDate: ({ office, contest }) => certificationDate(office, contest),
   countyPay: () => null,
   runPlan: (officeTypeId, track, on) => selectRunPlan(WA_RUN_PLANS, officeTypeId, track, on),
+  noFilerOutcome: ({ office }) => noFilerOutcome(office),
 };

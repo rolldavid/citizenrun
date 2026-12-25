@@ -71,7 +71,18 @@ government_types:
           quote: 'They shall serve for a term of 3 years. Insofar as possible, an equal number of the members shall be elected at each school district election.'
           citation: 'RSA 671:4'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm
+          quote: shall begin upon the officer's election and qualification for office
+          citation: RSA 671:3
         retention: null
         schedule: 'nh_school_annual'
         track_set: 'nh_school_declaration'
@@ -149,7 +160,18 @@ government_types:
           quote: 'Voting members shall serve overlapping terms of three years, as required by law.'
           citation: 'Oyster River Cooperative School Board Policy BB'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 30
+          source_url: https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm
+          quote: shall begin upon the officer's election and qualification for office
+          citation: RSA 671:3
         retention: null
         schedule: 'nh_school_annual'
         track_set: 'nh_school_declaration'

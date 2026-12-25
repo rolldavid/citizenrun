@@ -9,6 +9,7 @@
 // date its articles of agreement or charter set, so no date is computed for it (D-330).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import { TUESDAY, addDays, daysBefore, nthWeekdayOfMonth } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -129,7 +130,7 @@ function australianTracks(contest: ContestRef): readonly TrackOut[] {
   return [
     {
       track: 'nonpartisan',
-      opensOn: null,
+      opensOn: openingNotSet(PETITION, '2026-12-24', [PETITION.citation]),
       closesOn: computed(deadline, PETITION),
       closesTime: computed('17:00', PETITION),
       petitionOpens: null,
@@ -152,7 +153,7 @@ function rutlandTracks(contest: ContestRef): readonly TrackOut[] {
   return [
     {
       track: 'nonpartisan',
-      opensOn: null,
+      opensOn: openingNotSet(RUTLAND_NOMINATION, '2026-12-24', [RUTLAND_NOMINATION.citation]),
       closesOn: computed(deadline, RUTLAND_NOMINATION),
       closesTime: computed('17:00', RUTLAND_NOMINATION),
       petitionOpens: null,

@@ -397,14 +397,19 @@ describe('Iowa statute pass, municipal', () => {
     }
   });
 
-  it('terms start as the law says: no city entry states a fixed day', () => {
-    // 376.2(1): "Terms of city officers begin and end at noon on the first day in January which is
-    // not a Sunday or legal holiday, following a regular city election." January 1 is a legal
-    // holiday (1C.1), so the day is January 2, or January 3 when January 2 is a Sunday (as in
-    // 2028): neither a fixed day nor an nth weekday, so no entry of this family carries a term
-    // start.
+  it('terms start as the law says: roll off Sunday or legal holiday from January 1', () => {
+    // Iowa Code 376.2(1): "Terms of city officers begin and end at noon on the first day in January
+    // which is not a Sunday or legal holiday, following a regular city election."
+    const rollJan1 = {
+      kind: 'roll',
+      month: 1,
+      day: 1,
+      skip: 'sunday_or_holiday',
+      year_offset: 1,
+    };
     for (const key of Object.keys(STATUTE_POWERS)) {
-      expect(entry(key).term_start, key).toBeNull();
+      expect(entry(key).term_start?.value, key).toEqual(rollJan1);
+      expect(entry(key).term_start?.citation, key).toBe('Iowa Code 376.2');
     }
     expect(mergedOffice(ALTOONA, 'Altoona city Mayor').term_years).toBe(2);
   });
