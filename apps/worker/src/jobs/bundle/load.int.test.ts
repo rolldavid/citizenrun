@@ -140,6 +140,14 @@ async function rowsInPlace(bundleId: string): Promise<boolean> {
   return found?.written ?? false;
 }
 
+async function changeIds(bundleId: string): Promise<string[]> {
+  const rows = await getTestDb().execute<{ id: string }>(
+    sql`select id::text as id from bundle_changes where bundle_id = ${bundleId}::uuid order by bundle_changes.id`,
+    'objects',
+  );
+  return rows.map((change) => change.id);
+}
+
 async function setStatus(bundleId: string, status: string): Promise<void> {
   await getTestDb().execute(
     sql`update data_bundles set status = ${status} where id = ${bundleId}::uuid`,
@@ -1205,8 +1213,12 @@ describe('J-bundle.load: forms and deadline notices', () => {
       expect(attempt.outcome).toBe('failed');
       expect(await statusOf(bundleId)).toBe('loading');
       expect(await noticeJobs()).toHaveLength(1);
+      // What the first attempt recorded is this load's own: the retry keeps it for a revert.
+      const recorded = await changeIds(bundleId);
+      expect(recorded).not.toEqual([]);
       const retry = await load(bundleId, 'new', LATER, 1);
       expect(retry.outcome).toBe('completed');
+      expect(await changeIds(bundleId)).toEqual(recorded);
     } finally {
       await db.execute(sql`drop trigger fixture_raise_once on districts`);
       await db.execute(sql`drop function fixture_raise_once()`);

@@ -370,6 +370,21 @@ describe('J-bundle.revert', () => {
     },
   );
 
+  it('undoes only the last load of a bundle that was reverted and loaded again', async () => {
+    await loadThroughJob(input(0, titled('Fixture Base')), NOW);
+    const bad = await loadThroughJob(input(1, titled('Fixture Bad')), NOW);
+    const good = await loadThroughJob(input(2, titled('Fixture Good')), NOW);
+    expect((await revert(bad)).outcome).toBe('completed');
+    expect(await liveTitle()).toBe('Fixture Base');
+    // Before the nightly cleanup, so the records of the first load were still there.
+    await loadAgain(good, LATER);
+    expect(await liveTitle()).toBe('Fixture Good');
+
+    expect((await revert(good)).outcome).toBe('completed');
+    expect(await liveTitle()).toBe('Fixture Base');
+    expect(await statusOf(bad)).toBe('reverted');
+  });
+
   it('undoes the writes of two bundles in the order they were made when they took turns', async () => {
     await loadThroughJob(input(0, titled('Fixture Base')), NOW);
     // The target changes another title at first; loaded again, it puts the first one back over the
