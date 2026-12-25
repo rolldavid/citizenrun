@@ -244,13 +244,8 @@ it('checks FIPS, county, template, single seat and district identity together ev
 it('isolates the terms review to the exact PDF and removes temporary bytes when an edition changes', async () => {
   const { modeRules } = sourceHostRules(await loadSources());
   if (!modeRules) throw Error('No mode rules');
-  expect(effectiveMode(MS_DIRECTORY.url, modeRules, {})).toMatchObject({
-    mode: 'browser',
-    sourceId: MS_DIRECTORY.key,
-  });
-  expect(effectiveMode('https://www.sos.ms.gov/another-page', modeRules, {}).sourceId).toBe(
-    'ms-sos-site',
-  );
+  expect(effectiveMode(MS_DIRECTORY.url, modeRules, {}).mode).toBe('http');
+  expect(effectiveMode('https://www.sos.ms.gov/another-page', modeRules, {}).mode).toBe('http');
   expect(msCurrent('2026-04-28')).toBe(false);
   expect(msCurrent('2026-12-31')).toBe(true);
   expect(msCurrent('2027-01-02')).toBe(true);

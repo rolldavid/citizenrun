@@ -6,6 +6,7 @@ import { loadRecordsFiles } from '../lib/data-files-records.ts';
 import type { RecordsBodyEntry } from '../lib/data-files-records.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { DataFileError, parseYaml } from '../lib/yaml.ts';
+import { stateJurisdictionId } from './openstates-jurisdictions.ts';
 import {
   CHAMBERS_REGISTERED_LATER,
   DAILY_DIR,
@@ -17,11 +18,11 @@ import {
 import type { DailyParserId } from './daily-file.ts';
 
 const STATES = [
-  ...['AL', 'AR', 'AZ', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'IA', 'ID'],
-  ...['IL', 'IN', 'KS', 'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN', 'MO', 'MS'],
-  ...['MT', 'NC', 'ND', 'NE', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK', 'OR'],
-  ...['PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VA', 'VT', 'WA', 'WI', 'WV'],
-  ...['WY'],
+  ...['AK', 'AL', 'AR', 'AZ', 'CA', 'CO', 'CT', 'DC', 'DE', 'FL', 'GA', 'HI'],
+  ...['IA', 'ID', 'IL', 'IN', 'KS', 'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN'],
+  ...['MO', 'MS', 'MT', 'NC', 'ND', 'NE', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH'],
+  ...['OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VA', 'VT', 'WA'],
+  ...['WI', 'WV', 'WY'],
 ];
 const PILOTS = ['NC', 'WA', 'TX', 'LA', 'VA'];
 
@@ -125,10 +126,7 @@ describe('data/records/daily/', () => {
 
   it('every session lies in 2025 to 2027 and each file names its state', () => {
     for (const [state, file] of files) {
-      const st = state.toLowerCase();
-      expect(file.openstates.jurisdiction).toBe(
-        `ocd-jurisdiction/country:us/state:${st}/government`,
-      );
+      expect(file.openstates.jurisdiction).toBe(stateJurisdictionId(state));
       for (const session of file.openstates.sessions) {
         const end = session.end ?? '9999-12-31';
         expect([state, session.id, end >= '2025-01-01' && session.start <= '2027-12-31']).toEqual([

@@ -1234,4 +1234,68 @@ describe('Illinois statutory petition windows and primary signature ranges', () 
       expect(school.petitionOpens?.citation.citation).toBe('10 ILCS 5/10-4');
     });
   });
+
+  it('returns statutory Article 22 canvass dates across consolidated local, county, and State Board offices', async () => {
+    await eachZone(() => {
+      const consolidated2025: ContestRef = { date: '2025-04-01', kind: 'general', party: null };
+      for (const localOffice of [
+        office({
+          officeTypeId: 'school-board',
+          jurisdictionKind: 'school_district',
+          schedule: 'il_consolidated',
+          trackSet: 'il_consolidated_nonpartisan',
+        }),
+        office({
+          officeTypeId: 'township-board',
+          jurisdictionKind: 'township',
+          schedule: 'il_township',
+          trackSet: 'il_township_caucus',
+        }),
+        office({
+          officeTypeId: 'special-district-board',
+          jurisdictionKind: 'special_district',
+          schedule: 'il_consolidated',
+          trackSet: 'il_consolidated_nonpartisan',
+        }),
+        office({
+          officeTypeId: 'city-council',
+          jurisdictionKind: 'city',
+          schedule: 'il_consolidated_primary',
+          trackSet: 'il_consolidated_partisan',
+        }),
+      ]) {
+        const certified = ilRules.certificationDate({
+          office: localOffice,
+          contest: consolidated2025,
+        });
+        expect(certified?.value, localOffice.officeTypeId).toBe('2025-04-22');
+        expect(certified?.citation.citation, localOffice.officeTypeId).toBe('10 ILCS 5/22-17');
+      }
+
+      const general2026: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+      const countyCert = ilRules.certificationDate({
+        office: office({
+          officeTypeId: 'county-clerk',
+          jurisdictionKind: 'county',
+          schedule: 'il_general',
+          trackSet: 'il_established_party',
+        }),
+        contest: general2026,
+      });
+      expect(countyCert?.value).toBe('2026-11-24');
+      expect(countyCert?.citation.citation).toBe('10 ILCS 5/22-1');
+
+      const stateCert = ilRules.certificationDate({
+        office: office({
+          officeTypeId: 'state-house',
+          jurisdictionKind: 'state',
+          schedule: 'il_general',
+          trackSet: 'il_established_party',
+        }),
+        contest: general2026,
+      });
+      expect(stateCert?.value).toBe('2026-12-04');
+      expect(stateCert?.citation.citation).toBe('10 ILCS 5/22-7');
+    });
+  });
 });

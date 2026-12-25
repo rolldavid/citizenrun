@@ -480,46 +480,33 @@ async function streamText(ctx: RunContext, url: string): Promise<StreamTextOutco
   return { kind: 'ok', url: res.finalUrl, text: Buffer.concat(chunks).toString('utf8') };
 }
 
+export const FILING_YEAR_ROLLOVER_MIN_SHARE = 0.8;
+
+/** Returns true when the prior filing year should be retained because the new year has fewer than 80% as many filers. */
+export function shouldKeepPriorFilingYear(currentCount: number, priorCount: number): boolean {
+  return priorCount > 0 && currentCount < priorCount * FILING_YEAR_ROLLOVER_MIN_SHARE;
+}
+
 export type OrOgecOptions = {
-  /** Target SEI filing year (defaults to `ctx.today` year). */
+  /** Target SEI filing year (defaults to `ctx.today` year, falling back to prior year until >=80% populated). */
   readonly filingYear?: number;
   /** Optional cap on office queries for incremental or test runs. */
   readonly maxOffices?: number;
 };
 
-/**
- * Streams the OGEC Records page, jurisdiction lookup JSON, and per-office SEI CSV exports
- * strictly in memory. Never fetches filer profile pages.
- */
-export async function readOrOgecOfficials(
+async function readOrOgecYear(
   ctx: RunContext,
-  options: OrOgecOptions = {},
-): Promise<DirectoryRead> {
-  const directory = OR_OGEC_OFFICIALS.key;
-  const filingYear = options.filingYear ?? Number(ctx.today.slice(0, 4));
-
-  // Touch the landing page first to initialize any session state.
-  const landing = await streamText(ctx, OR_OGEC_RECORDS_URL);
-  if (landing.kind !== 'ok') return readFailure(directory, landing);
-
-  const lookupRes = await streamText(ctx, OR_OGEC_LOOKUP_URL);
-  if (lookupRes.kind !== 'ok') return readFailure(directory, lookupRes);
-
-  let lookupPayload: unknown;
-  try {
-    lookupPayload = JSON.parse(lookupRes.text) as unknown;
-  } catch {
-    return { kind: 'format', directory, url: OR_OGEC_LOOKUP_URL };
-  }
-
-  const targets = parseOrOgecLookupJson(lookupPayload);
-  if (targets === null || targets.length === 0) {
-    return { kind: 'format', directory, url: OR_OGEC_LOOKUP_URL };
-  }
-
-  const selected =
-    options.maxOffices !== undefined ? targets.slice(0, options.maxOffices) : targets;
-  let documents = 2;
+  selected: readonly OrOgecOfficeTarget[],
+  filingYear: number,
+): Promise<{
+  readonly rows: DirectoryRow[];
+  readonly droppedContact: number;
+  readonly unreadLines: string[];
+  readonly refused: string[];
+  readonly failed: string[];
+  readonly documents: number;
+}> {
+  let documents = 0;
   const rawRows: DirectoryRow[] = [];
   const unreadLines: string[] = [];
   const refused: string[] = [];
@@ -553,19 +540,78 @@ export async function readOrOgecOfficials(
   }
 
   const cleaned = cleanRows(rawRows);
-  if (cleaned.rows.length === 0) {
-    return refused.length > 0
-      ? { kind: 'refused', directory, url: refused[0] ?? OR_OGEC_RECORDS_URL, status: 403 }
+  return {
+    rows: cleaned.rows,
+    droppedContact: cleaned.droppedContact,
+    unreadLines,
+    refused,
+    failed,
+    documents,
+  };
+}
+
+/**
+ * Streams the OGEC Records page, jurisdiction lookup JSON, and per-office SEI CSV exports
+ * strictly in memory. Never fetches filer profile pages.
+ */
+export async function readOrOgecOfficials(
+  ctx: RunContext,
+  options: OrOgecOptions = {},
+): Promise<DirectoryRead> {
+  const directory = OR_OGEC_OFFICIALS.key;
+  const currentYear = options.filingYear ?? Number(ctx.today.slice(0, 4));
+
+  // Touch the landing page first to initialize any session state.
+  const landing = await streamText(ctx, OR_OGEC_RECORDS_URL);
+  if (landing.kind !== 'ok') return readFailure(directory, landing);
+
+  const lookupRes = await streamText(ctx, OR_OGEC_LOOKUP_URL);
+  if (lookupRes.kind !== 'ok') return readFailure(directory, lookupRes);
+
+  let lookupPayload: unknown;
+  try {
+    lookupPayload = JSON.parse(lookupRes.text) as unknown;
+  } catch {
+    return { kind: 'format', directory, url: OR_OGEC_LOOKUP_URL };
+  }
+
+  const targets = parseOrOgecLookupJson(lookupPayload);
+  if (targets === null || targets.length === 0) {
+    return { kind: 'format', directory, url: OR_OGEC_LOOKUP_URL };
+  }
+
+  const selected =
+    options.maxOffices !== undefined ? targets.slice(0, options.maxOffices) : targets;
+  const primary = await readOrOgecYear(ctx, selected, currentYear);
+  let chosen = primary;
+  let totalDocuments = 2 + primary.documents;
+  let allRefused = primary.refused;
+  let allFailed = primary.failed;
+
+  // On calendar rollover, keep reading the prior filing year until the new year has at least 80% as many filers.
+  if (options.filingYear === undefined && primary.refused.length === 0) {
+    const prior = await readOrOgecYear(ctx, selected, currentYear - 1);
+    totalDocuments += prior.documents;
+    if (shouldKeepPriorFilingYear(primary.rows.length, prior.rows.length)) {
+      chosen = prior;
+      allRefused = prior.refused;
+      allFailed = prior.failed;
+    }
+  }
+
+  if (chosen.rows.length === 0) {
+    return allRefused.length > 0
+      ? { kind: 'refused', directory, url: allRefused[0] ?? OR_OGEC_RECORDS_URL, status: 403 }
       : { kind: 'format', directory, url: OR_OGEC_RECORDS_URL };
   }
 
   return {
     kind: 'ok',
     directory,
-    rows: cleaned.rows,
-    counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, unreadLines.length),
-    refused,
-    failed,
-    unreadLines,
+    rows: chosen.rows,
+    counts: countsOf(chosen.rows, totalDocuments, chosen.droppedContact, chosen.unreadLines.length),
+    refused: allRefused,
+    failed: allFailed,
+    unreadLines: chosen.unreadLines,
   };
 }

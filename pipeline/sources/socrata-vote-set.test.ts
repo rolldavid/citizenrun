@@ -130,17 +130,30 @@ describe('a listed Socrata vote set', () => {
 
     const items = out.filter((value): value is LocalItem => !isVoteRow(value));
     const votes = out.filter(isVoteRow);
-    // Ten of the twelve items hold a value no local vote value lists (ABSNT, AWVT, N/A).
+    // All twelve items map through the Dallas vote words (including ABSNT, AWVT, N/A).
     expect(counts).toEqual({
       rows: 180,
       rowsSkipped: 0,
-      items: 2,
-      votes: 30,
-      itemsUnlistedValue: 10,
+      items: 12,
+      votes: 180,
+      itemsUnlistedValue: 0,
       itemsConflicting: 0,
     });
-    expect(items.map((item) => item.agendaNumber)).toEqual(['121025_AG_1', '121025_AG_13']);
-    const housing = items[1];
+    expect(items.map((item) => item.agendaNumber)).toEqual([
+      '120325_AG_1',
+      '120325_AG_2',
+      '120325_AG_3',
+      '120325_AG_4',
+      '120325_AG_5',
+      '121025_AG_1',
+      '121025_AG_10',
+      '121025_AG_12',
+      '121025_AG_13',
+      '121025_AG_14',
+      '121025_AG_15',
+      '121025_AG_16',
+    ]);
+    const housing = items.find((item) => item.agendaNumber === '121025_AG_13');
     expect(housing).toMatchObject({
       itemId: digitsId('socrata', '121025_AG_13'),
       eventId: '20251210',
@@ -161,7 +174,7 @@ describe('a listed Socrata vote set', () => {
     expect(rows.map((vote) => localOption(vote.value)).filter((o) => o === 'no')).toHaveLength(1);
     expect(rows.every((vote) => vote.personId === null && vote.personName !== '')).toBe(true);
     // Each item is followed by its own vote rows.
-    expect(out.indexOf(housing as LocalItem)).toBe(16);
+    expect(out.indexOf(housing as LocalItem)).toBe(8 * 16);
     expect(voteSetBodyKey(DALLAS)).toBe('legistar:socrata-dallas-tx');
   });
 

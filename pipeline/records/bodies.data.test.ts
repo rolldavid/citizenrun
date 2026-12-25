@@ -36,8 +36,8 @@ describe('data/records/bodies.yaml', () => {
       ['va-house', 510],
       ['va-senate', 520],
     ]);
-    // 2 Congress chambers + 49 bicameral states (98) + 2 unicameral (DC, NE) = 102 bodies.
-    expect(entries).toHaveLength(102);
+    // 2 Congress chambers + 49 bicameral states (98) + 2 unicameral (DC, NE) + 2 local Socrata councils = 104 bodies.
+    expect(entries).toHaveLength(104);
     expect(entries.map((entry) => entry.key)).toContain('ne-legislature');
     expect(entries.map((entry) => entry.key)).toContain('dc-legislature');
     const sorts = entries.map((entry) => entry.sort);
@@ -69,14 +69,20 @@ describe('data/records/bodies.yaml', () => {
   it('the plan defaults every body shares', () => {
     for (const entry of bodies()) {
       expect(entry).toMatchObject({
-        jurisdiction: null,
-        legistar_client: null,
         coverage: 'votes',
         coverage_reason: null,
         minutes_url: null,
       });
       expect(entry.official_hosts.length).toBeGreaterThan(0);
-      expect(entry.source).toBe(entry.tier === 'congress' ? 'voteview' : 'openstates');
+      if (entry.tier === 'local') {
+        expect(entry.jurisdiction).not.toBeNull();
+        expect(entry.legistar_client).not.toBeNull();
+        expect(['legistar', 'civicclerk', 'socrata']).toContain(entry.source);
+      } else {
+        expect(entry.jurisdiction).toBeNull();
+        expect(entry.legistar_client).toBeNull();
+        expect(entry.source).toBe(entry.tier === 'congress' ? 'voteview' : 'openstates');
+      }
     }
   });
 
@@ -120,7 +126,7 @@ describe('data/records/bodies.yaml', () => {
     const before = new Map(
       Object.entries(windows2023).flatMap(([day, keys]) => keys.map((key) => [key, day] as const)),
     );
-    const entries = bodies();
+    const entries = bodies().filter((entry) => entry.tier !== 'local');
     expect([...before.keys()].sort()).toEqual(entries.map((entry) => entry.key).sort());
     for (const entry of entries) {
       const from = entry.window_from;

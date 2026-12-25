@@ -15,6 +15,18 @@ openstates:
       name: '2026 1st Extraordinary Session'
       start: 2026-07-14
       end: 2026-07-17
+    - id: '20262E'
+      name: '2026 2nd Extraordinary Session'
+      start: 2026-12-02
+      end: 2026-12-31
+    - id: '20263E'
+      name: '2026 3rd Extraordinary Session'
+      start: 2026-12-09
+      end: 2026-12-31
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-01-05
+      end: 2027-04-04
 own_source:
   host: billstatus.lbo.ms.gov
   listing_url: 'https://billstatus.lbo.ms.gov/sessions/2026/measures'

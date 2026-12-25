@@ -374,6 +374,7 @@ async function applyInventory(
       slug: office.slug,
       templateKey: ref?.template_key ?? null,
       termYears: office.term_years,
+      termLimitTerms: office.term_limit_terms,
       termStart: ref?.term_start ?? null,
       partisan: office.partisan,
       schedule: ref?.schedule ?? null,

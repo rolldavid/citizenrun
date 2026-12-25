@@ -21263,7 +21263,11 @@ government_types:
           quote: 'Zionsville Town Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Boone County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21328,7 +21332,11 @@ government_types:
           quote: 'Clarksville Town Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Clark County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21393,7 +21401,11 @@ government_types:
           quote: 'Frankfort City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Clinton County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21453,7 +21465,11 @@ government_types:
           quote: 'Lawrenceburg City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Dearborn County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21513,7 +21529,11 @@ government_types:
           quote: 'Butler City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, DeKalb County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21573,7 +21593,11 @@ government_types:
           quote: 'Muncie City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Delaware County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21633,7 +21657,11 @@ government_types:
           quote: 'Elkhart City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Elkhart County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21693,7 +21721,11 @@ government_types:
           quote: 'Goshen City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Elkhart County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21753,7 +21785,11 @@ government_types:
           quote: 'Nappanee City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Elkhart County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21813,7 +21849,11 @@ government_types:
           quote: 'Attica City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Fountain County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21873,7 +21913,11 @@ government_types:
           quote: 'Gas City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Grant County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21933,7 +21977,11 @@ government_types:
           quote: 'Marion City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Grant County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -21993,7 +22041,11 @@ government_types:
           quote: 'Carmel City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Hamilton County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22053,7 +22105,11 @@ government_types:
           quote: 'Noblesville City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Hamilton County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22113,7 +22169,11 @@ government_types:
           quote: 'Fishers City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Hamilton County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22173,7 +22233,11 @@ government_types:
           quote: 'Brownsburg Town Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Hendricks County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22238,7 +22302,11 @@ government_types:
           quote: 'Plainfield Town Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Hendricks County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22303,7 +22371,11 @@ government_types:
           quote: 'New Castle City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Henry County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22363,7 +22435,11 @@ government_types:
           quote: 'Portland City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Jay County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22423,7 +22499,11 @@ government_types:
           quote: 'Greenwood City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Johnson County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22483,7 +22563,11 @@ government_types:
           quote: 'Franklin City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Johnson County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22543,7 +22627,11 @@ government_types:
           quote: 'Bicknell City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Knox County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22603,7 +22691,11 @@ government_types:
           quote: 'Crown Point City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Lake County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22663,7 +22755,11 @@ government_types:
           quote: 'East Chicago City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Lake County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22723,7 +22819,11 @@ government_types:
           quote: 'Gary City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Lake County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22783,7 +22883,11 @@ government_types:
           quote: 'Hobart City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Lake County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22843,7 +22947,11 @@ government_types:
           quote: 'Lake Station City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Lake County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22903,7 +23011,11 @@ government_types:
           quote: 'Lowell Town Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Lake County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -22968,7 +23080,11 @@ government_types:
           quote: 'Merrillville Town Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Lake County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23033,7 +23149,11 @@ government_types:
           quote: 'Schererville Town Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Lake County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23098,7 +23218,11 @@ government_types:
           quote: 'Anderson City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Madison County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23158,7 +23282,11 @@ government_types:
           quote: 'Elwood City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Madison County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23218,7 +23346,11 @@ government_types:
           quote: 'City Court of Beech Grove'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Marion County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23278,7 +23410,11 @@ government_types:
           quote: 'Peru City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Miami County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23338,7 +23474,11 @@ government_types:
           quote: 'Mooresville Town Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Morgan County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23403,7 +23543,11 @@ government_types:
           quote: 'Martinsville City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Morgan County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23463,7 +23607,11 @@ government_types:
           quote: 'Union City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Randolph County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23523,7 +23671,11 @@ government_types:
           quote: 'Batesville City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Ripley County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23583,7 +23735,11 @@ government_types:
           quote: 'Walkerton Town Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, St. Joseph County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23648,7 +23804,11 @@ government_types:
           quote: 'Knox City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Starke County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23708,7 +23868,11 @@ government_types:
           quote: 'West Lafayette City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Tippecanoe County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23768,7 +23932,11 @@ government_types:
           quote: 'Clinton City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Vermillion County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23828,7 +23996,11 @@ government_types:
           quote: 'Terre Haute City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Vigo County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23888,7 +24060,11 @@ government_types:
           quote: 'Wabash City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Wabash County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -23948,7 +24124,11 @@ government_types:
           quote: 'Hagerstown Town Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Wayne County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:
@@ -24013,7 +24193,11 @@ government_types:
           quote: 'Bluffton City Court'
           citation: 'Indiana Office of Judicial Administration, Directory of Courts & Clerks in Indiana, Wells County: one judge listed'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+          quote: 'four (4) years, beginning at noon January 1 after election and continuing until a successor is elected and qualified'
+          citation: 'IC 33-35-1-3(b)'
         term_limit_terms: null
         term_start:
           value:

@@ -687,5 +687,34 @@ describe('Indiana municipal directory', () => {
     });
     expect(merged.officeholders).toHaveLength(7);
     expect(merged.counts['roster_over_seats']).toBe(0);
+
+    // Unsized councils (`placeholder: false`, `seat_count_known: false`, `seats: 1`) keep their members too.
+    const unsizedTownCouncil = office('in-test-town-council', {
+      jurisdiction_key: townUnit.source_key,
+      district_key: 'tiger:place:1800001',
+      office_type_id: 'city-council',
+      partisan: true,
+      placeholder: false,
+      seat_count_known: false,
+      seats: 1,
+      term_years: 4,
+      title: 'Example town Council',
+    });
+    const unsizedRecords = new Map([
+      ...records,
+      [unsizedTownCouncil.slug, unsizedTownCouncil],
+      [cityCouncilOffice.slug, cityCouncilOffice],
+    ]);
+    const unsizedHoldings = aimSeats({
+      read: { state: 'IN', source: 'directories', read_on: day, read_at: at, payload },
+      now,
+      units,
+      records: unsizedRecords,
+      refs: allRefs,
+      blocked: new Set(),
+    });
+    expect(
+      unsizedHoldings.filter((h) => h.officeKey === unsizedTownCouncil.slug).map((h) => h.name),
+    ).toEqual(['Robin Carter', 'Dana Miller']);
   });
 });

@@ -79,8 +79,11 @@ function sampleRef(overrides: Partial<OfficeRefRow> = {}): OfficeRefRow {
 describe('verified board sizes', () => {
   it('loads data/verified-board-sizes.yaml cleanly with zero uncitable hosts', async () => {
     const file = await loadVerifiedBoardSizes();
-    expect(file.sizes.length).toBeGreaterThanOrEqual(4200);
-    expect(file.removals.length).toBe(156);
+    expect(file.sizes.length).toBeGreaterThanOrEqual(13799);
+    expect(file.removals.length).toBe(196);
+    expect(
+      file.sizes.filter((r) => r.state === 'PA' && r.office_type_id === 'county-row-other').length,
+    ).toBe(2001);
 
     const sources = await loadSources();
     const uncitable = new Set(
@@ -194,5 +197,60 @@ describe('verified board sizes', () => {
       ['ny-fixture-town-board', 4, 4],
       ['ny-already-sized', 6, 6],
     ]);
+  });
+
+  it('supports derived_from rows without pretending a derivation note is a verbatim quote', () => {
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          { url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/44/00.071.014.000..HTM' },
+        ],
+        sizes: [
+          {
+            state: 'PA',
+            unit_key: 'census:174189',
+            office_type_id: 'county-row-other',
+            seats: 1,
+            basis: 'statute_fixed',
+            source: 0,
+            derived_from: '44 Pa.C.S. 7114(a): second class township elects one constable',
+            arrangement: 'at_large',
+            grade: 'A',
+          },
+        ],
+        removals: [],
+      },
+      'PA',
+    );
+    const entry = data.sizes.get('census:174189|county-row-other');
+    expect(entry?.quote).toBeNull();
+    expect(entry?.derivedFrom).toBe(
+      '44 Pa.C.S. 7114(a): second class township elects one constable',
+    );
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-25T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'pa-reading-constable',
+          slug: 'pa-reading-constable',
+          jurisdiction_key: 'census:174189',
+          office_type_id: 'county-row-other',
+          placeholder: true,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'pa-reading-constable',
+          jurisdiction_key: 'census:174189',
+          office_type_id: 'county-row-other',
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(1);
+    expect(out.offices[0]?.seats).toBe(1);
+    expect(out.offices[0]?.field_meta.seats?.quote).toBeNull();
   });
 });

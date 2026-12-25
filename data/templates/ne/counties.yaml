@@ -19,7 +19,7 @@ government_types:
       - key: 'county-commissioners'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(?!(Boyd|Burt|Butler|Clay|Cuming|Custer|Dixon|Dodge|Fillmore|Franklin|Gage|Harlan|Holt|Knox|Merrick|Nance|Platte|Saunders|Thurston|Valley|Washington) County$).* County$'
+          name_pattern: '^(?!(Boyd|Buffalo|Burt|Butler|Cass|Clay|Cuming|Custer|Dawson|Dixon|Dodge|Fillmore|Franklin|Gage|Hamilton|Harlan|Holt|Keith|Knox|Lancaster|Lincoln|Merrick|Nance|Phelps|Platte|Saline|Saunders|Scotts Bluff|Seward|Thurston|Valley|Washington) County$).* County$'
           population_min: null
           population_max: 400000
         title: '{jurisdiction} Board of Commissioners, {label}'
@@ -46,6 +46,104 @@ government_types:
             seats: 1
             every: 4
             first: 1996
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'Except for commissioners first elected after the county adopts the commissioner form of government or has increased the number of commissioners, the term of each county commissioner shall be four years or until his or her successor is elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
+        schedule: 'ne_county_partisan'
+        track_set: 'ne_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
+          quote: 'The county commissioners shall be elected on the partisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-528(2)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-114'
+            quote: 'The county board shall have power: (a) To create a planning commission with the powers and duties set forth in sections 23-114 to 23-114.05, 23-168.01 to 23-168.04, 23-172 to 23-174, 23-174.02, 23-373, and 23-376; (b) to make, adopt, amend, extend, and implement a county comprehensive development plan; (c) to adopt a zoning resolution, which shall have the force and effect of law;'
+            citation: 'Neb. Rev. Stat. 23-114(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-172'
+            quote: 'The county board may adopt by resolution, which shall have the force and effect of law, the conditions, provisions, limitations, and terms of a building or construction code, a plumbing code, an electrical code, a fire prevention code, or any other code relating to building or relating to the erection, construction, reconstruction, alteration, repair, conversion, maintenance, placing, or using of any building, structure, automobile trailer, house trailer, or cabin trailer.'
+            citation: 'Neb. Rev. Stat. 23-172(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1601'
+            quote: 'The county board of equalization shall each year, on or before October 20, levy the necessary taxes for the current year if within the limit of the law.'
+            citation: 'Neb. Rev. Stat. 77-1601(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1501'
+            quote: 'The county board shall constitute the county board of equalization. The county board of equalization shall fairly and impartially equalize the values of all items of real property in the county so that all real property is assessed uniformly and proportionately.'
+            citation: 'Neb. Rev. Stat. 77-1501'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-120'
+            quote: 'The county board shall acquire, purchase, construct, renovate, remodel, furnish, equip, add to, improve, or provide a suitable courthouse, jail, and other county buildings and a site or sites therefor and for such purposes borrow money and issue the bonds of the county to pay for the same.'
+            citation: 'Neb. Rev. Stat. 23-120(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1628'
+            quote: 'The county board of any county may (1) make an agreement with the Department of Health and Human Services relative to the expenditure of local, state, federal, and other funds or any combination thereof, available for public health in such county; (2) after notice and public hearing, establish and maintain a single full-time local health department for such county and any other counties which combine for that purpose'
+            citation: 'Neb. Rev. Stat. 71-1628'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1402'
+            quote: 'General supervision and control of the public roads of each county is vested in the county board.'
+            citation: 'Neb. Rev. Stat. 39-1402'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1111'
+            quote: 'The county officers in all counties shall have the necessary clerks and assistants for such periods and at such salaries as the county officers may determine, subject to budgetary approval by the county board.'
+            citation: 'Neb. Rev. Stat. 23-1111(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+          - kind: 'residency'
+            value: 'resident of the commissioner district'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-150'
+            quote: 'The commissioners shall be registered voters and residents of their respective districts.'
+            citation: 'Neb. Rev. Stat. 23-150(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commissioners-expanded'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(Buffalo|Cass|Dawson|Hamilton|Keith|Lancaster|Lincoln|Phelps|Saline|Scotts Bluff|Seward) County$'
+          population_min: null
+          population_max: 400000
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        seat_count_known: false
+        stagger: []
         term_years:
           value: 4
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
@@ -1025,7 +1123,11 @@ government_types:
             seats: 1
             every: 4
             first: 1994
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-517'
+          quote: 'Except as provided in section 22-417, a county clerk shall be elected in each county having a population of four hundred thousand inhabitants or less at the statewide general election in 1994 and each four years thereafter and in counties having a population in excess of four hundred thousand inhabitants at the statewide general election in 1996 and each four years thereafter.'
+          citation: 'Neb. Rev. Stat. 32-517'
         term_limit_terms: null
         term_start:
           value:
@@ -1090,7 +1192,11 @@ government_types:
             seats: 1
             every: 4
             first: 1996
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-517'
+          quote: 'Except as provided in section 22-417, a county clerk shall be elected in each county having a population of four hundred thousand inhabitants or less at the statewide general election in 1994 and each four years thereafter and in counties having a population in excess of four hundred thousand inhabitants at the statewide general election in 1996 and each four years thereafter.'
+          citation: 'Neb. Rev. Stat. 32-517'
         term_limit_terms: null
         term_start:
           value:

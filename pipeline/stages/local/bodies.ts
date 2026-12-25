@@ -35,7 +35,12 @@ import {
   seatKey,
   seatLabelOf,
 } from '../../crawlers/parsers/bodies/index.ts';
-import type { BodyFinding, BodyMember, BodyPageRead } from '../../crawlers/parsers/bodies/index.ts';
+import type {
+  BoardGovernmentKind,
+  BodyFinding,
+  BodyMember,
+  BodyPageRead,
+} from '../../crawlers/parsers/bodies/index.ts';
 import { decodeHtml } from '../../crawlers/text-decode.ts';
 import { OFFICE_COLUMN } from '../../extract/canonical.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
@@ -384,6 +389,13 @@ export type StoredBodyPage = {
   readonly checkedAt: string;
 };
 
+/** Known winners (and optional losers / departed holders) used to unlock winner-keyed board extraction. */
+export type BodyWinnerKey = {
+  readonly winners: readonly string[];
+  readonly losers?: readonly string[];
+  readonly left?: readonly string[];
+};
+
 export type BodyFactsInput = {
   readonly bodies: readonly GoverningBodyRow[];
   /** The state's offices. */
@@ -395,7 +407,83 @@ export type BodyFactsInput = {
   readonly origin?: StageId;
   /** Unsized 1-seat placeholder governing-body slugs eligible for single-page roster seating. */
   readonly placeholderBodies?: ReadonlySet<string>;
+  /** Known winners/holders keyed by `unit_key` or office `slug`, passed as `winnerKey` to `readBodyPage`. */
+  readonly winnerKeys?: ReadonlyMap<string, BodyWinnerKey>;
 };
+
+/** Maps governing-body office types to the board government kind expected by `readBodyPage`'s winner key. */
+export function boardGovernmentKindOf(
+  officeTypeIds: readonly string[],
+): BoardGovernmentKind | null {
+  const kinds = new Set<BoardGovernmentKind>();
+  for (const id of officeTypeIds) {
+    if (id === 'city-council' || id === 'mayor') kinds.add('city');
+    else if (id === 'county-commission' || id === 'county-executive') kinds.add('county');
+    else if (id === 'township-board') kinds.add('township');
+    else if (id === 'school-board' || id === 'community-college-board') kinds.add('school');
+    else if (
+      id === 'water-district-board' ||
+      id === 'soil-water-conservation-board' ||
+      id === 'hospital-district-board' ||
+      id === 'transit-board' ||
+      id === 'public-power-board' ||
+      id === 'fire-district-board' ||
+      id === 'special-district-other'
+    ) {
+      kinds.add('special');
+    }
+  }
+  return kinds.size === 1 ? ([...kinds][0] ?? null) : null;
+}
+
+/** Resolves the `winnerKey` input for a governing body from unit-level or office-level known winners. */
+export function winnerKeyForBody(
+  body: Pick<GoverningBodyRow, 'unit_key' | 'office_type_ids'>,
+  bodyOffices: readonly Pick<BodyOffice, 'slug' | 'officeTypeId'>[],
+  winnerKeys?: ReadonlyMap<string, BodyWinnerKey>,
+):
+  | {
+      readonly kind: BoardGovernmentKind;
+      readonly winners: readonly string[];
+      readonly losers?: readonly string[];
+      readonly left?: readonly string[];
+    }
+  | undefined {
+  if (!winnerKeys || winnerKeys.size === 0) return undefined;
+  const kind = boardGovernmentKindOf(
+    bodyOffices.length > 0 ? bodyOffices.map((o) => o.officeTypeId) : body.office_type_ids,
+  );
+  if (kind === null) return undefined;
+  const winners = new Set<string>();
+  const losers = new Set<string>();
+  const left = new Set<string>();
+  const collect = (entry: BodyWinnerKey | undefined) => {
+    if (!entry) return;
+    for (const w of entry.winners) {
+      const trimmed = w.trim();
+      if (trimmed !== '') winners.add(trimmed);
+    }
+    for (const l of entry.losers ?? []) {
+      const trimmed = l.trim();
+      if (trimmed !== '') losers.add(trimmed);
+    }
+    for (const d of entry.left ?? []) {
+      const trimmed = d.trim();
+      if (trimmed !== '') left.add(trimmed);
+    }
+  };
+  collect(winnerKeys.get(body.unit_key));
+  for (const office of bodyOffices) {
+    collect(winnerKeys.get(office.slug));
+  }
+  if (winners.size === 0) return undefined;
+  return {
+    kind,
+    winners: [...winners],
+    ...(losers.size > 0 ? { losers: [...losers] } : {}),
+    ...(left.size > 0 ? { left: [...left] } : {}),
+  };
+}
 
 /** A fetched body page that yielded no verified roster or link proof for an office. */
 export type BodyZeroYield = {
@@ -1003,11 +1091,13 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
               districtNumber: only.label !== null && /^district \d+$/i.test(only.label),
             }
           : undefined;
+      const winnerKey = winnerKeyForBody(body, bodyOffices, input.winnerKeys);
       const read = readBodyPage({
         ...(schoolBoard ? { schoolBoard } : {}),
         ...(districtBoard
           ? { districtBoard: { district: districtBoard, recent: age <= 7 * 86400000 } }
           : {}),
+        ...(winnerKey ? { winnerKey } : {}),
         url: page.url,
         html: stored.html,
         role: page.role,

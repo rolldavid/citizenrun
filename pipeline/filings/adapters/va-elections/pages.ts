@@ -1,22 +1,27 @@
-// Virginia's candidate list pages (PIPE-adapter-va): the index links one HTML page per list, and
-// beside them spreadsheet copies of the same lists. Discovery keeps the HTML pages only; the adapter
-// never builds or follows a spreadsheet link. robots.txt disallows the spreadsheets, which no longer
-// limits a request (D-982); a list published only as a spreadsheet is not read, because the combined
-// body is built from HTML tables.
+// Virginia's candidate list pages and spreadsheets: the index (and previous candidate lists page)
+// link HTML list pages and Excel (.xlsx) candidate lists. Ballot question / referendum lists are
+// skipped; CSV/XLS/JSON and query-string export links remain excluded.
 import { load } from 'cheerio';
 
 export const VA_SOURCE_ID = 'va-elections';
 export const VA_STATE = 'VA';
 export const VA_HOST = 'www.elections.virginia.gov';
-/** Every list page lies under this path; the path itself is the index. */
+/** Every HTML list page lies under this path; the path itself is the index. */
 export const VA_LIST_PATH = '/casting-a-ballot/candidate-list/';
 export const VA_INDEX_URL = `https://${VA_HOST}${VA_LIST_PATH}`;
+/** Archive page where recent candidate lists move once an election passes. */
+export const VA_PREVIOUS_LIST_PATH = '/casting-a-ballot/previous-candidate-lists/';
+export const VA_PREVIOUS_INDEX_URL = `https://${VA_HOST}${VA_PREVIOUS_LIST_PATH}`;
+/** Path prefix under which Virginia hosts candidate list `.xlsx` spreadsheets. */
+export const VA_MEDIA_LIST_PATH = '/media/castyourballot/candidatelist/';
 
-/** The exclusion pattern: a spreadsheet or data file by its ending, and a query that asks for a download format. */
+/** The exclusion pattern: unsupported data file extensions and query-string download formats. */
 const EXCLUDED = {
-  path: /\.csv$|\.xls$|\.xlsx$|\.json$/i,
+  path: /\.csv$|\.xls$|\.json$/i,
   query: /(?:^|&)(?:format|output|export|download)=/i,
 };
+
+const XLSX_PATH = /\.xlsx$/i;
 
 const MONTH =
   /\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b/i;
@@ -35,7 +40,15 @@ function namesElection(text: string, years: ReadonlySet<number>): boolean {
   return named && (MONTH.test(text) || KIND_WORD.test(text)) && !BALLOT_QUESTION.test(text);
 }
 
-/** Pure. The list pages of the index: on www.elections.virginia.gov, https, under /casting-a-ballot/candidate-list/, never a spreadsheet or data file (case ignored) and never carrying a query that asks for a download format; whose link text names an election (a year and a month, or Primary, General or Special) of the year of `today` or the next, and not a ballot question's list; sorted by URL. */
+/** True when `pathname` is a candidate list page or `.xlsx` spreadsheet hosted by VA Elections. */
+function isAllowedListPath(pathname: string): boolean {
+  if (pathname.startsWith(VA_LIST_PATH) && pathname !== VA_LIST_PATH) {
+    return true;
+  }
+  return pathname.startsWith(VA_MEDIA_LIST_PATH) && XLSX_PATH.test(pathname);
+}
+
+/** Pure. The list pages and `.xlsx` spreadsheets linked from an index page: on www.elections.virginia.gov, https, under /casting-a-ballot/candidate-list/ or `.xlsx` under /media/castyourballot/candidatelist/, excluding non-xlsx data files and download queries; whose link text names an election of the year of `today` or the next and neither text nor path names a ballot question/referendum; sorted by URL. */
 export function listPageUrls(
   indexHtml: string,
   indexUrl: string,
@@ -59,10 +72,10 @@ export function listPageUrls(
     if (
       url.protocol !== 'https:' ||
       url.hostname.toLowerCase() !== VA_HOST ||
-      !url.pathname.startsWith(VA_LIST_PATH) ||
-      url.pathname === VA_LIST_PATH ||
+      !isAllowedListPath(url.pathname) ||
       EXCLUDED.path.test(url.pathname) ||
-      EXCLUDED.query.test(url.search.slice(1))
+      EXCLUDED.query.test(url.search.slice(1)) ||
+      BALLOT_QUESTION.test(url.pathname)
     ) {
       continue;
     }

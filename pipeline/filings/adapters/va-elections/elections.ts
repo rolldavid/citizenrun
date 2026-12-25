@@ -137,7 +137,14 @@ function shared<T>(values: readonly T[]): T | null {
 /** Without an office: the one date (and kind) every matching Virginia election shares. */
 function stateElection(label: VaElectionLabel, parse: ParseContext): Resolved | null {
   const found = parse.elections.filter((election) => matches(election, label));
-  const date = label.date ?? shared(found.map((election) => election.date));
+  let date = label.date ?? shared(found.map((election) => election.date));
+  if (date === null && label.kind === 'special' && label.month !== null) {
+    // A special election held concurrently on a scheduled election day (e.g. "2026 November ...
+    // Special Election") is not pre-listed as a special in parse.elections; take the one shared
+    // election date for that year and month.
+    const sameMonth = parse.elections.filter((election) => onLabel(election, label));
+    date = shared(sameMonth.map((election) => election.date));
+  }
   const kind = label.kind ?? shared(found.map((election) => election.kind));
   if (date === null || kind === null) {
     return null;

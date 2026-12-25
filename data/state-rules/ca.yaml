@@ -1,0 +1,67 @@
+schema_version: 1
+state: CA
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed
+    citation: GOV:89513
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=89513.
+    quote: Campaign funds may be used to pay or reimburse a candidate for reasonable and necessary childcare expenses for a dependent child resulting directly from the candidate engaging in campaign activities.
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: local
+    value: '10% to 30% of registered voters, by size: 30% under 1,000, 25% under 10,000, 20% under 50,000, 15% under 100,000, 10% above'
+    citation: ELEC:11221
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=11221.
+    quote: (1)Thirty percent if the registration is less than 1,000.
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request within 5 days, by any voter
+    citation: ELEC:15620
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=15620.
+    quote: (a)Following completion of the official canvass, any voter may, within five calendar days thereafter but not later than 5 p.m. on the fifth day, file with the elections official responsible for conducting an election in the county wherein the recount is sought a written request for a reco
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all but governor
+    value: by lot, or a runoff if the local body chose it first
+    citation: ELEC:15651
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=15651.
+    quote: The Secretary of State shall at that time and place determine the tie by lot.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: council
+    value: council appoints within 60 days or calls an election
+    citation: GOV:36512
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=36512.
+    quote: (b)If a vacancy occurs in an elective office provided for in this chapter, the council shall, within 60 days from the commencement of the vacancy, either fill the vacancy by appointment or call a special election to fill the vacancy.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county board
+    value: governor appoints
+    citation: GOV:25060
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25060.
+    quote: Whenever a vacancy occurs in a board of supervisors, the Governor shall fill the vacancy.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: other elected county officers
+    value: county board appoints
+    citation: GOV:25304
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25304.
+    quote: The board of supervisors shall fill by appointment all vacancies that occur in any office filled by the appointment of the board and elective county officers, except judge of the superior court and supervisors.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: all
+    value: board appoints or orders an election within 60 days
+    citation: EDC:5091
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=5091.
+    quote: occurs, or if a resignation has been filed with the county superintendent of schools containing a deferred effective date, the school district or community college district governing board shall, within 60 days of the vacancy or the filing of the deferred resignation, either order an election or make a provisional appointment to fill the vacancy.
+    valid_from: null
+    valid_to: null

@@ -5,8 +5,10 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
+  CA_ROSTER,
   CA_ROSTER_PAGE,
   findRosterFiles,
+  holdStaleCaliforniaCityBlocks,
   parseCitiesText,
   parseCountiesText,
   readCaliforniaRoster,
@@ -306,6 +308,78 @@ describe('parseCitiesText', () => {
       expect(looksPersonal(row.quote)).toBe(false);
     }
   });
+
+  it('starts a new city block for headings without "City of" (such as Oakland and Calistoga) so members are never filed under the preceding city', () => {
+    const sample = [
+      'City of Oakdale',
+      '(County of Stanislaus)',
+      'Mayor: Cherilyn Bairos',
+      'City Council: Christopher Smith, Fred Smith',
+      'Oakland',
+      '(County of Alameda)',
+      'Mayor: Barbara Lee',
+      'City Council: Zac Unger, District 1; Charlene Wang, District 2',
+      'City of Calipatria',
+      '(County of Imperial)',
+      'Mayor: Sylvia Chavez',
+      'City Council: Javier Amezcua, Michael Luellen',
+      'Calistoga',
+      '(County of Napa)',
+      'Mayor: Donald Williams',
+      'City Council: Lisa Gift, Kevin Eisenberg',
+    ].join('\n');
+
+    const { rows, unread } = parseCitiesText(sample, source);
+    expect(unread).toEqual([]);
+    expect(holders(rows, 'Oakdale', 'Mayor')).toEqual([[null, 'Cherilyn Bairos', null]]);
+    expect(holders(rows, 'Oakdale', 'City Council')).toEqual([
+      [null, 'Christopher Smith', null],
+      [null, 'Fred Smith', null],
+    ]);
+    expect(holders(rows, 'Oakland', 'Mayor')).toEqual([[null, 'Barbara Lee', null]]);
+    expect(holders(rows, 'Oakland', 'City Council')).toEqual([
+      ['District 1', 'Zac Unger', null],
+      ['District 2', 'Charlene Wang', null],
+    ]);
+    expect(rows.find((r) => r.unit.name === 'Oakland')?.unit).toEqual({
+      state: 'CA',
+      name: 'Oakland',
+      kind: 'city',
+      county: 'Alameda',
+    });
+    expect(
+      rows.some(
+        (r) =>
+          r.unit.name === 'Oakdale' &&
+          (r.holder?.full === 'Barbara Lee' || r.holder?.full === 'Zac Unger'),
+      ),
+    ).toBe(false);
+    expect(holders(rows, 'Calipatria', 'Mayor')).toEqual([[null, 'Sylvia Chavez', null]]);
+    expect(holders(rows, 'Calistoga', 'Mayor')).toEqual([[null, 'Donald Williams', null]]);
+    expect(holders(rows, 'Calistoga', 'City Council')).toEqual([
+      [null, 'Lisa Gift', null],
+      [null, 'Kevin Eisenberg', null],
+    ]);
+  });
+
+  it('holds a city block when two Mayor lines appear inside the same block', () => {
+    const corrupted = [
+      'City of Oakdale',
+      '(County of Stanislaus)',
+      'Mayor: Cherilyn Bairos',
+      'City Council: Christopher Smith',
+      'Mayor: Barbara Lee',
+      'City Council: Zac Unger',
+      'City of Calipatria',
+      '(County of Imperial)',
+      'Mayor: Sylvia Chavez',
+    ].join('\n');
+
+    const { rows, unread } = parseCitiesText(corrupted, source);
+    expect(rows.filter((r) => r.unit.name === 'Oakdale')).toEqual([]);
+    expect(unread.some((line) => line.includes('Oakdale') && line.includes('2 mayors'))).toBe(true);
+    expect(holders(rows, 'Calipatria', 'Mayor')).toEqual([[null, 'Sylvia Chavez', null]]);
+  });
 });
 
 describe('readCaliforniaRoster', () => {
@@ -464,5 +538,88 @@ describe('readCaliforniaRoster', () => {
     const res2027 = await readCaliforniaRoster(ctx2027, { pdfText });
     expect(res2027.kind).toBe('ok');
     if (res2027.kind === 'ok') expect(res2027.rows.length).toBeGreaterThan(0);
+  });
+
+  it('holds back a California city council block from ca-roster when half or more differ from newer sources', () => {
+    const offices = new Map([
+      [
+        'ca-sf-council',
+        {
+          jurisdictionKey: 'census:060001',
+          jurisdictionKind: 'city',
+          officeTypeId: 'city-council',
+        },
+      ],
+      [
+        'ca-oak-council',
+        {
+          jurisdictionKey: 'census:060002',
+          jurisdictionKind: 'city',
+          officeTypeId: 'city-council',
+        },
+      ],
+      [
+        'ca-county-sup',
+        {
+          jurisdictionKey: 'census:060099',
+          jurisdictionKind: 'county',
+          officeTypeId: 'county-commission',
+        },
+      ],
+    ]);
+    const mk = (
+      kind: string,
+      officeKey: string,
+      first: string,
+      last: string,
+      directory?: string,
+    ) => ({
+      kind,
+      ...(directory === undefined ? {} : { directory }),
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      last,
+    });
+    const holdings = [
+      // Stale city (SF): 4 roster members, 2 replaced in newer body_page -> 2/4 = 50% differ -> hold whole block!
+      mk('directory', 'ca-sf-council', 'Alice', 'One', CA_ROSTER.key),
+      mk('directory', 'ca-sf-council', 'Bob', 'Two', CA_ROSTER.key),
+      mk('directory', 'ca-sf-council', 'Carol', 'Three', CA_ROSTER.key),
+      mk('directory', 'ca-sf-council', 'Dan', 'Four', CA_ROSTER.key),
+      mk('body_page', 'ca-sf-council', 'Alice', 'One'),
+      mk('body_page', 'ca-sf-council', 'Bob', 'Two'),
+      mk('body_page', 'ca-sf-council', 'Eve', 'Five'),
+      mk('body_page', 'ca-sf-council', 'Frank', 'Six'),
+      // Mostly-matching city (Oakland): 4 roster members, only 1 differs in newer source -> 1/4 < 50% -> keep!
+      mk('directory', 'ca-oak-council', 'Grace', 'Seven', CA_ROSTER.key),
+      mk('directory', 'ca-oak-council', 'Heidi', 'Eight', CA_ROSTER.key),
+      mk('directory', 'ca-oak-council', 'Ivan', 'Nine', CA_ROSTER.key),
+      mk('directory', 'ca-oak-council', 'Judy', 'Ten', CA_ROSTER.key),
+      mk('body_page', 'ca-oak-council', 'Grace', 'Seven'),
+      mk('body_page', 'ca-oak-council', 'Heidi', 'Eight'),
+      mk('body_page', 'ca-oak-council', 'Ivan', 'Nine'),
+      mk('body_page', 'ca-oak-council', 'Karl', 'Eleven'),
+      // County supervisor from ca-roster is never touched by the city council block hold.
+      mk('directory', 'ca-county-sup', 'Liam', 'Twelve', CA_ROSTER.key),
+    ];
+
+    const result = holdStaleCaliforniaCityBlocks({ holdings, existingHolders: [], offices });
+    expect(result.heldCities).toEqual(['census:060001']);
+    expect(result.heldRows).toBe(4);
+    expect(
+      result.holdings.filter(
+        (h) => h.officeKey === 'ca-sf-council' && h.directory === CA_ROSTER.key,
+      ),
+    ).toEqual([]);
+    expect(
+      result.holdings.filter((h) => h.officeKey === 'ca-sf-council' && h.kind === 'body_page'),
+    ).toHaveLength(4);
+    expect(
+      result.holdings.filter(
+        (h) => h.officeKey === 'ca-oak-council' && h.directory === CA_ROSTER.key,
+      ),
+    ).toHaveLength(4);
+    expect(result.holdings.some((h) => h.officeKey === 'ca-county-sup')).toBe(true);
   });
 });

@@ -9,6 +9,10 @@ openstates:
       name: '132nd Legislature (2025-2026)'
       start: 2024-12-04
       end: 2026-04-29
+    - id: '133'
+      name: '133rd Legislature (2027-2028)'
+      start: 2026-12-02
+      end: 2028-04-30
 own_source:
   host: legislature.maine.gov
   listing_url: 'https://legislature.maine.gov/LawMakerWeb/search.asp'

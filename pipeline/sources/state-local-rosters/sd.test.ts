@@ -122,9 +122,12 @@ describe('South Dakota Blue Book', () => {
   it('stops before the next term and rejects a revised file even during the covered period', async () => {
     expect(inSouthDakotaManualPeriod('2025-12-01')).toBe(false);
     expect(inSouthDakotaManualPeriod('2025-12-02')).toBe(true);
-    expect(inSouthDakotaManualPeriod('2026-12-31')).toBe(true);
-    expect(readSouthDakotaPages(pages(), '2027-01-01').kind).toBe('format');
-    expect((await readSouthDakotaManual({ today: '2027-01-01' } as RunContext)).kind).toBe(
+    expect(inSouthDakotaManualPeriod('2027-01-03', 'Sheriff')).toBe(true);
+    expect(inSouthDakotaManualPeriod('2027-01-04', 'Sheriff')).toBe(false);
+    expect(inSouthDakotaManualPeriod('2027-02-28', 'Auditor')).toBe(true);
+    expect(inSouthDakotaManualPeriod('2027-03-01', 'Auditor')).toBe(false);
+    expect(readSouthDakotaPages(pages(), '2027-03-01').kind).toBe('format');
+    expect((await readSouthDakotaManual({ today: '2027-03-01' } as RunContext)).kind).toBe(
       'not_found',
     );
     const ctx = {
@@ -176,7 +179,12 @@ it('keeps directory evidence on the exact single seat and expires cached rows', 
     today: day,
   };
   expect(placeDirectoryRows(input).holdings.map((h) => h.officeKey)).toEqual([office.slug]);
-  expect(placeDirectoryRows({ ...input, today: '2027-01-01' }).holdings).toEqual([]);
+  // Auditor stays current through 2027-02-28, held for 60 days past stop, and expires on 2027-04-30.
+  expect(placeDirectoryRows({ ...input, today: '2027-02-28' }).holdings).toHaveLength(1);
+  expect(placeDirectoryRows({ ...input, today: '2027-03-10' }).holdings[0]?.termEndedOn).toBe(
+    '2027-02-28',
+  );
+  expect(placeDirectoryRows({ ...input, today: '2027-04-30' }).holdings).toEqual([]);
   expect(
     placeDirectoryRows({ ...input, rows: [{ ...saved, source_url: saved.source_url + 'x' }] })
       .holdings,

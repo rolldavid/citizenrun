@@ -1,0 +1,27 @@
+schema_version: 1
+state: HI
+rules:
+  - field: recount_rule
+    applies_to: all
+    value: automatic at 100 votes or 0.5%, the smaller
+    citation: 11-158
+    source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0011/HRS_0011-0158.htm
+    quote: or (2) The number of votes cast in the affirmative for the ballot question and the number of votes cast in the negative for the ballot question, including when applicable, the tabulation of blank votes, is equal to or less than one hundred votes or one-half of one per cent of the total number of votes cast for the contest, whichever is lesser.
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: all
+    value: may not file for a party and as nonpartisan
+    citation: 12-3
+    source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0012/HRS_0012-0003.htm
+    quote: (c) Nomination papers shall not be filed in behalf of any person for more than one party or for more than one office;
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all
+    value: by lot
+    citation: 11-157
+    source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0011/HRS_0011-0157.htm
+    quote: In case of the failure of an election by reason of the equality of vote between two or more candidates, the tie shall be decided by the chief election officer or clerk in the case of county elections by lot.
+    valid_from: null
+    valid_to: null

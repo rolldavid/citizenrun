@@ -35,7 +35,11 @@ statewide:
       source_url: 'https://www.azleg.gov/const/5/1.htm'
       quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
       citation: 'Ariz. Const. art. 5, sec. 1(A)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.azleg.gov/const/5/1.1.htm'
+      quote: 'No member of the executive department shall hold that office for more than two consecutive terms.'
+      citation: 'Ariz. Const. art. 5, sec. 1(B)'
     term_start:
       value:
         month: 1
@@ -228,7 +232,11 @@ statewide:
       source_url: 'https://www.azleg.gov/const/5/1.htm'
       quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
       citation: 'Ariz. Const. art. 5, sec. 1(A)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.azleg.gov/const/5/1.1.htm'
+      quote: 'No member of the executive department shall hold that office for more than two consecutive terms.'
+      citation: 'Ariz. Const. art. 5, sec. 1(B)'
     term_start:
       value:
         month: 1
@@ -315,7 +323,11 @@ statewide:
       source_url: 'https://www.azleg.gov/const/5/1.htm'
       quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
       citation: 'Ariz. Const. art. 5, sec. 1(A)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.azleg.gov/const/5/1.1.htm'
+      quote: 'No member of the executive department shall hold that office for more than two consecutive terms.'
+      citation: 'Ariz. Const. art. 5, sec. 1(B)'
     term_start:
       value:
         month: 1
@@ -397,7 +409,11 @@ statewide:
       source_url: 'https://www.azleg.gov/const/5/1.htm'
       quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
       citation: 'Ariz. Const. art. 5, sec. 1(A)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.azleg.gov/const/5/1.1.htm'
+      quote: 'No member of the executive department shall hold that office for more than two consecutive terms.'
+      citation: 'Ariz. Const. art. 5, sec. 1(B)'
     term_start:
       value:
         month: 1

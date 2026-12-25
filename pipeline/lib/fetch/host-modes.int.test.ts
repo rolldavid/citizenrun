@@ -20,11 +20,14 @@ describe('host modes in the store', () => {
     expect((await bucket.head(bucketKeys.browserHostModes()))?.contentType).toBe(
       'application/json',
     );
-    await recordHostResult(bucket, HOST, 'ok', '2026-12-15T02:37:00.000Z');
+    await recordHostResult(bucket, HOST, 'ok', '2026-12-08T12:00:00.000Z');
     expect((await readHostModes(bucket))[HOST]).toMatchObject({
       mode: 'browser-local',
       consecutive_challenges: 0,
       last_result: 'ok',
     });
+    // After the 1-day probe cooldown expires, a clean ok clears the host-modes entry.
+    await recordHostResult(bucket, HOST, 'ok', '2026-12-15T02:37:00.000Z');
+    expect((await readHostModes(bucket))[HOST]).toBeUndefined();
   });
 });

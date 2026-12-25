@@ -141,7 +141,7 @@ describe('PA statewide family', () => {
         'statewide-executive-other',
         1,
         4,
-        null,
+        2,
         '2022+4',
         'pa_primary_general',
         'pa_partisan',

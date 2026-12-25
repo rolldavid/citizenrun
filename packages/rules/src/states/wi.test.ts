@@ -460,17 +460,19 @@ describe('Wisconsin composed rules', () => {
     });
   });
 
-  it('a town nominates by caucus', async () => {
+  it('a town exposes both caucus and nomination papers routes', async () => {
     await eachZone(() => {
-      // Towns elect in odd years (60.30(1)(a)) and nominate by caucus (8.05(1)(a)).
+      // Towns elect in odd years (60.30(1)(a)) and nominate by caucus (Jan 2–21, 8.05(1)(a))
+      // or nomination papers due 5 p.m. on the first Tuesday in January (8.05(3)(a), 8.10(2)(a)).
       expect(contestRows(townBoard, 2026)).toEqual([]);
       expect(contestRows(townBoard, 2027)).toEqual([['2027-04-06', 'general', null, false]]);
-      expect(
-        wiRules.filingTracks({
-          office: townBoard,
-          contest: { date: '2027-04-06', kind: 'general', party: null },
-        }),
-      ).toEqual([]);
+      const tracks = wiRules.filingTracks({
+        office: townBoard,
+        contest: { date: '2027-04-06', kind: 'general', party: null },
+      });
+      expect(tracks.map((t) => [t.track, t.closesOn.value, t.closesTime?.value])).toEqual([
+        ['nonpartisan', '2027-01-05', '17:00'],
+      ]);
     });
   });
 

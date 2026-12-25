@@ -5,6 +5,7 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../../../lib/bucket.ts';
 import type { FetchResult, Fetcher } from '../../../lib/fetch/types.ts';
+import { writeXlsx } from '../../../lib/xlsx.ts';
 import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import { mergeFacts } from '../../cross-check.ts';
 import { filingKey } from '../../filing-key.ts';
@@ -24,7 +25,7 @@ import {
   createVaElections,
   vaElections,
 } from './adapter.ts';
-import { VA_INDEX_URL } from './pages.ts';
+import { VA_INDEX_URL, VA_PREVIOUS_INDEX_URL } from './pages.ts';
 import { VA_STATUS, vaParty } from './status-map.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__');
@@ -37,6 +38,24 @@ const PAGES = 'https://www.elections.virginia.gov/casting-a-ballot/candidate-lis
 const ALL_URL = `${PAGES}november-3-2026-gen-elect-all-offices/`;
 const FEDERAL_URL = `${PAGES}november-3-2026-gen-elect-federal-offices/`;
 const LOCAL_URL = `${PAGES}november-3-2026-gen-elect-local-offices/`;
+const HD20_XLSX_URL =
+  'https://www.elections.virginia.gov/media/castyourballot/candidatelist/2026/2026-November-HD20-Candidate-List.xlsx';
+const HD20_XLSX = await writeXlsx([
+  {
+    name: 'HD20',
+    rows: [
+      ['Locality', 'Office Title', 'District', 'Candidate Party', 'Candidate Name', 'Incumbent'],
+      [
+        'RICHMOND CITY',
+        'Member, House of Delegates',
+        'District 20',
+        'Democratic',
+        'Jordan A. Sample',
+        'No',
+      ],
+    ],
+  },
+]);
 
 /** The fixture's data records, each a row of the combined body. */
 function fixtureRecords(): string[][] {
@@ -419,16 +438,82 @@ describe('the Virginia adapter', () => {
     expect(merged.facts.filter((fact) => fact.field === 'seats')).toHaveLength(5);
   });
 
+  it('parses .xlsx candidate spreadsheets across multiple header layouts and drops contact columns', async () => {
+    const workbookBytes = await writeXlsx([
+      {
+        name: 'Candidates',
+        rows: [
+          ['2026 November Special Election'],
+          [
+            'Locality Name',
+            'Office',
+            'District Name',
+            'Party',
+            'Ballot Name',
+            'Campaign Email',
+            'Campaign Phone',
+            'Campaign Address Line 1',
+            'Website',
+          ],
+          [
+            'RICHMOND CITY',
+            'Member, House of Delegates',
+            'District 20',
+            'Democratic',
+            'Jordan A. Sample',
+            'fixture@example.test',
+            '919-555-0100',
+            '123 Fixture St, Richmond, VA 23219',
+            'https://jordan.example.test',
+          ],
+        ],
+      },
+    ]);
+    const combined = combineVaParts([
+      part(
+        HD20_XLSX_URL,
+        '2026 November Virginia House of Delegates, District 20 Special Election',
+        workbookBytes,
+      ),
+    ]);
+    const combinedText = Buffer.from(combined).toString('utf8');
+    expect(combinedText).not.toContain('fixture@example.test');
+    expect(combinedText).not.toContain('919-555-0100');
+    expect(combinedText).not.toContain('123 Fixture St');
+    const result = vaElections.parse(combined, vaParseContext);
+    expect(result.errors).toBe(0);
+    expect(result.rows).toHaveLength(1);
+    expect(result.rows[0]?.row).toMatchObject({
+      name: 'Jordan A. Sample',
+      office_text: 'Member, House of Delegates',
+      district_text: 'District 20',
+      jurisdiction_text: 'RICHMOND CITY',
+      party: 'democratic',
+      election_date: '2026-11-03',
+      source_url: HD20_XLSX_URL,
+    });
+    expectNoPersonalData(result.rows);
+  });
+
   describe('fetch', () => {
     const NOW = '2026-12-04T05:25:00.000Z';
     const PAGES_BY_URL: Readonly<Record<string, Uint8Array>> = {
       [ALL_URL]: page(VA_COLUMNS, [...FEDERAL, ...LOCAL], 'November 3, 2026 - All Offices'),
       [FEDERAL_URL]: page(VA_FEDERAL_COLUMNS, FEDERAL, 'November 3, 2026 - Federal Offices'),
       [LOCAL_URL]: page(VA_COLUMNS, LOCAL, 'November 3, 2026 - Local Offices'),
+      [HD20_XLSX_URL]: HD20_XLSX,
     };
     type Refusal = Exclude<FetchResult, { kind: 'ok' }>;
 
-    function setup(refuse: { index?: Refusal; page?: Refusal }) {
+    function setup(
+      refuse: {
+        index?: Refusal;
+        page?: Refusal;
+        indexHtml?: Uint8Array;
+        previousHtml?: Uint8Array;
+        hasPrevious?: boolean;
+      } = {},
+    ) {
       const bucket = memoryBucket();
       const calls: { method: 'fetch' | 'download'; url: string; key: string | null }[] = [];
       const fetcher: Fetcher = {
@@ -437,17 +522,25 @@ describe('the Virginia adapter', () => {
           if (refuse.index !== undefined) {
             return refuse.index;
           }
-          const stored = await bucket.putBytes('cache/raw/fixture-index.html', INDEX, 'text/html');
+          const html =
+            req.url === VA_PREVIOUS_INDEX_URL
+              ? (refuse.previousHtml ?? new TextEncoder().encode('<html><body></body></html>'))
+              : (refuse.indexHtml ?? INDEX);
+          const cacheKey =
+            req.url === VA_PREVIOUS_INDEX_URL
+              ? 'cache/raw/fixture-previous.html'
+              : 'cache/raw/fixture-index.html';
+          const stored = await bucket.putBytes(cacheKey, html, 'text/html');
           return {
             kind: 'ok',
-            finalUrl: VA_INDEX_URL,
+            finalUrl: req.url,
             status: 200,
             contentType: 'text/html',
             etag: null,
             lastModified: null,
             sha256: stored.sha256,
             bytes: stored.bytes,
-            cacheKey: 'cache/raw/fixture-index.html',
+            cacheKey,
           };
         },
         async download(req, key) {
@@ -459,12 +552,15 @@ describe('the Virginia adapter', () => {
           if (bytes === undefined) {
             return { kind: 'error', status: 404, reason: 'http_status' };
           }
-          const stored = await bucket.putBytes(key, bytes, 'text/html');
+          const contentType = req.url.endsWith('.xlsx')
+            ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            : 'text/html';
+          const stored = await bucket.putBytes(key, bytes, contentType);
           return {
             kind: 'ok',
             finalUrl: req.url,
             status: 200,
-            contentType: 'text/html',
+            contentType,
             etag: null,
             lastModified: 'Tue, 10 Nov 2026 14:49:13 GMT',
             sha256: stored.sha256,
@@ -480,7 +576,16 @@ describe('the Virginia adapter', () => {
       const ctx = {
         run: filingsRunContext({ bucket, now: NOW }),
         parse: vaParseContext,
-        previous: null,
+        previous: refuse.hasPrevious
+          ? {
+              url: VA_INDEX_URL,
+              rawKey: 'raw/filings/VA/2026-12-03/va-elections/052500Z.csv',
+              sha256: 'a'.repeat(64),
+              etag: null,
+              lastModified: null,
+              fetchedAt: '2026-12-03T05:25:00.000Z',
+            }
+          : null,
       };
       return { bucket, calls, adapter, ctx };
     }
@@ -505,7 +610,7 @@ describe('the Virginia adapter', () => {
       });
     });
 
-    it('a success stores each page and one combined body with its parts', async () => {
+    it('a success stores each HTML page and .xlsx spreadsheet and combines them', async () => {
       const { bucket, calls, adapter, ctx } = setup({});
       const snapshot = await adapter.fetch(ctx);
       expect(snapshot).not.toBeNull();
@@ -514,13 +619,13 @@ describe('the Virginia adapter', () => {
         ['download', ALL_URL],
         ['download', FEDERAL_URL],
         ['download', LOCAL_URL],
+        ['download', HD20_XLSX_URL],
       ]);
-      // Never a spreadsheet, and each page straight into raw/filings/ under its own key.
-      expect(calls.some((call) => /\.(?:csv|xlsx?|json)$/iu.test(call.url))).toBe(false);
       expect(calls.filter((call) => call.method === 'download').map((call) => call.key)).toEqual([
         'raw/filings/VA/2026-12-04/va-elections/052500Z.html',
         'raw/filings/VA/2026-12-04/va-elections/052501Z.html',
         'raw/filings/VA/2026-12-04/va-elections/052502Z.html',
+        'raw/filings/VA/2026-12-04/va-elections/052503Z.xlsx',
       ]);
       expect(snapshot?.bodyKey).toBe('raw/filings/VA/2026-12-04/va-elections/052500Z.csv');
       const sidecar = FilingSidecarSchema.parse(
@@ -530,15 +635,39 @@ describe('the Virginia adapter', () => {
           ).toString('utf8'),
         ),
       );
-      expect(sidecar.parts).toEqual([ALL_URL, FEDERAL_URL, LOCAL_URL]);
+      expect(sidecar.parts).toEqual([ALL_URL, FEDERAL_URL, LOCAL_URL, HD20_XLSX_URL]);
       expect(sidecar.url).toBe(VA_INDEX_URL);
       const parts = await bucket.getJson(bucketKeys.filingsParts('va-elections'), PartsFileSchema);
       expect(parts?.[FEDERAL_URL]?.label).toBe('2026 November Federal Offices Candidate List');
-      expect(Object.keys(parts ?? {}).sort()).toEqual([ALL_URL, FEDERAL_URL, LOCAL_URL]);
-      // The stored body parses: every filing once, the federal ones listed in several places too.
+      expect(Object.keys(parts ?? {}).sort()).toEqual([
+        ALL_URL,
+        FEDERAL_URL,
+        LOCAL_URL,
+        HD20_XLSX_URL,
+      ]);
       const combined = await bucket.getBytes(snapshot?.bodyKey ?? '');
       const result = vaElections.parse(combined ?? new Uint8Array(), vaParseContext);
-      expect([result.rows.length, result.errors]).toEqual([19, 0]);
+      expect([result.rows.length, result.errors]).toEqual([20, 0]);
+    });
+
+    it('falls back to the previous candidate lists page and returns null (not_modified) when no lists are posted after a prior snapshot', async () => {
+      const emptyIndex = new TextEncoder().encode(
+        '<html><body><h1>No current elections</h1></body></html>',
+      );
+      const previousWithXlsx = new TextEncoder().encode(
+        `<html><body><a href="${HD20_XLSX_URL}">2026 November Virginia House of Delegates, District 20 Special Election</a></body></html>`,
+      );
+      const fallback = setup({ indexHtml: emptyIndex, previousHtml: previousWithXlsx });
+      const snap = await fallback.adapter.fetch(fallback.ctx);
+      expect(snap).not.toBeNull();
+      expect(fallback.calls.map((c) => [c.method, c.url])).toEqual([
+        ['fetch', VA_INDEX_URL],
+        ['fetch', VA_PREVIOUS_INDEX_URL],
+        ['download', HD20_XLSX_URL],
+      ]);
+
+      const noneWithPrior = setup({ indexHtml: emptyIndex, hasPrevious: true });
+      expect(await noneWithPrior.adapter.fetch(noneWithPrior.ctx)).toBeNull();
     });
   });
 

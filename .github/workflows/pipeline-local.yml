@@ -2,13 +2,23 @@ name: pipeline-local
 
 on:
   schedule:
-    - cron: '17 3 * * *' # daily: local holders, vacancies, rosters and agendas (D-945)
+    - cron: '17 3 * * *' # daily: local holders, vacancies, rosters and agendas
+    - cron: '17 23 31 12 *' # annual Dec 31: year-end roster snapshot across all states
   workflow_dispatch:
     inputs:
+      command:
+        description: Command to run (local-bodies or snapshot-rosters)
+        type: choice
+        options: ['local-bodies', 'snapshot-rosters']
+        default: 'local-bodies'
       states:
         description: State codes separated by commas, or all
         type: string
         default: all
+      period:
+        description: Optional YYYY-MM-DD period for snapshot-rosters (defaults to current UTC year's 12-31)
+        type: string
+        default: ''
       reuse_charters:
         description: Reuse stored charter evidence and skip the serial charter refresh
         type: choice
@@ -27,15 +37,15 @@ concurrency:
 # Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
 # The plan job lists the states stage 4 wrote (a dispatch, the states it names) and splits the
 # day's 700 Legistar requests evenly across them, so the matrix together stays inside D-770's
-# budget. Each state has its own process (D-1016 ruling 1). Keep the existing four-state
-# host bound. Only the serial charter pass gets a Corpus Law key and writes its monthly
+# budget. Each state runs in its own process, with up to twelve states concurrently.
+# Only the serial charter pass gets a Corpus Law key and writes its monthly
 # ledger (D-1025 item 3). Skip this pass on scheduled Sundays, while the weekly collect
 # owns the ledger, and on exhausted or explicitly reused runs. A failed charter pass
 # remains visible and the keyless matrix can still use the last good evidence.
 # Logs print counts only, and no job uploads an artifact (D-116).
 jobs:
   plan:
-    if: vars.RAILWAY_STAGING_READY == 'true'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '17 3 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command != 'snapshot-rosters'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -71,7 +81,7 @@ jobs:
           if [ "$CORPUS_KEY_SET" = "true" ]; then corpus=true; fi
           if [ "$EVENT" = "schedule" ] && [ "$(date -u +%u)" = "7" ]; then corpus=false; fi
           if [ "${REUSE_CHARTERS:-false}" = "true" ] || jq -e '.corpusPaused == true' "$RUNNER_TEMP/local-plan.json" >/dev/null; then corpus=false; fi
-          parallel=4
+          parallel=12
           echo "corpus=$corpus" >> "$GITHUB_OUTPUT"
           echo "parallel=$parallel" >> "$GITHUB_OUTPUT"
 
@@ -132,3 +142,26 @@ jobs:
           LEGISTAR_BUDGET: ${{ needs.plan.outputs.budget }}
           NYC_LEGISTAR_TOKEN: ${{ github.ref == 'refs/heads/main' && matrix.state == 'NY' && secrets.NYC_LEGISTAR_TOKEN || '' }}
         run: pnpm run pipeline local-bodies --state "$STATE" --legistar-budget "$LEGISTAR_BUDGET"
+
+  snapshot-rosters:
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '17 23 31 12 *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'snapshot-rosters'))
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 30
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          STATES: ${{ inputs.states || 'all' }}
+          PERIOD: ${{ inputs.period || '' }}
+        run: |
+          period="${PERIOD:-$(date -u +%Y)-12-31}"
+          pnpm run pipeline snapshot-rosters --period "$period" --state "$STATES"

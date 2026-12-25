@@ -1884,3 +1884,39 @@
   minutes_url: null
   official_hosts: [wyoleg.gov, api.wyoleg.gov, lso.wyoleg.gov]
   sort: 3460
+- key: legistar:socrata-austin
+  name: Austin City Council
+  tier: local
+  scope: TX
+  state: TX
+  office_type_ids: [city-council, mayor]
+  jurisdiction: census:176394
+  legistar_client: socrata-austin
+  source: socrata
+  screen: null
+  clerk_contact_url: https://www.austintexas.gov/department/city-clerk
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [datahub.austintexas.gov, www.austintexas.gov]
+  sort: 3500
+- key: legistar:socrata-dallas
+  name: Dallas City Council
+  tier: local
+  scope: TX
+  state: TX
+  office_type_ids: [city-council, mayor]
+  jurisdiction: census:187649
+  legistar_client: socrata-dallas
+  source: socrata
+  screen: null
+  clerk_contact_url: https://citysecretary2.dallascityhall.com/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2018-01-01
+  minutes_url: null
+  official_hosts: [www.dallasopendata.com, dallascityhall.com, citysecretary2.dallascityhall.com]
+  sort: 3510

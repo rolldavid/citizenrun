@@ -1,0 +1,75 @@
+schema_version: 1
+state: MO
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: state and local
+    value: allowed
+    citation: '130.034'
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=130.034
+    quote: (3) Any childcare expenses that result directly from campaigning for office or in connection with the duties of public office that would not have been otherwise incurred but for those activities.
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: cities with a commission
+    value: 25% of registered voters
+    citation: '78.260'
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=78.260
+    quote: a petition signed by voters entitled to vote for a successor to the incumbent sought to be removed, equal in number to at least twenty-five percent of the total number of registered voters in such city entitled to vote for a successor to the incumbent sought to be removed, demanding an election of a successor of the person sought to be removed shall be filed with the city clerk
+    valid_from: null
+    valid_to: null
+  - field: recall_signatures
+    applies_to: third class cities
+    value: 25% of registered voters
+    citation: '77.650'
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=77.650
+    quote: A petition signed by voters entitled to vote for a successor to the incumbent sought to be removed, equal in number to at least twenty-five percent of the total number of registered voters in such city entitled to vote for a successor to the incumbent sought to be removed, demanding the recall of a person from elective office shall be filed with the county clerk which petition
+    valid_from: null
+    valid_to: null
+  - field: recount_rule
+    applies_to: all
+    value: on request under 1%, or for the runner-up as the text says
+    citation: '115.601'
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.601
+    quote: Any contestant in a primary or other election contest who was defeated by less than one percent of the votes cast for the office and any contestant who received the second highest number of votes cast for that office if two or more are to be elected and who was defeated by less than one
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: all
+    value: may not file for another party or as an independent without withdrawing
+    citation: '115.351'
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.351
+    quote: — No person who files as a party candidate for nomination or election to an office shall, without withdrawing, file as another party's candidate or an independent candidate for nomination or election to the office for the same term.
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all but statewide
+    value: new election, or by lot if both agree
+    citation: '115.517'
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.517
+    quote: ed in subsections 1, 2, and 3 of this section, if the candidates who received an equal number of votes in such election agree to the procedure prescribed in this subsection, the officer with whom such candidates filed their declarations of candidacy may, after notification of the time and place of such drawing given to each such candidate at least fiv
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: fourth class cities
+    value: mayor names, aldermen approve
+    citation: '79.280'
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=79.280
+    quote: If a vacancy occurs in any elective office, the mayor or the person exercising the duties of the mayor shall cause a special meeting of the board of aldermen to convene where a successor to the vacant office shall be selected by appointment by the mayor with the advice and consent of a majority of the remaining members of the board of aldermen.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: third class cities, not mayor
+    value: mayor names, council approves
+    citation: '77.450'
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=77.450
+    quote: If a vacancy occurs in any elective office other than the office of mayor, a successor to the vacant office shall be selected by appointment by the mayor with the advice and consent of a majority of the remaining members of the council.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_school
+    applies_to: seven director districts
+    value: remaining members appoint
+    citation: '162.261'
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.261
+    quote: Any vacancy occurring in the board shall be filled by the remaining members of the board;
+    valid_from: null
+    valid_to: null

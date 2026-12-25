@@ -472,6 +472,13 @@ export function parseGaLocalFilingsCsv(
   return { rows, unread };
 }
 
+export const FILING_YEAR_ROLLOVER_MIN_SHARE = 0.8;
+
+/** Returns true when the prior filing year should be retained because the new year has fewer than 80% as many filers. */
+export function shouldKeepPriorFilingYear(currentCount: number, priorCount: number): boolean {
+  return priorCount > 0 && currentCount < priorCount * FILING_YEAR_ROLLOVER_MIN_SHARE;
+}
+
 export type GaLocalFilingsOptions = {
   readonly filingYear?: number;
 };
@@ -485,7 +492,7 @@ export async function readGaEthicsLocalFilings(
   options: GaLocalFilingsOptions = {},
 ): Promise<DirectoryRead> {
   const directory = GA_ETHICS_LOCAL_FILINGS.key;
-  const filingYear = options.filingYear ?? Number(ctx.today.slice(0, 4));
+  const currentYear = options.filingYear ?? Number(ctx.today.slice(0, 4));
   const payloadBytes = new TextEncoder().encode(JSON.stringify(buildGaLocalFilingsPayload()));
 
   const chunks: Uint8Array[] = [];
@@ -520,27 +527,50 @@ export async function readGaEthicsLocalFilings(
   }
 
   const csvText = Buffer.concat(chunks).toString('utf8');
-  const parsed = parseGaLocalFilingsCsv(csvText, {
+  const primary = parseGaLocalFilingsCsv(csvText, {
     sourceUrl: GA_PEACHFILE_PORTAL_URL,
     readOn: ctx.today,
-    filingYear,
+    filingYear: currentYear,
   });
-  if (parsed === null) {
+  if (primary === null) {
     return { kind: 'format', directory, url: res.finalUrl };
   }
 
-  const cleaned = cleanRows(parsed.rows);
-  if (cleaned.rows.length === 0) {
+  let chosenParsed = primary;
+  let chosenCleaned = cleanRows(primary.rows);
+
+  // On calendar rollover, keep reading the prior filing year until the new year has at least 80% as many filers.
+  if (options.filingYear === undefined) {
+    const prior = parseGaLocalFilingsCsv(csvText, {
+      sourceUrl: GA_PEACHFILE_PORTAL_URL,
+      readOn: ctx.today,
+      filingYear: currentYear - 1,
+    });
+    if (prior !== null) {
+      const priorCleaned = cleanRows(prior.rows);
+      if (shouldKeepPriorFilingYear(chosenCleaned.rows.length, priorCleaned.rows.length)) {
+        chosenParsed = prior;
+        chosenCleaned = priorCleaned;
+      }
+    }
+  }
+
+  if (chosenCleaned.rows.length === 0) {
     return { kind: 'format', directory, url: res.finalUrl };
   }
 
   return {
     kind: 'ok',
     directory,
-    rows: cleaned.rows,
-    counts: countsOf(cleaned.rows, 1, cleaned.droppedContact, parsed.unread.length),
+    rows: chosenCleaned.rows,
+    counts: countsOf(
+      chosenCleaned.rows,
+      1,
+      chosenCleaned.droppedContact,
+      chosenParsed.unread.length,
+    ),
     refused: [],
     failed: [],
-    unreadLines: parsed.unread,
+    unreadLines: chosenParsed.unread,
   };
 }

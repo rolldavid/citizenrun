@@ -100,6 +100,12 @@ describe('Missouri county directory', () => {
     expect(jan2.kind === 'ok' && jan2.rows.map((r) => r.officeTitle)).toEqual([
       'Sheriff',
       'Commissioner, First District',
+      'Auditor',
+    ]);
+    const jan4 = readManualPages(pages(), '2027-01-04');
+    expect(jan4.kind === 'ok' && jan4.rows.map((r) => r.officeTitle)).toEqual([
+      'Sheriff',
+      'Commissioner, First District',
     ]);
     expect(readManualPages(pages(), '2029-09-01').kind).toBe('format');
     expect(inManualPeriod('2027-01-02', 'Sheriff', 'Fixture County')).toBe(true);
@@ -107,15 +113,17 @@ describe('Missouri county directory', () => {
     expect(inManualPeriod('2029-01-01', 'Sheriff', 'Fixture County')).toBe(false);
     expect(inManualPeriod('2029-08-31', 'Assessor', 'Fixture County')).toBe(true);
     expect(inManualPeriod('2029-09-01', 'Assessor', 'Fixture County')).toBe(false);
+    expect(inManualPeriod('2027-02-28', 'Collector of Revenue', 'Fixture County')).toBe(true);
+    expect(inManualPeriod('2027-03-01', 'Collector of Revenue', 'Fixture County')).toBe(false);
+    expect(inManualPeriod('2027-01-03', 'Auditor', 'Fixture County')).toBe(true);
+    expect(inManualPeriod('2027-01-04', 'Auditor', 'Fixture County')).toBe(false);
     expect(inManualPeriod('2027-01-02', 'Treasurer', 'Boone County')).toBe(true);
     expect(inManualPeriod('2027-01-02', 'Treasurer', 'Adair County')).toBe(false);
     expect(inManualPeriod('2027-01-02', 'Prosecuting Attorney', 'Jackson County')).toBe(true);
     expect(inManualPeriod('2027-01-02', 'Prosecuting Attorney', 'Adair County')).toBe(false);
     for (const midterm of [
-      'Auditor',
       'Clerk Circuit Court',
       'Clerk County Commission',
-      'Collector of Revenue',
       'Presiding Commissioner',
       'Recorder of Deeds',
     ]) {
@@ -203,15 +211,26 @@ describe('Missouri county directory', () => {
         checkedAt: '2026-12-31T12:00:00.000Z',
       }).holdings.map((h) => h.officeKey),
     ).toEqual([office.slug, recorder.slug]);
+    // Within the 60-day local turnover hold, Recorder stays held with term_ended_on = 2026-12-31;
+    // after day 60 (2027-03-02), only Sheriff (2028 term) remains.
+    const jan2Placed = placeDirectoryRows({
+      ...both,
+      today: '2027-01-02',
+      checkedAt: '2027-01-02T12:00:00.000Z',
+    });
+    expect(jan2Placed.holdings.map((h) => [h.officeKey, h.termEndedOn ?? null])).toEqual([
+      [office.slug, null],
+      [recorder.slug, '2026-12-31'],
+    ]);
     expect(
       placeDirectoryRows({
         ...both,
-        today: '2027-01-02',
-        checkedAt: '2027-01-02T12:00:00.000Z',
+        today: '2027-03-02',
+        checkedAt: '2027-03-02T12:00:00.000Z',
       }).holdings.map((h) => h.officeKey),
     ).toEqual([office.slug]);
     for (const variant of [
-      { ...input, today: '2029-01-01', checkedAt: '2029-01-01T12:00:00.000Z' },
+      { ...input, today: '2029-03-02', checkedAt: '2029-03-02T12:00:00.000Z' },
       { ...input, units: [{ ...unit, state: 'KS' }] },
       { ...input, offices: [{ ...office, seats: 2 }] },
       { ...input, records: new Map([[office.slug, { ...record, placeholder: true }]]) },

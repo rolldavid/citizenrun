@@ -333,6 +333,81 @@ describe('OnBoardGOV board HTML parser', () => {
     expect(parsed.rows).toEqual([]);
     expect(parsed.skippedAppointed).toBe(4);
   });
+
+  it('drops Member Appointments history tables with an Actual End column while keeping sitting members with inherited-seat notes, Expired holdover status, or elected Town Clerk titles', () => {
+    const html = `<!doctype html><html><body>
+      <h1>Town Council</h1>
+      <table id="current-members-table">
+        <thead>
+          <tr><th>Name</th><th>Title</th><th>Appointed By</th><th>Seat Name</th><th>Status</th><th>Calculated Term</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Nora Lindholm This seat is inherited by Budget Committee (Seat 2)</td>
+            <td>Councilor</td>
+            <td>Elected</td>
+            <td>District 1</td>
+            <td>Active</td>
+            <td>01/01/2025 - 12/31/2028</td>
+          </tr>
+          <tr>
+            <td>Owen Prescott</td>
+            <td>Councilor</td>
+            <td>Elected</td>
+            <td>District 2</td>
+            <td>Expired</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Clara Whitman</td>
+            <td>Town Clerk</td>
+            <td>Elected</td>
+            <td>Town Clerk</td>
+            <td>Active</td>
+            <td>01/01/2025 - 12/31/2028</td>
+          </tr>
+        </tbody>
+      </table>
+      <h2>Member Appointments</h2>
+      <table id="all-appointments-table" class="appointments">
+        <thead>
+          <tr><th>Name</th><th>Appointed By</th><th>Seat Name</th><th>Status</th><th>Start Date</th><th>End Date</th><th>Actual End</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Nora Lindholm</td>
+            <td>Elected</td>
+            <td>District 1</td>
+            <td>Active</td>
+            <td>01/01/2025</td>
+            <td>12/31/2028</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td>Retired Member</td>
+            <td>Elected</td>
+            <td>District 3</td>
+            <td>Active</td>
+            <td>01/01/2021</td>
+            <td>12/31/2028</td>
+            <td>06/15/2024</td>
+          </tr>
+        </tbody>
+      </table>
+    </body></html>`;
+
+    const parsed = parseOnBoardGovBoardHtml(html, {
+      sourceUrl: 'https://onboard.example.gov/board/500',
+      readOn: '2026-12-24',
+      unit: UNIT,
+    });
+    expect(parsed.rows.map((r) => [r.holder?.full, r.seat])).toEqual([
+      ['Nora Lindholm', 'District 1'],
+      ['Owen Prescott', 'District 2'],
+      ['Clara Whitman', 'Town Clerk'],
+    ]);
+    expect(parsed.rows.some((r) => r.holder?.full === 'Retired Member')).toBe(false);
+  });
 });
 
 describe('OnBoardGOV index discovery and tenant reader', () => {

@@ -231,7 +231,7 @@ export const DC_RESULTS_CONTEST_RULES: readonly DcResultsContestRule[] = [
   {
     id: 'anc-smd',
     test: rx(
-      String.raw`(?:advisory neighborhood commission(?:er)?|anc)(?: (?:- )?(?:single member district|smd))?(?: (?<smd>[1-8](?:/[1-8])?[a-z][0-9]{2}))?`,
+      String.raw`(?:advisory neighborhood commission(?:er)?|anc)(?:[\s-]+(?:single member district|smd))?(?:[\s-]+(?<smd>[1-8](?:/[1-8])?[a-z][0-9]{2})(?:\s+\k<smd>)?)?`,
     ),
     resolve: (m, row, parse) => {
       const smd = m.groups?.['smd'] || row.district_text || '';

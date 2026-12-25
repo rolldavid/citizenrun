@@ -1,0 +1,11 @@
+schema_version: 1
+state: US
+rules:
+  - field: childcare_from_campaign_funds
+    applies_to: US House, US Senate, President
+    value: allowed
+    citation: FEC Advisory Opinion 2018-06
+    source_url: https://www.fec.gov/updates/ao-2018-06-use-campaign-funds-childcare-expenses
+    quote: Campaign funds may be used to pay for a candidate’s childcare expenses that are incurred as a direct result of campaign activity.
+    valid_from: null
+    valid_to: null

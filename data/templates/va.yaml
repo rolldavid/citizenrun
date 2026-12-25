@@ -400,7 +400,11 @@ government_types:
           label_pattern: Brookland
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-218/'
+          quote: 'at the general election in November 1995, and every four years thereafter for terms of four years'
+          citation: 'Va. Code § 24.2-218'
         term_limit_terms: null
         term_start:
           value:
@@ -481,7 +485,11 @@ government_types:
           label_pattern: Fairfield
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-218/'
+          quote: 'at the general election in November 1995, and every four years thereafter for terms of four years'
+          citation: 'Va. Code § 24.2-218'
         term_limit_terms: null
         term_start:
           value:
@@ -562,7 +570,11 @@ government_types:
           label_pattern: Three Chopt
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-218/'
+          quote: 'at the general election in November 1995, and every four years thereafter for terms of four years'
+          citation: 'Va. Code § 24.2-218'
         term_limit_terms: null
         term_start:
           value:
@@ -643,7 +655,11 @@ government_types:
           label_pattern: Tuckahoe
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-218/'
+          quote: 'at the general election in November 1995, and every four years thereafter for terms of four years'
+          citation: 'Va. Code § 24.2-218'
         term_limit_terms: null
         term_start:
           value:
@@ -724,7 +740,11 @@ government_types:
           label_pattern: Varina
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-218/'
+          quote: 'at the general election in November 1995, and every four years thereafter for terms of four years'
+          citation: 'Va. Code § 24.2-218'
         term_limit_terms: null
         term_start:
           value:
@@ -798,7 +818,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-218/'
+          quote: 'at the general election in November 1995, and every four years thereafter for terms of four years'
+          citation: 'Va. Code § 24.2-218'
         term_limit_terms: null
         schedule: va_june_primary
         track_set: va_partisan
@@ -4149,7 +4173,11 @@ statewide:
       source_url: https://apps.senate.virginia.gov/Portal/Resources/VGIB.pdf
       quote: The four-year term runs concurrently with that of the Governor and Lieutenant Governor and no restriction is placed on successive terms.
       citation: Senate of Virginia, Virginia Government in Brief, Attorney General
-    term_limit_terms: null
+    term_limit_terms:
+      value: 1
+      source_url: 'https://law.lis.virginia.gov/constitution/article5/section1/'
+      quote: 'He shall be ineligible to the same office for the term next succeeding that for which he was elected'
+      citation: 'Va. Const. art. V, § 1'
     schedule: va_june_primary
     track_set: va_partisan
     partisan:

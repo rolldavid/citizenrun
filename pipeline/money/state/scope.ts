@@ -470,6 +470,24 @@ export function stateFinanceLinks(
 }
 
 /**
+ * Statutory itemisation threshold and backing rule URL from a scope entry. Returns both null if
+ * the threshold is absent or has no rule URL, so a threshold never ships without its law page.
+ */
+export function scopeItemisationRule(
+  entry: Pick<StateScopeEntry, 'itemisation_threshold_cents' | 'itemisation_rule_url'>,
+): {
+  readonly itemisation_threshold_cents: number | null;
+  readonly itemisation_rule_url: string | null;
+} {
+  const threshold = entry.itemisation_threshold_cents ?? null;
+  const url = entry.itemisation_rule_url ?? null;
+  if (threshold === null || url === null) {
+    return { itemisation_threshold_cents: null, itemisation_rule_url: null };
+  }
+  return { itemisation_threshold_cents: threshold, itemisation_rule_url: url };
+}
+
+/**
  * The state's `money_scopes` row, or null when no person cycle exists. Hosts, the search page,
  * `totals_as_filed` and the topic fields are copied from the state's `scopes.yaml` entry: the run
  * never sets `topic_lines_live`.

@@ -85,7 +85,6 @@ describe('the workflow facts', () => {
       'pipeline-filings.yml#national',
       'pipeline-money.yml#daily',
       'pipeline-money.yml#dispatch',
-      'pipeline-money.yml#weekly',
       'pipeline-results.yml#money',
       'pipeline-results.yml#spike-fec-selftest',
     ]);

@@ -6,6 +6,7 @@
 // regular meeting time and the city's site). Addresses, phones, faxes, emails, office hours and
 // populations are dropped at parse (D-084). The roster page is read each run for the current
 // year's files, never written here.
+import { nameKey, parseName } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { extractPdfText } from '../../crawlers/text-pdf.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -435,7 +436,7 @@ export function splitCouncil(lines: readonly string[]): CouncilMember[] {
   return merged.map((piece) => memberOf(piece, null));
 }
 
-const CITY_START = /^(City|Town) of (.+)$/u;
+const CITY_START = /^(?:(City|Town) of (.+)|([\p{Lu}][\p{L} .’'-]{1,60}))$/u;
 const CITY_COUNTY = /^\((?:City and )?County of (.+)\)$/u;
 
 /** The "Incorporated Cities and Town Officials" section's text (pages joined with a form feed). */
@@ -445,9 +446,22 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
   const unread: string[] = [];
   let unit: DirectoryUnit | null = null;
   let unitSite: string | null = null;
+  let unitRows: DirectoryRow[] = [];
+  let unitMayorCount = 0;
   let field: { label: string; lines: string[]; meeting: string[] } | null = null;
 
   const base = (u: DirectoryUnit) => ({ directory: CA_ROSTER.key, unit: u, ...source });
+
+  const commitUnit = () => {
+    if (unit === null) return;
+    if (unitMayorCount > 1) {
+      unread.push(`${unit.name}: held block with ${String(unitMayorCount)} mayors`);
+    } else {
+      rows.push(...unitRows);
+    }
+    unitRows = [];
+    unitMayorCount = 0;
+  };
 
   const flush = () => {
     if (field === null || unit === null) {
@@ -464,7 +478,7 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
           unread.push(member.written);
           continue;
         }
-        rows.push(
+        unitRows.push(
           directoryRow({
             ...base(unit),
             officeTitle: label,
@@ -478,7 +492,7 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
         );
       }
       if (meeting !== '') {
-        rows.push(
+        unitRows.push(
           directoryRow({
             ...base(unit),
             bodyName: label,
@@ -489,11 +503,12 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
       }
     } else if (label === MEETING_LABEL) {
       if (value !== '') {
-        rows.push(
+        unitRows.push(
           directoryRow({ ...base(unit), meetingSchedule: value, quote: `${label}: ${value}` }),
         );
       }
     } else {
+      if (label === 'Mayor') unitMayorCount += 1;
       const quote = `${label}: ${value}`;
       for (const part of value.split(';')) {
         const { name, rest } = nameAndRest(part);
@@ -513,7 +528,7 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
           continue;
         }
         const vice = label === VICE_MAYOR;
-        rows.push(
+        unitRows.push(
           directoryRow({
             ...base(unit),
             officeTitle: vice ? 'City Council' : label,
@@ -535,9 +550,10 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
     const county = CITY_COUNTY.exec(lines[i + 1] ?? '');
     if (start !== null && county !== null) {
       flush();
+      commitUnit();
       unit = {
         state: 'CA',
-        name: words(start[2] ?? ''),
+        name: words(start[2] ?? start[3] ?? ''),
         kind: start[1] === 'Town' ? 'town' : 'city',
         county: words(county[1] ?? ''),
       };
@@ -558,7 +574,8 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
       flush();
       if (parsed.label === 'Website') {
         unitSite = officialUrl(parsed.value);
-        if (unitSite !== null) rows.push(directoryRow({ ...base(unit), unitSite, quote: line }));
+        if (unitSite !== null)
+          unitRows.push(directoryRow({ ...base(unit), unitSite, quote: line }));
         continue;
       }
       if (CITY_DROPPED.has(parsed.label)) continue;
@@ -571,6 +588,7 @@ export function parseCitiesText(text: string, source: Source): SectionParse {
     } else field.lines.push(line);
   }
   flush();
+  commitUnit();
   return { rows, unread };
 }
 
@@ -715,5 +733,127 @@ export async function readCaliforniaRoster(
     refused,
     failed,
     unreadLines: withoutContact(unread),
+  };
+}
+
+export type CaliforniaCouncilHolding = {
+  readonly kind: string;
+  readonly directory?: string;
+  readonly officeKey: string;
+  readonly name: string;
+  readonly first: string | null;
+  readonly last: string | null;
+};
+
+export type CaliforniaOfficeInfo = {
+  readonly jurisdictionKey: string;
+  readonly jurisdictionKind: string;
+  readonly officeTypeId: string;
+};
+
+export type CaliforniaExistingHolder = {
+  readonly officeKey: string;
+  readonly nameKey: string;
+};
+
+function councilNameKey(holding: CaliforniaCouncilHolding): string | null {
+  if (holding.first !== null || holding.last !== null) {
+    return nameKey(holding.first, holding.last);
+  }
+  const parts = parseName(holding.name, 'auto');
+  return nameKey(parts.first, parts.last);
+}
+
+function isCaliforniaCityCouncil(info: CaliforniaOfficeInfo | undefined): boolean {
+  return (
+    info !== undefined &&
+    info.jurisdictionKind === 'city' &&
+    (info.officeTypeId === 'city-council' || info.officeTypeId === 'county-commission')
+  );
+}
+
+/**
+ * Holds back a California city's entire `ca-roster` council block when half or more of its
+ * roster council members differ from newer sources (official city pages, Legistar, city-specific
+ * directories, or prior-stage officeholders) so newer council members win.
+ */
+export function holdStaleCaliforniaCityBlocks<T extends CaliforniaCouncilHolding>(input: {
+  readonly holdings: readonly T[];
+  readonly existingHolders: readonly CaliforniaExistingHolder[];
+  readonly offices: ReadonlyMap<string, CaliforniaOfficeInfo>;
+}): {
+  readonly holdings: T[];
+  readonly heldCities: readonly string[];
+  readonly heldRows: number;
+} {
+  const rosterByCity = new Map<string, Set<string>>();
+  const newerByCity = new Map<string, Set<string>>();
+
+  for (const holding of input.holdings) {
+    const info = input.offices.get(holding.officeKey);
+    if (!isCaliforniaCityCouncil(info) || info === undefined) continue;
+    const key = councilNameKey(holding);
+    if (key === null) continue;
+    const target =
+      holding.kind === 'directory' && holding.directory === CA_ROSTER.key
+        ? rosterByCity
+        : newerByCity;
+    let names = target.get(info.jurisdictionKey);
+    if (names === undefined) {
+      names = new Set<string>();
+      target.set(info.jurisdictionKey, names);
+    }
+    names.add(key);
+  }
+
+  for (const holder of input.existingHolders) {
+    const info = input.offices.get(holder.officeKey);
+    if (!isCaliforniaCityCouncil(info) || info === undefined) continue;
+    let names = newerByCity.get(info.jurisdictionKey);
+    if (names === undefined) {
+      names = new Set<string>();
+      newerByCity.set(info.jurisdictionKey, names);
+    }
+    names.add(holder.nameKey);
+  }
+
+  const staleCities = new Set<string>();
+  for (const [city, rosterNames] of rosterByCity) {
+    const newerNames = newerByCity.get(city);
+    if (newerNames === undefined || newerNames.size === 0 || rosterNames.size === 0) continue;
+    let differing = 0;
+    for (const name of newerNames) {
+      if (!rosterNames.has(name)) differing += 1;
+    }
+    if (differing * 2 >= rosterNames.size) {
+      staleCities.add(city);
+    }
+  }
+
+  if (staleCities.size === 0) {
+    return { holdings: [...input.holdings], heldCities: [], heldRows: 0 };
+  }
+
+  const kept: T[] = [];
+  let heldRows = 0;
+  for (const holding of input.holdings) {
+    if (holding.kind === 'directory' && holding.directory === CA_ROSTER.key) {
+      const info = input.offices.get(holding.officeKey);
+      if (
+        isCaliforniaCityCouncil(info) &&
+        info !== undefined &&
+        staleCities.has(info.jurisdictionKey)
+      ) {
+        heldRows += 1;
+        continue;
+      }
+    }
+    kept.push(holding);
+  }
+
+  return {
+    holdings: kept,
+    heldCities: [...staleCities].sort(),
+    heldRows,
   };
 }

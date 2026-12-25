@@ -95,77 +95,23 @@ jobs:
           if-no-files-found: ignore
 
   weekly:
-    needs: reports-pull
-    # A skipped reports-pull (no production yet) must not skip this job.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '37 10 * * 1' || github.event.schedule == '41 12 2 1,4,7,10 *') && needs.reports-pull.result != 'failure' }}
+    # Starts the resumable multi-phase chain from conduits via hand-off so Monday weekly and
+    # quarterly refreshes never hit the 360-minute single-job timeout.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '37 10 * * 1' || github.event.schedule == '41 12 2 1,4,7,10 *') }}
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 360
-    container: mcr.microsoft.com/playwright:v1.65.1-noble
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 15
     env:
-      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
-      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
-      DATA_REGION: ${{ vars.DATA_REGION }}
-      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
-      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
-      FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
-      version: ${{ steps.published.outputs.version }}
+      next: ${{ steps.chain.outputs.next }}
+      version: ${{ steps.chain.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        continue-on-error: true
-        with:
-          name: money-exports
-          path: ${{ runner.temp }}/money-exports
-      - if: ${{ github.event.schedule == '41 12 2 1,4,7,10 *' }}
-        run: pnpm run pipeline money-conduits
-      - run: pnpm run pipeline money-bulk
-      - run: pnpm run pipeline money-links
-      - run: pnpm run pipeline money-raw
-      - id: build
-        run: pnpm run pipeline money-build
-      - id: state
-        name: money-state
-        run: pnpm run pipeline money-state --state all
-      # The donor category breakdowns from the partials and this build (D-946); a failed
-      # money-state does not hold them back.
-      - id: categories
-        name: money-categories
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: pnpm run pipeline money-categories --build
-      # Every state with a reviewed lobbying table, whether or not a source changed (D-945); a
-      # failed money-state does not hold it back.
-      - id: lobbying
-        name: money-lobbying
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: pnpm run pipeline money-lobbying --state all
-      - id: bundle
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"
-      # The version comes from the artifact file money-bundle writes only for a published bundle.
-      - id: published
-        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
+      - id: chain
         run: |
-          f="$RUNNER_TEMP/money-artifact/promote.json"
-          if [ -f "$f" ]; then
-            echo "version=$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version)' "$f")" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=" >> "$GITHUB_OUTPUT"
-          fi
-      - if: ${{ !cancelled() && steps.bundle.outcome == 'success' && vars.RAILWAY_PRODUCTION_READY == 'true' && steps.published.outputs.version != '' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: money-${{ steps.published.outputs.version }}
-          path: ${{ runner.temp }}/money-artifact
-          retention-days: 1
-          if-no-files-found: error
+          echo "next=conduits" >> "$GITHUB_OUTPUT"
+          echo "version=" >> "$GITHUB_OUTPUT"
 
   daily:
     needs: reports-pull
@@ -624,7 +570,7 @@ jobs:
               if [ "$rc" = 0 ] && grep '"event":"money.raw_done"' "$out" | grep -q '"stopped":null'; then echo "next=build" >> "$GITHUB_OUTPUT"
               elif { [ "$rc" = 0 ] && grep -q '"event":"money.raw_done"' "$out"; } || [ "$rc" = 124 ] || [ "$rc" = 137 ]; then echo "next=backfill" >> "$GITHUB_OUTPUT"
               else echo "money-raw --backfill exited $rc"; exit 1; fi ;;
-            build) p money-build; p money-bundle; echo "next=done" >> "$GITHUB_OUTPUT" ;;
+            build) p money-build; p money-state --state all || true; p money-categories --build; p money-lobbying --state all; p money-bundle; echo "next=done" >> "$GITHUB_OUTPUT" ;;
             *) echo "unknown phase"; exit 2 ;;
           esac
 
@@ -632,8 +578,8 @@ jobs:
   # dispatch job's Playwright container has none; nothing is dispatched after the build phase or a
   # failed dispatch job. Only this job holds actions: write.
   hand-off:
-    needs: dispatch
-    if: ${{ github.event_name == 'workflow_dispatch' && vars.RAILWAY_STAGING_READY == 'true' && inputs.command == 'chain' && needs.dispatch.outputs.next != '' && needs.dispatch.outputs.next != 'done' }}
+    needs: [dispatch, weekly]
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && ((github.event_name == 'workflow_dispatch' && inputs.command == 'chain' && needs.dispatch.result == 'success' && needs.dispatch.outputs.next != '' && needs.dispatch.outputs.next != 'done') || (github.event_name == 'schedule' && needs.weekly.result == 'success' && needs.weekly.outputs.next != '' && needs.weekly.outputs.next != 'done')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 5
@@ -643,8 +589,8 @@ jobs:
     env:
       PIPELINE_HOST_DAILY_CAP: '0'
       GH_TOKEN: ${{ github.token }}
-      NEXT: ${{ needs.dispatch.outputs.next }}
-      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+      NEXT: ${{ needs.dispatch.outputs.next || needs.weekly.outputs.next }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
     steps:
       - run: gh workflow run pipeline-money.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f command=chain -f from="$NEXT" -f dry_run="$DRY_RUN"
 

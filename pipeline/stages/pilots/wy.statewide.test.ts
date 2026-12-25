@@ -156,8 +156,14 @@ describe('WY statewide family', () => {
       ['state-auditor', 'statewide-executive-other', 'https://sao.wyo.gov/'],
       ['state-treasurer', 'state-treasurer', 'https://statetreasurer.wyo.gov/'],
     ]);
-    // Term limits are left null (the unit record quotes W.S. 22-5-103 and why).
-    expect(statewide.every((entry) => entry.term_limit_terms === null)).toBe(true);
+    // Wyo. Stat. § 22-5-103(a)(i) caps the Governor at 2 terms (8 years in any 16-year period);
+    // the other statewide executive term limits stay null.
+    expect(statewide.map((entry) => [entry.key, entry.term_limit_terms?.value ?? null])).toEqual([
+      ['governor', 2],
+      ['secretary-of-state', null],
+      ['state-auditor', null],
+      ['state-treasurer', null],
+    ]);
     expect(fragment.template.parties_with_primaries).toEqual(['democratic', 'republican']);
   });
 

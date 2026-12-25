@@ -29,8 +29,8 @@ import type { InventoryResolveContext, ResolvedResultContest } from './contest.t
 import { localDateTime } from './due.ts';
 import type { StateResultsOutcome } from './index.ts';
 import { decodeText, fetchPage, withZip } from './read.ts';
-import { canReadStored, fromOwnerSave } from './verified-saves.ts';
-import { exportsByDate, listReadableExports, readDateTallies } from './store.ts';
+import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
+import { exportsByDate, listReadableExports, readDateTallies, verifiedAtOf } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
@@ -308,7 +308,9 @@ function historyRows(input: {
       magnitude,
       electionKey: contest.electionKey,
       turnoutClass,
-      certified: !fromOwnerSave(stored) && input.certified(contest.electionKey, stored),
+      certified:
+        (!fromOwnerSave(stored) || reviewedFor(source, date, stored)) &&
+        input.certified(contest.electionKey, stored),
       sourceUrl: stored.url,
       checkedAt: input.ctx.now.toISOString(),
     });
@@ -498,7 +500,10 @@ export async function runHistory(
   const labelledExports = new Set<string>();
   if (pastWindow) {
     for (const item of read) {
-      if (!fromOwnerSave(item.stored) && (await labelSeen(ctx, source, item.stored)))
+      if (
+        (!fromOwnerSave(item.stored) || reviewedFor(source, date, item.stored)) &&
+        (await labelSeen(ctx, source, item.stored))
+      )
         labelledExports.add(item.stored.objectKey);
     }
   }
@@ -527,8 +532,9 @@ export async function runHistory(
     certified: (electionKey, item) => {
       const certifiedOn =
         electionKey === null ? undefined : certificationByElectionKey.get(electionKey);
+      const effectiveDate = verifiedAtOf(item).slice(0, 10);
       return (
-        (certifiedOn !== undefined && ctx.today > certifiedOn) ||
+        (certifiedOn !== undefined && ctx.today > certifiedOn && effectiveDate > certifiedOn) ||
         labelledExports.has(item.objectKey)
       );
     },

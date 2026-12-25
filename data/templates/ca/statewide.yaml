@@ -893,7 +893,11 @@ legislature:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
       quote: (a)(1)The Senate has a membership of 40 Senators elected for 4-year terms, 20 to begin every 2 years.
       citation: Cal. Const. art. IV, § 2(a)(1)
-    term_limit_terms: null
+    term_limit_terms:
+      value: 3
+      source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV'
+      quote: 'During her or his lifetime a person may serve no more than 12 years in the Senate, the Assembly, or both, in any combination of terms.'
+      citation: 'Cal. Const. art. IV, § 2(a)(4)'
     term_start:
       value:
         month: 12
@@ -975,7 +979,11 @@ legislature:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
       quote: (2)The Assembly has a membership of 80 members elected for 2-year terms.
       citation: Cal. Const. art. IV, § 2(a)(2)
-    term_limit_terms: null
+    term_limit_terms:
+      value: 6
+      source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV'
+      quote: 'During her or his lifetime a person may serve no more than 12 years in the Senate, the Assembly, or both, in any combination of terms.'
+      citation: 'Cal. Const. art. IV, § 2(a)(4)'
     term_start:
       value:
         month: 12

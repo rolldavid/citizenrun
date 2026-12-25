@@ -69,12 +69,16 @@ import { bodyOfficeOf } from './local/bodies.ts';
 import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
 import {
   ListedHolderRowSchema,
+  LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
+  LOCAL_TERM_END_HOLD_DAYS,
+  ROSTER_KEEP_DAYS,
   ROSTER_REFRESH_DAYS,
   directoryHolderOf,
   directoryRole,
   directoryUnit,
   discoveryCandidates,
   districtHoldings,
+  evaluateLocalTermHold,
   LOCAL_REQUEST_BUDGET,
   listingEdition,
   localConflictsReportKey,
@@ -83,6 +87,7 @@ import {
   placeDirectoryRows,
   refreshLocalCharters,
   rosterPageHoldings,
+  runHostPool,
   mergeRosterHolders,
   withRequestBudget,
   withoutContactData,
@@ -882,7 +887,7 @@ function rosterDeps(directoryReads: { count: number }): LocalRosterDeps {
         stopped: 'no_key',
       }),
     elections: () => Promise.resolve([]),
-    refreshDays: ROSTER_REFRESH_DAYS,
+    refreshDays: 7,
   };
 }
 
@@ -1759,10 +1764,11 @@ describe('s09-local roster sources (B4)', () => {
       ['2026-12-03', { kind: 'fetch_error', directory, url: R_DIRECTORY }],
     ] as const) {
       const held = await refresh(day, read);
-      // District 1 dropped on termEnd; Districts 3 (asOf 2026-11-19, readOn 2026-11-26) and 4
-      // survive the 7-day grace counted from read_on, preserving their original checked_at.
-      expect(held).toHaveLength(2);
-      expect(held.map((h) => h.office_key)).toEqual([R_COUNCIL(3), R_COUNCIL(4)]);
+      // District 1 is held for 60 days past termEnd with term_ended_on set; Districts 3 and 4
+      // survive the 21-day retention window counted from read_on, preserving original checked_at.
+      expect(held).toHaveLength(3);
+      expect(held.map((h) => h.office_key)).toEqual([R_COUNCIL(1), R_COUNCIL(3), R_COUNCIL(4)]);
+      expect(held.find((h) => h.office_key === R_COUNCIL(1))?.term_ended_on).toBe('2026-11-26');
       expect(
         held.every((h) => {
           const person = h.field_meta['person'];
@@ -1772,7 +1778,9 @@ describe('s09-local roster sources (B4)', () => {
       expect(await rows(bucket, ATTEMPTS_FILE, AttemptSchema)).toEqual([]);
       expect(await rows(bucket, 'facts', FactSchema)).toEqual([]);
     }
-    expect(await refresh('2026-12-04', { kind: 'failed', directory })).toEqual([]);
+    // Day 21 (2026-12-17) still retained; day 22 (2026-12-18) expires.
+    expect(await refresh('2026-12-17', { kind: 'failed', directory })).toHaveLength(3);
+    expect(await refresh('2026-12-18', { kind: 'failed', directory })).toEqual([]);
   });
   it('respects source changes and never backfills a fresh empty or partly read roster', async () => {
     const directory = DIRECTORY.directory;
@@ -2907,20 +2915,158 @@ describe('stage 9 beside stage 9b (B4)', () => {
       proof: { checked_at: '2026-12-24T03:17:00.000Z' },
     });
 
-    // Eight days after read_on, the failed-read grace period expires.
+    // Day 21 after read_on is still retained with the original checked_at.
+    const day21 = placeDirectoryRows({
+      records,
+      units: [county],
+      offices,
+      rows: [holder],
+      outcomes: { [WA_PDC_OFFICIALS.key]: 'fetch_error' },
+      attemptedAt: { [WA_PDC_OFFICIALS.key]: '2027-01-14T03:17:00.000Z' },
+      retainedChecks: { [WA_PDC_OFFICIALS.key]: '2026-12-24T03:17:00.000Z' },
+      checkedAt: '2027-01-14T03:17:00.000Z',
+      today: '2027-01-14',
+    });
+    expect(day21.holdings).toHaveLength(1);
+    expect(day21.holdings[0]?.proof.checked_at).toBe('2026-12-24T03:17:00.000Z');
+
+    // Day 22 after read_on expires with a clear structured age_expired drop reason.
     const expired = placeDirectoryRows({
       records,
       units: [county],
       offices,
       rows: [holder],
       outcomes: { [WA_PDC_OFFICIALS.key]: 'fetch_error' },
-      attemptedAt: { [WA_PDC_OFFICIALS.key]: '2027-01-01T03:17:00.000Z' },
+      attemptedAt: { [WA_PDC_OFFICIALS.key]: '2027-01-15T03:17:00.000Z' },
       retainedChecks: { [WA_PDC_OFFICIALS.key]: '2026-12-24T03:17:00.000Z' },
-      checkedAt: '2027-01-01T03:17:00.000Z',
-      today: '2027-01-01',
+      checkedAt: '2027-01-15T03:17:00.000Z',
+      today: '2027-01-15',
     });
     expect(expired.holdings).toHaveLength(0);
     expect(expired.counts['retained_expired']).toBe(1);
+    expect(expired.retainedDrops).toEqual([
+      {
+        directory: WA_PDC_OFFICIALS.key,
+        reason: 'age_expired',
+        count: 1,
+        maxAgeDays: 22,
+        oldestReadOn: '2026-12-24',
+      },
+    ]);
+  });
+
+  it('splits daily refresh cadence from 21-day retention and holds local holders 60 days past term end', () => {
+    expect(ROSTER_REFRESH_DAYS).toBe(1);
+    expect(ROSTER_KEEP_DAYS).toBe(21);
+    expect(LOCAL_TERM_END_HOLD_DAYS).toBe(60);
+
+    expect(evaluateLocalTermHold('2026-12-31', '2026-12-31')).toEqual({ status: 'current' });
+    expect(evaluateLocalTermHold('2026-12-31', '2027-01-19')).toEqual({
+      status: 'held',
+      termEndedOn: '2026-12-31',
+    });
+    expect(evaluateLocalTermHold('2026-12-31', '2027-03-01')).toEqual({
+      status: 'held',
+      termEndedOn: '2026-12-31',
+    });
+    expect(evaluateLocalTermHold('2026-12-31', '2027-03-02')).toEqual({ status: 'expired' });
+
+    // A held local holder sets term_ended_on and yields cleanly when a newer non-held holder arrives.
+    const heldProof = {
+      source_url: 'https://example.gov/roster',
+      quote: 'District 1 Alex Chen term end 2026-12-31',
+      confidence: 'medium' as const,
+      checked_at: '2026-12-30T03:17:00.000Z',
+    };
+    const newProof = {
+      source_url: 'https://example.gov/roster',
+      quote: 'District 1 Dana Fox term end 2030-12-31',
+      confidence: 'medium' as const,
+      checked_at: '2027-01-05T03:17:00.000Z',
+    };
+    const heldOnly = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        {
+          kind: 'directory',
+          directory: 'zz-roster',
+          officeKey: R_COUNCIL(1),
+          name: 'Alex Chen',
+          first: 'Alex',
+          middle: null,
+          last: 'Chen',
+          suffix: null,
+          seatLabel: 'District 1',
+          since: null,
+          termEnd: '2026-12-31',
+          termEndedOn: '2026-12-31',
+          proof: heldProof,
+          sinceProof: null,
+          termEndProof: heldProof,
+          termEndedProof: heldProof,
+          website: null,
+        },
+      ],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(heldOnly.officeholders).toHaveLength(1);
+    expect(heldOnly.officeholders[0]).toMatchObject({
+      office_key: R_COUNCIL(1),
+      term_end: '2026-12-31',
+      term_ended_on: '2026-12-31',
+      until: null,
+    });
+
+    const superseded = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        {
+          kind: 'directory',
+          directory: 'zz-roster',
+          officeKey: R_COUNCIL(1),
+          name: 'Alex Chen',
+          first: 'Alex',
+          middle: null,
+          last: 'Chen',
+          suffix: null,
+          seatLabel: 'District 1',
+          since: null,
+          termEnd: '2026-12-31',
+          termEndedOn: '2026-12-31',
+          proof: heldProof,
+          sinceProof: null,
+          termEndProof: heldProof,
+          termEndedProof: heldProof,
+          website: null,
+        },
+        {
+          kind: 'directory',
+          directory: 'zz-roster',
+          officeKey: R_COUNCIL(1),
+          name: 'Dana Fox',
+          first: 'Dana',
+          middle: null,
+          last: 'Fox',
+          suffix: null,
+          seatLabel: 'District 1',
+          since: '2027-01-04',
+          termEnd: '2030-12-31',
+          proof: newProof,
+          sinceProof: newProof,
+          termEndProof: newProof,
+          website: null,
+        },
+      ],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(superseded.officeholders).toHaveLength(1);
+    expect(superseded.people.map((p) => p.name)).toEqual(['Dana Fox']);
+    expect(superseded.officeholders[0]?.term_ended_on).toBeUndefined();
+    expect(superseded.counts['roster_held_superseded']).toBe(1);
   });
 });
 
@@ -6602,5 +6748,162 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     );
     expect(waterModel.holdings).toEqual([]);
     expect(waterModel.counts['roster_page_ambiguous']).toBe(5);
+  });
+
+  it('keeps members of an unsized board (seat_count_known: false, placeholder: false) with seat labels through stage execution', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: DAY_1 },
+    );
+    const unitKey = 'census:060501';
+    const councilSlug = 'ca-fixtureville-city-council';
+    const cityUnit = rowJurisdiction(unitKey, {
+      name: 'Fixtureville city',
+      kind: 'city',
+      state: 'CA',
+      census_active: true,
+    });
+    const unsizedOffice = rowOffice(councilSlug, {
+      jurisdiction_key: unitKey,
+      district_key: 'tiger:place:0605010',
+      office_type_id: 'city-council',
+      title: 'Fixtureville City Council',
+      seats: 1,
+      body_size: null,
+      placeholder: false,
+      seat_count_known: false,
+    });
+    const unsizedRef = officeRef(councilSlug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: unitKey,
+      district_key: 'tiger:place:0605010',
+      office_type_id: 'city-council',
+      seats: 1,
+      body_size: null,
+    });
+    await writeStageOutput(bucket, 's01-base', 'CA', {
+      jurisdictions: [cityUnit],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'CA', {
+      offices: [unsizedOffice],
+      [OFFICE_REFS_FILE]: [unsizedRef],
+    });
+
+    const fiveMembers = [
+      ['District 1', 'Avery', 'Quill'],
+      ['District 2', 'Blake', 'Marrow'],
+      ['District 3', 'Casey', 'Birch'],
+      ['District 4', 'Devon', 'Alder'],
+      ['District 5', 'Emery', 'Cedar'],
+    ] as const;
+
+    const directoryRows: DirectoryRow[] = fiveMembers.map(([seat, first, last]) =>
+      makeDirectoryRow({
+        directory: 'ca-roster',
+        unit: { state: 'CA', name: 'Fixtureville', kind: 'city', county: null },
+        officeTitle: 'City Council',
+        bodyName: 'City Council',
+        seat,
+        holder: {
+          full: `${first} ${last}`,
+          first,
+          middle: null,
+          last,
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://admin.cdn.sos.ca.gov/ca-roster/2026/cities-towns.pdf',
+        quote: `${first} ${last}, ${seat}`,
+        readOn: '2026-11-26',
+      }),
+    );
+
+    const rosters: LocalRosterDeps = {
+      ...rosterDeps({ count: 0 }),
+      bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      directories: (): Promise<DirectoryRead[]> =>
+        Promise.resolve([
+          {
+            kind: 'ok',
+            directory: 'ca-roster',
+            rows: directoryRows,
+            counts: {
+              rows: directoryRows.length,
+              holders: directoryRows.length,
+              documents: 1,
+              droppedContact: 0,
+              unread: 0,
+            },
+            refused: [],
+            failed: [],
+            unreadLines: [],
+          },
+        ]),
+    };
+
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters,
+    });
+    const res = await runStage(stage, ctx, ['CA'], { dryRun: false });
+    expect(res.exitCode).toBe(0);
+
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema, 'CA');
+    const people = await rows(bucket, 'people', BPersonSchema, 'CA');
+    expect(holders).toHaveLength(5);
+    expect(holders.every((h) => h.office_key === councilSlug)).toBe(true);
+    expect(holders.map((h) => h.seat_label).sort()).toEqual([
+      'District 1',
+      'District 2',
+      'District 3',
+      'District 4',
+      'District 5',
+    ]);
+    expect(people.map((p) => p.name).sort()).toEqual([
+      'Avery Quill',
+      'Blake Marrow',
+      'Casey Birch',
+      'Devon Alder',
+      'Emery Cedar',
+    ]);
+  });
+
+  it('runHostPool polls up to 8 distinct hosts concurrently, serializes same-host tasks, and preserves result order', async () => {
+    expect(LOCAL_DIRECTORY_HOSTS_IN_FLIGHT).toBe(8);
+    const items = [
+      { id: 'a1', host: 'h1.gov' },
+      { id: 'a2', host: 'h1.gov' },
+      ...Array.from({ length: 10 }, (_, i) => ({
+        id: `d${String(i)}`,
+        host: `host-${String(i)}.gov`,
+      })),
+    ];
+    let activeTotal = 0;
+    let maxActiveTotal = 0;
+    const activeByHost = new Map<string, number>();
+    let maxPerHost = 0;
+
+    const out = await runHostPool(items, {
+      maxInFlight: LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
+      hostOf: (item) => item.host,
+      run: async (item) => {
+        activeTotal += 1;
+        maxActiveTotal = Math.max(maxActiveTotal, activeTotal);
+        const hostCount = (activeByHost.get(item.host) ?? 0) + 1;
+        activeByHost.set(item.host, hostCount);
+        maxPerHost = Math.max(maxPerHost, hostCount);
+        await new Promise((resolve) => setTimeout(resolve, item.host === 'h1.gov' ? 15 : 10));
+        activeByHost.set(item.host, (activeByHost.get(item.host) ?? 1) - 1);
+        activeTotal -= 1;
+        return item.id;
+      },
+    });
+
+    expect(out).toEqual(items.map((item) => item.id));
+    expect(maxActiveTotal).toBe(8);
+    expect(maxPerHost).toBe(1);
   });
 });

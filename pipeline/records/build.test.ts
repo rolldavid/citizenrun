@@ -202,6 +202,57 @@ describe('roll calls of the last 30 days carry their member votes', { timeout: 3
     // Bills B and C have no label; their passages are sent out within the window.
     expect(keys).toEqual(expect.arrayContaining([WA_VOTES.passageB, WA_VOTES.passageC]));
   });
+
+  it('emits is_current false past membership automatically for a former state legislator and former US House member with verified IDs', async () => {
+    const bucket = createMemoryBucket();
+    const inputs = await fixtureInputs();
+    await writeFixtureHome(bucket, inputs);
+
+    // Move WA_MEMBERS[0] out of wa-house into an ended term (e.g., now running for mayor)
+    // and move HOUSE_MEMBERS[0] out of us-house into an ended term (e.g., running for governor/senate).
+    const full = fullRows();
+    const formerWaRep = WA_MEMBERS[0] ?? '';
+    const formerHouseRep = 'bioguide:Z900001';
+    for (const holder of full.officeholders) {
+      if (holder['person_key'] === formerWaRep) {
+        holder['since'] = '2023-01-09';
+        holder['until'] = '2025-06-01';
+      }
+      if (holder['person_key'] === formerHouseRep) {
+        holder['since'] = '2023-01-03';
+        holder['until'] = '2025-06-01';
+      }
+    }
+    await publishFullBundle(bucket, full);
+
+    await runRecordsBuild(buildContext(bucket), 'WA', { inputs });
+    const waOutput = await readScopeOutput(buildContext(bucket), 'WA');
+    const waFormer = waOutput?.rows.record_body_members.find(
+      (row) => row.body_key === 'wa-house' && row.person_key === formerWaRep,
+    );
+    expect(waFormer).toMatchObject({
+      body_key: 'wa-house',
+      person_key: formerWaRep,
+      office_key: null,
+      is_current: false,
+    });
+    expect(waFormer?.last_day).not.toBeNull();
+    expect((waFormer?.votes_cast ?? 0) > 0).toBe(true);
+
+    await runRecordsBuild(buildContext(bucket), 'US', { inputs });
+    const usOutput = await readScopeOutput(buildContext(bucket), 'US');
+    const usFormer = usOutput?.rows.record_body_members.find(
+      (row) => row.body_key === 'us-house' && row.person_key === formerHouseRep,
+    );
+    expect(usFormer).toMatchObject({
+      body_key: 'us-house',
+      person_key: formerHouseRep,
+      office_key: null,
+      is_current: false,
+    });
+    expect(usFormer?.last_day).not.toBeNull();
+    expect((usFormer?.votes_cast ?? 0) > 0).toBe(true);
+  });
 });
 
 const DAILY_VOTE = 'openstates:ocd-vote/00000000-0000-4000-8000-000000000299';

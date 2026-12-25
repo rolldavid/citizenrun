@@ -1,0 +1,51 @@
+schema_version: 1
+state: SC
+rules:
+  - field: recount_rule
+    applies_to: all
+    value: automatic at 1% or less
+    citation: 7-17-280
+    source_url: https://www.scstatehouse.gov/code/t07c017.php
+    quote: he least number of votes to qualify for a runoff election and a candidate or candidates who did not so qualify shall be not more than one percent of the total votes which were cast for such office therein, the committee or board charged by law with canvassing such votes shall order a recount of such votes to be made forthwith unless such other
+    valid_from: null
+    valid_to: null
+  - field: sore_loser_rule
+    applies_to: all
+    value: a losing primary candidate may not be on the November ballot
+    citation: 7-11-10
+    source_url: https://www.scstatehouse.gov/code/t07c011.php
+    quote: however, a person who was defeated as a candidate for nomination to an office in a party primary or party convention must not have his name placed on the ballot for the ensuing general or special election, except that this section does not prevent a defeated candi
+    valid_from: null
+    valid_to: null
+  - field: tie_rule
+    applies_to: all but nonpartisan city
+    value: runoff two weeks later
+    citation: 7-13-2210
+    source_url: https://www.scstatehouse.gov/code/t07c013.php
+    quote: If any general election or special election, other than a nonpartisan municipal election, results in a tie vote and no candidate withdraws, the election officials who conducted the tie election shall conduct a runoff election to break the tie two weeks following the tie election.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_city
+    applies_to: mayor and council
+    value: next regular or special election
+    citation: 5-7-200
+    source_url: https://www.scstatehouse.gov/code/t05c007.php
+    quote: (b) A vacancy in the office of mayor or council shall be filled for the remainder of the unexpired term at the next regular election or at a special election if the vacancy occurs one hundred eighty days or more prior to the next general election.
+    valid_from: null
+    valid_to: null
+  - field: vacancy_county
+    applies_to: county council
+    value: next general or special election
+    citation: 4-9-90
+    source_url: https://www.scstatehouse.gov/code/t04c009.php
+    quote: Vacancies on the governing body shall be filled in the manner of original election for the unexpired terms in the next general election after the vacancy occurs or by special election if the vacancy occurs one hundred eighty days or more prior to the next general election.
+    valid_from: null
+    valid_to: null
+  - field: write_in_filing
+    applies_to: general
+    value: allowed; the ballot must have a space
+    citation: 7-13-360
+    source_url: https://www.scstatehouse.gov/code/t07c013.php
+    quote: The ballots shall also contain a place for voters to write in the name of any other person for whom they wish to vote except on ballots for the election of the President and Vice President.
+    valid_from: null
+    valid_to: null

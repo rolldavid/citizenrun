@@ -11,6 +11,10 @@ openstates:
       name: '2025 Regular Session'
       start: 2025-01-08
       end: 2026-12-31
+    - id: '2027-2028'
+      name: '2027 Regular Session'
+      start: 2027-01-06
+      end: 2028-12-31
 own_source:
   host: legislation.nysenate.gov
   listing_url: 'https://legislation.nysenate.gov/api/3/bills/updates'
