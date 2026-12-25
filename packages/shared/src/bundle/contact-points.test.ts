@@ -298,6 +298,80 @@ describe('the source of a contact point', () => {
     }
   });
 
+  it('is no unknown page for a post of one person, unless the quote names its office', () => {
+    // Lists of candidates by their addresses, and pages whose words are on no list.
+    const LISTS = `2026primary.pdf primary2026 2026Primary who-is-running WhoIsRunning whoisrunning
+      who_is_running_2026 whos-running cand-list.pdf CandList2026.pdf candlist.pdf 2026-slate.pdf
+      slate2026.pdf petitions/2026 petition-filers voter-guide/2026 voterguide VoterGuide2026
+      voters-guide running-2026 running-for-office 2026-general general2026 qualifiedlist
+      qualifying-2026 nominees nominations caucus2026 offices-up-in-2026 sample_ballot Race2026
+      townclerkrace contest12 filed-for-office certified-list docs/seats-2026.pdf primary%202026
+      2026-Prim.pdf`.split(/\s+/);
+    expect(LISTS).toHaveLength(38);
+    const county = { countyWebsite: 'https://www.county.example.test/' };
+    const N = '336-555-2368';
+    for (const path of LISTS) {
+      for (const site of ['https://town.example.test/', 'https://www.county.example.test/']) {
+        for (const quote of [
+          `Town Clerk ${N}`,
+          `Office: Town Clerk Phone: ${N}`,
+          `Office name: Town Clerk Phone: ${N}`,
+          `Office (Town Clerk) Phone ${N}`,
+          `Office of Town Clerk Phone ${N}`,
+        ]) {
+          const row = read({ label: 'Town clerk', quote, source_url: `${site}${path}` }, county);
+          expect(typeof row, `${site}${path} ${quote}`).toBe('string');
+        }
+      }
+    }
+    const source_url = 'https://town.example.test/fixture-notices';
+    const clerk = (quote: string): PointChange => ({ label: 'clerk', quote, source_url });
+    expect(read(clerk(`Town Clerk ${N}`))).toBe('office_not_named');
+    for (const quote of [
+      `Town Clerk’s Office: ${N}`,
+      `Clerk's Office ${N}`,
+      `Town Clerk, office phone ${N}`,
+      `Town Clerk Office Phone ${N}`,
+    ]) {
+      expect(value(clerk(quote)), quote).toBe('(336) 555-2368');
+    }
+    for (const label of ['Highway superintendent', 'Council president', 'Surveyor']) {
+      const post = (quote: string): PointChange => ({ label, quote, source_url });
+      expect(read(post(`${label} ${N}`)), label).toBe('office_not_named');
+      expect(value(post(`${label}, office phone ${N}`)), label).toBe('(336) 555-2368');
+    }
+    // A desk of several people is no post, and a page of known words needs no more.
+    expect(value({ source_url, label: 'main office', quote: `Main office ${N}` })).toBe(
+      '(336) 555-2368',
+    );
+    for (const path of ['', 'town-clerk', 'departments/clerk', 'contact']) {
+      const known = {
+        ...clerk(`Town Clerk ${N}`),
+        source_url: `https://town.example.test/${path}`,
+      };
+      expect(value(known), path).toBe('(336) 555-2368');
+    }
+  });
+
+  it('is no unknown page for the mailbox of a post either', () => {
+    const mailbox = (name: string, quote = 'Email'): PointChange => ({
+      kind: 'office_mailbox',
+      label: 'office mailbox',
+      value: `${name}@town.example.test`,
+      quote: `${quote} ${name}@town.example.test`,
+      source_url: 'https://town.example.test/fixture-notices',
+    });
+    for (const name of ['clerk', 'townclerk', 'mayor', 'town.clerk', 'treasurer']) {
+      expect(read(mailbox(name)), name).toBe('office_not_named');
+      expect(value(mailbox(name, 'Office email')), name).toContain('@town.example.test');
+      const contact = { ...mailbox(name), source_url: 'https://town.example.test/contact' };
+      expect(value(contact), name).toContain('@town.example.test');
+    }
+    for (const name of ['info', 'clerksoffice', 'water']) {
+      expect(value(mailbox(name)), name).toContain('@town.example.test');
+    }
+  });
+
   it('proves no office by the heading of a post', () => {
     const county = { countyWebsite: 'https://www.county.example.test/' };
     const from = (quote: string): PointChange => ({
@@ -314,6 +388,12 @@ describe('the source of a contact point', () => {
       'Office / Clerk: 336-555-2368',
       'Office title: "Town Clerk" 336-555-2368',
       'Office... Clerk 336-555-2368',
+      'Office No. 3 Town Clerk Phone 336-555-2368',
+      'Office No 3: Town Clerk 336-555-2368',
+      'Office Position: Town Clerk Phone 336-555-2368',
+      'Office Position No. 2 - Town Clerk 336-555-2368',
+      'Office 1: Town Clerk Phone 336-555-2368',
+      'Office #12 Town Clerk 336-555-2368',
     ]) {
       expect(typeof read(from(quote), county), quote).toBe('string');
       expect(['office_not_named', 'words_beside_value'], quote).toContain(

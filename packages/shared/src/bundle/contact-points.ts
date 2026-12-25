@@ -18,7 +18,7 @@ import {
   readAddress,
 } from './contact-address.ts';
 import type { AddressParts } from './contact-address.ts';
-import { deskNamed, isPost } from './contact-desks.ts';
+import { deskNamed, isPost, isPostSlug } from './contact-desks.ts';
 import { holdsHours, hoursText } from './contact-hours.ts';
 import { plainUrl, sourceOf } from './contact-hosts.ts';
 import type { HostUnit } from './contact-hosts.ts';
@@ -324,12 +324,51 @@ function deskOf(row: BContactPoint, unit: UnitWords): ContactDesk | null {
   return role !== null && (label === 'main_office' || DESK_KINDS.has(label)) ? role : label;
 }
 
-/** "Office: Town clerk", "Office title (Town clerk)": the heading of a post, which a list of candidates has too. */
-const POST_HEADING =
-  /\boffices?\b(?! of\b)(?:\s+(?:name|title)\b)?[^\p{L}\p{N}]*(?=(?:(?:town|city|village|borough|township|county|municipal|deputy|tax)\s+){0,2}(?:clerk|mayor|treasurer|supervisor|assessor|collector|auditor|secretary|trustee|manager|administrator|sheriff|coroner|controller|comptroller|superintendent|recorder|registrar)\b(?!['’]?s?\s+office\b))/giu;
+const POST =
+  '(?:(?:town|city|village|borough|township|county|municipal|deputy|tax)\\s+){0,2}(?:clerk|mayor|treasurer|supervisor|assessor|collector|auditor|secretary|trustee|manager|administrator|sheriff|coroner|controller|comptroller|superintendent|recorder|registrar)';
+
+/**
+ * "Office: Town clerk", "Office title (Town clerk)", "Office No. 3 Town clerk": the heading of a post,
+ * which a list of candidates has too.
+ */
+const POST_HEADING = new RegExp(
+  `\\boffices?\\b(?! of\\b)(?:[^\\p{L}\\p{N}]*(?:name|title|position|number|no|\\d{1,2})\\b)*[^\\p{L}\\p{N}]*(?=${POST}\\b(?!['’]?s?\\s+office\\b))`,
+  'giu',
+);
 
 /** The quote says that a number is an office's: "Clerk's office". */
 const OFFICE_IN_QUOTE = /\b(?:offices?|hall|courthouse|department|dept|switchboard|front desk)\b/i;
+/** The same outright: neither "Office of Town clerk" nor a hall, which stand in a list of candidates too. */
+const OFFICE_OUTRIGHT = new RegExp(
+  `\\b${POST}(?:['’]?s)?['’]?\\s+office\\b(?!\\s+(?:of|in|up|held)\\b)|\\boffice\\s+(?:phone|telephone|tel|number|line|e-?mail|mailbox)\\b|\\bmain office\\b|\\bswitchboard\\b|\\bfront desk\\b`,
+  'i',
+);
+
+/** A title one person has, whatever desk it belongs to: "Highway superintendent", "Council president". */
+const ONE_HOLDER =
+  /\b(?:superintendent|commissioner|president|chair(?:man|woman|person)?|foreman|warden|sexton|historian|chief|inspector|surveyor|harbormaster|overseer|constable|officer|director|registrar|engineer|recorder|trustee|member)$/i;
+
+/**
+ * True when a contact of a post that one person holds may be that person's own. A page whose address we
+ * cannot read must say outright that it is the office's: it could be a list of candidates. So must a
+ * government's list of officers, which often gives each one's own number.
+ */
+function mayBeHolders(quote: string, source: 'own' | 'government', isKnown: boolean): boolean {
+  const text = quote.replace(POST_HEADING, ' ');
+  return isKnown
+    ? source === 'government' && !OFFICE_IN_QUOTE.test(text)
+    : !OFFICE_OUTRIGHT.test(text);
+}
+
+/** What the source of a row proves, the page it is shown as, and whether that is the page itself. */
+type Proof = {
+  readonly source: 'own' | 'government';
+  readonly page: string;
+  readonly isKnown: boolean;
+};
+
+const hasOneHolder = (row: BContactPoint): boolean =>
+  [row.label, row.official_role].some((text) => text !== null && ONE_HOLDER.test(text.trim()));
 
 /** Reads the value of a row into its parts and writes it again from them. */
 function valueOf(
@@ -337,7 +376,7 @@ function valueOf(
   unit: ContactUnit,
   words: UnitWords,
   desk: ContactDesk,
-  source: 'own' | 'government',
+  { source, isKnown }: Proof,
   rules: ContactRules,
 ): Outcome<Value> {
   const host: HostUnit = unit;
@@ -348,11 +387,9 @@ function valueOf(
       if (value === null || digits === null || !/^[\d\s().+-]+$/.test(row.value)) {
         return refused('phone_not_valid');
       }
-      // A government's list of officers gives a number for each, often the officer's own.
       if (
-        source === 'government' &&
-        isPost(desk) &&
-        !OFFICE_IN_QUOTE.test(row.quote.replace(POST_HEADING, ' '))
+        (isPost(desk) || (!isKnown && hasOneHolder(row))) &&
+        mayBeHolders(row.quote, source, isKnown)
       ) {
         return refused('office_not_named');
       }
@@ -373,6 +410,13 @@ function valueOf(
       // A person's own name can be a role's too ("Marshall"): theirs is not taken for the role's.
       if (name === null || unit.people.some((person) => wordsOf(person).includes(name))) {
         return refused('mailbox_not_official');
+      }
+      if (
+        !isKnown &&
+        (isPost(desk) || isPostSlug(name) || hasOneHolder(row)) &&
+        mayBeHolders(row.quote, source, false)
+      ) {
+        return refused('office_not_named');
       }
       const isHeld = new RegExp(
         `(?:^|[^a-z0-9._+-])${value.replace(/[.\\-]/g, '\\$&')}(?![a-z0-9-]|\\.[a-z0-9])`,
@@ -447,7 +491,7 @@ function proofProblem(
   unit: ContactUnit,
   words: UnitWords,
   desk: ContactDesk | null,
-): Outcome<{ source: 'own' | 'government'; page: string }> {
+): Outcome<Proof> {
   const url = plainUrl(row.source_url);
   const source = url === null ? null : sourceOf(url, unit);
   if (url === null || source === null) {
@@ -475,7 +519,7 @@ function proofProblem(
       return refused('person_named');
     }
   }
-  return { source, page: sourcePage(url, unit, words) };
+  return { source, ...sourcePage(url, unit, words) };
 }
 
 type Read = Value & { readonly desk: ContactDesk; readonly page: string };
@@ -497,7 +541,7 @@ function readPoint(row: BContactPoint, unit: ContactUnit, rules: ContactRules): 
   ) {
     return refused('desk_not_known');
   }
-  const value = valueOf(row, unit, words, desk, proof.source, rules);
+  const value = valueOf(row, unit, words, desk, proof, rules);
   return isRefused(value) ? value : { ...value, desk, page: proof.page };
 }
 
