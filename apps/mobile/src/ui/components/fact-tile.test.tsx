@@ -260,6 +260,24 @@ describe('FactTile', () => {
     }
   });
 
+  it('a tile that is not pressed is one element for a phone, read in the order it is drawn', () => {
+    for (const state of STATE_NAMES) {
+      pressables.views = [];
+      const { box } = draw(STATES[state]);
+      const one = pressables.views.filter((props) => props['accessible'] === true);
+      if (box.closest('[role="button"]') !== null) {
+        // The pressed tile is already one element, its button.
+        expect(one, state).toEqual([]);
+        continue;
+      }
+      expect(one.length, state).toBeGreaterThan(0);
+      const label = STATES[state].label;
+      expect(box.textContent.startsWith(`${label} `), state).toBe(true);
+      // The page needs no name and no role for it: its text is read as it stands.
+      expect(box.getAttribute('aria-label'), state).toBeNull();
+    }
+  });
+
   it('has a testID', () => {
     draw(STATES.pressable);
     expect(screen.getByTestId('gallery.fact-tile-pressable').getAttribute('role')).toBe('button');
@@ -396,24 +414,6 @@ describe('FactTile', () => {
     }
     // A plain tile of the same fact takes a whole row there.
     expect(draw(STATES.plain, { textScale: 1.3 }).slot.style.flexBasis).toBe('100%');
-  });
-
-  it('a tile that is not pressed is one element for a phone, read in the order it is drawn', () => {
-    for (const state of STATE_NAMES) {
-      pressables.views = [];
-      const { box } = draw(STATES[state]);
-      const one = pressables.views.filter((props) => props['accessible'] === true);
-      if (box.closest('[role="button"]') !== null) {
-        // The pressed tile is already one element, its button.
-        expect(one, state).toEqual([]);
-        continue;
-      }
-      expect(one.length, state).toBeGreaterThan(0);
-      const label = STATES[state].label;
-      expect(box.textContent.startsWith(`${label} `), state).toBe(true);
-      // The page needs no name and no role for it: its text is read as it stands.
-      expect(box.getAttribute('aria-label'), state).toBeNull();
-    }
   });
 
   it('a derived, a disputed and a stale tile say so in one caption that wraps', () => {
