@@ -35,6 +35,7 @@ import { storage } from '@/platform/storage';
 import { FONT_FACES } from '@/ui/fonts';
 
 import { runColdStartAgeCheck } from '../data/age-signal';
+import { useMe } from '../data/me';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { runPendingAction } from '../data/pending-action-runner';
 import { handleUnauthorized, handleUpgradeRequired } from '../data/session-events';
@@ -50,7 +51,7 @@ import {
 
 import { closeCreateDialog, openCreateDialog, useCreateDialogOpen } from './create-dialog-store';
 import { useGuardState } from './guard-state';
-import { buildShell, guardSessionOf, systemScreenFor } from './root.build';
+import { buildShell, guardSessionOf, homeHoldsSplash, systemScreenFor } from './root.build';
 import type { NavItem, RootViewModel } from './root.types';
 import { buildSuspended } from './suspended.build';
 import { markContinued } from './suspension-visit';
@@ -70,10 +71,6 @@ export function useRootViewModel(): RootViewModel {
   const createDialogOpen = useCreateDialogOpen();
   // The suspension visit is memory outside React; Continue renders again through this.
   const [, continued] = useReducer((count: number) => count + 1, 0);
-
-  useEffect(() => {
-    if (boot === 'ready') void SplashScreen.hideAsync();
-  }, [boot]);
 
   useEffect(() => {
     trackCurrentPath(path);
@@ -124,6 +121,21 @@ export function useRootViewModel(): RootViewModel {
     me,
     path,
   });
+
+  // D-195: the splash goes once the app has started, except where Home lets it go with its first feed.
+  const { source: meSource } = useMe();
+  const splashDone =
+    boot === 'ready' &&
+    !homeHoldsSplash({
+      path,
+      session: g.input.session,
+      system,
+      meUnavailable: meSource.status === 'error' || meSource.fetchStatus === 'paused',
+    });
+  useEffect(() => {
+    if (splashDone) void SplashScreen.hideAsync();
+  }, [splashDone]);
+
   const themeChoice = useThemeChoice();
   // Signed out nothing is unread; Me's count is never null.
   const unreadActivity = me === null ? 0 : me.unreadNotifications;
