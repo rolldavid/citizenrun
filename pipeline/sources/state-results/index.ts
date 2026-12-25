@@ -54,7 +54,12 @@ import {
   localDateTime,
 } from './due.ts';
 import { CrossCountyContestAggregator } from './county-canvass-pdf.ts';
-import { normalizeWinnerKey, repeatedFileWinners, suspiciousWinnerReason } from './winner-guard.ts';
+import {
+  normalizeWinnerKey,
+  normalizeWinnerScope,
+  repeatedScopedWinners,
+  suspiciousWinnerReason,
+} from './winner-guard.ts';
 import { SOURCE as flDosResults } from './fl.ts';
 import { SOURCE as gaSosResults } from './ga.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
@@ -719,7 +724,11 @@ function rowsOfDate(input: {
     }
   }
 
-  const builtWithFile: { readonly fileKey: string; readonly row: BResult }[] = [];
+  const builtWithFile: {
+    readonly fileKey: string;
+    readonly scopeKey: string;
+    readonly row: BResult;
+  }[] = [];
 
   const emitRow = (
     fileKey: string,
@@ -729,6 +738,12 @@ function rowsOfDate(input: {
     sourceUrl: string,
   ): void => {
     const office = input.offices.get(contest.officeSlug);
+    const unitCounties =
+      office === undefined ? undefined : unitCountyGeoids.get(office.jurisdictionKey);
+    const scopeKey =
+      unitCounties !== undefined && unitCounties.length === 1 && unitCounties[0] !== undefined
+        ? `county:${unitCounties[0]}`
+        : (office?.jurisdictionKey ?? tally.jurisdictionText ?? fileKey);
     const magnitude = resolveContestMagnitude({
       tally,
       seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
@@ -774,7 +789,7 @@ function rowsOfDate(input: {
       bumpYear(input.years, date, 'skipped');
       return;
     }
-    builtWithFile.push({ fileKey, row: built });
+    builtWithFile.push({ fileKey, scopeKey, row: built });
   };
 
   // Multi-county shared districts on county-scoped sources: sum across every participating county
@@ -835,30 +850,36 @@ function rowsOfDate(input: {
   }
 
   // Shared winner guard per stored export file: refuse any winner with a digit, `#`, `precinct`,
-  // page furniture, or winning three or more distinct offices within the same file.
+  // page furniture, or winning three or more distinct offices within the same county/jurisdiction scope.
   const byFile = new Map<
     string,
-    { readonly row: BResult; readonly winners: readonly string[] }[]
+    { readonly row: BResult; readonly scopeKey: string; readonly winners: readonly string[] }[]
   >();
-  for (const { fileKey, row } of builtWithFile) {
+  for (const { fileKey, scopeKey, row } of builtWithFile) {
     const winners = (row.candidates ?? []).filter((c) => c.winner).map((c) => c.name);
     let list = byFile.get(fileKey);
     if (list === undefined) {
       list = [];
       byFile.set(fileKey, list);
     }
-    list.push({ row, winners });
+    list.push({ row, scopeKey, winners });
   }
   const rows: BResult[] = [];
   let refusedSuspicious = 0;
   for (const entries of byFile.values()) {
-    const repeatedWinners = repeatedFileWinners(
-      entries.map((entry) => ({ contestKey: entry.row.office_key, winners: entry.winners })),
+    const repeatedByScope = repeatedScopedWinners(
+      entries.map((entry) => ({
+        contestKey: entry.row.office_key,
+        scopeKey: entry.scopeKey,
+        winners: entry.winners,
+      })),
     );
-    for (const { row, winners } of entries) {
+    for (const { row, scopeKey, winners } of entries) {
+      const repeatedInScope = repeatedByScope.get(normalizeWinnerScope(scopeKey));
       const bad = winners.some(
         (name) =>
-          suspiciousWinnerReason(name) !== null || repeatedWinners.has(normalizeWinnerKey(name)),
+          suspiciousWinnerReason(name) !== null ||
+          repeatedInScope?.has(normalizeWinnerKey(name)) === true,
       );
       if (bad) {
         refusedSuspicious += 1;

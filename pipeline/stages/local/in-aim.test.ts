@@ -8,7 +8,9 @@ import {
   aimRows,
   buildLtapCouncilIndex,
   IN_AIM,
+  IN_COUNTIES,
   IN_LTAP,
+  inCountyName,
   isLtapCouncilTitle,
   parseLtapResponse,
   readInAim,
@@ -716,5 +718,107 @@ describe('Indiana municipal directory', () => {
     expect(
       unsizedHoldings.filter((h) => h.officeKey === unsizedTownCouncil.slug).map((h) => h.name),
     ).toEqual(['Robin Carter', 'Dana Miller']);
+  });
+
+  it('maps numeric Indiana LTAP county IDs (1..92) to county names and fails instead of silently dropping councils', async () => {
+    expect(IN_COUNTIES).toHaveLength(92);
+    expect(inCountyName(1)).toBe('Adams');
+    expect(inCountyName(49)).toBe('Marion');
+    expect(inCountyName(71)).toBe('St. Joseph');
+    expect(inCountyName(72)).toBe('Scott');
+    expect(inCountyName(92)).toBe('Whitley');
+    expect(inCountyName('49')).toBe('Marion');
+    expect(inCountyName('71')).toBe('St. Joseph');
+    expect(inCountyName(0)).toBeNull();
+    expect(inCountyName(93)).toBeNull();
+
+    const numericLtapJson = JSON.stringify({
+      recordsTotal: 2,
+      recordsFiltered: 2,
+      data: [
+        {
+          fullName: 'Robin Carter',
+          title: 'Town Council Member',
+          agencyName: 'Town of Example',
+          county: 49,
+        },
+        {
+          fullName: 'Morgan Reid',
+          title: 'Common Council Member',
+          agencyName: 'City of Sample',
+          county: '71',
+        },
+      ],
+    });
+    const parsedNumeric = parseLtapResponse(numericLtapJson, 'town');
+    expect(parsedNumeric?.entries).toEqual([
+      { place: 'Example', county: 'Marion', kind: 'town', surname: 'carter' },
+      { place: 'Sample', county: 'St. Joseph', kind: 'town', surname: 'reid' },
+    ]);
+
+    // When AIM includes Councilmembers and LTAP is refused or returns an invalid payload,
+    // readInAim reports the failure rather than silently publishing an empty council list.
+    const { ctx } = harness({}, now);
+    const aimWithCouncil = [{ ...town, County: 'Marion', Councilmembers: 'Robin Carter' }];
+    const refusedRead = await readInAim({
+      ...ctx,
+      fetcher: {
+        ...ctx.fetcher,
+        async stream(req, consume) {
+          if (req.url === IN_LTAP.url) {
+            return { kind: 'challenge', status: 403 };
+          }
+          const bytes = Buffer.from(req.url === IN_AIM.url ? html : JSON.stringify(aimWithCouncil));
+          await consume(Readable.from([bytes]), {
+            status: 200,
+            contentType: req.url === IN_AIM.url ? 'text/html' : 'application/json',
+            etag: null,
+            lastModified: stamp,
+            contentRange: null,
+            contentLength: bytes.length,
+          });
+          return {
+            kind: 'streamed',
+            bytes: bytes.length,
+            status: 200,
+            finalUrl: req.url,
+            aborted: false,
+          };
+        },
+      },
+    });
+    expect(refusedRead.kind).toBe('refused');
+
+    const badLtapRead = await readInAim({
+      ...ctx,
+      fetcher: {
+        ...ctx.fetcher,
+        async stream(req, consume) {
+          const bodyText =
+            req.url === IN_AIM.url
+              ? html
+              : req.url === IN_AIM.file
+                ? JSON.stringify(aimWithCouncil)
+                : '{"unexpected":true}';
+          const bytes = Buffer.from(bodyText);
+          await consume(Readable.from([bytes]), {
+            status: 200,
+            contentType: req.url === IN_AIM.url ? 'text/html' : 'application/json',
+            etag: null,
+            lastModified: stamp,
+            contentRange: null,
+            contentLength: bytes.length,
+          });
+          return {
+            kind: 'streamed',
+            bytes: bytes.length,
+            status: 200,
+            finalUrl: req.url,
+            aborted: false,
+          };
+        },
+      },
+    });
+    expect(badLtapRead.kind).toBe('format');
   });
 });

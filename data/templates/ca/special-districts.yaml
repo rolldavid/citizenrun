@@ -2421,7 +2421,6 @@ special_districts:
         - census:100840
         - census:100850
         - census:100869
-        - census:100906
         - census:100938
         - census:100942
         - census:100954
@@ -2439,9 +2438,7 @@ special_districts:
         - census:123287
         - census:123303
         - census:123360
-        - census:123410
         - census:123442
-        - census:123448
         - census:123562
         - census:123606
         - census:123640
@@ -2476,14 +2473,11 @@ special_districts:
         - census:142460
         - census:142490
         - census:142535
-        - census:142587
-        - census:142601
         - census:142752
         - census:143140
         - census:143158
         - census:143210
         - census:143232
-        - census:143236
         - census:143268
         - census:143282
         - census:143373
@@ -2497,7 +2491,6 @@ special_districts:
         - census:189715
         - census:192408
         - census:198607
-        - census:198608
         - census:201382
         - census:201392
         - census:201395
@@ -2509,7 +2502,6 @@ special_districts:
         - census:204015
         - census:204034
         - census:204051
-        - census:204067
         - census:204097
         - census:205829
         - census:205840
@@ -2527,7 +2519,6 @@ special_districts:
         - census:206096
         - census:206119
         - census:211271
-        - census:211278
         - census:216641
         - census:249949
         - census:249955
@@ -2539,6 +2530,152 @@ special_districts:
         - census:253349
         - census:253350
     offices: []
+  - key: california-water-district-resident-voter
+    enabling_statute:
+      value: California Water District Law (resident-voter districts, Cal. Water Code § 35040 et seq.)
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=35040
+      quote:
+        Notwithstanding any other provision of law, or the bylaws of the district, all elections held after the effective
+        date of this article within any district to which this article applies shall be conducted as resident voter elections
+        in accordance with the provisions of this article.
+      citation: Cal. Water Code § 35040
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=35040
+      quote:
+        Notwithstanding any other provision of law, or the bylaws of the district, all elections held after the effective
+        date of this article within any district to which this article applies shall be conducted as resident voter elections
+        in accordance with the provisions of this article.
+      citation: Cal. Water Code § 35040
+    classifier:
+      function_names:
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 91 - WATER SUPPLY UTILITY
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:100906
+        - census:123410
+        - census:123448
+        - census:142587
+        - census:142601
+        - census:143236
+        - census:198608
+        - census:204067
+        - census:211278
+    offices:
+      - key: california-water-district-resident-director-5
+        office_type: water-district-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:100906
+            - census:123410
+            - census:142587
+            - census:142601
+            - census:143236
+            - census:198608
+            - census:204067
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=34700
+            quote: Each district shall have a board of five directors.
+            citation: Cal. Water Code § 34700; verified against district board rosters and county election results
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=34700
+          quote: Each district shall have a board of five directors.
+          citation: Cal. Water Code § 34700; verified against district board rosters and county election results
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10507
+          quote:
+            Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant
+            to this part, is four years or until his or her successor qualifies and takes office.
+          citation: Cal. Elections Code § 10507
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote:
+            (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be
+            nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: california-water-district-resident-director-7
+        office_type: water-district-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:123448
+            - census:211278
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ranchowater.com/249/Board-Elections
+            quote: Seven-member elected board of directors (Rancho California Water District and Moulton Niguel Water District)
+            citation: Cal. Water Code § 34708; verified against Rancho California and Orange County election records
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ranchowater.com/249/Board-Elections
+          quote: Seven-member elected board of directors (Rancho California Water District and Moulton Niguel Water District)
+          citation: Cal. Water Code § 34708; verified against Rancho California and Orange County election records
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10507
+          quote:
+            Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant
+            to this part, is four years or until his or her successor qualifies and takes office.
+          citation: Cal. Elections Code § 10507
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote:
+            (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be
+            nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: water-conservation-district
     enabling_statute:
       value: WAT 74200 (water conservation district)

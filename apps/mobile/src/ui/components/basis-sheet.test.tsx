@@ -254,10 +254,10 @@ describe('BasisSheet', () => {
       // The small button at the foot is pressed past its drawing, up to a target's height.
       const control = inside.getByTestId(`${fixture.testID}-report`);
       expect(targetHeight(control), state).toBeGreaterThanOrEqual(size.target);
-      // The committee's link keeps a target's height to itself.
+      // The committee's link is a target high, all of it inside the link.
       const room = inside
         .getByTestId(`${fixture.testID}-committee`)
-        .closest<HTMLElement>('[style*="min-height"]');
+        .querySelector<HTMLElement>('[style*="min-height"]');
       expect(room?.style.minHeight, state).toBe(`${String(size.target)}px`);
     }
     expect(size.target).toBeGreaterThanOrEqual(44);

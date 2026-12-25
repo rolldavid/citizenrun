@@ -258,30 +258,34 @@ describe('Nebraska counties fragment', () => {
   it('county officers are elected in their dated years', () => {
     // The 1990 and 1994 cycles of 32-517 to 32-526 elect in 2026; the county clerk and the
     // register of deeds of a county over 400,000 in the 1996 and 1964 cycles, so in 2028.
+    const elected2030 = [
+      ['2030-05-14', 'primary', 'democratic'],
+      ['2030-05-14', 'primary', 'legal_marijuana_now'],
+      ['2030-05-14', 'primary', 'libertarian'],
+      ['2030-05-14', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     for (const office of ['Clerk', 'Treasurer', 'Sheriff', 'Attorney', 'Assessor', 'Surveyor']) {
       const title = `Butler County ${office}`;
-      expect(electionDates(BUTLER_COUNTY, title), title).toEqual([
-        ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
-      ]);
+      expect(electionDates(BUTLER_COUNTY, title), title).toEqual([...ELECTED_2026, ...elected2030]);
     }
     expect(electionDates(BUTLER_COUNTY, 'Butler County Clerk of the District Court')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     expect(electionDates(LANCASTER_COUNTY, 'Lancaster County Register of Deeds')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     expect(electionDates(LANCASTER_COUNTY, 'Lancaster County Engineer')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     expect(electionDates(DOUGLAS_COUNTY, 'Douglas County Clerk')).toEqual(ELECTED_2028);
     expect(electionDates(DOUGLAS_COUNTY, 'Douglas County Register of Deeds')).toEqual(ELECTED_2028);
     expect(electionDates(DOUGLAS_COUNTY, 'Douglas County Sheriff')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
   });
 
@@ -289,7 +293,14 @@ describe('Nebraska counties fragment', () => {
     // 32-528(1): the odd districts in 2026, the even in 2028.
     expect(
       electionDates(DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 1'),
-    ).toEqual([...ELECTED_2026, ['2030-11-05', 'general', null]]);
+    ).toEqual([
+      ...ELECTED_2026,
+      ['2030-05-14', 'primary', 'democratic'],
+      ['2030-05-14', 'primary', 'legal_marijuana_now'],
+      ['2030-05-14', 'primary', 'libertarian'],
+      ['2030-05-14', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ]);
     expect(
       electionDates(DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 2'),
     ).toEqual(ELECTED_2028);

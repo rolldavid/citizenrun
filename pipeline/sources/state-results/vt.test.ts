@@ -4,6 +4,7 @@ import { scriptedRun } from '../dataset.fixtures.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import { CIVERA_COLUMNS, civeraDownloadUrl, civeraEvents, parseCiveraText } from './ct.ts';
 import { decodeText } from './read.ts';
+import { statesCertified } from './store.ts';
 import { SOURCE, SOURCE_IDS, VT_CONFIG, vtResults } from './vt.ts';
 import type { ContestTally } from './types.ts';
 
@@ -179,7 +180,7 @@ describe('vt-sos-results search page and downloads', () => {
     ]);
   });
 
-  it('marks exports certified only when official winner determinations are recorded for the date', async () => {
+  it('does not treat per-channel is_winner flags as certification proof', async () => {
     const stored = {
       date: '2022-11-08',
       objectKey: 'k',
@@ -223,16 +224,14 @@ describe('vt-sos-results search page and downloads', () => {
         '',
       ].join(',');
 
-    const certifiedBytes = new TextEncoder().encode(
+    const withWinnerTrue = new TextEncoder().encode(
       `${CIVERA_COLUMNS.join(',')}\n${makeRow('true')}\n`,
     );
-    const pendingBytes = new TextEncoder().encode(
+    const withWinnerFalse = new TextEncoder().encode(
       `${CIVERA_COLUMNS.join(',')}\n${makeRow('false')}\n`,
     );
-    expect(await vtResults.certifiedStored?.(stored, certifiedBytes)).toBe(true);
-    expect(await vtResults.certifiedStored?.(stored, pendingBytes)).toBe(false);
-    expect(await vtResults.certifiedStored?.(stored, new TextEncoder().encode('invalid'))).toBe(
-      false,
-    );
+    expect(vtResults).not.toHaveProperty('certifiedStored');
+    expect(await statesCertified(vtResults, stored, withWinnerTrue)).toBe(false);
+    expect(await statesCertified(vtResults, stored, withWinnerFalse)).toBe(false);
   });
 });

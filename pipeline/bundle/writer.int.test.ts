@@ -198,16 +198,21 @@ beforeEach(async () => {
 });
 
 describe('the bundle writer', () => {
-  it('stops a full bundle if known office inputs changed after planning and accepts their rebuild', async () => {
+  it('recovers a stale calendar in-process and stops only when recovery fails with no accepted edition', async () => {
     const { bucket, deps } = await setup();
     const ctx = await context(bucket, T1);
     // Change the file hash without changing the fixture rows' meaning.
     await rewriteStageOutput(ctx, 's02-known', 'ZZ', { office_refs: (rows) => rows.reverse() });
     const stream = vi.spyOn(ctx.bucket, 'getStream');
-    expect(await runBundle(ctx, NO_RERUN, deps)).toEqual({
+    const failingRecovery = {
+      ...deps,
+      runStage: () => Promise.resolve({ failedChecks: ['stage_error'] }),
+    };
+    expect(await runBundle(ctx, NO_RERUN, failingRecovery)).toEqual({
       status: 'stopped',
       reason: 'checks_failed',
       failed: [
+        'stage_error:ZZ',
         'calendar_stale:ZZ:s02-known/s04-expand',
         'calendar_stale:ZZ:s02-known/s05-deadlines',
       ],
@@ -215,7 +220,7 @@ describe('the bundle writer', () => {
     expect(stream.mock.calls.some(([key]) => key.endsWith('.ndjson.gz'))).toBe(false);
     stream.mockRestore();
     await expectNothingPublished(bucket);
-    expect((await runBundle(await context(bucket, T2), FULL, deps)).status).toBe('published');
+    expect((await runBundle(await context(bucket, T2), NO_RERUN, deps)).status).toBe('published');
   });
 
   it('writes every file, the manifest and the pointers', async () => {

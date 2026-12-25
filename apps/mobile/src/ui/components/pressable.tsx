@@ -47,6 +47,8 @@ export type PressableProps = {
   hover?: 'fill' | 'none';
   /** Look only. True: as tall as the box it stands in, beside a taller neighbour. Default false. */
   stretch?: boolean;
+  /** Look only. True: never wider than its box, so one long word in it breaks. Default false. */
+  within?: boolean;
   /** The visible size, from which the hit slop up to the smallest target is worked out. */
   drawn?: { width: number; height: number };
   /**
@@ -230,6 +232,7 @@ function toggledState(
 }
 
 const STRETCH: ViewStyle = { flexGrow: 1 };
+const WITHIN: ViewStyle = { maxWidth: '100%' };
 /** The target's place over its picture. */
 const OVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -253,6 +256,7 @@ export function Pressable({
   pressScale = 'control',
   hover = 'none',
   stretch = false,
+  within = false,
   drawn,
   room,
   haptic,
@@ -387,6 +391,7 @@ export function Pressable({
   const style: ViewStyle = {
     borderRadius: corner,
     ...(stretch || picture !== undefined ? STRETCH : {}),
+    ...(within ? WITHIN : {}),
     ...(disabled ? {} : { cursor: 'pointer' }),
     ...(moves ? {} : painted),
     ...(focused ? ring : {}),

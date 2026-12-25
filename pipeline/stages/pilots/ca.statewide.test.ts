@@ -259,12 +259,14 @@ describe('CA statewide family', () => {
     expect(dates('Insurance Commissioner')).toEqual([
       '2026-06-02 primary',
       '2026-11-03 general',
+      '2030-06-04 primary',
       '2030-11-05 general',
     ]);
     for (const n of [1, 2, 3, 4]) {
       expect(dates(`Member, State Board of Equalization, District ${String(n)}`)).toEqual([
         '2026-06-02 primary',
         '2026-11-03 general',
+        '2030-06-04 primary',
         '2030-11-05 general',
       ]);
     }

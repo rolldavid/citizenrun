@@ -6,7 +6,6 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
 import { Link } from './link';
-import { Text } from './text';
 
 export type FundingPointerProps = {
   /** The one funding line, the same for every person on a page. */
@@ -23,8 +22,9 @@ export type FundingPointerProps = {
 // Under a person's row and in from its edge to where the row's words start: past the row's own
 // padding, its small avatar and the room after it. The line keeps a target's height to itself, so
 // nothing else that can be pressed stands within it.
+const TARGET: ViewStyle = { minHeight: size.target };
+const LINE = { role: 'caption', tone: 'secondary' } as const;
 const ROW: ViewStyle = {
-  minHeight: size.target,
   marginTop: space.x2,
   marginBottom: space.x2,
   paddingLeft: space.rowPadding + size.avatar.sm + space.x3,
@@ -47,11 +47,15 @@ export function FundingPointer({
   const compact = useBreakpoint().breakpoint === 'compact';
   return (
     <View style={underFigures && compact ? ROW_AT_EDGE : ROW}>
-      <Text role="caption" tone="secondary">
-        <Link href={href} testID={testID} {...(said === undefined ? {} : { label: said })}>
-          {text}
-        </Link>
-      </Text>
+      <Link
+        href={href}
+        row={TARGET}
+        line={LINE}
+        testID={testID}
+        {...(said === undefined ? {} : { label: said })}
+      >
+        {text}
+      </Link>
     </View>
   );
 }

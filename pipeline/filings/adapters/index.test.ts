@@ -11,9 +11,11 @@ import {
   DuplicateAdapterError,
   FILING_ADAPTERS,
   FINANCE_REGISTRATION_IDS,
+  OPT_IN_FILING_ADAPTERS,
   adapterById,
   buildFilingRegistry,
   loadFilingRegistry,
+  optInAdapterById,
 } from './index.ts';
 import { parseTableAdapterConfig } from './table/config.ts';
 
@@ -104,6 +106,7 @@ describe('the filing adapter registry', () => {
       'ks-sos',
       'ky-sos',
       'ky-sos-statewide',
+      'la-parish',
       ...(built('la-sos') ? ['la-sos'] : []),
       'md-sbe-local',
       'md-sbe-statewide',
@@ -139,6 +142,14 @@ describe('the filing adapter registry', () => {
       expect(adapterById(id)?.id).toBe(id);
     }
     expect(adapterById('zz-not-registered')).toBeNull();
+  });
+
+  it('keeps opt-in adapters out of the scheduled registry', () => {
+    expect(OPT_IN_FILING_ADAPTERS.map((adapter) => adapter.id)).toEqual(['ok-filings']);
+    expect(optInAdapterById('ok-filings')?.state).toBe('OK');
+    expect(optInAdapterById('ok-filings')?.coversLocalOffices).toBe(true);
+    expect(adapterById('ok-filings')).toBeNull();
+    expect(ids).not.toContain('ok-filings');
   });
 
   it('no source on the no-list path is registered', () => {
@@ -300,6 +311,7 @@ describe('the filing adapter registry', () => {
       'tx-finance': 'single_file',
       'wa-finance': 'single_file',
       'wa-sos': 'form_driven',
+      'la-parish': 'form_driven',
       'la-sos': 'form_driven',
       'tx-sos': 'fragmented',
       'tn-sos': 'fragmented',
@@ -372,6 +384,7 @@ describe('the filing adapter registry', () => {
     // and municipal candidates.
     expect(adapterById('md-sbe-local')?.coversLocalOffices).toBe(true);
     expect(adapterById('ky-sos')?.coversLocalOffices).toBe(true);
+    expect(adapterById('la-parish')?.coversLocalOffices).toBe(true);
     // North Dakota's list holds the county, soil conservation district and Garrison Diversion
     // contests on the same ballot.
     expect(adapterById('nd-sos')?.coversLocalOffices).toBe(true);

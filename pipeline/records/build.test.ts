@@ -8,11 +8,14 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   RECENT_VOTE_DAYS,
+  asIngested,
   recentFrom,
   runRecordsBatch,
   runRecordsBuild,
   RecordsScopeError,
 } from './build.ts';
+import { bundleRollCall } from './build-rows.ts';
+import { classifyRollCalls, decideRollCalls } from './motion-rules.ts';
 import { recordsBuildCases } from './build-cases.ts';
 import {
   buildContext,
@@ -364,5 +367,29 @@ describe('the coverage stats carry a records-as-of line per body', () => {
     expect(wa[0]?.as_of).toBe('2025-03-10');
     expect(wa[1]?.as_of).toBeNull();
     expect(wa.every((row) => row.built_at.length > 0)).toBe(true);
+  });
+});
+
+describe('held_back preservation through asIngested', () => {
+  it('keeps held_back and held_back_reason through classify/decide so bundleRollCall never publishes mismatched votes', () => {
+    const sample = washingtonIngest().rollCalls[0];
+    if (sample === undefined) throw new Error('missing roll call fixture');
+    const heldRow = {
+      ...sample,
+      held_back: true,
+      held_back_reason: 'tally_mismatch' as const,
+    };
+    const ingested = asIngested(heldRow);
+    expect(ingested.held_back).toBe(true);
+    expect(ingested.held_back_reason).toBe('tally_mismatch');
+
+    const classified = classifyRollCalls(null, [ingested]);
+    const decided = decideRollCalls(classified, []);
+    const [firstDecided] = decided;
+    expect(firstDecided).toBeDefined();
+    if (firstDecided === undefined) throw new Error('expected decided roll call');
+    expect(firstDecided.held_back).toBe(true);
+    expect(firstDecided.held_back_reason).toBe('tally_mismatch');
+    expect(bundleRollCall(firstDecided)).toBeNull();
   });
 });

@@ -101,6 +101,34 @@ export function editionOf(lastModified: string | null): string | null {
   return Number.isNaN(at.getTime()) ? null : at.toISOString().slice(0, 10);
 }
 
+/**
+ * Checks the `Last-Modified` header of the cycle's `indiv` file. A 404 on a future cycle not yet
+ * published by the FEC (`cycle > currentYear`) returns `not_published` instead of throwing.
+ */
+async function indivHead(
+  ctx: RunContext,
+  cycle: number,
+): Promise<
+  { readonly kind: 'ok'; readonly lastModified: string | null } | { readonly kind: 'not_published' }
+> {
+  const source = await indivSource();
+  const head = await ctx.fetcher.fetch({
+    url: indivUrl(source.url, cycle),
+    class: 'dataset',
+    method: 'HEAD',
+  });
+  if (head.kind !== 'ok') {
+    const currentYear = Number(ctx.today.slice(0, 4));
+    if (head.kind === 'error' && head.status === 404 && cycle > currentYear) {
+      return { kind: 'not_published' };
+    }
+    throw new IndivHeadError(
+      head.kind === 'disallowed' || head.kind === 'error' ? head.reason : head.kind,
+    );
+  }
+  return { kind: 'ok', lastModified: head.lastModified };
+}
+
 /** The `Last-Modified` of the cycle's `indiv` file, by one HEAD request through the fetcher. */
 export async function indivLastModified(ctx: RunContext, cycle: number): Promise<string | null> {
   const source = await indivSource();
@@ -242,7 +270,21 @@ export async function runBulkPass(ctx: RunContext, opts: BulkPassOptions): Promi
   const { cycle } = opts;
   const cursor: CategoryCursor = await readCategoryCursor(ctx.bucket);
   const held = cursor.indiv[String(cycle)];
-  const lastModified = await indivLastModified(ctx, cycle);
+  const head = await indivHead(ctx, cycle);
+  if (head.kind === 'not_published') {
+    ctx.log.info('categories.bulk_not_published', { cycle, edition: held?.edition ?? null });
+    return {
+      cycle,
+      changed: false,
+      edition: held?.edition ?? null,
+      dryRun: opts.dryRun,
+      counts: null,
+      committees: 0,
+      files: 0,
+      classifier: null,
+    };
+  }
+  const lastModified = head.lastModified;
   if (opts.ifChanged && held !== undefined && lastModified === held.last_modified) {
     ctx.log.info('categories.bulk_unchanged', { cycle, edition: held.edition });
     return {

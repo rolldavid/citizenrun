@@ -219,10 +219,15 @@ describe('Rhode Island municipal family', () => {
     ]);
     const ward1 = officeTitled(PROVIDENCE, 'City Council member, Providence city, Ward 1');
     expect(ward1.district_key).toBe('parent_fallback:census:112811:ward-1');
-    expect(dates(ward1.slug)).toEqual([...PARTISAN_2026, '2030-11-05 general']);
+    const partisan2030 = [
+      '2030-09-10 primary democratic',
+      '2030-09-10 primary republican',
+      '2030-11-05 general',
+    ];
+    expect(dates(ward1.slug)).toEqual([...PARTISAN_2026, ...partisan2030]);
     expect(dates(officeTitled(PROVIDENCE, 'Mayor, Providence city').slug)).toEqual([
       ...PARTISAN_2026,
-      '2030-11-05 general',
+      ...partisan2030,
     ]);
   });
 
@@ -284,7 +289,12 @@ describe('Rhode Island municipal family', () => {
       dates(
         officeTitled(NORTH_PROVIDENCE, 'Town Council member at large, North Providence town').slug,
       ),
-    ).toEqual([...PARTISAN_2026, '2030-11-05 general']);
+    ).toEqual([
+      ...PARTISAN_2026,
+      '2030-09-10 primary democratic',
+      '2030-09-10 primary republican',
+      '2030-11-05 general',
+    ]);
     expect(
       dates(
         officeTitled(NORTH_PROVIDENCE, 'Town Council member, North Providence town, District 1')

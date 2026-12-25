@@ -287,6 +287,9 @@ describe('Vermont courts fragment', () => {
       ['2026-08-11', 'primary', 'progressive'],
       ['2026-08-11', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-08-13', 'primary', 'democratic'],
+      ['2030-08-13', 'primary', 'progressive'],
+      ['2030-08-13', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     expect(electionView(ESSEX, 'Essex County Assistant Judge')).toEqual([
@@ -294,6 +297,9 @@ describe('Vermont courts fragment', () => {
       ['2026-08-11', 'primary', 'progressive'],
       ['2026-08-11', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-08-13', 'primary', 'democratic'],
+      ['2030-08-13', 'primary', 'progressive'],
+      ['2030-08-13', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     expect(electionView(WESTFORD, jp('Westford town'))).toEqual([

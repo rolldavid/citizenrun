@@ -12,8 +12,16 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { fakeFetcher, fixtureContext } from './__fixtures__/zz-fake-fetcher.ts';
 import type { FakeAnswer } from './__fixtures__/zz-fake-fetcher.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
+import { storedZip } from '../lib/zip.fixtures.ts';
 import { AL_GRAPHQL_URL } from './al-law.ts';
-import { LARGE_DOCUMENT_MAX_BYTES, TEMPLATE_PDF_MAX_BYTES, groundCited } from './ground.ts';
+import { NJ_STATUTES_ZIP_URL } from './nj-law.ts';
+import {
+  LARGE_DOCUMENT_MAX_BYTES,
+  TEMPLATE_PDF_MAX_BYTES,
+  extractStatuteEditionYear,
+  groundCited,
+  staleEditionWarnings,
+} from './ground.ts';
 import type { GroundItem, PreviousMarks } from './ground.ts';
 
 // Hand-written statute section fixtures in the ZZ world, an HTML page and its PDF form (D-876).
@@ -483,5 +491,169 @@ describe('groundCited', () => {
     });
     const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });
     expect(marks['a']?.reason).toBe('grounded');
+  });
+
+  it('logs a stale edition warning when grounding a quote against an outdated constitution PDF URL', async () => {
+    const ga2016 =
+      'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0';
+    const { bucket, fetcher } = setup({
+      [ga2016]: { body: html, contentType: 'text/html; charset=utf-8' },
+    });
+    const { log, lines } = captureLogger();
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW, log });
+    const marks = await groundCited(
+      ctx,
+      [
+        {
+          path: 'courts.0.powers.0',
+          node: { source_url: ga2016, quote: CODE_QUOTE, citation: 'Ga. Const. Art. VI, Sec. IV' },
+        },
+      ],
+      { state: 'GA', previous: null },
+    );
+    expect(marks['courts.0.powers.0']?.reason).toBe('grounded');
+    const warnings = lines
+      .filter((line) => line.parsed['event'] === 'templates.stale_edition')
+      .map((line) => line.parsed);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatchObject({
+      level: 'warn',
+      event: 'templates.stale_edition',
+      state: 'GA',
+      host: 'www.legis.ga.gov',
+      pathname:
+        '/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf',
+      edition_year: 2016,
+      current_year: 2026,
+      quotes: 1,
+    });
+  });
+});
+
+describe('staleEditionWarnings', () => {
+  it('detects outdated constitution and statute edition years while ignoring current, undated, and non-code URLs', () => {
+    const ga2016 =
+      'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0';
+    const ga2025 =
+      'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0';
+    const mn2022 = 'https://www.revisor.mn.gov/statutes/2022/cite/204C.33';
+    const mnCurrent = 'https://www.revisor.mn.gov/statutes/cite/204C.33';
+    const bill = 'https://gov.georgia.gov/document/2021-signed-legislation/hb-974/download';
+    const guide =
+      'https://jcaoc.georgiacourts.gov/wp-content/uploads/2020/07/Your-Guide-2020-pdf.pdf';
+
+    expect(extractStatuteEditionYear(ga2016, 'Ga. Const. Art. VI, Sec. IV', 2026)).toBe(2016);
+    expect(extractStatuteEditionYear(ga2025, 'O.C.G.A. § 46-2-1', 2026)).toBe(2025);
+    expect(extractStatuteEditionYear(mn2022, 'Minn. Stat. 204C.33', 2026)).toBe(2022);
+    expect(extractStatuteEditionYear(mnCurrent, 'Minn. Stat. 204C.33', 2026)).toBeNull();
+    expect(extractStatuteEditionYear(bill, 'Georgia HB 974', 2026)).toBeNull();
+    expect(extractStatuteEditionYear(guide, 'Ga. Const. Art. VI', 2026)).toBeNull();
+
+    const warnings = staleEditionWarnings(
+      [
+        {
+          path: 'courts.0.powers.0',
+          node: { source_url: ga2016, quote: 'a', citation: 'Ga. Const. Art. VI, Sec. IV' },
+        },
+        {
+          path: 'courts.1.powers.0',
+          node: { source_url: ga2016, quote: 'b', citation: 'Ga. Const. Art. VI, Sec. IV' },
+        },
+        {
+          path: 'statewide.0.pay',
+          node: { source_url: ga2025, quote: 'c', citation: 'O.C.G.A. § 46-2-1' },
+        },
+        {
+          path: 'counties.0.canvass',
+          node: { source_url: mn2022, quote: 'd', citation: 'Minn. Stat. 204C.33' },
+        },
+        {
+          path: 'counties.1.canvass',
+          node: { source_url: mnCurrent, quote: 'e', citation: 'Minn. Stat. 204C.33' },
+        },
+        {
+          path: 'courts.0.pay',
+          node: { source_url: bill, quote: 'f', citation: 'Georgia HB 974' },
+        },
+      ],
+      2026,
+    );
+    expect(warnings).toEqual([
+      { url: ga2016, editionYear: 2016, currentYear: 2026, quotes: 2 },
+      { url: mn2022, editionYear: 2022, currentYear: 2026, quotes: 1 },
+    ]);
+  });
+
+  it('grounds multiple New Jersey gateway URLs with a single fetch of STATUTES-TEXT.zip', async () => {
+    const njUrl1 =
+      'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38549?f=templates$fn=document-frame.htm$3.0';
+    const njUrl2 =
+      'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0';
+    const archive = storedZip([
+      {
+        name: 'STATUTES.TXT',
+        data: Buffer.from(
+          [
+            'New Jersey Permanent Statutes through P.L.2026 c.90',
+            `19:13-5. ${CODE_QUOTE}.`,
+            '40:20-20. The board of county commissioners shall consist of five members.',
+          ].join('\n'),
+          'utf8',
+        ),
+      },
+    ]);
+    const { ctx, fetcher } = setup({
+      [NJ_STATUTES_ZIP_URL]: { body: new Uint8Array(archive), contentType: 'application/zip' },
+    });
+    const marks = await groundCited(
+      ctx,
+      [
+        item('nj.a', CODE_QUOTE, njUrl1),
+        item('nj.b', 'The board of county commissioners shall consist of five members.', njUrl2),
+      ],
+      { state: 'NJ', previous: null },
+    );
+    expect(marks['nj.a']).toMatchObject({ grounded: true, reason: 'grounded' });
+    expect(marks['nj.b']).toMatchObject({ grounded: true, reason: 'grounded' });
+    expect(fetcher.requests).toHaveLength(1);
+    expect(fetcher.requests[0]?.url).toBe(NJ_STATUTES_ZIP_URL);
+  });
+
+  it('grounds www.nysenate.gov citations via the open public PDF endpoint without an API key', async () => {
+    const nyHtmlUrl = 'https://www.nysenate.gov/legislation/laws/PBO/3';
+    const nyOpenPdf = 'https://legislation.nysenate.gov/pdf/laws/PBO3';
+    const { ctx, fetcher } = setup({
+      [nyOpenPdf]: { body: pdf, contentType: 'application/pdf' },
+    });
+    const marks = await groundCited(ctx, [item('ny.pbo', CODE_QUOTE, nyHtmlUrl)], {
+      state: 'NY',
+      previous: null,
+    });
+    expect(marks['ny.pbo']).toMatchObject({ grounded: true, reason: 'grounded' });
+    expect(fetcher.requests).toEqual([
+      {
+        url: nyOpenPdf,
+        class: 'crawl',
+        method: 'GET',
+        maxBytes: TEMPLATE_PDF_MAX_BYTES,
+        state: 'NY',
+      },
+    ]);
+  });
+
+  it('falls back to the Augusta GA official charter PDF when Municode is challenged or refused', async () => {
+    const columbusMunicode =
+      'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH';
+    const augustaColumbusPdf = 'https://www.augustaga.gov/DocumentCenter/View/19614';
+    const { ctx, fetcher } = setup({
+      [columbusMunicode]: { kind: 'challenge', status: 403 },
+      [augustaColumbusPdf]: { body: pdf, contentType: 'application/pdf' },
+    });
+    const marks = await groundCited(ctx, [item('ga.columbus', CODE_QUOTE, columbusMunicode)], {
+      state: 'GA',
+      previous: null,
+    });
+    expect(marks['ga.columbus']).toMatchObject({ grounded: true, reason: 'grounded' });
+    expect(fetcher.requests.map((r) => r.url)).toEqual([columbusMunicode, augustaColumbusPdf]);
   });
 });

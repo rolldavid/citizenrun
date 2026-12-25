@@ -265,13 +265,20 @@ describe('AR statewide family', () => {
   it('elections follow the schedules', () => {
     // The window runs from late 2025 to late 2029. The constitutional officers are elected in 2022
     // and every four years (Amendment 63, § 1): 2026 only in the window.
+    const y2030 = [
+      '2030-03-05 primary democratic',
+      '2030-03-05 primary republican',
+      '2030-04-02 primary_runoff democratic',
+      '2030-04-02 primary_runoff republican',
+      '2030-11-05 general',
+    ];
     for (const title of OFFICERS) {
-      expect(dates(stateOffice(title).slug), title).toEqual([...Y2026, '2030-11-05 general']);
+      expect(dates(stateOffice(title).slug), title).toEqual([...Y2026, ...y2030]);
     }
     // Senate district 2 (group A) is elected in 2026, district 1 (group B) in 2028.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:05002').slug)).toEqual([
       ...Y2026,
-      '2030-11-05 general',
+      ...y2030,
     ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:05001').slug)).toEqual(Y2028);
     // Every House and congressional district every even year.
@@ -286,7 +293,14 @@ describe('AR statewide family', () => {
     // The seat elected in 2026 also shows its next regular general, 2 November 2032 (D-940).
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2026).slug),
-    ).toEqual([...Y2026, '2032-11-02 general']);
+    ).toEqual([
+      ...Y2026,
+      '2032-03-02 primary democratic',
+      '2032-03-02 primary republican',
+      '2032-03-30 primary_runoff democratic',
+      '2032-03-30 primary_runoff republican',
+      '2032-11-02 general',
+    ]);
     // Pension trustees: each board runs its own election, so no public election.
     for (const title of TRUSTEES) {
       expect(dates(stateOffice(title).slug), title).toEqual([]);

@@ -55,7 +55,7 @@ function recordingFetcher(): Fetcher & { calls: FetchRequest[] } {
 }
 
 describe('fl-dos-results', () => {
-  it('a terms source makes no request', async () => {
+  it('stays disabled under terms status while listDates and fetchDate remain stubs', async () => {
     const fetcher = recordingFetcher();
     const ctx = createRunContext({
       env: ENV,

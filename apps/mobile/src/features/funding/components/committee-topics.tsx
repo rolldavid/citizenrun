@@ -25,6 +25,7 @@ export type CommitteeTopicsProps = {
 const ENTRY: ViewStyle = { paddingVertical: space.x3 };
 // The topic's link keeps a target's height to itself.
 const LINK_ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const TOPIC = { role: 'label' } as const;
 // The small button keeps its own width, under the sentence.
 const CONTROL: ViewStyle = { marginTop: space.x1, alignItems: 'flex-start' };
 
@@ -47,12 +48,10 @@ function Entry({ entry, lands }: { entry: CommitteeTopicEntry; lands: boolean })
   }
   return (
     <View style={ENTRY} testID={entry.testIDs.row}>
-      <View style={lands ? [LINK_ROW, LANDING_STYLE] : LINK_ROW} {...landing}>
-        <Text role="label">
-          <Link href={entry.href} testID={entry.testIDs.link}>
-            {entry.topic}
-          </Link>
-        </Text>
+      <View style={lands ? LANDING_STYLE : null} {...landing}>
+        <Link href={entry.href} row={LINK_ROW} line={TOPIC} testID={entry.testIDs.link}>
+          {entry.topic}
+        </Link>
       </View>
       {entry.basis === null ? null : (
         <Text role="body" selectable={true}>

@@ -2550,6 +2550,13 @@ describe('On your issues and the campaign links', () => {
     expect(source.getAttribute('href')).toBe(
       'https://example.test/fixture-state-finance/carol-wynn',
     );
+    // Each is 44 to press: the site over its name, which lets a press through, and the one page.
+    const reach = site.firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-4px', '-20px']);
+    const host = within(block).getByText('example.test').parentElement as HTMLElement;
+    expect(window.getComputedStyle(host).pointerEvents).toBe('none');
+    const page = source.firstElementChild as HTMLElement;
+    expect([page.style.top, page.style.bottom]).toEqual(['-13px', '-13px']);
     // The block reads as words apart, not run together.
     expect(block.textContent).toContain('Campaign site example.test');
     expect(block.textContent).toContain('2026. Source: example.test');

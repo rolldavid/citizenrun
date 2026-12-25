@@ -152,7 +152,7 @@ describe('MoneySources', () => {
       expect(receipt.getAttribute('rel')).toBe('noopener noreferrer nofollow');
       // Each link in a line of its own keeps a target's height.
       for (const target of [link, receipt]) {
-        const holder = target.closest<HTMLElement>('[style*="min-height"]');
+        const holder = target.querySelector<HTMLElement>('[style*="min-height"]');
         expect(parseFloat(holder?.style.minHeight ?? '0')).toBeGreaterThanOrEqual(size.target);
       }
     }

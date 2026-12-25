@@ -279,9 +279,14 @@ describe('MD statewide family', () => {
   it('elections follow the schedules', () => {
     // The window runs to 2029-12-06: state officers are elected in 1926 and every fourth year
     // (Const. art. XVII, § 2), so 2026 only; the trustees' elections are the board's.
+    const y2030 = [
+      '2030-06-25 primary democratic',
+      '2030-06-25 primary republican',
+      '2030-11-05 general',
+    ];
     for (const [, title] of EXECUTIVES) {
       const office = officesOf(run, STATE).find((o) => o.title === title);
-      expect(dates(office?.slug ?? ''), title).toEqual([...Y2026, '2030-11-05 general']);
+      expect(dates(office?.slug ?? ''), title).toEqual([...Y2026, ...y2030]);
     }
     for (const [, title] of TRUSTEES) {
       const office = officesOf(run, STATE).find((o) => o.title === title);
@@ -289,11 +294,11 @@ describe('MD statewide family', () => {
     }
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:24003').slug)).toEqual([
       ...Y2026,
-      '2030-11-05 general',
+      ...y2030,
     ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:24003').slug)).toEqual([
       ...Y2026,
-      '2030-11-05 general',
+      ...y2030,
     ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:cd:2401').slug)).toEqual([
       ...Y2026,

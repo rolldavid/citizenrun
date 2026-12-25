@@ -225,6 +225,9 @@ describe('NotificationSwitches', () => {
     const link = screen.getByTestId('settings.notify-add-email');
     expect(within(root).getByRole('link', { name: 'Add an email' })).toBe(link);
     expect(link.getAttribute('href')).toBe('/settings/account');
+    // A line of words, and 44 to press.
+    const reach = link.firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-10px', '-10px']);
   });
 
   it('a bouncing address warns', () => {

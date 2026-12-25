@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { crawlIndexKey } from '../crawl/daily.ts';
 import { writeAttempts } from '../filings/state-files.ts';
+import { captureLogger } from '../testing/capture-log.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { DataBucket } from './bucket.ts';
@@ -9,14 +10,18 @@ import { bucketKeys } from './bucket.ts';
 import type { Schedule, SourceEntry } from './data-files.ts';
 import {
   FreshnessReportSchema,
+  TOP_STALE_FAMILIES_LIMIT,
   collectFetchEvidence,
+  formatTopStaleFamilyLines,
   freshnessRow,
   notePolls,
   runFreshness,
   scheduleBelowTarget,
   sourceStatus,
   staleFieldCounts,
+  topStaleFamilies,
 } from './freshness.ts';
+import type { FamilyRow } from './freshness.ts';
 import { encodeNdjsonGz } from './ndjson.ts';
 import { StageMetaSchema } from './runner.ts';
 import type { StageId } from './runner.ts';
@@ -759,5 +764,109 @@ describe('field families', () => {
     expect(result.report.sources).toEqual([]);
     expect(result.lines).toEqual(['recorded only: fl-dos (adapter none, terms)']);
     expect(result.exitCode).toBe(0);
+  });
+});
+
+describe('top stale state and family summary', () => {
+  it('returns the 20 largest stale state and family rows ordered deterministically and formats them', () => {
+    const rows: FamilyRow[] = [];
+    const states = [
+      'AL',
+      'AK',
+      'AZ',
+      'AR',
+      'CA',
+      'CO',
+      'CT',
+      'DE',
+      'FL',
+      'GA',
+      'HI',
+      'ID',
+      'IL',
+      'IN',
+      'IA',
+      'KS',
+      'KY',
+      'LA',
+      'ME',
+      'MD',
+      'MA',
+      'MI',
+      'MN',
+      'MS',
+      'MO',
+    ];
+    states.forEach((state, i) => {
+      rows.push({
+        state,
+        family: 'official_pages',
+        fields: 1000 + i,
+        past_target: i * 10,
+        oldest_checked_at: i === 0 ? null : ago(30 + i),
+      });
+    });
+    // Tie on past_target with larger fields count should rank first.
+    rows.push({
+      state: 'TX',
+      family: 'holders',
+      fields: 5000,
+      past_target: 240,
+      oldest_checked_at: ago(48),
+    });
+
+    const top = topStaleFamilies(rows);
+    expect(top).toHaveLength(TOP_STALE_FAMILIES_LIMIT);
+    // AL had past_target === 0 so it is excluded.
+    expect(top.some((r) => r.state === 'AL')).toBe(false);
+    // TX (240 past, 5000 fields) beats MO (240 past, 1024 fields).
+    expect(top[0]).toMatchObject({ state: 'TX', family: 'holders', past_target: 240 });
+    expect(top[1]).toMatchObject({ state: 'MO', family: 'official_pages', past_target: 240 });
+    expect(top[19]?.past_target).toBe(60);
+
+    const formatted = formatTopStaleFamilyLines(rows, 2);
+    expect(formatted).toEqual([
+      `top stale #1: TX holders 240/5000 past target (oldest ${ago(48)})`,
+      `top stale #2: MO official_pages 240/1024 past target (oldest ${ago(54)})`,
+    ]);
+    expect(topStaleFamilies(rows, 0)).toEqual([]);
+  });
+
+  it('logs freshness.top_stale_families during runFreshness for daily ops visibility', async () => {
+    const bucket = createMemoryBucket();
+    await writeOutput(bucket, 's02-known', 'ZZ', {
+      offices: [
+        {
+          source_key: 'zz-office',
+          field_meta: {
+            seats: meta('https://www.example.test/statute', ago(30)),
+            term_years: meta('https://www.example.test/statute', ago(30)),
+          },
+        },
+      ],
+      officeholders: [
+        {
+          source_key: 'zz-office|fixture-person',
+          field_meta: {
+            since: meta('https://www.example.test/roster', ago(30)),
+          },
+        },
+      ],
+    });
+    const { log, lines } = captureLogger();
+    const ctx = filingsRunContext({ bucket, now: NOW, log });
+    await runFreshness(ctx, { check: false, sources: null, states: ['ZZ'], out: null });
+
+    const summaryEvent = lines.find((line) => line.parsed.event === 'freshness.top_stale_families');
+    expect(summaryEvent).toBeDefined();
+    expect(summaryEvent?.parsed).toMatchObject({
+      limit: 20,
+      count: 2,
+      totalPastTarget: 3,
+      rows: [
+        { state: 'ZZ', family: 'official_pages', past_target: 2, fields: 2 },
+        { state: 'ZZ', family: 'holders', past_target: 1, fields: 1 },
+      ],
+    });
   });
 });

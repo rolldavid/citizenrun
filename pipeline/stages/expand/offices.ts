@@ -892,13 +892,16 @@ export function unitOffices(
     ctx.state === 'OH' && unit.kind === 'city' ? ohioCouncilChoices(unit, candidates) : candidates;
   for (const { entry, path } of applying) {
     if (entry.placeholder === true) {
-      // Given only when no other entry of the type for the same body applies to the unit.
+      // Given only when no other entry of the type (or named special-district board) applies to the unit.
       // A targeted placeholder (with applies_to) wins over a catch-all placeholder (applies_to: null).
       const served = applying.some(
         (other) =>
           other.entry !== entry &&
-          other.entry.office_type === entry.office_type &&
-          (entry.applies_to === null || other.entry.placeholder !== true),
+          ((other.entry.office_type === entry.office_type &&
+            (entry.applies_to === null || other.entry.placeholder !== true)) ||
+            (match.kind === 'special_district' &&
+              entry.office_type === 'special-district-other' &&
+              other.entry.placeholder !== true)),
       );
       if (!served) {
         drafts.push(placeholderEntryOffice(unit, entry, path, ctx));

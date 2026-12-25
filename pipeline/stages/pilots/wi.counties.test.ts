@@ -464,6 +464,11 @@ describe('Wisconsin counties fragment', () => {
     ] as const) {
       expect(electionDates(key, title), title).toEqual([
         ...PARTISAN_2026,
+        ['2030-08-13', 'primary', 'constitution'],
+        ['2030-08-13', 'primary', 'democratic'],
+        ['2030-08-13', 'primary', 'green'],
+        ['2030-08-13', 'primary', 'libertarian'],
+        ['2030-08-13', 'primary', 'republican'],
         ['2030-11-05', 'general', null],
       ]);
     }

@@ -311,6 +311,9 @@ describe('Missouri courts family', () => {
     for (const d of [1, 3, 4]) {
       const title = `Circuit Judge, Circuit 5, Division ${String(d)}`;
       expect(electionView(officeSlug(STATE_KEY, title)), title).toEqual([
+        ['2030-08-06', 'primary', 'democratic'],
+        ['2030-08-06', 'primary', 'libertarian'],
+        ['2030-08-06', 'primary', 'republican'],
         ['2030-11-05', 'general', null],
       ]);
     }
@@ -322,6 +325,9 @@ describe('Missouri courts family', () => {
       expect(electionView(officeSlug(key, title)), title).toEqual([
         ...PRIMARIES_2026,
         ['2026-11-03', 'general', null],
+        ['2030-08-06', 'primary', 'democratic'],
+        ['2030-08-06', 'primary', 'libertarian'],
+        ['2030-08-06', 'primary', 'republican'],
         ['2030-11-05', 'general', null],
       ]);
     }
@@ -361,7 +367,9 @@ describe('Missouri courts family', () => {
       ['write_in', '2028-10-27', '17:00'],
     ]);
     const andrew = electionsOf(run, officeSlug(ANDREW, 'Associate Circuit Judge, Andrew County'));
-    const andrewPrimary = only(andrew.filter((e) => e.party === 'libertarian'));
+    const andrewPrimary = only(
+      andrew.filter((e) => e.party === 'libertarian' && e.election_date.startsWith('2026-')),
+    );
     expect(
       tracksOf(run, andrewPrimary.source_key).map((t) => [
         t.track,

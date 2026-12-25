@@ -296,8 +296,13 @@ describe('Illinois pilot expansion', () => {
   });
 
   it('elections follow the schedules', () => {
+    const general2030 = [
+      ['2030-03-19', 'primary', 'democratic'],
+      ['2030-03-19', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     const governor = only(officesOf(run, STATE).filter((o) => o.office_type_id === 'governor'));
-    expect(datesOf(run, governor.slug)).toEqual([...GENERAL_2026, ['2030-11-05', 'general', null]]);
+    expect(datesOf(run, governor.slug)).toEqual([...GENERAL_2026, ...general2030]);
     const attorney = only(
       officesOf(run, DEKALB_COUNTY).filter((o) => o.office_type_id === 'district-attorney'),
     );
@@ -313,9 +318,10 @@ describe('Illinois pilot expansion', () => {
       null,
     ]);
     for (const election of beyond) {
-      expect(['2030-11-05', '2032-11-02']).toContain(election.election_date);
-      expect(election.kind).toBe('general');
-      expect(election.party).toBeNull();
+      expect(['2030-03-19', '2030-11-05', '2032-03-16', '2032-11-02']).toContain(
+        election.election_date,
+      );
+      expect(['primary', 'general']).toContain(election.kind);
     }
     for (const election of run.expand.elections) {
       expect(election.election_date >= '2025-10-12').toBe(true);
@@ -368,11 +374,13 @@ describe('Illinois, every family', () => {
       ['Lieutenant Governor of Illinois', 'statewide-executive-other', 1, false],
     ]);
     // Ill. Const. art. V, sec. 1: elected in 1978 and every four years.
+    const general2030 = [
+      ['2030-03-19', 'primary', 'democratic'],
+      ['2030-03-19', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     for (const office of officesOf(r, STATE).filter((o) => o.office_type_id !== 'pension-board')) {
-      expect(datesOf(r, office.slug), office.title).toEqual([
-        ...GENERAL_2026,
-        ['2030-11-05', 'general', null],
-      ]);
+      expect(datesOf(r, office.slug), office.title).toEqual([...GENERAL_2026, ...general2030]);
     }
     // 40 ILCS 5/16-163, 15-159, 14-134, 7-174, 2-127, 22B-115, 22C-115.
     const trustees = officesOf(r, STATE).filter((o) => o.office_type_id === 'pension-board');
@@ -439,24 +447,26 @@ describe('Illinois, every family', () => {
       ].sort(byTitle),
     );
     const years = (title: string) => datesOf(r, officeByTitle(r, COOK_COUNTY, title).slug);
+    const general2030 = [
+      ['2030-03-19', 'primary', 'democratic'],
+      ['2030-03-19', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     // 10 ILCS 5/2A-22: the board and its President in 1978 and every 4 years.
     expect(years('President of the Cook County Board of Commissioners')).toEqual([
       ...GENERAL_2026,
-      ['2030-11-05', 'general', null],
+      ...general2030,
     ]);
     expect(years('Cook County Board of Commissioners, District 9')).toEqual([
       ...GENERAL_2026,
-      ['2030-11-05', 'general', null],
+      ...general2030,
     ]);
     // 35 ILCS 200/3-50: the assessor in 1994 and every fourth year.
-    expect(years('Cook County Assessor')).toEqual([
-      ...GENERAL_2026,
-      ['2030-11-05', 'general', null],
-    ]);
+    expect(years('Cook County Assessor')).toEqual([...GENERAL_2026, ...general2030]);
     // 35 ILCS 200/5-5(c): terms of 4-4-2, 4-2-4 and 2-4-4 after the years ending in 2.
     expect(years('Cook County Board of Review, District 1')).toEqual([
       ...GENERAL_2026,
-      ['2030-11-05', 'general', null],
+      ...general2030,
     ]);
     expect(years('Cook County Board of Review, District 2')).toEqual([
       ...GENERAL_2026,

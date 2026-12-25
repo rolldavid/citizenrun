@@ -6,12 +6,10 @@ import type { MapArea } from '@citizenrun/shared';
 import type { LngLatBounds, MapPadding } from '@/platform/map';
 import { motion } from '@/ui/motion';
 
-import { unionBounds } from './camera';
+import { TILE_SIZE, unionBounds } from './camera';
 import { AUTO_MAX_ZOOM } from './map-constants';
 import type { MapViewerDistrict } from './office-map.types';
 
-/** Web Mercator's tile size in pixels, which the map libraries' zoom is measured against. */
-const TILE_SIZE = 512;
 const FULL_TURN = 360;
 const HALF_TURN = 180;
 

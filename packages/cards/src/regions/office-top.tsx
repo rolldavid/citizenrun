@@ -4,7 +4,7 @@ import { OfficeArt } from '../art/office-art.tsx';
 import { CANVAS, PHOTO_BOX } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
 import type { CanvasColors } from '../colors.ts';
-import { baselineFromCapTop, clipText, fitWrapped, layoutText } from '../layout-text.ts';
+import { baselineFromCapTop, clipText, fitTitle, layoutText } from '../layout-text.ts';
 import type { OfficeTopModel } from '../model/region-models.ts';
 import { CanvasText } from './canvas-text.tsx';
 import { HOLDER_COLUMN } from './holder-column.ts';
@@ -118,7 +118,7 @@ export function layoutOfficeTop(
   capTop: number,
   sticker: StickerPlacement | null = null,
 ): OfficeTopLayout {
-  const fitted = fitWrapped(model.title, 'title', CANVAS.type.title, COLUMN);
+  const fitted = fitTitle(model.title, CANVAS.type.title, COLUMN);
   const titleStep = fitted.size + TITLE_LEADING;
   const firstTitle = baselineFromCapTop(TITLE_CAP_TOP, fitted.size);
   const titleBaselines = fitted.lines.map((_line, index) => firstTitle + index * titleStep);

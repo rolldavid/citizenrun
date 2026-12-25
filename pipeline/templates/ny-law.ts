@@ -11,6 +11,20 @@ import type { GroundItem, GroundedMark } from './ground.ts';
 
 const section = /^(ELN|TWN|EDN|GCN)(\d+[A-Z]?(?:-[0-9A-Z]+)*)\/$/u;
 
+const NY_OPEN_PDF_PAGE =
+  /^https:\/\/www\.nysenate\.gov\/legislation\/laws\/(ELN|PBO|VIL|CNS|TWN|EDN|GCN|CNT|GMU|JUD|UJC|UCC)\/([0-9A-Z]+(?:-[0-9A-Z]+)*)\/?$/u;
+
+/**
+ * Resolves a cited `www.nysenate.gov/legislation/laws/<LAW>/<SECTION>` HTML URL to the open public
+ * Senate PDF endpoint (`https://legislation.nysenate.gov/pdf/laws/<LAW><SECTION>`), which requires
+ * no API key and serves the full section text directly.
+ */
+export function nyOpenPdfUrl(rawUrl: string): string | null {
+  const match = NY_OPEN_PDF_PAGE.exec(rawUrl);
+  if (!match?.[1] || !match[2] || match[2].length > 25) return null;
+  return `${nyPdfPrefix}${match[1]}${match[2]}`;
+}
+
 const law = z.object({
   success: z.literal(true),
   responseType: z.literal('law-doc-info-detail'),

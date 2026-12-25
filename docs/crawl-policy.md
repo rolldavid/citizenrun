@@ -57,7 +57,7 @@ The APIs:
 
 ## Pages read in a browser
 
-Some public pages show their content only after a browser has run the page's own scripts, or give a list only through a form or an export button. We read these pages with a standard headless browser that sends the same user agent as every other request and keeps the same pace, daily limit and stopping rules. It loads no images, fonts or media. It never solves, waits out or disguises itself past a challenge page, never signs in, and respects a site's terms. If you do not want us to read your site this way, tell us at the address under "How to reach us".
+Some public pages show their content only after a browser has run the page's own scripts, or give a list only through a form or an export button. We read these pages with a standard headless browser that sends the same user agent as every other request and keeps the same pace, daily limit and stopping rules. It loads no images, fonts or media. It never solves, waits out or disguises itself past a challenge page, and never signs in. If you do not want us to read your site this way, tell us at the address under "How to reach us".
 
 ## Public pages only
 
@@ -73,7 +73,13 @@ Candidate lists can contain home addresses and phone numbers. These are never pu
 
 ## Sources we do not use
 
-We do not use a source whose terms forbid automated collection or reuse of its data.
+CitizenRun collects public civic records published on official government websites and through the hosting vendors that serve those official sites, under all of the pace, daily limit, public-pages-only, challenge-stopping and personal-data rules on this page.
+
+We do not use:
+
+- Compiled databases published by private organisations whose terms forbid automated collection or reuse of their data.
+- Any source gated behind a CAPTCHA, bot-detection challenge, sign-in wall, paywall or access block.
+- Feeds or directories whose purpose is personal contact information; home addresses, personal phone numbers and private email addresses are stripped whenever public filings contain them.
 
 ## How to reach us
 

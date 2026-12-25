@@ -257,6 +257,8 @@ describe('Florida counties fragment', () => {
         const title = `${county} ${office}`;
         expect(electionDates(key, title), title).toEqual([
           ...CYCLE_2026,
+          ['2030-08-20', 'primary', 'democratic'],
+          ['2030-08-20', 'primary', 'republican'],
           ['2030-11-05', 'general', null],
         ]);
       }
@@ -267,6 +269,7 @@ describe('Florida counties fragment', () => {
       ['2026-08-18', 'primary', null],
       ['2026-11-03', 'general', null],
       ['2030-08-20', 'primary', null],
+      ['2030-11-05', 'general', null],
     ]);
     for (const title of ['Miami-Dade County Mayor', 'Miami-Dade County Commissioner, District 3']) {
       expect(electionDates(MIAMI_DADE, title), title).toEqual([
@@ -370,6 +373,8 @@ describe('Florida counties fragment', () => {
     expect(electionDates(STATE, 'State Attorney, Judicial Circuit 11')).toEqual(CYCLE_2028);
     expect(electionDates(STATE, 'Public Defender, Judicial Circuit 20')).toEqual([
       ...CYCLE_2026,
+      ['2030-08-20', 'primary', 'democratic'],
+      ['2030-08-20', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     const attorney = officeByTitle(STATE, 'State Attorney, Judicial Circuit 20');

@@ -211,7 +211,17 @@ describe('North Carolina pilot expansion', () => {
         expect(
           elections.filter((e) => e.election_date >= TODAY).map((e) => [e.election_date, e.kind]),
           ref.slug,
-        ).toEqual([['2030-11-05', 'general']]);
+        ).toEqual([
+          ['2030-03-05', 'primary'],
+          ['2030-03-05', 'primary'],
+          ['2030-03-05', 'primary'],
+          ['2030-03-05', 'primary'],
+          ['2030-05-14', 'primary_runoff'],
+          ['2030-05-14', 'primary_runoff'],
+          ['2030-05-14', 'primary_runoff'],
+          ['2030-05-14', 'primary_runoff'],
+          ['2030-11-05', 'general'],
+        ]);
       } else {
         expect(
           elections.filter((e) => e.election_date >= TODAY),

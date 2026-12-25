@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, readdir, realpath, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -687,10 +687,33 @@ describe('collect-local never loads a manual or terms-refused page (R2, A9)', ()
 
   it("reads the refused hosts from the repository's terms decisions", async () => {
     const hosts = await readTermsRefusedHosts();
-    expect(hosts).toContain('holmeselectionsfl.gov');
-    expect(hosts).toContain('www.colesco.illinois.gov');
     expect(hosts).not.toContain('dos.fl.gov');
     expect(hosts).not.toContain('www.cookcountyclerkil.gov');
+    expect(hosts).not.toContain('holmeselectionsfl.gov');
+    expect(hosts).not.toContain('www.colesco.illinois.gov');
+    expect(hosts).not.toContain('sos.mn.gov');
+    expect(hosts).not.toContain('files-backend.assets.thrillshare.com');
+
+    const dir = await mkdtemp(join(tmpdir(), 'terms-decisions-'));
+    try {
+      await writeFile(
+        join(dir, 'terms-decisions.yaml'),
+        [
+          '- host: allowed.example.gov',
+          '  decision: allow',
+          "  sentence: 'Official public government website allowed for civic collection.'",
+          "  read_on: '2026-12-24'",
+          '- host: compiled.private.example',
+          '  decision: refuse',
+          "  sentence: 'Private compiled database whose terms forbid automated collection.'",
+          "  read_on: '2026-12-24'",
+        ].join('\n'),
+        'utf8',
+      );
+      expect(await readTermsRefusedHosts(dir)).toEqual(['compiled.private.example']);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
 

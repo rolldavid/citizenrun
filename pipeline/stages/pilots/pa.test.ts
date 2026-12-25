@@ -292,6 +292,8 @@ describe('the merged Pennsylvania template', () => {
       '2026-05-19 primary democratic',
       '2026-05-19 primary republican',
       '2026-11-03 general',
+      '2030-05-21 primary democratic',
+      '2030-05-21 primary republican',
       '2030-11-05 general',
     ]);
     // The commissioners on the 1955 cycle: 2027 only.

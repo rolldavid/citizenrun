@@ -104,6 +104,30 @@ export function measureText(text: string, style: TextStyle): number {
   return widthOf(normalizeText(text), style.face, style.size, style.tracking ?? 0);
 }
 
+/** Marks a part of a broken word: it follows the part before it with no space. */
+const GLUE = '\u2060';
+
+/** Greedy wrap: as many words on each line as fit; a word that does not fit alone has its own line. */
+function wrapWords(words: readonly string[], fits: (line: string) => boolean): string[] {
+  const lines: string[] = [];
+  let current = '';
+  for (const entry of words) {
+    const glued = entry.startsWith(GLUE);
+    const word = glued ? entry.slice(GLUE.length) : entry;
+    const longer = glued ? current + word : `${current} ${word}`;
+    if (current === '') {
+      current = word;
+    } else if (fits(longer)) {
+      current = longer;
+    } else {
+      lines.push(current);
+      current = word;
+    }
+  }
+  lines.push(current);
+  return lines;
+}
+
 /**
  * Greedy wrap at spaces into lines no wider than maxWidth units; the last line ends in an ellipsis
  * when the text needs more than maxLines, and a word wider than maxWidth is cut on its own line
@@ -121,19 +145,7 @@ export function layoutText(
   const fits = (line: string): boolean =>
     widthOf(line, style.face, style.size, tracking) <= maxWidth;
 
-  const wrapped: string[] = [];
-  let current = '';
-  for (const word of normalized.split(' ')) {
-    if (current === '') {
-      current = word;
-    } else if (fits(`${current} ${word}`)) {
-      current = `${current} ${word}`;
-    } else {
-      wrapped.push(current);
-      current = word;
-    }
-  }
-  wrapped.push(current);
+  const wrapped = wrapWords(normalized.split(' '), fits);
 
   const limit = Math.max(1, Math.floor(maxLines));
   let cut = false;
@@ -197,6 +209,65 @@ export function fitWrapped(
   if (last === undefined) throw new RangeError('fitWrapped needs at least one step.');
   const [size, maxLines] = last;
   return { size, ...layoutText(text, { face, size, tracking: measured }, maxWidth, maxLines) };
+}
+
+/** The last part of a title with its number, which tells two seats of one body apart: "District 4". */
+const SEAT = /(?:, ([^,]*\d[^,]*)|\s(\S+ \S*\d\S*))$/u;
+/** What does not stand before an ellipsis. */
+const DANGLING = /[\s,;:(/–—-]+$/u;
+
+/** The words of a title; one too wide for a line becomes its parts at a hyphen or a slash. */
+function titleWords(title: string, fits: (line: string) => boolean): string[] {
+  return title
+    .split(' ')
+    .flatMap((word) =>
+      fits(word)
+        ? [word]
+        : word.split(/(?<=[-/])(?=[^-/])/u).map((part, at) => (at === 0 ? part : GLUE + part)),
+    );
+}
+
+/** The lines with an ellipsis after the last whole word that leaves it room; a first word too wide for its line is cut. */
+function endWhole(lines: readonly string[], fits: (line: string) => boolean): string[] {
+  for (let at = lines.length - 1; at >= 0; at -= 1) {
+    const words = (lines[at] ?? '').split(' ');
+    for (let count = words.length; count > 0; count -= 1) {
+      const kept = words.slice(0, count).join(' ').replace(DANGLING, '');
+      if (kept !== '' && fits(kept + ELLIPSIS)) {
+        return [...lines.slice(0, at), kept + ELLIPSIS];
+      }
+    }
+  }
+  return [cutLine(lines[0] ?? '', fits)];
+}
+
+/**
+ * An office's title at the first [size, maxLines] step that holds all of it, and no word cut: at the
+ * last step a word too wide for a line is broken at a hyphen, and a title still too long ends after
+ * a whole word, with the part that names its seat kept on the last line.
+ */
+export function fitTitle(
+  title: string,
+  steps: readonly (readonly [number, number])[],
+  maxWidth: number,
+): { size: number; lines: string[]; cut: boolean } {
+  const whole = fitWrapped(title, 'title', steps, maxWidth);
+  if (!whole.cut) return whole;
+  const [size, maxLines] = steps.at(-1) ?? [whole.size, 1];
+  const fits = (line: string): boolean => widthOf(line, 'title', size, 0) <= maxWidth;
+  const text = normalizeText(title);
+  const wrap = (part: string): string[] => wrapWords(titleWords(part, fits), fits);
+  const wrapped = wrap(text);
+  if (wrapped.length <= maxLines && wrapped.every(fits)) {
+    return { size, lines: wrapped, cut: false };
+  }
+  const match = SEAT.exec(text);
+  const seat = match?.[1] ?? match?.[2];
+  if (match === null || seat === undefined || maxLines < 2 || !fits(seat)) {
+    return { size, lines: endWhole(wrapped.slice(0, maxLines), fits), cut: true };
+  }
+  const body = wrap(text.slice(0, match.index)).slice(0, maxLines - 1);
+  return { size, lines: [...endWhole(body, fits), seat], cut: true };
 }
 
 /**

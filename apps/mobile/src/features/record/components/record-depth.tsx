@@ -24,6 +24,7 @@ const AFTER_TITLE: ViewStyle = { marginTop: space.x2 };
 const ROWS: ViewStyle = { marginTop: space.x3, gap: space.x4 };
 // The source of a period keeps a target's height to itself.
 const SOURCE: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const SOURCE_LINE = { role: 'meta', tone: 'secondary' } as const;
 
 /**
  * What stands under a body of a person's record: how often they voted, one group of sentences per
@@ -45,18 +46,15 @@ export function BodyDepth({ attendance, committees }: RecordBodyDepth): JSX.Elem
                 ))}
               </View>
               {period.source === null ? null : (
-                <View style={SOURCE}>
-                  <Text role="meta" tone="secondary">
-                    <Link
-                      external={true}
-                      variant="inline"
-                      href={period.source.url}
-                      testID={`${attendance.testID}-source-${String(index)}`}
-                    >
-                      {period.source.host}
-                    </Link>
-                  </Text>
-                </View>
+                <Link
+                  external={true}
+                  href={period.source.url}
+                  row={SOURCE}
+                  line={SOURCE_LINE}
+                  testID={`${attendance.testID}-source-${String(index)}`}
+                >
+                  {period.source.host}
+                </Link>
               )}
             </View>
           ))}

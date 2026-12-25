@@ -907,31 +907,6 @@ export function parseCiveraV2Csv(
   return sortTallies(tallies);
 }
 
-/** True when a v2 CSV records at least one official `is_winner === 'true'` determination for `date`. */
-export function hasCiveraV2OfficialWinners(text: string, date: string): boolean {
-  let rows: string[][];
-  try {
-    rows = parseCsv(text, {
-      delimiter: ',',
-      relax_column_count: false,
-      skip_empty_lines: true,
-      record_delimiter: ['\r\n', '\n'],
-    });
-  } catch {
-    return false;
-  }
-  const [header, ...body] = rows;
-  if (header === undefined) return false;
-  const dateIdx = header.indexOf('election_date');
-  const winnerIdx = header.indexOf('is_winner');
-  if (dateIdx === -1 || winnerIdx === -1) return false;
-  return body.some(
-    (values) =>
-      cleanCell(values[dateIdx]).startsWith(date) &&
-      cleanCell(values[winnerIdx]).toLowerCase() === 'true',
-  );
-}
-
 // --- v1 HTML Search Page Parser ("ran for N seats") ----------------------------------------------
 
 const RAN_FOR_SEATS_RE =
@@ -1194,10 +1169,6 @@ export function createCiveraArchiveSource(archive: CiveraArchiveConfig): StateRe
 
       parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
         return Promise.resolve().then(() => parseCiveraV2Csv(archive, decodeText(raw), { date }));
-      },
-
-      certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
-        return Promise.resolve(hasCiveraV2OfficialWinners(decodeText(raw), stored.date));
       },
     };
 

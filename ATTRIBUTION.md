@@ -185,3 +185,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - West Virginia State Tax Division: https://tax.wv.gov/
 - City of Bloomington: https://data.bloomington.in.gov/
 - City of Baton Rouge and Parish of East Baton Rouge: https://data.brla.gov/
+- Georgia Department of Community Affairs: https://dca.georgia.gov/
+- Georgia Department of Community Affairs: https://dca.georgia.gov/
+- U.S. Census Bureau: https://www2.census.gov/

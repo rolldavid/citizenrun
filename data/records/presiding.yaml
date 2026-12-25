@@ -1,0 +1,11 @@
+# Presiding officers for chambers that record the chair's vote by title
+# (such as "Speaker", "Mr. Speaker", "President", or "Mr. President").
+#
+# Each entry maps a chamber and date range to an Open States person key:
+# - state: TX
+#   chamber: tx-house
+#   title: speaker        # 'speaker' or 'president' (optional if custom titles are given)
+#   person: openstates:ocd-person/00000000-0000-0000-0000-000000000000
+#   from: "2027-01-12"
+#   to: null
+[]

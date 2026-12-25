@@ -23,7 +23,7 @@ import {
   writePartials,
 } from './partials.ts';
 import type { PartialLine } from './partials.ts';
-import { UnknownTransactionTypesError, runBulkPass } from './stream.ts';
+import { IndivHeadError, UnknownTransactionTypesError, runBulkPass } from './stream.ts';
 
 const CAMPAIGN = 'C99999101';
 const PAC = 'C99999201';
@@ -244,5 +244,29 @@ describe('the bulk pass', () => {
     for (const text of texts) {
       for (const marker of MARKERS) expect(text).not.toContain(marker);
     }
+  });
+
+  it('skips a 404 on an unpublished future cycle while still throwing on a current cycle 404', async () => {
+    const bucket = createMemoryBucket();
+    const run = await fixtureRun(bucket, { indiv: new Map() });
+    const skipped = await runBulkPass(run.ctx, {
+      cycle: 2028,
+      ifChanged: true,
+      dryRun: false,
+      files,
+    });
+    expect(skipped).toEqual({
+      cycle: 2028,
+      changed: false,
+      edition: null,
+      dryRun: false,
+      counts: null,
+      committees: 0,
+      files: 0,
+      classifier: null,
+    });
+    await expect(
+      runBulkPass(run.ctx, { cycle: 2026, ifChanged: true, dryRun: false, files }),
+    ).rejects.toBeInstanceOf(IndivHeadError);
   });
 });

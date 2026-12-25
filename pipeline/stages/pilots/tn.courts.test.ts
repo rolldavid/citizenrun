@@ -471,6 +471,8 @@ describe('Tennessee courts family', () => {
       ['2022-05-03', 'primary', 'democratic'],
       ['2022-05-03', 'primary', 'republican'],
       ['2022-08-04', 'general', null],
+      ['2030-05-07', 'primary', 'democratic'],
+      ['2030-05-07', 'primary', 'republican'],
       ['2030-08-01', 'general', null],
     ]);
     // District 13: no list read shows its election, so none.

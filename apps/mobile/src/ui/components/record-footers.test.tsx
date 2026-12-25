@@ -155,7 +155,7 @@ describe('RecordFooters', () => {
         const root = draw(fixture, { textScale: scale });
         // Each link stands in a box of its own that is a target high.
         for (const link of within(root).getAllByRole('link')) {
-          const box = link.closest<HTMLElement>('[style*="min-height"]');
+          const box = link.querySelector<HTMLElement>('[style*="min-height"]');
           expect(
             parseFloat(box?.style.minHeight ?? '0'),
             `${state} ${String(scale)}`,
@@ -176,10 +176,8 @@ describe('RecordFooters', () => {
         expect(node.style.cssText, state).not.toContain('line-clamp');
       }
       // The links wrap under each other when they do not fit side by side.
-      const box = screen
-        .getByTestId(`${ALL[state].testID}-link-0`)
-        .closest<HTMLElement>('[style*="min-height"]');
-      expect(box?.parentElement?.style.flexWrap, state).toBe('wrap');
+      const link = screen.getByTestId(`${ALL[state].testID}-link-0`);
+      expect(link.parentElement?.parentElement?.style.flexWrap, state).toBe('wrap');
     }
   });
 });

@@ -33,6 +33,7 @@ import {
   readRunRecord,
   runFilings,
   runStateKey,
+  sanitizeErrorMessage,
   snapshotStatus,
 } from './run.ts';
 import { filingKey } from './filing-key.ts';
@@ -1180,6 +1181,68 @@ describe('runFilings', () => {
     expect(raw).not.toContain('Fixture County Commissioner');
     expect(raw).not.toContain('raw/filings/');
     expect(raw).not.toContain('example.test');
+  });
+
+  it('logs a sanitized errorMessage beside reason when fetch fails', async () => {
+    const { log, lines } = captureLogger();
+    const bucket = await windowBucket();
+    const noLink = fakeAdapter({
+      id: 'zz-no-link',
+      state: 'ZZ',
+      class: 'single_file',
+      conditional: true,
+      bodies: [],
+      rows: (raw) => parseNames(raw),
+      fetch: () =>
+        Promise.reject(
+          new FilingFetchError(
+            'fetch_failed',
+            'the page links no candidate list book at https://example.test/list?token=secret',
+          ),
+        ),
+    });
+    const result = await runFilings(
+      filingsRunContext({ bucket, now: NOW, log, runId: 'msg-run' }),
+      {
+        ...RUN,
+        adapters: [noLink],
+      },
+    );
+    expect(result.exitCode).toBe(1);
+    expect(result.outcomes[0]).toMatchObject({ outcome: 'none', reason: 'fetch_failed' });
+    const failedLine = lines.find((line) => line.parsed.event === 'filings.source_failed');
+    expect(failedLine?.parsed.reason).toBe('fetch_failed');
+    expect(failedLine?.parsed.errorMessage).toBe(
+      'the page links no candidate list book at [redacted-url]',
+    );
+    expect(failedLine?.raw).not.toContain('example.test');
+    expect(failedLine?.raw).not.toContain('secret');
+
+    const storedFailure = await bucket.getJson(
+      bucketKeys.stageFailed('s08-filings', 'ZZ', 'msg-run'),
+      SourceFailureSchema,
+    );
+    expect(storedFailure?.detail).toBe(
+      'fetch_failed: the page links no candidate list book at [redacted-url]',
+    );
+  });
+
+  it('sanitizeErrorMessage redacts URLs, bucket keys, secrets, personal data, and truncates', () => {
+    expect(sanitizeErrorMessage('the page links no candidate list book')).toBe(
+      'the page links no candidate list book',
+    );
+    expect(
+      sanitizeErrorMessage('failed at https://secret.example/a raw/filings/ZZ/2027/x.csv'),
+    ).toBe('failed at [redacted-url] [redacted-key]');
+    expect(sanitizeErrorMessage('auth failed api_key=abc12345 bearer tok_999')).toBe(
+      'auth failed [redacted] [redacted]',
+    );
+    expect(sanitizeErrorMessage('contact candidate@example.org for details')).toBeNull();
+    expect(sanitizeErrorMessage('call 555-234-5678 for details')).toBeNull();
+    const longMsg = 'x'.repeat(250);
+    const truncated = sanitizeErrorMessage(longMsg);
+    expect(truncated?.length).toBe(200);
+    expect(truncated?.endsWith('...')).toBe(true);
   });
 });
 
