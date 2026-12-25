@@ -17,7 +17,7 @@ export const STATES = {
       { kind: 'heading', text: 'Where a figure comes from' },
       {
         kind: 'paragraph',
-        text: 'Each figure names the office that published it and the day it was last checked.',
+        text: 'Each figure names the office that published it and the day it was checked.',
       },
       {
         kind: 'list',

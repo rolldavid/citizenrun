@@ -20,7 +20,7 @@ import {
   tigerDistrictKey,
   zctaKey,
 } from '@citizenrun/shared';
-import type { AllowedFilingRow, BFiling, BundleManifest } from '@citizenrun/shared';
+import type { AllowedFilingRow, BFiling, BundleManifest, Logger } from '@citizenrun/shared';
 import { JOB_PAYLOADS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
@@ -1000,6 +1000,8 @@ export async function fixtureJobs(db: Db, name: string): Promise<unknown[]> {
 }
 
 export type LoadFixtureOptions = {
+  /** Where the load logs its progress; nowhere by default. */
+  log?: Logger;
   /** The load's time; defaults to the version's instant. */
   now?: Date;
   approved?: boolean;
@@ -1032,6 +1034,7 @@ export async function loadFixture(
       now: options.now ?? new Date(versionInstant(input.version)),
       enqueue: options.enqueue ?? (await fixtureEnqueue()),
       media: createMediaAssetWriter(testMediaStore()),
+      ...(options.log === undefined ? {} : { log: options.log }),
     },
   );
   return { bundleId, manifestKey, result };

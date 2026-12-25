@@ -1,3 +1,5 @@
+import { daysUntil } from '../time/days-until.ts';
+
 // PIPE-freshness: the field families and how old a value of each may be (D-945).
 
 /** The field families of D-945, each with its own freshness target. */
@@ -27,6 +29,40 @@ export const FRESHNESS_TARGET_HOURS = Object.freeze({
   results: Object.freeze({ uncertifiedRecent: 24 }),
   reference: 9600,
 });
+
+/**
+ * How much older, in hours, a check time stored in the app's database may be than the last check
+ * (D-1119): a load leaves a row whose check times are all that moved until its stored check lags
+ * by this much at most. The rows that are always stored with their last check are the exception:
+ * results, and those a reader marks `lastChecked`.
+ */
+export const STORED_CHECK_LAG_HOURS = 96;
+
+/** Days ahead of today a filing track that closes, and its election, are always given their last check times. */
+export const NEAR_DEADLINE_DAYS = 30;
+
+/** The zone whose day is "today" for a near deadline: the last United States zone to change date, as in a load. */
+const NEAR_DEADLINE_ZONE = 'Pacific/Pago_Pago';
+
+/**
+ * True for a filing track that is open, or that closes within NEAR_DEADLINE_DAYS: a load always
+ * stores its last check, and that of its election (D-1119). A track with no closing day on file is
+ * open once it has opened. A load looks one day further ahead, so a track that is near here was near
+ * in every load of the last 24 hours.
+ */
+export function isNearDeadline(
+  track: { readonly opensOn: string | null; readonly closesOn: string | null },
+  now: Date,
+): boolean {
+  const daysTo = (date: string): number => daysUntil(date, NEAR_DEADLINE_ZONE, now);
+  if (track.closesOn !== null) {
+    const closesIn = daysTo(track.closesOn);
+    if (closesIn < 0 || closesIn <= NEAR_DEADLINE_DAYS) {
+      return closesIn >= 0;
+    }
+  }
+  return track.opensOn !== null && daysTo(track.opensOn) <= 0;
+}
 
 /** The tables whose `field_meta` keys (and rows) map to a family. */
 export type FreshnessTable =
@@ -153,6 +189,8 @@ export type FreshnessContext = {
   readonly certified?: boolean;
   /** For `results`: the election's date, `YYYY-MM-DD`. */
   readonly electionDate?: string;
+  /** For a stored check time: its row is always written with the last one, so it never lags (D-1119). */
+  readonly lastChecked?: boolean;
 };
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -193,15 +231,13 @@ function targetHours(family: FreshnessFamily, now: Date, ctx: FreshnessContext):
   }
 }
 
-/**
- * True when a value checked at `checkedAt` is older than its family's target at `now`. A value
- * exactly at its target is not past it; an unreadable instant is.
- */
-export function isPastTarget(
+/** True when `checkedAt` is more than its family's target and `lagHours` before `now`. */
+function olderThanTarget(
   family: FreshnessFamily,
   checkedAt: string,
   now: Date,
   ctx: FreshnessContext,
+  lagHours: number,
 ): boolean {
   const hours = targetHours(family, now, ctx);
   if (hours === null) {
@@ -211,5 +247,35 @@ export function isPastTarget(
   if (Number.isNaN(checked)) {
     return true;
   }
-  return now.getTime() - checked > hours * HOUR_MS;
+  return now.getTime() - checked > (hours + lagHours) * HOUR_MS;
+}
+
+/**
+ * True when a value checked at `checkedAt` is older than its family's target at `now`. A value
+ * exactly at its target is not past it; an unreadable instant is. For the pipeline, which holds
+ * every check; a time read from the app's database goes through isStoredPastTarget.
+ */
+export function isPastTarget(
+  family: FreshnessFamily,
+  checkedAt: string,
+  now: Date,
+  ctx: FreshnessContext,
+): boolean {
+  return olderThanTarget(family, checkedAt, now, ctx, 0);
+}
+
+/** isPastTarget for a check time stored in the app's database, which may lag (STORED_CHECK_LAG_HOURS). */
+export function isStoredPastTarget(
+  family: FreshnessFamily,
+  checkedAt: string,
+  now: Date,
+  ctx: FreshnessContext,
+): boolean {
+  return olderThanTarget(
+    family,
+    checkedAt,
+    now,
+    ctx,
+    family === 'results' || ctx.lastChecked === true ? 0 : STORED_CHECK_LAG_HOURS,
+  );
 }

@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { recomputeHeadlineDeadlines } from '../sql/headline-deadline.ts';
 import { refreshOfficeSearch } from '../sql/office-search.ts';
+import { nearDeadline, writesDiffering } from './check-dates.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
 import {
   KEY_COLUMNS,
@@ -81,12 +82,18 @@ type UpsertSpec = {
   orWhere?: SQL;
   /** The whole change test, replacing the default, over the live row `t` and the incoming row's alias. */
   where?: (incoming: string) => SQL;
+  /**
+   * A condition over `t` and the incoming row `src` under which a row is written for its check times
+   * alone; without it such a row waits for its slot (D-1119).
+   */
+  lastChecked?: SQL;
 };
 
 /**
  * The upsert of one table with its bundle_changes rows: `insert` (before null) or `update` (the prior
  * values of the LOADER columns whose value changes, and of no other). The steps after an upsert read
- * a key of `before` as "this column changed".
+ * a key of `before` as "this column changed". The rows left as they are although their check times
+ * moved are counted in load_waiting (D-1119).
  */
 function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
   const { table } = spec;
@@ -113,27 +120,48 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
   const prior = changedBeforeObject(table, 't', (name) =>
     keys.includes(name) ? null : written(name, 'src'),
   );
+  // Whether a new or differing row is written now, or waits because its check times are all that moved.
+  const ready =
+    spec.where === undefined
+      ? sql.join(
+          [
+            isNew,
+            ...(spec.orWhere === undefined ? [] : [spec.orWhere]),
+            ...(spec.lastChecked === undefined ? [] : [sql`(${spec.lastChecked})`]),
+            writesDiffering(table, compared, (name) => resolved(name, 'src')),
+          ],
+          sql` or `,
+        )
+      : sql`true`;
   // ON CONFLICT DO UPDATE locks every conflicting row, even one its WHERE then leaves alone: that
-  // dirties the row's page and logs it. So only new and differing rows reach the insert.
+  // dirties the row's page and logs it. So only the rows to write reach the insert.
   // The prior values are taken in the same read of the live row that finds it differing. `offset 0`
   // keeps the source a query of its own, so a staged value is read out of its JSON once and not again
-  // at each place that names it.
+  // at each place that names it; the one on `v` keeps the verdict from being worked out per column. A
+  // row that waits carries its key alone.
   return sql`with src as (${spec.source} offset 0),
     todo as materialized (
-      select src.*, case when not (${isNew}) then ${prior} end as prior_values
+      select ${list([
+        ...keys.map((key) => sql`src.${id(key)}`),
+        ...nonKey.map((name) => sql`case when v.ready then src.${id(name)} end as ${id(name)}`),
+      ])}, v.ready, case when v.ready and not (${isNew}) then ${prior} end as prior_values
       from src left join ${id(table)} t on ${keyMatch(table, 'src', 't')}
+      cross join lateral (select (${ready}) as ready offset 0) v
       where ${isNew} or ${differs('src')}),
     up as (
       insert into ${id(table)} as t (${columns})
-      select ${columns} from todo
+      select ${columns} from todo where ready
       on conflict (${list(keys.map(id))}) do update set ${list(setItems)}
       where ${differs('excluded')}
-      returning ${list(keys.map((key) => sql`t.${id(key)}`))}, (t.xmax = 0) as inserted)
-    insert into bundle_changes (bundle_id, table_name, row_key, op, before)
-    select ${bound.b}, ${nameLiteral(table)}, ${rowKeyObject(table, 'up')},
-           case when up.inserted then 'insert' else 'update' end,
-           case when up.inserted then null else todo.prior_values end
-    from up join todo on ${keyMatch(table, 'todo', 'up')}`;
+      returning ${list(keys.map((key) => sql`t.${id(key)}`))}, (t.xmax = 0) as inserted),
+    logged as (
+      insert into bundle_changes (bundle_id, table_name, row_key, op, before)
+      select ${bound.b}, ${nameLiteral(table)}, ${rowKeyObject(table, 'up')},
+             case when up.inserted then 'insert' else 'update' end,
+             case when up.inserted then null else todo.prior_values end
+      from up join todo on ${keyMatch(table, 'todo', 'up')})
+    insert into load_waiting (table_name, waiting)
+    select ${nameLiteral(table)}, count(*) from todo where not ready having count(*) > 0`;
 }
 
 /**
@@ -155,7 +183,8 @@ function retireWithChanges(
   extra: SQL = sql``,
   suppressed: SQL = sql`false`,
 ): SQL {
-  const alsoSet = table === 'offices' ? sql`, updated_at = ${bound.now}` : sql``;
+  const alsoSet =
+    table === 'offices' ? sql`, updated_at = greatest(t.updated_at, ${bound.now})` : sql``;
   // index: bundle_rows_key
   return sql`with gone as (
       update ${id(table)} t set retired_at = ${bound.now}${alsoSet}
@@ -363,8 +392,8 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
       columns,
       kept: officesKept,
       set: {
-        changed_at: sql`case when ${material} then ${now} else t.changed_at end`,
-        updated_at: now,
+        changed_at: sql`case when ${material} then greatest(t.changed_at, ${now}) else t.changed_at end`,
+        updated_at: sql`greatest(t.updated_at, ${now})`,
       },
       notCompared: ['changed_at', 'updated_at'],
       orWhere: material,
@@ -491,6 +520,24 @@ async function officePayYearsStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
+/** The live elections with a track near its deadline, by the staged tracks, or by the live ones of a bundle without them. */
+async function nearElectionsStep(tx: Tx, bound: Bound, staged: boolean): Promise<void> {
+  await run(
+    tx,
+    sql`create temp table load_near_elections (election_id uuid primary key) on commit drop`,
+  );
+  // index: bundle_rows_key; elections_source_key_key
+  const near = staged
+    ? sql`select e.id from staging.bundle_rows s
+          join elections e on e.source_key = s.data ->> 'election_key'
+          where s.bundle_id = ${bound.b} and s.file = 'filing_tracks'
+            and (${nearDeadline(stagedValue('s', 'opens_on', 'date'), stagedValue('s', 'closes_on', 'date'), bound.today)})`
+    : sql`select f.election_id from filing_tracks f
+          where ${nearDeadline(sql`f.opens_on`, sql`f.closes_on`, bound.today)}`;
+  await run(tx, sql`insert into load_near_elections (election_id) ${near} on conflict do nothing`);
+  await run(tx, sql`analyze load_near_elections`);
+}
+
 async function electionsStep(tx: Tx, bound: Bound): Promise<void> {
   const { b } = bound;
   // The five headline columns are derived from the tracks (L-headline-deadline), never taken from the bundle.
@@ -505,6 +552,8 @@ async function electionsStep(tx: Tx, bound: Bound): Promise<void> {
       table: 'elections',
       source,
       columns: ['id', ...loaderColumnNames('elections')],
+      // index: load_near_elections_pkey
+      lastChecked: sql`exists (select 1 from load_near_elections e where e.election_id = t.id)`,
     }),
   );
   await run(tx, retireWithChanges(bound, 'elections'));
@@ -523,6 +572,7 @@ async function filingTracksStep(tx: Tx, bound: Bound): Promise<void> {
       table: 'filing_tracks',
       source,
       columns: ['id', ...loaderColumnNames('filing_tracks')],
+      lastChecked: nearDeadline(sql`src.opens_on`, sql`src.closes_on`, bound.today),
     }),
   );
   // Per parent election: staged, retired by this load, or named by a staged track.
@@ -570,6 +620,8 @@ async function resultsStep(tx: Tx, bound: Bound): Promise<void> {
       table: 'results',
       source,
       columns: ['id', ...loaderColumnNames('results')],
+      // The filing match closes candidacies from the results a load wrote (closeFromResults).
+      lastChecked: sql`true`,
     }),
   );
 }
@@ -1191,6 +1243,10 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     tx,
     sql`create temp table load_person_targets (person_key text primary key, target_id uuid not null, depth int not null) on commit drop`,
   );
+  await run(
+    tx,
+    sql`create temp table load_waiting (table_name text primary key, waiting int not null) on commit drop`,
+  );
   if (has('jurisdictions')) {
     await jurisdictionsStep(tx, bound);
   }
@@ -1214,6 +1270,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     await officePayYearsStep(tx, bound);
   }
   if (has('elections')) {
+    await nearElectionsStep(tx, bound, has('filing_tracks'));
     await electionsStep(tx, bound);
   }
   if (has('filing_tracks')) {
@@ -1265,6 +1322,15 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   // Results and phrases never feed offices.search (D-292).
   ctx.progress?.('memberships_complete');
+  // Per table, the rows whose check times moved and whose stored ones stay for now (D-1119).
+  const waiting = await tx.execute<{ table_name: string; waiting: number }>(
+    sql`select table_name, waiting from load_waiting`,
+    'objects',
+  );
+  ctx.progress?.(
+    'check_dates_waiting',
+    Object.fromEntries(waiting.map((row) => [row.table_name, row.waiting])),
+  );
   await officeSearchStep(tx, bound, ctx);
   await staleDistrictsStep(tx, bound);
   return { pendingLinks };

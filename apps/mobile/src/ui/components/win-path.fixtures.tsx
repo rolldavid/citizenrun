@@ -221,11 +221,10 @@ export const STATES = {
       RECORD,
       {
         ...BALLOT,
-        mark: { kind: 'stale', text: 'Last checked Mon, Aug 3.' },
+        mark: { kind: 'stale', text: 'Checked Mon, Aug 3.' },
         proof: {
           ...BALLOT_PROOF,
-          stale:
-            'This was last checked Mon, Aug 3, 2026, longer ago than we aim for. Checked daily.',
+          stale: 'Checked Mon, Aug 3, 2026, longer ago than we aim for. Checked daily.',
         },
       },
     ],

@@ -55,7 +55,7 @@ describe('refreshOfficeSearch', () => {
 
   it('writes the loader timestamp with the vector and skips a replay only when both agree', async () => {
     const db = getTestDb();
-    const office = await insertOffice(db);
+    const office = await insertOffice(db, { updatedAt: new Date('2026-01-01T00:00:00.000Z') });
     const clock = new Date('2026-12-20T05:17:11.123Z');
     const later = new Date(clock.getTime() + 1000);
     expect(await refreshOfficeSearch(db, [office.id], clock)).toBe(1);
@@ -72,6 +72,25 @@ describe('refreshOfficeSearch', () => {
     expect(await refreshOfficeSearch(db, [office.id], later)).toBe(1);
     expect(await matches(office.id, 'lighthouse:A')).toBe(true);
     expect(await refreshOfficeSearch(db, [office.id], later)).toBe(0);
+  });
+
+  it('never takes the write time back, and leaves an unchanged row written later alone', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db, { updatedAt: new Date('2026-01-01T00:00:00.000Z') });
+    const later = new Date('2026-12-20T06:17:11.123Z');
+    const began = new Date(later.getTime() - 3_600_000);
+    expect(await refreshOfficeSearch(db, [office.id], later)).toBe(1);
+    expect(await refreshOfficeSearch(db, [office.id], began)).toBe(0);
+    await db.execute(
+      sql`update offices set title = 'Lighthouse representative' where id = ${office.id}`,
+    );
+    expect(await refreshOfficeSearch(db, [office.id], began)).toBe(1);
+    expect(await matches(office.id, 'lighthouse:A')).toBe(true);
+    const [row] = await db.execute<{ kept: boolean }>(
+      sql`select updated_at = ${later.toISOString()}::timestamptz as kept from offices where id = ${office.id}`,
+      'objects',
+    );
+    expect(row?.kept).toBe(true);
   });
 
   it('an empty list sends nothing', async () => {
