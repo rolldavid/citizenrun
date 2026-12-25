@@ -5,6 +5,7 @@ import {
   RATE_LIMIT_POLICIES,
   dailyReadsOf,
 } from './rate-limits.ts';
+import type { RateLimitRule } from './rate-limits.ts';
 
 const VISITOR_HOUR = {
   subject: 'ip',
@@ -14,6 +15,8 @@ const VISITOR_HOUR = {
   store: 'memory',
   when: 'logged_out',
 };
+
+const VISITOR_NETWORK_HOUR = { ...VISITOR_HOUR, subject: 'network', limit: 60_000 };
 
 // The records and funding rows, written out by hand.
 const RECORD_ROWS = {
@@ -28,6 +31,7 @@ const RECORD_ROWS = {
       when: 'logged_out',
     },
     VISITOR_HOUR,
+    VISITOR_NETWORK_HOUR,
   ],
   'record.read': [
     { subject: 'user', action: 'record_read', limit: 600, window: '1m', store: 'db' },
@@ -40,6 +44,7 @@ const RECORD_ROWS = {
       when: 'logged_out',
     },
     VISITOR_HOUR,
+    VISITOR_NETWORK_HOUR,
   ],
   'record.report': [
     { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
@@ -54,6 +59,7 @@ describe('rate-limit policies', () => {
     expect(RATE_LIMIT_POLICIES).toEqual({
       'auth.emailStart': [
         { subject: 'ip', action: 'auth_code', limit: 10, window: '1h', store: 'db' },
+        { subject: 'network', action: 'auth_code', limit: 50, window: '1h', store: 'db' },
       ],
       'auth.emailVerify': [
         { subject: 'ip', action: 'auth_verify', limit: 60, window: '1h', store: 'db' },
@@ -111,6 +117,7 @@ describe('rate-limit policies', () => {
           when: 'logged_out',
         },
         VISITOR_HOUR,
+        VISITOR_NETWORK_HOUR,
       ],
       'uploads.create': [
         { subject: 'user', action: 'uploads', limit: 30, window: '1m', store: 'db' },
@@ -151,6 +158,7 @@ describe('rate-limit policies', () => {
           when: 'logged_out',
         },
         VISITOR_HOUR,
+        VISITOR_NETWORK_HOUR,
       ],
       explore_list: [
         { subject: 'user', action: 'explore', limit: 120, window: '1m', store: 'db' },
@@ -163,6 +171,7 @@ describe('rate-limit policies', () => {
           when: 'logged_out',
         },
         VISITOR_HOUR,
+        VISITOR_NETWORK_HOUR,
       ],
       search: [
         { subject: 'user', action: 'search', limit: 60, window: '1m', store: 'db' },
@@ -175,6 +184,7 @@ describe('rate-limit policies', () => {
           when: 'logged_out',
         },
         VISITOR_HOUR,
+        VISITOR_NETWORK_HOUR,
       ],
       search_click: [{ subject: 'user', action: 'sclick', limit: 60, window: '1m', store: 'db' }],
       office_toggle: [{ subject: 'user', action: 'toggle', limit: 120, window: '1m', store: 'db' }],
@@ -189,6 +199,7 @@ describe('rate-limit policies', () => {
       run_read: [{ subject: 'user', action: 'runread', limit: 300, window: '1m', store: 'db' }],
       calendar_feed: [
         { subject: 'ip', action: 'calfeed', limit: 120, window: '1h', store: 'memory' },
+        { subject: 'network', action: 'calfeed', limit: 12_000, window: '1h', store: 'memory' },
       ],
       calendar_token: [{ subject: 'user', action: 'caltok', limit: 10, window: '1h', store: 'db' }],
       notifications: [{ subject: 'user', action: 'notif', limit: 120, window: '1m', store: 'db' }],
@@ -214,6 +225,7 @@ describe('rate-limit policies', () => {
         { subject: 'user', action: 'pub_read', limit: 300, window: '1m', store: 'db' },
         { subject: 'ip', action: 'pub_read', limit: 120, window: '1m', store: 'memory' },
         VISITOR_HOUR,
+        VISITOR_NETWORK_HOUR,
       ],
       'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }],
       'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }],
@@ -290,6 +302,7 @@ describe('rate-limit policies', () => {
       run_read: [{ subject: 'user', action: 'runread', limit: 300, window: '1m', store: 'db' }],
       calendar_feed: [
         { subject: 'ip', action: 'calfeed', limit: 120, window: '1h', store: 'memory' },
+        { subject: 'network', action: 'calfeed', limit: 12_000, window: '1h', store: 'memory' },
       ],
       calendar_token: [{ subject: 'user', action: 'caltok', limit: 10, window: '1h', store: 'db' }],
       notifications: [{ subject: 'user', action: 'notif', limit: 120, window: '1m', store: 'db' }],
@@ -309,6 +322,22 @@ describe('rate-limit policies', () => {
     ]);
   });
 
+  it('every hour counted in memory for an address is counted for its network too', () => {
+    // Keys of an hour stay longest, so one network must not make them without end.
+    for (const [name, policy] of Object.entries(RATE_LIMIT_POLICIES)) {
+      const rules: readonly RateLimitRule[] = policy;
+      for (const rule of rules) {
+        if (rule.subject === 'ip' && rule.store === 'memory' && rule.window !== '1m') {
+          const network = rules.find(
+            (other) => other.subject === 'network' && other.action === rule.action,
+          );
+          expect(network, name).toMatchObject({ window: rule.window, store: 'memory' });
+          expect(network?.limit, name).toBeGreaterThanOrEqual(10 * rule.limit);
+        }
+      }
+    }
+  });
+
   it('no policy is unlimited', () => {
     for (const [name, rules] of Object.entries(RATE_LIMIT_POLICIES)) {
       expect(rules.length, name).toBeGreaterThan(0);
@@ -323,7 +352,7 @@ describe('rate-limit policies', () => {
       for (const rule of rules) {
         expect(rule.action).toMatch(/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/);
         expect(['1m', '1h', '1d']).toContain(rule.window);
-        expect(['user', 'ip']).toContain(rule.subject);
+        expect(['user', 'ip', 'network']).toContain(rule.subject);
       }
     }
   });

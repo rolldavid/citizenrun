@@ -12,10 +12,11 @@ export type SignInLimitsServer = { origin: string; close(): Promise<void> };
 export const SIGN_IN_LIMITS_PORT = 8091;
 export const SIGN_IN_LIMITS_PATH = '/sign-in-limits/clear';
 
-/** The code sends of an email and of an address, and the sign-ups of an address; no other limit. */
+/** The code sends of an email, of an address and of its network, and the sign-ups of an address; no other limit. */
 export const CLEAR_SIGN_IN_LIMITS_SQL = `
   delete from rate_limits
-  where key like 'em:%:code:1h' or key like 'ip:%:auth_code:1h' or key like 'ip:%:signup:1d'`;
+  where key like 'em:%:code:1h' or key like 'ip:%:auth_code:1h'
+    or key like 'ip:%:network_auth_code:1h' or key like 'ip:%:signup:1d'`;
 
 /** Serves POST /sign-in-limits/clear on 127.0.0.1:<port>: 204 once `clear` has run, 500 when it fails. */
 export function startSignInLimitsServer(options: {

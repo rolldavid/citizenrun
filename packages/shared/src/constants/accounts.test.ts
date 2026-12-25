@@ -8,8 +8,10 @@ const EXPECTED: Record<string, number> = {
   EMAIL_CODE_MAX_ATTEMPTS: 5,
   EMAIL_CODES_PER_EMAIL_PER_HOUR: 3,
   EMAIL_CODES_PER_ADDRESS_PER_HOUR: 10,
+  EMAIL_CODES_PER_NETWORK_PER_HOUR: 50,
   EMAIL_CODE_RESEND_MIN_MS: 30_000,
   SIGNIN_EMAIL_DAILY_CEILING: 2000,
+  SIGNIN_EMAIL_OPEN_CEILING: 1500,
   SIGNIN_EMAIL_ALERT_AT: 1000,
   SESSION_TTL_MS: 7_776_000_000,
   SESSION_ABSOLUTE_MAX_MS: 31_536_000_000,
@@ -36,6 +38,13 @@ const EXPECTED: Record<string, number> = {
 describe('account constants', () => {
   it('values equal the account constants table', () => {
     expect({ ...accounts }).toEqual(EXPECTED);
+  });
+
+  it('one network asking all day stays under what new addresses may use', () => {
+    expect(24 * accounts.EMAIL_CODES_PER_NETWORK_PER_HOUR).toBeLessThan(
+      accounts.SIGNIN_EMAIL_OPEN_CEILING,
+    );
+    expect(accounts.SIGNIN_EMAIL_OPEN_CEILING).toBeLessThan(accounts.SIGNIN_EMAIL_DAILY_CEILING);
   });
 
   it('repeats no constant another rule owns', () => {

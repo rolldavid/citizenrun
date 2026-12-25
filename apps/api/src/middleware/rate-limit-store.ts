@@ -42,6 +42,11 @@ export function addrKey(addrHash: string, action: string, window: RateWindow): s
   return `ip:${addrHash}:${action}:${window}`;
 }
 
+/** The key of a rule over an IPv6 /48: `ip:<network hash>:network_<action>:<window>` (D-1093). */
+export function networkKey(networkHash: string, action: string, window: RateWindow): string {
+  return addrKey(networkHash, `network_${action}`, window);
+}
+
 /** The per-email code-send key: `em:<keyed email hash>:code:1h` (D-400). */
 export function emailCodeKey(emailHash: string): string {
   return `em:${emailHash}:code:1h`;

@@ -916,6 +916,7 @@ export function ogRoutes(deps: Deps): Hono<RouterEnv> {
         policy: 'web_og_render',
         userId: null,
         addrHash: c.get('addrHash'),
+        networkHash: c.get('networkHash'),
         now,
       });
       if (!allowed.ok) {

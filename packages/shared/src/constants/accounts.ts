@@ -22,11 +22,23 @@ export const EMAIL_CODES_PER_EMAIL_PER_HOUR = 3;
 /** Email sign-in starts one network address may make in an hour (L-account-constants). */
 export const EMAIL_CODES_PER_ADDRESS_PER_HOUR = 10;
 
+/**
+ * Email sign-in starts one IPv6 /48 may make in an hour, all its addresses together. A whole day of
+ * them stays under SIGNIN_EMAIL_OPEN_CEILING, so no one network uses that up.
+ */
+export const EMAIL_CODES_PER_NETWORK_PER_HOUR = 50;
+
 /** Milliseconds between two sends of one challenge's code (L-account-constants). */
 export const EMAIL_CODE_RESEND_MIN_MS = 30 * SECOND_MS;
 
 /** Sign-in code emails sent in one UTC day before email sign-in pauses (L-account-constants). */
 export const SIGNIN_EMAIL_DAILY_CEILING = 2000;
+
+/**
+ * Of SIGNIN_EMAIL_DAILY_CEILING, what an address with no account may use; the rest is kept for the
+ * addresses that have one (L-account-constants).
+ */
+export const SIGNIN_EMAIL_OPEN_CEILING = 1500;
 
 /** The day's sign-in email count that raises the cost alert (L-account-constants). */
 export const SIGNIN_EMAIL_ALERT_AT = 1000;

@@ -10,6 +10,8 @@ import type { ApiEnv as RouterEnv } from '../router.ts';
 import {
   addrKey,
   countWindow,
+  networkKey,
+  readWindow,
   retryAfterSeconds,
   userKey,
   windowEnd,
@@ -20,20 +22,30 @@ import type { RouteMetaIndex } from './route-meta.ts';
 /** The policy of a `/v1` request that no route's metadata matches; every table given to `rateLimitV1` holds it. */
 export const UNMATCHED_V1_POLICY = 'v1.unmatched' satisfies RateLimitPolicyName; // D-854
 
-/** The most keys one replica's memory store holds. */
+/** The most keys one memory store holds for each window length. */
 export const MEMORY_STORE_MAX_KEYS = 100_000; // D-422
 
 type Window = RateLimitRule['window'];
 
 /** Per-replica counts for the current window of each key (L-rate-limit-memory). */
 export type MemoryStore = {
-  hit(key: string, window: Window, now: Date): { count: number; windowEnd: Date } | 'full';
+  /** Counts one request and returns the window's count with it. */
+  hit(key: string, window: Window, now: Date): { count: number; windowEnd: Date };
+  /** The window's count of `key`, unchanged; 0 when the store does not hold it. */
+  read(key: string, window: Window, now: Date): number;
 };
 
 /** A policy table in the rule format of L-rate-limit-memory: the API's own, or another server's. */
 export type RateLimitPolicyTable = Readonly<Record<string, readonly RateLimitRule[]>>;
 
-type CheckInput = { policy: string; userId: string | null; addrHash: string | null; now: Date };
+type CheckInput = {
+  policy: string;
+  userId: string | null;
+  addrHash: string | null;
+  // Only a `network` rule reads it; without one, as for IPv4, the rule does not apply.
+  networkHash?: string | null;
+  now: Date;
+};
 type CheckResult = { ok: true } | { ok: false; retryAfterSeconds: number };
 
 // The key segment of a check made with no address hash, which therefore shares one bucket.
@@ -42,58 +54,62 @@ const NO_ADDRESS = 'none';
 const UNKNOWN_ADDRESS = 'unknown';
 const PLAIN_TEXT = 'text/plain; charset=utf-8';
 
+// The counts of the open window of one length, in two halves by last use.
+type WindowCounts = { start: number; recent: Map<string, number>; older: Map<string, number> };
+
 /**
- * A memory store of at most `maxKeys` keys; when full it drops past windows, then refuses new keys.
- * It keeps the earliest window end it holds, so a full store walks its keys only once a window has
- * ended since the last walk, not on every new key (CTL-39).
+ * A memory store of at most `maxKeys` keys for each window length (CTL-39). A full store never
+ * refuses a new key: it lets go of the half used longest ago, so a key is lost only after
+ * `maxKeys / 2` other keys of its window length have been used since its own last use. Each length
+ * has its own room, so keys of one never push out those of another. When a window ends its counts
+ * go at once; nothing is ever walked.
  */
 export function createMemoryStore(maxKeys: number = MEMORY_STORE_MAX_KEYS): MemoryStore {
-  const entries = new Map<string, { windowStart: number; windowEnd: number; count: number }>();
-  // No entry ends before this instant: an entry's end only moves later, and a walk recomputes it.
-  let earliestEnd = Number.POSITIVE_INFINITY;
+  const half = Math.max(1, Math.floor(maxKeys / 2));
+  const byWindow = new Map<Window, WindowCounts>();
+  function countsOf(window: Window, now: Date): WindowCounts {
+    const start = windowStart(window, now).getTime();
+    const open = byWindow.get(window);
+    // A request that read the clock just before the window ended counts in the one now open.
+    if (open !== undefined && start <= open.start) {
+      return open;
+    }
+    const fresh: WindowCounts = { start, recent: new Map(), older: new Map() };
+    byWindow.set(window, fresh);
+    return fresh;
+  }
   return {
     hit(key, window, now) {
-      const start = windowStart(window, now).getTime();
-      const end = windowEnd(window, now).getTime();
-      const entry = entries.get(key);
-      if (entry !== undefined && entry.windowStart === start) {
-        entry.count += 1;
-        return { count: entry.count, windowEnd: new Date(end) };
+      const counts = countsOf(window, now);
+      const recent = counts.recent.get(key);
+      const count = (recent ?? counts.older.get(key) ?? 0) + 1;
+      if (recent === undefined && counts.recent.size >= half) {
+        counts.older = counts.recent;
+        counts.recent = new Map();
       }
-      if (entry === undefined && entries.size >= maxKeys) {
-        const nowMs = now.getTime();
-        if (nowMs < earliestEnd) {
-          return 'full';
-        }
-        earliestEnd = Number.POSITIVE_INFINITY;
-        for (const [other, value] of entries) {
-          if (value.windowEnd <= nowMs) {
-            entries.delete(other);
-          } else {
-            earliestEnd = Math.min(earliestEnd, value.windowEnd);
-          }
-        }
-        if (entries.size >= maxKeys) {
-          return 'full';
-        }
-      }
-      entries.set(key, { windowStart: start, windowEnd: end, count: 1 });
-      earliestEnd = Math.min(earliestEnd, end);
-      return { count: 1, windowEnd: new Date(end) };
+      counts.recent.set(key, count);
+      return { count, windowEnd: windowEnd(window, new Date(counts.start)) };
+    },
+    read(key, window, now) {
+      const counts = countsOf(window, now);
+      return counts.recent.get(key) ?? counts.older.get(key) ?? 0;
     },
   };
 }
 
-// One memory store per dependencies object (each app, each replica), made on first use.
-const storeByDeps = new WeakMap<Deps, MemoryStore>();
+// The networks have a store of their own, which addresses, however many, cannot fill.
+type Stores = { subjects: MemoryStore; networks: MemoryStore };
 
-function storeFor(deps: Deps): MemoryStore {
-  let store = storeByDeps.get(deps);
-  if (store === undefined) {
-    store = createMemoryStore();
-    storeByDeps.set(deps, store);
+// One pair of stores per dependencies object (each app, each replica), made on first use.
+const storesByDeps = new WeakMap<Deps, Stores>();
+
+function storesFor(deps: Deps): Stores {
+  let stores = storesByDeps.get(deps);
+  if (stores === undefined) {
+    stores = { subjects: createMemoryStore(), networks: createMemoryStore() };
+    storesByDeps.set(deps, stores);
   }
-  return store;
+  return stores;
 }
 
 /** The daily-salted keyed hash of the client address (CTL-07): `keyedHash(ring, { kind: 'addr', addr, now })`. */
@@ -162,12 +178,22 @@ export function decideRateLimit(
   return { refused, retryAfter };
 }
 
+type CountedRule = { limit: number; count: number; retryAfter: number };
+
+// A memory rule allows half its limit, rounded down, on each replica (D-240).
+function limitOf(rule: RateLimitRule): number {
+  return rule.store === 'db' ? rule.limit : Math.floor(rule.limit / 2);
+}
+
 /**
- * Checks every rule of the named policy of `policies` in order; every request counts, refused ones
- * included, and no rule is skipped once another refuses. A `db` rule counts in `rate_limits` with
- * one upsert (D-240); a `memory` rule allows half its limit, rounded down, per replica. A `user` rule
- * applies only with a viewer, a `logged_out` rule only without one. When rules refuse,
- * `retryAfterSeconds` is the largest of their waits.
+ * Checks every rule of the named policy of `policies`. A `db` rule counts in `rate_limits` with one
+ * upsert (D-240); a `memory` rule allows half its limit, rounded down, per replica. A `user` rule
+ * applies only with a viewer, a `logged_out` rule only without one, a `network` rule only with the
+ * hash of an IPv6 network. The user and address rules count every request, refused ones included,
+ * and none is skipped once another refuses. A network that is already at its limit is refused
+ * before them, so it adds no more keys, and it counts only the requests they let through, so one
+ * address cannot use up its neighbours' share. When rules refuse, `retryAfterSeconds` is the
+ * largest of their waits.
  */
 export async function checkRateLimitPolicyIn(
   deps: Deps,
@@ -178,45 +204,84 @@ export async function checkRateLimitPolicyIn(
   if (rules === undefined) {
     throw new Error(`unknown rate-limit policy ${input.policy}`);
   }
-  const results: { count: number; limit: number; retryAfter: number }[] = [];
-  for (const rule of rules) {
-    if (rule.subject === 'user' && input.userId === null) {
-      continue;
-    }
-    if (rule.when === 'logged_out' && input.userId !== null) {
+  const { now, userId, networkHash = null } = input;
+  const applying = rules.filter((rule) => rule.when !== 'logged_out' || userId === null);
+  const stores = storesFor(deps);
+  const verdictOf = (results: readonly CountedRule[]): CheckResult => {
+    const { refused, retryAfter } = decideRateLimit(results);
+    return refused ? { ok: false, retryAfterSeconds: retryAfter } : { ok: true };
+  };
+
+  const networkRules =
+    networkHash === null
+      ? []
+      : applying
+          .filter((rule) => rule.subject === 'network')
+          .map((rule) => ({ rule, key: networkKey(networkHash, rule.action, rule.window) }));
+  const before: CountedRule[] = [];
+  for (const { rule, key } of networkRules) {
+    const known =
+      rule.store === 'db'
+        ? await readWindow(deps.db, key, rule.window, now)
+        : stores.networks.read(key, rule.window, now);
+    // This request would be the next one.
+    const retryAfter = retryAfterSeconds(rule.window, now);
+    before.push({ limit: limitOf(rule), count: known + 1, retryAfter });
+  }
+  const network = verdictOf(before);
+  if (!network.ok) {
+    return network;
+  }
+
+  const results: CountedRule[] = [];
+  for (const rule of applying) {
+    if (rule.subject === 'network' || (rule.subject === 'user' && userId === null)) {
       continue;
     }
     const key =
-      rule.subject === 'user' && input.userId !== null
-        ? userKey(input.userId, rule.action, rule.window)
+      rule.subject === 'user' && userId !== null
+        ? userKey(userId, rule.action, rule.window)
         : addrKey(input.addrHash ?? NO_ADDRESS, rule.action, rule.window);
-    const retryAfter = retryAfterSeconds(rule.window, input.now);
-    if (rule.store === 'db') {
-      const count = await countWindow(deps.db, key, rule.window, input.now);
-      results.push({ count, limit: rule.limit, retryAfter });
-      continue;
-    }
-    const limit = Math.floor(rule.limit / 2);
-    const hit = storeFor(deps).hit(key, rule.window, input.now);
-    // A full store refuses a new key until a window ends (CTL-39).
-    results.push({ count: hit === 'full' ? limit + 1 : hit.count, limit, retryAfter });
+    const count =
+      rule.store === 'db'
+        ? await countWindow(deps.db, key, rule.window, now)
+        : stores.subjects.hit(key, rule.window, now).count;
+    results.push({ limit: limitOf(rule), count, retryAfter: retryAfterSeconds(rule.window, now) });
   }
-  const decision = decideRateLimit(results);
-  return decision.refused ? { ok: false, retryAfterSeconds: decision.retryAfter } : { ok: true };
+  const own = verdictOf(results);
+  if (!own.ok) {
+    return own;
+  }
+
+  const after: CountedRule[] = [];
+  for (const { rule, key } of networkRules) {
+    const count =
+      rule.store === 'db'
+        ? await countWindow(deps.db, key, rule.window, now)
+        : stores.networks.hit(key, rule.window, now).count;
+    after.push({ limit: limitOf(rule), count, retryAfter: retryAfterSeconds(rule.window, now) });
+  }
+  return verdictOf(after);
 }
 
 /** Checks one of the API's own policies. */
 export function checkRateLimitPolicy(
   deps: Deps,
-  input: { policy: RateLimitPolicyName; userId: string | null; addrHash: string | null; now: Date },
+  input: {
+    policy: RateLimitPolicyName;
+    userId: string | null;
+    addrHash: string | null;
+    networkHash: string | null;
+    now: Date;
+  },
 ): Promise<CheckResult> {
   return checkRateLimitPolicyIn(deps, RATE_LIMIT_POLICIES, input);
 }
 
 /**
  * The `/v1` limiter over the table it is given (D-801): the matched route's policy, or
- * `v1.unmatched` when no route's metadata matched (D-854), counted for the viewer and the address
- * hash, refused with 429 `rate_limited` and `Retry-After`.
+ * `v1.unmatched` when no route's metadata matched (D-854), counted for the viewer, the address
+ * hash and the hash of its IPv6 network, refused with 429 `rate_limited` and `Retry-After`.
  */
 export function rateLimitV1(
   deps: Deps,
@@ -229,6 +294,7 @@ export function rateLimitV1(
       policy: meta?.rateLimit ?? UNMATCHED_V1_POLICY,
       userId: c.get('viewer')?.userId ?? null,
       addrHash: c.get('addrHash'),
+      networkHash: c.get('networkHash'),
       now: deps.clock.now(),
     });
     if (!result.ok) {
@@ -245,6 +311,7 @@ export function limit(deps: Deps, policy: RateLimitPolicyName): MiddlewareHandle
       policy,
       userId: null,
       addrHash: c.get('addrHash'),
+      networkHash: c.get('networkHash'),
       now: deps.clock.now(),
     });
     if (!result.ok) {

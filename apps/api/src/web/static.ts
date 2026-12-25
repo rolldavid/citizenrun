@@ -137,6 +137,7 @@ export function staticFiles(deps: Deps): MiddlewareHandler<RouterEnv> {
           policy: 'web_static',
           userId: null,
           addrHash: c.get('addrHash'),
+          networkHash: c.get('networkHash'),
           now: deps.clock.now(),
         });
     if (result !== null && !result.ok) {
