@@ -7,6 +7,7 @@
 // petition by noon on July fifteenth. The Lieutenant Governor is chosen by the Governor's candidate
 // and elected jointly with the Governor, so that office files no paper of its own.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   SATURDAY,
   SUNDAY,
@@ -362,7 +363,7 @@ function emptyTrack(
 ): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
-    opensOn: null,
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
     closesOn,
     closesTime: { value: NOON, citation: hour },
     petitionOpens: null,

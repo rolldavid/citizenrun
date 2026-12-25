@@ -513,6 +513,18 @@ special_districts:
           quote: 'Thereafter, members shall be elected for terms of four (4) years.'
           citation: 'W.S. 18-15-105(b)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 10
+          source_url: https://wyoleg.gov/statutes/compress/title18.pdf
+          quote: All trustees shall, within ten (10) days after their election, appear before a person qualified to administer oaths and take an oath
+          citation: W.S. 18-15-108
         schedule: 'wy_district_senior'
         track_set: 'wy_district_senior'
         partisan:

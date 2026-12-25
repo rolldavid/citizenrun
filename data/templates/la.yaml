@@ -62,6 +62,15 @@ government_types:
           quote: 'In each parish a sheriff shall be elected for a term of four years.'
           citation: La. Const. art. V, §27
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763267
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:5538(B)
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
@@ -115,6 +124,15 @@ government_types:
           quote: 'In each parish a clerk of the district court shall be elected for a term of four years.'
           citation: La. Const. art. V, §28(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=78078
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:759
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
@@ -174,6 +192,15 @@ government_types:
           quote: 'A tax assessor shall be elected by the electors of each parish. His term of office shall be four years.'
           citation: La. Const. art. VII, §24(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=101378
+          quote: who shall hold office for four years from and after the thirty-first day of December of the year in which he is elected
+          citation: La. R.S. 47:1901
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
@@ -227,6 +254,17 @@ government_types:
           quote: 'In each parish a coroner shall be elected for a term of four years.'
           citation: La. Const. art. V, §29
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 4
+              weekday: mon
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763350
+          quote: shall take office and begin his term on the fourth Monday in March following election
+          citation: La. R.S. 13:5701
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
@@ -333,6 +371,15 @@ government_types:
           source_url: https://www.brla.gov/1266/Chapter-4-Mayor-President
           quote: 'A person who has been elected to serve as Mayor-President of the Consolidated Government of the City of Baton Rouge and Parish of East Baton Rouge for three (3) consecutive full terms of office, such service being during a term of office that began on or after January 1, 1997, shall not be eligible for election as Mayor-President'
           citation: East Baton Rouge Plan of Government, §4.01
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.brla.gov/1266/Chapter-4-Mayor-President
+          quote: beginning on the first day of January following his election
+          citation: East Baton Rouge Plan of Government 4.01
         schedule: la_congressional
         track_set: la_qualifying
         partisan: null
@@ -391,6 +438,15 @@ government_types:
           source_url: https://www.brla.gov/1264/Chapter-2-Governing-Bodies
           quote: 'A person who has been elected to serve as a member of the Metropolitan Council of the Parish of East Baton Rouge and City of Baton Rouge, the governing authority of the Parish of East Baton Rouge and City of Baton Rouge, for three (3) consecutive full terms of office, such service being during a term of office that began on or after January 1, 1997, shall not be eligible for election to the Metropolitan Council'
           citation: East Baton Rouge Plan of Government, §2.02
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.brla.gov/1266/Chapter-4-Mayor-President
+          quote: beginning on the first day of January following his election
+          citation: East Baton Rouge Plan of Government 4.01
         schedule: la_congressional
         track_set: la_qualifying
         partisan: null
@@ -456,6 +512,15 @@ government_types:
           quote: 'In each parish a sheriff shall be elected for a term of four years.'
           citation: La. Const. art. V, §27
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763267
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:5538(B)
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
@@ -510,6 +575,15 @@ government_types:
           quote: 'In each parish a clerk of the district court shall be elected for a term of four years.'
           citation: La. Const. art. V, §28(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=78078
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:759
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
@@ -570,6 +644,15 @@ government_types:
           quote: 'A tax assessor shall be elected by the electors of each parish. His term of office shall be four years.'
           citation: La. Const. art. VII, §24(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=101378
+          quote: who shall hold office for four years from and after the thirty-first day of December of the year in which he is elected
+          citation: La. R.S. 47:1901
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
@@ -624,6 +707,17 @@ government_types:
           quote: 'In each parish a coroner shall be elected for a term of four years.'
           citation: La. Const. art. V, §29
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 4
+              weekday: mon
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763350
+          quote: shall take office and begin his term on the fourth Monday in March following election
+          citation: La. R.S. 13:5701
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
@@ -678,6 +772,15 @@ government_types:
           quote: 'In each parish a sheriff shall be elected for a term of four years.'
           citation: La. Const. art. V, §27
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763267
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:5538(B)
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
@@ -731,6 +834,15 @@ government_types:
           quote: 'In each parish a clerk of the district court shall be elected for a term of four years.'
           citation: La. Const. art. V, §28(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=78078
+          quote: shall take office and begin his term on the first day of July following election
+          citation: La. R.S. 13:759
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
@@ -790,6 +902,15 @@ government_types:
           quote: 'A tax assessor shall be elected by the electors of each parish. His term of office shall be four years.'
           citation: La. Const. art. VII, §24(A)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=101378
+          quote: who shall hold office for four years from and after the thirty-first day of December of the year in which he is elected
+          citation: La. R.S. 47:1901
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null
@@ -843,6 +964,17 @@ government_types:
           quote: 'In each parish a coroner shall be elected for a term of four years.'
           citation: La. Const. art. V, §29
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 4
+              weekday: mon
+            year_offset: 1
+          source_url: https://legis.la.gov/legis/Law.aspx?d=763350
+          quote: shall take office and begin his term on the fourth Monday in March following election
+          citation: La. R.S. 13:5701
         schedule: la_gubernatorial
         track_set: la_qualifying
         partisan: null

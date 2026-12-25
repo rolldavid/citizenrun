@@ -682,11 +682,10 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
           source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
           quote: 'from the Wednesday following the first Monday of the January next succeeding their election'
@@ -752,11 +751,10 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
           source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
           quote: 'from the Wednesday following the first Monday of the January next succeeding their election'
@@ -809,6 +807,18 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan: null
@@ -869,6 +879,18 @@ government_types:
           quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
           citation: 'Conn. Gen. Stat. § 9-187(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -927,6 +949,18 @@ government_types:
           quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
           citation: 'Conn. Gen. Stat. § 9-187(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -1036,6 +1070,18 @@ government_types:
           quote: 'Each town, unless otherwise provided by law, shall, at its regular municipal election elect a town clerk for a term of not less than two years and not more than six years, a town treasurer for the term of two years and a collector of town taxes for a term of not less than two years and not more than six.'
           citation: 'Conn. Gen. Stat. § 9-189(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -1083,6 +1129,18 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -1136,6 +1194,18 @@ government_types:
           quote: 'Unless otherwise provided by law, each town shall elect a board of assessment appeals consisting of three members and shall elect such officers at regular municipal elections for terms of four years.'
           citation: 'Conn. Gen. Stat. § 9-199(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 70
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: in the absence of such special act, or charter provision, or action of the legislative body, such term shall begin on the second Tuesday next following the day of the municipal election
+          citation: Conn. Gen. Stat. 9-187a
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -1518,11 +1588,10 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
+            kind: on_or_after
             month: 1
-            day: null
-            nth_weekday:
-              n: 1
-              weekday: 'wed'
+            from_day: 3
+            weekday: wed
             year_offset: 1
           source_url: 'https://www.cga.ct.gov/current/pub/chap_146.htm'
           quote: 'from the Wednesday following the first Monday of the January next succeeding their election'

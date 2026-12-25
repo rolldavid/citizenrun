@@ -285,8 +285,6 @@ describe('New Jersey, the merged template', () => {
     );
     expect(placeholders).toEqual([
       ['county', 'county-commission-placeholder', 'county-commission'],
-      ['city', 'municipal-governing-body', 'city-council'],
-      ['township', 'township-committee', 'township-board'],
     ]);
     // The fire districts are the only elected special-district block.
     expect(template.special_districts.map((s) => [s.key, s.elected.value])).toEqual([
@@ -447,14 +445,14 @@ describe('New Jersey, the merged template', () => {
       ]);
     }
     expect(rows(capture('municipal'), PRINCETON)).toEqual([
-      ['Princeton Governing Body', 'city-council', 1, true, 'tiger:place:3460900'],
+      ['Princeton Governing Body', 'city-council', 1, false, 'tiger:place:3460900'],
     ]);
     expect(rows(capture('municipal'), WEEHAWKEN)).toEqual([
       [
         'Weehawken township Township Committee',
         'township-board',
         1,
-        true,
+        false,
         'tiger:cousub:3401777930',
       ],
     ]);
@@ -755,15 +753,25 @@ describe('New Jersey statute pass, merged', () => {
     expect(council.find((r) => r[0] === 'property-tax-levy')?.[3]).toBe(
       LIS('37993/39582', 'document-frameset'),
     );
-    // The township committee is a placeholder: its entry's powers reach no office.
+    // The township committee has seat_count_known: false and expands its statutory powers.
     const committee = officeByTitle(
       capture('municipal'),
       WEEHAWKEN,
       'Weehawken township Township Committee',
     );
     expect(
-      capture('municipal').expand.officePowers.filter((p) => p.office_key === committee.slug),
-    ).toEqual([]);
+      capture('municipal')
+        .expand.officePowers.filter((p) => p.office_key === committee.slug)
+        .map((p) => [p.power_id, p.relevance]),
+    ).toEqual([
+      ['local-transport-funding', 2],
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 3],
+      ['public-employee-bargaining', 2],
+      ['rent-tenant-rules', 2],
+      ['tax-abatements', 3],
+      ['zoning-land-use', 3],
+    ]);
   });
 
   it("schools: Trenton's board serves without pay and governs its schools", () => {

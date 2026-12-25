@@ -143,12 +143,17 @@ function holds(e: OfficeEntry, name: string): boolean {
  */
 function entriesFor(key: 'city' | 'township', name: string): string[] {
   const offices = typeOf(key).offices;
-  const ordinary = offices.filter((e) => e.placeholder !== true && holds(e, name));
-  const types = new Set(ordinary.map((e) => e.office_type));
-  const placeholders = offices.filter(
-    (e) => e.placeholder === true && holds(e, name) && !types.has(e.office_type),
+  const ordinary = offices.filter(
+    (e) => e.placeholder !== true && e.seat_count_known !== false && holds(e, name),
   );
-  return [...ordinary, ...placeholders].map((e) => e.key).sort();
+  const types = new Set(ordinary.map((e) => e.office_type));
+  const fallbacks = offices.filter(
+    (e) =>
+      (e.placeholder === true || e.seat_count_known === false) &&
+      holds(e, name) &&
+      !types.has(e.office_type),
+  );
+  return [...ordinary, ...fallbacks].map((e) => e.key).sort();
 }
 
 const ALL_YEARS = [
@@ -262,7 +267,7 @@ describe('New Jersey municipal family', () => {
   it('every placeholder entry is shaped as validator rule 3 requires', () => {
     const placeholders = fragment.template.government_types
       .flatMap((t) => t.offices)
-      .filter((e) => e.placeholder === true);
+      .filter((e) => e.seat_count_known === false);
     expect(placeholders.map((e) => e.key)).toEqual([
       'municipal-governing-body',
       'township-committee',
@@ -332,11 +337,11 @@ describe('New Jersey municipal family', () => {
         'township-board',
         1,
         'tiger:cousub:3401777930',
-        true,
+        false,
       ],
     ]);
     expect(familyOffices(PRINCETON)).toEqual([
-      ['Princeton Governing Body', 'city-council', 1, 'tiger:place:3460900', true],
+      ['Princeton Governing Body', 'city-council', 1, 'tiger:place:3460900', false],
     ]);
   });
 
@@ -581,8 +586,12 @@ describe('New Jersey statute pass, municipal', () => {
       [...withLevy(TOWNSHIP_COMMITTEE)].sort(byPower),
     );
     expect(entryPowers('municipal-governing-body')).toEqual([...GOVERNING_BODY].sort(byPower));
-    expect(powersOf(WEEHAWKEN, 'Weehawken township Township Committee')).toEqual([]);
-    expect(powersOf(PRINCETON, 'Princeton Governing Body')).toEqual([]);
+    expect(powersOf(WEEHAWKEN, 'Weehawken township Township Committee')).toHaveLength(
+      entryPowers('township-committee').length,
+    );
+    expect(powersOf(PRINCETON, 'Princeton Governing Body')).toHaveLength(
+      entryPowers('municipal-governing-body').length,
+    );
     expect(
       mergedEntry('township-committee').powers.find((p) => p.power === 'zoning-land-use')?.quote,
     ).toBe(

@@ -195,6 +195,31 @@ describe('current assignment evidence', () => {
     expect(has(data, 'reportedReceipts')).toBe(true);
     expect(has(data, 'financingMix')).toBe(false);
   });
+
+  it('matches federal money cycles with null office_key to a senator holding a single federal seat', () => {
+    const data = holderSignals(day);
+    data.holder({ ...current, office_key: 'us-senate-ky-class-2' }, 'federal');
+    data.person(person);
+    data.money({
+      office_key: null,
+      person_key: seat.person_key,
+      role: 'officeholder',
+      scope: 'federal',
+      cycle: 2026,
+      window_from: null,
+      window_to: null,
+      checked_at: proof.checked_at,
+      through: '2026-12-01',
+      coverage: 'covered',
+      linked_committees: [{ committee_id: 'C99999001', designation: 'P', link_kind: 'campaign' }],
+      total_receipts_cents: 250_000,
+      type_breakdown: [{ fec_kind: 'party', cents: 10_000 }],
+    });
+    expect(has(data, 'fundingCycle', 'us-senate-ky-class-2')).toBe(true);
+    expect(has(data, 'linkedCommittee', 'us-senate-ky-class-2')).toBe(true);
+    expect(has(data, 'reportedReceipts', 'us-senate-ky-class-2')).toBe(true);
+    expect(has(data, 'financingMix', 'us-senate-ky-class-2')).toBe(true);
+  });
 });
 
 describe('upstream chamber reconciliation', () => {

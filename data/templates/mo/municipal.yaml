@@ -1017,6 +1017,18 @@ government_types:
           quote: Thereafter all members shall serve for terms of two years and until their successors are elected and qualified.
           citation: RSMo 80.040
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.060
+          quote: Every board of trustees shall assemble within twenty days after their appointment or election
+          citation: RSMo 80.060
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
         partisan: null
@@ -1108,6 +1120,18 @@ government_types:
           quote: Thereafter all members shall serve for terms of two years and until their successors are elected and qualified.
           citation: RSMo 80.040
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.060
+          quote: Every board of trustees shall assemble within twenty days after their appointment or election
+          citation: RSMo 80.060
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
         partisan: null
@@ -1199,6 +1223,18 @@ government_types:
           quote: Thereafter all members shall serve for terms of two years and until their successors are elected and qualified.
           citation: RSMo 80.040
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.060
+          quote: Every board of trustees shall assemble within twenty days after their appointment or election
+          citation: RSMo 80.060
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
         partisan: null
@@ -1290,6 +1326,18 @@ government_types:
           quote: Thereafter all members shall serve for terms of two years and until their successors are elected and qualified.
           citation: RSMo 80.040
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.060
+          quote: Every board of trustees shall assemble within twenty days after their appointment or election
+          citation: RSMo 80.060
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
         partisan: null
@@ -1926,6 +1974,18 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.160
+          quote: within ten days after such person shall be notified of his or her election or appointment
+          citation: RSMo 65.140, 65.160
         schedule: mo_muni_township
         track_set: mo_muni_nonpartisan
         partisan: null
@@ -1981,6 +2041,18 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.160
+          quote: within ten days after such person shall be notified of his or her election or appointment
+          citation: RSMo 65.140, 65.160
         schedule: mo_muni_township
         track_set: mo_muni_nonpartisan
         partisan: null
@@ -2027,6 +2099,18 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 20
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.160
+          quote: within ten days after such person shall be notified of his or her election or appointment
+          citation: RSMo 65.140, 65.160
         schedule: mo_muni_township
         track_set: mo_muni_nonpartisan
         partisan: null

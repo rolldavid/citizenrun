@@ -175,9 +175,9 @@ describe('South Dakota municipal family', () => {
     // A city and a town whose form and size no official source gives: the governing body's
     // placeholder (SDCL 9-1-1, 9-11-11).
     expect(rows(VALLEY_SPRINGS)).toEqual([
-      ['Valley Springs city Governing Body', 'city-council', 1, true],
+      ['Valley Springs city Governing Body', 'city-council', 1, false],
     ]);
-    expect(rows(SHERMAN)).toEqual([['Sherman town Governing Body', 'city-council', 1, true]]);
+    expect(rows(SHERMAN)).toEqual([['Sherman town Governing Body', 'city-council', 1, false]]);
     // A township: the three supervisors (SDCL 8-3-12, 8-10-15) and the clerk and treasurer
     // elected at each annual meeting (SDCL 8-3-13) for one year (SDCL 8-4-7).
     expect(rows(WALL_LAKE)).toEqual([
@@ -403,18 +403,25 @@ describe('South Dakota statute pass, municipal', () => {
       [SHERMAN, 'Sherman town Governing Body', 'governing-body'],
     ] as const) {
       expect(entry(entryKey).powers.length, entryKey).toBeGreaterThan(0);
-      expect(powersOf(key, title), title).toEqual([]);
+      expect(powersOf(key, title).length, title).toBe(entry(entryKey).powers.length);
     }
   });
 
-  it('terms that begin at a meeting or on qualifying carry no term start', () => {
-    // A municipal officer takes office on filing the oath within ten days after the first meeting
-    // of the month after the election (9-13-28); Sioux Falls's charter starts council terms "no
-    // later than whichever day the City Council meets during the third week of May"; a township
-    // officer takes the oath within ten days of the notice (8-4-3). None is a month with a day or
-    // an nth weekday, so no entry of this family has a term start.
+  it('township terms start by March 31 on oath while municipal entries stay unset', () => {
+    // SDCL 8-3-1 and 8-4-3 require township officers to qualify by oath within ten days of notice
+    // and by the end of March (window from election day to March 31); municipal entries stay null.
+    const townshipWindow = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'fixed', month: 3, day: 31, year_offset: 0 },
+    };
+    const townshipKeys = new Set(['township-supervisors', 'township-clerk', 'township-treasurer']);
     for (const key of Object.keys(STATUTE_POWERS)) {
-      expect(entry(key).term_start, key).toBeNull();
+      if (townshipKeys.has(key)) {
+        expect(entry(key).term_start?.value, key).toEqual(townshipWindow);
+      } else {
+        expect(entry(key).term_start, key).toBeNull();
+      }
     }
   });
 
@@ -422,13 +429,17 @@ describe('South Dakota statute pass, municipal', () => {
     // SDCL 8-3-13: "a clerk and a treasurer shall be elected" at each annual meeting.
     for (const key of ['township-clerk', 'township-treasurer']) {
       const e = entry(key);
-      expect([e.office_type, e.schedule, e.track_set, e.applies_to, e.pay], key).toEqual([
+      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
         'township-officer',
         'sd_muni_township_meeting',
         'sd_muni_meeting',
         null,
-        { local: true },
       ]);
+      expect(e.pay, key).toMatchObject({
+        local: true,
+        set_by: 'voters',
+        citation: 'SDCL § 8-4-8',
+      });
     }
     expect(
       officesOf(merged, WALL_LAKE)

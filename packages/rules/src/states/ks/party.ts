@@ -8,6 +8,7 @@
 // filed (K.S.A. 25-213(d)), and no affidavit is required of a party office (K.S.A. 25-305(h),
 // 25-3002(b)(7)). No independent candidate exists for a party office.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import { TUESDAY, nthWeekdayOfMonth, roll } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -185,7 +186,7 @@ function declarationTrack(year: number, holidays: StateHolidays): TrackOut {
   const closes = computed(filingDeadline(year, holidays), DEADLINE);
   return {
     track: 'party_primary',
-    opensOn: null,
+    opensOn: openingNotSet(DEADLINE, '2026-12-24', [DEADLINE.citation]),
     closesOn: closes,
     closesTime: computed(NOON, DEADLINE),
     petitionOpens: null,

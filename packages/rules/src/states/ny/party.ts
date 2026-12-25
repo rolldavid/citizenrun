@@ -9,6 +9,7 @@
 // contested and opens it to write-ins. For 2026 only, sections 6-158(1-a) and 6-134(4-a) move the
 // last filing day to the twelfth Monday before the primary.
 import { TUESDAY, addDays, daysBefore, nthWeekdayOfMonth, selectVersion } from '../../dates.ts';
+import { openingNotSet } from '../../opening.ts';
 import type { Versioned } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -347,8 +348,7 @@ function writeInTrack(office: OfficeRef, primary: IsoDate): TrackOut {
   const firstSignature = daysBefore(lastDesignatingDay(primary), OTB_SIGNING_DAYS);
   return {
     track: 'write_in',
-    // Section 6-158(4) names only the last day.
-    opensOn: null,
+    opensOn: openingNotSet(OTB_DEADLINE, '2026-12-24', [OTB_DEADLINE.citation]),
     closesOn: computed(closes, OTB_DEADLINE),
     // Section 1-106(1)'s midnight hours name petitions of designation or nomination only.
     closesTime: computed(FIVE_PM, FILING_HOURS),

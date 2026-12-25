@@ -9,6 +9,7 @@
 // probate by 5 p.m. on the day of the primary (§ 17-9-3(a)(3)). The dates are cited to the
 // Secretary of State's calendars and election chart, which name the sections.
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import {
   FRIDAY,
   MONDAY,
@@ -243,7 +244,7 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate): TrackOut {
   const closes = { value: daysBefore(primary, 116), citation: DECLARATION };
   return {
     track: 'party_primary',
-    opensOn: null,
+    opensOn: openingNotSet(DECLARATION, '2026-12-24', [DECLARATION.citation]),
     closesOn: closes,
     closesTime: { value: FIVE_PM, citation: DECLARATION },
     petitionOpens: null,
@@ -286,7 +287,7 @@ function independentTrack(office: OfficeRef, election: IsoDate): TrackOut {
   const due = { value: primaryDay(Number(election.slice(0, 4))), citation: PETITION_DUE };
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: openingNotSet(PETITION_DUE, '2026-12-24', [PETITION_DUE.citation]),
     closesOn: due,
     closesTime: { value: FIVE_PM, citation: PETITION_DUE },
     petitionOpens: null,

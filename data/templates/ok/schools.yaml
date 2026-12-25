@@ -97,7 +97,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   - key: 'elementary-school-district'
     kind: 'school_district'
     unit_type_codes: null
@@ -280,7 +280,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
 statewide:
   - key: 'state-superintendent-of-public-instruction'
     office_type: 'state-education-board'

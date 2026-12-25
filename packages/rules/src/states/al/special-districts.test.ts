@@ -168,7 +168,7 @@ describe('AL special-district rules', () => {
   it('no fee or petition is required, and no closing hour without a source', () => {
     const [track] = rules.filingTracks({ office: trustees(), contest: general('2024-09-10') });
     expect(track?.closesTime).toBeNull();
-    expect(track?.opensOn).toBeNull();
+    expect(track?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.petitionDue).toBeNull();

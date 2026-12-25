@@ -443,11 +443,25 @@ describe('Massachusetts statute pass, municipal', () => {
     const boston = entry('boston-mayor').term_start?.value;
     if (boston === undefined) throw new Error('boston-mayor term_start');
     expect(termStartDate(boston, 2025)).toBe('2026-01-05');
-    // Worcester's councilors begin "on the first secular day of January" (charter § 2-1(b)), a
-    // day neither a fixed date nor an nth weekday states; a town officer's term begins on the day
-    // after the town's own election, the clerk's on the seventh day (c. 41, § 107); the other
-    // cities' terms are their charters', and chapter 43, § 17 names only the oath day. None is
-    // written.
+    // M.G.L. c. 41, s. 107: town officers begin the day after election, and the town clerk begins
+    // on the seventh day after election. Other charter cities stay null.
+    expect(rule('town-clerk')).toEqual({
+      kind: 'days_after_election',
+      days: 7,
+      nth_weekday: null,
+    });
+    for (const key of [
+      'town-select-board',
+      'town-treasurer',
+      'town-tree-warden',
+      'town-moderator',
+    ]) {
+      expect(rule(key), key).toEqual({
+        kind: 'days_after_election',
+        days: 1,
+        nth_weekday: null,
+      });
+    }
     for (const key of [
       'worcester-mayor',
       'worcester-council-at-large',
@@ -458,11 +472,6 @@ describe('Massachusetts statute pass, municipal', () => {
       'lowell-council-at-large',
       'lowell-council-district',
       'city-council',
-      'town-select-board',
-      'town-clerk',
-      'town-treasurer',
-      'town-tree-warden',
-      'town-moderator',
     ]) {
       expect(rule(key), key).toBeNull();
     }
