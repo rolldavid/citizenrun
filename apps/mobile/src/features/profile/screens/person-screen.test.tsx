@@ -2137,6 +2137,10 @@ describe('The candidate profile', () => {
     expect(sources[0]?.textContent).toBe('Source: example.test');
     expect(sources[0]?.getAttribute('href')).toBe('https://example.test/filings/okafor-2027');
     expect(sources[0]?.getAttribute('target')).toBe('_blank');
+    // The whole row answers a press.
+    expect(sources[0]?.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe(
+      '44px',
+    );
     // It stands between what the page says under the header and the offices held.
     expect(
       timeline.compareDocumentPosition(screen.getByRole('heading', { name: 'Offices held' })) &

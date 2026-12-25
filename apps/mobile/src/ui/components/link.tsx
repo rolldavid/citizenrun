@@ -41,6 +41,11 @@ export type LinkProps = {
   drawn?: PressableProps['drawn'];
   /** With `drawn`: the free room over and under the link, up to the next target. */
   room?: PressableProps['room'];
+  /**
+   * The box of a row that an underlined link fills alone, at least as high as the smallest target.
+   * All of it answers a press, however many lines the words take, and the underline stays on them.
+   */
+  row?: ViewStyle;
   /** Called with nothing before an underlined in-app link in a line of text is followed. */
   onPress?: () => void;
   testID: string;
@@ -195,6 +200,7 @@ export function Link({
   label,
   drawn,
   room,
+  row,
   onPress,
   testID,
   children,
@@ -271,7 +277,7 @@ export function Link({
         ? content
         : ({ hovered, focused }) => {
             const thick = hovered || focused;
-            return (
+            const underlined = (
               <View
                 style={{
                   alignSelf: 'flex-start',
@@ -284,6 +290,7 @@ export function Link({
                 {content}
               </View>
             );
+            return row === undefined ? underlined : <View style={row}>{underlined}</View>;
           }}
     </Pressable>
   );
