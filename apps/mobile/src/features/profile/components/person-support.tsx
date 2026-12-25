@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { WordSpace } from '@/ui/components/fact-row';
+import { useLineTarget } from '@/ui/components/line-target';
 import { Link } from '@/ui/components/link';
 import { Text } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
@@ -28,6 +29,8 @@ const ITEM: ViewStyle = {
   justifyContent: 'center',
   alignItems: 'flex-start',
 };
+// The words under the link are part of its target: a press on them falls through.
+const LINK_ROOM = { top: space.x1 };
 // The source's sentence and its pages wrap as one line of words.
 const SOURCE: ViewStyle = {
   flexDirection: 'row',
@@ -35,6 +38,7 @@ const SOURCE: ViewStyle = {
   alignItems: 'center',
   columnGap: space.x1,
 };
+const PAGE: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 // The words stand in the middle of a target's height, and the room that keeps under them reaches
 // into the gap under the block.
 const SOURCE_TARGET: ViewStyle = {
@@ -50,6 +54,8 @@ const SOURCE_TARGET: ViewStyle = {
  * happens on those pages.
  */
 export function PersonSupportLinks({ support }: PersonSupportLinksProps): JSX.Element {
+  const linkTarget = useLineTarget('label');
+  const pageTarget = useLineTarget('meta');
   return (
     <View style={BLOCK} testID={PERSON_TEST_IDS.support}>
       {/* With the donation and volunteer pages in the header, their source may stand here alone. */}
@@ -57,13 +63,22 @@ export function PersonSupportLinks({ support }: PersonSupportLinksProps): JSX.El
         {support.links.map((link, index) => (
           <View key={link.id} style={ITEM}>
             {index === 0 ? null : <WordSpace />}
-            <Link href={link.href} external={true} label={link.label} testID={link.testID}>
+            <Link
+              href={link.href}
+              external={true}
+              label={link.label}
+              drawn={linkTarget}
+              room={LINK_ROOM}
+              testID={link.testID}
+            >
               <Text role="label">{link.label}</Text>
             </Link>
             <WordSpace />
-            <Text role="meta" tone="secondary">
-              {link.host}
-            </Text>
+            <View pointerEvents="none">
+              <Text role="meta" tone="secondary">
+                {link.host}
+              </Text>
+            </View>
           </View>
         ))}
       </View>
@@ -76,7 +91,14 @@ export function PersonSupportLinks({ support }: PersonSupportLinksProps): JSX.El
         {support.source.pages.map((page) => (
           <Fragment key={page.testID}>
             <WordSpace />
-            <Link href={page.href} external={true} label={page.label} testID={page.testID}>
+            <Link
+              href={page.href}
+              external={true}
+              label={page.label}
+              // Where two may stand one over the other, each keeps a target's height to itself.
+              {...(support.source.pages.length > 1 ? { row: PAGE } : { drawn: pageTarget })}
+              testID={page.testID}
+            >
               <Text role="meta">{page.label}</Text>
             </Link>
           </Fragment>
