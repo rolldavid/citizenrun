@@ -43,6 +43,7 @@ export function rulesOfficeOrder(input: {
   placedOffices?: ReadonlySet<string>;
   titledOffices?: ReadonlySet<string>;
   stateOffices?: ReadonlySet<string>;
+  officeBodies?: ReadonlyMap<string, string>;
 }): string[] {
   const { hits } = mergeSearch({
     type: input.type,
@@ -55,6 +56,7 @@ export function rulesOfficeOrder(input: {
     ...(input.placedOffices === undefined ? {} : { placedOffices: input.placedOffices }),
     ...(input.titledOffices === undefined ? {} : { titledOffices: input.titledOffices }),
     ...(input.stateOffices === undefined ? {} : { stateOffices: input.stateOffices }),
+    ...(input.officeBodies === undefined ? {} : { officeBodies: input.officeBodies }),
     people: [],
     users: [],
   });
@@ -102,6 +104,8 @@ export type RerankInput = {
   titledOffices: ReadonlySet<string>;
   /** When the query names a state, the offices it asks for there: they lead the names. */
   stateOffices?: ReadonlySet<string>;
+  /** The body that each office of a power is a seat of. */
+  officeBodies: ReadonlyMap<string, string>;
   now: Date;
 };
 

@@ -25,9 +25,8 @@ import {
   powerHitsForOffices,
   powerNames,
   powerOffices,
-  powerOfficesInNation,
-  powerOfficesInState,
   powerOfficesInViewerDistricts,
+  powerOfficesOfBodies,
   refreshOfficePowerTops,
   scorePowers,
   searchPeopleSql,
@@ -261,6 +260,7 @@ describe('powerOffices', () => {
     ]);
     expect(rows.find((row) => row.officeId === county)).toEqual({
       officeId: county,
+      body: `${first.jurisdictionId}:sheriff:ZZ`,
       relevance: 3,
       level: 'county',
     });
@@ -322,9 +322,6 @@ describe('powerOffices', () => {
     expect(ids.slice(0, 3)).toEqual(sortIds(tier1));
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.slice(3)).toEqual(ordered.slice(0, 47).map((row) => row.id));
-
-    const direct = await powerOfficesInState(db, KEPT, ['ZZ'], tier1, 5);
-    expect(direct.map((row) => row.officeId)).toEqual(ordered.slice(0, 5).map((row) => row.id));
   });
 
   it('uses tier 3 only without a state', async () => {
@@ -369,14 +366,6 @@ describe('powerOffices', () => {
     await office(db, where, { type: 'trial-judge', powers: [['housing-court', 3]] });
 
     expect(await viewerSearchState(db, viewer.id)).toBeNull();
-    const rows = await powerOfficesInNation(db, KEPT, SEARCH_MAX_OFFICES);
-    expect(rows.map((row) => row.officeId)).toEqual([
-      both,
-      countyRanked,
-      countyUnranked,
-      localRanked,
-      ...sortIds([both, localUnranked]),
-    ]);
     expect(await powerOffices(db, { keptPowerIds: KEPT, viewerId: viewer.id })).toEqual([
       both,
       countyRanked,
@@ -403,8 +392,6 @@ describe('powerOffices', () => {
     const levels = Object.entries(SEARCH_LEVEL_RANK)
       .sort(([, a], [, b]) => a - b)
       .map(([level]) => level);
-    const rows = await powerOfficesInNation(db, KEPT, SEARCH_MAX_OFFICES);
-    expect(rows.map((row) => row.level)).toEqual(levels);
     expect(await powerOffices(db, { keptPowerIds: KEPT, viewerId: viewer.id })).toEqual(
       levels.map((level) => byLevel.get(level)),
     );
@@ -530,6 +517,85 @@ describe('office_power_tops', () => {
     expect(await inState(viewer.id, 'WA')).toEqual([mayor, statewide, federal]);
     expect(await inState(viewer.id, 'NC')).toEqual([mine, federal]);
     expect(await inState(viewer.id, 'OH')).toEqual([federal]);
+  });
+
+  it('gives the nation the strongest of each state, the most populous first', async () => {
+    const db = getTestDb();
+    const at = async (state: string, population: number, kind = 'city'): Promise<Place> => {
+      const { id } = await insertJurisdiction(db, { state, kind, population });
+      const district = await insertDistrict(db, { jurisdictionId: id });
+      return { jurisdictionId: id, districtId: district.id };
+    };
+    const powers = [['utility-rates', 3]] as const;
+    const [oh, pa] = [await at('OH', 11_000_000, 'state'), await at('PA', 13_000_000, 'state')];
+    const [large, small] = [await at('OH', 900_000), await at('OH', 90_000)];
+    const governor = await office(db, oh, { type: 'governor', powers });
+    const members: string[] = [];
+    for (let i = 0; i < 4; i += 1) {
+      const { id } = await insertDistrict(db, { jurisdictionId: oh.jurisdictionId, population: 9 });
+      const seat = { jurisdictionId: oh.jurisdictionId, districtId: id };
+      members.push(await office(db, seat, { type: 'state-house', powers, rankBase: 9 - i }));
+    }
+    const pennsylvania = await office(db, pa, { type: 'governor', powers });
+    // Impact alone put the small place first.
+    const council = await office(db, small, { type: 'city-council', powers, rankBase: 99 });
+    const mayor = await office(db, large, { type: 'mayor', powers });
+    const shares = await office(db, pa, { type: 'state-house', powers: [['utility-rates', 1]] });
+    // Of a power that the text matches less, whatever its relevance.
+    const other = await office(db, pa, { type: 'mayor', powers: [['zoning-land-use', 3]] });
+    // The third seat of a body and the later ones come after everything else.
+    const expected = [
+      ...[pennsylvania, governor, mayor, council, ...members.slice(0, 2)],
+      ...[other, shares, ...members.slice(2)],
+    ];
+    const visitor = { keptPowerIds: ['utility-rates', 'zoning-land-use'], viewerId: null };
+    expect(await powerOffices(db, visitor)).toEqual(expected);
+    await refreshOfficePowerTops(db);
+    expect(await powerOffices(db, visitor)).toEqual(expected);
+    // Asked for the other way round, the other power leads.
+    const swapped = ['zoning-land-use', 'utility-rates'];
+    expect((await powerOffices(db, { ...visitor, keptPowerIds: swapped }))[0]).toBe(other);
+  });
+
+  it('keeps room for the other bodies when one has more seats than are kept', async () => {
+    const db = getTestDb();
+    const where = await place(db);
+    const powers = [['utility-rates', 3]] as const;
+    await db.execute(
+      sql`with made as (
+            insert into offices (id, source_key, slug, jurisdiction_id, district_id, office_type_id,
+                                 state, title, rank_base)
+            select gen_random_uuid(), 'fixture:seat:' || n, 'fixture-seat-' || n,
+                   ${where.jurisdictionId}::uuid, ${where.districtId}::uuid, 'city-council', j.state,
+                   'Fixture seat ' || n, 100 + n
+            from generate_series(1, 80) as n
+            join jurisdictions j on j.id = ${where.jurisdictionId}::uuid
+            returning id
+          )
+          insert into office_powers (office_id, power_id, relevance, confidence)
+          select id, 'utility-rates', 3, 'high' from made`,
+    );
+    const mayor = await office(db, where, { type: 'mayor', powers });
+    // Of another power, which the first one alone would leave no room for.
+    const board = await office(db, where, {
+      type: 'transit-board',
+      powers: [['zoning-land-use', 3]],
+    });
+    await refreshOfficePowerTops(db);
+    const found = await powerOfficesOfBodies(db, {
+      keptPowerIds: KEPT,
+      viewerId: null,
+      state: 'ZZ',
+    });
+    // Two seats of the council, the mayor whose Impact nobody knows, the board; then the council again.
+    expect(found).toHaveLength(SEARCH_MAX_OFFICES);
+    expect(found.slice(2, 4).map((row) => row.officeId)).toEqual([mayor, board]);
+    expect(new Set(found.map((row) => row.body)).size).toBe(3);
+    const kept = await db.execute<{ scope: string }>(
+      sql`select scope from office_power_tops where office_id = ${mayor}::uuid order by scope`,
+      'objects',
+    );
+    expect(kept).toHaveLength(2);
   });
 
   it('leaves out an office retired, made a placeholder, stripped of the power or removed since', async () => {
@@ -1521,12 +1587,13 @@ describe('powerNames', () => {
 });
 
 describe('searchPeopleSql', () => {
-  async function found(db: Db, normalized: string): Promise<{ id: string; score: number }[]> {
-    const rows = await db.execute<{ id: string; score: number | string }>(
+  type Found = { id: string; score: number; guessed: boolean };
+  async function found(db: Db, normalized: string): Promise<Found[]> {
+    const rows = await db.execute<{ id: string; score: number | string; guessed: boolean }>(
       searchPeopleSql(normalized),
       'objects',
     );
-    return rows.map((row) => ({ id: row.id, score: Number(row.score) }));
+    return rows.map((row) => ({ ...row, score: Number(row.score) }));
   }
 
   it('finds a person by name trigram, best first, and leaves out retired, merged and roster-only people', async () => {
@@ -1549,6 +1616,10 @@ describe('searchPeopleSql', () => {
     for (const left of [retired.id, merged.id, roster.id]) {
       expect(ids).not.toContain(left);
     }
+    // A name that shares a word with the text, or is much like it, is no guess.
+    expect(rows.map((row) => row.guessed)).toEqual(rows.map(() => false));
+    const like = (await found(db, 'quorvanes smitty')).find((row) => row.id === smith.id);
+    expect(like?.guessed).toBe(true);
     // A misspelling still finds the person.
     expect((await found(db, 'smiht quorvane')).map((row) => row.id)).toContain(smith.id);
   });

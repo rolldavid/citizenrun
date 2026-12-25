@@ -295,4 +295,62 @@ describe('mergeSearch', () => {
       'office:x1:name',
     ]);
   });
+
+  it('shows at most two seats of one body in any ten offices of the powers', () => {
+    const seats = [
+      'a1',
+      'a2',
+      'a3',
+      'a4',
+      'b1',
+      'b2',
+      'b3',
+      'c1',
+      'd1',
+      'e1',
+      'f1',
+      'g1',
+      'h1',
+      'i1',
+    ];
+    const input = {
+      type: 'office' as const,
+      normalized: 'property taxes',
+      bestPowerScore: 0.8,
+      nameOffices: ['n1'],
+      people: [],
+      users: [],
+      officeBodies: new Map(seats.map((id) => [id, id.charAt(0)])),
+    };
+    const ids = (powerOffices: readonly string[], titled: readonly string[] = []) =>
+      mergeSearch({ ...input, powerOffices, titledOffices: new Set(titled) }).hits.map(
+        (hit) => hit.id,
+      );
+    expect(ids(seats)).toEqual([
+      ...['a1', 'a2', 'b1', 'b2', 'c1', 'd1', 'e1', 'f1', 'g1', 'h1'],
+      ...['a3', 'a4', 'b3', 'i1', 'n1'],
+    ]);
+    // Nothing is left out when there is no other body.
+    expect(ids(['a1', 'a2', 'a3', 'b1'])).toEqual(['a1', 'a2', 'b1', 'a3', 'n1']);
+    // The offices of the title stay before the others.
+    expect(ids(['a1', 'a2', 'a3', 'b1', 'c1'], ['a1', 'a2', 'a3', 'b1'])).toEqual([
+      ...['a1', 'a2', 'b1', 'a3', 'c1', 'n1'],
+    ]);
+  });
+
+  it('puts a person whose name is only like the text after the offices of the powers', () => {
+    const topic = { ...LISTS, type: 'all' as const, normalized: 'snow laws', bestPowerScore: 0.3 };
+    const guessedPeople = new Set(LISTS.people);
+    const at = (hits: readonly SearchHit[], type: string) =>
+      hits.findIndex((hit) => hit.type === type);
+    const last = (hits: readonly SearchHit[]) =>
+      hits.findLastIndex((hit) => hit.branch === 'power');
+    const { hits } = mergeSearch({ ...topic, guessedPeople });
+    expect(at(hits, 'person')).toBeGreaterThan(last(hits));
+    const named = mergeSearch(topic).hits;
+    expect(at(named, 'person')).toBeLessThan(last(named));
+    // With no office of a power, a misspelled name is found as before.
+    const alone = { ...topic, powerOffices: [], bestPowerScore: null };
+    expect(mergeSearch({ ...alone, guessedPeople }).hits).toEqual(mergeSearch(alone).hits);
+  });
 });
