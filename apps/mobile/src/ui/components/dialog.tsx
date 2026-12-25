@@ -23,6 +23,7 @@ import { useOverlay } from './overlay-registry';
 import { Pressable } from './pressable';
 import { Text } from './text';
 import { ToastOutlet } from './toast';
+import { usePageOverlay } from './use-page-overlay';
 
 export type DialogProps = {
   open: boolean;
@@ -376,5 +377,8 @@ export function DialogFrame({
  */
 export function Dialog(props: DialogProps): JSX.Element {
   useOverlay('dialog', props.open, props.onClose);
+  // The media size is Create's, which stands over the app and not over one page of it.
+  const ofPage = props.size !== 'media' && props.dismissible !== false;
+  usePageOverlay(props.open, props.onClose, ofPage);
   return <DialogFrame {...props} />;
 }

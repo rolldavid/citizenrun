@@ -24,6 +24,7 @@ import { useOverlay } from './overlay-registry';
 import { Pressable } from './pressable';
 import { Text } from './text';
 import { ToastOutlet } from './toast';
+import { usePageOverlay } from './use-page-overlay';
 
 export type SheetProps = {
   open: boolean;
@@ -312,6 +313,7 @@ export function Sheet({
     setInSheet(compact);
   }
   useOverlay('sheet', open, onClose);
+  usePageOverlay(open, onClose, dismissible);
 
   if (inSheet) {
     return (
