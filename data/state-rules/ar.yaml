@@ -1,0 +1,75 @@
+schema_version: 1
+state: AR
+rules:
+- field: childcare_from_campaign_funds
+  applies_to: state and local
+  value: allowed
+  citation: 7-6-203
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: (B) The use of campaign funds to pay a candidate’s childcare expenses shall not be considered a taking of campaign funds as personal income if the campaign funds are used to pay for childcare for the time the candidate is engaging in campaign activity and the childcare expenses would not exist in the absence of the campaign;
+  valid_from: null
+  valid_to: null
+- field: recall_signatures
+  applies_to: city director form, chapter 47
+  value: 35% of ballots cast for directors
+  citation: 14-47-112
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: This petition shall be signed by electors entitled to vote for a successor to the incumbent sought to be removed, equal in number to at least thirty-five percent (35%) of the number of ballots cast for all candidates for directors at the preceding primary election at which directors were nominated or elected, demanding the election of a successor of the person sought to be removed.
+  valid_from: null
+  valid_to: null
+- field: recall_signatures
+  applies_to: city manager form, directors
+  value: 35% of votes cast for the office
+  citation: 14-48-114
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: When petitions requesting the removal of any such officer signed by qualified electors equal in number to thirty-five percent (35%) of the total number of votes cast for all candidates for that office at the preceding general municipal election at which the office was on the ballot are filed with the city clerk, the clerk shall determine the sufficiency of the petitions within ten (10) days from the date of the filing;
+  valid_from: null
+  valid_to: null
+- field: recount_rule
+  applies_to: all
+  value: on request
+  citation: 7-5-319
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: (a)(1) Any candidate voted for who may be dissatisfied with the returns from any precinct shall have a recount of the votes cast therein upon the candidate’s presenting the county board of election commissioners with a petition requesting the recount.
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: all
+  value: a party primary candidate may not be another party's nominee or an independent for the same office
+  citation: 7-7-204
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: '(a) A person who files as a candidate for nomination by a political party shall not be eligible to: (1) Be the nominee of any other political party for the same office during the primary election or the following general or special election;'
+  valid_from: null
+  valid_to: null
+- field: vacancy_city
+  applies_to: city council and other elected city offices
+  value: governing body elects a person at its next meeting
+  citation: 14-42-103
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: At the first council meeting after the declaration of the vacancy, the governing body of the municipality shall elect by a majority vote of the governing body of the municipality a person to serve the unexpired term.
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: county offices
+  value: quorum court fills within 30 days
+  citation: 14-14-1310
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: Vacancies in all county elective offices shall be filled by the county quorum court within thirty (30) days of the declaration of the vacancy through the process of resolution as prescribed by law.
+  valid_from: null
+  valid_to: null
+- field: vacancy_school
+  applies_to: all
+  value: remaining directors appoint within 90 days
+  citation: 6-13-611
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: 'If a vacancy occurs on the school district board of directors, the vacancy shall be filled by the appointment of an individual who is a qualified elector of the school district and who resides in the same zone, if applicable, as required by the vacant position by: (A) A majority vote of the remaining directors within ninety (90) days; or'
+  valid_from: null
+  valid_to: null
+- field: write_in_filing
+  applies_to: all
+  value: not allowed
+  citation: 7-5-205
+  source_url: https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf
+  quote: (a) No person shall file as a write-in candidate.
+  valid_from: null
+  valid_to: null

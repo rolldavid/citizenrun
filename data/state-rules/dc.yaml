@@ -1,0 +1,35 @@
+schema_version: 1
+state: DC
+rules:
+- field: childcare_from_campaign_funds
+  applies_to: candidates outside the Fair Elections Program
+  value: allowed, by reimbursement
+  citation: 1-1163.33
+  source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-1163.33
+  quote: A candidate may make expenditures to reimburse the candidate for the candidate's childcare expenses incurred for campaign purposes.
+  valid_from: null
+  valid_to: null
+- field: recall_signatures
+  applies_to: all
+  value: 10% of registered electors
+  citation: 1-1001.17
+  source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.17
+  quote: (3) A recall petition for an elected officer from a single-member district shall include the valid signatures of 10% of the registered qualified electors of the single-member district from which the officer was elected, except when the elected officer has missed all regularly scheduled meetings of the Advisory Neighborhood Commission of which the sing
+  valid_from: null
+  valid_to: null
+- field: recount_rule
+  applies_to: all
+  value: automatic under 1%
+  citation: 1-1001.11
+  source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.11
+  quote: of the Council, member of the Council, Mayor, Attorney General, or member of the State Board of Education, the results certified by the Board show a margin of victory for a candidate that is less than one percent of the total votes cast for the office, the Board shall conduct a recount.
+  valid_from: null
+  valid_to: null
+- field: tie_rule
+  applies_to: all
+  value: by lot
+  citation: 1-1001.10
+  source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.10
+  quote: (c) In the case of a tie vote, the resolution of which will affect the outcome of any election, the candidates receiving the tie vote shall cast lots before the Board at 12:00 noon on a date to be set by the Board.
+  valid_from: null
+  valid_to: null

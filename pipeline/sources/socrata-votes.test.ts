@@ -82,12 +82,12 @@ describe('Socrata vote sets', () => {
       .filter((vote) => vote.itemId === split?.itemId)
       .map((vote) => localOption(vote.value));
     expect(options.filter((option) => option === 'no')).toHaveLength(1);
-    // Withdrawn items carry the value as written; it maps to no option.
+    // Withdrawn items map to not_voting and carry no pass flag.
     const withdrawn = items.find((item) => item.agendaNumber === '251120_RG_048');
     expect(withdrawn?.actionName).toBe('Withdrawn');
     expect(withdrawn?.passed).toBeNull();
     expect(valueCounts(votes, withdrawn?.itemId ?? '')).toEqual({ Withdrawn: 11 });
-    expect(localOption('Withdrawn')).toBeNull();
+    expect(localOption('Withdrawn')).toBe('not_voting');
     for (const vote of votes) {
       expect(vote.personId).toBeNull();
       expect(vote.personName.length).toBeGreaterThan(0);
@@ -356,5 +356,109 @@ describe('Socrata vote sets', () => {
         0,
       ),
     ).toThrow(SocrataRequestError);
+  });
+
+  it('maps every vote word in Austin and Dallas council records without dropping items', async () => {
+    const austinSaved = await savedRows('austin-2025-11-20.json');
+    const dallasSaved = await savedRows('dallas-2025-11-12.json');
+    for (const vote of groupSocrataRows(AUSTIN_VOTES, austinSaved.rows).votes) {
+      expect(localOption(vote.value), `Austin vote value ${vote.value}`).not.toBeNull();
+    }
+    for (const vote of groupSocrataRows(DALLAS_VOTES, dallasSaved.rows).votes) {
+      expect(localOption(vote.value), `Dallas vote value ${vote.value}`).not.toBeNull();
+    }
+
+    const austinMixed = groupSocrataRows(AUSTIN_VOTES, [
+      {
+        meeting_date: '2025-11-20T00:00:00.000',
+        item_id: '251120_RG_099',
+        voter_name: 'Kirk Watson',
+        vote_cast: 'Yes',
+        action_taken: 'Approved on Consent',
+        item_description: 'Approve ordinance amending city code',
+      },
+      {
+        meeting_date: '2025-11-20T00:00:00.000',
+        item_id: '251120_RG_099',
+        voter_name: 'Chito Vela',
+        vote_cast: 'Off Dais',
+        action_taken: 'Approved on Consent',
+        item_description: 'Approve ordinance amending city code',
+      },
+      {
+        meeting_date: '2025-11-20T00:00:00.000',
+        item_id: '251120_RG_099',
+        voter_name: 'Jose Velasquez',
+        vote_cast: 'No Action',
+        action_taken: 'Approved on Consent',
+        item_description: 'Approve ordinance amending city code',
+      },
+    ]);
+    expect(austinMixed.items[0]?.passed).toBe(true);
+    expect(austinMixed.votes.map((v) => localOption(v.value))).toEqual([
+      'yes',
+      'absent',
+      'not_voting',
+    ]);
+
+    const dallasMixed = groupSocrataRows(DALLAS_VOTES, [
+      {
+        date: '2025-11-12T00:00:00.000',
+        agenda_id: '111225_AG_99',
+        voter_name: 'Eric Johnson',
+        vote: 'YES',
+        final_action_taken: 'APPROVED',
+        agenda_item_description: 'Authorize street improvement contract',
+      },
+      {
+        date: '2025-11-12T00:00:00.000',
+        agenda_id: '111225_AG_99',
+        voter_name: 'Chad West',
+        vote: 'ABSNT',
+        final_action_taken: 'APPROVED',
+        agenda_item_description: 'Authorize street improvement contract',
+      },
+      {
+        date: '2025-11-12T00:00:00.000',
+        agenda_id: '111225_AG_99',
+        voter_name: 'Jesse Moreno',
+        vote: 'ABSNT_CB',
+        final_action_taken: 'APPROVED',
+        agenda_item_description: 'Authorize street improvement contract',
+      },
+      {
+        date: '2025-11-12T00:00:00.000',
+        agenda_id: '111225_AG_99',
+        voter_name: 'Paula Blackmon',
+        vote: 'ABST',
+        final_action_taken: 'APPROVED',
+        agenda_item_description: 'Authorize street improvement contract',
+      },
+      {
+        date: '2025-11-12T00:00:00.000',
+        agenda_id: '111225_AG_99',
+        voter_name: 'Gay Donnell Willis',
+        vote: 'AWVT',
+        final_action_taken: 'APPROVED',
+        agenda_item_description: 'Authorize street improvement contract',
+      },
+      {
+        date: '2025-11-12T00:00:00.000',
+        agenda_id: '111225_AG_99',
+        voter_name: 'Cara Mendelsohn',
+        vote: 'N/A',
+        final_action_taken: 'APPROVED',
+        agenda_item_description: 'Authorize street improvement contract',
+      },
+    ]);
+    expect(dallasMixed.items[0]?.passed).toBe(true);
+    expect(dallasMixed.votes.map((v) => localOption(v.value))).toEqual([
+      'yes',
+      'absent',
+      'absent',
+      'abstain',
+      'absent',
+      'not_voting',
+    ]);
   });
 });

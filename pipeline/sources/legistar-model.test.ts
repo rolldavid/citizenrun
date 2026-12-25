@@ -13,7 +13,7 @@ import type * as reader from './legistar.ts';
 describe('the local vote values', () => {
   it('every listed value maps', () => {
     const keys = Object.keys(LOCAL_VOTE_VALUES);
-    expect(keys).toHaveLength(29);
+    expect(keys).toHaveLength(37);
     for (const key of keys) {
       const option = LOCAL_VOTE_VALUES[key];
       expect(localOption(key)).toBe(option);
@@ -27,6 +27,14 @@ describe('the local vote values', () => {
     expect(localOption('Disqualified')).toBe('not_voting');
     expect(localOption('Recused')).toBe('not_voting');
     expect(localOption('Excused Absence')).toBe('excused');
+    expect(localOption('ABSNT')).toBe('absent');
+    expect(localOption('ABSNT_CB')).toBe('absent');
+    expect(localOption('ABST')).toBe('abstain');
+    expect(localOption('AWVT')).toBe('absent');
+    expect(localOption('N/A')).toBe('not_voting');
+    expect(localOption('Off Dais')).toBe('absent');
+    expect(localOption('Withdrawn')).toBe('not_voting');
+    expect(localOption('No Action')).toBe('not_voting');
   });
 
   it('blank and unknown values give null', () => {

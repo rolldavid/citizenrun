@@ -1,0 +1,51 @@
+schema_version: 1
+state: MI
+rules:
+- field: recall_signatures
+  applies_to: all but judges
+  value: 25% of votes cast for governor in the district
+  citation: '168.955'
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-955
+  quote: The petitions shall be signed by registered and qualified electors equal to not less than 25% of the number of votes cast for candidates for the office of governor at the last preceding general election in the electoral district of the officer sought to be recalled.
+  valid_from: null
+  valid_to: null
+- field: recount_rule
+  applies_to: statewide
+  value: automatic at 0.1% or less
+  citation: 168.880a
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-880a
+  quote: (1) Except as otherwise provided in subsection (6), a recount of all precincts in this state must be conducted at any time a statewide primary or election is certified by the board of state canvassers as having been determined by a vote differential of 0.1% or less of the total number of votes cast in that statewide election.
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: all
+  value: a losing primary candidate may not run for another party
+  citation: '168.695'
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-695
+  quote: No person whose name was printed or placed on the primary ballots or voting machines as a candidate for nomination on the primary ballots of 1 political party shall be eligible as a candidate of any other political party at the election following that primary.
+  valid_from: null
+  valid_to: null
+- field: tie_rule
+  applies_to: all
+  value: by lot
+  citation: '168.852'
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-852
+  quote: provision is made in this act for determination of such tie, the board of canvassers, after notice to each of such candidates of a time and place therefor, shall determine the successful candidate by lot and shall declare and certify the same accordingly.
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: county commissioners
+  value: county board appoints within 30 days
+  citation: '46.412'
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-412
+  quote: (1) If a vacancy occurs in the office of commissioner by death, resignation, removal from the district, or removal from office, the vacancy must be filled by appointment within 30 days by the county board of commissioners of a resident and registered voter of that district.
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: county offices
+  value: probate judge, clerk and prosecutor appoint
+  citation: '168.209'
+  source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-209
+  quote: (2) If the vacancy is in any other county office, the presiding or senior judge of probate, the county clerk, and the prosecuting attorney shall appoint a suitable person to fill the vacancy.
+  valid_from: null
+  valid_to: null

@@ -1,0 +1,48 @@
+schema_version: 1
+state: MS
+rules:
+- field: recall_signatures
+  applies_to: county officers; removal through the governor
+  value: 30% of qualified electors
+  citation: 25-5-7
+  source_url: https://raw.githubusercontent.com/unicourt/cic-code-ms/main/transforms/ms/ocms/r78/gov.ms.code.title.25.html
+  quote: Before the Governor shall consider the removal from a county office of any elective county officer, there shall be first filed with him a petition signed by not less than thirty percent (30%) of the qualified electors of said county demanding the removal of said officer.
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: tie_rule
+  applies_to: state district
+  value: by lot
+  citation: 23-15-605
+  source_url: https://raw.githubusercontent.com/unicourt/cic-code-ms/main/transforms/ms/ocms/r78/gov.ms.code.title.23.html
+  quote: standing highest on the list, and not elected, have an equal number of votes, the election shall be decided between the candidates having an equal number of votes by each candidate individually drawing one (1) of the two (2) sealed containers from an opaque bag, under the direction of the Governor and Secretary of State.
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: vacancy_city
+  applies_to: city
+  value: governing body appoints or special election
+  citation: 23-15-857
+  source_url: https://raw.githubusercontent.com/unicourt/cic-code-ms/main/transforms/ms/ocms/r78/gov.ms.code.title.23.html
+  quote: When there is a vacancy in an elective office in a city, town or village, the unexpired term of which shall not exceed six (6) months, the same shall be filled by appointment by the governing authority or remainder of the governing authority of the city, town or village.
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: vacancy_county
+  applies_to: county offices
+  value: special election, short appointment by the county board
+  citation: 23-15-839
+  source_url: https://raw.githubusercontent.com/unicourt/cic-code-ms/main/transforms/ms/ocms/r78/gov.ms.code.title.23.html
+  quote: Such vacancies shall be filled for the unexpired term by the qualified electors at the next regular special election day occurring more than ninety (90) days after the vacancy occurs.
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page
+- field: vacancy_school
+  applies_to: consolidated districts
+  value: remaining trustees appoint
+  citation: 37-7-207
+  source_url: https://raw.githubusercontent.com/unicourt/cic-code-ms/main/transforms/ms/ocms/r78/gov.ms.code.title.37.html
+  quote: All vacancies which may occur during a term shall be filled by appointment of the consolidated school district trustees, but the person so appointed shall serve only until the next general election following such appointment, at which time a person shall be elected for the remainder of the unexpired term at the same time and in the same manner as a trustee is elected for the fu
+  valid_from: null
+  valid_to: null
+  note: text from a fixed copy on GitHub, confirm on the official page

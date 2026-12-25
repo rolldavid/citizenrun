@@ -1,0 +1,51 @@
+schema_version: 1
+state: VA
+rules:
+- field: recall_signatures
+  applies_to: removal by court, not a recall vote
+  value: 10% of votes cast for the office
+  citation: 24.2-233
+  source_url: https://law.lis.virginia.gov/vacode/24.2-233/
+  quote: The petition must be signed by a number of registered voters who reside within the jurisdiction of the officer equal to 10 percent of the total number of votes cast at the last election for the office that the officer holds.
+  valid_from: null
+  valid_to: null
+- field: recount_rule
+  applies_to: all
+  value: on request at 1% or less
+  citation: 24.2-800
+  source_url: https://law.lis.virginia.gov/vacode/24.2-800/
+  quote: When there is between any candidate apparently nominated or elected and any candidate apparently defeated a difference of not more than one percent of the total vote cast for the two such candidates as determined by the State Board or the electoral board, the defeated candidate may appeal from the determination of the State Board or the electoral board for a recount of the vote
+  valid_from: null
+  valid_to: null
+- field: vacancy_city
+  applies_to: council
+  value: remaining members appoint within 45 days
+  citation: 24.2-228
+  source_url: https://law.lis.virginia.gov/vacode/24.2-228/
+  quote: When a vacancy occurs in a local governing body or an elected school board, the remaining members of the body or board, respectively, within 45 days of the office becoming vacant, may appoint a qualified voter of the election district in which the vacancy occurred to fill the vacancy.
+  valid_from: null
+  valid_to: null
+- field: vacancy_county
+  applies_to: governing body
+  value: remaining members appoint within 45 days
+  citation: 24.2-228
+  source_url: https://law.lis.virginia.gov/vacode/24.2-228/
+  quote: When a vacancy occurs in a local governing body or an elected school board, the remaining members of the body or board, respectively, within 45 days of the office becoming vacant, may appoint a qualified voter of the election district in which the vacancy occurred to fill the vacancy.
+  valid_from: null
+  valid_to: null
+- field: vacancy_school
+  applies_to: elected boards
+  value: remaining members appoint within 45 days
+  citation: 24.2-228
+  source_url: https://law.lis.virginia.gov/vacode/24.2-228/
+  quote: When a vacancy occurs in a local governing body or an elected school board, the remaining members of the body or board, respectively, within 45 days of the office becoming vacant, may appoint a qualified voter of the election district in which the vacancy occurred to fill the vacancy.
+  valid_from: null
+  valid_to: null
+- field: write_in_filing
+  applies_to: president
+  value: must file, by day 10 before the election; other offices need no filing
+  citation: 24.2-644
+  source_url: https://law.lis.virginia.gov/vacode/24.2-644/
+  quote: Write-in votes for President and Vice President shall be counted only for candidates who have filed a joint declaration of intent to be write-in candidates for the offices with the Commissioner of Elections not less than 10 days before the date of the presidential election.
+  valid_from: null
+  valid_to: null

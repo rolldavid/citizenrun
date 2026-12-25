@@ -212,12 +212,21 @@ describe('inventoryOffices', () => {
               ...office('zz-fixture-school-district-school-board', 'school-board', 'entry'),
               templateKey: 'school-board',
               termYears: 4,
+              termLimitTerms: 2,
               termStart,
               partisan: false,
               schedule: 'zz_school_november',
               trackSet: 'zz_school_nonpartisan',
               legalSizes: [5, 7],
               eligibility,
+              fieldMeta: {
+                term_limit_terms: {
+                  source_url: 'https://example.test/zz/code/12-4',
+                  quote: 'No member shall serve more than two consecutive terms.',
+                  confidence: 'high' as const,
+                  checked_at: CHECKED,
+                },
+              },
             },
           ],
         ],
@@ -229,10 +238,17 @@ describe('inventoryOffices', () => {
     ]);
     expect(out.offices[0]).toMatchObject({
       term_years: 4,
+      term_limit_terms: 2,
       partisan: false,
       seats: 7,
       body_size: 7,
       eligibility,
+    });
+    expect(out.offices[0]?.field_meta['term_limit_terms']).toEqual({
+      source_url: 'https://example.test/zz/code/12-4',
+      quote: 'No member shall serve more than two consecutive terms.',
+      confidence: 'high',
+      checked_at: CHECKED,
     });
     expect(out.refs[0]).toMatchObject({
       template_key: 'school-board',

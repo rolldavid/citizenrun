@@ -126,8 +126,13 @@ export const LOCAL_VOTE_VALUES: Readonly<Record<string, MemberOption>> = Object.
   abstain: 'abstain',
   abstained: 'abstain',
   abstention: 'abstain',
+  abst: 'abstain',
   present: 'present',
   absent: 'absent',
+  absnt: 'absent',
+  absnt_cb: 'absent',
+  awvt: 'absent',
+  'off dais': 'absent',
   'absent(nv)': 'absent',
   'absent (nv)': 'absent',
   'late arv(nv)': 'absent',
@@ -140,6 +145,9 @@ export const LOCAL_VOTE_VALUES: Readonly<Record<string, MemberOption>> = Object.
   disqualified: 'not_voting',
   'not voting': 'not_voting',
   conflict: 'not_voting',
+  'n/a': 'not_voting',
+  withdrawn: 'not_voting',
+  'no action': 'not_voting',
 });
 
 /** The option of a local vote value, or null for a blank or unlisted value. */

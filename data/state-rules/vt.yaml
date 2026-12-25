@@ -1,0 +1,43 @@
+schema_version: 1
+state: VT
+rules:
+- field: childcare_from_campaign_funds
+  applies_to: state and local
+  value: allowed, any dependent family member
+  citation: 17:61:2901
+  source_url: https://legislature.vermont.gov/statutes/section/17/061/02901
+  quote: Expenditures may include those expenses that are necessary to allow a candidate to campaign, such as expenses for the care of a dependent family member that are incurred as a direct result of campaign activity or for the provision of monitoring systems, protective detail, and cybersecurity related to a candidate’s security.
+  valid_from: null
+  valid_to: null
+- field: recount_rule
+  applies_to: federal, state, county
+  value: on request at 2% or less
+  citation: 17:51:2601
+  source_url: https://legislature.vermont.gov/statutes/section/17/051/02601
+  quote: ference between the number of votes cast for a winning candidate and the number of votes cast for a losing candidate is two percent or less of the total votes cast for all the candidates for an office, divided by the number of persons to be elected, that losing candidate shall have the right to have the votes for that office recounted.
+  valid_from: null
+  valid_to: null
+- field: sore_loser_rule
+  applies_to: major parties
+  value: a losing primary candidate may not be named by another party's committee
+  citation: 17:49:2381
+  source_url: https://legislature.vermont.gov/statutes/section/17/049/02381
+  quote: (c) In no event shall a candidate who loses a major party primary be nominated to appear on the general election ballot pursuant to this subchapter by a committee of any party other than the party for which the candidate appeared on the primary ballot.
+  valid_from: null
+  valid_to: null
+- field: vacancy_city
+  applies_to: town
+  value: selectboard appoints
+  citation: 24:33:963
+  source_url: https://legislature.vermont.gov/statutes/section/24/033/00963
+  quote: special meeting (a) When a vacancy occurs in any town office, the selectboard forthwith by appointment in writing shall fill such vacancy until an election is had;
+  valid_from: null
+  valid_to: null
+- field: vacancy_school
+  applies_to: town districts
+  value: board appoints within 30 days
+  citation: 16:9:424
+  source_url: https://legislature.vermont.gov/statutes/section/16/009/00424
+  quote: Vacancies (a) Except as otherwise provided for a school district operating under a charter, within 30 days of the creation of the vacancy, the school board shall, by majority vote of those present and voting, appoint a qualified person to fill a vacancy in the town school board or a vacancy in the position of town school
+  valid_from: null
+  valid_to: null

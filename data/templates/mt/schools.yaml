@@ -552,7 +552,11 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
       quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
       citation: 'Mont. Const. art. VI, § 1(2)'
-    term_limit_terms: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
+      quote: '8 or more years in any 16-year period as governor, lieutenant governor, secretary of state, state auditor, attorney general, or superintendent of public instruction;'
+      citation: 'Mont. Const. art. IV, § 8(1)(a)'
     term_start:
       value:
         month: 1
