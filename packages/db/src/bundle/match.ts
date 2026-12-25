@@ -424,6 +424,7 @@ async function matchNewKey(
     officeId: office.officeId,
     name,
     pairs: ctx.pairs,
+    filingKey: row.filing_key,
   });
   const decision = decideFilingMatch(candidates, ctx.matcher);
   if (decision.decision === 'queue') {

@@ -6,9 +6,11 @@ import type { Db } from '../client.ts';
 import {
   fixtureFilingRow,
   getTestDb,
+  insertCandidacy,
   insertClaim,
   insertDataBundle,
   insertDeclaration,
+  insertOfficeholder,
   insertPerson,
   insertSuppression,
   insertUnmatchedFiling,
@@ -327,6 +329,64 @@ describe('a filing whose person is retired', () => {
       );
       await moved('merge', personId, survivor.id, REVERTED_AT);
       expect((await matched(AGAIN, [second])).counts).toMatchObject({ created: 0, queued: 1 });
+    });
+
+    it('knows them by an initial when the filing that made them names the same office', async () => {
+      await matchedAndReverted();
+      await suppress(`filing:${row.filing_key}`);
+      const initial = (officeText: string) =>
+        fixtureFilingRow({
+          officeHint: zz.officeSlug,
+          source: 'zz-other',
+          raw: {
+            name: 'F Newcomer',
+            first_name: 'F',
+            last_name: 'Newcomer',
+            office_text: officeText,
+          },
+        });
+      const { counts } = await matched(AGAIN, [initial('  FIXTURE  Council ')]);
+      expect(counts).toMatchObject({ created: 0, queued: 1 });
+      // Of another office of the state it is someone else.
+      const elsewhere = await matched(REVERTED_AGAIN, [initial('Fixture Clerk')]);
+      expect(elsewhere.counts).toMatchObject({ created: 1, queued: 0 });
+    });
+
+    it('knows someone with a seat in another place by the whole name', async () => {
+      const person = await insertPerson(db, {
+        name: row.raw.name,
+        firstName: row.raw.first_name,
+        lastName: row.raw.last_name,
+      });
+      await insertOfficeholder(db, { personId: person.id });
+      await insertCandidacy(db, { personId: person.id });
+      await suppress(person.sourceKey);
+      expect((await matched(AGAIN, [second])).counts).toMatchObject({ created: 0, queued: 1 });
+      expect(await waiting()).toMatchObject([{ person: person.id }]);
+    });
+
+    it('knows them by the filing of someone merged into them in two steps', async () => {
+      const { bundleId } = await matched(NOW);
+      const middle = await insertPerson(db, { name: 'Zelda Quux', retiredAt: NOW });
+      const last = await insertPerson(db, {
+        name: 'Fixture Newcomers',
+        firstName: 'Fixture',
+        lastName: 'Newcomers',
+      });
+      for (const [from, to] of [
+        [personId, middle.id],
+        [middle.id, last.id],
+      ] as const) {
+        await db.execute(
+          sql`update people set merged_into = ${to}::uuid, retired_at = now()
+              where id = ${from}::uuid`,
+        );
+        await moved('merge', from, to, REVERTED_AT);
+      }
+      await suppress(last.sourceKey);
+      await revertBundle(db, bundleId, REVERTED_AT);
+      expect((await matched(AGAIN, [second])).counts).toMatchObject({ created: 0, queued: 1 });
+      expect(await waiting()).toMatchObject([{ person: last.id }]);
     });
 
     it('leaves a filing of another name, or one in another state, alone', async () => {
