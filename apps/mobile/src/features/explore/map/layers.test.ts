@@ -702,7 +702,6 @@ describe('layers', () => {
           style.level === null ? color.light.textSecondary : levelColor[style.level].light,
         );
         expect(spec.paint['text-halo-color']).toBe(color.light.bg);
-        expect(spec.layout['text-font']).toEqual(['Noto Sans Bold']);
       }
     }
     const always = ['city', 'county', 'place', 'precinct', 'state', 'township'];
@@ -872,6 +871,29 @@ describe('layers', () => {
           name,
         ).toBeGreaterThanOrEqual(3);
       }
+    }
+  });
+
+  it('names are bold while a district is selected', () => {
+    const fontsOf = (state: string): Record<string, unknown> =>
+      Object.fromEntries(
+        LABEL_LAYERS.map((name) => [
+          name,
+          byId(buildLayers(stateNamed(state), fixtureDeps('light', true)), `cr-label-${name}`)
+            .layout['text-font'],
+        ]),
+      );
+    const bold = ['state', 'chosen-state', 'county', 'chosen-county', 'congress'];
+    for (const state of ['local', 'county', 'place-selected']) {
+      const fonts = fontsOf(state);
+      for (const name of LABEL_LAYERS) {
+        expect(fonts[name], `${state} ${name}`).toEqual([
+          bold.includes(name) ? 'Noto Sans Bold' : 'Noto Sans Regular',
+        ]);
+      }
+    }
+    for (const [name, font] of Object.entries(fontsOf('district-selected'))) {
+      expect(font, name).toEqual(['Noto Sans Bold']);
     }
   });
 
