@@ -1,3 +1,4 @@
+import { localDateTimeIn } from '@citizenrun/shared';
 import type { BundleManifest } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
@@ -15,7 +16,10 @@ import {
   stagingGates,
 } from './gates.ts';
 import type { AssetRef } from './gates.ts';
+import { HOLD_TODAY_ZONE } from './holds.ts';
 import type { BundleReader } from './reader.ts';
+import { READ_EVERY_FILE, chooseUnchangedFiles, withoutFiles } from './unchanged-files.ts';
+import type { UnchangedFiles } from './unchanged-files.ts';
 import { clearStaging, stageFullFiles, stageGeometry } from './stage.ts';
 import type { StageReport, StagedFile } from './stage.ts';
 import { BundleStatsSchema, emptyStats, initialStats } from './stats.ts';
@@ -27,7 +31,11 @@ import { countKey } from './tables.ts';
 
 export type PreparedLoad = {
   readonly bundleId: string;
+  /** The manifest without the files of `unchanged`: what this load reads. */
   readonly manifest: BundleManifest;
+  /** The manifest as published. */
+  readonly published: BundleManifest;
+  readonly unchanged: UnchangedFiles;
   readonly geometry: { readonly staged: boolean; readonly states: readonly string[] };
   readonly rows: Readonly<Partial<Record<StagedFile, number>>>;
   readonly deferred: StageReport['deferred']; // D-958: counted, never loaded
@@ -134,9 +142,9 @@ export async function prepareLoad(
   opts: { readonly bundleId: string; readonly media: MediaAssetWriter; readonly now: Date },
 ): Promise<PrepareOutcome> {
   const { bundleId, media, now } = opts;
-  let manifest: BundleManifest;
+  let published: BundleManifest;
   try {
-    manifest = await reader.readManifest(manifestPath);
+    published = await reader.readManifest(manifestPath);
   } catch (error) {
     if (!isInvalidManifest(error)) {
       throw error;
@@ -148,14 +156,22 @@ export async function prepareLoad(
   // kind fails schema_compatible (B-manifest).
   const kind = (await bundleRowKind(db, bundleId)) === 'filings' ? 'filings' : 'full';
   const filings = kind === 'filings';
-  const base = filings ? filingsStats(manifest) : initialStats(manifest);
-  const gates: GateResult[] = [checkCompatibility(manifest, kind)];
+  const initial = filings ? filingsStats(published) : initialStats(published);
+  const gates: GateResult[] = [checkCompatibility(published, kind)];
   if (gates[0]?.passed === true) {
-    gates.push(checkPipelineChecks(manifest));
+    gates.push(checkPipelineChecks(published));
   }
   if (gates.some((result) => !result.passed)) {
-    return reject(db, bundleId, { ...base, gates });
+    return reject(db, bundleId, { ...initial, gates });
   }
+  const unchanged = filings
+    ? READ_EVERY_FILE
+    : await chooseUnchangedFiles(db, published, { bundleId, now });
+  const manifest = withoutFiles(published, unchanged.names);
+  const base =
+    unchanged.names.size === 0
+      ? initial
+      : { ...initial, skipped_files: [...unchanged.names].sort() };
 
   await clearStaging(db);
   const report = await stageFullFiles(db, reader, manifest, bundleId);
@@ -189,9 +205,22 @@ export async function prepareLoad(
   await db.execute(sql`analyze staging.bundle_rows, staging.district_geometry`);
   // Before the gates, so that no row left out can fail one (D-1125).
   const refused = files.includes('contact_points')
-    ? { contact_points: await refuseContactPoints(db, bundleId, report, now) }
+    ? {
+        contact_points: await refuseContactPoints(
+          db,
+          bundleId,
+          report,
+          now,
+          unchanged.names.has('offices'),
+        ),
+      }
     : null;
-  gates.push(...(await sqlGates(db, bundleId, files, report, filings ? 'filings' : 'full')));
+  gates.push(
+    ...(await sqlGates(db, bundleId, files, report, filings ? 'filings' : 'full', {
+      names: unchanged.names,
+      today: localDateTimeIn(HOLD_TODAY_ZONE, now).date,
+    })),
+  );
   gates.push(personalDataGate(report));
   let assets: { gate: GateResult; assets: AssetRef[] } | null = null;
   if (!filings) {
@@ -213,6 +242,8 @@ export async function prepareLoad(
     prepared: {
       bundleId,
       manifest,
+      published,
+      unchanged,
       geometry,
       rows: report.rows,
       deferred: report.deferred,

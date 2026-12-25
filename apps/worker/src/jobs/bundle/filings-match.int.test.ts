@@ -1,6 +1,6 @@
 import { createFlagReader } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { BundleStatsSchema, insertLoadingBundle } from '@citizenrun/db/bundle';
+import { BundleStatsSchema, emptyStats, insertLoadingBundle } from '@citizenrun/db/bundle';
 import {
   captureLogs,
   fixtureFilingRow,
@@ -667,6 +667,35 @@ describe('J-filings.match', () => {
       });
       return bundle.id;
     }
+
+    it('a results file the load left out as unchanged is not read again', async () => {
+      const office = await seat({ window: 'none' });
+      const entries = [{ name: 'Fixture Closing', party: null, votes: 10, winner: true }];
+      const loaded = async (leftOut: boolean): Promise<string> => {
+        const id = await resultBundle(office, true, entries);
+        await db.execute(sql`delete from staging.bundle_rows where bundle_id = ${id}::uuid`);
+        const [row] = await db.execute<{ version: string }>(
+          sql`update data_bundles
+              set stats = case when ${leftOut} then ${JSON.stringify({ ...emptyStats(), skipped_files: ['results'] })}::jsonb
+                               else ${JSON.stringify(emptyStats())}::jsonb end
+              where id = ${id}::uuid returning version`,
+          'objects',
+        );
+        // Reading the file fails for good, so a match that completes did not read it.
+        await putTestObject(
+          'data',
+          `bundles/${row?.version ?? ''}/results.ndjson.gz`,
+          Buffer.from('not the loaded bytes'),
+          'application/gzip',
+        );
+        return id;
+      };
+      const skipping = await match({ bundleId: await loaded(true), approved: false });
+      expect(skipping.outcome, String(skipping.error)).toBe('completed');
+      expect((await match({ bundleId: await loaded(false), approved: false })).outcome).toBe(
+        'permanent',
+      );
+    });
 
     it('a certified result sets won and lost, an unofficial one does nothing, an unmatched name is queued', async () => {
       const office = await seat({ window: 'none' });

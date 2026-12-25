@@ -37,6 +37,7 @@ import { BundleStatsSchema, emptyStats } from './stats.ts';
 import type { BundleStats, GateResult } from './stats.ts';
 import { MATCH_FILES, isFullFile, needsMatch } from './tables.ts';
 import type { FullFile } from './tables.ts';
+import { checksumsOf, loaderState } from './unchanged-files.ts';
 import { applyUpsert } from './upsert.ts';
 
 // loadBundle of PIPE-loader: the gates (prepareLoad), then the holds, the assets, the one
@@ -58,7 +59,7 @@ export type LoadResult = {
 
 export { revertBundle, revertTogether } from './revert.ts';
 export type { RevertOutcome } from './revert.ts';
-export { BundleRestageError, restageForMatch } from './stage.ts';
+export { BundleRestageError, restageForMatch, skippedFilesOf } from './stage.ts';
 
 /**
  * The public tables a load writes (the upsert's file tables, `powers` for the power phrases, and
@@ -322,6 +323,7 @@ async function record(
   opts: LoadOptions,
   parties: PartyCounts | null,
   pendingLinks: number | null,
+  state: string | null,
 ): Promise<BundleStats> {
   return db.transaction(async (tx) => {
     // A filings bundle has no upsert; the match records its writes after this transaction.
@@ -364,9 +366,12 @@ async function record(
         deadline_changed: Math.max(notices.deadline_changed, stored?.n ?? 0),
       },
       ...(pendingLinks === null ? {} : { pending_links: pendingLinks }),
+      ...(state === null
+        ? {}
+        : { source_files: checksumsOf(prepared.published), source_state: state }),
     };
     await writeStats(tx, prepared.bundleId, 'loaded', stats, opts.now);
-    const match = needsMatch(prepared.manifest);
+    const match = needsMatch(prepared.published);
     if (match) {
       // The match reads the staged filings, results and filing sources (PIPE-loader step 9).
       await opts.enqueue(
@@ -406,10 +411,11 @@ export async function loadBundle(
     return { status: 'rejected', stats: outcome.stats };
   }
   const { prepared } = outcome;
+  const officesLeftOut = prepared.unchanged.names.has('offices');
   if (prepared.manifest.kind === 'filings') {
     // The filing steps only (PIPE-loader, last paragraph): no geometry, hold, asset or civic
     // table; the new-candidacy hold is J-filings.match's.
-    const stats = await record(db, prepared, opts, null, null);
+    const stats = await record(db, prepared, opts, null, null, null);
     return { status: 'loaded', stats };
   }
   // Freshly staged rows have no planner statistics; without them the hold and upsert joins over
@@ -422,7 +428,13 @@ export async function loadBundle(
 
   if (!opts.approved) {
     const today = localDateTimeIn(HOLD_TODAY_ZONE, opts.now).date;
-    const { holds } = await evaluateHolds(db, bundleId, today, contactPointCounts(prepared));
+    const { holds } = await evaluateHolds(
+      db,
+      bundleId,
+      today,
+      contactPointCounts(prepared),
+      officesLeftOut,
+    );
     if (notices.length + ends.length > DEADLINE_NOTICES_MAX) {
       holds.push('deadline_notices');
     }
@@ -440,6 +452,9 @@ export async function loadBundle(
   const progress = (step: string, counts?: Record<string, number>) => {
     opts.log?.info('bundle.load_progress', { bundleId, step, ...counts });
   };
+  if (prepared.unchanged.names.size > 0) {
+    progress('unchanged_files_skipped', { files: prepared.unchanged.names.size });
+  }
   progress('assets_checked', { assets: prepared.assets.length });
   let photos;
   try {
@@ -460,12 +475,17 @@ export async function loadBundle(
   progress('merge_started');
   let parties: PartyCounts | null = null;
   let pendingLinks: number | null = null;
+  let state = '';
   await db.transaction(async (tx) => {
+    // Before the first write, so an admin's change made while the load runs is a new state to the
+    // next one. The tables of the files left out are still those of the live edition's state.
+    state = prepared.unchanged.state ?? (await loaderState(tx));
     await forgetUndoneLoad(tx, bundleId);
     const upserted = await applyUpsert(tx, {
       bundleId,
       now: opts.now,
       files,
+      officesLeftOut,
       photos,
       progress,
     });
@@ -508,6 +528,6 @@ export async function loadBundle(
   progress('geometry_complete');
   await analyzeLoadedTables(db);
 
-  const stats = await record(db, prepared, opts, parties, pendingLinks);
+  const stats = await record(db, prepared, opts, parties, pendingLinks, state);
   return { status: 'loaded', stats };
 }

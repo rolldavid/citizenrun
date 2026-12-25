@@ -165,11 +165,13 @@ function stagedOfficeValue(name: string): SQL {
  * the load writes, and a '*'-suppressed staged officeholder is left out (PIPE-loader-suppressions).
  * A holder of a government ended by `today` compares with the `until` the load writes. One the file
  * lacks is removed when the file names another holder of the office, and otherwise closed (D-1111).
+ * When the load leaves the office file out as unchanged (`officesLeftOut`, D-1135), its offices are
+ * the live ones, and only their holders and results can have changed.
  */
-export function materialChangeQuery(bundleId: string, today: string): SQL {
+export function materialChangeQuery(bundleId: string, today: string, officesLeftOut = false): SQL {
   const b = sql`${bundleId}::uuid`;
   const day = sql`${today}::date`;
-  const direct = sql.join(
+  const own = sql.join(
     MATERIAL_OFFICE_COLUMNS.map(
       (name) =>
         sql`case when o.overrides ? ${nameLiteral(name)} then false
@@ -177,12 +179,19 @@ export function materialChangeQuery(bundleId: string, today: string): SQL {
     ),
     sql` or `,
   );
+  const direct = officesLeftOut ? sql`false` : own;
+  const offices = officesLeftOut
+    ? sql`select o.source_key, null::jsonb as data, j.source_key as jurisdiction_key
+          from offices o join jurisdictions j on j.id = o.jurisdiction_id
+          where o.retired_at is null or j.ended_on <= ${day}`
+    : sql`select s.source_key, s.data, s.data ->> 'jurisdiction_key' as jurisdiction_key
+          from staging.bundle_rows s
+          where s.bundle_id = ${b} and s.file = 'offices'
+            and not ${rowSuppressed('offices', sql`s.source_key`)}`;
   // index: bundle_rows_key; <table>_source_key_key; elections_contest_key; officeholders_office;
   // filing_tracks_track_key; results_pkey
   return sql`with recursive
-    so as (select s.source_key, s.data from staging.bundle_rows s
-           where s.bundle_id = ${b} and s.file = 'offices'
-             and not ${rowSuppressed('offices', sql`s.source_key`)}),
+    so as (${offices}),
     ended_units as (   -- was: the last day the live row has, on which its holders were closed
       select j.source_key, (j.data ->> 'ended_on')::date as ended_on,
              case when lj.ended_on <= ${day} then lj.ended_on end as was
@@ -198,7 +207,7 @@ export function materialChangeQuery(bundleId: string, today: string): SQL {
                         where j.bundle_id = ${b} and j.file = 'jurisdictions' and j.source_key = lj.source_key)),
     ended_offices as (
       select so.source_key as office_key, u.ended_on, u.was
-      from so join ended_units u on u.source_key = so.data ->> 'jurisdiction_key'),
+      from so join ended_units u on u.source_key = so.jurisdiction_key),
     pchain(person_key, cur_id, depth) as (
       select distinct h.data ->> 'person_key', coalesce(p.id, sp.id), 0
       from staging.bundle_rows h
@@ -361,10 +370,11 @@ async function officesChanged(
   db: Db | Tx,
   bundleId: string,
   today: string,
+  officesLeftOut: boolean,
 ): Promise<{ state: string; c: number; d: number }[]> {
   // index: offices_state_rank (state, live offices)
   return db.execute<{ state: string; c: number; d: number }>(
-    sql`with m as materialized (${materialChangeQuery(bundleId, today)})
+    sql`with m as materialized (${materialChangeQuery(bundleId, today, officesLeftOut)})
         select o.state::text as state,
                (count(*) filter (where o.id in (select m.office_id from m)))::int as c,
                count(*)::int as d
@@ -403,13 +413,15 @@ async function contactPointsRetired(
  * The holds the staged bundle crosses: `future_deadlines`, then `offices_changed:<ST>` in state
  * order, then `contact_points_refused` and `contact_points_retired`; `detail` gives each crossed
  * hold's `C of D`. `today` is the Pacific/Pago_Pago calendar date of the load, `contactPoints` the
- * rows of the bundle's contact_points file and how many were refused, null for a bundle without it.
+ * rows of the bundle's contact_points file and how many were refused, null for a bundle without it,
+ * `officesLeftOut` whether the load leaves the office file out as unchanged (D-1135).
  */
 export async function evaluateHolds(
   db: Db,
   bundleId: string,
   today: string,
   contactPoints: { readonly rows: number; readonly refused: number } | null = null,
+  officesLeftOut = false,
 ): Promise<{ holds: string[]; detail: Record<string, string> }> {
   const holds: string[] = [];
   const detail: Record<string, string> = {};
@@ -421,7 +433,7 @@ export async function evaluateHolds(
     holds.push('future_deadlines');
     detail.future_deadlines = `${String(deadlines.c)} of ${String(deadlines.d)}`;
   }
-  for (const { state, c, d } of await officesChanged(db, bundleId, today)) {
+  for (const { state, c, d } of await officesChanged(db, bundleId, today, officesLeftOut)) {
     // A state with no live offices is not counted: a first load of a state never holds.
     if (d > 0 && c * 100 > d * OFFICES_CHANGED_PERCENT) {
       const name = `offices_changed:${state}`;
