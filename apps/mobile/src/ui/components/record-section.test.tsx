@@ -295,7 +295,7 @@ describe('RecordSection', () => {
         );
         for (const index of [0, 1]) {
           const link = screen.getByTestId(`${ids.footers}-link-${String(index)}`);
-          const box = link.closest<HTMLElement>('[style*="min-height"]');
+          const box = link.querySelector<HTMLElement>('[style*="min-height"]');
           expect(parseFloat(box?.style.minHeight ?? '0'), name).toBeGreaterThanOrEqual(size.target);
         }
       }

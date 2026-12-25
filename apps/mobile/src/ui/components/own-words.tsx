@@ -37,6 +37,7 @@ export type OwnWordsProps = {
 const UNDER: ViewStyle = { marginTop: space.x1 };
 // The source keeps a target's height to itself.
 const SOURCE: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const SOURCE_LINE = { role: 'caption' } as const;
 const CONTROLS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -75,18 +76,15 @@ export function OwnWords({
             </Text>
           )}
           {source === null ? null : (
-            <View style={SOURCE}>
-              <Text role="caption">
-                <Link
-                  external={true}
-                  variant="inline"
-                  href={source.url}
-                  testID={`${testID}-source`}
-                >
-                  {source.label}
-                </Link>
-              </Text>
-            </View>
+            <Link
+              external={true}
+              href={source.url}
+              row={SOURCE}
+              line={SOURCE_LINE}
+              testID={`${testID}-source`}
+            >
+              {source.label}
+            </Link>
           )}
         </>
       )}
