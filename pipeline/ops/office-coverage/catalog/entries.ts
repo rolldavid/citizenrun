@@ -283,6 +283,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'EndedGovernment#on',
       'EndedGovernment#successor.**',
       'OfficeDetail#officeholders[].until',
+      'RunPlan#governmentEndsOn.value',
     ],
     {
       owner: 'pipeline/s01-base',
@@ -293,7 +294,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       note: 'The last day of the government, never the day an edition left it out.',
     },
   ),
-  proof('office.ended-proof', ['EndedGovernment#fieldMeta.**'], {
+  proof('office.ended-proof', ['EndedGovernment#fieldMeta.**', 'RunPlan#governmentEndsOn.meta'], {
     owner: 'pipeline/s01-base',
     grain: 'jurisdiction',
     upstream: ['jurisdictions.field_meta'],

@@ -1494,6 +1494,8 @@
     "RunPlan.financeReports[].quote~ string finance.reports",
     "RunPlan.financeReports[].sourceUrl string finance.reports",
     "RunPlan.generatedAt string run.generated",
+    "RunPlan.governmentEndsOn.meta~ evidence office.ended-proof",
+    "RunPlan.governmentEndsOn.value~ string office.ended",
     "RunPlan.incumbentTrack~.basis enum track.basis",
     "RunPlan.incumbentTrack~.checkedAt string track.proof",
     "RunPlan.incumbentTrack~.closesOn~ string track.dates",
