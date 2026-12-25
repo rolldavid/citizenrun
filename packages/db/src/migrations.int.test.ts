@@ -1384,6 +1384,9 @@ function runCheck(): Promise<number> {
   });
 }
 
+// Every drop waits for the disk: a dozen of them outlast the suite's hook limit on a busy machine.
+const DROP_TIMEOUT_MS = 300_000;
+
 afterAll(async () => {
   const { databaseUrl } = harnessSettings();
   const admin = await connectHarnessClient(databaseUrl, 'os-test-migrations');
@@ -1397,7 +1400,7 @@ afterAll(async () => {
   for (const folder of scratchFolders) {
     rmSync(folder, { recursive: true, force: true });
   }
-});
+}, DROP_TIMEOUT_MS);
 
 describe('the migrations', () => {
   it('applies from empty', async () => {
