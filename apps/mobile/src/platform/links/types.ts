@@ -138,4 +138,14 @@ export interface Links {
   /** Phones: the newest link the system opened the app with since its process began, one that came before any of
    *  the app's code ran included; null without one. Web: null, the page's address is its link. */
   readonly newestLink: () => string | null;
+
+  // ---- PM-links: the screen that starts again ----
+  /** Android: keeps the page the app shows, in memory only, for a screen the system's view layer has given up
+   *  on: it starts again there instead of staying blank. iOS and web: does nothing. */
+  readonly keepPlace: (path: string, route: string | null) => void;
+  /** Android: the restart that brought this screen, once; null when the app simply started. iOS and web: null. */
+  readonly takeRestart: () => ScreenRestart | null;
 }
+
+/** The class of the failure and the route pattern it happened on; never its message. */
+export type ScreenRestart = { name: string; route: string | null };
