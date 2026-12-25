@@ -23,7 +23,8 @@ import {
 } from '@citizenrun/shared';
 import type { ErrorCode, OfficeListPage, OfficeSort } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LAST_GOOD_KEEP_MS } from '../../lib/last-good.ts';
 import {
   bruteForceOrder,
   insertRankedFixture,
@@ -64,6 +65,10 @@ beforeEach(async () => {
   await testApp.deps.db.execute(
     sql`insert into state_rules (state) values ('ZX'), ('ZY') on conflict do nothing`,
   );
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 function plus(date: string, days: number): string {
@@ -1063,5 +1068,42 @@ describe('GET /v1/offices score filters', () => {
     expect(filtered.total).toBe(3);
     expect(filtered.items).toHaveLength(1);
     expect((await pageOf(auth, { scope: 'mine', minEase: '91' })).total).toBe(0);
+  });
+});
+
+describe('GET /v1/offices while the database is busy', () => {
+  function databaseBusy(): void {
+    const failure = Object.assign(new Error('the database gave no answer'), { code: '57014' });
+    vi.spyOn(testApp.deps.db, 'execute').mockRejectedValue(failure);
+  }
+
+  it('a visitor gets the last first page of the same list, for an hour', async () => {
+    await insertOffice(testApp.deps.db, { nextFilingDeadline: plus(TODAY, 30) });
+    const query = { sort: 'deadline', limit: '5' };
+    const first = await list(null, query);
+    expect(first.status).toBe(200);
+    const shown: unknown = await first.json();
+    databaseBusy();
+    testApp.fakes.clock.advance(LAST_GOOD_KEEP_MS);
+    // The same list, whatever the order of its parameters.
+    const again = await list(null, { limit: '5', sort: 'deadline' });
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual(shown);
+    // Another list was never read.
+    expect((await list(null, { sort: 'pay', limit: '5' })).status).toBe(503);
+    testApp.fakes.clock.advance(1);
+    expect((await list(null, query)).status).toBe(503);
+  });
+
+  it('a search and a signed-in reader are never answered from what was kept', async () => {
+    await insertOffice(testApp.deps.db, { nextFilingDeadline: plus(TODAY, 30) });
+    const { auth } = await viewer();
+    const query = { sort: 'deadline', limit: '5' };
+    expect((await list(null, query)).status).toBe(200);
+    expect((await list(auth, query)).status).toBe(200);
+    expect((await list(null, { q: 'council' })).status).toBe(200);
+    databaseBusy();
+    expect((await list(auth, query)).status).toBe(503);
+    expect((await list(null, { q: 'council' })).status).toBe(503);
   });
 });
