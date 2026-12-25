@@ -4,6 +4,7 @@ import {
   formatDate,
   payMinimum,
   payMinimumSentence,
+  seatsNotKnown,
 } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
 import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
@@ -115,7 +116,7 @@ function statusOf(data: RunAgainstData): Status | null {
     totalVotes > 0 &&
     marginVotes / totalVotes < FEED_CONSTANTS.sources.sleeperMarginRatio
   ) {
-    return { kind: 'wonBy', count: marginVotes, oneSeat: data.office.seatsKnown };
+    return { kind: 'wonBy', count: marginVotes, oneSeat: !seatsNotKnown(data.office) };
   }
   return null;
 }

@@ -2405,6 +2405,25 @@ describe('the office in depth', () => {
     expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
   });
 
+  it('an answer without the minimum and seat fields draws the page as it was drawn before them', () => {
+    setViewport(...COMPACT);
+    const older = structuredClone(dataOf(fixtures.officePayAtLeast).office);
+    for (const key of ['seatsKnown', 'payMinCents', 'payMinPeriod', 'payMinAnnualCents']) {
+      Reflect.deleteProperty(older, key);
+    }
+    Reflect.deleteProperty(older.fieldMeta, 'payMinCents');
+    const vm = fixtures.officePayAtLeast;
+    if (vm.status !== 'ready') {
+      throw new Error('the fixture is ready');
+    }
+    draw({ ...vm, data: { ...vm.data, office: older } });
+    expect(screen.queryByTestId('office.field-payMinCents')).toBeNull();
+    expect(screen.queryByTestId('office.seats-not-known')).toBeNull();
+    const page = document.body.textContent;
+    expect(page).not.toMatch(/undefined|NaN/u);
+    expect(screen.getByTestId('office.missing-pay').textContent).toContain('pay');
+  });
+
   it('a judge kept by retention votes reads as one', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeRetention);

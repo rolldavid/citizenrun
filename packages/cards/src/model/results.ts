@@ -1,4 +1,4 @@
-import { formatDate } from '@citizenrun/shared';
+import { formatDate, seatsNotKnown } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import { checkedDate } from '../text/source-line.ts';
@@ -19,9 +19,9 @@ function statementOf(data: ResultsData, t: TFunction): string {
   }
   if (result.marginVotes !== null) {
     // With the number of seats not known, nobody is said to have won alone (D-1111).
-    return office.seatsKnown
-      ? t('cards:results.wonBy', { count: result.marginVotes })
-      : t('cards:results.decidedBy', { count: result.marginVotes });
+    return seatsNotKnown(office)
+      ? t('cards:results.decidedBy', { count: result.marginVotes })
+      : t('cards:results.wonBy', { count: result.marginVotes });
   }
   return t('cards:results.in');
 }

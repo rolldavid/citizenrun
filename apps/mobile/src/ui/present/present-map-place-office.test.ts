@@ -125,6 +125,17 @@ describe('presentMapPlaceOffice', () => {
     );
   });
 
+  it('an answer without the minimum’s fields reads as a pay not known', () => {
+    const unknown: OfficeSummary = {
+      ...known,
+      payAnnualCents: null,
+      payAmountCents: null,
+      payPeriod: null,
+    };
+    const { payMinCents: _cents, payMinPeriod: _period, ...older } = unknown;
+    expect(row(older as OfficeSummary)).toEqual(row(unknown));
+  });
+
   it('an approximate place is said last', () => {
     const office: OfficeSummary = {
       ...known,

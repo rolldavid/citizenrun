@@ -1,3 +1,4 @@
+import { seatsNotKnown } from '@citizenrun/shared';
 import { Fragment } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -95,13 +96,13 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           );
         })}
       </View>
-      {data.office.seatsKnown ? null : (
+      {seatsNotKnown(data.office) ? (
         <View style={ENTRENCHED}>
           <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.seatsNotKnown}>
             {t('office:holder.seatsNotKnown')}
           </Text>
         </View>
-      )}
+      ) : null}
       {data.office.holdersNotKnown === 0 ? null : (
         <View style={ENTRENCHED}>
           <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.holdersNotKnown}>

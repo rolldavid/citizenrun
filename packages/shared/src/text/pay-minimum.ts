@@ -5,11 +5,12 @@ import type { OfficeSummary, PayMaxPeriod } from '../schemas/civic.ts';
 /** The least the law lets an office pay, and what that is paid per. */
 export type PayMinimum = { cents: number; period: PayMaxPeriod };
 
-/** What decides whether a minimum is said. */
+/** What decides whether a minimum is said. An older server's answer lacks the minimum's two fields. */
 export type PayMinimumInput = Pick<
   OfficeSummary,
-  'payKind' | 'payAnnualCents' | 'payAmountCents' | 'payMaxCents' | 'payMinCents' | 'payMinPeriod'
->;
+  'payKind' | 'payAnnualCents' | 'payAmountCents' | 'payMaxCents'
+> &
+  Partial<Pick<OfficeSummary, 'payMinCents' | 'payMinPeriod'>>;
 
 /**
  * The legal minimum an office is shown with, or null (D-1111). A known pay, an unpaid seat or a
@@ -23,9 +24,10 @@ export function payMinimum(office: PayMinimumInput): PayMinimum | null {
     office.payAnnualCents !== null ||
     office.payAmountCents !== null ||
     office.payMaxCents !== null ||
-    cents === null ||
+    typeof cents !== 'number' ||
     cents <= 0 ||
-    period === null
+    period === null ||
+    period === undefined
   ) {
     return null;
   }

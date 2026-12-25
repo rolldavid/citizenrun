@@ -1,4 +1,4 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, seatsNotKnown } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import { officeSourceLines } from '../text/source-line.ts';
@@ -21,9 +21,9 @@ function statementOf(data: SleeperWinData, t: TFunction): string {
     case 'close':
       if (result.marginVotes !== null) {
         // With the number of seats not known, nobody is said to have won alone (D-1111).
-        return data.office.seatsKnown
-          ? t('cards:sleeper.wonBy', { count: result.marginVotes })
-          : t('cards:sleeper.decidedBy', { count: result.marginVotes });
+        return seatsNotKnown(data.office)
+          ? t('cards:sleeper.decidedBy', { count: result.marginVotes })
+          : t('cards:sleeper.wonBy', { count: result.marginVotes });
       }
       // A close result always has its margin; without one the statement says only what is known.
       return result.contested === false ? t('cards:sleeper.nobodyRan') : t('cards:results.in');
@@ -37,9 +37,9 @@ function secondOf(data: SleeperWinData, t: TFunction): string {
   const year = data.result.electionDate.slice(0, 4);
   switch (data.sleeper) {
     case 'uncontested':
-      return data.office.seatsKnown
-        ? t('cards:sleeper.secondUncontested', { year })
-        : t('cards:sleeper.secondUncontestedRace', { year });
+      return seatsNotKnown(data.office)
+        ? t('cards:sleeper.secondUncontestedRace', { year })
+        : t('cards:sleeper.secondUncontested', { year });
     case 'close':
       return t('cards:sleeper.secondClose', { year });
     default:

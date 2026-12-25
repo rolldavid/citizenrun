@@ -18,6 +18,7 @@ import type {
   WinResultPart,
   WinVotesPart,
 } from '../schemas/civic.ts';
+import { seatsNotKnown } from './seats-known.ts';
 
 // L-win-path (D-943, D-948): the "What it takes to win" sentences, templates only. Every output
 // string is one whole catalog value; numbers, money and dates are formatted before interpolation.
@@ -166,7 +167,7 @@ function committeeKindText(code: string, t: TFunction): string {
 // (a) The last result
 
 /** The seats an office fills; `seats` says nothing when `seatsKnown` is false (D-1111). */
-type Seats = Pick<OfficeSummary, 'seats' | 'seatsKnown'>;
+type Seats = Pick<OfficeSummary, 'seats'> & Partial<Pick<OfficeSummary, 'seatsKnown'>>;
 
 /**
  * The result's own sentence (W1 to W5), or null when the stored result says neither. Where the
@@ -174,11 +175,12 @@ type Seats = Pick<OfficeSummary, 'seats' | 'seatsKnown'>;
  */
 function resultClause(
   part: WinResultPart,
-  { seats, seatsKnown }: Seats,
+  office: Seats,
   t: TFunction,
   locale: string,
 ): string | null {
   const retention = part.retention;
+  const unknownSeats = seatsNotKnown(office);
   if (retention !== null) {
     const vars = { points: pointsBp(retention.yesPoints), year: yearOf(retention.electionDate) };
     // The stored outcome under the state's threshold, never yes against no; with none stated, the
@@ -203,7 +205,7 @@ function resultClause(
   }
   const year = yearOf(general.electionDate);
   if (general.contested === false) {
-    if (!seatsKnown) {
+    if (unknownSeats) {
       return general.certified
         ? t('office:winPath.result.uncontested', { year })
         : t('office:winPath.result.uncontestedUnofficial', { year });
@@ -217,7 +219,7 @@ function resultClause(
   }
   const count = general.marginVotes;
   if (general.marginPoints === null) {
-    if (!seatsKnown) {
+    if (unknownSeats) {
       return general.certified
         ? t('office:winPath.result.decidedByVotes', { count, year })
         : t('office:winPath.result.decidedByVotesUnofficial', { count, year });
@@ -227,12 +229,12 @@ function resultClause(
       : t('office:winPath.result.wonByVotesUnofficial', { count, year });
   }
   const vars = { count, points: points(general.marginPoints, locale), year };
-  if (!seatsKnown) {
+  if (unknownSeats) {
     return general.certified
       ? t('office:winPath.result.decidedBy', vars)
       : t('office:winPath.result.decidedByUnofficial', vars);
   }
-  if (seats > 1) {
+  if (office.seats > 1) {
     return general.certified
       ? t('office:winPath.result.closestSeat', vars)
       : t('office:winPath.result.closestSeatUnofficial', vars);

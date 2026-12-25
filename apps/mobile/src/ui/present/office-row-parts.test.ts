@@ -234,6 +234,17 @@ describe('a pay known only as its maximum', () => {
     expect(says({ payKind: 'none' })).toContain('unpaid');
   });
 
+  it('an answer without the minimum’s fields says the pay is not known', () => {
+    const {
+      payMinCents: _cents,
+      payMinPeriod: _period,
+      ...older
+    } = OFFICE_DEPTH_FIXTURES.payAtLeast;
+    expect(officeRowLine(older as OfficeSummary, t, ctx)).toBe(
+      'Fixture Wren County, ZZ · pay not known yet',
+    );
+  });
+
   it('the maximum keeps the period its source gives', () => {
     const line = (payMaxPeriod: OfficeSummary['payMaxPeriod']): string =>
       officeRowLine(office({ ...none, payMaxCents: 15_000, payMaxPeriod }), t, ctx);

@@ -86,6 +86,18 @@ describe('run-against status', () => {
     );
   });
 
+  it('an office that does not say whether its seats are known reads as before', () => {
+    const data = dataWith({}, { marginVotes: 61, totalVotes: 4210 });
+    const { seatsKnown: _seats, ...older } = data.office;
+    const model = buildRunAgainstModel(
+      { ...data, office: older as OfficeSummary },
+      t,
+      FIXTURE_CTX,
+      STICKER,
+    );
+    expect(model.top.sticker).toBe('Won by 61 votes');
+  });
+
   it('won by a close margin', () => {
     const data = dataWith({}, { marginVotes: 61, totalVotes: 4210 });
     expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe('Won by 61 votes');

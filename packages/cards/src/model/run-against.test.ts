@@ -519,6 +519,21 @@ describe('the depth cases', () => {
     expect(runAgainstFitProblems(model)).toEqual([]);
   });
 
+  it('an answer without the minimum and seat fields draws the card as it was drawn before them', () => {
+    const {
+      seatsKnown: _seats,
+      payMinCents: _cents,
+      payMinPeriod: _period,
+      payMinAnnualCents: _annual,
+      ...older
+    } = runAgainstPayAtLeast.office;
+    const data = { ...runAgainstPayAtLeast, office: older as OfficeSummary };
+    const model = modelOf(data);
+    expect(model.facts[0]).toMatchObject({ kind: 'phrase', label: 'Pay' });
+    expect(JSON.stringify(model)).not.toMatch(/by law|Pay law|undefined|NaN/);
+    expect(sentencesOf(data).join(' ')).not.toMatch(/by law|undefined|NaN/i);
+  });
+
   it('a known pay or a maximum wins over the minimum', () => {
     const paid = withOffice(runAgainstPayAtLeast, { payAnnualCents: 5_290_000, payKind: 'salary' });
     expect(modelOf(paid).big).toMatchObject({ value: '$52,900', aboutWord: null });

@@ -38,6 +38,13 @@ describe('payMinimum', () => {
     expect(payMinimum({ ...AT_LEAST, payMinCents: 0 })).toBeNull();
   });
 
+  it('says nothing for an answer that does not have the fields', () => {
+    const { payMinCents: _cents, payMinPeriod: _period, ...older } = AT_LEAST;
+    expect(payMinimum(older)).toBeNull();
+    expect(payMinimum({ ...older, payMinCents: 3_000_000 })).toBeNull();
+    expect(payMinimum({ ...older, payMinPeriod: 'year' })).toBeNull();
+  });
+
   it('is never what a sort or the rank reads', () => {
     const sort = paySort(AT_LEAST.payAnnualCents, AT_LEAST.payKind, AT_LEAST.payMaxCents);
     expect(sort).toEqual({ cents: null, basis: null });

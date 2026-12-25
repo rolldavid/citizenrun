@@ -104,6 +104,17 @@ describe('presentLastResult', () => {
     );
   });
 
+  it('an office that does not say whether its seats are known reads as before', () => {
+    const { seatsKnown: _won, ...won } = wonBy;
+    const { seatsKnown: _alone, ...alone } = unopposed;
+    expect(presentLastResult(won as OfficeSummary, t, ctx)).toBe(
+      'Won by 10.4 points (5,400 votes) in 2024.',
+    );
+    expect(presentLastResult(alone as OfficeSummary, t, ctx)).toBe(
+      'The winner ran unopposed in 2024.',
+    );
+  });
+
   it('nothing known', () => {
     expect(presentLastResult(OFFICE_FIXTURES.known, t, ctx)).toBeNull();
     expect(

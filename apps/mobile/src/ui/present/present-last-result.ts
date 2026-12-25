@@ -1,4 +1,4 @@
-import { formatNumber } from '@citizenrun/shared';
+import { formatNumber, seatsNotKnown } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 
@@ -22,7 +22,7 @@ export function presentLastResult(
   const year = result.electionDate.slice(0, 4);
   const { certified } = result;
   if (result.contested === false) {
-    if (!office.seatsKnown) {
+    if (seatsNotKnown(office)) {
       return certified
         ? t('office:lastResult.uncontested', { year })
         : t('office:lastResult.uncontestedUnofficial', { year });
@@ -38,7 +38,7 @@ export function presentLastResult(
   const votes = formatNumber(count, ctx.locale);
   if (result.marginPoints === null) {
     // No total to set the margin against.
-    if (!office.seatsKnown) {
+    if (seatsNotKnown(office)) {
       return certified
         ? t('office:lastResult.decidedByVotes', { count, votes, year })
         : t('office:lastResult.decidedByVotesUnofficial', { count, votes, year });
@@ -48,7 +48,7 @@ export function presentLastResult(
       : t('office:lastResult.wonByVotesUnofficial', { count, votes, year });
   }
   const points = formatNumber(result.marginPoints, ctx.locale, 1);
-  if (!office.seatsKnown) {
+  if (seatsNotKnown(office)) {
     return certified
       ? t('office:lastResult.decidedBy', { count, points, votes, year })
       : t('office:lastResult.decidedByUnofficial', { count, points, votes, year });
