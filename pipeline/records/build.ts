@@ -245,7 +245,7 @@ const EMPTY_INGEST: IngestOutput = {
 };
 
 /** The source's roll call as it came in, before the method classifies, ties and decides it. */
-function asIngested(row: RecordsRollCallRow): IngestRollCall {
+export function asIngested(row: RecordsRollCallRow): IngestRollCall {
   return {
     source_key: row.source_key,
     body_key: row.body_key,
@@ -269,6 +269,8 @@ function asIngested(row: RecordsRollCallRow): IngestRollCall {
     source_url: row.source_url,
     cross_check: row.cross_check,
     checked_at: row.checked_at,
+    ...(row.held_back === undefined ? {} : { held_back: row.held_back }),
+    ...(row.held_back_reason === undefined ? {} : { held_back_reason: row.held_back_reason }),
   };
 }
 

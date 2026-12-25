@@ -91,6 +91,7 @@ const NY_DESIGNATING_CAPS = new Map([
 ]);
 const NY_INDEPENDENT_CAPS = new Map([
   ['N.Y. Election Law § 6-142(1)', 45000],
+  ['N.Y. Election Law § 6-142(2)(a)', 1500],
   ['N.Y. Election Law § 6-142(2)(e)', 3500],
   ['N.Y. Election Law § 6-142(2)(f)', 3000],
   ['N.Y. Election Law § 6-142(2)(g)', 1500],
@@ -189,6 +190,39 @@ function petitionLimit(state: string, out: TrackOut): Citation | null {
     out.track === 'independent' &&
     rule.value.count === 10_000 &&
     section === 'Md. Code, Election Law § 5-703(e)(1)'
+  )
+    return rule.citation;
+  // Texas district, county, and precinct independent petitions require the lesser of 500 or 5% of
+  // the last gubernatorial vote in the territory.
+  if (
+    state === 'TX' &&
+    out.track === 'independent' &&
+    rule.value.count === 500 &&
+    (section === 'Tex. Elec. Code § 142.007' || section === 'Tex. Elec. Code § 142.007(2)')
+  )
+    return rule.citation;
+  // Colorado county unaffiliated petitions require the lesser of 1,000 or 2% of the last general
+  // election vote in the county.
+  if (
+    state === 'CO' &&
+    out.track === 'independent' &&
+    rule.value.count === 1000 &&
+    (section === 'C.R.S. 1-4-802(1)(f)(I)' || section === 'C.R.S. 1-4-802(1)(c)(VII)')
+  )
+    return rule.citation;
+  // Utah county unaffiliated petitions require the lesser of 300 or 5% of registered voters.
+  // The rules module cites the closing deadline section, which rolls to 20A-1-104 when June 15
+  // falls on a weekend or holiday.
+  if (
+    state === 'UT' &&
+    out.track === 'independent' &&
+    rule.value.count === 300 &&
+    (section === 'Utah Code 20A-9-502(5)(a)' ||
+      section === 'Utah Code 20A-9-502(5)(a)(ii)(B)' ||
+      section === 'Utah Code 20A-9-503(1)(a)(i)' ||
+      section === 'Utah Code 20A-9-503(1)(a)(i), as amended by Laws 2022, S.B. 170' ||
+      section === 'Utah Code 20A-1-104(4)' ||
+      section === 'Utah Code 20A-1-104(3)(b)(iv)')
   )
     return rule.citation;
   if (state !== 'VT' || rule.value.count !== 30) return null;

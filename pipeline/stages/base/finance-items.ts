@@ -674,3 +674,71 @@ export function financeGroup(code: string): FinanceGroup {
   }
   return found.group;
 }
+
+/** A Census government finance 2-digit function code and the local offices associated with it. */
+export type FinanceFunctionInfo = {
+  readonly label: string;
+  readonly relatedOffices: string;
+};
+
+/**
+ * Census Government Finance function codes (the 2 digits following the object prefix, Classification
+ * Manual section 5.2.2) tracked for local government spending by function. Labels describe the
+ * government unit's spending on the function, never an individual official's personal office budget.
+ */
+export const GOV_FINANCE_FUNCTIONS: Readonly<Record<string, FinanceFunctionInfo>> = Object.freeze({
+  '01': { label: 'airports', relatedOffices: 'airport board' },
+  '04': { label: 'jails and prisons', relatedOffices: 'sheriff or jail administrator' },
+  '05': { label: 'other corrections', relatedOffices: 'county board' },
+  '23': {
+    label: 'financial administration',
+    relatedOffices: 'treasurer, auditor, assessor, tax collector',
+  },
+  '24': { label: 'fire protection', relatedOffices: 'fire board, council' },
+  '25': { label: 'courts and legal', relatedOffices: 'judges, court clerk, prosecutor' },
+  '29': { label: 'central staff', relatedOffices: 'county board, council, clerk' },
+  '31': { label: 'general public buildings', relatedOffices: 'board or council' },
+  '32': { label: 'health', relatedOffices: 'county board' },
+  '36': { label: 'hospitals', relatedOffices: 'hospital board' },
+  '44': { label: 'highways', relatedOffices: 'road commissioner, highway superintendent' },
+  '50': { label: 'housing', relatedOffices: 'council' },
+  '52': { label: 'libraries', relatedOffices: 'library trustees' },
+  '59': {
+    label: 'natural resources',
+    relatedOffices: 'conservation, drainage or irrigation board',
+  },
+  '60': { label: 'parking', relatedOffices: 'council' },
+  '61': { label: 'parks and recreation', relatedOffices: 'park board, council' },
+  '62': {
+    label: 'police protection',
+    relatedOffices: 'sheriff (county), police jury or council (city)',
+  },
+  '66': { label: 'inspection and regulation', relatedOffices: 'council' },
+  '79': { label: 'public welfare', relatedOffices: 'county board, township trustee' },
+  '80': { label: 'sewerage', relatedOffices: 'sewer board, council' },
+  '81': { label: 'solid waste', relatedOffices: 'board or council' },
+  '87': { label: 'ports', relatedOffices: 'port commission' },
+  '91': { label: 'water supply', relatedOffices: 'water board, council' },
+  '92': { label: 'electric power', relatedOffices: 'public utility board' },
+  '93': { label: 'gas supply', relatedOffices: 'public utility board' },
+  '94': { label: 'transit', relatedOffices: 'transit board, council' },
+});
+
+const FUNCTION_ITEM = /^[A-Z](\d{2})$/;
+const FUNCTION_EXPENDITURE_PREFIXES: ReadonlySet<string> = new Set(['E', 'F', 'G']);
+
+/** Extracts the 2-digit function code from a 3-character Census finance item code, or null for debt codes. */
+export function financeFunctionCode(code: string): string | null {
+  const match = FUNCTION_ITEM.exec(code);
+  return match?.[1] ?? null;
+}
+
+/** True when `code` is a current-operations (E) or capital-outlay (F, G) item for a tracked function. */
+export function isFunctionExpenditureCode(code: string): boolean {
+  const prefix = code[0];
+  if (prefix === undefined || !FUNCTION_EXPENDITURE_PREFIXES.has(prefix)) {
+    return false;
+  }
+  const fn = financeFunctionCode(code);
+  return fn !== null && Object.hasOwn(GOV_FINANCE_FUNCTIONS, fn);
+}

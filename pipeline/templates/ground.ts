@@ -3,6 +3,14 @@
 // (P8-18).
 import { citationText } from '../collect/citation-pages.ts';
 import { AL_GRAPHQL_URL, alabamaCodeSection, fetchAlabamaSection } from './al-law.ts';
+import { fetchGaCharterFallback, gaCharterFallbackRoute } from './ga-charters.ts';
+import {
+  NJ_STATUTES_ZIP_URL,
+  fetchNjStatutesText,
+  isNjStatuteGatewayUrl,
+  type NjStatutesFetch,
+} from './nj-law.ts';
+import { nyOpenPdfUrl } from './ny-law.ts';
 import { templateTransport } from './transport.ts';
 import { statuteHtml } from './il-law.ts';
 import { assertNever } from '@citizenrun/shared';
@@ -64,6 +72,98 @@ export type GroundItem = { readonly path: string; readonly node: CitedNode };
 export type PreviousMarks = Readonly<
   Record<string, GroundedMark & { readonly source_url: string; readonly quote: string }>
 >;
+
+/** Minimum age in years before a constitution or statute URL edition year triggers a warning. */
+export const STALE_EDITION_AGE_YEARS = 3;
+
+export type StaleEditionWarning = {
+  readonly url: string;
+  readonly editionYear: number;
+  readonly currentYear: number;
+  readonly quotes: number;
+};
+
+const STATUTE_OR_CONSTITUTION_URL_RE =
+  /(?:^|[/_.-])(?:const(?:itution)?|statutes?|codes?|laws?|cencode|revisor|joint-features-document-library)(?:[/_.-]|$)/iu;
+const STATUTE_OR_CONSTITUTION_CITATION_RE =
+  /\b(?:const\.?|constitution|o\.c\.g\.a\.?|stat\.?|code|c\.r\.s\.?|u\.s\.c\.?|rev\.?\s*stat\.?|gen\.?\s*stat\.?|election\s+law)\b/iu;
+const NON_CODIFIED_URL_RE =
+  /(?:^|[/_.-])(?:bills?|signed-legislation|session|acts?|guide|handbook|manual|report|salary|calendar|charter|ordinance|hb-?\d+|sb-?\d+)(?:[/_.-]|$)/iu;
+const UPLOAD_DATE_SEGMENT_RE =
+  /\/(?:wp-content\/uploads|uploads|sites\/default\/files)\/\d{4}(?:\/\d{2})?\//giu;
+const EDITION_YEAR_RE = /(?<!\d)(20\d{2})(?!\d)/gu;
+
+/**
+ * Extracts the edition year embedded in a constitution or codified statute URL path (for example,
+ * `2ga-const-(v2)-2016-pdf.pdf` or `/statutes/2022/cite/204C.33`), or null when the URL is not a
+ * versioned constitution/statute edition. When `maxYear` is given, years above it (such as section
+ * numbers) are ignored.
+ */
+export function extractStatuteEditionYear(
+  url: string,
+  citation?: string,
+  maxYear = 2099,
+): number | null {
+  let pathname: string;
+  try {
+    pathname = decodeURIComponent(new URL(url).pathname);
+  } catch {
+    return null;
+  }
+  if (NON_CODIFIED_URL_RE.test(pathname)) {
+    return null;
+  }
+  const isLegalCode =
+    STATUTE_OR_CONSTITUTION_URL_RE.test(pathname) ||
+    (citation !== undefined && STATUTE_OR_CONSTITUTION_CITATION_RE.test(citation));
+  if (!isLegalCode) {
+    return null;
+  }
+  const cleanedPath = pathname.replace(UPLOAD_DATE_SEGMENT_RE, '/');
+  let latest: number | null = null;
+  for (const match of cleanedPath.matchAll(EDITION_YEAR_RE)) {
+    const year = Number(match[1]);
+    if (year <= maxYear && (latest === null || year > latest)) {
+      latest = year;
+    }
+  }
+  return latest;
+}
+
+/**
+ * Flags quoted constitution or statute URLs carrying an edition year older than `maxAgeYears`
+ * relative to `currentYear`, so outdated editions that still pass text matching are surfaced.
+ */
+export function staleEditionWarnings(
+  items: readonly GroundItem[],
+  currentYear: number,
+  maxAgeYears = STALE_EDITION_AGE_YEARS,
+): readonly StaleEditionWarning[] {
+  const byUrl = new Map<string, GroundItem[]>();
+  for (const item of items) {
+    const list = byUrl.get(item.node.source_url);
+    if (list === undefined) {
+      byUrl.set(item.node.source_url, [item]);
+    } else {
+      list.push(item);
+    }
+  }
+  const warnings: StaleEditionWarning[] = [];
+  for (const [url, group] of byUrl) {
+    let editionYear: number | null = null;
+    for (const item of group) {
+      const candidate = extractStatuteEditionYear(url, item.node.citation, currentYear);
+      if (candidate !== null) {
+        editionYear = candidate;
+        break;
+      }
+    }
+    if (editionYear !== null && currentYear - editionYear >= maxAgeYears) {
+      warnings.push({ url, editionYear, currentYear, quotes: group.length });
+    }
+  }
+  return warnings;
+}
 
 /**
  * Official documents over the fetcher's 20 MB page limit that have no smaller official copy, each
@@ -189,6 +289,14 @@ function hostOf(url: string): string {
   }
 }
 
+function pathnameOf(url: string): string {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return 'invalid';
+  }
+}
+
 async function markText(
   ctx: RunContext,
   marks: Record<string, GroundedMark>,
@@ -249,6 +357,7 @@ export async function groundCited(
     opts.state === 'HI' && [...byUrl.keys()].some(isHawaiiReport)
       ? await readHawaiiSalaryPages(ctx)
       : null;
+  let njStatutesCache: Promise<NjStatutesFetch> | null = null;
   for (const [url, group] of byUrl) {
     if (isHawaiiReport(url)) {
       const text = report?.get(url);
@@ -282,18 +391,26 @@ export async function groundCited(
     }
     if (!senate && transport?.retain(url, group, marks)) continue;
     const alSection = senate ? null : alabamaCodeSection(url);
+    const njGateway = !senate && alSection === null && isNjStatuteGatewayUrl(url);
+    const nyPdfUrl = !senate && alSection === null && !njGateway ? nyOpenPdfUrl(url) : null;
+    const gaCharter =
+      !senate && alSection === null && !njGateway && nyPdfUrl === null
+        ? gaCharterFallbackRoute(url)
+        : null;
+    const directUrl = nyPdfUrl ?? url;
     const rulesOnly = group.every(({ path }) => opts.rulePaths?.has(path));
     const request = { redirected: false };
     const maxBytes = LARGE_DOCUMENT_MAX_BYTES.get(url);
-    const effectiveMaxBytes = maxBytes ?? (isPdfUrl(url) ? TEMPLATE_PDF_MAX_BYTES : undefined);
+    const effectiveMaxBytes =
+      maxBytes ?? (isPdfUrl(directUrl) || nyPdfUrl !== null ? TEMPLATE_PDF_MAX_BYTES : undefined);
     const fetchDirect = async (): Promise<FetchResult> => {
       try {
         return await ctx.fetcher.fetch({
-          url,
+          url: directUrl,
           // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
           class: senate
             ? 'api'
-            : (RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl'),
+            : (RECORD_HOST_CLASSES[new URL(directUrl).hostname.toLowerCase()] ?? 'crawl'),
           method: 'GET',
           ...(effectiveMaxBytes === undefined ? {} : { maxBytes: effectiveMaxBytes }),
           ...(transport ||
@@ -302,7 +419,7 @@ export async function groundCited(
             ? {
                 followRedirect: (next: string) => {
                   request.redirected = true;
-                  return !rulesOnly || new URL(next).origin === new URL(url).origin;
+                  return !rulesOnly || new URL(next).origin === new URL(directUrl).origin;
                 },
               }
             : {}),
@@ -321,6 +438,7 @@ export async function groundCited(
     let result: FetchResult;
     let prefetchedPage: PageText | null = null;
     let usedAlGraphql = false;
+    let usedNjZip = false;
     if (alSection !== null) {
       const alRead = await fetchAlabamaSection(ctx, alSection, opts.state);
       result = alRead.result;
@@ -351,8 +469,36 @@ export async function groundCited(
           }
         }
       }
+    } else if (njGateway) {
+      njStatutesCache ??= fetchNjStatutesText(ctx, opts.state);
+      const njRead = await njStatutesCache;
+      result = njRead.result;
+      if (njRead.page?.kind === 'text') {
+        prefetchedPage = njRead.page;
+        usedNjZip = true;
+      } else {
+        prefetchedPage = njRead.page;
+        if (result.kind !== 'disallowed' && result.kind !== 'challenge') {
+          const fallback = await fetchDirect();
+          if (fallback.kind === 'ok') {
+            result = fallback;
+            prefetchedPage = null;
+          }
+        }
+      }
     } else {
       result = await fetchDirect();
+      if (result.kind !== 'ok' && gaCharter !== null) {
+        const gaFallback = await fetchGaCharterFallback(
+          ctx,
+          gaCharter,
+          opts.state,
+          TEMPLATE_PDF_MAX_BYTES,
+        );
+        if (gaFallback.kind === 'ok') {
+          result = gaFallback;
+        }
+      }
     }
     if (senate) {
       const raw =
@@ -450,7 +596,9 @@ export async function groundCited(
         result.status === 200 &&
         (usedAlGraphql
           ? result.finalUrl === AL_GRAPHQL_URL && result.via !== 'browser'
-          : result.finalUrl.split('#')[0] === url.split('#')[0]);
+          : usedNjZip
+            ? result.finalUrl === NJ_STATUTES_ZIP_URL && result.via !== 'browser'
+            : result.finalUrl.split('#')[0] === directUrl.split('#')[0]);
       await markText(
         ctx,
         marks,
@@ -516,6 +664,16 @@ export async function groundCited(
   }
   for (const counts of transport?.report() ?? []) {
     ctx.log.info('templates.transport', { state: opts.state, ...counts });
+  }
+  for (const warning of staleEditionWarnings(items, ctx.now.getUTCFullYear())) {
+    ctx.log.warn('templates.stale_edition', {
+      state: opts.state,
+      host: hostOf(warning.url),
+      pathname: pathnameOf(warning.url),
+      edition_year: warning.editionYear,
+      current_year: warning.currentYear,
+      quotes: warning.quotes,
+    });
   }
   return marks;
 }

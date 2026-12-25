@@ -556,7 +556,7 @@ export type UsedLink = {
   readonly personKey: string;
   readonly filerId: string;
   readonly cycle: number;
-  readonly method: 'state_rule' | 'name_match';
+  readonly method: 'state_rule' | 'name_match' | 'auto_link';
   readonly reviewedOn: string | null;
   readonly committeeName: string;
 };
@@ -585,6 +585,7 @@ export type StateLinkQueueItem = {
 export const USED_LINK_COUNTS = [
   'state_rule',
   'name_match',
+  'auto_link',
   'no_link_removed',
   'link_cycle_missing',
   'link_cycle_invalid',

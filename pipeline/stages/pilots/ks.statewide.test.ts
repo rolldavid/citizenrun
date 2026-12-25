@@ -257,7 +257,10 @@ describe('KS statewide family', () => {
     // The executive officers: every fourth year from 1978 (K.S.A. 25-101a(a)), so 2026 only in the
     // window.
     for (const [, title] of EXECUTIVES) {
-      expect(dates(stateOffice(title)), title).toEqual([...Y2026, '2030-11-05 general']);
+      expect(dates(stateOffice(title)), title).toEqual([
+        ...Y2026,
+        ...cycle('2030-08-06', '2030-11-05'),
+      ]);
     }
     // The Senate: every senator in 2028 (2024 is before the window).
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:20001').slug)).toEqual(Y2028);
@@ -274,7 +277,7 @@ describe('KS statewide family', () => {
     // seat of the class elected in 2028 has its 2028 cycle.
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2026).slug),
-    ).toEqual([...Y2026, '2032-11-02 general']);
+    ).toEqual([...Y2026, ...cycle('2032-08-03', '2032-11-02')]);
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2028).slug),
     ).toEqual(Y2028);

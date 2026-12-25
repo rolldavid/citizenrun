@@ -340,6 +340,182 @@ describe('tracksFor', () => {
     ).toBeNull();
   });
 
+  it('hides statutory petition caps as null signatures in NY 6-142(2)(a), TX 142.007, CO 1-4-802, and UT 20A-9-502 while preserving true fixed minima', () => {
+    const check = (
+      state: string,
+      refOverrides: Partial<OfficeRefRow>,
+      contest: { date: string; kind: BElection['kind']; party: string | null },
+      trackKind: string,
+    ) => {
+      const ref: OfficeRefRow = {
+        ...COMMISSION_REF,
+        slug: `${state.toLowerCase()}-fixture-${refOverrides.track_set ?? 'track'}`,
+        ...refOverrides,
+      };
+      const election: BElection = {
+        ...electionOf(PRIMARY_2028),
+        source_key: `${ref.slug}|${contest.date}|${contest.kind}|${contest.party ?? ''}`,
+        office_key: ref.slug,
+        election_date: contest.date,
+        kind: contest.kind,
+        party: contest.party,
+      };
+      const rules = rulesFor(state);
+      if (rules === null) throw new Error(`missing rules for ${state}`);
+      const result = tracksFor({
+        election,
+        ref,
+        state,
+        rules,
+        now: ZZ_NOW,
+        newestRetrievedOn: null,
+      });
+      return result.kept.find((t) => t.track === trackKind);
+    };
+
+    // NY Election Law § 6-142(2)(a): lesser of 5% of gubernatorial vote or 1,500 outside NYC -> null.
+    expect(
+      check(
+        'NY',
+        {
+          jurisdiction_kind: 'county',
+          office_type_id: 'sheriff',
+          template_key: 'sheriff',
+          schedule: 'ny_county_even_year',
+          track_set: 'ny_county_partisan',
+          population: 10_000,
+        },
+        { date: '2026-11-03', kind: 'general', party: null },
+        'independent',
+      )?.signatures,
+    ).toBeNull();
+    expect(
+      check(
+        'NY',
+        {
+          jurisdiction_kind: 'city',
+          office_type_id: 'mayor',
+          template_key: 'mayor',
+          schedule: 'ny_muni_city',
+          track_set: 'ny_muni_partisan',
+          population: 10_000,
+        },
+        { date: '2027-11-02', kind: 'general', party: null },
+        'independent',
+      )?.signatures,
+    ).toBeNull();
+
+    // TX Elec. Code § 142.007 / § 142.007(2): lesser of 500 or 5% of gubernatorial vote -> null.
+    expect(
+      check(
+        'TX',
+        {
+          jurisdiction_kind: 'county',
+          office_type_id: 'sheriff',
+          template_key: 'sheriff',
+          schedule: 'tx_county_general',
+          track_set: 'tx_partisan',
+        },
+        { date: '2028-11-07', kind: 'general', party: null },
+        'independent',
+      )?.signatures,
+    ).toBeNull();
+    expect(
+      check(
+        'TX',
+        {
+          jurisdiction_kind: 'state',
+          office_type_id: 'state-appellate-judge',
+          template_key: 'court-of-appeals-3-justice-place-2',
+          schedule: 'tx_court_partisan',
+          track_set: 'tx_court_partisan',
+        },
+        { date: '2028-11-07', kind: 'general', party: null },
+        'independent',
+      )?.signatures,
+    ).toBeNull();
+    // TX appellate primary petition-with-fee (§ 172.021(e): 250 fixed minimum) stays 250.
+    expect(
+      check(
+        'TX',
+        {
+          jurisdiction_kind: 'state',
+          office_type_id: 'state-appellate-judge',
+          template_key: 'court-of-appeals-3-justice-place-2',
+          schedule: 'tx_court_partisan',
+          track_set: 'tx_court_partisan',
+        },
+        { date: '2028-03-07', kind: 'primary', party: 'democratic' },
+        'party_primary',
+      )?.signatures,
+    ).toBe(250);
+
+    // CO C.R.S. § 1-4-802: lesser of 1,000 or 2% of last general vote -> null.
+    expect(
+      check(
+        'CO',
+        {
+          jurisdiction_kind: 'county',
+          office_type_id: 'sheriff',
+          template_key: 'sheriff',
+          schedule: 'co_county_partisan',
+          track_set: 'co_county_partisan',
+        },
+        { date: '2028-11-07', kind: 'general', party: null },
+        'independent',
+      )?.signatures,
+    ).toBeNull();
+    // CO Denver charter minimum (300 registered voters) stays 300.
+    expect(
+      check(
+        'CO',
+        {
+          jurisdiction_kind: 'county',
+          office_type_id: 'mayor',
+          template_key: 'denver-mayor',
+          schedule: 'co_county_denver',
+          track_set: 'co_county_denver',
+        },
+        { date: '2027-04-06', kind: 'general', party: null },
+        'nonpartisan',
+      )?.signatures,
+    ).toBe(300);
+
+    // UT Code § 20A-9-502: lesser of 300 or 5% of registered voters -> null (both unrolled 2028
+    // and weekend/holiday-rolled 2026 and 2030 deadlines).
+    for (const date of ['2026-11-03', '2028-11-07', '2030-11-05']) {
+      expect(
+        check(
+          'UT',
+          {
+            jurisdiction_kind: 'county',
+            office_type_id: 'sheriff',
+            template_key: 'sheriff',
+            schedule: 'ut_county_partisan',
+            track_set: 'ut_county_partisan',
+          },
+          { date, kind: 'general', party: null },
+          'independent',
+        )?.signatures,
+      ).toBeNull();
+    }
+    // UT statewide unaffiliated minimum ("at least 1,000 registered voters") stays 1,000.
+    expect(
+      check(
+        'UT',
+        {
+          jurisdiction_kind: 'state',
+          office_type_id: 'governor',
+          template_key: 'governor',
+          schedule: 'ut_state_executive',
+          track_set: 'ut_qpp',
+        },
+        { date: '2028-11-07', kind: 'general', party: null },
+        'independent',
+      )?.signatures,
+    ).toBe(1000);
+  });
+
   it('emits opening_basis not_set_by_law with opens_on null and field_meta.opens_on proof', () => {
     const election = electionOf(`${COUNCIL_1}|2027-11-02|general|`);
     const rulesWithNotSet = {

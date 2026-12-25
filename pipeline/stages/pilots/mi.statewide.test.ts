@@ -273,12 +273,13 @@ describe('MI statewide family', () => {
   });
 
   it('elections follow the schedules', () => {
+    const y2030 = cycle('2030-08-06', '2030-11-05');
     // The Governor: four-year terms from 2022 (art. V, § 21), so 2026 only in the window.
-    expect(dates(stateOffice(GOVERNOR))).toEqual([...Y2026, '2030-11-05 general']);
+    expect(dates(stateOffice(GOVERNOR))).toEqual([...Y2026, ...y2030]);
     // The Senate: every seat with the Governor (art. IV, § 2).
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:26038').slug)).toEqual([
       ...Y2026,
-      '2030-11-05 general',
+      ...y2030,
     ]);
     // The House and the seats in Congress: every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:26001').slug)).toEqual([
@@ -293,7 +294,7 @@ describe('MI statewide family', () => {
     // November 2032's first Monday is the 1st.
     expect(
       dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2026).slug),
-    ).toEqual([...Y2026, '2032-11-02 general']);
+    ).toEqual([...Y2026, ...cycle('2032-08-03', '2032-11-02')]);
   });
 
   it('the 2026 papers of a state senator', () => {

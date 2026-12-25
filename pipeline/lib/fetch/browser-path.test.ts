@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { captureLogger } from '../../testing/capture-log.ts';
+import { storedZip } from '../zip.fixtures.ts';
 import { bucketKeys } from '../bucket.ts';
 import type { DataBucket } from '../bucket.ts';
 import type {
@@ -11,7 +12,7 @@ import type {
 } from './browser.ts';
 import { createManifestWriter } from './browser-manifest.ts';
 import type { RunManifestWriter } from './browser-manifest.ts';
-import { alabamaPdfHome, openBrowserPath } from './browser-path.ts';
+import { alabamaPdfHome, isDocumentFileUrl, openBrowserPath } from './browser-path.ts';
 import type {
   FileAnswer,
   PathDriver,
@@ -50,6 +51,8 @@ type Scripted = {
   readonly finalUrl?: string;
   /** A navigation to it starts a download of these bytes. */
   readonly download?: Uint8Array;
+  /** Simulate Chromium throwing "Download is starting" on page.goto before navigateForFile runs. */
+  readonly gotoDownloadThrow?: boolean;
 };
 
 /** A request the fake page let through the gate, and when. */
@@ -150,6 +153,9 @@ class FakeBrowser {
       }
       at = url;
       shown = this.site(url);
+      if (shown.gotoDownloadThrow === true) {
+        throw new Error('page.goto: Download is starting');
+      }
       if (shown.reload === true) {
         await this.request(url, 'document', true);
       }
@@ -545,7 +551,7 @@ describe('download', () => {
         expect(Buffer.from((await bucket.getBytes(accepted.cacheKey)) ?? [])).toEqual(pdf);
         expect(browser.sent).toHaveLength(1);
         for (const other of [
-          { ...report, state: 'AL' },
+          ...(isDocumentFileUrl(report.url) ? [] : [{ ...report, state: 'AL' }]),
           { ...report, url: report.url + '&other=1' },
           { ...report, class: 'adapter' as const },
         ]) {
@@ -585,6 +591,75 @@ describe('download', () => {
     expect(
       (await path.render({ url: MS_2027_CALENDAR, state: 'MS', class: 'crawl' })).kind,
     ).not.toBe('ok');
+  });
+
+  describe('general PDF and DOCX document downloads during render', () => {
+    it('detects direct .pdf and .docx URL paths', () => {
+      expect(isDocumentFileUrl('https://www.sos.ms.gov/content/Guide.pdf')).toBe(true);
+      expect(isDocumentFileUrl('https://nj.gov/state/elections/calendar.DOCX?v=2')).toBe(true);
+      expect(isDocumentFileUrl('https://www.boston.gov/elections')).toBe(false);
+    });
+
+    it('downloads any crawl .pdf URL via navigateForFile and enforces same-host and status gates', async () => {
+      const pdf = Buffer.from('%PDF-1.7\ngeneral pdf\n%%EOF');
+      const url = `https://${HOST}/docs/candidate-guide.pdf`;
+      const { path, bucket } = await open({
+        site: () => ({ status: 200, download: pdf }),
+      });
+      const ok = await path.render({ url, state: 'RI', class: 'crawl' });
+      if (ok.kind !== 'ok') throw new Error('expected PDF download to succeed');
+      expect(ok.contentType).toBe('application/pdf');
+      expect(ok.cacheKey).toBe(bucketKeys.rawCache(ok.sha256, 'pdf'));
+      expect(Buffer.from((await bucket.getBytes(ok.cacheKey)) ?? [])).toEqual(pdf);
+
+      // Cross-host redirect is refused on generic file downloads.
+      const redirected = await open({
+        site: () => ({ status: 200, download: pdf, finalUrl: 'https://other.example.test/a.pdf' }),
+      });
+      expect(await redirected.path.render({ url, state: 'RI', class: 'crawl' })).toMatchObject({
+        kind: 'error',
+        reason: 'redirect_refused',
+      });
+
+      // Non-2xx status is refused.
+      const denied = await open({ site: () => ({ status: 404, download: pdf }) });
+      expect(await denied.path.render({ url, state: 'RI', class: 'crawl' })).toMatchObject({
+        kind: 'error',
+        status: 404,
+        reason: 'http_status',
+      });
+    });
+
+    it('falls back to navigateForFile when page.goto throws Download is starting on a non-extension URL', async () => {
+      const pdf = Buffer.from('%PDF-1.7\ndownload-endpoint\n%%EOF');
+      const url = `https://${HOST}/DocumentCenter/View/19614`;
+      const { path, bucket } = await open({
+        site: () => ({ status: 200, gotoDownloadThrow: true, download: pdf }),
+      });
+      const result = await path.render({ url, state: 'GA', class: 'crawl' });
+      if (result.kind !== 'ok') throw new Error('expected download fallback to succeed');
+      expect(result.contentType).toBe('application/pdf');
+      expect(Buffer.from((await bucket.getBytes(result.cacheKey)) ?? [])).toEqual(pdf);
+    });
+
+    it('downloads a .docx URL as a zip-verified file under rawCache', async () => {
+      const docx = storedZip([
+        { name: '[Content_Types].xml', data: Buffer.from('<Types/>') },
+        {
+          name: 'word/document.xml',
+          data: Buffer.from('<w:document><w:p>NJ statute</w:p></w:document>'),
+        },
+      ]);
+      const url = `https://${HOST}/docs/nj-calendar.docx`;
+      const { path, bucket } = await open({
+        site: () => ({ status: 200, download: docx }),
+      });
+      const result = await path.render({ url, state: 'NJ', class: 'crawl' });
+      if (result.kind !== 'ok') throw new Error('expected DOCX download to succeed');
+      expect(result.contentType).toBe('application/zip');
+      expect(result.cacheKey).toBe(bucketKeys.rawCache(result.sha256, 'zip'));
+      expect(Buffer.from((await bucket.getBytes(result.cacheKey)) ?? [])).toEqual(docx);
+    });
   });
 
   describe('the Alabama Legislature PDFs', () => {

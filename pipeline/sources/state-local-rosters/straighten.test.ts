@@ -9,6 +9,7 @@ import {
   findOfficeWordInName,
   straightenHtml,
   straightenPdfItems,
+  stripTrailingOfficeRole,
   validateRosterRead,
 } from './straighten.ts';
 
@@ -408,6 +409,40 @@ describe('validateRosterRead (4 Universal Pre-Publish Guards)', () => {
     const nameViolations = verdict.violations.filter((v) => v.guard === 'office_word_as_name');
     expect(nameViolations).toHaveLength(2);
     expect(nameViolations.map((v) => v.rowIndex)).toEqual([0, 1]);
+  });
+
+  it('strips trailing board/office role suffixes from real names while still rejecting pure role strings', () => {
+    expect(stripTrailingOfficeRole('Jane Doe Chairperson')).toEqual({
+      name: 'Jane Doe',
+      role: 'Chairperson',
+    });
+    expect(stripTrailingOfficeRole('John Smith Vice Chairperson')).toEqual({
+      name: 'John Smith',
+      role: 'Vice Chairperson',
+    });
+    expect(stripTrailingOfficeRole('Alice Brown, Vice Chair')).toEqual({
+      name: 'Alice Brown',
+      role: 'Vice Chair',
+    });
+    expect(stripTrailingOfficeRole('Robert Carter Jr. Secretary/Treasurer')).toEqual({
+      name: 'Robert Carter Jr.',
+      role: 'Secretary/Treasurer',
+    });
+
+    // Real names with trailing roles pass Guard 3 instead of being dropped.
+    expect(findOfficeWordInName('Jane Doe Chairperson', 'Chairperson')).toBeNull();
+    expect(findOfficeWordInName('John Smith Vice Chairperson', 'Chairperson')).toBeNull();
+    expect(findOfficeWordInName('Alice Brown, Chair', 'Chair')).toBeNull();
+
+    // Pure role strings and leading titles remain rejected.
+    expect(stripTrailingOfficeRole('Vice Chairperson')).toEqual({
+      name: 'Vice Chairperson',
+      role: null,
+    });
+    expect(findOfficeWordInName('Vice Chairperson', 'Chairperson')).toBe('vice');
+    expect(findOfficeWordInName('Chairperson', 'Chairperson')).toBe('chairperson');
+    expect(findOfficeWordInName('County Clerk', 'Clerk')).toBe('county');
+    expect(findOfficeWordInName('Judge Mary Smith', 'Smith')).toBe('judge');
   });
 
   it('Guard 4 (Place-Heading Parity + Zero-PII): catches missing places and contact leakage', () => {

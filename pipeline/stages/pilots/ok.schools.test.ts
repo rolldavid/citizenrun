@@ -228,6 +228,12 @@ describe('OK school and education boards', () => {
       ['2026-08-25', 'primary_runoff', 'libertarian'],
       ['2026-08-25', 'primary_runoff', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-06-18', 'primary', 'democratic'],
+      ['2030-06-18', 'primary', 'libertarian'],
+      ['2030-06-18', 'primary', 'republican'],
+      ['2030-08-27', 'primary_runoff', 'democratic'],
+      ['2030-08-27', 'primary_runoff', 'libertarian'],
+      ['2030-08-27', 'primary_runoff', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
   });

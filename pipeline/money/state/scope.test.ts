@@ -383,6 +383,7 @@ describe('state person cycles, finance links and the scope row', () => {
       official_hosts: ['fixture.example'],
       totals_as_filed: true,
       state_site_url: 'https://fixture.example/la-search',
+      itemisation_rule_url: null,
       checked_at: NOW,
     });
     expect(BMoneyScopeSchema.parse(row)).toEqual(row);

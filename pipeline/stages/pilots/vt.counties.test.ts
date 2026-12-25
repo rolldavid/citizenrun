@@ -190,13 +190,19 @@ describe('Vermont counties fragment', () => {
     // (the next, 2030, is past the window); § 43: the high bailiff biennially.
     for (const key of CAPTURED) {
       const county = officesOf(run, key)[0]?.title.split(' County')[0] ?? '';
+      const elected2030 = [
+        ['2030-08-13', 'primary', 'democratic'],
+        ['2030-08-13', 'primary', 'progressive'],
+        ['2030-08-13', 'primary', 'republican'],
+        ['2030-11-05', 'general', null],
+      ];
       expect(electionDates(key, `${county} County Sheriff`)).toEqual([
         ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
+        ...elected2030,
       ]);
       expect(electionDates(key, `${county} County State's Attorney`)).toEqual([
         ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
+        ...elected2030,
       ]);
       expect(electionDates(key, `${county} County High Bailiff`)).toEqual([
         ...ELECTED_2026,

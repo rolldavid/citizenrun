@@ -281,6 +281,8 @@ describe('Illinois school and education fragment', () => {
       ['2026-03-17', 'primary', 'democratic'],
       ['2026-03-17', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-03-19', 'primary', 'democratic'],
+      ['2030-03-19', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
   });

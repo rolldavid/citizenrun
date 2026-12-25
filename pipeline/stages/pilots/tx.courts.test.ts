@@ -132,22 +132,23 @@ const datesOf = (jurisdiction: string, title: string) =>
   electionsOf(run, officeSlug(jurisdiction, title)).map((e) => [e.election_date, e.kind, e.party]);
 
 /** The even-year cycle of the base's state general schedule (Elec. Code §§ 41.002, 41.007). */
-const cycle = (year: 2026 | 2028) =>
-  year === 2026
-    ? [
-        ['2026-03-03', 'primary', 'democratic'],
-        ['2026-03-03', 'primary', 'republican'],
-        ['2026-05-26', 'primary_runoff', 'democratic'],
-        ['2026-05-26', 'primary_runoff', 'republican'],
-        ['2026-11-03', 'general', null],
-      ]
-    : [
-        ['2028-03-07', 'primary', 'democratic'],
-        ['2028-03-07', 'primary', 'republican'],
-        ['2028-05-23', 'primary_runoff', 'democratic'],
-        ['2028-05-23', 'primary_runoff', 'republican'],
-        ['2028-11-07', 'general', null],
-      ];
+const cycle = (year: 2026 | 2028 | 2030 | 2032) => {
+  const [primary, runoff, general] =
+    year === 2026
+      ? ['2026-03-03', '2026-05-26', '2026-11-03']
+      : year === 2028
+        ? ['2028-03-07', '2028-05-23', '2028-11-07']
+        : year === 2030
+          ? ['2030-03-05', '2030-05-28', '2030-11-05']
+          : ['2032-03-02', '2032-05-25', '2032-11-02'];
+  return [
+    [primary, 'primary', 'democratic'],
+    [primary, 'primary', 'republican'],
+    [runoff, 'primary_runoff', 'democratic'],
+    [runoff, 'primary_runoff', 'republican'],
+    [general, 'general', null],
+  ];
+};
 
 describe('Texas courts family', () => {
   it('the fragment checks alone', async () => {
@@ -453,10 +454,10 @@ describe('Texas courts family', () => {
         kind === 'trial-judge'
           ? [] // the district courts stay on the base's no-election schedule
           : in2026.includes(title)
-            ? [...cycle(2026), ['2032-11-02', 'general', null]]
+            ? [...cycle(2026), ...cycle(2032)]
             : in2028.includes(title)
               ? cycle(2028)
-              : [['2030-11-05', 'general', null]];
+              : cycle(2030);
       expect(datesOf(STATE, title), title).toEqual(expected);
     }
     expect(datesOf(STATE, 'Travis County Court at Law Judge')).toEqual([]);

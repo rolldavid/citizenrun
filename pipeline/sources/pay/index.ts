@@ -3,6 +3,7 @@ import { IA_ISAC_REGISTER } from '../../pay/county-period.ts';
 import type { PayRegister } from '../../pay/register.ts';
 import { SOURCE_IDS as CA_GCC_IDS, caGccRegister } from './ca-gcc.ts';
 import { SOURCE_IDS as FL_EDR_IDS, flEdrRegister } from './fl-edr.ts';
+import { GA_DCA_SURVEYS, gaDcaRegister } from './ga-dca.ts';
 import { SOURCE_IDS as AR_IDS, arkansasRegister } from './ar-aac.ts';
 import { nhSurveys } from '../../pay/new-hampshire-county.ts';
 import { nhRegister } from './nh-nhac.ts';
@@ -32,6 +33,10 @@ export const PAY_REGISTER_ENTRIES: readonly RegisteredPayRegister[] = Object.fre
   // One register per payroll dataset, each mapped by its own positions.
   ...SOCRATA_PAYROLL_ENTRIES,
   { register: flEdrRegister, sourceIds: FL_EDR_IDS },
+  ...GA_DCA_SURVEYS.map((survey) => ({
+    register: gaDcaRegister(survey),
+    sourceIds: [survey.id],
+  })),
   { register: arkansasRegister(), sourceIds: AR_IDS },
   ...nhSurveys.map((issue) => ({ register: nhRegister(issue), sourceIds: [issue.id] })),
   { register: iowaRegister(), sourceIds: [IA_ISAC_REGISTER] },

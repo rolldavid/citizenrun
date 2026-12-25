@@ -179,4 +179,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'West Virginia State Tax Division', url: 'https://tax.wv.gov/' },
   { name: 'City of Bloomington', url: 'https://data.bloomington.in.gov/' },
   { name: 'City of Baton Rouge and Parish of East Baton Rouge', url: 'https://data.brla.gov/' },
+  { name: 'Georgia Department of Community Affairs', url: 'https://dca.georgia.gov/' },
+  { name: 'Georgia Department of Community Affairs', url: 'https://dca.georgia.gov/' },
+  { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
 ] as const;

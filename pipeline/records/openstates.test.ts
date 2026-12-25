@@ -503,6 +503,7 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
       dump_month: '2026-11',
       last_modified: 'Sun, 01 Nov 2026 01:37:31 GMT',
       finished_at: NOW.toISOString(),
+      window_from: '2023-01-01',
     });
     expect(cursor?.states['TX']?.dump_month).toBe('2026-11');
     const nc = await report(ctx, 'NC');
@@ -810,6 +811,67 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
       expect((await check()).isNew).toBe(true);
     },
   );
+
+  it('re-reads an unchanged dump when a state window moves earlier and skips once caught up', async () => {
+    const excerpts = clone(await readExcerpts());
+    const dump = excerptDump(excerpts);
+    const { bucket, fetcher } = await makeFetcher({
+      clock: new TestClock('2024-01-01T00:00:00Z'),
+      handler: rangeHandler({ [dumpUrl('2026-11')]: dump }),
+    });
+    const { log } = captureLogger();
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW, log });
+    const cursorKey = recordsStateKey('dump-cursor.json');
+    await bucket.putJson(
+      cursorKey,
+      {
+        states: {
+          NC: {
+            dump_month: '2026-11',
+            last_modified: 'Sun, 01 Nov 2026 01:37:31 GMT',
+            finished_at: '2026-12-01T00:00:00.000Z',
+          },
+          TX: {
+            dump_month: '2026-11',
+            last_modified: 'Sun, 01 Nov 2026 01:37:31 GMT',
+            finished_at: '2026-12-01T00:00:00.000Z',
+            window_from: '2017-01-01',
+          },
+        },
+      },
+      DumpCursorSchema,
+    );
+    const previousBodies = holder.bodies;
+    holder.bodies = FIXTURE_BODIES.map((b) =>
+      b.state === 'NC' || b.state === 'TX' ? { ...b, window_from: '2017-01-11' } : b,
+    );
+    try {
+      const first = await runStage(
+        createRecordsOpenstatesStage(stubRecordsMethod(), { states: ['NC', 'TX'] }),
+        { ...ctx, runId: 'window-expand' },
+        ['NC', 'TX'],
+        { dryRun: false },
+      );
+      expect(first.summaries.map((s) => [s.state, s.status])).toEqual([
+        ['NC', 'done'],
+        ['TX', 'skipped'],
+      ]);
+      const updated = await bucket.getJson(cursorKey, DumpCursorSchema);
+      expect(updated?.states['NC']?.window_from).toBe('2017-01-11');
+      const second = await runStage(
+        createRecordsOpenstatesStage(stubRecordsMethod(), { states: ['NC', 'TX'] }),
+        { ...ctx, runId: 'window-settled' },
+        ['NC', 'TX'],
+        { dryRun: false },
+      );
+      expect(second.summaries.map((s) => [s.state, s.status])).toEqual([
+        ['NC', 'skipped'],
+        ['TX', 'skipped'],
+      ]);
+    } finally {
+      holder.bodies = previousBodies;
+    }
+  });
 
   it('bill source by official host', async () => {
     const { ctx } = await mixed();
@@ -1657,7 +1719,7 @@ const PLAIN_DIGESTS: Readonly<Record<string, string>> = {
   'cache/text/be5f45be76a6160f8b33db776bb536f3a8442e509cc10ba8cccab14f648f50e2.txt.gz':
     'be5f45be76a6160f8b33db776bb536f3a8442e509cc10ba8cccab14f648f50e2',
   'pipeline-state/records/dump-cursor.json':
-    'fa4a9cd6b1338cecac9ed58c0ba8cff73cf234b3833f419dd6f537cc8266e3f4',
+    '6c255bce2f4af1566c6ae3bba9dd517294c3fd6e9f1d38832081e644ba16d225',
   'pipeline-state/records/selection/nc-house.ndjson.gz':
     'dc325f430ef2fdca027b93cc5a4dad7ab613e719079167c0f3ca17dc960dc70b',
   'pipeline-state/records/selection/nc-senate.ndjson.gz':

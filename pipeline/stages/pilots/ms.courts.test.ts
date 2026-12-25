@@ -471,6 +471,7 @@ describe('Mississippi courts family', () => {
       ['2026-11-03', 'general', null],
       ['2026-12-01', 'general_runoff', null],
       ['2030-11-05', 'general', null],
+      ['2030-12-03', 'general_runoff', null],
     ]);
     // Court of Appeals: the First District elects in 2022, 2026 and 2030;
     // the Second in 2024, 2026, 2032 and 2034.
@@ -482,6 +483,7 @@ describe('Mississippi courts family', () => {
       ['2026-11-03', 'general', null],
       ['2026-12-01', 'general_runoff', null],
       ['2030-11-05', 'general', null],
+      ['2030-12-03', 'general_runoff', null],
     ]);
     expect(
       electionView(
@@ -491,6 +493,7 @@ describe('Mississippi courts family', () => {
       ['2026-11-03', 'general', null],
       ['2026-12-01', 'general_runoff', null],
       ['2032-11-02', 'general', null],
+      ['2032-11-30', 'general_runoff', null],
     ]);
     // Chancellors and county judges with the circuit judges (§§ 23-15-1015, 9-9-5).
     for (const [jurisdiction, title] of [
@@ -504,6 +507,7 @@ describe('Mississippi courts family', () => {
         ['2026-11-03', 'general', null],
         ['2026-12-01', 'general_runoff', null],
         ['2030-11-05', 'general', null],
+        ['2030-12-03', 'general_runoff', null],
       ]);
     }
     // Justice court judges: 2027, on the nonpartisan ballot (§ 23-15-193, § 9-11-2).

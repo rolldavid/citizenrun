@@ -14,6 +14,7 @@ import {
   CENSUS_YEAR,
   SCHOOL_FINANCE_2022,
   UNIT_FILE_LAYOUT,
+  isUnitImputed,
   localDirectThousands,
   schoolKey,
   totalThousands,
@@ -148,6 +149,7 @@ export function stateBudgets(input: StateBudgetInput): StateBudgets {
     'finance_school_checked',
     'finance_school_differs',
     'finance_no_expenditure_items',
+    'finance_imputed_only',
     'finance_negative_total',
     'finance_conflict_refused',
   ]) {
@@ -177,7 +179,12 @@ export function stateBudgets(input: StateBudgetInput): StateBudgets {
     if (unit.kind !== 'school_district' || school2022 === null) continue;
     const computed = censusUnits?.get(unit.pid6);
     const published = school2022.totals.get(schoolKey(fips, unit.pid6));
-    if (computed === undefined || computed.expenditureItems === 0 || published === undefined) {
+    if (
+      computed === undefined ||
+      computed.expenditureItems === 0 ||
+      isUnitImputed(computed) ||
+      published === undefined
+    ) {
       continue;
     }
     add('finance_school_checked');
@@ -240,9 +247,10 @@ export function stateBudgets(input: StateBudgetInput): StateBudgets {
       }
       continue;
     }
-    // The newest year whose file holds the unit with an expenditure line.
+    // The newest year whose file holds reported (non-imputed) expenditure for the unit.
     let found: { file: ReadUnitFile; unit: UnitTotals } | null = null;
     let listedWithout = false;
+    let imputedOnly = false;
     for (const file of finance.unitFiles) {
       const totals = file.sums.units.get(fips)?.get(unit.pid6);
       if (totals === undefined) continue;
@@ -250,11 +258,16 @@ export function stateBudgets(input: StateBudgetInput): StateBudgets {
         listedWithout = true;
         continue;
       }
+      if (isUnitImputed(totals)) {
+        imputedOnly = true;
+        continue;
+      }
       found = { file, unit: totals };
       break;
     }
     if (found === null) {
-      if (listedWithout) add('finance_no_expenditure_items');
+      if (imputedOnly) add('finance_imputed_only');
+      else if (listedWithout) add('finance_no_expenditure_items');
       continue;
     }
     // Expenditure is net of recoveries (section 5.1); a net negative total is no budget.

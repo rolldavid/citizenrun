@@ -465,9 +465,14 @@ describe('North Dakota, the merged template', () => {
     // 2025 to December 13, 2029), the Secretary of State from 2022 (2026); one Public Service
     // Commission seat every even year; the NDPERS members at an election the board calls.
     expect(datesOf(statewide, STATE, 'Governor of North Dakota')).toEqual(Y2028);
+    const y2030 = [
+      '2030-06-11 primary democratic_nonpartisan_league',
+      '2030-06-11 primary republican',
+      '2030-11-05 general null',
+    ];
     expect(datesOf(statewide, STATE, 'Secretary of State of North Dakota')).toEqual([
       ...Y2026,
-      '2030-11-05 general null',
+      ...y2030,
     ]);
     expect(datesOf(statewide, STATE, 'Public Service Commissioner of North Dakota')).toEqual([
       ...Y2026,
@@ -477,10 +482,7 @@ describe('North Dakota, the merged template', () => {
       statewideUnits.knownRefs.find((r) => r.district_key === district)?.slug ?? '';
     // The Legislative Assembly: odd districts in 2026, even districts and 4A in 2028; Congress
     // every even year.
-    expect(dates(statewide, refSlug('tiger:sldu:38001'))).toEqual([
-      ...Y2026,
-      '2030-11-05 general null',
-    ]);
+    expect(dates(statewide, refSlug('tiger:sldu:38001'))).toEqual([...Y2026, ...y2030]);
     expect(dates(statewide, refSlug('tiger:sldl:3804A'))).toEqual(Y2028);
     expect(dates(statewide, refSlug('tiger:cd:3800'))).toEqual([...Y2026, ...Y2028]);
 
@@ -493,6 +495,7 @@ describe('North Dakota, the merged template', () => {
     ]);
     expect(datesOf(counties, SLOPE_COUNTY, 'Slope County Sheriff')).toEqual([
       ...NO_PARTY_2026,
+      '2030-06-11 primary null',
       '2030-11-05 general null',
     ]);
 
@@ -544,6 +547,7 @@ describe('North Dakota, the merged template', () => {
     expect(datesOf(courts, STATE, JUSTICE)).toEqual([...NO_PARTY_2026, ...NO_PARTY_2028]);
     expect(datesOf(courts, STATE, judge('East Central', 1))).toEqual([
       ...NO_PARTY_2026,
+      '2032-06-08 primary null',
       '2032-11-02 general null',
     ]);
     expect(datesOf(courts, STATE, judge('East Central', 2))).toEqual(NO_PARTY_2028);
