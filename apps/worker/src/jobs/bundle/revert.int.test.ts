@@ -107,6 +107,18 @@ async function eightLoads(): Promise<string[]> {
   return ids;
 }
 
+/** Loads a bundle again under its own id, as E-ADM-03 does. */
+async function loadAgain(bundleId: string, at: Date): Promise<void> {
+  await setStatus(bundleId, 'loading');
+  const result = await runJob(
+    bundleLoad,
+    { bundleId, mode: 'reload' },
+    { clock: new FakeClock(at) },
+  );
+  expect(result.outcome).toBe('completed');
+  expect(await statusOf(bundleId)).toBe('loaded');
+}
+
 async function setStatus(bundleId: string, status: string): Promise<void> {
   await getTestDb().execute(
     sql`update data_bundles set status = ${status} where id = ${bundleId}::uuid`,
@@ -326,7 +338,83 @@ describe('J-bundle.revert', () => {
     expect(await revertScoringJobs()).toEqual([]);
   });
 
-  it.each(['loaded'])(
+  // A hold of the filings match and an admin's rejection both leave the rows of the load live.
+  it.each(['held', 'rejected'])(
+    'undoes a later bundle that is %s with its rows in place, newest first',
+    async (status) => {
+      const base = await loadThroughJob(input(0, titled('Fixture Base')), NOW);
+      const target = await loadThroughJob(input(1, titled('Fixture Target')), NOW);
+      // The middle one changes a second title too, which the newest leaves as it is.
+      const middleFiles = titled('Fixture Middle');
+      const second = middleFiles.offices?.[1];
+      if (second === undefined) {
+        throw new Error('No second office.');
+      }
+      const secondKey = String(second.source_key);
+      const secondTitle = await liveTitle(secondKey);
+      second.title = 'Fixture Second';
+      const middle = await loadThroughJob(input(2, middleFiles), NOW);
+      await setStatus(middle, status);
+      const newestFiles = structuredClone(middleFiles);
+      Object.assign(newestFiles.offices?.[0] ?? {}, { title: 'Fixture Newest' });
+      const newest = await loadThroughJob(input(3, newestFiles), LATER);
+
+      const result = await revert(target);
+      expect(result.outcome).toBe('completed');
+      expect(await liveTitle()).toBe('Fixture Base');
+      expect(await liveTitle(secondKey)).toBe(secondTitle);
+      expect(await statusOf(base)).toBe('loaded');
+      for (const id of [target, middle, newest]) {
+        expect(await statusOf(id)).toBe('reverted');
+      }
+    },
+  );
+
+  it('undoes the writes of two bundles in the order they were made when they took turns', async () => {
+    await loadThroughJob(input(0, titled('Fixture Base')), NOW);
+    // The target changes another title at first; loaded again, it puts the first one back over the
+    // held bundle's.
+    const files = titled('Fixture Base');
+    Object.assign(files.offices?.[1] ?? {}, { title: 'Fixture Second' });
+    const target = await loadThroughJob(input(1, files), NOW);
+    const held = await loadThroughJob(input(2, titled('Fixture Held')), NOW);
+    await setStatus(held, 'held');
+    await loadAgain(target, LATER);
+    expect(await liveTitle()).toBe('Fixture Base');
+
+    expect((await revert(target)).outcome).toBe('completed');
+    expect(await liveTitle()).toBe('Fixture Base');
+    expect(await statusOf(target)).toBe('reverted');
+    expect(await statusOf(held)).toBe('reverted');
+  });
+
+  it('leaves alone a later bundle that wrote nothing, or wrote before the reverted one did', async () => {
+    const base = await loadThroughJob(input(0, titled('Fixture Base')), NOW);
+    const target = await insertDataBundle(getTestDb(), {
+      version: version(1),
+      status: 'rejected',
+      loadedAt: null,
+    });
+    await writeFixtureBundle(input(1, titled('Fixture Target')));
+    const before = await loadThroughJob(input(2, titled('Fixture Before')), NOW);
+    await setStatus(before, 'rejected');
+    const unwritten = await insertDataBundle(getTestDb(), {
+      version: version(3),
+      status: 'held',
+      loadedAt: null,
+    });
+    await loadAgain(target.id, LATER);
+    expect(await liveTitle()).toBe('Fixture Target');
+
+    expect((await revert(target.id)).outcome).toBe('completed');
+    expect(await liveTitle()).toBe('Fixture Before');
+    expect(await statusOf(target.id)).toBe('reverted');
+    expect(await statusOf(before)).toBe('rejected');
+    expect(await statusOf(unwritten.id)).toBe('held');
+    expect(await statusOf(base)).toBe('loaded');
+  });
+
+  it.each(['loaded', 'rejected'])(
     'refuses, and undoes nothing, when undo records of a later %s bundle were deleted',
     async (status) => {
       const target = await loadThroughJob(input(0, titled('Fixture Target')), NOW);

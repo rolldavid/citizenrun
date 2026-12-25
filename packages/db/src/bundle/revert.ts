@@ -254,15 +254,15 @@ function runsOf(changes: readonly Change[]): Run[] {
 }
 
 /**
- * After the walk, among the rows the bundle's changes name: writes null to every suppressed column,
+ * After the walk, among the rows the bundles' changes name: writes null to every suppressed column,
  * retires every '*'-suppressed person and deletes every '*'-suppressed officeholder, so a revert
  * never brings back a removed photo, address or row (PIPE-loader-suppressions).
  */
-async function keepSuppressedDown(tx: Tx, b: SQL, at: SQL): Promise<void> {
+async function keepSuppressedDown(tx: Tx, bundles: SQL, at: SQL): Promise<void> {
   // index: bundle_changes_bundle
   const restored = (table: 'people' | 'offices' | 'officeholders'): SQL =>
     sql`select (c.row_key ->> 'id')::uuid from bundle_changes c
-        where c.bundle_id = ${b} and c.table_name = ${table}`;
+        where c.bundle_id = any(${bundles}) and c.table_name = ${table}`;
   for (const table of ['people', 'offices'] as const) {
     for (const field of SUPPRESSION_PAIRS[table] as readonly string[]) {
       if (field === '*') {
@@ -318,23 +318,36 @@ export type RevertOutcome = { readonly keptCandidacies: number };
  * refused with BundleUndoLostError before anything is undone.
  */
 export async function revertBundle(db: Db, bundleId: string, now: Date): Promise<RevertOutcome> {
-  const b = sql`${bundleId}::uuid`;
+  return revertTogether(db, [bundleId], now);
+}
+
+/**
+ * revertBundle of several bundles in one transaction, their changes undone newest first whichever
+ * bundle made them, for bundles that took turns writing the same rows (`undoGroups`).
+ */
+export async function revertTogether(
+  db: Db,
+  bundleIds: readonly string[],
+  now: Date,
+): Promise<RevertOutcome> {
   const at = sql`${now.toISOString()}::timestamptz`;
   return db.transaction(async (tx) => {
-    const [bundle] = await tx.execute<{ status: string; lost: boolean }>(
-      sql`select status, changes_purged_at is not null as lost
-          from data_bundles where id = ${b} for update`,
+    const found = await tx.execute<{ id: string; status: string; lost: boolean }>(
+      sql`select id, status, changes_purged_at is not null as lost from data_bundles
+          where id = any(${sql.param([...bundleIds])}::uuid[]) order by id for update`,
       'objects',
     );
-    if (bundle === undefined) {
+    if (found.length !== new Set(bundleIds).size) {
       throw new Error('No such bundle.');
     }
-    if (bundle.status === 'reverted') {
+    const live = found.filter((bundle) => bundle.status !== 'reverted');
+    if (live.length === 0) {
       return { keptCandidacies: 0 };
     }
-    if (bundle.lost) {
+    if (live.some((bundle) => bundle.lost)) {
       throw new BundleUndoLostError();
     }
+    const bundles = sql`${sql.param(live.map((bundle) => bundle.id))}::uuid[]`;
     await tx.execute(sql`create temp table revert_elections (id uuid primary key) on commit drop`);
     await tx.execute(sql`create temp table revert_offices (id uuid primary key) on commit drop`);
     let below: string | null = null;
@@ -345,7 +358,7 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
       // index: bundle_changes_bundle
       const page: Change[] = await tx.execute<Change>(
         sql`select c.id::text as id, c.table_name, c.op, c.row_key::text as row_key from bundle_changes c
-            where c.bundle_id = ${b} ${before}
+            where c.bundle_id = any(${bundles}) ${before}
             order by c.id desc
             limit ${PAGE_ROWS}`,
         'objects',
@@ -359,7 +372,7 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
       }
       below = page.at(-1)?.id ?? null;
     }
-    await keepSuppressedDown(tx, b, at);
+    await keepSuppressedDown(tx, bundles, at);
     for (const piece of chunk(await readIds(tx, 'revert_elections'), ID_CHUNK)) {
       await recomputeHeadlineDeadlines(tx, piece);
     }
@@ -373,9 +386,9 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
       // powers.search is never left built from the reverted phrases.
       await refreshPowerSearch(tx);
     }
-    // Its rows are no longer in place, also for the notices of a load that comes after (D-1115).
+    // Their rows are no longer in place, also for the notices of a load that comes after (D-1115).
     await tx.execute(
-      sql`update data_bundles set status = 'reverted', loaded_at = null where id = ${b}`,
+      sql`update data_bundles set status = 'reverted', loaded_at = null where id = any(${bundles})`,
     );
     return { keptCandidacies };
   });

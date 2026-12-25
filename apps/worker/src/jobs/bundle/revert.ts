@@ -1,4 +1,4 @@
-import { revertBundle } from '@citizenrun/db/bundle';
+import { bundlesToUndo, revertTogether, undoGroups } from '@citizenrun/db/bundle';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { deferForCivicLock, withCivicLock } from '../../lib/civic-lock.ts';
@@ -6,8 +6,8 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 
-// J-bundle.revert: undoes a loaded bundle and every later load of its kind, newest first.
-// Geometry is not reverted. The admin who asked is in admin_actions, never in a log line.
+// J-bundle.revert: undoes a loaded bundle and every later one of its kind whose rows are in place,
+// newest first. Geometry is not reverted. The admin who asked is in admin_actions, never in a log line.
 
 export const REVERTABLE_LOADS = 7; // PIPE-loader-hold-revert
 
@@ -33,21 +33,15 @@ async function isRevertable(ctx: JobContext, row: BundleRow): Promise<boolean> {
 }
 
 /**
- * Reverts every loaded bundle of the kind created after this one, newest first, then this one, or
- * refuses when undo records of any of them were deleted; returns the count and the candidacy inserts the keep rule left live.
+ * Reverts this bundle after every bundle of its kind created after it whose rows are in place,
+ * loaded, held or rejected, or refuses when undo records of any of them were deleted; returns the
+ * count and the candidacy inserts the keep rule left live.
  */
 async function revertFrom(
   ctx: JobContext,
   row: BundleRow,
 ): Promise<{ count: number; keptCandidacies: number }> {
-  const undone = await ctx.db.execute<{ id: string; lost: boolean }>(
-    sql`select id, changes_purged_at is not null as lost from data_bundles
-        where (kind = ${row.kind} and status = 'loaded' and version not like 'sample-%'
-               and created_at > (select created_at from data_bundles where id = ${row.id}::uuid))
-           or id = ${row.id}::uuid
-        order by created_at desc`,
-    'objects',
-  );
+  const undone = await bundlesToUndo(ctx.db, row.id);
   const missing = undone.filter((bundle) => bundle.lost).map((bundle) => bundle.id);
   if (missing.length > 0) {
     // Refused before the first one is reverted, so nothing is half undone.
@@ -58,10 +52,10 @@ async function revertFrom(
     });
     throw new PermanentJobError('undo records deleted');
   }
-  // Each revert is its own transaction inside the core; a retry skips the ones already reverted.
+  // Each group is its own transaction inside the core; a retry skips the ones already reverted.
   let keptCandidacies = 0;
-  for (const bundle of undone) {
-    keptCandidacies += (await revertBundle(ctx.db, bundle.id, ctx.now())).keptCandidacies;
+  for (const group of undoGroups(undone)) {
+    keptCandidacies += (await revertTogether(ctx.db, group, ctx.now())).keptCandidacies;
   }
   return { count: undone.length, keptCandidacies };
 }

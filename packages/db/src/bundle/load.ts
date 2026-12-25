@@ -52,7 +52,7 @@ export type LoadResult = {
   readonly stats: BundleStats;
 };
 
-export { revertBundle } from './revert.ts';
+export { revertBundle, revertTogether } from './revert.ts';
 export type { RevertOutcome } from './revert.ts';
 export { BundleRestageError, restageForMatch } from './stage.ts';
 
