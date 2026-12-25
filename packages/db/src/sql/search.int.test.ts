@@ -1021,6 +1021,41 @@ describe('nameOffices', () => {
     ]);
   });
 
+  it('puts the office of the state named first, also by a code that is a word left out of the search', async () => {
+    const db = getTestDb();
+    // More offices of another state than a page holds, each with every other word of the text.
+    const { id } = await insertJurisdiction(db, { name: 'Brinhaven County', state: 'CA' });
+    const district = await insertDistrict(db, { jurisdictionId: id });
+    const where = { jurisdictionId: id, districtId: district.id };
+    await many(db, where, 'sheriff', 60, () => sql`'Brinhaven County Sheriff'`);
+    for (const state of ['ME', 'IN', 'OR']) {
+      const { sheriff } = await town(db, 'Brinhaven County', state);
+      const q = `brinhaven county sheriff ${state.toLowerCase()}`;
+      expect(ids(await namesOf(db, q))[0], q).toBe(sheriff);
+    }
+  });
+
+  it('reads a letter before a number also as the number alone', async () => {
+    const db = getTestDb();
+    const where = await place(db, 'Fixture State');
+    const type = 'state-senate';
+    await many(db, where, type, 1_200, (n) => sql`'State Senator, District ' || ${n}`);
+    const titleOf = async (q: string, at = 0): Promise<string | undefined> => {
+      const id = ids(await namesOf(db, q))[at];
+      const rows = await db.execute<{ title: string }>(
+        sql`select title from offices where id = ${id ?? null}::uuid`,
+        'objects',
+      );
+      return rows[0]?.title;
+    };
+    expect(await titleOf('state senator d25')).toBe('State Senator, District 25');
+    expect(await titleOf('state senator d07')).toBe('State Senator, District 7');
+    // A title that is written so comes first, and the other after it.
+    await searchable(db, where, { type, title: 'State Senator, D25' });
+    expect(await titleOf('state senator d25')).toBe('State Senator, D25');
+    expect(await titleOf('state senator d25', 1)).toBe('State Senator, District 25');
+  });
+
   it('reads a hyphen, a dash and "or" as text, never as an operator', async () => {
     const db = getTestDb();
     const where = await place(db, 'Quillmark');

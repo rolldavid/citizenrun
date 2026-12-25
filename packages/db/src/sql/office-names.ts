@@ -227,18 +227,19 @@ function oneEditAway(word: string): string[] {
 }
 
 const ORDINAL = /\b(\d+)(?:st|nd|rd|th)\b/g;
+const LETTERED = /\b[a-z]0*(\d+)\b/g;
 
-/** The text, and when it holds ordinals also the text with their numbers: "18th precinct", "18 precinct". */
+/** The text, and with the numbers of its ordinals and of "d25": "18th precinct" is also "18 precinct". */
 function readAs(text: string): string[] {
-  return [...new Set([text, text.replace(ORDINAL, '$1')])];
+  return [...new Set([text, text.replace(ORDINAL, '$1').replace(LETTERED, '$1')])];
 }
 
 /** A word that an office may hold for the typed words `from` to `to`; `plain`: stored without its ending. */
 type OtherForm = { text: string; plain: boolean; from: number; to: number };
 
-/** A number as a title may write it: "18" for "18th", "000084" for "84". */
+/** A number as a title may write it: "18" for "18th", "25" for "d25", "000084" for "84". */
 function numberForms(word: string): string[] {
-  const digits = /^0*(\d{1,6})(?:st|nd|rd|th)?$/.exec(word)?.[1];
+  const digits = /^[a-z]?0*(\d{1,6})(?:st|nd|rd|th)?$/.exec(word)?.[1];
   if (digits === undefined) {
     return [];
   }
@@ -595,10 +596,17 @@ export async function searchNames(
 ): Promise<OfficeNameRow[]> {
   const found = await tx.execute<OfficeNameRow>(wordOfficesSql(normalized, most), 'objects');
   const last = found.at(-1);
-  if (found.length >= PAGE && last !== undefined && Number(last.score) >= NEAR_MIN) {
+  // The text search leaves out "in", "me" and "or", so a page may hold every word and no office of
+  // the state that the text names.
+  const named = stateInQuery(normalized);
+  if (
+    named === null &&
+    found.length >= PAGE &&
+    last !== undefined &&
+    Number(last.score) >= NEAR_MIN
+  ) {
     return found;
   }
-  const named = stateInQuery(normalized);
   const typed = await typedWords(tx, normalized.split(' '));
   const question = startsWithQuestionWord(normalized);
   const searches = nearSearches(typed, question);
