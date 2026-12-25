@@ -1442,17 +1442,21 @@ const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateR
 
 /**
  * Runs every gate of MONEY_GATE_ORDER, all of them, in order, each statement of a gate for at most
- * `limitMs`; a gate that reaches it throws a MoneyGateTimeoutError.
+ * `limitMs`; a gate that reaches it throws a MoneyGateTimeoutError. `onResult` gets each result as its
+ * gate ends, so the ones before such a gate are not lost.
  */
 export async function runMoneyGates(
   c: MoneyGateContext,
   limitMs: number = MONEY_GATE_LIMIT_MS,
+  onResult: (result: MoneyGateResult) => void = () => undefined,
 ): Promise<MoneyGateResult[]> {
   const results: MoneyGateResult[] = [];
   for (const name of MONEY_GATE_ORDER) {
     const gate = GATES[name];
     if (gate !== undefined) {
-      results.push(await withGateLimit(c.db, name, limitMs, (tx) => gate({ ...c, db: tx })));
+      const result = await withGateLimit(c.db, name, limitMs, (tx) => gate({ ...c, db: tx }));
+      results.push(result);
+      onResult(result);
     }
   }
   return results;

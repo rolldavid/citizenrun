@@ -712,6 +712,28 @@ describe('J-money.load', () => {
     expect(await statusOf(bundleId)).toBe('loaded');
   });
 
+  it('the alert names a gate that truly failed before one that ran into its time limit', async () => {
+    const gateCase = MONEY_GATE_CASES.find((entry) => entry.gate === 'money_gate_01');
+    if (gateCase === undefined) {
+      throw new Error('No money_gate_01 case.');
+    }
+    const bundleId = await publish(gateCase.build(world).rows, 1);
+    limit.ms = 2_000;
+    // money_gate_11 is the first check that reads the live scopes.
+    await getTestDb().transaction(async (tx) => {
+      await tx.execute(sql`lock table money_scopes in access exclusive mode`);
+      expect((await run(bundleId)).outcome).toBe('completed');
+    });
+    expect(await statusOf(bundleId)).toBe('rejected');
+    expect(events('bundle.gate_timeout').map((line) => line.gate)).toEqual(['money_gate_11']);
+    expect((await alerts()).map((alert) => alert.data)).toEqual([
+      {
+        kind: 'bundle_rejected',
+        values: { kind: 'money', bundleId, version: version(1), gate: 'money_gate_01' },
+      },
+    ]);
+  });
+
   it('a last attempt that fails outside the core ends rejected with load_failed', async () => {
     const db = getTestDb();
     const bundleId = await publish(baseMoneyRows(world), 1);
