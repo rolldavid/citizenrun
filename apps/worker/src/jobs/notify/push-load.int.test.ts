@@ -524,7 +524,7 @@ describe('loadPushRows, the social and account notice types', () => {
     const stored = [{ id: newId(), ...row }] as StoredNotification[];
     const flags = { isOn: () => Promise.resolve(true) } as unknown as FlagReader;
     const read = async () =>
-      (await loadPushRows(db, recipient.id, stored, log, flags)).map((each) => each.type);
+      (await loadPushRows(db, recipient.id, stored, log, NOW, flags)).map((each) => each.type);
     expect(await read()).toEqual(['new_money']);
     await insertRecordOverride(db, {
       targetType: 'finance_link',
