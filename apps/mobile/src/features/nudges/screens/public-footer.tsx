@@ -9,21 +9,18 @@ import { StickyFooter } from '@/ui/components/sticky-footer';
 import { GetAppQrPopover } from '../components/get-app-qr-popover';
 import type { PublicPageChrome } from '../view-models/public-page.types';
 
-export type PublicFooterProps = {
-  chrome: PublicPageChrome;
-  testID: 'public.footer' | 'office.public-footer';
-};
+export type PublicFooterProps = { chrome: PublicPageChrome };
 
 /**
  * The footer a public page shows a visitor with no session: "Open in app", then "Sign up" across
  * the rest of the row (PC6B-34). It has no close button and shows beside every other prompt; on a
  * desktop "Open in app" opens the QR popover by its own button. A screen passes it as its footer.
  */
-export function PublicFooter({ chrome, testID }: PublicFooterProps): JSX.Element {
+export function PublicFooter({ chrome }: PublicFooterProps): JSX.Element {
   const { t } = useTranslation('nudges');
   const openInApp = useRef<HostInstance>(null);
   return (
-    <View testID={testID}>
+    <View testID="public.footer">
       <StickyFooter
         primary={{
           label: t('public.signUp'),

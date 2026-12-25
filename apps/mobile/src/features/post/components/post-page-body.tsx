@@ -162,7 +162,7 @@ export function PostPageBody({
               <PostComposer data={data} />
             </View>
           ) : (
-            <PublicFooter chrome={chrome} testID="public.footer" />
+            <PublicFooter chrome={chrome} />
           )
         }
         testID="post.screen"

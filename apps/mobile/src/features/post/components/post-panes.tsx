@@ -293,9 +293,7 @@ export function PostPanesPage({
       scroll={false}
       appBar={{ variant: 'screen', title: t('post:title'), onBack }}
       offline={vm.stale}
-      {...(chrome === null
-        ? {}
-        : { footer: <PublicFooter chrome={chrome} testID="public.footer" /> })}
+      {...(chrome === null ? {} : { footer: <PublicFooter chrome={chrome} /> })}
       testID="post.screen"
     >
       <View style={PAGE} testID="post.content" {...noSnippet()}>
