@@ -1,9 +1,12 @@
 import {
+  alertOfficeNote,
   assertNever,
   daysUntil,
   formatDate,
-  formatMoney,
   localDateTimeIn,
+  newMoneySentence,
+  newVoteNote,
+  newVoteSentence,
   notificationDeepLink,
 } from '@citizenrun/shared';
 import type { SuspendedReason } from '@citizenrun/shared';
@@ -139,6 +142,8 @@ export type PushRow =
       personSlug: string;
       personName: string;
       totalReceiptsCents: number;
+      /** The cycle the total is of, by its even year. */
+      cycle: number;
       /** The calendar date the total is as of. */
       asOf: string;
     }
@@ -398,29 +403,9 @@ function claimPromptText(row: ClaimPromptRow, t: NotificationsT): PushText {
 const DEFAULT_LOCALE = 'en';
 // The issues a vote push names at most (D-943 item 2).
 const ISSUES_NAMED = 3;
-// The code points of a measure's title a push carries at most; a longer title is cut.
-const MEASURE_TITLE_MAX = 120;
-const ELLIPSIS = '…';
 
 function localeOf(ctx: RenderContext): string {
   return ctx.locale ?? DEFAULT_LOCALE;
-}
-
-// The recorded option as the source prints it (D-948): the stored option with its first letter
-// capitalised and underscores as spaces, so `not_voting` reads "Not voting".
-function optionText(option: string): string {
-  const words = option.replaceAll('_', ' ');
-  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
-}
-
-// The measure's official number and title, as the Record section writes them.
-function measureText(vote: PushVote, t: NotificationsT): string {
-  const points = Array.from(vote.measureTitle);
-  const title =
-    points.length > MEASURE_TITLE_MAX
-      ? `${points.slice(0, MEASURE_TITLE_MAX - 1).join('')}${ELLIPSIS}`
-      : vote.measureTitle;
-  return t('record:ui.vote.measure', { identifier: vote.measureIdentifier, title, ...PLAIN_TEXT });
 }
 
 // The first issues named, joined as the locale joins a list.
@@ -430,7 +415,7 @@ function issuesText(names: readonly string[], locale: string): string {
   );
 }
 
-// A push group of registrations: the rows of the newest row's office are counted; any row about a
+// A push group of registrations: the people of the newest row's office are counted; any row about a
 // private declaration's office keeps the push generic and the link on the profile.
 function newRegistrationText(rows: readonly NewRegistrationRow[], t: NotificationsT): PushText {
   const newest = rows[0];
@@ -446,7 +431,9 @@ function newRegistrationText(rows: readonly NewRegistrationRow[], t: Notificatio
   if (generic) {
     return { title: null, body: t('notifications:newRegistration.generic', PLAIN_TEXT), url };
   }
-  const count = rows.filter((row) => row.office.id === newest.office.id).length;
+  const count = new Set(
+    rows.filter((row) => row.office.id === newest.office.id).map((row) => row.personSlug),
+  ).size;
   const office = newest.office.title;
   const body =
     count === 1
@@ -459,32 +446,35 @@ function newRegistrationText(rows: readonly NewRegistrationRow[], t: Notificatio
   return { title: null, body, url };
 }
 
-// One row's sentence: the one vote, or the count with the headline vote, naming the follower's
-// matching issues when there are any. No stance and no advice: the option as recorded.
-function newVoteBody(row: NewVoteRow, ctx: RenderContext): string {
+// The sentence of the newest row's vote, as Activity writes it, then the office and the day of one
+// vote or the number of the holder's votes over `rows`, with the follower's matching issues.
+function newVoteBody(newest: NewVoteRow, rows: readonly NewVoteRow[], ctx: RenderContext): string {
   const locale = localeOf(ctx);
-  const values = {
-    person: row.personName,
-    office: row.office.title,
-    option: optionText(row.vote.option),
-    measure: measureText(row.vote, ctx.t),
-    date: formatDate(row.voteDate, locale, 'medium'),
-    ...PLAIN_TEXT,
-  };
-  if (row.rollCallCount === 1) {
-    return ctx.t('notifications:newVote.single', values);
-  }
-  if (row.issueNames.length > 0) {
-    return ctx.t('notifications:newVote.manyIssues', {
-      ...values,
-      count: row.rollCallCount,
-      issues: issuesText(row.issueNames, locale),
-    });
-  }
-  return ctx.t('notifications:newVote.many', { ...values, count: row.rollCallCount });
+  const issues = [...new Set(rows.flatMap((row) => row.issueNames))];
+  const said = newVoteSentence(
+    {
+      person: newest.personName,
+      option: newest.vote.option,
+      measureNumber: newest.vote.measureIdentifier,
+      measureTitle: newest.vote.measureTitle,
+    },
+    ctx.t,
+  );
+  const note = newVoteNote(
+    {
+      office: newest.office.title,
+      voteDate: newest.voteDate,
+      votes: rows.reduce((votes, row) => votes + row.rollCallCount, 0),
+      issues: issuesText(issues, locale),
+    },
+    ctx.t,
+    locale,
+  );
+  return `${said} ${note}`;
 }
 
-// Rows of one office read as the newest row; rows of several offices as the count of officials.
+// Rows of one office name the newest row's vote and count its holder's votes; rows of several
+// offices read as the count of officials.
 function newVoteText(rows: readonly NewVoteRow[], ctx: RenderContext): PushText {
   const newest = rows[0];
   if (newest === undefined) {
@@ -500,12 +490,16 @@ function newVoteText(rows: readonly NewVoteRow[], ctx: RenderContext): PushText 
   }
   return {
     title: null,
-    body: newVoteBody(newest, ctx),
+    body: newVoteBody(
+      newest,
+      rows.filter((row) => row.personId === newest.personId),
+      ctx,
+    ),
     url: notificationDeepLink({ type: 'new_vote', personSlug: newest.personSlug }),
   };
 }
 
-// Rows of one person read as the newest row, with the total in whole dollars; rows of several
+// Rows of one person read as the newest row, as Activity writes it; rows of several
 // people as their count.
 function newMoneyText(rows: readonly NewMoneyRow[], ctx: RenderContext): PushText {
   const newest = rows[0];
@@ -520,17 +514,10 @@ function newMoneyText(rows: readonly NewMoneyRow[], ctx: RenderContext): PushTex
       url: MANY_OFFICES_PATH,
     };
   }
-  const locale = localeOf(ctx);
-  const dollars = Math.round(newest.totalReceiptsCents / 100) * 100;
+  const said = newMoneySentence({ ...newest, person: newest.personName }, ctx.t, localeOf(ctx));
   return {
     title: null,
-    body: ctx.t('notifications:newMoney.single', {
-      person: newest.personName,
-      office: newest.office.title,
-      amount: formatMoney(dollars, locale),
-      date: formatDate(newest.asOf, locale, 'medium'),
-      ...PLAIN_TEXT,
-    }),
+    body: `${said} ${alertOfficeNote(newest.office.title, ctx.t)}`,
     url: notificationDeepLink({ type: 'new_money', personSlug: newest.personSlug }),
   };
 }

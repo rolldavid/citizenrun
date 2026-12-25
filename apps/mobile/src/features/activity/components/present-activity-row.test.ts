@@ -460,7 +460,7 @@ describe('presentActivityRow', () => {
       yes: 'voted yes on',
       present: 'voted present on',
       abstain: 'abstained on',
-      absent: 'was absent for the vote on',
+      absent: 'was absent from the vote on',
       excused: 'was excused from the vote on',
       not_voting: 'did not vote on',
     } as const;
@@ -522,7 +522,7 @@ describe('presentActivityRow', () => {
     });
     const props = presentActivityRow(rowOf(raised()), t, ctx, 'day');
     expect(saidOf(props?.text)).toBe(
-      'Fixture Candidate Ortiz has raised $43,210 this cycle, as of Sep 30, 2026.',
+      'Fixture Candidate Ortiz has raised $43,210 in 2025-26, as of Sep 30, 2026.',
     );
     expect(props?.note).toBe('Fixture County Treasurer. Source: filings.example.test');
     expect(props?.leading.kind).toBe('office');

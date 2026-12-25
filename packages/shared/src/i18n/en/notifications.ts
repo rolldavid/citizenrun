@@ -95,7 +95,8 @@ export const notifications = {
     grouped_other: '{{count}} candidates registered to run for {{office}}.',
     generic: "Someone registered to run for an office you're running for.",
   },
-  // The line under an Activity row: the office the news is about, and its official source.
+  // What follows the sentence of an alert, in a push and under an Activity row: the office the news
+  // is about, and in Activity its official source.
   rowOffice: '{{office}}.',
   rowSource: 'Source: {{host}}',
   newVote: {
@@ -104,7 +105,7 @@ export const notifications = {
       no: '{{person}} voted no on {{identifier}} "{{title}}".',
       present: '{{person}} voted present on {{identifier}} "{{title}}".',
       abstain: '{{person}} abstained on {{identifier}} "{{title}}".',
-      absent: '{{person}} was absent for the vote on {{identifier}} "{{title}}".',
+      absent: '{{person}} was absent from the vote on {{identifier}} "{{title}}".',
       excused: '{{person}} was excused from the vote on {{identifier}} "{{title}}".',
       notVoting: '{{person}} did not vote on {{identifier}} "{{title}}".',
       other: '{{person}} is recorded as "{{option}}" on {{identifier}} "{{title}}".',
@@ -112,18 +113,14 @@ export const notifications = {
     rowDay: 'Vote of {{date}}.',
     rowMore_one: '{{count}} more new recorded vote.',
     rowMore_other: '{{count}} more new recorded votes.',
-    single: '{{person}} ({{office}}) voted {{option}} on {{measure}} on {{date}}.',
-    many: '{{person}} ({{office}}) cast {{count}} recorded votes on {{date}}, including {{option}} on {{measure}}.',
-    manyIssues:
-      '{{person}} ({{office}}) cast {{count}} recorded votes on {{date}} on {{issues}}, including {{option}} on {{measure}}.',
+    allIssues: '{{count}} new recorded votes in all, including on {{issues}}.',
     grouped_one: 'New recorded votes by {{count}} official you follow.',
     grouped_other: 'New recorded votes by {{count}} officials you follow.',
   },
   newMoney: {
-    row: '{{person}} has raised {{amount}} this cycle, as of {{date}}.',
+    row: '{{person}} has raised {{amount}} in {{cycle, cycle}}, as of {{date}}.',
     rowMore_one: '{{count}} more new report for this office.',
     rowMore_other: '{{count}} more new reports for this office.',
-    single: '{{person}} ({{office}}) has raised {{amount}} this cycle, as of {{date}}.',
     grouped_one: 'New campaign money reports for {{count}} person in races you follow.',
     grouped_other: 'New campaign money reports for {{count}} people in races you follow.',
   },

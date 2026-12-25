@@ -695,6 +695,7 @@ export async function loadPushRows(
             personSlug: person.slug,
             personName: person.name,
             totalReceiptsCents: total.totalReceiptsCents,
+            cycle: row.cycle,
             asOf: total.asOf,
           });
         }

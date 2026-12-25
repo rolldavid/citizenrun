@@ -2834,7 +2834,7 @@ describe('J-notify.event new_votes', () => {
     expect(sent.outcome, String(sent.error)).toBe('completed');
     const [message] = day.messages;
     expect(message?.body).toContain('Fixture Holder');
-    expect(message?.body).toContain('voted Not voting on');
+    expect(message?.body).toContain('did not vote on');
     expect(message?.body).toContain(measure.identifier);
     expect(message?.body).toContain(measure.title);
     expect(message?.data).toMatchObject({ t: 'new_vote' });
@@ -2993,7 +2993,7 @@ describe('J-notify.event new_money', () => {
     );
     expect(sent.outcome, String(sent.error)).toBe('completed');
     expect(push.messages.map((message) => message.body)).toEqual([
-      expect.stringContaining('has raised $123,457 this cycle, as of Sep 30, 2026.'),
+      expect.stringContaining('has raised $123,457 in 2025-26, as of Sep 30, 2026.'),
     ]);
   });
 });
