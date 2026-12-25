@@ -39,6 +39,7 @@ describe('the staged files', () => {
       'legislative_committees',
       'committee_memberships',
       'office_pay_years',
+      'contact_points',
     ]);
     expect(isFullFile('forms')).toBe(true);
     expect(isFullFile('filings')).toBe(true);

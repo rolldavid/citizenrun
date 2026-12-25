@@ -5,6 +5,7 @@ import {
   EffortSchema,
   fieldFamily,
   fieldMetaEntries,
+  mayLinkContact,
   NOT_KNOWN_TRACK_RECORD,
   relevanceBasis,
   termPayCents,
@@ -14,6 +15,7 @@ import {
 import type {
   CandidacyView,
   Confidence,
+  ContactPointView,
   ElectionView,
   EndedGovernment,
   FieldMeta,
@@ -26,7 +28,7 @@ import type {
   ResultView,
   TrackRecord,
 } from '@citizenrun/shared';
-import { mayLinkContact, provenLink } from './official-links.ts';
+import { provenLink } from './official-links.ts';
 import { buildWinPath } from './win-path.ts';
 import type { WinPathInput, WinPathRow } from './win-path.ts';
 
@@ -161,6 +163,8 @@ export type OfficeDetailInput = {
   declaredRunnersCount: number;
   /** loadFinanceReports' list of the office. */
   financeReports: FinanceReportView[];
+  /** loadContactPoints' list of the office; null for a judge or a prosecutor (D-1125). */
+  contactPoints: ContactPointView[] | null;
   /**
    * What the win path reads beside the summary and the detail (D-943): the row, parts (c) and (d),
    * and today. The row is the office's summary row, whose stored rank columns rankInputs reads.
@@ -455,6 +459,7 @@ export function buildOfficeDetail(
     whereToFile: row.whereToFile,
     bodyPageUrl,
     contactUrl: contactLink,
+    contactPoints: input.contactPoints,
     partySelection: row.partySelection,
     eligibility:
       row.eligibility === null

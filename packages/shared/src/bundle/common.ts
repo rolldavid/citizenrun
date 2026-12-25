@@ -30,7 +30,8 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  and the share-alike and released photo licences (D-1111),
  *  r34 the money kind's person cycle gift figures, small_donor_cents, itemisation_threshold_cents, the
  *  no_report coverage with its reason, threshold and url, money_scopes.itemisation_rule_url and the
- *  auto_link method of a finance link (D-1110, D-1117). */
+ *  auto_link method of a finance link (D-1110, D-1117),
+ *  r35 the contact_points file (D-1125). */
 export const STATE_LOBBYING_REVISION = 20;
 export const DONOR_CATEGORIES_REVISION = 26;
 export const WIN_BENCHMARKS_REVISION = 28;
@@ -40,7 +41,8 @@ export const SPENDING_LINES_REVISION = 31;
 export const LOCAL_SCOPES_REVISION = 32;
 export const APPROVED_FACTS_REVISION = 33;
 export const GIFT_FIGURES_REVISION = 34;
-export const BUNDLE_SCHEMA_REVISION = GIFT_FIGURES_REVISION;
+export const CONTACT_POINTS_REVISION = 35;
+export const BUNDLE_SCHEMA_REVISION = CONTACT_POINTS_REVISION;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 

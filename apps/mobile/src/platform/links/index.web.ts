@@ -10,6 +10,7 @@ import type { BrandVariantName, PublicPageData } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 import { z } from 'zod';
 
+import { contactTargetUrl } from '@/lib/contact-target';
 import { getAppEnv } from '@/lib/env';
 import { storage } from '@/platform/storage';
 
@@ -40,6 +41,16 @@ function reloadKey(reason: ReloadReason): 'reload.chunkReloaded' | 'reload.upgra
 function openTab(url: string): Promise<OpenOutcome> {
   try {
     window.open(url, '_blank', 'noopener,noreferrer'); // returns null with noopener by design
+    return Promise.resolve<OpenOutcome>('opened');
+  } catch {
+    return Promise.resolve<OpenOutcome>('failed');
+  }
+}
+
+/** Hands an address to the app the browser opens it with; the page itself stays. */
+function handOver(url: string): Promise<OpenOutcome> {
+  try {
+    window.location.href = url;
     return Promise.resolve<OpenOutcome>('opened');
   } catch {
     return Promise.resolve<OpenOutcome>('failed');
@@ -374,12 +385,12 @@ export const links: Links = {
     if (!EmailSchema.safeParse(address).success) {
       return Promise.resolve<OpenOutcome>('refused');
     }
-    try {
-      window.location.href = 'mailto:' + address;
-      return Promise.resolve<OpenOutcome>('opened');
-    } catch {
-      return Promise.resolve<OpenOutcome>('failed');
-    }
+    return handOver('mailto:' + address);
+  },
+  // Not async, as openExternal.
+  openContact: (target) => {
+    const url = contactTargetUrl(target);
+    return url === null ? Promise.resolve<OpenOutcome>('refused') : handOver(url);
   },
   openAppSettings: () => Promise.resolve(false),
   appSettingsSupported: false,

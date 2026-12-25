@@ -40,6 +40,9 @@ export function rulesOfficeOrder(input: {
   lists: BranchLists;
   exactOffices?: ReadonlySet<string>;
   guessedOffices?: ReadonlySet<string>;
+  placedOffices?: ReadonlySet<string>;
+  titledOffices?: ReadonlySet<string>;
+  stateOffices?: ReadonlySet<string>;
 }): string[] {
   const { hits } = mergeSearch({
     type: input.type,
@@ -49,6 +52,9 @@ export function rulesOfficeOrder(input: {
     nameOffices: input.lists.nameOffices,
     ...(input.exactOffices === undefined ? {} : { exactOffices: input.exactOffices }),
     ...(input.guessedOffices === undefined ? {} : { guessedOffices: input.guessedOffices }),
+    ...(input.placedOffices === undefined ? {} : { placedOffices: input.placedOffices }),
+    ...(input.titledOffices === undefined ? {} : { titledOffices: input.titledOffices }),
+    ...(input.stateOffices === undefined ? {} : { stateOffices: input.stateOffices }),
     people: [],
     users: [],
   });
@@ -90,6 +96,12 @@ export type RerankInput = {
   exactOffices: ReadonlySet<string>;
   /** The offices whose name is only guessed: they come after those of the powers. */
   guessedOffices: ReadonlySet<string>;
+  /** The offices of the place the query names by a state's name and a word: next after the exact ones. */
+  placedOffices: ReadonlySet<string>;
+  /** The offices whose title the query is, but for the place: they come next. */
+  titledOffices: ReadonlySet<string>;
+  /** When the query names a state, the offices it asks for there: they lead the names. */
+  stateOffices?: ReadonlySet<string>;
   now: Date;
 };
 

@@ -3,6 +3,7 @@ import { getLinkingURL } from 'expo-linking';
 import { BackHandler, Linking, Platform } from 'react-native';
 import { z } from 'zod';
 
+import { contactTargetUrl } from '@/lib/contact-target';
 import { getAppEnv } from '@/lib/env';
 
 import { isIssuedUrlAllowed } from './issued-url';
@@ -43,6 +44,10 @@ export const links: Links = {
       return 'refused';
     }
     return openUrl('mailto:' + address);
+  },
+  openContact: async (target) => {
+    const url = contactTargetUrl(target);
+    return url === null ? 'refused' : openUrl(url);
   },
   openAppSettings: async () => {
     try {

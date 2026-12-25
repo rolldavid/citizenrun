@@ -5,9 +5,9 @@ import { SEARCH_MAX_OFFICES, normalizeQuery } from '@citizenrun/shared';
 import type { Level, OfficeLevel, SearchRerankOffice } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
 import { users } from '../schema/accounts.ts';
-import { NATION_SCOPE } from '../schema/civic.ts';
+import { NATION_SCOPE, titleWordsSql } from '../schema/civic.ts';
 import { personalImpactSql } from './impact.ts';
-import { SEARCH_HITS, searchNames } from './office-names.ts';
+import { NATION_STATE, SEARCH_HITS, searchNames, typedSql } from './office-names.ts';
 import type { SearchHits } from './office-names.ts';
 import { visibleUser } from './visibility.ts';
 
@@ -88,12 +88,14 @@ function toPowerOfficeRows(rows: readonly PowerOfficeDbRow[]): PowerOfficeRow[] 
   }));
 }
 
-/** L-search-office-sql tier 1: offices of the viewer's districts holding a kept power, read whole, by relevance, level, Impact, id. */
+/** L-search-office-sql tier 1: offices of the viewer's districts holding a kept power, of `states` when given, read whole, by relevance, level, Impact, id. */
 export async function powerOfficesInViewerDistricts(
   db: Db | Tx,
   keptPowerIds: readonly string[],
   viewerId: string,
+  states: readonly string[] | null = null,
 ): Promise<PowerOfficeRow[]> {
+  const inStates = states === null ? sql`` : sql` and o.state = any(${sql.param(states)}::text[])`;
   const rows = await db.execute<PowerOfficeDbRow>(
     sql`-- index: user_districts primary key, offices_district, office_powers primary key
 select o.id, max(op.relevance) as relevance, t.level, ${personalImpactSql(viewerId, 'o')} as impact
@@ -101,7 +103,7 @@ from user_districts ud
 join offices o on o.district_id = ud.district_id
 join office_powers op on op.office_id = o.id and op.power_id = any(${sql.param(keptPowerIds)}::text[])
 join office_types t on t.id = o.office_type_id
-where ud.user_id = ${viewerId}::uuid and o.retired_at is null and not o.placeholder
+where ud.user_id = ${viewerId}::uuid and o.retired_at is null and not o.placeholder${inStates}
 group by o.id, t.level
 order by relevance desc,
          case t.level when 'local' then 0 when 'county' then 1 when 'special' then 2 when 'state' then 3 else 4 end,
@@ -111,11 +113,11 @@ order by relevance desc,
   return toPowerOfficeRows(rows);
 }
 
-/** L-search-office-sql tier 2: at most `limit` offices of `state` holding a kept power, outside `excludeIds`, by relevance, level, rank_base, id. */
+/** L-search-office-sql tier 2: at most `limit` offices of `states` holding a kept power, outside `excludeIds`, by relevance, level, rank_base, id. */
 export async function powerOfficesInState(
   db: Db | Tx,
   keptPowerIds: readonly string[],
-  state: string,
+  states: readonly string[],
   excludeIds: readonly string[],
   limit: number,
 ): Promise<PowerOfficeRow[]> {
@@ -125,7 +127,7 @@ select o.id, max(op.relevance) as relevance, t.level, o.rank_base
 from offices o
 join office_powers op on op.office_id = o.id and op.power_id = any(${sql.param(keptPowerIds)}::text[])
 join office_types t on t.id = o.office_type_id
-where o.state = ${state} and o.retired_at is null and not o.placeholder and o.id <> all(${sql.param(excludeIds)}::uuid[])
+where o.state = any(${sql.param(states)}::text[]) and o.retired_at is null and not o.placeholder and o.id <> all(${sql.param(excludeIds)}::uuid[])
 group by o.id, t.level, o.rank_base
 order by relevance desc,
          case t.level when 'local' then 0 when 'county' then 1 when 'special' then 2 when 'state' then 3 else 4 end,
@@ -247,7 +249,7 @@ select exists (select from bundle_changes c where c.bundle_id = any(${sql.param(
 }
 
 /**
- * Tiers 2 and 3 from `office_power_tops`: the offices of the scope that hold a kept power, outside
+ * Tiers 2 and 3 from `office_power_tops`: the offices of the scopes that hold a kept power, outside
  * `excludeIds`, in the order of `powerOfficesInState` or `powerOfficesInNation`. An office that was
  * retired or lost the power since the last run is left out. No row means that nothing holds these
  * powers there. Null when the table cannot tell: it is empty, or it has rows here and none is live,
@@ -256,7 +258,7 @@ select exists (select from bundle_changes c where c.bundle_id = any(${sql.param(
 async function topPowerOffices(
   db: Db | Tx,
   keptPowerIds: readonly string[],
-  scope: string,
+  scopes: readonly string[],
   excludeIds: readonly string[],
   limit: number,
 ): Promise<string[] | null> {
@@ -266,7 +268,7 @@ async function topPowerOffices(
 with first as materialized (
   select p.office_id, max(p.relevance) as relevance, p.level, p.rank_base
   from office_power_tops p
-  where p.scope = ${scope} and p.power_id = any(${sql.param(keptPowerIds)}::text[])
+  where p.scope = any(${sql.param(scopes)}::text[]) and p.power_id = any(${sql.param(keptPowerIds)}::text[])
   group by p.office_id, p.level, p.rank_base
 ), f as materialized (
   select f.* from first f where f.office_id <> all(${sql.param(excludeIds)}::uuid[])
@@ -288,32 +290,42 @@ order by f.relevance desc, ${order}`,
   return live.slice(0, limit).map((row) => row.id);
 }
 
-/** L-search-office-sql: at most SEARCH_MAX_OFFICES offices in tier order (tier 1 is read whole and may pass it); [] when no power is kept. A visitor (null) has the nation's tier alone. */
+/** L-search-office-sql: at most SEARCH_MAX_OFFICES offices in tier order (tier 1 is read whole and may pass it); [] when no power is kept. A visitor (null) has the nation's tier alone. With `state`, the one a text names, every tier is of that state and of the offices of the nation, which serve it too. */
 export async function powerOffices(
   db: Db | Tx,
-  input: { keptPowerIds: readonly string[]; viewerId: string | null },
+  input: { keptPowerIds: readonly string[]; viewerId: string | null; state?: string | null },
 ): Promise<string[]> {
   if (input.keptPowerIds.length === 0) {
     return [];
   }
   const { viewerId } = input;
+  const named = typeof input.state === 'string' ? [input.state, NATION_STATE] : null;
   const tier1 =
-    viewerId === null ? [] : await powerOfficesInViewerDistricts(db, input.keptPowerIds, viewerId);
-  const state = viewerId === null ? null : await viewerSearchState(db, viewerId);
-  if (state !== null) {
+    viewerId === null
+      ? []
+      : await powerOfficesInViewerDistricts(db, input.keptPowerIds, viewerId, named);
+  const own = named === null && viewerId !== null ? await viewerSearchState(db, viewerId) : null;
+  const states = own === null ? named : [own];
+  if (states !== null) {
     const ids = tier1.map((row) => row.officeId);
     const room = SEARCH_MAX_OFFICES - tier1.length;
     if (room <= 0) {
       return ids;
     }
-    const tops = await topPowerOffices(db, input.keptPowerIds, state, ids, room);
+    const tops = await topPowerOffices(db, input.keptPowerIds, states, ids, room);
     if (tops !== null) {
       return [...ids, ...tops];
     }
-    const tier2 = await powerOfficesInState(db, input.keptPowerIds, state, ids, room);
+    const tier2 = await powerOfficesInState(db, input.keptPowerIds, states, ids, room);
     return [...ids, ...tier2.map((row) => row.officeId)];
   }
-  const tops = await topPowerOffices(db, input.keptPowerIds, NATION_SCOPE, [], SEARCH_MAX_OFFICES);
+  const tops = await topPowerOffices(
+    db,
+    input.keptPowerIds,
+    [NATION_SCOPE],
+    [],
+    SEARCH_MAX_OFFICES,
+  );
   if (tops !== null) {
     return tops;
   }
@@ -325,12 +337,18 @@ export async function powerOffices(
 /**
  * `exact`: the office's whole title is the text, letter case and punctuation aside. `guessed`: it was
  * found by a corrected word or by some of the words, so an office that holds a power goes before it.
+ * `inState`: it is what the text asks for in the state it names, or like it, or in a place called by
+ * the state's name; `placed`: that name is the whole name of the place. `titled`: its title holds
+ * every word of the text, the state aside.
  */
 export type NameOfficeRow = {
   officeId: string;
   score: number;
   exact: boolean;
   guessed: boolean;
+  inState: boolean;
+  placed: boolean;
+  titled: boolean;
 };
 
 /** What a bounded read is planned with: no sequential scan, and this many pages asked for at once. */
@@ -392,7 +410,28 @@ export async function nameOffices(
     score: toNumber(row.score),
     exact: normalizeQuery(row.title) === normalized,
     guessed: row.guessed,
+    inState: row.in_state || row.near_state,
+    placed: row.placed,
+    titled: row.titled,
   }));
+}
+
+/** The offices among `officeIds` whose title holds every word of the text (`NameOfficeRow.titled`). */
+export async function titledOffices(
+  db: Db | Tx,
+  officeIds: readonly string[],
+  text: string,
+): Promise<string[]> {
+  if (officeIds.length === 0) {
+    return [];
+  }
+  const rows = await db.execute<{ id: string }>(
+    sql`-- index: offices_pkey
+select o.id from offices o
+where o.id = any(${sql.param(officeIds)}::uuid[]) and ${titleWordsSql(sql`o.search`)} @@ ${typedSql(text)}`,
+    'objects',
+  );
+  return rows.map((row) => row.id);
 }
 
 /**

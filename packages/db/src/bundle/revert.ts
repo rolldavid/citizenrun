@@ -18,6 +18,7 @@ import {
   rowKeyMatch,
 } from './columns.ts';
 import type { LoaderTable, RevertTable } from './columns.ts';
+import { retireRefusedContactPoints } from './contact-points.ts';
 import { BundleUndoLostError } from './errors.ts';
 import { seatsOverridden } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
@@ -286,7 +287,7 @@ function runsOf(changes: readonly Change[]): Run[] {
  */
 async function keepSuppressedDown(tx: Tx, bundles: SQL, now: Date): Promise<void> {
   // index: bundle_changes_bundle
-  const restored = (table: 'people' | 'offices'): SQL =>
+  const restored = (table: 'people' | 'offices' | 'contact_points'): SQL =>
     sql`select (c.row_key ->> 'id')::uuid from bundle_changes c
         where c.bundle_id = any(${bundles}) and c.table_name = ${table}`;
   for (const table of ['people', 'offices'] as const) {
@@ -312,6 +313,7 @@ async function keepSuppressedDown(tx: Tx, bundles: SQL, now: Date): Promise<void
     }
   }
   await applyTakedowns(tx, { now });
+  await retireRefusedContactPoints(tx, restored('contact_points'), now);
 }
 
 async function readIds(tx: Tx, table: 'revert_elections' | 'revert_offices'): Promise<string[]> {

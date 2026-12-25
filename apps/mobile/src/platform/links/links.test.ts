@@ -3,6 +3,8 @@ import type * as Shared from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock, MockInstance } from 'vitest';
 
+import { contactTargetOf } from '@/lib/contact-target';
+import type { ContactTarget } from '@/lib/contact-target';
 import type { AppEnv } from '@/lib/env';
 import { fixtureOfficeSummary, officeSummaryPayUpTo } from '@/lib/view-models/__fixtures__/civic';
 import { storage } from '@/platform/storage';
@@ -23,6 +25,13 @@ const rn = vi.hoisted(() => {
       openSettings: (): Promise<void> => Promise.resolve(),
     },
   };
+});
+
+/** Every source file of the app, as text. */
+const SOURCES = import.meta.glob(['../../**/*.{ts,tsx}', '../../../app/**/*.{ts,tsx}'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
 });
 
 // The sign-in ids stay unset: the links read the two store listings only.
@@ -282,6 +291,83 @@ describe('links', () => {
 
     openURL.mockRejectedValue(new Error('fixture'));
     expect(await phone.openMail('help@example.test')).toBe('failed');
+  });
+
+  const contactOf = (kind: ContactTarget['kind'], value: string): ContactTarget => {
+    const target = contactTargetOf({
+      ownerKind: 'unit',
+      kind,
+      value,
+      desk: 'main_office',
+      sourceUrl: 'https://town.example.test/contact',
+      checkedOn: '2026-12-20',
+    });
+    if (target === null) throw new Error('expected a target');
+    return target;
+  };
+
+  it('a contact point of an office is dialled or written to', async () => {
+    const phoneTarget = contactOf('phone', '(336) 555-2368');
+    const mailTarget = contactOf('office_mailbox', 'clerk@town.example.test');
+    for (const os of ['ios', 'android']) {
+      rn.Platform.OS = os;
+      expect(await phone.openContact(phoneTarget)).toBe('opened');
+      expect(openURL).toHaveBeenLastCalledWith('tel:+13365552368');
+      expect(await phone.openContact(mailTarget)).toBe('opened');
+      expect(openURL).toHaveBeenLastCalledWith('mailto:clerk@town.example.test');
+    }
+    // Inside the press handler, before the promise settles, and in no new tab.
+    void web.openContact(phoneTarget);
+    expect(page.location.href).toBe('tel:+13365552368');
+    expect(await web.openContact(mailTarget)).toBe('opened');
+    expect(page.location.href).toBe('mailto:clerk@town.example.test');
+    expect(page.open).not.toHaveBeenCalled();
+
+    openURL.mockRejectedValue(new Error('no app for it'));
+    expect(await phone.openContact(phoneTarget)).toBe('failed');
+  });
+
+  it('a target no contact point made opens nothing', async () => {
+    const copy = { ...contactOf('phone', '(336) 555-2368') };
+    const handMade = { kind: 'phone', url: 'tel:+13365552368' } as unknown as ContactTarget;
+    for (const target of [copy, handMade]) {
+      expect(await phone.openContact(target)).toBe('refused');
+      expect(await web.openContact(target)).toBe('refused');
+      expect(await fakeLinks.openContact(target)).toBe('refused');
+    }
+    expect(openURL).not.toHaveBeenCalled();
+    expect(page.location.href).toBe('');
+    expect(linksFake.calls).toEqual([]);
+  });
+
+  it('no other way opens a telephone or a mailbox', async () => {
+    for (const url of ['tel:+13365552368', 'mailto:clerk@town.example.test', 'sms:+13365552368']) {
+      expect(await phone.openExternal(url)).toBe('refused');
+      expect(await web.openExternal(url)).toBe('refused');
+      expect(await phone.openIssuedUrl(url)).toBe('refused');
+      expect(await web.openIssuedUrl(url)).toBe('refused');
+    }
+    expect(openURL).not.toHaveBeenCalled();
+    expect(page.open).not.toHaveBeenCalled();
+    // Only the office page's view-model makes a target, and only these files write such an address.
+    const using = (pattern: RegExp): string[] =>
+      Object.entries(SOURCES)
+        .filter(([file, text]) => !/\.test\.tsx?$/.test(file) && pattern.test(text))
+        .map(([file]) => file.replace(/^\.\//, 'platform/links/').replace('../../', ''))
+        .sort();
+    expect(using(/\bcontactTargetOf\(/)).toEqual([
+      'features/office/view-models/office-contact.ts',
+      'lib/contact-target.ts',
+    ]);
+    expect(using(/['"`](?:tel|sms|mailto):/)).toEqual([
+      'lib/contact-target.ts',
+      'platform/links/index.native.ts',
+      'platform/links/index.web.ts',
+    ]);
+    expect(using(/\.openMail\(/)).toEqual([
+      'features/settings/view-models/use-settings-view-model.ts',
+      'features/system/view-models/use-root-view-model.ts',
+    ]);
   });
 
   it('app settings', async () => {

@@ -10,10 +10,12 @@ import { ISSUE_IDS, STATE_CODES, newId } from '@citizenrun/shared';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import {
   CLIENT_ERRORS_RETENTION_DAYS,
+  contactPoints,
   feedEvents,
   mediaHashBlocklist,
   postMedia,
 } from './index.ts';
+import type { NewContactPointRow } from './index.ts';
 import { revertBundle } from './bundle/load.ts';
 import { clearStaging } from './bundle/stage.ts';
 import { runMigrations } from './migrator.ts';
@@ -2163,7 +2165,7 @@ describe('the migrations', () => {
           where conname = 'suppressions_target_table_check'`,
     );
     expect(constraint?.definition).toBe(
-      "CHECK ((target_table = ANY (ARRAY['people'::text, 'offices'::text, 'candidacies'::text, 'officeholders'::text])))",
+      "CHECK ((target_table = ANY (ARRAY['people'::text, 'offices'::text, 'candidacies'::text, 'officeholders'::text, 'contact_points'::text])))",
     );
   });
 
@@ -4241,6 +4243,161 @@ describe('the approved facts migrations', () => {
             and conname = 'jurisdictions_successor_id_fkey'`,
     );
     expect(validated).toEqual([{ validated: true }]);
+  });
+});
+
+// T-contact_points (D-1125): the table, its named indexes and checks, and the wider suppressions list.
+describe('the contact points migration', () => {
+  const MIGRATION = '_add_contact_points';
+
+  async function expectViolation(
+    attempt: Promise<unknown>,
+    code: string,
+    constraint: string,
+  ): Promise<void> {
+    const error = await attempt.then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+    expect(databaseError(error)).toMatchObject({ code, constraint });
+  }
+
+  it(
+    'applies on a database at the previous head and keeps the suppressions on file',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const ours = readdirSync(source).filter((name) => name.endsWith(MIGRATION));
+      expect(ours).toHaveLength(1);
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+      scratchFolders.push(held);
+      const own = join(folder, ours[0] ?? '');
+      cpSync(own, held, { recursive: true });
+      rmSync(own, { recursive: true, force: true });
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      try {
+        const suppress = (table: string): Promise<unknown> =>
+          client.query(
+            `insert into suppressions (id, target_table, target_key, reason)
+           values (gen_random_uuid(), $1, 'fixture-key', 'other')`,
+            [table],
+          );
+        await suppress('people');
+        await expect(suppress('contact_points')).rejects.toThrow('suppressions_target_table_check');
+        cpSync(held, own, { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        await suppress('contact_points');
+        const kept = await client.query(`select 1 from suppressions where target_table = 'people'`);
+        expect(kept.rowCount).toBe(1);
+        const validated = await client.query<{ convalidated: boolean }>(
+          `select convalidated from pg_constraint where conname = 'suppressions_target_table_check'`,
+        );
+        expect(validated.rows).toEqual([{ convalidated: true }]);
+        const constraints = await client.query<{ name: string }>(
+          `select conname as name from pg_constraint
+         where conrelid = 'contact_points'::regclass and contype <> 'n' order by conname`,
+        );
+        expect(constraints.rows.map((row) => row.name)).toEqual([
+          'contact_points_confirmation_check',
+          'contact_points_desk_check',
+          'contact_points_jurisdiction_id_fkey',
+          'contact_points_kind_check',
+          'contact_points_office_id_fkey',
+          'contact_points_office_type_id_fkey',
+          'contact_points_owner_check',
+          'contact_points_pkey',
+          'contact_points_source_key_key',
+          'contact_points_source_page_check',
+          'contact_points_source_url_check',
+        ]);
+        const indexes = await client.query<{ name: string }>(
+          `select indexname as name from pg_indexes where tablename = 'contact_points' order by 1`,
+        );
+        expect(indexes.rows.map((row) => row.name)).toEqual([
+          'contact_points_jurisdiction',
+          'contact_points_office',
+          'contact_points_pkey',
+          'contact_points_source_key_key',
+        ]);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+
+  it('takes exactly the owner its kind names, and refuses any other value', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    let count = 0;
+    const insert = (values: Partial<NewContactPointRow>): Promise<unknown> => {
+      count += 1;
+      return db.insert(contactPoints).values({
+        id: newId(),
+        sourceKey: `fixture-contact-${String(count)}`,
+        ownerKind: 'unit',
+        jurisdictionId: office.jurisdictionId,
+        kind: 'phone',
+        value: '(336) 555-2368',
+        valueKeys: ['0123456789abcdef0123456789abcdef'],
+        desk: 'main_office',
+        sourceUrl: 'https://unit.example.test/',
+        sourcePage: 'https://unit.example.test/',
+        checkedAt: '2026-12-20',
+        confirmation: 'confirmed',
+        ...values,
+      });
+    };
+    const body = { ownerKind: 'body', officeTypeId: office.officeTypeId };
+    const own = { ownerKind: 'office', jurisdictionId: null, officeId: office.id };
+    await insert({});
+    await insert(body);
+    await insert(own);
+    const wrong: Partial<NewContactPointRow>[] = [
+      { jurisdictionId: null },
+      { officeId: office.id },
+      { officeTypeId: office.officeTypeId },
+      { ownerKind: 'body' },
+      { ...body, officeId: office.id },
+      { ...own, officeId: null },
+      { ...own, jurisdictionId: office.jurisdictionId },
+      { ownerKind: 'person' },
+    ];
+    for (const values of wrong) {
+      await expectViolation(insert(values), CHECK_VIOLATION, 'contact_points_owner_check');
+    }
+    await expectViolation(insert({ kind: 'fax' }), CHECK_VIOLATION, 'contact_points_kind_check');
+    await expectViolation(
+      insert({ desk: 'Office of Jane Roe' }),
+      CHECK_VIOLATION,
+      'contact_points_desk_check',
+    );
+    await expectViolation(
+      insert({ confirmation: 'held' }),
+      CHECK_VIOLATION,
+      'contact_points_confirmation_check',
+    );
+    await expectViolation(
+      insert({ sourceUrl: 'http://unit.example.test/' }),
+      CHECK_VIOLATION,
+      'contact_points_source_url_check',
+    );
+    await expectViolation(
+      insert({ sourcePage: 'http://unit.example.test/' }),
+      CHECK_VIOLATION,
+      'contact_points_source_page_check',
+    );
+    await expectViolation(
+      insert({ sourceKey: 'fixture-contact-1' }),
+      UNIQUE_VIOLATION,
+      'contact_points_source_key_key',
+    );
   });
 });
 

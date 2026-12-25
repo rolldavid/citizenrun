@@ -7,6 +7,7 @@ export const SUPPRESSION_PAIRS = {
   offices: ['where_to_file'],
   candidacies: ['*'],
   officeholders: ['*'],
+  contact_points: ['*'], // D-1125
 } as const; // E-ADM-32
 
 /** The people columns a `photo_key` suppression writes null together. */

@@ -1,3 +1,5 @@
+import { contactTargetUrl } from '@/lib/contact-target';
+import type { ContactTarget } from '@/lib/contact-target';
 import type { NudgeId, PublicPageData } from '@citizenrun/shared';
 
 import type {
@@ -11,11 +13,12 @@ import type {
   ReloadReason,
 } from '@/platform/links/types';
 
-/** openIssuedUrl records no URL (a presigned link is a secret); openMail records no address; runViewTransition no node. */
+/** openIssuedUrl records no URL (a presigned link is a secret); openMail and openContact record no address; runViewTransition no node. */
 export type LinksFakeCall =
   | { op: 'openExternal'; url: string }
   | { op: 'openIssuedUrl' }
   | { op: 'openMail' }
+  | { op: 'openContact'; kind: ContactTarget['kind'] }
   | { op: 'openAppSettings' }
   | { op: 'openStoreListing' }
   | { op: 'reloadOnce'; reason: ReloadReason }
@@ -77,6 +80,13 @@ export const links: Links = {
   },
   openMail: () => {
     calls.push({ op: 'openMail' });
+    return Promise.resolve(state.open);
+  },
+  openContact: (target) => {
+    if (contactTargetUrl(target) === null) {
+      return Promise.resolve('refused');
+    }
+    calls.push({ op: 'openContact', kind: target.kind });
     return Promise.resolve(state.open);
   },
   openAppSettings: () => {
@@ -238,7 +248,7 @@ export const linksFake = {
   scriptFontsReady: (answer: boolean): void => {
     state.fontsReady = answer;
   },
-  /** The answer of openExternal and openMail. */
+  /** The answer of openExternal, openMail and openContact. */
   scriptOpen: (outcome: OpenOutcome): void => {
     state.open = outcome;
   },

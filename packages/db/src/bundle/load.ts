@@ -25,6 +25,7 @@ import { BundleAssetError, copyAssets } from './copy-assets.ts';
 import { markFieldReportsFixed } from './field-reports.ts';
 import { applyForms } from './forms.ts';
 import { applyGeometry } from './geometry.ts';
+import { retireTakenDownContactPoints } from './contact-takedown.ts';
 import { HOLD_TODAY_ZONE, evaluateHolds } from './holds.ts';
 import { deferredCounts, prepareLoad, recordRejection, stagedCounts } from './prepare.ts';
 import type { PreparedLoad } from './prepare.ts';
@@ -84,6 +85,7 @@ export const LOAD_ANALYZED_TABLES = [
   'elector_contests',
   'finance_report_deadlines',
   'campaign_links',
+  'contact_points',
   'zip_centroids',
 ] as const;
 
@@ -247,6 +249,17 @@ async function forgetUndoneLoad(tx: Tx, bundleId: string): Promise<void> {
   );
 }
 
+/** The rows of the bundle's contact_points file and how many were refused; null without the file. */
+function contactPointCounts(prepared: PreparedLoad): { rows: number; refused: number } | null {
+  const reasons = prepared.stats.refused_rows?.contact_points;
+  return reasons === undefined
+    ? null
+    : {
+        rows: prepared.rows.contact_points ?? 0,
+        refused: Object.values(reasons).reduce((sum, n) => sum + n, 0),
+      };
+}
+
 /** The gates of `stats` with the `assets` entry replaced by a failure. */
 function withAssetFailure(stats: BundleStats, detail: string): BundleStats {
   const failed: GateResult = { name: 'assets', passed: false, detail };
@@ -382,7 +395,11 @@ export async function loadBundle(
   opts: LoadOptions,
 ): Promise<LoadResult> {
   const { bundleId } = opts;
-  const outcome = await prepareLoad(db, reader, manifestPath, { bundleId, media: opts.media });
+  const outcome = await prepareLoad(db, reader, manifestPath, {
+    bundleId,
+    media: opts.media,
+    now: opts.now,
+  });
   if (!outcome.ok) {
     return { status: 'rejected', stats: outcome.stats };
   }
@@ -402,7 +419,7 @@ export async function loadBundle(
 
   if (!opts.approved) {
     const today = localDateTimeIn(HOLD_TODAY_ZONE, opts.now).date;
-    const { holds } = await evaluateHolds(db, bundleId, today);
+    const { holds } = await evaluateHolds(db, bundleId, today, contactPointCounts(prepared));
     if (notices.length > DEADLINE_NOTICES_MAX) {
       holds.push('deadline_notices');
     }
@@ -468,6 +485,7 @@ export async function loadBundle(
       const labels = await writeCompleteness(tx, bundleId, opts.now);
       progress('completeness_complete', { targets: labels.offices, written: labels.changed });
     }
+    await retireTakenDownContactPoints(tx, sql`${opts.now.toISOString()}::timestamptz`);
     // After the last upsert, so the notices commit exactly when the changed rows do.
     await enqueueDeadlineNotices(tx, opts.enqueue, bundleId, notices);
     await recordDeadlineNoticeCount(tx, bundleId, notices.length, prepared.stats);

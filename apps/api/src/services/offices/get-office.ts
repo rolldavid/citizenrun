@@ -43,6 +43,7 @@ import {
   DECLARED_RUNNERS_ON_OFFICE_PAGE,
   listDeclaredRunners,
 } from './declared-runners.ts';
+import { loadContactPoints } from './contact-points.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
 import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
@@ -587,6 +588,7 @@ export async function loadOfficeDetail(
     electorContests,
     fundingPointer,
     financeReports,
+    contactPoints,
     [winMoney, winRecord],
     positions,
   ] = await Promise.all([
@@ -623,6 +625,7 @@ export async function loadOfficeDetail(
       officeFundingPointer(db, context, { id: officeId, level: office.level, today }),
     ),
     loadFinanceReports(db, { ids: [officeId], now, ctx }),
+    loadContactPoints(db, summary),
     winParts,
     positionsRead,
   ]);
@@ -672,6 +675,7 @@ export async function loadOfficeDetail(
       declaredRunners: runners.items,
       declaredRunnersCount: runnersCount,
       financeReports: financeReports.get(officeId) ?? [],
+      contactPoints,
       win: { row: entry.row, money: winMoney, record: winRecord, today },
     },
     (column) => {

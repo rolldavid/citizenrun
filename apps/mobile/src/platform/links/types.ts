@@ -1,3 +1,4 @@
+import type { ContactTarget } from '@/lib/contact-target';
 import type { NudgeId, PublicPageData } from '@citizenrun/shared';
 
 import type { Unsubscribe } from '../shared';
@@ -69,6 +70,10 @@ export interface Links {
   openIssuedUrl(url: string): Promise<OpenOutcome>;
   /** Opens the mail app on an address (support contact, suspension appeal, deletion fallback). */
   openMail(address: string): Promise<OpenOutcome>;
+  /** Opens the phone app on an official number, or the mail app on an office mailbox, of an office's page
+   *  (D-1125). 'refused', and nothing is opened, for a target contactTargetOf did not make from a contact
+   *  point. 'failed' where the device has no app for it; a browser that has none says nothing. */
+  openContact(target: ContactTarget): Promise<OpenOutcome>;
   /** Phones: the system settings page of this app (for a 'blocked' permission). Web: false, nothing opens. */
   openAppSettings(): Promise<boolean>;
   /** True where `openAppSettings` opens the app's system settings: phones. */
