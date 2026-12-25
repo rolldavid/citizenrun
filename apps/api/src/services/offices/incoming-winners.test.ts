@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { incomingWinnersOf, mayBeHolder } from './incoming-winners.ts';
-import type { HolderNames, IncomingResult } from './incoming-winners.ts';
+import { incomingWinnersOf } from './incoming-winners.ts';
+import type { IncomingResult } from './incoming-winners.ts';
+import { mayBePerson, namesNoPerson } from './winner-names.ts';
+import type { PersonNames } from './winner-names.ts';
 
 // L-incoming-winners (D-1134). Every person is invented.
 
 const ZONE = 'America/New_York';
-const NICKNAMES = new Set(['robert|bob', 'robert|rob']);
+const NICKNAMES = new Set(['robert|bob', 'robert|rob', 'william|bill']);
 
 const RESULT: IncomingResult = {
   electionDate: '2026-12-28',
@@ -17,22 +19,23 @@ const RESULT: IncomingResult = {
   ],
   sourceUrl: 'https://results.example.test/fixture',
   checkedAt: '2026-12-30T12:00:00.000Z',
-  supersededBySpecial: false,
+  runoffOpen: false,
+  specialOn: null,
 };
 
-function holder(name: string, more: Partial<HolderNames> = {}): HolderNames {
+function holder(name: string, more: Partial<PersonNames> = {}): PersonNames {
   return { name, first: null, middle: null, last: null, aliases: [], ...more };
 }
 
 function announced(
   at: string,
   result: Partial<IncomingResult> | null = {},
-  more: { seats?: number; holders?: readonly HolderNames[] } = {},
+  more: { seats?: number; holders?: readonly PersonNames[] } = {},
 ) {
   return incomingWinnersOf({
     result: result === null ? null : { ...RESULT, ...result },
     seats: more.seats ?? 1,
-    holders: more.holders ?? [holder('Dale Pike')],
+    others: more.holders ?? [holder('Dale Pike')],
     nicknames: NICKNAMES,
     timezone: ZONE,
     now: new Date(at),
@@ -73,7 +76,7 @@ describe('the winners who do not hold the office yet', () => {
     const at = '2027-01-05T15:00:00Z';
     expect(announced(at, null)).toBeNull();
     expect(announced(at, { takesOfficeBasis: null })).toBeNull();
-    expect(announced(at, { supersededBySpecial: true })).toBeNull();
+    expect(announced(at, { specialOn: '2027-01-02' })).toBeNull();
     expect(announced(at, { candidates: null })).toBeNull();
     expect(announced(at, { candidates: [{ name: 'Fern Okafor', winner: false }] })).toBeNull();
   });
@@ -119,8 +122,20 @@ describe('a winner who may be the holder', () => {
     ['Jane Doe-Smith', holder('Jane Doe Smith')],
     ['Skip Pike', holder('Robert Pike', { aliases: ['Skip Pike'] })],
     ['Robert Pike', holder('Bobby Joe', { first: 'Robert', last: 'Pike' })],
+    ['Jane Doe-Smith', holder('Jane Doe')],
+    ['Jane Doe', holder('Jane Doe-Smith')],
+    ['Maria Garcia Lopez', holder('Maria Garcia')],
+    ['MARIA GARCIA', holder('Maria Garcia Lopez')],
+    ['Bill Pike', holder('John William Pike')],
+    ['John William Pike', holder('Bill Pike')],
+    ['VAN DYKE ANN', holder('Ann Vandyke')],
+    ['PIKE ROBERT A', holder('Robert Pike')],
+    ['Ann Mc Donald', holder('Ann McDonald')],
+    ["Ann O'Brien", holder('Ann O Brien')],
+    ['Mary Ann Pike', holder('Maryann Pike')],
+    ['Robert Pike II', holder('Robert Pike Jr.')],
   ])('%s is taken for the holder', (winner, held) => {
-    expect(mayBeHolder(winner, held, NICKNAMES)).toBe(true);
+    expect(mayBePerson(winner, held, NICKNAMES)).toBe(true);
   });
 
   it.each([
@@ -128,7 +143,31 @@ describe('a winner who may be the holder', () => {
     ['Robert Pyle', holder('Robert Pike')],
     ['Robert Pike Jr.', holder('Robert Pike Sr.')],
     ['Sandy Anderson', holder('Robert Pike')],
+    ['Jane Smith', holder('John Smith')],
+    ['Ann de la Cruz', holder('Ann de la Rosa')],
+    ['Ann St. John', holder('Ann St. Clair')],
+    ['Ann Van Dyke', holder('Ann Van Horn')],
+    ['Robert Pike III', holder('Robert Pike Jr.')],
+    ['Jane Marie Smith', holder('Jane Marie Jones')],
+    ['Robert Pike', holder('Robert A Lund')],
   ])('%s is somebody else', (winner, held) => {
-    expect(mayBeHolder(winner, held, NICKNAMES)).toBe(false);
+    expect(mayBePerson(winner, held, NICKNAMES)).toBe(false);
   });
+});
+
+describe('a name of no person', () => {
+  it.each([
+    ...['Write-In', 'WRITE IN VOTES', 'Writein', 'Scattering', 'SCATTER', 'No Candidate', 'Yes'],
+    ...['NO', 'Under Votes', 'OVERVOTES', 'Blank', 'None of these candidates', 'All Others'],
+    ...['Unopposed', 'Vacant', 'N/A', '', '12', 'Fern Okafor 555-201-3344'],
+  ])('%s', (name) => {
+    expect(namesNoPerson(name)).toBe(true);
+  });
+
+  it.each(['Fern Okafor', 'Ann Blank', 'No Kim', 'Mark Other', 'Writtenhouse, Ann', 'Ann Voter'])(
+    '%s is a person',
+    (name) => {
+      expect(namesNoPerson(name)).toBe(false);
+    },
+  );
 });

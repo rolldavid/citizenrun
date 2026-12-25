@@ -1,16 +1,6 @@
 import type { Db } from '@citizenrun/db';
-import {
-  daysUntil,
-  displayPersonName,
-  nameKey,
-  namesShareKey,
-  nicknameHit,
-  parseName,
-  parseSafeUrl,
-  SOURCE_URL_MAX,
-} from '@citizenrun/shared';
+import { daysUntil, displayPersonName, parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
 import type {
-  NameParts,
   NicknamePairs,
   OfficeDetail,
   OfficeSummary,
@@ -18,16 +8,19 @@ import type {
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
+import { mayBePerson, namesNoPerson, wordsOfNames } from './winner-names.ts';
+import type { PersonNames } from './winner-names.ts';
 
 // L-incoming-winners (D-1134): the people elected to an office who do not hold it yet. They are read
 // from the certified result, never from a holder row: a holder row without an end is the holder now.
+// The line is about a real person, so every doubt ends in silence.
 
 /** The days a winner stays announced: after the first day, or after the election with none known. */
 export const INCOMING_WINNER_DAYS = 100;
 
 export type IncomingWinners = NonNullable<OfficeDetail['incomingWinners']>;
 
-/** The office's newest certified general as stored, with what has happened since. */
+/** The office's newest certified general as stored, with what else is on file since. */
 export type IncomingResult = {
   electionDate: string;
   takesOfficeOn: string | null;
@@ -35,93 +28,45 @@ export type IncomingResult = {
   candidates: ReadonlyArray<{ name: string; winner: boolean }> | null;
   sourceUrl: string | null;
   checkedAt: string | null;
-  /** A certified special election or unexpired term of a later day: who holds the seat has changed since. */
-  supersededBySpecial: boolean;
+  /** A runoff of this general is on file, held or not, and not certified: nobody is elected yet. */
+  runoffOpen: boolean;
+  /** The day of the last certified special election or unexpired term after this general. */
+  specialOn: string | null;
 };
-
-/** One current holder by every name on file. */
-export type HolderNames = {
-  name: string;
-  first: string | null;
-  middle: string | null;
-  last: string | null;
-  aliases: readonly string[];
-};
-
-/** Two running mates on one line of a result: "Jane Roe / John Doe". */
-const TICKET = /\s*(?:\/|&|\+|;)\s*|\s+and\s+/iu;
-
-function winnerForms(name: string): NameParts[] {
-  const mates = name.split(TICKET).filter((part) => part !== '');
-  return [name, ...(mates.length > 1 ? mates : [])].map((part) => parseName(part));
-}
-
-function holderForms(holder: HolderNames): NameParts[] {
-  const own = parseName(holder.name);
-  return [
-    own,
-    ...(holder.first === null && holder.last === null
-      ? []
-      : [{ ...own, first: holder.first, middle: holder.middle, last: holder.last }]),
-    ...holder.aliases.map((alias) => parseName(alias)),
-  ];
-}
-
-/** Whether two first names may be one person's: one missing, an initial, a nickname or a middle name. */
-function firstNamesAgree(a: NameParts, b: NameParts, pairs: NicknamePairs): boolean {
-  const firstA = nameKey(a.first, null);
-  const firstB = nameKey(b.first, null);
-  if (firstA === null || firstB === null) {
-    return true;
-  }
-  if ((firstA.length === 1 || firstB.length === 1) && firstA.charAt(0) === firstB.charAt(0)) {
-    return true;
-  }
-  const middles = (parts: NameParts): string[] => (nameKey(parts.middle, null) ?? '').split(' ');
-  return (
-    middles(a).includes(firstB) ||
-    middles(b).includes(firstA) ||
-    nicknameHit(a.first, b.first, a.nickname, b.nickname, pairs)
-  );
-}
 
 /**
- * Whether a winner's name can be the holder's: a shared name key, or the same last name with first
- * names that may be one person's. A doubt counts as the same person, because a holder who was
- * elected again must never be announced as new. Two different suffixes, Jr. and Sr., are two people.
+ * Whether a later special election leaves open who won what. With one seat it always does. On a
+ * board no result says whose seat a special election filled; before the first day it can only be a
+ * seat of the sitting board, and from that day on, or with no first day known, it can be a winner's.
  */
-export function mayBeHolder(winner: string, holder: HolderNames, pairs: NicknamePairs): boolean {
-  const forms = holderForms(holder);
-  return winnerForms(winner).some((a) =>
-    forms.some((b) => {
-      if (a.suffix !== null && b.suffix !== null && a.suffix !== b.suffix) {
-        return false;
-      }
-      const lastA = nameKey(null, a.last);
-      return (
-        namesShareKey(a, b) ||
-        (lastA !== null && lastA === nameKey(null, b.last) && firstNamesAgree(a, b, pairs))
-      );
-    }),
-  );
+function unsettledBySpecial(result: IncomingResult, seats: number): boolean {
+  const { specialOn, takesOfficeOn } = result;
+  return specialOn !== null && (seats <= 1 || takesOfficeOn === null || specialOn >= takesOfficeOn);
 }
 
 /**
  * The winners to announce, or null. By D-1134: only with a basis, never with more winners than
- * seats, never once a later special election was certified, and until the winner stands among the
- * holders or INCOMING_WINNER_DAYS after the first day (after the election when none is known), by
- * the calendar of the office's own zone.
+ * seats, never while a runoff is open or once a later special election leaves the seat in doubt,
+ * and until the winner has stood among the holders or INCOMING_WINNER_DAYS after the first day
+ * (after the election when none is known), by the calendar of the office's own zone.
  */
 export function incomingWinnersOf(input: {
   result: IncomingResult | null;
   seats: number;
-  holders: readonly HolderNames[];
+  /** The people never to announce: whoever holds or held the seat since, and whoever a takedown names. */
+  others: readonly PersonNames[];
   nicknames: NicknamePairs;
   timezone: string | null;
   now: Date;
 }): IncomingWinners | null {
   const { result } = input;
-  if (result === null || result.takesOfficeBasis === null || result.supersededBySpecial) {
+  if (
+    result === null ||
+    result.takesOfficeBasis === null ||
+    result.runoffOpen ||
+    unsettledBySpecial(result, input.seats) ||
+    (result.takesOfficeOn !== null && result.takesOfficeOn < result.electionDate)
+  ) {
     return null;
   }
   const winners = (result.candidates ?? []).filter((candidate) => candidate.winner);
@@ -133,8 +78,13 @@ export function incomingWinnersOf(input: {
     return null;
   }
   const names = winners
-    .filter(({ name }) => !input.holders.some((each) => mayBeHolder(name, each, input.nicknames)))
-    .map(({ name }) => displayPersonName(name));
+    .map(({ name }) => name)
+    .filter(
+      (name) =>
+        !namesNoPerson(name) &&
+        !input.others.some((each) => mayBePerson(name, each, input.nicknames)),
+    )
+    .map((name) => displayPersonName(name));
   if (names.length === 0) {
     return null;
   }
@@ -152,24 +102,72 @@ function unexpiredSql(key: SQL): SQL {
   return sql`${key} ~* '\\munexpired\\M'`;
 }
 
-/** The nickname pairs that name one of these first names, on either side. */
-async function nicknamePairsOf(db: Db, names: readonly NameParts[]): Promise<NicknamePairs> {
-  const firsts = [
-    ...new Set(
-      names.map((parts) => nameKey(parts.first, null)).filter((key): key is string => key !== null),
-    ),
-  ];
-  if (firsts.length === 0) {
-    return new Set();
-  }
+/** SQL: whether a general of the office was held, or is due, after the result `r` and before a day. */
+function generalBetweenSql(day: SQL): SQL {
+  return sql`(exists (select 1 from results g where g.office_id = r.office_id and g.kind = 'general'
+                        and g.election_date > r.election_date and g.election_date < ${day})
+              or exists (select 1 from elections g where g.office_id = r.office_id and g.kind = 'general'
+                           and g.election_date > r.election_date and g.election_date < ${day}))`;
+}
+
+/** The nickname pairs that name one of these words, on either side. */
+async function nicknamePairsOf(db: Db, words: readonly string[]): Promise<NicknamePairs> {
   // index: given_name_aliases_pkey, given_name_aliases_alias
   const rows = await db.execute<{ pair: string }>(
     sql`select canonical || '|' || alias as pair
         from given_name_aliases
-        where canonical = any(${sql.param(firsts)}::text[]) or alias = any(${sql.param(firsts)}::text[])`,
+        where canonical = any(${sql.param(words)}::text[]) or alias = any(${sql.param(words)}::text[])`,
     'objects',
   );
   return new Set(rows.map((row) => row.pair));
+}
+
+/** The person keys that end in the person's name (contracts/02 1.4). */
+const NAMED_PERSON_KEY = /^(?:(?:result|roster|irs990):[^:]+:|filing:.*\|)([^:|]+)$/u;
+
+type TakedownRow = PersonNames & { table: string; personKey: string; known: boolean };
+
+/**
+ * The names of everybody a whole-row takedown keeps out who may be a winner of the office: by a seat
+ * of this office, or by a candidacy or as a person anywhere. A deleted row leaves only its key, so the name is read from the person, from the key, or from both. Null when a seat of this
+ * office was taken down and nothing says whose it was: it can have been any winner's.
+ */
+async function takenDownNames(db: Db, officeKey: string): Promise<PersonNames[] | null> {
+  // index: suppressions_target_key; people_source_key_key, person_aliases_pkey
+  const rows = await db.execute<TakedownRow>(
+    sql`select x.target_table as "table", x.person_key as "personKey",
+               p.id is not null as known, coalesce(p.name, '') as name, p.first_name as first,
+               p.middle_name as middle, p.last_name as last,
+               array(select a.alias from person_aliases a where a.person_id = p.id) as aliases
+        from (select s.target_table, s.target_key,
+                     case s.target_table
+                       when 'people' then s.target_key
+                       when 'candidacies' then 'filing:' || s.target_key
+                       else regexp_replace(substr(s.target_key, length(${officeKey}::text) + 2),
+                                           '\\|[^|]*$', '')
+                     end as person_key
+              from suppressions s
+              where s.field = '*'
+                and (s.target_table in ('people', 'candidacies')
+                     or (s.target_table = 'officeholders'
+                         and starts_with(s.target_key, ${`${officeKey}|`}::text)))) x
+        left join people p on p.source_key = x.person_key`,
+    'objects',
+  );
+  const out: PersonNames[] = [];
+  for (const { table, personKey, known, ...person } of rows) {
+    const named = NAMED_PERSON_KEY.exec(personKey)?.[1];
+    if (known) {
+      out.push(person);
+    }
+    if (named !== undefined) {
+      out.push({ name: named, first: null, middle: null, last: null, aliases: [] });
+    }
+    if (table === 'officeholders' && !known && named === undefined) {
+      return null;
+    }
+  }
+  return out;
 }
 
 /** The winners of one office who do not hold it yet; null from the last day of its government on. */
@@ -185,20 +183,31 @@ export async function loadIncomingWinners(
   if (office.endedOn !== null) {
     return null;
   }
-  // index: results_contest_key (office prefix, backward)
-  const [result] = await db.execute<IncomingResult>(
-    sql`select r.election_date::text as "electionDate",
+  // A runoff belongs to this general unless another general lies between them. A retired election
+  // counts: a load that no longer names a runoff does not say who won it.
+  // index: offices_pkey; results_contest_key (office prefix, backward), elections_contest_key
+  const [row] = await db.execute<IncomingResult & { sourceKey: string }>(
+    sql`select o.source_key as "sourceKey",
+               r.election_date::text as "electionDate",
                r.takes_office_on::text as "takesOfficeOn",
                r.takes_office_basis as "takesOfficeBasis",
                r.candidates,
                r.source_url as "sourceUrl",
                to_char(r.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "checkedAt",
-               exists (select 1 from results s
-                       where s.office_id = r.office_id and s.certified
-                         and s.election_date > r.election_date
-                         and (s.kind = 'special' or ${unexpiredSql(sql`s.source_key`)}))
-                 as "supersededBySpecial"
+               (exists (select 1 from results s
+                        where s.office_id = r.office_id and s.kind = 'general_runoff'
+                          and s.election_date > r.election_date
+                          and not ${generalBetweenSql(sql`s.election_date`)})
+                or exists (select 1 from elections e
+                           where e.office_id = r.office_id and e.kind = 'general_runoff'
+                             and e.election_date > r.election_date
+                             and not ${generalBetweenSql(sql`e.election_date`)})) as "runoffOpen",
+               (select max(s.election_date)::text from results s
+                where s.office_id = r.office_id and s.certified
+                  and s.election_date > r.election_date
+                  and (s.kind = 'special' or ${unexpiredSql(sql`s.source_key`)})) as "specialOn"
         from results r
+        join offices o on o.id = r.office_id and o.retired_at is null
         where r.office_id = ${office.id}::uuid and r.certified and r.party is null
           and r.kind in ('general', 'general_runoff')
           and not ${unexpiredSql(sql`r.source_key`)}
@@ -206,28 +215,33 @@ export async function loadIncomingWinners(
         limit 1`,
     'objects',
   );
-  const read = { result: result ?? null, seats: office.seats, timezone, now };
-  const unmatched = incomingWinnersOf({ ...read, holders: [], nicknames: new Set() });
-  // Nearly every office stops here, before its holders are read a second time.
-  if (unmatched === null) {
+  const read = { result: row ?? null, seats: office.seats, timezone, now };
+  const unmatched = incomingWinnersOf({ ...read, others: [], nicknames: new Set() });
+  // Nearly every office stops here, before its holders and the takedowns are read.
+  if (row === undefined || unmatched === null) {
     return null;
   }
-  // Every current holder, one the page leaves out included: nobody of them is new.
-  // index: officeholders_office, people_pkey, person_aliases_pkey
-  const holders = await db.execute<HolderNames>(
-    sql`select p.name, p.first_name as first, p.middle_name as middle, p.last_name as last,
-               array(select a.alias from person_aliases a where a.person_id = p.id) as aliases
-        from officeholders oh
-        join people p on p.id = oh.person_id
-        where oh.office_id = ${office.id}::uuid and oh.until is null`,
-    'objects',
-  );
+  const [holders, takenDown] = await Promise.all([
+    // Everybody who holds the office or left it since the election, one the page leaves out included.
+    // index: officeholders_office, people_pkey, person_aliases_pkey
+    db.execute<PersonNames>(
+      sql`select p.name, p.first_name as first, p.middle_name as middle, p.last_name as last,
+                 array(select a.alias from person_aliases a where a.person_id = p.id) as aliases
+          from officeholders oh
+          join people p on p.id = oh.person_id
+          where oh.office_id = ${office.id}::uuid
+            and (oh.until is null or oh.until >= ${unmatched.electionDate}::date)`,
+      'objects',
+    ),
+    takenDownNames(db, row.sourceKey),
+  ]);
+  if (takenDown === null) {
+    return null;
+  }
+  const others = [...holders, ...takenDown];
   const nicknames =
-    holders.length === 0
+    others.length === 0
       ? new Set<string>()
-      : await nicknamePairsOf(db, [
-          ...unmatched.names.flatMap(winnerForms),
-          ...holders.flatMap(holderForms),
-        ]);
-  return incomingWinnersOf({ ...read, holders, nicknames });
+      : await nicknamePairsOf(db, wordsOfNames(unmatched.names, others));
+  return incomingWinnersOf({ ...read, others, nicknames });
 }
