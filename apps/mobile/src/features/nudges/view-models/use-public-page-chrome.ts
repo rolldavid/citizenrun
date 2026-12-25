@@ -15,10 +15,12 @@ export function usePublicPageChrome(path: string): PublicPageChrome {
   const { state: qr, open } = useQrPopover();
   return {
     signUpHref: signInHref(safeInternalPath(path)),
-    onOpenInApp: () => {
-      const target = openGetApp('public_page', path);
-      if (target?.kind === 'qr') open(target);
-    },
+    onOpenInApp: links.appOffered
+      ? () => {
+          const target = openGetApp('public_page', path);
+          if (target?.kind === 'qr') open(target);
+        }
+      : null,
     qr,
     onReady: () => {
       links.removePublicHero();

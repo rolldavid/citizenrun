@@ -102,6 +102,10 @@ export interface Links {
   /** True on the web, where the visitor is not in the app; false in the phone apps, where the announcement bar
    *  and the app nudges never render. */
   readonly appPromotionSupported: boolean;
+  /** True on the web while this visitor can get the app: a phone whose own store has it, a desktop when either
+   *  store does; always in a build with no domain of its own. False in the phone apps. Nothing offers the app
+   *  where it is false. */
+  readonly appOffered: boolean;
   /** The target for a path of this app ('/office/x'); null in the phone apps. */
   appTarget(path: string): AppTarget | null;
   /** Web: navigates the page to a 'link' target, or to a server page of this origin by its path (a full page load).

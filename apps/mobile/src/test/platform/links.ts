@@ -52,6 +52,7 @@ const state: {
   appSettingsSupported: boolean;
   storeListingSupported: boolean;
   appPromotionSupported: boolean;
+  appOffered: boolean | null;
   open: OpenOutcome;
   issuedUrl: OpenOutcome;
   fontsReady: boolean;
@@ -65,6 +66,7 @@ const state: {
   appSettingsSupported: true,
   storeListingSupported: false,
   appPromotionSupported: false,
+  appOffered: null,
   open: 'opened',
   issuedUrl: 'opened',
   fontsReady: true,
@@ -138,6 +140,9 @@ export const links: Links = {
   },
   get appPromotionSupported() {
     return state.appPromotionSupported;
+  },
+  get appOffered() {
+    return state.appOffered ?? state.appPromotionSupported;
   },
   appTarget: (path) =>
     typeof state.appTarget === 'function' ? state.appTarget(path) : state.appTarget,
@@ -236,6 +241,10 @@ export const linksFake = {
   set appPromotionSupported(value: boolean) {
     state.appPromotionSupported = value;
   },
+  /** True by default on the web, as where the stores have the app; false says that none has it yet. */
+  set appOffered(value: boolean) {
+    state.appOffered = value;
+  },
   get storeListingSupported(): boolean {
     return state.storeListingSupported;
   },
@@ -288,6 +297,7 @@ export const linksFake = {
     state.storeListingSupported = false;
     state.keysSupported = true;
     state.appPromotionSupported = false;
+    state.appOffered = null;
     state.open = 'opened';
     state.issuedUrl = 'opened';
     state.fontsReady = true;

@@ -94,6 +94,25 @@ function deviceClass(): BeaconTarget {
   return agent.includes('Android') ? 'android' : 'desktop';
 }
 
+/**
+ * Whether this visitor can get the app. Without a store listing "Open in app" would lead a phone to
+ * the page it stands on, and a desktop's code to a website.
+ */
+function appOfferedHere(): boolean {
+  if (brandVariant(variantName()).host === null) {
+    return true; // the local and end-to-end builds, whose suites press the offers
+  }
+  const { appStoreUrl, playStoreUrl } = getAppEnv();
+  switch (deviceClass()) {
+    case 'ios':
+      return appStoreUrl !== null;
+    case 'android':
+      return playStoreUrl !== null;
+    case 'desktop':
+      return appStoreUrl !== null || playStoreUrl !== null;
+  }
+}
+
 /** PM-links-handoff: the open-in-app target of a path of this app. */
 function appTargetFor(path: string): AppTarget {
   const p = path.startsWith('/') && !path.startsWith('//') ? path : '/';
@@ -463,6 +482,9 @@ export const links: Links = {
     }
   },
   appPromotionSupported: true,
+  get appOffered() {
+    return appOfferedHere();
+  },
   appTarget: appTargetFor,
   followAppTarget: (target) => {
     window.location.assign(target.href);

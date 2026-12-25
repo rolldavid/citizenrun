@@ -13,7 +13,7 @@ export type PublicFooterProps = { chrome: PublicPageChrome };
 
 /**
  * The footer a public page shows a visitor with no session: "Open in app", then "Sign up" across
- * the rest of the row (PC6B-34). It has no close button and shows beside every other prompt; on a
+ * the rest of the row (PC6B-34); "Sign up" alone while no store has the app. It has no close button and shows beside every other prompt; on a
  * desktop "Open in app" opens the QR popover by its own button. A screen passes it as its footer.
  */
 export function PublicFooter({ chrome }: PublicFooterProps): JSX.Element {
@@ -27,12 +27,16 @@ export function PublicFooter({ chrome }: PublicFooterProps): JSX.Element {
           href: chrome.signUpHref,
           testID: 'public.sign-up',
         }}
-        secondary={{
-          label: t('public.openInApp'),
-          onPress: chrome.onOpenInApp,
-          variant: 'secondary',
-          testID: 'public.open-in-app',
-        }}
+        {...(chrome.onOpenInApp === null
+          ? {}
+          : {
+              secondary: {
+                label: t('public.openInApp'),
+                onPress: chrome.onOpenInApp,
+                variant: 'secondary',
+                testID: 'public.open-in-app',
+              },
+            })}
         secondaryRef={openInApp}
       />
       <GetAppQrPopover state={chrome.qr} anchor={openInApp} testID="public.qr" />

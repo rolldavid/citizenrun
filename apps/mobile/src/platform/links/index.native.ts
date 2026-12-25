@@ -86,6 +86,7 @@ export const links: Links = {
   fontsReady: () => Promise.resolve(true), // the faces are in the binary
   // The phone apps hand nothing over: the visitor is already in the app.
   appPromotionSupported: false,
+  appOffered: false,
   appTarget: () => null,
   followAppTarget: () => undefined,
   readPublicPageData: () => null,

@@ -12,9 +12,9 @@ function hydrated(): boolean {
   return readStored('appBar.closedAt').hydrated;
 }
 
-/** True on the web while appBar.closedAt is absent (it expires 14 days after the close); false before hydration. */
+/** True where the app is offered while appBar.closedAt is absent (it expires 14 days after the close); false before hydration. */
 export function isAppBarShowing(): boolean {
-  if (!links.appPromotionSupported) {
+  if (!links.appOffered) {
     return false;
   }
   const read = readStored('appBar.closedAt');
@@ -36,7 +36,8 @@ function fixBarAtLoad(pathname: string): void {
   }
 }
 
-/** True on the first path of a taken-over public page whose bar was already closed at load (PC6B-37). */
+/** True on the first path of a taken-over public page whose bar does not stand at load: closed
+ *  before, or nothing to offer (PC6B-37). */
 export function appBarReserveSlot(pathname: string): boolean {
   if (!hydrated()) {
     return false;

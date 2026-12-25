@@ -94,6 +94,14 @@ describe('PublicFooter', () => {
     expect(onOpenInApp).toHaveBeenCalledTimes(1);
   });
 
+  it('stands with Sign up alone while no store has the app', () => {
+    draw({ ...chrome(), onOpenInApp: null });
+    const footer = screen.getByTestId('public.footer');
+    expect(within(footer).queryByTestId('public.open-in-app')).toBeNull();
+    expect(within(footer).queryAllByRole('button')).toHaveLength(0);
+    expect(within(footer).getByTestId('public.sign-up')).toBeDefined();
+  });
+
   it('the QR popover anchors to Open in app', async () => {
     draw(chrome());
     expect(screen.queryByTestId('public.qr')).toBeNull();
