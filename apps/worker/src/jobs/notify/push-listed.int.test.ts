@@ -16,6 +16,7 @@ import {
   insertDeclaration,
   insertElection,
   insertJurisdiction,
+  insertMoneyLoads,
   insertMoneyPersonCycle,
   insertMoneyScope,
   insertOffice,
@@ -23,6 +24,7 @@ import {
   insertPost,
   insertPushToken,
   insertUser,
+  insertVoteLoads,
 } from '@citizenrun/db/testing';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
@@ -227,5 +229,39 @@ describe('J-notify.push and the rows Activity lists', () => {
     const { hide, ...row } = await scene();
     await db().execute(hide);
     expect(await pushed(row.userId, row.id, row.type)).toBe(0);
+  });
+});
+
+// The same scenes as the Activity list's suite (hydrate.int.test.ts): the two say the same number.
+describe('J-notify.push over several loads of one day', () => {
+  async function groupBody(userId: string, type: 'new_vote' | 'new_money'): Promise<string[]> {
+    const push = new FakePush();
+    const payload = { kind: 'group', userId, type, sessionIds: null } as const;
+    const run = await runJob(notifyPush, payload, { clock: new FakeClock(DAY), push });
+    expect(run.outcome, String(run.error)).toBe('completed');
+    return push.messages.map((message) => message.body);
+  }
+
+  it.each([
+    [[1, 1], '1 more new recorded vote.'],
+    [[3, 1], '3 more new recorded votes.'],
+    [[2, 4, 3], '8 more new recorded votes.'],
+  ])('loads of %j votes count the shown votes of the person named', async (counts, words) => {
+    const userId = await recipient();
+    await insertVoteLoads(db(), { userId, now: new Date(DAY), counts });
+    const [body, ...more] = await groupBody(userId, 'new_vote');
+    expect(more).toEqual([]);
+    expect(body).toMatch(/^Fixture Holder voted yes on /);
+    expect(body).toContain(` ${words}`);
+  });
+
+  it.each([
+    [['Fixture One', 'Fixture One'], /^Fixture One has raised /],
+    [['Fixture One', 'Fixture Two', 'Fixture One'], / for 2 people /],
+    [['Fixture One', 'Fixture Two', 'Fixture Three'], / for 3 people /],
+  ])('money loads of %j count each person once', async (people, words) => {
+    const userId = await recipient();
+    await insertMoneyLoads(db(), { userId, now: new Date(DAY), people });
+    expect(await groupBody(userId, 'new_money')).toEqual([expect.stringMatching(words)]);
   });
 });

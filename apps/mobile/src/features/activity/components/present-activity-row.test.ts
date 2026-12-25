@@ -527,9 +527,9 @@ describe('presentActivityRow', () => {
     expect(props?.note).toBe('Fixture County Treasurer. Source: filings.example.test');
     expect(props?.leading.kind).toBe('office');
     expect(props?.href).toBe('/c/fixture-candidate-ortiz/funding');
-    // The newest report is named, and the others of the office are counted.
+    // The newest person is named, and the others of the office are counted.
     expect(said(raised({ count: 3 }))).toContain(
-      '2 more new reports for this office. Source: filings.example.test',
+      '2 more people with new reports for this office. Source: filings.example.test',
     );
     // No filing to name leaves the source out.
     expect(said(raised({ sourceUrl: null }))).toMatch(/Sep 30, 2026\. Fixture County Treasurer\.$/);

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { englishT } from '../i18n/format/english-t.fixtures.ts';
-import { newMoneySentence, newVoteNote, newVoteSentence } from './alert-text.ts';
+import {
+  holderVotes,
+  newMoneySentence,
+  newVoteNote,
+  newVoteSentence,
+  peopleNamed,
+} from './alert-text.ts';
 
 const t = englishT();
 
@@ -75,5 +81,25 @@ describe('newMoneySentence', () => {
         'en',
       ),
     ).toBe('Fixture Holder has raised $1,234,568 in 2025-26, as of Jan 31, 2027.');
+  });
+});
+
+describe('the numbers of a group of alert rows', () => {
+  const row = (personId: string, rollCallCount: number, issues: string[] = []) => ({
+    personId,
+    rollCallCount,
+    issues,
+  });
+
+  it("counts every vote of the newest row's holder, with their issues once", () => {
+    expect(holderVotes([row('a', 1, ['x']), row('b', 5, ['z']), row('a', 3, ['y', 'x'])])).toEqual({
+      votes: 4,
+      issues: ['x', 'y'],
+    });
+    expect(holderVotes([row('a', 1)])).toEqual({ votes: 1, issues: [] });
+  });
+
+  it('counts a person of several rows once', () => {
+    expect(peopleNamed([{ personId: 'a' }, { personId: 'b' }, { personId: 'a' }])).toBe(2);
   });
 });

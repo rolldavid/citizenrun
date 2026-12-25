@@ -493,11 +493,11 @@ function newMoney(
   n: number,
   createdAt: string,
   read: boolean,
-  fields: { person: PersonSummary; cents: number; reports?: number },
+  fields: { person: PersonSummary; cents: number; people?: number },
 ): NotificationView {
   return {
     ...common(n, createdAt, read),
-    count: fields.reports ?? 1,
+    count: fields.people ?? 1,
     type: 'new_money',
     office: REPRESENTATIVE,
     person: fields.person,
@@ -540,7 +540,7 @@ const ALERT_ITEMS: NotificationView[] = [
     newMoney(255, fixtureInstant(-1, '10:00'), true, {
       person: ORTIZ,
       cents: LONG_NUMBERS.moneyCents,
-      reports: 3,
+      people: 3,
     }),
     registered(256, fixtureInstant(-1, '09:00'), true, ORTIZ),
   ].map(longRow),

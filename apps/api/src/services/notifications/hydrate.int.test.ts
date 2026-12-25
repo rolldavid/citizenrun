@@ -16,6 +16,7 @@ import {
   insertMeasure,
   insertMeasureVersion,
   insertMemberVote,
+  insertMoneyLoads,
   insertMoneyPersonCycle,
   insertMoneyScope,
   insertOffice,
@@ -25,9 +26,10 @@ import {
   insertRecordOverride,
   insertRollCall,
   insertUser,
+  insertVoteLoads,
 } from '@citizenrun/db/testing';
-import { NotificationsPageSchema } from '@citizenrun/shared';
-import type { NotificationView } from '@citizenrun/shared';
+import { NotificationsPageSchema, createI18n, newVoteNote } from '@citizenrun/shared';
+import type { NotificationView, TFunction } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
@@ -292,6 +294,56 @@ describe('hydration of registrations, votes and money', () => {
       view.type === 'new_money' ? [[view.person.id, view.totalReceiptsCents] as const] : [],
     );
     expect(new Map(found)).toEqual(totals);
+  });
+
+  // The push says the same of the same rows (push-listed.int.test.ts, the same scenes).
+  it.each([
+    [[1, 1], 2, '1 more new recorded vote.'],
+    [[3, 1], 4, '3 more new recorded votes.'],
+    [[2, 4, 3], 9, '8 more new recorded votes.'],
+  ])('loads of %j votes on one day are one row of %i', async (counts, votes, words) => {
+    const me = await viewer();
+    await setFlag('records_on', true);
+    await insertVoteLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), counts });
+    const views = await items(me.auth);
+    expect(views).toHaveLength(1);
+    const [view] = views;
+    // The other holder's votes and the load whose vote is held are not counted.
+    expect(view).toMatchObject({
+      type: 'new_vote',
+      person: { name: 'Fixture Holder' },
+      rollCallCount: votes,
+    });
+    if (view?.type === 'new_vote') {
+      const t = createI18n().t as unknown as TFunction; // the formatters pass each key as a string
+      const note = newVoteNote(
+        { office: view.office.title, voteDate: view.voteDate, votes: view.rollCallCount },
+        t,
+        'en',
+      );
+      expect(note).toContain(words);
+    }
+  });
+
+  it('one load on a day keeps its own number', async () => {
+    const me = await viewer();
+    await setFlag('records_on', true);
+    await insertVoteLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), counts: [1] });
+    expect(await items(me.auth)).toMatchObject([{ rollCallCount: 1 }]);
+  });
+
+  it.each([
+    [['Fixture One', 'Fixture One'], 1],
+    [['Fixture One', 'Fixture Two', 'Fixture One'], 2],
+    [['Fixture One', 'Fixture Two', 'Fixture Three'], 3],
+  ])('money loads of %j are one row of %i people', async (names, count) => {
+    const me = await viewer();
+    await setFlag('funding_on', true);
+    await insertMoneyLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), people: names });
+    // The person whose link is held is not counted.
+    expect(await items(me.auth)).toMatchObject([
+      { type: 'new_money', person: { name: names.at(-1) }, count },
+    ]);
   });
 
   it('a row whose person or office is gone is left out', async () => {

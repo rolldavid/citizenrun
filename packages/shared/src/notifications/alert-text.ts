@@ -92,3 +92,22 @@ export function newMoneySentence(
     date: formatDate(total.asOf, locale, 'medium'),
   });
 }
+
+/**
+ * What a group of `new_vote` rows says, newest first: every vote of the newest row's holder over
+ * the rows, and the issues of those votes, each once. Another holder's rows are not counted.
+ */
+export function holderVotes(
+  rows: ReadonlyArray<{ personId: string; rollCallCount: number; issues: readonly string[] }>,
+): { votes: number; issues: string[] } {
+  const own = rows.filter((row) => row.personId === rows[0]?.personId);
+  return {
+    votes: own.reduce((votes, row) => votes + row.rollCallCount, 0),
+    issues: [...new Set(own.flatMap((row) => row.issues))],
+  };
+}
+
+/** How many people a group of alert rows names: a person of several rows is one. */
+export function peopleNamed(rows: ReadonlyArray<{ personId: string }>): number {
+  return new Set(rows.map((row) => row.personId)).size;
+}

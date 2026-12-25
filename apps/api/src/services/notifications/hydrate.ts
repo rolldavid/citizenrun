@@ -17,6 +17,7 @@ import {
   visiblePost,
 } from '@citizenrun/db';
 import type { AlertMoney, AlertMoneyRef, AlertVoteRef, Db, FlagReader, Tx } from '@citizenrun/db';
+import { holderVotes, peopleNamed } from '@citizenrun/shared';
 import type {
   ActivityCommentRef,
   ActivityOfficeRef,
@@ -27,6 +28,7 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 import { and, eq, inArray, or, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import { isFinishedMedia, toPostMedia } from '../../lib/media.ts';
 import type { MediaBucket, PostMediaRow } from '../../lib/media.ts';
 import { loadPersonSummaries } from '../civic/loaders.ts';
@@ -212,20 +214,56 @@ async function readHeads(db: Db | Tx, heads: readonly string[]): Promise<Map<str
   return new Map(rows.map((row) => [row.id, { ...row, createdAt: new Date(row.createdAt) }]));
 }
 
+/** The groups as the common table `g`: the key and the id bounds of the day of each. */
+function groupsSql(groups: readonly GroupDescriptor[]): SQL {
+  const bounds = groups.map((group) => dayFloors(group.day));
+  return sql`g(gk, lo, hi) as (
+          select * from unnest(${sql.param(groups.map((group) => group.groupKey))}::text[],
+                               ${sql.param(bounds.map((bound) => bound.lo))}::uuid[],
+                               ${sql.param(bounds.map((bound) => bound.hi))}::uuid[])
+        )`;
+}
+
+type AlertDbRow = { gk: string; lo: string; type: string; target: unknown };
+
+/** The listed rows of each vote and money group, newest first, keyed by group. */
+async function readAlertRows(
+  db: Db | Tx,
+  viewerId: string,
+  groups: readonly GroupDescriptor[],
+): Promise<Map<string, AlertDbRow[]>> {
+  const byGroup = new Map<string, AlertDbRow[]>();
+  if (groups.length === 0) {
+    return byGroup;
+  }
+  // index: notifications_user
+  const rows = await db.execute<AlertDbRow>(
+    sql`with ${groupsSql(groups)}
+        select g.gk, g.lo::text as lo, n.type, n.target
+        from g
+        join notifications n on n.user_id = ${viewerId}::uuid
+                            and coalesce(n.group_key, 'id:' || n.id::text) = g.gk
+                            and n.id >= g.lo and n.id < g.hi
+        where n.type in ('new_vote', 'new_money') and ${listedNotificationSql(viewerId)}
+        order by n.id desc`,
+    'objects',
+  );
+  for (const row of rows) {
+    const key = groupId(row.gk, row.lo);
+    byGroup.set(key, [...(byGroup.get(key) ?? []), row]);
+  }
+  return byGroup;
+}
+
 /** The actors of each group's listed rows, newest first, keyed by group. */
 async function readActors(
   db: Db | Tx,
   viewerId: string,
   groups: readonly GroupDescriptor[],
 ): Promise<Map<string, string[]>> {
-  const bounds = groups.map((group) => dayFloors(group.day));
   // index: notifications_user
   const rows = await db.execute<ActorDbRow>(
-    sql`with g(gk, lo, hi) as (
-          select * from unnest(${sql.param(groups.map((group) => group.groupKey))}::text[],
-                               ${sql.param(bounds.map((bound) => bound.lo))}::uuid[],
-                               ${sql.param(bounds.map((bound) => bound.hi))}::uuid[])
-        )
+    sql`with ${groupsSql(groups)}
         select g.gk, g.lo::text as lo, n.actor_id as "actorId",
                max(n.id::text collate "C") as "lastId"
         from g
@@ -416,8 +454,27 @@ export async function hydrateGroups(
   const postIds: string[] = [];
   const commentIds: string[] = [];
   const personIds: string[] = [];
+  // A vote or money row speaks for every shown row of its group, so all of them are read.
+  const alertRows = await readAlertRows(
+    db,
+    viewerId,
+    groups.filter((group) => {
+      const type = heads.get(group.headId)?.type;
+      return type === 'new_vote' || type === 'new_money';
+    }),
+  );
   const voteRefs: AlertVoteRef[] = [];
   const moneyRefs: AlertMoneyRef[] = [];
+  for (const row of [...alertRows.values()].flat()) {
+    const voteRef = alertVoteRefOf(row);
+    if (voteRef !== null) {
+      voteRefs.push(voteRef);
+    }
+    const moneyRef = alertMoneyRefOf(row);
+    if (moneyRef !== null) {
+      moneyRefs.push(moneyRef);
+    }
+  }
   for (const head of heads.values()) {
     const officeId = officeIdOf(head.type, head.target);
     if (officeId !== null) {
@@ -426,14 +483,6 @@ export async function hydrateGroups(
     const personId = personIdOf(head.type, head.target);
     if (personId !== null) {
       personIds.push(personId);
-    }
-    const voteRef = alertVoteRefOf(head);
-    if (voteRef !== null) {
-      voteRefs.push(voteRef);
-    }
-    const moneyRef = alertMoneyRefOf(head);
-    if (moneyRef !== null) {
-      moneyRefs.push(moneyRef);
     }
     if (head.type === 'public_declaration') {
       const parsed = targetSchemaFor('public_declaration').safeParse(head.target);
@@ -496,14 +545,36 @@ export async function hydrateGroups(
     return person === undefined || person.retiredAt !== null ? null : person;
   };
 
+  // The votes of a group's rows whose headline vote is shown now, newest first.
+  const shownVotes = (key: string) =>
+    (alertRows.get(key) ?? []).flatMap((row) => {
+      const ref = alertVoteRefOf(row);
+      const parsed = targetSchemaFor('new_vote').safeParse(row.target);
+      return ref === null || !parsed.success || !votes.has(alertVoteKey(ref))
+        ? []
+        : [
+            {
+              personId: ref.personId,
+              rollCallCount: parsed.data.roll_call_count,
+              issues: parsed.data.issue_ids,
+            },
+          ];
+    });
+  // The people of a group's rows whose total is shown now.
+  const shownTotals = (key: string) =>
+    (alertRows.get(key) ?? []).flatMap((row) => {
+      const ref = alertMoneyRefOf(row);
+      return ref === null || !money.has(alertMoneyKey(ref)) ? [] : [ref];
+    });
+
   const views: NotificationView[] = [];
   for (const group of groups) {
     const head = heads.get(group.headId);
     if (head === undefined) {
       continue;
     }
-    const actorIdsOfGroup =
-      actorsByGroup.get(groupId(group.groupKey, dayFloors(group.day).lo)) ?? [];
+    const key = groupId(group.groupKey, dayFloors(group.day).lo);
+    const actorIdsOfGroup = actorsByGroup.get(key) ?? [];
     const actors = actorIdsOfGroup.slice(0, ACTORS_SHOWN).flatMap((id): UserSummary[] => {
       const summary = users.get(id);
       return summary === undefined ? [] : [summary];
@@ -803,7 +874,8 @@ export async function hydrateGroups(
             personId: parsed.data.person_id,
           }),
         );
-        if (office === null || person === null || vote === undefined) {
+        const said = holderVotes(shownVotes(key));
+        if (office === null || person === null || vote === undefined || said.votes === 0) {
           break;
         }
         views.push({
@@ -812,8 +884,8 @@ export async function hydrateGroups(
           office: officeRefOf(office),
           person,
           voteDate: parsed.data.vote_date,
-          rollCallCount: parsed.data.roll_call_count,
-          issueIds: parsed.data.issue_ids,
+          rollCallCount: said.votes,
+          issueIds: said.issues,
           vote: {
             measureNumber: vote.measureIdentifier,
             measureTitle: vote.measureTitle,
@@ -837,11 +909,14 @@ export async function hydrateGroups(
           cycle: parsed.data.cycle,
         };
         const total = money.get(alertMoneyKey(ref));
-        if (office === null || person === null || total === undefined) {
+        const people = peopleNamed(shownTotals(key));
+        if (office === null || person === null || total === undefined || people === 0) {
           break;
         }
         views.push({
           ...common,
+          // The people the row stands for: two loads of one person's report are one.
+          count: people,
           type: 'new_money',
           office: officeRefOf(office),
           person,

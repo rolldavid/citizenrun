@@ -119,8 +119,8 @@ export const notifications = {
   },
   newMoney: {
     row: '{{person}} has raised {{amount}} in {{cycle, cycle}}, as of {{date}}.',
-    rowMore_one: '{{count}} more new report for this office.',
-    rowMore_other: '{{count}} more new reports for this office.',
+    rowMore_one: '{{count}} more person with a new report for this office.',
+    rowMore_other: '{{count}} more people with new reports for this office.',
     grouped_one: 'New campaign money reports for {{count}} person in races you follow.',
     grouped_other: 'New campaign money reports for {{count}} people in races you follow.',
   },

@@ -3,11 +3,13 @@ import {
   assertNever,
   daysUntil,
   formatDate,
+  holderVotes,
   localDateTimeIn,
   newMoneySentence,
   newVoteNote,
   newVoteSentence,
   notificationDeepLink,
+  peopleNamed,
 } from '@citizenrun/shared';
 import type { TFunction as FormatT, SuspendedReason } from '@citizenrun/shared';
 import type { NotificationsT } from '../email/render.ts';
@@ -457,7 +459,7 @@ function newRegistrationText(rows: readonly NewRegistrationRow[], t: Notificatio
 function newVoteBody(newest: NewVoteRow, rows: readonly NewVoteRow[], ctx: RenderContext): string {
   const locale = localeOf(ctx);
   const t = formatT(ctx.t);
-  const issues = [...new Set(rows.flatMap((row) => row.issueNames))];
+  const { votes, issues } = holderVotes(rows.map((row) => ({ ...row, issues: row.issueNames })));
   const said = newVoteSentence(
     {
       person: newest.personName,
@@ -471,7 +473,7 @@ function newVoteBody(newest: NewVoteRow, rows: readonly NewVoteRow[], ctx: Rende
     {
       office: newest.office.title,
       voteDate: newest.voteDate,
-      votes: rows.reduce((votes, row) => votes + row.rollCallCount, 0),
+      votes,
       issues: issuesText(issues, locale),
     },
     t,
@@ -488,7 +490,7 @@ function newVoteText(rows: readonly NewVoteRow[], ctx: RenderContext): PushText 
     throw new RangeError('A push needs at least one row.');
   }
   if (new Set(rows.map((row) => row.office.id)).size > 1) {
-    const count = new Set(rows.map((row) => row.personId)).size;
+    const count = peopleNamed(rows);
     return {
       title: null,
       body: ctx.t('notifications:newVote.grouped', { count, ...PLAIN_TEXT }),
@@ -497,11 +499,7 @@ function newVoteText(rows: readonly NewVoteRow[], ctx: RenderContext): PushText 
   }
   return {
     title: null,
-    body: newVoteBody(
-      newest,
-      rows.filter((row) => row.personId === newest.personId),
-      ctx,
-    ),
+    body: newVoteBody(newest, rows, ctx),
     url: notificationDeepLink({ type: 'new_vote', personSlug: newest.personSlug }),
   };
 }
@@ -513,7 +511,7 @@ function newMoneyText(rows: readonly NewMoneyRow[], ctx: RenderContext): PushTex
   if (newest === undefined) {
     throw new RangeError('A push needs at least one row.');
   }
-  const people = new Set(rows.map((row) => row.personId)).size;
+  const people = peopleNamed(rows);
   if (people > 1) {
     return {
       title: null,
