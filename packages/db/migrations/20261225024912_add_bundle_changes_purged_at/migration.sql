@@ -9,15 +9,21 @@ UPDATE "data_bundles" b
 SET "loaded_at" = (SELECT max(c."created_at") FROM "bundle_changes" c WHERE c."bundle_id" = b."id")
 WHERE b."loaded_at" IS NULL AND b."status" IN ('loading', 'held', 'rejected')
   AND EXISTS (SELECT 1 FROM "bundle_changes" c WHERE c."bundle_id" = b."id");--> statement-breakpoint
--- The cleanup kept the records of the newest seven loaded bundles of a kind, whichever they were.
+-- The cleanup kept the records of the newest seven loaded bundles of a kind, whichever they were. One of
+-- those may have lost its records before later ones were reverted: its counts of what it changed tell
+-- (parties never had records).
 UPDATE "data_bundles" b SET "changes_purged_at" = now()
 WHERE b."kind" IN ('full', 'filings') AND b."status" <> 'reverted' AND b."loaded_at" IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM "bundle_changes" c WHERE c."bundle_id" = b."id")
-  AND b."id" NOT IN (
-    SELECT k."id" FROM (
-      SELECT "id", row_number() OVER (PARTITION BY "kind" ORDER BY "loaded_at" DESC) AS "rn"
-      FROM "data_bundles" WHERE "status" = 'loaded') k
-    WHERE k."rn" <= 7);--> statement-breakpoint
+  AND (b."id" NOT IN (
+      SELECT k."id" FROM (
+        SELECT "id", row_number() OVER (PARTITION BY "kind" ORDER BY "loaded_at" DESC) AS "rn"
+        FROM "data_bundles" WHERE "status" = 'loaded') k
+      WHERE k."rn" <= 7)
+    OR jsonb_path_exists(b."stats" #- '{counts,parties}',
+      '$.counts.* ? (@.inserted > 0 || @.updated > 0 || @.retired > 0)')
+    OR jsonb_path_exists(b."stats",
+      '$.match ? (@.matched > 0 || @.created > 0 || @.queued > 0 || @.gone > 0 || @.results_closed > 0)'));--> statement-breakpoint
 -- A bundle an admin settled after a hold and then loaded again lost the records of its first writes when
 -- none is left from before that load.
 UPDATE "data_bundles" b SET "changes_purged_at" = now()

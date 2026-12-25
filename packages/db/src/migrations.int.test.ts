@@ -5544,11 +5544,13 @@ describe('the undo records migration', () => {
         loaded: number | null,
         changed: number | null,
         kind = 'full',
+        stats: Record<string, unknown> | null = null,
       ): Promise<string> => {
         const id = newId();
         await client.query(
-          `insert into data_bundles (id, version, kind, status, loaded_at) values ($1, $2, $3, $4, $5)`,
-          [id, name, kind, status, loaded === null ? null : day(loaded)],
+          `insert into data_bundles (id, version, kind, status, loaded_at, stats)
+           values ($1, $2, $3, $4, $5, $6)`,
+          [id, name, kind, status, loaded === null ? null : day(loaded), stats],
         );
         if (changed !== null) {
           await client.query(
@@ -5586,6 +5588,19 @@ describe('the undo records migration', () => {
         await bundle('half-loaded', 'rejected', null, 13);
         await bundle('reverted', 'reverted', 13, null);
         await bundle('money', 'rejected', 2, null, 'money');
+        // Among the newest seven of their kind once later ones were reverted: what the load and the
+        // match counted says whether there were records. Parties never had any.
+        const counted = (table: string, updated: number) => ({
+          counts: { [table]: { rows: 9, inserted: 0, updated, retired: 0 } },
+        });
+        const matched = (created: number) => ({
+          match: { known: 4, matched: 0, created, queued: 0, gone: 0, results_closed: 0 },
+        });
+        await bundle('few-changed', 'loaded', 1, null, 'filings', counted('offices', 3));
+        await bundle('few-matched', 'loaded', 2, null, 'filings', matched(1));
+        await bundle('few-same', 'loaded', 3, null, 'filings', counted('offices', 0));
+        await bundle('few-parties', 'loaded', 4, null, 'filings', counted('parties', 3));
+        await bundle('few-whole', 'loaded', 5, 5, 'filings', counted('offices', 1));
 
         cpSync(join(source, own), join(folder, own), { recursive: true });
         await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
@@ -5599,6 +5614,8 @@ describe('the undo records migration', () => {
           ).rows.map((row) => row.version);
         expect(await namesWhere('changes_purged_at is not null')).toEqual([
           'again',
+          'few-changed',
+          'few-matched',
           'oldest',
           'rejected-purged',
         ]);
