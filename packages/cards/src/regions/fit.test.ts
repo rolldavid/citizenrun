@@ -5,9 +5,12 @@ import {
   OFFICE_HERO_FIXTURES,
   RUN_AGAINST_FIXTURES,
 } from '../__fixtures__/office.fixtures.ts';
+import { CANVAS } from '../canvas.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
+import { HERO_INNER_WIDTH } from '../model/figures.ts';
 import { buildOfficeHeroModel } from '../model/office-hero.ts';
 import type { RunAgainstModel } from '../model/run-against.ts';
+import { layoutBigNumber } from './big-number.tsx';
 import { kickerFitProblems, officeTopFitProblems, runAgainstFitProblems } from './fit.ts';
 import { modelOf, t } from './testing/support.ts';
 
@@ -97,6 +100,22 @@ describe('fit problems', () => {
       'fact label "Days left to file" is over 16 characters',
       'date line "closes Wednesday, Nov 25" is over 20 characters',
     ]);
+  });
+
+  it('an unknown phrase keeps to the room inside the padding of its tile', () => {
+    const withPhrase = (phrase: string): RunAgainstModel => ({
+      ...known,
+      big: { kind: 'unknown', phrase, caption: 'a year' },
+    });
+    const width = (phrase: string): number =>
+      layoutBigNumber(withPhrase(phrase).big).phrase?.width ?? 0;
+    const wide = 'W'.repeat(11);
+    expect(width(wide)).toBeGreaterThan(HERO_INNER_WIDTH);
+    expect(width(wide)).toBeLessThanOrEqual(CANVAS.measure);
+    expect(runAgainstFitProblems(withPhrase(wide))).toEqual([
+      `unknown phrase "${wide}" does not fit its tile`,
+    ]);
+    expect(runAgainstFitProblems(withPhrase('not known yet'))).toEqual([]);
   });
 
   it('a kicker has less room on a poster, where it stops short of the glow', () => {
