@@ -208,8 +208,10 @@ describe('Skeleton', () => {
     // In reading order: the header, the canvas, the lines.
     const [avatar, name, , canvas, first] = card.blocks;
     // The card it stands for: a raised surface at the card radius, its header and lines at the
-    // card's padding and its canvas as wide as the card.
-    const frame = canvas?.parentElement;
+    // card's padding and its canvas inside its edges, as a post's media stands.
+    const media = canvas?.parentElement;
+    const frame = media?.parentElement;
+    expect(media?.style.marginLeft).toBe(`${String(space.x2)}px`);
     expect(frame?.style.backgroundColor).toBe(written(color.light.surface));
     expect(frame?.style.borderRadius).toBe(`${String(radius.card)}px`);
     expect(frame?.style.boxShadow).toBe(drawnShadow('light', 'card'));
@@ -220,8 +222,8 @@ describe('Skeleton', () => {
     expect(avatar?.parentElement?.style.flexDirection).toBe('row');
     expect(avatar?.parentElement?.style.gap).toBe(`${String(space.x3)}px`);
     expect(canvas?.getAttribute('style')).toContain('aspect-ratio');
-    expect(canvas?.parentElement?.style.gap).toBe(`${String(space.x2)}px`);
-    expect(first?.parentElement?.parentElement).toBe(canvas?.parentElement);
+    expect(frame?.style.gap).toBe(`${String(space.x2)}px`);
+    expect(first?.parentElement?.parentElement).toBe(frame);
   });
 
   it('a row is an avatar and two lines, a list row high', () => {

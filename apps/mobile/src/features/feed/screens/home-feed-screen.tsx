@@ -5,7 +5,7 @@ import { createRef, useCallback, useMemo, useState, useEffect, useRef } from 're
 import type { JSX, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { ViewInstance } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 import { NudgeSlot } from '@/features/nudges';
 import { useScreenFocused } from '@/lib/navigation';
 import { nextFilingChange } from '@/lib/filing-clock';
@@ -23,7 +23,7 @@ import type { SourceEntry } from '@/ui/present';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useOnReselect } from '@/ui/shells/reselect';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 import { HeroSourceScope } from '@/ui/transition';
 import { FeedCell } from '../components/feed-cell';
 import { FEED_TEST_IDS } from '../components/feed-test-ids';
@@ -47,6 +47,13 @@ const HOME_NAMESPACES = [
   'onboarding',
   'system',
 ] as const;
+// The nudge over the feed stands on the cards' own edges, one feed gap over the first.
+const NUDGE_ROOM = {
+  compact: { marginHorizontal: space.feedGap, marginBottom: space.feedGap },
+  wide: { marginBottom: space.feedGap },
+} as const satisfies Record<string, ViewStyle>;
+// A state that is the whole screen: in the middle of it.
+const WHOLE: ViewStyle = { flex: 1, justifyContent: 'center' };
 const TEST_IDS = { sourcesSheet: 'feed.sources-sheet' };
 /** Where Messages is before the feed has answered: the inbox. */
 const MESSAGES_HREF = '/messages';
@@ -213,7 +220,11 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
   // published the nudge that follows a post, where the row has just left.
   const upload =
     data.upload === null ? (
-      <NudgeSlot slot="after_post" eligible={true} />
+      <NudgeSlot
+        slot="after_post"
+        eligible={true}
+        room={breakpoint === 'compact' ? NUDGE_ROOM.compact : NUDGE_ROOM.wide}
+      />
     ) : (
       <UploadRow upload={data.upload} />
     );
@@ -376,7 +387,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
 }
 function HomeStates({ vm }: { vm: HomeViewModel }): JSX.Element {
   const { t } = useHomeT();
-  const { breakpoint, showsFeedAside } = useBreakpoint();
+  const { breakpoint, showsFeedAside, gutter } = useBreakpoint();
   if (vm.status === 'ready') return <Ready vm={vm} />;
   return (
     <Screen
@@ -397,19 +408,26 @@ function HomeStates({ vm }: { vm: HomeViewModel }): JSX.Element {
           testID="feed.list"
         />
       ) : (
-        <EmptyState
-          kind={vm.status === 'error' ? 'error' : 'empty'}
-          headingLevel={1}
-          title={
-            vm.status === 'offline'
-              ? t('common:states.offlineTitle')
-              : vm.code === 'handle_change_too_soon'
-                ? t('errors:generic')
-                : t(`errors:${vm.code}`)
-          }
-          {...(vm.status === 'offline' ? { body: t('common:states.offlineBody') } : {})}
-          action={{ label: t('common:ui.retry'), onPress: vm.onRetry, testID: 'feed.retry' }}
-        />
+        // The column runs to the edges on a phone, where the words keep the gutter.
+        <View style={[WHOLE, { paddingHorizontal: gutter }]}>
+          <EmptyState
+            kind={vm.status === 'error' ? 'error' : 'empty'}
+            headingLevel={1}
+            title={
+              vm.status === 'offline'
+                ? t('common:states.offlineTitle')
+                : t('common:states.errorTitle')
+            }
+            body={
+              vm.status === 'offline'
+                ? t('common:states.offlineBody')
+                : vm.code === 'handle_change_too_soon'
+                  ? t('errors:generic')
+                  : t(`errors:${vm.code}`)
+            }
+            action={{ label: t('common:ui.retry'), onPress: vm.onRetry, testID: 'feed.retry' }}
+          />
+        </View>
       )}
     </Screen>
   );

@@ -1124,21 +1124,26 @@ describe('PostScreenView', () => {
     }
   });
 
-  it('the picture fills its side of the dialog, and the page keeps it in the middle of its pane', () => {
+  it('the picture fills its side of the dialog, and of the one card the page draws', () => {
     draw(fixtures.postDialog, EXPANDED);
     const dialog = screen.getByRole('dialog', { name: 'Post' });
     // Sized to the picture: four fifths as wide as it is tall, and the pane of the words.
     const tall = Number.parseFloat(dialog.style.height);
     expect(Number.parseFloat(dialog.style.width)).toBe(Math.round(tall * 0.8) + size.messagesList);
-    /** The most the media's box may take of its pane; '' where it takes all of it. */
-    const widest = (): string => {
+    /** What round the media holds its width in points; null where it takes all of its pane. */
+    const holder = (): HTMLElement | null => {
       let box: HTMLElement | null = screen.getByTestId('post.media');
-      while (box !== null && box.style.maxWidth === '') box = box.parentElement;
-      return box?.style.maxWidth ?? '';
+      while (box !== null && box !== dialog && !/px$/u.test(box.style.width)) {
+        box = box.parentElement;
+      }
+      return box === dialog ? null : box;
     };
-    expect(widest()).toBe('');
+    expect(holder()).toBeNull();
     draw(fixtures.postPhoto, EXPANDED);
-    expect(widest()).toMatch(/px$/u);
+    // The card round both panes: nothing between it and the media holds the media in.
+    const card = holder();
+    expect(card?.contains(screen.getByTestId('post.comments'))).toBe(true);
+    expect(card?.style.borderTopLeftRadius).toBe(`${String(radius.card)}px`);
   });
 
   it('the tags of the two panes are chips that link to what they name', () => {

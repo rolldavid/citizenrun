@@ -135,7 +135,7 @@ function Panes({
               onDoubleTap: post.viewer.liked || actions === null ? null : entry.onToggleLike,
               onOpen: null,
               testID: null,
-              pagers: form === 'dialog' ? 'inside' : 'outside',
+              pagers: 'inside',
             }}
           >
             <PostMediaBox data={data} active={active} heroKey={heroKey} settled={settled} />
@@ -205,7 +205,7 @@ function Panes({
                 <ActionRow {...actions} />
               </View>
             )}
-            <PostComposer data={data} ground={form === 'dialog' ? 'surface' : 'page'} />
+            <PostComposer data={data} ground="surface" />
           </>
         }
       />

@@ -142,7 +142,7 @@ describe('the run plan presenters', () => {
 
   it('ballot line labels', () => {
     expect(lineLabel('party:democratic', t)).toBe('Democratic primary');
-    expect(lineLabel('party:working_families', t)).toBe('working families primary');
+    expect(lineLabel('party:working_families', t)).toBe('Working families primary');
     expect(lineLabel('independent', t)).toBe(t('run:line.independent'));
     expect(lineLabel('write_in', t)).toBe(t('run:line.writeIn'));
     expect(lineLabel(null, t)).toBe(t('run:line.nonpartisan'));
@@ -167,7 +167,7 @@ describe('the run plan presenters', () => {
       t,
       ctx(),
     );
-    expect(party.party).toBe('working families');
+    expect(party.party).toBe('Working families');
     expect(party.office).toBe(data.declaration.office.title);
     // A source the form does not ask for stays empty.
     expect(party.district).toBe('');

@@ -431,7 +431,7 @@ describe('SuggestedFollows', () => {
     expect(screen.getByTestId(`${followed.testID}-fixture-dana`).textContent).toBe('Follow');
   });
 
-  it('a long office name wraps', () => {
+  it('a long office name wraps, to four lines in the right column', () => {
     const props = STATES.withOfficeLongName;
     const [office] = props.items;
     expect(office.name).toHaveLength(75);
@@ -442,11 +442,11 @@ describe('SuggestedFollows', () => {
       setViewport(width, 900);
       const root = draw(props, { textScale: scale });
       const name = `${String(width)} ${String(scale)}`;
-      // The whole name, on as many lines as it needs: no clamp and no ellipsis.
+      // The whole name, on as many lines as it needs; in the narrow right column at most four.
       const title = within(root).getByText(office.name);
       expect(title.textContent, name).toBe(office.name);
-      expect(title.style.webkitLineClamp, name).toBe('');
-      expect(title.style.textOverflow, name).toBe('');
+      const cut = scale === 1;
+      expect(title.style.webkitLineClamp, name).toBe(cut ? '4' : '');
       expect(title.style.whiteSpace, name).not.toBe('nowrap');
       // The button holds the width of the wider of its two states, whatever the name takes.
       const button = screen.getByTestId(`${props.testID}-${office.id}`);

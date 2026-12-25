@@ -68,11 +68,10 @@ function textsOf(element: HTMLElement): string[] {
   return texts;
 }
 
-/** The soft rules drawn in a list: the hairlines in the soft rule color. */
-function rulesOf(root: HTMLElement, theme: 'light' | 'dark' = 'light'): HTMLElement[] {
-  const soft = written(color[theme].ruleSoft);
-  return [...root.querySelectorAll<HTMLElement>('*')].filter(
-    (part) => part.style.height === '1px' && part.style.backgroundColor === soft,
+/** The seams between the rows of a list. They draw no line. */
+function rulesOf(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
+    (part) => part.style.height === '1px' && part.style.backgroundColor === '',
   );
 }
 
@@ -118,7 +117,7 @@ describe('CalendarList', () => {
             (sum, month) => sum + Math.max(0, month.days.length - 1),
             0,
           );
-          expect(rulesOf(root, theme), name).toHaveLength(between);
+          expect(rulesOf(root), name).toHaveLength(between);
           expect(rows, name).toBe(
             ALL[state].months.reduce((sum, month) => sum + month.days.length, 0),
           );

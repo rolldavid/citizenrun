@@ -289,7 +289,8 @@ function CompactSheet({
 /**
  * C-Sheet: a panel laid over the screen from the bottom on a phone, and the same content in a
  * centered dialog frame at medium and expanded. One sheet is open at a time. A sheet without a
- * title draws no heading: its caller gives the first child one.
+ * title draws no heading: its caller gives the first child one. An open sheet keeps its form when
+ * the window changes size.
  */
 export function Sheet({
   open,
@@ -303,10 +304,16 @@ export function Sheet({
   testID,
   children,
 }: SheetProps): JSX.Element {
-  const { breakpoint } = useBreakpoint();
+  const compact = useBreakpoint().breakpoint === 'compact';
+  // An open sheet keeps the form it opened in: a phone browser turned on its side passes the compact
+  // width, and the other form would mount the content anew and lose what was typed or chosen in it.
+  const [inSheet, setInSheet] = useState(compact);
+  if (!open && inSheet !== compact) {
+    setInSheet(compact);
+  }
   useOverlay('sheet', open, onClose);
 
-  if (breakpoint === 'compact') {
+  if (inSheet) {
     return (
       <CompactSheet
         open={open}

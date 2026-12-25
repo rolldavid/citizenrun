@@ -43,6 +43,8 @@ const CARD: ViewStyle = {
   paddingBottom: space.cardPadding,
   borderRadius: radius.card,
 };
+// The media stands inside the card's edges, as a post's does.
+const CARD_MEDIA: ViewStyle = { marginHorizontal: space.x2 };
 const CARD_SIDES: ViewStyle = { paddingHorizontal: space.cardPadding };
 const ROW: ViewStyle = {
   flexDirection: 'row',
@@ -129,7 +131,7 @@ export function Skeleton({
               {block(CIRCLE)}
               <View style={HEADER_LINES}>{bars(CARD_HEADER_LINES)}</View>
             </View>
-            {block(CANVAS)}
+            <View style={CARD_MEDIA}>{block(CANVAS)}</View>
             <View style={[LINES, CARD_SIDES]}>{bars(paragraph(2))}</View>
           </View>
         );

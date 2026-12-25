@@ -570,7 +570,6 @@ export const size = {
   codeBox: { width: 48, height: 56 },
   meter: { feed: 8, page: 10 }, // a meter bar's height under a feed card and on a page
   confidenceDot: 6, // a dot of the confidence badge
-  confidencePip: { width: 4, height: 10, radius: 2 },
   progress: 8, // the height of a step bar and an amount bar
   timelineNode: 12,
   stepDot: 28, // a run-plan checklist step disc
@@ -722,7 +721,7 @@ export const textScale = {
 
 /** Gesture timings that are not animations. */
 export const gesture = {
-  doubleTapMs: 250,
+  doubleTapMs: 350,
   tooltipHoverDelayMs: 500,
   longPressMs: 500,
 } as const;

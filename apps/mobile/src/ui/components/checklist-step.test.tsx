@@ -445,15 +445,14 @@ describe('ChecklistStep', () => {
     const first = linesBeside(toggleOf('done'));
     expect(first).toHaveLength(1);
     expect(first[0]?.style.bottom).toBe('0px');
-    // The last step: nothing runs on from its disc, and no rule is drawn under it.
+    // The last step: nothing runs on from its disc, and no seam stands under it.
     drawState('last');
     const last = linesBeside(toggleOf('last'));
     expect(last).toHaveLength(1);
     expect(last[0]?.style.top).toBe('0px');
-    const soft = written(color.light.ruleSoft);
     const rules = (): HTMLElement[] =>
       [...document.body.querySelectorAll<HTMLElement>('*')].filter(
-        (part) => part.style.height === '1px' && part.style.backgroundColor === soft,
+        (part) => part.style.height === '1px' && part.style.backgroundColor === '',
       );
     expect(rules()).toHaveLength(0);
     drawState('pending');

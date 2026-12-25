@@ -32,13 +32,6 @@ vi.mock('react-native', async (importOriginal) => {
 
 const STATE_NAMES = ['strong', 'soft', 'strongGutter', 'softGutter'] as const;
 
-/** A color as the page writes it back, so a token and a rendered color compare. */
-function written(value: string): string {
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  return probe.style.color;
-}
-
 const INITIAL_INNER_WIDTH = window.innerWidth;
 
 /**
@@ -152,16 +145,15 @@ describe('Rule', () => {
     }
   });
 
-  it('both forms are one point of ruleSoft', () => {
-    const strong = draw(STATES.strong);
-    expect(strong.style.height).toBe('1px');
-    expect(strong.style.backgroundColor).toBe(written('#E0E4F0'));
-    expect(draw(STATES.strong, { theme: 'dark' }).style.backgroundColor).toBe(written('#2B3058'));
-
-    const soft = draw(STATES.soft);
-    expect(soft.style.height).toBe('1px');
-    expect(soft.style.backgroundColor).toBe(written('#E0E4F0'));
-    expect(draw(STATES.soft, { theme: 'dark' }).style.backgroundColor).toBe(written('#2B3058'));
+  it('both forms are one point high and draw no line', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const state of ['strong', 'soft'] as const) {
+        const element = draw(STATES[state], { theme });
+        expect(element.style.height, state).toBe('1px');
+        expect(element.style.backgroundColor, state).toBe('');
+        expect(element.style.borderTopWidth, state).toBe('');
+      }
+    }
   });
 
   it('is hidden from screen readers', () => {

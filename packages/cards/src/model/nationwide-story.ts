@@ -26,7 +26,10 @@ function statementOf(data: NationwideStoryData, t: TFunction, ctx: CardContext):
   if (!hasStory(officeType.id)) {
     return null;
   }
-  return t(`cards:story.${camelKey(officeType.id)}`, { states: countText(states.length, ctx) });
+  const count = states.length;
+  return t(`cards:story.${camelKey(officeType.id)}`, {
+    states: t('cards:storyStates', { count, states: countText(count, ctx) }),
+  });
 }
 
 /** When the newest of the offices' proofs was checked; null when no office has a proof. */

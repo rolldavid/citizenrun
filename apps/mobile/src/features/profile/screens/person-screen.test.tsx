@@ -645,7 +645,7 @@ describe('PersonScreenView', () => {
     }
     expect([...looks]).toHaveLength(1);
     expect(lines[2]).toMatch(/\u00a0· Nonpartisan$/u);
-    expect(lines[3]).toMatch(/\u00a0· Democratic, working families$/u);
+    expect(lines[3]).toMatch(/\u00a0· Democratic, Working families$/u);
   });
 
   it('a long line wraps and is never cut', () => {
@@ -653,7 +653,7 @@ describe('PersonScreenView', () => {
       setViewport(viewport[0], viewport[1]);
       draw(fixtures.personFusion);
       const words = within(screen.getByTestId('person.header')).getByText(
-        / · Democratic, working families$/u,
+        / · Democratic, Working families$/u,
       );
       expect(words.style.whiteSpace).not.toBe('nowrap');
       expect(words.style.textOverflow).toBe('');

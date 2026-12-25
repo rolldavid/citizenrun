@@ -260,6 +260,8 @@ const FACES: readonly FaceRow[] = [
       'cards:filing.statement',
       'cards:location.statement',
       'cards:confirm.statement',
+      'cards:storyStates_one',
+      'cards:storyStates_other',
     ],
     faces: ['title'],
     upper: false,
@@ -458,7 +460,7 @@ const WRAPS: readonly WrapRow[] = [
   // A story's statement, with every state.
   {
     keys: ['cards:story.*'],
-    values: { states: '51' },
+    values: { states: '51 states' },
     fits: (text) => !fitWrapped(text, 'title', CANVAS.type.headlineStory, CANVAS.measure).cut,
   },
   // The two prompts' statements.
@@ -536,7 +538,7 @@ describe('catalog', () => {
     expect(suffixes('cards:story.')).toEqual(officeTypes);
     for (const key of officeTypes) {
       expect(catalog.get(`cards:story.${key}`), key).toMatch(
-        /^\S.* are on the ballot in \{\{states\}\} states this year\.$/,
+        /^\S.* are on the ballot in \{\{states\}\} this year\.$/,
       );
     }
     // One sentence per issue, and the same sentence for the viewer's own districts.

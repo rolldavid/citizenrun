@@ -277,7 +277,7 @@ describe('the hero helpers', () => {
     expect(subtitle('green', true)).toBe('County Clerk, Fixture County, ZZ, Green');
     expect(subtitle('independent', true)).toBe('County Clerk, Fixture County, ZZ, Independent');
     expect(subtitle('working_families', true)).toBe(
-      'County Clerk, Fixture County, ZZ, working families',
+      'County Clerk, Fixture County, ZZ, Working families',
     );
     for (const key of ['democratic', 'republican', 'libertarian', 'green', 'independent']) {
       expect(subtitle(key, true, echo)).toBe(

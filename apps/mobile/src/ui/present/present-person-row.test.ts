@@ -127,8 +127,8 @@ describe('presentPersonRow', () => {
       t,
       ctx,
     );
-    expect(other.tags).toEqual([{ text: 'working families', variant: 'neutral' }]);
-    expect(other.tag).toEqual({ label: 'working families', variant: 'outline' });
+    expect(other.tags).toEqual([{ text: 'Working families', variant: 'neutral' }]);
+    expect(other.tag).toEqual({ label: 'Working families', variant: 'outline' });
   });
 
   // A seat on a nonpartisan ballot says so on the row, whatever the holder's own party (D-944):
@@ -275,7 +275,7 @@ describe('presentPersonRow', () => {
     );
     expect(candidate.tags).toEqual([
       { text: 'Filed', variant: 'solid' },
-      { text: 'Democratic, working families', variant: 'neutral' },
+      { text: 'Democratic, Working families', variant: 'neutral' },
     ]);
     expect(candidate.note).toBeNull();
   });

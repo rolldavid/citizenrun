@@ -215,7 +215,7 @@ export const STATES = {
     handle: null,
     line: 'Filed Thu, Nov 12',
     tag: null,
-    tags: [{ text: 'Democratic, working families', variant: 'neutral' }],
+    tags: [{ text: 'Democratic, Working families', variant: 'neutral' }],
     action: null,
     href: '/dev/gallery',
     testID: 'gallery.person-row-fusion',

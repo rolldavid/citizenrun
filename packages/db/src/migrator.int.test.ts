@@ -1,5 +1,8 @@
 import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { createLogger } from '@citizenrun/shared';
@@ -107,6 +110,66 @@ function runCommand(variables: readonly string[]): Promise<Exit> {
   });
 }
 
+// Runs one migration of the case's own on a scratch database. `retries` holds the runner's
+// `migrate.retry` lines.
+async function runOneMigration(
+  url: string,
+  statements: readonly string[],
+  lockRetryPausesMs: readonly number[],
+): Promise<{ applied: number | null; retries: unknown[] }> {
+  const folder = await mkdtemp(path.join(tmpdir(), 'migrator-'));
+  const retries: unknown[] = [];
+  const logger = createLogger({
+    service: 'api',
+    level: 'info',
+    sink: (line) => {
+      const value: unknown = JSON.parse(line);
+      if (
+        typeof value === 'object' &&
+        value !== null &&
+        'event' in value &&
+        value.event === 'migrate.retry'
+      ) {
+        retries.push(value);
+      }
+    },
+  });
+  try {
+    await mkdir(path.join(folder, '20260101000000_case'));
+    await writeFile(
+      path.join(folder, '20260101000000_case', 'migration.sql'),
+      statements.join('--> statement-breakpoint\n'),
+    );
+    const applied = await runMigrations(url, {
+      migrationsFolder: folder,
+      lockRetryPausesMs,
+      logger,
+    }).then(
+      (result) => result.applied,
+      () => null,
+    );
+    return { applied, retries };
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+}
+
+// Resolves once the runner's session waits for a table that another session holds.
+async function untilRunnerWaits(url: string): Promise<void> {
+  await vi.waitFor(
+    async () => {
+      const waiting = await queryOne<{ n: number }>(
+        url,
+        `select count(*)::int as n from pg_locks l join pg_stat_activity a on a.pid = l.pid
+         where a.datname = current_database() and a.application_name = 'os-migrate'
+           and l.locktype = 'relation' and not l.granted`,
+      );
+      expect(waiting.n).toBe(1);
+    },
+    { timeout: 10_000, interval: 20 },
+  );
+}
+
 function migrationCount(): number {
   return readdirSync(MIGRATIONS_DIR, { withFileTypes: true }).filter((entry) => entry.isDirectory())
     .length;
@@ -195,6 +258,66 @@ describe('runMigrations', () => {
         await holder.end();
         await running?.catch(() => undefined);
       }
+    });
+  });
+
+  it('applies its migrations again after a deadlock', { timeout: FROM_EMPTY_MS }, async () => {
+    await withScratchDatabase(async (url) => {
+      const app = await connectHarnessClient(url, 'os-test-app');
+      try {
+        await app.query('create table first_table (id int); create table second_table (id int)');
+        await app.query('begin; select 1 from second_table');
+        const running = runOneMigration(
+          url,
+          ['alter table first_table add n int;', 'alter table second_table add n int;'],
+          [100],
+        );
+        await untilRunnerWaits(url);
+        // Each side now waits for the other. The runner has waited longer, so the server ends it.
+        await app.query('select 1 from first_table; commit');
+        const { applied, retries } = await running;
+        expect(retries).toMatchObject([{ attempt: 1, sqlState: '40P01' }]);
+        expect(applied).toBe(1);
+        const columns = await queryOne<{ n: number }>(
+          url,
+          `select count(*)::int as n from information_schema.columns
+           where table_schema = 'public' and column_name = 'n'`,
+        );
+        expect(columns.n).toBe(2);
+      } finally {
+        await app.end();
+      }
+    });
+  });
+
+  it('applies its migrations again after a lock it could not get', async () => {
+    await withScratchDatabase(async (url) => {
+      const app = await connectHarnessClient(url, 'os-test-app');
+      try {
+        await app.query('create table busy (id int)');
+        await app.query('begin; select 1 from busy');
+        const running = runOneMigration(url, ['alter table busy add n int;'], [100]);
+        await untilRunnerWaits(url);
+        await sleep(LOCK_HELD_MS);
+        await app.query('commit');
+        const { applied, retries } = await running;
+        expect(retries).toMatchObject([{ attempt: 1, sqlState: '55P03' }]);
+        expect(applied).toBe(1);
+      } finally {
+        await app.end();
+      }
+    });
+  });
+
+  it('fails after its last try, and at once on any other error', async () => {
+    const raise = (state: string): string =>
+      `do $$ begin raise exception 'case' using errcode = '${state}'; end $$;`;
+    await withScratchDatabase(async (url) => {
+      const conflict = await runOneMigration(url, [raise('40P01')], [10, 10]);
+      expect(conflict.applied).toBeNull();
+      expect(conflict.retries).toMatchObject([{ attempt: 1 }, { attempt: 2 }]);
+      const other = await runOneMigration(url, [raise('22000')], [10, 10]);
+      expect(other).toEqual({ applied: null, retries: [] });
     });
   });
 

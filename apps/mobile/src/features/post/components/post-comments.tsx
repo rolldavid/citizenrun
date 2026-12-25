@@ -100,7 +100,7 @@ export function TagRows({ tags }: { tags: PostData['tags'] }): JSX.Element | nul
           leading={
             tag.targetType === 'office' ? (
               // A tag names its office and not the office's kind: the plain tile.
-              <OfficeTile illustration={null} size="sm" decorative={true} />
+              <OfficeTile illustration={null} icon="pin" size="sm" decorative={true} />
             ) : (
               <Avatar
                 size="xs"
