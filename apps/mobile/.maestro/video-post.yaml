@@ -14,20 +14,10 @@ onFlowComplete:
 - launchApp:
     clearState: true
     clearKeychain: true
-# After a tap on iOS, Maestro waits up to three seconds for a still screen whatever the tap asks for. The
-# short clip is sent by then and its upload row gone, so an iPhone gets a longer one.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - addMedia:
-          - media/video-720p-10s.mp4
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - addMedia:
-          - media/video-720p-30s.mp4
+# After a tap, Maestro waits some seconds for a still screen whatever the tap asks for. A short clip is
+# sent by then and its upload row gone, so this one is long.
+- addMedia:
+    - media/video-720p-30s.mp4
 - runFlow:
     file: subflows/sign-in-seed.yaml
     env:
@@ -80,12 +70,13 @@ onFlowComplete:
     timeout: 90000
 - assertVisible:
     id: 'post.processing'
-# Nothing polls the post: Home is pulled down until it is live.
+# Nothing polls the post: Home is pulled down until it is live. A slow machine takes minutes over the
+# clip; the loop ends with the state.
 - repeat:
     while:
       visible:
         id: 'post.processing'
-    times: 18
+    times: 90
     commands:
       - swipe:
           start: 50%, 30%

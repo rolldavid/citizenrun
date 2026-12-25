@@ -446,6 +446,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       '@maplibre/maplibre-react-native',
       'react-native-compressor',
       './newest-link.config.ts',
+      './backup-off.config.ts',
     ],
   };
 }

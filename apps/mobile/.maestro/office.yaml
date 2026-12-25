@@ -105,11 +105,13 @@ onFlowComplete:
 - assertVisible:
     id: 'office.bookmark-button'
     text: 'Bookmarked'
+# In the middle of the screen: at its foot the action bar lies over the row and takes the tap.
 - scrollUntilVisible:
     element:
       id: 'office.sources-open-1'
     direction: DOWN
     timeout: 120000
+    centerElement: true
 - tapOn:
     id: 'office.sources-open-1'
 - extendedWaitUntil:

@@ -11,6 +11,7 @@ import type {
   PageFontFace,
   PageKeyEvent,
   ReloadReason,
+  ScreenRestart,
 } from '@/platform/links/types';
 
 /** openIssuedUrl records no URL (a presigned link is a secret); openMail and openContact record no address; runViewTransition no node. */
@@ -31,7 +32,8 @@ export type LinksFakeCall =
   | { op: 'keepAddress' }
   | { op: 'releaseAddress' }
   | { op: 'runViewTransition'; name: string | null }
-  | { op: 'subscribeHistoryStep' };
+  | { op: 'subscribeHistoryStep' }
+  | { op: 'keepPlace'; path: string; route: string | null };
 
 /** A scripted app target: one answer for every path, or a function of the path the code passed. */
 export type ScriptedAppTarget = AppTarget | null | ((path: string) => AppTarget | null);
@@ -56,6 +58,7 @@ const state: {
   publicPageData: PublicPageData | null;
   viewTransitionsSupported: boolean;
   newestLink: string | null;
+  restart: ScreenRestart | null;
 } = {
   appSettingsSupported: true,
   storeListingSupported: false,
@@ -67,6 +70,7 @@ const state: {
   publicPageData: null,
   viewTransitionsSupported: false,
   newestLink: null,
+  restart: null,
 };
 
 export const links: Links = {
@@ -176,6 +180,14 @@ export const links: Links = {
     };
   },
   newestLink: () => state.newestLink,
+  keepPlace: (path, route) => {
+    calls.push({ op: 'keepPlace', path, route });
+  },
+  takeRestart: () => {
+    const { restart } = state;
+    state.restart = null;
+    return restart;
+  },
 };
 
 export const linksFake = {
@@ -245,6 +257,10 @@ export const linksFake = {
   setNewestLink: (url: string | null): void => {
     state.newestLink = url;
   },
+  /** The restart takeRestart tells of, once (default null). */
+  scriptRestart: (restart: ScreenRestart): void => {
+    state.restart = restart;
+  },
   scriptFontsReady: (answer: boolean): void => {
     state.fontsReady = answer;
   },
@@ -269,5 +285,6 @@ export const linksFake = {
     state.publicPageData = null;
     state.viewTransitionsSupported = false;
     state.newestLink = null;
+    state.restart = null;
   },
 };

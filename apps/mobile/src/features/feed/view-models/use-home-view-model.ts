@@ -506,14 +506,13 @@ export function useHomeViewModel(): HomeViewModel {
     };
   }, [uploadState, breakpoint]);
 
-  // 18. The upload row and the viewer's new post until a loaded item holds it.
-  const newest = own.posts[0];
-  const ownNewPost = useMemo<HomeData['ownNewPost']>(
+  // 18. The upload row and the viewer's new posts, each until a loaded item holds it.
+  const ownNewPosts = useMemo<HomeData['ownNewPosts']>(
     () =>
-      newest === undefined || deletedPostIds.has(newest.id) || !ownNewPostPending(newest.id, flat)
-        ? null
-        : binders.post(newest, null),
-    [newest, deletedPostIds, flat, binders],
+      own.posts
+        .filter((post) => !deletedPostIds.has(post.id) && ownNewPostPending(post.id, flat))
+        .map((post) => binders.post(post, null)),
+    [own.posts, deletedPostIds, flat, binders],
   );
 
   // Home is drawn only for a signed-in, onboarded viewer.
@@ -554,7 +553,7 @@ export function useHomeViewModel(): HomeViewModel {
       onCloseWhy,
       upload: uploadRow,
       postedSeq: upload.postedSeq,
-      ownNewPost,
+      ownNewPosts,
       toast,
       openMenuItemId,
       deletePost,
@@ -590,7 +589,7 @@ export function useHomeViewModel(): HomeViewModel {
       onCloseWhy,
       uploadRow,
       upload.postedSeq,
-      ownNewPost,
+      ownNewPosts,
       toast,
       openMenuItemId,
       deletePost,

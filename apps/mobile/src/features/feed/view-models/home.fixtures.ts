@@ -690,7 +690,7 @@ function dataOf(feed: readonly FeedItem[], binders: HomeBinders = BINDERS): Home
     onCloseWhy: noop,
     upload: null,
     postedSeq: 0,
-    ownNewPost: null,
+    ownNewPosts: [],
     toast: null,
     openMenuItemId: null,
     deletePost: null,
@@ -739,7 +739,7 @@ function ownPost(status: PostView['status']): PostView {
 }
 
 function withOwnPost(status: PostView['status']): Ready {
-  return feedWith({ ownNewPost: BINDERS.post(ownPost(status), null) });
+  return feedWith({ ownNewPosts: [BINDERS.post(ownPost(status), null)] });
 }
 
 function withUpload(upload: PostUploadViewModel): Ready {
