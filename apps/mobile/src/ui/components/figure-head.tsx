@@ -108,7 +108,11 @@ export function FigureHead({
           aria-hidden={true}
           style={[
             TRACK,
-            { backgroundColor: shareLabel === null ? theme.color.track : theme.color.rule },
+            {
+              // An empty bar on the stronger track would look like a full one.
+              backgroundColor:
+                shareLabel === null || share <= 0 ? theme.color.track : theme.color.rule,
+            },
           ]}
         >
           {share <= 0 ? null : (

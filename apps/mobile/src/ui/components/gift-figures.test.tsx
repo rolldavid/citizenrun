@@ -59,6 +59,18 @@ describe('GiftFigures', () => {
     expect(bars(screen.getByTestId(STATES.amountOnly.testID))).toBe(0);
   });
 
+  it('stands an empty bar on the quiet track, so that none does not look like all', () => {
+    const track = (props: GiftFiguresProps): string | undefined =>
+      [...draw(props).querySelectorAll<HTMLElement>('[aria-hidden="true"]')]
+        .map((each) => each.style.backgroundColor)
+        .find((color) => color !== '');
+    const partial = track(STATES.default);
+    const none = track(STATES.noSmallDonors);
+    expect(partial).toBeDefined();
+    expect(none).toBeDefined();
+    expect(none).not.toBe(partial);
+  });
+
   it('names each gift figure whole, and links the rule on naming donors', () => {
     const root = draw(STATES.default);
     expect(
