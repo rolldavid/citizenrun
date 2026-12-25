@@ -641,3 +641,240 @@ describe('s07-money --due and the weekly FEC step', () => {
     expect(weball.calls()).toBe(2);
   });
 });
+
+describe('per-adapter finance resilience', () => {
+  it('a missing or throwing finance adapter never blocks federal FEC facts on a fresh state', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, {
+      runId: 'money-resilience-fresh',
+      now: new Date('2026-11-16T11:37:00.000Z'),
+    });
+    await runStage(knownStage('NC', [holder('D000230')]), ctx, ['NC'], { dryRun: false });
+    const rows = parseWeballText(await sample('weball26-excerpt.txt'), 2026);
+    const legislators = await sample('legislators-fec-excerpt.csv');
+    const missingAdapter: RegisteredFinanceAdapter = {
+      adapter: {
+        id: 'zz-nc-missing',
+        state: 'NC',
+        balances: () => listed([]),
+        registrations: () => listed([]),
+      },
+      resolveOffice: () => null,
+      ensureEdition: () => Promise.resolve(null),
+    };
+    const throwingAdapter: RegisteredFinanceAdapter = {
+      adapter: {
+        id: 'zz-nc-throws',
+        state: 'NC',
+        balances: () => listed([]),
+        registrations: () => listed([]),
+      },
+      resolveOffice: () => null,
+      ensureEdition: () => Promise.reject(new Error('transient upstream failure')),
+    };
+    const stage = makeS07Money({
+      loadWeball: () => Promise.resolve({ rows, datasets: {} }),
+      loadLegislators: () => Promise.resolve({ key: 'fixture', text: legislators }),
+      financeAdapters: [missingAdapter, throwingAdapter],
+    });
+    const run = await runStage(stage, ctx, ['NC'], { dryRun: false });
+    expect(run.exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's07-money', 'NC');
+    expect(meta?.checks.find((check) => check.name === 'finance_edition:NC')?.passed).toBe(false);
+    const facts = [];
+    for await (const fact of readStageRows(bucket, 's07-money', 'NC', 'facts', FactSchema)) {
+      facts.push(fact);
+    }
+    // Federal FEC money still wrote all 3 facts despite both state adapters skipping.
+    expect(facts).toHaveLength(3);
+    expect(facts.map((fact) => fact.field)).toEqual([
+      'cash_on_hand_cents',
+      'cash_as_of',
+      'cash_source_url',
+    ]);
+  });
+
+  it('when one of two adapters fails, it keeps its last good edition while the other adapter and FEC still write', async () => {
+    const bucket = createMemoryBucket();
+    const officeSlug = 'wa-fixture-senate-1';
+    const holderAKey = 'wa-holder-a';
+    const holderBKey = 'wa-holder-b';
+    const monday = fixtureContext(bucket, {
+      runId: 'money-two-run1',
+      now: new Date('2026-11-16T11:37:00.000Z'),
+    });
+    await runStage(knownStage('WA', [holder('D000230')]), monday, ['WA'], { dryRun: false });
+    await runStage(
+      {
+        id: 's04-expand',
+        milestone: 2,
+        blockingChecks: [],
+        states: () => Promise.resolve(['WA']),
+        async run(_ctx, _state, opts) {
+          return {
+            files: [
+              await opts.out.writeRows('offices', [
+                {
+                  slug: officeSlug,
+                  title: 'State Senator, District 1',
+                  jurisdiction_key: 'state:WA',
+                  district_key: 'tiger:sldu:53001',
+                  office_type_id: 'state-senate',
+                  seats: 1,
+                  placeholder: false,
+                },
+              ]),
+            ],
+            checks: [],
+            datasets: {},
+          };
+        },
+      },
+      monday,
+      ['WA'],
+      { dryRun: false },
+    );
+    await runStage(
+      {
+        id: 's09-people',
+        milestone: 2,
+        blockingChecks: [],
+        states: () => Promise.resolve(['WA']),
+        async run(_ctx, _state, opts) {
+          return {
+            files: [
+              await opts.out.writeRows('officeholders', [
+                {
+                  source_key: holderAKey,
+                  office_key: officeSlug,
+                  person_key: 'p-a',
+                  seat_label: null,
+                  seat_up_next: true,
+                  until: null,
+                },
+                {
+                  source_key: holderBKey,
+                  office_key: officeSlug,
+                  person_key: 'p-b',
+                  seat_label: null,
+                  seat_up_next: true,
+                  until: null,
+                },
+              ]),
+              await opts.out.writeRows('people', [
+                { source_key: 'p-a', first_name: 'Alice', last_name: 'Alpha' },
+                { source_key: 'p-b', first_name: 'Bob', last_name: 'Beta' },
+              ]),
+            ],
+            checks: [],
+            datasets: {},
+          };
+        },
+      },
+      monday,
+      ['WA'],
+      { dryRun: false },
+    );
+
+    const rows = parseWeballText(await sample('weball26-excerpt.txt'), 2026).map((entry) => ({
+      ...entry,
+      officeState: 'WA',
+    }));
+    const legislators = await sample('legislators-fec-excerpt.csv');
+
+    const adapterA = (available: boolean): RegisteredFinanceAdapter => ({
+      adapter: {
+        id: 'zz-wa-source-a',
+        state: 'WA',
+        balances: () =>
+          listed([
+            {
+              filerName: 'Alpha, Alice',
+              officeText: 'SEN-1',
+              endingBalanceCents: 111_00,
+              reportDate: '2026-11-10',
+              sourceUrl: 'https://source-a.example.test/report/1',
+            },
+          ]),
+        registrations: () => listed([]),
+      },
+      resolveOffice: (text) => (text === 'SEN-1' ? officeSlug : null),
+      ensureEdition: () =>
+        Promise.resolve(
+          available
+            ? {
+                edition: '2026-11-16',
+                objectKey: 'datasets/zz-wa-source-a/2026-11-16/summary.json',
+                sourceUrl: 'https://source-a.example.test/summary.json',
+              }
+            : null,
+        ),
+    });
+
+    const adapterB = (cents: number, edition: string): RegisteredFinanceAdapter => ({
+      adapter: {
+        id: 'zz-wa-source-b',
+        state: 'WA',
+        balances: () =>
+          listed([
+            {
+              filerName: 'Beta, Bob',
+              officeText: 'SEN-1',
+              endingBalanceCents: cents,
+              reportDate: '2026-11-15',
+              sourceUrl: 'https://source-b.example.test/report/2',
+            },
+          ]),
+        registrations: () => listed([]),
+      },
+      resolveOffice: (text) => (text === 'SEN-1' ? officeSlug : null),
+      ensureEdition: () =>
+        Promise.resolve({
+          edition,
+          objectKey: `datasets/zz-wa-source-b/${edition}/summary.json`,
+          sourceUrl: 'https://source-b.example.test/summary.json',
+        }),
+    });
+
+    // Run 1: both adapters succeed.
+    const stage1 = makeS07Money({
+      loadWeball: () => Promise.resolve({ rows, datasets: {} }),
+      loadLegislators: () => Promise.resolve({ key: 'fixture', text: legislators }),
+      financeAdapters: [adapterA(true), adapterB(222_00, '2026-11-16')],
+    });
+    expect((await runStage(stage1, monday, ['WA'], { dryRun: false })).exitCode).toBe(0);
+
+    // Run 2: adapter A has no edition, adapter B has an updated balance (333.00).
+    const tuesday = fixtureContext(bucket, {
+      runId: 'money-two-run2',
+      now: new Date('2026-11-17T11:37:00.000Z'),
+    });
+    const stage2 = makeS07Money({
+      loadWeball: () => Promise.resolve({ rows, datasets: {} }),
+      loadLegislators: () => Promise.resolve({ key: 'fixture', text: legislators }),
+      financeAdapters: [adapterA(false), adapterB(333_00, '2026-11-17')],
+    });
+    const run2 = await runStage(stage2, tuesday, ['WA'], { dryRun: false });
+    expect(run2.exitCode).toBe(0);
+
+    const meta2 = await readStageMeta(bucket, 's07-money', 'WA');
+    // Adapter A kept its last good edition; adapter B advanced to 2026-11-17.
+    expect(meta2?.datasets['zz-wa-source-a']?.edition).toBe('2026-11-16');
+    expect(meta2?.datasets['zz-wa-source-b']?.edition).toBe('2026-11-17');
+
+    const facts2 = [];
+    for await (const fact of readStageRows(bucket, 's07-money', 'WA', 'facts', FactSchema)) {
+      facts2.push(fact);
+    }
+    // Federal FEC facts + carried Adapter A facts + fresh Adapter B facts are all present.
+    expect(
+      facts2.find((f) => f.key === holderAKey && f.field === 'cash_on_hand_cents')?.value,
+    ).toBe(111_00);
+    expect(
+      facts2.find((f) => f.key === holderBKey && f.field === 'cash_on_hand_cents')?.value,
+    ).toBe(333_00);
+    expect(facts2.some((f) => f.evidence.source_url?.startsWith('https://www.fec.gov/'))).toBe(
+      true,
+    );
+  });
+});

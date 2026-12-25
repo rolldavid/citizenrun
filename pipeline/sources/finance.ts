@@ -1,7 +1,7 @@
 // The per-state campaign-finance adapter contract (PIPE-state-finance, D-324): the ending balance of a
 // filer's newest report, with its date, becomes cash facts on the officeholder it names, state-level
 // or local. Cash is never computed: nothing in this file adds amounts.
-import { nameKey } from '@citizenrun/shared';
+import { IsoDateSchema, nameKey, nameKeyReadings } from '@citizenrun/shared';
 import type { AllowedFilingRow, StateCode } from '@citizenrun/shared';
 import { nameParts } from '../filings/name-parts.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
@@ -59,10 +59,67 @@ export function balanceQuote(b: FinanceBalance): string {
   return `${b.filerName} | ${b.officeText} | period ending ${b.reportDate} | ending balance ${dollarsOf(b.endingBalanceCents)}`;
 }
 
-/** The name key of a filer name written last name first. */
-function filerKey(filerName: string): string | null {
-  const parts = nameParts(filerName, 'last_first');
-  return nameKey(parts.first_name, parts.last_name);
+const PAREN_BALLOT = /\(([^()]+)\)/u;
+
+/**
+ * Normalized exact first + last name keys for a filer name, supporting both "Last, First" and
+ * "First Last" formats, two-part surnames, and parenthetical ballot names of two or more words.
+ */
+export function filerNameKeys(filerName: string): readonly string[] {
+  const keys = new Set<string>();
+  const add = (raw: string): void => {
+    const trimmed = raw.trim();
+    if (trimmed === '') {
+      return;
+    }
+    const format = trimmed.includes(',') ? 'last_first' : 'first_last';
+    const parts = nameParts(trimmed, format);
+    if (parts.first_name !== null && parts.last_name !== null) {
+      for (const reading of nameKeyReadings({
+        first: parts.first_name,
+        middle: parts.middle_name,
+        last: parts.last_name,
+      })) {
+        keys.add(reading);
+      }
+      return;
+    }
+    const fallback = nameKey(parts.first_name, parts.last_name);
+    if (fallback !== null) {
+      keys.add(fallback);
+    }
+  };
+  const paren = PAREN_BALLOT.exec(filerName);
+  if (paren !== null) {
+    const base = filerName.replace(paren[0], ' ').replace(/\s+/gu, ' ').trim();
+    add(base);
+    const ballot = (paren[1] ?? '').trim();
+    if (ballot.split(/\s+/u).filter(Boolean).length >= 2) {
+      add(ballot);
+    }
+  } else {
+    add(filerName);
+  }
+  return [...keys];
+}
+
+/** Normalized exact first + last name keys for an officeholder row. */
+function holderNameKeys(
+  holder: Pick<OfficeholderRef, 'firstName' | 'lastName'>,
+): readonly string[] {
+  const plain = nameKey(holder.firstName, holder.lastName);
+  if (holder.firstName === null || holder.lastName === null) {
+    return plain === null ? [] : [plain];
+  }
+  return nameKeyReadings({ first: holder.firstName, middle: null, last: holder.lastName });
+}
+
+function isValidReportDate(date: string): boolean {
+  if (!IsoDateSchema.safeParse(date).success) {
+    return false;
+  }
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
 }
 
 function sourceOf(balance: SourcedBalance): string {
@@ -223,20 +280,28 @@ export function balanceFacts(input: {
   // The matched balances of each holder, holders in the order of their first matched balance.
   const byHolder = new Map<string, SourcedBalance[]>();
   for (const balance of input.balances) {
+    // Cash on hand requires a valid explicit report date and a non-negative integer balance.
+    if (
+      !isValidReportDate(balance.reportDate) ||
+      !Number.isSafeInteger(balance.endingBalanceCents) ||
+      balance.endingBalanceCents < 0
+    ) {
+      continue;
+    }
     const officeSlug = input.resolveOffice(balance.officeText, sourceOf(balance));
     if (officeSlug === null) {
       unmatchedOffice++;
       continue;
     }
-    const key = filerKey(balance.filerName);
+    const keys = new Set(filerNameKeys(balance.filerName));
     const holders =
-      key === null
+      keys.size === 0
         ? []
         : input.officeholders.filter(
             (holder) =>
               holder.current &&
               holder.officeSlug === officeSlug &&
-              nameKey(holder.firstName, holder.lastName) === key,
+              holderNameKeys(holder).some((candidateKey) => keys.has(candidateKey)),
           );
     const [holder] = holders;
     if (holder === undefined) {

@@ -17,13 +17,7 @@ import type { DataBucket } from '../lib/bucket.ts';
 import { readConflicts } from '../lib/conflicts.ts';
 import { FactSchema } from '../lib/facts.ts';
 import type { FetchResult, Fetcher } from '../lib/fetch/types.ts';
-import {
-  StageFailedSchema,
-  createRunContext,
-  readStageMeta,
-  readStageRows,
-  runStage,
-} from '../lib/runner.ts';
+import { createRunContext, readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
 import { waFinanceParseContext } from '../filings/adapters/wa-finance/__fixtures__/zz-parse-context.fixtures.ts';
@@ -256,19 +250,17 @@ describe('s07-money with a finance state', () => {
     const fetcher = answering({ kind: 'disallowed', reason: 'blocked_host' });
     const second = runOf(bucket, fetcher, 'money-none');
     const run = await runStage(await stage(), second.ctx, 'all', { dryRun: false });
-    expect(run.exitCode).toBe(1);
+    expect(run.exitCode).toBe(0);
     expect(fetcher.downloads()).toBe(1);
     expect(run.summaries.map((s) => [s.state, s.status, s.failedChecks])).toEqual([
       ['NC', 'done', []],
-      ['TX', 'failed', ['finance_edition:TX']],
+      ['TX', 'done', []],
     ]);
-    expect(await readStageMeta(bucket, 's07-money', 'TX')).toEqual(before);
+    // Texas keeps its last good finance facts and edition metadata while recording the warning check.
     expect(await facts(bucket, 'TX')).toEqual(beforeFacts);
-    const failed = await bucket.getJson(
-      bucketKeys.stageFailed('s07-money', 'TX', 'money-none'),
-      StageFailedSchema,
-    );
-    expect(failed?.checks.find((entry) => entry.name === 'finance_edition:TX')?.passed).toBe(false);
+    const after = await readStageMeta(bucket, 's07-money', 'TX');
+    expect(after?.datasets['tx-tec']).toEqual(before?.datasets['tx-tec']);
+    expect(after?.checks.find((entry) => entry.name === 'finance_edition:TX')?.passed).toBe(false);
     expect((await readStageMeta(bucket, 's07-money', 'NC'))?.run_id).toBe('money-none');
   });
 });
@@ -372,20 +364,17 @@ describe('s07-money with a second finance state', () => {
     const run = await runStage(await stage([californiaEntry(null)]), second.ctx, 'all', {
       dryRun: false,
     });
-    expect(run.exitCode).toBe(1);
+    expect(run.exitCode).toBe(0);
     expect(run.summaries.map((s) => [s.state, s.status, s.failedChecks])).toEqual([
-      ['CA', 'failed', ['finance_edition:CA']],
+      ['CA', 'done', []],
       ['NC', 'done', []],
       ['TX', 'done', []],
     ]);
-    // California keeps its last good output.
-    expect(await readStageMeta(bucket, 's07-money', 'CA')).toEqual(before);
+    // California keeps its last good finance facts and edition without blocking the state.
     expect(await facts(bucket, 'CA')).toEqual(beforeFacts);
-    const failed = await bucket.getJson(
-      bucketKeys.stageFailed('s07-money', 'CA', 'money-ca-none'),
-      StageFailedSchema,
-    );
-    expect(failed?.checks.find((entry) => entry.name === 'finance_edition:CA')).toEqual({
+    const after = await readStageMeta(bucket, 's07-money', 'CA');
+    expect(after?.datasets[CA_ADAPTER]).toEqual(before?.datasets[CA_ADAPTER]);
+    expect(after?.checks.find((entry) => entry.name === 'finance_edition:CA')).toEqual({
       name: 'finance_edition:CA',
       passed: false,
       detail: 'no edition',
