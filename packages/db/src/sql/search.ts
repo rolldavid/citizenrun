@@ -322,8 +322,16 @@ export async function powerOffices(
   return [...new Set(tier3.map((row) => row.officeId))];
 }
 
-/** `exact`: the office's whole title is the text, letter case and punctuation aside. */
-export type NameOfficeRow = { officeId: string; score: number; exact: boolean };
+/**
+ * `exact`: the office's whole title is the text, letter case and punctuation aside. `guessed`: it was
+ * found by a corrected word or by some of the words, so an office that holds a power goes before it.
+ */
+export type NameOfficeRow = {
+  officeId: string;
+  score: number;
+  exact: boolean;
+  guessed: boolean;
+};
 
 /** What a bounded read is planned with: no sequential scan, and this many pages asked for at once. */
 const BOUNDED_READS = { enable_seqscan: 'off', effective_io_concurrency: '64' } as const;
@@ -383,6 +391,7 @@ export async function nameOffices(
     officeId: row.id,
     score: toNumber(row.score),
     exact: normalizeQuery(row.title) === normalized,
+    guessed: row.guessed,
   }));
 }
 

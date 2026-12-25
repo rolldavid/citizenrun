@@ -18,6 +18,7 @@ import {
   setUserIssues,
 } from '../testing/index.ts';
 import { SEARCH_HITS, searchNames } from './office-names.ts';
+import type { SearchHits } from './office-names.ts';
 import { refreshOfficeSearch } from './office-search.ts';
 import {
   nameOffices,
@@ -638,6 +639,16 @@ describe('viewerSearchState', () => {
 });
 
 describe('nameOffices', () => {
+  /** A search with the statistics of the offices as they are, which tell the common words. */
+  async function namesOf(
+    db: Db,
+    normalized: string,
+    most?: SearchHits,
+  ): Promise<Awaited<ReturnType<typeof nameOffices>>> {
+    await db.execute(sql`analyze offices`);
+    return nameOffices(db, normalized, most);
+  }
+
   async function searchable(db: Db, where: Place, spec: OfficeSpec): Promise<string> {
     const id = await office(db, where, spec);
     await refreshOfficeSearch(db, [id]);
@@ -659,7 +670,7 @@ describe('nameOffices', () => {
       type: 'county-treasurer',
       title: 'Fixture County Treasurer',
     });
-    const found = ids(await nameOffices(db, 'harbor'));
+    const found = ids(await namesOf(db, 'harbor'));
     expect(found).toEqual([harbor]);
     expect(found).not.toContain(treasurer);
   });
@@ -675,7 +686,7 @@ describe('nameOffices', () => {
       type: 'special-district-other',
       title: 'Fixture Harbor Commissioner',
     });
-    const found = ids(await nameOffices(db, 'sherif fixture county'));
+    const found = ids(await namesOf(db, 'sherif fixture county'));
     expect(found).toContain(sheriff);
     expect(found).not.toContain(control);
   });
@@ -705,7 +716,7 @@ describe('nameOffices', () => {
       type: 'special-district-other',
       title: 'Port Warden',
     });
-    const found = ids(await nameOffices(db, 'fixtur countey'));
+    const found = ids(await namesOf(db, 'fixtur countey'));
     expect(sortIds(found)).toEqual(sortIds([master, placeholder]));
     expect(found).not.toContain(retired);
     expect(found).not.toContain(ofRetired);
@@ -728,7 +739,7 @@ describe('nameOffices', () => {
       );
     }
     await refreshOfficeSearch(db, alike);
-    const rows = await nameOffices(db, 'harbor commissioner');
+    const rows = await namesOf(db, 'harbor commissioner');
     expect(rows).toHaveLength(50);
     expect(ids(rows)).toEqual([exact, ...sortIds(alike).slice(0, 49)]);
     expect(rows[0]?.score).toBeCloseTo(1, 9);
@@ -750,10 +761,10 @@ describe('nameOffices', () => {
       ...spec,
       title: 'District 3 Commissioner, Harbor County',
     });
-    const rows = await nameOffices(db, 'harbor county commissioner district 3');
+    const rows = await namesOf(db, 'harbor county commissioner district 3');
     expect(rows.filter((row) => row.exact).map((row) => row.officeId)).toEqual([whole]);
     expect(ids(rows)).toContain(turned);
-    const ofPlace = await nameOffices(db, 'harbor county');
+    const ofPlace = await namesOf(db, 'harbor county');
     expect(ofPlace[0]?.score).toBeCloseTo(1, 9);
     expect(ofPlace.some((row) => row.exact)).toBe(false);
   });
@@ -826,15 +837,15 @@ describe('nameOffices', () => {
       'harbor works',
     ];
     for (const q of queries) {
-      const found = (await nameOffices(db, q)).map(({ officeId, score }) => ({ officeId, score }));
+      const found = (await namesOf(db, q)).map(({ officeId, score }) => ({ officeId, score }));
       expect(found, q).toEqual((await ranked(q)).slice(0, 50));
     }
-    const misspelled = await nameOffices(db, 'harbr mastr');
+    const misspelled = await namesOf(db, 'harbr mastr');
     expect(misspelled.map(({ officeId, score }) => ({ officeId, score }))).toEqual(
       (await ranked('harbr mastr', 'harbor master')).slice(0, 50),
     );
     // Four offices by their words or place and twenty near the text: the nearest titles lead.
-    const capped = await nameOffices(db, 'harbor master', {
+    const capped = await namesOf(db, 'harbor master', {
       title: 2,
       any: 1,
       place: 1,
@@ -947,7 +958,7 @@ describe('nameOffices', () => {
     }
     await refreshOfficeSearch(db, [...long, ...short]);
     const most = { title: 55, any: 0, place: 0, near: 0 };
-    const found = ids(await nameOffices(db, 'harbor', most));
+    const found = ids(await namesOf(db, 'harbor', most));
     expect(found).toHaveLength(50);
     expect(short.filter((id) => !found.includes(id))).toEqual([]);
   });
@@ -966,16 +977,16 @@ describe('nameOffices', () => {
       retired: true,
     });
     // No title is similar to these texts, so the word alone finds the office.
-    expect(ids(await nameOffices(db, 'mayer'))).toEqual([council, mayor]);
-    expect(ids(await nameOffices(db, 'sherrif'))).toEqual([sheriff]);
-    expect(ids(await nameOffices(db, 'cleark'))).toEqual([clerk]);
-    expect(ids(await nameOffices(db, 'alder sherrif'))[0]).toBe(sheriff);
-    expect(ids(await nameOffices(db, 'mayer'))).not.toContain(retired);
+    expect(ids(await namesOf(db, 'mayer'))).toEqual([council, mayor]);
+    expect(ids(await namesOf(db, 'sherrif'))).toEqual([sheriff]);
+    expect(ids(await namesOf(db, 'cleark'))).toEqual([clerk]);
+    expect(ids(await namesOf(db, 'alder sherrif'))[0]).toBe(sheriff);
+    expect(ids(await namesOf(db, 'mayer'))).not.toContain(retired);
     // A place that has ended is not found by a correction of its name.
     await db.execute(
       sql`update jurisdictions set retired_at = '2027-01-01T00:00:00Z' where id = ${alder.jurisdictionId}`,
     );
-    expect(ids(await nameOffices(db, 'sherrif'))).toEqual([]);
+    expect(ids(await namesOf(db, 'sherrif'))).toEqual([]);
   });
 
   /** A town in a state, with a mayor, a sheriff and a clerk of it, whose titles name it. */
@@ -997,8 +1008,7 @@ describe('nameOffices', () => {
     const db = getTestDb();
     const nc = await town(db, 'Quillmark County', 'NC');
     const tx = await town(db, 'Quillmark County', 'TX');
-    const first = async (q: string): Promise<string | undefined> =>
-      ids(await nameOffices(db, q))[0];
+    const first = async (q: string): Promise<string | undefined> => ids(await namesOf(db, q))[0];
     expect(await first('quillmark county sheriff north carolina')).toBe(nc.sheriff);
     expect(await first('quillmark county sheriff nc')).toBe(nc.sheriff);
     expect(await first('quillmark county sheriff tx 2026')).toBe(tx.sheriff);
@@ -1019,19 +1029,17 @@ describe('nameOffices', () => {
       type: 'county-clerk',
       title: 'Brindle Clerk or Recorder',
     });
-    expect(ids(await nameOffices(db, 'mayor - quillmark'))[0]).toBe(mayor);
-    expect(ids(await nameOffices(db, 'mayor -quillmark'))[0]).toBe(mayor);
-    expect(ids(await nameOffices(db, 'brindle clerk or recorder'))[0]).toBe(clerk);
+    expect(ids(await namesOf(db, 'mayor - quillmark'))[0]).toBe(mayor);
+    expect(ids(await namesOf(db, 'mayor -quillmark'))[0]).toBe(mayor);
+    expect(ids(await namesOf(db, 'brindle clerk or recorder'))[0]).toBe(clerk);
     // No office holds both, so those of either are found.
     const keeper = await searchable(db, where, {
       type: 'special-district-other',
       title: 'Keeper of the Several Docks and Harbor Lights',
     });
-    expect(sortIds(ids(await nameOffices(db, 'mayor or keeper')))).toEqual(
-      sortIds([mayor, keeper]),
-    );
+    expect(sortIds(ids(await namesOf(db, 'mayor or keeper')))).toEqual(sortIds([mayor, keeper]));
     // "Every office without this word" would be the whole table.
-    expect(await nameOffices(db, '-xyzzy')).toEqual([]);
+    expect(await namesOf(db, '-xyzzy')).toEqual([]);
   });
 
   it('finds a title whose words a slash joins, with the slash and without it', async () => {
@@ -1047,7 +1055,7 @@ describe('nameOffices', () => {
       'ellerington community water',
       'rook ash/ellerington community water district',
     ]) {
-      expect(ids(await nameOffices(db, q))[0], q).toBe(water);
+      expect(ids(await namesOf(db, q))[0], q).toBe(water);
     }
   });
 
@@ -1059,14 +1067,20 @@ describe('nameOffices', () => {
       type: 'mayor',
       title: 'Pine Hollow Mayor',
     });
-    expect(ids(await nameOffices(db, 'pzke county sheriff'))[0]).toBe(pike);
-    expect(ids(await nameOffices(db, 'pine county sheriff'))[0]).toBe(pike);
+    expect(ids(await namesOf(db, 'pzke county sheriff'))[0]).toBe(pike);
+    expect(ids(await namesOf(db, 'pine county sheriff'))[0]).toBe(pike);
+    const dennings = await searchable(db, await place(db, 'Dennings County'), {
+      type: 'county-clerk',
+      title: 'Dennings County Recording Attorney',
+    });
+    expect(ids(await namesOf(db, 'dennnigs county recording attorney'))[0]).toBe(dennings);
+    expect(ids(await namesOf(db, 'dennnigs'))).toEqual([dennings]);
     // The mistake hides the ending that the text search drops from the word meant.
     const pacific = await searchable(db, alder, {
       type: 'special-district-other',
       title: 'Keeper of the Pacific Lighthouse at Pike Harbor',
     });
-    expect(ids(await nameOffices(db, 'paific'))).toEqual([pacific]);
+    expect(ids(await namesOf(db, 'paific'))).toEqual([pacific]);
   });
 
   it('puts the office meant before those that hold only the words typed right', async () => {
@@ -1075,16 +1089,191 @@ describe('nameOffices', () => {
     const mayor = await searchable(db, where, { type: 'mayor', title: 'Quillmark Oak city Mayor' });
     // Its name and its place hold the words typed right twice, which ranks them high.
     await searchable(db, where, { type: 'city-council', title: 'Quillmark Oak city City Council' });
-    expect(ids(await nameOffices(db, 'quillmark oak city myaor'))[0]).toBe(mayor);
+    expect(ids(await namesOf(db, 'quillmark oak city myaor'))[0]).toBe(mayor);
   });
 
   it('takes a question that holds one word of an office for no name', async () => {
     const db = getTestDb();
     const where = await place(db, 'Quillmark County');
     await searchable(db, where, { type: 'mayor', title: 'Quillmark County Mayor' });
-    expect(await nameOffices(db, 'who runs elections in my county')).toEqual([]);
-    expect(await nameOffices(db, 'who paints county walls')).toEqual([]);
-    expect(await nameOffices(db, 'county walls')).toHaveLength(1);
+    expect(await namesOf(db, 'who runs elections in my county')).toEqual([]);
+    expect(await namesOf(db, 'who paints county walls')).toEqual([]);
+    expect(await namesOf(db, 'county walls')).toHaveLength(1);
+  });
+
+  /** Many offices of one type, with titles by number, in one statement. */
+  async function many(
+    db: Db,
+    where: Place,
+    type: string,
+    count: number,
+    title: (n: SQL) => SQL,
+  ): Promise<void> {
+    const rows = await db.execute<{ id: string }>(
+      sql`insert into offices (id, source_key, slug, jurisdiction_id, district_id, office_type_id, state, title)
+          select gen_random_uuid(), 'fixture:' || k.key || n, 'fixture-' || k.key || n, j.id,
+                 ${where.districtId}::uuid, ${type}, j.state, ${title(sql`n`)}
+          from jurisdictions j cross join (select md5(random()::text) as key) k
+          cross join generate_series(1, ${count}::int) as n
+          where j.id = ${where.jurisdictionId}::uuid
+          returning id`,
+      'objects',
+    );
+    await refreshOfficeSearch(
+      db,
+      rows.map((row) => row.id),
+    );
+  }
+
+  it('leaves out a word that few offices hold, with the statistics of the offices at hand', async () => {
+    const db = getTestDb();
+    const where = await place(db, 'Fixture Lakes Region');
+    const type = 'special-district-other';
+    // Every two of the words are in more offices than are read for two of them.
+    await many(
+      db,
+      where,
+      type,
+      900,
+      (n) => sql`(array['Alder Falls','Falls Harbor','Alder Harbor'])[1 + ${n} % 3]
+                 || ' Trustee of the Several Commons, Number ' || ${n}`,
+    );
+    const meant = await searchable(db, where, { type, title: 'Alder Falls Harbor Superintendent' });
+    await searchable(db, await place(db, 'Brindle'), { type: 'mayor', title: 'Brindle Mayor' });
+    expect(ids(await namesOf(db, 'alder falls harbor brindle'))[0]).toBe(meant);
+  });
+
+  it('reads an ordinal also as its number', async () => {
+    const db = getTestDb();
+    const kelton = await place(db, 'Kelton County');
+    const type = 'party-precinct-committee';
+    await many(
+      db,
+      kelton,
+      type,
+      90,
+      (n) => sql`'Kelton County Precinct Committeeperson, Precinct ' || ${n}`,
+    );
+    await many(db, kelton, 'city-council', 9, (n) => sql`'Kelton City Council, Ward ' || ${n}`);
+    await many(
+      db,
+      kelton,
+      'county-commission',
+      9,
+      (n) => sql`'Kelton County Commissioner, District ' || ${n}`,
+    );
+    // An office that holds the ordinal itself, and offices that hold the other words.
+    const judge = await searchable(db, kelton, {
+      type: 'trial-judge',
+      title: 'Judge of the 4th Judicial District',
+    });
+    const titles = async (q: string): Promise<string[]> => {
+      const found = ids(await namesOf(db, q));
+      const rows = await db.execute<{ id: string; title: string }>(
+        sql`select id, title from offices where id = any(${sql.param(found)}::uuid[])`,
+        'objects',
+      );
+      const byId = new Map(rows.map((row) => [row.id, row.title]));
+      return found.map((id) => byId.get(id) ?? '');
+    };
+    expect((await titles('kelton 18th precinct precinct committeeperson'))[0]).toBe(
+      'Kelton County Precinct Committeeperson, Precinct 18',
+    );
+    expect((await titles('5th ward'))[0]).toBe('Kelton City Council, Ward 5');
+    expect((await titles('3rd ward council'))[0]).toBe('Kelton City Council, Ward 3');
+    expect((await titles('4th district')).slice(0, 2).sort()).toEqual([
+      'Judge of the 4th Judicial District',
+      'Kelton County Commissioner, District 4',
+    ]);
+    expect(ids(await namesOf(db, '4th judicial district'))[0]).toBe(judge);
+    // Some titles write a number with zeros before it, and another office holds it without.
+    await searchable(db, kelton, { type, title: 'Kelton Harbor Board of 1984' });
+    const alder = await place(db, 'Alder County');
+    await many(
+      db,
+      alder,
+      type,
+      2_500,
+      (n) => sql`'Alder County Committee Member, Precinct ' || lpad(${n}::text, 6, '0')`,
+    );
+    for (const q of ['alder county 1984th precinct committee member', 'alder precinct 1984']) {
+      expect((await titles(q))[0], q).toBe('Alder County Committee Member, Precinct 001984');
+    }
+  });
+
+  it('finds few or no offices for a text that names none', async () => {
+    const db = getTestDb();
+    const mirana = await place(db, 'La Mirana city');
+    await many(
+      db,
+      mirana,
+      'city-council',
+      60,
+      (n) => sql`'La Mirana city Council Member, Ward ' || ${n}`,
+    );
+    await many(
+      db,
+      mirana,
+      'mayor',
+      60,
+      (n) => sql`'Mayor of the city of Quillmark and Harbors ' || ${n}`,
+    );
+    await many(
+      db,
+      await place(db, 'Quillmark School District'),
+      'school-board',
+      60,
+      (n) => sql`'Quillmark School District School Board Member, Position ' || ${n}`,
+    );
+    for (const q of [
+      'marijuana laws',
+      'abortion law',
+      'mayor of atlantis',
+      'hogwarts school board',
+    ]) {
+      expect(ids(await namesOf(db, q)), q).toEqual([]);
+    }
+  });
+
+  it('tells the offices found by a corrected word or by some of the words from the others', async () => {
+    const db = getTestDb();
+    const { id } = await insertJurisdiction(db, { name: 'Quillmark County', state: 'NC' });
+    const district = await insertDistrict(db, { jurisdictionId: id });
+    const where = { jurisdictionId: id, districtId: district.id };
+    const keeper = await searchable(db, where, {
+      type: 'special-district-other',
+      title: 'Keeper of the Several Docks and Harbor Lights at Quillmark',
+    });
+    const guessed = async (q: string): Promise<(boolean | undefined)[]> => {
+      const rows = await namesOf(db, q);
+      return [rows.length === 1, rows.find((row) => row.officeId === keeper)?.guessed];
+    };
+    expect(await guessed('keeper docks')).toEqual([true, false]);
+    expect(await guessed('keper docks')).toEqual([true, true]);
+    expect(await guessed('keeper docks zorblat')).toEqual([true, true]);
+    // A state beside every word of the office is no guess, nor is a word typed in two.
+    expect(await guessed('keeper docks nc')).toEqual([true, false]);
+    expect(await guessed('quill mark harbor keeper')).toEqual([true, false]);
+  });
+
+  it('finds a place whose name is typed in two', async () => {
+    const db = getTestDb();
+    // More offices hold each word than are read for it alone.
+    const type = 'county-clerk';
+    for (const name of ['Hart Falls', 'Ford Falls', 'Quarry Falls']) {
+      await many(
+        db,
+        await place(db, name),
+        type,
+        300,
+        (n) => sql`${name}::text || ' Clerk of the Several Commons, Number ' || ${n}`,
+      );
+    }
+    const hartford = await town(db, 'Hartford County', 'NC');
+    const hart = await town(db, 'Hart County', 'NC');
+    await town(db, 'Ford County', 'NC');
+    expect(ids(await namesOf(db, 'hart ford clerk'))[0]).toBe(hartford.clerk);
+    expect(ids(await namesOf(db, 'hart county clerk'))[0]).toBe(hart.clerk);
   });
 
   it('finds an office by one word that is only near', async () => {
@@ -1095,7 +1284,7 @@ describe('nameOffices', () => {
       title: 'Lighthouse Keeper',
     });
     // Too many edits for a correction, so this is the only text search there is.
-    expect(ids(await nameOffices(db, 'lighthousekeeping'))).toEqual([keeper]);
+    expect(ids(await namesOf(db, 'lighthousekeeping'))).toEqual([keeper]);
   });
 
   it('keeps room for the offices of a place the text names, and for those only its type names', async () => {
@@ -1115,8 +1304,8 @@ describe('nameOffices', () => {
     await refreshOfficeSearch(db, [...made, treasurer, burgess]);
     const most = { title: 10, any: 45, place: 5, near: 0 };
     // The place scores 1 for its own name, above every title that holds more words.
-    expect(ids(await nameOffices(db, 'quillmark', { ...most, any: 0 }))[0]).toBe(treasurer);
-    expect(ids(await nameOffices(db, 'mayor', { ...most, title: 40 }))).toContain(burgess);
+    expect(ids(await namesOf(db, 'quillmark', { ...most, any: 0 }))[0]).toBe(treasurer);
+    expect(ids(await namesOf(db, 'mayor', { ...most, title: 40 }))).toContain(burgess);
   });
 
   it('reads no power', async () => {
@@ -1131,7 +1320,7 @@ describe('nameOffices', () => {
     const query = 'who sets my electric rates';
     const scores = await scorePowers(db, ['who', 'sets', 'my', 'electric', 'rates'], query);
     expect(scores[0]?.powerId).toBe('utility-rates');
-    expect(await nameOffices(db, query)).toEqual([]);
+    expect(await namesOf(db, query)).toEqual([]);
   });
 });
 

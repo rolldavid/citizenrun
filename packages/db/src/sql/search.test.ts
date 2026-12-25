@@ -61,7 +61,7 @@ describe('a misspelled word', () => {
       word,
       known: near.includes(word),
       common: false,
-      joined: [],
+      same: [],
       near: near.map((text) => ({
         word: text.replace('*', ''),
         ofOffice: text.endsWith('*'),
@@ -106,12 +106,12 @@ describe('a misspelled word', () => {
   it('is left out first when no office holds it and none is near', () => {
     const words = [typed('wake', 'wake'), typed('sherrif', 'sheriff*'), typed('xq')];
     const searches = nearSearches(words);
-    // One word of three is too little to go by.
+    // One word of three is too little to go by, and one of two.
     expect(searches.kept).toBeNull();
     expect(searches.corrected).toBe("('wake')&('sheriff')");
-    expect(nearSearches([typed('wake', 'wake'), typed('xq')]).kept).toBe("('wake')");
+    expect(nearSearches([typed('wake', 'wake'), typed('xq')]).kept).toBeNull();
     // A question names no office, so none of its words is left out.
-    expect(nearSearches([typed('wake', 'wake'), typed('xq')], true).kept).toBeNull();
+    expect(nearSearches(words, true).corrected).toBeNull();
     expect(searches.single).toEqual(["('wake')", "('sheriff')"]);
   });
 
@@ -134,13 +134,39 @@ describe('a misspelled word', () => {
     expect(nearSearches(many).withoutTwo?.split('|')).toHaveLength(28);
   });
 
-  it('is also looked for within a longer word', () => {
-    const joined = { ...typed('elm'), joined: ['ash/elm'] };
-    expect(nearSearches([joined]).kept).toBe("('ash/elm')");
+  it('is also looked for as a word it is the same as', () => {
+    const elm = nearSearches([{ ...typed('elm'), same: ['ash/elm'] }]);
+    expect(elm.kept).toBe("('ash/elm')");
+    expect(elm.whole).toBe(true);
+    const ordinal = { ...typed('18th', '18th'), same: ['18'] };
+    expect(nearSearches([ordinal, typed('precinct', 'precinct')]).kept).toBe(
+      "('18th'|'18')&('precinct')",
+    );
+  });
+
+  it('is never corrected to a shorter word of three letters or fewer', () => {
+    const law = nearSearches([typed('law', 'la', 'lab', 'lawn')]);
+    expect(law.corrected).toBe("('lab'|'lawn')");
+    expect(law.near).toBeNull();
+    expect(nearSearches([typed('laws', 'law', 'laws')]).near).toBeNull();
+    // "dennings" is stored as "den": the word one edit away is as long as the typed one.
+    const den = { word: 'den', ofOffice: false, oneEdit: true };
+    expect(nearSearches([{ ...typed('dennnig'), near: [den] }]).corrected).toBe("('den')");
+  });
+
+  it('tells which office is meant only with one that few offices hold', () => {
+    const common = (word: string) => ({ ...typed(word, word), common: true });
+    const unknown = typed('hogwart');
+    expect(nearSearches([unknown, common('school'), common('board')]).kept).toBeNull();
+    const kept = nearSearches([unknown, typed('kelton', 'kelton'), common('board')]);
+    expect(kept.kept).toBe("('kelton')&('board')");
+    expect(kept.whole).toBe(false);
+    // Every word is there, so there is nothing to tell apart.
+    expect(nearSearches([common('school'), common('board')]).kept).toBe("('school')&('board')");
   });
 
   it('is quoted, so its characters are never an operator', () => {
-    expect(nearSearches([typed("o'br|en\\", 'x')]).near).toBe("('x')");
+    expect(nearSearches([typed("o'br|en\\", 'xyl|m')]).near).toBe("('xyl|m')");
     expect(nearSearches([typed("o'br|en\\", "o'br|en\\")]).kept).toBe("('o''br|en\\\\')");
   });
 });
