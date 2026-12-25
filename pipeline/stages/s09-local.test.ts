@@ -3060,6 +3060,137 @@ describe('stage 9 beside stage 9b (B4)', () => {
     expect(superseded.officeholders[0]?.term_ended_on).toBeUndefined();
     expect(superseded.counts['roster_held_superseded']).toBe(1);
   });
+
+  it('keeps held members on a multi-seat board when one unlabeled new member arrives, and replaces only matching seat labels or full boards', () => {
+    const dirProof = {
+      source_url: 'https://www.fixturestate.gov/roster',
+      quote: 'Fixture board roster',
+      confidence: 'medium' as const,
+      checked_at: '2026-12-30T06:00:00.000Z',
+    };
+    const pageProof = {
+      source_url: 'https://www.fixturecity.gov/council',
+      quote: 'City council members',
+      confidence: 'medium' as const,
+      checked_at: '2027-01-10T06:00:00.000Z',
+    };
+    const mkHeld = (
+      first: string,
+      last: string,
+      seatLabel: string | null = null,
+    ): RosterHolding => ({
+      kind: 'directory',
+      directory: 'zz-roster',
+      officeKey: R_COUNCIL(1),
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel,
+      since: null,
+      termEnd: '2026-12-31',
+      termEndedOn: '2026-12-31',
+      proof: dirProof,
+      sinceProof: null,
+      termEndProof: dirProof,
+      termEndedProof: dirProof,
+      website: null,
+    });
+    const mkCurrent = (
+      first: string,
+      last: string,
+      kind: RosterHolding['kind'],
+      seatLabel: string | null = null,
+    ): RosterHolding => ({
+      kind,
+      ...(kind === 'directory' ? { directory: 'zz-roster' } : {}),
+      officeKey: R_COUNCIL(1),
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel,
+      since: null,
+      termEnd: '2028-12-31',
+      proof: kind === 'directory' ? dirProof : pageProof,
+      sinceProof: null,
+      termEndProof: kind === 'directory' ? dirProof : pageProof,
+      website: null,
+    });
+
+    // 1. Seven held unlabeled members + one unlabeled new member: do NOT wipe the 7 held members.
+    const sevenHeldOneNew = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        mkHeld('Alex', 'One'),
+        mkHeld('Blair', 'Two'),
+        mkHeld('Casey', 'Three'),
+        mkHeld('Devon', 'Four'),
+        mkHeld('Ellis', 'Five'),
+        mkHeld('Finley', 'Six'),
+        mkHeld('Gray', 'Seven'),
+        mkCurrent('Harper', 'New', 'body_page'),
+      ],
+      seats: new Map([[R_COUNCIL(1), 7]]),
+      derived: [],
+    });
+    expect(sevenHeldOneNew.officeholders).toHaveLength(7);
+    expect(sevenHeldOneNew.people.map((p) => p.name)).not.toContain('Harper New');
+    expect(sevenHeldOneNew.counts['roster_over_seats']).toBe(1);
+
+    // 2. Seat-labeled replacement drops ONLY the held member on the matching seat label.
+    const bySeat = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        mkHeld('Alex', 'One', 'Seat 1'),
+        mkHeld('Blair', 'Two', 'Seat 2'),
+        mkHeld('Casey', 'Three', 'Seat 3'),
+        mkCurrent('Harper', 'New', 'body_page', 'Seat 2'),
+      ],
+      seats: new Map([[R_COUNCIL(1), 3]]),
+      derived: [],
+    });
+    expect(bySeat.people.map((p) => p.name).sort()).toEqual([
+      'Alex One',
+      'Casey Three',
+      'Harper New',
+    ]);
+    expect(bySeat.counts['roster_held_superseded']).toBe(1);
+
+    // 3. Re-elected held member confirmed by an official page read after term end keeps seat
+    //    with term_ended_on cleared while the departed held member is dropped.
+    const reelected = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        mkHeld('Alex', 'Reelected'),
+        mkHeld('Blair', 'Departed'),
+        mkCurrent('Casey', 'InTerm', 'directory'),
+        mkCurrent('Devon', 'InTerm', 'directory'),
+        mkCurrent('Alex', 'Reelected', 'body_page'),
+        mkCurrent('Casey', 'InTerm', 'body_page'),
+        mkCurrent('Devon', 'InTerm', 'body_page'),
+        mkCurrent('Ellis', 'Newcomer', 'body_page'),
+      ],
+      seats: new Map([[R_COUNCIL(1), 4]]),
+      derived: [],
+    });
+    expect(reelected.people.map((p) => p.name).sort()).toEqual([
+      'Alex Reelected',
+      'Casey InTerm',
+      'Devon InTerm',
+      'Ellis Newcomer',
+    ]);
+    const alexPerson = reelected.people.find((p) => p.name === 'Alex Reelected');
+    const alexHolder = reelected.officeholders.find((h) => h.person_key === alexPerson?.source_key);
+    expect(alexHolder?.term_ended_on ?? null).toBeNull();
+    expect(alexHolder?.field_meta['term_ended_on']).toBeUndefined();
+    expect(reelected.counts['roster_held_superseded']).toBe(1);
+  });
 });
 
 describe('contact values in roster holdings (D-084)', () => {

@@ -53,10 +53,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # Standard output also carries the logger's lines; only the changed= line reaches the output.
+      # Standard output carries both the logger lines and changed=/alarm= outputs; tee everything
+      # to stderr so counts stay visible in the job log while forwarding outputs to GITHUB_OUTPUT.
       - id: today
         shell: bash
-        run: pnpm -s run pipeline records-congress --today | grep -E '^changed=(true|false)$' >> "$GITHUB_OUTPUT"
+        run: |
+          set -o pipefail
+          pnpm -s run pipeline records-congress --today | while IFS= read -r line; do printf '%s\n' "$line" >&2; printf '%s\n' "$line"; done | grep -E '^(changed|alarm)=(true|false)$' >> "$GITHUB_OUTPUT"
       - if: ${{ steps.today.outputs.changed == 'true' }}
         run: pnpm run pipeline records-build --scope US
       - if: ${{ steps.today.outputs.changed == 'true' }}
@@ -71,12 +74,16 @@ jobs:
           v=''
           if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
-      # Own words once a day, in the first run of the UTC day (D-945): the people due, a new holder
+      # Own words once a day, in the first run of the UTC day: the people due, a new holder
       # the day after the seat appears and each page every 30 days. A page that needs the browser
-      # waits for the weekly run, which has one (D-1005); the next bundle carries the quotes.
+      # waits for the weekly run, which has one; the next bundle carries the quotes.
       # A delayed run can cross midnight. Select the scheduled slot, never the runner clock.
       - if: ${{ !cancelled() && (github.event.schedule == '23 1 * * *' || github.event_name == 'workflow_dispatch') }}
         run: pnpm run pipeline own-words
+      - if: ${{ !cancelled() && steps.today.outputs.alarm == 'true' }}
+        run: |
+          echo "Congress same-day read raised an alarm (repeated Senate refusal or missing votes)." >&2
+          exit 1
 
   states-plan:
     if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 11 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'states')) }}

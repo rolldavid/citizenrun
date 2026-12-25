@@ -213,7 +213,12 @@ import {
   readCircuitJudges,
 } from '../sources/state-local-rosters/ar-courts.ts';
 import { arCircuitSeats } from './local/ar-courts.ts';
-import { arCounties, arPeriod, readArkansas } from '../sources/state-local-rosters/ar.ts';
+import {
+  arCounties,
+  arPeriod,
+  AR_COUNTY_TERM_END,
+  readArkansas,
+} from '../sources/state-local-rosters/ar.ts';
 import { kySources, kyPeriod, readKentucky } from '../sources/state-local-rosters/ky.ts';
 import { kentuckySeats } from './local/kentucky.ts';
 import {
@@ -327,6 +332,7 @@ import {
 import { texasCourtSeats } from './local/texas-courts.ts';
 import {
   TX_COURTS,
+  TX_COURT_TERM_END,
   txCourtPeriod,
   readTexasCountyCourts,
 } from '../sources/state-local-rosters/tx-courts.ts';
@@ -5400,6 +5406,18 @@ export function placeDirectoryRows(input: {
         periodHeldEndedOn = ancHold.termEndedOn;
       }
     }
+    if (texasCourts?.has(row) === true) {
+      const txHold = evaluateLocalTermHold(TX_COURT_TERM_END, input.today);
+      if (txHold.status === 'held') {
+        periodHeldEndedOn = txHold.termEndedOn;
+      }
+    }
+    if (arkansas?.has(row) === true) {
+      const arHold = evaluateLocalTermHold(AR_COUNTY_TERM_END, input.today);
+      if (arHold.status === 'held') {
+        periodHeldEndedOn = arHold.termEndedOn;
+      }
+    }
     const titleFor = exactTitles.get(row.directory);
     const exact =
       (iowa?.has(row) === true &&
@@ -6632,6 +6650,21 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     }
     let next: BOfficeholder = { ...row, field_meta: meta };
     if (holding !== null) {
+      // When an official page read after a held member's term end still names that member, clear
+      // the ended mark before over-seat resolution so a re-elected member is never dropped.
+      const heldEndedOn = next.term_ended_on ?? null;
+      if (
+        (holding.kind === 'body_page' || holding.kind === 'roster_page') &&
+        heldEndedOn !== null &&
+        (holding.termEndedOn ?? null) === null &&
+        holding.proof.checked_at.slice(0, 10) > heldEndedOn
+      ) {
+        const restMeta = { ...next.field_meta };
+        delete restMeta['term_ended_on'];
+        const cleared: BOfficeholder = { ...next, field_meta: restMeta };
+        delete cleared.term_ended_on;
+        next = cleared;
+      }
       if (next.seat_label === null && holding.seatLabel !== null) {
         next = { ...next, seat_label: holding.seatLabel };
       }
@@ -6981,23 +7014,81 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     let rejected = totalCurrent > seats;
     let keepOnlyNameKeys: Set<string> | null = null;
     if (rejected && !isPlaceholderBody) {
-      // When a newer current holder arrives on an office that also has a holder held past term
-      // end (`term_ended_on`), drop the held past-term-end rows so the newer holder wins.
+      // Remove held past-term-end members only when non-held names fill all seats or carry the
+      // same seat label as a held member. Otherwise keep the held board members (with their
+      // ended mark) up to capacity and let the seat limit reject excess unlabeled additions.
       const nonHeldRows = currentRows.filter((row) => (row.term_ended_on ?? null) === null);
       const heldRows = currentRows.filter((row) => (row.term_ended_on ?? null) !== null);
       if (heldRows.length > 0 && nonHeldRows.length > 0 && nonHeldRows.length <= seats) {
-        const dropHeldKeys = new Set(heldRows.map((row) => row.source_key));
-        for (const heldRow of heldRows) {
+        let dropHeld: BOfficeholder[] = [];
+        if (nonHeldRows.length === seats) {
+          dropHeld = heldRows;
+        } else {
+          const nonHeldSeats = new Set(
+            nonHeldRows
+              .map((row) => normSeat(row.seat_label))
+              .filter((seat): seat is string => seat !== null),
+          );
+          if (nonHeldSeats.size > 0) {
+            dropHeld = heldRows.filter((row) => {
+              const seat = normSeat(row.seat_label);
+              return seat !== null && nonHeldSeats.has(seat);
+            });
+          }
+        }
+        const dropHeldKeys = new Set(dropHeld.map((row) => row.source_key));
+        for (const heldRow of dropHeld) {
           rows.delete(heldRow.source_key);
           current.get(office)?.delete(heldRow.source_key);
           bump('roster_held_superseded');
+          keys.delete(heldRow.source_key);
         }
-        rejected = false;
-        keepOnlyNameKeys = new Set(
-          nonHeldRows.map((row) => keyOf(row.person_key)).filter((nk): nk is string => nk !== null),
-        );
-        for (const heldKey of dropHeldKeys) {
-          keys.delete(heldKey);
+        const remainingHeld = heldRows.filter((row) => !dropHeldKeys.has(row.source_key));
+        if (nonHeldRows.length + remainingHeld.length <= seats) {
+          rejected = false;
+          keepOnlyNameKeys = new Set(
+            [...nonHeldRows, ...remainingHeld]
+              .map((row) => keyOf(row.person_key))
+              .filter((nk): nk is string => nk !== null),
+          );
+        } else {
+          // Non-held names neither fill all seats nor match held seat labels: keep held members
+          // together with any prior or same-list in-term members up to capacity so a partial new
+          // list never wipes the held board, while letting excess new names hit roster_over_seats.
+          const listsForOffice = [...(officeLists.get(office)?.values() ?? [])];
+          const heldNameKeys = new Set(
+            remainingHeld
+              .map((row) => keyOf(row.person_key))
+              .filter((nk): nk is string => nk !== null),
+          );
+          const sameListAsHeld = new Set<string>();
+          for (const list of listsForOffice) {
+            let hasHeld = false;
+            for (const nk of list.members.keys()) {
+              if (heldNameKeys.has(nk)) {
+                hasHeld = true;
+                break;
+              }
+            }
+            if (hasHeld) {
+              for (const nk of list.members.keys()) sameListAsHeld.add(nk);
+            }
+          }
+          const preservedRows = [
+            ...remainingHeld,
+            ...nonHeldRows.filter((row) => {
+              const nk = keyOf(row.person_key);
+              return !keys.has(row.source_key) || (nk !== null && sameListAsHeld.has(nk));
+            }),
+          ];
+          if (preservedRows.length > 0 && preservedRows.length <= seats) {
+            rejected = false;
+            keepOnlyNameKeys = new Set(
+              preservedRows
+                .map((row) => keyOf(row.person_key))
+                .filter((nk): nk is string => nk !== null),
+            );
+          }
         }
       }
     }

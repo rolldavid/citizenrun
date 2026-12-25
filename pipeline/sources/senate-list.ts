@@ -93,6 +93,19 @@ function looksLikeXml(body: string): boolean {
   return /^<(\?xml\s|[A-Za-z_])/.test(head) && !/^<(!doctype\s+html|html[\s>])/i.test(head);
 }
 
+const SENATE_NOT_AVAILABLE_HTML =
+  /\b(?:not\s+available|page\s+not\s+found|cannot\s+be\s+found|no\s+votes?\s+(?:available|recorded))\b/i;
+const REFUSAL_HTML =
+  /\b(?:access\s+denied|pardon\s+our\s+interruption|forbidden|captcha|cloudflare|bot\s+detected|request\s+blocked)\b/i;
+
+/**
+ * True when an HTML 200 answer from senate.gov is its standard "not available" placeholder before
+ * a new session's first roll call, rather than a refusal or bot challenge.
+ */
+export function isSenateListNotAvailableHtml(body: string): boolean {
+  return SENATE_NOT_AVAILABLE_HTML.test(body) && !REFUSAL_HTML.test(body);
+}
+
 /**
  * Parses one session's list; throws VoteMenuParseError for a body that is not one. A list with no
  * `votes` element (a session with no vote yet) has no votes.
@@ -168,6 +181,9 @@ export async function readVoteMenu(
   const bytes = await ctx.bucket.getBytes(result.cacheKey);
   const body = bytes === null ? '' : Buffer.from(bytes).toString('utf8');
   if (!looksLikeXml(body)) {
+    if (isSenateListNotAvailableHtml(body)) {
+      return { kind: 'ok', menu: { congress, session, votes: [] } };
+    }
     return { kind: 'refused', status: result.status };
   }
   let menu: VoteMenu;

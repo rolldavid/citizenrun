@@ -1268,7 +1268,7 @@ describe('derived facts', () => {
       'legistar:fixtureville:10',
     ]);
 
-    // (d) Newer official page checked on or after handover wins.
+    // (d) Newer official page checked on or after handover without term_ended_on wins.
     const newerPage = runWith(
       {
         ...staleSourced,
@@ -1280,6 +1280,71 @@ describe('derived facts', () => {
     expect(newerPage?.rows.officeholders.map((h) => h.person_key)).toEqual([
       'legistar:fixtureville:10',
     ]);
+
+    // (e) A holder marked term_ended_on <= today is replaced by the certified winner regardless
+    // of when the old list was re-read.
+    const endedProof = proof({ checked_at: '2027-01-20T06:00:00.000Z' });
+    const heldFormer = {
+      ...staleSourced,
+      term_ended_on: '2027-01-04',
+      field_meta: { person: endedProof, term_ended_on: endedProof },
+    };
+    const replacedDespiteFreshRead = runWith(heldFormer, derivedWinner, '2027-01-20');
+    expect(replacedDespiteFreshRead?.rows.officeholders.map((h) => h.person_key)).toEqual([
+      derivedKey,
+    ]);
+    expect(replacedDespiteFreshRead?.counts).toMatchObject({
+      derived_replaced_sourced: 1,
+      derived_holder_superseded: 0,
+    });
+
+    // (f) When the certified winner is the same person as a held holder, keep the sourced person
+    // row (preserving photo and party) and clear term_ended_on instead of duplicating or dropping.
+    const reelectedState = assemble(
+      inputs({
+        ...stateInputs({ expand: { offices: [office(slug, { seats: 1 })] } }),
+        local: {
+          meta: stageMeta('s09-local'),
+          people: [
+            person('legistar:fixtureville:10', {
+              name: 'Dana Fox',
+              first_name: 'Dana',
+              last_name: 'Fox',
+              party: 'Democratic',
+              photo: {
+                url: 'https://example.test/dana-fox.jpg',
+                licence: 'public_domain',
+                attribution: 'Fixture County',
+                source_url: 'https://example.test/sheriff',
+              },
+            }),
+          ],
+          person_aliases: [],
+          officeholders: [heldFormer],
+          facts: [],
+          assets: [],
+        },
+        derive: {
+          meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-20T06:00:00.000Z' }),
+          people: [person(derivedKey, { name: 'Dana Fox', first_name: 'Dana', last_name: 'Fox' })],
+          person_aliases: [],
+          officeholders: [derivedWinner],
+          facts: [],
+        },
+      }),
+      '2027-01-20',
+    ).states[0];
+    expect(reelectedState?.rows.officeholders).toHaveLength(1);
+    const reelectedHolder = reelectedState?.rows.officeholders[0];
+    expect(reelectedHolder?.person_key).toBe('legistar:fixtureville:10');
+    expect(reelectedHolder?.term_ended_on ?? null).toBeNull();
+    expect(reelectedHolder?.field_meta['term_ended_on']).toBeUndefined();
+    expect(reelectedHolder?.term_end).toBe('2031-01-06');
+    const reelectedPerson = reelectedState?.rows.people.find(
+      (p) => p.source_key === 'legistar:fixtureville:10',
+    );
+    expect(reelectedPerson?.party).toBe('Democratic');
+    expect(reelectedPerson?.photo?.url).toBe('https://example.test/dana-fox.jpg');
   });
 });
 

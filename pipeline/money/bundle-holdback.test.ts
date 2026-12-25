@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { gunzipSync } from 'node:zlib';
+import { describe, expect, it, vi } from 'vitest';
 import { KindManifestSchema } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -14,6 +15,8 @@ import {
   STATE_REPORT_FILE,
   STATE_STAGE,
 } from './bundle-state.ts';
+import { writeCategoryInputs } from './bundle-categories-testing.ts';
+import { CATEGORY_PARTIALS_PREFIX } from './categories/partials.ts';
 import { fundingFiles, writeBundleInputs } from './bundle-testing.ts';
 import { runMoneyBundle } from './bundle.ts';
 import { loadStateDonorTable } from './state/inputs.ts';
@@ -218,5 +221,141 @@ describe('money bundle per-scope state holdback', { timeout: 60_000 }, () => {
       state: 'ZZ',
       gates: expect.arrayContaining(['money_gate_16']),
     });
+  });
+
+  it('keeps last-good rows from the previous published bundle when a state fails a gate', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const firstCtx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-holdback-keep-1' },
+      now: new Date('2026-12-20T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    await writeBundleInputs(bucket);
+    await writeFakeLocalInputs(firstCtx);
+    await writeFakeNicknames(firstCtx);
+    const repo = fakeLocalRepo();
+    const adapters = [...fakeEntries(), fakeLocalEntry()];
+    const firstZz = await runMoneyState(firstCtx, 'ZZ', { repoRoot: repo, adapters });
+    expect(firstZz.outcome).toBe('written');
+    const firstLocal = await runMoneyState(firstCtx, FAKE_LOCAL_SCOPE, {
+      repoRoot: repo,
+      adapters,
+    });
+    expect(firstLocal.outcome).toBe('written');
+
+    const first = await runMoneyBundle(firstCtx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      repoRoot: repo,
+    });
+    expect(first.published).toMatch(/-money$/);
+    if (first.published === null) throw new Error('expected first published bundle');
+
+    const firstCyclesBytes = await bucket.getBytes(
+      bucketKeys.bundleFile(first.published, 'money_person_cycles.ndjson.gz'),
+    );
+    if (firstCyclesBytes === null) throw new Error('expected first money_person_cycles');
+    const firstZzCycles = gunzipSync(firstCyclesBytes)
+      .toString('utf8')
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as { scope: string; source_key: string })
+      .filter((row) => row.scope === 'ZZ');
+    expect(firstZzCycles.length).toBeGreaterThan(0);
+
+    // Next run: ZZ fails money_gate_03 while federal and FAKE_LOCAL_SCOPE stay clean.
+    const secondCtx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-holdback-keep-2' },
+      now: new Date('2026-12-20T12:05:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    await writeBrokenStateScope(secondCtx, repo, 'ZZ');
+    const second = await runMoneyBundle(secondCtx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      repoRoot: repo,
+    });
+    expect(second.published).toMatch(/-money$/);
+    if (second.published === null) throw new Error('expected second published bundle');
+    const secondManifest = await bucket.getJson(
+      bucketKeys.bundleFile(second.published, 'manifest.json'),
+      KindManifestSchema,
+    );
+    expect(secondManifest?.scopes).toEqual(['federal', 'ZZ', FAKE_LOCAL_SCOPE]);
+    const holdbackCheck = secondManifest?.checks.find((c) => c.name === 'state_scope_held_back');
+    expect(holdbackCheck?.passed).toBe(true);
+    expect(holdbackCheck?.detail).toContain('ZZ');
+    expect(holdbackCheck?.detail).toContain(first.published);
+
+    const secondCyclesBytes = await bucket.getBytes(
+      bucketKeys.bundleFile(second.published, 'money_person_cycles.ndjson.gz'),
+    );
+    if (secondCyclesBytes === null) throw new Error('expected second money_person_cycles');
+    const secondZzCycles = gunzipSync(secondCyclesBytes)
+      .toString('utf8')
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as { scope: string; source_key: string })
+      .filter((row) => row.scope === 'ZZ');
+    expect(secondZzCycles.map((row) => row.source_key)).toEqual(
+      firstZzCycles.map((row) => row.source_key),
+    );
+    expect(secondZzCycles.some((row) => row.source_key === 'ZZ|bad-person|2026')).toBe(false);
+
+    const heldLog = lines
+      .map((l) => l.parsed)
+      .find((entry) => entry['event'] === 'money.state_scope_held_back');
+    expect(heldLog).toMatchObject({ state: 'ZZ', carriedFrom: first.published });
+  });
+
+  it('reads federal category partials at most once per cycle even when multiple states are evaluated during holdback', async () => {
+    const bucket = createMemoryBucket();
+    const { log } = captureLogger();
+    const ctx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-holdback-cache' },
+      now: new Date('2026-12-20T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    await writeBundleInputs(bucket);
+    await writeCategoryInputs(bucket);
+    await writeFakeLocalInputs(ctx);
+    await writeFakeNicknames(ctx);
+    const repo = fakeLocalRepo();
+    const clean = await runMoneyState(ctx, FAKE_LOCAL_SCOPE, {
+      repoRoot: repo,
+      adapters: [...fakeEntries(), fakeLocalEntry()],
+    });
+    expect(clean.outcome).toBe('written');
+    await writeBrokenStateScope(ctx, repo, 'ZZ', { badBreakdown: true });
+
+    const listSpy = vi.spyOn(bucket, 'list');
+    const getStreamSpy = vi.spyOn(bucket, 'getStream');
+    const outcome = await runMoneyBundle(ctx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      repoRoot: repo,
+    });
+    expect(outcome.published).toMatch(/-money$/);
+    const partialLists = listSpy.mock.calls.filter(([prefix]) =>
+      prefix.startsWith(CATEGORY_PARTIALS_PREFIX),
+    );
+    const partialReads = getStreamSpy.mock.calls.filter(([key]) =>
+      key.startsWith(CATEGORY_PARTIALS_PREFIX),
+    );
+    // Federal category partials must be scanned and read once per cycle, not once per scope check.
+    expect(partialLists.length).toBe(1);
+    expect(partialReads.length).toBe(2);
   });
 });

@@ -4081,6 +4081,7 @@ function recordsCongressCommand(deps: CliDeps): Command {
           dryRun: args.dryRun,
         });
         console.log(`changed=${String(outcome.changed)}`);
+        console.log(`alarm=${String(outcome.alarm === true)}`);
         console.log(
           `house=${String(outcome.house)} senate=${outcome.senate === 'refused' ? 'refused' : String(outcome.senate)}`,
         );
