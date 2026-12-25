@@ -1,0 +1,622 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "129a80d0-d0c9-4641-81b3-3c8502756ce6",
+  "prevIds": [
+    "0a7cf780-f801-4932-860a-590f3600fa51"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "gift_donor_count"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.gift_donor_count",
+        "n|col|public.money_person_cycles.gift_donor_count",
+        "e|col|public.money_person_cycles.gift_donor_count"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "gift_count"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.gift_count",
+        "n|col|public.money_person_cycles.gift_count",
+        "e|col|public.money_person_cycles.gift_count"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "gift_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.gift_cents",
+        "n|col|public.money_person_cycles.gift_cents",
+        "e|col|public.money_person_cycles.gift_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "gift_median_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.gift_median_cents",
+        "n|col|public.money_person_cycles.gift_median_cents",
+        "e|col|public.money_person_cycles.gift_median_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "gift_through"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.gift_through",
+        "n|col|public.money_person_cycles.gift_through",
+        "e|col|public.money_person_cycles.gift_through"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "small_donor_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.small_donor_cents",
+        "n|col|public.money_person_cycles.small_donor_cents",
+        "e|col|public.money_person_cycles.small_donor_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "itemisation_threshold_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.itemisation_threshold_cents",
+        "n|col|public.money_person_cycles.itemisation_threshold_cents",
+        "e|col|public.money_person_cycles.itemisation_threshold_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "no_report_reason"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.no_report_reason",
+        "n|col|public.money_person_cycles.no_report_reason",
+        "e|col|public.money_person_cycles.no_report_reason"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "no_report_threshold_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.no_report_threshold_cents",
+        "n|col|public.money_person_cycles.no_report_threshold_cents",
+        "e|col|public.money_person_cycles.no_report_threshold_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "no_report_url"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.no_report_url",
+        "n|col|public.money_person_cycles.no_report_url",
+        "e|col|public.money_person_cycles.no_report_url"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_scopes",
+        "itemisation_rule_url"
+      ],
+      "writes": [
+        "s|col|public.money_scopes.itemisation_rule_url",
+        "n|col|public.money_scopes.itemisation_rule_url",
+        "e|col|public.money_scopes.itemisation_rule_url"
+      ],
+      "reads": [
+        "n|tbl|public.money_scopes",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "finance_filer_links"
+      ],
+      "writes": [
+        "s|ck|public.finance_filer_links.finance_filer_links_auto_link_check",
+        "n|ck|public.finance_filer_links.finance_filer_links_auto_link_check",
+        "e|ck|public.finance_filer_links.finance_filer_links_auto_link_check",
+        "n|con|public.finance_filer_links.finance_filer_links_auto_link_check"
+      ],
+      "reads": [
+        "n|tbl|public.finance_filer_links",
+        "n|sch|public",
+        "n|col|public.finance_filer_links.method",
+        "n|col|public.finance_filer_links.filer_kind",
+        "n|col|public.finance_filer_links.scope",
+        "n|col|public.finance_filer_links.reviewed_on"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|ck|public.money_person_cycles.money_person_cycles_gifts_check",
+        "n|ck|public.money_person_cycles.money_person_cycles_gifts_check",
+        "e|ck|public.money_person_cycles.money_person_cycles_gifts_check",
+        "n|con|public.money_person_cycles.money_person_cycles_gifts_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.gift_donor_count",
+        "n|col|public.money_person_cycles.gift_count",
+        "n|col|public.money_person_cycles.gift_cents",
+        "n|col|public.money_person_cycles.gift_median_cents",
+        "n|col|public.money_person_cycles.gift_through"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|ck|public.money_person_cycles.money_person_cycles_small_donor_check",
+        "n|ck|public.money_person_cycles.money_person_cycles_small_donor_check",
+        "e|ck|public.money_person_cycles.money_person_cycles_small_donor_check",
+        "n|con|public.money_person_cycles.money_person_cycles_small_donor_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.small_donor_cents",
+        "n|col|public.money_person_cycles.scope"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|ck|public.money_person_cycles.money_person_cycles_itemisation_check",
+        "n|ck|public.money_person_cycles.money_person_cycles_itemisation_check",
+        "e|ck|public.money_person_cycles.money_person_cycles_itemisation_check",
+        "n|con|public.money_person_cycles.money_person_cycles_itemisation_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.itemisation_threshold_cents"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|ck|public.money_person_cycles.money_person_cycles_no_report_check",
+        "n|ck|public.money_person_cycles.money_person_cycles_no_report_check",
+        "e|ck|public.money_person_cycles.money_person_cycles_no_report_check",
+        "n|con|public.money_person_cycles.money_person_cycles_no_report_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.coverage",
+        "n|col|public.money_person_cycles.no_report_reason",
+        "n|col|public.money_person_cycles.no_report_threshold_cents",
+        "n|col|public.money_person_cycles.no_report_url"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_scopes"
+      ],
+      "writes": [
+        "s|ck|public.money_scopes.money_scopes_itemisation_rule_url_check",
+        "n|ck|public.money_scopes.money_scopes_itemisation_rule_url_check",
+        "e|ck|public.money_scopes.money_scopes_itemisation_rule_url_check",
+        "n|con|public.money_scopes.money_scopes_itemisation_rule_url_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_scopes",
+        "n|sch|public",
+        "n|col|public.money_scopes.itemisation_rule_url"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "finance_filer_links"
+      ],
+      "writes": [
+        "s|ck|public.finance_filer_links.finance_filer_links_method_check"
+      ],
+      "reads": [
+        "n|tbl|public.finance_filer_links",
+        "n|sch|public",
+        "n|col|public.finance_filer_links.method",
+        "e|col|public.finance_filer_links.method"
+      ],
+      "sqlHash": "ca1b4ba0caf398fc"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|ck|public.money_person_cycles.money_person_cycles_coverage_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.coverage",
+        "e|col|public.money_person_cycles.coverage"
+      ],
+      "sqlHash": "cbca2683b36c274f"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "gift_donor_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "gift_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "gift_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "gift_median_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "gift_through",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "small_donor_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "itemisation_threshold_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "no_report_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "no_report_threshold_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "no_report_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "itemisation_rule_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "finance_filer_links",
+        "name": "finance_filer_links_auto_link_check",
+        "value": "method <> 'auto_link' or (filer_kind = 'state_filer' and scope <> 'federal' and reviewed_on is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_gifts_check",
+        "value": "(gift_donor_count is null and gift_count is null and gift_cents is null\n        and gift_median_cents is null and gift_through is null)\n    or (gift_donor_count is not null and gift_count is not null and gift_cents is not null\n        and gift_median_cents is not null and gift_through is not null\n        and gift_donor_count >= 5 and gift_count >= gift_donor_count\n        and gift_cents > 0 and gift_median_cents > 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_small_donor_check",
+        "value": "small_donor_cents is null or (scope <> 'federal' and small_donor_cents >= 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_itemisation_check",
+        "value": "itemisation_threshold_cents >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_no_report_check",
+        "value": "(coverage <> 'no_report' and no_report_reason is null and no_report_threshold_cents is null\n        and no_report_url is null)\n    or (coverage = 'no_report' and no_report_reason is not null\n        and no_report_reason in ('office_exempt', 'declared_under', 'none_listed', 'none_on_file')\n        and no_report_url is not null and no_report_url like 'https://%'\n        and (no_report_threshold_cents is null or no_report_threshold_cents > 0)\n        and (no_report_reason not in ('declared_under', 'none_on_file') or no_report_threshold_cents is not null))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "money_scopes_itemisation_rule_url_check",
+        "value": "itemisation_rule_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"finance_filer_links\",\"finance_filer_links_method_check\"]",
+      "set": {
+        "value": "method in (\n    'congress_legislators', 'candidate_master_match', 'linked_committee_match', 'state_rule', 'name_match', 'admin',\n    'auto_link')"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"money_person_cycles\",\"money_person_cycles_coverage_check\"]",
+      "set": {
+        "value": "coverage in (\n    'covered', 'no_committee_link', 'no_registration', 'race_pending', 'window_gap', 'not_covered', 'no_data_source',\n    'no_report')"
+      }
+    }
+  ]
+}

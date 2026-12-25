@@ -52,8 +52,9 @@ export async function assertLiveMoney(tx: Tx): Promise<void> {
 
 /**
  * Step 8, the race rule: for each coming federal election with a covered filed candidate and
- * another neither covered nor unregistered, lowers every filed candidate's person cycle of that
- * election's cycle to race_pending. It never raises a coverage. Returns the rows lowered.
+ * another neither covered, unregistered nor with a known reason for no report, lowers every filed
+ * candidate's person cycle of that election's cycle to race_pending; a lowered row keeps no reason
+ * for a missing report. It never raises a coverage. Returns the rows lowered.
  */
 export async function applyRaceRule(tx: Tx, now: Date): Promise<number> {
   const today = now.toISOString().slice(0, 10);
@@ -69,14 +70,16 @@ export async function applyRaceRule(tx: Tx, now: Date): Promise<number> {
         where e.retired_at is null and e.election_date >= ${today}::date
         group by e.id, e.election_date
         having count(*) filter (where p.coverage = 'covered') > 0
-           and count(*) filter (where p.coverage is null or p.coverage not in ('covered', 'no_registration')) > 0`,
+           and count(*) filter (where p.coverage is null or p.coverage not in ('covered', 'no_registration', 'no_report')) > 0`,
     'objects',
   );
   let lowered = 0;
   for (const race of races) {
     const [row] = await tx.execute<{ n: number }>(
       sql`with lowered as (
-            update money_person_cycles set coverage = 'race_pending'
+            update money_person_cycles
+            set coverage = 'race_pending', no_report_reason = null, no_report_threshold_cents = null,
+                no_report_url = null
             where scope = 'federal' and cycle = ${race.cycle} and coverage <> 'race_pending'
               and (election_id = ${race.election_id}::uuid
                    or person_id in (select person_id from candidacies
