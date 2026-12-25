@@ -722,7 +722,7 @@ export const textScale = {
 
 /** Gesture timings that are not animations. */
 export const gesture = {
-  doubleTapMs: 250,
+  doubleTapMs: 350,
   tooltipHoverDelayMs: 500,
   longPressMs: 500,
 } as const;
