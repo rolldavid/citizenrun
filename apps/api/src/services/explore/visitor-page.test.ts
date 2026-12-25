@@ -2,10 +2,11 @@ import { randomBytes } from 'node:crypto';
 import { ApiError, OfficeSortSchema, VISITOR_LIST_MAX, VISITOR_PAGE_MAX } from '@citizenrun/shared';
 import { loadKeyRing, signToken } from '@citizenrun/shared/crypto';
 import { describe, expect, it } from 'vitest';
+import { COUNTED_CURSOR_TTL_SECONDS } from '../../lib/counted-cursor.ts';
 import { encodeCursor } from '../../lib/cursor.ts';
 import { ExploreCursorSchema } from './explore-grid.ts';
 import { officeListCursorOf } from './office-list-cursor.ts';
-import { nextVisitorCursor, openVisitorPage, VISITOR_CURSOR_TTL_SECONDS } from './visitor-page.ts';
+import { nextVisitorCursor, openVisitorPage } from './visitor-page.ts';
 
 const NOW = new Date('2027-03-05T12:00:00.000Z');
 const ID = '0f0f0f0f-0f0f-4f0f-8f0f-0f0f0f0f0f0f';
@@ -52,7 +53,7 @@ describe("a visitor's page of a list", () => {
   it('refuses a cursor of the other list, another purpose, another key or an old one', () => {
     const next = nextVisitorCursor(ring, 'offices', first(7), 'abc', NOW) ?? '';
     const other = loadKeyRing(randomBytes(32).toString('hex'), null);
-    const later = new Date(NOW.getTime() + (VISITOR_CURSOR_TTL_SECONDS + 1) * 1000);
+    const later = new Date(NOW.getTime() + (COUNTED_CURSOR_TTL_SECONDS + 1) * 1000);
     const wrong = signToken(ring, 'search', { l: 'offices', c: 'abc', n: 7 }, 60, NOW);
     const input = { cursor: next, limit: 5, now: NOW };
     refused(() => openVisitorPage(ring, 'explore', input));

@@ -324,6 +324,57 @@ describe('GET /v1/users/:handle/following', () => {
     );
   });
 
+  it('the count of a cursor cannot be changed, nor a cursor used on another list', async () => {
+    const owner = await member();
+    const other = await member();
+    const viewer = await member();
+    await followedUsers(owner.id, 6);
+    await followedUsers(other.id, 6);
+    const first = await pageOf(owner.handle, viewer.auth, { limit: '3' });
+    const cursor = first.nextCursor ?? '';
+    // It is signed, so what it carries cannot be written again.
+    const [body = '', signature = ''] = cursor.split('.');
+    const data = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as { n: number };
+    expect(data.n).toBe(3);
+    const rewritten = Buffer.from(JSON.stringify({ ...data, n: 0 }), 'utf8').toString('base64url');
+    // The unsigned cursor of an earlier version, which an open app may still hold.
+    const at = new Date(testApp.deps.clock.now().getTime() - MINUTE_MS);
+    const unsigned = Buffer.from(
+      JSON.stringify({
+        at: at.toISOString().replace('Z', '000Z'),
+        type: 'user',
+        id: owner.id,
+        n: 0,
+      }),
+      'utf8',
+    ).toString('base64url');
+    for (const bad of [`${rewritten}.${signature}`, rewritten, unsigned]) {
+      await expectEnvelope(
+        await list(owner.handle, viewer.auth, { cursor: bad }),
+        'invalid_cursor',
+      );
+    }
+    // Nor does it open the list of another user, or this user's other list.
+    await expectEnvelope(await list(other.handle, viewer.auth, { cursor }), 'invalid_cursor');
+    await expectEnvelope(
+      await testApp.request.get(`/v1/users/${owner.handle}/followers`, {
+        auth: viewer.auth,
+        query: { cursor },
+      }),
+      'invalid_cursor',
+    );
+    // As it was made, it opens the next page.
+    expect((await pageOf(owner.handle, viewer.auth, { cursor })).items).toHaveLength(3);
+  });
+
+  it('the longest cursor fits the query', async () => {
+    const owner = await member();
+    await followedUsers(owner.id, 2);
+    const { nextCursor } = await pageOf(owner.handle, owner.auth, { limit: '1' });
+    // Room for the count of a list of millions; a query takes 512 characters.
+    expect((nextCursor ?? '').length).toBeLessThanOrEqual(512 - 10);
+  });
+
   it('the 1,001st entry is never returned to a non-owner', async () => {
     const owner = await member();
     const other = await member();
