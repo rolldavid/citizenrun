@@ -3,33 +3,36 @@ import { describe, expect, it } from 'vitest';
 import {
   STATUTORY_NOTICE_PORTALS,
   classifyStatutoryNotice,
+  extractGaQualifyingFeeNotice,
+  extractNyFireDistrictNotice,
+  extractNyVillageNotice,
   extractStatutoryNoticeOfficials,
+  extractVacancyOrSpecialElectionNotice,
+  extractWisconsinTypeANotices,
   findStatutoryNoticePortalByUrl,
+  isSchoolBoardNotice,
+  isStaffRollCallPrefix,
+  unglueNoticeText,
 } from './statutory-notices.ts';
 
 describe('STATUTORY_NOTICE_PORTALS and notice classifier', () => {
-  it('registers all 12 statewide public-notice portals and matches portal URLs', () => {
-    expect(STATUTORY_NOTICE_PORTALS).toHaveLength(12);
-    expect(STATUTORY_NOTICE_PORTALS.map((p) => p.state)).toEqual([
-      'UT',
-      'SD',
-      'MO',
-      'KS',
-      'NE',
-      'IL',
-      'MN',
-      'OH',
-      'WI',
-      'ID',
-      'NY',
-      'PA',
-    ]);
+  it('registers all verified statewide portals with corrected WI/NY/KS/DE/CT hosts and matches portal URLs', () => {
+    expect(STATUTORY_NOTICE_PORTALS.length).toBe(49);
+    const byId = new Map(STATUTORY_NOTICE_PORTALS.map((p) => [p.id, p]));
+    expect(byId.get('wi-public-notices')?.host).toBe('wna.eclipping.org');
+    expect(byId.get('ny-public-notices')?.host).toBe('newyork.column.us');
+    expect(byId.get('ks-public-notices')?.host).toBe('kansaspublicnotices.com');
+    expect(byId.get('de-public-notices')?.host).toBe('www.mddcpublicnotices.com');
+    expect(byId.get('ct-public-notices')?.answersPlainRequest).toBe(false);
     expect(
       findStatutoryNoticePortalByUrl('https://www.utah.gov/pmn/sitemap/notice/987654.html')?.id,
     ).toBe('utah-pmn');
     expect(findStatutoryNoticePortalByUrl('https://www.utah.gov/other/page.html')).toBeNull();
     expect(findStatutoryNoticePortalByUrl('https://kansaspublicnotices.com/notice/123')?.id).toBe(
       'ks-public-notices',
+    );
+    expect(findStatutoryNoticePortalByUrl('https://wna.eclipping.org/page/123')?.id).toBe(
+      'wi-public-notices',
     );
   });
 
@@ -273,5 +276,150 @@ describe('extractStatutoryNoticeOfficials', () => {
     expect(staleNotice.acceptedNotice).toBe(false);
     expect(staleNotice.noticeRejectionReason).toBe('stale_before_last_election');
     expect(staleNotice.records).toEqual([]);
+  });
+
+  it('unglues concatenated table text, isolates WI school vs village notices, and extracts WI Type A incumbents & caucus date', () => {
+    expect(unglueNoticeText('OfficeIncumbentVillage TrusteeAnn Bee')).toBe(
+      'Office Incumbent Village Trustee Ann Bee',
+    );
+    expect(isSchoolBoardNotice('NOTICE OF SCHOOL BOARD ELECTION City of Sun Prairie')).toBe(true);
+    expect(isStaffRollCallPrefix('Staff ')).toBe(true);
+    expect(isStaffRollCallPrefix('Other city ')).toBe(true);
+    expect(isStaffRollCallPrefix('Board members ')).toBe(false);
+
+    const wiText = `
+      TYPE A NOTICE OF SPRING ELECTION
+      VILLAGE OF OREGON
+      Notice is hereby given that an election will be held on April 6, 2027.
+      OfficeIncumbentVillage PresidentPhil Van KampenVillage TrusteeAmanda PetersonVillage TrusteeJason Mahnke
+      The following are the present incumbents:
+      Village President Phil Van Kampen
+      Village Trustee Amanda Peterson
+      Village Trustee Jason Mahnke
+      The caucus for nominating candidates will be held on January 14, 2027.
+      DONE in the Village of Oregon.
+    `;
+    const parsed = extractWisconsinTypeANotices(wiText);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]).toMatchObject({
+      unit: { kind: 'village', name: 'Oregon' },
+      isSchoolNotice: false,
+      caucusDate: 'January 14, 2027',
+      printTimeIncumbents: true,
+      termEndMonth: '04',
+    });
+    expect(parsed[0]?.incumbents).toEqual(['Phil Van Kampen', 'Amanda Peterson', 'Jason Mahnke']);
+
+    // School board notice mentioning City of Madison MUST NOT attribute to City of Madison!
+    const wiSchool = `
+      NOTICE OF SCHOOL BOARD ELECTION
+      City of Madison polling places for the School District of Verona Area.
+      Present incumbents:
+      Board Member Noah Roberts
+      Board Member Kristina Gehler
+      FURTHER GIVEN that nomination papers are due.
+    `;
+    const schoolParsed = extractWisconsinTypeANotices(wiSchool);
+    expect(schoolParsed[0]?.isSchoolNotice).toBe(true);
+    expect(schoolParsed[0]?.unit).toEqual({ kind: 'school', name: 'Verona Area' });
+  });
+
+  it('extracts minutes roll-call members while rejecting staff prefixes, also present, and student representatives', () => {
+    const minutes = extractStatutoryNoticeOfficials(
+      {
+        title: 'City Council Regular Meeting Minutes',
+        entityName: 'City of Decorah',
+        state: 'IA',
+        county: 'Winneshiek County',
+        publishedDate: '2026-12-18',
+        body: `
+          CITY COUNCIL REGULAR MEETING MINUTES
+          The City Council met in regular session and was called to order.
+          Staff members present: Travis Goedken, Keri Sand.
+          Council members present: Emily Neal, Randy Schissel, Ross Hadley. Also present: John Clerk, Student Representative Alex Young.
+        `,
+      },
+      { lastElectionDate: '2025-11-04' },
+    );
+    expect(minutes.acceptedNotice).toBe(true);
+    expect(minutes.noticeType).toBe('minutes_roll_call');
+    expect(minutes.records.map((r) => r.name)).toEqual([
+      'Emily Neal',
+      'Randy Schissel',
+      'Ross Hadley',
+    ]);
+  });
+
+  it('parses NY fire district, NY village, GA qualifying fee, and vacancy/special election notices cleanly', () => {
+    const nyFire = extractNyFireDistrictNotice(`
+      ANNUAL ELECTION OF THE BETHPAGE FIRE DISTRICT
+      The annual election of the Bethpage Fire District will be held on December 8, 2026
+      for the purpose of electing one Commissioner for a five-year term.
+      Voter registration closes on November 16, 2026.
+      Candidates must file a petition signed by at least 25 registered voters with the Fire District Secretary
+      no later than 4:00 p.m. on November 18, 2026.
+    `);
+    expect(nyFire).toEqual({
+      districtName: 'Bethpage Fire District',
+      electionDateText: 'December 8, 2026',
+      termYears: 5,
+      ballotAccess: 'petition_25_signatures',
+      filingDeadlineText: 'November 18, 2026',
+      filingClosingTime: '4:00 p.m.',
+    });
+
+    const nyVillage = extractNyVillageNotice(
+      'Notice of Village Election - Village of Rhinebeck',
+      `The next General Village Election will be held on March 16, 2027 at Town Hall, 80 East Market Street, Village of Red Hook Annex.
+       Offices to be filled: One Mayor for a two-year term; Two Trustees for a two-year term; One Trustee for a one-year unexpired term.`,
+    );
+    expect(nyVillage?.villageName).toBe('Rhinebeck');
+    expect(nyVillage?.electionDateText).toBe('March 16, 2027');
+    expect(nyVillage?.offices).toHaveLength(3);
+    expect(nyVillage?.offices[2]?.shortTerm).toBe(true);
+
+    const gaFee = extractGaQualifyingFeeNotice(`
+      CITY OF DECATUR QUALIFYING FEES
+      Pursuant to O.C.G.A. 21-2-131, qualifying fees for the November 2, 2027 election are:
+      Mayor: $450.00
+      Commissioner District 1: $360
+      Qualifying will open August 16, 2027 through August 20, 2027.
+    `);
+    expect(gaFee).toMatchObject({
+      cityName: 'Decatur',
+      fees: [
+        { office: 'Mayor', feeDollars: 450 },
+        { office: 'Commissioner District 1', feeDollars: 360 },
+      ],
+    });
+    // Estate notice must be rejected
+    expect(
+      extractGaQualifyingFeeNotice('Estate of John Doe, probate court qualifying fees notice.'),
+    ).toBeNull();
+
+    // Appointed board vacancy excluded; elected seat vacancy accepted; tax-only special excluded
+    expect(
+      extractVacancyOrSpecialElectionNotice(
+        'Notice of Vacancy - Planning Board',
+        'Applications sought for Planning Board vacancy.',
+      )?.appointedBoardExcluded,
+    ).toBe(true);
+    expect(
+      extractVacancyOrSpecialElectionNotice(
+        'Special Election - Sales Tax Renewal',
+        'Special election on sales tax renewal held on April 10, 2027.',
+      )?.nonSeatMeasureExcluded,
+    ).toBe(true);
+    expect(
+      extractVacancyOrSpecialElectionNotice(
+        'Special Election - City Council Ward 2',
+        'Special election to fill a vacancy for City Council Ward 2 will be held on January 12, 2027.',
+      ),
+    ).toMatchObject({
+      kind: 'vacancy',
+      appointedBoardExcluded: false,
+      nonSeatMeasureExcluded: false,
+      electionDateText: 'January 12, 2027',
+    });
   });
 });

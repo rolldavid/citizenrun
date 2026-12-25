@@ -371,6 +371,16 @@ export const CIVERA_PUBLIC_ARCHIVES: readonly CiveraArchiveConfig[] = Object.fre
     version: 'v2',
     newestElection: '2024-11-05',
   },
+  {
+    tenant: 'vivote',
+    state: 'VI',
+    jurisdiction: 'U.S. Virgin Islands',
+    host: 'electionarchive.vivote.gov',
+    version: 'v2',
+    newestElection: '2026-11-03',
+    historyFrom: '2010-01-01',
+    readsSeatCount: true,
+  },
 
   // v1 HTML search public county hosts
   {
@@ -527,6 +537,7 @@ const VALID_STATE_CODES: ReadonlySet<string> = new Set([
   'WV',
   'WI',
   'WY',
+  'VI',
 ]);
 
 /**
@@ -722,7 +733,10 @@ const REQUIRED_V2_COLUMNS = [
 ] as const;
 
 const DIVISION_PRIORITY = [
+  'Territory',
   'County',
+  'Island',
+  'District',
   'Locality',
   'City/Town',
   'Municipality',

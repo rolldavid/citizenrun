@@ -34,6 +34,45 @@ const PARKED_HOST_SUFFIXES: readonly string[] = [
   'squadhelp.com',
 ];
 
+/** Exact IPv4 addresses known to serve domain-for-sale / parking landers. */
+export const PARKED_SALE_PAGE_IPS: Readonly<Record<string, string>> = Object.freeze({
+  '99.83.224.181': 'GoDaddy lander',
+  '166.117.53.61': 'GoDaddy lander',
+  '54.243.117.197': 'HugeDomains',
+  '13.223.25.84': 'HugeDomains',
+  '208.91.197.27': 'Network Solutions',
+  '3.33.130.190': 'GoDaddy sale page',
+  '15.197.148.33': 'GoDaddy sale page',
+  '13.248.169.48': 'GoDaddy sale page',
+  '76.223.54.146': 'GoDaddy sale page',
+  '76.223.67.189': 'GoDaddy sale page',
+  '13.248.213.45': 'GoDaddy sale page',
+});
+
+/** IPv4 `/24` prefixes known to serve domain-parking landers. */
+export const PARKED_SALE_PAGE_PREFIXES: Readonly<Record<string, string>> = Object.freeze({
+  '103.224.182.': 'Trellian',
+});
+
+/** IPv4 addresses of GoDaddy HTTP-forwarding relays whose real destination sits behind a redirect. */
+export const FORWARDER_IPS: ReadonlySet<string> = new Set(['15.197.225.128', '3.33.251.168']);
+
+/** Returns the parking provider label when an IPv4 address belongs to a known domain-sale lander. */
+export function classifyParkedIp(ip: string): string | null {
+  const trimmed = ip.trim();
+  const exact = PARKED_SALE_PAGE_IPS[trimmed];
+  if (exact !== undefined) return exact;
+  const lastDot = trimmed.lastIndexOf('.');
+  if (lastDot === -1) return null;
+  const prefix = trimmed.slice(0, lastDot + 1);
+  return PARKED_SALE_PAGE_PREFIXES[prefix] ?? null;
+}
+
+/** True when an IPv4 address is a GoDaddy domain-forwarding relay. */
+export function isForwarderIp(ip: string): boolean {
+  return FORWARDER_IPS.has(ip.trim());
+}
+
 /** Foreign ccTLDs and spam-heavy generic TLDs never used by US local governments. */
 const NON_US_OR_SPAM_TLDS: ReadonlySet<string> = new Set([
   'bet',

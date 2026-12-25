@@ -144,10 +144,17 @@ describe('DC results contest map', () => {
     expect(resolveOffice(row('Delegate to the U.S. House of Representatives (DEM)'), PARSE)).toBe(
       'dc-delegate',
     );
+    expect(
+      resolveOffice(
+        row('Delegate to the House of Representatives from the District of Columbia'),
+        PARSE,
+      ),
+    ).toBe('dc-delegate');
     expect(resolveOffice(row('Mayor'), PARSE)).toBe('dc-mayor');
     expect(resolveOffice(row('Chairman of the Council - Democratic'), PARSE)).toBe('dc-chair');
     expect(resolveOffice(row('At-Large Member of the Council'), PARSE)).toBe('dc-al');
     expect(resolveOffice(row('Councilmember Ward 4'), PARSE)).toBe('dc-ward-4');
+    expect(resolveOffice(row('Ward Four Member of the Council'), PARSE)).toBe('dc-ward-4');
     expect(resolveOffice(row('Ward 4 Member of the Council - Special Election'), PARSE)).toBe(
       'dc-ward-4',
     );
@@ -156,6 +163,9 @@ describe('DC results contest map', () => {
     );
     expect(resolveOffice(row('State Board of Education At-Large'), PARSE)).toBe('dc-sboe-al');
     expect(resolveOffice(row('Ward 7 Member of the State Board of Education'), PARSE)).toBe(
+      'dc-sboe-w7',
+    );
+    expect(resolveOffice(row('Ward Seven Member of the State Board of Education'), PARSE)).toBe(
       'dc-sboe-w7',
     );
   });
