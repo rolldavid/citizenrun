@@ -366,9 +366,9 @@ const TAKE_OVER_RULES: readonly string[] = [
 
 /**
  * The rules of the hero the server writes into a public page, one per line. The block mirrors the
- * app's public page at each breakpoint: the band at its top is where the announcement bar and the
- * app bar will stand, and its column is where the app's content column stands. The app renders
- * beneath it, in its own box, until the hero is removed.
+ * app's public page at each breakpoint: the band at its top is where the app bar will stand, under the
+ * announcement bar where the hero has `data-app-bar`, and its column is where the app's content
+ * column stands. The app renders beneath it, in its own box, until the hero is removed.
  */
 function publicHeroRules(): string[] {
   const title = `font:${cssFont('title')};letter-spacing:${String(typeRoles.title.tracking)}em`;
@@ -377,6 +377,9 @@ function publicHeroRules(): string[] {
   const hairline = `${px(rule.hairline)} solid var(--rule-soft)`;
   const narrow = px(gutter.narrow);
   const regular = px(gutter.regular);
+  // The app bar's height and the space under it; the announcement bar's comes over it where the
+  // server says that the page offers the app.
+  const band = size.appBar + space.x4;
   const fromRegular = `@media (min-width:${px(gutter.narrowBelow)})`;
   const fromMedium = `@media (min-width:${px(breakpoints.medium)})`;
   const fromExpanded = `@media (min-width:${px(breakpoints.expanded)})`;
@@ -387,7 +390,8 @@ function publicHeroRules(): string[] {
   const rail = px(size.rail);
   const expandedSide = `max(${regular},(100vw - ${rail} - ${px(size.pageBlock)})/2)`;
   return [
-    `#os-hero{box-sizing:border-box;margin:0;padding:${px(size.getAppBar + size.appBar + space.x4)} ${narrow} ${px(space.x6)};background:var(--bg);color:var(--text);font:${cssFont('body')};display:flex;flex-direction:column;gap:${px(space.x2)};min-height:100vh}`,
+    `#os-hero{box-sizing:border-box;margin:0;padding:${px(band)} ${narrow} ${px(space.x6)};background:var(--bg);color:var(--text);font:${cssFont('body')};display:flex;flex-direction:column;gap:${px(space.x2)};min-height:100vh}`,
+    `#os-hero[data-app-bar]{padding-top:${px(size.getAppBar + band)}}`,
     '#os-hero *{box-sizing:border-box;margin:0}',
     `${fromRegular}{#os-hero{padding-left:${regular};padding-right:${regular}}}`,
     `${fromMedium}{#os-hero{padding-left:calc(${railIcon} + ${mediumSide});padding-right:calc(${mediumSide})}}`,
@@ -454,7 +458,7 @@ function landingHeroRules(): string[] {
     `max(${px(value)},(100vw - ${px(content)})/2)`;
   const cap = (height: number): string =>
     `.os-landing__name{height:${px(height)}}.os-landing__mark{height:${px(Math.round(height * 1.5))}}`;
-  const canvas = `clamp(${px(landing.card.min)},(100vh - ${px(size.getAppBar + landing.card.besideCanvas)})*.8,${px(landing.card.max)})`;
+  const canvas = `clamp(${px(landing.card.min)},(100vh - var(--bar) - ${px(landing.card.besideCanvas)})*.8,${px(landing.card.max)})`;
   // The words stand beside the card from the window that leaves them as wide as the card.
   const besideFrom = 2 * landing.card.min + space.x8 + 2 * landing.side.medium;
   const action = `border-radius:${px(radius.control)};min-height:${px(size.button)};padding:0 ${px(space.x4)};font:${cssFont('bodyStrong')}`;
@@ -462,7 +466,8 @@ function landingHeroRules(): string[] {
   const room = (above: number): string =>
     px(above + space.x2 + landing.fieldHeight + space.x3 + typeRoles.label.lineHeight);
   return [
-    `#os-hero{box-sizing:border-box;margin:0;padding-top:${px(size.getAppBar)};min-height:100vh;background:var(--bg);color:var(--on-hero);--ride:${px(landing.ride.compact)};--side:${px(landing.side.compact)};--card:min(100vw - ${px(2 * space.x3)},${px(landing.card.max)})}`,
+    `#os-hero{box-sizing:border-box;margin:0;padding-top:var(--bar);min-height:100vh;background:var(--bg);color:var(--on-hero);--bar:0px;--ride:${px(landing.ride.compact)};--side:${px(landing.side.compact)};--card:min(100vw - ${px(2 * space.x3)},${px(landing.card.max)})}`,
+    `#os-hero[data-app-bar]{--bar:${px(size.getAppBar)}}`,
     '#os-hero *{box-sizing:border-box;margin:0}',
     '.os-landing__hero{position:relative}',
     `.os-landing__hero::before{content:"";position:absolute;inset:0 0 var(--ride);border-radius:0 0 ${px(radius.hero)} ${px(radius.hero)};background:${heroGlowCss(glow.coral)},${heroGlowCss(glow.sky)},var(--gradient-hero)}`,

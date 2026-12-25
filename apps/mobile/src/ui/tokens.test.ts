@@ -238,6 +238,8 @@ describe('design tokens equal the reference', () => {
     ];
     expect(steps).toEqual([2, 4, 8, 12, 16, 24, 32, 48]);
     expect(steps).toEqual(TOKENS_REFERENCE.space.step);
+    // The one step that leaves the grid: between the dots of a confidence mark.
+    expect(space.dotGap).toBe(3);
     expect(gutter.regular).toBe(TOKENS_REFERENCE.space.gutter);
     expect(gutter.narrow).toBe(TOKENS_REFERENCE.space.gutterNarrow);
     expect(gutter.narrowBelow).toBe(TOKENS_REFERENCE.space.narrowBelow);

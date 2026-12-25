@@ -12,7 +12,7 @@ import {
   PREVIEW_TEMPLATE_VERSION,
 } from '@citizenrun/cards/server';
 import type { PreviewInput } from '@citizenrun/cards/server';
-import { candidacies, offices, posts, users } from '@citizenrun/db';
+import { candidacies, offices, people, posts, users } from '@citizenrun/db';
 import {
   getTestObject,
   insertCandidacy,
@@ -26,12 +26,14 @@ import {
   insertPostMedia,
   insertRecordBody,
   insertRepost,
+  insertSuppression,
   insertTileVersion,
   insertUser,
   listTestKeys,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
+import { takeDown } from '@citizenrun/db/undo';
 import { BRAND, color, createI18n, issue, newId } from '@citizenrun/shared';
 import type { PersonDetail, TFunction } from '@citizenrun/shared';
 import { slideDesign } from '@citizenrun/shared/testing';
@@ -372,13 +374,13 @@ describe('the office share image', () => {
   );
 
   it(
-    'v equal to the hash is immutable',
+    'a share image is asked for again, with its current hash too',
     async () => {
       const { officeId } = await officeWithHolder();
       const hash = etagOf(await send(shareUrl(officeId)));
       const pinned = await send(shareUrl(officeId, { v: hash }));
       expect(pinned.status).toBe(200);
-      expect(pinned.headers.get('cache-control')).toBe(IMMUTABLE);
+      expect(pinned.headers.get('cache-control')).toBe(HOURLY);
       const other = hash === '0123456789abcdef' ? 'fedcba9876543210' : '0123456789abcdef';
       const stale = await send(shareUrl(officeId, { v: other }));
       expect(stale.status).toBe(200);
@@ -1189,6 +1191,65 @@ describe('link previews', () => {
     RENDER_TIMEOUT_MS,
   );
 
+  it(
+    'a person taken down leaves every picture at once, although the old ones are stored',
+    async () => {
+      const db = testApp.deps.db;
+      const { personId, officeId } = await candidateFor('filed', {
+        holderPhoto: { width: 400, height: 500, license: 'LicenseRef-PD-USGov' },
+      });
+      const own = `/og/person/${personId}.png`;
+      const officeBefore = etagOf(await send(shareUrl(officeId)));
+      expect((await send(own)).status).toBe(200);
+      // The candidate and the office's holder.
+      const both = await db.select({ key: people.sourceKey }).from(people);
+      const keys = both.map(({ key }) => key);
+      expect(keys).toHaveLength(2);
+      const now = testApp.deps.clock.now();
+      await db.transaction(async (tx) => {
+        for (const targetKey of keys) {
+          await insertSuppression(tx, { targetTable: 'people', targetKey, field: '*' });
+        }
+        await takeDown(tx, { table: 'people', keys, now });
+      });
+      const gone = await send(own);
+      expect(gone.status).toBe(404);
+      expect(gone.headers.get('cache-control')).toBe('no-store');
+      // The old address of the office's picture, with its hash, answers the new picture.
+      const office = await send(shareUrl(officeId, { v: officeBefore }), {
+        headers: { 'If-None-Match': `"${officeBefore}"` },
+      });
+      expect(office.status).toBe(200);
+      expect(etagOf(office)).not.toBe(officeBefore);
+      expect(office.headers.get('cache-control')).toBe(HOURLY);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    "an office's picture is another one once its holder's photo is taken down",
+    async () => {
+      const db = testApp.deps.db;
+      const { officeId, personId } = await officeWithHolder({
+        width: 400,
+        height: 500,
+        license: 'LicenseRef-PD-USGov',
+      });
+      const params = paramsOf(officeId);
+      const hashOf = async (): Promise<string> => {
+        const input = await buildOgInput(testApp.deps, params, PHOTO_ON);
+        if (!input.found) {
+          throw new Error('the office has a picture');
+        }
+        return input.dataHash;
+      };
+      const before = await hashOf();
+      await db.update(people).set({ photoKey: null }).where(eq(people.id, personId));
+      expect(await hashOf()).not.toBe(before);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
   it('posts that are not public are 404', async () => {
     const db = testApp.deps.db;
     const now = testApp.deps.clock.now();
@@ -1385,7 +1446,7 @@ describe('link previews', () => {
   });
 
   it(
-    'v equal to the hash is immutable for every preview',
+    'only the picture of the site may be kept, and only at its current hash',
     async () => {
       const { personId } = await candidateFor('filed');
       const user = await insertUser(testApp.deps.db);
@@ -1398,7 +1459,9 @@ describe('link previews', () => {
       ] as const) {
         const hash = etagOf(await send(path, { method: 'HEAD' }));
         const pinned = await send(`${path}?v=${hash}`, { method: 'HEAD' });
-        expect(pinned.headers.get('cache-control'), path).toBe(IMMUTABLE);
+        expect(pinned.headers.get('cache-control'), path).toBe(
+          path.startsWith('/og/default/') ? IMMUTABLE : short,
+        );
         const stale = await send(`${path}?v=0000000000000000`, { method: 'HEAD' });
         expect(stale.headers.get('cache-control'), path).toBe(short);
       }

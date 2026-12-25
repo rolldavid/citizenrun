@@ -1,3 +1,4 @@
+import { createFlagReader } from '@citizenrun/db';
 import { captureLogs, getTestDatabaseUrl, getTestDb } from '@citizenrun/db/testing';
 import { createLogger } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -51,6 +52,7 @@ async function startReplica(): Promise<Running> {
     now: () => new Date(),
     // Fixed at 0, the reconnect delays are 500, 1,000, 2,000 ms and on.
     random: () => 0,
+    flags: createFlagReader(getTestDb(), { now: () => new Date() }),
     hooks: {
       onListenerUp: (afterReconnect) => {
         for (const resolve of waiting.splice(0)) {

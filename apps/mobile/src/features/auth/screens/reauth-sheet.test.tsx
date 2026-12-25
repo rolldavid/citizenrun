@@ -262,8 +262,11 @@ describe('ReauthSheet', () => {
     expect(locked.textContent).toContain('Too many tries. Send a new code.');
     const verify = within(locked).getByTestId('auth.code-verify');
     expect(isDisabled(verify)).toBe(true);
+    expect(verify.textContent).toBe('Too many tries');
     fireEvent.click(verify);
     expect(onSubmit).not.toHaveBeenCalled();
+    const expired = draw(withCode({ onSubmit, status: 'expired' }));
+    expect(within(expired).getByTestId('auth.code-verify').textContent).toBe('Code expired');
   });
 
   it('nothing typed outlives its code', () => {

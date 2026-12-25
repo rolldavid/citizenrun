@@ -15,7 +15,9 @@ export type StubReply =
   | { kind: 'json'; status: number; body: unknown; headers: Readonly<Record<string, string>> }
   | { kind: 'empty'; status: number }
   | { kind: 'network_error' }
-  | { kind: 'hang' };
+  | { kind: 'hang' }
+  /** The reply given, once `ready` resolves. */
+  | { kind: 'held'; ready: Promise<void>; reply: StubReply };
 export type StubRoute = {
   method: StubMethod;
   path: string;
@@ -74,6 +76,20 @@ function abortError(): DOMException {
   return new DOMException('The request was aborted.', 'AbortError');
 }
 
+/** Rejects when the caller gives up, and never otherwise. */
+function aborted(signal: AbortSignal | null): Promise<never> {
+  return new Promise<never>((_resolve, reject) => {
+    if (signal === null) return;
+    if (signal.aborted) {
+      reject(abortError());
+      return;
+    }
+    signal.addEventListener('abort', () => {
+      reject(abortError());
+    });
+  });
+}
+
 function respond(reply: StubReply, signal: AbortSignal | null): Promise<Response> {
   switch (reply.kind) {
     case 'json':
@@ -88,16 +104,9 @@ function respond(reply: StubReply, signal: AbortSignal | null): Promise<Response
     case 'network_error':
       return Promise.reject(new TypeError('Failed to fetch'));
     case 'hang':
-      return new Promise<Response>((_resolve, reject) => {
-        if (signal === null) return;
-        if (signal.aborted) {
-          reject(abortError());
-          return;
-        }
-        signal.addEventListener('abort', () => {
-          reject(abortError());
-        });
-      });
+      return aborted(signal);
+    case 'held':
+      return Promise.race([reply.ready.then(() => respond(reply.reply, signal)), aborted(signal)]);
   }
 }
 

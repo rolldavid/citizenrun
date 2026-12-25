@@ -20,7 +20,7 @@ import type { CreateFailure, PostInMaking, PostUploadViewModel } from '../view-m
 import { requestPostTicket, sendCreatePost } from './post-requests';
 import type { PostTagInput } from './post-requests';
 import { postUploadState, setState } from './post-upload-state';
-import { sendDeletePost } from './post-writes';
+import { forgetWithdrawals, keepPost, withdrawPost } from './post-withdrawals';
 
 // The upload that outlives Create (SCR-create rules 3, 4 and 9; PM-upload-post-media). Module-level
 // state, alive for the app's lifetime. Nothing of a job is logged: the caption and the words of slides
@@ -53,6 +53,7 @@ type Running = {
   draft: DraftText | null; // the caption's draft as it stood when the job began
   mayExist: boolean; // E-POST-01 made the post, or its answer was lost: it may be on the server
   isWithdrawn: boolean; // discarded while a request ran
+  session: number; // the session it was started in
   isWanted: boolean; // "Edit" was pressed: Create takes the post back as it opens
   onDiscard: () => void;
 };
@@ -63,6 +64,7 @@ const NEXT: Step = { kind: 'next' };
 const STOP: Step = { kind: 'stop' };
 
 let running: Running | null = null;
+let session = 0; // raised by one at each sign-out
 let presenceSubscription: (() => void) | null = null;
 
 function preparedFilesOf(current: Running): readonly PreparedFile[] {
@@ -110,11 +112,7 @@ function discard(current: Running): void {
   if (running !== current) return;
   end(current);
   if (current.busy) current.isWithdrawn = true;
-  else if (current.mayExist) withdraw(current);
-}
-
-function withdraw(current: Running): void {
-  void sendDeletePost(current.job.postId);
+  else if (current.mayExist) withdrawPost(current.job.postId);
 }
 
 /** The refusals that a change of the post, or another day, can answer (rule 9). */
@@ -354,7 +352,10 @@ async function createPost(current: Running, files: readonly PreparedFile[]): Pro
   // Once in doubt it stays so: a later refusal says nothing of a request whose answer was lost.
   if (answer.ok || !isRefusal(answer.failure)) current.mayExist = true;
   if (!isLive(current)) {
-    if (current.isWithdrawn && current.mayExist) withdraw(current);
+    // After a sign-out it is no longer this session's to delete.
+    if (current.isWithdrawn && current.mayExist && current.session === session) {
+      withdrawPost(current.job.postId);
+    }
     quietStop(current);
     return;
   }
@@ -403,7 +404,9 @@ function resume(current: Running): void {
 
 function onPresenceChange(): void {
   if (getSessionPresence() !== 'absent') return;
-  // A logout ends the job and forgets the session's posts.
+  // A logout ends the job and forgets the session's posts, those to delete with them.
+  session += 1;
+  forgetWithdrawals();
   if (running !== null) end(running);
   postUploadState.clearRecent();
 }
@@ -423,6 +426,7 @@ export const postUpload: {
   start: (job, client) => {
     if (running !== null) return false;
     presenceSubscription ??= subscribeSessionPresence(onPresenceChange);
+    keepPost(job.postId);
     const files = job.media.kind === 'photos' ? job.media.files : null;
     const count = files?.length ?? 1;
     const current: Running = {
@@ -437,6 +441,7 @@ export const postUpload: {
       mayExist: false,
       isWanted: false,
       isWithdrawn: false,
+      session,
       onDiscard: () => {
         discard(current);
       },
@@ -472,6 +477,7 @@ export const postUpload: {
   resetForTests: () => {
     if (running !== null) running.abort.abort();
     running = null;
+    forgetWithdrawals();
     postUploadState.resetForTests();
     presenceSubscription?.();
     presenceSubscription = null;

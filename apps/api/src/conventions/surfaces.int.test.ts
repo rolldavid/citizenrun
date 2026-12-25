@@ -74,6 +74,8 @@ const MONEY_KEYS = [
 /** The marker amount as cents, as whole dollars and as a formatted dollar figure. */
 const MARKER_FIGURES = [String(MONEY_MARKER_CENTS), '9876543', '9,876,543'];
 const DATA_BLOCK = /<script type="application\/json" id="os-page-data">[\s\S]*?<\/script>/;
+/** The page's own description and its copy for link previews. */
+const DESCRIPTIONS = /<meta (?:name|property)="(?:og:)?description" content="[^"]*">/g;
 
 let app: TestApp;
 let fixture: MoneySurfaceFixture;
@@ -211,6 +213,30 @@ describe('the money surfaces', () => {
     }
   });
 
+  it('the heads of the office and person pages say the money the app shows, and none while it is off', async () => {
+    const heads = async (): Promise<string[]> => {
+      const out: string[] = [];
+      for (const path of [`/office/${fixture.officeSlug}`, `/c/${fixture.personSlugs[0] ?? ''}`]) {
+        const response = await app.request.get(path, { client: null, ip: '203.0.113.73' });
+        expect(response.status, path).toBe(200);
+        const said = (await response.text()).match(DESCRIPTIONS) ?? [];
+        // The page's own description and its copy for link previews.
+        expect(said, path).toHaveLength(2);
+        out.push(said.join(''));
+      }
+      return out;
+    };
+    const [office = '', person = ''] = await heads();
+    expect(office).toContain('Fixture Moneyholder raised $4,000,000');
+    expect(person).toContain('Raised $4,000,000 in 2025-26.');
+    await app.deps.db.execute(sql`update app_flags set enabled = false where key = 'funding_on'`);
+    resetRecordContextCache();
+    app.deps.clock.advance(FLAG_CACHE_MS);
+    for (const said of await heads()) {
+      expect(said).not.toMatch(/raised/i);
+    }
+  });
+
   it('the record pages carry their values in their data block only', async () => {
     const pages = [
       `/c/${fixture.personSlugs[0] ?? ''}/funding`,
@@ -342,7 +368,12 @@ describe('the record surfaces', () => {
       expect(response.status, path).toBe(200);
       const html = await response.text();
       expect(html, path).toMatch(DATA_BLOCK);
-      expectNoRecordMarker(html.replace(DATA_BLOCK, ''), path);
+      const outside = html.replace(DATA_BLOCK, '');
+      if (path.startsWith('/office/')) {
+        // The office's win line, record included, is in the page's description (D-949, 12c 10.4).
+        expect(outside.match(DESCRIPTIONS), path).toHaveLength(2);
+      }
+      expectNoRecordMarker(outside.replace(DESCRIPTIONS, ''), path);
     }
   });
 

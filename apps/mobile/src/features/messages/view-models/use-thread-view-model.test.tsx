@@ -15,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { liveThread } from '@/lib/realtime';
+import { createDispatcher } from '@/lib/realtime/dispatch';
 import {
   addressPendingShare,
   peekPendingShare,
@@ -500,6 +501,137 @@ describe('useThreadViewModel', () => {
     expect(items.map((item) => item.local)).toEqual([null, null, 'pending']);
     expect(items[2]?.message.body).toBe('on its way');
     expect(items[2]?.enter).toBe('sent');
+  });
+
+  describe("an answer that arrives while one's own message is on its way", () => {
+    /** The server's thread, newest first: a read answers what is stored when it is asked. */
+    let stored: MessageView[];
+    let sendAnswered: () => void;
+    /** While true, a read of the thread is answered only when `readAnswered` is called. */
+    let holdReads: boolean;
+    let readAnswered: () => void;
+
+    const store = (next: MessageView): void => {
+      stored = [next, ...stored];
+    };
+    const own = (): MessageView => {
+      const id = (requestsTo('POST', MESSAGES_PATH)[0]?.body as { id: string } | undefined)?.id;
+      if (id === undefined) throw new Error('nothing was sent');
+      return { ...message(9, true), id, body: 'on its way' };
+    };
+    /** The other member's, made after one's own. */
+    const theirs = (): MessageView => ({
+      ...message(10, false),
+      id: `ffffffff-ffff-7000-8000-000000005400`,
+    });
+    const said = (hook: Awaited<ReturnType<typeof render>>) =>
+      data(hook.result.current).messages.items.map(({ message: each, local }) => [each.id, local]);
+    const frame = (messageId: string): Promise<void> =>
+      run(() => {
+        createDispatcher(queryClient.get(), liveThread).dispatch({
+          type: 'message',
+          conversationId: ID,
+          messageId,
+        });
+      });
+
+    async function sending() {
+      stored = [...MESSAGES];
+      holdReads = false;
+      stub.use([
+        { method: 'GET', path: CONVERSATION_PATH, reply: json(200, thread()) },
+        {
+          method: 'GET',
+          path: MESSAGES_PATH,
+          reply: () => {
+            const reply = json(200, { items: stored, nextCursor: null });
+            if (!holdReads) return reply;
+            const ready = new Promise<void>((resolve) => {
+              readAnswered = resolve;
+            });
+            return { kind: 'held', ready, reply };
+          },
+        },
+        {
+          method: 'POST',
+          path: MESSAGES_PATH,
+          reply: () => ({
+            kind: 'held',
+            ready: new Promise<void>((resolve) => {
+              sendAnswered = resolve;
+            }),
+            reply: json(201, own()),
+          }),
+        },
+        { method: 'POST', path: READ_PATH, reply: { kind: 'empty', status: 204 } },
+      ]);
+      const hook = await render();
+      await run(() => {
+        data(hook.result.current).composer.onSend('on its way');
+      });
+      expect(said(hook).at(-1)).toEqual([own().id, 'pending']);
+      return hook;
+    }
+    const before = MESSAGES.map((each) => [each.id, null]).reverse();
+    const both = () => [...before, [own().id, null], [theirs().id, null]];
+
+    it('stands under it when both frames come before the send is answered', async () => {
+      const hook = await sending();
+      store(own());
+      holdReads = true;
+      await frame(own().id);
+      store(theirs());
+      await frame(theirs().id);
+      await run(() => {
+        sendAnswered();
+      });
+      await run(() => {
+        readAnswered();
+      });
+      expect(said(hook)).toEqual(both());
+    });
+
+    it('stands under it when the send is answered between the frames, and after them', async () => {
+      const between = await sending();
+      store(own());
+      await frame(own().id);
+      await run(() => {
+        sendAnswered();
+      });
+      store(theirs());
+      await frame(theirs().id);
+      expect(said(between)).toEqual(both());
+      between.unmount();
+      queryClient.get().clear();
+      stub.requests.splice(0);
+
+      const after = await sending();
+      store(own());
+      store(theirs());
+      await frame(own().id);
+      await frame(theirs().id);
+      await run(() => {
+        sendAnswered();
+      });
+      expect(said(after)).toEqual(both());
+    });
+
+    it("leaves one's own message in place when the thread was read before it was stored", async () => {
+      const hook = await sending();
+      // A read that began first, a poll or an earlier frame's, answers after the send does.
+      holdReads = true;
+      await frame(idAt(2));
+      store(own());
+      await run(() => {
+        sendAnswered();
+      });
+      expect(said(hook)).toEqual([...before, [own().id, null]]);
+      holdReads = false;
+      await run(() => {
+        readAnswered();
+      });
+      expect(said(hook)).toEqual([...before, [own().id, null]]);
+    });
   });
 
   it('live thread follows focus', async () => {

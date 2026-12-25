@@ -207,6 +207,10 @@ describe('FilterSheet', () => {
       expect(scroller === null ? [] : headingsIn(scroller)).toEqual(SECTION_LABELS);
       expect(scroller?.contains(apply)).toBe(false);
       expect(scroller?.contains(clear)).toBe(false);
+      for (const button of [apply, clear]) {
+        const face = button.querySelector<HTMLElement>('[style*="min-height"]');
+        expect(face?.style.minHeight).toBe(`${String(size.buttonLarge)}px`);
+      }
       // It never asks for more height than the window has.
       expect(parseFloat(scroller?.style.maxHeight ?? '')).toBeLessThan(viewport[1]);
       expect(clear.compareDocumentPosition(apply) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

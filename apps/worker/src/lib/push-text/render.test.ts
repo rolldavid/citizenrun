@@ -66,6 +66,19 @@ function changed(generic = false): Extract<PushRow, { type: 'deadline_changed' }
   return { type: 'deadline_changed', id: rowId(), office: TREASURER, generic };
 }
 
+function ends(
+  overrides: Partial<Extract<PushRow, { type: 'government_ends' }>> = {},
+): Extract<PushRow, { type: 'government_ends' }> {
+  return {
+    type: 'government_ends',
+    id: rowId(),
+    endsOn: '2027-12-31',
+    office: TREASURER,
+    generic: false,
+    ...overrides,
+  };
+}
+
 function strings(push: RenderedPush): string {
   return JSON.stringify(push);
 }
@@ -228,6 +241,43 @@ describe('renderPush', () => {
     );
     expect(generic.data.url).toBe('/profile');
     expect(generic.body).not.toContain(TREASURER.title);
+  });
+
+  it('the end of a government names the office and its day, and opens the run plan', () => {
+    const row = ends();
+    const push = renderPush([row], ctx);
+    expect(push.title).toBe('A government ends');
+    expect(push.body).toBe(
+      'The government of Fixture County Treasurer ends on December 31, 2027. No later election will be held.',
+    );
+    expect(push.data).toEqual({
+      url: '/office/zz-fixture-county-treasurer/run',
+      nid: row.id,
+      t: 'government_ends',
+    });
+    expect(push).toMatchObject({
+      priority: 'high',
+      ttl: 604_800,
+      channelId: 'deadlines',
+      collapseId: `n:government_ends:${TREASURER.id}`,
+    });
+    // From the last day on, which starts in the zone of the office.
+    const last = new Date('2027-12-31T05:00:00Z');
+    expect(renderPush([ends()], { ...ctx, now: last }).body).toBe(
+      'The government of Fixture County Treasurer ended on December 31, 2027. No one can run for this office.',
+    );
+    const before = new Date('2027-12-31T04:59:00Z');
+    expect(renderPush([ends()], { ...ctx, now: before }).body).toContain(' ends on ');
+  });
+
+  it('the end of a government names no office or day for a private run', () => {
+    const push = renderPush([ends({ generic: true })], ctx);
+    expect(push.body).toBe(
+      "The government of an office you're running for has an end date. Check your run plan.",
+    );
+    expect(push.data.url).toBe('/profile');
+    expect(strings(push)).not.toContain(TREASURER.title);
+    expect(strings(push)).not.toContain('2027');
   });
 
   it('the export notice opens settings', () => {
@@ -733,6 +783,7 @@ describe('renderPush, registrations, votes and money', () => {
       personSlug: 'fixture-holder-0a1b2c3d',
       personName: 'Fixture Holder',
       totalReceiptsCents: 123_456_789,
+      cycle: 2026,
       asOf: '2027-01-31',
       ...overrides,
     };
@@ -761,8 +812,13 @@ describe('renderPush, registrations, votes and money', () => {
   });
 
   it('registrations of one office are counted; the plural forms read from the catalog', () => {
-    expect(renderPush([registration(), registration()], ctx).body).toBe(
+    const other = registration({ personSlug: 'fixture-second-0a1b2c3d' });
+    expect(renderPush([registration(), other], ctx).body).toBe(
       '2 candidates registered to run for Fixture County Treasurer.',
+    );
+    // Two registrations of one person are one candidate.
+    expect(renderPush([registration(), registration()], ctx).body).toBe(
+      'Fixture Registrant registered to run for Fixture County Treasurer.',
     );
     // Rows of another office are not counted with the newest row's office.
     expect(renderPush([registration(), registration({ office: CLERK })], ctx).body).toBe(
@@ -782,7 +838,7 @@ describe('renderPush, registrations, votes and money', () => {
     const row = voteRow();
     const push = renderPush([row], ctx);
     expect(push.body).toBe(
-      'Fixture Holder (Fixture County Treasurer) voted Yes on H.R. 12 "Fixture Measure Act" on Feb 26, 2027.',
+      'Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. Vote of Feb 26, 2027.',
     );
     expect(push.data).toEqual({
       url: '/c/fixture-holder-0a1b2c3d/record',
@@ -797,17 +853,27 @@ describe('renderPush, registrations, votes and money', () => {
     });
   });
 
-  it('the option reads as the source prints it', () => {
-    const body = (option: string): string =>
-      renderPush([voteRow({ vote: { ...voteRow().vote, option } })], ctx).body;
-    expect(body('no')).toContain('voted No on');
-    expect(body('present')).toContain('voted Present on');
-    expect(body('not_voting')).toContain('voted Not voting on');
+  it('each recorded option has its sentence, and one with none is quoted', () => {
+    const says = {
+      yes: 'voted yes on',
+      no: 'voted no on',
+      present: 'voted present on',
+      abstain: 'abstained on',
+      absent: 'was absent from the vote on',
+      excused: 'was excused from the vote on',
+      not_voting: 'did not vote on',
+      paired_yes: 'is recorded as "paired yes" on',
+    } as const;
+    for (const [option, words] of Object.entries(says)) {
+      expect(renderPush([voteRow({ vote: { ...voteRow().vote, option } })], ctx).body, option).toBe(
+        `Fixture Holder ${words} H.R. 12 "Fixture Measure Act". Fixture County Treasurer. Vote of Feb 26, 2027.`,
+      );
+    }
   });
 
-  it('several votes carry the count and the headline vote, with the issues when chosen', () => {
+  it('several votes carry the headline vote and their number, with the issues when chosen, and no day', () => {
     expect(renderPush([voteRow({ rollCallCount: 4 })], ctx).body).toBe(
-      'Fixture Holder (Fixture County Treasurer) cast 4 recorded votes on Feb 26, 2027, including Yes on H.R. 12 "Fixture Measure Act".',
+      'Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. 3 more new recorded votes.',
     );
     expect(
       renderPush(
@@ -820,7 +886,7 @@ describe('renderPush, registrations, votes and money', () => {
         ctx,
       ).body,
     ).toBe(
-      'Fixture Holder (Fixture County Treasurer) cast 3 recorded votes on Feb 26, 2027 on Rent and housing, Utility bills, and Climate, including Yes on H.R. 12 "Fixture Measure Act".',
+      'Fixture Holder voted yes on H.R. 12 "Fixture Measure Act". Fixture County Treasurer. 3 new recorded votes in all, including on Rent and housing, Utility bills, and Climate.',
     );
   });
 
@@ -828,10 +894,26 @@ describe('renderPush, registrations, votes and money', () => {
     const one = renderPush([voteRow(), voteRow({ office: CLERK, personId: PERSON_B })], ctx);
     expect(one.body).toBe('New recorded votes by 2 officials you follow.');
     expect(one.data.url).toBe('/activity');
-    // Two rows of one office read as the newest.
-    expect(renderPush([voteRow({ rollCallCount: 2 }), voteRow()], ctx).body).toContain(
-      'cast 2 recorded votes',
-    );
+  });
+
+  it('rows of one office name the newest and count every vote of its holder', () => {
+    const rows = [voteRow({ rollCallCount: 2 }), voteRow()];
+    expect(renderPush(rows, ctx).body).toContain('2 more new recorded votes.');
+    // Two single votes, of one day or two, are two votes and no day.
+    const two = renderPush([voteRow(), voteRow({ voteDate: '2027-02-25' })], ctx);
+    expect(two.body).toContain('1 more new recorded vote.');
+    expect(two.body).not.toContain('2027');
+    // The issues of all of them are named; another holder's votes are not counted as this one's.
+    expect(
+      renderPush(
+        [
+          voteRow({ issueNames: ['Climate'] }),
+          voteRow({ issueNames: ['Climate', 'Wages'] }),
+          voteRow({ personId: PERSON_B, issueNames: ['Schools'] }),
+        ],
+        ctx,
+      ).body,
+    ).toContain('2 new recorded votes in all, including on Climate and Wages.');
   });
 
   it('a long measure title is cut to keep the push small', () => {
@@ -848,7 +930,7 @@ describe('renderPush, registrations, votes and money', () => {
     const row = moneyRow();
     const push = renderPush([row], ctx);
     expect(push.body).toBe(
-      'Fixture Holder (Fixture County Treasurer) has raised $1,234,568 this cycle, as of Jan 31, 2027.',
+      'Fixture Holder has raised $1,234,568 in 2025-26, as of Jan 31, 2027. Fixture County Treasurer.',
     );
     expect(push.data).toEqual({
       url: '/c/fixture-holder-0a1b2c3d/funding',
@@ -870,23 +952,23 @@ describe('renderPush, registrations, votes and money', () => {
     const vote = voteRow({ rollCallCount: 3, issueNames: ['Climate'] });
     const cases: Array<{ rows: PushRow[]; values: string[] }> = [
       { rows: [registration()], values: ['Fixture Registrant', TREASURER.title] },
-      { rows: [registration(), registration()], values: [TREASURER.title] },
+      {
+        rows: [registration(), registration({ personSlug: 'fixture-second-0a1b2c3d' })],
+        values: [TREASURER.title],
+      },
       { rows: [registration({ generic: true })], values: [] },
       {
         rows: [voteRow()],
-        values: ['Fixture Holder', TREASURER.title, 'Yes', 'H.R. 12', 'Fixture Measure Act'],
+        values: ['Fixture Holder', TREASURER.title, 'H.R. 12', 'Fixture Measure Act'],
       },
       {
         rows: [vote],
-        values: [
-          'Fixture Holder',
-          TREASURER.title,
-          'Yes',
-          'H.R. 12',
-          'Fixture Measure Act',
-          'Climate',
-        ],
+        values: ['Fixture Holder', TREASURER.title, 'H.R. 12', 'Fixture Measure Act', 'Climate'],
       },
+      ...['no', 'present', 'abstain', 'absent', 'excused', 'not_voting'].map((option) => ({
+        rows: [voteRow({ vote: { ...voteRow().vote, option } })],
+        values: ['Fixture Holder', TREASURER.title, 'H.R. 12', 'Fixture Measure Act'],
+      })),
       { rows: [voteRow(), voteRow({ office: CLERK, personId: PERSON_B })], values: [] },
       { rows: [moneyRow()], values: ['Fixture Holder', TREASURER.title] },
       { rows: [moneyRow(), moneyRow({ personId: PERSON_B })], values: [] },

@@ -423,6 +423,16 @@ describe('links', () => {
     expect(fakeLinks.keysSupported).toBe(true);
   });
 
+  it('a route that is a sheet is the system sheet on a phone, and leaves the page in place on the web', () => {
+    expect(phone.routeSheet).toEqual({ presentation: 'formSheet' });
+    expect(web.routeSheet).toEqual({ presentation: 'transparentModal' });
+    expect(fakeLinks.routeSheet).toEqual({ presentation: 'formSheet' });
+    linksFake.setRouteSheet('transparentModal');
+    expect(fakeLinks.routeSheet).toEqual({ presentation: 'transparentModal' });
+    linksFake.reset();
+    expect(fakeLinks.routeSheet).toEqual({ presentation: 'formSheet' });
+  });
+
   it('the settings flag', () => {
     expect(phone.appSettingsSupported).toBe(true);
     expect(web.appSettingsSupported).toBe(false);
@@ -628,6 +638,24 @@ describe('app hand-over', () => {
     });
   });
 
+  it('offers the app only where this visitor can get it', () => {
+    const offered = (): boolean[] =>
+      [IPHONE_SAFARI, ANDROID_CHROME, DESKTOP_CHROME].map((agent) => {
+        withAgent(agent);
+        return web.appOffered;
+      });
+    expect(offered()).toEqual([false, false, false]);
+    env.value = { appStoreUrl: APPLE_STORE, playStoreUrl: null, ...NO_SIGN_IN };
+    expect(offered()).toEqual([true, false, true]);
+    env.value = { appStoreUrl: null, playStoreUrl: GOOGLE_STORE, ...NO_SIGN_IN };
+    expect(offered()).toEqual([false, true, true]);
+    // A build with no domain of its own is no visitor's: there the offers stand for the local stack.
+    env.value = { appStoreUrl: null, playStoreUrl: null, ...NO_SIGN_IN };
+    brandHost.value = null;
+    expect(offered()).toEqual([true, true, true]);
+    expect(phone.appOffered).toBe(false);
+  });
+
   it('app targets without a host', () => {
     brandHost.value = null;
     const pkg = brandVariant('staging').androidPackage;
@@ -822,6 +850,10 @@ describe('app hand-over', () => {
     linksFake.appPromotionSupported = true;
     linksFake.storeListingSupported = true;
     expect(fakeLinks.appPromotionSupported).toBe(true);
+    expect(fakeLinks.appOffered).toBe(true);
+    linksFake.appOffered = false;
+    expect(fakeLinks.appOffered).toBe(false);
+    expect(fakeLinks.appPromotionSupported).toBe(true);
     expect(fakeLinks.storeListingSupported).toBe(true);
     const target = { kind: 'link', href: 'https://go.example.test/x', device: 'ios' } as const;
     linksFake.scriptAppTarget(target);
@@ -847,6 +879,7 @@ describe('app hand-over', () => {
 
     linksFake.reset();
     expect(fakeLinks.appPromotionSupported).toBe(false);
+    expect(fakeLinks.appOffered).toBe(false);
     expect(fakeLinks.storeListingSupported).toBe(false);
     expect(fakeLinks.appTarget('/x')).toBeNull();
     expect(fakeLinks.readPublicPageData()).toBeNull();

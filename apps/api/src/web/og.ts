@@ -847,8 +847,15 @@ function matchesEtag(header: string | undefined, etag: string): boolean {
     .some((part) => part === etag || part === `W/${etag}`);
 }
 
-/** The cache header of an image fetched without its current hash (E-WEB-14; D-146). */
-function shortCacheOf(type: OgType): string {
+/**
+ * How long a copy may be kept without asking again (E-WEB-14; D-146). A picture that can show a
+ * person is asked for again soon, at the address with its current hash too, so that a copy kept by a
+ * browser or a proxy does not outlive a takedown; only the site's own picture may be kept.
+ */
+function cacheOf(type: OgType, current: boolean): string {
+  if (type === 'default' && current) {
+    return IMMUTABLE;
+  }
   return type === 'user' || type === 'post' ? TEN_MINUTES : HOURLY;
 }
 
@@ -884,7 +891,7 @@ export function ogRoutes(deps: Deps): Hono<RouterEnv> {
     const etag = `"${input.dataHash}"`;
     const headers: Record<string, string> = {
       ETag: etag,
-      'Cache-Control': parsed.v === input.dataHash ? IMMUTABLE : shortCacheOf(params.type),
+      'Cache-Control': cacheOf(params.type, parsed.v === input.dataHash),
     };
     if (input.noindex) {
       headers['X-Robots-Tag'] = 'noindex';

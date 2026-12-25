@@ -13,7 +13,8 @@ import {
   measureText,
 } from '../layout-text.ts';
 import type { PosterModel } from '../model/poster-parts.ts';
-import { GlowDef, paintOf, useCanvasId } from '../primitives/gradients.tsx';
+import { useCanvasId } from '../primitives/gradients.tsx';
+import { PosterGround } from '../primitives/poster-ground.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
 import { FactsRegion } from '../regions/facts.tsx';
 import { capitals, KickerRegion } from '../regions/kicker.tsx';
@@ -24,8 +25,7 @@ import { foldForCanvas } from '../text/fold.ts';
 // kicker in its white pill, the statement across the measure, the second sentence and the address
 // block in a column beside the district's shape, the two white fact tiles, the source lines. The
 // district is whole and inside the margin, and its name closes the block beside it. A poster never
-// carries a sticker. Its ground is the flat stand-in of the featured gradient under the coral glow:
-// the colors a canvas is given hold no stop of that gradient.
+// carries a sticker. Its ground is the featured gradient under the coral glow.
 
 export type PosterCanvasProps = { model: PosterModel; colors: CanvasColors; width: number };
 
@@ -167,30 +167,6 @@ export function layoutPoster(model: PosterModel): PosterLayout {
 }
 
 /**
- * The ground of a poster, the same in both themes: the flat stand-in of the featured gradient, and
- * over it the coral glow centred on the top right corner. Nothing on a poster moves.
- */
-function PosterGround(props: { colors: CanvasColors; glowId: string }): JSX.Element {
-  const { colors, glowId } = props;
-  const radius = CANVAS.glow.radius;
-  return (
-    <>
-      <Rect x={0} y={0} width={CANVAS.width} height={CANVAS.height} fill={colors.posterBg} />
-      <GlowDef
-        id={glowId}
-        cx={CANVAS.width}
-        cy={0}
-        r={radius}
-        color={colors.highlight}
-        peak={CANVAS.glow.peak}
-        fadeAt={CANVAS.glow.fadeAt}
-      />
-      <Rect x={CANVAS.width - radius} y={0} width={radius} height={radius} fill={paintOf(glowId)} />
-    </>
-  );
-}
-
-/**
  * The roles of a drawing on a poster's white plate: the same in both themes, so no color of the
  * paper theme reaches the poster. Its body is flat, in the poster's own blue.
  */
@@ -218,7 +194,7 @@ export function PosterCanvas(props: PosterCanvasProps): JSX.Element {
       viewBox={VIEW_BOX}
       {...svgRootProps()}
     >
-      <PosterGround colors={colors} glowId={`${id}o`} />
+      <PosterGround colors={colors} id={id} />
       <KickerRegion model={model.kicker} colors={colors} ground="poster" />
       {statement.lines.map((line) => (
         <CanvasText

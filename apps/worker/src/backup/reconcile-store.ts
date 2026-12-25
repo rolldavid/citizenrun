@@ -13,6 +13,7 @@ import { and, asc, eq, gt, inArray, sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
 import type { PgBoss } from 'pg-boss';
 import { getObjectBytes, headObject, listKeys, listPrefixes } from '../lib/bucket-ops.ts';
+import { recordLateBan } from '../lib/late-ban.ts';
 import { MEDIA_TRASH_PREFIX } from '../lib/media-delete.ts';
 import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
@@ -281,12 +282,13 @@ export function createReconcileStore(deps: {
     tx: Tx,
     userId: string,
     at: Date,
-    entry: Pick<ModerationReplayEntry, 'reason' | 'under13'>,
+    entry: Pick<ModerationReplayEntry, 'reason' | 'under13' | 'lateBan'>,
     apply: boolean,
   ): Promise<ModerationOutcome> {
     const { reason } = entry;
     // Never unset by an entry that does not say so: the backup's own row may already.
     const under13 = entry.under13 === true;
+    const lateBan = entry.lateBan === true;
     const row = await lockUser(tx, userId);
     if (row === undefined) {
       return 'target_missing';
@@ -297,8 +299,9 @@ export function createReconcileStore(deps: {
       (row.under13 || !under13);
     if (row.status === 'deleting') {
       // CTL-65: never leaves deleting; only the suspension columns follow the entry, and an
-      // under-13 finding queues the deletion that keeps nothing.
-      if (same) {
+      // under-13 finding queues the deletion that keeps nothing. A late ban reaches no account that
+      // is being deleted, so one here was suspended by it before that.
+      if (same || lateBan) {
         return 'unchanged';
       }
       if (apply) {
@@ -317,7 +320,7 @@ export function createReconcileStore(deps: {
       }
       return 'applied';
     }
-    if (reason === 'under_18') {
+    if (reason === 'under_18' && !lateBan) {
       // The suspension that also started a deletion (E-ME-12, E-ADM-21).
       if (apply) {
         await startDeletion(tx, userId, at, { at, reason, under13: row.under13 || under13 });
@@ -333,6 +336,10 @@ export function createReconcileStore(deps: {
         .update(users)
         .set({ status: 'suspended', suspendedAt: at, suspendedReason: reason })
         .where(eq(users.id, userId));
+      if (lateBan) {
+        // The backup may be from before its audit row.
+        await recordLateBan(tx, { userId, reason, at });
+      }
       await audit(tx, 'user', userId);
     }
     return 'applied';

@@ -1,6 +1,8 @@
 import {
   DeadlineChangedTargetSchema,
   DeadlineReminderTargetSchema,
+  GovernmentEndsTargetSchema,
+  governmentEndSourceSql,
   targetSchemaFor,
   declarations,
   jurisdictions,
@@ -30,6 +32,8 @@ export type DeadlineEmailFacts = {
   declaration: { isOpen: boolean; isPublic: boolean; nameInAlerts: boolean } | null;
   /** `deadline_reminder` only: the deadline as current rows state it; null when none does. */
   reminder: { electionId: string; closesOn: string; closesTime: string | null } | null;
+  /** `government_ends` only: the last day of the government as a source states it now; null when none does. */
+  governmentEnd: { endsOn: string; ended: boolean; sourceUrl: string } | null;
   /** The selected track, `deadline_reminder` only. */
   track: { confidence: Confidence; sourceUrl: string | null } | null;
 };
@@ -48,7 +52,7 @@ const DECLARATION_COLUMNS = {
 export async function loadDeadlineEmailFacts(
   db: Db,
   notificationId: string,
-  template: 'deadline_reminder' | 'deadline_changed',
+  template: 'deadline_reminder' | 'deadline_changed' | 'government_ends',
   now: Date,
 ): Promise<DeadlineEmailFacts | null> {
   const [row] = await db
@@ -74,7 +78,9 @@ export async function loadDeadlineEmailFacts(
     template === 'deadline_reminder' ? DeadlineReminderTargetSchema.parse(row.target) : null;
   const changedTarget =
     template === 'deadline_changed' ? DeadlineChangedTargetSchema.parse(row.target) : null;
-  const officeId = reminderTarget?.office_id ?? changedTarget?.office_id;
+  const endsTarget =
+    template === 'government_ends' ? GovernmentEndsTargetSchema.parse(row.target) : null;
+  const officeId = reminderTarget?.office_id ?? changedTarget?.office_id ?? endsTarget?.office_id;
   if (officeId === undefined) {
     return null;
   }
@@ -84,6 +90,8 @@ export async function loadDeadlineEmailFacts(
       title: offices.title,
       slug: offices.slug,
       timezone: jurisdictions.timezone,
+      governmentEndsOn: jurisdictions.endedOn,
+      governmentEndSource: sql<string | null>`${governmentEndSourceSql('jurisdictions')}`,
     })
     .from(offices)
     .innerJoin(jurisdictions, eq(jurisdictions.id, offices.jurisdictionId))
@@ -92,21 +100,19 @@ export async function loadDeadlineEmailFacts(
     return null;
   }
 
-  // A change names its declaration; a reminder reads the recipient's open declaration on the office.
+  // A change and an end name their declaration; a reminder reads the recipient's open declaration on the office.
+  const declarationId = changedTarget?.declaration_id ?? endsTarget?.id;
   const [declaration] = await db
     .select(DECLARATION_COLUMNS)
     .from(declarations)
     .where(
-      changedTarget === null
+      declarationId === undefined
         ? and(
             eq(declarations.userId, row.userId),
             eq(declarations.officeId, officeId),
             isNull(declarations.endedAt),
           )
-        : and(
-            eq(declarations.id, changedTarget.declaration_id),
-            eq(declarations.userId, row.userId),
-          ),
+        : and(eq(declarations.id, declarationId), eq(declarations.userId, row.userId)),
     )
     .orderBy(asc(declarations.id))
     .limit(1);
@@ -149,6 +155,14 @@ export async function loadDeadlineEmailFacts(
             nameInAlerts: declaration.nameInAlerts,
           },
     reminder,
+    governmentEnd:
+      endsTarget === null || office.governmentEndsOn === null || office.governmentEndSource === null
+        ? null
+        : {
+            endsOn: office.governmentEndsOn,
+            ended: office.governmentEndsOn <= localDateTimeIn(office.timezone, now).date,
+            sourceUrl: office.governmentEndSource,
+          },
     track: deadline?.track ?? null,
   };
 }

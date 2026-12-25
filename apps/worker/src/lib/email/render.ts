@@ -10,6 +10,7 @@ import { accountNoticeParts } from './account-notice.ts';
 import { adminAlertParts } from './admin-alert.ts';
 import { deadlineChangedParts } from './deadline-changed.ts';
 import { deadlineReminderParts } from './deadline-reminder.ts';
+import { governmentEndsParts } from './government-ends.ts';
 import { renderLayout, renderLayoutText } from './layout.ts';
 import type { FooterLine, LayoutInput } from './layout.ts';
 import type { RenderedEmail, TFunction } from './ops-alert.ts';
@@ -57,6 +58,20 @@ export type EmailTemplateData = {
     unsubscribeUrl: string;
     named: { office: string; slug: string } | null;
     fields: readonly DeadlineChangeField[];
+  };
+  government_ends: {
+    locale: string;
+    contacts: EmailContacts;
+    publicUrl: string;
+    unsubscribeUrl: string;
+    named: {
+      office: string;
+      slug: string;
+      endsOn: string;
+      /** The last day has come in the zone of the office. */
+      ended: boolean;
+      sourceUrl: string;
+    } | null;
   };
   // `link` is ADMIN_URL followed by the item's admin path.
   admin_alert: { locale: string; contacts: EmailContacts; kind: AdminAlertKind; link: string };
@@ -113,6 +128,8 @@ function partsOf<T extends EmailTemplate>(
       return deadlineReminderParts(data as EmailTemplateData['deadline_reminder'], t); // T is this member here
     case 'deadline_changed':
       return deadlineChangedParts(data as EmailTemplateData['deadline_changed'], t); // T is this member here
+    case 'government_ends':
+      return governmentEndsParts(data as EmailTemplateData['government_ends'], t); // T is this member here
     case 'admin_alert':
       return adminAlertParts(data as EmailTemplateData['admin_alert'], t); // T is this member here
     case 'account_notice':

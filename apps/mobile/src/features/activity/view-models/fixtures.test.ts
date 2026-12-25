@@ -27,6 +27,8 @@ const READY = [
   activityFixtures.activitySocial,
   activityFixtures.activityFollowBack,
   activityFixtures.activityAccountNotices,
+  activityFixtures.activityGovernmentEnds,
+  activityFixtures.activityAlerts,
   activityFixtures.activityReposts,
   activityFixtures.activityCandidates,
   activityFixtures.activityClaimSent,
@@ -53,6 +55,8 @@ describe('the activity fixtures', () => {
         'activitySocial',
         'activityFollowBack',
         'activityAccountNotices',
+        'activityGovernmentEnds',
+        'activityAlerts',
         'activityReposts',
         'activityCandidates',
         'activityClaimSent',
@@ -159,6 +163,26 @@ describe('the activity fixtures', () => {
     expect(rows.flatMap((n) => (n.type === 'comment' ? [n.comment.excerpt.length] : []))).toEqual([
       140,
     ]);
+  });
+
+  it('draws the registrations, votes and money reports', () => {
+    const rows = dataOf(activityFixtures.activityAlerts).days.flatMap((day) => day.rows);
+    expect(rows.map((row) => row.notification.type)).toEqual([
+      'new_vote',
+      'new_money',
+      'new_registration',
+      'new_vote',
+      'new_vote',
+      'new_money',
+      'new_registration',
+    ]);
+    expect(rows.filter((row) => !row.notification.read)).toHaveLength(3);
+    expect(rows.every((row) => row.href?.startsWith('/c/'))).toBe(true);
+    // The last of each kind holds the longest names.
+    const long = rows.slice(-3).map((row) => row.notification);
+    for (const n of long) {
+      expect('person' in n && n.person.name).toBe(LONG_TEXT.personName);
+    }
   });
 
   it('draws the social rows of each new state', () => {

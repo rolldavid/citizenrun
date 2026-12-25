@@ -16,6 +16,7 @@ import {
   insertMeasure,
   insertMeasureVersion,
   insertMemberVote,
+  insertMoneyLoads,
   insertMoneyPersonCycle,
   insertMoneyScope,
   insertOffice,
@@ -25,9 +26,10 @@ import {
   insertRecordOverride,
   insertRollCall,
   insertUser,
+  insertVoteLoads,
 } from '@citizenrun/db/testing';
-import { NotificationsPageSchema } from '@citizenrun/shared';
-import type { NotificationView } from '@citizenrun/shared';
+import { NotificationsPageSchema, createI18n, newVoteNote } from '@citizenrun/shared';
+import type { NotificationView, TFunction } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
@@ -36,8 +38,8 @@ import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth } from '../../testing/request.ts';
 
 // E-NOTIF-01's hydration of the registration, vote and money rows (03c 3.7; D-945, D-948): each
-// type hydrates with its view variant; a headline vote held since the row was written hydrates with
-// `vote: null`, and a money row with `funding_on` turned off since hydrates with null values.
+// type hydrates with its view variant; a row whose headline vote or total is held, withdrawn or
+// switched off since it was written is left out (listed.int.test.ts holds the count to the same).
 
 const PATH = '/v1/notifications';
 const MINUTE_MS = 60_000;
@@ -106,7 +108,7 @@ describe('hydration of registrations, votes and money', () => {
     });
   });
 
-  it('a vote hydrates with its headline vote, and with none once that vote is held', async () => {
+  it('a vote hydrates with its headline vote, and is left out once that vote is held', async () => {
     const me = await viewer();
     await setFlag('records_on', true);
     const office = await houseOffice();
@@ -166,17 +168,15 @@ describe('hydration of registrations, votes and money', () => {
       measureId: measure.id,
       targetKey: `${rollCall.sourceKey}|${holder.sourceKey}`,
     });
-    const [held] = await items(me.auth);
-    expect(held).toMatchObject({ type: 'new_vote', rollCallCount: 3, vote: null });
+    expect(await items(me.auth)).toEqual([]);
 
-    // With records_on off, the count stays and the vote is not shown.
     await db().execute(sql`delete from record_holds`);
+    expect(await items(me.auth)).toHaveLength(1);
     await setFlag('records_on', false);
-    const [off] = await items(me.auth);
-    expect(off).toMatchObject({ type: 'new_vote', vote: null });
+    expect(await items(me.auth)).toEqual([]);
   });
 
-  it('a money row hydrates with its total, as-of date and filing, and nulls once funding_on is off', async () => {
+  it('a money row hydrates with its total, as-of date and filing, and is left out once funding_on is off', async () => {
     const me = await viewer();
     await setFlag('funding_on', true);
     await insertMoneyScope(db());
@@ -214,18 +214,10 @@ describe('hydration of registrations, votes and money', () => {
     });
 
     await setFlag('funding_on', false);
-    const [off] = await items(me.auth);
-    expect(off).toMatchObject({
-      type: 'new_money',
-      scope: 'federal',
-      cycle: 2026,
-      totalReceiptsCents: null,
-      asOf: null,
-      sourceUrl: null,
-    });
+    expect(await items(me.auth)).toEqual([]);
   });
 
-  it('a held finance link nulls the money values; the row stays', async () => {
+  it('a held finance link leaves the money row out', async () => {
     const me = await viewer();
     await setFlag('funding_on', true);
     await insertMoneyScope(db());
@@ -253,16 +245,15 @@ describe('hydration of registrations, votes and money', () => {
         cycle: 2026,
       }),
     );
-    const [view] = await items(me.auth);
-    expect(view).toMatchObject({ type: 'new_money', totalReceiptsCents: null, asOf: null });
+    expect(await items(me.auth)).toEqual([]);
   });
 
-  it("a withdrawn finance link nulls its own period's money values, and no other", async () => {
+  it("a withdrawn finance link leaves out its own period's money row, and no other", async () => {
     const me = await viewer();
     await setFlag('funding_on', true);
     await insertMoneyScope(db());
     const bundle = await insertDataBundle(db(), { kind: 'money' });
-    const totals = new Map<string, number | null>();
+    const totals = new Map<string, number>();
     // One link of the period the row names, and one of an earlier period.
     for (const linkCycle of [2026, 2024]) {
       // Rows of one office are one entry, so each person has an office of their own.
@@ -295,12 +286,64 @@ describe('hydration of registrations, votes and money', () => {
           cycle: 2026,
         }),
       );
-      totals.set(holder.id, linkCycle === 2026 ? null : 4_321_000);
+      if (linkCycle !== 2026) {
+        totals.set(holder.id, 4_321_000);
+      }
     }
     const found = (await items(me.auth)).flatMap((view) =>
       view.type === 'new_money' ? [[view.person.id, view.totalReceiptsCents] as const] : [],
     );
     expect(new Map(found)).toEqual(totals);
+  });
+
+  // The push says the same of the same rows (push-listed.int.test.ts, the same scenes).
+  it.each([
+    [[1, 1], 2, '1 more new recorded vote.'],
+    [[3, 1], 4, '3 more new recorded votes.'],
+    [[2, 4, 3], 9, '8 more new recorded votes.'],
+  ])('loads of %j votes on one day are one row of %i', async (counts, votes, words) => {
+    const me = await viewer();
+    await setFlag('records_on', true);
+    await insertVoteLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), counts });
+    const views = await items(me.auth);
+    expect(views).toHaveLength(1);
+    const [view] = views;
+    // The other holder's votes and the load whose vote is held are not counted.
+    expect(view).toMatchObject({
+      type: 'new_vote',
+      person: { name: 'Fixture Holder' },
+      rollCallCount: votes,
+    });
+    if (view?.type === 'new_vote') {
+      const t = createI18n().t as unknown as TFunction; // the formatters pass each key as a string
+      const note = newVoteNote(
+        { office: view.office.title, voteDate: view.voteDate, votes: view.rollCallCount },
+        t,
+        'en',
+      );
+      expect(note).toContain(words);
+    }
+  });
+
+  it('one load on a day keeps its own number', async () => {
+    const me = await viewer();
+    await setFlag('records_on', true);
+    await insertVoteLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), counts: [1] });
+    expect(await items(me.auth)).toMatchObject([{ rollCallCount: 1 }]);
+  });
+
+  it.each([
+    [['Fixture One', 'Fixture One'], 1],
+    [['Fixture One', 'Fixture Two', 'Fixture One'], 2],
+    [['Fixture One', 'Fixture Two', 'Fixture Three'], 3],
+  ])('money loads of %j are one row of %i people', async (names, count) => {
+    const me = await viewer();
+    await setFlag('funding_on', true);
+    await insertMoneyLoads(db(), { userId: me.id, now: testApp.deps.clock.now(), people: names });
+    // The person whose link is held is not counted.
+    expect(await items(me.auth)).toMatchObject([
+      { type: 'new_money', person: { name: names.at(-1) }, count },
+    ]);
   });
 
   it('a row whose person or office is gone is left out', async () => {

@@ -1,7 +1,7 @@
 import type { ErrorCode, SearchResult } from '@citizenrun/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, screen } from '@testing-library/react';
-import { createElement } from 'react';
+import { createElement, useSyncExternalStore } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -23,9 +23,11 @@ import { useFullScreen } from '@/ui/shells/full-screen';
 
 import { loadStudio } from '../components/studio-loader';
 import { postUpload } from '../data/post-upload';
+import { CreateDialog } from '../screens/create-dialog';
 import { CreateScreen } from '../screens/create-screen';
 
-// Create as a phone holds it: one screen, mounted once, that every post of a session is made on.
+// Create over a session. A phone holds one screen, mounted once, that every post is made on; a wider
+// window holds a dialog, which waits behind the page it was not opened on.
 
 // The image library does not load in this environment: this stands in for the view a photo is
 // drawn with.
@@ -360,5 +362,115 @@ describe('Create on a phone, over a session', () => {
     // Behind another tab it is not Create's.
     front(false);
     expect(linksFake.pressBack()).toBe(false);
+  });
+});
+
+describe('Create in its dialog, over a session', () => {
+  type Shown = { open: boolean; behind: boolean };
+  let shown: Shown = { open: true, behind: false };
+  let closed = 0;
+  const owners = new Set<() => void>();
+  const setShown = (next: Shown): void => {
+    shown = next;
+    for (const owner of owners) owner();
+  };
+  const show = (next: Shown): void => {
+    act(() => {
+      setShown(next);
+    });
+  };
+  const subscribe = (owner: () => void) => {
+    owners.add(owner);
+    return () => {
+      owners.delete(owner);
+    };
+  };
+  const onClose = (): void => {
+    closed += 1;
+    setShown({ open: false, behind: false });
+  };
+
+  /** The dialog's owner: it draws the dialog while it is open, and closing takes it away. */
+  function Owner(): JSX.Element | null {
+    const { open: isOpen, behind } = useSyncExternalStore(subscribe, () => shown);
+    return isOpen ? <CreateDialog behind={behind} onClose={onClose} /> : null;
+  }
+
+  /** Sends a post that is refused, then opens the dialog again for the next one. */
+  async function refusedThenNext() {
+    renderWithProviders(
+      <QueryClientProvider client={queryClient.get()}>
+        <ToastHost>
+          <Owner />
+        </ToastHost>
+      </QueryClientProvider>,
+    );
+    await screen.findByTestId('post.studio');
+    refuseFirst(422, 'links_not_allowed');
+    await toDetails(1);
+    fireEvent.change(caption(), { target: { value: 'The refused one' } });
+    press('post.submit');
+    // Sent: the dialog is gone, and no new one stands in its place.
+    expect(has('post.create-dialog')).toBe(false);
+    expect(closed).toBe(1);
+    const refused = await untilRefused();
+    expect(has('post.create-dialog')).toBe(false);
+    show({ open: true, behind: false });
+    await screen.findByTestId('post.studio');
+    return refused;
+  }
+
+  async function expectTheRefusedOne(): Promise<void> {
+    await screen.findByTestId('post.caption-field');
+    expect(caption().value).toBe('The refused one');
+    expect(postUpload.getState()).toBeNull();
+    // It opened in the dialog that stood, which has the focus.
+    expect(closed).toBe(1);
+    const dialog = screen.getByTestId('post.create-dialog');
+    await vi.waitFor(() => {
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    });
+  }
+
+  beforeEach(() => {
+    setViewport(1440, 900);
+    shown = { open: true, behind: false };
+    closed = 0;
+  });
+
+  it('opens the refused post once the one being made is discarded', async () => {
+    const refused = await refusedThenNext();
+    await toDetails(2);
+    show({ open: true, behind: true });
+    act(() => refused.onEdit?.());
+    show({ open: true, behind: false });
+    await screen.findByTestId('post.discard-dialog');
+    press('post.discard');
+    await expectTheRefusedOne();
+  });
+
+  it('opens the refused post where what was being made was taken away again', async () => {
+    const refused = await refusedThenNext();
+    await choosePhoto(2);
+    press('post.back');
+    press('post.keep');
+    fireEvent.click(await screen.findByTestId('post.strip-remove'));
+    await screen.findByTestId('post.file-input');
+    show({ open: true, behind: true });
+    act(() => refused.onEdit?.());
+    show({ open: true, behind: false });
+    await expectTheRefusedOne();
+  });
+
+  it('closes for good when the post being made is discarded and no other waits', async () => {
+    await refusedThenNext();
+    await toDetails(2);
+    press('post.back');
+    await screen.findByTestId('post.crop-confirm');
+    press('post.back');
+    press('post.discard');
+    expect(closed).toBe(2);
+    expect(has('post.create-dialog')).toBe(false);
+    expect(postUpload.getState()?.status).toBe('failed');
   });
 });

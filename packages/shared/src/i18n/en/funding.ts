@@ -325,6 +325,7 @@ export const funding = {
   publicPage: {
     committeeTitle: '{{name}}: Committee | {{appName}}',
     committeeDescription: 'Committee',
+    committeeFacts: '{{name}} reported {{amount}} in receipts for {{cycle, cycle}}.',
   },
   ui: {
     section: { title: 'Funding', method: 'How this is counted' },

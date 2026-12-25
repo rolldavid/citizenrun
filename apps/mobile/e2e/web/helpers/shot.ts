@@ -6,12 +6,92 @@ import type { Locator, Page } from '@playwright/test';
  *  such as a flag inside a row that is not itself live, by CSS selector or by locator. */
 export type ShotOptions = { mask?: readonly (string | Locator)[] };
 
+/** Set on an element a person sees nothing of, so no mask is drawn for it. */
+const OUT_OF_SIGHT = 'data-shot-out-of-sight';
+
+/**
+ * Marks each element of which a person sees nothing in the window: at every point of its box an
+ * opaque element that is no part of it stands in front, or the box is cut off or not drawn there. A
+ * scrim is not opaque, so what stands beside a dialog under its scrim is in sight. An element wholly
+ * outside the window is left as it is, since the picture is of the whole page.
+ */
+function markOutOfSight(elements: Element[], attribute: string): void {
+  const STEP_PX = 6;
+  // Hit testing passes over what is inert and what takes no pointer, and both are drawn. They are
+  // hit while this runs, and it ends before the page draws or handles anything.
+  const inert = [...document.querySelectorAll('[inert]')];
+  const everyElement = new CSSStyleSheet();
+  everyElement.replaceSync('* { pointer-events: auto !important; }');
+  // A copy: the page's own list changes with what is set.
+  const sheets = [...document.adoptedStyleSheets];
+  document.adoptedStyleSheets = [...sheets, everyElement];
+  inert.forEach((element) => {
+    element.removeAttribute('inert');
+  });
+
+  const isOpaque = (element: Element): boolean => {
+    const { backgroundColor } = getComputedStyle(element);
+    // A computed color names its alpha only where it is under 1.
+    return !backgroundColor.startsWith('rgba(') && !backgroundColor.includes('/');
+  };
+  const isInSightAt = (element: Element, x: number, y: number): boolean => {
+    for (const hit of document.elementsFromPoint(x, y)) {
+      if (element.contains(hit)) return true;
+      if (!hit.contains(element) && isOpaque(hit)) return false;
+    }
+    return false;
+  };
+  const isInSight = (element: Element): boolean => {
+    const box = element.getBoundingClientRect();
+    const left = Math.max(box.left, 0);
+    const top = Math.max(box.top, 0);
+    const right = Math.min(box.right, window.innerWidth);
+    const bottom = Math.min(box.bottom, window.innerHeight);
+    if (right <= left || bottom <= top) return true;
+    // From half a pixel inside each edge, so the last row and column of the box are read too.
+    for (let y = top + 0.5; ; y = Math.min(y + STEP_PX, bottom - 0.5)) {
+      for (let x = left + 0.5; ; x = Math.min(x + STEP_PX, right - 0.5)) {
+        if (isInSightAt(element, x, y)) return true;
+        if (x >= right - 0.5) break;
+      }
+      if (y >= bottom - 0.5) break;
+    }
+    return false;
+  };
+
+  try {
+    for (const element of elements) {
+      element.toggleAttribute(attribute, !isInSight(element));
+    }
+  } finally {
+    inert.forEach((element) => {
+      element.setAttribute('inert', '');
+    });
+    document.adoptedStyleSheets = sheets;
+  }
+}
+
+/** The `-live` elements and the shot's own masks, less what is out of sight. */
+async function masksInSight(
+  page: Page,
+  more: NonNullable<ShotOptions['mask']>,
+): Promise<Locator[]> {
+  const masks = ['[data-testid$="-live"]', ...more].map((mask) =>
+    typeof mask === 'string' ? page.locator(mask) : mask,
+  );
+  for (const mask of masks) {
+    await mask.evaluateAll(markOutOfSight, OUT_OF_SIGHT);
+  }
+  return masks.map((mask) => mask.and(page.locator(`:not([${OUT_OF_SIGHT}])`)));
+}
+
 /**
  * Compares the whole page with its baseline once the fonts have loaded. Text that depends on the
  * current time carries a testID ending in `-live` and is masked, with any selector `options.mask`
- * adds. The pointer leaves the page first, so the control a step last clicked is drawn at rest, not
- * in its hover state. The tolerance, the animation setting and the snapshot path come from the
- * configuration.
+ * adds, where a person can see it: what an open sheet, a dialog or another screen covers keeps no
+ * mask, which would hide what stands in front of it. The pointer leaves the page first, so the
+ * control a step last clicked is drawn at rest, not in its hover state. The tolerance, the animation
+ * setting and the snapshot path come from the configuration.
  *
  * The comparison is soft (D-1039): a differing or missing picture is recorded as a failure and the
  * journey runs on, so every later step still checks behaviour. CI's verdict
@@ -25,10 +105,7 @@ export async function shot(page: Page, name: string, options: ShotOptions = {}):
   });
   await expect.soft(page).toHaveScreenshot(`${name}.png`, {
     fullPage: true,
-    mask: [
-      page.locator('[data-testid$="-live"]'),
-      ...(options.mask ?? []).map((mask) => (typeof mask === 'string' ? page.locator(mask) : mask)),
-    ],
+    mask: await masksInSight(page, options.mask ?? []),
   });
 }
 

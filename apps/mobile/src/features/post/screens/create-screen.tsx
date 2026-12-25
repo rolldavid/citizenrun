@@ -20,10 +20,13 @@ import { ScreenVisit } from '@/ui/components/screen';
  */
 export function CreateScreenView({
   vm,
+  behind = false,
   takesOver = false,
   still,
 }: {
   vm: PostStudioViewModel;
+  /** The dialog form waits behind another page. */
+  behind?: boolean;
   /** The dialog form follows one that stood while its code loaded. */
   takesOver?: boolean;
   /** A moment of a gesture, for a still. */
@@ -32,7 +35,7 @@ export function CreateScreenView({
   const studio = useStudio();
   return (
     <ScreenVisit>
-      <CreateFrame vm={vm} takesOver={takesOver}>
+      <CreateFrame vm={vm} behind={behind} takesOver={takesOver}>
         {studio.parts !== null ? (
           <studio.parts.CreateStudio
             vm={vm}

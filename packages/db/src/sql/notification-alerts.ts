@@ -1,0 +1,207 @@
+import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import type { Db, Tx } from '../client.ts';
+import type { FlagReader } from '../flags.ts';
+import { targetSchemaFor } from '../notifications/storage.ts';
+import { periodLinkWithdrawnSql } from './withdrawn-links.ts';
+
+// What a `new_vote` and a `new_money` row may show now (D-948): the one read of the Activity list,
+// the unread count and the push, so the three agree on every row. The two statements open with the
+// alert markers (INV-85); neither runs while its switch is off or when no row asks for it.
+
+/** The switches the alert reads ask; a reader, or what `readAhead` read. */
+export type AlertSwitches = Pick<FlagReader, 'isOn'>;
+
+export type AlertVoteRef = { rollCallId: string; personId: string };
+export type AlertMoneyRef = { personId: string; scope: string; cycle: number };
+
+export type AlertVote = {
+  option: string;
+  measureIdentifier: string;
+  measureTitle: string;
+  sourceUrl: string;
+};
+
+export type AlertMoney = {
+  totalReceiptsCents: number;
+  /** The period's `through`, else the day the total was checked. */
+  asOf: string;
+  candidateIds: readonly string[];
+  stateSiteUrl: string | null;
+};
+
+/** The key of a vote in readAlertVotes' answer. */
+export function alertVoteKey(ref: AlertVoteRef): string {
+  return `${ref.rollCallId}|${ref.personId}`;
+}
+
+/** The key of a total in readAlertMoney's answer. */
+export function alertMoneyKey(ref: AlertMoneyRef): string {
+  return `${ref.personId}|${ref.scope}|${String(ref.cycle)}`;
+}
+
+/** No active hold and no active withdrawal on the target (L-record-hold). */
+function notHeld(targetType: string, targetKey: SQL): SQL {
+  return sql`not exists (
+      select 1 from record_holds h
+      where h.status = 'active' and h.target_type = ${targetType} and h.target_key = ${targetKey})
+    and not exists (
+      select 1 from record_overrides o
+      where o.status = 'active' and o.target_type = ${targetType} and o.action = 'withdraw'
+        and o.target_key = ${targetKey})`;
+}
+
+/**
+ * Each headline vote still shown, by alertVoteKey: `records_on`, the body not `off`, its scope's
+ * lists on, and neither the vote nor its measure's label held or withdrawn (D-414 rule 11).
+ */
+export async function readAlertVotes(
+  db: Db | Tx,
+  refs: readonly AlertVoteRef[],
+  switches: AlertSwitches,
+): Promise<Map<string, AlertVote>> {
+  if (refs.length === 0 || !(await switches.isOn('records_on'))) {
+    return new Map();
+  }
+  // index: roll_calls_pkey, member_votes_pkey, record_holds_one_target, record_overrides_one_target
+  const rows = await db.execute<{
+    roll_call_id: string;
+    person_id: string;
+    option: string;
+    identifier: string;
+    title: string;
+    source_url: string;
+  }>(
+    sql`/* alert-new-vote */
+        select rc.id as roll_call_id, mv.person_id, mv.option, m.identifier, m.title, rc.source_url
+        from unnest(${sql.param(refs.map((ref) => ref.rollCallId))}::uuid[],
+                    ${sql.param(refs.map((ref) => ref.personId))}::uuid[]) as w(rc, person)
+        join roll_calls rc on rc.id = w.rc
+        join record_bodies b on b.id = rc.body_id and b.stage <> 'off' and b.retired_at is null
+        join record_scope_rules sr on sr.scope = b.scope and sr.lists = 'on'
+        join measures m on m.id = rc.measure_id
+        join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = w.person
+        join people p on p.id = mv.person_id
+        where ${notHeld('member_vote', sql`rc.source_key || '|' || p.source_key`)}
+          and ${notHeld('measure_label', sql`m.source_key`)}`,
+    'objects',
+  );
+  return new Map(
+    rows.map((row) => [
+      alertVoteKey({ rollCallId: row.roll_call_id, personId: row.person_id }),
+      {
+        option: row.option,
+        measureIdentifier: row.identifier,
+        measureTitle: row.title,
+        sourceUrl: row.source_url,
+      },
+    ]),
+  );
+}
+
+/**
+ * Each cycle total still shown, by alertMoneyKey, as the Funding section shows it (fundingShown):
+ * `funding_on`, the scope with a loaded cycle, the period covered, no finance link of the person
+ * held and none of the period withdrawn.
+ */
+export async function readAlertMoney(
+  db: Db | Tx,
+  refs: readonly AlertMoneyRef[],
+  switches: AlertSwitches,
+): Promise<Map<string, AlertMoney>> {
+  if (refs.length === 0 || !(await switches.isOn('funding_on'))) {
+    return new Map();
+  }
+  // index: money_person_cycles_person_key, money_scopes_scope_key, record_holds_active_person,
+  // finance_filer_links_person, record_overrides_one_target
+  const rows = await db.execute<{
+    person_id: string;
+    scope: string;
+    cycle: number;
+    total: number | string;
+    as_of: string;
+    candidate_ids: string[];
+    state_site_url: string | null;
+  }>(
+    sql`/* alert-new-money */
+        select pc.person_id, pc.scope, pc.cycle, pc.total_receipts_cents::float8 as total,
+               coalesce(pc.through, (pc.checked_at at time zone 'UTC')::date)::text as as_of,
+               pc.candidate_ids, ms.state_site_url
+        from unnest(${sql.param(refs.map((ref) => ref.personId))}::uuid[],
+                    ${sql.param(refs.map((ref) => ref.scope))}::text[],
+                    ${sql.param(refs.map((ref) => ref.cycle))}::int[]) as w(person, scope, cycle)
+        join money_person_cycles pc on pc.person_id = w.person and pc.scope = w.scope
+                                   and pc.cycle = w.cycle and pc.coverage = 'covered'
+                                   and pc.total_receipts_cents is not null
+        join money_scopes ms on ms.scope = pc.scope and cardinality(ms.cycles) > 0
+        where not exists (
+          select 1 from record_holds h
+          where h.status = 'active' and h.target_type = 'finance_link'
+            and h.person_id = pc.person_id)
+          and not ${periodLinkWithdrawnSql('pc')}`,
+    'objects',
+  );
+  return new Map(
+    rows.map((row) => [
+      alertMoneyKey({ personId: row.person_id, scope: row.scope, cycle: row.cycle }),
+      {
+        totalReceiptsCents: Number(row.total),
+        asOf: row.as_of,
+        candidateIds: row.candidate_ids,
+        stateSiteUrl: row.state_site_url,
+      },
+    ]),
+  );
+}
+
+/** The headline vote a stored `new_vote` target names; null for another type or a bad target. */
+export function alertVoteRefOf(row: { type: string; target: unknown }): AlertVoteRef | null {
+  if (row.type !== 'new_vote') {
+    return null;
+  }
+  const parsed = targetSchemaFor('new_vote').safeParse(row.target);
+  return parsed.success
+    ? { rollCallId: parsed.data.headline_roll_call_id, personId: parsed.data.person_id }
+    : null;
+}
+
+/** The cycle total a stored `new_money` target names; null for another type or a bad target. */
+export function alertMoneyRefOf(row: { type: string; target: unknown }): AlertMoneyRef | null {
+  if (row.type !== 'new_money') {
+    return null;
+  }
+  const parsed = targetSchemaFor('new_money').safeParse(row.target);
+  return parsed.success
+    ? { personId: parsed.data.person_id, scope: parsed.data.scope, cycle: parsed.data.cycle }
+    : null;
+}
+
+/** The ids of the `new_vote` and `new_money` rows whose vote or total is not shown now. */
+export async function hiddenAlertIds(
+  db: Db | Tx,
+  rows: ReadonlyArray<{ id: string; type: string; target: unknown }>,
+  switches: AlertSwitches,
+): Promise<string[]> {
+  const read = rows.map((row) => ({
+    id: row.id,
+    vote: alertVoteRefOf(row),
+    money: alertMoneyRefOf(row),
+  }));
+  const votes = await readAlertVotes(
+    db,
+    read.flatMap((row) => (row.vote === null ? [] : [row.vote])),
+    switches,
+  );
+  const totals = await readAlertMoney(
+    db,
+    read.flatMap((row) => (row.money === null ? [] : [row.money])),
+    switches,
+  );
+  return read
+    .filter(
+      (row) =>
+        !(row.vote !== null && votes.has(alertVoteKey(row.vote))) &&
+        !(row.money !== null && totals.has(alertMoneyKey(row.money))),
+    )
+    .map((row) => row.id);
+}

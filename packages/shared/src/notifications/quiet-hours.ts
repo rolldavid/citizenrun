@@ -53,7 +53,7 @@ export function nextQuietEnd(now: Date, tz: string | null): Date {
   return new Date(naive - offsetAt(tz, first));
 }
 
-/** True for the types that ignore quiet hours: deadline_changed and admin_alert. */
+/** True for the types that ignore quiet hours: deadline_changed, government_ends and admin_alert. */
 export function ignoresQuietHours(type: NotificationType | 'message'): boolean {
-  return type === 'deadline_changed' || type === 'admin_alert';
+  return type === 'deadline_changed' || type === 'government_ends' || type === 'admin_alert';
 }

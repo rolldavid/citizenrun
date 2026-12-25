@@ -81,7 +81,8 @@ export const settings = {
     deadlineReminder: 'Filing deadline reminders',
     deadlineReminderHelper: 'At 30, 14, 7, 3 and 1 days for offices you follow or run for.',
     deadlineChanged: 'A deadline or requirement changed',
-    deadlineChangedHelper: 'Sent at once, even at night.',
+    deadlineChangedHelper:
+      'Also when the government of an office you run for gets an end date. Sent at once, even at night.',
     account: 'Claims, reports and account notices',
     deadlineEmail: "Also email me at 14 and 3 days, for offices I'm running for",
     changedEmail: 'Also email me',
@@ -163,7 +164,7 @@ export const settings = {
     keptBackups:
       'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
     keptTrash:
-      'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for up to 7 days.',
+      'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for 7 days and until the nightly cleanup after that.',
     exportFirst: 'Export your data first',
     action: 'Delete my account',
     confirmTitle: 'Delete your account?',

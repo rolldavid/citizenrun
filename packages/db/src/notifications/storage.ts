@@ -65,6 +65,12 @@ export const DeadlineChangedTargetSchema = z
   );
 export type DeadlineChangedTarget = z.infer<typeof DeadlineChangedTargetSchema>;
 
+/** A run whose government got its first last day; the day and its source are read when it is shown. */
+export const GovernmentEndsTargetSchema = z
+  .object({ type: z.literal('declaration'), id: Id, office_id: Id, bundle_id: Id })
+  .strict();
+export type GovernmentEndsTarget = z.infer<typeof GovernmentEndsTargetSchema>;
+
 export const AccountNoticeSubjectTypeSchema = z.enum([
   'user',
   'post',
@@ -224,7 +230,8 @@ export type StoredNotificationType =
   | 'admin_alert'
   | 'new_registration'
   | 'new_vote'
-  | 'new_money';
+  | 'new_money'
+  | 'government_ends';
 
 /** One notification row's stored columns, before its id and recipient are chosen. */
 export type NotificationRowInput = {
@@ -260,6 +267,7 @@ export const TARGET_SCHEMAS = {
   new_registration: NewRegistrationTargetSchema,
   new_vote: NewVoteTargetSchema,
   new_money: NewMoneyTargetSchema,
+  government_ends: GovernmentEndsTargetSchema,
 } as const satisfies Record<StoredNotificationType, z.ZodType>;
 
 /** The target schema of one stored notification type. */
@@ -674,6 +682,31 @@ export function deadlineChangedRow(input: {
     target,
     groupKey: null,
     dedupeKey: `deadline_changed:${target.declaration_id}:${suffix}`,
+    pinned: true,
+  };
+}
+
+/**
+ * The pinned row that tells a runner the government of the office has a last day. Its dedupe key
+ * names the run alone: a day that moves later is not told again. Throws on a bad id.
+ */
+export function governmentEndsRow(input: {
+  declarationId: string;
+  officeId: string;
+  bundleId: string;
+}): NotificationRowInput {
+  const target = GovernmentEndsTargetSchema.parse({
+    type: 'declaration',
+    id: input.declarationId,
+    office_id: input.officeId,
+    bundle_id: input.bundleId,
+  });
+  return {
+    type: 'government_ends',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: `government_ends:${target.id}`,
     pinned: true,
   };
 }

@@ -3,7 +3,7 @@ import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AUTH_NAMESPACES } from '@/features/auth/components/auth-translation';
-import { CodeControl } from '@/features/auth/components/code-control';
+import { CodeControl, verifyButton } from '@/features/auth/components/code-control';
 import { EmailField, isEmailAddress } from '@/features/auth/components/email-field';
 import type { SignInViewModel } from '@/features/auth/view-models/sign-in.types';
 import { Button } from '@/ui/components/button';
@@ -22,9 +22,6 @@ export type AddEmailSheetProps = {
 
 type OpenStage = Exclude<AddEmailSheetProps['stage'], 'closed'>;
 type Code = NonNullable<SignInViewModel['code']>;
-
-/** A whole sign-in code. */
-const WHOLE_CODE = /^[0-9]{6}$/;
 
 /**
  * Adds an email to an account that has none: the address, then the code sent to it, as the same
@@ -72,8 +69,6 @@ export function AddEmailSheet({
       email.onSubmit(address.trim());
     }
   };
-  const whole = WHOLE_CODE.test(digits);
-  const spent = code !== null && (code.status === 'locked' || code.status === 'expired');
 
   const drawn: OpenStage = stage === 'closed' ? last : stage;
   const button =
@@ -91,12 +86,7 @@ export function AddEmailSheet({
       <Button
         variant="primary"
         fullWidth={true}
-        label={whole || spent ? t('auth:code.verify') : t('auth:code.needCode')}
-        onPress={() => {
-          code.onSubmit(digits);
-        }}
-        disabled={!whole || spent}
-        busy={code.status === 'checking'}
+        {...verifyButton(code, digits, t)}
         testID="auth.code-verify"
       />
     ) : null;

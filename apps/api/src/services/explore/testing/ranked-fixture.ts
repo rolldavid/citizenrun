@@ -230,7 +230,7 @@ export async function insertRankedFixture(db: Db): Promise<RankedFixture> {
         if (n % 36 !== 7) {
           const [pivotType, bodySize, seatsUp] = pick(rng, PIVOT_ROWS);
           s = scale(pick(rng, POPULATIONS), null);
-          p = pivot(pivotType, bodySize, seatsUp);
+          p = pivot(pivotType, bodySize, seatsUp, 1);
           t = termFactor(pick(rng, TERMS));
           ease = i === 50 ? null : pick(rng, EASES);
         }

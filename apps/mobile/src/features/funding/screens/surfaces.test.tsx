@@ -127,6 +127,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
     'thumb',
     'text',
     'accessibleText',
+    'note',
     'ageLabel',
     'unread',
     'pinned',

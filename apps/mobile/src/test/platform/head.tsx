@@ -44,6 +44,7 @@ export const head: HeadModule = {
   ThemeColor,
   Title,
   CoveredView: () => null,
+  HiddenLayer: () => null,
   ModalLayer: () => null,
   get pageLines() {
     return state.pageLines;

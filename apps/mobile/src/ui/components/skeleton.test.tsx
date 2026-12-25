@@ -13,7 +13,17 @@ import { Skeleton } from './skeleton';
 import type { SkeletonProps } from './skeleton';
 import { GROUND, PREVIEW, STATES } from './skeleton.fixtures';
 
-const STATE_NAMES = ['block', 'circle', 'line', 'lines3', 'canvas', 'card', 'row', 'cell'] as const;
+const STATE_NAMES = [
+  'block',
+  'circle',
+  'line',
+  'lines3',
+  'canvas',
+  'card',
+  'row',
+  'plainRow',
+  'cell',
+] as const;
 
 /** A text bar is 60% of the body line. */
 const BAR = `${String(typeRoles.body.lineHeight * 0.6)}px`;
@@ -105,7 +115,7 @@ describe('Skeleton', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the eight states', () => {
+  it('the fixtures hold the nine states', () => {
     expect(STATES).toEqual({
       block: { shape: 'block' },
       circle: { shape: 'circle' },
@@ -114,6 +124,7 @@ describe('Skeleton', () => {
       canvas: { shape: 'canvas' },
       card: { shape: 'card' },
       row: { shape: 'row' },
+      plainRow: { shape: 'plainRow' },
       cell: { shape: 'cell', width: size.canvasMinCell },
     });
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
@@ -233,6 +244,16 @@ describe('Skeleton', () => {
     expect(barsOf(row).map((bar) => bar.style.width)).toEqual(['100%', '60%']);
     const holder = row.blocks[0]?.parentElement;
     expect(holder?.style.flexDirection).toBe('row');
+    expect(holder?.style.minHeight).toBe(`${String(size.listRowMin)}px`);
+    expect(holder?.style.paddingTop).toBe(`${String(space.x2)}px`);
+    expect(holder?.style.paddingBottom).toBe(`${String(space.x2)}px`);
+  });
+
+  it('a plain row is a list row with no mark at its start', () => {
+    const row = draw(STATES.plainRow);
+    expect(circlesOf(row)).toHaveLength(0);
+    expect(barsOf(row).map((bar) => bar.style.width)).toEqual(['100%', '60%']);
+    const holder = row.blocks[0]?.parentElement?.parentElement;
     expect(holder?.style.minHeight).toBe(`${String(size.listRowMin)}px`);
     expect(holder?.style.paddingTop).toBe(`${String(space.x2)}px`);
     expect(holder?.style.paddingBottom).toBe(`${String(space.x2)}px`);

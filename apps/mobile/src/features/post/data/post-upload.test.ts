@@ -5,6 +5,7 @@ import { slideDesign } from '@citizenrun/shared/testing';
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { upload } from '@/platform/upload';
@@ -12,6 +13,7 @@ import type { PickedPhoto, PickedVideo, PreparedFile } from '@/platform/upload';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { hapticsFake } from '@/test/platform/haptics';
+import { queryClientFake } from '@/test/platform/query-client';
 import { storageFake } from '@/test/platform/storage';
 import { uploadFake } from '@/test/platform/upload';
 
@@ -792,5 +794,222 @@ describe('the post upload', () => {
     for (const spy of spies) {
       expect(spy).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe('a discarded post that may have been made', () => {
+  const MINUTE = 60_000;
+  /** What the person is told, by the name of its sentence. */
+  let told: string[];
+  let stopListening: () => void;
+
+  /** Answers each delete of `postId` in turn, the last one for every later delete as well. */
+  function answerDeletes(postId: string, ...replies: StubReply[]): void {
+    stub.use([
+      { method: 'POST', path: '/v1/uploads', reply: (_request, index) => json(201, ticket(index)) },
+      { method: 'POST', path: '/v1/posts', reply: { kind: 'network_error' } },
+      {
+        method: 'DELETE',
+        path: `/v1/posts/${postId}`,
+        reply: (_request, index) => replies[Math.min(index, replies.length - 1)] ?? GONE,
+      },
+    ]);
+  }
+  const LOST: StubReply = { kind: 'network_error' };
+  const GONE: StubReply = { kind: 'empty', status: 204 };
+
+  /** Sends a post whose answer is lost and discards it; the deletes are answered as given. */
+  async function discardLost(...replies: StubReply[]): Promise<PostUploadJob> {
+    const job = photoJob([100]);
+    answerDeletes(job.postId, ...replies);
+    postUpload.start(job, client);
+    await vi.advanceTimersByTimeAsync(0);
+    const failed = postUpload.getState();
+    if (failed?.status !== 'failed') throw new Error('expected a failed upload');
+    failed.onDiscard();
+    expect(postUpload.getState()).toBeNull();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(deletes()).toEqual([`/v1/posts/${job.postId}`]);
+    return job;
+  }
+
+  async function connection(isOnline: boolean): Promise<void> {
+    queryClientFake.setOnline(isOnline);
+    await vi.advanceTimersByTimeAsync(0);
+  }
+
+  async function inFront(isFocused: boolean): Promise<void> {
+    queryClientFake.setFocused(isFocused);
+    await vi.advanceTimersByTimeAsync(0);
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: new Date(NOW) });
+    queryClientFake.reset();
+    told = [];
+    stopListening = subscribeOptimisticFailures(({ action }) => {
+      told.push(action);
+    });
+  });
+
+  afterEach(() => {
+    stopListening();
+    queryClientFake.reset();
+  });
+
+  it('is deleted when the connection comes back, with the same id', async () => {
+    const { postId } = await discardLost(LOST, GONE);
+    await connection(false);
+    await vi.advanceTimersByTimeAsync(5 * MINUTE);
+    // With no connection nothing is tried.
+    expect(deletes()).toHaveLength(1);
+    await connection(true);
+    expect(deletes()).toEqual([`/v1/posts/${postId}`, `/v1/posts/${postId}`]);
+    // Deleted: nothing is asked again and nothing is said.
+    await connection(false);
+    await connection(true);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(deletes()).toHaveLength(2);
+    expect(told).toEqual([]);
+  });
+
+  it('is deleted when the app comes back to the front', async () => {
+    await discardLost(LOST, GONE);
+    await inFront(false);
+    await inFront(true);
+    expect(deletes()).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(deletes()).toHaveLength(2);
+    expect(told).toEqual([]);
+  });
+
+  it('is tried again by itself where nothing tells that the connection was lost', async () => {
+    for (const busy of [LOST, apiError(503, 'unavailable'), apiError(429, 'rate_limited')]) {
+      stub.requests.length = 0;
+      await discardLost(busy, GONE);
+      await vi.advanceTimersByTimeAsync(MINUTE);
+      expect(deletes()).toHaveLength(2);
+    }
+    expect(told).toEqual([]);
+  });
+
+  it('is done with when the server knows no such post', async () => {
+    await discardLost(LOST, apiError(404, 'not_found'));
+    await connection(false);
+    await connection(true);
+    expect(deletes()).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(deletes()).toHaveLength(2);
+    expect(told).toEqual([]);
+  });
+
+  it('gives up a delete whose answer stays away, and asks again at once if the connection came back', async () => {
+    await discardLost({ kind: 'hang' }, GONE);
+    await connection(false);
+    await connection(true);
+    expect(deletes()).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    expect(deletes()).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(told).toEqual([]);
+  });
+
+  it('is told of once when no try is answered', async () => {
+    await discardLost(LOST);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    const tries = deletes().length;
+    expect(tries).toBe(5);
+    expect(told).toEqual(['discardPost']);
+    await connection(false);
+    await connection(true);
+    await inFront(false);
+    await inFront(true);
+    expect(deletes()).toHaveLength(tries);
+    expect(told).toHaveLength(1);
+  });
+
+  it('is told of when the connection stays away for ten minutes', async () => {
+    await discardLost(LOST);
+    await connection(false);
+    await vi.advanceTimersByTimeAsync(10 * MINUTE - 1000);
+    expect(told).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(told).toEqual(['discardPost']);
+    await connection(true);
+    expect(deletes()).toHaveLength(1);
+  });
+
+  it('is told of when the server refuses to delete it', async () => {
+    await discardLost(apiError(403, 'account_suspended'));
+    expect(told).toEqual(['discardPost']);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(deletes()).toHaveLength(1);
+  });
+
+  it('is told of only once the person is there to read it', async () => {
+    await discardLost(LOST);
+    await inFront(false);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(told).toEqual([]);
+    await inFront(true);
+    expect(told).toEqual(['discardPost']);
+  });
+
+  it('is left alone after a sign-out, whoever signs in next', async () => {
+    await discardLost(LOST);
+    setSessionPresence('absent');
+    setSessionPresence('present');
+    await connection(false);
+    await connection(true);
+    await inFront(false);
+    await inFront(true);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(deletes()).toHaveLength(1);
+    expect(told).toEqual([]);
+  });
+
+  it('is left alone after a sign-out while a delete or the post itself waits for its answer', async () => {
+    await discardLost({ kind: 'hang' });
+    setSessionPresence('absent');
+    setSessionPresence('present');
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(deletes()).toHaveLength(1);
+
+    stub.requests.length = 0;
+    routes({ posts: () => ({ kind: 'hang' }) });
+    postUpload.start(photoJob([100]), client);
+    await vi.advanceTimersByTimeAsync(0);
+    const sending = postUpload.getState();
+    if (sending?.status !== 'uploading') throw new Error('expected a post on its way');
+    sending.onDiscard();
+    setSessionPresence('absent');
+    setSessionPresence('present');
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(requests('/v1/posts')).toHaveLength(1);
+    expect(deletes()).toEqual([]);
+    expect(told).toEqual([]);
+  });
+
+  it('is kept when the person sends it again', async () => {
+    const job = await discardLost(LOST);
+    routes({});
+    expect(postUpload.start(job, client)).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(postUpload.recentPostIds()).toEqual([job.postId]);
+    await connection(false);
+    await connection(true);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(deletes()).toHaveLength(1);
+    expect(told).toEqual([]);
+  });
+
+  it('nothing of it is logged', async () => {
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
+      vi.spyOn(console, method),
+    );
+    await discardLost(LOST);
+    await vi.advanceTimersByTimeAsync(60 * MINUTE);
+    expect(told).toEqual(['discardPost']);
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
   });
 });

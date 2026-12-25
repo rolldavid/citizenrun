@@ -146,10 +146,20 @@ const VIEWS: {
     asOf: '2027-01-15',
     sourceUrl: 'https://filings.example.test/fixture/1',
   },
+  government_ends: {
+    ...COMMON,
+    pinned: true,
+    type: 'government_ends',
+    office: OFFICE,
+    declarationId: FIXTURE_IDS.declaration,
+    endsOn: '2027-12-31',
+    timezone: 'America/Chicago',
+    sourceUrl: 'https://laws.example.test/fixture/2027-12',
+  },
 };
 
 describe('NotificationView', () => {
-  it('the stored types are the nineteen, in order', () => {
+  it('the stored types are the twenty, in order', () => {
     expect(NotificationTypeSchema.options).toEqual([
       'like',
       'comment',
@@ -170,6 +180,7 @@ describe('NotificationView', () => {
       'new_registration',
       'new_vote',
       'new_money',
+      'government_ends',
     ]);
   });
 
@@ -180,7 +191,7 @@ describe('NotificationView', () => {
     for (const view of Object.values(VIEWS)) {
       expect(NotificationViewSchema.parse(view), view.type).toEqual(view);
     }
-    expect(NotificationViewSchema.options).toHaveLength(18);
+    expect(NotificationViewSchema.options).toHaveLength(19);
     expect(
       NotificationViewSchema.safeParse({
         ...COMMON,
@@ -292,6 +303,13 @@ describe('NotificationView', () => {
     expect(NotificationViewSchema.safeParse({ ...changed, changedFields: ['party'] }).success).toBe(
       false,
     );
+  });
+
+  it('the last day of a government always comes with its source', () => {
+    const ends = VIEWS.government_ends;
+    expect(NotificationViewSchema.safeParse({ ...ends, timezone: null }).success).toBe(true);
+    expect(NotificationViewSchema.safeParse({ ...ends, endsOn: null }).success).toBe(false);
+    expect(NotificationViewSchema.safeParse({ ...ends, sourceUrl: null }).success).toBe(false);
   });
 
   it('actors are at most three', () => {

@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { openerNow } from '@/lib/opener';
 import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -806,6 +807,19 @@ describe('Pressable', () => {
       element.blur();
     });
     expect(seen.at(-1)).toEqual({ hovered: false, focused: false });
+  });
+
+  it('a link notes itself as what the next screen is opened from', () => {
+    const link = draw({ role: 'link', href: '/office/fixture-office' });
+    act(() => {
+      link.focus();
+    });
+    fireEvent.click(link);
+    // The page under the next screen goes out of reach, and its focus is lost, before that screen is drawn.
+    act(() => {
+      link.blur();
+    });
+    expect(openerNow()).toBe(link);
   });
 
   it('calls onPress then follows href', () => {

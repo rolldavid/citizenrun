@@ -18,9 +18,10 @@ export function createPoller(deps: {
   let unreadTimer: ReturnType<typeof setInterval> | null = null;
   let threadTimer: ReturnType<typeof setInterval> | null = null;
 
-  // Mounted queries only.
+  // Mounted queries only. A read that takes longer than an interval is left to finish: started again
+  // at each poll it never would.
   const refetch = (queryKey: QueryKey): void => {
-    void queryClient.refetchQueries({ queryKey, type: 'active' });
+    void queryClient.refetchQueries({ queryKey, type: 'active' }, { cancelRefetch: false });
   };
 
   const pollUnread = (): void => {

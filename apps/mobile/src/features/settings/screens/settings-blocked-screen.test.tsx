@@ -355,7 +355,12 @@ describe('SettingsBlockedScreenView', () => {
 
   it('generic states', () => {
     const loading = draw(fixtures.blockedLoading);
-    expect(loading.querySelectorAll('[role="progressbar"]')).toHaveLength(3);
+    const waiting = [...loading.querySelectorAll('[role="progressbar"]')];
+    expect(waiting).toHaveLength(3);
+    // A person's row starts with their picture, and so does each row that stands for one.
+    for (const row of waiting) {
+      expect(row.querySelectorAll('[style*="border-radius: 9999px"]')).toHaveLength(1);
+    }
     expect(screen.queryAllByTestId(ROW)).toHaveLength(0);
 
     const onRetry = vi.fn<() => void>();

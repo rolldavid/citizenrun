@@ -1,9 +1,15 @@
-import { authIdentities, heldIdentity, users } from '@citizenrun/db';
+import {
+  authIdentities,
+  bannedIdentities,
+  heldIdentity,
+  lockIdentityHashes,
+  users,
+} from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { insertBannedIdentity, insertUser } from '@citizenrun/db/testing';
-import { LEGAL_VERSIONS } from '@citizenrun/shared';
+import { LEGAL_VERSIONS, newId } from '@citizenrun/shared';
 import type { SignupDetails } from '@citizenrun/shared';
-import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
+import { keyedHash, keyedHashCandidates, loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -12,7 +18,11 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { insertIdentity } from '../../testing/factories.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
-import { applyExistingIdentity, resolveIdentity } from './resolve-identity.ts';
+import {
+  applyExistingIdentity,
+  resolveIdentity,
+  resolveIdentityForWrite,
+} from './resolve-identity.ts';
 import type { IdentityInput, Resolution } from './resolve-identity.ts';
 import {
   checkCreationPreconditions,
@@ -96,7 +106,7 @@ async function signInWith(
   ring: KeyRing = testApp.deps.keyRing,
 ): Promise<Outcome> {
   return db.transaction(async (tx): Promise<Outcome> => {
-    const resolution = await resolveIdentity(tx, input, ring);
+    const resolution = await resolveIdentityForWrite(tx, input, ring);
     if (resolution.kind === 'existing') {
       await applyExistingIdentity(tx, input, resolution, {
         clientId: null,
@@ -124,6 +134,22 @@ async function signInWith(
     }
     return { resolution, userId: null, created: false };
   });
+}
+
+/** Waits until a statement waits on a lock, for two seconds; true when one does. */
+async function somethingWaits(): Promise<boolean> {
+  for (let tries = 0; tries < 200; tries += 1) {
+    const waiting = await testApp.deps.db.execute<{ count: number }>(
+      sql`select count(*)::int as count from pg_stat_activity
+          where datname = current_database() and wait_event_type = 'Lock'`,
+      'objects',
+    );
+    if ((waiting[0]?.count ?? 0) > 0) {
+      return true;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  return false;
 }
 
 async function userRow(id: string) {
@@ -362,17 +388,7 @@ describe('resolveIdentity and its writes', () => {
     });
 
     // Let the first commit once the second waits on its row.
-    for (let tries = 0; tries < 200; tries += 1) {
-      const waiting = await db.execute<{ count: number }>(
-        sql`select count(*)::int as count from pg_stat_activity
-            where datname = current_database() and wait_event_type = 'Lock'`,
-        'objects',
-      );
-      if ((waiting[0]?.count ?? 0) > 0) {
-        break;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
+    await somethingWaits();
     releaseFirst();
 
     const firstMade = await first;
@@ -580,6 +596,126 @@ describe('banned identities (row 3)', () => {
     // Neither account touches the other's row.
     expect((await userRow(gone.id))?.email).toBe(heldIdentity(gone.id, address));
     expect((await userRow(back.userId ?? ''))?.email).toBe(address);
+  });
+
+  // Every hash a ban of the address can have, as the deletion that writes one locks them.
+  const hashesOf = (email: string) =>
+    [
+      { kind: 'subject', provider: 'email', subject: email } as const,
+      { kind: 'email', email } as const,
+    ].flatMap((input) => keyedHashCandidates(testApp.deps.keyRing, input));
+
+  it.each(['a new account', 'an account it would join'])(
+    'a ban still being written is waited for and refuses %s',
+    async (kind) => {
+      const { db, keyRing } = testApp.deps;
+      const email = 'late@example.test';
+      if (kind !== 'a new account') {
+        await insertUser(db, { email });
+      }
+      const signIn = await db.transaction(async (tx) => {
+        await lockIdentityHashes(tx, hashesOf(email));
+        await tx.insert(bannedIdentities).values({
+          identityHash: keyedHash(keyRing, { kind: 'email', email }),
+          kind: 'email',
+          reason: 'content_policy',
+        });
+        const waiting = signInWith(
+          googleIdentity('fixture-google-late', email, { gmail: true, hd: false }),
+        );
+        expect(await somethingWaits()).toBe(true);
+        // In an object, so that the commit does not wait for it.
+        return { waiting };
+      });
+      expect(await signIn.waiting).toEqual(REFUSED_BANNED);
+      expect(await identity('google', 'fixture-google-late')).toBeUndefined();
+    },
+  );
+
+  // An account made with a sign-in that gave no address, before the address was banned.
+  async function accountWithoutAddress(provider: 'apple' | 'google', subject: string) {
+    const user = await insertUser(testApp.deps.db, { email: null });
+    await insertIdentity(testApp.deps.db, {
+      userId: user.id,
+      provider,
+      subject,
+      email: null,
+      emailVerified: null,
+    });
+    return user;
+  }
+
+  it.each(['google', 'apple'] as const)(
+    'a banned address is not filled in at a %s sign-in, which goes on as before',
+    async (provider) => {
+      const email = `banned-fill-${provider}@example.test`;
+      const subject = `fixture-${provider}-fill`;
+      const user = await accountWithoutAddress(provider, subject);
+      await ban({ kind: 'email', email });
+      const input =
+        provider === 'google'
+          ? googleIdentity(subject, email, { hd: true })
+          : appleIdentity(subject, email);
+      expect(await signInWith(input)).toMatchObject({
+        resolution: { kind: 'existing', userId: user.id, attachedNow: false },
+        userId: user.id,
+        created: false,
+      });
+      expect(await userRow(user.id)).toMatchObject({
+        email: null,
+        status: 'active',
+        suspendedAt: null,
+      });
+      // Nobody is told.
+      expect(await queuedJobs(testApp.deps.db, 'notify.email')).toEqual([]);
+    },
+  );
+
+  it('a ban on the sign-in alone does not keep the address out', async () => {
+    const user = await accountWithoutAddress('google', 'fixture-google-own-ban');
+    await ban({ kind: 'subject', provider: 'google', subject: 'fixture-google-own-ban' });
+    await signInWith(googleIdentity('fixture-google-own-ban', 'own@example.test', { hd: true }));
+    expect((await userRow(user.id))?.email).toBe('own@example.test');
+  });
+
+  it('a ban of the address still being written is waited for before it is filled in', async () => {
+    const { db, keyRing } = testApp.deps;
+    const email = 'late-fill@example.test';
+    const user = await accountWithoutAddress('google', 'fixture-google-late-fill');
+    const signIn = await db.transaction(async (tx) => {
+      await lockIdentityHashes(tx, hashesOf(email));
+      const waiting = signInWith(googleIdentity('fixture-google-late-fill', email, { hd: true }));
+      expect(await somethingWaits()).toBe(true);
+      // It holds nothing of the account while it waits.
+      await tx.execute(sql`select id from users where id = ${user.id} for update nowait`);
+      await tx.insert(bannedIdentities).values({
+        identityHash: keyedHash(keyRing, { kind: 'email', email }),
+        kind: 'email',
+        reason: 'content_policy',
+      });
+      return { waiting };
+    });
+    expect((await signIn.waiting).userId).toBe(user.id);
+    expect((await userRow(user.id))?.email).toBeNull();
+  });
+
+  it('a ban written while an account is being made waits for it and finds it', async () => {
+    const { db } = testApp.deps;
+    const email = 'early@example.test';
+    const input = emailIdentity(email);
+    const later = await db.transaction(async (tx) => {
+      expect(await resolveIdentityForWrite(tx, input, testApp.deps.keyRing)).toEqual({
+        kind: 'new',
+      });
+      const found = db.transaction(async (other) => {
+        await lockIdentityHashes(other, hashesOf(email));
+        return other.select({ id: users.id }).from(users).where(eq(users.email, email));
+      });
+      expect(await somethingWaits()).toBe(true);
+      await tx.insert(users).values({ id: newId(), email });
+      return { found };
+    });
+    expect(await later.found).toHaveLength(1);
   });
 
   it('a ban made under the previous key still matches', async () => {
