@@ -505,6 +505,8 @@ export const StoredDirectoriesSchema = z.strictObject({
     .optional(),
   // Original successful checks for sources interrupted during this batch. Never reset on retry.
   retained_checks: z.record(z.string(), IsoInstantSchema).optional(),
+  // Per-district last-checked dates for rolling-batch Texas water district reports.
+  tx_water_checked_on: z.record(z.string(), IsoDateSchema).optional(),
   rows: z.array(DirectoryHolderSchema).max(200_000),
   outcomes: z.record(z.string(), z.string().max(40)),
 });
