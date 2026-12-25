@@ -63015,3 +63015,147 @@
   cadence: monthly
   schedule:
     { none: 'Zero-request official contact-points parser over already-stored unit home pages.' }
+
+- id: fvap-election-offices
+  kind: dataset
+  name: 'FVAP Official Election Offices Directory'
+  publisher: 'Federal Voting Assistance Program, U.S. Department of Defense'
+  url: https://www.fvap.gov/api/public/search-offices
+  terms_url: https://www.fvap.gov/info/about/privacy-policy
+  terms_read_on: 2026-12-25
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). Reads office-level election office phones, official role mailboxes, and verified postal addresses while dropping officer names.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'Federal Voting Assistance Program, U.S. Department of Defense'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: US
+  fetch_class: api
+  notes: 'Paginates FVAP search-offices API in 300-row pages with SHA-256 change detection, row-count drop alarm (<7,000 rows), and last-good retention; omits individual officer names and holds pre-2021 rows as proof-only.'
+  cadence: weekly
+  schedule: { none: 'Official contact-points collector for FVAP election offices.' }
+
+- id: tx-eminent-domain
+  kind: dataset
+  name: 'Texas Eminent Domain Reporting Database'
+  publisher: 'Texas Comptroller of Public Accounts'
+  url: https://data.texas.gov/resource/cvjb-eurw.json
+  terms_url: https://data.texas.gov/stories/s/Terms-of-Use/5r4n-68k3
+  terms_read_on: 2026-12-25
+  basis: 'Official State of Texas open data portal dataset (cvjb-eurw) of public entities with eminent domain authority; selects entity-level columns only and omits all contact-person fields.'
+  licence_spdx: null
+  attribution: 'Texas Comptroller of Public Accounts'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: TX
+  fetch_class: api
+  notes: 'Queries data.texas.gov cvjb-eurw via explicit entity-only $select allowlist, retains newest active report per entity, drops management-company portals, and holds phone numbers shared by more than three entities as proof-only.'
+  cadence: monthly
+  schedule: { none: 'Official contact-points collector for Texas local governments and special districts.' }
+
+- id: wa-sao-local-governments
+  kind: dataset
+  name: 'Washington State Auditor FIT Local Governments Directory'
+  publisher: "Washington State Auditor's Office"
+  url: https://portal.sao.wa.gov/FIT/api/LocalGovernments
+  terms_url: https://sao.wa.gov/privacy-notice
+  terms_read_on: 2026-12-25
+  basis: "Official public JSON directory published by the Washington State Auditor's Office Financial Intelligence Tool; reads active taxing local governments only."
+  licence_spdx: null
+  attribution: "Washington State Auditor's Office"
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: WA
+  fetch_class: api
+  notes: 'Fetches portal.sao.wa.gov FIT LocalGovernments JSON with conditional ETag/Last-Modified caching, SHA-256 change detection, row-count drop alarm (<2,000 rows), and last-good retention; skips inactive and non-taxing agencies.'
+  cadence: weekly
+  schedule: { none: 'Official contact-points collector for Washington local governments.' }
+
+- id: ny-dhses-fire-districts
+  kind: dataset
+  name: 'New York Fire Departments Directory'
+  publisher: 'New York State Division of Homeland Security and Emergency Services'
+  url: https://data.ny.gov/resource/qfsu-zcpv.csv?$limit=5000
+  terms_url: https://data.ny.gov/download/77gx-ii52/application/pdf
+  terms_read_on: 2026-12-25
+  basis: 'Official New York State Open Data dataset (qfsu-zcpv) of fire departments; matched exclusively to active Census fire special districts.'
+  licence_spdx: null
+  attribution: 'New York State Division of Homeland Security and Emergency Services'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: NY
+  fetch_class: api
+  notes: 'Reads fire house phone numbers from data.ny.gov qfsu-zcpv and matches strictly to active Census fire special districts by district name and county, skipping municipal departments.'
+  cadence: monthly
+  schedule: { none: 'Official contact-points collector for New York fire special districts.' }
+
+- id: mo-dfs-fire-districts
+  kind: dataset
+  name: 'Missouri Fire Department Registration Directory'
+  publisher: 'Missouri Division of Fire Safety'
+  url: https://data.mo.gov/resource/gbr4-c765.csv?$limit=5000
+  terms_url: https://www.mo.gov/privacy-policy/
+  terms_read_on: 2026-12-25
+  basis: 'Official State of Missouri open data registration directory (gbr4-c765) of fire protection districts; drops emergency lines and personal contact names.'
+  licence_spdx: null
+  attribution: 'Missouri Division of Fire Safety'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: MO
+  fetch_class: api
+  notes: 'Reads non-emergency business phone numbers from data.mo.gov gbr4-c765, dropping any row whose businessphone equals emergencyphone and ignoring contact-person fields.'
+  cadence: monthly
+  schedule: { none: 'Official contact-points collector for Missouri fire protection districts.' }
+
+- id: nj-municipal-contacts
+  kind: dataset
+  name: 'New Jersey Municipal Offices Directory'
+  publisher: 'New Jersey Department of Community Affairs'
+  url: https://data.nj.gov/resource/gkt3-i954.json?$select=dlgs_muni_code,muni_name,county,state,muni_phone,street_address,city,zip,website&$limit=1000
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-25
+  basis: 'Official State of New Jersey Open Data dataset (gkt3-i954); selects municipal office phone and address columns only and omits officer personal fields.'
+  licence_spdx: null
+  attribution: 'New Jersey Department of Community Affairs'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: NJ
+  fetch_class: api
+  notes: 'Reads municipal office phone numbers and verified PO Box or municipal hall postal addresses from data.nj.gov gkt3-i954 via explicit office-only $select.'
+  cadence: monthly
+  schedule: { none: 'Official contact-points collector for New Jersey municipalities.' }
+
+- id: vt-municipal-contacts
+  kind: dataset
+  name: 'Vermont Municipal Offices Directory'
+  publisher: 'State of Vermont'
+  url: https://data.vermont.gov/resource/pb3d-fw8g.json?$limit=1000
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-25
+  basis: 'Official State of Vermont Open Data Portal dataset (pb3d-fw8g) of Vermont municipalities; extracts town clerk office phone, plain office hours, and verified postal addresses.'
+  licence_spdx: null
+  attribution: 'State of Vermont'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: VT
+  fetch_class: api
+  notes: 'Reads municipal clerk office phones, plain office hours, and verified PO Box or town hall postal addresses from data.vermont.gov pb3d-fw8g with conditional ETag/Last-Modified caching.'
+  cadence: monthly
+  schedule: { none: 'Official contact-points collector for Vermont municipalities.' }
+
+- id: me-sos-clerk-contacts
+  kind: dataset
+  name: 'Maine Municipal Clerks Official Directory'
+  publisher: 'Maine Secretary of State'
+  url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/FULLFILE_CVR_Clerk_Info.csv
+  terms_url: https://www.maine.gov/portal/policies/
+  terms_read_on: 2026-12-25
+  basis: 'Official Maine Secretary of State municipal clerk CSV directory; drops clerk personal names and personal emails and retains municipal clerk office phone, hours, and verified postal addresses.'
+  licence_spdx: null
+  attribution: 'Maine Secretary of State'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: ME
+  fetch_class: dataset
+  notes: 'Reads municipal clerk office phones, plain office hours, and verified PO Box or town hall postal addresses from Maine SOS FULLFILE_CVR_Clerk_Info.csv, discarding officer names and personal emails.'
+  cadence: monthly
+  schedule: { none: 'Official contact-points collector for Maine municipalities.' }

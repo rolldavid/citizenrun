@@ -144,6 +144,14 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0: https://opendataworks.org/
 - U.S. Department of Housing and Urban Development: https://services.arcgis.com/
 - Institute of Museum and Library Services: https://www.imls.gov/
+- Federal Voting Assistance Program, U.S. Department of Defense: https://www.fvap.gov/
+- Texas Comptroller of Public Accounts: https://data.texas.gov/
+- Washington State Auditor's Office: https://portal.sao.wa.gov/
+- New York State Division of Homeland Security and Emergency Services: https://data.ny.gov/
+- Missouri Division of Fire Safety: https://data.mo.gov/
+- New Jersey Department of Community Affairs: https://data.nj.gov/
+- State of Vermont: https://data.vermont.gov/
+- Maine Secretary of State: https://www.maine.gov/
 
 ## Sources
 
@@ -279,6 +287,14 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0](https://opendataworks.org/)
 - [U.S. Department of Housing and Urban Development](https://services.arcgis.com/)
 - [Institute of Museum and Library Services](https://www.imls.gov/)
+- [Federal Voting Assistance Program, U.S. Department of Defense](https://www.fvap.gov/)
+- [Texas Comptroller of Public Accounts](https://data.texas.gov/)
+- [Washington State Auditor's Office](https://portal.sao.wa.gov/)
+- [New York State Division of Homeland Security and Emergency Services](https://data.ny.gov/)
+- [Missouri Division of Fire Safety](https://data.mo.gov/)
+- [New Jersey Department of Community Affairs](https://data.nj.gov/)
+- [State of Vermont](https://data.vermont.gov/)
+- [Maine Secretary of State](https://www.maine.gov/)
 
 ## Government websites
 
@@ -363,6 +379,14 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [New York State Board of Elections](https://publicreporting.elections.ny.gov/)
 - [Georgia Department of Community Affairs](https://dca.georgia.gov/)
 - [Institute of Museum and Library Services](https://www.imls.gov/)
+- [Federal Voting Assistance Program, U.S. Department of Defense](https://www.fvap.gov/)
+- [Texas Comptroller of Public Accounts](https://data.texas.gov/)
+- [Washington State Auditor's Office](https://portal.sao.wa.gov/)
+- [New York State Division of Homeland Security and Emergency Services](https://data.ny.gov/)
+- [Missouri Division of Fire Safety](https://data.mo.gov/)
+- [New Jersey Department of Community Affairs](https://data.nj.gov/)
+- [State of Vermont](https://data.vermont.gov/)
+- [Maine Secretary of State](https://www.maine.gov/)
 
 ## Maps
 
