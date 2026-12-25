@@ -9,14 +9,16 @@ import { artRoles } from '../colors.ts';
 import type { CanvasColors } from '../colors.ts';
 import { PREVIEW_LAYOUT } from '../preview/preview-model.ts';
 import type { PreviewFrameModel, PreviewLeft } from '../preview/preview-model.ts';
-import { GlowDef, paintOf, useCanvasId } from '../primitives/gradients.tsx';
+import { useCanvasId } from '../primitives/gradients.tsx';
+import { PosterGround } from '../primitives/poster-ground.tsx';
 import { CanvasText } from '../regions/canvas-text.tsx';
+import { cornerPieces } from '../regions/office-top.tsx';
 import { RunAgainstBody } from './run-against.tsx';
 
-// CARD-preview-frame (D-274, PC7A-29): the 1200 by 630 link preview. A 4:5 box at the left holds
-// the office's canvas, the empty chair, a post's image or the brand's ground; at the right stand
-// the mark and the wordmark, the title, one quiet line, the deal or the caption, the link and the
-// caution line.
+// CARD-preview-frame (D-274, PC7A-29): the 1200 by 630 link preview. A 4:5 card with round
+// corners at the left holds the office's canvas, the empty chair, a post's image or the brand's
+// ground; at the right stand the mark and the wordmark, the title, a quiet line, the deal or the
+// caption, the link in its pill and the caution line.
 // It draws in the colors it is given; its caller always gives the light theme's.
 
 export type PreviewFrameCanvasProps = {
@@ -27,10 +29,12 @@ export type PreviewFrameCanvasProps = {
 
 const FRAME = CANVAS.preview;
 const VIEW_BOX = `0 0 ${String(FRAME.width)} ${String(FRAME.height)}`;
-const BOX = { width: FRAME.canvasWidth, height: FRAME.height } as const;
+const CARD = PREVIEW_LAYOUT.card;
+const CARD_BOX = { x: CARD.x, y: CARD.y, width: CARD.width, height: CARD.height } as const;
+const CARD_CORNERS = cornerPieces(CARD_BOX, CARD.radius);
 
-/** The office canvas is drawn whole in the left box: its 1350 units become the frame's 630. */
-const CANVAS_SCALE = `scale(${String(FRAME.height / CANVAS.height)})`;
+/** A canvas is drawn whole in the card, to its very edges: each side takes its own scale, a thousandth apart. */
+const CANVAS_PLACE = `translate(${String(CARD.x)} ${String(CARD.y)}) scale(${String(CARD.width / CANVAS.width)} ${String(CARD.height / CANVAS.height)})`;
 
 /**
  * A wordmark's scale from its outline's units, written with five decimals as a shared image writes
@@ -54,40 +58,19 @@ const NAME_MARK = {
   advance: WORDMARK_CAP * (MARK_BESIDE_NAME.side + MARK_BESIDE_NAME.gap),
 } as const;
 
-/** The mark on the brand's ground: its disc half as wide as the left box, centred in it. */
-const HERO_MARK_SIZE = round1(((BOX.width / 2) * MARK.size) / MARK.disc);
-const HERO_MARK_X = round1((BOX.width - HERO_MARK_SIZE) / 2);
-const HERO_MARK_Y = round1((BOX.height - HERO_MARK_SIZE) / 2);
+/** The mark on the brand's ground: its disc half as wide as the card, centred in it. */
+const HERO_MARK_SIZE = round1(((CARD.width / 2) * MARK.size) / MARK.disc);
+const HERO_MARK_X = round1(CARD.x + (CARD.width - HERO_MARK_SIZE) / 2);
+const HERO_MARK_Y = round1(CARD.y + (CARD.height - HERO_MARK_SIZE) / 2);
 
-/**
- * The brand's ground in the left box: a poster's ground, the flat stand-in of the featured
- * gradient under the coral glow in its top right corner, drawn whole at the box's scale, with the
- * mark over it, alone.
- */
+/** The brand's ground in the card: a poster's ground, whole, with the mark over it, alone. */
 function HeroBox(props: { colors: CanvasColors }): JSX.Element {
   const { colors } = props;
-  const glowId = `${useCanvasId()}o`;
-  const radius = CANVAS.glow.radius;
+  const id = useCanvasId();
   return (
     <>
-      <G transform={CANVAS_SCALE}>
-        <Rect x={0} y={0} width={CANVAS.width} height={CANVAS.height} fill={colors.posterBg} />
-        <GlowDef
-          id={glowId}
-          cx={CANVAS.width}
-          cy={0}
-          r={radius}
-          color={colors.highlight}
-          peak={CANVAS.glow.peak}
-          fadeAt={CANVAS.glow.fadeAt}
-        />
-        <Rect
-          x={CANVAS.width - radius}
-          y={0}
-          width={radius}
-          height={radius}
-          fill={paintOf(glowId)}
-        />
+      <G transform={CANVAS_PLACE}>
+        <PosterGround colors={colors} id={id} />
       </G>
       <MarkOn
         outline={MARK}
@@ -100,13 +83,13 @@ function HeroBox(props: { colors: CanvasColors }): JSX.Element {
   );
 }
 
-/** The empty chair, whole, centred on paper in the left box, in the roles a drawing takes on paper. */
+/** The empty chair, whole, centred on paper in the card, in the roles a drawing takes on paper. */
 function ChairBox(props: { colors: CanvasColors }): JSX.Element {
   const { colors } = props;
   const roles = artRoles(colors);
   return (
     <>
-      <Rect x={0} y={0} width={BOX.width} height={BOX.height} fill={colors.surface} />
+      <Rect {...CARD_BOX} fill={colors.surface} />
       <G transform={`translate(${String(PREVIEW_LAYOUT.chairX)} ${String(PREVIEW_LAYOUT.chairY)})`}>
         <EmptyChairSvg
           width={CANVAS.art.chairPreview}
@@ -121,29 +104,20 @@ function ChairBox(props: { colors: CanvasColors }): JSX.Element {
   );
 }
 
-/** The left box. Nothing is drawn over a photo. */
-function LeftBox(props: { left: PreviewLeft; colors: CanvasColors }): JSX.Element {
+/** What fills the card, to its square corners. */
+function CardContent(props: { left: PreviewLeft; colors: CanvasColors }): JSX.Element {
   const { left, colors } = props;
   switch (left.kind) {
     case 'canvas':
       return (
-        <G transform={CANVAS_SCALE}>
+        <G transform={CANVAS_PLACE}>
           <RunAgainstBody model={left.canvas} colors={colors} />
         </G>
       );
     case 'chair':
       return <ChairBox colors={colors} />;
     case 'image':
-      return (
-        <Image
-          x={0}
-          y={0}
-          width={BOX.width}
-          height={BOX.height}
-          href={left.href}
-          preserveAspectRatio="xMidYMid slice"
-        />
-      );
+      return <Image {...CARD_BOX} href={left.href} preserveAspectRatio="xMidYMid slice" />;
     case 'hero':
       return <HeroBox colors={colors} />;
     default:
@@ -151,10 +125,21 @@ function LeftBox(props: { left: PreviewLeft; colors: CanvasColors }): JSX.Elemen
   }
 }
 
+/** The card at the left: its content, and the frame's ground over what lies outside its round corners. */
+function LeftCard(props: { left: PreviewLeft; colors: CanvasColors }): JSX.Element {
+  return (
+    <>
+      <CardContent left={props.left} colors={props.colors} />
+      <Path d={CARD_CORNERS} fill={props.colors.bg} />
+    </>
+  );
+}
+
 /** CARD-preview-frame: 1200 by 630 units, drawn at `width` pixels wide. */
 export function PreviewFrameCanvas(props: PreviewFrameCanvasProps): JSX.Element {
   const { model, colors, width } = props;
-  const { x, measure, wordmarkTop, ruleY } = PREVIEW_LAYOUT;
+  const { x, wordmarkTop, pill } = PREVIEW_LAYOUT;
+  const { second } = model;
   const sizes = CANVAS.type.preview;
   return (
     <Svg
@@ -164,7 +149,7 @@ export function PreviewFrameCanvas(props: PreviewFrameCanvasProps): JSX.Element 
       {...svgRootProps()}
     >
       <Rect x={0} y={0} width={FRAME.width} height={FRAME.height} fill={colors.bg} />
-      <LeftBox left={model.left} colors={colors} />
+      <LeftCard left={model.left} colors={colors} />
       <MarkOn
         outline={MARK_SMALL}
         x={x}
@@ -190,17 +175,20 @@ export function PreviewFrameCanvas(props: PreviewFrameCanvasProps): JSX.Element 
           {line.text}
         </CanvasText>
       ))}
-      {model.second === null ? null : (
-        <CanvasText
-          x={x}
-          y={model.second.baseline}
-          face={model.second.face}
-          size={model.second.size}
-          fill={colors.textSecondary}
-        >
-          {model.second.text}
-        </CanvasText>
-      )}
+      {second === null
+        ? null
+        : second.lines.map((line) => (
+            <CanvasText
+              key={`second-${String(line.baseline)}`}
+              x={x}
+              y={line.baseline}
+              face={second.face}
+              size={second.size}
+              fill={colors.textSecondary}
+            >
+              {line.text}
+            </CanvasText>
+          ))}
       {model.third.map((line) => (
         <CanvasText
           key={`third-${String(line.baseline)}`}
@@ -215,17 +203,18 @@ export function PreviewFrameCanvas(props: PreviewFrameCanvasProps): JSX.Element 
       ))}
       <Rect
         x={x}
-        y={ruleY}
-        width={measure}
-        height={CANVAS.stroke.previewRule}
-        fill={colors.ruleSoft}
+        y={pill.y}
+        width={model.link.pillWidth}
+        height={pill.height}
+        fill={colors.tintBlue}
+        rx={pill.height / 2}
       />
       <CanvasText
-        x={x}
+        x={x + pill.padding}
         y={model.link.baseline}
         face="medium"
         size={sizes.link}
-        fill={colors.brandText}
+        fill={colors.onTintBlue}
       >
         {model.link.text}
       </CanvasText>
