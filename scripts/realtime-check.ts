@@ -115,9 +115,9 @@ class CheckFailure extends Error {
 
 const DEFAULT_DATABASE_URL = 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e';
 const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1']);
-// Query parameters with which `pg` replaces the URL's host or port, so a URL carrying one is
-// refused: the host the guard reads would not be where it connects.
-const HOST_OVERRIDE_PARAMS: readonly string[] = ['host', 'hostaddr', 'port'];
+// Query parameters with which `pg` replaces the URL's host, port or database, so a URL carrying one
+// is refused: what the guard reads would not be where it connects.
+const HOST_OVERRIDE_PARAMS: readonly string[] = ['host', 'hostaddr', 'port', 'dbname'];
 const PROBE_PORTS = [PORTS.stack, PORTS.second, PORTS.pollProxy] as const;
 const EXPECT_ITEMS: readonly ProbeExpect[] = ['send', 'read', 'unread-fetch'];
 const WITHIN_MIN_MS = 500;
@@ -395,7 +395,7 @@ export function assertSeededDatabaseUrl(url: string): void {
     throw new Error('not a database on this machine');
   }
   if (HOST_OVERRIDE_PARAMS.some((name) => parsed.searchParams.has(name))) {
-    throw new Error('a query parameter names another host or port');
+    throw new Error('a query parameter names another host, port or database');
   }
   if (parsed.pathname !== `/${SEEDED_DATABASE}`) {
     throw new Error('not the seeded database');
