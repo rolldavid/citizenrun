@@ -206,8 +206,9 @@ function takeFocusFromModal(host: HTMLElement): () => void {
 /**
  * Keeps the focus in the window `host` fills when what held it leaves with the content it stood in,
  * as a loading block's control does when the content arrives: a page then drops the focus on
- * itself. It goes to the first Tab stop, where the focus of a dialog starts, unless the new content
- * took it. A focus the person has put elsewhere stays there. Gives back what stops watching.
+ * itself. It goes to the first Tab stop, where the focus of a dialog starts, before the page is
+ * drawn again, unless the new content took it as it came. A focus the person has put elsewhere stays
+ * there. Gives back what stops watching.
  */
 function keepFocusThroughArrivals(host: HTMLElement): () => void {
   if (typeof MutationObserver !== 'function') {
@@ -215,22 +216,16 @@ function keepFocusThroughArrivals(host: HTMLElement): () => void {
   }
   const page = host.ownerDocument;
   let holder: Element | null = host.contains(page.activeElement) ? page.activeElement : null;
-  let timer: ReturnType<typeof setTimeout> | null = null;
   const onFocus = ({ target }: FocusEvent): void => {
     holder = isElement(target) ? target : null;
   };
-  const hasLost = (): boolean => holder !== null && !holder.isConnected && isLost(page);
-  const restore = (): void => {
-    timer = null;
-    const frame = frameIn(host);
-    if (hasLost() && frame !== null && inReach(frame)) {
-      passFocusToStart(frame);
-    }
-  };
   const arrivals = new MutationObserver(() => {
-    if (timer === null && hasLost()) {
-      // After the content's own effects, which may place the focus themselves.
-      timer = setTimeout(restore, 0);
+    if (holder === null || holder.isConnected || !isLost(page)) {
+      return;
+    }
+    const frame = frameIn(host);
+    if (frame !== null && inReach(frame)) {
+      passFocusToStart(frame);
     }
   });
   arrivals.observe(host, { childList: true, subtree: true });
@@ -238,9 +233,6 @@ function keepFocusThroughArrivals(host: HTMLElement): () => void {
   return () => {
     arrivals.disconnect();
     host.removeEventListener('focusin', onFocus);
-    if (timer !== null) {
-      clearTimeout(timer);
-    }
   };
 }
 

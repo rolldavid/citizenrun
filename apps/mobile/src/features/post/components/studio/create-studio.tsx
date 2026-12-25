@@ -1,5 +1,5 @@
 import type { TFunction } from '@citizenrun/shared';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
@@ -73,7 +73,8 @@ function useStageFocus(
     setShown(stage);
     setResting(true);
   }
-  useEffect(() => {
+  // As the stage is put in place: the dialog gives a focus that is still lost to its first control.
+  useLayoutEffect(() => {
     // On the web, whose element has attributes: a phone's view has none, and no focus to lose.
     const host: unknown = root.current;
     if (!resting || typeof host !== 'object' || host === null || !('setAttribute' in host)) return;

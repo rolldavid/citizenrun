@@ -688,10 +688,10 @@ describe('Dialog', () => {
       );
     }
 
-    /** Lets the page, and what waits for its turn, go on. */
+    /** Lets the page tell of what changed, which it does before it draws again. */
     async function settle(): Promise<void> {
       await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await Promise.resolve();
       });
     }
 
