@@ -597,9 +597,9 @@ describe('records-executive', () => {
       });
       const r1 = await run(DAY_1, 'run-ties-1', ['US'], { readers: first.readers });
       expect(r1.exitCode).toBe(0);
-      expect(requested).toEqual([['senate:119:1:10', 'senate:119:1:11']]);
+      expect(requested).toEqual([['senate:119:1:11', 'senate:119:1:10']]);
       const stored = await bucket.getJson(EXECUTIVE_CHECKS_KEY, ExecutiveChecksSchema);
-      expect(stored?.checked_ties).toEqual(['senate:119:1:10', 'senate:119:1:11']);
+      expect(stored?.checked_ties).toEqual(['senate:119:1:11']);
       const us1 = await latestExecutiveOutput(r1.ctx, 'US');
       expect(us1?.rows.filter((row) => row.kind === 'tie_breaking_vote')).toHaveLength(1);
 
@@ -618,7 +618,7 @@ describe('records-executive', () => {
       });
       const r2 = await run(DAY_2, 'run-ties-2', ['US'], { readers: second.readers });
       expect(r2.exitCode).toBe(0);
-      expect(requested).toEqual([['senate:119:1:10', 'senate:119:1:11'], ['senate:119:1:12']]);
+      expect(requested).toEqual([['senate:119:1:11', 'senate:119:1:10'], ['senate:119:1:12']]);
       const us2 = await latestExecutiveOutput(r2.ctx, 'US');
       expect(us2?.rows.filter((row) => row.kind === 'tie_breaking_vote')).toHaveLength(1);
     },

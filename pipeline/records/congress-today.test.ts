@@ -93,19 +93,21 @@ async function run(opts: {
   measures?: RecordsMeasureRow[];
   bucket?: MemoryBucket;
   runId?: string;
+  now?: Date;
 }): Promise<Run> {
+  const now = opts.now ?? NOW;
   const bucket = opts.bucket ?? createMemoryBucket();
   if (opts.bucket === undefined) {
     const seedCtx = fixtureContext({
       bucket,
       fetcher: todayFetcher(bucket, () => undefined),
-      now: NOW,
+      now,
       runId: 'seed-run',
     });
     await seedPrior(seedCtx, opts.prior ?? priorRows(), opts.measures ?? []);
   }
   const fetcher = todayFetcher(bucket, opts.answer);
-  const ctx = fixtureContext({ bucket, fetcher, now: NOW, runId: opts.runId ?? 'today-run' });
+  const ctx = fixtureContext({ bucket, fetcher, now, runId: opts.runId ?? 'today-run' });
   const outcome = await congressToday(ctx, { method: stubMethod(), dryRun: false });
   return { ...outcome, bucket, fetcher };
 }
@@ -491,6 +493,56 @@ describe('congressToday', () => {
       });
       expect(recovered.senate).toBe(0);
       expect(recovered.alarm).toBe(false);
+    },
+    CASE_MS,
+  );
+
+  it(
+    'raises senate_votes_missing only for unfetched votes from the day before yesterday or older',
+    async () => {
+      const s = await saved();
+      const afterMidnightUtc = new Date('2026-12-08T00:30:00.000Z');
+      const menuWithDate = (voteDate: string) =>
+        `<?xml version="1.0" encoding="UTF-8"?>
+<vote_summary>
+  <congress>119</congress>
+  <session>2</session>
+  <congress_year>2026</congress_year>
+  <votes>
+    <vote><vote_number>282</vote_number><vote_date>${voteDate}</vote_date></vote>
+  </votes>
+</vote_summary>`;
+
+      // An evening vote dated yesterday (07-Dec) that is temporarily unavailable on the first run
+      // after midnight UTC (08-Dec) must not raise the alarm.
+      const yesterdayMissing = await run({
+        now: afterMidnightUtc,
+        prior: [...priorRows(), priorRollCall('senate:119:2:279')],
+        answer: dayAnswers(s, (url) => {
+          if (url === clerkUrl(119, 2, 286)) return xml(ERROR_BODY);
+          if (url === voteMenuUrl(119, 2)) return xml(menuWithDate('07-Dec'));
+          if (url === senateXmlUrl(119, 2, 282))
+            return { kind: 'error', status: 503, reason: 'http_status' };
+          return undefined;
+        }),
+      });
+      expect(yesterdayMissing.alarm).toBe(false);
+      expect(yesterdayMissing.alarmReasons).not.toContain('senate_votes_missing');
+
+      // An unfetched vote dated day-before-yesterday (06-Dec) does raise senate_votes_missing.
+      const twoDaysOldMissing = await run({
+        now: afterMidnightUtc,
+        prior: [...priorRows(), priorRollCall('senate:119:2:279')],
+        answer: dayAnswers(s, (url) => {
+          if (url === clerkUrl(119, 2, 286)) return xml(ERROR_BODY);
+          if (url === voteMenuUrl(119, 2)) return xml(menuWithDate('06-Dec'));
+          if (url === senateXmlUrl(119, 2, 282))
+            return { kind: 'error', status: 503, reason: 'http_status' };
+          return undefined;
+        }),
+      });
+      expect(twoDaysOldMissing.alarm).toBe(true);
+      expect(twoDaysOldMissing.alarmReasons).toContain('senate_votes_missing');
     },
     CASE_MS,
   );

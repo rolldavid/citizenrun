@@ -6650,20 +6650,34 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     }
     let next: BOfficeholder = { ...row, field_meta: meta };
     if (holding !== null) {
-      // When an official page read after a held member's term end still names that member, clear
-      // the ended mark before over-seat resolution so a re-elected member is never dropped.
+      // When an official page read after a held member's term end still names that member, or a
+      // newer holding for the same member carries a later term end, clear the ended mark before
+      // over-seat resolution so a re-elected member is never dropped.
       const heldEndedOn = next.term_ended_on ?? null;
       if (
-        (holding.kind === 'body_page' || holding.kind === 'roster_page') &&
         heldEndedOn !== null &&
         (holding.termEndedOn ?? null) === null &&
-        holding.proof.checked_at.slice(0, 10) > heldEndedOn
+        (((holding.kind === 'body_page' || holding.kind === 'roster_page') &&
+          holding.proof.checked_at.slice(0, 10) > heldEndedOn) ||
+          (holding.termEnd !== null && holding.termEnd > heldEndedOn))
       ) {
         const restMeta = { ...next.field_meta };
         delete restMeta['term_ended_on'];
         const cleared: BOfficeholder = { ...next, field_meta: restMeta };
         delete cleared.term_ended_on;
         next = cleared;
+        const newEnd = fullDate(holding.termEnd);
+        if (
+          newEnd !== null &&
+          holding.termEndProof !== null &&
+          (next.term_end === null || newEnd > next.term_end)
+        ) {
+          next = {
+            ...next,
+            term_end: newEnd,
+            field_meta: { ...next.field_meta, term_end: holding.termEndProof },
+          };
+        }
       }
       if (next.seat_label === null && holding.seatLabel !== null) {
         next = { ...next, seat_label: holding.seatLabel };
@@ -7085,6 +7099,19 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
             rejected = false;
             keepOnlyNameKeys = new Set(
               preservedRows
+                .map((row) => keyOf(row.person_key))
+                .filter((nk): nk is string => nk !== null),
+            );
+          } else {
+            for (const heldRow of remainingHeld) {
+              rows.delete(heldRow.source_key);
+              current.get(office)?.delete(heldRow.source_key);
+              keys.delete(heldRow.source_key);
+              bump('roster_held_superseded');
+            }
+            rejected = false;
+            keepOnlyNameKeys = new Set(
+              nonHeldRows
                 .map((row) => keyOf(row.person_key))
                 .filter((nk): nk is string => nk !== null),
             );

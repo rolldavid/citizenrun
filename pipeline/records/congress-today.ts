@@ -600,8 +600,11 @@ async function readSenate(
     out.added.push(senateRow(fetched.rollCall, now));
     fetchedKeys.add(key);
   }
+  const dayBeforeYesterday = new Date(Date.parse(`${ctx.today}T00:00:00.000Z`) - 2 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
   for (const { vote, key } of wantedEntries) {
-    if (!fetchedKeys.has(key) && vote.date !== null && vote.date < ctx.today) {
+    if (!fetchedKeys.has(key) && vote.date !== null && vote.date <= dayBeforeYesterday) {
       out.missingOlderVotes += 1;
     }
   }
@@ -639,7 +642,7 @@ async function runToday(
   );
   const prevRefusals =
     priorHealth?.consecutive_senate_refusals ??
-    (prior.report?.senate_lis.status === 'refused' ? 1 : 0);
+    (prior.report?.senate_lis?.status === 'refused' ? 1 : 0);
   const consecutiveSenateRefusals = senate.refused
     ? prevRefusals + 1
     : senate.probe.status === 'ok'

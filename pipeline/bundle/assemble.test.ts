@@ -1312,10 +1312,16 @@ describe('derived facts', () => {
               last_name: 'Fox',
               party: 'Democratic',
               photo: {
-                url: 'https://example.test/dana-fox.jpg',
-                licence: 'public_domain',
-                attribution: 'Fixture County',
-                source_url: 'https://example.test/sheriff',
+                asset: 'photos/dana-fox.jpg',
+                width: 400,
+                height: 400,
+                source_url: 'https://example.test/dana-fox.jpg',
+                author: 'Fixture County',
+                license: 'LicenseRef-PD-USGov',
+                license_url: 'https://example.test/license',
+                credit_text: 'Fixture County',
+                modified: false,
+                retrieved_at: '2026-12-01T00:00:00.000Z',
               },
             }),
           ],
@@ -1344,7 +1350,125 @@ describe('derived facts', () => {
       (p) => p.source_key === 'legistar:fixtureville:10',
     );
     expect(reelectedPerson?.party).toBe('Democratic');
-    expect(reelectedPerson?.photo?.url).toBe('https://example.test/dana-fox.jpg');
+    expect(reelectedPerson?.photo?.source_url).toBe('https://example.test/dana-fox.jpg');
+  });
+
+  it('keeps held members on a multi-seat board when only partial derived winners are known', () => {
+    const slug = 'zz-fixture-board-of-seven';
+    const endedProof = proof({ checked_at: '2027-01-10T06:00:00.000Z' });
+    const heldNames = [
+      ['Alex', 'One'],
+      ['Blair', 'Two'],
+      ['Casey', 'Three'],
+      ['Devon', 'Four'],
+      ['Ellis', 'Five'],
+      ['Finley', 'Six'],
+      ['Gray', 'Seven'],
+    ] as const;
+    const heldPeople = heldNames.map(([first, last], idx) =>
+      person(`roster:zz:${String(idx + 1)}`, {
+        name: `${first} ${last}`,
+        first_name: first,
+        last_name: last,
+      }),
+    );
+    const heldRows = heldPeople.map((p) =>
+      holder(slug, p.source_key, {
+        since: '2023-01-01',
+        term_end: '2026-12-31',
+        term_ended_on: '2026-12-31',
+        field_meta: { person: endedProof, term_ended_on: endedProof },
+      }),
+    );
+
+    const runBoard = (winners: readonly (readonly [string, string])[]) => {
+      const derivedPeople = winners.map(([first, last]) =>
+        person(`result:${slug}:${first.toLowerCase()} ${last.toLowerCase()}`, {
+          name: `${first} ${last}`,
+          first_name: first,
+          last_name: last,
+        }),
+      );
+      const derivedRows = derivedPeople.map((p) =>
+        holder(slug, p.source_key, {
+          since: '2027-01-01',
+          term_end: '2030-12-31',
+        }),
+      );
+      return assemble(
+        inputs({
+          ...stateInputs({ expand: { offices: [office(slug, { seats: 7 })] } }),
+          local: {
+            meta: stageMeta('s09-local'),
+            people: heldPeople,
+            person_aliases: [],
+            officeholders: heldRows,
+            facts: [],
+            assets: [],
+          },
+          derive: {
+            meta: stageMeta('s10-derive', 'ZZ', { finished_at: '2027-01-12T06:00:00.000Z' }),
+            people: derivedPeople,
+            person_aliases: [],
+            officeholders: derivedRows,
+            facts: [],
+          },
+        }),
+        '2027-01-12',
+      ).states[0];
+    };
+
+    // 1. Board of 7 with 3 unlabeled new winners known: keep all 7 held members rather than shrinking to 3.
+    const threeNew = runBoard([
+      ['Harper', 'New'],
+      ['Indigo', 'New'],
+      ['Jules', 'New'],
+    ]);
+    expect(threeNew?.rows.officeholders).toHaveLength(7);
+    expect(threeNew?.counts['derived_replaced_sourced'] ?? 0).toBe(0);
+    expect(threeNew?.counts['derived_holder_superseded']).toBe(3);
+
+    // 2. Board of 7 with 1 re-elected member known: keep all 7 names and clear term_ended_on on the re-elected member.
+    const oneReelected = runBoard([['Alex', 'One']]);
+    expect(oneReelected?.rows.officeholders).toHaveLength(7);
+    const alexRow = oneReelected?.rows.officeholders.find((h) => h.person_key === 'roster:zz:1');
+    expect(alexRow?.term_ended_on ?? null).toBeNull();
+    expect(alexRow?.field_meta['term_ended_on']).toBeUndefined();
+    expect(alexRow?.term_end).toBe('2030-12-31');
+    const stillHeld =
+      oneReelected?.rows.officeholders.filter((h) => h.person_key !== 'roster:zz:1') ?? [];
+    expect(stillHeld).toHaveLength(6);
+    expect(stillHeld.every((h) => h.term_ended_on === '2026-12-31')).toBe(true);
+
+    // 3. Board of 7 with 3 re-elected members known: keep all 7 names (3 cleared + 4 held).
+    const threeReelected = runBoard([
+      ['Alex', 'One'],
+      ['Blair', 'Two'],
+      ['Casey', 'Three'],
+    ]);
+    expect(threeReelected?.rows.officeholders).toHaveLength(7);
+    expect(
+      threeReelected?.rows.officeholders.filter((h) => (h.term_ended_on ?? null) === null),
+    ).toHaveLength(3);
+    expect(
+      threeReelected?.rows.officeholders.filter((h) => h.term_ended_on === '2026-12-31'),
+    ).toHaveLength(4);
+
+    // 4. Full cohort of 7 winners (3 re-elected + 4 new): replaces the 4 departed held members and seats all 7.
+    const fullBoard = runBoard([
+      ['Alex', 'One'],
+      ['Blair', 'Two'],
+      ['Casey', 'Three'],
+      ['Harper', 'New'],
+      ['Indigo', 'New'],
+      ['Jules', 'New'],
+      ['Kerry', 'New'],
+    ]);
+    expect(fullBoard?.rows.officeholders).toHaveLength(7);
+    expect(fullBoard?.counts['derived_replaced_sourced']).toBe(4);
+    expect(fullBoard?.rows.officeholders.every((h) => (h.term_ended_on ?? null) === null)).toBe(
+      true,
+    );
   });
 });
 

@@ -110,4 +110,40 @@ describe('readVoteMenu', () => {
       menu: { congress: 120, session: 1, votes: [] },
     });
   });
+
+  it('treats the Senate "Roll Call Vote Unavailable" HTML placeholder before a session’s first vote as an empty list', async () => {
+    const bucket = createMemoryBucket();
+    const voteUnavailableHtml = `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>U.S. Senate: Roll Call Vote Unavailable</title>
+  </head>
+  <body>
+    <main id="content">
+      <h1>Roll Call Vote Unavailable</h1>
+      <p>The roll call vote menu requested for the 120th Congress, 1st Session has not yet been posted.</p>
+    </main>
+  </body>
+</html>`;
+    const fetcher = fakeFetcher(bucket, {
+      [voteMenuUrl(120, 1)]: { body: voteUnavailableHtml, contentType: 'text/html' },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    expect(await readVoteMenu(ctx, 120, 1)).toEqual({
+      kind: 'ok',
+      menu: { congress: 120, session: 1, votes: [] },
+    });
+
+    // A refusal page that also happens to mention unavailable text must still read as refused.
+    const refusedHtml =
+      '<!DOCTYPE html><html><head><title>Access Denied</title></head><body><h1>Roll Call Vote Unavailable</h1><p>Access Denied</p></body></html>';
+    const refusedFetcher = fakeFetcher(bucket, {
+      [voteMenuUrl(120, 1)]: { body: refusedHtml, contentType: 'text/html' },
+    });
+    expect(
+      (await readVoteMenu(fixtureContext({ bucket, fetcher: refusedFetcher, now: NOW }), 120, 1))
+        .kind,
+    ).toBe('refused');
+  });
 });

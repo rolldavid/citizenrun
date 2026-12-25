@@ -519,6 +519,7 @@ function assembleState(
         return checkedAt !== null && checkedAt.slice(0, 10) < claimFrom;
       });
       if (!allSourcedStale) continue;
+      const partial = office.seats > 1 && uniqueDerived < sourcedCohort.length;
       const matchedDerived = new Set<string>();
       for (const sourced of sourcedCohort) {
         const match = derivedCohort.find(
@@ -548,7 +549,7 @@ function assembleState(
           };
           delete nextHolder.term_ended_on;
           retainedReelected.set(sourced.source_key, nextHolder);
-        } else {
+        } else if (!partial) {
           replacedSourcedKeys.add(sourced.source_key);
         }
       }

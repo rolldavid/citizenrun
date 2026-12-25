@@ -3191,6 +3191,112 @@ describe('stage 9 beside stage 9b (B4)', () => {
     expect(alexHolder?.field_meta['term_ended_on']).toBeUndefined();
     expect(reelected.counts['roster_held_superseded']).toBe(1);
   });
+
+  it('seats new and re-elected council members when a single directory prints ended and new rows together', () => {
+    const registerProof = {
+      source_url: 'https://www.fixturestate.gov/officials-register',
+      quote: 'Parish council roster',
+      confidence: 'medium' as const,
+      checked_at: '2027-01-12T06:00:00.000Z',
+    };
+    const mkEnded = (first: string, last: string): RosterHolding => ({
+      kind: 'directory',
+      directory: 'zz-register',
+      officeKey: R_COUNCIL(1),
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: '2026-12-31',
+      termEndedOn: '2026-12-31',
+      proof: registerProof,
+      sinceProof: null,
+      termEndProof: registerProof,
+      termEndedProof: registerProof,
+      website: null,
+    });
+    const mkNew = (first: string, last: string): RosterHolding => ({
+      kind: 'directory',
+      directory: 'zz-register',
+      officeKey: R_COUNCIL(1),
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: '2027-01-01',
+      termEnd: '2030-12-31',
+      proof: registerProof,
+      sinceProof: registerProof,
+      termEndProof: registerProof,
+      website: null,
+    });
+
+    // 1. Council of 5 on 12 Jan: 5 old ended rows + 3 new rows on the same list -> seats the 3 new names.
+    const partialNew = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        mkEnded('Old', 'One'),
+        mkEnded('Old', 'Two'),
+        mkEnded('Old', 'Three'),
+        mkEnded('Old', 'Four'),
+        mkEnded('Old', 'Five'),
+        mkNew('New', 'Alpha'),
+        mkNew('New', 'Beta'),
+        mkNew('New', 'Gamma'),
+      ],
+      seats: new Map([[R_COUNCIL(1), 5]]),
+      derived: [],
+    });
+    const partialPeople = new Map(partialNew.people.map((p) => [p.source_key, p.name]));
+    expect(partialNew.officeholders.map((h) => partialPeople.get(h.person_key)).sort()).toEqual([
+      'New Alpha',
+      'New Beta',
+      'New Gamma',
+    ]);
+    expect(partialNew.officeholders.every((h) => (h.term_ended_on ?? null) === null)).toBe(true);
+    expect(partialNew.counts['roster_held_superseded']).toBe(5);
+
+    // 2. Council of 5 on 12 Jan: 3 re-elected (printed twice: ended + new termEnd) + 2 departed
+    //    ended rows + 2 new rows -> seats all 5 names with term_ended_on cleared on the 3 re-elected.
+    const mixedReelected = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        mkEnded('Alex', 'Reelected'),
+        mkEnded('Blair', 'Reelected'),
+        mkEnded('Casey', 'Reelected'),
+        mkEnded('Devon', 'Departed'),
+        mkEnded('Ellis', 'Departed'),
+        mkNew('Alex', 'Reelected'),
+        mkNew('Blair', 'Reelected'),
+        mkNew('Casey', 'Reelected'),
+        mkNew('Finley', 'Newcomer'),
+        mkNew('Gray', 'Newcomer'),
+      ],
+      seats: new Map([[R_COUNCIL(1), 5]]),
+      derived: [],
+    });
+    const mixedPeople = new Map(mixedReelected.people.map((p) => [p.source_key, p.name]));
+    expect(mixedReelected.officeholders.map((h) => mixedPeople.get(h.person_key)).sort()).toEqual([
+      'Alex Reelected',
+      'Blair Reelected',
+      'Casey Reelected',
+      'Finley Newcomer',
+      'Gray Newcomer',
+    ]);
+    for (const h of mixedReelected.officeholders) {
+      expect(h.term_ended_on ?? null).toBeNull();
+      expect(h.field_meta['term_ended_on']).toBeUndefined();
+      expect(h.term_end).toBe('2030-12-31');
+    }
+    expect(mixedReelected.counts['roster_held_superseded']).toBe(2);
+  });
 });
 
 describe('contact values in roster holdings (D-084)', () => {

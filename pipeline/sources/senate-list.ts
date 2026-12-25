@@ -94,7 +94,7 @@ function looksLikeXml(body: string): boolean {
 }
 
 const SENATE_NOT_AVAILABLE_HTML =
-  /\b(?:not\s+available|page\s+not\s+found|cannot\s+be\s+found|no\s+votes?\s+(?:available|recorded))\b/i;
+  /\b(?:roll\s+call\s+vote\s+unavailable|not\s+available|page\s+not\s+found|cannot\s+be\s+found|no\s+votes?\s+(?:available|recorded))\b/i;
 const REFUSAL_HTML =
   /\b(?:access\s+denied|pardon\s+our\s+interruption|forbidden|captcha|cloudflare|bot\s+detected|request\s+blocked)\b/i;
 
