@@ -41,6 +41,7 @@ import {
 } from './cycle-data.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
 import { CHARTER_KEY_CYCLES, charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
+import { OHIO_PARTISAN_PLACES } from './municipal-ballot.ts';
 import { judicialFilings, localJudicialFee, regularFilings } from './regular-filings.ts';
 import { OHIO_COUNTY_CENSUS } from './county-census.ts';
 
@@ -654,7 +655,7 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
     case 'oh_committee_presidential':
     case 'oh_committee_gubernatorial':
       return committeeContests(office.schedule, year);
-    case 'oh_municipal_primary':
+    case 'oh_municipal_primary': {
       // Reynoldsburg Charter §§ 3.01(c)–(d), 3.04(a) and 9.01. The four
       // ward members and the president alternate with the citywide members.
       if (
@@ -665,13 +666,19 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
       if (office.templateKey === 'reynoldsburg-council-at-large')
         return year % 4 === 1 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
       if (even) return [];
+      // Only places confirmed to print party affiliations on municipal ballots hold party
+      // primaries; other cities and larger villages are scheduled for the November general only.
+      const municipalContests =
+        office.jurisdictionKind === 'city' && unitKey !== null && !OHIO_PARTISAN_PLACES.has(unitKey)
+          ? [general(year, MUNICIPAL_GENERAL)]
+          : partisanCycle(year, MUNICIPAL_GENERAL);
       if (unitKey !== null) {
         if (office.templateKey === 'larger-village-mayor') {
           if (OH_VILLAGE_MAYOR_2025_CYCLE.has(unitKey)) {
-            return (year - 2025) % 4 === 0 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
+            return (year - 2025) % 4 === 0 ? municipalContests : [];
           }
           if (office.countyGeoid !== '39035') {
-            return (year - 2023) % 4 === 0 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
+            return (year - 2023) % 4 === 0 ? municipalContests : [];
           }
         }
         const first = OH_CITY_OFFICER_FIRST_YEAR.get(`${unitKey}|${office.templateKey}`);
@@ -679,7 +686,8 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
           return [];
         }
       }
-      return partisanCycle(year, MUNICIPAL_GENERAL);
+      return municipalContests;
+    }
     case 'oh_municipal_general': {
       if (even) return [];
       if (unitKey !== null && office.templateKey === 'village-mayor') {

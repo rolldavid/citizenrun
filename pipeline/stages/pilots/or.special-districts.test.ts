@@ -250,8 +250,8 @@ describe('Oregon special districts', () => {
             'soil-water-conservation-board',
             null,
             4,
-            'or_district_may_odd',
-            'or_district_nonpartisan',
+            'or_district_general_even',
+            'or_district_swcd',
           ],
         ],
       ],
@@ -434,27 +434,33 @@ describe('Oregon special districts', () => {
       ['2027-05-18', 'general'],
       ['2029-05-15', 'general'],
     ];
-    const unsized: readonly [string, string, string][] = [
-      ['239797', 'Glide-idleyld Sanitary District Board', 'water-district-board'],
-      ['139691', 'Sutherlin Water Control District Board', 'water-district-board'],
-      ['198513', 'Sunrise Water Authority Board', 'water-district-board'],
+    const evenNovember: readonly (readonly [string, string])[] = [
+      ['2026-11-03', 'general'],
+      ['2028-11-07', 'general'],
+    ];
+    const unsized: readonly [string, string, string, readonly (readonly [string, string])[]][] = [
+      ['239797', 'Glide-idleyld Sanitary District Board', 'water-district-board', may],
+      ['139691', 'Sutherlin Water Control District Board', 'water-district-board', may],
+      ['198513', 'Sunrise Water Authority Board', 'water-district-board', may],
       [
         '154739',
         'Umpqua Soil and Water Conservation District Board',
         'soil-water-conservation-board',
+        evenNovember,
       ],
-      ['154750', 'Riddle Cemetery Maintenance District Board', 'special-district-other'],
-      ['219967', 'Redmond Area Park and Recreation District Board', 'special-district-other'],
+      ['154750', 'Riddle Cemetery Maintenance District Board', 'special-district-other', may],
+      ['219967', 'Redmond Area Park and Recreation District Board', 'special-district-other', may],
       [
         '155030',
         'Tillamook County Emergency Communications District Board',
         'special-district-other',
+        may,
       ],
     ];
-    for (const [pid6, title, type] of unsized) {
+    for (const [pid6, title, type, expectedDates] of unsized) {
       expect(unitOffices(pid6), pid6).toEqual(board(pid6, title, type, 1));
       expect(officesOf(run, `census:${pid6}`)[0]?.seat_count_known, pid6).toBe(false);
-      expect(electionDates(pid6), pid6).toEqual(may);
+      expect(electionDates(pid6), pid6).toEqual(expectedDates);
     }
     const placeholders: readonly [string, string, PilotRun][] = [
       ['218173', 'Alsea Riviera Water Improvement District', run],

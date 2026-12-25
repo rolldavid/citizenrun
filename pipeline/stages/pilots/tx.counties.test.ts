@@ -23,6 +23,7 @@ import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { patternMatches } from '../expand/match.ts';
+import { appliesTo } from '../expand/offices.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -332,6 +333,42 @@ describe('Texas counties fragment', () => {
     );
   });
 
+  it('omits county surveyor in the 14 Texas counties that constitutionally abolished the office', () => {
+    const surveyor = countyType().offices.find((o) => o.key === 'county-surveyor');
+    expect(surveyor).toBeDefined();
+    if (surveyor === undefined) return;
+    const abolished: readonly [string, string][] = [
+      ['census:135035', 'Collin County'],
+      ['census:175871', 'Dallas County'],
+      ['census:175874', 'Denton County'],
+      ['census:175879', 'El Paso County'],
+      ['census:183772', 'Henderson County'],
+      ['census:135067', 'Randall County'],
+      ['census:175853', 'Bexar County'],
+      ['census:175860', 'Cass County'],
+      ['census:194114', 'Ector County'],
+      ['census:113485', 'Garza County'],
+      ['census:175891', 'Harris County'],
+      ['census:183774', 'Smith County'],
+      ['census:175958', 'Webb County'],
+      ['census:175919', 'McLennan County'],
+    ];
+    for (const [unitKey, countyName] of abolished) {
+      expect(titlesFor(countyName, 500_000), countyName).not.toContain(`${countyName} Surveyor`);
+      expect(appliesTo(surveyor, 'county-surveyor', countyName, 500_000, unitKey), unitKey).toBe(
+        false,
+      );
+      expect(
+        appliesTo(surveyor, 'county-surveyor', 'Other County', 500_000, unitKey),
+        unitKey,
+      ).toBe(false);
+    }
+    expect(appliesTo(surveyor, 'county-surveyor', 'Galveston County', 367_407, GALVESTON)).toBe(
+      true,
+    );
+    expect(appliesTo(surveyor, 'county-surveyor', 'Hopkins County', 38_784, HOPKINS)).toBe(true);
+  });
+
   it('each saved unit expands to its offices', () => {
     const galveston = 'tiger:county:48167';
     // The commissioners sit on their precincts, which no loaded layer draws: each is the county's
@@ -561,11 +598,17 @@ describe('Texas statute pass, county', () => {
         'tx_partisan',
       ]);
     }
-    // Art. XVI, § 44(a): a surveyor in each county, elected with the treasurer.
+    // Art. XVI, § 44(a): a surveyor in each county except the 14 that constitutionally abolished it.
     const surveyor = countyEntry('county-surveyor');
-    expect([surveyor.office_type, surveyor.applies_to, surveyor.schedule]).toEqual([
+    expect([
+      surveyor.office_type,
+      surveyor.applies_to?.name_pattern,
+      surveyor.applies_to?.exclude_unit_keys?.length,
+      surveyor.schedule,
+    ]).toEqual([
       'county-row-other',
-      null,
+      '^(?!(?:Bexar|Cass|Collin|Dallas|Denton|Ector|El Paso|Garza|Harris|Henderson|McLennan|Randall|Smith|Webb) County$)',
+      14,
       'tx_county_general',
     ]);
   });
