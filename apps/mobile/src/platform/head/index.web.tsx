@@ -81,6 +81,6 @@ function CoveredView({ target }: Pick<ModalLayerProps, 'target'>): null {
   return null;
 }
 
-export const head: HeadModule = { ThemeColor, Title, ModalLayer, CoveredView };
+export const head: HeadModule = { ThemeColor, Title, ModalLayer, CoveredView, pageLines: true };
 
 export type * from './types';

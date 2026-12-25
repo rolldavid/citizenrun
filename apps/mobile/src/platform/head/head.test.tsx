@@ -29,13 +29,20 @@ describe('head', () => {
       'ModalLayer',
       'ThemeColor',
       'Title',
+      'pageLines',
     ]);
     expect(Object.keys(web.head).sort()).toEqual([
       'CoveredView',
       'ModalLayer',
       'ThemeColor',
       'Title',
+      'pageLines',
     ]);
+  });
+
+  it('only the web lays its text out by the lines of a page', () => {
+    expect(web.head.pageLines).toBe(true);
+    expect(native.head.pageLines).toBe(false);
   });
 
   it('takes a covered view out of keyboard navigation until it is revealed', () => {
