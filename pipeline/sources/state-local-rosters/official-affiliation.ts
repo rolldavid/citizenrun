@@ -122,6 +122,7 @@ export function isPublicPartyReader(directory: string): boolean {
     trimmed !== 'unverified' &&
     trimmed !== MD_MANUAL.key &&
     trimmed !== PA_DCED_OFFICIALS.key &&
+    trimmed !== 'va-vsa-sheriffs' &&
     trimmed !== 'la-sos-dpec' &&
     trimmed !== 'la-sos-rpec'
   );
