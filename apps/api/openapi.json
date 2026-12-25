@@ -3278,6 +3278,7 @@
                   "confidence_not_allowed",
                   "removal_target_invalid",
                   "suppress_invalid",
+                  "settle_claim_first",
                   "hold_destroyed",
                   "not_expired",
                   "flag_not_editable",

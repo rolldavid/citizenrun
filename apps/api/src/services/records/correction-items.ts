@@ -1,3 +1,4 @@
+import { personTakenDown } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { activeOverridesFor, issueFamilies } from '@citizenrun/db/records';
 import type { ActiveOverrideRow, TargetRef } from '@citizenrun/db/records';
@@ -177,7 +178,7 @@ async function peopleOf(tx: Db | Tx, ids: readonly string[]): Promise<Map<string
   // index: people_pkey
   const rows = await tx.execute<PersonRow>(
     sql`select id, source_key, name, slug from people
-        where id = any(${sql.param([...ids])}::uuid[])`,
+        where id = any(${sql.param([...ids])}::uuid[]) and not ${personTakenDown(sql`people.id`)}`,
     'objects',
   );
   return new Map(rows.map((row) => [row.id, { ...row, name: displayPersonName(row.name) }]));

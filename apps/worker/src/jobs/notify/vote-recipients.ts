@@ -1,3 +1,4 @@
+import { personTakenDown } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -101,7 +102,8 @@ export async function readVoteOffices(
                       and o.office_type_id = any(b.office_type_ids)
                       and (b.state is null or b.state = o.state)
                       and (b.jurisdiction_id is null or b.jurisdiction_id = o.jurisdiction_id)
-        where ${notHeld('member_vote', sql`rc.source_key || '|' || p.source_key`)}
+        where not ${personTakenDown(sql`mv.person_id`)}
+          and ${notHeld('member_vote', sql`rc.source_key || '|' || p.source_key`)}
           and ${notHeld('measure_label', sql`m.source_key`)}
         order by o.id, rc.vote_date desc, length(rc.roll_number) desc, rc.roll_number desc,
                  rc.id, mv.person_id`,
