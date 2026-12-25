@@ -137,13 +137,20 @@ describe('toPartyLabel', () => {
     ).toEqual([]);
   });
 
-  it('a proof 25 hours old is stale', () => {
-    const old = { ...PROOF, checkedAt: '2027-01-14T11:00:00.000Z' };
+  it('a proof is stale past its 24 hours and the 96 a stored check may lag', () => {
+    const old = { ...PROOF, checkedAt: '2027-01-10T11:00:00.000Z' };
     expect(toPartyLabel(input({ proof: old })).stale).toBe(true);
-    const day = { ...PROOF, checkedAt: '2027-01-14T12:00:00.000Z' };
+    const day = { ...PROOF, checkedAt: '2027-01-10T12:00:00.000Z' };
     expect(toPartyLabel(input({ proof: day })).stale).toBe(false);
-    const oldOffice = { ...OFFICE_PROOF, checkedAt: '2027-01-14T11:00:00.000Z' };
+    const oldOffice = { ...OFFICE_PROOF, checkedAt: '2027-01-10T11:00:00.000Z' };
     expect(toPartyLabel(input({ officePartisan: false, officeProof: oldOffice })).stale).toBe(true);
+  });
+
+  it('a proof that is always the last check is stale past its 24 hours', () => {
+    const old = { ...PROOF, checkedAt: '2027-01-14T11:00:00.000Z', lastChecked: true };
+    expect(toPartyLabel(input({ proof: old })).stale).toBe(true);
+    const day = { ...old, checkedAt: '2027-01-14T12:00:00.000Z' };
+    expect(toPartyLabel(input({ proof: day })).stale).toBe(false);
   });
 
   it('a conflict sets the flag', () => {

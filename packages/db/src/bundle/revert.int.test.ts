@@ -1,3 +1,4 @@
+import { STORED_CHECK_LAG_HOURS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { nameOffices, powerOffices, refreshOfficePowerTops } from '../sql/search.ts';
@@ -211,7 +212,7 @@ describe('revertBundle', () => {
     expect(await found('renamd')).toEqual([]);
   });
 
-  it('an edition that only read its sources again records the dates alone, and a revert puts them back', async () => {
+  it('an edition whose check dates alone moved past the limit records them alone, and a revert puts them back', async () => {
     const db = getTestDb();
     const files = zzBundle({ today: TODAY });
     const proof = {
@@ -231,12 +232,13 @@ describe('revertBundle', () => {
     await loadFixture(db, input(0, files), { now: NOW });
     const first = await loaderSnapshot();
     const headlinesFirst = await headlines();
-    // The same facts, each check one day later.
+    // The same facts, each check past the longest time a stored one may lag (D-1119).
+    const moved = STORED_CHECK_LAG_HOURS * 3_600_000;
     const again = JSON.parse(
       JSON.stringify(files).replace(
         /"checked_at":"(\d{4}-\d{2}-\d{2})(T[^"]+)"/g,
         (_text, day: string, time: string) => {
-          const next = new Date(Date.parse(`${day}T00:00:00.000Z`) + 86_400_000).toISOString();
+          const next = new Date(Date.parse(`${day}T00:00:00.000Z`) + moved).toISOString();
           return `"checked_at":"${next.slice(0, 10)}${time}"`;
         },
       ),
