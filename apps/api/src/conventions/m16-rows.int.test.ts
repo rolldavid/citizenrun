@@ -156,7 +156,7 @@ describe('state, Form 3L, platform and registrant rows read back', () => {
     expect(spending).toMatchObject({ rows: [], rowCount: 1 });
     const all = MoneyRowPageSchema.parse(
       await read(
-        `/v1/people/${world.waLegislatorId}/money/rows?scope=WA&cycle=2026&channel=${(spending?.showAll?.channels ?? []).join(',')}`,
+        `/v1/people/${world.waLegislatorId}/money/rows?scope=WA&cycle=2026&channel=${(spending?.showAll?.channels ?? []).join(',')}&recipientKind=${spending?.showAll?.recipientKind ?? ''}`,
       ),
     );
     const others = all.items;
