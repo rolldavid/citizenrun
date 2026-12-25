@@ -55,6 +55,16 @@ describe('topicMoneyLine, each step with every earlier condition met', () => {
     });
   });
 
+  it('a period with no report never says none, and keeps the line a giver reported', () => {
+    expect(topicMoneyLine({ ...WITH_ONE, rows: [] }).status).toBe('none');
+    for (const over of [{}, { campaignLinkEveryCycle: false }, { loadedCycles: [] }]) {
+      expect(topicMoneyLine({ ...WITH_ONE, ...over, rows: [], noReport: true })).toEqual(
+        topicMoneyLine({ ...WITH_ONE, shown: false }),
+      );
+    }
+    expect(topicMoneyLine({ ...WITH_ONE, noReport: true })).toEqual(topicMoneyLine(WITH_ONE));
+  });
+
   it('step 2: a held line, a held finance link or an override is under_review', () => {
     for (const over of [
       { topicLineHeld: true },
