@@ -195,6 +195,9 @@ describe('assertSeededDatabaseUrl', () => {
       'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_standin',
       'postgresql://citizenrun:citizenrun@postgres.railway.internal:5432/citizenrun_e2e',
       'mysql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e',
+      `${DEFAULT_DATABASE_URL}?host=db.example.test`,
+      `${DEFAULT_DATABASE_URL}?hostaddr=192.0.2.10`,
+      `${DEFAULT_DATABASE_URL}?port=6543`,
     ]) {
       expect(() => {
         assertSeededDatabaseUrl(url);

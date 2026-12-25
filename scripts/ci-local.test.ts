@@ -33,6 +33,7 @@ import {
   selectJobs,
   showLogsAndRemove,
   startChild,
+  startCompose,
   stopChild,
   WORKER_CONTAINER,
   adbListsEmulator,
@@ -1211,5 +1212,46 @@ describe("the jobs' environment", () => {
     ).toBe(scratch);
     expect(jobEnv({})).not.toHaveProperty('PIPELINE_SCRATCH_URL');
     expect(jobEnv({ TEST_DATABASE_URL: '' })).not.toHaveProperty('PIPELINE_SCRATCH_URL');
+  });
+});
+
+describe('starting the compose stack', () => {
+  /** Answers one exit code per start; null is a start that could not run at all. */
+  function starts(codes: readonly (number | null)[]): {
+    up: () => Promise<{ code: number }>;
+    count: () => number;
+  } {
+    let count = 0;
+    return {
+      up: () => {
+        const code = codes[count] ?? null;
+        count += 1;
+        return code === null ? Promise.reject(new Error('no docker')) : Promise.resolve({ code });
+      },
+      count: () => count,
+    };
+  }
+
+  it('starts it once when the first start works', async () => {
+    const compose = starts([0]);
+    expect(await startCompose(compose.up)).toBe(true);
+    expect(compose.count()).toBe(1);
+  });
+
+  it('starts it a second time when another run removed the init container', async () => {
+    const compose = starts([1, 0]);
+    expect(await startCompose(compose.up)).toBe(true);
+    expect(compose.count()).toBe(2);
+  });
+
+  it('fails when the second start fails too', async () => {
+    for (const codes of [
+      [1, 1],
+      [null, null],
+    ]) {
+      const compose = starts(codes);
+      expect(await startCompose(compose.up)).toBe(false);
+      expect(compose.count()).toBe(2);
+    }
   });
 });

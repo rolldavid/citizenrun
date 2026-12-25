@@ -1,7 +1,7 @@
 import { rateLimits } from '@citizenrun/db';
 import { getTestDb, insertUser } from '@citizenrun/db/testing';
 import { describe, expect, it } from 'vitest';
-import { countUserEmail } from './email-cap.ts';
+import { countUserEmail, uncountUserEmail } from './email-cap.ts';
 
 describe('the per-user email cap', () => {
   it('counts per user and UTC day', async () => {
@@ -26,5 +26,22 @@ describe('the per-user email cap', () => {
         `${userKey} 2027-03-06T00:00:00.000Z 1`,
       ].sort(),
     );
+  });
+
+  it('takes one count back, of that user and day only, and never below zero', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const today = new Date('2027-03-05T12:00:00.000Z');
+    const tomorrow = new Date('2027-03-06T12:00:00.000Z');
+    await countUserEmail(db, user.id, today);
+    await countUserEmail(db, user.id, tomorrow);
+
+    await uncountUserEmail(db, user.id, today);
+    await uncountUserEmail(db, user.id, today);
+
+    const rows = await db.select().from(rateLimits);
+    expect(
+      rows.map((row) => `${row.windowStart.toISOString()} ${String(row.count)}`).sort(),
+    ).toEqual(['2027-03-05T00:00:00.000Z 0', '2027-03-06T00:00:00.000Z 1']);
   });
 });
