@@ -259,7 +259,7 @@ describe('NYC Legistar read credential', () => {
         ) {
           return { status: 200, headers: { 'content-type': 'application/json' }, body: '[]' };
         }
-        return { status: 403, body: 'Forbidden' };
+        return { status: 403, body: 'Just a moment...' };
       });
       const fetcher = createFetcher({
         clock,

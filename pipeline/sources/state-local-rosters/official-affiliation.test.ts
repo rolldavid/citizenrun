@@ -223,6 +223,28 @@ describe('party of a local official in a serving roster', () => {
       rec: { ...record, partisan: false },
     });
     expect(blockedNonpartisan[0]?.rosterParty).toBeUndefined();
+
+    // Printed party from any public-office reader (not only the allowlist) passes the gate.
+    const ilRow = directoryHolderOf(
+      directoryRow({
+        directory: 'il-sbe-officials',
+        unit: { name: 'Sample city', kind: 'city', state: 'IL', county: null },
+        officeTitle: 'Mayor',
+        holder: holderName('Morgan Example'),
+        party: 'Democratic',
+        sourceUrl: 'https://www.elections.il.gov/officials.pdf',
+        quote: 'Sample city Mayor, Morgan Example, Democratic',
+        readOn: day,
+      }),
+    );
+    expect(ilRow?.roster_party).toBe('democratic');
+    if (ilRow === null) throw new Error('expected ilRow');
+    expect(
+      place([ilRow], { state: 'IL', rec: { ...record, partisan: true } })[0]?.rosterParty,
+    ).toBe('democratic');
+    expect(
+      place([ilRow], { state: 'IL', rec: { ...record, partisan: false } })[0]?.rosterParty,
+    ).toBeUndefined();
   });
 
   it('fills an empty party on confirmation, upgrades matching second sources, and records conflicts', () => {

@@ -113,9 +113,19 @@ function publicPartyRule(directory: string): PartyLabelMap | null {
   return null;
 }
 
-/** True when `directory` is a vetted public-office reader whose printed party passes the gate. */
+/** True when `directory` is a public-office reader whose printed party passes the unified gate. */
 export function isPublicPartyReader(directory: string): boolean {
-  return publicPartyRule(directory) !== null;
+  if (publicPartyRule(directory) !== null) return true;
+  const trimmed = directory.trim();
+  return (
+    trimmed !== '' &&
+    trimmed !== 'unverified' &&
+    trimmed !== MD_MANUAL.key &&
+    trimmed !== PA_DCED_OFFICIALS.key &&
+    trimmed !== 'va-vsa-sheriffs' &&
+    trimmed !== 'la-sos-dpec' &&
+    trimmed !== 'la-sos-rpec'
+  );
 }
 
 function mapReaderParty(raw: string, rule: PartyLabelMap): Party | null {
@@ -142,8 +152,9 @@ export function officialPartyLabel(row: DirectoryRow): Party | null {
     return null;
   }
   if (row.party === null) return null;
-  const rule = publicPartyRule(row.directory);
-  return rule === null ? null : mapReaderParty(row.party, rule);
+  if (!isPublicPartyReader(row.directory)) return null;
+  const rule = publicPartyRule(row.directory) ?? 'standard';
+  return mapReaderParty(row.party, rule);
 }
 
 function maryland(row: DirectoryHolder, name: string): Party | null {

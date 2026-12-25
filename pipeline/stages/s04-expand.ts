@@ -61,6 +61,7 @@ import {
   applyCharterOffices,
 } from './expand/charter-offices.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
+import { coDolaInactiveUnits } from './expand/co-dola-inactive.ts';
 import { texasWaterAssignments } from './expand/tx-water.ts';
 import { fallbackDistricts } from './expand/districts.ts';
 import { buildElections } from './expand/elections.ts';
@@ -84,6 +85,7 @@ import {
 } from './expand/expand-state.ts';
 import type { ExpandCheck, ExpandOutput } from './expand/expand-state.ts';
 import { EligibilityTooLongError } from './expand/eligibility.ts';
+import { attachGraduatedPowers } from './expand/graduated-powers.ts';
 import { inventoryOffices } from './expand/inventory-offices.ts';
 import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
 import { inventoryPowers } from './expand/inventory-powers.ts';
@@ -819,12 +821,17 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         listing,
       );
       const water = state === 'TX' ? await texasWaterAssignments(ctx, planned, template) : null;
-      const units = water?.size
-        ? planned.map((u) => {
-            const match = water.get(u.key);
-            return match ? { ...u, txWater: match } : u;
-          })
-        : planned;
+      const coInactive = state === 'CO' ? await coDolaInactiveUnits(ctx, planned) : null;
+      const units =
+        water?.size || coInactive?.size
+          ? planned.map((u) => {
+              const match = water?.get(u.key);
+              const inactive = coInactive?.has(u.key) === true;
+              if (match) return { ...u, txWater: match };
+              if (inactive) return { ...u, censusActive: false };
+              return u;
+            })
+          : planned;
       const known = await readStageMeta(ctx.bucket, 's02-known', state);
       const knownRefs =
         (await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];
@@ -943,8 +950,20 @@ export function makeS04Expand(deps: S04Deps): StageModule {
                         !(row.table === 'offices' && boardSized.removedSlugs.has(row.row_key)),
                     ),
             };
+      const graduatedPowers = attachGraduatedPowers({
+        state,
+        template,
+        offices: afterBoardSizes.offices,
+        officeRefs: afterBoardSizes.officeRefs,
+        officePowers: afterBoardSizes.officePowers,
+        relevanceDefaults,
+      });
+      const withGraduatedPowers: ExpandOutput =
+        graduatedPowers.fromTemplate === 0 && graduatedPowers.fromDefaults === 0
+          ? afterBoardSizes
+          : { ...afterBoardSizes, officePowers: graduatedPowers.officePowers };
       // Before step 8: the result-derived cycles (D-942 O-A).
-      const derived = await applyDerivedCycles(ctx, state, afterBoardSizes, {
+      const derived = await applyDerivedCycles(ctx, state, withGraduatedPowers, {
         knownRefs,
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,

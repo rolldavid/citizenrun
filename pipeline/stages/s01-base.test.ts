@@ -71,7 +71,12 @@ import {
   unitKind,
 } from './base/listing.ts';
 import type { UnitCounts } from './base/listing.ts';
-import { acsIndex, acsPopulation, blockSumPopulation } from './base/population.ts';
+import {
+  acsIndex,
+  acsPopulation,
+  blockSumPopulation,
+  jurisdictionPopulation,
+} from './base/population.ts';
 import type { RegistryDistrict } from './base/registry-boundaries.ts';
 import {
   BudgetRefreshError,
@@ -339,6 +344,91 @@ describe('stage 1: joins, populations, districts and zones', () => {
     });
     // A congressional district takes a block sum, never an ACS row.
     expect(acsPopulation(acsIndex(rows, '11'), 'cd', '1198', url, CHECKED_AT)).toBeNull();
+  });
+
+  it('backfills school-district jurisdiction population from 1-to-1 TIGER district population while leaving special districts null', () => {
+    const reg = timezoneRegister([]);
+    const acsMeta = {
+      source_url:
+        'https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b01001.dat',
+      quote: 'GEO_ID 9700000US4808940: B01001',
+      confidence: 'medium' as const,
+      checked_at: CHECKED_AT,
+      population_source: 'acs5' as const,
+      population_year: 2024,
+    };
+    const schoolListed: ParsedListingRow = {
+      tab: 'School District',
+      pid6: '213227',
+      unit_name: 'AUSTIN INDEPENDENT SCHOOL DISTRICT',
+      unit_type: null,
+      title: null,
+      city: null,
+      state: 'TX',
+      zip: null,
+      web_address: null,
+      political_code_description: null,
+      population: null,
+      population_source_year: null,
+      fips_state: '48',
+      fips_county: '453',
+      fips_place: null,
+      county_area_name: 'Travis',
+      active: true,
+      function_name: null,
+      school_enrollment: null,
+      enrollment_year: null,
+      school_level_description: '03 - ELEMENTARY AND SECONDARY',
+      parent_pid6: null,
+      parent_unit_name: null,
+    };
+    const backfilled = unitJurisdictionRow({
+      state: 'TX',
+      kind: 'school_district',
+      listed: schoolListed,
+      name: 'Austin Independent School District',
+      parentKey: null,
+      website: null,
+      register: reg,
+      budget: null,
+      label: null,
+      districtPopulation: { population: 692145, meta: acsMeta },
+      checkedAt: CHECKED_AT,
+    });
+    expect(backfilled.population).toBe(692145);
+    expect(backfilled.field_meta['population']).toEqual(acsMeta);
+
+    // Without a 1-to-1 district population, school districts stay null.
+    const unjoinedSchool = unitJurisdictionRow({
+      state: 'TX',
+      kind: 'school_district',
+      listed: schoolListed,
+      name: 'Austin Independent School District',
+      parentKey: null,
+      website: null,
+      register: reg,
+      budget: null,
+      label: null,
+      districtPopulation: null,
+      checkedAt: CHECKED_AT,
+    });
+    expect(unjoinedSchool.population).toBeNull();
+    expect(unjoinedSchool.field_meta['population']).toBeUndefined();
+
+    // Non-school special districts are never backfilled via jurisdictionPopulation.
+    expect(
+      jurisdictionPopulation(
+        {
+          tab: 'Special District',
+          pid6: '990020',
+          unit_name: 'FIXTURE WATER DISTRICT',
+          population: null,
+          population_source_year: null,
+        },
+        CHECKED_AT,
+        { population: 12345, meta: acsMeta },
+      ),
+    ).toBeNull();
   });
 
   it('approximate districts and their fallback rows', async () => {

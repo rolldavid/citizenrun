@@ -21,7 +21,7 @@
   first: 2024
   every: 4
   source_url: 'https://www.lavote.gov/docs/rrcc/election-info/03052024_list-of-offices-to-be-filled.pdf?v=7'
-  quote: 'PRESIDENTIAL PRIMARY ELECTION – MARCH 5, 2024 OFFICE INCUMBENT LOS ANGELES COUNTY County Supervisor, 2nd District'
+  quote: 'County Supervisor, 2nd District'
   read_on: '2026-12-14'
 - state: CA
   unit_key: 'census:123085'
@@ -587,7 +587,7 @@
   first: 2026
   every: 4
   source_url: 'https://www.eldoradocounty.ca.gov/files/assets/county/v/1/documents/government/elections/20260602/seats-up-for-election.pdf'
-  quote: 'PRIMARY ELECTION JUNE 2, 2026 BOARD OF SUPERVISORS - District IV - District V'
+  quote: 'BOARD OF SUPERVISORS - District IV - District V'
   read_on: '2026-12-14'
 - state: CA
   unit_key: 'census:183752'
@@ -596,7 +596,7 @@
   first: 2026
   every: 4
   source_url: 'https://www.eldoradocounty.ca.gov/files/assets/county/v/1/documents/government/elections/20260602/seats-up-for-election.pdf'
-  quote: 'PRIMARY ELECTION JUNE 2, 2026 BOARD OF SUPERVISORS - District IV - District V'
+  quote: 'BOARD OF SUPERVISORS - District IV - District V'
   read_on: '2026-12-14'
 
 # Humboldt County

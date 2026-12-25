@@ -272,6 +272,7 @@ describe('Arkansas, the merged template', () => {
         ['Calhoun County Assessor', 'county-assessor', 1, false, calhoun],
         ['Calhoun County Circuit Clerk', 'county-row-other', 1, false, calhoun],
         ['Calhoun County Clerk', 'county-clerk', 1, true, calhoun],
+        ['Calhoun County Constable', 'county-row-other', 1, false, calhoun],
         ['Calhoun County Coroner', 'county-row-other', 1, false, calhoun],
         ['Calhoun County Judge', 'county-executive', 1, false, calhoun],
         ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => jp(CALHOUN, 'Calhoun', n)),

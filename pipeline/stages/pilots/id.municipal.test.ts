@@ -229,13 +229,13 @@ describe('Idaho municipal family', () => {
     // (no council-district layer), and no council placeholder beside them.
     expect(unitOffices(BOISE)).toEqual([
       ...[1, 2, 3, 4, 5, 6].map((n) => [
-        `Boise City city Council, District ${String(n)}`,
+        `Boise City Council, District ${String(n)}`,
         'city-council',
         1,
         false,
         `parent_fallback:${BOISE}:district-${String(n)}`,
       ]),
-      ['Boise City city Mayor', 'mayor', 1, false, 'tiger:place:1608830'],
+      ['Boise City Mayor', 'mayor', 1, false, 'tiger:place:1608830'],
     ]);
   });
 
@@ -396,7 +396,7 @@ describe('Idaho statute pass, municipal', () => {
   it('statute powers carry their quotes', () => {
     // A mayor of a mayor-council city: the veto of any ordinance (50-611), overridable by one-half
     // plus one of the full council.
-    expectPowers(BOISE, 'Boise City city Mayor', 'mayor', MAYOR_POWERS);
+    expectPowers(BOISE, 'Boise City Mayor', 'mayor', MAYOR_POWERS);
     expectPowers(EAGLE, 'Eagle city Mayor', 'mayor', MAYOR_POWERS);
     expect(powersOf(mergedOffice(EAGLE, 'Eagle city Mayor').slug)[0]?.quote).toBe(
       'The mayor shall have power to veto or sign any ordinance passed by the city council; provided, that any ordinance vetoed by the mayor may be passed over his veto by a vote of one-half (1/2) plus one (1) of the members of the full council, notwithstanding the veto',
@@ -406,13 +406,13 @@ describe('Idaho statute pass, municipal', () => {
     for (let n = 1; n <= 6; n += 1) {
       expectPowers(
         BOISE,
-        `Boise City city Council, District ${String(n)}`,
+        `Boise City Council, District ${String(n)}`,
         'boise-city-council',
         COUNCIL_POWERS,
       );
     }
     expect(
-      powersOf(mergedOffice(BOISE, 'Boise City city Council, District 1').slug).find(
+      powersOf(mergedOffice(BOISE, 'Boise City Council, District 1').slug).find(
         (p) => p.power_id === 'property-tax-levy',
       )?.quote,
     ).toBe(

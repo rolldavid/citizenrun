@@ -34,3 +34,16 @@
 - { term: datacenter, expands_to: [data center, large load] }
 - { term: bike lanes, expands_to: [street, transportation] }
 - { term: potholes, expands_to: [street, transportation] }
+- { term: marijuana, expands_to: [cannabis, drug] }
+- { term: weed, expands_to: [marijuana, cannabis] }
+- { term: cannabis, expands_to: [marijuana, dispensary] }
+- { term: guns, expands_to: [gun, firearm] }
+- { term: gun control, expands_to: [gun, firearm] }
+- { term: firearms, expands_to: [gun, firearm] }
+- { term: abortion, expands_to: [reproductive, health care] }
+- { term: reproductive rights, expands_to: [abortion, reproductive] }
+- { term: birth control, expands_to: [reproductive, health care] }
+- { term: ice, expands_to: [immigration, jail] }
+- { term: border, expands_to: [immigration] }
+- { term: deportation, expands_to: [immigration, jail] }
+- { term: immigrants, expands_to: [immigration] }

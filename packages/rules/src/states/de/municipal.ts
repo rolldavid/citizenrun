@@ -404,3 +404,20 @@ export const deMunicipalPart: StateRulesPart = {
   certificationDate: () => null,
   runPlan,
 };
+
+export {
+  DE_CHARTER_FILING_RULES,
+  DE_MUNI_SOLICITATION_CITATION,
+  DE_MUNI_WEEKEND_ROLL_CITATION,
+  deMunicipalitySlug,
+  deSolicitationNoticeDay,
+  lookupDeCharterRule,
+  resolveDeMunicipalFiling,
+} from './charter-filing.ts';
+export type {
+  DeCharterDeadlineFormula,
+  DeCharterFilingRule,
+  DeSolicitationNoticeInput,
+  DeSolicitationSeat,
+  ResolvedDeMunicipalFiling,
+} from './charter-filing.ts';

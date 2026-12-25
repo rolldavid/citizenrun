@@ -2458,6 +2458,51 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: pueblo-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Pueblo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: 'https://www.pueblo.us/2236/Office-of-the-Mayor'
+            quote: 'The Mayor shall be elected by a majority vote of the registered electors of the City for a term of four years.'
+            citation: 'Pueblo City Charter art. 4, § 4-1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.pueblo.us/2236/Office-of-the-Mayor'
+          quote: 'The Mayor shall be elected by a majority vote of the registered electors of the City for a term of four years.'
+          citation: 'Pueblo City Charter art. 4, § 4-1'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.pueblo.us/2236/Office-of-the-Mayor'
+          quote: 'No person shall be elected to serve more than two consecutive four-year terms as Mayor.'
+          citation: 'Pueblo City Charter art. 4, § 4-1'
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-31.htm'
+          quote: 'All municipal elections shall be nonpartisan.'
+          citation: 'C.R.S. 31-10-302(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: town-mayor-1
         office_type: mayor
         applies_to:

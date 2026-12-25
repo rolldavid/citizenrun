@@ -377,16 +377,16 @@ describe('Oklahoma, the merged template', () => {
     // entry beside its clerk and treasurer.
     expect(rows(capture('municipal'), OKLAHOMA_CITY)).toEqual([
       ...[1, 2, 3, 4, 5, 6, 7, 8].map((n): Row => [
-        `Oklahoma City city Council, Ward ${String(n)}`,
+        `Oklahoma City Council, Ward ${String(n)}`,
         'city-council',
         1,
         false,
         `parent_fallback:${OKLAHOMA_CITY}:ward-${String(n)}`,
       ]),
-      ['Oklahoma City city Mayor', 'mayor', 1, false, 'tiger:place:4055000'],
+      ['Oklahoma City Mayor', 'mayor', 1, false, 'tiger:place:4055000'],
     ]);
     expect(rows(capture('municipal'), MIDWEST_CITY)).toEqual([
-      ['Midwest City city City Council', 'city-council', 1, false, 'tiger:place:4048350'],
+      ['Midwest City City Council', 'city-council', 1, false, 'tiger:place:4048350'],
     ]);
     const jones = 'tiger:place:4038350';
     expect(rows(capture('municipal'), JONES)).toEqual([
@@ -557,7 +557,7 @@ describe('Oklahoma, the merged template', () => {
       ['2029-04-03', 'general', null, []],
     ]);
     expect(elections(municipal, JONES, 'Jones town Town Clerk')).toEqual([]);
-    expect(elections(municipal, OKLAHOMA_CITY, 'Oklahoma City city Mayor')).toEqual([]);
+    expect(elections(municipal, OKLAHOMA_CITY, 'Oklahoma City Mayor')).toEqual([]);
 
     // A school board seat each year (26 O.S. § 13A-103).
     const schools = capture('schools');
@@ -744,7 +744,7 @@ describe('Oklahoma statute pass, merged', () => {
   it("municipal: Oklahoma City's council zones and fixes water charges", () => {
     // 11 O.S. §§ 43-101 and 37-109 at 3 (the mayor sits on the council of nine); §§ 14-107,
     // 22-120, 36-114, 51-102 at 2.
-    const ward = powersOf('municipal', OKLAHOMA_CITY, 'Oklahoma City city Council, Ward 1');
+    const ward = powersOf('municipal', OKLAHOMA_CITY, 'Oklahoma City Council, Ward 1');
     expect(ward.map((r) => [r[0], r[1], r[3]])).toEqual([
       ['building-energy-codes', 2, `${TITLES}os11.pdf`],
       ['local-transport-funding', 2, `${TITLES}os11.pdf`],
@@ -758,17 +758,14 @@ describe('Oklahoma statute pass, merged', () => {
       ZONING,
     ]);
     expect(
-      powersOf('municipal', OKLAHOMA_CITY, 'Oklahoma City city Mayor').map((r) => [r[0], r[1]]),
+      powersOf('municipal', OKLAHOMA_CITY, 'Oklahoma City Mayor').map((r) => [r[0], r[1]]),
     ).toEqual([
       ['public-employee-bargaining', 2],
       ['zoning-land-use', 3],
     ]);
     // Councils and town boards with seat_count_known: false expand their statutory powers.
     expect(
-      powersOf('municipal', MIDWEST_CITY, 'Midwest City city City Council').map((r) => [
-        r[0],
-        r[1],
-      ]),
+      powersOf('municipal', MIDWEST_CITY, 'Midwest City City Council').map((r) => [r[0], r[1]]),
     ).toEqual([
       ['building-energy-codes', 2],
       ['local-transport-funding', 2],

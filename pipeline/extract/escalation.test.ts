@@ -362,6 +362,42 @@ describe('Opus escalation submit, caps, collect, and forecast', () => {
     });
   });
 
+  it('defers an escalated page that exceeds the total budget cap without stopping Haiku pages', async () => {
+    const bucket = createMemoryBucket();
+    const opusEntry = await storedEntry(bucket, 'Costly escalated page that exceeds total cap.', {
+      urgency_days: 1,
+      escalate: 'empty_roster',
+    });
+    const haikuEntry = await storedEntry(bucket, 'Small Haiku page that fits.', {
+      urgency_days: 2,
+    });
+    await writeQueue(bucket, [opusEntry, haikuEntry]);
+
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.script(customIdFor(haikuEntry), { kind: 'findings', findings: [] });
+
+    // Total budget $0.01 fits the Haiku page (~$0.001) but not the Opus page (~$0.042).
+    const report = await runSubmit(fixtureContext(bucket), {
+      ai,
+      budgetUsd: 0.01,
+      purpose: 'extract',
+      escalationMonthlyBudgetUsd: 150,
+      escalationDailyBudgetUsd: 5,
+    });
+    expect(report.reserved).toBe(1);
+    expect(report.stopped).toBeNull();
+    expect(await readStopped(bucket, MONTH)).toBeNull();
+    expect(ai.requests.map((r) => r.key)).toEqual([customIdFor(haikuEntry)]);
+
+    const remaining = await readQueue(bucket);
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0]).toMatchObject({
+      text_sha256: opusEntry.text_sha256,
+      escalate: 'empty_roster',
+      not_before: '2026-12-01',
+    });
+  });
+
   it('escalates Haiku empty roster and truncation failures to Opus on collect, then stores Opus findings', async () => {
     const bucket = createMemoryBucket();
     const emptyRoster = await storedEntry(bucket, ROSTER_TEXT, {

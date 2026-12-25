@@ -5,9 +5,19 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { load } from 'cheerio';
 import { looksPersonal } from '@citizenrun/shared';
+import { displayFiledName } from '../../filings/name-parts.ts';
 import { rowCarriesContact, words } from './types.ts';
 import type { DirectoryRow } from './types.ts';
 import type { PdfItem } from './va.ts';
+
+/**
+ * Straightens a filed-order roster or candidate name (e.g. `"Walker, Bradley Mark Mr."`) into
+ * natural display order (`"Bradley Mark Walker"`), removing honorifics while keeping generational
+ * suffixes (`Jr.`, `Sr.`, `II`, `III`, `IV`, `V`, `VI`).
+ */
+export function straightenPersonName(raw: string): string {
+  return displayFiledName(raw, 'auto');
+}
 
 /** Minimum fraction of prior holder hashes required before any layout straightening may run. */
 export const MIN_HOLDER_OVERLAP = 0.5;

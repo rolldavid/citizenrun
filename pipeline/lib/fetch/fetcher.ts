@@ -34,15 +34,20 @@ import {
   API_KEY_VARIABLES,
   GITHUB_TOKEN_HOSTS,
   HostRegistry,
+  PLAIN_GET_REENABLED_BEFORE,
   assertHostClass,
   assertPathAllowed,
   hostIsOrUnder,
   hostMinGapMs,
+  hostRateLimitBackoffMs,
+  hostRateLimitCooldownMs,
   isForbiddenHost,
+  isProcessLocalRateLimitHost,
   isSharedStorageHost,
   keyedApiFor,
   keyRegisteredHosts,
   keyedApiGapMs,
+  multiTenantKeyOf,
   queueForLocalFetch,
 } from './hosts.ts';
 import type { ApiKeyVariable, BlockReason, SourceHostRules } from './hosts.ts';
@@ -238,6 +243,12 @@ type Attempt =
       marker?: ChallengeMarker;
       /** The challenge seen on a 403, 429 or 503; it decides the strike and is never returned. */
       strikeMarker?: ChallengeMarker;
+    }
+  | {
+      kind: 'block_tenant';
+      tenantKey: string;
+      status: number;
+      bodyHead?: string;
     };
 
 /**
@@ -471,11 +482,13 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   );
   const token = productToken();
   const stopped = new Set<string>();
+  const stoppedTenants = new Set<string>();
   const stoppedAuthenticated = new Set<string>();
-  // Hosts a crawl request may not contact before the instant a long Retry-After named (D-884).
+  // Hosts that may not be contacted before the instant a long Retry-After or local 429 cooldown named.
   const deferred = new Map<string, number>();
-  // Hosts that have answered a request other than robots.txt in this run.
+  // Hosts (and individual tenants on multi-tenant API hosts) that have answered a request in this run.
   const contacted = new Set<string>();
+  const contactedTenants = new Set<string>();
 
   const isForbidden = (host: string): boolean => isForbiddenHost(host, deps.hostRules);
 
@@ -629,13 +642,23 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       // (a 403 there is one object's answer): it is lifted, so the host is asked again.
       if (deps.isCi) {
         const lifted = loaded.liftSharedStorageBlocks();
-        const reenabled = loaded.liftReenabledHostBlocks();
-        if (lifted.length > 0 || reenabled.length > 0) {
+        const liftedMultiTenant = loaded.liftMultiTenantApiBlocks();
+        const reenabled =
+          clock.now() >= Date.parse(PLAIN_GET_REENABLED_BEFORE)
+            ? loaded.liftReenabledHostBlocks()
+            : [];
+        if (lifted.length > 0 || liftedMultiTenant.length > 0 || reenabled.length > 0) {
           await loaded.save();
           if (lifted.length > 0) {
             log.info('fetch.hosts_lifted', {
               reason: 'shared_storage_403',
               hosts: lifted.join(','),
+            });
+          }
+          if (liftedMultiTenant.length > 0) {
+            log.info('fetch.hosts_lifted', {
+              reason: 'multi_tenant_403',
+              hosts: liftedMultiTenant.join(','),
             });
           }
           if (reenabled.length > 0) {
@@ -904,17 +927,27 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           const answered =
             (fetchClass === 'api' && scanned.includes(TOKEN_REQUIRED_TEXT)) ||
             isSharedStorageHost(target.url.hostname);
-          return firstRequest && !answered
-            ? { kind: 'block', status, reason: 'first_request_403' }
-            : {
-                kind: 'final',
-                result: {
-                  kind: 'error',
-                  status,
-                  reason: 'http_status',
-                  ...(head === undefined ? {} : { bodyHead: head }),
-                },
+          if (firstRequest && !answered) {
+            const tenantKey = multiTenantKeyOf(target.url);
+            if (tenantKey !== null) {
+              return {
+                kind: 'block_tenant',
+                tenantKey,
+                status,
+                ...(head === undefined ? {} : { bodyHead: head }),
               };
+            }
+            return { kind: 'block', status, reason: 'first_request_403' };
+          }
+          return {
+            kind: 'final',
+            result: {
+              kind: 'error',
+              status,
+              reason: 'http_status',
+              ...(head === undefined ? {} : { bodyHead: head }),
+            },
+          };
         }
         return {
           kind: 'retry',
@@ -1328,11 +1361,16 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           ...(body === undefined ? {} : { body }),
         }) === true;
       trace.authenticated = authenticatedTransport;
-      if (authenticatedTransport ? stoppedAuthenticated.has(host) : stopped.has(host)) {
+      const tenantKey = multiTenantKeyOf(target.url);
+      if (
+        authenticatedTransport
+          ? stoppedAuthenticated.has(host)
+          : stopped.has(host) || (tenantKey !== null && stoppedTenants.has(tenantKey))
+      ) {
         return { kind: 'disallowed', reason: 'blocked_host' };
       }
       const now = clock.now();
-      if (req.class === 'crawl') {
+      if (req.class === 'crawl' || isProcessLocalRateLimitHost(host)) {
         const until = deferred.get(host);
         if (until !== undefined && now < until) {
           return { kind: 'disallowed', reason: 'retry_later' };
@@ -1442,7 +1480,8 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       let consecutive429 = 0;
       let outcome: Attempt;
       for (;;) {
-        const firstRequest = !contacted.has(host);
+        const firstRequest =
+          tenantKey !== null ? !contactedTenants.has(tenantKey) : !contacted.has(host);
         let release: () => void;
         try {
           release = await limiter.acquire(host, utcDate(clock.now()), !keyed);
@@ -1470,6 +1509,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         }
         if (trace.status !== null) {
           contacted.add(host);
+          if (tenantKey !== null) {
+            contactedTenants.add(tenantKey);
+          }
         }
         if (outcome.kind !== 'retry') {
           break;
@@ -1489,19 +1531,51 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           break;
         }
         attempt += 1;
-        const backoff = 2 ** attempt * BACKOFF_BASE_MS;
+        const backoff =
+          outcome.status === 429
+            ? hostRateLimitBackoffMs(host, attempt, BACKOFF_BASE_MS)
+            : 2 ** attempt * BACKOFF_BASE_MS;
         await clock.sleep(Math.max(outcome.retryAfterMs ?? 0, backoff));
       }
 
       switch (outcome.kind) {
         case 'retry':
           // The retries are spent. Three 429s in a row after back-off cool the host down
-          // (`RATE_LIMIT_RETRY_MS` in CI, stopped locally) without striking it (D-326).
+          // (`RATE_LIMIT_RETRY_MS` in CI, stopped locally) without striking it. Shared public
+          // query hosts stay scoped to the current process so parallel jobs are not starved.
           if (outcome.status === 429 && consecutive429 >= MAX_RETRIES) {
+            if (isProcessLocalRateLimitHost(host)) {
+              log.warn('fetch.rate_limit_exhausted', {
+                host,
+                status: outcome.status,
+                reason: 'repeated_429',
+                ci: deps.isCi,
+              });
+              const cooldownMs = Math.max(outcome.retryAfterMs ?? 0, hostRateLimitCooldownMs(host));
+              deferred.set(host, clock.now() + cooldownMs);
+              return { kind: 'error', status: outcome.status, reason: 'http_status' };
+            }
             await block(host, outcome.status, 'repeated_429', entry, false, authenticatedTransport);
             return { kind: 'challenge', status: outcome.status };
           }
           return { kind: 'error', status: outcome.status, reason: 'http_status' };
+        case 'block_tenant':
+          if (!authenticatedTransport) {
+            stoppedTenants.add(outcome.tenantKey);
+          }
+          log.warn('fetch.tenant_blocked', {
+            host,
+            tenant: outcome.tenantKey,
+            status: outcome.status,
+            reason: 'first_request_403',
+            ci: deps.isCi,
+          });
+          return {
+            kind: 'error',
+            status: outcome.status,
+            reason: 'http_status',
+            ...(outcome.bodyHead === undefined ? {} : { bodyHead: outcome.bodyHead }),
+          };
         case 'block':
           await block(
             host,

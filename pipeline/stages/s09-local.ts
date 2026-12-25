@@ -258,8 +258,11 @@ import {
   checkIllinois,
   illinoisTargets,
   illinoisHoldings,
+  isIllinoisTownshipSupervisorRef,
+  isIllinoisTownshipYearbookDirectory,
   pendingIllinois,
   inIllinoisPeriod,
+  reconcileIllinoisSupervisors,
 } from './local/illinois.ts';
 import { pennsylvaniaSeats } from './local/pennsylvania.ts';
 import { townshipSeats } from './local/minnesota.ts';
@@ -7451,6 +7454,7 @@ type RosterInputs = {
   readonly officeRows: readonly BOffice[];
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
+  readonly previousHolderNames?: ReadonlyMap<string, string>;
 };
 
 type RosterOutputs = {
@@ -9106,10 +9110,29 @@ async function runRosters(
   const verifyIllinois = deps.illinois;
   if (state === 'IL' && verifyIllinois && inIllinoisPeriod(ctx.today)) {
     const target = illinoisTargets({ units, refs: input.refs, records: titles });
+    const yearbookOnlySupervisors = new Set<string>();
+    const holdingsByOffice = new Map<string, RosterHolding[]>();
+    for (const h of holdings) {
+      const list = holdingsByOffice.get(h.officeKey);
+      if (list === undefined) holdingsByOffice.set(h.officeKey, [h]);
+      else list.push(h);
+    }
+    for (const [officeKey, officeHoldings] of holdingsByOffice) {
+      if (
+        isIllinoisTownshipSupervisorRef(refBySlug.get(officeKey)) &&
+        officeHoldings.every(
+          (h) => h.kind === 'directory' && isIllinoisTownshipYearbookDirectory(h.directory),
+        )
+      ) {
+        yearbookOnlySupervisors.add(officeKey);
+      }
+    }
     const blocked = new Set([
       ...input.vacancies.map((v) => v.office_key),
       ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
-      ...holdings.map((h) => h.officeKey),
+      ...holdings
+        .map((h) => h.officeKey)
+        .filter((officeKey) => !yearbookOnlySupervisors.has(officeKey)),
     ]);
     const register = await refreshed(
       ctx,
@@ -9144,14 +9167,26 @@ async function runRosters(
     if (register.read) {
       const { payload, read_at: checkedAt } = register.read;
       const found = illinoisHoldings(payload, target, checkedAt, ctx.now.toISOString(), blocked);
-      appendAll(holdings, found);
+      const reconciled = reconcileIllinoisSupervisors({
+        holdings,
+        stateHoldings: found,
+        refs: refBySlug,
+        ...(input.previousHolderNames === undefined
+          ? {}
+          : { shownToday: input.previousHolderNames }),
+      });
+      holdings.length = 0;
+      appendAll(holdings, reconciled.holdings);
       counts['il_comptroller_leads'] = payload.leads.length;
       counts['il_comptroller_requested_today'] =
         payload.progress?.day === ctx.today ? payload.progress.requested : 0;
       counts['il_comptroller_unfinished'] = Number(pendingIllinois(ctx.today, payload));
       counts['il_comptroller_failed'] = Number(payload.progress?.status === 'failed');
-      counts['il_comptroller_placed'] = found.length;
+      counts['il_comptroller_placed'] = reconciled.addedStateCount;
       counts['il_comptroller_unconfirmed'] = payload.leads.filter((l) => !l.evidence).length;
+      if (reconciled.conflicts > 0) {
+        counts['il_supervisor_yearbook_conflict'] = reconciled.conflicts;
+      }
       record('il-comptroller-local-officers', register.read, IL_UNITS);
     }
   }
@@ -11425,6 +11460,24 @@ async function runState(
     S09_LOCAL_FILES.people,
     BPersonSchema,
   );
+  const previousOfficeholders = await rowsOf(
+    ctx,
+    's09-local',
+    state,
+    S09_LOCAL_FILES.officeholders,
+    BOfficeholderSchema,
+  );
+  const previousPeopleByKey = new Map(previousPeople.map((p) => [p.source_key, p]));
+  const previousHolderNames = new Map<string, string>();
+  for (const row of previousOfficeholders) {
+    if (row.until !== null) continue;
+    const person = previousPeopleByKey.get(row.person_key);
+    if (person === undefined) continue;
+    const key = holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+    if (key !== null && !previousHolderNames.has(row.office_key)) {
+      previousHolderNames.set(row.office_key, key);
+    }
+  }
 
   // Legistar, oldest client first, inside the process's budget.
   const stored = new Map<string, LegistarClientState>();
@@ -11670,6 +11723,7 @@ async function runState(
         vacancies,
         people: [...people.values()],
         officeholders: [...officeholders.values()],
+        previousHolderNames,
       },
       opts.dryRun,
     );
