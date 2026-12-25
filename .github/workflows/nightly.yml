@@ -225,9 +225,13 @@ jobs:
           #!/usr/bin/env bash
           set -euo pipefail
           # The stack's map and upload URLs name localhost; the app's API origin stays 10.0.2.2.
-          adb reverse tcp:8080 tcp:8080
-          adb reverse tcp:8090 tcp:8090
-          adb reverse tcp:8333 tcp:8333
+          reach() {
+            adb wait-for-device
+            adb reverse tcp:8080 tcp:8080
+            adb reverse tcp:8090 tcp:8090
+            adb reverse tcp:8333 tcp:8333
+          }
+          reach
           # The app starts a screen again whose view layer failed, and the flow goes on: the run says it.
           adb logcat -G 16M && adb logcat -c
           restarts() {
@@ -257,7 +261,19 @@ jobs:
           fi
           adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
           jq -e 'has("claimedPerson") and .claimedPerson == null' apps/mobile/e2e/.stack/seed-facts.json > /dev/null && echo 'candidate.yaml not run: the sample holds no candidacy (OI-local-fetches): seed step 080-candidates wrote no claim' || true
-          maestro test --exclude-tags text-scale \$(jq -r 'if has("claimedPerson") and .claimedPerson == null then "--exclude-tags candidate" else empty end' apps/mobile/e2e/.stack/seed-facts.json) apps/mobile/.maestro "\${args[@]}"
+          flows() {
+            maestro test --exclude-tags text-scale \$(jq -r 'if has("claimedPerson") and .claimedPerson == null then "--exclude-tags candidate" else empty end' apps/mobile/e2e/.stack/seed-facts.json) apps/mobile/.maestro "\${args[@]}"
+          }
+          if ! flows | tee "$RUNNER_TEMP/flows.txt"; then
+            # The emulator can go offline, which ends the flow it is in and those after it. Then, and
+            # only then, the flows that failed run once more; a fault of the app fails them again.
+            grep -rqs 'device offline' ~/.maestro/tests || exit 1
+            echo "::warning::The emulator went offline during the flows; those that failed run once more."
+            again=(\$(sed -nE 's#^[^[]*\[Failed\] ([a-z-]+) .*#apps/mobile/.maestro/\1.yaml#p' "$RUNNER_TEMP/flows.txt"))
+            [ "\${#again[@]}" -gt 0 ] || exit 1
+            reach
+            maestro test "\${again[@]}" "\${args[@]}"
+          fi
           # The text-scale flow alone, at 130 per cent, from the folder its screenshots land in; the
           # emulator ends with the job, so nothing puts the scale back.
           adb shell settings put system font_scale 1.3
