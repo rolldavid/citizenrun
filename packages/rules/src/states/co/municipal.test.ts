@@ -20,6 +20,10 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  CO_MUNICIPAL_ELECTION_DATES,
+  CO_MUNICIPAL_ELECTION_DATES_BY_NAME,
+} from './election-dates.ts';
+import {
   CO_MUNI_CHARTER,
   CO_MUNI_CITY,
   CO_MUNI_CITY_PETITION,
@@ -166,13 +170,84 @@ describe('Colorado municipal family', () => {
     expect(contestsOf(CITY_MAYOR, 2028)).toEqual([]);
   });
 
-  it('a charter office with no cited cycle has no contest', () => {
+  it('a charter office with no cited cycle or jurisdiction key has no contest', () => {
     for (const year of [2025, 2026, 2027, 2028, 2029]) {
       expect(contestsOf(DENVER_MAYOR, year)).toEqual([]);
     }
     expect(rules.filingTracks({ office: DENVER_MAYOR, contest: general('2027-04-06') })).toEqual(
       [],
     );
+  });
+
+  it('resolves all 271 verified Colorado municipal election dates for charter cities and November-voting towns', () => {
+    expect(CO_MUNICIPAL_ELECTION_DATES.size).toBe(271);
+    expect(CO_MUNICIPAL_ELECTION_DATES_BY_NAME.size).toBe(271);
+
+    // Charter municipalities: Denver (quadrennial April odd), Boulder (November even),
+    // Aurora (November odd), Aspen (March odd), Ophir (January each), Mountain Village (June odd).
+    const denver = office({
+      ...DENVER_MAYOR,
+      jurisdictionKey: 'census:194647',
+    });
+    expect(contestsOf(denver, 2026)).toEqual([]);
+    expect(contestsOf(denver, 2027)).toEqual([['2027-04-06', 'general', null]]);
+    expect(contestsOf(denver, 2029)).toEqual([]);
+    expect(contestsOf(denver, 2031)).toEqual([['2031-04-01', 'general', null]]);
+
+    const boulder = office({
+      ...DENVER_MAYOR,
+      templateKey: 'boulder-council',
+      jurisdictionKey: 'census:161337',
+    });
+    expect(contestsOf(boulder, 2026)).toEqual([['2026-11-03', 'general', null]]);
+    expect(contestsOf(boulder, 2027)).toEqual([]);
+    expect(contestsOf(boulder, 2028)).toEqual([['2028-11-07', 'general', null]]);
+
+    const ophir = office({
+      ...DENVER_MAYOR,
+      templateKey: 'ophir-mayor',
+      jurisdictionKey: 'census:161416',
+    });
+    expect(contestsOf(ophir, 2027)).toEqual([['2027-01-05', 'general', null]]);
+
+    const aspen = office({
+      ...DENVER_MAYOR,
+      templateKey: 'aspen-mayor',
+      jurisdictionKey: 'census:161403',
+    });
+    expect(contestsOf(aspen, 2027)).toEqual([['2027-03-02', 'general', null]]);
+    expect(contestsOf(aspen, 2028)).toEqual([]);
+
+    const mountainVillage = office({
+      ...DENVER_MAYOR,
+      templateKey: 'mountain-village-council',
+      jurisdictionKey: 'census:123758',
+    });
+    expect(contestsOf(mountainVillage, 2027)).toEqual([['2027-06-29', 'general', null]]);
+
+    // Statutory towns that opted into November elections override the April statutory default.
+    const buenaVista = office({
+      jurisdictionKey: 'census:101385',
+      schedule: CO_MUNI_TOWN,
+    });
+    expect(contestsOf(buenaVista, 2026)).toEqual([['2026-11-03', 'general', null]]);
+    expect(contestsOf(buenaVista, 2028)).toEqual([['2028-11-07', 'general', null]]);
+
+    // Severance votes in November of odd years.
+    const severance = office({
+      jurisdictionKey: 'census:123764',
+      schedule: CO_MUNI_TOWN,
+    });
+    expect(contestsOf(severance, 2027)).toEqual([['2027-11-02', 'general', null]]);
+    expect(contestsOf(severance, 2028)).toEqual([]);
+
+    // Akron and Timnath keep April 2026 and switch to November starting in 2028.
+    const akron = office({
+      jurisdictionKey: 'census:123760',
+      schedule: CO_MUNI_TOWN,
+    });
+    expect(contestsOf(akron, 2026)).toEqual([['2026-04-07', 'general', null]]);
+    expect(contestsOf(akron, 2028)).toEqual([['2028-11-07', 'general', null]]);
   });
 
   it('the nomination petition runs from the 91st to the 71st day before the election', () => {

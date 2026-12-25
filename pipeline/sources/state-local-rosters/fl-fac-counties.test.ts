@@ -184,9 +184,9 @@ describe('Florida Association of Counties elected county officials adapter', () 
         null,
         'Joyce Morgan',
         'Democratic',
-        '2029-01-02',
+        '2027-06-30',
       ],
-      ['Jacksonville', 'city', 'Tax Collector', null, 'Jim Overton', 'Republican', '2029-01-02'],
+      ['Jacksonville', 'city', 'Tax Collector', null, 'Jim Overton', 'Republican', '2027-06-30'],
       [
         'Volusia County',
         'county',
@@ -209,6 +209,94 @@ describe('Florida Association of Counties elected county officials adapter', () 
     expect(serialized).not.toMatch(/555-|example\.test/iu);
   });
 
+  it('parses raw JSON with embedded HTML entities and cands arrays, and resolves per-office term ends safely', () => {
+    const liveLikePayload = {
+      counties: [
+        {
+          county: 'Duval',
+          races: [
+            {
+              office: 'City Council District 4',
+              up: false,
+              seatNotUp: true,
+              cands: [{ name: 'Kevin Carrico', party: 'Rep', seatNotUp: true }],
+            },
+            {
+              office: 'County Mayor',
+              up: false,
+              seatNotUp: true,
+              cands: [{ name: 'Donna &quot;Mayor&quot; Deegan', party: 'Dem', seatNotUp: true }],
+            },
+          ],
+        },
+        {
+          county: 'Miami-Dade',
+          races: [
+            {
+              office: 'County Mayor',
+              up: false,
+              seatNotUp: true,
+              cands: [{ name: 'Daniella Levine Cava', party: 'Dem', seatNotUp: true }],
+            },
+          ],
+        },
+        {
+          county: 'Orange',
+          races: [
+            {
+              office: 'County Mayor',
+              up: true,
+              cands: [{ name: 'Jerry Demings', party: 'Dem', elected: true }],
+            },
+          ],
+        },
+        {
+          county: 'Brevard',
+          races: [
+            {
+              office: 'County Commissioner District 1',
+              up: true,
+              cands: [{ name: 'Katie Delaney', party: 'Rep', elected: true }],
+            },
+          ],
+        },
+        {
+          county: 'Lee',
+          races: [
+            {
+              office: 'County Commissioner District 5',
+              up: true,
+              status: 'Special Election',
+              cands: [{ name: 'Mike Greenwell', party: 'Rep', elected: true }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const wpJson = JSON.stringify({
+      modified: '2026-11-05T19:00:00',
+      content: {
+        rendered: `<script>window.FAC26=${JSON.stringify(liveLikePayload)};</script>`,
+      },
+    });
+    const parsed = parseFlFacWpPageJson(wpJson, {
+      sourceUrl: FL_FAC_COUNTIES_PAGE_URL,
+      readOn: '2026-12-24',
+    });
+    expect(parsed).not.toBeNull();
+    expect(
+      parsed?.rows.map((r) => [r.unit.name, r.officeTitle, r.seat, r.holder?.full, r.termEnd]),
+    ).toEqual([
+      ['Brevard County', 'County Commissioner', 'District 1', 'Katie Delaney', null],
+      ['Jacksonville', 'County Council', 'District 4', 'Kevin Carrico', '2027-06-30'],
+      ['Jacksonville', 'County Mayor', null, 'Donna "Mayor" Deegan', '2027-06-30'],
+      ['Lee County', 'County Commissioner', 'District 5', 'Mike Greenwell', null],
+      ['Miami-Dade County', 'County Mayor', null, 'Daniella Levine Cava', '2028-11-21'],
+      ['Orange County', 'County Mayor', null, 'Jerry Demings', '2030-12-03'],
+    ]);
+  });
+
   it('releases Volusia newly elected council winners on and after January 5, 2027', () => {
     const parsed = parseFlFacWpPageJson(wpPageFixture(), {
       sourceUrl: FL_FAC_COUNTIES_PAGE_URL,
@@ -218,6 +306,7 @@ describe('Florida Association of Counties elected county officials adapter', () 
       (r) => r.unit.name === 'Volusia County' && r.officeTitle === 'County Council',
     );
     expect(volusiaCouncil?.holder?.full).toBe('Matt Reinhart');
+    expect(volusiaCouncil?.termEnd).toBe('2031-01-07');
   });
 
   it('enforces per-county commission seat caps without dropping constitutional officers in the same county', () => {

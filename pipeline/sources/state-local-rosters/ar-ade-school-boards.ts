@@ -12,16 +12,7 @@
 import { nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
-import {
-  cleanRows,
-  countsOf,
-  directoryRow,
-  failureOf,
-  hasUnsafeComma,
-  holderName,
-  readFailure,
-  words,
-} from './types.ts';
+import { directoryRow, hasUnsafeComma, holderName, words } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['ar-ade-school-boards'] as const;
@@ -61,8 +52,6 @@ export const AR_ADE_SCHOOL_BOARDS: DirectorySource = {
     'Streams Arkansas My School Info district index and per-district detail pages strictly in memory (`transientStream: true`), extracting sitting public school board members and zoned status while enforcing A.C.A. § 6-13-634 odd board-size bounds (5, 7, or 9) and excluding charters, staff, and state-controlled districts.',
 };
 
-const MAX_HTML_BYTES = 4_000_000;
-
 /**
  * Arkansas school districts under state action/control whose local elected board
  * governance is suspended or modified; held until local governance is confirmed.
@@ -80,7 +69,7 @@ const NON_PUBLIC_DISTRICT_RE =
   /\b(?:charter|academy|academies|cooperative|coop|co-op|virtual|prep|preparatory|stem\s+public|institute|lighthouse|exalt|estem|kipp|lisa|haas\s+hall|imboden\s+area\s+charter|arkansas\s+school\s+for\s+the)\b/iu;
 
 const NON_MEMBER_STAFF_RE =
-  /\b(?:superintendent|asst\.?\s+superintendent|assistant\s+superintendent|business\s+manager|attorney|counsel|ex[\s-]*officio|student\s+rep|vacant|vacancy|tbd|pending|unknown|none|unfilled|interim|acting)\b/iu;
+  /\b(?:superintendent|asst\.?\s+superintendent|assistant\s+superintendent|business\s+manager|attorney|counsel|ex[\s-]*officio|student\s+rep|vacant|vacancy|tbd|pending|unknown|none|no\s+data|unfilled|interim|acting)\b/iu;
 
 const BOARD_ROLE_RE =
   /\b(President|Vice\s+President|Vice-President|Secretary|Disbursing\s+Officer|Legislative\s+Liaison|Treasurer|Board\s+Member|Member)\b/iu;
@@ -404,110 +393,24 @@ export function parseArSchoolBoardDetail(html: string, opts: ParseArDetailOption
   return { rows, unread };
 }
 
-type StreamTextOutcome =
-  | { readonly kind: 'ok'; readonly url: string; readonly text: string }
-  | { readonly kind: 'refused'; readonly url: string; readonly status: number | null }
-  | { readonly kind: 'deferred' }
-  | { readonly kind: 'fetch_error'; readonly url: string };
-
-async function streamHtml(ctx: RunContext, url: string): Promise<StreamTextOutcome> {
-  const chunks: Uint8Array[] = [];
-  const res = await ctx.fetcher.stream(
-    {
-      url,
-      class: 'adapter',
-      state: 'AR',
-      maxBytes: MAX_HTML_BYTES,
-      transientStream: true,
-    },
-    async (body) => {
-      for await (const chunk of body) {
-        if (!(chunk instanceof Uint8Array)) return 'abort';
-        chunks.push(chunk);
-      }
-      return 'done';
-    },
-  );
-  if (res.kind !== 'streamed') return failureOf(url, res);
-  if (res.aborted || res.status !== 200) return { kind: 'fetch_error', url };
-  return { kind: 'ok', url: res.finalUrl, text: Buffer.concat(chunks).toString('utf8') };
-}
-
 export type ArAdeSchoolBoardsOptions = {
   readonly fiscalYear?: number;
   readonly maxDistricts?: number;
 };
 
 /**
- * Streams the Arkansas My School Info district index and per-district board pages
- * strictly in memory.
+ * Closed adapter for Arkansas My School Info school boards.
+ *
+ * The live district index publishes no district links and live district detail pages print
+ * `School Board Members: No data`, so this source is disabled until a reliable state board
+ * roster endpoint is available.
  */
-export async function readArAdeSchoolBoards(
+export const readArAdeSchoolBoards: (
   ctx: RunContext,
-  options: ArAdeSchoolBoardsOptions = {},
-): Promise<DirectoryRead> {
-  const directory = AR_ADE_SCHOOL_BOARDS.key;
-  const fiscalYear = options.fiscalYear ?? DEFAULT_AR_FISCAL_YEAR;
-
-  const indexRes = await streamHtml(ctx, AR_ADE_DISTRICTS_URL);
-  if (indexRes.kind !== 'ok') return readFailure(directory, indexRes);
-
-  const targets = parseArDistrictIndex(indexRes.text);
-  if (targets.length === 0) {
-    return { kind: 'format', directory, url: AR_ADE_DISTRICTS_URL };
-  }
-
-  const selected =
-    options.maxDistricts !== undefined ? targets.slice(0, options.maxDistricts) : targets;
-
-  let documents = 1;
-  const rawRows: DirectoryRow[] = [];
-  const unreadLines: string[] = [];
-  const refused: string[] = [];
-  const failed: string[] = [];
-
-  for (const target of selected) {
-    if (AR_STATE_CONTROL_DISTRICTS.has(target.name.toLowerCase())) {
-      unreadLines.push(`AR ADE ${target.name}: held district under state control/action`);
-      continue;
-    }
-    const detailUrl = buildArDetailUrl(target.lea, fiscalYear);
-    const detailRes = await streamHtml(ctx, detailUrl);
-    if (detailRes.kind === 'refused') {
-      refused.push(detailUrl);
-      break;
-    }
-    if (detailRes.kind === 'deferred') break;
-    if (detailRes.kind === 'fetch_error') {
-      failed.push(detailUrl);
-      continue;
-    }
-    documents += 1;
-
-    const parsed = parseArSchoolBoardDetail(detailRes.text, {
-      sourceUrl: detailRes.url,
-      readOn: ctx.today,
-      fiscalYear,
-      districtName: target.name,
-    });
-    rawRows.push(...parsed.rows);
-    unreadLines.push(...parsed.unread);
-  }
-
-  const cleaned = cleanRows(rawRows);
-  if (cleaned.rows.length === 0) {
-    return refused.length > 0
-      ? { kind: 'refused', directory, url: refused[0] ?? AR_ADE_DISTRICTS_URL, status: 403 }
-      : { kind: 'format', directory, url: AR_ADE_DISTRICTS_URL };
-  }
-
-  return {
-    kind: 'ok',
-    directory,
-    rows: cleaned.rows,
-    counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, unreadLines.length),
-    refused,
-    failed,
-    unreadLines,
-  };
-}
+  options?: ArAdeSchoolBoardsOptions,
+) => Promise<DirectoryRead> = () =>
+  Promise.resolve({
+    kind: 'not_found',
+    directory: AR_ADE_SCHOOL_BOARDS.key,
+    url: AR_ADE_DISTRICTS_URL,
+  });

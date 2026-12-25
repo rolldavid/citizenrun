@@ -39,6 +39,16 @@ import {
   proofEvidence,
 } from './output.ts';
 import type { Counts, DerivedFact, ElectRow } from './output.ts';
+import {
+  collectUnopposedEvidence,
+  matchUnopposedWinnersToOffices,
+  unopposedWinnersToResults,
+} from './unopposed-holders.ts';
+import type {
+  UnopposedEvidenceInput,
+  UnopposedOfficeWinner,
+  UnopposedResultProvenance,
+} from './unopposed-holders.ts';
 
 type Winner = NonNullable<BResult['candidates']>[number];
 
@@ -96,6 +106,12 @@ export type HoldersInput = {
   readonly baselineHolderNames?: ReadonlyMap<string, ReadonlySet<string>>;
   /** Optional page/roster evidence metadata by officeholder source_key or office slug. */
   readonly turnoverEvidence?: ReadonlyMap<string, EvidenceDateInput>;
+  /** Optional pre-matched unopposed/cancelled-election winners to derive alongside certified results. */
+  readonly unopposedWinners?: readonly UnopposedOfficeWinner[];
+  /** Optional raw unopposed evidence inputs (explicit reports, set subtraction, cancellation notices). */
+  readonly unopposedEvidence?: readonly UnopposedEvidenceInput[];
+  /** Optional map of jurisdiction_key -> canonical jurisdiction name for matching unopposed winners. */
+  readonly jurisdictionNames?: ReadonlyMap<string, string>;
 };
 
 export type HoldersOutput = {
@@ -544,10 +560,63 @@ function chosenValue(holder: BOfficeholder): string | null {
 export function deriveHolders(input: HoldersInput): HoldersOutput {
   const counts: Counts = {};
   const byOffice = new Map<string, BResult[]>();
+  const certifiedOfficeDates = new Set<string>();
   for (const result of input.results) {
     const list = byOffice.get(result.office_key) ?? [];
     list.push(result);
     byOffice.set(result.office_key, list);
+    if (result.certified && result.party === null && GENERAL_KINDS.has(result.kind)) {
+      certifiedOfficeDates.add(`${result.office_key}|${result.election_date}`);
+    }
+  }
+
+  // Wire unopposed & cancelled-election winners (Paths A, B, C) into derivation with strict
+  // term-start enforcement and certified-ballot precedence.
+  const unopposedProvenance = new Map<string, UnopposedResultProvenance>();
+  const combinedUnopposed: UnopposedOfficeWinner[] = [...(input.unopposedWinners ?? [])];
+  if (input.unopposedEvidence !== undefined && input.unopposedEvidence.length > 0) {
+    const collected = collectUnopposedEvidence(input.unopposedEvidence);
+    if (collected.vacancies.length > 0) {
+      bump(counts, 'unopposed_vacancies', collected.vacancies.length);
+    }
+    const { matched, unmatched } = matchUnopposedWinnersToOffices({
+      winners: collected.winners,
+      offices: input.offices,
+      ...(input.jurisdictionNames !== undefined
+        ? { jurisdictionNames: input.jurisdictionNames }
+        : {}),
+    });
+    if (unmatched.length > 0) {
+      bump(counts, 'unopposed_unmatched', unmatched.length);
+    }
+    combinedUnopposed.push(...matched);
+  }
+  if (combinedUnopposed.length > 0) {
+    const converted = unopposedWinnersToResults({
+      entries: combinedUnopposed,
+      checkedAt: input.resultsCheckedAt,
+    });
+    if (converted.skippedMissingDate > 0) {
+      bump(counts, 'unopposed_missing_election_date', converted.skippedMissingDate);
+    }
+    if (converted.skippedInvalid > 0) {
+      bump(counts, 'unopposed_invalid', converted.skippedInvalid);
+    }
+    for (const result of converted.results) {
+      // Certified ballot results always take precedence over off-ballot unopposed declarations.
+      if (certifiedOfficeDates.has(`${result.office_key}|${result.election_date}`)) {
+        bump(counts, 'unopposed_superseded_by_ballot');
+        continue;
+      }
+      const list = byOffice.get(result.office_key) ?? [];
+      list.push(result);
+      byOffice.set(result.office_key, list);
+      const prov = converted.provenanceByResultKey.get(result.source_key);
+      if (prov !== undefined) {
+        unopposedProvenance.set(result.source_key, prov);
+      }
+      bump(counts, 'unopposed_results');
+    }
   }
   const current = new Map<string, BOfficeholder[]>();
   for (const holder of input.holders) {
@@ -989,9 +1058,10 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           continue;
         }
         const entryCheckedAt = sourceResult.checked_at ?? input.resultsCheckedAt;
+        const unopposedMeta = unopposedProvenance.get(sourceResult.source_key);
         const proof: FieldMetaRow = {
           source_url: sourceResult.source_url,
-          quote: winnerQuote(winner),
+          quote: unopposedMeta?.quote ?? winnerQuote(winner),
           confidence: 'low',
           checked_at: entryCheckedAt,
           ...(precinct
@@ -1001,14 +1071,16 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
                   precinct.district.sourceId +
                   '.',
               }
-            : {}),
+            : unopposedMeta?.statutoryBasis != null
+              ? { rule_citation: unopposedMeta.statutoryBasis }
+              : {}),
           derived: { rule: 'result_winner', inputs: [sourceResult.source_key] },
         };
         const person = winnerPerson(
           office.slug,
           key,
           winner,
-          input.datasetOf(sourceResult),
+          unopposedMeta?.dataset ?? input.datasetOf(sourceResult),
           winner.party !== null ? proof : undefined,
         );
         const personAliases = aliasesOf(person);
@@ -1053,6 +1125,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           }),
         );
         if (precinct) bump(counts, 'id_precinct_derived');
+        if (unopposedMeta !== undefined) bump(counts, 'unopposed_derived_holders');
         bump(counts, 'derived_holders');
         emitted += 1;
       }

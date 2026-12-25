@@ -508,15 +508,23 @@ export function parseCtRegisterTownPage(html: string, opts: ParseCtPageOptions):
 
     const isHeadingTag = tag === 'h2' || tag === 'h3' || tag === 'h4';
     const strongFirst = words($(el).children('strong, b').first().text());
+    const inlineTownMatch =
+      !isHeadingTag && strongFirst === ''
+        ? /^([A-Z][A-Z .'-]{2,40}|Borough\s+of\s+[A-Za-z .'-]+|City\s+of\s+Groton)\.\s*(?=(?:\([^)]*\)\s*)?[A-Z][A-Za-z ]+\s+County\b)/u.exec(
+            text,
+          )
+        : null;
+    const inlineHeading = inlineTownMatch?.[1] ?? '';
     const looksLikeTownHeading =
       isHeadingTag ||
       (/^(?:[A-Z][A-Z .'-]{2,40}|Borough\s+of\s+[A-Za-z .'-]+|City\s+of\s+Groton)\.?$/u.test(
         strongFirst,
       ) &&
-        (/\bCounty\b/iu.test(text) || strongFirst === text));
+        (/\bCounty\b/iu.test(text) || strongFirst === text)) ||
+      inlineHeading !== '';
 
     if (looksLikeTownHeading) {
-      const headingText = isHeadingTag ? text : strongFirst;
+      const headingText = isHeadingTag ? text : strongFirst !== '' ? strongFirst : inlineHeading;
       if (
         !/^(?:OFFICERS|TOWN\s+OFFICERS|CITY\s+OFFICERS|BOROUGH\s+OFFICERS|Section\s+VII|Municipalities|Towns\s+[A-Z])/iu.test(
           headingText,
@@ -525,8 +533,13 @@ export function parseCtRegisterTownPage(html: string, opts: ParseCtPageOptions):
       ) {
         current = { heading: headingText, paragraphs: [] };
         sections.push(current);
-        if (!isHeadingTag && text.length > strongFirst.length) {
-          current.paragraphs.push(text.slice(strongFirst.length).trim());
+        if (!isHeadingTag && text.length > headingText.length) {
+          current.paragraphs.push(
+            text
+              .slice(headingText.length)
+              .replace(/^\.\s*/u, '')
+              .trim(),
+          );
         }
         return;
       }
@@ -591,6 +604,21 @@ export function parseCtRegisterTownPage(html: string, opts: ParseCtPageOptions):
         continue;
       }
 
+      const rowUnit =
+        rule.bodyName === 'Board of Education'
+          ? {
+              state: 'CT',
+              name: `${unit.name} School District`,
+              kind: 'school_district' as const,
+              county: unit.county,
+            }
+          : {
+              state: 'CT',
+              name: unit.name,
+              kind: unit.kind,
+              county: unit.county,
+            };
+
       const sorted = [...byPerson.values()].sort((a, b) => byteOrder(a.full, b.full));
       for (const person of sorted) {
         const parsedHolder = holderName(person.full);
@@ -602,12 +630,7 @@ export function parseCtRegisterTownPage(html: string, opts: ParseCtPageOptions):
         rows.push(
           directoryRow({
             directory: CT_SOTS_REGISTER.key,
-            unit: {
-              state: 'CT',
-              name: unit.name,
-              kind: unit.kind,
-              county: unit.county,
-            },
+            unit: rowUnit,
             officeTitle,
             bodyName: rule.bodyName,
             holder: parsedHolder,

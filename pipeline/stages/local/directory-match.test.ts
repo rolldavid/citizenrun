@@ -677,6 +677,72 @@ describe('governing-body role classification and canonical row-officer matching'
     ).toBeNull();
   });
 
+  it('matches Connecticut multi-seat Board of Assessment Appeals, Board of Finance, Constables, and Registrars without routing them to Selectmen', () => {
+    const ctOffices: readonly BodyOffice[] = [
+      { slug: 'ct-andover-selectmen', officeTypeId: 'township-board', seats: 2, label: null },
+      { slug: 'ct-andover-baa', officeTypeId: 'township-officer', seats: 3, label: null },
+      { slug: 'ct-andover-bof', officeTypeId: 'township-officer', seats: 7, label: null },
+      { slug: 'ct-andover-constable', officeTypeId: 'township-officer', seats: 7, label: null },
+      { slug: 'ct-andover-registrar', officeTypeId: 'township-officer', seats: 2, label: null },
+    ];
+    const ctRecords = new Map<string, DirectoryOfficeRecord>([
+      ['ct-andover-selectmen', { title: 'Selectman, Andover town', placeholder: false }],
+      [
+        'ct-andover-baa',
+        { title: 'Board of assessment appeals member, Andover town', placeholder: false },
+      ],
+      ['ct-andover-bof', { title: 'Board of finance member, Andover town', placeholder: false }],
+      ['ct-andover-constable', { title: 'Constable, Andover town', placeholder: false }],
+      ['ct-andover-registrar', { title: 'Registrar of voters, Andover town', placeholder: false }],
+    ]);
+
+    // Never route Board of Assessment Appeals onto the general governing board (Selectmen).
+    expect(
+      classifyDirectoryRole({
+        office_title: 'Board of Assessment Appeals Member',
+        body_name: 'Board of Assessment Appeals',
+        role: null,
+      }),
+    ).toBeNull();
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Board of Assessment Appeals Member',
+        seat: null,
+        unitName: 'Andover town',
+        unitOffices: ctOffices,
+        records: ctRecords,
+      }),
+    ).toEqual({ slug: 'ct-andover-baa', seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Board of Finance Member',
+        seat: null,
+        unitName: 'Andover town',
+        unitOffices: ctOffices,
+        records: ctRecords,
+      }),
+    ).toEqual({ slug: 'ct-andover-bof', seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Constable',
+        seat: null,
+        unitName: 'Andover town',
+        unitOffices: ctOffices,
+        records: ctRecords,
+      }),
+    ).toEqual({ slug: 'ct-andover-constable', seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Registrar of Voters',
+        seat: null,
+        unitName: 'Andover town',
+        unitOffices: ctOffices,
+        records: ctRecords,
+      }),
+    ).toEqual({ slug: 'ct-andover-registrar', seat: null });
+  });
+
   it('normalizes exact titles and party precinct/ward variants without mixing gendered seats', () => {
     expect(normalizeExactTitle("Prince George's County State's Attorney")).toBe(
       normalizeExactTitle('Prince Georges County States Attorney'),

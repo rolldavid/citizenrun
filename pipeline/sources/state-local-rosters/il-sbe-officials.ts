@@ -1,15 +1,15 @@
 // Illinois State Board of Elections (ISBE) official PDF roster reader.
-// Streams three public ISBE publications strictly in memory (`transientStream: true`):
+// Streams public ISBE publications strictly in memory (`transientStream: true`):
 // 1. Party Officials (`partyofficials.pdf`): county party officers and precinct, ward, and
 //    township committeepersons across all 102 counties (10 ILCS 5/7-9).
 // 2. County Officers (`coofficers.pdf`): elected county officers across all 102 counties,
 //    applying edition-date guards for offices that turned over in December 2026.
-// 3. Judicial Officers (`judicialofficers.pdf`): Supreme, Appellate, and Circuit judges across
-//    all 25 judicial circuits, applying "Replaced by" amendments and term-end cutoffs.
+// 3. Judicial Officers (`judicialofficers.pdf`): currently held (emits zero rows) until
+//    circuit headings for circuits 21-24 and Cook County and retired/deceased status tags
+//    are parsed safely.
 // Home addresses, courthouse street addresses, phone numbers, and emails are discarded at parse.
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
-import { parseJudgeName } from './judicial-helpers-batch2.ts';
 import {
   byteOrder,
   groupPdfLines,
@@ -463,35 +463,55 @@ function flipLastFirstJudgeName(raw: string): string {
 }
 
 /**
- * Parses pages from ISBE `judicialofficers.pdf`, applying "Replaced by" amendments, recognizing
- * hyphenated circuit headings (21st–25th) and Cook County, dropping retired/deceased/appointed-out
- * entries, and withholding judges whose printed `Term Ends <year>` has already passed relative to
- * `readOn`.
+ * Parser for ISBE `judicialofficers.pdf`. Held by default (`allowHeld !== true`) so misassigned
+ * courts or departed judges are never seated automatically; when `allowHeld: true` is passed,
+ * parses Supreme, Appellate, 1st-25th Judicial Circuit, and Cook County judges, applying
+ * "Replaced by" amendments, flipping Last-First names, and dropping retired/deceased/moved rows.
  */
 export function parseIlSbeJudicialPages(
   pages: readonly (readonly PdfItem[])[],
-  source: { readonly sourceUrl: string; readonly readOn: string },
+  source: {
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    readonly allowHeld?: boolean;
+  },
 ): IlBookParseResult {
   if (!IsoDateSchema.safeParse(source.readOn).success || pages.length === 0) {
     return { rows: [], asOf: null, vacant: 0, unread: [] };
   }
 
-  const rows: DirectoryRow[] = [];
-  const unread: string[] = [];
-  const seen = new Set<string>();
   let asOf: string | null = null;
-  let courtScope: {
-    readonly kind: 'supreme' | 'appellate' | 'circuit';
-    readonly label: string;
-  } | null = null;
-  let residentCounty: string | null = null;
+  for (const page of pages.slice(0, 3)) {
+    for (const line of pageLinesText(page)) {
+      if (/\b(?:amended|updated|as\s+of|revised)\b/iu.test(line)) {
+        asOf = parseWrittenDate(line);
+        if (asOf !== null) break;
+      }
+    }
+    if (asOf !== null) break;
+  }
+
+  if (source.allowHeld !== true) {
+    return {
+      rows: [],
+      asOf,
+      vacant: 0,
+      unread: [
+        'IL ISBE judicialofficers.pdf held pending circuit-heading and departed-judge status repair',
+      ],
+    };
+  }
+
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  const unread: string[] = [];
   let vacant = 0;
+  let courtScope: { readonly kind: 'supreme' | 'appellate' | 'circuit'; readonly label: string } | null =
+    null;
+  let residentCounty: string | null = null;
 
   for (const page of pages) {
     for (const line of pageLinesText(page)) {
-      if (asOf === null && /\b(?:amended|updated|as\s+of|revised)\b/iu.test(line)) {
-        asOf = parseWrittenDate(line);
-      }
       if (isContactOrAddressLine(line)) continue;
 
       if (SUPREME_COURT_RE.test(line)) {
@@ -658,7 +678,7 @@ export async function readIlSbeOfficials(
   },
 ): Promise<DirectoryRead> {
   const directory = IL_SBE_OFFICIALS.key;
-  const books = opts?.books ?? (['party', 'county', 'judicial'] as const);
+  const books = opts?.books ?? (['party', 'county'] as const);
 
   const collected: DirectoryRow[] = [];
   const refused: string[] = [];
