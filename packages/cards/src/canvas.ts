@@ -49,6 +49,8 @@ export const CANVAS = {
       [76, 3],
       [64, 3],
       [64, 4],
+      [60, 4],
+      [50, 5],
     ],
     // line step round(size x 0.96)
     statement: [

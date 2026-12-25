@@ -64,6 +64,36 @@ describe('layout text', () => {
     });
   });
 
+  it('takes a smaller size before it cuts a word of a common title', () => {
+    const fit = (title: string): ReturnType<typeof fitWrapped> =>
+      fitWrapped(title, 'title', CANVAS.type.title, 484);
+    // "Representative," and "Commissioners," are wider than the column at 64.
+    expect(fit('State Representative, District 22')).toEqual({
+      size: 60,
+      lines: ['State', 'Representative,', 'District 22'],
+      cut: false,
+    });
+    expect(fit('U.S. Representative, Congressional District 1')).toEqual({
+      size: 60,
+      lines: ['U.S.', 'Representative,', 'Congressional', 'District 1'],
+      cut: false,
+    });
+    expect(fit('Board of County Commissioners, District 2')).toMatchObject({
+      size: 60,
+      cut: false,
+    });
+    // Words still wider than that, and titles that need a fifth line.
+    for (const title of [
+      "Fixture County Commonwealth's Attorney",
+      'Fixture County Tax Assessor-Collector',
+      'Fixture County Republican Party Precinct Committeeperson',
+      'Fixture Regional Water and Sanitation District Board Members',
+      'Fixture Wren County School District Board of Education, District 4',
+    ]) {
+      expect(fit(title), title).toMatchObject({ size: 50, cut: false });
+    }
+  });
+
   it('takes the first step that fits', () => {
     const fitted = fitWrapped('County Treasurer', 'medium', CANVAS.type.title, CANVAS.measure);
     expect(fitted).toEqual({ size: 92, lines: ['County Treasurer'], cut: false });
