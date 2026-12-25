@@ -34,22 +34,9 @@ onFlowComplete:
       id: 'feed.item-media'
     direction: DOWN
     timeout: 30000
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - doubleTapOn:
-          id: 'feed.item-media'
-          index: 0
-# Each of Maestro's taps takes a third of a second on the simulator, so two of them come too far
-# apart for a double tap (gesture.doubleTapMs).
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn:
-          id: 'feed.item-like'
-          index: 0
+- doubleTapOn:
+    id: 'feed.item-media'
+    index: 0
 - waitForAnimationToEnd
 - runScript: scripts/feed-assert-liked.js
 - tapOn:
