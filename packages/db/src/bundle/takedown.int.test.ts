@@ -1,6 +1,6 @@
 import { civicId } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Db } from '../client.ts';
 import { campaignLinks } from '../schema/civic.ts';
 import { suppressions } from '../schema/moderation.ts';
@@ -200,6 +200,91 @@ describe('liftTakedown', () => {
     expect(await personState(reverted.id)).toMatchObject({ live: false });
     expect(await personState(removed.id)).toMatchObject({ live: false });
     expect(await left()).toEqual([{ key: removed.sourceKey }]);
+  });
+
+  it('hands over what another decision keeps out, and changes nothing about it', async () => {
+    const entry = { value: null, by: null, role: 'admin', at: NOW.toISOString(), suppressed: true };
+    const person = await insertPerson(db, { overrides: { website: entry } });
+    await insertCandidacy(db, { personId: person.id });
+    const request = await takenDown('people', [person.sourceKey]);
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: person.sourceKey,
+      field: 'website',
+      requestId: request,
+      createdAt: NOW,
+    });
+    const other = await insertRemovalRequest(db, { kind: 'address', status: 'upheld' });
+    const kept = { table: 'people', key: person.sourceKey };
+    const lifted = await db.transaction((tx) =>
+      liftTakedown(tx, {
+        requestId: request,
+        kept: [
+          { ...kept, field: '*', requestId: other.id, reason: 'address_removal' },
+          { ...kept, field: 'website', requestId: null, reason: 'other' },
+        ],
+      }),
+    );
+    expect(lifted).toEqual([]);
+    expect(await personState(person.id)).toMatchObject({ live: false, marked: true });
+    const rows = await db
+      .select({
+        field: suppressions.field,
+        requestId: suppressions.requestId,
+        reason: suppressions.reason,
+        createdAt: suppressions.createdAt,
+      })
+      .from(suppressions)
+      .orderBy(suppressions.field);
+    expect(rows).toEqual([
+      { field: '*', requestId: other.id, reason: 'address_removal', createdAt: NOW },
+      { field: 'website', requestId: null, reason: 'other', createdAt: NOW },
+    ]);
+    const [row] = await db.execute<{ overrides: unknown }>(
+      sql`select overrides from people where id = ${person.id}::uuid`,
+      'objects',
+    );
+    expect(row?.overrides).toEqual({ website: entry });
+    // The other one lifts it later, as its own.
+    expect(await lift(other.id)).toHaveLength(1);
+    expect(await personState(person.id)).toMatchObject({ live: true });
+  });
+
+  it('leaves a person whose candidacies and seats are all gone until a load brings one', async () => {
+    const person = await insertPerson(db);
+    const run = await insertCandidacy(db, { personId: person.id });
+    const request = await takenDown('people', [person.sourceKey]);
+    await db.execute(sql`delete from candidacies where id = ${run.id}::uuid`);
+    expect(await lift(request)).toHaveLength(1);
+    expect(await personState(person.id)).toMatchObject({ live: false, marked: true });
+    expect(await left()).toEqual([]);
+  });
+
+  it('waits for a decision about the same person, and neither fails', async () => {
+    const person = await insertPerson(db);
+    await insertCandidacy(db, { personId: person.id });
+    const request = await takenDown('people', [person.sourceKey]);
+    const second = await insertRemovalRequest(db, { kind: 'wrong_match', status: 'upheld' });
+    let lifting: Promise<unknown> = Promise.resolve();
+    await db.transaction(async (tx) => {
+      // As a decision does: the person first, then their suppression.
+      await tx.execute(sql`select 1 from people where id = ${person.id}::uuid for update`);
+      lifting = lift(request);
+      await vi.waitFor(async () => {
+        const [row] = await db.execute<{ count: number }>(
+          sql`select count(*)::int as count from pg_stat_activity
+              where datname = current_database() and wait_event_type = 'Lock'`,
+          'objects',
+        );
+        expect(row?.count).toBeGreaterThan(0);
+      }, 10_000);
+      await tx.execute(
+        sql`insert into suppressions (id, target_table, target_key, field, reason, request_id)
+            values (gen_random_uuid(), 'people', ${person.sourceKey}, '*', 'wrong_match', ${second.id}::uuid)
+            on conflict do nothing`,
+      );
+    });
+    await expect(lifting).resolves.toHaveLength(1);
   });
 
   it('lifts a candidacy and a seat without making them again', async () => {
