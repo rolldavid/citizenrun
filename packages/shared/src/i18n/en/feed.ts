@@ -76,7 +76,7 @@ export const feed = {
       "A candidate's page appears the day they file. Follow the people running where you live, post photos and video, and message them.",
     countMore: 'Read how every number is made',
     countPay: 'Pay',
-    countPayTitle: 'From budgets, charters and statutes',
+    countPayTitle: 'Only pay that is on record',
     countPayBody: 'Each office page lists its sources, with the date we checked each one.',
     countDates: 'Deadlines',
     countDatesTitle: 'With the date, the source and a caution',

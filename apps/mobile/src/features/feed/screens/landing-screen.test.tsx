@@ -182,6 +182,9 @@ describe('LandingScreenView', () => {
     expect(page).not.toMatch(/licen[cs]e/i);
     // A pay of the row may name no document here: its office page lists the sources.
     expect(page).not.toContain('Each figure names its document');
+    // Nor is every pay from a budget, a charter or a statute: some stand on a government's page.
+    expect(page).not.toMatch(/budget|charter|statute/i);
+    expect(page).toContain('Only pay that is on record');
     expect(page).toContain(
       'Each office page lists its sources, with the date we checked each one.',
     );
