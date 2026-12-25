@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { usePublicPageChrome } from '@/features/nudges';
 import { useRepostFlow } from '@/features/post/repost-entry';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
+import type { ContactTarget } from '@/lib/contact-target';
 import { nextFilingChange } from '@/lib/filing-clock';
 import { getI18n } from '@/lib/i18n';
 import {
@@ -250,7 +251,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
     onOpenSource: (url: string) => {
       void links.openExternal(url);
     },
-    onOpenContact: (target) => links.openContact(target),
+    onOpenContact: (target: ContactTarget) => links.openContact(target),
     onRefresh: () => {
       void office.refetch();
       void postPages.source.refetch();
