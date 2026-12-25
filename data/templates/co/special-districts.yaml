@@ -602,7 +602,7 @@ special_districts:
         - '99 - OTHER MULTI-FUNCTION DISTRICTS'
       name_patterns:
         - '\bmetro(politan)?\.? dist'
-        - '\bmetropolitan\b'
+        - '^(?!.*\b(?:authority|scientific and cultural facilities|wastewater reclamation|sewage disposal|football stadium)\b).*\bmetropolitan\b'
     offices:
       - key: 'metropolitan-district-board'
         office_type: 'special-district-other'
@@ -1077,6 +1077,7 @@ special_districts:
         - census:143421
         - census:143425
         - census:143515
+        - census:143589
         - census:143590
         - census:143591
         - census:143601
@@ -1111,6 +1112,7 @@ special_districts:
         - census:222880
         - census:223282
         - census:223326
+        - census:223332
         - census:236573
         - census:236577
         - census:236592
@@ -1424,4 +1426,37 @@ special_districts:
         - census:214823
         - census:222481
         - census:224630
+    offices: []
+  # Regional metropolitan bodies created under specific Title 32 articles with appointed boards,
+  # not Title 32, Article 1 elected metropolitan districts:
+  # - Denver Metropolitan Scientific and Cultural Facilities District (C.R.S. 32-13-106)
+  # - Metropolitan Wastewater Reclamation District (C.R.S. 32-4-509)
+  # - Lower Fountain Metropolitan Sewage Disposal District (C.R.S. 32-4-509)
+  # - Metropolitan Football Stadium District (C.R.S. 32-15-105)
+  - key: appointed-regional-metropolitan-district
+    enabling_statute:
+      value: C.R.S. 32-4-509; 32-13-106; 32-15-105 (regional metropolitan bodies with appointed boards)
+      source_url: https://olls.info/crs/crs2026-title-32.htm
+      quote: The members of the board from each municipality shall be appointed by the executive of each such municipality with the approval of the governing body of such municipality.
+      citation: C.R.S. 32-4-509; 32-13-106; 32-15-105
+    elected:
+      value: false
+      source_url: https://olls.info/crs/crs2026-title-32.htm
+      quote: The members of the board from each municipality shall be appointed by the executive of each such municipality with the approval of the governing body of such municipality.
+      citation: C.R.S. 32-4-509; 32-13-106; 32-15-105
+    classifier:
+      function_names:
+        - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
+        - 52 - LIBRARIES
+        - 61 - PARKS AND RECREATION
+        - 80 - SEWERAGE
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:123834
+        - census:123838
+        - census:143693
+        - census:206136
     offices: []

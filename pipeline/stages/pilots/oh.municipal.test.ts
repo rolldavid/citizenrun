@@ -283,40 +283,63 @@ describe('Ohio municipal family', () => {
         'Celina city Director of Law',
       ].map((title) => office(CELINA_CITY, title).term_years),
     ).toEqual([2, 2, 2, 4, 4, 4, 4]);
-    // Every member is elected each odd-numbered year (R.C. 731.03(A)) on the municipal primary's
-    // schedule: the 2025 general, then each odd year's party primaries and general.
-    const everyOddYear: [string, string, string | null][] = [
+    // Every member is elected each odd-numbered year (R.C. 731.03(A)); Celina is not among the
+    // 41 Ohio places confirmed to print party affiliations, so only the November general is listed.
+    const everyOddYearGeneral: [string, string, string | null][] = [
       ['2025-11-04', 'general', null],
-      ['2027-05-04', 'primary', 'democratic'],
-      ['2027-05-04', 'primary', 'republican'],
       ['2027-11-02', 'general', null],
-      ['2029-05-08', 'primary', 'democratic'],
-      ['2029-05-08', 'primary', 'republican'],
       ['2029-11-06', 'general', null],
     ];
-    expect(dates(CELINA_CITY, 'Celina city Council, At Large')).toEqual(everyOddYear);
-    expect(dates(CELINA_CITY, 'Celina city Council, Ward 3')).toEqual(everyOddYear);
-    expect(dates(CELINA_CITY, 'Celina city President of Council')).toEqual(everyOddYear);
+    expect(dates(CELINA_CITY, 'Celina city Council, At Large')).toEqual(everyOddYearGeneral);
+    expect(dates(CELINA_CITY, 'Celina city Council, Ward 3')).toEqual(everyOddYearGeneral);
+    expect(dates(CELINA_CITY, 'Celina city President of Council')).toEqual(everyOddYearGeneral);
     // No section names the year of a four-year city office, so its elections read "not known yet".
     expect(dates(CELINA_CITY, 'Celina city Mayor')).toEqual([]);
     expect(dates(CELINA_CITY, 'Celina city Director of Law')).toEqual([]);
   });
 
-  it('keeps ward and at-large petition counts distinct through expansion and deadline calculation', () => {
-    for (const [title, count] of [
-      ['Celina city Council, Ward 2', 25],
-      ['Celina city Council, At Large', 50],
-    ] as const) {
-      const primaries = electionsOf(run, office(CELINA_CITY, title).slug).filter(
-        (e) => e.kind === 'primary' && e.election_date === '2027-05-04',
+  it('uses the nonpartisan filing window for unverified cities and keeps ward vs at-large counts for partisan places', () => {
+    for (const title of ['Celina city Council, Ward 2', 'Celina city Council, At Large']) {
+      const general = electionsOf(run, office(CELINA_CITY, title).slug).find(
+        (e) => e.kind === 'general' && e.election_date === '2027-11-02',
       );
-      expect(primaries).toHaveLength(2);
-      for (const election of primaries) {
-        const track = tracksOf(run, election.source_key).find((t) => t.track === 'party_primary');
-        expect(track).toMatchObject({ opens_on: null, closes_on: '2027-02-03', signatures: count });
-        if (count === 25)
-          expect(track?.field_meta['signatures']?.quote).toContain('elected by ward');
-      }
+      expect(general).toBeDefined();
+      const tracks = tracksOf(run, general?.source_key ?? '');
+      expect(tracks.map((t) => t.track)).toEqual(['nonpartisan', 'write_in']);
+      expect(tracks.find((t) => t.track === 'nonpartisan')).toMatchObject({
+        opens_on: null,
+        closes_on: '2027-08-04',
+        signatures: null,
+      });
+    }
+    // Verified partisan place (Parma, census:194867) keeps distinct ward (25) vs at-large (50) counts.
+    for (const [templateKey, count] of [
+      ['city-council-4-wards', 25],
+      ['city-council-at-large', 50],
+    ] as const) {
+      const tracks = ohBaseRules.filingTracks({
+        office: {
+          state: 'OH',
+          officeTypeId: 'city-council',
+          templateKey,
+          jurisdictionKind: 'city',
+          jurisdictionKey: 'census:194867',
+          countyGeoid: '39035',
+          schedule: 'oh_municipal_primary',
+          trackSet: 'oh_partisan',
+          partisan: true,
+          population: 79_350,
+          payAnnualCents: null,
+          termYears: 2,
+          staggerGroup: null,
+          derivedCycle: null,
+        },
+        contest: { date: '2027-05-04', kind: 'primary', party: 'democratic' },
+      });
+      const primary = tracks.find((t) => t.track === 'party_primary');
+      expect(primary?.closesOn.value).toBe('2027-02-03');
+      expect(primary?.signatures?.value).toEqual({ kind: 'fixed', count });
+      if (count === 25) expect(primary?.signatures?.citation.quote).toContain('elected by ward');
     }
   });
 
@@ -361,18 +384,13 @@ describe('Ohio municipal family', () => {
       ['nonpartisan', '2025-08-06', '16:00'],
       ['write_in', '2025-08-25', '16:00'],
     ]);
-    // Two thousand or more: the municipal primary's schedule, with the same stagger.
+    // Two thousand or more, not confirmed partisan: November general only with the same stagger.
     expect(dates(COLDWATER_VILLAGE, 'Coldwater village Council')).toEqual([
       ['2025-11-04', 'general', null],
-      ['2027-05-04', 'primary', 'democratic'],
-      ['2027-05-04', 'primary', 'republican'],
       ['2027-11-02', 'general', null],
-      ['2029-05-08', 'primary', 'democratic'],
-      ['2029-05-08', 'primary', 'republican'],
       ['2029-11-06', 'general', null],
     ]);
-    // The 2025 general: an independent's petition due 4 p.m. on 5 May 2025, the day before the
-    // primary (2025-municipal-primary.fixtures.ts), and the write-in declaration by 25 August.
+    // The 2025 general: nonpartisan filing window (90 days before general) plus write-in.
     const coldwater2025 = electionsOf(
       run,
       office(COLDWATER_VILLAGE, 'Coldwater village Council').slug,
@@ -384,7 +402,7 @@ describe('Ohio municipal family', () => {
         t.closes_time,
       ]),
     ).toEqual([
-      ['independent', '2025-05-05', '16:00'],
+      ['nonpartisan', '2025-08-06', '16:00'],
       ['write_in', '2025-08-25', '16:00'],
     ]);
     // R.C. 3513.01(B) keeps each larger municipality's 1989 manner of nominating, which the

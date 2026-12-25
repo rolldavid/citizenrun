@@ -2238,9 +2238,33 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Fourteen Texas counties abolished the office of county surveyor by constitutional
+      # amendment under Tex. Const. art. XVI, § 44, listed in Texas Legislative Council,
+      # Amendments to the Texas Constitution Since 1876
+      # (https://tlc.texas.gov/docs/amendments/Constamend1876.pdf): Collin, Dallas, Denton,
+      # El Paso, Henderson and Randall (1985, Prop. 14); Bexar, Cass, Ector, Garza, Harris,
+      # Smith and Webb (1989, Prop. 20); and McLennan (1993, Prop. 8).
       - key: county-surveyor
         office_type: county-row-other
-        applies_to: null
+        applies_to:
+          name_pattern: ^(?!(?:Bexar|Cass|Collin|Dallas|Denton|Ector|El Paso|Garza|Harris|Henderson|McLennan|Randall|Smith|Webb) County$)
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:113485
+            - census:135035
+            - census:135067
+            - census:175853
+            - census:175860
+            - census:175871
+            - census:175874
+            - census:175879
+            - census:175891
+            - census:175919
+            - census:175958
+            - census:183772
+            - census:183774
+            - census:194114
         title: '{jurisdiction} Surveyor'
         seats:
           arrangement: at_large
