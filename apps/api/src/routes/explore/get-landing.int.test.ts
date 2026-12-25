@@ -15,7 +15,13 @@ import type { LandingHighlights } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LAST_GOOD_KEEP_MS } from '../../lib/last-good.ts';
-import { LANDING_OFFICES_KEEP_MS, LANDING_STRIP_KEEP_MS } from '../../services/explore/landing.ts';
+import {
+  LANDING_FIRST_RETRY_MS,
+  LANDING_IDS_RETRY_MS,
+  LANDING_OFFICES_KEEP_MS,
+  LANDING_STRIP_KEEP_MS,
+  landingOfficeIds,
+} from '../../services/explore/landing.ts';
 import { degradedReadsOf } from '../../services/usage/degraded-reads.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -199,6 +205,65 @@ describe('GET /v1/landing', () => {
       ['explore.landing_failed.day', 2],
       ['read.last_good.day', 2],
     ]);
+  });
+
+  it('the first read fails, the second works a few seconds later', async () => {
+    const officeId = await seat();
+    const post = await postOn(officeId);
+    databaseBusy();
+    expect(await landing()).toEqual({ offices: [], strip: [] });
+    vi.restoreAllMocks();
+    // Not on every visit: the database that gave no answer has a few seconds.
+    testApp.fakes.clock.advance(LANDING_FIRST_RETRY_MS - 1);
+    expect(await landing()).toEqual({ offices: [], strip: [] });
+    testApp.fakes.clock.advance(1);
+    const second = await landing();
+    expect(second.offices.map((office) => office.id)).toEqual([officeId]);
+    expect(second.strip.map((item) => item.kind === 'post' && item.post.id)).toEqual([post.id]);
+  });
+
+  it('an empty list of a failed first read is not given again as the last answer', async () => {
+    const officeId = await seat();
+    databaseBusy();
+    expect((await landing()).offices).toEqual([]);
+    vi.restoreAllMocks();
+    testApp.fakes.clock.advance(LANDING_FIRST_RETRY_MS);
+    // The ids are read, the offices themselves are not: there is no answer to give again.
+    await landingOfficeIds(testApp.deps, testApp.deps.clock.now());
+    databaseBusy();
+    expect((await testApp.request.get('/v1/landing', { auth: null })).status).toBe(503);
+    vi.restoreAllMocks();
+    expect((await landing()).offices.map((office) => office.id)).toEqual([officeId]);
+  });
+
+  it('once something was read, a failed read waits a minute', async () => {
+    const first = await seat();
+    await landing();
+    await seat({ nextFilingDeadline: inDays(20) });
+    testApp.fakes.clock.advance(LANDING_OFFICES_KEEP_MS);
+    databaseBusy();
+    await landing();
+    vi.restoreAllMocks();
+    testApp.fakes.clock.advance(LANDING_IDS_RETRY_MS - 1);
+    expect((await landing()).offices.map((office) => office.id)).toEqual([first]);
+    testApp.fakes.clock.advance(1);
+    expect((await landing()).offices).toHaveLength(2);
+  });
+
+  it('shows at most two offices of a state among the soonest, and one later one when none is near', async () => {
+    const later = await seat({ nextFilingDeadline: inDays(200) });
+    await seat({ nextFilingDeadline: inDays(150), officeTypeId: 'trial-judge' });
+    await seat({ nextFilingDeadline: inDays(3) });
+    expect((await landing()).offices.map((office) => office.id)).toEqual([later]);
+    const [third, first, second] = [
+      await seat({ nextFilingDeadline: inDays(40) }),
+      await seat({ nextFilingDeadline: inDays(20) }),
+      await seat({ nextFilingDeadline: inDays(30) }),
+    ];
+    testApp.fakes.clock.advance(LANDING_OFFICES_KEEP_MS);
+    const shown = (await landing()).offices.map((office) => office.id);
+    expect(shown).toEqual([first, second]);
+    expect(shown).not.toContain(third);
   });
 
   it('while the database is busy an answer older than an hour is not shown', async () => {

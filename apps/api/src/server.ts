@@ -16,8 +16,13 @@ import {
   installProcessErrorHandlers,
   serverErrorHandler,
 } from './lib/process-errors.ts';
+import {
+  LANDING_START_WAIT_MS,
+  startLandingWarmUp,
+  waitAtMost,
+} from './services/explore/warm-landing.ts';
 import { startSearchWarmUp } from './services/search/warm-search.ts';
-import type { SearchWarmUp } from './services/search/warm-search.ts';
+import type { WarmUp } from './lib/warm-read.ts';
 import { webAssetsFor } from './web/assets.ts';
 import { devMailboxEnabled } from './routes/dev/index.ts';
 import { DocumentError } from './web/documents/render.ts';
@@ -74,10 +79,8 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     random: Math.random,
   });
   // A running service strips undeclared response keys; the mailbox exists only locally (E-AUTH-11).
-  const app = createApp(
-    { ...runtime, realtime: { hub: realtime.hub } },
-    { devMailbox: devMailboxEnabled(env) },
-  );
+  const appDeps = { ...runtime, realtime: { hub: realtime.hub } };
+  const app = createApp(appDeps, { devMailbox: devMailboxEnabled(env) });
   // The web export is read once, before serving (D-163); without one the API still runs.
   try {
     await webAssetsFor(runtime);
@@ -93,7 +96,11 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
   runtime.modelCache.start();
   // The search re-rank model likewise (L-search).
   runtime.searchRerankCache.start();
-  let searchWarmUp: SearchWarmUp | null = null;
+  // A new process takes over once it answers, so the landing page is read before that, for a few
+  // seconds at most; what the app keeps is kept per dependencies object, so the read is given the app's.
+  const landingWarmUp = startLandingWarmUp(appDeps);
+  await waitAtMost(landingWarmUp.done, LANDING_START_WAIT_MS);
+  let searchWarmUp: WarmUp | null = null;
   // Started means listening (D-807): the line is written once the port is bound, and a failed
   // bind ends in `api.start_failed`.
   const server = serve(
@@ -131,6 +138,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     await drainServer(server, { hardStopMs: API_HARD_STOP_MS, logger });
     runtime.modelCache.stop();
     runtime.searchRerankCache.stop();
+    await landingWarmUp.stop();
     await searchWarmUp?.stop();
     await runtime.close();
     logger.info('api.stopped');

@@ -1,9 +1,10 @@
 import { getTestDb } from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { WARM_UP_APPLICATION } from '../../lib/warm-read.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { startSearchWarmUp, WARM_SEARCHES, WARM_UP_APPLICATION } from './warm-search.ts';
+import { startSearchWarmUp, WARM_SEARCHES } from './warm-search.ts';
 
 // D-1102: the searches each API process runs once after its start.
 
