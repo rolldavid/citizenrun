@@ -9,8 +9,9 @@ import type { RosterRead, StoredDirectories } from '../stages/local/state.ts';
 import { classifyAccess } from '../stages/local/directory-access.ts';
 import type { ResultRoute } from './collection/contest-feedback.ts';
 import { parseLocalFailureCounts } from './collection/gap-diagnostics.ts';
+import type { PayRegisterObservation } from './pay-health.ts';
 
-export type AdapterLane = 'local' | 'crawl' | 'money' | 'results';
+export type AdapterLane = 'local' | 'crawl' | 'money' | 'results' | 'pay';
 
 export type AdapterDriftCategory =
   | 'row_drop_drift'
@@ -21,7 +22,8 @@ export type AdapterDriftCategory =
   | 'schema_or_column_drift'
   | 'stale_edition'
   | 'unmapped_contest_spike'
-  | 'unplaced_row_spike';
+  | 'unplaced_row_spike'
+  | 'unseated_title_drift';
 
 export type DriftSeverity = 'critical' | 'high' | 'medium' | 'low';
 
@@ -33,7 +35,8 @@ export type RemediationAction =
   | 'repair-schema-parser'
   | 'verify-source-cadence'
   | 'expand-contest-map'
-  | 'repair-seat-placement';
+  | 'repair-seat-placement'
+  | 'update-title-map';
 
 export type AdapterSnapshot = {
   readonly sourceKey: string;
@@ -56,6 +59,10 @@ export type AdapterSnapshot = {
   readonly consecutiveFailures?: number | null;
   readonly missingHeaders?: readonly string[];
   readonly dropReasons?: Readonly<Record<string, number>>;
+  /** Count of rows whose upstream office title failed to match any modeled office or title map. */
+  readonly unseatedTitleCount?: number | null;
+  /** Sanitized sample of unmodeled upstream office titles (never personal names). */
+  readonly unseatedTitles?: readonly string[];
 };
 
 export type AdapterComparison = {
@@ -80,6 +87,8 @@ export type AdapterHealthThresholds = {
   readonly minUnplacedRows?: number;
   /** Minimum unplaced share of collected rows to flag unplaced_row_spike (default 0.2). */
   readonly minUnplacedRowRatio?: number;
+  /** Minimum unmodeled office title rows to flag unseated_title_drift (default 3). */
+  readonly minUnseatedTitles?: number;
   /** Minimum consecutive failures to flag failure_streak (default 2). */
   readonly minFailureStreak?: number;
   /** Default refresh cadence in days by lane when snapshot omits expectedCadenceDays. */
@@ -124,6 +133,7 @@ const DEFAULT_CADENCE_DAYS: Readonly<Record<AdapterLane, number>> = {
   crawl: 7,
   money: 14,
   results: 30,
+  pay: 30,
 };
 
 const SEVERITY_ORDER: Readonly<Record<DriftSeverity, number>> = {
@@ -143,6 +153,7 @@ const CATEGORY_REMEDIATION: Readonly<Record<AdapterDriftCategory, RemediationAct
   stale_edition: 'verify-source-cadence',
   unmapped_contest_spike: 'expand-contest-map',
   unplaced_row_spike: 'repair-seat-placement',
+  unseated_title_drift: 'update-title-map',
 };
 
 const SILENT_OK_OUTCOMES = new Set(['ok', 'written', 'loaded']);
@@ -289,6 +300,7 @@ function classifySingleComparison(
   );
   const minUnplacedRows = Math.max(1, Math.floor(thresholds.minUnplacedRows ?? 5));
   const minUnplacedRowRatio = Math.min(1, Math.max(0, thresholds.minUnplacedRowRatio ?? 0.2));
+  const minUnseatedTitles = Math.max(1, Math.floor(thresholds.minUnseatedTitles ?? 3));
   const minFailureStreak = Math.max(2, Math.floor(thresholds.minFailureStreak ?? 2));
 
   const outcome = cleanToken(current.outcome);
@@ -549,6 +561,40 @@ function classifySingleComparison(
     }
   }
 
+  // 8. Unseated office-title drift (upstream source emits unmodeled office titles or >50% unseated).
+  const unseatedTitles = (current.unseatedTitles ?? [])
+    .map(sanitizeHeaderToken)
+    .filter((token) => token.length > 0);
+  const unseatedTitleCount = Math.max(current.unseatedTitleCount ?? 0, unseatedTitles.length);
+  const prevUnseatedTitleCount = Math.max(
+    previous?.unseatedTitleCount ?? 0,
+    previous?.unseatedTitles?.length ?? 0,
+  );
+  if (unseatedTitleCount > 0) {
+    const titleDenom = Math.max(collected ?? 0, (currRows ?? 0) + unseatedTitleCount, 1);
+    const titleDriftRatio = unseatedTitleCount / titleDenom;
+    const titleRegressed =
+      previous !== null && previous !== undefined && unseatedTitleCount > prevUnseatedTitleCount;
+    const lowPlacementWithDrift = titleDriftRatio >= 0.5;
+    if (unseatedTitleCount >= minUnseatedTitles || titleRegressed || lowPlacementWithDrift) {
+      const severity: DriftSeverity =
+        lowPlacementWithDrift || (currRows ?? 0) === 0
+          ? 'critical'
+          : titleDriftRatio >= 0.2 || titleRegressed
+            ? 'high'
+            : 'medium';
+      const evidence: Record<string, string | number> = {
+        unseatedTitleCount,
+        titleDriftRatio: roundMetric(titleDriftRatio),
+        previousUnseatedTitleCount: prevUnseatedTitleCount,
+      };
+      if (unseatedTitles.length > 0) {
+        evidence['unseatedTitles'] = [...new Set(unseatedTitles)].sort().slice(0, 8).join(',');
+      }
+      pushIssue('unseated_title_drift', severity, unseatedTitleCount, titleDriftRatio, evidence);
+    }
+  }
+
   return issues;
 }
 
@@ -594,6 +640,7 @@ export function classifyAdapterHealth(
     stale_edition: 0,
     unmapped_contest_spike: 0,
     unplaced_row_spike: 0,
+    unseated_title_drift: 0,
   };
   const bySeverity: Record<DriftSeverity, number> = {
     critical: 0,
@@ -606,6 +653,7 @@ export function classifyAdapterHealth(
     crawl: 0,
     money: 0,
     results: 0,
+    pay: 0,
   };
 
   let totalLostRows = 0;
@@ -1006,7 +1054,59 @@ export function renderAdapterHealthMarkdown(
   return lines.join('\n') + '\n';
 }
 
-const AdapterLaneSchema = z.enum(['local', 'crawl', 'money', 'results']);
+/**
+ * Builds unified adapter-health comparisons from pay register observations so pay register
+ * matched-unit drops, unmapped titles, and stale editions report into the daily health ledger.
+ */
+export function comparisonsFromPayObservations(
+  observations: readonly PayRegisterObservation[],
+  cadenceDays = 400,
+): AdapterComparison[] {
+  return [...observations]
+    .sort((a, b) => a.state.localeCompare(b.state) || a.register.localeCompare(b.register))
+    .map((obs) => {
+      const totalAttempted =
+        obs.matchedUnits + obs.unmatchedUnits + obs.ambiguousUnits + obs.unmappedPositions;
+      const dropReasons: Record<string, number> = {};
+      if (obs.unmatchedUnits > 0) dropReasons['unit_unmatched'] = obs.unmatchedUnits;
+      if (obs.ambiguousUnits > 0) dropReasons['ambiguous_unit'] = obs.ambiguousUnits;
+      return {
+        current: {
+          sourceKey: obs.register,
+          state: obs.state,
+          lane: 'pay' as const,
+          observedOn: obs.observedOn,
+          edition: obs.editionDownloadedOn,
+          lastChangedOn: obs.editionDownloadedOn,
+          expectedCadenceDays: cadenceDays,
+          outcome: obs.failed ? 'failed' : 'ok',
+          rowCount: obs.matchedUnits,
+          collectedRows: totalAttempted,
+          placedRows: obs.matchedUnits,
+          unplacedRows: obs.unmatchedUnits + obs.ambiguousUnits,
+          unseatedTitleCount: obs.unmappedPositions,
+          ...(Object.keys(dropReasons).length > 0 ? { dropReasons } : {}),
+        },
+        previous:
+          obs.previousMatchedUnits !== null
+            ? {
+                sourceKey: obs.register,
+                state: obs.state,
+                lane: 'pay' as const,
+                observedOn: obs.editionDownloadedOn ?? obs.observedOn,
+                edition: obs.editionDownloadedOn,
+                lastChangedOn: obs.editionDownloadedOn,
+                outcome: 'ok',
+                rowCount: obs.previousMatchedUnits,
+                collectedRows: obs.previousMatchedUnits,
+                placedRows: obs.previousMatchedUnits,
+              }
+            : null,
+      };
+    });
+}
+
+const AdapterLaneSchema = z.enum(['local', 'crawl', 'money', 'results', 'pay']);
 
 const AdapterSnapshotSchema = z.object({
   sourceKey: z.string().min(1).max(200),
@@ -1029,6 +1129,8 @@ const AdapterSnapshotSchema = z.object({
   consecutiveFailures: z.number().int().min(0).nullable().optional(),
   missingHeaders: z.array(z.string()).optional(),
   dropReasons: z.record(z.string(), z.number()).optional(),
+  unseatedTitleCount: z.number().int().min(0).nullable().optional(),
+  unseatedTitles: z.array(z.string()).optional(),
 });
 
 const AdapterComparisonSchema = z.object({
@@ -1045,6 +1147,7 @@ const AdapterHealthThresholdsSchema = z.object({
   minUnmappedContestRatio: z.number().min(0).max(1).optional(),
   minUnplacedRows: z.number().int().min(1).optional(),
   minUnplacedRowRatio: z.number().min(0).max(1).optional(),
+  minUnseatedTitles: z.number().int().min(1).optional(),
   minFailureStreak: z.number().int().min(2).optional(),
   defaultCadenceDays: z.partialRecord(AdapterLaneSchema, z.number().positive()).optional(),
 });

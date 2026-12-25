@@ -40,3 +40,15 @@
   ballot_line: null
   source_url: https://www.coloradosos.gov/pubs/elections/CampaignFinance/forms/CPF_AFFIDAVIT.pdf
   field_map: null
+- id: co-special-district-self-nomination
+  kind: declaration
+  title: Self-Nomination and Acceptance Form (Form SD-7)
+  office_types:
+    - special-district-other
+    - water-district-board
+    - fire-district-board
+    - hospital-district-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://dlg.colorado.gov/special-district-election-forms
+  field_map: null
