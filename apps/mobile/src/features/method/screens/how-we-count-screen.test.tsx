@@ -11,7 +11,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { setScreenFocused } from '@/test/router';
 import { Text } from '@/ui/components/text';
-import { color } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 
 import { METHOD_ANCHORS } from '../view-models/constants';
 import * as fixtures from '../view-models/how-we-count.fixtures';
@@ -807,6 +807,16 @@ describe('HowWeCountScreenView', () => {
     );
     expect(screen.queryByTestId('method.section-topics')).toBeNull();
     expect(linked(fixtures.howWeCountFull)).toEqual([...PAGE_ANCHORS]);
+  });
+
+  it('a name of the contents that takes two lines keeps clear of the next', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.howWeCountFull);
+    const link = screen.getByTestId('method.contents-status');
+    const line = link.closest<HTMLElement>('[role="listitem"]');
+    expect(line?.style.minHeight).toBe(`${String(size.target)}px`);
+    expect(line?.style.paddingTop).toBe(`${String(space.x1)}px`);
+    expect(line?.style.paddingBottom).toBe(`${String(space.x1)}px`);
   });
 
   it('the two new sections', () => {
