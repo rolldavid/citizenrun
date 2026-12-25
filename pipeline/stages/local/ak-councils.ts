@@ -9,14 +9,29 @@ import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
 
+type AkRowOfficeTitle = 'City Council' | 'Borough Assembly' | 'Mayor';
+
+function isAkRowTitle(title: string | null): title is AkRowOfficeTitle {
+  return title === 'City Council' || title === 'Borough Assembly' || title === 'Mayor';
+}
+
 function proof(row: DirectoryHolder, day: string) {
-  const fact = akCouncilFact(row.unit_name, row.name ?? '', row.term_end ?? '', day);
+  if (!isAkRowTitle(row.office_title) || (row.unit_kind !== 'city' && row.unit_kind !== 'county')) {
+    return false;
+  }
+  const entityPrefix = row.unit_kind === 'city' ? 'City of ' + row.unit_name : row.unit_name;
+  const fact = akCouncilFact(row.unit_name, row.name ?? '', row.term_end ?? '', day, {
+    asOf: row.as_of ?? '',
+    unitKind: row.unit_kind,
+    officeTitle: row.office_title,
+    entityPrefix,
+  });
   const p = fact?.holder;
-  return (
+  return Boolean(
     fact &&
     p &&
     row.office_title === fact.officeTitle &&
-    row.unit_kind === 'city' &&
+    row.unit_kind === fact.unit.kind &&
     row.name === p.full &&
     row.first === p.first &&
     row.middle === p.middle &&
@@ -37,51 +52,62 @@ function proof(row: DirectoryHolder, day: string) {
     !row.council_term &&
     !row.unit_site &&
     !row.meeting_schedule &&
-    !row.role
+    !row.role,
   );
 }
 
-// AS 29.20.130. Only the general-law councils modeled as one citywide
-// office. A second-class city's mayor is not a separate seventh assignment.
-function exact(r: OfficeRefRow, o: BOffice | undefined, unit: BJurisdiction) {
-  const seats =
-    r.template_key === 'first-class-city-council'
-      ? 6
-      : r.template_key === 'second-class-city-council-a-k' ||
-          r.template_key === 'second-class-city-council-l-z'
-        ? 7
-        : 0;
+// Undivided at-large city council, borough assembly, or single-seat mayor office on a verified AK unit.
+function validOffice(
+  r: OfficeRefRow,
+  o: BOffice | undefined,
+  unit: BJurisdiction,
+  title: AkRowOfficeTitle,
+) {
+  if (
+    !o ||
+    !unit.census_active ||
+    !unit.census_id ||
+    unit.source_key !== 'census:' + unit.census_id ||
+    o.slug !== r.slug ||
+    o.source_key !== r.slug ||
+    o.placeholder ||
+    r.office_type_id !== o.office_type_id ||
+    r.origin !== 's04-expand' ||
+    r.jurisdiction_key !== unit.source_key ||
+    o.jurisdiction_key !== r.jurisdiction_key ||
+    r.district_key !== o.district_key ||
+    r.party !== null ||
+    r.partisan === true ||
+    o.partisan !== r.partisan ||
+    o.seats !== r.seats ||
+    r.seats < 1 ||
+    r.stagger_group !== null
+  ) {
+    return false;
+  }
+
+  if (title === 'City Council') {
+    return (
+      r.jurisdiction_kind === 'city' &&
+      r.office_type_id === 'city-council' &&
+      /^tiger:place:02\d{5}$/.test(r.district_key) &&
+      r.schedule === 'ak_muni_regular' &&
+      r.track_set === 'ak_muni_local'
+    );
+  }
+  if (title === 'Borough Assembly') {
+    return (
+      (r.jurisdiction_kind === 'county' || r.jurisdiction_kind === 'city') &&
+      r.office_type_id === 'county-commission' &&
+      /^tiger:(?:county:02\d{3}|place:02\d{5})$/.test(r.district_key)
+    );
+  }
+  // Mayor (either municipal `mayor` or borough `county-executive` with Mayor in title).
   return (
-    o &&
-    seats &&
-    unit.census_active &&
-    unit.census_id &&
-    unit.source_key === 'census:' + unit.census_id &&
-    o.slug === r.slug &&
-    o.source_key === r.slug &&
-    !o.placeholder &&
-    o.title === unit.name + ' City Council' &&
-    o.office_type_id === 'city-council' &&
-    r.office_type_id === o.office_type_id &&
-    r.origin === 's04-expand' &&
-    r.jurisdiction_kind === 'city' &&
-    r.jurisdiction_key === unit.source_key &&
-    o.jurisdiction_key === r.jurisdiction_key &&
-    /^tiger:place:02\d{5}$/.test(r.district_key) &&
-    r.district_key === o.district_key &&
-    r.party === null &&
-    r.partisan !== true &&
-    o.partisan === r.partisan &&
-    r.seats === seats &&
-    r.body_size === seats &&
-    r.template_seats === seats &&
-    o.seats === seats &&
-    o.body_size === seats &&
-    r.schedule === 'ak_muni_regular' &&
-    r.track_set === 'ak_muni_local' &&
-    r.term_years === 3 &&
-    o.term_years === 3 &&
-    r.stagger_group === null
+    r.seats === 1 &&
+    (r.office_type_id === 'mayor' ||
+      (r.office_type_id === 'county-executive' && /\bmayor\b/iu.test(o.title))) &&
+    /^tiger:(?:county:02\d{3}|place:02\d{5})$/.test(r.district_key)
   );
 }
 
@@ -117,42 +143,83 @@ export function akCouncilSeats(input: {
       .replace(/\bst\.?\s+/gu, 'saint ')
       .replace(/\bmt\.?\s+/gu, 'mount ')
       .replace(/[-.]/gu, ' ')
-      .replace(/\s+/gu, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
-  const units = input.units.filter((u) => u.state === 'AK' && u.kind === 'city');
-  const offices = input.refs.filter((r) => r.office_type_id === 'city-council');
-  const groups = new Map<string, DirectoryHolder[]>();
+  const akUnits = input.units.filter(
+    (u) => u.state === 'AK' && (u.kind === 'city' || u.kind === 'county'),
+  );
+  const groups = new Map<
+    string,
+    {
+      readonly unitKind: 'city' | 'county';
+      readonly lookupName: string;
+      readonly officeTitle: AkRowOfficeTitle;
+      readonly rows: DirectoryHolder[];
+    }
+  >();
   const identities = new Set<string>();
   for (const row of payload.rows) {
     if (row.directory !== key) continue;
     const id = nameKey(row.first, row.last);
     if (!proof(row, day) || !id || identities.has(id)) return [];
     identities.add(id);
-    const city = unitKey(row.unit_name + ' city');
-    const rs = groups.get(city) ?? [];
-    rs.push(row);
-    groups.set(city, rs);
+    if (
+      !isAkRowTitle(row.office_title) ||
+      (row.unit_kind !== 'city' && row.unit_kind !== 'county')
+    ) {
+      return [];
+    }
+    const lookupName =
+      row.unit_kind === 'city' ? unitKey(row.unit_name + ' city') : unitKey(row.unit_name);
+    const groupKey = `${row.unit_kind}|${lookupName}|${row.office_title}`;
+    const existing = groups.get(groupKey);
+    if (existing !== undefined) {
+      existing.rows.push(row);
+    } else {
+      groups.set(groupKey, {
+        unitKind: row.unit_kind,
+        lookupName,
+        officeTitle: row.office_title,
+        rows: [row],
+      });
+    }
   }
   const out: RosterHolding[] = [];
-  for (const [name, rows] of groups) {
-    if (!akCouncilTerms(rows.map((r) => r.term_end ?? ''))) continue;
-    const matches = units.filter((u) => unitKey(u.name) === name),
-      unit = matches[0];
+  for (const group of groups.values()) {
+    const { rows, unitKind, lookupName, officeTitle } = group;
+    if (
+      !akCouncilTerms(
+        rows.map((r) => r.term_end ?? ''),
+        day,
+      )
+    )
+      continue;
+    const kindUnits = akUnits.filter((u) => u.kind === unitKind);
+    const matches = kindUnits.filter((u) => unitKey(u.name) === lookupName);
+    const unit = matches[0];
     if (
       !unit ||
       matches.length !== 1 ||
-      units.filter((u) => u.source_key === unit.source_key).length !== 1
+      kindUnits.filter((u) => u.source_key === unit.source_key).length !== 1
     )
       continue;
-    const candidates = offices.filter((r) => r.jurisdiction_key === unit.source_key),
-      r = candidates[0];
+    const officeTypes: readonly string[] =
+      officeTitle === 'City Council'
+        ? ['city-council']
+        : officeTitle === 'Borough Assembly'
+          ? ['county-commission']
+          : ['mayor', 'county-executive'];
+    const candidates = input.refs.filter(
+      (r) => r.jurisdiction_key === unit.source_key && officeTypes.includes(r.office_type_id),
+    );
+    const r = candidates[0];
     if (
       !r ||
       candidates.length !== 1 ||
-      rows.length !== r.seats ||
+      rows.length > r.seats ||
       input.blocked.has(r.slug) ||
-      offices.filter((x) => x.district_key === r.district_key || x.slug === r.slug).length !== 1 ||
-      !exact(r, input.records.get(r.slug), unit)
+      input.refs.filter((x) => x.slug === r.slug).length !== 1 ||
+      !validOffice(r, input.records.get(r.slug), unit, officeTitle)
     )
       continue;
     for (const row of rows) {

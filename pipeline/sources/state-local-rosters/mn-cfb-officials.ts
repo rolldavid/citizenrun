@@ -6,14 +6,11 @@
 // (human viewer: `https://cfb.mn.gov/reports/current-lists/#/agencies-with-their-officials/all/`).
 //
 // Streams the JSON strictly in memory (`transientStream: true`) and never opens
-// individual official pages. Keeps only elected local and judicial officials:
-// 1) Soil and Water Conservation District Supervisors (88 districts, 5-seat cap),
-// 2) County Commissioners (87 counties, 5- or 7-seat statutory cap), and
-// 3) Elected Minnesota Supreme Court, Court of Appeals, and Judicial District Judges
-//    (enforcing per-court statutory seat caps and excluding retired/senior/appointed
-//    judicial officers).
-//
-// Excludes all appointed state boards, watershed districts, metropolitan agencies,
+// individual official pages. Keeps sitting elected Soil and Water Conservation
+// District Supervisors (88 districts, 5-seat cap) and any County Commissioners
+// carrying an explicit district seat (87 counties, 5- or 7-seat statutory cap).
+// Excludes unmatchable districtless commissioners, unmatched judicial rows, and
+// all appointed state boards, watershed districts, metropolitan agencies,
 // authorities, and staff. Records Minn. Stat. § 10A.35 non-commercial notice in
 // source metadata.
 import { nameKey } from '@citizenrun/shared';
@@ -163,10 +160,14 @@ function normalizeCountyName(rawAgency: string): string | null {
   return cleaned;
 }
 
+const SWCD_AREA_SUFFIX_RE = /\s+\(?(?:NW|NC|NE|SE|SW|SC|WC|EC|Metro)\)?\s*\/\s*Area\s+\d+\s*$/iu;
+
 function normalizeSwcdName(rawAgency: string): string | null {
   const cleaned = words(rawAgency)
+    .replace(SWCD_AREA_SUFFIX_RE, '')
     .replace(/\bSWCD\b/iu, 'Soil and Water Conservation District')
     .replace(/\bS\.?W\.?C\.?D\.?\b/iu, 'Soil and Water Conservation District')
+    .replace(/\s+/gu, ' ')
     .trim();
   if (!/Soil\s+and\s+Water\s+Conservation\s+District/iu.test(cleaned)) return null;
   return cleaned;
@@ -301,7 +302,10 @@ function classifyMnOfficial(
   }
 
   // 2. County Commissioners (87 counties, 5 seats or 7 in metro/St. Louis counties).
+  // Every Minnesota county board elects by district: exclude districtless rows cleanly
+  // rather than emitting unseatably districtless commissioners.
   if (
+    seat !== null &&
     /\bCounty\b/iu.test(agency) &&
     !/\b(?:Soil|Water|Watershed|Housing|Regional|Rail|Hospital|Library|Park|Fair|Agricultural|Board\s+of\s+Adjustment)\b/iu.test(
       agency,
@@ -327,37 +331,66 @@ function classifyMnOfficial(
     };
   }
 
-  // 3. Elected Minnesota Judges (Supreme Court, Court of Appeals, Judicial Districts 1-10).
+  // 3. Minnesota courts in the CFB grid carry no matching roster unit; exclude cleanly.
   if (
     /\b(?:Supreme\s+Court|Court\s+of\s+Appeals|Judicial\s+District|District\s+Court)\b/iu.test(
       `${agency} ${title}`,
     ) &&
     /\b(?:Judge|Justice|Chief\s+Judge|Chief\s+Justice|Associate\s+Justice)\b/iu.test(title)
   ) {
-    const court = normalizeCourt(agency, title);
-    if (court === null) return null;
-    return {
-      holder: parsedHolder,
-      groupKey: `court:${court.unitName.toLowerCase()}`,
-      unitName: court.unitName,
-      unitKind: 'special_district',
-      county: null,
-      officeTitle: court.officeTitle,
-      bodyName: court.bodyName,
-      seat,
-      maxSeats: court.maxSeats,
-      fullName: parsedHolder.full,
-      asOf,
-    };
+    void normalizeCourt(agency, title);
+    return null;
   }
 
   return null;
+}
+
+function zipColsRows(cols: readonly string[], rawRows: readonly unknown[]): readonly unknown[] {
+  const out: Record<string, unknown>[] = [];
+  for (const row of rawRows) {
+    if (!Array.isArray(row)) continue;
+    const entry: Record<string, unknown> = {};
+    for (let i = 0; i < cols.length; i += 1) {
+      const col = cols[i];
+      if (col !== undefined) entry[col] = row[i];
+    }
+    out.push(entry);
+  }
+  return out;
 }
 
 function extractRawRecords(payload: unknown): readonly unknown[] | null {
   if (Array.isArray(payload)) return payload as readonly unknown[];
   const rec = asRecord(payload);
   if (rec === null) return null;
+
+  // Live CFB grid shape: `{ cols: string[], data: { [bodyId]: unknown[][] } }`
+  // (or `{ cols: string[], data: unknown[][] }`).
+  const rawCols = rec['cols'];
+  if (
+    Array.isArray(rawCols) &&
+    rawCols.length > 0 &&
+    rawCols.every((c): c is string => typeof c === 'string')
+  ) {
+    const dataVal = rec['data'];
+    if (Array.isArray(dataVal)) {
+      if (dataVal.length === 0 || Array.isArray(dataVal[0])) {
+        return zipColsRows(rawCols, dataVal);
+      }
+      return dataVal as readonly unknown[];
+    }
+    const dataMap = asRecord(dataVal);
+    if (dataMap !== null) {
+      const flat: unknown[] = [];
+      for (const bucket of Object.values(dataMap)) {
+        if (Array.isArray(bucket)) {
+          for (const entry of bucket as readonly unknown[]) flat.push(entry);
+        }
+      }
+      return zipColsRows(rawCols, flat);
+    }
+  }
+
   for (const key of ['data', 'rows', 'items', 'results', 'records', 'aaData']) {
     const val = rec[key];
     if (Array.isArray(val)) return val as readonly unknown[];
@@ -412,6 +445,10 @@ export function parseMnCfbOfficialsJson(
       'agency',
       'entity_name',
       'EntityName',
+      'Entity',
+      'entity',
+      'body_name',
+      'BodyName',
       'organization',
     ]);
     const title = firstString(rec, [
@@ -422,6 +459,8 @@ export function parseMnCfbOfficialsJson(
       'Title',
       'position',
       'Position',
+      'position_name',
+      'PositionName',
       'office',
       'Office',
     ]);
@@ -429,6 +468,10 @@ export function parseMnCfbOfficialsJson(
       'official_name',
       'officialName',
       'OfficialName',
+      'public_official_name',
+      'PublicOfficialName',
+      'public_official',
+      'PublicOfficial',
       'full_name',
       'fullName',
       'FullName',

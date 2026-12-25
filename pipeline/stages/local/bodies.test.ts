@@ -1350,4 +1350,104 @@ describe('the loaders', () => {
       seat: 'Position 2',
     });
   });
+
+  it('disambiguates multi-office unlabeled bodies (IL/MI townships and CT towns) by member title without guessing on ambiguity', () => {
+    const township = 'census:990106';
+    const supervisor = office(
+      'il-dekalb-supervisor',
+      township,
+      'township-board',
+      'DeKalb Township Supervisor',
+      1,
+      'tiger:cousub:1703719161',
+    );
+    const trustees = office(
+      'il-dekalb-trustees',
+      township,
+      'township-board',
+      'DeKalb Township Board of Trustees',
+      4,
+      'tiger:cousub:1703719161',
+    );
+    const twpBody = [supervisor, trustees];
+
+    expect(
+      placeMember({ role: 'member', seat: null, title: 'Supervisor' }, twpBody, twpBody),
+    ).toEqual({ slug: 'il-dekalb-supervisor', seat: null });
+    expect(
+      placeMember({ role: 'member', seat: null, title: 'Township Supervisor' }, twpBody, twpBody),
+    ).toEqual({ slug: 'il-dekalb-supervisor', seat: null });
+    expect(placeMember({ role: 'member', seat: null, title: 'Trustee' }, twpBody, twpBody)).toEqual(
+      { slug: 'il-dekalb-trustees', seat: null },
+    );
+    expect(
+      placeMember({ role: 'member', seat: null, title: 'Township Trustee' }, twpBody, twpBody),
+    ).toEqual({ slug: 'il-dekalb-trustees', seat: null });
+    // Without a matching title, multi-office bodies still fail closed.
+    expect(placeMember({ role: 'member', seat: null }, twpBody, twpBody)).toEqual({
+      listed: 'seat_unknown',
+    });
+    expect(
+      placeMember({ role: 'member', seat: null, title: 'Board Member' }, twpBody, twpBody),
+    ).toEqual({ listed: 'seat_unknown' });
+
+    // Connecticut First Selectman vs Selectmen.
+    const ctTown = 'census:990107';
+    const firstSelect = office(
+      'ct-ashford-first',
+      ctTown,
+      'township-board',
+      'First selectman, Ashford town',
+      1,
+      'tiger:cousub:0915001430',
+    );
+    const selectmen = office(
+      'ct-ashford-selectmen',
+      ctTown,
+      'township-board',
+      'Selectman, Ashford town',
+      2,
+      'tiger:cousub:0915001430',
+    );
+    expect(
+      placeMember(
+        { role: 'member', seat: null, title: 'First Selectman' },
+        [firstSelect, selectmen],
+        [firstSelect, selectmen],
+      ),
+    ).toEqual({ slug: 'ct-ashford-first', seat: null });
+    expect(
+      placeMember(
+        { role: 'member', seat: null, title: 'Selectman' },
+        [firstSelect, selectmen],
+        [firstSelect, selectmen],
+      ),
+    ).toEqual({ slug: 'ct-ashford-selectmen', seat: null });
+
+    // Two offices matching the same role title fail closed (`seat_unknown`).
+    const dupTrustee = office(
+      'il-dup-trustees',
+      township,
+      'township-board',
+      'DeKalb Township Trustees',
+      4,
+      'tiger:cousub:1703719161',
+    );
+    expect(
+      placeMember(
+        { role: 'member', seat: null, title: 'Trustee' },
+        [trustees, dupTrustee],
+        [trustees, dupTrustee],
+      ),
+    ).toEqual({ listed: 'seat_unknown' });
+
+    // Districted seats are never matched by title when seat is null.
+    const distComm = [
+      office('mn-c1', COUNTY, 'county-commission', 'Fixture County Commissioner District 1', 1),
+      office('mn-c2', COUNTY, 'county-commission', 'Fixture County Commissioner District 2', 1),
+    ];
+    expect(
+      placeMember({ role: 'member', seat: null, title: 'County Commissioner' }, distComm, distComm),
+    ).toEqual({ listed: 'seat_unknown' });
+  });
 });

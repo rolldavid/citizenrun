@@ -28,6 +28,9 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'census:180002', kind: 'county', name: 'Wayne County', parentKey: null },
   { key: 'census:180100', kind: 'city', name: 'Indianapolis city (balance)', parentKey: null },
   { key: 'census:180101', kind: 'city', name: 'Carmel city', parentKey: null },
+  { key: 'census:180102', kind: 'city', name: 'Advance town', parentKey: 'census:180001' },
+  { key: 'census:180103', kind: 'city', name: 'Zionsville town', parentKey: 'census:180001' },
+  { key: 'census:180104', kind: 'city', name: 'Fort Wayne city', parentKey: 'census:180001' },
   { key: 'census:180200', kind: 'township', name: 'Center township', parentKey: null },
   { key: 'census:180201', kind: 'township', name: 'Abington township', parentKey: 'census:180002' },
   { key: 'census:180202', kind: 'township', name: 'Jackson township', parentKey: 'census:180001' },
@@ -338,6 +341,114 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 1,
     placeholder: false,
   },
+  {
+    slug: 'in-allen-coroner',
+    title: 'Allen County Coroner',
+    jurisdictionKey: 'census:180001',
+    districtKey: 'tiger:county:18003',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-carmel-mayor',
+    title: 'Carmel city Mayor',
+    jurisdictionKey: 'census:180101',
+    districtKey: 'tiger:place:1810342',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-carmel-council-al',
+    title: 'Carmel city Common Council, At Large',
+    jurisdictionKey: 'census:180101',
+    districtKey: 'tiger:place:1810342',
+    officeTypeId: 'city-council',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'in-carmel-council-2',
+    title: 'Carmel city Common Council, District 2',
+    jurisdictionKey: 'census:180101',
+    districtKey: 'parent_fallback:census:180101:district-2',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-advance-council',
+    title: 'Advance town Council',
+    jurisdictionKey: 'census:180102',
+    districtKey: 'tiger:place:1800532',
+    officeTypeId: 'city-council',
+    seats: 3,
+    placeholder: false,
+  },
+  {
+    slug: 'in-advance-clerk-treas',
+    title: 'Advance town Clerk-Treasurer',
+    jurisdictionKey: 'census:180102',
+    districtKey: 'tiger:place:1800532',
+    officeTypeId: 'city-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-zionsville-town-court',
+    title: 'Judge, Zionsville Town Court',
+    jurisdictionKey: 'census:180103',
+    districtKey: 'tiger:place:1886372',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-fw-mayor',
+    title: 'Fort Wayne city Mayor',
+    jurisdictionKey: 'census:180104',
+    districtKey: 'tiger:place:1825000',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-fw-clerk',
+    title: 'Fort Wayne city Clerk or Clerk-Treasurer',
+    jurisdictionKey: 'census:180104',
+    districtKey: 'tiger:place:1825000',
+    officeTypeId: 'city-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-marion-center-small-claims',
+    title: 'Judge, Marion County Small Claims Court, Center Township',
+    jurisdictionKey: 'state:IN',
+    districtKey: 'county_union:IN:court-marion',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-center-assessor',
+    title: 'Center township Assessor',
+    jurisdictionKey: 'census:180200',
+    districtKey: 'tiger:cousub:1809711458',
+    officeTypeId: 'township-officer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-center-constable',
+    title: 'Center township Constable',
+    jurisdictionKey: 'census:180200',
+    districtKey: 'tiger:cousub:1809711458',
+    officeTypeId: 'township-officer',
+    seats: 1,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -446,5 +557,86 @@ describe('IN results contest map', () => {
     expect(resolveOffice(row('Public Question #1'), PARSE)).toBeNull();
     expect(resolveOffice(row('Republican State Convention Delegate'), PARSE)).toBeNull();
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'OH' })).toBeNull();
+  });
+
+  it('matches Indiana city/town councils, mayors, clerks, city/town judges, small claims judges, and coroners without ever falling into county council', () => {
+    // Town & city council titles match their municipal council and NEVER county council.
+    expect(
+      resolveOffice(
+        row('Advance Town Council Member', { jurisdiction_text: 'Allen County' }),
+        PARSE,
+      ),
+    ).toBe('in-advance-council');
+    expect(
+      resolveOffice(
+        row('Town Council Member, Town of Advance', { jurisdiction_text: 'Allen County' }),
+        PARSE,
+      ),
+    ).toBe('in-advance-council');
+    expect(resolveOffice(row('Carmel City Council At-Large'), PARSE)).toBe('in-carmel-council-al');
+    expect(resolveOffice(row('Carmel Common Council, District 2'), PARSE)).toBe(
+      'in-carmel-council-2',
+    );
+    expect(resolveOffice(row('City Council Member District 2, City of Carmel'), PARSE)).toBe(
+      'in-carmel-council-2',
+    );
+    // An unknown town council title must NEVER fall back into the reporting county's council.
+    expect(
+      resolveOffice(
+        row('Nonexistent Town Council Member At-Large', { jurisdiction_text: 'Allen County' }),
+        PARSE,
+      ),
+    ).toBeNull();
+    // Bare "Council At Large" with no "County" marker must NEVER fall back into county council.
+    expect(
+      resolveOffice(row('Council At Large', { jurisdiction_text: 'Allen County' }), PARSE),
+    ).toBeNull();
+    // Explicit "County Council At-Large" with reporting county still resolves cleanly.
+    expect(
+      resolveOffice(row('County Council At-Large', { jurisdiction_text: 'Allen County' }), PARSE),
+    ).toBe('in-allen-council-al');
+
+    // Mayor variants ("Mayor Of X", "Mayor, City of X", "X City Mayor").
+    expect(resolveOffice(row('Mayor Of Carmel'), PARSE)).toBe('in-carmel-mayor');
+    expect(resolveOffice(row('Mayor Of Fort Wayne'), PARSE)).toBe('in-fw-mayor');
+    expect(resolveOffice(row('Mayor Of The City Of Carmel'), PARSE)).toBe('in-carmel-mayor');
+    expect(resolveOffice(row('Mayor, City of Fort Wayne'), PARSE)).toBe('in-fw-mayor');
+    expect(resolveOffice(row('Carmel City Mayor'), PARSE)).toBe('in-carmel-mayor');
+
+    // City/town clerk & clerk-treasurer variants.
+    expect(resolveOffice(row('City Clerk Of Fort Wayne'), PARSE)).toBe('in-fw-clerk');
+    expect(resolveOffice(row('Fort Wayne City Clerk'), PARSE)).toBe('in-fw-clerk');
+    expect(resolveOffice(row('Town Clerk-Treasurer Of Advance'), PARSE)).toBe(
+      'in-advance-clerk-treas',
+    );
+    expect(resolveOffice(row('Advance Town Clerk Treasurer'), PARSE)).toBe(
+      'in-advance-clerk-treas',
+    );
+
+    // City & town court judges ("X City Judge", "X Town Judge", "City Judge Of X", etc.).
+    expect(resolveOffice(row('Carmel City Judge'), PARSE)).toBe('in-carmel-ct');
+    expect(resolveOffice(row('City Judge Of Carmel'), PARSE)).toBe('in-carmel-ct');
+    expect(resolveOffice(row('Judge Of The Carmel City Court'), PARSE)).toBe('in-carmel-ct');
+    expect(resolveOffice(row('Zionsville Town Judge'), PARSE)).toBe('in-zionsville-town-court');
+    expect(resolveOffice(row('Town Court Judge, Zionsville'), PARSE)).toBe(
+      'in-zionsville-town-court',
+    );
+
+    // Marion County small claims judge & township assessor/constable.
+    expect(resolveOffice(row('Center Township Small Claims Court Judge'), PARSE)).toBe(
+      'in-marion-center-small-claims',
+    );
+    expect(resolveOffice(row('Judge Of The Small Claims Court, Center Township'), PARSE)).toBe(
+      'in-marion-center-small-claims',
+    );
+    expect(resolveOffice(row('Center Township Assessor'), PARSE)).toBe('in-center-assessor');
+    expect(resolveOffice(row('Center Township Constable'), PARSE)).toBe('in-center-constable');
+
+    // County coroner variants.
+    expect(resolveOffice(row('Allen County Coroner'), PARSE)).toBe('in-allen-coroner');
+    expect(resolveOffice(row('Coroner Of Allen County'), PARSE)).toBe('in-allen-coroner');
+    expect(resolveOffice(row('County Coroner', { jurisdiction_text: 'Allen County' }), PARSE)).toBe(
+      'in-allen-coroner',
+    );
   });
 });

@@ -30,6 +30,7 @@ import {
   matchCanonicalRowOfficer,
   matchCountySeatOffice,
   matchDirectoryUnit,
+  matchMayorWithoutSeparateOffice,
   matchPartyOffice,
   matchesCombinedPartyOfficeTitle,
   normalizeExactTitle,
@@ -3559,5 +3560,120 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         records,
       }),
     ).toEqual({ slug: 'ia-polk-dem-county-chair', seat: 'Polk County' });
+  });
+
+  it('classifies municipal president and county board chair variants without misrouting unmodeled LA chiefs or parish presidents', () => {
+    expect(
+      classifyDirectoryRole({ office_title: 'President', body_name: null, role: null }, 'city'),
+    ).toBe('mayor');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Village President', body_name: null, role: null },
+        'city',
+      ),
+    ).toBe('mayor');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Mayor-President', body_name: null, role: null },
+        'city',
+      ),
+    ).toBe('mayor');
+    // A board president on a county/school board is NOT classified as mayor.
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'President', body_name: 'Board of Education', role: null },
+        'school_district',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'County Board Chair', body_name: null, role: 'Chair' },
+        'county',
+      ),
+    ).toBe('member');
+
+    // Arizona general-law town without a separate mayor office falls back cleanly to its undivided council.
+    const azCouncil = bodyOfficeOf({
+      slug: 'az-gilbert-council',
+      jurisdiction_key: 'census:040100',
+      office_type_id: 'city-council',
+      seats: 7,
+      title: 'Gilbert town Council',
+      district_key: 'tiger:place:0427400',
+    });
+    const azRecords = new Map([
+      ['az-gilbert-council', { title: 'Gilbert town Council', placeholder: false }],
+    ]);
+    expect(
+      matchMayorWithoutSeparateOffice({
+        role: 'mayor',
+        officeTitle: 'Mayor',
+        bodyOffices: [azCouncil],
+        unitOffices: [azCouncil],
+        records: azRecords,
+      }),
+    ).toEqual({ slug: 'az-gilbert-council', seat: null });
+
+    // When a separate mayor office exists, never fall back to the council.
+    const azMayor = bodyOfficeOf({
+      slug: 'az-phoenix-mayor',
+      jurisdiction_key: 'census:040200',
+      office_type_id: 'mayor',
+      seats: 1,
+      title: 'Phoenix city Mayor',
+      district_key: 'tiger:place:0455000',
+    });
+    expect(
+      matchMayorWithoutSeparateOffice({
+        role: 'mayor',
+        officeTitle: 'Mayor',
+        bodyOffices: [azCouncil],
+        unitOffices: [azCouncil, azMayor],
+        records: new Map([
+          ...azRecords,
+          ['az-phoenix-mayor', { title: 'Phoenix city Mayor', placeholder: false }],
+        ]),
+      }),
+    ).toBeNull();
+
+    // Louisiana police chiefs and parish presidents never misroute when no corresponding office exists.
+    const laParishBody = bodyOfficeOf({
+      slug: 'la-acadia-police-jury',
+      jurisdiction_key: 'census:220001',
+      office_type_id: 'county-commission',
+      seats: 8,
+      title: 'Acadia Parish Governing Body',
+      district_key: 'tiger:county:22001',
+    });
+    const laTownMayor = bodyOfficeOf({
+      slug: 'la-crowley-mayor',
+      jurisdiction_key: 'census:220101',
+      office_type_id: 'mayor',
+      seats: 1,
+      title: 'Crowley city Mayor',
+      district_key: 'tiger:place:2218650',
+    });
+    const laRecords = new Map([
+      ['la-acadia-police-jury', { title: 'Acadia Parish Governing Body', placeholder: false }],
+      ['la-crowley-mayor', { title: 'Crowley city Mayor', placeholder: false }],
+    ]);
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Chief of Police',
+        seat: null,
+        unitName: 'Crowley city',
+        unitOffices: [laTownMayor],
+        records: laRecords,
+      }),
+    ).toBeNull();
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Parish President', body_name: null, role: null },
+        'county',
+      ),
+    ).toBe('executive');
+    expect(placeMember({ role: 'executive', seat: null }, [laParishBody], [laParishBody])).toEqual({
+      listed: 'no_office',
+    });
   });
 });

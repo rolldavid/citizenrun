@@ -113,7 +113,7 @@ const SAMPLE_GRID_JSON = {
 };
 
 describe('Minnesota CFB Agencies with Their Officials reader', () => {
-  it('retains elected SWCD supervisors, County Commissioners, and Judges while excluding appointees, staff, retired judges, PII, and over-capacity rosters', () => {
+  it('retains elected SWCD supervisors and districted commissioners while excluding districtless commissioners, unmatched judges, appointees, staff, PII, and over-capacity rosters', () => {
     const parsed = parseMnCfbOfficialsJson(SAMPLE_GRID_JSON, {
       sourceUrl: MN_CFB_VIEWER_URL,
       readOn: '2026-12-24',
@@ -125,14 +125,6 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
       parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.seat, r.holder?.full]),
     ).toEqual([
       ['county', 'Aitkin', 'County Commissioner', 'District 3', 'Travis Leiviska'],
-      ['special_district', '8th Judicial District', 'District Court Judge', null, 'Thomas Van Hon'],
-      [
-        'special_district',
-        'Minnesota Supreme Court',
-        'Supreme Court Justice',
-        null,
-        'Natalie Hudson',
-      ],
       [
         'special_district',
         'Dakota County Soil and Water Conservation District',
@@ -150,6 +142,8 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     ]);
 
     const serialized = JSON.stringify(parsed.rows);
+    expect(serialized).not.toContain('Natalie Hudson');
+    expect(serialized).not.toContain('Thomas Van Hon');
     expect(serialized).not.toContain('Retired Person');
     expect(serialized).not.toContain('Appointed Referee');
     expect(serialized).not.toContain('Appointed Manager');
@@ -162,6 +156,76 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     expect(parsed.unread.some((line) => line.includes('Overfull'))).toBe(true);
   });
 
+  it('parses the live cols/data keyed-array grid format, strips SWCD area suffixes, and cleanly drops districtless commissioners and judges', () => {
+    const livePayload = {
+      cols: ['AgencyName', 'Position', 'OfficialName'],
+      data: {
+        '401': [
+          [
+            'Beltrami Soil and Water Conservation District (NW)/Area 1',
+            'Supervisor',
+            'Nolan, Laura',
+          ],
+          ['Beltrami SWCD (NW)/Area 1', 'Supervisor', 'Kevin Walsh'],
+        ],
+        '402': [
+          ['Dakota County SWCD Metro/Area 4', 'Supervisor', 'Maya Lin'],
+          ['Rice Soil and Water Conservation District (SE)/Area 7', 'Board Member', 'Sam Patel'],
+        ],
+        '501': [
+          // Districtless county commissioners cannot match districted county boards.
+          ['Hennepin County', 'County Commissioner', 'Districtless Person'],
+          ['St. Louis County', 'County Commissioner', 'Another Districtless'],
+        ],
+        '601': [
+          ['Minnesota Supreme Court', 'Chief Justice', 'Hudson, Natalie'],
+          ['4th Judicial District', 'District Court Judge', 'Thomas Van Hon'],
+        ],
+      },
+    };
+
+    const parsed = parseMnCfbOfficialsJson(livePayload, {
+      sourceUrl: MN_CFB_VIEWER_URL,
+      readOn: '2026-12-28',
+    });
+    expect(parsed).not.toBeNull();
+    if (!parsed) return;
+
+    expect(
+      parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.seat, r.holder?.full]),
+    ).toEqual([
+      [
+        'special_district',
+        'Beltrami Soil and Water Conservation District',
+        'Soil and Water Conservation District Supervisor',
+        null,
+        'Kevin Walsh',
+      ],
+      [
+        'special_district',
+        'Beltrami Soil and Water Conservation District',
+        'Soil and Water Conservation District Supervisor',
+        null,
+        'Laura Nolan',
+      ],
+      [
+        'special_district',
+        'Dakota County Soil and Water Conservation District',
+        'Soil and Water Conservation District Supervisor',
+        null,
+        'Maya Lin',
+      ],
+      [
+        'special_district',
+        'Rice Soil and Water Conservation District',
+        'Soil and Water Conservation District Supervisor',
+        null,
+        'Sam Patel',
+      ],
+    ]);
+    expect(parsed.unread).toEqual([]);
+  });
+
   it('streams the JSON grid strictly in memory with zero bucket writes', async () => {
     const bucket = createMemoryBucket();
     const fetcher = streamFetcher(bucket, { body: JSON.stringify(SAMPLE_GRID_JSON) });
@@ -172,7 +236,7 @@ describe('Minnesota CFB Agencies with Their Officials reader', () => {
     if (result.kind !== 'ok') return;
 
     expect(result.directory).toBe(MN_CFB_OFFICIALS.key);
-    expect(result.rows).toHaveLength(5);
+    expect(result.rows).toHaveLength(3);
     expect(result.counts.documents).toBe(1);
     expect(fetcher.streamRequests).toHaveLength(1);
     expect(fetcher.streamRequests[0]?.url).toBe(MN_CFB_GRID_URL);

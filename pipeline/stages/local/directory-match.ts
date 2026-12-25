@@ -975,6 +975,12 @@ const MAYOR_AND_BODY =
 const COUNTY_EXECUTIVE_TITLE =
   /\b(?:county\s+(?:executive|mayor|board\s+president|chief\s+executive)|parish\s+president|borough\s+(?:president|mayor)|president\s+of\s+the\s+county\s+board)\b|^\s*county\s+judge(?:\s*[-–—/]?\s*executive)?\s*$/iu;
 
+const MUNICIPAL_CHIEF_EXECUTIVE_TITLE =
+  /^(?:(?:village|town|borough|city)\s+president|president|mayor[-\s]president|chief\s+elected\s+official|town\s+chairman|village\s+chair(?:man|woman|person)?)$/iu;
+
+const COUNTY_BOARD_CHAIR_TITLE =
+  /^(?:county\s+board\s+chair(?:man|woman|person)?|chair(?:man|woman|person)?\s+of\s+the\s+(?:county\s+board|board\s+of\s+(?:county\s+)?(?:commissioners|supervisors)))$/iu;
+
 const COUNTY_MAGISTRATE_TITLE = /^\s*(?:county\s+)?magistrate\s*$/iu;
 
 /** Classifies a directory row's office title/body into mayor, county executive, governing-body member, or null. */
@@ -987,6 +993,16 @@ export function classifyDirectoryRole(
   if (COUNTY_EXECUTIVE_TITLE.test(title)) return 'executive';
   if (/\bmayor\b/iu.test(title) && !VICE_MAYOR.test(title) && !MAYOR_AND_BODY.test(title)) {
     return 'mayor';
+  }
+  if (
+    unitKind === 'city' &&
+    body.trim() === '' &&
+    MUNICIPAL_CHIEF_EXECUTIVE_TITLE.test(title.trim())
+  ) {
+    return 'mayor';
+  }
+  if (unitKind === 'county' && COUNTY_BOARD_CHAIR_TITLE.test(title.trim())) {
+    return 'member';
   }
   const named = `${title} ${body}`;
   if (ALWAYS_OTHER_BODY_WORDS.test(named)) return null;
@@ -1002,6 +1018,54 @@ export function classifyDirectoryRole(
   ) {
     return 'member';
   }
+  return null;
+}
+
+/**
+ * Fallback placement for municipal mayors in jurisdictions (such as general-law towns where the
+ * mayor sits on the undivided at-large council and no separate `mayor` office is modeled) and for
+ * elected municipal chief executives (`First Selectman`, `Borough Warden`). Never creates a seat
+ * when no matching office exists, and never routes onto a districted or placeholder body.
+ */
+export function matchMayorWithoutSeparateOffice(input: {
+  readonly role: 'mayor' | 'executive' | 'member' | null;
+  readonly officeTitle: string | null;
+  readonly bodyOffices: readonly BodyOffice[];
+  readonly unitOffices: readonly BodyOffice[];
+  readonly records: ReadonlyMap<string, DirectoryOfficeRecord> | undefined;
+}): { readonly slug: string; readonly seat: null } | null {
+  if (input.role !== 'mayor' || input.records === undefined) return null;
+  // If any separate mayor office already exists on the unit, never fall back to the council.
+  if (input.unitOffices.some((o) => o.officeTypeId === 'mayor')) return null;
+
+  // 1. Check for a single-seat `county-executive` office explicitly titled Mayor (consolidated cities/boroughs).
+  const execMayors = input.unitOffices.filter((o) => {
+    if (o.officeTypeId !== 'county-executive' || o.seats !== 1) return false;
+    const rec = input.records?.get(o.slug);
+    return rec !== undefined && !rec.placeholder && /\bmayor\b/iu.test(rec.title);
+  });
+  if (execMayors.length === 1 && execMayors[0] !== undefined) {
+    return { slug: execMayors[0].slug, seat: null };
+  }
+
+  // 2. Check for an undivided, non-placeholder at-large multi-seat `city-council` (e.g., general-law
+  // towns whose mayor is selected from or sits on the council as one of its members).
+  const councils = input.bodyOffices.filter((o) => {
+    if (o.officeTypeId !== 'city-council' || o.seats < 2) return false;
+    if (
+      o.label !== null &&
+      o.jurisdictionDistrictLabel !== true &&
+      !/^at[- ]large$/iu.test(o.label)
+    ) {
+      return false;
+    }
+    const rec = input.records?.get(o.slug);
+    return rec !== undefined && !rec.placeholder;
+  });
+  if (councils.length === 1 && councils[0] !== undefined && input.bodyOffices.length === 1) {
+    return { slug: councils[0].slug, seat: null };
+  }
+
   return null;
 }
 

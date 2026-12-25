@@ -266,6 +266,8 @@ export type BodyOffice = {
   readonly label: string | null;
   /** True when `label` came solely from a numbered jurisdiction name (`School District 1`, `Fire Protection District 2`) rather than a seat/district subdivision. */
   readonly jurisdictionDistrictLabel?: true;
+  /** Optional full office title, used to disambiguate multi-office bodies when a member has no seat label. */
+  readonly title?: string;
 };
 
 /** Bind only a single Colorado metropolitan district to its five-seat template. */
@@ -363,6 +365,7 @@ export function bodyOfficeOf(
     officeTypeId: office.office_type_id,
     seats: office.seats,
     label: seatLabel ?? rawLabel ?? namedSeatLabel(office.title, office.office_type_id),
+    ...(office.title !== '' ? { title: office.title } : {}),
     ...(rawLabel !== null && seatLabel === null
       ? { jurisdictionDistrictLabel: true as const }
       : {}),
@@ -551,15 +554,49 @@ function placementKey(label: string): { id: string; kind: string; alternate: boo
   return id === null ? null : { id, kind, alternate: true };
 }
 
+type BodyRoleTitleKey =
+  | 'supervisor'
+  | 'trustee'
+  | 'first_selectman'
+  | 'selectman'
+  | 'alderman'
+  | 'council'
+  | 'commissioner';
+
+const BODY_ROLE_TITLE_PATTERNS: readonly (readonly [RegExp, BodyRoleTitleKey])[] = [
+  [/\bfirst\s+select(?:man|woman|person)\b/iu, 'first_selectman'],
+  [/\b(?:board\s+of\s+)?select(?:m[ae]n|wom[ae]n|persons?)\b|\bselect\s?board\b/iu, 'selectman'],
+  [/\bsupervisors?\b/iu, 'supervisor'],
+  [/\b(?:board\s+of\s+)?trustees?\b/iu, 'trustee'],
+  [/\b(?:board\s+of\s+)?alder(?:m[ae]n|wom[ae]n|persons?)\b/iu, 'alderman'],
+  [
+    /\b(?:city|town|village|common|municipal)?\s*council(?:member|man|woman|person|lor|or)?s?\b/iu,
+    'council',
+  ],
+  [/\b(?:board\s+of\s+)?commissioners?\b/iu, 'commissioner'],
+];
+
+function bodyRoleTitleKey(text: string | null | undefined): BodyRoleTitleKey | null {
+  if (text === null || text === undefined) return null;
+  const trimmed = text.trim();
+  if (trimmed === '') return null;
+  for (const [pattern, key] of BODY_ROLE_TITLE_PATTERNS) {
+    if (pattern.test(trimmed)) return key;
+  }
+  return null;
+}
+
 /**
  * The office a member holds: the mayor or county executive the one office of that type in the
  * unit; a member with a seat label the one body office whose label is that seat (`At Large` or a
  * numbered at-large position/seat/place/post/group on a single multi-seat unlabeled/at-large body
- * office); a member with none the body's office when it is its only one and has no label.
+ * office); a member with none the body's office when it is its only one and has no label, or the
+ * single unlabeled/at-large office in a multi-office body (such as township Supervisor vs Board of
+ * Trustees, or First Selectman vs Selectmen) whose role title uniquely matches `member.title`.
  * Anything else is listed.
  */
 export function placeMember(
-  member: Pick<BodyMember, 'role' | 'seat'>,
+  member: Pick<BodyMember, 'role' | 'seat'> & { readonly title?: string | null },
   bodyOffices: readonly BodyOffice[],
   unitOffices: readonly BodyOffice[],
 ): Placement {
@@ -574,9 +611,22 @@ export function placeMember(
   if (first === undefined) return { listed: 'no_office' };
   const firstLabel = effectiveOfficeLabel(first);
   if (member.seat === null) {
-    return bodyOffices.length === 1 && (firstLabel === null || seatKey(firstLabel) === 'at-large')
-      ? { slug: first.slug, seat: null }
-      : { listed: 'seat_unknown' };
+    if (bodyOffices.length === 1 && (firstLabel === null || seatKey(firstLabel) === 'at-large')) {
+      return { slug: first.slug, seat: null };
+    }
+    const wantedRole = bodyRoleTitleKey(member.title);
+    if (wantedRole !== null) {
+      const unlabeledMatches = bodyOffices.filter((office) => {
+        const lbl = effectiveOfficeLabel(office);
+        if (lbl !== null && seatKey(lbl) !== 'at-large') return false;
+        return bodyRoleTitleKey(office.title) === wantedRole;
+      });
+      const [onlyMatch] = unlabeledMatches;
+      if (unlabeledMatches.length === 1 && onlyMatch !== undefined) {
+        return { slug: onlyMatch.slug, seat: null };
+      }
+    }
+    return { listed: 'seat_unknown' };
   }
   const wanted = placementKey(member.seat);
   if (wanted === null) {
