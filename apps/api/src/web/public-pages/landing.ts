@@ -8,7 +8,11 @@ import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { errorClassOf } from '../../lib/process-errors.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
-import { LANDING_OFFICES_KEEP_MS, landingOfficeIds } from '../../services/explore/landing.ts';
+import {
+  LANDING_FIRST_RETRY_MS,
+  LANDING_OFFICES_KEEP_MS,
+  landingOfficeIds,
+} from '../../services/explore/landing.ts';
 import { previewImageMeta } from '../og.ts';
 import { pageContextOf } from './context.ts';
 
@@ -56,7 +60,8 @@ async function landingImage(deps: Deps, env: ApiEnv, now: Date): Promise<PageIma
 /**
  * The landing sample of an app: reused until its offices are chosen again, an hour after they were; two
  * requests that miss together share one build. When the offices cannot be read, the last ones read are
- * served, or none before a first read, and they are read again after a minute.
+ * served and they are read again after a minute; before a first read that worked there are none, and
+ * they are read again after a few seconds.
  */
 export function landingSource(deps: Deps, env: ApiEnv): LandingSource {
   const existing = sources.get(deps);
@@ -64,23 +69,29 @@ export function landingSource(deps: Deps, env: ApiEnv): LandingSource {
     return existing;
   }
   let entry: Entry | null = null;
-  let lastOffices: OfficeSummary[] = [];
+  let lastOffices: OfficeSummary[] | null = null;
   const build = async (now: Date): Promise<{ staleAt: number; sample: LandingSample }> => {
     const image = await landingImage(deps, env, now);
-    const { value: ids, staleAt } = await landingOfficeIds(deps, now);
+    const { value: ids, known, staleAt } = await landingOfficeIds(deps, now);
+    if (!known) {
+      return { staleAt, sample: { offices: lastOffices ?? [], image } };
+    }
     try {
-      lastOffices = await officesOf(deps, ids, now);
+      const offices = await officesOf(deps, ids, now);
+      lastOffices = offices;
+      return { staleAt, sample: { offices, image } };
     } catch (error) {
       deps.logger.warn('web.landing_offices_failed', {
         errorClass: errorClassOf(error),
-        served: lastOffices.length,
+        served: lastOffices?.length ?? 0,
       });
       return {
-        staleAt: now.getTime() + LANDING_RETRY_MS,
-        sample: { offices: lastOffices, image },
+        staleAt:
+          deps.clock.now().getTime() +
+          (lastOffices === null ? LANDING_FIRST_RETRY_MS : LANDING_RETRY_MS),
+        sample: { offices: lastOffices ?? [], image },
       };
     }
-    return { staleAt, sample: { offices: lastOffices, image } };
   };
   const source: LandingSource = {
     get(now) {

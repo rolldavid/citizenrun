@@ -341,6 +341,7 @@ export const NATION_SCOPE = 'nation';
  * The first offices that hold a power, in the nation and in each state, in the order a search lists
  * them. Made from `office_powers` and the stored scores at the end of each scoring run, so a search
  * reads these rows and not every office that holds the power. Every row can be made again.
+ * `rankBase` is the place in that order, -1 for the first.
  */
 export const officePowerTops = pgTable(
   'office_power_tops',
