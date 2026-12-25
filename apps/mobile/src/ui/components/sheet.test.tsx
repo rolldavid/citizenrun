@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import type { JSX } from 'react';
+import type { JSX, ReactElement } from 'react';
+import { TextInput } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -244,6 +245,30 @@ describe('Sheet', () => {
     const untitled = draw(STATES.openNoTitle);
     expect(untitled.getAttribute('aria-labelledby')).toBeNull();
     expect(within(untitled).getAllByRole('heading')).toHaveLength(1);
+  });
+
+  it('keeps its form and its content when the window passes the compact width', () => {
+    setViewport(...COMPACT);
+    const drawn = (open: boolean): ReactElement => (
+      <Sheet open={open} onClose={vi.fn<() => void>()} title="Fixture" testID="fixture.sheet">
+        <TextInput testID="fixture.field" />
+      </Sheet>
+    );
+    const view = renderWithProviders(drawn(true));
+    const field = screen.getByTestId<HTMLInputElement>('fixture.field');
+    fireEvent.change(field, { target: { value: 'half a word' } });
+    // A phone browser turned on its side, and turned back.
+    act(() => {
+      setViewport(740, 360);
+    });
+    expect(screen.getByTestId('fixture.field')).toBe(field);
+    expect(field.value).toBe('half a word');
+    expect(screen.getByTestId('fixture.sheet-grabber')).toBeDefined();
+    // The next opening takes the form of the window.
+    view.rerender(drawn(false));
+    view.rerender(drawn(true));
+    expect(screen.queryByTestId('fixture.sheet-grabber')).toBeNull();
+    expect(screen.getByTestId('fixture.field')).not.toBe(field);
   });
 
   it('the grabber is named Close and closes the sheet at compact', () => {

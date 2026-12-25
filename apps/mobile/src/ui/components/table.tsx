@@ -96,6 +96,8 @@ const HEAD_WRAPS: ViewStyle = { paddingVertical: space.x2 };
 // room is shared, so a cell's own content never widens the table.
 const NARROWEST = size.target * 2 + space.x2;
 const SHARED: ViewStyle = { flexGrow: 1, flexBasis: 0, width: NARROWEST, minWidth: NARROWEST };
+// The first and the last column are wider by this much, so words stand clear of the card's edges.
+const EDGE = space.x2;
 // The first column stays while the others pass under it.
 const HELD: ViewStyle = { zIndex: z.sticky };
 // The row with focus stands over its neighbours, so its ring is not drawn under their first cells.
@@ -138,11 +140,21 @@ function endAligned(column: Column): boolean {
   return column.numeric === true || column.align === 'end';
 }
 
-function boxOf(column: Column, wraps: boolean, head: boolean): ViewStyle {
+function boxOf(
+  column: Column,
+  wraps: boolean,
+  head: boolean,
+  edge: { first: boolean; last: boolean },
+): ViewStyle {
+  const more = (edge.first ? EDGE : 0) + (edge.last ? EDGE : 0);
   return {
     ...CELL,
+    ...(edge.first ? { paddingLeft: space.x2 + EDGE } : {}),
+    ...(edge.last ? { paddingRight: space.x2 + EDGE } : {}),
     ...(head ? HEAD_WRAPS : wraps ? CELL_WRAPS : {}),
-    ...(column.width === undefined ? SHARED : { width: column.width }),
+    ...(column.width === undefined
+      ? { ...SHARED, width: NARROWEST + more, minWidth: NARROWEST + more }
+      : { width: column.width + more }),
     ...(endAligned(column) ? END : START),
   };
 }
@@ -201,7 +213,7 @@ export function Table({
   const [boxWidth, setBoxWidth] = useState(0);
   const [rowsWidth, setRowsWidth] = useState(0);
   const [headFocused, setHeadFocused] = useState(false);
-  const required = columns.reduce((width, column) => width + (column.width ?? NARROWEST), 0);
+  const required = columns.reduce((width, column) => width + (column.width ?? NARROWEST), 2 * EDGE);
   const stacked = reflow && rows.length > 0 && boxWidth > 0 && boxWidth < required;
   // A column keeps its width at any text size, so larger text needs a second line in it.
   const larger = useLargerText();
@@ -316,12 +328,18 @@ export function Table({
   ): ReactNode =>
     columns.map((column, index) => {
       const content = draw(column);
+      const edge = { first: index === 0, last: index === columns.length - 1 };
       if (index > 0) {
         return (
           <View
             key={column.id}
             role={role ?? undefined}
-            style={boxOf(column, larger && column.singleLine !== true, role === 'columnheader')}
+            style={boxOf(
+              column,
+              larger && column.singleLine !== true,
+              role === 'columnheader',
+              edge,
+            )}
           >
             {/* In a row that is one target, a space keeps its text reading as its name does. */}
             {role === null ? <WordSpace /> : null}
@@ -334,7 +352,7 @@ export function Table({
           key={column.id}
           role={role ?? undefined}
           style={[
-            boxOf(column, larger && column.singleLine !== true, role === 'columnheader'),
+            boxOf(column, larger && column.singleLine !== true, role === 'columnheader', edge),
             HELD,
             { backgroundColor: ground },
             held,

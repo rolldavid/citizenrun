@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { HostInstance } from 'react-native';
+import type { HostInstance, ViewStyle } from 'react-native';
 
 import { Nudge } from '@/ui/components/nudge';
 
@@ -27,14 +27,21 @@ function isInlineNudgeId(id: string): id is InlineNudgeId {
  * that places it and never over what the screen holds; empty, it draws nothing and keeps no height.
  * The close button removes it with a cut.
  */
-export function NudgeSlotView({ vm }: { vm: NudgeViewModel }): JSX.Element | null {
+export function NudgeSlotView({
+  vm,
+  room = null,
+}: {
+  vm: NudgeViewModel;
+  /** The room the screen keeps round the nudge, taken only while there is one. */
+  room?: ViewStyle | null;
+}): JSX.Element | null {
   const button = useRef<HostInstance>(null);
   if (vm === null || !isInlineNudgeId(vm.id)) {
     return null;
   }
   const testID = NUDGE_TEST_IDS[vm.id];
   return (
-    <View>
+    <View style={room}>
       <Nudge
         text={vm.text}
         buttonLabel={vm.buttonLabel}
@@ -56,10 +63,13 @@ export function NudgeSlotView({ vm }: { vm: NudgeViewModel }): JSX.Element | nul
 export function NudgeSlot({
   slot,
   eligible,
+  room = null,
 }: {
   slot: InlineNudgeId;
   eligible: boolean;
+  /** The room the screen keeps round the nudge, taken only while there is one. */
+  room?: ViewStyle | null;
 }): JSX.Element | null {
   const vm = useNudge(slot, eligible);
-  return <NudgeSlotView vm={vm} />;
+  return <NudgeSlotView vm={vm} room={room} />;
 }

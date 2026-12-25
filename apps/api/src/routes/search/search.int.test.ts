@@ -272,16 +272,17 @@ describe('GET /v1/search', () => {
     expect(topic[0]?.via).toBe('power');
   });
 
-  /** An office in a county of the state, which holds the power. */
+  /** An office in a county of the state, new unless its id is given, which holds the power. */
   async function officeIn(
     state: string,
     county: string,
     officeTypeId: string,
     title: string,
     powerId: string,
+    jurisdictionId?: string,
   ): Promise<string> {
     const { db } = testApp.deps;
-    const { id } = await insertJurisdiction(db, { name: county, state });
+    const id = jurisdictionId ?? (await insertJurisdiction(db, { name: county, state })).id;
     const district = await insertDistrict(db, { jurisdictionId: id });
     const office = await insertOffice(db, {
       jurisdictionId: id,
@@ -327,6 +328,42 @@ describe('GET /v1/search', () => {
     // Without a state, both.
     const all = officeItems(await search({ q: 'electric rates' })).map((item) => item.office.id);
     expect(all).toEqual(expect.arrayContaining([ohio, elsewhere]));
+  });
+
+  it('a topic shows no more than two seats of one body in its first ten offices', async () => {
+    const alder = await insertJurisdiction(testApp.deps.db, { name: 'Alder', state: 'TX' });
+    for (let n = 1; n <= 12; n += 1) {
+      const title = `Alder Seat ${String(n)}`;
+      await officeIn('TX', 'Alder', 'city-council', title, 'utility-rates', alder.id);
+    }
+    for (let n = 1; n <= 8; n += 1) {
+      const place = `Brindle ${String(n)} County`;
+      await officeIn('TX', place, 'utility-commission', `${place} Rates Panel`, 'utility-rates');
+    }
+    await refreshOfficePowerTops(testApp.deps.db);
+    for (const q of ['electric rates texas', 'electric rates']) {
+      const titles = officeItems(await search({ q, limit: '50' })).map((item) => item.office.title);
+      const seats = titles.slice(0, 10).filter((title) => title.startsWith('Alder'));
+      expect(seats.length, q).toBeGreaterThan(0);
+      expect(seats.length, q).toBeLessThanOrEqual(2);
+      expect(titles.filter((title) => title.startsWith('Alder'))).toHaveLength(12);
+    }
+  });
+
+  it('a topic does not lead with a person whose name only looks like it', async () => {
+    // Shares no word with the text, and is a little like it.
+    const person = await insertPerson(testApp.deps.db, {
+      name: 'Marik Lawston',
+      rosterOnly: false,
+    });
+    await officeIn('TX', 'Alder', 'state-house', 'Alder Seat', 'state-legislation');
+    await refreshOfficePowerTops(testApp.deps.db);
+    const { items, intent } = await search({ q: 'marijuana laws', limit: '50' });
+    expect(intent).toBe('name');
+    const at = items.findIndex((item) => item.kind === 'person' && item.person.id === person.id);
+    const powers = items.findLastIndex((item) => item.kind === 'office' && item.via === 'power');
+    expect(powers).toBeGreaterThanOrEqual(0);
+    expect(at).toBeGreaterThan(powers);
   });
 
   it('a query that is a title leads with the offices of that title, those of the state named first', async () => {

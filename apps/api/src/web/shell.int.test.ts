@@ -36,6 +36,7 @@ import type { TestApp } from '../testing/app.ts';
 import { webAssetsFor } from './assets.ts';
 import { escapeHtml } from './escape.ts';
 import { HERO_FIRST_JS } from './hero-first.ts';
+import { LANDING_FIRST_RETRY_MS, landingOfficeIds } from '../services/explore/landing.ts';
 import { LANDING_RETRY_MS } from './public-pages/landing.ts';
 import type * as Summary from './public-pages/summary.ts';
 import {
@@ -1043,6 +1044,28 @@ describe('the landing page and the public pages', () => {
     testApp.fakes.clock.advance(LANDING_RETRY_MS);
     const again = landingOffices(await (await send(testApp, 'GET', '/')).text());
     expect(again.map((entry) => entry.id)).toEqual([office.id]);
+  });
+
+  it('after a failed first read the page has its offices a few seconds later', async () => {
+    const testApp = await createTestApp();
+    const office = await closingOffice(testApp, 'CA', 60, { officeTypeId: 'mayor' });
+    const ids = async () =>
+      landingOffices(await (await send(testApp, 'GET', '/')).text()).map((entry) => entry.id);
+    const busy = () =>
+      vi
+        .spyOn(testApp.deps.db, 'execute')
+        .mockRejectedValue(new Error('canceling statement due to statement timeout'));
+    const first = busy();
+    expect(await ids()).toEqual([]);
+    first.mockRestore();
+    testApp.fakes.clock.advance(LANDING_FIRST_RETRY_MS);
+    // The ids are read; the offices are not.
+    await landingOfficeIds(testApp.deps, testApp.deps.clock.now());
+    const second = busy();
+    expect(await ids()).toEqual([]);
+    second.mockRestore();
+    testApp.fakes.clock.advance(LANDING_FIRST_RETRY_MS);
+    expect(await ids()).toEqual([office.id]);
   });
 
   it('with no office that has its pay and a deadline ahead, the page opens with none', async () => {

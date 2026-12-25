@@ -38,8 +38,11 @@ export type OfficeHeroProps = {
   onBack: () => void;
 };
 
-/** The lines of the page the title may take, with its drawing beside it. */
-const TITLE_LINES = 2;
+/**
+ * The lines the title may take with its drawing beside it: a phone leaves it half the measure, where
+ * a common title ("Durham County Board of Commissioners") needs three.
+ */
+const TITLE_LINES = { compact: 5, wide: 3 } as const;
 
 // The first facts, one under another as close as two tiles stand: the tiles, the holder, the source.
 const FIRST: ViewStyle = { gap: space.x2 + space.pip, marginTop: -size.heroOverlap };
@@ -275,7 +278,7 @@ export function OfficeHero({ data, t, ctx, onBack }: OfficeHeroProps): JSX.Eleme
       pill={hero.pill}
       title={hero.title}
       titleRole="title"
-      titleLines={TITLE_LINES}
+      titleLines={layout.breakpoint === 'compact' ? TITLE_LINES.compact : TITLE_LINES.wide}
       lines={hero.lines}
       drawing={
         <OfficeArtSvg

@@ -25,6 +25,8 @@ export type ListRowProps = {
   /** C-Avatar, C-OfficeTile, C-IssueTile, C-Icon or C-Checkbox. */
   leading?: ReactNode;
   title: string;
+  /** The lines a title beside an action may take; every line it needs without it. */
+  titleLines?: number;
   /** After the title on its line: a handle in meta after a name. */
   titleSuffix?: ReactNode;
   /** A caption line: a string, cut at one line unless the text is larger, or C-Text nodes, drawn as given. */
@@ -213,6 +215,7 @@ function WordSpace(): JSX.Element {
 function ListRowParts({
   leading,
   title,
+  titleLines,
   titleSuffix,
   subtitle,
   trailing,
@@ -286,14 +289,15 @@ function ListRowParts({
   const side = initialed === null ? 0 : avatarSide(initialed.props.size);
   const room = initialed === null ? leading : <View style={{ width: side, height: side }} />;
 
-  // An action takes its width off the words, so beside one the title is never cut: it wraps and
-  // the row grows with it. Any other row cuts a long title at two lines and a caption at one, and
+  // An action takes its width off the words, so beside one the title is not cut unless the caller
+  // says at how many lines: it wraps and the row grows with it. Any other row cuts a long title at two lines and a caption at one, and
   // neither where the text is larger: at 130% no text is cut.
+  const cutAt = action === null ? 2 : titleLines;
   const titleText = (
     <Text
       role="label"
       tone={destructive ? 'danger' : 'primary'}
-      {...(action === null && !larger ? { numberOfLines: 2 } : {})}
+      {...(cutAt !== undefined && !larger ? { numberOfLines: cutAt } : {})}
     >
       {title}
     </Text>

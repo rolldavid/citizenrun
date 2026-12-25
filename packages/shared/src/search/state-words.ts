@@ -23,10 +23,10 @@ function saysNothing(word: string): boolean {
 }
 
 /** The codes that are also words of English. */
-const WORD_CODES: ReadonlySet<string> = new Set(['hi', 'in', 'me', 'ok', 'or']);
+const WORD_CODES: ReadonlySet<string> = new Set(['hi', 'id', 'in', 'me', 'ok', 'or']);
 /** Words after which such a code is that word: "near me", "am i in". */
 const BEFORE_A_WORD: ReadonlySet<string> = new Set(
-  'about around by for from give help i is live near of show tell to with'.split(' '),
+  'about around by for from give help i is live near of photo show tell to voter with'.split(' '),
 );
 /** Words that lead to a state's name, and say nothing without it. */
 const LEADS_TO_STATE: ReadonlySet<string> = new Set(['for', 'in', 'of']);

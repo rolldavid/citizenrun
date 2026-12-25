@@ -6,7 +6,7 @@ import {
   officeTodaySql,
   powerHitsForOffices,
   powerNames,
-  powerOffices,
+  powerOfficesOfBodies,
   scorePowers,
   searchPeopleSql,
   searchUsersSql,
@@ -110,11 +110,13 @@ async function userItems(
  * The people the person branch finds, best first (L-search-name-sql, people). A common surname is on
  * thousands of pages, which the bounded read asks for many at once.
  */
-async function searchPersonIds(db: Db, normalized: string): Promise<string[]> {
-  const rows = await withBoundedReads(db, (tx) =>
-    tx.execute<{ id: string }>(searchPeopleSql(normalized), 'objects'),
+async function searchPeople(
+  db: Db,
+  normalized: string,
+): Promise<{ id: string; guessed: boolean }[]> {
+  return withBoundedReads(db, (tx) =>
+    tx.execute<{ id: string; guessed: boolean }>(searchPeopleSql(normalized), 'objects'),
   );
-  return rows.map((row) => row.id);
 }
 
 /**
@@ -221,13 +223,15 @@ async function powerBranch(
   const scores = await scorePowers(db, synonymGroups(text, synonyms), text);
   const kept = keptPowers(scores);
   const keptIds = kept.map((row) => row.powerId);
-  const powerIds = await powerOffices(db, { keptPowerIds: keptIds, viewerId, state });
+  const found = await powerOfficesOfBodies(db, { keptPowerIds: keptIds, viewerId, state });
+  const powerIds = found.map((row) => row.officeId);
   return {
     // The best of every power, so a best under the keep threshold still decides powerFirst.
     bestPowerScore: scores[0]?.score ?? null,
     kept,
     keptIds,
     powerIds,
+    officeBodies: new Map(found.map((row) => [row.officeId, row.body])),
     titledIds: isTitleText(text) ? await titledOffices(db, powerIds, text) : [],
   };
 }
@@ -265,7 +269,7 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       bestPowerScore: null,
       powerOffices: [],
       nameOffices: [],
-      people: await searchPersonIds(db, normalized),
+      people: (await searchPeople(db, normalized)).map((row) => row.id),
       users: [],
     });
     const ids = hits.map((hit) => hit.id).slice(0, input.limit);
@@ -300,13 +304,17 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
   const text = asked?.rest ?? normalized;
   // No branch reads what another found, so they run side by side: a search waits for the slowest
   // one, not for their sum.
-  const [{ bestPowerScore, kept, keptIds, powerIds, titledIds }, nameRows, personIds, userIds] =
-    await Promise.all([
-      powerBranch(db, synonyms, text, asked?.state ?? null, viewerId),
-      nameOffices(db, normalized),
-      input.type === 'all' ? searchPersonIds(db, normalized) : [],
-      searchUsers && viewerId !== null ? searchUserIds(db, viewerId, prefix) : [],
-    ]);
+  const [
+    { bestPowerScore, kept, keptIds, powerIds, officeBodies, titledIds },
+    nameRows,
+    people,
+    userIds,
+  ] = await Promise.all([
+    powerBranch(db, synonyms, text, asked?.state ?? null, viewerId),
+    nameOffices(db, normalized),
+    input.type === 'all' ? searchPeople(db, normalized) : [],
+    searchUsers && viewerId !== null ? searchUserIds(db, viewerId, prefix) : [],
+  ]);
   const nameIds = nameRows.map((row) => row.officeId);
   const exactOffices = new Set(nameRows.flatMap((row) => (row.exact ? [row.officeId] : [])));
   const guessedOffices = new Set(nameRows.flatMap((row) => (row.guessed ? [row.officeId] : [])));
@@ -337,6 +345,7 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       placedOffices,
       titledOffices: titled,
       ...ofState,
+      officeBodies,
       now: input.now,
     },
   );
@@ -351,7 +360,9 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     placedOffices,
     titledOffices: titled,
     ...ofState,
-    people: personIds,
+    officeBodies,
+    guessedPeople: new Set(people.flatMap((row) => (row.guessed ? [row.id] : []))),
+    people: people.map((row) => row.id),
     users: userIds,
   });
   const officeHits = hits.filter((hit) => hit.type === 'office').slice(0, input.limit);

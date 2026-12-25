@@ -9,6 +9,37 @@ export type SearchHit = {
   branch: 'power' | 'name';
 };
 
+/** The seats of one body among so many offices of the powers in a row. */
+const BODY_WINDOW = 10;
+const BODY_SEATS = 2;
+
+/**
+ * The ids in their order, but ten by ten with at most two of one body: the seats left out wait for the
+ * next ten. When too few others are left, they fill the ten.
+ */
+function mixBodies(ids: readonly string[], bodyOf: (id: string) => string): string[] {
+  const mixed: string[] = [];
+  let left = [...ids];
+  while (left.length > 0) {
+    const seats = new Map<string, number>();
+    const taken: string[] = [];
+    const waiting: string[] = [];
+    for (const id of left) {
+      const seat = (seats.get(bodyOf(id)) ?? 0) + 1;
+      if (taken.length < BODY_WINDOW && seat <= BODY_SEATS) {
+        seats.set(bodyOf(id), seat);
+        taken.push(id);
+      } else {
+        waiting.push(id);
+      }
+    }
+    const filling = waiting.splice(0, BODY_WINDOW - taken.length);
+    mixed.push(...taken, ...filling);
+    left = waiting;
+  }
+  return mixed;
+}
+
 /**
  * The ordered, de-duplicated hits of one search; a null best power score never puts power first. The
  * offices of `exactOffices`, whose whole title is the query, come before every other hit and keep
@@ -21,6 +52,10 @@ export type SearchHit = {
  * those. `stateOffices` is given when the query names a state, and holds the offices of
  * `nameOffices` that are what it asks for in that state: they come before the other names, which
  * then follow the offices of the powers.
+ *
+ * `officeBodies` tells which body each office of a power is a seat of. In any ten of them at most two
+ * are of one body, as long as there are others. `guessedPeople`, whose name shares no word with the
+ * text and is only a little like it, come after the offices of the powers.
  */
 export function mergeSearch(input: {
   type: SearchType;
@@ -33,6 +68,8 @@ export function mergeSearch(input: {
   placedOffices?: ReadonlySet<string>;
   titledOffices?: ReadonlySet<string>;
   stateOffices?: ReadonlySet<string>;
+  officeBodies?: ReadonlyMap<string, string>;
+  guessedPeople?: ReadonlySet<string>;
   people: readonly string[];
   users: readonly string[];
 }): { hits: SearchHit[]; powerFirst: boolean } {
@@ -41,11 +78,15 @@ export function mergeSearch(input: {
   const powerFirst =
     (input.bestPowerScore !== null && input.bestPowerScore >= POWER_FIRST_SCORE - SCORE_EPSILON) ||
     question;
-  const powerOffices = input.powerOffices.map((id): SearchHit => ({
-    type: 'office',
-    id,
-    branch: 'power',
-  }));
+  const hasTitle = (id: string): boolean => input.titledOffices?.has(id) === true;
+  const bodyOf = (id: string): string => input.officeBodies?.get(id) ?? id;
+  const powerOffices = [
+    ...mixBodies(input.powerOffices.filter(hasTitle), bodyOf),
+    ...mixBodies(
+      input.powerOffices.filter((id) => !hasTitle(id)),
+      bodyOf,
+    ),
+  ].map((id): SearchHit => ({ type: 'office', id, branch: 'power' }));
   const isElsewhere = (id: string): boolean => input.stateOffices?.has(id) === false;
   const nameOffices = [
     ...input.nameOffices.filter((id) => !isElsewhere(id)),
@@ -56,6 +97,8 @@ export function mergeSearch(input: {
   const namedOffices = nameOffices.filter((hit) => !isLate(hit));
   const lateOffices = nameOffices.filter(isLate);
   const people = input.people.map((id): SearchHit => ({ type: 'person', id, branch: 'name' }));
+  const isLatePerson = (hit: SearchHit): boolean =>
+    powerOffices.length > 0 && input.guessedPeople?.has(hit.id) === true;
   // L-search-merge: users are left out of `all` when the query starts with a question word.
   const users = input.users.map((id): SearchHit => ({ type: 'user', id, branch: 'name' }));
   let ordered: SearchHit[];
@@ -75,7 +118,14 @@ export function mergeSearch(input: {
       const allUsers = question ? [] : users;
       ordered = powerFirst
         ? [...powerOffices, ...nameOffices, ...people, ...allUsers]
-        : [...namedOffices, ...people, ...powerOffices, ...lateOffices, ...allUsers];
+        : [
+            ...namedOffices,
+            ...people.filter((hit) => !isLatePerson(hit)),
+            ...powerOffices,
+            ...lateOffices,
+            ...people.filter(isLatePerson),
+            ...allUsers,
+          ];
       break;
     }
     default:

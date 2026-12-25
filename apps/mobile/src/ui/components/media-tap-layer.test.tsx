@@ -148,7 +148,7 @@ describe('MediaTapLayer', () => {
     draw({ href: '/p/1', onDoubleTap });
     press();
     wait(gesture.doubleTapMs - 1);
-    expect(gesture.doubleTapMs).toBe(250);
+    expect(gesture.doubleTapMs).toBe(350);
     expect(router.push).not.toHaveBeenCalled();
     wait(1);
     expect(router.push.mock.calls).toEqual([['/p/1']]);

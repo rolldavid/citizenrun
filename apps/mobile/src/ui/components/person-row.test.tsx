@@ -219,7 +219,7 @@ describe('PersonRow', () => {
     expect(STATES.partyConflict.tags.map((tag) => tag.text)).toEqual(['Democratic', 'Independent']);
     expect(STATES.partyConflict.note).toBe('Sources differ on party.');
     expect(STATES.fusion.tags).toEqual([
-      { text: 'Democratic, working families', variant: 'neutral' },
+      { text: 'Democratic, Working families', variant: 'neutral' },
     ]);
     expect(STATES.statusAndParty.tags).toEqual([
       { text: 'Filed', variant: 'solid' },
@@ -735,7 +735,7 @@ describe('PersonRow', () => {
         ...STATES.statusAndParty,
         tags: [
           { text: 'Committee registered', variant: 'neutral' },
-          { text: 'Democratic, working families', variant: 'neutral' },
+          { text: 'Democratic, Working families', variant: 'neutral' },
           { text: 'Party not known yet', variant: 'unknown' },
         ],
         note: 'Sources differ on party.',
@@ -749,7 +749,7 @@ describe('PersonRow', () => {
         expect(
           words.map((word) => word.textContent),
           where,
-        ).toEqual(['Committee registered', 'Democratic, working families', 'Party not known yet']);
+        ).toEqual(['Committee registered', 'Democratic, Working families', 'Party not known yet']);
         const line = within(frame).getByText('Filed Thu, Nov 12');
         const [first, second, third] = words;
         if (first === undefined || second === undefined || third === undefined) {
@@ -802,23 +802,23 @@ describe('PersonRow', () => {
       };
       // Two parties in one tag are longer than a phone's row holds beside a name.
       setViewport(360, 740);
-      expect(under(frameOf(draw(STATES.fusion)), 'Democratic, working families')).toBe(true);
+      expect(under(frameOf(draw(STATES.fusion)), 'Democratic, Working families')).toBe(true);
       expect(under(frameOf(draw(STATES.partyUnknown)), 'Party not known yet')).toBe(true);
       // A short tag stays the row's own mark, beside the words.
       expect(under(frameOf(draw(STATES.partyTag)), 'Democratic')).toBe(false);
       expect(under(frameOf(draw(STATES.partyTag, { textScale: 1.3 })), 'Democratic')).toBe(false);
       // On a wide window the long tag stands at the row's end, and under the line with larger text.
       setViewport(1440, 900);
-      expect(under(frameOf(draw(STATES.fusion)), 'Democratic, working families')).toBe(false);
+      expect(under(frameOf(draw(STATES.fusion)), 'Democratic, Working families')).toBe(false);
       const large = draw(STATES.fusion, { textScale: 1.3 });
-      expect(under(frameOf(large), 'Democratic, working families')).toBe(true);
+      expect(under(frameOf(large), 'Democratic, Working families')).toBe(true);
       // A tag is one line. The longer it is, the less it grows with larger text, so it stays whole
       // in the narrowest row: 28 characters keep the size of their role, and a short tag grows as
       // every text does.
       const eyebrow = typography.eyebrow.style.fontSize ?? 0;
       const sizeOf = (frame: HTMLElement, word: string): number =>
         parseFloat(within(frame).getByText(word).style.fontSize);
-      expect(sizeOf(frameOf(large), 'Democratic, working families')).toBeCloseTo(eyebrow);
+      expect(sizeOf(frameOf(large), 'Democratic, Working families')).toBeCloseTo(eyebrow);
       expect(
         sizeOf(frameOf(draw(STATES.partyUnknown, { textScale: 1.3 })), 'Party not known yet'),
       ).toBeCloseTo(eyebrow * 1.3);
@@ -829,13 +829,13 @@ describe('PersonRow', () => {
       expect(sizeOf(frameOf(pair), 'Democratic, Libertarian')).toBeCloseTo((eyebrow * 28) / 23);
       // One longer than any row is held to the row's measure: nothing reaches past the row card.
       const held = pillOf(
-        within(frameOf(large)).getByText('Democratic, working families'),
+        within(frameOf(large)).getByText('Democratic, Working families'),
       ).parentElement;
       expect(held?.style.overflow).toBe('hidden');
       expect(held?.style.maxWidth).toBe('100%');
       // Read after the line either way, and the row takes no chevron.
       expect(large.getAttribute('aria-label')).toBe(
-        'Luis Marrero. Filed Thu, Nov 12. Democratic, working families',
+        'Luis Marrero. Filed Thu, Nov 12. Democratic, Working families',
       );
       expect(chevrons(frameOf(large))).toHaveLength(0);
     } finally {
