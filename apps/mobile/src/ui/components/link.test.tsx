@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color } from '@/ui/tokens';
+import { color, size } from '@/ui/tokens';
 
 import { Link } from './link';
 import type { LinkProps } from './link';
@@ -352,6 +352,21 @@ describe('Link', () => {
       expect(drawState(state).parentElement?.style.alignItems, state).toBe('flex-start');
     }
     expect(drawState('bare').parentElement?.style.alignItems).toBe('');
+  });
+
+  it('a link that fills a row answers in the whole row, and its underline stays on the words', () => {
+    const box = { minHeight: size.target, justifyContent: 'center' } as const;
+    show(<Link {...STATES.inline} row={box} />, undefined, {});
+    const anchor = screen.getByTestId(STATES.inline.testID);
+    const row = anchor.querySelector<HTMLElement>('[style*="min-height"]');
+    expect(row?.style.minHeight).toBe('44px');
+    expect(row?.style.justifyContent).toBe('center');
+    const underlined = anchor.querySelectorAll<HTMLElement>('[style*="border-bottom-width"]');
+    expect(underlined).toHaveLength(1);
+    expect(underlined[0]?.style.minHeight).toBe('');
+    expect(row?.contains(underlined[0] ?? null)).toBe(true);
+    // Its row holds the target, so nothing reaches past it to a neighbor.
+    expect(anchor.querySelectorAll('[style*="position: absolute"]')).toHaveLength(0);
   });
 
   it('a bare link has no underline', () => {

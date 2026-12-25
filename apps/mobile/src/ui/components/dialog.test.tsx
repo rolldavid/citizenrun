@@ -173,6 +173,14 @@ describe('Dialog', () => {
     ]);
   });
 
+  it('fades in from its first frame, and stands at once where it takes the place of another', () => {
+    const name = STATE_NAMES[0];
+    expect(draw(STATES[name]).style.opacity).toBe('0');
+    const frame = draw({ ...STATES[name], takesOver: true });
+    expect(frame.style.opacity).toBe('1');
+    expect(scrimOf(frame).style.opacity).toBe('1');
+  });
+
   it('is a dialog labelled by its title', () => {
     setViewport(...COMPACT);
     const frame = draw(STATES.confirm);

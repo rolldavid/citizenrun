@@ -253,8 +253,10 @@ export function FactTile({
   ) : null;
 
   if (!pressable) {
+    // One element for a phone's screen reader, which reads the words in it in the order they are
+    // drawn. Two tiles side by side are otherwise read across: both labels, then both values.
     return (
-      <View style={[placed, ...ground(theme.color.surface)]} testID={testID}>
+      <View style={[placed, ...ground(theme.color.surface)]} accessible={true} testID={testID}>
         {paint}
         {inside}
       </View>

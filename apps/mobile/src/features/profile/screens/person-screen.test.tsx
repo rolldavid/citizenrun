@@ -23,7 +23,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { personDepthOf } from '@/lib/view-models/depth';
 import { motion } from '@/ui/motion';
-import { color } from '@/ui/tokens';
+import { color, size } from '@/ui/tokens';
 
 import { PersonScreen, PersonScreenView } from './person-screen';
 
@@ -1022,6 +1022,33 @@ describe('PersonScreenView', () => {
         expect(last.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
       }
     }
+    setViewport(...COMPACT);
+  });
+
+  it('the place of the map and its credit is held from the first draw, so the claim under it stays put', () => {
+    setViewport(...EXPANDED);
+    const ready = dataOf(fixtures.personSeatMap).where;
+    if (ready?.status !== 'ready') throw new Error('the fixture holds no map');
+    const steps: Readonly<Record<string, PersonReadyData['where']>> = {
+      'the office is on its way': { status: 'loading' },
+      'the map is on its way': { ...ready, map: { ...ready.map, style: null } },
+      'the map has not drawn': ready,
+    };
+    for (const [step, where] of Object.entries(steps)) {
+      draw(withData(fixtures.personSeatMap, { where }));
+      const aside = screen.getByTestId('person.aside');
+      expect(
+        within(aside).getByText('Map data').closest('[aria-hidden="true"]'),
+        step,
+      ).toBeTruthy();
+      expect(within(aside).queryByRole('link', { name: /OpenMapTiles/u }), step).toBeNull();
+    }
+    // The block that waits is as tall as the card: its picture and the line under it.
+    draw(withData(fixtures.personSeatMap, { where: { status: 'loading' } }));
+    const block = [
+      ...screen.getByTestId('person.mini-map-loading').querySelectorAll<HTMLElement>('*'),
+    ].find((part) => part.style.height !== '');
+    expect(block?.style.height).toBe(`${String(size.mapCard + size.target)}px`);
     setViewport(...COMPACT);
   });
 
@@ -2137,6 +2164,10 @@ describe('The candidate profile', () => {
     expect(sources[0]?.textContent).toBe('Source: example.test');
     expect(sources[0]?.getAttribute('href')).toBe('https://example.test/filings/okafor-2027');
     expect(sources[0]?.getAttribute('target')).toBe('_blank');
+    // The whole row answers a press.
+    expect(sources[0]?.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe(
+      '44px',
+    );
     // It stands between what the page says under the header and the offices held.
     expect(
       timeline.compareDocumentPosition(screen.getByRole('heading', { name: 'Offices held' })) &

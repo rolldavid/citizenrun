@@ -195,6 +195,9 @@ describe('PositionSummary', () => {
       expect(link.getAttribute('target')).toBe('_blank');
       expect(link.getAttribute('aria-label')).toBe(`${quote.host}, opens in your browser`);
       expect(link.textContent).toBe(quote.host);
+      // 24 high, and 44 to press: up to the words over it, and the rest from the block's own edge.
+      const reach = link.firstElementChild as HTMLElement;
+      expect([reach.style.top, reach.style.bottom]).toEqual(['-4px', '-16px']);
     });
     // Focus moves to the first quote, so what appeared is read next.
     const first = within(summary).getByText(`“${props.quotes[0].text}”`).parentElement;

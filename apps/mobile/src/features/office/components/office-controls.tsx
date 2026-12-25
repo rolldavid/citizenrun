@@ -57,13 +57,9 @@ function Power({ row }: { row: PowerRow }): JSX.Element {
               {row.tiles.length === 0 ? null : (
                 <View style={TILES}>
                   {row.tiles.map((tile) => (
+                    // The row's name says the issue, so the tile has none: a phone would read it again.
                     // The row fills under a pointer, and a tile on a filled ground keeps its keyline.
-                    <IssueTile
-                      key={tile.issueId}
-                      issueId={tile.issueId}
-                      label={tile.label}
-                      keyline={true}
-                    />
+                    <IssueTile key={tile.issueId} issueId={tile.issueId} keyline={true} />
                   ))}
                 </View>
               )}
