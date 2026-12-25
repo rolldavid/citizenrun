@@ -963,6 +963,19 @@ describe('over the on-screen keyboard', () => {
     expect(scroller.contains(button)).toBe(false);
   });
 
+  it('leaves room for the focus ring of the last field that scrolls', () => {
+    setViewport(320, 640);
+    const frame = draw(withField());
+    const field = within(frame).getByTestId('probe.field');
+    const scroller = [...frame.children].find((part) => part.contains(field));
+    const scrolled = scroller?.firstElementChild;
+    if (scroller === undefined || !scrolled) throw new Error('the frame does not hold the field');
+    const room = Number.parseFloat(getComputedStyle(scrolled).paddingBottom);
+    expect(room).toBeGreaterThanOrEqual(rule.focus + rule.focusGap);
+    // The buttons keep their place: the box gives back the room it takes.
+    expect(Number.parseFloat(getComputedStyle(scroller).marginBottom)).toBe(-room);
+  });
+
   it('listens only while it is open', () => {
     renderWithProviders(<Dialog {...withField({ open: false })} />);
     expect([...listeners.values()].reduce((sum, named) => sum + named.size, 0)).toBe(0);

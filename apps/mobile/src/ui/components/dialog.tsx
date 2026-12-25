@@ -103,12 +103,12 @@ const SCROLL: ViewStyle = {
   flexShrink: 1,
   marginTop: -space.x6,
   marginHorizontal: -space.x6,
-  marginBottom: -space.x1,
+  marginBottom: -space.x2,
 };
 const SCROLLED: ViewStyle = {
   paddingTop: space.x6,
   paddingHorizontal: space.x6,
-  paddingBottom: space.x1,
+  paddingBottom: space.x2,
 };
 const ACTIONS: ViewStyle = {
   flexDirection: 'row',
