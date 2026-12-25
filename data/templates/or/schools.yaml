@@ -22,7 +22,38 @@ government_types:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors332.html'
       quote: 'at each regular district election described in ORS 255.335, school directors shall be elected for a term of four years to succeed the directors whose terms of office expire on June 30 of that year.'
       citation: 'ORS 332.138'
-    offices: []
+    offices:
+      - key: 'school-district-board'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_school_regular'
+        track_set: 'or_school_district'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'community-college-district'
     kind: 'school_district'
     unit_type_codes: null
@@ -138,4 +169,35 @@ government_types:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors334.html'
       quote: 'members of the board shall be elected at the time of the regular district election described in ORS 255.335 for the term commencing July 1 as provided in ORS 334.090.'
       citation: 'ORS 334.045(1)'
-    offices: []
+    offices:
+      - key: 'education-service-district-board'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'or_school_regular'
+        track_set: 'or_school_district'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

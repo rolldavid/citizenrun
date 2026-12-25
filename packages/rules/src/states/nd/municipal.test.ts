@@ -173,12 +173,24 @@ describe('North Dakota municipal family rules', () => {
     expect([later?.opensOn?.value, later?.closesOn.value]).toEqual(['2030-01-02', '2030-04-08']);
   });
 
-  it('township officers are elected at the annual meeting, on a day the board sets', () => {
-    // 58-04-01: "in the month of March at the place ... designated by the board"; the board also
-    // sets the hours (58-04-05). No day is fixed by the code, so no contest (D-330) and no track.
+  it('township officers are elected at the annual meeting in March with month precision', () => {
+    // N.D.C.C. 58-04-01: annual township meeting in the month of March on a day set by the board.
     for (const year of [2024, 2025, 2026, 2027, 2028]) {
-      expect(rules.contests({ office: office(TOWNSHIP_SUPERVISORS, 'meeting'), year })).toEqual([]);
+      const out = rules.contests({ office: office(TOWNSHIP_SUPERVISORS, 'meeting'), year });
+      expect(out).toHaveLength(1);
+      expect(out[0]?.date).toBe(`${String(year)}-03-01`);
+      expect(out[0]?.datePrecision).toBe('month');
     }
+    // Township clerk & treasurer are elected in March of even-numbered years (N.D.C.C. 58-05-04).
+    const clerk = office({ ...TOWNSHIP_SUPERVISORS, templateKey: 'township-clerk' }, 'clerk');
+    expect(rules.contests({ office: clerk, year: 2027 })).toEqual([]);
+    expect(rules.contests({ office: clerk, year: 2028 })[0]?.datePrecision).toBe('month');
+    // Township assessor remains undated because most townships contract with the county.
+    const assessor = office(
+      { ...TOWNSHIP_SUPERVISORS, templateKey: 'township-assessor' },
+      'assessor',
+    );
+    expect(rules.contests({ office: assessor, year: 2028 })).toEqual([]);
     const march: ContestRef = { date: '2026-03-17', kind: 'general', party: null };
     expect(
       rules.filingTracks({ office: office(TOWNSHIP_SUPERVISORS, 't'), contest: march }),

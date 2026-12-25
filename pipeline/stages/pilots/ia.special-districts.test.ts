@@ -49,7 +49,8 @@ const BEAVER_CREEK_WMA = 'census:247703';
 const PIGEON_CREEK_DRAINAGE = 'census:126802';
 const LOUISA_LEVEE = 'census:126781';
 const POLK_AVIATION = 'census:104558';
-// And special districts no block classifies.
+// Additional classified special districts (28E agreements, fire/housing extra unit keys, and
+// elected sanitary, EMS and recreational lake districts).
 const GREEN_MOUNTAIN_LIGHTING = 'census:239969';
 const LAKEWOOD_LAKE = 'census:147978';
 const SHEFFIELD_EMS = 'census:147820';
@@ -64,6 +65,9 @@ const FAMILY_KEYS = new Set([
   'benefited-water-district-trustees',
   'soil-and-water-conservation-district-commissioners',
   'rural-improvement-zone-trustees',
+  'sanitary-district-board',
+  'emergency-medical-services-district-board',
+  'recreational-lake-district-board',
 ]);
 
 const tmpDirs: string[] = [];
@@ -196,6 +200,11 @@ describe('Iowa special districts', () => {
       ['drainage-or-levee-district', false],
       ['rural-improvement-zone', true],
       ['airport-authority', false],
+      ['body-made-by-a-28e-agreement', false],
+      ['sanitary-district', true],
+      ['regional-transit-district', false],
+      ['emergency-medical-services-district', true],
+      ['recreational-lake-district', true],
     ]);
   });
 
@@ -299,31 +308,37 @@ describe('Iowa special districts', () => {
     }
   });
 
-  it('an unclassified special district gets a placeholder', () => {
-    const placeholder = (key: string, title: string): Row[] => [
-      [title, 'special-district-other', 1, true, `county_approx:${key}`],
-    ];
-    expect(offices(GREEN_MOUNTAIN_LIGHTING)).toEqual(
-      placeholder(GREEN_MOUNTAIN_LIGHTING, 'Green Mountain Street Lighting Dist'),
-    );
-    expect(offices(LAKEWOOD_LAKE)).toEqual(
-      placeholder(LAKEWOOD_LAKE, 'Lakewood Benefited Recreational Lake District'),
-    );
-    expect(offices(SHEFFIELD_EMS)).toEqual(
-      placeholder(SHEFFIELD_EMS, 'Sheffield Emergency Medical Services District'),
-    );
-    expect(offices(LINN_FIRE_1)).toEqual(
-      placeholder(LINN_FIRE_1, 'Linn County Fire Protection District 1'),
-    );
-    expect(offices(CLEAR_LAKE_SANITARY)).toEqual(
-      placeholder(CLEAR_LAKE_SANITARY, 'Clear Lake Sanitary District'),
-    );
-    expect(offices(METRO_WASTE)).toEqual(
-      placeholder(METRO_WASTE, 'Des Moines Metro Waste Authority'),
-    );
-    expect(offices(CENTRAL_IOWA_HOUSING)).toEqual(
-      placeholder(CENTRAL_IOWA_HOUSING, 'Central Iowa Regional Housing Authority'),
-    );
+  it('sanitary, EMS and recreational lake districts get their boards; 28E and appointed districts get none', () => {
+    expect(offices(LAKEWOOD_LAKE)).toEqual([
+      [
+        'Lakewood Benefited Recreational Lake District Board',
+        'special-district-other',
+        7,
+        false,
+        `county_approx:${LAKEWOOD_LAKE}`,
+      ],
+    ]);
+    expect(offices(SHEFFIELD_EMS)).toEqual([
+      [
+        'Sheffield Emergency Medical Services District Board',
+        'special-district-other',
+        3,
+        false,
+        `county_approx:${SHEFFIELD_EMS}`,
+      ],
+    ]);
+    expect(offices(CLEAR_LAKE_SANITARY)).toEqual([
+      [
+        'Clear Lake Sanitary District Board',
+        'water-district-board',
+        1,
+        false,
+        `county_approx:${CLEAR_LAKE_SANITARY}`,
+      ],
+    ]);
+    for (const key of [GREEN_MOUNTAIN_LIGHTING, LINN_FIRE_1, METRO_WASTE, CENTRAL_IOWA_HOUSING]) {
+      expect(offices(key), key).toEqual([]);
+    }
   });
 
   it('elections follow the schedules: every general election, part of the board', () => {

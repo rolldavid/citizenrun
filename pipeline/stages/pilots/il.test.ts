@@ -219,10 +219,13 @@ describe('Illinois pilot expansion', () => {
       .filter((f) => wardKeys.includes(f.district_key))
       .map((f) => f.via_district_key);
     expect(new Set(via)).toEqual(new Set(['tiger:place:1738934']));
-    // Each ward elects one of its two in each odd year and no source says which: no contest (D-923).
-    for (const office of council) {
-      expect(electionsOf(run, office.slug)).toEqual([]);
-    }
+    // Each ward elects one of its two staggered alderpersons every odd consolidated election
+    // (10 ILCS 5/2A-28): pair A on 2029-04-03, pair B on 2027-04-06.
+    const electionDates = council.map((office) =>
+      electionsOf(run, office.slug).map((e) => e.election_date),
+    );
+    expect(electionDates.filter((d) => d.length === 1 && d[0] === '2027-04-06')).toHaveLength(7);
+    expect(electionDates.filter((d) => d.length === 1 && d[0] === '2029-04-03')).toHaveLength(7);
   });
 
   it('a township gets its officers', () => {
@@ -508,9 +511,16 @@ describe('Illinois, every family', () => {
         'county_union:IL:il-roe-45',
       ],
     ]);
-    // Neither body has a term the sources state for every unit: no election year is guessed.
-    for (const office of [...regional, ...officesOf(r, KANKAKEE_COLLEGE)]) {
+    // Regional boards have no stated election year; community college trustees (elected in part)
+    // appear at each odd-year consolidated election.
+    for (const office of regional) {
       expect(datesOf(r, office.slug)).toEqual([]);
+    }
+    for (const office of officesOf(r, KANKAKEE_COLLEGE)) {
+      expect(datesOf(r, office.slug)).toEqual([
+        ['2027-04-06', 'general', null],
+        ['2029-04-03', 'general', null],
+      ]);
     }
   });
 

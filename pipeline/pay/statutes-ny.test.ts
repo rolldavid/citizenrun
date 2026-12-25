@@ -108,7 +108,9 @@ describe('New York Unified Court System bulletin UCS-360', () => {
       ['2026-03-31', false],
       ['2026-04-01', true],
       ['2027-03-31', true],
-      ['2027-04-01', false],
+      ['2027-04-01', true],
+      ['2028-03-31', true],
+      ['2028-04-01', false],
     ] as const) {
       expect(rate('supreme-court-jd-1', null, day).columns.pay_annual_cents).toBe(
         active ? 23_730_000 : null,

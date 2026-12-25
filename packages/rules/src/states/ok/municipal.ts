@@ -238,6 +238,12 @@ const FILE_WITH_BOARD: NonNullable<RunPlanTemplate['steps'][number]['note']> = {
   sourceUrl: TITLE_11,
   ruleCitation: WINDOW.citation,
 };
+const TOWN_MEETING_NOTICE: NonNullable<RunPlanTemplate['steps'][number]['note']> = {
+  quote:
+    'Municipalities with a population under 2,000 not governed by charter nominate officers at the biennial town meeting on the first Tuesday in April, unless the town moved its election to the county election board by ordinance or resolution (11 O.S. §§ 16-302, 16-303).',
+  sourceUrl: TITLE_11,
+  ruleCitation: '11 O.S. §§ 16-302, 16-303',
+};
 
 /** The office types whose run plan this part answers: a town's trustees, clerk and treasurer. */
 export const OK_MUNI_RUN_PLAN_TYPES = ['city-council', 'city-officer'] as const;
@@ -250,7 +256,12 @@ function runPlanTemplate(): RunPlanTemplate {
     steps: GENERIC_RUN_PLAN_STEPS.map((step) => ({
       ...step,
       formKinds: [...step.formKinds],
-      note: step.id === 'file_paperwork' ? FILE_WITH_BOARD : null,
+      note:
+        step.id === 'file_paperwork'
+          ? FILE_WITH_BOARD
+          : step.id === 'choose_ballot_line'
+            ? TOWN_MEETING_NOTICE
+            : null,
     })),
     notarizationCents: null,
     requiredAdsCents: null,

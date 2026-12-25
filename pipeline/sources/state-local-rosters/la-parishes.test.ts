@@ -74,6 +74,7 @@ function fixture(s: Source = sheriff) {
     today,
     checkedAt,
     rows: [r],
+    outcomes: { [s.key]: 'ok' },
     records: new Map([[o.slug, o]]),
     offices: [bodyOfficeOf(o)],
     refs: [ref],
@@ -92,18 +93,19 @@ describe('Louisiana Office exports', () => {
       const proof = {
         source_url: s.url,
         checked_at: checkedAt,
-        quote: [s.title, 'Taylor', 'Sample', s.expiry, 'ACADIA'].join(' … '),
+        quote: [s.title, 'Taylor', 'Sample', 'Republican', s.expiry, 'ACADIA'].join(' … '),
       };
       expect(result.holdings[0]).toMatchObject({
         officeKey: 'la-sample',
         name: 'Taylor Sample',
+        rosterParty: 'republican',
         since: null,
         termEnd: [yyyy, mm, dd].join('-'),
         proof,
         termEndProof: proof,
       });
       expect(JSON.stringify([input.rows, result, parseLaOfficials(s, csv(s), today)])).not.toMatch(
-        /Republican|Private|@example/,
+        /Private|@example/,
       );
     },
   );

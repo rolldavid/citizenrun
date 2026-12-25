@@ -1,8 +1,3 @@
-# Massachusetts: municipalities and townships (the municipal fragment, D-950). Cities (UNIT_TYPE 2)
-# and the towns the listing holds as township-kind units (UNIT_TYPE 3). A city's offices are its
-# charter's or special acts'; the five most populous cities' charters are written here, and every
-# other city takes the council's placeholder office (PIPE-expand step 2).
-# The statute pass (D-942) adds the powers and term starts the General Laws and the charters grant.
 schema_version: 1
 state: MA
 government_types:
@@ -14,14 +9,13 @@ government_types:
     elected:
       value: true
       source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter50/Section1
-      quote: 'shall apply to any election held in a city at which a city officer is to be chosen by the voters'
-      citation: 'M.G.L. c. 50, § 1'
+      quote: shall apply to any election held in a city at which a city officer is to be chosen by the voters
+      citation: M.G.L. c. 50, § 1
     offices:
-      # Boston (St. 1948, c. 452 and St. 1951, c. 376 as amended, compiled by the city).
       - key: boston-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^Boston city$'
+          name_pattern: ^Boston city$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -30,8 +24,8 @@ government_types:
           count:
             value: 1
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: 'a mayor shall be elected at-large to hold office for the four municipal years following the municipal year in which he is elected'
-            citation: 'Boston City Charter § 12'
+            quote: a mayor shall be elected at-large to hold office for the four municipal years following the municipal year in which he is elected
+            citation: Boston City Charter § 12
           district_count: null
           label_pattern: null
         body_size: null
@@ -39,47 +33,58 @@ government_types:
         term_years:
           value: 4
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: 'a mayor shall be elected at-large to hold office for the four municipal years following the municipal year in which he is elected'
-          citation: 'Boston City Charter § 12'
+          quote: a mayor shall be elected at-large to hold office for the four municipal years following the municipal year in which he is elected
+          citation: Boston City Charter § 12
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: 'the municipal year thereof shall begin on the first Monday in January'
-          citation: 'Boston City Charter §§ 9, 12'
+          quote: the municipal year thereof shall begin on the first Monday in January
+          citation: Boston City Charter §§ 9, 12
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan:
           value: false
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: 'No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark'
-          citation: 'Boston City Charter § 32'
+          quote: No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark
+          citation: Boston City Charter § 32
         powers:
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: 'The mayor and city council of the City of Boston shall hold budgetary powers together'
-            citation: 'Boston City Charter § 48'
+            quote: The mayor and city council of the City of Boston shall hold budgetary powers together
+            citation: Boston City Charter § 48
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: 'any county, city, town, district, or other political subdivision acting through its chief executive officer'
+            quote: any county, city, town, district, or other political subdivision acting through its chief executive officer
             citation: 'M.G.L. c. 150E, § 1 (the mayor is the chief executive officer: Boston City Charter § 11)'
           - power: school-governance
             relevance: 1
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: 'The mayor of Boston shall have the power to appoint the seven members of the school committee subject to the provisions governing the nominating panel'
-            citation: 'Boston City Charter § 70 (St. 1991, c. 108)'
+            quote: The mayor of Boston shall have the power to appoint the seven members of the school committee subject to the provisions governing the nominating panel
+            citation: Boston City Charter § 70 (St. 1991, c. 108)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'Registered voter of the city who can vote for the office (district seats: a voter of the district).'
+            source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+            quote: Any person who is a registered voter of the city duly quali fi ed to vote for a candidate for an elective municipal of fi cer therein may be a candidate for nomination to such of fi ce
+            citation: Boston City Charter § 23 (St. 1948, c. 452, § 54, as amended)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -87,7 +92,7 @@ government_types:
       - key: boston-council-at-large
         office_type: city-council
         applies_to:
-          name_pattern: '^Boston city$'
+          name_pattern: ^Boston city$
           population_min: null
           population_max: null
         title: '{jurisdiction} City Council, At Large'
@@ -96,60 +101,71 @@ government_types:
           count:
             value: 4
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: 'provided that four of the Councillors shall be elected at-large while nine of the Councillors shall be elected from equally populous districts'
-            citation: 'Boston City Charter, introduction (St. 1982, c. 605)'
+            quote: provided that four of the Councillors shall be elected at-large while nine of the Councillors shall be elected from equally populous districts
+            citation: Boston City Charter, introduction (St. 1982, c. 605)
           district_count: null
           label_pattern: null
         body_size:
           value: 13
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: 'increased the number of City Councillors from nine to thirteen'
-          citation: 'Boston City Charter, introduction (St. 1982, c. 605)'
+          quote: increased the number of City Councillors from nine to thirteen
+          citation: Boston City Charter, introduction (St. 1982, c. 605)
         stagger: []
         term_years:
           value: 2
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: 'hold office for the two municipal years following the municipal year in which he is elected.'
-          citation: 'Boston City Charter § 14'
+          quote: hold office for the two municipal years following the municipal year in which he is elected.
+          citation: Boston City Charter § 14
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: 'the municipal year thereof shall begin on the first Monday in January'
-          citation: 'Boston City Charter §§ 9, 14'
+          quote: the municipal year thereof shall begin on the first Monday in January
+          citation: Boston City Charter §§ 9, 14
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan:
           value: false
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: 'No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark'
-          citation: 'Boston City Charter § 32'
+          quote: No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark
+          citation: Boston City Charter § 32
         powers:
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
-            citation: 'M.G.L. c. 40, § 59'
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: 'The mayor and city council of the City of Boston shall hold budgetary powers together'
-            citation: 'Boston City Charter § 48'
+            quote: The mayor and city council of the City of Boston shall hold budgetary powers together
+            citation: Boston City Charter § 48
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
             quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
-            citation: 'M.G.L. c. 150E, § 1'
+            citation: M.G.L. c. 150E, § 1
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'Registered voter of the city who can vote for the office (district seats: a voter of the district).'
+            source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+            quote: Any person who is a registered voter of the city duly quali fi ed to vote for a candidate for an elective municipal of fi cer therein may be a candidate for nomination to such of fi ce
+            citation: Boston City Charter § 23 (St. 1948, c. 452, § 54, as amended)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -157,7 +173,7 @@ government_types:
       - key: boston-council-district
         office_type: city-council
         applies_to:
-          name_pattern: '^Boston city$'
+          name_pattern: ^Boston city$
           population_min: null
           population_max: null
         title: '{jurisdiction} City Council, {label}'
@@ -167,68 +183,78 @@ government_types:
           district_count:
             value: 9
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: 'There shall be in the city of Boston, a city council to consist of nine members elected from equally populous districts'
-            citation: 'Boston City Charter § 14'
-          label_pattern: 'District {n}'
+            quote: There shall be in the city of Boston, a city council to consist of nine members elected from equally populous districts
+            citation: Boston City Charter § 14
+          label_pattern: District {n}
         body_size:
           value: 13
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: 'increased the number of City Councillors from nine to thirteen'
-          citation: 'Boston City Charter, introduction (St. 1982, c. 605)'
+          quote: increased the number of City Councillors from nine to thirteen
+          citation: Boston City Charter, introduction (St. 1982, c. 605)
         stagger: []
         term_years:
           value: 2
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: 'hold office for the two municipal years following the municipal year in which he is elected.'
-          citation: 'Boston City Charter § 14'
+          quote: hold office for the two municipal years following the municipal year in which he is elected.
+          citation: Boston City Charter § 14
         term_limit_terms: null
         term_start:
-          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: 'the municipal year thereof shall begin on the first Monday in January'
-          citation: 'Boston City Charter §§ 9, 14'
+          quote: the municipal year thereof shall begin on the first Monday in January
+          citation: Boston City Charter §§ 9, 14
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan:
           value: false
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: 'No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark'
-          citation: 'Boston City Charter § 32'
+          quote: No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark
+          citation: Boston City Charter § 32
         powers:
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
-            citation: 'M.G.L. c. 40, § 59'
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: 'The mayor and city council of the City of Boston shall hold budgetary powers together'
-            citation: 'Boston City Charter § 48'
+            quote: The mayor and city council of the City of Boston shall hold budgetary powers together
+            citation: Boston City Charter § 48
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
             quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
-            citation: 'M.G.L. c. 150E, § 1'
+            citation: M.G.L. c. 150E, § 1
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'Registered voter of the city who can vote for the office (district seats: a voter of the district).'
+            source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+            quote: Any person who is a registered voter of the city duly quali fi ed to vote for a candidate for an elective municipal of fi cer therein may be a candidate for nomination to such of fi ce
+            citation: Boston City Charter § 23 (St. 1948, c. 452, § 54, as amended)
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-      # Worcester (its home rule charter, published by the city clerk).
       - key: worcester-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^Worcester city$'
+          name_pattern: ^Worcester city$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -237,8 +263,8 @@ government_types:
           count:
             value: 1
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: 'The candidate elected to the office of councilor at large and receiving the highest number of votes for the office of mayor shall be mayor.'
-            citation: 'Worcester City Charter § 2-2(b)'
+            quote: The candidate elected to the office of councilor at large and receiving the highest number of votes for the office of mayor shall be mayor.
+            citation: Worcester City Charter § 2-2(b)
           district_count: null
           label_pattern: null
         body_size: null
@@ -252,13 +278,23 @@ government_types:
           - power: school-governance
             relevance: 2
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: 'The mayor shall serve as chair of the school committee and shall have the same power to vote on every matter coming before the school committee, as any other member.'
-            citation: 'Worcester City Charter § 4-2(b)'
+            quote: The mayor shall serve as chair of the school committee and shall have the same power to vote on every matter coming before the school committee, as any other member.
+            citation: Worcester City Charter § 4-2(b)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the city.
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: Any voter shall be eligible to hold the office of councilor at-large; provided, however, that he/she shall have resided in the city for a period of at least one year.
+            citation: Worcester Home Rule Charter, city council section, (c) Eligibility
+          - kind: residency
+            value: Resident of the city for at least one year.
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: Any voter shall be eligible to hold the office of councilor at-large; provided, however, that he/she shall have resided in the city for a period of at least one year.
+            citation: Worcester Home Rule Charter, city council section, (c) Eligibility
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -266,7 +302,7 @@ government_types:
       - key: worcester-council-at-large
         office_type: city-council
         applies_to:
-          name_pattern: '^Worcester city$'
+          name_pattern: ^Worcester city$
           population_min: null
           population_max: null
         title: '{jurisdiction} City Council, At Large'
@@ -275,21 +311,21 @@ government_types:
           count:
             value: 6
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: 'Six of these members, to be known as councilors at-large, shall be nominated and elected by and from the voters at large.'
-            citation: 'Worcester City Charter § 2-1(a)'
+            quote: Six of these members, to be known as councilors at-large, shall be nominated and elected by and from the voters at large.
+            citation: Worcester City Charter § 2-1(a)
           district_count: null
           label_pattern: null
         body_size:
           value: 11
           source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-          quote: 'There shall be a city council of eleven members which shall exercise the legislative powers of the city.'
-          citation: 'Worcester City Charter § 2-1(a)'
+          quote: There shall be a city council of eleven members which shall exercise the legislative powers of the city.
+          citation: Worcester City Charter § 2-1(a)
         stagger: []
         term_years:
           value: 2
           source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-          quote: 'City councilors shall be elected for terms of two years each'
-          citation: 'Worcester City Charter § 2-1(b)'
+          quote: City councilors shall be elected for terms of two years each
+          citation: Worcester City Charter § 2-1(b)
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
@@ -298,33 +334,43 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
-            citation: 'M.G.L. c. 40A, § 5'
+            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
-            citation: 'M.G.L. c. 40, § 59'
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: 'The city council may, by majority vote, make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget'
-            citation: 'Worcester City Charter § 5-2(b)'
+            quote: The city council may, by majority vote, make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget
+            citation: Worcester City Charter § 5-2(b)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
             quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
-            citation: 'M.G.L. c. 150E, § 1'
+            citation: M.G.L. c. 150E, § 1
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the city.
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: Any voter shall be eligible to hold the office of councilor at-large; provided, however, that he/she shall have resided in the city for a period of at least one year.
+            citation: Worcester Home Rule Charter, city council section, (c) Eligibility
+          - kind: residency
+            value: Resident of the city for at least one year.
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: Any voter shall be eligible to hold the office of councilor at-large; provided, however, that he/she shall have resided in the city for a period of at least one year.
+            citation: Worcester Home Rule Charter, city council section, (c) Eligibility
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -332,7 +378,7 @@ government_types:
       - key: worcester-council-district
         office_type: city-council
         applies_to:
-          name_pattern: '^Worcester city$'
+          name_pattern: ^Worcester city$
           population_min: null
           population_max: null
         title: '{jurisdiction} City Council, {label}'
@@ -342,20 +388,20 @@ government_types:
           district_count:
             value: 5
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: 'one such district councilor to be elected from each of the five council districts into which the city is divided in accordance with section 7-6 of this charter.'
-            citation: 'Worcester City Charter § 2-1(a)'
-          label_pattern: 'District {n}'
+            quote: one such district councilor to be elected from each of the five council districts into which the city is divided in accordance with section 7-6 of this charter.
+            citation: Worcester City Charter § 2-1(a)
+          label_pattern: District {n}
         body_size:
           value: 11
           source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-          quote: 'There shall be a city council of eleven members which shall exercise the legislative powers of the city.'
-          citation: 'Worcester City Charter § 2-1(a)'
+          quote: There shall be a city council of eleven members which shall exercise the legislative powers of the city.
+          citation: Worcester City Charter § 2-1(a)
         stagger: []
         term_years:
           value: 2
           source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-          quote: 'City councilors shall be elected for terms of two years each'
-          citation: 'Worcester City Charter § 2-1(b)'
+          quote: City councilors shall be elected for terms of two years each
+          citation: Worcester City Charter § 2-1(b)
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
@@ -364,42 +410,51 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
-            citation: 'M.G.L. c. 40A, § 5'
+            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
-            citation: 'M.G.L. c. 40, § 59'
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: 'The city council may, by majority vote, make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget'
-            citation: 'Worcester City Charter § 5-2(b)'
+            quote: The city council may, by majority vote, make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget
+            citation: Worcester City Charter § 5-2(b)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
             quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
-            citation: 'M.G.L. c. 150E, § 1'
+            citation: M.G.L. c. 150E, § 1
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the district.
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: A district councilor shall at the time of his/her election be a voter of the district from which he/she is elected and shall have resided therein for a period of at least one year.
+            citation: Worcester Home Rule Charter, city council section, (c) Eligibility
+          - kind: residency
+            value: Resident of the district for at least one year.
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: A district councilor shall at the time of his/her election be a voter of the district from which he/she is elected and shall have resided therein for a period of at least one year.
+            citation: Worcester Home Rule Charter, city council section, (c) Eligibility
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-      # Springfield (St. 2007, c. 125, which the city's voters accepted in 2007).
       - key: springfield-council-at-large
         office_type: city-council
         applies_to:
-          name_pattern: '^Springfield city$'
+          name_pattern: ^Springfield city$
           population_min: null
           population_max: null
         title: '{jurisdiction} City Council, At Large'
@@ -408,21 +463,21 @@ government_types:
           count:
             value: 5
             source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
-            quote: '5 councilors shall be elected at large by the voters of the city'
-            citation: 'St. 2007, c. 125, § 1'
+            quote: 5 councilors shall be elected at large by the voters of the city
+            citation: St. 2007, c. 125, § 1
           district_count: null
           label_pattern: null
         body_size:
           value: 13
           source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
-          quote: 'there shall be 13 city councilors who shall constitute the city council of the city of Springfield'
-          citation: 'St. 2007, c. 125, § 1'
+          quote: there shall be 13 city councilors who shall constitute the city council of the city of Springfield
+          citation: St. 2007, c. 125, § 1
         stagger: []
         term_years:
           value: 2
           source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
-          quote: 'Each member shall be elected for a term of 2 years'
-          citation: 'St. 2007, c. 125, § 1'
+          quote: Each member shall be elected for a term of 2 years
+          citation: St. 2007, c. 125, § 1
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
@@ -431,33 +486,38 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
-            citation: 'M.G.L. c. 40A, § 5'
+            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
-            citation: 'M.G.L. c. 40, § 59'
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
-            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
-            citation: 'M.G.L. c. 44, § 32'
+            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            citation: M.G.L. c. 44, § 32
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
             quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
-            citation: 'M.G.L. c. 150E, § 1'
+            citation: M.G.L. c. 150E, § 1
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the city for at least 1 year before nomination papers are due.
+            source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
+            quote: An individual seeking election as a councilor at large shall have been a resident of the city for a period of at least 1 year before the deadline for submission of the individual’s nomination papers to the city.
+            citation: St. 2007, c. 125, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -465,7 +525,7 @@ government_types:
       - key: springfield-council-ward
         office_type: city-council
         applies_to:
-          name_pattern: '^Springfield city$'
+          name_pattern: ^Springfield city$
           population_min: null
           population_max: null
         title: '{jurisdiction} City Council, {label}'
@@ -475,20 +535,20 @@ government_types:
           district_count:
             value: 8
             source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
-            quote: '1 councilor shall be elected from each of the 8 wards within the city of Springfield, as defined in the ordinances of the city.'
-            citation: 'St. 2007, c. 125, § 1'
-          label_pattern: 'Ward {n}'
+            quote: 1 councilor shall be elected from each of the 8 wards within the city of Springfield, as defined in the ordinances of the city.
+            citation: St. 2007, c. 125, § 1
+          label_pattern: Ward {n}
         body_size:
           value: 13
           source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
-          quote: 'there shall be 13 city councilors who shall constitute the city council of the city of Springfield'
-          citation: 'St. 2007, c. 125, § 1'
+          quote: there shall be 13 city councilors who shall constitute the city council of the city of Springfield
+          citation: St. 2007, c. 125, § 1
         stagger: []
         term_years:
           value: 2
           source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
-          quote: 'Each member shall be elected for a term of 2 years'
-          citation: 'St. 2007, c. 125, § 1'
+          quote: Each member shall be elected for a term of 2 years
+          citation: St. 2007, c. 125, § 1
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
@@ -497,42 +557,46 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
-            citation: 'M.G.L. c. 40A, § 5'
+            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
-            citation: 'M.G.L. c. 40, § 59'
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
-            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
-            citation: 'M.G.L. c. 44, § 32'
+            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            citation: M.G.L. c. 44, § 32
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
             quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
-            citation: 'M.G.L. c. 150E, § 1'
+            citation: M.G.L. c. 150E, § 1
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Resident of the ward for at least 1 year before nomination papers are due.
+            source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
+            quote: An individual seeking election as a councilor for a ward shall be a resident of that ward and shall have been a resident of that ward for a period of at least 1 year before the deadline for submission of the individual’s nomination papers to the city.
+            citation: St. 2007, c. 125, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-      # Cambridge: the council elects one of its members mayor, so the voters elect no mayor.
       - key: cambridge-council
         office_type: city-council
         applies_to:
-          name_pattern: '^Cambridge city$'
+          name_pattern: ^Cambridge city$
           population_min: null
           population_max: null
         title: '{jurisdiction} City Council'
@@ -541,21 +605,21 @@ government_types:
           count:
             value: 9
             source_url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
-            quote: 'Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.'
-            citation: 'Cambridge Election Commission, Cambridge Municipal Elections'
+            quote: Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.
+            citation: Cambridge Election Commission, Cambridge Municipal Elections
           district_count: null
           label_pattern: null
         body_size:
           value: 9
           source_url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
-          quote: 'Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.'
-          citation: 'Cambridge Election Commission, Cambridge Municipal Elections'
+          quote: Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.
+          citation: Cambridge Election Commission, Cambridge Municipal Elections
         stagger: []
         term_years:
           value: 2
           source_url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
-          quote: 'Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.'
-          citation: 'Cambridge Election Commission, Cambridge Municipal Elections'
+          quote: Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.
+          citation: Cambridge Election Commission, Cambridge Municipal Elections
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
@@ -564,42 +628,46 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
-            citation: 'M.G.L. c. 40A, § 5'
+            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
-            citation: 'M.G.L. c. 40, § 59'
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
-            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
-            citation: 'M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)'
+            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            citation: M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
             quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
-            citation: 'M.G.L. c. 150E, § 1'
+            citation: M.G.L. c. 150E, § 1
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter in Cambridge.
+            source_url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
+            quote: The person must be a registered voter in Cambridge. To register, one must be 18 years of age by Election Day, a U.S. citizen, and a resident in the City of Cambridge.
+            citation: Cambridge Election Commission, Cambridge Municipal Elections
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-      # Lowell (St. 2020, c. 225, the hybrid system); its council elects one of its members mayor.
       - key: lowell-council-at-large
         office_type: city-council
         applies_to:
-          name_pattern: '^Lowell city$'
+          name_pattern: ^Lowell city$
           population_min: null
           population_max: null
         title: '{jurisdiction} City Council, At Large'
@@ -608,21 +676,21 @@ government_types:
           count:
             value: 3
             source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225
-            quote: 'Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.'
-            citation: 'St. 2020, c. 225, § 3'
+            quote: Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.
+            citation: St. 2020, c. 225, § 3
           district_count: null
           label_pattern: null
         body_size:
           value: 11
           source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225
-          quote: 'Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.'
-          citation: 'St. 2020, c. 225, § 3'
+          quote: Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.
+          citation: St. 2020, c. 225, § 3
         stagger: []
         term_years:
           value: 2
           source_url: https://www.lowellma.gov/517/City-Council
-          quote: "By charter, the City of Lowell follows a Plan E Form of government, in which the popular vote of the City of Lowell's residents elects eleven members to the City Council to serve a two year term of office."
-          citation: 'City of Lowell, City Council'
+          quote: By charter, the City of Lowell follows a Plan E Form of government, in which the popular vote of the City of Lowell's residents elects eleven members to the City Council to serve a two year term of office.
+          citation: City of Lowell, City Council
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
@@ -631,28 +699,28 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
-            citation: 'M.G.L. c. 40A, § 5'
+            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
-            citation: 'M.G.L. c. 40, § 59'
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
-            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
-            citation: 'M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)'
+            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            citation: M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
             quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
-            citation: 'M.G.L. c. 150E, § 1'
+            citation: M.G.L. c. 150E, § 1
         pay:
           local: true
         pay_range: null
@@ -665,7 +733,7 @@ government_types:
       - key: lowell-council-district
         office_type: city-council
         applies_to:
-          name_pattern: '^Lowell city$'
+          name_pattern: ^Lowell city$
           population_min: null
           population_max: null
         title: '{jurisdiction} City Council, {label}'
@@ -675,20 +743,20 @@ government_types:
           district_count:
             value: 8
             source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225
-            quote: 'Under the hybrid system, the city of Lowell shall be divided into 8 districts'
-            citation: 'St. 2020, c. 225, § 2'
-          label_pattern: 'District {n}'
+            quote: Under the hybrid system, the city of Lowell shall be divided into 8 districts
+            citation: St. 2020, c. 225, § 2
+          label_pattern: District {n}
         body_size:
           value: 11
           source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225
-          quote: 'Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.'
-          citation: 'St. 2020, c. 225, § 3'
+          quote: Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.
+          citation: St. 2020, c. 225, § 3
         stagger: []
         term_years:
           value: 2
           source_url: https://www.lowellma.gov/517/City-Council
-          quote: "By charter, the City of Lowell follows a Plan E Form of government, in which the popular vote of the City of Lowell's residents elects eleven members to the City Council to serve a two year term of office."
-          citation: 'City of Lowell, City Council'
+          quote: By charter, the City of Lowell follows a Plan E Form of government, in which the popular vote of the City of Lowell's residents elects eleven members to the City Council to serve a two year term of office.
+          citation: City of Lowell, City Council
         term_limit_terms: null
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
@@ -697,28 +765,28 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
-            citation: 'M.G.L. c. 40A, § 5'
+            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
-            citation: 'M.G.L. c. 40, § 59'
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
-            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
-            citation: 'M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)'
+            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            citation: M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
             quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
-            citation: 'M.G.L. c. 150E, § 1'
+            citation: M.G.L. c. 150E, § 1
         pay:
           local: true
         pay_range: null
@@ -728,8 +796,6 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      # Every other city: its council is its charter's or special act's, with no general-law size,
-      # so it takes this entry's placeholder office (PIPE-expand step 2).
       - key: city-council
         office_type: city-council
         applies_to: null
@@ -749,34 +815,34 @@ government_types:
         powers:
           - power: zoning-land-use
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5'
-            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
-            citation: 'M.G.L. c. 40A, § 5'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56'
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59'
-            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
-            citation: 'M.G.L. c. 40, § 59'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32'
-            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
-            citation: 'M.G.L. c. 44, § 32'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
+            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            citation: M.G.L. c. 44, § 32
           - power: local-transport-funding
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section21'
-            quote: 'The selectmen or road commissioners of a town or city council of a city may lay out, relocate or alter town ways, for the use of the town or city, and private ways for the use of one or more of the inhabitants thereof; or they may order specific repairs to be made upon such ways; and a town, at a meeting, or the city council of a city, may discontinue a town way or a private way.'
-            citation: 'M.G.L. c. 82, § 21'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section21
+            quote: The selectmen or road commissioners of a town or city council of a city may lay out, relocate or alter town ways, for the use of the town or city, and private ways for the use of one or more of the inhabitants thereof; or they may order specific repairs to be made upon such ways; and a town, at a meeting, or the city council of a city, may discontinue a town way or a private way.
+            citation: M.G.L. c. 82, § 21
           - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
             quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
-            citation: 'M.G.L. c. 150E, § 1'
+            citation: M.G.L. c. 150E, § 1
         pay:
           local: true
         pay_range: null
@@ -796,10 +862,8 @@ government_types:
       value: true
       source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
       quote: 'Every town at its annual meeting shall in every year when the term of office of any incumbent expires, and except when other provision is made by law or by charter, choose by ballot from its registered voters the following town officers for the following terms of office:'
-      citation: 'M.G.L. c. 41, § 1'
+      citation: M.G.L. c. 41, § 1
     offices:
-      # "Three or more selectmen": each town sets the number, with no general-law default, so every
-      # town takes this entry's placeholder office (PIPE-expand step 2).
       - key: town-select-board
         office_type: township-board
         applies_to: null
@@ -827,39 +891,49 @@ government_types:
         powers:
           - power: property-tax-levy
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56'
-            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
-            citation: 'M.G.L. c. 40, § 56'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
           - power: property-assessment
             relevance: 1
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section20'
-            quote: 'The selectmen shall be assessors of taxes in towns which have not authorized the election of such officers; and before acting as assessors they shall take the oath required of assessors.'
-            citation: 'M.G.L. c. 41, § 20'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section20
+            quote: The selectmen shall be assessors of taxes in towns which have not authorized the election of such officers; and before acting as assessors they shall take the oath required of assessors.
+            citation: M.G.L. c. 41, § 20
           - power: poll-worker-appointments
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section12'
-            quote: 'The selectmen of every town shall annually, not earlier than July fifteenth nor later than August fifteenth, appoint as election officers for each voting place or precinct, except as provided in section twenty-four, one warden, one deputy warden, one clerk, one deputy clerk, two inspectors and two deputy inspectors, who shall be enrolled voters in the commonwealth, except as otherwise provided in this section.'
-            citation: 'M.G.L. c. 54, § 12'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section12
+            quote: The selectmen of every town shall annually, not earlier than July fifteenth nor later than August fifteenth, appoint as election officers for each voting place or precinct, except as provided in section twenty-four, one warden, one deputy warden, one clerk, one deputy clerk, two inspectors and two deputy inspectors, who shall be enrolled voters in the commonwealth, except as otherwise provided in this section.
+            citation: M.G.L. c. 54, § 12
           - power: police-jail-budget
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section97A'
-            quote: 'In any town which accepts this section there shall be a police department established by the selectmen, and such department shall be under the supervision of an officer to be known as the chief of police. The selectmen of any such town shall appoint a chief of police and such other officers as they deem necessary, and fix their compensation, not exceeding, in the aggregate, the annual appropriation therefor.'
-            citation: 'M.G.L. c. 41, § 97A'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section97A
+            quote: In any town which accepts this section there shall be a police department established by the selectmen, and such department shall be under the supervision of an officer to be known as the chief of police. The selectmen of any such town shall appoint a chief of police and such other officers as they deem necessary, and fix their compensation, not exceeding, in the aggregate, the annual appropriation therefor.
+            citation: M.G.L. c. 41, § 97A
           - power: local-transport-funding
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section21'
-            quote: 'The selectmen or road commissioners of a town or city council of a city may lay out, relocate or alter town ways, for the use of the town or city, and private ways for the use of one or more of the inhabitants thereof; or they may order specific repairs to be made upon such ways'
-            citation: 'M.G.L. c. 82, § 21'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section21
+            quote: The selectmen or road commissioners of a town or city council of a city may lay out, relocate or alter town ways, for the use of the town or city, and private ways for the use of one or more of the inhabitants thereof; or they may order specific repairs to be made upon such ways
+            citation: M.G.L. c. 82, § 21
           - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
-            quote: 'if there is no town manager or town administrator in a town, the chairman of the board of selectmen or his designee shall so participate and vote.'
-            citation: 'M.G.L. c. 150E, § 1'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: if there is no town manager or town administrator in a town, the chairman of the board of selectmen or his designee shall so participate and vote.
+            citation: M.G.L. c. 150E, § 1
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/1
+            quote: choose by ballot from its registered voters the following town officers
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -874,8 +948,8 @@ government_types:
           count:
             value: 1
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
-            quote: 'A town clerk for the term of one or more years.'
-            citation: 'M.G.L. c. 41, § 1'
+            quote: A town clerk for the term of one or more years.
+            citation: M.G.L. c. 41, § 1
           district_count: null
           label_pattern: null
         body_size: null
@@ -897,18 +971,18 @@ government_types:
           - power: election-administration
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter51/Section15
-            quote: 'there shall be in every city, other than one having a board of election commissioners or an election commission, and in every town a board of registrars of voters consisting of the city or town clerk and three other persons'
-            citation: 'M.G.L. c. 51, § 15'
+            quote: there shall be in every city, other than one having a board of election commissioners or an election commission, and in every town a board of registrars of voters consisting of the city or town clerk and three other persons
+            citation: M.G.L. c. 51, § 15
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: 'registered voter of the town'
+            value: registered voter of the town
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
             quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
-            citation: 'M.G.L. c. 41, § 1'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -922,8 +996,8 @@ government_types:
           count:
             value: 1
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
-            quote: 'A town treasurer for the term of one or more years.'
-            citation: 'M.G.L. c. 41, § 1'
+            quote: A town treasurer for the term of one or more years.
+            citation: M.G.L. c. 41, § 1
           district_count: null
           label_pattern: null
         body_size: null
@@ -945,18 +1019,18 @@ government_types:
           - power: public-fund-investment
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section55
-            quote: 'A treasurer of a city, town, district or regional school district may invest or deposit the portion of revenue cash as the treasurer shall deem not required to pay expenses until the cash is available'
-            citation: 'M.G.L. c. 44, § 55'
+            quote: A treasurer of a city, town, district or regional school district may invest or deposit the portion of revenue cash as the treasurer shall deem not required to pay expenses until the cash is available
+            citation: M.G.L. c. 44, § 55
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: 'registered voter of the town'
+            value: registered voter of the town
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
             quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
-            citation: 'M.G.L. c. 41, § 1'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -970,8 +1044,8 @@ government_types:
           count:
             value: 1
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
-            quote: 'A tree warden for the term of one or more years, unless the town by vote or by-law provides that he shall be appointed.'
-            citation: 'M.G.L. c. 41, § 1'
+            quote: A tree warden for the term of one or more years, unless the town by vote or by-law provides that he shall be appointed.
+            citation: M.G.L. c. 41, § 1
           district_count: null
           label_pattern: null
         body_size: null
@@ -990,21 +1064,21 @@ government_types:
         track_set: ma_muni_town_nomination
         partisan: null
         powers:
-          - power: 'soil-water-conservation'
+          - power: soil-water-conservation
             relevance: 2
-            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter87/Section2'
-            quote: 'He shall have the care and control of all public shade trees, shrubs and growths in the town, except those within a state highway, and those in public parks or open places under the jurisdiction of the park commissioners, and shall have care and control of the latter, if so requested in writing by the park commissioners, and shall enforce all the provisions of law for the preservation of such trees, shrubs and growths.'
-            citation: 'M.G.L. c. 87, § 2'
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter87/Section2
+            quote: He shall have the care and control of all public shade trees, shrubs and growths in the town, except those within a state highway, and those in public parks or open places under the jurisdiction of the park commissioners, and shall have care and control of the latter, if so requested in writing by the park commissioners, and shall enforce all the provisions of law for the preservation of such trees, shrubs and growths.
+            citation: M.G.L. c. 87, § 2
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: 'registered voter of the town'
+            value: registered voter of the town
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
             quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
-            citation: 'M.G.L. c. 41, § 1'
+            citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1018,8 +1092,8 @@ government_types:
           count:
             value: 1
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter39/Section14
-            quote: 'The election of a moderator at a meeting for the choice of town officers shall be by ballot, and the voting list shall be used thereat.'
-            citation: 'M.G.L. c. 39, § 14'
+            quote: The election of a moderator at a meeting for the choice of town officers shall be by ballot, and the voting list shall be used thereat.
+            citation: M.G.L. c. 39, § 14
           district_count: null
           label_pattern: null
         body_size: null
@@ -1041,13 +1115,23 @@ government_types:
           - power: election-administration
             relevance: 1
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter39/Section15
-            quote: 'The moderator shall preside and regulate the proceedings, decide all questions of order, and make public declaration of all votes, and may administer in open meeting the oath of office to any town officer chosen thereat.'
-            citation: 'M.G.L. c. 39, § 15'
+            quote: The moderator shall preside and regulate the proceedings, decide all questions of order, and make public declaration of all votes, and may administer in open meeting the oath of office to any town officer chosen thereat.
+            citation: M.G.L. c. 39, § 15
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/api/Chapters/39/Sections/14
+            quote: elect from the registered voters thereof by ballot a moderator
+            citation: M.G.L. c. 39, § 14
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
         job_restrictions: []
         district: null
         wikidata_position: null

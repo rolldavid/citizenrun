@@ -177,6 +177,10 @@ describe('Texas special districts', () => {
       ['emergency-communication-district', false],
       ['housing-finance-corporation', false],
       ['library-district', true],
+      ['emergency-services-district-one-county', false],
+      ['special-utility-district', true],
+      ['emergency-services-district-elected-counties', true],
+      ['emergency-services-district-more-than-one-county', true],
     ]);
   });
 
@@ -199,9 +203,9 @@ describe('Texas special districts', () => {
     ]) {
       expect(keys.has(key), key).toBe(true);
     }
-    // Six boards and two placeholders; the five landowner and appointed districts have none.
+    // Six boards and one placeholder; the six landowner and appointed districts have none.
     expect(run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'))).toHaveLength(
-      8,
+      7,
     );
   });
 
@@ -246,22 +250,19 @@ describe('Texas special districts', () => {
   });
 
   it('an appointed district gets no office', () => {
-    // §§ 392.031 (housing authority), 772.306 (9-1-1 district), 394.021 (housing finance).
+    // §§ 392.031 (housing authority), 772.306 (9-1-1 district), 394.021 (housing finance),
+    // 775.034 (single-county emergency services district).
     expect(offices(DENTON_HOUSING)).toEqual([]);
     expect(offices(DENCO_9_1_1)).toEqual([]);
     expect(offices(DENTON_HOUSING_FINANCE)).toEqual([]);
+    expect(offices(DENTON_ESD_1)).toEqual([]);
   });
 
   it('an unclassified special district gets a placeholder', () => {
-    // An emergency services district's board is appointed or elected by county population and
-    // span (§§ 775.034, 775.0345, 775.035); a water improvement district's may be appointed on
-    // its creation petition (§ 55.108).
+    // A water improvement district's board may be appointed on its creation petition (§ 55.108).
     const placeholder = (key: string, title: string): Row[] => [
       [title, 'special-district-other', 1, true, `county_approx:${key}`],
     ];
-    expect(offices(DENTON_ESD_1)).toEqual(
-      placeholder(DENTON_ESD_1, 'Denton County Emergency Services District 1'),
-    );
     expect(offices(CAMERON_WID_10)).toEqual(
       placeholder(CAMERON_WID_10, 'Cameron County Water Improvement District 10'),
     );
@@ -447,11 +448,11 @@ describe('Texas statute pass, special-district', () => {
       ).not.toContain('water-supply-rates');
     }
     // An unclassified district keeps its placeholder, and special-district-other has no national
-    // default: no power row.
-    for (const unit of [DENTON_ESD_1, CAMERON_WID_10]) {
-      expect(onlyOffice(unit).placeholder, unit).toBe(true);
-      expect(powerRows(unit), unit).toEqual([]);
-    }
+    // default: no power row. Single-county emergency services districts are appointed and expand to
+    // no office.
+    expect(onlyOffice(CAMERON_WID_10).placeholder, CAMERON_WID_10).toBe(true);
+    expect(powerRows(CAMERON_WID_10), CAMERON_WID_10).toEqual([]);
+    expect(officesOf(merged, DENTON_ESD_1), DENTON_ESD_1).toEqual([]);
   });
 
   it('terms start as the law says', () => {

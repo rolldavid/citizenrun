@@ -169,6 +169,28 @@ describe('inventoryOffices', () => {
       'school-board',
       null,
       'Fixture School District Board of Education',
+      {
+        contests: [
+          {
+            source: 'medsl',
+            election_date: '2024-11-05',
+            kind: 'general',
+            office_text: 'FIXTURE SCHOOL DISTRICT BOARD OF EDUCATION',
+            district_text: null,
+            source_url: NEW_URL,
+            magnitude: 4,
+          },
+          {
+            source: 'medsl',
+            election_date: '2022-11-08',
+            kind: 'general',
+            office_text: 'FIXTURE SCHOOL DISTRICT BOARD OF EDUCATION',
+            district_text: null,
+            source_url: OLD_URL,
+            magnitude: 3,
+          },
+        ],
+      },
     );
     const termStart = { month: 1, day: 1, nth_weekday: null, year_offset: 1 } as const;
     const eligibility = [
@@ -194,6 +216,7 @@ describe('inventoryOffices', () => {
               partisan: false,
               schedule: 'zz_school_november',
               trackSet: 'zz_school_nonpartisan',
+              legalSizes: [5, 7],
               eligibility,
             },
           ],
@@ -201,12 +224,14 @@ describe('inventoryOffices', () => {
       ]),
     });
     expect(out.replacedPlaceholders).toEqual(['zz-fixture-school-district-school-board']);
-    expect(out.offices.map((o) => [o.slug, o.district_key])).toEqual([
-      ['zz-fixture-school-district-board-of-education', 'county_approx:census:990010'],
+    expect(out.offices.map((o) => [o.slug, o.district_key, o.seats, o.body_size])).toEqual([
+      ['zz-fixture-school-district-board-of-education', 'county_approx:census:990010', 7, 7],
     ]);
     expect(out.offices[0]).toMatchObject({
       term_years: 4,
       partisan: false,
+      seats: 7,
+      body_size: 7,
       eligibility,
     });
     expect(out.refs[0]).toMatchObject({
@@ -214,6 +239,8 @@ describe('inventoryOffices', () => {
       term_years: 4,
       term_start: termStart,
       partisan: false,
+      seats: 7,
+      body_size: 7,
       schedule: 'zz_school_november',
       track_set: 'zz_school_nonpartisan',
     });

@@ -357,7 +357,7 @@ describe('New Hampshire municipal family', () => {
     );
     expect(notes).toEqual({
       check_eligibility: 'RSA 669:6',
-      choose_ballot_line: 'RSA 669:11',
+      choose_ballot_line: 'RSA 669:11, 669:19, 669:54',
       collect_signatures: null,
       prepare_declaration: 'RSA 669:19',
       pay_filing_fee: null,

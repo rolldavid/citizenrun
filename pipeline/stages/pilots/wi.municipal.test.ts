@@ -176,21 +176,17 @@ describe('Wisconsin municipal family', () => {
   });
 
   it('a village gets its president and trustees', () => {
-    // 61.19: a president, a clerk, a treasurer and a constable; 61.20(1): six trustees, three a year.
+    // 61.19 & 61.20: president, trustees, and constable; clerk/treasurer omitted where appointed.
     expect(rows(ROCK_SPRINGS)).toEqual([
       ['Rock Springs village Board of Trustees', 'city-council', 6, false],
-      ['Rock Springs village Clerk', 'city-officer', 1, false],
       ['Rock Springs village Constable', 'city-officer', 1, false],
       ['Rock Springs village President', 'mayor', 1, false],
-      ['Rock Springs village Treasurer', 'city-officer', 1, false],
     ]);
     // 61.20(3): a village of 350 or fewer has two trustees, one a year.
     expect(rows(LA_VALLE)).toEqual([
       ['La Valle village Board of Trustees', 'city-council', 2, false],
-      ['La Valle village Clerk', 'city-officer', 1, false],
       ['La Valle village Constable', 'city-officer', 1, false],
       ['La Valle village President', 'mayor', 1, false],
-      ['La Valle village Treasurer', 'city-officer', 1, false],
     ]);
     expect(rows(SHOREWOOD)).toEqual([
       ['Shorewood village Board of Trustees', 'city-council', 6, false],
@@ -202,7 +198,7 @@ describe('Wisconsin municipal family', () => {
     // The officers in odd-numbered years, but in a county of 750,000 or more (Milwaukee) in
     // even-numbered years (61.19); trustees each year (61.20(1), (3)).
     expect(dates(ROCK_SPRINGS, 'Rock Springs village President')).toEqual(ODD_YEARS);
-    expect(dates(LA_VALLE, 'La Valle village Treasurer')).toEqual(ODD_YEARS);
+    expect(dates(LA_VALLE, 'La Valle village President')).toEqual(ODD_YEARS);
     expect(dates(SHOREWOOD, 'Shorewood village President')).toEqual(EVEN_YEARS);
     expect(dates(SHOREWOOD, 'Shorewood village Constable')).toEqual(EVEN_YEARS);
     expect(dates(ROCK_SPRINGS, 'Rock Springs village Board of Trustees')).toEqual(EVERY_YEAR);
@@ -229,11 +225,11 @@ describe('Wisconsin municipal family', () => {
     ).toEqual([['nonpartisan', null, '2026-01-06', '17:00']]);
   });
 
-  it('city offices are nonpartisan; village and town ballots are not stated', () => {
-    // 5.60(3)(am): no party designation on the ballot for city offices.
+  it('city, village, and town offices are nonpartisan', () => {
+    // Wis. Stat. §§ 5.02(21)-(22), 5.60(3)(am), 5.60(5)(b), 5.60(6)(b).
     expect(office(WEST_ALLIS, 'West Allis city Mayor').partisan).toBe(false);
-    expect(office(BARABOO_TOWN, 'Baraboo town Clerk').partisan).toBeNull();
-    expect(office(SHOREWOOD, 'Shorewood village President').partisan).toBeNull();
+    expect(office(BARABOO_TOWN, 'Baraboo town Clerk').partisan).toBe(false);
+    expect(office(SHOREWOOD, 'Shorewood village President').partisan).toBe(false);
   });
 
   it('no unit of the family is left without an office', () => {
@@ -487,12 +483,12 @@ describe('Wisconsin statute pass, municipal', () => {
   it('elected superintendents, regents and township officers: the township officers', () => {
     for (const key of ['wi-muni-town-clerk', 'wi-muni-town-treasurer']) {
       const e = entry(key);
-      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
+      expect([e.office_type, e.schedule, e.track_set], key).toEqual([
         'township-officer',
         'wi_muni_town',
         'wi_muni_caucus',
-        null,
       ]);
+      expect(e.applies_to?.exclude_unit_keys?.length ?? 0, key).toBeGreaterThan(200);
     }
     // 60.30(1)(a): the clerk and treasurer are written; the assessor, elected only where its
     // election is required, and the constables, in the number each town meeting sets, are not.

@@ -44,3 +44,50 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Do not annualize. The section separately addresses vocational councils, training requirements, additional paid meetings and travel expenses.'
+
+  - key: 'wv-county-officers-full-time-class-1-5'
+    office_types:
+      - 'county-clerk'
+      - 'county-row-other'
+      - 'county-assessor'
+      - 'district-attorney'
+      - 'sheriff'
+    applies_to:
+      jurisdiction_kind: 'county'
+      template_key_pattern: '^(?:county-clerk|circuit-clerk|assessor|prosecuting-attorney|sheriff)$'
+      special_district_functions: null
+      name_pattern: '^(?!Calhoun|Clay|Gilmer|Lincoln|Webster|Wirt).+ County$'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: 'https://code.wvlegislature.gov/7-7-4/'
+      quote: 'Any county clerk, circuit clerk, county assessor, prosecuting attorney, or sheriff of a Class I through Class V county, inclusive, any assessor or any sheriff of a Class VI through Class IX county, inclusive, shall devote full time to his or her public duties to the exclusion of any other employment'
+      citation: 'W. Va. Code § 7-7-4'
+    hours_per_week: null
+    note: 'Applies to the 49 Class I through Class V counties based on the 2026 state property valuation classification.'
+
+  - key: 'wv-county-officers-full-time-class-6-9'
+    office_types:
+      - 'county-assessor'
+      - 'sheriff'
+    applies_to:
+      jurisdiction_kind: 'county'
+      template_key_pattern: '^(?:assessor|sheriff)$'
+      special_district_functions: null
+      name_pattern: '^(?:Calhoun|Clay|Gilmer|Lincoln|Webster|Wirt) County$'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: 'https://code.wvlegislature.gov/7-7-4/'
+      quote: 'Any county clerk, circuit clerk, county assessor, prosecuting attorney, or sheriff of a Class I through Class V county, inclusive, any assessor or any sheriff of a Class VI through Class IX county, inclusive, shall devote full time to his or her public duties to the exclusion of any other employment'
+      citation: 'W. Va. Code § 7-7-4'
+    hours_per_week: null
+    note: 'Applies to assessors and sheriffs in the 6 Class VI through Class IX counties.'

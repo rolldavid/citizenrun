@@ -306,7 +306,7 @@ it('places every active Rhode Island unit without inferring an election for an a
     city: { entry: 8 },
     township: { entry: 29, 'placeholder entry': 2 },
     school_district: { entry: 2, 'placeholder entry': 29, 'step 3 placeholder': 5 },
-    special_district: { 'not elected': 34, 'step 3 placeholder': 51 },
+    special_district: { 'not elected': 36, 'step 3 placeholder': 49 },
   });
 });
 

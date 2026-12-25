@@ -338,7 +338,38 @@ government_types:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0010/0200-0030-0030-0010.html'
       quote: 'Every trustee position prescribed by this title is subject to election.'
       citation: 'MCA 20-3-301(1)'
-    offices: []
+    offices:
+      - key: 'high-school-board'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'mt_school_trustee'
+        track_set: 'mt_school_trustee'
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'School elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections; MCA § 20-15-221'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'community-college-district'
     kind: 'school_district'
     unit_type_codes: null
@@ -377,7 +408,11 @@ government_types:
         term_limit_terms: null
         schedule: 'mt_school_trustee'
         track_set: 'mt_school_trustee'
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+          quote: 'School elections are nonpartisan. Party reference is not required.'
+          citation: 'Yellowstone County Elections; MCA § 20-15-221'
         powers:
           - power: 'school-governance'
             relevance: 2

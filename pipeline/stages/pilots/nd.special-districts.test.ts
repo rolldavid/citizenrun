@@ -188,6 +188,8 @@ describe('North Dakota special districts', () => {
       ['airport-authority', false],
       ['vector-control-district', false],
       ['municipal-power-agency', false],
+      ['ambulance-district', true],
+      ['garrison-diversion-conservancy-district', true],
     ]);
   });
 
@@ -230,10 +232,15 @@ describe('North Dakota special districts', () => {
     expect(offices(FARGO_PARK)).toEqual([
       ['Fargo Park District Commissioner', 'special-district-other', 5, false],
     ]);
-    // 40-49-05: five or three, as the city decided; West Fargo's count is not read, so the
-    // placeholder office.
+    // 40-49-05: five or three, as the city decided; West Fargo's count is not read, so it gets the
+    // unsized park-district board entry.
     expect(offices(WEST_FARGO_PARK)).toEqual([
-      ['West Fargo Park District', 'special-district-other', 1, true],
+      ['West Fargo Park District Board', 'special-district-other', 1, false],
+    ]);
+    expect(officesOf(run, WEST_FARGO_PARK)[0]?.seat_count_known).toBe(false);
+    expect(elections(WEST_FARGO_PARK).map((e) => e.slice(1))).toEqual([
+      ['2026-06-09', 'general', null],
+      ['2028-06-13', 'general', null],
     ]);
   });
 
@@ -257,17 +264,20 @@ describe('North Dakota special districts', () => {
   });
 
   it('an unclassified special district gets a placeholder', () => {
-    // A rural ambulance service district elects five to ten directors at its annual meeting as its
-    // bylaws set (11-28.3-06); the flood diversion authority's act was not read: no block.
+    // A rural ambulance service district elects five to ten directors (11-28.3-06) under the
+    // ambulance-district block with seat count unknown; the flood diversion authority has no block.
     expect(offices(DIVIDE_AMBULANCE)).toEqual([
-      ['Divide County Rural Ambulance Service District', 'special-district-other', 1, true],
+      ['Divide County Rural Ambulance Service District Board', 'special-district-other', 1, false],
+    ]);
+    expect(officesOf(run, DIVIDE_AMBULANCE)[0]?.seat_count_known).toBe(false);
+    expect(elections(DIVIDE_AMBULANCE).map((e) => e.slice(1))).toEqual([
+      ['2026-11-03', 'general', null],
+      ['2028-11-07', 'general', null],
     ]);
     expect(offices(METRO_FLOOD_DIVERSION)).toEqual([
       ['Metro Flood Diversion Authority', 'special-district-other', 1, true],
     ]);
-    for (const key of [DIVIDE_AMBULANCE, METRO_FLOOD_DIVERSION, WEST_FARGO_PARK]) {
-      expect(elections(key), key).toEqual([]);
-    }
+    expect(elections(METRO_FLOOD_DIVERSION), METRO_FLOOD_DIVERSION).toEqual([]);
   });
 
   it('elections follow the schedules', () => {
@@ -424,7 +434,7 @@ describe('North Dakota statute pass, special-district', () => {
     expect(powersOf(SOUTHWEST_WATER)).toEqual(Array.from({ length: 14 }, () => SWA_POWERS));
     expect(powersOf(CASS_SOIL)).toEqual([SOIL_POWERS]);
     expect(powersOf(FARGO_PARK)).toEqual([PARK_POWERS]);
-    // A placeholder of a type with no default gets no power row.
+    // Unsized boards of a type with no default get no power row.
     expect(powersOf(WEST_FARGO_PARK)).toEqual([[]]);
     expect(powersOf(DIVIDE_AMBULANCE)).toEqual([[]]);
   });
@@ -494,7 +504,8 @@ describe('North Dakota statute pass, special-district', () => {
       'park-district',
     ]) {
       for (const entry of entriesOf(blockKey)) {
-        expect(entry.pay, entry.key).toEqual({ local: true });
+        const expectedPay = entry.key === 'park-district-board' ? null : { local: true };
+        expect(entry.pay, entry.key).toEqual(expectedPay);
         expect(entry.pay_range, entry.key).toBeNull();
       }
     }

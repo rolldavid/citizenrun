@@ -417,6 +417,11 @@ government_types:
             source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
             quote: 'High school diploma or GED equivalent.'
             citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Sheriff'
+          - kind: other
+            value: at least three years of full-time experience as a POST-certified law enforcement officer
+            source_url: https://sos.tn.gov/elections/guides/qualifications-for-all-elected-offices
+            quote: at least three (3) years of full-time experience
+            citation: Tenn. Code Ann. § 8-8-102(a)(9)
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1285,6 +1290,11 @@ government_types:
             source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
             quote: 'High school diploma or GED equivalent.'
             citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Sheriff'
+          - kind: other
+            value: at least three years of full-time experience as a POST-certified law enforcement officer
+            source_url: https://sos.tn.gov/elections/guides/qualifications-for-all-elected-offices
+            quote: at least three (3) years of full-time experience
+            citation: Tenn. Code Ann. § 8-8-102(a)(9)
         job_restrictions: []
         district: null
         wikidata_position: null

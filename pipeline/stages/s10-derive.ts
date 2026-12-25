@@ -420,9 +420,12 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         for (const [name, value] of Object.entries(step)) bump(counts, name, value);
       }
       for (const name of [...absent].sort()) counts[`input_absent:${name}`] = 1;
-      const facts = sortFacts([...running.facts, ...limited.facts, ...vacant.facts]).map((fact) =>
-        DerivedFactSchema.parse(fact),
-      );
+      const facts = sortFacts([
+        ...holders.partyFacts,
+        ...running.facts,
+        ...limited.facts,
+        ...vacant.facts,
+      ]).map((fact) => DerivedFactSchema.parse(fact));
 
       if (!opts.dryRun) {
         await writeConflicts(ctx, DERIVE_STAGE, state, holders.conflicts);

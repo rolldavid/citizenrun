@@ -365,6 +365,27 @@ function assertServed(year: number): void {
   }
 }
 
+/**
+ * Virginia Beach and Norfolk mayors and city councils are nominated only by petition under their
+ * charters (Virginia Beach City Charter § 3.01; Norfolk City Charter §§ 19, 21), never by party
+ * primary.
+ */
+const PETITION_ONLY_KEYS: ReadonlySet<string> = new Set([
+  'virginia-beach-mayor',
+  ...prefixed('virginia-beach-city-council-district', [
+    ...VIRGINIA_BEACH_ODD,
+    ...VIRGINIA_BEACH_EVEN,
+  ]),
+  'norfolk-mayor',
+  'norfolk-city-council-ward',
+  'norfolk-city-council-superward-6',
+  'norfolk-city-council-superward-7',
+]);
+
+function isPetitionOnlyCharterOffice(office: OfficeRef): boolean {
+  return PETITION_ONLY_KEYS.has(office.templateKey);
+}
+
 /** The November general; a keyed office's general cites the schedule that puts it in this year. */
 function generalContest(office: OfficeRef, year: number): ContestOut {
   return {
@@ -386,7 +407,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
         return [];
       }
       const general = generalContest(office, year);
-      if (office.partisan !== true) {
+      if (office.partisan !== true || isPetitionOnlyCharterOffice(office)) {
         return [general];
       }
       const primary = primaryDate(year);
@@ -927,6 +948,9 @@ function generalFilerTrack(
 }
 
 function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
+  if (isPetitionOnlyCharterOffice(office)) {
+    return contest.kind === 'general' ? [generalFilerTrack(office, contest, 'nonpartisan')] : [];
+  }
   switch (office.trackSet) {
     case PARTISAN:
       if (contest.kind === 'primary' && contest.party !== null) {

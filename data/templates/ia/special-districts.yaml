@@ -190,6 +190,33 @@ special_districts:
     classifier:
       function_names: ['24 - LOCAL FIRE PROTECTION']
       name_patterns: ['benefited fire']
+      extra_unit_keys:
+        - census:104517
+        - census:104524
+        - census:104525
+        - census:104554
+        - census:104568
+        - census:126805
+        - census:126806
+        - census:126812
+        - census:147745
+        - census:147788
+        - census:147791
+        - census:147792
+        - census:147822
+        - census:147866
+        - census:147867
+        - census:147868
+        - census:147869
+        - census:147870
+        - census:147959
+        - census:147960
+        - census:147974
+        - census:147992
+        - census:148001
+        - census:190219
+        - census:195012
+        - census:206511
     offices: []
   - key: 'benefited-water-district'
     enabling_statute:
@@ -408,6 +435,18 @@ special_districts:
       function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
       # Regional and area authorities and the tribal authority are not municipal agencies.
       name_patterns: ['^(?!.*(regional|region |area |sac and fox)).*hous']
+      extra_unit_keys:
+        - census:104504
+        - census:104509
+        - census:104571
+        - census:104572
+        - census:147750
+        - census:147758
+        - census:147778
+        - census:147796
+        - census:147802
+        - census:147923
+        - census:237975
     offices: []
   - key: 'watershed-management-authority'
     enabling_statute:
@@ -539,3 +578,316 @@ special_districts:
       function_names: ['01 - AIR TRANSPORTATION']
       name_patterns: ['airport authority', 'aviation authority']
     offices: []
+  - key: body-made-by-a-28e-agreement
+    enabling_statute:
+      value: Iowa Code chapter 28E (body made by a 28E agreement)
+      source_url: https://www.legis.iowa.gov/docs/code/28E.pdf
+      quote: such contract shall be authorized by the governing body of each party to the contract
+      citation: Iowa Code chapter 28E
+    elected:
+      value: false
+      source_url: https://www.legis.iowa.gov/docs/code/28E.pdf
+      quote: such contract shall be authorized by the governing body of each party to the contract
+      citation: Iowa Code chapter 28E
+    classifier:
+      function_names:
+        - 44 - HIGHWAYS
+        - 63 - FLOOD CONTROL
+        - 80 - SEWERAGE
+        - 81 - SOLID WASTE MANAGEMENT
+        - 87 - SEA AND INLAND PORT FACILITIES
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 91 - WATER SUPPLY UTILITY
+        - 92 - ELECTRIC POWER UTILITY
+        - 93 - GAS SUPPLY UTILITY
+      name_patterns: []
+      unit_keys:
+        - census:104515
+        - census:104578
+        - census:126742
+        - census:126750
+        - census:126811
+        - census:138252
+        - census:147749
+        - census:147806
+        - census:147807
+        - census:147818
+        - census:147819
+        - census:147832
+        - census:147849
+        - census:147876
+        - census:147887
+        - census:147910
+        - census:147927
+        - census:147980
+        - census:147982
+        - census:147988
+        - census:185425
+        - census:190226
+        - census:195011
+        - census:195708
+        - census:195731
+        - census:198291
+        - census:204496
+        - census:211332
+        - census:216589
+        - census:220871
+        - census:221817
+        - census:224833
+        - census:224834
+        - census:224835
+        - census:224836
+        - census:224837
+        - census:224838
+        - census:224839
+        - census:224840
+        - census:224841
+        - census:224842
+        - census:224843
+        - census:224844
+        - census:224845
+        - census:224846
+        - census:224847
+        - census:224848
+        - census:224849
+        - census:224850
+        - census:224851
+        - census:224852
+        - census:224877
+        - census:225495
+        - census:239969
+        - census:249091
+        - census:249194
+    offices: []
+  - key: sanitary-district
+    enabling_statute:
+      value: Iowa Code 358.9 (sanitary district)
+      source_url: https://www.legis.iowa.gov/docs/code/358.pdf
+      quote:
+        Successors to trustees shall be elected by special election or at a special meeting of the board of trustees called
+        for that purpose
+      citation: Iowa Code 358.9
+    elected:
+      value: true
+      source_url: https://www.legis.iowa.gov/docs/code/358.pdf
+      quote:
+        Successors to trustees shall be elected by special election or at a special meeting of the board of trustees called
+        for that purpose
+      citation: Iowa Code 358.9
+    classifier:
+      function_names:
+        - 80 - SEWERAGE
+        - 98 - SEWERAGE AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+        - census:104516
+        - census:104527
+        - census:104540
+        - census:104575
+        - census:104576
+        - census:104577
+        - census:104581
+        - census:126769
+        - census:126774
+        - census:126779
+        - census:126780
+        - census:126794
+        - census:138332
+        - census:147756
+        - census:147761
+        - census:147785
+        - census:147798
+        - census:147821
+        - census:147850
+        - census:147851
+        - census:147859
+        - census:147913
+        - census:147946
+        - census:147954
+        - census:147962
+        - census:192590
+        - census:195075
+        - census:195195
+        - census:204506
+        - census:206513
+        - census:220154
+        - census:239970
+        - census:239971
+    offices:
+      - key: sanitary-district-board
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ia_district_local
+        track_set: ia_district_by_notice
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+            - 3
+            - 5
+          source_url: https://www.legis.iowa.gov/docs/code/358.pdf
+          quote:
+            Successors to trustees shall be elected by special election or at a special meeting of the board of trustees
+            called for that purpose
+          citation: Iowa Code 358.9
+  - key: regional-transit-district
+    enabling_statute:
+      value: Iowa Code 28M.4 (regional transit district)
+      source_url: https://www.legis.iowa.gov/docs/code/28M.pdf
+      quote:
+        The governing bodies of counties and cities participating in a regional transit district shall appoint a commission
+        to manage and administer the regional transit district
+      citation: Iowa Code 28M.4
+    elected:
+      value: false
+      source_url: https://www.legis.iowa.gov/docs/code/28M.pdf
+      quote:
+        The governing bodies of counties and cities participating in a regional transit district shall appoint a commission
+        to manage and administer the regional transit district
+      citation: Iowa Code 28M.4
+    classifier:
+      function_names:
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+      name_patterns: []
+      unit_keys:
+        - census:126748
+        - census:126754
+        - census:147751
+        - census:147928
+        - census:147945
+    offices: []
+  - key: emergency-medical-services-district
+    enabling_statute:
+      value: Iowa Code 357F.9 (emergency medical services district)
+      source_url: https://www.legis.iowa.gov/docs/code/357F.pdf
+      quote: the board shall appoint three from among the five receiving the highest number of votes as trustees for the district
+      citation: Iowa Code 357F.9
+    elected:
+      value: true
+      source_url: https://www.legis.iowa.gov/docs/code/357F.pdf
+      quote: the board shall appoint three from among the five receiving the highest number of votes as trustees for the district
+      citation: Iowa Code 357F.9
+    classifier:
+      function_names:
+        - 32 - HEALTH
+      name_patterns: []
+      unit_keys:
+        - census:147820
+        - census:194972
+        - census:240556
+    offices:
+      - key: emergency-medical-services-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.legis.iowa.gov/docs/code/357F.pdf
+            quote:
+              the board shall appoint three from among the five receiving the highest number of votes as trustees for the
+              district
+            citation: Iowa Code 357F.9
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.legis.iowa.gov/docs/code/357F.pdf
+          quote: the board shall appoint three from among the five receiving the highest number of votes as trustees for the district
+          citation: Iowa Code 357F.9
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://www.legis.iowa.gov/docs/code/357F.pdf
+          quote: the board shall appoint three from among the five receiving the highest number of votes as trustees for the district
+          citation: Iowa Code 357F.9
+        term_limit_terms: null
+        schedule: ia_district_local
+        track_set: ia_district_by_notice
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: recreational-lake-district
+    enabling_statute:
+      value: Iowa Code 357E.9 (recreational lake district)
+      source_url: https://www.legis.iowa.gov/docs/code/357E.pdf
+      quote: the names of at least seven candidates for trustee shall be written in by the voters on blank ballots
+      citation: Iowa Code 357E.9
+    elected:
+      value: true
+      source_url: https://www.legis.iowa.gov/docs/code/357E.pdf
+      quote: the names of at least seven candidates for trustee shall be written in by the voters on blank ballots
+      citation: Iowa Code 357E.9
+    classifier:
+      function_names:
+        - 61 - PARKS AND RECREATION
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:147790
+        - census:147978
+    offices:
+      - key: recreational-lake-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.legis.iowa.gov/docs/code/357E.pdf
+            quote: the names of at least seven candidates for trustee shall be written in by the voters on blank ballots
+            citation: Iowa Code 357E.9
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.legis.iowa.gov/docs/code/357E.pdf
+          quote: the names of at least seven candidates for trustee shall be written in by the voters on blank ballots
+          citation: Iowa Code 357E.9
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://www.legis.iowa.gov/docs/code/357E.pdf
+          quote: the names of at least seven candidates for trustee shall be written in by the voters on blank ballots
+          citation: Iowa Code 357E.9
+        term_limit_terms: null
+        schedule: ia_district_local
+        track_set: ia_district_by_notice
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

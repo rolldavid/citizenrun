@@ -230,14 +230,18 @@ describe('NH special-districts fragment', () => {
   });
 
   it('an unclassified special district gets a placeholder', () => {
+    expect(offices(BCEP), 'B C E P Solid Waste District').toEqual(
+      placeholder(BCEP, 'B C E P Solid Waste District'),
+    );
     for (const [key, name] of [
       [ANDOVER_FD, 'Andover Fire District'],
-      [BCEP, 'B C E P Solid Waste District'],
       [NORTHFIELD_SEWER, 'Northfield Sewer District'],
       [RYE_WATER, 'Rye Water District'],
       [ROLLINSFORD_WS, 'Rollinsford Water and Sewer District'],
     ] as const) {
-      expect(offices(key), name).toEqual(placeholder(key, name));
+      expect(offices(key), name).toEqual([
+        [`${name} Board`, 'fire-district-board', 1, false, `county_approx:${key}`],
+      ]);
     }
   });
 
@@ -285,12 +289,13 @@ describe('NH special-districts fragment', () => {
       'village-water-district': 33,
       'conservation-district': 10,
       'village-district': 23,
+      'village-district-or-precinct': 19,
       'housing-authority': 21,
       'cooperative-alliance-for-seacoast-transportation': 1,
       'greater-derry-salem-cooperative-alliance-for-regional-transportation': 1,
     });
-    // 97 classified (80 per cent by unit count), 24 on the placeholder, 0 uncovered.
-    expect(placeholders).toBe(24);
+    // 116 classified, 5 on the placeholder, 0 uncovered.
+    expect(placeholders).toBe(5);
     expect(uncovered).toBe(0);
   });
 });
@@ -407,20 +412,25 @@ describe('New Hampshire statute pass, special-district', () => {
     expect(defaults.has('fire-district-board')).toBe(false);
     expect(defaults.has('special-district-other')).toBe(false);
     // A placeholder office has no template entry and its type no default: no power rows.
+    expect(mergedOffice(BCEP, 'B C E P Solid Waste District').placeholder).toBe(true);
+    expect(powerRows(BCEP, 'B C E P Solid Waste District')).toEqual([]);
+    // Unsized village-district-or-precinct boards are typed fire-district-board, which has no
+    // default, and carry no power rows.
     for (const [key, name] of [
       [ANDOVER_FD, 'Andover Fire District'],
       [RYE_WATER, 'Rye Water District'],
       [NORTHFIELD_SEWER, 'Northfield Sewer District'],
     ] as const) {
-      expect(mergedOffice(key, name).placeholder, name).toBe(true);
-      expect(powerRows(key, name), name).toEqual([]);
+      const title = `${name} Board`;
+      expect(mergedOffice(key, title).placeholder, title).toBe(false);
+      expect(powerRows(key, title), title).toEqual([]);
     }
   });
 
   it('terms start as the law says: no district entry has a calendar start', () => {
     // RSA 670:2: "A village district officer shall assume office upon his election and
     // qualification for office", which names no calendar day.
-    expect(familyEntries()).toHaveLength(12);
+    expect(familyEntries()).toHaveLength(14);
     for (const entry of familyEntries()) {
       expect(entry.term_start, entry.key).toBeNull();
     }
@@ -428,9 +438,10 @@ describe('New Hampshire statute pass, special-district', () => {
 
   it('school and district pay and ceilings', () => {
     // RSA 31:9-b: village district elected officials are paid as approved by vote of the district
-    // ({ local: true }), with no statutory ceiling, so every pay column stays empty for the crawl.
+    // ({ local: true }), with no statutory ceiling, while unsized board entries leave pay null.
     for (const entry of familyEntries()) {
-      expect([entry.pay, entry.pay_range], entry.key).toEqual([{ local: true }, null]);
+      const expectedPay = entry.seat_count_known === false ? null : { local: true };
+      expect([entry.pay, entry.pay_range], entry.key).toEqual([expectedPay, null]);
     }
     for (const [unit, name] of VILLAGES) {
       for (const office of ['Commissioner', 'Moderator', 'Clerk', 'Treasurer']) {

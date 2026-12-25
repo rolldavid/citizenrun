@@ -212,6 +212,7 @@ describe('New York special districts', () => {
       ['cooperative-library-system', false, []],
       ['library-resources-council', false, []],
       ['county-public-library-system', false, []],
+      ['school-district-or-special-district-library', true, []],
     ]);
   });
 
@@ -263,8 +264,9 @@ describe('New York special districts', () => {
       'fire-island-fire-district active': 5,
       'fire-protection-district active': 3,
       'library-resources-council active': 8,
-      'none active': 235,
+      'none active': 28,
       'salisbury-fire-district active': 1,
+      'school-district-or-special-district-library active': 207,
       'water-authority-great-neck-north active': 1,
     });
   });
@@ -287,18 +289,16 @@ describe('New York special districts', () => {
     expect(blocks.get('221382')).toBe('library-resources-council'); // Long Island
     expect(blocks.get('205039')).toBe('library-resources-council'); // Northern New York Library Network
     expect(blocks.get('139420')).toBe('county-public-library-system'); // Buffalo and Erie County
+    expect(blocks.get('153088')).toBe('school-district-or-special-district-library'); // Baldwin Public Library
+    expect(blocks.get('221301')).toBe('school-district-or-special-district-library'); // RCS Community Library District
+    expect(blocks.get('191002')).toBe('school-district-or-special-district-library'); // Voorheesville Central School District Public Library
   });
 
   it('a district no block classifies gets the placeholder', async () => {
-    // Public library trustees are appointed or elected as the library's establishing body or act
-    // provides, five to fifteen of them (Education Law 260(1), (2)); fire companies, the
-    // public authorities and the lake, utility and water districts below were not read to a
-    // statute: no block, so PIPE-expand step 3 gives each the placeholder office.
+    // Fire companies, public authorities, and the lake, utility and water districts below were
+    // not read to a statute: no block, so each gets a placeholder office.
     const blocks = await blockByPid6();
     for (const pid6 of [
-      '153088', // Baldwin Public Library
-      '221301', // RCS Community Library District
-      '191002', // Voorheesville Central School District Public Library
       '109739', // Fluvanna Fire Association
       '109830', // Valley Cottage District
       '249545', // Manhasset-Lakeville Water District
@@ -368,7 +368,7 @@ describe('New York special districts', () => {
     }
   });
 
-  it('an unclassified special district gets a placeholder', () => {
+  it('a school-district or special-district library gets a placeholder until library schedules are added', () => {
     expect(unitOffices('153088')).toEqual([
       ['Baldwin Public Library', 'special-district-other', 1, true, 'county_approx:census:153088'],
     ]);
@@ -397,7 +397,9 @@ describe('New York special districts', () => {
       ['2029-07-10', 'general'],
     ]);
     expect(electionsOf(run, officeOf('206847', 'special-district-other').slug)).toEqual([]);
-    expect(electionsOf(run, officeOf('153088', 'special-district-other').slug)).toEqual([]);
+    const baldwin = officeOf('153088', 'special-district-other');
+    expect(baldwin.seats_up_next).toBeNull();
+    expect(electionsOf(run, baldwin.slug)).toEqual([]);
   });
 });
 
@@ -475,16 +477,18 @@ describe('New York statute pass, special-district', () => {
         ['special-district-other', TREASURER_POWERS],
       ]);
     }
-    // The placeholder of an unclassified district has no entry, so no power row.
+    // An unsized library board typed special-district-other has no default and no power row.
     expect(powersOf('census:153088')).toEqual([['special-district-other', []]]);
-    // Every fire block's two entries carry the same lists.
-    const fire = merged.template.template.special_districts.filter((b) => b.elected.value);
-    expect(fire.map((b) => b.key)).toEqual([
+    // Every elected block; each fire block's two entries carry the same power lists.
+    const elected = merged.template.template.special_districts.filter((b) => b.elected.value);
+    expect(elected.map((b) => b.key)).toEqual([
       'fire-island-fire-district',
       'salisbury-fire-district',
       'belfast-fire-district',
       'fire-district',
+      'school-district-or-special-district-library',
     ]);
+    const fire = elected.filter((b) => b.key !== 'school-district-or-special-district-library');
     for (const block of fire) {
       expect(
         block.offices.map((o) => [o.office_type, o.powers.map((p) => [p.power, p.relevance])]),

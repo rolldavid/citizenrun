@@ -169,6 +169,7 @@ describe('Missouri special districts', () => {
       ['levee-district', false],
       ['watershed-district', false],
       ['nursing-home-district', true],
+      ['fire-protection-district', true],
     ]);
   });
 
@@ -202,11 +203,19 @@ describe('Missouri special districts', () => {
         6,
       ),
     );
-    // 233.330: three commissioners.
+    // 233.330: three commissioners (including verified extra unit keys).
     expect(offices(LIBERTY_SPECIAL_ROAD_5)).toEqual(
       board(
         LIBERTY_SPECIAL_ROAD_5,
         'Liberty Special Road District 5 Board of Commissioners',
+        'special-district-other',
+        3,
+      ),
+    );
+    expect(offices(EXCELSIOR_ROAD_10)).toEqual(
+      board(
+        EXCELSIOR_ROAD_10,
+        'Excelsior Road District 10 Board of Commissioners',
         'special-district-other',
         3,
       ),
@@ -229,6 +238,16 @@ describe('Missouri special districts', () => {
         6,
       ),
     );
+    // 321.120: fire protection districts elect three or five directors as their decree sets, so
+    // the board carries seat_count_known: false.
+    expect(offices(KEARNEY_FIRE)).toEqual(
+      board(
+        KEARNEY_FIRE,
+        'Kearney Fire and Rescue Protection District Board',
+        'fire-district-board',
+        1,
+      ),
+    );
   });
 
   it('a landowner or appointed district gets no office', () => {
@@ -248,36 +267,30 @@ describe('Missouri special districts', () => {
   });
 
   it('an unclassified special district gets a placeholder', () => {
-    // Fire protection districts elect three or five directors as their decree sets (321.120);
-    // a transportation development district's electorate turns on residents (238.220); a common
-    // sewer district's trustees are appointed or elected as its decree provides (204.610); a road
-    // district that is not a special road district has no block.
+    // A transportation development district's electorate turns on residents (238.220); a common
+    // sewer district's trustees are appointed or elected as its decree provides (204.610).
     const placeholder = (key: string, title: string): Row[] => [
       [title, 'special-district-other', 1, true, `county_approx:${key}`],
     ];
-    expect(offices(KEARNEY_FIRE)).toEqual(
-      placeholder(KEARNEY_FIRE, 'Kearney Fire and Rescue Protection District'),
-    );
     expect(offices(HIGHWAY_210_TDD)).toEqual(
       placeholder(HIGHWAY_210_TDD, 'The 210 Highway Transportation Development District'),
     );
     expect(offices(LIBERTY_HILLS_SEWER)).toEqual(
       placeholder(LIBERTY_HILLS_SEWER, 'Liberty Hills Reorganization Common Sewer District'),
     );
-    expect(offices(EXCELSIOR_ROAD_10)).toEqual(
-      placeholder(EXCELSIOR_ROAD_10, 'Excelsior Road District 10'),
-    );
   });
 
   it('elections follow the schedules: every April, part of the board', () => {
-    // Water, hospital, road and ambulance boards elect part of the board each April with no
-    // source giving a district's turn (D-993 item 1): every April election, seats up unknown.
+    // Water, hospital, road, ambulance and fire boards elect part of the board each April with no
+    // source giving a district's turn: every April election, seats up unknown.
     for (const key of [
       CLAY_WATER_8,
       RAY_CONSOLIDATED_WATER_2,
       NEW_LIBERTY_HOSPITAL,
       LIBERTY_SPECIAL_ROAD_5,
+      EXCELSIOR_ROAD_10,
       EASTERN_CLAY_AMBULANCE,
+      KEARNEY_FIRE,
     ]) {
       expect(elections(key), key).toEqual(APRILS);
       for (const office of officesOf(run, key)) {
@@ -286,7 +299,7 @@ describe('Missouri special districts', () => {
     }
     // The nursing home board's term and cycle are not stated, and the placeholders have no
     // schedule: no election.
-    for (const key of [RAY_NURSING_HOME, KEARNEY_FIRE, HIGHWAY_210_TDD, LIBERTY_HILLS_SEWER]) {
+    for (const key of [RAY_NURSING_HOME, HIGHWAY_210_TDD, LIBERTY_HILLS_SEWER]) {
       expect(elections(key), key).toEqual([]);
     }
   });
@@ -391,11 +404,16 @@ describe('Missouri statute pass, special-district', () => {
           .sort((a, b) => a[0].localeCompare(b[0])),
       );
     }
-    // The consolidated water district has the same board and the same rows.
+    // The consolidated water district and verified road district carry their block's rows.
     expect(powerRows(RAY_CONSOLIDATED_WATER_2)).toEqual(powerRows(CLAY_WATER_8));
+    expect(powerRows(EXCELSIOR_ROAD_10)).toEqual(powerRows(LIBERTY_SPECIAL_ROAD_5));
+    // A fire protection district board carries no template powers and its office type has no
+    // national default: non-placeholder with no power rows.
+    expect(onlyOffice(KEARNEY_FIRE).placeholder).toBe(false);
+    expect(powerRows(KEARNEY_FIRE)).toEqual([]);
     // A district no block classifies keeps its placeholder, and special-district-other has no
     // national default: no power row.
-    for (const unit of [KEARNEY_FIRE, HIGHWAY_210_TDD, LIBERTY_HILLS_SEWER, EXCELSIOR_ROAD_10]) {
+    for (const unit of [HIGHWAY_210_TDD, LIBERTY_HILLS_SEWER]) {
       expect(onlyOffice(unit).placeholder, unit).toBe(true);
       expect(powerRows(unit), unit).toEqual([]);
     }

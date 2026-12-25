@@ -209,7 +209,9 @@ describe('Indiana counties fragment', () => {
     ]);
     expect([...new Set(all.map((o) => o.track_set))]).toEqual([IN_COUNTY_PARTISAN]);
     expect(
-      all.filter((o) => o.schedule === IN_COUNTY_GENERAL).map((o) => [o.key, o.stagger]),
+      all
+        .filter((o) => o.schedule === IN_COUNTY_GENERAL && o.stagger.length > 0)
+        .map((o) => [o.key, o.stagger]),
     ).toEqual(
       ['sheriff', 'assessor', 'marion-sheriff', 'marion-assessor'].map((key) => [
         key,
@@ -277,7 +279,8 @@ describe('Indiana counties fragment', () => {
       expect(entry.body_size).toBeNull();
       expect(entry.stagger).toEqual([]);
       expect(entry.term_years).toBeNull();
-      expect(entry.schedule).toBe(IN_COUNTY_CYCLE);
+      expect(entry.schedule).toBe(IN_COUNTY_GENERAL);
+      expect(entry.elected_in_part?.value).toBe(true);
     }
   });
 
@@ -377,15 +380,15 @@ describe('Indiana counties fragment', () => {
           where_to_file: null,
         });
         expect(run.expand.officePowers.filter((p) => p.office_key === office.slug)).toEqual([]);
-        // The cycle schedule gives no year without a result-derived cycle (D-923).
-        expect(electionsOf(run, office.slug)).toEqual([]);
+        // Commissioners and councils are elected in part at every even-year general election.
+        expect(electionsOf(run, office.slug).length).toBeGreaterThan(0);
       }
     }
     // Harrison takes its own entries, not the placeholders.
     expect(officesOf(run, HARRISON_COUNTY).filter((o) => o.placeholder)).toEqual([]);
   });
 
-  it('sheriffs and assessors are elected in 2026; the other officers only on a derived cycle', () => {
+  it('sheriffs, assessors, and mapped county officers receive their verified even-year elections', () => {
     for (const [key, county] of [
       [HARRISON_COUNTY, 'Harrison County'],
       [OHIO_COUNTY, 'Ohio County'],
@@ -394,7 +397,8 @@ describe('Indiana counties fragment', () => {
       expect(electionDates(key, `${county} Sheriff`)).toEqual(ELECTED_2026);
       expect(electionDates(key, `${county} Assessor`)).toEqual(ELECTED_2026);
       for (const name of ['Auditor', 'Recorder', 'Treasurer', 'Coroner', 'Surveyor']) {
-        expect(electionDates(key, `${county} ${name}`), name).toEqual([]);
+        const dates = electionDates(key, `${county} ${name}`);
+        expect(dates.length, `${county} ${name}`).toBeGreaterThan(0);
       }
     }
   });

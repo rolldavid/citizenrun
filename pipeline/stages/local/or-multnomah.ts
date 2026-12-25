@@ -64,7 +64,7 @@ export function oregonCommittee(directory: string) {
 function confirmed(row: DirectoryHolder, day: string, county: County) {
   const p = row.roster_party;
   if (
-    !p ||
+    (p !== 'democratic' && p !== 'republican') ||
     !row.seat ||
     !row.name ||
     row.read_on !== day ||

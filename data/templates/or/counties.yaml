@@ -31,7 +31,7 @@ government_types:
       - key: 'board-of-commissioners'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(Baker|Columbia|Coos|Curry|Deschutes|Douglas|Jefferson|Klamath|Lake|Lincoln|Linn|Marion|Morrow|Polk|Tillamook|Union|Wallowa|Wasco|Yamhill) County$'
+          name_pattern: '^(Baker|Columbia|Coos|Curry|Deschutes|Douglas|Jefferson|Klamath|Lake|Lincoln|Linn|Marion|Morrow|Polk|Tillamook|Wallowa|Wasco|Yamhill) County$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Commissioners'
@@ -75,6 +75,123 @@ government_types:
           source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
           quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
           citation: 'ORS 249.002(7)'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors215.html'
+            quote: '(1) Except as provided in ORS 527.722, the county governing body shall adopt and may from time to time revise a comprehensive plan and zoning, subdivision and other ordinances applicable to all of the land in the county.'
+            citation: 'ORS 215.050(1)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors285C.html'
+            quote: '(1) A determination under ORS 285C.606 (1) by the Oregon Business Development Commission that a project shall be exempt from property taxation under ORS 307.123 must be requested by official action of the governing body of the county in which the proposed eligible project will be located, taken at a regular or duly called special meeting of the governing body.'
+            citation: 'ORS 285C.609(1)'
+          - power: 'local-wage-labor-standards'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors653.html'
+            quote: '(3) A local government may set minimum wage requirements: (a) For public employers; (b) In specifications for public contracts entered into by the local government; and (c) As a condition of the local government providing direct tax abatements or subsidies for private employers with 10 or more employees.'
+            citation: 'ORS 653.017(3)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors169.html'
+            quote: '(1) The county court or board of county commissioners of each county is the inspector of the local correctional facilities in the county.'
+            citation: 'ORS 169.040(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors431.html'
+            quote: '(1) Subject to the availability of funds paid pursuant to ORS 431.380, each governing body of a local public health authority shall: (a) In collaboration with the local public health administrator appointed under ORS 431.418, develop public health policies and goals for the local public health authority;'
+            citation: 'ORS 431.415(1)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors368.html'
+            quote: '(1) County roads and work performed on county roads shall comply with specifications and standards, including standards for width, adopted by the county governing body.'
+            citation: 'ORS 368.036(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors294.html'
+            quote: '(1)(a) After the public hearing required under ORS 294.453 (1) and consideration of matters discussed at the public hearing, the governing body of a municipal corporation shall enact the ordinances or resolutions necessary to adopt the budget, to make the appropriations, to determine, make and declare the ad valorem property tax amount or rate to be certified to the assessor for either the ensuing year or each of the years of the ensuing budget period and to itemize and categorize the ad valorem property tax amount or rate as required under ORS 310.060.'
+            citation: 'ORS 294.456(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(1) Except as otherwise provided by law, the governing body of each county shall fix the compensation of its own members and of every other county officer, deputy and employee when the compensation of such individuals is paid from county funds.'
+            citation: 'ORS 204.116(1)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors309.html'
+            quote: '(1) The county governing body shall appoint: (a) A pool of members of the county governing body or the governing body’s designees who are eligible and willing to serve as members of the county property value appeals board.'
+            citation: 'ORS 309.067(1)(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a citizen of the United States and an elector under the Oregon Constitution'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(1) A person is not eligible to serve in any office listed in ORS 204.005 unless the person is a citizen of the United States and an elector under the Oregon Constitution.'
+            citation: 'ORS 204.016(1)'
+          - kind: 'residency'
+            value: 'a resident of the county for the year before the election'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+            quote: '(2) A person is not eligible to serve in any elective office listed in ORS 204.005 unless the person meets the requirements of subsection (1) of this section and in addition is a resident of the county in which the person is elected for the period of one year preceding the next election, except that in counties of less than 25,000 population the requirement of residency in the county in which the person is elected does not apply to an elected county surveyor.'
+            citation: 'ORS 204.016(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(e) A county commissioner to succeed any commissioner whose term of office expires the following January.'
+          citation: 'ORS 204.005(1)(e)'
+      - key: 'union-county-board-of-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Union County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors203.html'
+            quote: '(b) Unless provided otherwise by county charter or ordinance, consist of three county commissioners. A majority of the board is required to transact county business.'
+            citation: 'ORS 203.240(1)(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors203.html'
+          quote: '(b) Unless provided otherwise by county charter or ordinance, consist of three county commissioners. A majority of the board is required to transact county business.'
+          citation: 'ORS 203.240(1)(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) Except as provided in subsection (2) of this section, the term of office of each officer mentioned in ORS 204.005 is four years.'
+          citation: 'ORS 204.010(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors204.html'
+          quote: '(1) The term of office of each officer elected pursuant to ORS 204.005 commences on the first Monday of January next following election to office.'
+          citation: 'ORS 204.020(1)'
+        retention: null
+        schedule: 'or_county_cycle'
+        track_set: 'or_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://unioncountyor.gov/wp-content/uploads/2026/06/Summary-2605.pdf'
+          quote: 'County Commissioner, Position 1 and Position 2 appear outside the party primary sections on the Union County May 2026 ballot.'
+          citation: 'Union County Clerk, May 2026 Election Summary Report'
         powers:
           - power: 'zoning-land-use'
             relevance: 3

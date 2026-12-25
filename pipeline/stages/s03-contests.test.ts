@@ -196,6 +196,7 @@ describe('s03-contests', () => {
         source: 'medsl',
         election_date: '2024-11-05',
         kind: 'general',
+        magnitude: 3,
         office_text: 'MARTINSVILLE CITY COUNCIL MEMBER',
         district_text: 'MARTINSVILLE CITY',
         source_url: SOURCE_URL,

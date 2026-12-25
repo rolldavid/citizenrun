@@ -9,7 +9,7 @@ const proof = z.strictObject({ quote: text(2000), citation: text(300) });
 const rate = proof.extend({
   amount_cents: z.int().positive(),
   kind: z.enum(['entitlement', 'up_to']),
-  period: z.enum(['day', 'meeting', 'election', 'hour']),
+  period: z.enum(['day', 'meeting', 'election', 'hour', 'year']),
   condition: text(400),
 });
 
@@ -82,7 +82,7 @@ function missouriMeetingLimits(
     office.unit_name.endsWith(' township') &&
     s.source_url === 'https://revisor.mo.gov/main/OneSection.aspx?section=65.230' &&
     s.effective_from === '2005-08-28' &&
-    s.review_through === '2027-03-31' &&
+    s.review_through === '2029-12-31' &&
     s.base.kind === 'up_to' &&
     s.base.period === 'day' &&
     s.base.amount_cents === 5000 &&
@@ -103,8 +103,93 @@ function missouriMeetingLimits(
     s.limits.quote.includes('shall not include pay received for attending monthly meetings')
   );
 }
+// Second Class Township Code § 902(a) (53 P.S. § 65902(a)): $10/hour statutory
+// entitlement, up to $18/hour by board of supervisors resolution, with a yearly
+// audit cap of $1,800 (population <= 10,000) or $3,500 (population > 10,000).
+function pennsylvaniaTownshipAuditors(
+  row: StatutePayRow,
+  office: DraftOfficeForPay,
+  s: ServiceSchedule,
+): boolean {
+  return (
+    row.key === 'pa-second-class-township-auditors' &&
+    office.state === 'PA' &&
+    office.jurisdiction_kind === 'township' &&
+    office.template_key === 'township-auditors' &&
+    office.office_type_id === 'township-officer' &&
+    s.source_url === 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM' &&
+    s.effective_from === '2024-01-01' &&
+    s.review_through === '2029-12-31' &&
+    s.base.kind === 'entitlement' &&
+    s.base.period === 'hour' &&
+    s.base.amount_cents === 1000 &&
+    s.base.quote.includes('ten dollars ($10) for each hour necessarily employed') &&
+    s.alternate.kind === 'up_to' &&
+    s.alternate.period === 'hour' &&
+    s.alternate.amount_cents === 1800 &&
+    s.alternate.quote.includes('eighteen dollars ($18)') &&
+    s.limits.quote.includes('one thousand eight hundred dollars ($1,800)') &&
+    s.limits.quote.includes('three thousand five hundred dollars ($3,500)')
+  );
+}
+
+// Ohio R.C. 507.09 (township fiscal officer, 8 budget classes) and R.C. 505.24
+// (township trustees, 8 budget classes x 200 days, two active term cohorts under
+// Ohio Const. art. II, § 20). The low and high budget classes bound every township
+// until per-township budget-commission certificates are loaded.
+function ohioTownshipRates(
+  row: StatutePayRow,
+  office: DraftOfficeForPay,
+  s: ServiceSchedule,
+): boolean {
+  if (office.state !== 'OH' || office.jurisdiction_kind !== 'township') return false;
+  if (
+    row.key === 'oh-township-fiscal-officer' &&
+    office.template_key === 'township-fiscal-officer' &&
+    office.office_type_id === 'township-officer'
+  ) {
+    return (
+      s.source_url === 'https://codes.ohio.gov/ohio-revised-code/section-507.09' &&
+      s.effective_from === '2027-01-01' &&
+      s.review_through === '2027-12-31' &&
+      s.base.kind === 'entitlement' &&
+      s.base.period === 'year' &&
+      s.base.amount_cents === 1_276_300 &&
+      s.base.quote.includes('township fiscal officer shall be entitled to compensation') &&
+      s.alternate.kind === 'entitlement' &&
+      s.alternate.period === 'year' &&
+      s.alternate.amount_cents === 3_631_342 &&
+      s.alternate.quote.includes('five per cent') &&
+      s.limits.quote.includes('may elect to receive less')
+    );
+  }
+  if (
+    row.key === 'oh-township-trustees' &&
+    office.template_key === 'township-trustee' &&
+    office.office_type_id === 'township-board'
+  ) {
+    return (
+      s.source_url === 'https://codes.ohio.gov/ohio-revised-code/section-505.24' &&
+      s.effective_from === '2027-01-01' &&
+      s.review_through === '2027-12-31' &&
+      s.base.kind === 'entitlement' &&
+      s.base.period === 'day' &&
+      s.base.amount_cents === 4_724 &&
+      s.base.quote.includes('an amount for each day of service in the business of the township') &&
+      s.alternate.kind === 'entitlement' &&
+      s.alternate.period === 'day' &&
+      s.alternate.amount_cents === 14_114 &&
+      s.alternate.quote.includes('for not more than two hundred days') &&
+      s.limits.quote.includes('no more than the maximum amount that could be received annually')
+    );
+  }
+  return false;
+}
+
 function exactOffice(row: StatutePayRow, office: DraftOfficeForPay, s: ServiceSchedule): boolean {
   if (row.state === 'MO') return missouriMeetingLimits(row, office, s);
+  if (row.state === 'PA') return pennsylvaniaTownshipAuditors(row, office, s);
+  if (row.state === 'OH') return ohioTownshipRates(row, office, s);
   if (
     row.state !== 'MS' ||
     row.key !== 'ms-county-election-commissioners' ||

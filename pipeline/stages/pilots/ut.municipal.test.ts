@@ -176,7 +176,7 @@ describe('Utah municipal family', () => {
     ]);
     for (const key of [SALT_LAKE_CITY, HOLLADAY, BRIGHTON]) {
       for (const found of officesOf(run, key)) {
-        expect(found.partisan, found.title).toBeNull();
+        expect(found.partisan, found.title).toBe(false);
       }
     }
     expect(office(BRIGHTON, 'Brighton town Council').term_years).toBe(4);

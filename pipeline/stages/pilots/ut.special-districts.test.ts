@@ -186,16 +186,18 @@ describe('Utah special districts', () => {
   });
 
   it('names exactly the schedules and track sets the part exports', () => {
-    // No block has an office, so the fragment names no id and the part exports none.
     const entries = template.special_districts.flatMap((b) => b.offices);
-    expect(entries).toEqual([]);
-    expect([...utSpecialDistrictsPart.schedules]).toEqual([]);
-    expect([...utSpecialDistrictsPart.trackSets]).toEqual([]);
+    expect([...new Set(entries.map((o) => o.schedule))].sort()).toEqual(
+      [...utSpecialDistrictsPart.schedules].sort(),
+    );
+    expect([...new Set(entries.map((o) => o.track_set))].sort()).toEqual(
+      [...utSpecialDistrictsPart.trackSets].sort(),
+    );
+    expect([...utSpecialDistrictsPart.schedules]).toEqual(['ut_district_local']);
+    expect([...utSpecialDistrictsPart.trackSets]).toEqual(['ut_district_local']);
   });
 
-  it('blocks keep the order of D-321, and none elects a board', () => {
-    // Water first (irrigation), then soil conservation, then the rest by unit count: cemetery
-    // maintenance 44, housing authorities 20, drainage 17, mosquito abatement 16, transit 1 and 1.
+  it('blocks keep their expected order and election flags', () => {
     expect(template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
       ['irrigation-district', false],
       ['conservation-district', false],
@@ -205,6 +207,9 @@ describe('Utah special districts', () => {
       ['mosquito-abatement-district', false],
       ['small-public-transit-district', false],
       ['large-public-transit-district', false],
+      ['body-made-by-an-agreement-between-governments', false],
+      ['special-service-district', false],
+      ['public-infrastructure-district', true],
     ]);
   });
 
@@ -212,7 +217,8 @@ describe('Utah special districts', () => {
     // Landowners vote by acre-foot (17B-2a-504); supervisors appointed by the commissioner
     // (17D-3-301); trustees appointed by the municipality or county (17B-2a-106, 17B-2a-206,
     // 17B-2a-704); commissioners appointed by the mayor or county (35A-8-404); transit trustees
-    // appointed by the member governments (17B-2a-807).
+    // appointed by the member governments (17B-2a-807); interlocal bodies and special service
+    // districts appointed or governed by creating bodies (11-13-206, 17D-1-301).
     for (const key of [
       SPRINGVILLE_IRRIGATION,
       MAPLETON_IRRIGATION,
@@ -226,6 +232,10 @@ describe('Utah special districts', () => {
       DAVIS_MOSQUITO,
       SALT_LAKE_CITY_MOSQUITO,
       CACHE_VALLEY_TRANSIT,
+      MOUNTAINLAND_AOG,
+      SPRAY_AUTHORITY,
+      SOUTH_UTAH_VALLEY_ELECTRIC,
+      SOUTH_OGDEN_CONSERVATION,
     ]) {
       expect(offices(key), key).toEqual([]);
     }
@@ -270,25 +280,10 @@ describe('Utah special districts', () => {
     expect(offices(CENTRAL_DAVIS_SEWER)).toEqual(
       placeholder(CENTRAL_DAVIS_SEWER, 'Central Davis Sewer District'),
     );
-    expect(offices(MOUNTAINLAND_AOG)).toEqual(
-      placeholder(MOUNTAINLAND_AOG, 'Mountainland Association of Governments'),
-    );
-    // Filed under '32 - HEALTH' but not a mosquito abatement district by name.
-    expect(offices(SPRAY_AUTHORITY)).toEqual(
-      placeholder(SPRAY_AUTHORITY, 'Davis-salt Lake City Spray Authority'),
-    );
-    expect(offices(SOUTH_UTAH_VALLEY_ELECTRIC)).toEqual(
-      placeholder(SOUTH_UTAH_VALLEY_ELECTRIC, 'South Utah Valley Electric Service District'),
-    );
-    // A conservation district by name, but filed under '64 - IRRIGATION', which the conservation
-    // block does not read.
-    expect(offices(SOUTH_OGDEN_CONSERVATION)).toEqual(
-      placeholder(SOUTH_OGDEN_CONSERVATION, 'South Ogden Conservation District'),
-    );
   });
 
   it('elections follow the schedules: no office of the family has one', () => {
-    // The blocks elect no office, and a placeholder office has no schedule.
+    // None of the saved units has a scheduled contest, and a placeholder office has no schedule.
     let familyOffices = 0;
     for (const capture of [first, second]) {
       for (const unit of capture.units.jurisdictions) {
@@ -302,8 +297,8 @@ describe('Utah special districts', () => {
         }
       }
     }
-    // The ten placeholders above; the twelve classified units have none.
-    expect(familyOffices).toBe(10);
+    // The six placeholders above; the sixteen classified units have none.
+    expect(familyOffices).toBe(6);
   });
 });
 
@@ -329,7 +324,7 @@ describe('Utah statute pass, special-district', () => {
     });
   }, 120_000);
 
-  it('the merged template gives no special-district block an office entry', () => {
+  it('the merged template carries each special-district block and its office count', () => {
     const blocks = merged.template.template.special_districts;
     expect(blocks.map((b) => [b.key, b.elected.value, b.offices.length])).toEqual([
       ['irrigation-district', false, 0],
@@ -340,6 +335,9 @@ describe('Utah statute pass, special-district', () => {
       ['mosquito-abatement-district', false, 0],
       ['small-public-transit-district', false, 0],
       ['large-public-transit-district', false, 0],
+      ['body-made-by-an-agreement-between-governments', false, 0],
+      ['special-service-district', false, 0],
+      ['public-infrastructure-district', true, 1],
     ]);
   });
 
@@ -352,7 +350,6 @@ describe('Utah statute pass, special-district', () => {
       WEBER_FIRE,
       HOOPER_WATER_IMPROVEMENT,
       CENTRAL_DAVIS_SEWER,
-      SOUTH_UTAH_VALLEY_ELECTRIC,
     ]) {
       const found = officesOf(merged, key);
       expect(
@@ -383,6 +380,10 @@ describe('Utah statute pass, special-district', () => {
       DAVIS_HOUSING,
       BENJAMIN_DRAINAGE,
       DAVIS_MOSQUITO,
+      MOUNTAINLAND_AOG,
+      SPRAY_AUTHORITY,
+      SOUTH_UTAH_VALLEY_ELECTRIC,
+      SOUTH_OGDEN_CONSERVATION,
     ]) {
       expect(officesOf(merged, key), key).toEqual([]);
     }

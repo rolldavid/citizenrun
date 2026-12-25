@@ -40,6 +40,11 @@ import type { TemplateOutput } from '../templates/output.ts';
 import type { StateTemplate } from '../templates/schema.ts';
 import { InventoryRowSchema } from './contests/inventory.ts';
 import {
+  applyVerifiedBoardSizes,
+  loadVerifiedBoardSizes,
+  verifiedBoardSizesForState,
+} from './expand/board-sizes.ts';
+import {
   CHARTER_EXPAND_COUNTS,
   applyBodyPagePlaceholders,
   applyCharterOffices,
@@ -373,6 +378,8 @@ async function applyInventory(
       partisan: office.partisan,
       schedule: ref?.schedule ?? null,
       trackSet: ref?.track_set ?? null,
+      ...(ref?.legal_sizes === undefined ? {} : { legalSizes: ref.legal_sizes }),
+      ...(office.seat_count_known === false ? { seatCountKnown: false } : {}),
       eligibility: office.eligibility,
       fieldMeta: office.field_meta,
     });
@@ -835,8 +842,45 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       });
       // Graduate placeholders and enrich offices from hydrated charters and body-page facts.
       const chartered = await applyCharters(ctx, state, inventory.output, units);
+      // Apply verified board sizes and obsolete blank removals after ballot and charter overrides.
+      const verifiedBoardSizes = verifiedBoardSizesForState(await loadVerifiedBoardSizes(), state);
+      const boardSized = applyVerifiedBoardSizes({
+        data: verifiedBoardSizes,
+        offices: chartered.output.offices,
+        officeRefs: chartered.output.officeRefs,
+        officePowers: chartered.output.officePowers,
+        checkedAt: ctx.now.toISOString(),
+      });
+      const afterBoardSizes: ExpandOutput =
+        boardSized.sized === 0 && boardSized.removed === 0
+          ? chartered.output
+          : {
+              ...chartered.output,
+              offices: boardSized.offices,
+              officeRefs: boardSized.officeRefs,
+              officePowers: boardSized.officePowers,
+              officePayYears:
+                boardSized.removed === 0
+                  ? chartered.output.officePayYears
+                  : chartered.output.officePayYears.filter(
+                      (row) => !boardSized.removedSlugs.has(row.office_key),
+                    ),
+              elections:
+                boardSized.removed === 0
+                  ? chartered.output.elections
+                  : chartered.output.elections.filter(
+                      (election) => !boardSized.removedSlugs.has(election.office_key),
+                    ),
+              conflicts:
+                boardSized.removed === 0
+                  ? chartered.output.conflicts
+                  : chartered.output.conflicts.filter(
+                      (row) =>
+                        !(row.table === 'offices' && boardSized.removedSlugs.has(row.row_key)),
+                    ),
+            };
       // Before step 8: the result-derived cycles (D-942 O-A).
-      const derived = await applyDerivedCycles(ctx, state, chartered.output, {
+      const derived = await applyDerivedCycles(ctx, state, afterBoardSizes, {
         knownRefs,
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,

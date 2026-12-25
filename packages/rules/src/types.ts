@@ -42,6 +42,8 @@ export type OfficeRef = {
     | 'special_district'
     | 'coop'
     | 'party';
+  /** The office's jurisdiction key (e.g. `census:123456`) when supplied for place-keyed rules. */
+  readonly jurisdictionKey?: string | null;
   /** The office's district key when supplied. A unit boundary alone never establishes a subdistrict seat. */
   readonly districtKey?: string | null;
   readonly countyGeoid: string | null;
@@ -67,6 +69,9 @@ export type ContestRef = {
 export type ContestOut = ContestRef & {
   readonly dateCitation: Citation;
   readonly electsOutright: boolean; // a primary that can elect (Louisiana), D-329
+  /** Month-only precision when statute fixes the month and the local body sets the exact day. */
+  readonly datePrecision?: 'day' | 'month';
+  readonly localDayNote?: string;
 };
 
 export type FeeRule =
