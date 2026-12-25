@@ -267,7 +267,7 @@ describe('verified board sizes', () => {
             seats: 5,
             basis: 'statute_fixed',
             source: 0,
-            quote: 'The council consists of five members.',
+            derived_from: 'The council consists of five members.',
             arrangement: 'at_large',
             grade: 'A',
           },
