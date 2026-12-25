@@ -78,11 +78,12 @@ export async function takeDown(
         ? sql`p.source_key = any(${keys})`
         : sql`p.id in (select c.person_id from candidacies c where c.filing_key = any(${keys}))`;
     // index: people_source_key_key; candidacies_filing_key_key; people_pkey
-    const [claimed] = await tx.execute<{ id: string }>(
-      sql`select p.id from people p where p.claimed_by is not null and ${which} limit 1`,
+    const named = await tx.execute<{ claimed: boolean }>(
+      sql`select p.claimed_by is not null as claimed from people p where ${which}
+          order by p.id for update of p`,
       'objects',
     );
-    if (claimed !== undefined) {
+    if (named.some(({ claimed }) => claimed)) {
       return 'claimed';
     }
   }
