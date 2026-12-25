@@ -72,6 +72,7 @@ import {
   coverageOf,
   giftsOf,
   outsideWire,
+  spendingSpanOf,
   periodSourceUrl,
   smallDonorsOf,
 } from './figures.ts';
@@ -163,13 +164,6 @@ export function stateReachOf(links: readonly FinanceFilerLinkRow[]) {
       ? [{ linkKey: l.sourceKey, cycle: l.cycle, stateFilerId: l.stateFilerId }]
       : [],
   );
-}
-
-/** A state person-cycle's window, or null when either end is not stored. */
-export function stateWindowOf(pc: MoneyPersonCycleRow): { from: string; to: string } | null {
-  return pc.windowFrom === null || pc.windowTo === null
-    ? null
-    : { from: pc.windowFrom, to: pc.windowTo };
 }
 
 /** The money changes of a request: every row, link and giver it may show, and the "none" keys. */
@@ -351,7 +345,7 @@ function emptyPeriod(
   pc: MoneyPersonCycleRow,
   soFar: boolean,
   personName: string,
-  stateSiteUrl: string | null,
+  scope: ScopeFacts,
   outside: PeriodOutside,
   rows: readonly PeriodRow[],
 ): MoneyPeriod {
@@ -362,7 +356,7 @@ function emptyPeriod(
     ...coverageFieldsOf(pc, personName),
     role: roleOf(pc.role),
     through: pc.through,
-    sourceUrl: periodSourceUrl(pc, stateSiteUrl),
+    sourceUrl: periodSourceUrl(pc, scope.stateSiteUrl),
     raised: null,
     noCommitteeMoney: null,
     typeBreakdown: null,
@@ -371,7 +365,7 @@ function emptyPeriod(
     individualsTotal: null,
     gifts: null,
     smallDonors: null,
-    outside: outsideWire(outside, personName, pc),
+    outside: outsideWire(outside, personName, pc, scope),
     platformTotals: [],
     sources: null,
     sourceLines: null,
@@ -483,7 +477,7 @@ async function coveredPeriod(
     individualsTotal: lines.individualsTotal,
     gifts: giftsOf(pc, input.scope.itemisationRuleUrl),
     smallDonors: smallDonorsOf(pc),
-    outside: outsideWire(outside, person.name, pc),
+    outside: outsideWire(outside, person.name, pc, input.scope),
     // L-35: period lines only, as periodLines returns them; never in a group or summed.
     platformTotals: lines.platformTotals,
     sources,
@@ -666,7 +660,7 @@ async function coveredStatePeriod(
     stateEntities: input.entities,
     changes: input.changes,
     scope: input.scope,
-    stateWindow: stateWindowOf(pc),
+    stateWindow: spendingSpanOf(pc, input.scope),
   });
   const sources = toMoneySources(input.sourceRows, input.scheme, ctx.log);
   return {
@@ -687,7 +681,7 @@ async function coveredStatePeriod(
     individualsTotal: null,
     gifts: giftsOf(pc, input.scope.itemisationRuleUrl),
     smallDonors: smallDonorsOf(pc),
-    outside: outsideWire(outside, person.name, pc),
+    outside: outsideWire(outside, person.name, pc, input.scope),
     platformTotals: [],
     sources,
     sourceLines: sourceLinesOf(sources),
@@ -842,7 +836,7 @@ async function federalPeriods(
             pc,
             soFar,
             person.name,
-            facts.stateSiteUrl,
+            facts,
             shownOutside(outside, pc, coverage),
             coverage === 'no_report' ? await spentRows(pc) : [],
           ),
@@ -913,7 +907,7 @@ async function statePeriods(
       stateEntities: entities,
       changes,
       scope: facts,
-      stateWindow: stateWindowOf(pc),
+      stateWindow: spendingSpanOf(pc, facts),
     });
     return built.rows;
   };
@@ -942,7 +936,7 @@ async function statePeriods(
             pc,
             soFar,
             person.name,
-            facts.stateSiteUrl,
+            facts,
             shownOutside(outside, pc, coverage),
             coverage === 'no_report' ? await spentRows(pc) : [],
           ),

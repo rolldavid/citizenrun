@@ -31,6 +31,7 @@ const TrackRecordPeriodSchema = z.object({
   scope: z.string(),
   level: z.enum(['federal', 'state', 'local']),
   cycle: z.number().int(),
+  /** The days of the money raised, never of what others spent. */
   from: Day.nullable(),
   to: Day.nullable(),
   through: Day.nullable(),

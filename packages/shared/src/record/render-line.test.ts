@@ -357,6 +357,10 @@ describe('renderLine', () => {
     expect(render('money.race_outside_state_support', { amountCents, ...window })).toMatch(
       /^Independent spending supporting the candidates listed here, .*identified so far\.$/,
     );
+    // Where campaigns are kept by election year the line names it, and no day.
+    expect(render('money.race_outside_state_support_year', { amountCents, year: 2026 })).toBe(
+      'Independent spending supporting the candidates listed here, 2026 election year: $700, from the spenders identified so far.',
+    );
     expect(
       render('money.state_total', {
         ...window,
@@ -378,7 +382,7 @@ describe('renderLine', () => {
       'Independent spending supporting the candidates listed here in 2025-26: $700.',
     );
     expect(render('money.race_outside_counted_review', { counted: 1, listed: 3 })).toBe(
-      'Counted in full for 1 of 3 candidates. At least one row about the others is under review.',
+      'Counted in full for 1 of 3 candidates. At least one entry about the others is under review.',
     );
   });
 

@@ -22,7 +22,7 @@ function row(
   };
 }
 
-const PERIOD = { cycle: 2026, windowFrom: '2025-01-01', windowTo: '2026-12-31' };
+const PERIOD = { cycle: 2026, span: { from: '2025-01-01', to: '2026-12-31' } };
 
 const ROWS = [
   row('a', 'ie_oppose', 700),
@@ -122,5 +122,18 @@ describe('outsideTotals', () => {
         to: '2026-12-31',
       },
     });
+  });
+
+  it("a scope kept by election year names the year, never a campaign's own dates", () => {
+    const lines = (['support', 'oppose'] as const).flatMap((side) =>
+      outsideTotals([row('a', 'state_ie', 70_000, side)], NO_CHANGES).totals.map((total) =>
+        outsideTotalLine(total, 'Fixture Person', { cycle: 2025, span: { year: 2025 } }),
+      ),
+    );
+    const values = { name: 'Fixture Person', amountCents: 70_000, year: 2025 };
+    expect(lines).toEqual([
+      { template: 'money.outside_state_support_year', values },
+      { template: 'money.outside_state_oppose_year', values },
+    ]);
   });
 });

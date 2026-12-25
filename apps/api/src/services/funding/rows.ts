@@ -46,6 +46,7 @@ import type {
   MoneyRowInput,
   RowContext,
   ShortListRow,
+  StateSpan,
 } from '@citizenrun/shared/funding';
 import { itemUrl } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
@@ -377,8 +378,8 @@ export async function buildPeriodRows(
     changes: MoneyChanges;
     /** The period's money scope. */
     scope: ScopeFacts;
-    /** A state period's person-cycle window_from and window_to; null for federal. */
-    stateWindow: { from: string; to: string } | null;
+    /** What a state period's spending is kept by (spendingSpanOf); null for federal. */
+    stateWindow: StateSpan | null;
     stateEntities?: ReadonlyMap<string, DonorEntityRow>;
   },
 ): Promise<{ rows: PeriodRow[] }> {

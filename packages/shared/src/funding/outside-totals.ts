@@ -7,6 +7,7 @@ import { sumLikeRows } from './channels.ts';
 import { applyMoneyChanges } from './recompute.ts';
 import type { MoneyChanges } from './recompute.ts';
 import { isListed } from './row-order.ts';
+import type { StateSpan } from './types.ts';
 
 export type OutsideChannel = (typeof OUTSIDE_CHANNELS)[number];
 export type OutsidePosition = 'support' | 'oppose';
@@ -103,8 +104,8 @@ export function outsideTotals(
   };
 }
 
-/** The period a total is of: a federal line names the cycle, a state's its window. */
-export type OutsidePeriod = { cycle: number; windowFrom: string | null; windowTo: string | null };
+/** The period a total is of: a federal line names the cycle, a state's its days or election year. */
+export type OutsidePeriod = { cycle: number; span: StateSpan | null };
 
 /** A total's line. Not every spender in a state's file is identified, so its line says so. */
 export function outsideTotalLine(
@@ -125,10 +126,20 @@ export function outsideTotalLine(
       return line('money.outside_comm_cost_oppose', { ...values, cycle });
     case 'ec':
       return line('money.outside_ec', { ...values, cycle });
-    case 'state_ie':
-      return line(
-        total.position === 'support' ? 'money.outside_state_support' : 'money.outside_state_oppose',
-        { ...values, from: period.windowFrom, to: period.windowTo },
-      );
+    case 'state_ie': {
+      const support = total.position === 'support';
+      // A state's period is named for its year, so a period with no stored window still has one.
+      const span = period.span ?? { year: cycle };
+      return 'year' in span
+        ? line(support ? 'money.outside_state_support_year' : 'money.outside_state_oppose_year', {
+            ...values,
+            year: span.year,
+          })
+        : line(support ? 'money.outside_state_support' : 'money.outside_state_oppose', {
+            ...values,
+            from: span.from,
+            to: span.to,
+          });
+    }
   }
 }

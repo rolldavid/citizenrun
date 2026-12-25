@@ -7,8 +7,14 @@ import { fundingShown, line } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { loadDisputedPeriods } from './disputed.ts';
-import { coverageOf, outsideWire } from './figures.ts';
-import { loadOutsideSpending, noneKeysOf, outsideNoneLine, shownOutside } from './outside.ts';
+import { coverageOf, outsideWire, spendingSpanOf } from './figures.ts';
+import {
+  heldRowsOf,
+  loadOutsideSpending,
+  noneKeysOf,
+  outsideNoneLine,
+  shownOutside,
+} from './outside.ts';
 import type { OutsideSpending, PeriodOutside } from './outside.ts';
 import { applyRaceRule } from './race.ts';
 import { scopeFacts } from './scopes.ts';
@@ -39,26 +45,38 @@ export function candidateLetterOf(scope: string, officeTypeId: string): string |
 
 type RacePeriod = Pick<MoneyPersonCycleRow, 'scope' | 'cycle' | 'windowFrom' | 'windowTo'>;
 
-function samePeriod(a: RacePeriod, b: RacePeriod): boolean {
-  return a.cycle === b.cycle && a.windowFrom === b.windowFrom && a.windowTo === b.windowTo;
+/**
+ * Whether two candidates' periods are one. Where campaigns are kept by election year the year alone
+ * says so: the stored window is each campaign's own first and last contribution.
+ */
+function samePeriod(a: RacePeriod, b: RacePeriod, byYear: boolean): boolean {
+  return (
+    a.cycle === b.cycle && (byYear || (a.windowFrom === b.windowFrom && a.windowTo === b.windowTo))
+  );
 }
 
 type Totals = Pick<RaceOutsideMoney, 'support' | 'oppose' | 'counted'>;
 const NO_TOTALS: Totals = { support: null, oppose: null, counted: null };
 
+function yearOf(date: string): number {
+  return Number(date.slice(0, 4));
+}
+
 /** The two-year federal period an election falls in. */
 function federalPeriod(date: string): number {
-  const year = Number(date.slice(0, 4));
+  const year = yearOf(date);
   return year + (year % 2);
 }
 
 /**
  * The person's period of the election: the one stored for that election, else the newest one for
- * its office whose federal period or state window holds the election's date. Never another period.
+ * its office whose federal period or state window holds the election's date, or whose year is the
+ * election's where campaigns are kept `byYear`. Never another period.
  */
 export function periodOfElection(
   cycles: readonly MoneyPersonCycleRow[],
   election: Omit<RaceElection, 'officeTypeId'>,
+  byYear: boolean,
 ): MoneyPersonCycleRow | null {
   const newest = [...cycles].sort((a, b) => b.cycle - a.cycle);
   const named = newest.find((pc) => pc.electionId === election.id);
@@ -70,8 +88,11 @@ export function periodOfElection(
       if (pc.officeId !== election.officeId) {
         return false;
       }
-      return pc.scope === FEDERAL
-        ? pc.cycle === federalPeriod(election.date)
+      if (pc.scope === FEDERAL) {
+        return pc.cycle === federalPeriod(election.date);
+      }
+      return byYear
+        ? pc.cycle === yearOf(election.date)
         : pc.windowFrom !== null &&
             pc.windowTo !== null &&
             pc.windowFrom <= election.date &&
@@ -85,6 +106,7 @@ function sideOf(
   totals: readonly MoneyOutsideTotal[],
   position: 'support' | 'oppose',
   period: RacePeriod,
+  scope: ScopeFacts,
 ): RaceOutsideMoney['support'] {
   const ofSide = totals.filter(
     (total) =>
@@ -97,15 +119,25 @@ function sideOf(
   const cents = sumLikeRows(
     ofSide.map((total) => ({ channel: total.channel, amountNetCents: total.cents })),
   );
-  const side =
-    period.scope === FEDERAL
-      ? line(`money.race_outside_${position}`, { amountCents: cents, cycle: period.cycle })
-      : line(`money.race_outside_state_${position}`, {
-          amountCents: cents,
-          from: period.windowFrom,
-          to: period.windowTo,
-        });
-  return { cents, line: side };
+  const values = { amountCents: cents };
+  if (period.scope === FEDERAL) {
+    return {
+      cents,
+      line: line(`money.race_outside_${position}`, { ...values, cycle: period.cycle }),
+    };
+  }
+  const span = spendingSpanOf(period, scope) ?? { year: period.cycle };
+  return {
+    cents,
+    line:
+      'year' in span
+        ? line(`money.race_outside_state_${position}_year`, { ...values, year: span.year })
+        : line(`money.race_outside_state_${position}`, {
+            ...values,
+            from: span.from,
+            to: span.to,
+          }),
+  };
 }
 
 /** What a candidate with no total says; null with one. */
@@ -118,13 +150,6 @@ function noneOf(
 ): RenderedLine | null {
   if (outside.listedRows > 0) {
     return null;
-  }
-  if (outside.otherOffice && read.proven) {
-    // Spending names them as a candidate for another office, so "none" is said of this one only.
-    return line('money.race_outside_none', {
-      name: candidate.name,
-      through: read.spendingThrough,
-    });
   }
   const noneKey = noneKeysOf(candidate.key, [pc.cycle]).get(`${String(pc.cycle)}|ie_none`) ?? null;
   const said = outsideNoneLine(
@@ -139,7 +164,19 @@ function noneOf(
     candidate.name,
     spending.changes,
   );
+  if (outside.otherOffice && read.proven && !isUnderReview(said)) {
+    // Spending names them as a candidate for another office, so "none" is said of this one only.
+    return line('money.race_outside_none', {
+      name: candidate.name,
+      through: read.spendingThrough,
+    });
+  }
   return said ?? line('money.ie_unchecked', {});
+}
+
+/** Whether the "none" line is itself held or withdrawn: nothing is said of the candidate then. */
+function isUnderReview(said: RenderedLine | null): boolean {
+  return said?.template === 'money.under_review';
 }
 
 /**
@@ -187,18 +224,20 @@ export function raceOutsideOf(
       !outside.withheld &&
       outside.heldRows === 0 &&
       (letter === null || pc.candidateIds.some((id) => id.startsWith(letter)));
-    const counts = samePeriod(pc, period);
-    const listed = outside.listedRows > 0;
+    const none = noneOf(candidate, pc, outside, { spendingThrough, proven }, spending);
+    const heldRows = heldRowsOf(outside);
+    const known = outside.listedRows > 0 || (proven && !isUnderReview(none));
+    const counts = known && samePeriod(pc, period, input.scope.byElectionYear);
     return {
-      full: counts && outside.heldRows === 0 && (listed || proven),
-      held: outside.heldRows > 0,
-      counts: counts && (listed || proven),
+      full: counts && heldRows === 0,
+      held: heldRows > 0 || isUnderReview(none),
+      counts,
       view: {
         personId: candidate.personId,
         cycle: pc.cycle,
         through: spendingThrough,
-        totals: outsideWire(outside, candidate.name, pc),
-        none: noneOf(candidate, pc, outside, { spendingThrough, proven }, spending),
+        totals: outsideWire(outside, candidate.name, pc, input.scope),
+        none,
       },
     };
   });
@@ -212,8 +251,8 @@ export function raceOutsideOf(
   return {
     status: 'known',
     candidates,
-    support: sideOf(totals, 'support', period),
-    oppose: sideOf(totals, 'oppose', period),
+    support: sideOf(totals, 'support', period, input.scope),
+    oppose: sideOf(totals, 'oppose', period, input.scope),
     counted:
       counted === candidates.length
         ? null
@@ -234,7 +273,12 @@ export function raceOutsideOf(
 export async function raceOutsideMoney(
   tx: Db | Tx,
   ctx: RecordContext,
-  input: { scope: string; election: RaceElection; candidates: readonly RaceCandidate[] },
+  input: {
+    scope: string;
+    /** Null when no candidate is listed. */
+    election: RaceElection | null;
+    candidates: readonly RaceCandidate[];
+  },
 ): Promise<RaceOutsideMoney> {
   const empty = { candidates: [], ...NO_TOTALS };
   if (!ctx.switches.fundingOn) {
@@ -242,7 +286,13 @@ export async function raceOutsideMoney(
   }
   // A person listed twice, in a primary and its runoff, is one candidate, at their first place.
   const candidates = [...new Map(input.candidates.map((c) => [c.personId, c])).values()];
-  if (!fundingShown(ctx, FEDERAL) || !fundingShown(ctx, input.scope) || candidates.length === 0) {
+  const { election } = input;
+  if (
+    !fundingShown(ctx, FEDERAL) ||
+    !fundingShown(ctx, input.scope) ||
+    election === null ||
+    candidates.length === 0
+  ) {
     return { status: 'not_known', ...empty };
   }
   const personIds = candidates.map((c) => c.personId);
@@ -265,14 +315,14 @@ export async function raceOutsideMoney(
   }
   const periods = new Map<string, MoneyPersonCycleRow>();
   for (const [personId, ofPerson] of byPerson) {
-    const pc = periodOfElection(ofPerson, input.election);
+    const pc = periodOfElection(ofPerson, election, scope.byElectionYear);
     if (pc !== null) {
       periods.set(personId, pc);
     }
   }
   const keyOf = new Map(keys.map((row) => [row.id, row.key]));
   const named = candidates.map((c) => ({ ...c, key: keyOf.get(c.personId) ?? '' }));
-  const candidateLetter = candidateLetterOf(input.scope, input.election.officeTypeId);
+  const candidateLetter = candidateLetterOf(input.scope, election.officeTypeId);
   const spending = await loadOutsideSpending(tx, {
     personIds,
     scopes: [input.scope],
@@ -284,4 +334,63 @@ export async function raceOutsideMoney(
     }),
   });
   return raceOutsideOf({ candidates: named, periods, scope, candidateLetter }, spending);
+}
+
+/** A candidacy as an office page lists it, soonest election first. */
+type ListedCandidacy = {
+  electionId: string;
+  electionDate: string;
+  person: { id: string; name: string };
+};
+
+/**
+ * The race an office page's candidates are in: the election of the first one listed, which is the
+ * soonest with a candidate, with everyone listed for it or for a later one of the same year, as a
+ * primary and its general election are. The next election that can still be filed for may be
+ * another race, so it does not decide.
+ */
+export function raceOfListed(
+  office: { id: string; officeTypeId: string },
+  listed: readonly ListedCandidacy[],
+): { election: RaceElection | null; candidates: RaceCandidate[] } {
+  const [first] = listed;
+  if (first === undefined) {
+    return { election: null, candidates: [] };
+  }
+  const year = yearOf(first.electionDate);
+  return {
+    election: {
+      id: first.electionId,
+      officeId: office.id,
+      officeTypeId: office.officeTypeId,
+      date: first.electionDate,
+    },
+    candidates: listed
+      .filter((candidacy) => yearOf(candidacy.electionDate) === year)
+      .map(({ person }) => ({ personId: person.id, name: person.name })),
+  };
+}
+
+/**
+ * The outside spending an office page carries. A federal office reads the federal scope and any
+ * other its state's, as its Funding pointer does.
+ */
+export function officeRaceOutside(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  office: { id: string; officeTypeId: string; level: string; state: string },
+  listed: readonly ListedCandidacy[],
+): Promise<RaceOutsideMoney> {
+  return raceOutsideMoney(tx, ctx, {
+    scope: office.level === FEDERAL ? FEDERAL : office.state,
+    ...raceOfListed(office, listed),
+  });
+}
+
+/**
+ * Whether the race says anything a hold or a switch must take back at once: any candidate's figure
+ * or "none" line, whether or not a total stands (PC12C-01).
+ */
+export function sendsRaceMoney(race: RaceOutsideMoney): boolean {
+  return race.status === 'known' || race.candidates.length > 0;
 }

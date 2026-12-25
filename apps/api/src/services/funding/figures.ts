@@ -16,7 +16,8 @@ import {
   smallDonorFigures,
   smallDonorLine,
 } from '@citizenrun/shared/funding';
-import type { NoReport, OutsidePeriod, OutsideTotals } from '@citizenrun/shared/funding';
+import type { NoReport, OutsideTotals, StateSpan } from '@citizenrun/shared/funding';
+import type { ScopeFacts } from './scopes.ts';
 
 // The figures of one stored period, read the same way for every person, scope and page (INV-76):
 // its coverage and the reason behind it, its source page, its gift figures, its small-donor money
@@ -97,12 +98,34 @@ export function smallDonorsOf(pc: MoneyPersonCycleRow): MoneySmallDonors | null 
   return figures === null ? null : { ...figures, line: smallDonorLine(figures) };
 }
 
+/**
+ * What the spending of a state's period is kept by: its election year where the scope keeps
+ * campaigns by it, else the days of its window, or null when either end is not stored. Null for a
+ * federal period, whose lines name the cycle.
+ */
+export function spendingSpanOf(
+  pc: Pick<MoneyPersonCycleRow, 'cycle' | 'windowFrom' | 'windowTo'>,
+  scope: Pick<ScopeFacts, 'isState' | 'byElectionYear'>,
+): StateSpan | null {
+  if (!scope.isState) {
+    return null;
+  }
+  if (scope.byElectionYear) {
+    return { year: pc.cycle };
+  }
+  return pc.windowFrom === null || pc.windowTo === null
+    ? null
+    : { from: pc.windowFrom, to: pc.windowTo };
+}
+
 /** A period's outside totals with their lines, in the channel order. */
 export function outsideWire(
   outside: OutsideTotals,
   personName: string,
-  period: OutsidePeriod,
+  pc: MoneyPersonCycleRow,
+  scope: Pick<ScopeFacts, 'isState' | 'byElectionYear'>,
 ): MoneyOutsideTotal[] {
+  const period = { cycle: pc.cycle, span: spendingSpanOf(pc, scope) };
   return outside.totals.map((total) => ({
     ...total,
     line: outsideTotalLine(total, personName, period),

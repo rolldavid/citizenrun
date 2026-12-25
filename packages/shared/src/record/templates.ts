@@ -206,6 +206,12 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.race_outside_counted_review',
   'money.race_outside_none',
   'money.individuals_itemized',
+  'money.outside_state_support_year',
+  'money.outside_state_oppose_year',
+  'money.state_ie_support_year',
+  'money.state_ie_oppose_year',
+  'money.race_outside_state_support_year',
+  'money.race_outside_state_oppose_year',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -235,6 +241,7 @@ const DIRECTION = ['count', 'phrase', 'firstYear', 'lastYear', 'body'] as const;
 const POINTER_NONE = ['floorCents', 'name', 'fromCycle', 'toCycle', 'count', 'through'] as const;
 const FORM3L_PERIOD = ['recipientCommittee', 'periodFrom', 'periodTo'] as const;
 const STATE_IE = ['entity', 'amountCents', 'name', 'from', 'to'] as const;
+const STATE_IE_YEAR = ['entity', 'amountCents', 'name', 'year'] as const;
 const COMMITTEE_SEAT = ['committee'] as const;
 const BILL_ACTION = ['identifier', 'title'] as const;
 const AGREEMENT_287G = ['agency', 'signed'] as const;
@@ -243,6 +250,7 @@ const SHARE_ONLY = ['shareBp'] as const;
 const SMALL_DONORS = ['amountCents', 'limitCents'] as const;
 const OUTSIDE = ['name', 'amountCents', 'cycle'] as const;
 const OUTSIDE_STATE = ['name', 'amountCents', 'from', 'to'] as const;
+const OUTSIDE_STATE_YEAR = ['name', 'amountCents', 'year'] as const;
 const THRESHOLD_ONLY = ['thresholdCents'] as const;
 
 /**
@@ -497,6 +505,12 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.race_outside_counted_review': ['counted', 'listed'],
   'money.race_outside_none': ['name', 'through'],
   'money.individuals_itemized': ['itemizedCents', 'cycle'],
+  'money.outside_state_support_year': OUTSIDE_STATE_YEAR,
+  'money.outside_state_oppose_year': OUTSIDE_STATE_YEAR,
+  'money.state_ie_support_year': STATE_IE_YEAR,
+  'money.state_ie_oppose_year': STATE_IE_YEAR,
+  'money.race_outside_state_support_year': ['amountCents', 'year'],
+  'money.race_outside_state_oppose_year': ['amountCents', 'year'],
 };
 
 /** A rendered line; throws `RangeError` when the value keys are not exactly the template's. */

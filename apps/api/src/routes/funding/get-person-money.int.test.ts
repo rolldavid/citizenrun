@@ -761,13 +761,13 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
         values: { entity: 'Fixture Builders Association', amountCents: 250_000, count: 3 },
       },
       {
-        template: 'money.state_ie_oppose',
+        // The window stored is the campaign's own; the spending is kept by election year.
+        template: 'money.state_ie_oppose_year',
         values: {
           entity: 'Fixture Voters Council',
           amountCents: 1_500_000,
           name: 'Fixture WA Legislator',
-          from: '2025-01-01',
-          to: '2026-06-30',
+          year: 2026,
         },
       },
     ]);

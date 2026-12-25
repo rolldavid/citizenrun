@@ -437,6 +437,8 @@ const M16_TEMPLATES = [
   'money.state_row',
   'money.state_ie_support',
   'money.state_ie_oppose',
+  'money.state_ie_support_year',
+  'money.state_ie_oppose_year',
   'money.link_form3l',
   'money.link_state_report',
   'money.platform_total',

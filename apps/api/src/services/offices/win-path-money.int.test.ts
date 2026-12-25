@@ -375,6 +375,40 @@ describe('buildWinPathMoney', () => {
     });
   });
 
+  it('a period whose own link is in dispute shows no industry and nothing is known', async () => {
+    await fundingOn();
+    const o = await office('us-house');
+    const p = await person('Fixture Holder');
+    await w9Cycle(p);
+    await insertDonorCategory(db, { code: 'naics-9101', kind: 'industry' });
+    await insertMoneyCategoryBreakdown(db, {
+      person: p,
+      baseCents: 10_000,
+      lines: [{ code: 'naics-9101', cents: 2_400 }],
+      smallerCents: 0,
+      notClassifiedCents: 2_000,
+    });
+    const link = await insertFinanceFilerLink(db, {
+      person: p,
+      cycle: 2026,
+      fecCandidateId: CANDIDATE,
+    });
+    const read = () =>
+      buildWinPathMoney(testApp.deps, input(o, 'us-house', [holderOf(p, 'Fixture Holder')]));
+    const before = await read();
+    expect(before.status).toBe('known');
+    expect(before.holders[0]?.kinds?.industries?.top).toHaveLength(1);
+    await insertRecordOverride(db, {
+      targetType: 'finance_link',
+      targetKey: link.sourceKey,
+      value: { target_type: 'finance_link', action: 'withdraw' },
+    });
+    const after = await read();
+    expect(after.holders[0]?.kinds?.industries).toBeNull();
+    // No figure and no outside total is left, so the part says it is not known.
+    expect(after.status).toBe('not_known');
+  });
+
   it('no aggregate gives industries null', async () => {
     await fundingOn();
     const o = await office('us-house');

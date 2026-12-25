@@ -38,6 +38,7 @@ import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { loadMoneyChanges } from '../funding/changes.ts';
 import { loadDisputedPeriods, withoutDisputedFigures } from '../funding/disputed.ts';
+import type { DisputedPeriods } from '../funding/disputed.ts';
 import { coverageOf, httpsOrNull, periodSourceUrl } from '../funding/figures.ts';
 import { applyRaceRule } from '../funding/race.ts';
 import { resolveRecordContext } from '../records/context.ts';
@@ -246,6 +247,16 @@ function kindsOf(
   };
 }
 
+/** Whether anything of the period is known: a figure of the campaign's own, or outside spending. */
+function hasFigure(kinds: WinMoneyKinds): boolean {
+  const { committees, outside, ...others } = kinds;
+  return (
+    committees.length > 0 ||
+    outside.length > 0 ||
+    Object.values(others).some((value) => value !== null)
+  );
+}
+
 /** The largest inside kind (outside spending is never a kind); ties go to the earlier kind; null when every kind is 0. */
 export function largestKindOf(kinds: WinMoneyKinds): InsideKind | null {
   const committees = kinds.committees
@@ -284,12 +295,12 @@ function benchmarkOf(row: WinBenchmarkRead | undefined): WinBenchmark | null {
 
 /**
  * The person-cycles of each person in a scope, newest first, after the read-time race rule and with
- * no figure of a period whose campaign link is in dispute.
+ * no figure of a period whose campaign link is in dispute, and which periods those are.
  */
 async function cyclesByPerson(
   db: Db,
   rows: readonly WinPathPersonCycleRow[],
-): Promise<Map<string, WinPathPersonCycleRow[]>> {
+): Promise<{ byPerson: Map<string, WinPathPersonCycleRow[]>; disputed: DisputedPeriods }> {
   const byPerson = new Map<string, WinPathPersonCycleRow[]>();
   const [ruled, disputed] = await Promise.all([
     applyRaceRule(db, rows),
@@ -302,7 +313,7 @@ async function cyclesByPerson(
     const key = `${row.personId}|${row.scope}`;
     byPerson.set(key, [...(byPerson.get(key) ?? []), row]);
   }
-  return byPerson;
+  return { byPerson, disputed };
 }
 
 /**
@@ -358,7 +369,7 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
     }),
     winBenchmarkRows(db, [group]),
   ]);
-  const byPerson = await cyclesByPerson(db, rows.cycles);
+  const { byPerson, disputed } = await cyclesByPerson(db, rows.cycles);
   const periods = holders.flatMap((holder) => {
     const row = defaultRowOf(byPerson.get(`${holder.personId}|${scope}`) ?? []);
     return row === null ? [] : [{ holder, row, covered: coverageOf(row.coverage) === 'covered' }];
@@ -366,7 +377,10 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
   const covered = periods.filter((period) => period.covered);
   const spending = rows.spending.filter((row) =>
     covered.some(
-      (period) => period.holder.personId === row.personId && period.row.cycle === row.cycle,
+      (period) =>
+        period.holder.personId === row.personId &&
+        period.row.cycle === row.cycle &&
+        !disputed.outside(period.row),
     ),
   );
   const [changes, industryRows, stateSites] = await Promise.all([
@@ -379,11 +393,14 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
     }),
     winPathIndustryRows(
       db,
-      covered.map((period) => ({
-        personId: period.holder.personId,
-        scope,
-        cycle: period.row.cycle,
-      })),
+      // Industries are cut from the period's contributions, so a disputed period shows none.
+      covered
+        .filter((period) => !disputed.figures(period.row))
+        .map((period) => ({
+          personId: period.holder.personId,
+          scope,
+          cycle: period.row.cycle,
+        })),
     ),
     scope === FEDERAL || periods.length === 0
       ? Promise.resolve(new Map<string, string>())
@@ -420,7 +437,7 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
       proof: proofOf(row, stateSites),
     };
   });
-  const known = moneyHolders.some((holder) => holder.kinds !== null);
+  const known = moneyHolders.some(({ kinds }) => kinds !== null && hasFigure(kinds));
   return {
     status: known ? 'known' : 'not_known',
     holders: moneyHolders,
@@ -470,7 +487,7 @@ export const buildWinLineMoney: BuildWinLineMoney = async (deps, input) => {
     ),
     winMoneyScopeSites(db, stateScopes),
   ]);
-  const byPerson = await cyclesByPerson(db, rows.cycles);
+  const { byPerson } = await cyclesByPerson(db, rows.cycles);
   for (const office of shown) {
     const row = defaultRowOf(byPerson.get(`${office.holder.personId}|${office.scope}`) ?? []);
     items.set(

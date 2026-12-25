@@ -1,9 +1,16 @@
 import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
 import type { MoneyChannel } from '@citizenrun/shared';
 import { NO_CHANGES } from '@citizenrun/shared/funding';
+import { fundingNoneKey } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
 import type { PeriodOutside } from './outside.ts';
-import { candidateLetterOf, periodOfElection, raceOutsideOf } from './race-outside.ts';
+import {
+  candidateLetterOf,
+  periodOfElection,
+  raceOfListed,
+  raceOutsideOf,
+  sendsRaceMoney,
+} from './race-outside.ts';
 import type { ScopeFacts } from './scopes.ts';
 import { personCycleRow } from './testing/person-cycle.ts';
 
@@ -29,6 +36,7 @@ function scope(spendingThrough: string | null): ScopeFacts {
     totalsAsFiled: false,
     stateSiteUrl: null,
     itemisationRuleUrl: null,
+    byElectionYear: false,
     agency: null,
     periods: [{ cycle: 2026, summaryThrough: null, spendingThrough }],
   };
@@ -44,6 +52,7 @@ function race(
     | null
   >,
   spendingThrough: string | null = '2026-10-14',
+  over: { scope?: Partial<ScopeFacts>; heldNone?: readonly number[] } = {},
 ) {
   const periods = new Map<string, MoneyPersonCycleRow>();
   const outside = new Map<string, PeriodOutside>();
@@ -66,9 +75,19 @@ function race(
       key: `zz:person:${String(index)}`,
     };
   });
+  const heldNoneLines = new Set(
+    (over.heldNone ?? []).map((index) =>
+      fundingNoneKey(candidates[index]?.key ?? '', 'federal', 2026, 'ie_none'),
+    ),
+  );
   return raceOutsideOf(
-    { candidates, periods, scope: scope(spendingThrough), candidateLetter: 'H' },
-    { changes: NO_CHANGES, of: (p) => outside.get(p.personId) ?? NONE },
+    {
+      candidates,
+      periods,
+      scope: { ...scope(spendingThrough), ...over.scope },
+      candidateLetter: 'H',
+    },
+    { changes: { ...NO_CHANGES, heldNoneLines }, of: (p) => outside.get(p.personId) ?? NONE },
   );
 }
 
@@ -108,11 +127,15 @@ describe('raceOutsideOf', () => {
 
   it("a state's independent spending counts on its side", () => {
     const state = { scope: 'WA', windowFrom: '2025-01-01', windowTo: '2026-12-31' };
-    const found = race([
-      { ...state, totals: [{ channel: 'state_ie', position: 'support', cents: 10 }] },
-      { ...state, totals: [{ channel: 'state_ie', position: 'oppose', cents: 20 }] },
-      { ...state, totals: [] },
-    ]);
+    const found = race(
+      [
+        { ...state, totals: [{ channel: 'state_ie', position: 'support', cents: 10 }] },
+        { ...state, totals: [{ channel: 'state_ie', position: 'oppose', cents: 20 }] },
+        { ...state, totals: [] },
+      ],
+      undefined,
+      { scope: { scope: 'WA', isState: true } },
+    );
     expect([found.support?.cents, found.oppose?.cents]).toEqual([10, 20]);
     expect(found.support?.line).toEqual({
       template: 'money.race_outside_state_support',
@@ -121,6 +144,54 @@ describe('raceOutsideOf', () => {
     // The file was read, and a spender in it may still be unidentified: never "none".
     expect(found.candidates[2]?.none?.template).toBe('money.ie_unchecked');
     expect(found.counted?.values).toEqual({ counted: 2, listed: 3 });
+  });
+
+  it("campaigns kept by election year are one period whatever each campaign's own dates are", () => {
+    const own = (windowFrom: string | null, windowTo: string | null, cents: number) => ({
+      scope: 'WA',
+      windowFrom,
+      windowTo,
+      totals: [{ channel: 'state_ie', position: 'support', cents } as const],
+    });
+    const found = race(
+      [
+        own('2025-02-01', '2026-06-30', 5_000),
+        own('2025-07-14', '2026-05-02', 900_000),
+        own(null, null, 400_000),
+      ],
+      null,
+      { scope: { scope: 'WA', isState: true, byElectionYear: true } },
+    );
+    expect(found.support).toEqual({
+      cents: 1_305_000,
+      line: {
+        template: 'money.race_outside_state_support_year',
+        values: { amountCents: 1_305_000, year: 2026 },
+      },
+    });
+    expect(found.counted).toBeNull();
+    // Each candidate's own line names the year too.
+    expect(found.candidates.map((c) => c.totals[0]?.line.values.year)).toEqual([2026, 2026, 2026]);
+  });
+
+  it('a "none" line under review is said before any other, and the candidate is not counted', () => {
+    const found = race([{ totals: [support(5)] }, { totals: [] }], undefined, { heldNone: [1] });
+    expect(found.candidates[1]?.none?.template).toBe('money.under_review');
+    expect(found.counted).toEqual({
+      template: 'money.race_outside_counted_review',
+      values: { counted: 1, listed: 2 },
+    });
+    const other = race([{ totals: [], otherOffice: true }], undefined, { heldNone: [0] });
+    expect(other.candidates[0]?.none?.template).toBe('money.under_review');
+    expect(other.status).toBe('not_known');
+  });
+
+  it('a candidate whose link is in dispute is said to be under review', () => {
+    const found = race([{ totals: [support(5)] }, { totals: [], withheld: true }]);
+    expect(found.counted).toEqual({
+      template: 'money.race_outside_counted_review',
+      values: { counted: 1, listed: 2 },
+    });
   });
 
   it('a candidate with a row under review is counted in part, and the line says so', () => {
@@ -225,14 +296,14 @@ describe('periodOfElection', () => {
 
   it('is the period stored for the election, before any other', () => {
     const named = row({ cycle: 2024, electionId: ELECTION.id });
-    expect(periodOfElection([row({ cycle: 2026 }), named], ELECTION)).toBe(named);
+    expect(periodOfElection([row({ cycle: 2026 }), named], ELECTION, false)).toBe(named);
   });
 
   it('federal is the two-year period of the election, a state the window that holds its date', () => {
     const federal = row({ cycle: 2026 });
-    expect(periodOfElection([row({ cycle: 2028 }), federal, row({ cycle: 2024 })], ELECTION)).toBe(
-      federal,
-    );
+    expect(
+      periodOfElection([row({ cycle: 2028 }), federal, row({ cycle: 2024 })], ELECTION, false),
+    ).toBe(federal);
     const state = row({
       scope: 'WA',
       cycle: 2026,
@@ -245,11 +316,58 @@ describe('periodOfElection', () => {
       windowFrom: '2023-01-01',
       windowTo: '2024-12-31',
     });
-    expect(periodOfElection([past, state], ELECTION)).toBe(state);
-    expect(periodOfElection([past], ELECTION)).toBeNull();
+    expect(periodOfElection([past, state], ELECTION, false)).toBe(state);
+    expect(periodOfElection([past], ELECTION, false)).toBeNull();
+  });
+
+  it("is the period of the election's year where the scope is kept by it, not by its dates", () => {
+    // The last gift came in long before election day.
+    const own = { scope: 'WA', windowFrom: '2025-02-01', windowTo: '2026-06-30' };
+    const [now, past] = [row({ ...own, cycle: 2026 }), row({ ...own, cycle: 2025 })];
+    expect(periodOfElection([past, now], ELECTION, true)).toBe(now);
+    expect(periodOfElection([past], ELECTION, true)).toBeNull();
   });
 
   it('never takes money raised for another office', () => {
-    expect(periodOfElection([row({ cycle: 2026, officeId: 'office-2' })], ELECTION)).toBeNull();
+    expect(
+      periodOfElection([row({ cycle: 2026, officeId: 'office-2' })], ELECTION, false),
+    ).toBeNull();
+  });
+});
+
+describe('raceOfListed', () => {
+  const office = { id: 'office-1', officeTypeId: 'us-house' };
+  const listed = (n: number, electionId: string, electionDate: string) => ({
+    electionId,
+    electionDate,
+    person: { id: `person-${String(n)}`, name: `Fixture ${String(n)}` },
+  });
+
+  it("is the first listed candidate's election with everyone of its year, in list order", () => {
+    expect(
+      raceOfListed(office, [
+        listed(2, 'primary', '2026-06-02'),
+        listed(1, 'primary', '2026-06-02'),
+        listed(3, 'general', '2026-11-03'),
+        listed(4, 'later', '2028-11-07'),
+      ]),
+    ).toEqual({
+      election: {
+        id: 'primary',
+        officeId: 'office-1',
+        officeTypeId: 'us-house',
+        date: '2026-06-02',
+      },
+      candidates: [2, 1, 3].map((n) => ({
+        personId: `person-${String(n)}`,
+        name: `Fixture ${String(n)}`,
+      })),
+    });
+    expect(raceOfListed(office, [])).toEqual({ election: null, candidates: [] });
+  });
+
+  it('a race with any candidate is never kept by a cache', () => {
+    expect(sendsRaceMoney(race([null]))).toBe(true);
+    expect(sendsRaceMoney({ ...race([]), candidates: [] })).toBe(false);
   });
 });

@@ -161,7 +161,7 @@ describe('state, Form 3L, platform and registrant rows read back', () => {
     );
     const others = all.items;
     expect(state.map((row) => row.line.template)).toEqual(['money.state_row']);
-    expect(others.map((row) => row.line.template)).toEqual(['money.state_ie_oppose']);
+    expect(others.map((row) => row.line.template)).toEqual(['money.state_ie_oppose_year']);
     const rows = [...state, ...others];
     const urls = m16StateRowUrls(world);
     for (const row of rows) {

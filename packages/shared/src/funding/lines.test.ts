@@ -1078,6 +1078,21 @@ describe('rowLines for Form 3L and state rows', () => {
     expect(hasRowLine({ ...STATE_IE_ROW, amountNetCents: 100_000 })).toBe(true);
   });
 
+  it('a state spending row names the election year where the scope is kept by it', () => {
+    const lineOf = (position: 'support' | 'oppose') =>
+      rowLines({ ...STATE_IE_ROW, position }, { ...M16_ROW_CONTEXT, stateWindow: { year: 2025 } })
+        .line;
+    expect(lineOf('support').template).toBe('money.state_ie_support_year');
+    expect(lineOf('oppose')).toEqual(
+      line('money.state_ie_oppose_year', {
+        entity: STATE_IE_ROW.committee.name,
+        amountCents: STATE_IE_ROW.amountNetCents,
+        name: M16_ROW_CONTEXT.personName,
+        year: 2025,
+      }),
+    );
+  });
+
   it('a Form 3L row of one cent has a line', () => {
     const oneCent = { ...BUNDLED_ROW, amountNetCents: 1 };
     expect(hasRowLine(oneCent)).toBe(true);

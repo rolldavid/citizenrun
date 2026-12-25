@@ -24,6 +24,8 @@ export type ScopeFacts = {
   stateSiteUrl: string | null;
   /** The law that sets the amount above which a donor is named; null when none is stored. */
   itemisationRuleUrl: string | null;
+  /** Campaigns are kept by election year, so a period's stored window is its own contributions' days. */
+  byElectionYear: boolean;
   agency: string | null;
   periods: ReadonlyArray<{
     cycle: number;
@@ -113,6 +115,7 @@ export function factsOf(
     totalsAsFiled: row.totalsAsFiled,
     stateSiteUrl: row.stateSiteUrl,
     itemisationRuleUrl: row.itemisationRuleUrl,
+    byElectionYear: row.windowRule === 'latest_campaign',
     // L-money-links: the one publisher whose dataset is on the scope's hosts.
     agency: isState ? stateAgencyName(officialHosts, credits) : null,
     periods: periodsOf(row.periods),

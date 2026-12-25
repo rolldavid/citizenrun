@@ -15,7 +15,12 @@ import { resetRecordContextCache, resolveRecordContext } from '../records/contex
 import { buildPersonMoney } from './person-money.ts';
 import { raceOutsideMoney } from './race-outside.ts';
 import type { RaceCandidate } from './race-outside.ts';
-import { insertM16FundingFixture } from './testing/m16-funding-fixture.ts';
+import {
+  insertM16FundingFixture,
+  stateDonor,
+  stateLink,
+  stateRow,
+} from './testing/m16-funding-fixture.ts';
 import { earlyInMinute } from './testing/routes.ts';
 import {
   insertCandidateLink,
@@ -137,6 +142,85 @@ describe('raceOutsideMoney', () => {
     expect(both.history[0]?.outside.find((t) => t.channel === 'ie_oppose')?.cents).toBe(
       (w.rows.massieOppose.amountNetCents ?? 0) + 9_900_000,
     );
+  });
+
+  it("adds a state's candidates whose campaigns have their own dates, and names the year", async () => {
+    await turnFundingOn(testApp);
+    const m = await insertM16FundingFixture(db);
+    resetRecordContextCache();
+    const rival = await insertPerson(db, { name: 'Fixture WA Rival', slug: 'fixture-wa-rival' });
+    const person = { id: rival.id, sourceKey: rival.sourceKey };
+    await stateLink(
+      db,
+      { id: rival.id, key: rival.sourceKey, slug: rival.slug },
+      {
+        state: 'WA',
+        filerId: 'FIXTURE-WA-9',
+        name: 'Fixture WA Rival Campaign',
+        cycle: 2026,
+      },
+    );
+    await insertMoneyPersonCycle(db, {
+      person,
+      scope: 'WA',
+      cycle: 2026,
+      officeId: m.waOfficeId,
+      coverage: 'covered',
+      campaignReportFiled: true,
+      windowFrom: '2025-07-14',
+      windowTo: '2026-05-02',
+    });
+    const spender = await stateDonor(db, 'WA', 'fixture-rival-council', 'Fixture Rival Council');
+    await stateRow(db, {
+      state: 'WA',
+      cycle: 2026,
+      filerId: 'FIXTURE-WA-9',
+      entity: spender,
+      channel: 'state_ie',
+      cents: 90_000_000,
+      count: null,
+      position: 'oppose',
+      url: 'https://data.wa.gov/fixture-report/91',
+    });
+    const found = RaceOutsideMoneySchema.parse(
+      await raceOutsideMoney(db, await context(), {
+        scope: 'WA',
+        // After the last gift of either campaign.
+        election: {
+          id: w.offices.primary.id,
+          officeId: m.waOfficeId,
+          officeTypeId: 'state-house',
+          date: '2026-11-03',
+        },
+        candidates: [
+          { personId: m.waLegislator.id, name: 'Fixture WA Legislator' },
+          { personId: rival.id, name: rival.name },
+        ],
+      }),
+    );
+    expect(found.oppose).toEqual({
+      cents: 91_500_000,
+      line: {
+        template: 'money.race_outside_state_oppose_year',
+        values: { amountCents: 91_500_000, year: 2026 },
+      },
+    });
+    expect(found.counted).toBeNull();
+    // Their Funding section names the year on the total and on the row.
+    const money = await buildPersonMoney(
+      db,
+      { ...(await context()), log: testApp.deps.logger },
+      rival.id,
+      { scope: 'WA' },
+    );
+    if (money === 'not_found') throw new Error('not found');
+    const period = money.periods.find((each) => each.cycle === 2026);
+    expect(period?.outside.map((total) => total.line.template)).toEqual([
+      'money.outside_state_oppose_year',
+    ]);
+    expect(period?.groups.flatMap((group) => group.rows.map((row) => row.line.template))).toEqual([
+      'money.state_ie_oppose_year',
+    ]);
   });
 
   it('is off with no statement while the switch is off', async () => {

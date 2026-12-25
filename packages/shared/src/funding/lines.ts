@@ -192,15 +192,21 @@ function laterLines(r: MoneyRowInput, ctx: RowContext): Lines | null {
   }
   if (r.channel === 'state_ie') {
     const position = needs(r.position, 'state_position');
-    const window = needs(ctx.stateWindow, 'state_window');
+    const span = needs(ctx.stateWindow, 'state_window');
+    const values = { entity: r.committee.name, amountCents: amountOf(r), name: ctx.personName };
+    const support = position === 'support';
     return {
-      line: line(position === 'support' ? 'money.state_ie_support' : 'money.state_ie_oppose', {
-        entity: r.committee.name,
-        amountCents: amountOf(r),
-        name: ctx.personName,
-        from: window.from,
-        to: window.to,
-      }),
+      line:
+        'year' in span
+          ? line(support ? 'money.state_ie_support_year' : 'money.state_ie_oppose_year', {
+              ...values,
+              year: span.year,
+            })
+          : line(support ? 'money.state_ie_support' : 'money.state_ie_oppose', {
+              ...values,
+              from: span.from,
+              to: span.to,
+            }),
       sideLine: null,
       notes: [],
     };

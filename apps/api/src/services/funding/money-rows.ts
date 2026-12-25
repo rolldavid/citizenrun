@@ -19,14 +19,8 @@ import type { RowOrderKey } from '@citizenrun/shared/funding';
 import { fundingShown } from '@citizenrun/shared/record';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
-import {
-  loadChangesFor,
-  reachOf,
-  resolveMoneyPerson,
-  stateReachOf,
-  stateWindowOf,
-} from './person-money.ts';
-import { coverageOf } from './figures.ts';
+import { loadChangesFor, reachOf, resolveMoneyPerson, stateReachOf } from './person-money.ts';
+import { coverageOf, spendingSpanOf } from './figures.ts';
 import { applyRaceRule } from './race.ts';
 import { buildPeriodRows } from './rows.ts';
 import type { FundingReadContext, PeriodReceipt, PeriodRow } from './rows.ts';
@@ -167,7 +161,7 @@ export async function buildMoneyRowPage(
     receipts,
     changes,
     scope: facts,
-    stateWindow: facts.isState ? stateWindowOf(pc) : null,
+    stateWindow: spendingSpanOf(pc, facts),
   });
   const committees = query.committees === null ? null : new Set(query.committees);
   const eligible = built.rows.filter(

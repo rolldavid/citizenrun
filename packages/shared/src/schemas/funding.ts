@@ -398,6 +398,7 @@ export const MoneyHistoryEntrySchema = z
     /** The scope's stored name; null where none is stored. */
     scopeName: z.string().nullable(),
     cycle: PeriodSchema,
+    /** The days of the money raised. A scope kept by election year stores each campaign's own first and last contribution, so they never date `outside`. */
     from: DateSchema.nullable(),
     to: DateSchema.nullable(),
     through: DateSchema.nullable(),

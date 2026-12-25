@@ -159,6 +159,10 @@ export const funding = {
       '{{entity}} reported spending {{amountCents, money}} supporting {{name}}, {{from, date}} to {{to, date}}. Independent spending is not a contribution to any candidate.',
     state_ie_oppose:
       '{{entity}} reported spending {{amountCents, money}} opposing {{name}}, {{from, date}} to {{to, date}}. Independent spending is not a contribution to any candidate.',
+    state_ie_support_year:
+      '{{entity}} reported spending {{amountCents, money}} supporting {{name}}, {{year}} election year. Independent spending is not a contribution to any candidate.',
+    state_ie_oppose_year:
+      '{{entity}} reported spending {{amountCents, money}} opposing {{name}}, {{year}} election year. Independent spending is not a contribution to any candidate.',
     link_form3l:
       'The Form 3L {{recipientCommittee}} filed for {{periodFrom, date}} to {{periodTo, date}}.',
     link_state_report: 'The report as filed with {{agency}}.',
@@ -238,10 +242,18 @@ export const funding = {
       'Independent spending supporting the candidates listed here, {{from, date}} to {{to, date}}: {{amountCents, money}}, from the spenders identified so far.',
     race_outside_state_oppose:
       'Independent spending opposing the candidates listed here, {{from, date}} to {{to, date}}: {{amountCents, money}}, from the spenders identified so far.',
+    outside_state_support_year:
+      'Independent spending supporting {{name}}, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
+    outside_state_oppose_year:
+      'Independent spending opposing {{name}}, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
+    race_outside_state_support_year:
+      'Independent spending supporting the candidates listed here, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
+    race_outside_state_oppose_year:
+      'Independent spending opposing the candidates listed here, {{year}} election year: {{amountCents, money}}, from the spenders identified so far.',
     race_outside_counted:
       'Counted for {{counted, number}} of {{listed, number}} candidates. The rest are not known yet.',
     race_outside_counted_review:
-      'Counted in full for {{counted, number}} of {{listed, number}} candidates. At least one row about the others is under review.',
+      'Counted in full for {{counted, number}} of {{listed, number}} candidates. At least one entry about the others is under review.',
     race_outside_none:
       "No independent spending naming {{name}} as a candidate for this office appears in the FEC's processed data or its 24- and 48-hour notices through {{through, date}}. Reports the FEC has not yet processed are not included.",
   },

@@ -170,6 +170,12 @@ const GIFT_FUNDING_VALUES: Record<string, string[]> = {
   'money.race_outside_counted_review': ['counted', 'listed'],
   'money.race_outside_none': ['name', 'through'],
   'money.individuals_itemized': ['itemizedCents', 'cycle'],
+  'money.outside_state_support_year': ['name', 'amountCents', 'year'],
+  'money.outside_state_oppose_year': ['name', 'amountCents', 'year'],
+  'money.state_ie_support_year': ['entity', 'amountCents', 'name', 'year'],
+  'money.state_ie_oppose_year': ['entity', 'amountCents', 'name', 'year'],
+  'money.race_outside_state_support_year': ['amountCents', 'year'],
+  'money.race_outside_state_oppose_year': ['amountCents', 'year'],
 };
 const ADDED_FUNDING_VALUES: Record<string, string[]> = {
   'money.bundled': [
@@ -364,8 +370,8 @@ const VOTE_KEYS = ['x', 'k', 'j', 'recorded', 'outcome', 'effect', 'reverse', 'p
 
 describe('the template ids', () => {
   it('every funding id is listed once', () => {
-    expect(FUNDING_TEMPLATE_IDS).toHaveLength(133);
-    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(133);
+    expect(FUNDING_TEMPLATE_IDS).toHaveLength(139);
+    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(139);
     expect(FUNDING_TEMPLATE_IDS.slice(73, 91)).toEqual(Object.keys(ADDED_FUNDING_VALUES));
     expect(FUNDING_TEMPLATE_IDS.slice(91, 104)).toEqual(Object.keys(DEPTH_FUNDING_VALUES));
     expect(FUNDING_TEMPLATE_IDS.slice(104)).toEqual(Object.keys(GIFT_FUNDING_VALUES));
@@ -403,7 +409,7 @@ describe('the template ids', () => {
 
   it('every listed id has its values', () => {
     const ids = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
-    expect(ids).toHaveLength(200);
+    expect(ids).toHaveLength(206);
     expect(Object.keys(TEMPLATE_VALUES).sort()).toEqual([...ids].sort());
     expect(TEMPLATE_VALUES).toEqual(EXPECTED_VALUES);
     expect(TEMPLATE_VALUES['record.too_few']).toEqual([]);
