@@ -1,13 +1,8 @@
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
-import {
-  editDistance,
-  escapeLike,
-  nearSearches,
-  searchPeopleSql,
-  searchUsersSql,
-} from './search.ts';
-import type { TypedWord } from './search.ts';
+import { editDistance, nearSearches } from './office-names.ts';
+import type { TypedWord } from './office-names.ts';
+import { escapeLike, searchPeopleSql, searchUsersSql } from './search.ts';
 
 // The user and person branches of name search: the LIKE escape and the statements' bound
 // values.
@@ -65,48 +60,87 @@ describe('a misspelled word', () => {
     return {
       word,
       known: near.includes(word),
-      near: near.map((text) => ({ word: text.replace('*', ''), ofOffice: text.endsWith('*') })),
+      common: false,
+      joined: [],
+      near: near.map((text) => ({
+        word: text.replace('*', ''),
+        ofOffice: text.endsWith('*'),
+        oneEdit: false,
+      })),
     };
   }
 
   it("is the word of an office's type before any other, and only within its edits", () => {
-    expect(nearSearches([typed('sherrif', 'sherri', 'sherril', 'sheriff*', 'sherman')])).toEqual({
-      corrected: "('sherrif'|'sheriff')",
-      near: "('sherrif'|'sherri'|'sherril'|'sheriff'|'sherman')",
-      without: [],
-    });
+    const sheriff = nearSearches([typed('sherrif', 'sherri', 'sherril', 'sheriff*', 'sherman')]);
+    expect(sheriff.kept).toBeNull();
+    expect(sheriff.corrected).toBe("('sheriff')");
+    expect(sheriff.near).toBe("('sheriff'|'sherri'|'sherril'|'sherman')");
     expect(nearSearches([typed('harbr', 'harbin', 'harbor', 'harbour')]).corrected).toBe(
-      "('harbr'|'harbor')",
+      "('harbor')",
     );
-    expect(nearSearches([typed('juda', 'jud', 'judg*')]).corrected).toBeNull();
+    expect(nearSearches([typed('juda', 'judas', 'judg*')]).corrected).toBe("('judg')");
+    expect(nearSearches([typed('12b', '12c', '12')]).near).toBeNull();
   });
 
   it("is corrected to an office type's word alone when an office holds it as typed", () => {
-    expect(nearSearches([typed('mayer', 'mayer', 'meyer', 'mayor*')])).toEqual({
-      corrected: "('mayer'|'mayor')",
-      near: null,
-      without: [],
-    });
+    const mayer = nearSearches([typed('mayer', 'mayer', 'meyer', 'mayor*')]);
+    expect(mayer.kept).toBe("('mayer')");
+    expect(mayer.corrected).toBe("('mayer'|'mayor')");
     expect(nearSearches([typed('smith', 'smith', 'smyth')]).corrected).toBeNull();
-  });
-
-  it('leaves out each word of a few in turn, and none of many', () => {
-    const words = [typed('wake', 'wake'), typed('sherrif', 'sheriff*'), typed('nc')];
-    expect(nearSearches(words)).toEqual({
-      corrected: "('wake')&('sherrif'|'sheriff')&('nc')",
-      near: "('wake')&('sherrif'|'sheriff')&('nc')",
-      without: [
-        "('sherrif'|'sheriff')&('nc')",
-        "('wake')&('nc')",
-        "('wake')&('sherrif'|'sheriff')",
-      ],
-    });
-    expect(nearSearches(Array.from({ length: 7 }, () => typed('wake', 'wake'))).without).toEqual(
-      [],
+    // It may still be a mistake for a word one edit away: "lane" for "lake".
+    expect(nearSearches([typed('lane', 'lane', 'lake', 'lance', 'landis')]).near).toBe(
+      "('lane'|'lake'|'lance')",
     );
   });
 
+  it('is one edit from a word whose ending the mistake hides', () => {
+    // "paific" keeps its ending and "pacific" is stored as "pacif": three edits apart.
+    const near = { word: 'pacif', ofOffice: false, oneEdit: false };
+    const paific = typed('paific');
+    expect(nearSearches([{ ...paific, near: [near] }]).corrected).toBeNull();
+    expect(nearSearches([{ ...paific, near: [{ ...near, oneEdit: true }] }]).corrected).toBe(
+      "('pacif')",
+    );
+  });
+
+  it('is left out first when no office holds it and none is near', () => {
+    const words = [typed('wake', 'wake'), typed('sherrif', 'sheriff*'), typed('xq')];
+    const searches = nearSearches(words);
+    // One word of three is too little to go by.
+    expect(searches.kept).toBeNull();
+    expect(searches.corrected).toBe("('wake')&('sheriff')");
+    expect(nearSearches([typed('wake', 'wake'), typed('xq')]).kept).toBe("('wake')");
+    // A question names no office, so none of its words is left out.
+    expect(nearSearches([typed('wake', 'wake'), typed('xq')], true).kept).toBeNull();
+    expect(searches.single).toEqual(["('wake')", "('sheriff')"]);
+  });
+
+  it('leaves out one word and then two, however many there are', () => {
+    const words = ['alder', 'falls', 'dock', 'ward'].map((word) => typed(word, word));
+    const ward = words[3];
+    if (ward !== undefined) {
+      words[3] = { ...ward, common: true };
+    }
+    const searches = nearSearches(words);
+    expect(searches.withoutCommon).toBe("(('alder')&('falls')&('dock'))");
+    expect(searches.withoutRare).toBe(
+      "(('falls')&('dock')&('ward'))|(('alder')&('dock')&('ward'))|(('alder')&('falls')&('ward'))",
+    );
+    expect(searches.withoutTwo?.split('|')).toHaveLength(6);
+    const many = Array.from({ length: 30 }, (_, n) =>
+      typed(`word${String(n)}`, `word${String(n)}`),
+    );
+    // Each pair left out is a part of one text search, so the words it is made from are few.
+    expect(nearSearches(many).withoutTwo?.split('|')).toHaveLength(28);
+  });
+
+  it('is also looked for within a longer word', () => {
+    const joined = { ...typed('elm'), joined: ['ash/elm'] };
+    expect(nearSearches([joined]).kept).toBe("('ash/elm')");
+  });
+
   it('is quoted, so its characters are never an operator', () => {
-    expect(nearSearches([typed("o'br|en\\", 'x')]).near).toBe("('o''br|en\\\\'|'x')");
+    expect(nearSearches([typed("o'br|en\\", 'x')]).near).toBe("('x')");
+    expect(nearSearches([typed("o'br|en\\", "o'br|en\\")]).kept).toBe("('o''br|en\\\\')");
   });
 });

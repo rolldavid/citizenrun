@@ -11,7 +11,7 @@ import {
 import { sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { nameOffices } from '../sql/search.ts';
+import { nameOffices, powerOffices, refreshOfficePowerTops } from '../sql/search.ts';
 import {
   fixtureEnqueue,
   fixtureJobs,
@@ -166,7 +166,7 @@ beforeEach(async () => {
 async function missingWords(): Promise<string[]> {
   const rows = await getTestDb().execute<{ word: string }>(
     sql`select distinct w.word from offices o cross join unnest(tsvector_to_array(o.search)) as w(word)
-        where w.word ~ '^[^0-9]{3,}$' and w.word not in (select word from search_words)`,
+        where w.word not in (select word from search_words)`,
     'objects',
   );
   return rows.map((row) => row.word);
@@ -722,6 +722,24 @@ describe('loadBundle', () => {
       sql`select id from offices where slug = ${String(renamed.slug)}`,
     );
     expect(near?.officeId).toBe(office?.id);
+  });
+
+  it('leaves the first offices of a power live when every office has a new id', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    await loadFixture(db, input(0, files), { now: NOW });
+    const visitor = { keptPowerIds: ['zoning-land-use'], viewerId: null };
+    const before = await powerOffices(db, visitor);
+    expect(before).toHaveLength(20);
+    const renewed = JSON.parse(
+      JSON.stringify(files).replaceAll(/(seat|holder)-(?=\d{3})/g, '$1-new-'),
+    ) as typeof files;
+    await loadFixture(db, input(1, renewed), { now: LATER });
+    const after = await powerOffices(db, visitor);
+    expect(after).toHaveLength(20);
+    expect(after.filter((id) => before.includes(id))).toEqual([]);
+    // The kept rows are the new offices' own, so nothing is left for the scoring to add or drop.
+    expect(await refreshOfficePowerTops(db)).toBe(0);
   });
 
   it('districts gone stale', async () => {

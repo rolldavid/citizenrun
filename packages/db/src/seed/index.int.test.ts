@@ -101,6 +101,7 @@ const CIVIC_TABLES = [
   'forms',
   'given_name_aliases',
   'jurisdictions',
+  'office_power_tops',
   'office_powers',
   'officeholders',
   'offices',

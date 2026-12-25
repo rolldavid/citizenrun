@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { recomputeHeadlineDeadlines } from '../sql/headline-deadline.ts';
 import { refreshOfficeSearch } from '../sql/office-search.ts';
+import { refreshChangedPowerTops } from '../sql/search.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
 import {
   KEY_COLUMNS,
@@ -1076,13 +1077,10 @@ async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promi
           and c.before ->> 'name' is distinct from d.name
         order by 1`,
   );
-  let written = 0;
   ctx.progress?.('search_started', { targets: officeIds.length });
-  for (const piece of chunk(officeIds, ID_CHUNK)) {
-    // L-office-search is part of this load. Bind the same clock in the vector update
-    // instead of sending a second UPDATE that rewrites every matching office again.
-    written += await refreshOfficeSearch(tx, piece, ctx.now);
-  }
+  // L-office-search is part of this load. Bind the same clock in the vector update
+  // instead of sending a second UPDATE that rewrites every matching office again.
+  const written = await refreshOfficeSearch(tx, officeIds, ctx.now);
   ctx.progress?.('search_complete', { targets: officeIds.length, written });
 }
 
@@ -1213,6 +1211,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   // Results and phrases never feed offices.search (D-292).
   ctx.progress?.('memberships_complete');
   await officeSearchStep(tx, bound, ctx);
+  await refreshChangedPowerTops(tx, ctx.bundleId);
   await staleDistrictsStep(tx, bound);
   return { pendingLinks };
 }

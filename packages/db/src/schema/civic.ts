@@ -30,13 +30,13 @@ import { issues, officeTypes, powers } from './reference.ts';
 export const LAST_TITLE_BAND = 9;
 
 /**
- * The band of a title by how many different trigrams it has, 0 for the fewest, as the one element
- * of an array: a GIN index holds arrays beside words. Of two titles that hold the same words, the
- * one with fewer trigrams is the more similar to them. `offices_search` holds this expression, so a
+ * What an index beside the words of an office holds: the band of its title by how many different
+ * trigrams it has, 0 for the fewest, and its state. Of two titles that hold the same words, the one
+ * with fewer trigrams is the more similar to them. `offices_search` holds this expression, so a
  * change to it needs a migration.
  */
-export function titleBandSql(title: SQL): SQL {
-  return sql`(array[width_bucket(cardinality(show_trgm(${title})), array[16, 17, 18, 19, 20, 22, 25, 30, 36])])`;
+export function officeFacetsSql(title: SQL, state: SQL): SQL {
+  return sql`(array[width_bucket(cardinality(show_trgm(${title})), array[16, 17, 18, 19, 20, 22, 25, 30, 36])::text, ${state}::text])`;
 }
 
 /** The words of `offices.search` that are the title's, those of weight A. `offices_search` holds this expression too. */
@@ -222,14 +222,14 @@ export const offices = pgTable(
       'offices_relevance_basis_check',
       sql`${table.relevanceBasis} in ('quoted', 'record_activity', 'default')`,
     ),
-    // The words of an office, those of its title and the title's band, so that the titles that hold
-    // little beside a word are read first.
+    // The words of an office, those of its title, the title's band and the state, so that the titles
+    // that hold little beside a word are read first, and those of one state alone.
     index('offices_search')
       .using(
         'gin',
         table.search,
         titleWordsSql(sql`${table.search}`),
-        titleBandSql(sql`${table.title}`),
+        officeFacetsSql(sql`${table.title}`, sql`${table.state}`),
       )
       .where(sql`${table.retiredAt} is null`),
     // Trigrams, title and id in one index, so the titles near a typed word are ranked without the table.
@@ -763,8 +763,8 @@ export type SearchSynonymRow = typeof searchSynonyms.$inferSelect;
 export type NewSearchSynonymRow = typeof searchSynonyms.$inferInsert;
 
 /**
- * Every word that an office's `search` holds, as the text search stores it, with no digit and at
- * least three characters: a misspelled word is corrected from these. L-office-search adds the words
+ * Every word that an office's `search` holds, as the text search stores it: a misspelled word is
+ * corrected from these, and a typed word that is not here is in no office. L-office-search adds the words
  * of the offices it writes; a word is never removed, and one that no office holds finds nothing.
  */
 export const searchWords = pgTable(

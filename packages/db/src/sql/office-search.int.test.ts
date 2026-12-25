@@ -1,4 +1,6 @@
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import { getTestDb, insertOffice } from '../testing/index.ts';
@@ -87,11 +89,49 @@ describe('refreshOfficeSearch', () => {
       );
       return rows.map((row) => row.word);
     };
-    // As the text search stores them; none with a digit and none of two letters.
-    expect(await words()).toEqual(['brother', 'quarrelsom', 'ward']);
+    // As the text search stores them.
+    expect(await words()).toEqual(['12b', 'brother', 'ox', 'quarrelsom', 'ward']);
     await db.execute(sql`delete from search_words`);
     expect(await refreshOfficeSearch(db, [office.id], at)).toBe(0);
-    expect(await words()).toEqual(['brother', 'quarrelsom', 'ward']);
+    expect(await words()).toEqual(['12b', 'brother', 'ox', 'quarrelsom', 'ward']);
+  });
+
+  it('writes the words of one call in one statement, so two writers never wait in a circle', async () => {
+    const db = getTestDb();
+    const { jurisdictionId, districtId } = await insertOffice(db);
+    // More offices than one statement rewrites: the first holds the last word, the last the first.
+    const rows = await db.execute<{ id: string }>(
+      sql`insert into offices (id, source_key, slug, jurisdiction_id, district_id, office_type_id, state, title)
+          select ('00000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid, 'fixture:order:' || n,
+                 'fixture-order-' || n, ${jurisdictionId}, ${districtId}, 'mayor', 'ZZ',
+                 case n when 1 then 'Zephyrine' when 5001 then 'Abelard' else 'Dock' end
+          from generate_series(1, 5001) as n
+          returning id`,
+      'objects',
+    );
+    const inserts: unknown[][] = [];
+    const watched = new Proxy(db, {
+      get(target, key) {
+        if (key !== 'execute') {
+          return Reflect.get(target, key) as unknown;
+        }
+        return async (query: SQL, mode: 'objects') => {
+          const { sql: text, params } = new PgDialect().sqlToQuery(query);
+          if (text.includes('insert into search_words')) {
+            expect(text).toContain('order by word');
+            inserts.push(params);
+          }
+          return target.execute(query, mode);
+        };
+      },
+    });
+    const ids = rows.map((row) => row.id).sort();
+    expect(await refreshOfficeSearch(watched, ids)).toBe(5001);
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0]?.[0]).toEqual(expect.arrayContaining(['zephyrin', 'abelard']));
+    // All of them are there now, so the next call writes none.
+    expect(await refreshOfficeSearch(watched, ids)).toBe(5001);
+    expect(inserts).toHaveLength(1);
   });
 
   it('an empty list sends nothing', async () => {

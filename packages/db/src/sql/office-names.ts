@@ -1,0 +1,548 @@
+import { startsWithQuestionWord, stateInQuery } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import type { Db, Tx } from '../client.ts';
+import { LAST_TITLE_BAND, officeFacetsSql, titleWordsSql } from '../schema/civic.ts';
+
+// L-search-name-sql, offices: which offices a typed text finds, by the words they share with it.
+// A word may be in most offices, so every read here has a cap, and all of them go through
+// `offices_search`. The first statement reads the offices that hold every typed word; the second,
+// run only when those fill no page, reads by the words as meant, by the state named and by fewer words.
+
+/** The most offices the first statement reads by their title, by any part and by their place; and the second in all. */
+export const SEARCH_HITS = { title: 800, any: 400, place: 200, near: 1_000 } as const;
+export type SearchHits = { title: number; any: number; place: number; near: number };
+
+/** A page of offices, the most a search returns. */
+const PAGE = 50;
+/** The least similarity that counts as near (pg_trgm.similarity_threshold). */
+const NEAR_MIN = 0.3;
+/** What a match of the words corrected, or of all but some, counts beside a match of the words as typed. */
+const CORRECTED = 0.75;
+/** The most words of `search_words` near one typed word. */
+const NEAR_WORDS_MAX = 20;
+/** The most words looked at when some are left out: each pair of them is one more part of a text search. */
+const LEAVE_OUT_MAX_WORDS = 8;
+/** A word that more than this share of the offices hold is common: it says little about which is meant. */
+const COMMON_SHARE = 0.003;
+/** The most places whose name is the text, or starts with it, of which offices are read. */
+const PLACES_MAX = 20;
+/** Of a text that joins texts by "or", the most of them searched, and what is read for each. */
+const EITHER_MAX = 4;
+const EITHER_HITS = { title: 200, any: 50, place: 50, near: 0 } as const;
+/** The most typed words in a row that a name may hold as one, with a slash or a full stop between them. */
+const JOINED_MAX_WORDS = 3;
+
+/** A word of offices near a typed one; `oneEdit`: the typed word with one edit is stored as it. */
+type NearWord = { word: string; ofOffice: boolean; oneEdit: boolean };
+
+/** One typed word as the text search stores it. */
+export type TypedWord = {
+  word: string;
+  /** Whether an office holds it. */
+  known: boolean;
+  /** Whether many do. */
+  common: boolean;
+  /** Longer words of offices that hold it beside its neighbours: "ash/elm". */
+  joined: readonly string[];
+  /** The words of offices near it. */
+  near: readonly NearWord[];
+};
+
+/** The text searches for the words of a query, each null or empty when it adds nothing. */
+export type NearSearches = {
+  /** Every word that an office holds, when enough of them are. */
+  kept: string | null;
+  /** Every word, as typed or corrected, when enough of them are. */
+  corrected: string | null;
+  /** Every word, as typed or as any word near it. */
+  near: string | null;
+  /** All but one word: one that many offices hold left out, or one that few do. */
+  withoutCommon: string | null;
+  withoutRare: string | null;
+  /** All but two words. */
+  withoutTwo: string | null;
+  /** Each word alone, the ones that few offices hold first. */
+  single: string[];
+};
+
+/** The letters to add, drop, change or swap with their neighbour to turn one word into the other. */
+export function editDistance(a: string, b: string): number {
+  const from = Array.from(a);
+  const to = Array.from(b);
+  let before: number[] = [];
+  let above = Array.from({ length: to.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= from.length; i += 1) {
+    const row = [i];
+    for (let j = 1; j <= to.length; j += 1) {
+      const same = from[i - 1] === to[j - 1];
+      let least = Math.min(
+        (above[j] ?? 0) + 1,
+        (row[j - 1] ?? 0) + 1,
+        (above[j - 1] ?? 0) + (same ? 0 : 1),
+      );
+      if (i > 1 && j > 1 && from[i - 1] === to[j - 2] && from[i - 2] === to[j - 1]) {
+        least = Math.min(least, (before[j - 2] ?? 0) + 1);
+      }
+      row.push(least);
+    }
+    before = above;
+    above = row;
+  }
+  return above[to.length] ?? 0;
+}
+
+const DIGIT = /\d/;
+
+/**
+ * The edits between a typed word and a near one. The text search stores both without their endings,
+ * and a mistake may hide the ending from it, so an edit of the word as typed counts first.
+ */
+function editsTo(typed: TypedWord, near: NearWord): number {
+  return near.oneEdit ? 1 : editDistance(typed.word, near.word);
+}
+
+/** The edits that a typed word may be from the word meant: none in a number or in a word of one or two letters. */
+function editsAllowed({ word, known }: TypedWord): number {
+  if (DIGIT.test(word) || word.length < 3) {
+    return 0;
+  }
+  if (known && word.length < 5) {
+    return 0;
+  }
+  return word.length < 7 ? 1 : 2;
+}
+
+/**
+ * The words meant by a typed word: those of an office's type within its edits ("mayer" is "mayor"),
+ * and only where there are none and no office holds the word, the others within them.
+ */
+function correctionsOf(typed: TypedWord): string[] {
+  const allowed = editsAllowed(typed);
+  const close = typed.near.filter(
+    (near) => near.word !== typed.word && editsTo(typed, near) <= allowed,
+  );
+  const ofOffice = close.filter((row) => row.ofOffice);
+  const meant = ofOffice.length > 0 ? ofOffice : typed.known ? [] : close;
+  return meant.map((row) => row.word);
+}
+
+/** Every word a typed word may stand for: the near ones, and of a word that is known those one edit away. */
+function nearOf(typed: TypedWord): string[] {
+  if (DIGIT.test(typed.word) || typed.word.length < 3) {
+    return [];
+  }
+  return typed.near
+    .filter((near) => !typed.known || editsTo(typed, near) <= 1)
+    .map((near) => near.word);
+}
+
+/** A tsquery that finds any of the stored words. */
+function anyOf(words: readonly string[]): string {
+  const quoted = [...new Set(words)].map((word) => `'${word.replace(/['\\]/g, '$&$&')}'`);
+  return `(${quoted.join('|')})`;
+}
+
+/** A tsquery that finds every part. */
+function allOf(parts: readonly string[]): string | null {
+  return parts.length === 0 ? null : parts.join('&');
+}
+
+function anyPart(searches: readonly (string | null)[]): string | null {
+  const parts = searches.filter((search) => search !== null);
+  return parts.length === 0 ? null : parts.map((part) => `(${part})`).join('|');
+}
+
+export function nearSearches(typed: readonly TypedWord[], question = false): NearSearches {
+  const forms = typed.map((row) => {
+    const own = row.known ? [row.word, ...row.joined] : [...row.joined];
+    return { common: row.common, own, meant: [...own, ...correctionsOf(row)], wide: nearOf(row) };
+  });
+  // A word that no office holds and that is near none would find nothing with the others. When most
+  // words are such, or one is in a question, the few left say nothing about the office it means.
+  const kept = forms.filter((form) => form.own.length > 0);
+  const meant = forms.filter((form) => form.meant.length > 0);
+  const wide = forms.filter((form) => form.meant.length + form.wide.length > 0);
+  const needed = question ? typed.length : typed.length / 2;
+  const some = [...meant]
+    .sort((a, b) => Number(a.common) - Number(b.common))
+    .slice(0, LEAVE_OUT_MAX_WORDS);
+  const without = (...left: number[]): string | null =>
+    allOf(some.filter((_, index) => !left.includes(index)).map((form) => anyOf(form.meant)));
+  const eachOf = (common: boolean): (string | null)[] =>
+    some.flatMap((form, index) => (form.common === common ? [without(index)] : []));
+  const pairs = some.flatMap((_, i) => some.slice(i + 1).map((_form, j) => without(i, i + 1 + j)));
+  const keptSearch = kept.length >= needed ? allOf(kept.map((form) => anyOf(form.own))) : null;
+  const corrected = meant.length >= needed ? allOf(meant.map((form) => anyOf(form.meant))) : null;
+  const near = allOf(wide.map((form) => anyOf([...form.meant, ...form.wide])));
+  return {
+    kept: keptSearch,
+    corrected: corrected === keptSearch ? null : corrected,
+    near: near === corrected ? null : near,
+    withoutCommon: some.length < 2 ? null : anyPart(eachOf(true)),
+    withoutRare: some.length < 2 ? null : anyPart(eachOf(false)),
+    withoutTwo: some.length < 4 ? null : anyPart(pairs),
+    single: some.length < 2 ? [] : some.map((form) => anyOf(form.meant)),
+  };
+}
+
+const LETTERS = Array.from('abcdefghijklmnopqrstuvwxyz');
+
+/** Every form of a typed word with one edit: the trigrams of a short pair share too little to find it. */
+function oneEditAway(word: string): string[] {
+  if (!/^[a-z]{3,14}$/.test(word)) {
+    return [];
+  }
+  const letters = Array.from(word);
+  return [...letters, ''].flatMap((letter, i) => {
+    const head = word.slice(0, i);
+    const tail = word.slice(i + 1);
+    const swapped = head + (letters[i + 1] ?? '') + letter + word.slice(i + 2);
+    return [
+      head + tail,
+      swapped,
+      ...LETTERS.flatMap((other) => [head + other + tail, head + other + letter + tail]),
+    ];
+  });
+}
+
+/** Runs of typed words as a name may hold them in one: with a slash or a full stop between them. */
+function joinedForms(words: readonly string[]): { text: string; from: number; to: number }[] {
+  return words.flatMap((_, from) =>
+    Array.from({ length: JOINED_MAX_WORDS - 1 }, (_unused, extra) => from + extra + 1)
+      .filter((to) => to < words.length)
+      .flatMap((to) =>
+        ['/', '.'].map((mark) => ({ text: words.slice(from, to + 1).join(mark), from, to })),
+      ),
+  );
+}
+
+/** The typed words as the text search stores them, and what `search_words` says about each. */
+async function typedWords(db: Db | Tx, words: readonly string[]): Promise<TypedWord[]> {
+  const joins = joinedForms(words);
+  const typed = await db.execute<{ word: string; at: number[]; known: boolean; common: boolean }>(
+    sql`-- index: search_words_pkey; the statistics of offices.search say which words are common
+with typed as (
+  select l.word, array_agg(t.ord::int - 1 order by t.ord) as at
+  from unnest(${sql.param(words)}::text[]) with ordinality as t(raw, ord)
+  cross join lateral unnest(tsvector_to_array(to_tsvector('english', t.raw))) as l(word)
+  group by l.word
+), often as materialized (
+  select e.word from pg_stats s
+  cross join lateral unnest(s.most_common_elems::text::text[], s.most_common_elem_freqs) as e(word, share)
+  where s.schemaname = 'public' and s.tablename = 'offices' and s.attname = 'search'
+    and e.share > ${COMMON_SHARE}::real
+)
+select t.word, t.at, exists (select from search_words w where w.word = t.word) as known,
+       t.word in (select word from often) as common
+from typed t order by t.at[1], t.word`,
+    'objects',
+  );
+  if (typed.length === 0) {
+    return [];
+  }
+  const edited = typed.flatMap((row) =>
+    [...new Set(row.at.flatMap((at) => oneEditAway(words[at] ?? '')))].map((form) => ({
+      form,
+      typed: row.word,
+    })),
+  );
+  const near = await db.execute<{
+    typed: string | null;
+    word: string;
+    one_edit: boolean;
+    of_office: boolean;
+  }>(
+    sql`-- index: search_words_near, search_words_pkey; office_types is read whole (48 rows)
+with of_types as materialized (
+  select distinct unnest(tsvector_to_array(to_tsvector('english', t.name))) as word from office_types t
+), found as (
+  select t.word as typed, n.word, false as one_edit, n.near
+  from unnest(${sql.param(typed.map((row) => row.word))}::text[]) as t(word)
+  cross join lateral (
+    select w.word, similarity(w.word, t.word) as near from search_words w
+     where w.word % t.word                                                -- search_words_near
+     order by near desc, w.word
+     limit ${NEAR_WORDS_MAX}
+  ) n
+  union all
+  select f.typed, w.word, true, 1
+  from (select distinct e.typed, (ts_lexize('english_stem', e.form))[1] as word
+        from unnest(${sql.param(edited.map((row) => row.typed))}::text[],
+                    ${sql.param(edited.map((row) => row.form))}::text[]) as e(typed, form)) f
+  join search_words w on w.word = f.word                                  -- search_words_pkey
+  union all
+  select null, w.word, false, 0 from search_words w
+   where w.word = any(${sql.param(joins.map((join) => join.text))}::text[])   -- search_words_pkey
+)
+select f.typed, f.word, bool_or(f.one_edit) as one_edit,
+       f.word in (select word from of_types) as of_office
+from found f group by f.typed, f.word order by max(f.near) desc, f.word`,
+    'objects',
+  );
+  const held = new Set(near.filter((row) => row.typed === null).map((row) => row.word));
+  return typed.map((row) => ({
+    word: row.word,
+    known: row.known,
+    common: row.common,
+    joined: joins
+      .filter(
+        (join) => held.has(join.text) && row.at.some((at) => at >= join.from && at <= join.to),
+      )
+      .map((join) => join.text),
+    near: near
+      .filter((other) => other.typed === row.word)
+      .map((other) => ({
+        word: other.word,
+        ofOffice: other.of_office,
+        oneEdit: other.one_edit,
+      })),
+  }));
+}
+
+/**
+ * One reading of `offices_search`: the offices whose title, or whose any part, a text search finds,
+ * in one state or in all. `ordered` reads those whose titles hold little else first, with one scan
+ * of the index for each band.
+ */
+type Reading = {
+  search: SQL;
+  in: 'title' | 'any';
+  state?: string | undefined;
+  ordered?: boolean;
+  most: number;
+};
+
+const COLUMNS = sql`o.id, o.title, o.search, o.jurisdiction_id, o.state`;
+
+function readingSql({ search, in: part, state, ordered = false, most }: Reading): SQL {
+  const words = part === 'title' ? titleWordsSql(sql`o.search`) : sql`o.search`;
+  const facets = officeFacetsSql(sql`o.title`, sql`o.state`);
+  if (!ordered) {
+    const inState = state === undefined ? sql`` : sql` and ${facets} @> array[${state}::text]`;
+    return sql`(select ${COLUMNS} from offices o
+    where ${words} @@ ${search}${inState} and o.retired_at is null        -- offices_search
+    limit ${most})`;
+  }
+  const wanted = state === undefined ? sql`array[l.band]` : sql`array[l.band, ${state}::text]`;
+  return sql`(select o.*
+    from (select n::text as band from generate_series(0, ${sql.raw(String(LAST_TITLE_BAND))}) as n order by n) as l
+    cross join lateral (
+      select ${COLUMNS} from offices o
+      where ${words} @@ ${search} and ${facets} @> ${wanted}
+        and o.retired_at is null                                          -- offices_search
+      limit ${most}
+    ) o
+    limit ${most})`;
+}
+
+/** The offices of the places whose whole name is the text, and then of those whose name starts with it. */
+function placeSql(normalized: string, most: number): SQL {
+  return sql`(select o.*
+    from (
+      select j.id from jurisdictions j
+      where j.retired_at is null and lower(j.name) ~>=~ ${normalized}
+        and lower(j.name) ~<~ ${`${normalized}!`}                         -- jurisdictions_lower_name
+      order by lower(j.name) using ~<~
+      limit ${PLACES_MAX}
+    ) j
+    cross join lateral (
+      select ${COLUMNS} from offices o
+      where o.jurisdiction_id = j.id and o.retired_at is null             -- offices_jurisdiction
+      limit ${most}
+    ) o
+    limit ${most})`;
+}
+
+/** The parts of an office's score that compare it with a text: its title, its place and both together. */
+function likenessSql(text: string): { title: SQL; place: SQL; both: SQL } {
+  return {
+    title: sql`similarity(h.title, ${text})`,
+    place: sql`similarity(j.name, ${text})`,
+    both: sql`similarity(h.title || ' ' || j.name, ${text})`,
+  };
+}
+
+/** The offices that hold every typed word, and those of the places the text names, ranked. */
+function wordOfficesSql(normalized: string, most: SearchHits): SQL {
+  const typed = sql`plainto_tsquery('english', ${normalized})`;
+  const like = likenessSql(normalized);
+  const readings = [
+    readingSql({ search: typed, in: 'title', ordered: true, most: most.title }),
+    readingSql({ search: typed, in: 'any', ordered: true, most: most.any }),
+    placeSql(normalized, most.place),
+  ];
+  return sql`-- index: offices_search, jurisdictions_lower_name, offices_jurisdiction, jurisdictions_name_by_id
+with hits as materialized (
+  ${sql.join(readings, sql` union all `)}
+)
+select h.id, h.title, h.state, ${like.title} as title_score,
+       greatest(ts_rank_cd(h.search, ${typed}, 32), ${like.title}, ${like.place}, ${like.both}) as score
+from (select distinct on (id) * from hits) h
+join jurisdictions j on j.id = h.jurisdiction_id
+order by score desc, title_score desc, h.id
+limit ${PAGE}`;
+}
+
+/** The part of a query beside the state it names. */
+type InState = { state: string; rest: string; searches: NearSearches };
+
+/** The readings of the second statement, the likeliest first: together they may find more than it reads. */
+function nearReadings(searches: NearSearches, inState: InState | null): Reading[] {
+  const readings: Reading[] = [];
+  const add = (text: string | null | undefined, reading: Omit<Reading, 'search'>): void => {
+    if (text !== null && text !== undefined) {
+      readings.push({ search: sql`${text}::tsquery`, ...reading });
+    }
+  };
+  if (inState !== null) {
+    const { state, searches: rest } = inState;
+    const meant = rest.corrected ?? rest.kept;
+    add(meant, { in: 'title', state, ordered: true, most: 200 });
+    add(meant, { in: 'any', state, most: 100 });
+    add(rest.near, { in: 'any', state, most: 100 });
+    add(rest.withoutCommon, { in: 'any', state, most: 100 });
+    add(rest.withoutRare, { in: 'title', state, most: 50 });
+  }
+  add(searches.kept, { in: 'title', ordered: true, most: 200 });
+  add(searches.kept, { in: 'any', most: 100 });
+  add(searches.corrected, { in: 'title', ordered: true, most: 200 });
+  add(searches.corrected, { in: 'any', most: 100 });
+  add(searches.near, { in: 'title', most: 150 });
+  add(inState?.searches.corrected ?? inState?.searches.kept, { in: 'title', most: 100 });
+  add(searches.withoutCommon, { in: 'title', most: 150 });
+  add(searches.withoutCommon, { in: 'any', most: 50 });
+  add(searches.withoutRare, { in: 'title', most: 100 });
+  add(searches.withoutTwo, { in: 'title', most: 100 });
+  for (const word of searches.single) {
+    add(word, { in: 'any', most: 100 });
+  }
+  return readings;
+}
+
+/**
+ * The offices near the text, ranked: those that hold the typed words an office can hold, as typed
+ * or corrected, and those whose title or live place is similar to the text. When the text names a
+ * state, an office of it is also compared with the rest of the text.
+ */
+function nearOfficesSql(
+  normalized: string,
+  searches: NearSearches,
+  inState: InState | null,
+  most: number,
+): SQL {
+  const nothing = sql`''::tsquery`;
+  const query = (text: string | null | undefined): SQL =>
+    text === null || text === undefined ? nothing : sql`${text}::tsquery`;
+  const like = likenessSql(normalized);
+  const rest = inState === null ? null : likenessSql(inState.rest);
+  const ofRest =
+    rest === null || inState === null
+      ? sql`0`
+      : sql`case when h.state = ${inState.state} then greatest(
+             ts_rank_cd(h.search, q.rest_typed, 32), ${CORRECTED}::real * ts_rank_cd(h.search, q.rest, 32),
+             ${CORRECTED}::real * ts_rank_cd(h.search, q.rest_fixed, 32),
+             ${rest.title}, ${rest.place}, ${rest.both}) else 0 end`;
+  return sql`-- index: offices_search, jurisdictions_name_by_id
+with hits as materialized (
+  select r.* from (
+    ${sql.join(nearReadings(searches, inState).map(readingSql), sql` union all `)}
+  ) r limit ${most}
+),
+scored as (
+  select h.id, h.title, h.state, j.retired_at is null as live, h.search @@ q.typed as holds,
+         h.search @@ q.kept or h.search @@ q.fixed or (h.state = ${inState?.state ?? ''}
+                                 and (h.search @@ q.rest or h.search @@ q.rest_fixed)) as holds_fixed,
+         greatest(ts_rank_cd(h.search, q.typed, 32), ${CORRECTED}::real * ts_rank_cd(h.search, q.kept, 32),
+                  ${CORRECTED}::real * ts_rank_cd(h.search, q.fixed, 32)) as words,
+         ${like.title} as title_score, greatest(${like.place}, ${like.both}) as place_score,
+         ${ofRest} as rest_score
+  from (select distinct on (id) * from hits) h
+  join jurisdictions j on j.id = h.jurisdiction_id
+  cross join (select plainto_tsquery('english', ${normalized}) as typed, ${query(searches.kept)} as kept,
+                     ${query(searches.corrected)} as fixed, ${query(inState?.searches.kept)} as rest,
+                     ${query(inState?.searches.corrected)} as rest_fixed,
+                     plainto_tsquery('english', ${inState?.rest ?? ''}) as rest_typed) q
+)
+select s.id, s.title, s.state, s.title_score,
+       greatest(s.words, s.title_score, s.place_score, s.rest_score) as score
+from scored s
+where s.holds or s.title_score >= ${NEAR_MIN}::real
+   or (s.live and (s.holds_fixed or s.place_score >= ${NEAR_MIN}::real or s.rest_score >= ${NEAR_MIN}::real))
+order by score desc, s.state = ${inState?.state ?? ''} desc, s.title_score desc, s.id
+limit ${PAGE}`;
+}
+
+export type OfficeNameRow = {
+  id: string;
+  title: string;
+  state: string;
+  score: string | number;
+  title_score: string | number;
+};
+
+/** The better row of each office, best first; those of `state` lead among equals. */
+function bestOf(rows: readonly OfficeNameRow[], state?: string): OfficeNameRow[] {
+  const best = new Map<string, OfficeNameRow>();
+  for (const row of rows) {
+    const other = best.get(row.id);
+    if (other === undefined || Number(row.score) > Number(other.score)) {
+      best.set(row.id, row);
+    }
+  }
+  const ofState = (row: OfficeNameRow): number => Number(row.state === state);
+  return [...best.values()]
+    .sort(
+      (a, b) =>
+        Number(b.score) - Number(a.score) ||
+        ofState(b) - ofState(a) ||
+        Number(b.title_score) - Number(a.title_score) ||
+        (a.id < b.id ? -1 : 1),
+    )
+    .slice(0, PAGE);
+}
+
+/** The offices of either text of "judge or clerk", which no office holds together. */
+async function eitherOffices(tx: Tx, normalized: string): Promise<OfficeNameRow[]> {
+  const texts = [...new Set(normalized.split(' or '))].slice(0, EITHER_MAX);
+  const found: OfficeNameRow[] = [];
+  if (texts.length > 1) {
+    for (const text of texts) {
+      found.push(
+        ...(await tx.execute<OfficeNameRow>(wordOfficesSql(text, EITHER_HITS), 'objects')),
+      );
+    }
+  }
+  return bestOf(found);
+}
+
+/** The statements of `nameOffices`, one after another, under the settings of `withBoundedReads`. */
+export async function searchNames(
+  tx: Tx,
+  normalized: string,
+  most: SearchHits,
+): Promise<OfficeNameRow[]> {
+  const found = await tx.execute<OfficeNameRow>(wordOfficesSql(normalized, most), 'objects');
+  const last = found.at(-1);
+  if (found.length >= PAGE && last !== undefined && Number(last.score) >= NEAR_MIN) {
+    return found;
+  }
+  const named = stateInQuery(normalized);
+  const typed = await typedWords(tx, normalized.split(' '));
+  const question = startsWithQuestionWord(normalized);
+  const searches = nearSearches(typed, question);
+  if (searches.kept === null && searches.corrected === null && searches.near === null) {
+    return found;
+  }
+  const inState =
+    named === null
+      ? null
+      : { ...named, searches: nearSearches(await typedWords(tx, named.rest.split(' ')), question) };
+  const near = await tx.execute<OfficeNameRow>(
+    nearOfficesSql(normalized, searches, inState, most.near),
+    'objects',
+  );
+  // The first statement alone reads the offices of the places the text names.
+  const best = bestOf([...found, ...near], inState?.state);
+  return best.length > 0 ? best : eitherOffices(tx, normalized);
+}

@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { nameOffices } from '../sql/search.ts';
+import { nameOffices, powerOffices, refreshOfficePowerTops } from '../sql/search.ts';
 import {
   HOLD_FAULTS,
   fixtureEnqueue,
@@ -127,7 +127,7 @@ beforeEach(async () => {
 async function missingWords(): Promise<string[]> {
   const rows = await getTestDb().execute<{ word: string }>(
     sql`select distinct w.word from offices o cross join unnest(tsvector_to_array(o.search)) as w(word)
-        where w.word ~ '^[^0-9]{3,}$' and w.word not in (select word from search_words)`,
+        where w.word not in (select word from search_words)`,
     'objects',
   );
   return rows.map((row) => row.word);
@@ -191,6 +191,11 @@ describe('revertBundle', () => {
     );
     expect(renamed?.hits).toBe(0);
     expect(await missingWords()).toEqual([]);
+    // The first offices of each power are those of the restored offices.
+    expect(
+      await powerOffices(db, { keptPowerIds: ['zoning-land-use'], viewerId: null }),
+    ).toHaveLength(20);
+    expect(await refreshOfficePowerTops(db)).toBe(0);
     // The title before the load is found again, misspelled too, and the reverted one is not.
     const found = async (text: string): Promise<string[]> => {
       const rows = await db.execute<{ slug: string }>(

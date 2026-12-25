@@ -83,6 +83,10 @@ export const jurisdictions = pgTable(
     index('jurisdictions_name_near').using('gist', table.name.op('gist_trgm_ops')),
     // A place's name by its id, without a read of its wide row.
     index('jurisdictions_name_by_id').on(table.id, table.name, table.retiredAt),
+    // The places whose name is a typed text or starts with it, without a read of their wide rows.
+    index('jurisdictions_lower_name')
+      .on(sql`lower(${table.name}) text_pattern_ops`, table.name, table.id)
+      .where(sql`${table.retiredAt} is null`),
   ],
 );
 

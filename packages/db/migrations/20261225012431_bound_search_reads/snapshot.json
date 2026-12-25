@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "d271f272-4422-4664-85bc-7324b95d9efc",
+  "id": "487fa884-8453-4325-9d82-6897656e875f",
   "prevIds": [
     "129a80d0-d0c9-4641-81b3-3c8502756ce6"
   ],
@@ -65,7 +65,7 @@
         "n|col|public.offices.search"
       ],
       "sharedWrites": [],
-      "sqlHash": "55a350e2d7380749"
+      "sqlHash": "57ea9e61de1315ed"
     },
     {
       "statementType": "create_index",
@@ -87,6 +87,27 @@
         "n|col|public.jurisdictions.id",
         "n|col|public.jurisdictions.name",
         "n|col|public.jurisdictions.retired_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "jurisdictions",
+        "jurisdictions_lower_name"
+      ],
+      "writes": [
+        "s|idx|public.jurisdictions_lower_name",
+        "n|idx|public.jurisdictions_lower_name",
+        "e|idx|public.jurisdictions_lower_name",
+        "n|rel|public.jurisdictions_lower_name"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public",
+        "n|col|public.jurisdictions.name",
+        "n|col|public.jurisdictions.id"
       ]
     },
     {
@@ -381,6 +402,44 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "jurisdictions",
+        "name": "jurisdictions_lower_name",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lower(\"name\") text_pattern_ops",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "office_power_tops",
         "name": "office_power_tops_office",
         "nameExplicit": true,
@@ -526,7 +585,7 @@
             "opclass": null
           },
           {
-            "value": "(array[width_bucket(cardinality(show_trgm(\"title\")), array[16, 17, 18, 19, 20, 22, 25, 30, 36])])",
+            "value": "(array[width_bucket(cardinality(show_trgm(\"title\")), array[16, 17, 18, 19, 20, 22, 25, 30, 36])::text, \"state\"::text])",
             "isExpression": true,
             "asc": true,
             "nullsFirst": false,

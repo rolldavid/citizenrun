@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { recomputeHeadlineDeadlines } from '../sql/headline-deadline.ts';
 import { refreshOfficeSearch } from '../sql/office-search.ts';
+import { refreshChangedPowerTops } from '../sql/search.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
 import {
   KEY_COLUMNS,
@@ -357,8 +358,10 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
     for (const piece of chunk(await readIds(tx, 'revert_elections'), ID_CHUNK)) {
       await recomputeHeadlineDeadlines(tx, piece);
     }
-    for (const piece of chunk(await readIds(tx, 'revert_offices'), ID_CHUNK)) {
-      await refreshOfficeSearch(tx, piece);
+    const officeIds = await readIds(tx, 'revert_offices');
+    await refreshOfficeSearch(tx, officeIds);
+    await refreshChangedPowerTops(tx, bundleId);
+    for (const piece of chunk(officeIds, ID_CHUNK)) {
       await tx.execute(
         sql`update offices set updated_at = ${at} where id = any(${sql.param(piece)}::uuid[])`,
       );

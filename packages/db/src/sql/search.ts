@@ -5,8 +5,10 @@ import { SEARCH_MAX_OFFICES } from '@citizenrun/shared';
 import type { Level, OfficeLevel, SearchRerankOffice } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
 import { users } from '../schema/accounts.ts';
-import { LAST_TITLE_BAND, NATION_SCOPE, titleBandSql, titleWordsSql } from '../schema/civic.ts';
+import { NATION_SCOPE } from '../schema/civic.ts';
 import { personalImpactSql } from './impact.ts';
+import { SEARCH_HITS, searchNames } from './office-names.ts';
+import type { SearchHits } from './office-names.ts';
 import { visibleUser } from './visibility.ts';
 
 // L-search-power-sql, L-search-office-sql and L-search-name-sql: the statements of the power and
@@ -165,10 +167,21 @@ function topOrder(level: SQL, rankBase: SQL, id: SQL): SQL {
          ${rankBase} desc nulls last, ${id}`;
 }
 
+/** Whether `office_power_tops` was never written: a database without a load since the table was made. */
+async function hasNoPowerTops(db: Db | Tx): Promise<boolean> {
+  const [row] = await db.execute<{ empty: boolean }>(
+    sql`-- index: office_power_tops_pkey, one row
+select not exists (select from office_power_tops) as empty`,
+    'objects',
+  );
+  return row?.empty ?? true;
+}
+
 /**
  * Rewrites `office_power_tops` from the powers, the offices and their stored scores: for each power
  * the first TOPS_KEPT offices of the nation and of each state. It writes only what changed, so a
- * search never sees an empty table and a second run writes nothing. Returns the rows written.
+ * search never sees an empty table and a second run writes nothing. Returns the rows written. Two
+ * of them never run at once: the jobs that call it hold the civic-write lock.
  */
 export async function refreshOfficePowerTops(db: Db | Tx): Promise<number> {
   const order = sql`op.relevance desc, ${topOrder(sql`t.level`, sql`o.rank_base`, sql`o.id`)}`;
@@ -209,10 +222,28 @@ select ((select count(*) from gone) + (select count(*) from put))::int as n`,
 }
 
 /**
+ * The same at the end of a load or a revert that changed an office or a power of one, inside its
+ * transaction, so no search sees the new offices with the old tops: a load that gives the offices
+ * new ids would leave none of them live. The scoring that follows only changes their order.
+ */
+export async function refreshChangedPowerTops(tx: Tx, bundleId: string): Promise<void> {
+  const [row] = await tx.execute<{ changed: boolean }>(
+    sql`-- index: bundle_changes_bundle
+select exists (select from bundle_changes c where c.bundle_id = ${bundleId}::uuid
+                 and c.table_name in ('offices', 'office_powers')) as changed`,
+    'objects',
+  );
+  if (row?.changed === true) {
+    await refreshOfficePowerTops(tx);
+  }
+}
+
+/**
  * Tiers 2 and 3 from `office_power_tops`: the offices of the scope that hold a kept power, outside
- * `excludeIds`, in the order of `powerOfficesInState` or `powerOfficesInNation`. Null when the table
- * holds no row for them: nothing holds these powers there, or no scoring run has finished yet. An
- * office that was retired or lost the power since the last run is left out.
+ * `excludeIds`, in the order of `powerOfficesInState` or `powerOfficesInNation`. An office that was
+ * retired or lost the power since the last run is left out. No row means that nothing holds these
+ * powers there. Null when the table cannot tell: it is empty, or it has rows here and none is live,
+ * which only a load by the code before this table leaves behind.
  */
 async function topPowerOffices(
   db: Db | Tx,
@@ -242,13 +273,11 @@ from f join offices o on o.id = f.office_id
 order by f.relevance desc, ${order}`,
     'objects',
   );
-  if (rows.length === 0) {
+  const live = rows.filter((row) => row.live);
+  if (live.length === 0 && (rows.length > 0 || (await hasNoPowerTops(db)))) {
     return null;
   }
-  return rows
-    .filter((row) => row.live)
-    .slice(0, limit)
-    .map((row) => row.id);
+  return live.slice(0, limit).map((row) => row.id);
 }
 
 /** L-search-office-sql: at most SEARCH_MAX_OFFICES offices in tier order (tier 1 is read whole and may pass it); [] when no power is kept. A visitor (null) has the nation's tier alone. */
@@ -287,305 +316,60 @@ export async function powerOffices(
 
 export type NameOfficeRow = { officeId: string; score: number };
 
-/** The most offices `nameOffices` reads: that hold every typed word, and near the text when those are few. */
-export const SEARCH_HITS = { words: 1_000, near: 1_000 } as const;
-/** The most near offices that one search finds by its title and by any part, so that the next has room. */
-const NEAR_IN_TITLE = 300;
-const NEAR_IN_ANY = 100;
-/** A page of offices, the most `nameOffices` returns. */
-const NAME_OFFICES_MAX = 50;
+/** What a bounded read is planned with: no sequential scan, and this many pages asked for at once. */
+const BOUNDED_READS = { enable_seqscan: 'off', effective_io_concurrency: '64' } as const;
 
-/** The pages a bounded read asks the disk for at once. */
-const READS_AT_ONCE = 64;
+/**
+ * The same for the offices of a typed text. Without plain index scans the planner cannot walk another
+ * index of the offices and drop what does not hold the words. Nothing is compiled: with scans off a plan
+ * looks costly enough for it, and compiling takes longer than the read.
+ */
+const TEXT_READS = { ...BOUNDED_READS, enable_indexscan: 'off', jit: 'off' } as const;
 
 /**
  * Runs `read` for a capped number of rows that lie anywhere in a wide table. Sequential scans are off:
  * such a read has no order, so the planner may prefer to walk the table, which is long where the rows
  * lie together. A bitmap scan asks for many pages at once, or a page not in memory costs a wait each.
  */
-export async function withBoundedReads<T>(db: Db | Tx, read: (tx: Tx) => Promise<T>): Promise<T> {
+export async function withBoundedReads<T>(
+  db: Db | Tx,
+  read: (tx: Tx) => Promise<T>,
+  settings: Readonly<Record<string, string>> = BOUNDED_READS,
+): Promise<T> {
+  const set = (tx: Tx, names: readonly string[], values: readonly string[]): Promise<unknown> =>
+    tx.execute(
+      sql`select set_config(s.name, s.value, true)
+          from unnest(${sql.param(names)}::text[], ${sql.param(values)}::text[]) as s(name, value)`,
+    );
   return db.transaction(async (tx) => {
-    const [before] = await tx.execute<{ seq: string; io: string }>(
-      sql`select current_setting('enable_seqscan') as seq,
-                 current_setting('effective_io_concurrency') as io`,
+    const before = await tx.execute<{ name: string; value: string }>(
+      sql`select s.name, current_setting(s.name) as value
+          from unnest(${sql.param(Object.keys(settings))}::text[]) as s(name)`,
       'objects',
     );
-    await tx.execute(
-      sql`select set_config('enable_seqscan', 'off', true),
-                 set_config('effective_io_concurrency', ${String(READS_AT_ONCE)}, true)`,
-    );
+    await set(tx, Object.keys(settings), Object.values(settings));
     const result = await read(tx);
-    if (before !== undefined) {
-      // Within a caller's transaction the settings would outlive this read.
-      await tx.execute(
-        sql`select set_config('enable_seqscan', ${before.seq}, true),
-                   set_config('effective_io_concurrency', ${before.io}, true)`,
-      );
-    }
+    // Within a caller's transaction the settings would outlive this read.
+    await set(
+      tx,
+      before.map((row) => row.name),
+      before.map((row) => row.value),
+    );
     return result;
   });
-}
-
-/** The least similarity `%` takes as near (pg_trgm.similarity_threshold). */
-const NEAR_MIN = 0.3;
-/** What a match of a corrected word counts beside the same match of the word as typed. */
-const CORRECTED = 0.75;
-/** The most words of `search_words` near one typed word. */
-const NEAR_WORDS_MAX = 20;
-/** The most typed words of which one may be left out: each is one more reading of the index. */
-const LEAVE_OUT_MAX_WORDS = 6;
-
-/** One typed word as the text search stores it, whether an office holds it, and the words near it, nearest first. */
-export type TypedWord = {
-  word: string;
-  known: boolean;
-  near: readonly { word: string; ofOffice: boolean }[];
-};
-
-/** The text searches tried when the typed words find few offices, each null when it adds nothing. */
-export type NearSearches = {
-  /** Every word, as typed or corrected. */
-  corrected: string | null;
-  /** Every word, as typed or as any word near it. */
-  near: string | null;
-  /** Every word but one, as typed or corrected, for each word left out. */
-  without: string[];
-};
-
-/** The edits that a word of this length may be from the word meant. */
-function editsAllowed(word: string): number {
-  return word.length < 5 ? 0 : word.length < 7 ? 1 : 2;
-}
-
-/** The letters to add, drop, change or swap with their neighbour to turn one word into the other. */
-export function editDistance(a: string, b: string): number {
-  const from = Array.from(a);
-  const to = Array.from(b);
-  let before: number[] = [];
-  let above = Array.from({ length: to.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= from.length; i += 1) {
-    const row = [i];
-    for (let j = 1; j <= to.length; j += 1) {
-      const same = from[i - 1] === to[j - 1];
-      let least = Math.min(
-        (above[j] ?? 0) + 1,
-        (row[j - 1] ?? 0) + 1,
-        (above[j - 1] ?? 0) + (same ? 0 : 1),
-      );
-      if (i > 1 && j > 1 && from[i - 1] === to[j - 2] && from[i - 2] === to[j - 1]) {
-        least = Math.min(least, (before[j - 2] ?? 0) + 1);
-      }
-      row.push(least);
-    }
-    before = above;
-    above = row;
-  }
-  return above[to.length] ?? 0;
-}
-
-/**
- * The words meant by a typed word: those of an office's type within its edits ("mayer" is "mayor"),
- * and only where there are none and no office holds the word, the others within them.
- */
-function correctionsOf(typed: TypedWord): string[] {
-  const close = typed.near.filter(
-    ({ word }) => word !== typed.word && editDistance(typed.word, word) <= editsAllowed(typed.word),
-  );
-  const ofOffice = close.filter((row) => row.ofOffice);
-  const meant = ofOffice.length > 0 ? ofOffice : typed.known ? [] : close;
-  return meant.map((row) => row.word);
-}
-
-/** A tsquery that finds any of the stored words. */
-function anyOf(words: readonly string[]): string {
-  return `(${words.map((word) => `'${word.replace(/['\\]/g, '$&$&')}'`).join('|')})`;
-}
-
-export function nearSearches(typed: readonly TypedWord[]): NearSearches {
-  const fixes = typed.map(correctionsOf);
-  const meant = typed.map((row, index) => anyOf([row.word, ...(fixes[index] ?? [])]));
-  const near = typed.map((row) =>
-    anyOf(row.known ? [row.word] : [row.word, ...row.near.map((other) => other.word)]),
-  );
-  return {
-    corrected: fixes.some((words) => words.length > 0) ? meant.join('&') : null,
-    near: typed.some((row) => !row.known && row.near.length > 0) ? near.join('&') : null,
-    without:
-      typed.length < 2 || typed.length > LEAVE_OUT_MAX_WORDS
-        ? []
-        : typed.map((_, left) => meant.filter((_word, index) => index !== left).join('&')),
-  };
-}
-
-/** The typed words as the text search stores them, and the words of `search_words` near each. */
-async function typedWords(db: Db | Tx, normalized: string): Promise<TypedWord[]> {
-  const rows = await db.execute<{ typed: string; word: string | null; of_office: boolean | null }>(
-    sql`-- index: search_words_near; office_types is read whole (48 rows)
-with of_types as materialized (
-  select distinct unnest(tsvector_to_array(to_tsvector('english', t.name))) as word from office_types t
-)
-select t.word as typed, n.word, n.word in (select word from of_types) as of_office
-from unnest(tsvector_to_array(to_tsvector('english', ${normalized}))) with ordinality as t(word, ord)
-left join lateral (
-  select w.word, similarity(w.word, t.word) as near from search_words w
-   where w.word % t.word                                                  -- search_words_near
-   order by near desc, w.word
-   limit ${NEAR_WORDS_MAX}
-) n on true
-order by t.ord, n.near desc, n.word`,
-    'objects',
-  );
-  const words = new Map<string, { word: string; ofOffice: boolean }[]>();
-  for (const row of rows) {
-    const near = words.get(row.typed) ?? [];
-    if (row.word !== null) {
-      near.push({ word: row.word, ofOffice: row.of_office === true });
-    }
-    words.set(row.typed, near);
-  }
-  return [...words].map(([word, near]) => ({
-    word,
-    known: near.some((row) => row.word === word),
-    near,
-  }));
-}
-
-/**
- * One reading of `offices_search`: the offices whose title, or whose any part, a text search finds.
- * `ordered` reads those whose titles hold little else first, with one scan of the index for each band.
- */
-type Reading = { search: SQL; in: 'title' | 'any'; ordered: boolean; most: number };
-
-/**
- * The offices found by each reading in turn, at most `all` together; one may be there twice. An
- * ordered reading finds the offices nearest to the text first: a common word is in more offices than
- * can be read.
- */
-function officesFound(readings: readonly Reading[], all: number): SQL {
-  const columns = sql`o.id, o.title, o.search, o.jurisdiction_id`;
-  const found = readings.map(({ search, in: part, ordered, most }) => {
-    const words = part === 'title' ? titleWordsSql(sql`o.search`) : sql`o.search`;
-    if (!ordered) {
-      return sql`(select ${columns} from offices o
-    where ${words} @@ ${search} and o.retired_at is null                  -- offices_search
-    limit ${most})`;
-    }
-    return sql`(select o.*
-    from generate_series(0, ${sql.raw(String(LAST_TITLE_BAND))}) as l(band)
-    cross join lateral (
-      select ${columns} from offices o
-      where ${words} @@ ${search} and ${titleBandSql(sql`o.title`)} @> array[l.band]
-        and o.retired_at is null                                          -- offices_search
-      limit ${most}
-    ) o
-    limit ${most})`;
-  });
-  return sql`${sql.join(found, sql` union all `)}
-  limit ${all}`;
-}
-
-/** The offices that hold every typed word, ranked. */
-function wordOfficesSql(normalized: string, most: number): SQL {
-  const typed = sql`websearch_to_tsquery('english', ${normalized})`;
-  return sql`-- index: offices_search, jurisdictions_name_by_id
-with hits as materialized (
-  ${officesFound(
-    [
-      { search: typed, in: 'title', ordered: true, most },
-      { search: typed, in: 'any', ordered: true, most },
-    ],
-    most,
-  )}
-)
-select h.id,
-       greatest(ts_rank_cd(h.search, ${typed}, 32), similarity(h.title, ${normalized}),
-                similarity(j.name, ${normalized})) as score
-from (select distinct on (id) * from hits) h
-join jurisdictions j on j.id = h.jurisdiction_id
-order by score desc, similarity(h.title, ${normalized}) desc, h.id
-limit ${NAME_OFFICES_MAX}`;
-}
-
-/**
- * The offices near the text, ranked: those that hold every typed word, as typed or corrected, and
- * those whose title or live place is similar to the text, found by the words they share with it.
- */
-function nearOfficesSql(normalized: string, searches: NearSearches, most: number): SQL {
-  const typed = sql`websearch_to_tsquery('english', ${normalized})`;
-  const { corrected } = searches;
-  const loose = [searches.near, ...searches.without].filter((text) => text !== null);
-  // The words as meant are read in order; the looser ones are many, and each band is one more scan.
-  const readings = [
-    { search: typed, ordered: true },
-    ...(corrected === null ? [] : [{ search: sql`${corrected}::tsquery`, ordered: true }]),
-    ...loose.map((text) => ({ search: sql`${text}::tsquery`, ordered: false })),
-  ].flatMap(({ search, ordered }): Reading[] => [
-    { search, in: 'title', ordered, most: Math.min(most, NEAR_IN_TITLE) },
-    { search, in: 'any', ordered: false, most: Math.min(most, NEAR_IN_ANY) },
-  ]);
-  const fixed = corrected === null ? sql`typed` : sql`${corrected}::tsquery`;
-  return sql`-- index: offices_search, jurisdictions_name_by_id
-with hits as materialized (
-  ${officesFound(readings, most)}
-),
-scored as (
-  select h.id, h.search @@ typed as holds, h.search @@ ${fixed} as holds_fixed,
-         ts_rank_cd(h.search, typed, 32) as words,
-         (${CORRECTED}::real * ts_rank_cd(h.search, ${fixed}, 32))::real as words_fixed,
-         similarity(h.title, ${normalized}) as title, similarity(j.name, ${normalized}) as place,
-         j.retired_at is null as live
-  from (select distinct on (id) * from hits) h
-  join jurisdictions j on j.id = h.jurisdiction_id
-  cross join (select ${typed} as typed) q
-)
-select s.id, greatest(s.words, s.words_fixed, s.title, s.place) as score
-from scored s
-where s.holds or s.title >= ${NEAR_MIN}::real
-   or (s.live and (s.holds_fixed or s.place >= ${NEAR_MIN}::real))
-order by score desc, s.title desc, s.id
-limit ${NAME_OFFICES_MAX}`;
-}
-
-type NameOfficeDbRow = { id: string; score: NumberText };
-
-/** The statements of `nameOffices`, one after another, under the settings of `withBoundedReads`. */
-export async function searchNames(
-  tx: Tx,
-  normalized: string,
-  most: { words: number; near: number },
-): Promise<NameOfficeDbRow[]> {
-  const found = await tx.execute<NameOfficeDbRow>(
-    wordOfficesSql(normalized, most.words),
-    'objects',
-  );
-  const last = found.at(-1);
-  if (found.length >= NAME_OFFICES_MAX && last !== undefined && toNumber(last.score) >= NEAR_MIN) {
-    return found;
-  }
-  const typed = await typedWords(tx, normalized);
-  if (typed.length === 0) {
-    return found;
-  }
-  return tx.execute<NameOfficeDbRow>(
-    nearOfficesSql(normalized, nearSearches(typed), most.near),
-    'objects',
-  );
 }
 
 /**
  * L-search-name-sql, offices: at most 50, best first; placeholders kept, retired offices and
  * jurisdictions left out; reads no power (D-292). Every read is bounded, because a word may be in
- * most offices: at most `most.words` offices that hold every typed word are ranked, those that hold
- * them in the title before the others and the shortest titles first. When those fill no page, or its
- * last is no nearer than a similar name, at most `most.near` offices near the text are read, by its
- * words corrected from `search_words` and by all of them but one.
+ * most offices (`searchNames`).
  */
 export async function nameOffices(
   db: Db | Tx,
   normalized: string,
-  most: { words: number; near: number } = SEARCH_HITS,
+  most: SearchHits = SEARCH_HITS,
 ): Promise<NameOfficeRow[]> {
-  const rows = await withBoundedReads(db, (tx) => searchNames(tx, normalized, most));
+  const rows = await withBoundedReads(db, (tx) => searchNames(tx, normalized, most), TEXT_READS);
   return rows.map((row) => ({ officeId: row.id, score: toNumber(row.score) }));
 }
 
