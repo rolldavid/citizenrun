@@ -91,8 +91,10 @@ describe('listOfficeCandidates positions', () => {
 });
 
 describe('track records of the people an office lists', () => {
-  const NOT_KNOWN = { votes: { status: 'not_known', bodies: [] } };
-  const OFF = { votes: { status: 'off', bodies: [] } };
+  // The Funding switch stays off here, so the money half reads off for everyone.
+  const funding = { status: 'off', period: null };
+  const NOT_KNOWN = { votes: { status: 'not_known', bodies: [] }, funding };
+  const OFF = { votes: { status: 'off', bodies: [] }, funding };
 
   /** A House race with the fixture's sitting member, a former senator and a newcomer in it. */
   async function race() {
@@ -144,6 +146,7 @@ describe('track records of the people an office lists', () => {
           },
         ],
       },
+      funding,
     });
     const detail = await detailOf(m.officeId);
     const holder = detail?.officeholders.find((item) => item.person.id === m.member.id);

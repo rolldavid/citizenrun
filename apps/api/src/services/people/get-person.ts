@@ -21,7 +21,7 @@ import { helpAvailability } from '../help/eligibility.ts';
 import { officeholderFieldMeta, partyLabelInOffice } from '../offices/office-detail.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { recordSectionsOf } from '../records/section-gate.ts';
-import { trackRecordsOf } from '../records/track-record.ts';
+import { loadTrackRecords } from '../records/track-record.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { personPositions, viewerPositionIssues } from './positions.ts';
 import { personFunding, personRecordKey } from './record-keys.ts';
@@ -405,32 +405,38 @@ export async function loadPersonDetail(
     context,
     sections: await recordSectionsOf(db, context, [summary.id]),
   }));
-  const [detail, seats, candidacies, links, recordKeys, funding, positions] = await Promise.all([
-    readDetail(db, summary.id),
-    readSeats(db, { personId: summary.id, partyLabel: summary.partyLabel, now, ctx }),
-    readCandidacies(db, { personId: summary.id, viewerId, now, ctx }),
-    loadCampaignLinks(db, { ids: [summary.id] }),
-    recordRead.then(async ({ context, sections }) => ({
-      record: await personRecordKey(db, context, summary.id, sections),
-      trackRecord: trackRecordsOf(context, sections, [summary.id]).get(summary.id),
-    })),
-    recordRead.then(({ context }) => personFunding(db, context, summary.id)),
-    // The person page's "On your issues" (D-949 item 4): the viewer's issues, else the person's own.
-    Promise.all([publicPage ? [] : viewerPositionIssues(db, viewerId), recordRead]).then(
-      async ([viewerIssueIds, { sections }]) =>
-        (
-          await personPositions(deps, {
-            people: [{ personId: summary.id, slug: summary.slug }],
-            viewerIssueIds,
-            fallbackIssueId: null,
-            mode: 'page',
-            publicPage,
-            now,
-            sections,
-          })
-        ).get(summary.id) ?? null,
-    ),
-  ]);
+  const [detail, seats, candidacies, links, record, trackRecords, funding, positions] =
+    await Promise.all([
+      readDetail(db, summary.id),
+      readSeats(db, { personId: summary.id, partyLabel: summary.partyLabel, now, ctx }),
+      readCandidacies(db, { personId: summary.id, viewerId, now, ctx }),
+      loadCampaignLinks(db, { ids: [summary.id] }),
+      recordRead.then(({ context, sections }) =>
+        personRecordKey(db, context, summary.id, sections),
+      ),
+      recordRead.then(({ context, sections }) =>
+        loadTrackRecords(db, context, {
+          people: [{ personId: summary.id, rosterOnly: false }],
+          sections,
+        }),
+      ),
+      recordRead.then(({ context }) => personFunding(db, context, summary.id)),
+      // The person page's "On your issues" (D-949 item 4): the viewer's issues, else the person's own.
+      Promise.all([publicPage ? [] : viewerPositionIssues(db, viewerId), recordRead]).then(
+        async ([viewerIssueIds, { sections }]) =>
+          (
+            await personPositions(deps, {
+              people: [{ personId: summary.id, slug: summary.slug }],
+              viewerIssueIds,
+              fallbackIssueId: null,
+              mode: 'page',
+              publicPage,
+              now,
+              sections,
+            })
+          ).get(summary.id) ?? null,
+      ),
+    ]);
   if (detail === null) {
     return null;
   }
@@ -460,10 +466,10 @@ export async function loadPersonDetail(
     seats,
     candidacies,
     campaignLinks: (links.get(summary.id) ?? []).map((entry) => entry.view),
-    record: recordKeys.record,
+    record,
     funding,
     positions,
-    trackRecord: recordKeys.trackRecord ?? NOT_KNOWN_TRACK_RECORD,
+    trackRecord: trackRecords.get(summary.id) ?? NOT_KNOWN_TRACK_RECORD,
     claimedBy: candidate.claimedBy,
     followerCount: detail.followerCount,
     tools: candidate.tools,

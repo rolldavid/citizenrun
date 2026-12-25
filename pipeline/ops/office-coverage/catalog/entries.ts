@@ -1154,6 +1154,17 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     dimensions: ['record'],
     note: 'On every listed person and the person page: a status of its own says off or not known, and a count is null while the member’s vote data is not complete.',
   }),
+  entry('holder.track-funding', 'derived', ['TrackRecordFunding#**'], {
+    owner: 'api/funding',
+    grain: 'tenure',
+    upstream: ['money:periods'],
+    freshness: 'money',
+    applies: 'funding_shown',
+    evidence: 'official_source',
+    missing: 'null_withheld',
+    dimensions: ['funding'],
+    note: 'On every listed person and the person page: the newest period reported on, never an older one in its place; a status of its own says off or not known.',
+  }),
   entry(
     'holder.funding-pointer',
     'derived',
@@ -1916,6 +1927,13 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     freshness: 'money',
     dimensions: ['funding'],
     note: 'Outside spending of one period by kind and side; kinds are never added together or to what was raised.',
+  }),
+  entry('funding.race-outside', 'derived', ['RaceOutsideMoney#**'], {
+    ...MONEY,
+    upstream: ['money:periods', 'money:rows', 'money:coverage'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Outside spending about the candidates an office page lists; for and against stand apart, a line says how many candidates they count, and a status says off or not known.',
   }),
   entry('funding.history', 'derived', ['MoneyHistoryEntry#**'], {
     ...MONEY,

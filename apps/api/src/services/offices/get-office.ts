@@ -19,7 +19,8 @@ import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { recordSectionsOf } from '../records/section-gate.ts';
-import { trackRecordsOf } from '../records/track-record.ts';
+import { loadTrackRecords } from '../records/track-record.ts';
+import { officeRaceOutside } from '../funding/race-outside.ts';
 import {
   civicReadContextOf,
   loadCandidacyViews,
@@ -513,7 +514,11 @@ export async function loadOfficeDetail(
       const listed = [
         ...holderList.officeholders.map((holder) => holder.person),
         ...candidateList.candidates.map((candidacy) => candidacy.person),
-      ].map((person) => ({ personId: person.id, slug: person.slug }));
+      ].map((person) => ({
+        personId: person.id,
+        slug: person.slug,
+        rosterOnly: person.rosterOnly,
+      }));
       const personIds = [...new Set(listed.map((person) => person.personId))];
       const sections = await recordSectionsOf(db, context, personIds);
       return { context, listed, personIds, sections };
@@ -541,6 +546,7 @@ export async function loadOfficeDetail(
     [holders, candidates],
     recordPointers,
     trackRecords,
+    raceOutside,
     viewerIssues,
     runners,
     runnersCount,
@@ -560,8 +566,12 @@ export async function loadOfficeDetail(
     listedRead.then(({ context, personIds, sections }) =>
       officeRecordPointers(db, context, { personIds, viewerId, sections }),
     ),
-    listedRead.then(({ context, personIds, sections }) =>
-      trackRecordsOf(context, sections, personIds),
+    listedRead.then(({ context, listed, sections }) =>
+      loadTrackRecords(db, context, { people: listed, sections }),
+    ),
+    // Outside spending in the race, for the candidates listed, in their order (D-1117).
+    Promise.all([people, recordCtx]).then(([[, candidateList], context]) =>
+      officeRaceOutside(db, context, { ...summary, id: officeId }, candidateList.candidates),
     ),
     viewerIssuesRead,
     listDeclaredRunners(db, {
@@ -622,6 +632,7 @@ export async function loadOfficeDetail(
       candidatesCount: candidates.count,
       recordPointers,
       trackRecords,
+      raceOutside,
       positions,
       fundingPointer,
       declaredRunners: runners.items,

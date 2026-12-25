@@ -19,6 +19,7 @@ import {
   sourcedSchema,
 } from './common.ts';
 import { MoneyCoverageSchema } from './money-coverage.ts';
+import { RaceOutsideMoneySchema, TrackRecordFundingSchema } from './race-money.ts';
 import { PersonRecordCoverageSchema } from './record-coverage.ts';
 import { MemberVoteOptionSchema, RenderedLineSchema } from './record-line.ts';
 import { UserSummarySchema } from './users.ts';
@@ -504,13 +505,18 @@ export const TrackRecordSchema = z
         path: ['bodies'],
         message: 'Known votes name a body, and no other status does.',
       }),
+    /** The campaign money of the newest period reported on; `off` is the app-wide switch here too. */
+    funding: TrackRecordFundingSchema,
   })
   .meta({ id: 'TrackRecord' });
 
 export type TrackRecord = z.infer<typeof TrackRecordSchema>;
 
 /** The track record of a person nothing is on file for. */
-export const NOT_KNOWN_TRACK_RECORD: TrackRecord = { votes: { status: 'not_known', bodies: [] } };
+export const NOT_KNOWN_TRACK_RECORD: TrackRecord = {
+  votes: { status: 'not_known', bodies: [] },
+  funding: { status: 'not_known', period: null },
+};
 
 /** A candidacy as an office page lists it: with the two pointers of every listed person (PC12C-13). */
 export const OfficeCandidateViewSchema = CandidacyViewSchema.extend({
@@ -1428,6 +1434,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     .nullable(),
   candidates: z.array(OfficeCandidateViewSchema),
   candidatesCount: z.number().int().min(0),
+  /** Outside spending in the race of the candidates listed, in their order (D-1117). */
+  raceOutside: RaceOutsideMoneySchema,
   declaredRunners: z.array(PublicDeclarationViewSchema),
   declaredRunnersCount: z.number().int().min(0),
   /** The campaign-finance reports due from today for the office's level, type and upcoming elections; at most 12. */

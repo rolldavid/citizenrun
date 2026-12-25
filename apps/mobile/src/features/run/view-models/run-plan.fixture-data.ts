@@ -250,6 +250,13 @@ export const fixtureRunOffice = {
   electorContests: [],
   officeholders: [],
   holdersNotKnown: 0,
+  raceOutside: {
+    status: 'not_known',
+    candidates: [],
+    support: null,
+    oppose: null,
+    counted: null,
+  },
   boardControl: null,
   candidates: [],
   candidatesCount: 0,

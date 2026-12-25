@@ -1,0 +1,211 @@
+import {
+  insertCandidacy,
+  insertFinanceFilerLink,
+  insertMoneyPersonCycle,
+  insertOfficeholder,
+  insertPerson,
+  insertRecordOverride,
+} from '@citizenrun/db/testing';
+import {
+  CandidacyViewPageSchema,
+  OfficeDetailSchema,
+  PersonDetailSchema,
+  RaceOutsideMoneySchema,
+} from '@citizenrun/shared';
+import type { OfficeDetail, TrackRecord } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createTestApp } from '../../testing/app.ts';
+import type { TestApp } from '../../testing/app.ts';
+import { insertWorkedExamples, turnFundingOn } from '../funding/testing/worked-examples.ts';
+import type { WorkedExamples } from '../funding/testing/worked-examples.ts';
+import { earlyInMinute } from '../funding/testing/routes.ts';
+import { resetRecordContextCache } from '../records/context.ts';
+
+// The campaign money of the people an office lists, and outside spending in their race (D-1117), as
+// the office page, the candidate list and the person page answer it: one read for everyone, and an
+// answer with any of it is never kept by a cache (PC12C-01).
+
+let testApp: TestApp;
+let w: WorkedExamples;
+
+beforeEach(async () => {
+  resetRecordContextCache();
+  testApp = await createTestApp();
+  earlyInMinute(testApp);
+  w = await insertWorkedExamples(testApp.deps.db);
+});
+
+async function office(): Promise<{ detail: OfficeDetail; cache: string | null }> {
+  const response = await testApp.request.get(`/v1/offices/${w.offices.ky4.id}`);
+  expect(response.status).toBe(200);
+  return {
+    detail: OfficeDetailSchema.parse(await response.json()),
+    cache: response.headers.get('cache-control'),
+  };
+}
+
+async function candidates() {
+  const response = await testApp.request.get(`/v1/offices/${w.offices.ky4.id}/candidates`);
+  return {
+    items: CandidacyViewPageSchema.parse(await response.json()).items,
+    cache: response.headers.get('cache-control'),
+  };
+}
+
+/** A person with a covered period that names no link. */
+async function funded(name: string, cycle = 2026) {
+  const row = await insertPerson(testApp.deps.db, { name });
+  const person = { id: row.id, sourceKey: row.sourceKey };
+  await insertMoneyPersonCycle(testApp.deps.db, {
+    person,
+    cycle,
+    officeId: w.offices.ky4.id,
+    coverage: 'covered',
+    campaignReportFiled: true,
+    totalReceiptsCents: 777_000,
+  });
+  return person;
+}
+
+/** What no person answers, so a row that is missing fails its test. */
+const NONE: TrackRecord = {
+  votes: { status: 'off', bodies: [] },
+  funding: { status: 'off', period: null },
+};
+
+const moneyOf = (record: TrackRecord) => [
+  record.funding.status,
+  record.funding.period?.raisedCents ?? null,
+];
+
+describe('money on the office, candidate list and person answers', () => {
+  it('is off for everyone while the switch is off, and a browser may keep the answer', async () => {
+    const { detail, cache } = await office();
+    expect(detail.candidates.map((c) => moneyOf(c.trackRecord))).toEqual([
+      ['off', null],
+      ['off', null],
+    ]);
+    expect(detail.raceOutside).toEqual({
+      status: 'off',
+      candidates: [],
+      support: null,
+      oppose: null,
+      counted: null,
+    });
+    expect(cache).toBe('private, no-cache');
+    expect((await candidates()).cache).toBe('private, no-cache');
+  });
+
+  it('gives every person one, and the race in the order of the candidate list', async () => {
+    await turnFundingOn(testApp);
+    const holder = await funded('Fixture Holder');
+    await insertOfficeholder(testApp.deps.db, {
+      officeId: w.offices.ky4.id,
+      personId: holder.id,
+    });
+    const { detail } = await office();
+    const seated = detail.officeholders.find((h) => h.person.id === holder.id);
+    expect(moneyOf(seated?.trackRecord ?? NONE)).toEqual(['known', 777_000]);
+    expect(detail.candidates.map((c) => c.trackRecord.funding.status)).toEqual(['known', 'known']);
+    expect(detail.raceOutside.candidates.map((c) => c.personId)).toEqual(
+      detail.candidates.map((c) => c.person.id),
+    );
+    expect([detail.raceOutside.support?.cents, detail.raceOutside.oppose?.cents]).toEqual([
+      w.rows.gallreinSupport.amountNetCents,
+      w.rows.massieOppose.amountNetCents,
+    ]);
+    const list = await candidates();
+    expect(list.items.map((item) => item.trackRecord)).toEqual(
+      detail.candidates.map((item) => item.trackRecord),
+    );
+    const person = PersonDetailSchema.parse(
+      await (await testApp.request.get(`/v1/people/${holder.id}`)).json(),
+    );
+    expect(person.trackRecord).toEqual(seated?.trackRecord);
+  });
+
+  it('a person on a board roster only has no money, as their Funding is not found', async () => {
+    await turnFundingOn(testApp);
+    const { db } = testApp.deps;
+    const holder = await funded('Fixture Director');
+    await insertOfficeholder(db, { officeId: w.offices.ky4.id, personId: holder.id });
+    await db.execute(sql`update people set roster_only = true where id = ${holder.id}::uuid`);
+    const { detail } = await office();
+    const seated = detail.officeholders.find((h) => h.person.id === holder.id);
+    expect(moneyOf(seated?.trackRecord ?? NONE)).toEqual(['not_known', null]);
+    expect((await testApp.request.get(`/v1/people/${holder.id}/money`)).status).toBe(404);
+  });
+
+  it('is never kept by a cache, and a withdrawn link is out of the next answer', async () => {
+    await turnFundingOn(testApp);
+    const { db } = testApp.deps;
+    // With no holder the win path has no money, so it is not what decides the header.
+    await db.execute(sql`delete from officeholders where office_id = ${w.offices.ky4.id}::uuid`);
+    const before = await office();
+    expect(before.detail.winPath.money.status).not.toBe('known');
+    expect(before.cache).toBe('no-store');
+    expect((await candidates()).cache).toBe('no-store');
+    const { person } = w.people.massie;
+    const page = await testApp.request.get(`/v1/people/${person.id}`);
+    expect(page.headers.get('cache-control')).toBe('no-store');
+    const [link] = await db.execute<{ key: string }>(
+      sql`select source_key as key from finance_filer_links
+          where person_id = ${person.id}::uuid and cycle = 2026 and filer_kind = 'fec_candidate'`,
+      'objects',
+    );
+    await insertRecordOverride(db, {
+      targetType: 'finance_link',
+      targetKey: link?.key ?? '',
+      value: { target_type: 'finance_link', action: 'withdraw' },
+    });
+    const after = await office();
+    const row = after.detail.candidates.find((c) => c.person.id === person.id);
+    expect(moneyOf(row?.trackRecord ?? NONE)).toEqual(['not_known', null]);
+    expect(after.detail.raceOutside.oppose).toBeNull();
+    expect(after.detail.raceOutside.counted?.template).toBe('money.race_outside_counted_review');
+    expect(after.cache).toBe('no-store');
+  });
+
+  it('a race of which nothing is known but a line is not kept either', async () => {
+    await turnFundingOn(testApp);
+    const { db } = testApp.deps;
+    // No holder and no money of the candidate's own: the race alone decides the header.
+    await db.execute(sql`delete from officeholders where office_id = ${w.offices.ky4.id}::uuid`);
+    await db.execute(
+      sql`delete from candidacies where election_id = ${w.offices.primary.id}::uuid`,
+    );
+    const newcomer = await insertPerson(db, { name: 'Fixture Newcomer' });
+    await insertCandidacy(db, { personId: newcomer.id, electionId: w.offices.primary.id });
+    const { detail, cache } = await office();
+    expect(detail.raceOutside).toMatchObject({ status: 'not_known', support: null, oppose: null });
+    expect(detail.raceOutside.candidates.map((c) => c.none?.template)).toEqual([
+      'money.ie_unchecked',
+    ]);
+    expect(cache).toBe('no-store');
+  });
+
+  it('takes the same number of statements however many people are listed', async () => {
+    await turnFundingOn(testApp);
+    const { db } = testApp.deps;
+    const count = async () => {
+      await office();
+      testApp.resetStatementCount();
+      await office();
+      return testApp.statementCount();
+    };
+    const few = await count();
+    for (let n = 0; n < 8; n += 1) {
+      const candidate = await funded(`Fixture Candidate ${String(n)}`);
+      await insertFinanceFilerLink(db, {
+        person: candidate,
+        cycle: 2026,
+        fecCandidateId: `H6KY041${String(n).padStart(2, '0')}`,
+      });
+      await insertCandidacy(db, { personId: candidate.id, electionId: w.offices.primary.id });
+    }
+    expect(await count()).toBe(few);
+    const { detail } = await office();
+    expect(RaceOutsideMoneySchema.parse(detail.raceOutside).candidates).toHaveLength(10);
+  });
+});

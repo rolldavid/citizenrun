@@ -48,6 +48,7 @@ import type { PayPeriod } from './payPeriod.ts';
 import type { PaySort } from './paySort.ts';
 import type { PersonSummary } from './personSummary.ts';
 import type { PublicDeclarationView } from './publicDeclarationView.ts';
+import type { RaceOutsideMoney } from './raceOutsideMoney.ts';
 import type { ResultView } from './resultView.ts';
 import type { WinPath } from './winPath.ts';
 
@@ -207,6 +208,7 @@ export interface OfficeDetail {
   candidates: OfficeCandidateView[];
   /** @minimum 0 */
   candidatesCount: number;
+  raceOutside: RaceOutsideMoney;
   declaredRunners: PublicDeclarationView[];
   /** @minimum 0 */
   declaredRunnersCount: number;

@@ -14,7 +14,7 @@ import { civicReadContextOf, loadCandidacyViews } from '../civic/loaders.ts';
 import { officeRowPositions } from '../people/positions.ts';
 import { resolveRecordContext } from '../records/context.ts';
 import { recordSectionsOf } from '../records/section-gate.ts';
-import { trackRecordsOf } from '../records/track-record.ts';
+import { loadTrackRecords } from '../records/track-record.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import { resolveOfficeById } from './resolve-office.ts';
 
@@ -190,6 +190,7 @@ export async function listOfficeCandidates(
     const listed = [...loadedViews.values()].map((view) => ({
       personId: view.person.id,
       slug: view.person.slug,
+      rosterOnly: view.person.rosterOnly,
     }));
     const personIds = [...new Set(listed.map((person) => person.personId))];
     const sections = await recordSectionsOf(deps.db, context, personIds);
@@ -201,7 +202,9 @@ export async function listOfficeCandidates(
     people.then(({ context, personIds, sections }) =>
       officeRecordPointers(deps.db, context, { personIds, viewerId: input.viewerId, sections }),
     ),
-    people.then(({ context, personIds, sections }) => trackRecordsOf(context, sections, personIds)),
+    people.then(({ context, listed, sections }) =>
+      loadTrackRecords(deps.db, context, { people: listed, sections }),
+    ),
     // A federal office's pointer reads the federal scope, any other office's its state's scope.
     recordCtx.then((context) =>
       officeFundingPointer(deps.db, context, { id: office.id, level: office.level, today }),
