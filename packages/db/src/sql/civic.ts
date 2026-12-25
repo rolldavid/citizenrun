@@ -1687,9 +1687,12 @@ function listedSql(input: RankedPageInput): SQL[] {
   ];
 }
 
-/** Whether the office aliased `o` holds the typed words, or has a title near them. */
+/**
+ * Whether the office aliased `o` holds the typed words, or has a title near them. A hyphen, a quote
+ * mark or the word "or" is no instruction: "-dock" would ask for every office without the word.
+ */
 function textMatch(o: SQL, q: string): SQL {
-  return sql`(${o}.search @@ websearch_to_tsquery('english', ${q}) or ${o}.title % ${q})`;
+  return sql`(${o}.search @@ plainto_tsquery('english', ${q}) or ${o}.title % ${q})`;
 }
 
 /** The offices whose text is tested in the list's own order: enough for a page of a common word. */
@@ -1726,7 +1729,7 @@ export function textHits(
   // index: offices_search, offices_title_near
   return sql`(select o.id from offices o
               ${filterJoins(filters)}
-              where o.search @@ websearch_to_tsquery('english', ${q}) and o.retired_at is null
+              where o.search @@ plainto_tsquery('english', ${q}) and o.retired_at is null
                 and not o.placeholder
                 and o.state = any(${sql.param(states)}::char(2)[]) and ${tests}
               limit ${most})
