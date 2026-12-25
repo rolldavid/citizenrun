@@ -2,6 +2,7 @@ import { performance } from 'node:perf_hooks';
 import type { Deps } from '../../deps.ts';
 import { warmRead } from '../../lib/warm-read.ts';
 import type { WarmReadEnd, WarmUp } from '../../lib/warm-read.ts';
+import { landingSource } from '../../web/public-pages/landing.ts';
 import { fillLanding } from './landing.ts';
 
 // The landing page is the first thing most visitors open. A database that holds none of its pages in
@@ -24,7 +25,8 @@ export async function waitAtMost(done: Promise<void>, ms: number): Promise<void>
 }
 
 /**
- * Reads the landing page's offices and strip on a connection of its own and keeps them for `deps`,
+ * Reads the landing page's offices and strip, and the sample the server writes into the page, on a
+ * connection of its own and keeps them for `deps`,
  * which must be the object the app was made with. A failure keeps what was read before it, and the
  * first visit reads the rest. One line says how it ended.
  */
@@ -36,9 +38,11 @@ export function startLandingWarmUp(deps: Deps, limitMs: number = LANDING_WARM_UP
       resolve('stopped');
     };
   });
-  const done = warmRead(deps, limitMs, stopped, (own) =>
-    fillLanding(deps, own, deps.clock.now()),
-  ).then((ended) => {
+  const done = warmRead(deps, limitMs, stopped, async (own) => {
+    const now = deps.clock.now();
+    await fillLanding(deps, own, now);
+    await landingSource(deps, deps.env).fill(own, now);
+  }).then((ended) => {
     deps.logger.info('explore.landing_warm_up', {
       outcome: ended === 'lost' ? 'failed' : ended,
       durationMs: Math.round(performance.now() - startedAt),
