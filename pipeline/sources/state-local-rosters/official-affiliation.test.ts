@@ -130,7 +130,7 @@ describe('party of a local official in a serving roster', () => {
     const row = sample();
     for (const options of [
       { state: 'PA' },
-      { today: '2026-12-28' },
+      { today: '2027-01-11' },
       { at: '2026-12-21T00:00:00.000Z' },
       { result: 'unknown' },
       { rec: { ...record, partisan: false } },
