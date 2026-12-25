@@ -10,8 +10,6 @@ export { GATE_ORDER } from './gates.ts';
 export type { AssetRef } from './gates.ts';
 export * from './prepare.ts';
 export * from './load.ts';
-export { bundlesToUndo, undoGroups } from './revert-order.ts';
-export type { UndoBundle, UndoPlan } from './revert-order.ts';
 export { NOTICE_WAIT_LIMIT_MS } from './notice-wait.ts';
 export { applyForms } from './forms.ts';
 export {
@@ -37,8 +35,6 @@ export {
   rebuildDisplayBands,
 } from './geometry.ts';
 export { ID_CHUNK, chunk } from './chunk.ts';
-export { takeDown } from './takedown.ts';
-export type { Takedowns } from './takedown.ts';
 export {
   FUTURE_DEADLINES_MIN,
   FUTURE_DEADLINES_PERCENT,

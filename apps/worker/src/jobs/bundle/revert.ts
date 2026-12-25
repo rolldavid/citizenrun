@@ -1,4 +1,5 @@
-import { bundlesToUndo, revertTogether, undoGroups } from '@citizenrun/db/bundle';
+import { revertTogether } from '@citizenrun/db/bundle';
+import { bundlesToUndo, undoGroups } from '@citizenrun/db/undo';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { deferForCivicLock, withCivicLock } from '../../lib/civic-lock.ts';

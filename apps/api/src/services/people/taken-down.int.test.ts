@@ -1,5 +1,4 @@
 import { people } from '@citizenrun/db';
-import { takeDown } from '@citizenrun/db/bundle';
 import {
   insertCandidacy,
   insertElection,
@@ -13,6 +12,7 @@ import {
   insertSuppression,
   insertUser,
 } from '@citizenrun/db/testing';
+import { takeDown } from '@citizenrun/db/undo';
 import { civicPhotoKey } from '@citizenrun/shared/storage';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
