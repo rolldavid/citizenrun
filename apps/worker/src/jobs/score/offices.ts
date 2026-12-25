@@ -1,4 +1,4 @@
-import { addOfficeWords, refreshOfficePowerTops } from '@citizenrun/db';
+import { addOfficeWords, refreshOfficeOpeningOrder, refreshOfficePowerTops } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { retireEndedOffices } from '@citizenrun/db/bundle';
 import {
@@ -159,6 +159,9 @@ async function writeScores(tx: Tx, records: readonly Record<string, unknown>[]):
   return updated.length;
 }
 
+// The zone whose date is the earliest anywhere: a filing that is still open somewhere is open on it.
+const TODAY_ZONE = 'Pacific/Pago_Pago';
+
 /** A J-score.offices definition that walks the offices `batchSize` at a time. */
 export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinition<'score.offices'> {
   return {
@@ -224,6 +227,7 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
           }
         }
         await refreshOfficePowerTops(ctx.db);
+        await refreshOfficeOpeningOrder(ctx.db, localDateTimeIn(TODAY_ZONE, now).date);
         return counts;
       };
       const locked = await withCivicLock(ctx.db, run);

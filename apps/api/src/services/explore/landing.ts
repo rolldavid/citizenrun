@@ -1,4 +1,4 @@
-import { posts, users, visiblePost } from '@citizenrun/db';
+import { LICENCE_WORDS, posts, users, visiblePost } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { LANDING_OFFICES_MAX, LANDING_STRIP_MAX, localDateTimeIn } from '@citizenrun/shared';
 import type { LandingHighlights, LandingStripItem, OfficeSummary } from '@citizenrun/shared';
@@ -70,10 +70,6 @@ const LANDING_NEVER_TYPES = [
   'us-president',
   'us-vice-president',
 ] as const;
-
-/** A stored requirement that names a licence, a bar admission or a certificate leaves the office out. */
-const LICENCE_WORDS =
-  '(licen[sc]|attorney|lawyer|admitted to (the )?(practice|bar)|state bar|certifi)';
 
 type Pick = { id: string; state: string; officeTypeId: string };
 
