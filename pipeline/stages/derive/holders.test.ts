@@ -1673,4 +1673,72 @@ describe('derived holders', () => {
     expect(freshTerm.officeholders.map((row) => row.office_key)).toEqual([houseSeat.slug]);
     expect(freshTerm.counts['seat_empty']).toBeUndefined();
   });
+
+  it('keeps all 4 certified winners seated on a 5-district council >60 days after term start when 1 member has a sourced holder', () => {
+    const c1 = office('zz-metro-city-council-district-1', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c2 = office('zz-metro-city-council-district-2', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c3 = office('zz-metro-city-council-district-3', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c4 = office('zz-metro-city-council-district-4', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c5 = office('zz-metro-city-council-district-5', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const council = [c1, c2, c3, c4, c5];
+    const sourcedPerson = person('legistar:zz-metro:1', {
+      name: 'Morgan Ellis',
+      first_name: 'Morgan',
+      last_name: 'Ellis',
+    });
+    const sourcedHolder = holder(c1.slug, sourcedPerson.source_key);
+    const councilWinners: readonly (readonly [string, string])[] = [
+      [c2.slug, 'Alex Rivera'],
+      [c3.slug, 'Blair Chen'],
+      [c4.slug, 'Casey Diaz'],
+      [c5.slug, 'Dana Fox'],
+    ];
+    const termStarts = new Map(council.map((seat) => [seat.slug, FIRST_MONDAY_OF_JANUARY]));
+    const results = councilWinners.map(([slug, name]) =>
+      result(slug, '2024-11-05', {
+        candidates: [{ name, party: null, votes: 1200, winner: true }],
+      }),
+    );
+
+    const out = deriveHolders(
+      input({
+        today: '2026-06-15', // > 60 days after 2025-01-06 term start
+        offices: council,
+        termStarts,
+        results,
+        holders: [sourcedHolder],
+        people: peopleOf(sourcedPerson),
+        fullRosterOffices: new Set(),
+        vacantOffices: new Set(),
+      }),
+    );
+    expect(out.officeholders.map((row) => row.office_key)).toEqual([
+      c2.slug,
+      c3.slug,
+      c4.slug,
+      c5.slug,
+    ]);
+    expect(out.counts['derived_holders']).toBe(4);
+    expect(out.counts['seat_empty']).toBeUndefined();
+  });
 });

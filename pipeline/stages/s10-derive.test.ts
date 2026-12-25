@@ -1,13 +1,14 @@
 import { BOfficeholderSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { holder, office } from '../bundle/testing/rows.ts';
+import { holder, office, person } from '../bundle/testing/rows.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { TermStartRule } from '../templates/schema.ts';
+import { deriveHolders } from './derive/holders.ts';
 import { DerivedFactSchema, ElectRowSchema } from './derive/output.ts';
 import {
   COUNCIL_2,
@@ -320,7 +321,7 @@ describe('s10-derive', () => {
     expect(resolved.has(noRuleSlug)).toBe(false);
   });
 
-  it('identifies full-roster offices across federal, legislative, and multi-district local bodies', () => {
+  it('identifies full-roster offices strictly from verified complete datasets and never from local sibling heuristics', () => {
     const house1 = office('zz-us-house-district-1', {
       office_type_id: 'us-house',
       jurisdiction_key: 'state:ZZ',
@@ -337,6 +338,32 @@ describe('s10-derive', () => {
       office_type_id: 'state-senate',
       jurisdiction_key: 'state:ZZ',
     });
+    const sen3 = office('zz-state-senate-district-3', {
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:ZZ',
+    });
+    const sen4 = office('zz-state-senate-district-4', {
+      office_type_id: 'state-senate',
+      jurisdiction_key: 'state:ZZ',
+    });
+    const senateSeats = [sen1, sen2, sen3, sen4];
+    const rep1 = office('zz-state-house-district-1', {
+      office_type_id: 'state-house',
+      jurisdiction_key: 'state:ZZ',
+    });
+    const rep2 = office('zz-state-house-district-2', {
+      office_type_id: 'state-house',
+      jurisdiction_key: 'state:ZZ',
+    });
+    const rep3 = office('zz-state-house-district-3', {
+      office_type_id: 'state-house',
+      jurisdiction_key: 'state:ZZ',
+    });
+    const rep4 = office('zz-state-house-district-4', {
+      office_type_id: 'state-house',
+      jurisdiction_key: 'state:ZZ',
+    });
+    const houseSeats = [rep1, rep2, rep3, rep4];
     const c1 = office('zz-metro-city-council-district-1', {
       office_type_id: 'city-council',
       jurisdiction_key: 'census:990100',
@@ -345,26 +372,220 @@ describe('s10-derive', () => {
       office_type_id: 'city-council',
       jurisdiction_key: 'census:990100',
     });
+    const c3 = office('zz-metro-city-council-district-3', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+    });
+    const c4 = office('zz-metro-city-council-district-4', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+    });
+    const c5 = office('zz-metro-city-council-district-5', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+    });
+    const council = [c1, c2, c3, c4, c5];
     const soloTown = office('zz-tiny-town-mayor', {
       office_type_id: 'mayor',
       jurisdiction_key: 'census:990200',
     });
+    const allOffices = [house1, house2, ...senateSeats, ...houseSeats, ...council, soloTown];
 
-    const full = resolveFullRosterOffices({
+    // Without congress-legislators or openstates-people in knownDatasets, single-seat sourced
+    // holders never mark Congress, legislative chambers, or local councils as full-roster.
+    const noDatasets = resolveFullRosterOffices({
       today: '2026-12-25',
-      offices: [house1, house2, sen1, sen2, c1, c2, soloTown],
-      officeRefs: [],
+      offices: allOffices,
       sourced: [
         holder(house1.slug, 'bioguide:Z000001'),
         holder(sen1.slug, 'openstates:ocd-person/1'),
+        holder(sen2.slug, 'openstates:ocd-person/2'),
+        holder(sen3.slug, 'openstates:ocd-person/3'),
         holder(c1.slug, 'legistar:zz-metro:1'),
       ],
-      knownDatasets: { 'congress-legislators': {}, openstates: {} },
+      knownDatasets: { openstates: {} },
+    });
+    expect(noDatasets.size).toBe(0);
+
+    // With congress-legislators and openstates-people loaded:
+    // - Congress seats are full-roster
+    // - State senate (3/4 openstates holders) is full-roster
+    // - State house (only 1/4 openstates holder) is NOT full-roster
+    // - Local 5-district city council with 1 sourced holder is NEVER full-roster
+    const verified = resolveFullRosterOffices({
+      today: '2026-12-25',
+      offices: allOffices,
+      sourced: [
+        holder(house1.slug, 'bioguide:Z000001'),
+        holder(sen1.slug, 'openstates:ocd-person/1'),
+        holder(sen2.slug, 'openstates:ocd-person/2'),
+        holder(sen3.slug, 'openstates:ocd-person/3'),
+        holder(rep1.slug, 'openstates:ocd-person/10'),
+        holder(c1.slug, 'legistar:zz-metro:1'),
+      ],
+      knownDatasets: {
+        'congress-legislators': {},
+        openstates: {},
+        'openstates-people': {},
+      },
+    });
+    expect(verified.has(house1.slug)).toBe(true);
+    expect(verified.has(house2.slug)).toBe(true);
+    for (const seat of senateSeats) expect(verified.has(seat.slug)).toBe(true);
+    for (const seat of houseSeats) expect(verified.has(seat.slug)).toBe(false);
+    for (const seat of council) expect(verified.has(seat.slug)).toBe(false);
+    expect(verified.has(soloTown.slug)).toBe(false);
+
+    // Non-openstates holders on a state chamber do not mark the chamber full-roster.
+    const partialCrawlChamber = resolveFullRosterOffices({
+      today: '2026-12-25',
+      offices: senateSeats,
+      sourced: [
+        holder(sen1.slug, 'directory:zz:1'),
+        holder(sen2.slug, 'directory:zz:2'),
+        holder(sen3.slug, 'directory:zz:3'),
+      ],
+      knownDatasets: { 'openstates-people': {} },
+    });
+    expect(partialCrawlChamber.size).toBe(0);
+
+    // A failed OpenStates freshness check prevents treating legislative chambers as full-roster.
+    const staleOpenStates = resolveFullRosterOffices({
+      today: '2026-12-25',
+      offices: senateSeats,
+      sourced: [
+        holder(sen1.slug, 'openstates:ocd-person/1'),
+        holder(sen2.slug, 'openstates:ocd-person/2'),
+        holder(sen3.slug, 'openstates:ocd-person/3'),
+      ],
+      knownDatasets: { 'openstates-people': {} },
+      knownChecks: [{ name: 'openstates_csv_freshness', passed: false }],
+    });
+    expect(staleOpenStates.size).toBe(0);
+
+    // Explicit full-roster office flags are still respected.
+    const explicit = resolveFullRosterOffices({
+      today: '2026-12-25',
+      offices: council,
+      sourced: [],
+      knownDatasets: null,
+      explicitFullRosterOffices: new Set([c2.slug]),
+    });
+    expect([...explicit]).toEqual([c2.slug]);
+  });
+
+  it('keeps all 4 certified winners seated on a 5-district council >60 days after term start when 1 member has a sourced holder', () => {
+    const firstMondayJan: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const c1 = office('zz-metro-city-council-district-1', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c2 = office('zz-metro-city-council-district-2', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c3 = office('zz-metro-city-council-district-3', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c4 = office('zz-metro-city-council-district-4', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const c5 = office('zz-metro-city-council-district-5', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const council = [c1, c2, c3, c4, c5];
+    const house1 = office('zz-us-house-district-1', {
+      office_type_id: 'us-house',
+      jurisdiction_key: 'state:ZZ',
+      term_years: 2,
+    });
+    const house2 = office('zz-us-house-district-2', {
+      office_type_id: 'us-house',
+      jurisdiction_key: 'state:ZZ',
+      term_years: 2,
+    });
+    const vacantCoroner = office('zz-county-coroner', {
+      office_type_id: 'county-row-other',
+      jurisdiction_key: 'census:990100',
+      term_years: 4,
+    });
+    const offices = [...council, house1, house2, vacantCoroner];
+    const sourced = [
+      holder(c1.slug, 'legistar:zz-metro:1'),
+      holder(house1.slug, 'bioguide:Z000001'),
+    ];
+    const people = new Map([
+      ['legistar:zz-metro:1', person('legistar:zz-metro:1', { name: 'Morgan Ellis' })],
+      ['bioguide:Z000001', person('bioguide:Z000001', { name: 'Taylor Quinn' })],
+    ]);
+    const today = '2026-06-15'; // > 60 days after January 2025 term start
+    const fullRosterOffices = resolveFullRosterOffices({
+      today,
+      offices,
+      sourced,
+      knownDatasets: { 'congress-legislators': {} },
+    });
+    const termStarts = new Map<string, TermStartRule>([
+      ...council.map((seat) => [seat.slug, firstMondayJan] as const),
+      [house1.slug, CONGRESS_TERM_START.value],
+      [house2.slug, CONGRESS_TERM_START.value],
+      [vacantCoroner.slug, firstMondayJan],
+    ]);
+    const councilWinners: readonly (readonly [string, string])[] = [
+      [c2.slug, 'Alex Rivera'],
+      [c3.slug, 'Blair Chen'],
+      [c4.slug, 'Casey Diaz'],
+      [c5.slug, 'Dana Fox'],
+    ];
+    const results = [
+      ...councilWinners.map(([slug, name]) =>
+        result(slug, '2024-11-05', {
+          candidates: [{ name, party: null, votes: 1200, winner: true }],
+        }),
+      ),
+      result(house2.slug, '2024-11-05', {
+        candidates: [{ name: 'Departed Rep', party: null, votes: 50000, winner: true }],
+      }),
+      result(vacantCoroner.slug, '2024-11-05', {
+        candidates: [{ name: 'Former Coroner', party: null, votes: 4000, winner: true }],
+      }),
+    ];
+
+    const derived = deriveHolders({
+      today,
+      state: STATE,
+      offices,
+      termStarts,
+      results,
+      resultsCheckedAt: '2026-06-15T00:00:00.000Z',
+      datasetOf: () => 'zz-results',
+      holders: sourced,
+      people,
+      vacantOffices: new Set([vacantCoroner.slug]),
+      fullRosterOffices,
     });
 
-    expect(full.has(house2.slug)).toBe(true);
-    expect(full.has(sen2.slug)).toBe(true);
-    expect(full.has(c2.slug)).toBe(true);
-    expect(full.has(soloTown.slug)).toBe(false);
+    // All 4 council winners stay seated; departed Congress seat and explicitly vacant coroner stay empty.
+    expect(derived.officeholders.map((row) => row.office_key)).toEqual([
+      c2.slug,
+      c3.slug,
+      c4.slug,
+      c5.slug,
+    ]);
+    expect(derived.counts['derived_holders']).toBe(4);
+    expect(derived.counts['seat_empty']).toBe(2);
   });
 });

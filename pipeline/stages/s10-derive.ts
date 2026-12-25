@@ -33,6 +33,8 @@ import { dataDir } from '../lib/paths.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { StageId, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { readYamlFile } from '../lib/yaml.ts';
+import { CONGRESS_DATASET } from '../sources/congress.ts';
+import { OPENSTATES_PEOPLE_DATASET } from '../sources/openstates-executive.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TermStartRule } from '../templates/schema.ts';
 import { deriveHolders } from './derive/holders.ts';
@@ -251,70 +253,58 @@ export function resolveTermStarts(
   return termStarts;
 }
 
-const LOCAL_FULL_BODY_TYPES: ReadonlySet<string> = new Set([
-  'city-council',
-  'county-commission',
-  'school-board',
-  'town-council',
-  'town-board',
-  'village-board',
-  'borough-council',
+const OPENSTATES_STALE_CHECKS: ReadonlySet<string> = new Set([
+  'openstates_csv_freshness',
+  `holder_dates:${OPENSTATES_PEOPLE_DATASET}`,
 ]);
 
 /**
- * Offices covered by a complete current roster list read for the state:
- * - Congressional seats when `congress-legislators` is loaded or any federal seat has a current holder
- * - State legislative chambers when at least one seat in that chamber has a current sourced holder
- * - Multi-district local bodies where sibling seats of the same body have a current sourced holder
+ * Offices covered by a verified complete current roster read for the state:
+ * - Congressional seats only when `congress-legislators` is present in `knownDatasets`
+ * - State legislative chambers only when `openstates-people` is present in `knownDatasets` without
+ *   a failed OpenStates freshness/archive check and current `openstates:` holders cover at least
+ *   half of the chamber's offices
+ * - Any office explicitly marked complete by its reader via `explicitFullRosterOffices`
+ *
+ * Multi-district local bodies are never inferred from sibling seats having a sourced holder.
  */
 export function resolveFullRosterOffices(input: {
   readonly today: string;
   readonly offices: readonly BOffice[];
-  readonly officeRefs: readonly OfficeRefRow[];
   readonly sourced: readonly BOfficeholder[];
   readonly knownDatasets: Readonly<Record<string, unknown>> | null;
+  readonly knownChecks?: readonly { readonly name: string; readonly passed: boolean }[] | null;
+  readonly explicitFullRosterOffices?: ReadonlySet<string>;
 }): ReadonlySet<string> {
-  const out = new Set<string>();
-  const currentSlugs = new Set(
-    input.sourced.filter((h) => isCurrentHolder(h, input.today)).map((h) => h.office_key),
-  );
-  const hasCongressRoster =
-    input.knownDatasets?.['congress-legislators'] !== undefined ||
-    input.offices.some(
-      (o) =>
-        (o.office_type_id === 'us-house' || o.office_type_id === 'us-senate') &&
-        currentSlugs.has(o.slug),
-    );
-  if (hasCongressRoster) {
+  const out = new Set<string>(input.explicitFullRosterOffices ?? []);
+
+  if (input.knownDatasets?.[CONGRESS_DATASET] !== undefined) {
     for (const office of input.offices) {
       if (office.office_type_id === 'us-house' || office.office_type_id === 'us-senate') {
         out.add(office.slug);
       }
     }
   }
-  for (const chamber of ['state-senate', 'state-house'] as const) {
-    if (input.offices.some((o) => o.office_type_id === chamber && currentSlugs.has(o.slug))) {
-      for (const office of input.offices) {
-        if (office.office_type_id === chamber) out.add(office.slug);
+
+  const openStatesCheckFailed =
+    input.knownChecks?.some((check) => !check.passed && OPENSTATES_STALE_CHECKS.has(check.name)) ??
+    false;
+  if (input.knownDatasets?.[OPENSTATES_PEOPLE_DATASET] !== undefined && !openStatesCheckFailed) {
+    const openStatesCurrentSlugs = new Set(
+      input.sourced
+        .filter((h) => isCurrentHolder(h, input.today) && h.person_key.startsWith('openstates:'))
+        .map((h) => h.office_key),
+    );
+    for (const chamber of ['state-senate', 'state-house'] as const) {
+      const chamberOffices = input.offices.filter((o) => o.office_type_id === chamber);
+      if (chamberOffices.length === 0) continue;
+      const coveredCount = chamberOffices.filter((o) => openStatesCurrentSlugs.has(o.slug)).length;
+      if (coveredCount > 0 && coveredCount * 2 >= chamberOffices.length) {
+        for (const office of chamberOffices) out.add(office.slug);
       }
     }
   }
-  const refBySlug = new Map(input.officeRefs.map((ref) => [ref.slug, ref]));
-  const localGroups = new Map<string, BOffice[]>();
-  for (const office of input.offices) {
-    const templateKey = refBySlug.get(office.slug)?.template_key ?? null;
-    if (templateKey === null && !LOCAL_FULL_BODY_TYPES.has(office.office_type_id)) continue;
-    if (office.office_type_id === 'trial-judge' && templateKey === null) continue;
-    const groupKey = `${office.jurisdiction_key}|${office.office_type_id}|${templateKey ?? ''}`;
-    const list = localGroups.get(groupKey) ?? [];
-    list.push(office);
-    localGroups.set(groupKey, list);
-  }
-  for (const group of localGroups.values()) {
-    if (group.length < 2) continue;
-    if (!group.some((office) => currentSlugs.has(office.slug))) continue;
-    for (const office of group) out.add(office.slug);
-  }
+
   return out;
 }
 
@@ -404,9 +394,9 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const fullRosterOffices = resolveFullRosterOffices({
         today: ctx.today,
         offices,
-        officeRefs,
         sourced,
         knownDatasets: knownMeta?.datasets ?? null,
+        knownChecks: knownMeta?.checks ?? null,
       });
 
       const filingsMeta = await readStageMeta(ctx.bucket, FILINGS_STAGE, state);
