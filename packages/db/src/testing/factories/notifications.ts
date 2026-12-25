@@ -17,7 +17,11 @@ import type { FactoryContext } from './context.ts';
 // target holds ids and small scalars only, never text.
 
 /** The types whose rows are pinned (the `pinned` column of each type). */
-const PINNED_TYPES: ReadonlySet<string> = new Set(['deadline_changed', 'claim_prompt']);
+const PINNED_TYPES: ReadonlySet<string> = new Set([
+  'deadline_changed',
+  'claim_prompt',
+  'government_ends',
+]);
 
 /** A row id: `idAt(createdAt)` when the time is given, otherwise a new id. */
 function rowId(id: string | undefined, createdAt: Date | undefined): string {
@@ -30,7 +34,7 @@ export type NotificationOverrides = Partial<NewNotificationRow> &
 
 /**
  * A notification of the stated type and target, unread and not pushed, with no actor, group or
- * dedupe key, pinned for `deadline_changed` and `claim_prompt` only, created at the given
+ * dedupe key, pinned for the types of PINNED_TYPES only, created at the given
  * `createdAt` or `ctx.now`. Without a `userId` the row names a new id; insertNotification then
  * creates the user.
  */

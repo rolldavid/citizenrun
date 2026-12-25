@@ -29,6 +29,7 @@ export const NotificationTypeSchema = z
     'new_registration',
     'new_vote',
     'new_money',
+    'government_ends',
   ])
   .meta({ id: 'NotificationType' });
 
@@ -191,6 +192,16 @@ export const NotificationViewSchema = z
       totalReceiptsCents: z.number().int().nullable(),
       asOf: z.iso.date().nullable(),
       sourceUrl: z.string().nullable(),
+    }),
+    // The day and its source are read when the row is listed. Without both the row is left out, so
+    // neither is ever null.
+    NotificationCommonSchema.extend({
+      type: z.literal('government_ends'),
+      office: ActivityOfficeRefSchema,
+      declarationId: z.uuid(),
+      endsOn: z.iso.date(),
+      timezone: z.string().nullable(),
+      sourceUrl: z.string(),
     }),
   ])
   .meta({ id: 'NotificationView' });

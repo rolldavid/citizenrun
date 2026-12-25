@@ -11,6 +11,7 @@ import { createElement } from 'react';
 
 import type { FollowButtonProps } from '@/ui/components/follow-button';
 import type { NotificationRowProps } from '@/ui/components/notification-row';
+import { sourceDomain } from '@/ui/present/present-sources';
 
 import type { ActivityRow } from '../view-models/activity.types';
 
@@ -301,6 +302,23 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
       return {
         leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
         ...sentence((name) => t('notifications:deadlineChanged.body', { office: name(title) })),
+      };
+    }
+    case 'government_ends': {
+      const { title } = n.office;
+      const date = formatDate(n.endsOn, ctx.locale, 'medium');
+      const host = sourceDomain(n.sourceUrl);
+      // Ended from its last day on, by the day at the office, as every other page says it.
+      const ended = daysUntil(n.endsOn, n.timezone, ctx.now) <= 0;
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...sentence(
+          (name) =>
+            ended
+              ? t('notifications:governmentEnds.rowEnded', { office: name(title), date })
+              : t('notifications:governmentEnds.rowEnds', { office: name(title), date }),
+          host === null ? null : t('notifications:governmentEnds.rowSource', { host }),
+        ),
       };
     }
     case 'report_outcome': {

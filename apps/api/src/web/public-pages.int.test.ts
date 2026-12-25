@@ -37,7 +37,7 @@ const ZONE = 'America/Chicago';
 /** 09:00:05 in the fixtures' zone, five seconds into a minute. */
 const START = '2026-11-16T15:00:05Z';
 const DAY_MS = 24 * 60 * 60 * 1000;
-const IMMUTABLE = 'public, max-age=31536000, immutable';
+const HOURLY = 'public, max-age=3600, s-maxage=3600';
 const RENDER_TIMEOUT_MS = 120_000;
 const COOKIE_NAME = '__Host-os_session';
 const ORIGIN = 'https://app.example.test';
@@ -335,7 +335,7 @@ describe('the office page', () => {
         headers: { 'x-real-ip': freshIp() },
       });
       expect(served.status).toBe(200);
-      expect(served.headers.get('cache-control')).toBe(IMMUTABLE);
+      expect(served.headers.get('cache-control')).toBe(HOURLY);
     },
     RENDER_TIMEOUT_MS,
   );

@@ -101,7 +101,7 @@ describe('NotificationSwitches', () => {
       'At 30, 14, 7, 3 and 1 days for offices you follow or run for.',
     );
     expect(screen.getByTestId('settings.notify-deadline-changed').textContent).toContain(
-      'Sent at once, even at night.',
+      'Also when the government of an office you run for gets an end date. Sent at once, even at night.',
     );
 
     // The saved values: every push on, the reminder email off until asked for, the other two on.

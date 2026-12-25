@@ -16,9 +16,11 @@ export {
   DEADLINE_NOTICES_MAX,
   DEADLINE_NOTICE_DELAY_SECONDS,
   detectDeadlineChanges,
+  detectGovernmentEnds,
   enqueueDeadlineNotices,
+  enqueueGovernmentEnds,
 } from './change-events.ts';
-export type { DeclarationNotice } from './change-events.ts';
+export type { DeclarationNotice, GovernmentEndNotice } from './change-events.ts';
 export { diffDeclaration, selectedTrackKinds } from './change-diff.ts';
 export type {
   DeclarationSide,

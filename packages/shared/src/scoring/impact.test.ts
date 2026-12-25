@@ -207,7 +207,7 @@ describe('impact on built factors', () => {
       userIssues,
       relevance,
       scale(population[0], population[1]),
-      pivot(office[0], office[1], office[2]),
+      pivot(office[0], office[1], office[2], 1),
       termFactor(term),
     );
     expectNear(value, expected);
@@ -219,7 +219,7 @@ describe('impact on built factors', () => {
       issues('a*', 'b', 'c'),
       rel({ a: 3, b: 2, c: 1 }),
       scale(25_000, null),
-      pivot('sheriff', null, null),
+      pivot('sheriff', null, null, 1),
       termFactor(5),
     );
     expectNear(scale(25_000, null), 0.6747425010840047);

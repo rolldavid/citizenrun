@@ -1,5 +1,6 @@
 import {
   comments,
+  governmentEndSourceSql,
   ownComment,
   ownPost,
   posts,
@@ -59,6 +60,9 @@ type OfficeDbRow = {
   retiredAt: Date | null;
   jurisdictionName: string;
   timezone: string | null;
+  /** The last day of the government and the page that states it. */
+  governmentEndsOn: string | null;
+  governmentEndSource: string | null;
 };
 
 type DeclarationDbRow = {
@@ -111,6 +115,7 @@ function officeIdOf(type: string, target: unknown): string | null {
     case 'public_declaration':
     case 'deadline_reminder':
     case 'deadline_changed':
+    case 'government_ends':
     case 'new_registration':
     case 'claim_prompt': {
       const parsed = targetSchemaFor(type).safeParse(target);
@@ -371,7 +376,9 @@ async function readOffices(db: Db | Tx, ids: readonly string[]): Promise<Map<str
   // index: offices_pkey; jurisdictions_pkey
   const rows = await db.execute<OfficeDbRow>(
     sql`select o.id, o.slug, o.title, o.office_type_id as "officeTypeId",
-               o.retired_at as "retiredAt", j.name as "jurisdictionName", j.timezone
+               o.retired_at as "retiredAt", j.name as "jurisdictionName", j.timezone,
+               j.ended_on::text as "governmentEndsOn",
+               ${governmentEndSourceSql('j')} as "governmentEndSource"
         from offices o join jurisdictions j on j.id = o.jurisdiction_id
         where o.id = any(${sql.param([...new Set(ids)])}::uuid[])`,
     'objects',
@@ -850,6 +857,32 @@ export async function hydrateGroups(
           electionId: parsed.data.type === 'office' ? null : parsed.data.id,
           declarationId: parsed.data.declaration_id,
           changedFields: parsed.data.fields,
+        });
+        break;
+      }
+      case 'government_ends': {
+        const parsed = targetSchemaFor('government_ends').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        // The office of a government that ended is retired, so it is not asked to be live.
+        const office = offices.get(parsed.data.office_id);
+        if (
+          office === undefined ||
+          office.governmentEndsOn === null ||
+          office.governmentEndSource === null
+        ) {
+          break;
+        }
+        views.push({
+          ...common,
+          type: 'government_ends',
+          office: officeRefOf(office),
+          declarationId: parsed.data.id,
+          endsOn: office.governmentEndsOn,
+          timezone: office.timezone,
+          sourceUrl: office.governmentEndSource,
         });
         break;
       }

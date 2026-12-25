@@ -314,6 +314,7 @@ describe('ActivityScreenView', () => {
         'activitySocial',
         'activityFollowBack',
         'activityAccountNotices',
+        'activityGovernmentEnds',
       ]),
     );
     for (const theme of ['light', 'dark'] as const) {

@@ -176,6 +176,16 @@ const VIEWS: {
     asOf: null,
     sourceUrl: null,
   },
+  government_ends: {
+    ...COMMON,
+    pinned: true,
+    type: 'government_ends',
+    office: OFFICE,
+    declarationId: DECLARATION_ID,
+    endsOn: '2027-12-31',
+    timezone: 'America/Chicago',
+    sourceUrl: 'https://laws.example.test/order',
+  },
   report_outcome: { ...COMMON, type: 'report_outcome', reportId: OTHER_ID, outcome: 'actioned' },
   account_notice: {
     ...COMMON,
@@ -224,6 +234,7 @@ describe('isShownInActivity', () => {
       'deadline_reminder',
       'deadline_changed',
       'claim_decision',
+      'government_ends',
       'report_outcome',
       'account_notice',
     ]);
@@ -338,6 +349,7 @@ describe('activityHref', () => {
     );
     expect(activityHref(VIEWS.deadline_reminder)).toBe('/office/fixture-county-treasurer/run');
     expect(activityHref(VIEWS.deadline_changed)).toBe('/office/fixture-county-treasurer/run');
+    expect(activityHref(VIEWS.government_ends)).toBe('/office/fixture-county-treasurer/run');
     expect(activityHref(VIEWS.account_notice)).toBe('/settings');
   });
 

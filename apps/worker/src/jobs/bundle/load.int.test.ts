@@ -1023,6 +1023,68 @@ describe('J-bundle.load: forms and deadline notices', () => {
     expect((await row(bundleId)).stats?.notices?.deadline_changed).toBe(501);
   });
 
+  /** The fixture rows with a sourced last day for the government of the first seat's office. */
+  async function endingBundle(declarations: number) {
+    const files = zzBundle({ today: TODAY });
+    await loadThroughJob(input(0, files));
+    const general = await generalOf('zz-fixture-seat-001');
+    await declareMany(general.officeId, general.id, declarations);
+    const [place] = await getTestDb().execute<{ key: string }>(
+      sql`select j.source_key as key from offices o join jurisdictions j on j.id = o.jurisdiction_id
+          where o.id = ${general.officeId}::uuid`,
+      'objects',
+    );
+    const copy = structuredClone(files);
+    const target = copy.jurisdictions?.find((each) => each.source_key === place?.key);
+    if (target === undefined) {
+      throw new Error('No such government.');
+    }
+    target.ended_on = datePlus(general.date, 30);
+    target.field_meta = {
+      ...(target.field_meta as Record<string, unknown>),
+      ended_on: {
+        source_url: 'https://example.test/fixture-order',
+        quote: 'Fixture government ends.',
+        confidence: 'high',
+        checked_at: '2027-01-15T03:00:00.000Z',
+      },
+    };
+    const bundleId = await publishLoading(input(1, copy));
+    return { bundleId, officeId: general.officeId, files: copy };
+  }
+
+  it('the first last day of a government is told to its runners once', async () => {
+    const { bundleId, officeId, files } = await endingBundle(1);
+    const [declaration] = await getTestDb().execute<{ id: string }>(
+      sql`select id from declarations`,
+      'objects',
+    );
+    expect((await load(bundleId, 'new', LATER)).outcome).toBe('completed');
+    expect(await statusOf(bundleId)).toBe('loaded');
+    const jobs = await noticeJobs();
+    expect(jobs.map((job) => NotifyEventSchema.parse(job.data))).toEqual([
+      { event: 'government_ends', declarationId: declaration?.id, officeId, bundleId },
+    ]);
+    expect(jobs[0]?.delaySeconds).toBeGreaterThanOrEqual(FORM_DELAY_SECONDS);
+    // Not a changed deadline, so not counted as one.
+    expect((await row(bundleId)).stats?.notices?.deadline_changed).toBe(0);
+
+    // The next edition states the same day: nothing more.
+    const next = await publishLoading(input(2, files));
+    await load(next, 'new', LATER);
+    expect(await statusOf(next)).toBe('loaded');
+    expect(await noticeJobs()).toHaveLength(1);
+  });
+
+  it('an edition that ends the government of more than 500 runs is held', async () => {
+    const { bundleId } = await endingBundle(501);
+    await load(bundleId, 'new', LATER);
+    const stored = await row(bundleId);
+    expect(stored.status).toBe('held');
+    expect(stored.stats?.holds).toEqual(['deadline_notices']);
+    expect(await noticeJobs()).toEqual([]);
+  });
+
   it('a revert cancels the notices', async () => {
     const db = getTestDb();
     const { bundleId } = await changingBundle(1);

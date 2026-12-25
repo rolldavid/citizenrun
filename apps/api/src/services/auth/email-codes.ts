@@ -39,8 +39,14 @@ import type { Platform, Viewer } from '../../middleware/session.ts';
 import { applyAdminElevation } from './admin-elevation.ts';
 import { sendCodeAfterAnswer, sendCodeEmail } from './code-email.ts';
 import { finishSignIn } from './complete-sign-in.ts';
-import { applyExistingIdentity, isUniqueViolation, resolveIdentity } from './resolve-identity.ts';
-import type { IdentityInput } from './resolve-identity.ts';
+import {
+  applyExistingIdentity,
+  emailIdentityOf,
+  isBanned,
+  isUniqueViolation,
+  lockIdentity,
+  resolveIdentityForWrite,
+} from './resolve-identity.ts';
 import { isReviewAddress, parseReviewEmails } from './review-signin.ts';
 import { isRestoredSession } from './sessions.ts';
 import type { NewSession } from './sessions.ts';
@@ -269,7 +275,9 @@ async function deleteChallenge(tx: Tx, id: string): Promise<void> {
   await tx.delete(emailCodes).where(eq(emailCodes.id, id));
 }
 
-// E-AUTH-02 `add_email` (L-account-link "Intents"): the viewer, who has no email, gets this one.
+// E-AUTH-02 `add_email` (L-account-link "Intents"): the viewer, who has no email, gets this one. A
+// banned address is refused, as it is to a new account, and the account is left as it is. Called
+// once the code is proved, so nobody else learns that an address is banned.
 async function addEmail(
   deps: Deps,
   tx: Tx,
@@ -280,8 +288,11 @@ async function addEmail(
     session: { id: string; expiresAt: Date } | null;
     adminEmails: AdminEmails;
   },
-): Promise<EmailSignInResult> {
+): Promise<Outcome> {
   const { email, viewer } = input;
+  const added = emailIdentityOf(email);
+  // Before the account's row (T-banned_identities).
+  await lockIdentity(tx, added, deps.keyRing);
   const [own] = await tx
     .select({ email: users.email })
     .from(users)
@@ -313,6 +324,9 @@ async function addEmail(
     throw new ApiError('email_in_use');
   }
   await deleteChallenge(tx, input.challengeId);
+  if (await isBanned(tx, added, deps.keyRing)) {
+    return { refuse: 'account_banned' };
+  }
   await tx
     .insert(authIdentities)
     .values({
@@ -344,11 +358,13 @@ async function addEmail(
     { tx },
   );
   return {
-    userId: viewer.userId,
-    created: false,
-    session: null,
-    keptSession: input.session,
-    promoted,
+    done: {
+      userId: viewer.userId,
+      created: false,
+      session: null,
+      keptSession: input.session,
+      promoted,
+    },
   };
 }
 
@@ -424,27 +440,18 @@ export async function verifyEmailSignIn(
     }
 
     if (intent === 'add_email' && viewer !== null) {
-      return {
-        done: await addEmail(deps, tx, {
-          challengeId: row.id,
-          email,
-          viewer,
-          session: input.session,
-          adminEmails,
-        }),
-      };
+      return addEmail(deps, tx, {
+        challengeId: row.id,
+        email,
+        viewer,
+        session: input.session,
+        adminEmails,
+      });
     }
 
-    const identity: IdentityInput = {
-      provider: 'email',
-      subject: email,
-      email,
-      emailVerified: true,
-      emailVerifiedAuthoritative: true,
-      isPrivateEmail: null,
-    };
+    const identity = emailIdentityOf(email);
     for (let attempt = 1; attempt <= MAX_RESOLUTIONS; attempt += 1) {
-      const resolution = await resolveIdentity(tx, identity, deps.keyRing);
+      const resolution = await resolveIdentityForWrite(tx, identity, deps.keyRing);
       if (resolution.kind === 'refused') {
         await deleteChallenge(tx, row.id);
         return { refuse: resolution.code };

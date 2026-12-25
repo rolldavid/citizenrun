@@ -128,6 +128,15 @@ export const notifications = {
     body: 'The filing details for {{office}} changed. Check your run plan.',
     generic: "Filing details changed for an office you're running for. Check your run plan.",
   },
+  governmentEnds: {
+    title: 'A government ends',
+    ends: 'The government of {{office}} ends on {{date}}. No later election will be held.',
+    ended: 'The government of {{office}} ended on {{date}}. No one can run for this office.',
+    generic: "The government of an office you're running for has an end date. Check your run plan.",
+    rowEnds: 'The government of {{office}} ends on {{date}}.',
+    rowEnded: 'The government of {{office}} ended on {{date}}.',
+    rowSource: 'Source: {{host}}',
+  },
   claimDecision: {
     approved: 'Your claim to the profile of {{person}} was approved.',
     rejected: 'Your claim to the profile of {{person}} was not approved.',
@@ -225,6 +234,16 @@ export const notifications = {
     changedFormStatus: 'A filing form changed.',
     caution: 'Confirm with your election office.',
     cta: 'See what changed',
+    why: "You get this email because you're running for this office.",
+  },
+  emailGovernmentEnds: {
+    subjectEnds: 'The government of {{office}} ends on {{date}}',
+    subjectEnded: 'The government of {{office}} ended on {{date}}',
+    subjectGeneric: "The government of an office you're running for has an end date",
+    genericBody: 'Open {{appName}} to see the date, its source and your run plan.',
+    source: 'Source: {{url}}',
+    caution: 'Confirm with your election office.',
+    cta: 'Open your run plan',
     why: "You get this email because you're running for this office.",
   },
   emailAccountNotice: {
