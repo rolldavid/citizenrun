@@ -99,7 +99,7 @@ type PayDraw = {
   hoursPerWeek: number | null;
 };
 
-/** One office's pay as the pipeline stores it: a salary, unpaid, only a statutory maximum, not known, or per meeting (never annualised, R-021). */
+/** One office's pay as the pipeline stores it: a salary, unpaid, only a statutory maximum, not known, or per meeting (never annualised). */
 function drawPay(rng: Rng, top: boolean): PayDraw {
   const termYears = pick(rng, PAY_TERMS);
   const hoursPerWeek = pick(rng, PAY_HOURS);

@@ -12,6 +12,7 @@ import {
   officeGaps,
   officeNoElection,
   officePartySelection,
+  officePayAtLeast,
   officePayUpTo,
   officePresident,
   officeReady,
@@ -74,6 +75,14 @@ describe('the lead facts', () => {
     expect(sectionsWith(officeAllUnknown, { payKind: 'none' }).lead).toEqual(['pay']);
     expect(dataOf(officePayUpTo).sections.lead[0]).toBe('pay');
     expect(dataOf(officePresident).sections.lead).toContain('votes');
+  });
+});
+
+describe('a pay known only as its minimum', () => {
+  it('is no pay held, so nothing is led by it and the pay is still collected', () => {
+    const { sections } = dataOf(officePayAtLeast);
+    expect(sections.lead).not.toContain('pay');
+    expect(sections.empty).not.toContain('pay');
   });
 });
 

@@ -15,7 +15,7 @@ import type { FollowListEntry, FollowListViewModel } from './user-profile.types'
 type Which = FollowListViewModel['which'];
 
 /**
- * The followers and following lists of a user's profile (R-112): nothing is asked until a list is
+ * The followers and following lists of a user's profile: nothing is asked until a list is
  * opened, and a visitor with no session gets neither list.
  */
 export function useFollowList(input: { handle: string; isSelf: boolean; signedIn: boolean }): {

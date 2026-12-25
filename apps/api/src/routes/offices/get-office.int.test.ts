@@ -1653,6 +1653,40 @@ describe('GET /v1/offices/:idOrSlug win path', () => {
     expect((await detailOf((await cityOffice()).slug)).seatsKnown).toBe(true);
   });
 
+  it("sends the law's minimum with its proof beside a pay that is not known", async () => {
+    const quote = 'The salary shall be not less than $30,000 a year.';
+    const office = await cityOffice({
+      payKind: null,
+      payAmountCents: null,
+      payPeriod: null,
+      payAnnualCents: null,
+      payMinCents: 3_000_000,
+      payMinPeriod: 'year',
+      payMinAnnualCents: 3_000_000,
+      fieldMeta: {
+        pay_min_cents: {
+          source_url: 'https://code.example.test/pay',
+          confidence: 'high',
+          checked_at: '2026-11-01T00:00:00.000Z',
+          quote,
+        },
+      },
+    });
+    const detail = await detailOf(office.slug);
+    expect(detail).toMatchObject({
+      payAnnualCents: null,
+      payAmountCents: null,
+      payMinCents: 3_000_000,
+      payMinPeriod: 'year',
+      payMinAnnualCents: 3_000_000,
+      paySort: { cents: null, basis: null },
+    });
+    expect(detail.fieldMeta.payMinCents).toMatchObject({
+      quote,
+      sourceUrl: 'https://code.example.test/pay',
+    });
+  });
+
   it('no-store when a part is known', async () => {
     const office = await cityOffice();
     const logged = await get(office.slug);

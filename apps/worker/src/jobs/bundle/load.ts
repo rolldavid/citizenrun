@@ -15,7 +15,8 @@ import { PermanentJobError, errorClassOf } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { dataBucketClient, mediaObjectStore, touchingReader } from './io.ts';
 import { alertBundleRejected, rejectLoadFailed } from './load-failed.ts';
-import { olderFilingsLoading, pendingMatchesBefore, versionTime } from './match-order.ts';
+import { olderFilingsLoading, pendingMatchesBefore } from './match-order.ts';
+import { fullCoversFilings, newerLoaded } from './superseding.ts';
 
 // J-bundle.load: the job around the load core (PIPE-loader). It settles the row, takes the civic
 // lock, rejects a superseded bundle, runs the core and sends the one alert of its outcome (D-490).
@@ -37,47 +38,14 @@ const ROOT_MANIFEST = 'manifest.json';
 type BundleRow = { id: string; version: string; kind: string; status: string; created_ms: number };
 type Payload = JobPayload<'bundle.load'>;
 
-/** The greatest version of the row's kind that is loaded and newer than the row, sample- versions left out (D-458). */
-async function newerLoaded(ctx: JobContext, row: BundleRow): Promise<string | null> {
-  // index: data_bundles_version_key
-  const [found] = await ctx.db.execute<{ version: string }>(
-    sql`select version from data_bundles
-        where kind = ${row.kind} and status = 'loaded' and version > ${row.version}
-          and version not like 'sample-%'
-        order by version desc
-        limit 1`,
-    'objects',
-  );
-  return found?.version ?? null;
-}
-
-/**
- * The newest loaded full bundle whose version time is not earlier than a filings bundle's: the
- * nightly full bundle carries every source's latest snapshot (PC04-17). sample- versions are left out.
- */
-async function fullCoversFilings(ctx: JobContext, row: BundleRow): Promise<string | null> {
-  if (row.kind !== 'filings') {
-    return null;
-  }
-  // index: data_bundles_loaded
-  const [found] = await ctx.db.execute<{ version: string }>(
-    sql`select version from data_bundles
-        where kind = 'full' and status = 'loaded' and version not like 'sample-%'
-          and left(version, 16) >= ${versionTime(row.version)}
-        order by version desc
-        limit 1`,
-    'objects',
-  );
-  return found?.version ?? null;
-}
-
 /**
  * Rejects the row with gate `superseded` when a newer bundle of its kind is loaded, or, for a new
  * or approved filings bundle, when a loaded full bundle is not older (step 4); true when it did.
  */
 async function supersede(ctx: JobContext, row: BundleRow, mode: Payload['mode']): Promise<boolean> {
   const newer =
-    (await newerLoaded(ctx, row)) ?? (mode === 'reload' ? null : await fullCoversFilings(ctx, row));
+    (await newerLoaded(ctx.db, row)) ??
+    (mode === 'reload' ? null : await fullCoversFilings(ctx.db, row));
   if (newer === null) {
     return false;
   }
