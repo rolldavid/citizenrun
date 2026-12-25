@@ -59,7 +59,7 @@ export function registerThisDevice(): Promise<PushRegistrationResult> {
   const call = attempt()
     .catch((): PushRegistrationResult => ({ kind: 'send_failed' }))
     .then((result) => {
-      setLastResult(result);
+      if (inFlight === call) setLastResult(result);
       return result;
     })
     .finally(() => {
@@ -85,6 +85,11 @@ export function usePushRegistration(input: { signedIn: boolean; initialized: boo
   useEffect(() => {
     latest.current = input;
   });
+
+  // A call that is still out when the account signs out was the last account's: the next one makes its own.
+  useEffect(() => {
+    if (!input.signedIn) inFlight = null;
+  }, [input.signedIn]);
 
   useEffect(() => {
     if (input.signedIn && input.initialized) void registerThisDevice();
