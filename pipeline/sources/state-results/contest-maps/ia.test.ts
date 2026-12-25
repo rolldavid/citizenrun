@@ -290,6 +290,11 @@ const CASES: readonly {
     slug: 'ia-dm-school-board',
   },
   {
+    rule: 'school-director',
+    office: 'Des Moines School Director At-Large',
+    slug: 'ia-dm-school-board',
+  },
+  {
     rule: 'soil-water',
     office: 'Soil and Water Conservation District Commissioner',
     jurisdiction: 'Polk County',
@@ -367,6 +372,12 @@ describe('ia results contest map', () => {
     ).toBe('ia-polk-auditor');
     expect(resolveOffice(row('DMACC Director District 4'), PARSE)).toBe('ia-dmacc-d4');
     expect(resolveOffice(row('Des Moines CSD School Board'), PARSE)).toBe('ia-dm-school-board');
+    expect(resolveOffice(row('Des Moines School Director At-Large'), PARSE)).toBe(
+      'ia-dm-school-board',
+    );
+    expect(
+      resolveOffice(row('Des Moines School Director District 2 To Fill a Vacancy'), PARSE),
+    ).toBe('ia-dm-school-board');
     expect(resolveOffice(row('Mayor - Des Moines'), PARSE)).toBe('ia-des-moines-mayor');
     expect(resolveOffice(row('Des Moines City Council - Ward 3'), PARSE)).toBe(
       'ia-des-moines-council-ward-3',
