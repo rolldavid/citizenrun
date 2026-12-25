@@ -1004,8 +1004,9 @@ function publicFormRow(form: PublicFormName, path: string): SensitiveInput {
       const testApp = await createTestApp({ clock: new FakeClock(PUBLIC_FORM_CEILING_NOW) });
       const token = await publicFormTokenFrom(testApp, path);
       const day = PUBLIC_FORM_CEILING_NOW.slice(0, 10);
+      const counter = form === 'support' ? 'removal.public.day' : 'removal.intimate.day';
       await getTestDb().execute(
-        sql`insert into usage_counters (name, period, count) values ('removal.public.day', ${day}, 500)
+        sql`insert into usage_counters (name, period, count) values (${counter}, ${day}, 500)
             on conflict (name, period) do update set count = excluded.count`,
       );
       const response = await post(
@@ -1016,7 +1017,7 @@ function publicFormRow(form: PublicFormName, path: string): SensitiveInput {
       );
       await expectFormPage(response, 503);
       await getTestDb().execute(
-        sql`delete from usage_counters where name = 'removal.public.day' and period = ${day}`,
+        sql`delete from usage_counters where name = ${counter} and period = ${day}`,
       );
       return { testApp, response, secrets: [] };
     },

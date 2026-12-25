@@ -61,7 +61,11 @@ const REQUEST_BLOCK_ID = 'request';
 const MS_PER_SECOND = 1000;
 const HOURS_48_MS = 48 * 60 * 60 * MS_PER_SECOND;
 const SUPPORT_DUE_BUSINESS_DAYS = 5; // D-354
-const DAILY_COUNTER = 'removal.public.day'; // T-usage_counters
+// T-usage_counters. Each form has a ceiling of its own, so requests to one never close the other.
+const DAILY_COUNTERS = {
+  support: 'removal.public.day',
+  intimate_image: 'removal.intimate.day',
+} as const satisfies Record<PublicFormName, string>;
 const NAME_MAX = 200;
 const CONTACT_MAX = 200;
 const URL_MAX = 2000;
@@ -493,21 +497,21 @@ function trimmedValues(values: FormValues): Trimmed {
   return out;
 }
 
-/** The daily count, its row locked for the transaction, so two requests at 499 cannot both pass. */
-async function ceilingReached(tx: Tx, today: string): Promise<boolean> {
+/** The form's daily count, its row locked for the transaction, so two requests at 499 cannot both pass. */
+async function ceilingReached(tx: Tx, form: PublicFormName, today: string): Promise<boolean> {
   const [day] = await tx.execute<{ count: number | string }>(
     sql`select count from usage_counters
-        where name = ${DAILY_COUNTER} and period = ${today}
+        where name = ${DAILY_COUNTERS[form]} and period = ${today}
         for update`,
     'objects',
   );
   return day !== undefined && Number(day.count) >= PUBLIC_FORM_DAILY_CEILING;
 }
 
-async function countToday(tx: Tx, today: string): Promise<void> {
+async function countToday(tx: Tx, form: PublicFormName, today: string): Promise<void> {
   await tx.execute(
     sql`insert into usage_counters (name, period, count)
-        values (${DAILY_COUNTER}, ${today}, 1)
+        values (${DAILY_COUNTERS[form]}, ${today}, 1)
         on conflict (name, period) do update set count = usage_counters.count + 1`,
   );
 }
@@ -518,7 +522,7 @@ async function earlierNumber(
   input: { kind: string; contact: string; targetUrl: string | null; now: Date },
 ): Promise<number | null> {
   const since = new Date(input.now.getTime() - PUBLIC_FORM_DUPLICATE_WINDOW_S * MS_PER_SECOND);
-  // no index: at most 500 public requests a day reach this table
+  // no index: at most 1,000 public requests a day reach this table
   const [row] = await tx.execute<{ number: number | string }>(
     sql`select number from removal_requests
         where kind = ${input.kind} and lower(requester_contact) = lower(${input.contact})
@@ -618,7 +622,7 @@ async function submitRequest(
         : null;
     await hideForIntimateImageRequest(tx, { requestId: id, target, avatarUserId, now });
   }
-  await countToday(tx, now.toISOString().slice(0, 10));
+  await countToday(tx, form, now.toISOString().slice(0, 10));
   if (form === 'intimate_image') {
     // The intimate-image alert: every admin, by email at once; ids only (D-353).
     await enqueueOf(deps)(
@@ -673,7 +677,7 @@ export async function submitPublicForm(
   }
   const fields = trimmedValues(values);
   return deps.db.transaction(async (tx) => {
-    if (await ceilingReached(tx, now.toISOString().slice(0, 10))) {
+    if (await ceilingReached(tx, form, now.toISOString().slice(0, 10))) {
       return { kind: 'ceiling' };
     }
     return item === null
