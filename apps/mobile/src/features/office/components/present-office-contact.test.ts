@@ -189,11 +189,11 @@ describe('the contact block of an office in words', () => {
         desk: 'mailing_address',
       }),
     ).toBe('Mailing address');
-    expect(title({ kind: 'hours', value: 'Monday 8:00 AM - 5:00 PM' })).toBe('Main office: hours');
+    expect(title({ kind: 'hours', value: 'Monday 8:00 AM - 5:00 PM' })).toBe('Main office, hours');
     const value = 'https://www.wrentown.example/page';
-    expect(title({ kind: 'contact_page', value })).toBe('Main office: contact page');
-    expect(title({ kind: 'meeting_link', value })).toBe('Main office: meetings');
-    expect(title({ kind: 'social_account', value })).toBe('Main office: social account');
+    expect(title({ kind: 'contact_page', value })).toBe('Main office, contact page');
+    expect(title({ kind: 'meeting_link', value })).toBe('Main office, meetings');
+    expect(title({ kind: 'social_account', value })).toBe('Main office, social account');
   });
 
   it('names its buttons with the desk and the value', () => {
@@ -218,7 +218,7 @@ describe('the contact block of an office in words', () => {
       lines: ['facebook.com'],
       action: {
         label: 'Open',
-        name: 'Open Main office: social account, facebook.com, opens in your browser',
+        name: 'Open Main office, social account, facebook.com, opens in your browser',
         open: { href: 'https://www.facebook.com/fixturewrentown' },
       },
     });

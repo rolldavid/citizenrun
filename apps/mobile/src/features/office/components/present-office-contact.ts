@@ -31,7 +31,7 @@ export type ContactAction = {
 /** One contact point as the page words it. */
 export type ContactRow = {
   key: string;
-  /** The desk: "Main office", "Main office: hours". */
+  /** The desk: "Main office", "Main office, hours". */
   title: string;
   /** The number, the address, the hours a line each, or the site a link opens. */
   lines: readonly string[];
