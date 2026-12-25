@@ -47,7 +47,8 @@ export type MoneyHistoryEntryProps = {
 
 export type MoneyHistoryProps = {
   title: string;
-  note: string;
+  /** What the figures under it are of; only the sentences a period needs. */
+  notes: readonly string[];
   /** In the order sent. */
   entries: readonly MoneyHistoryEntryProps[];
   showAll: string;
@@ -157,7 +158,7 @@ function Entry({ entry }: { entry: MoneyHistoryEntryProps }): JSX.Element {
  */
 export function MoneyHistory({
   title,
-  note,
+  notes,
   entries,
   showAll,
   showFewer,
@@ -169,11 +170,15 @@ export function MoneyHistory({
   return (
     <View testID={testID}>
       <SectionHeader label={title} level={3} />
-      <View style={NOTE}>
-        <Text role="caption" tone="secondary">
-          {note}
-        </Text>
-      </View>
+      {notes.length === 0 ? null : (
+        <View style={NOTE}>
+          {notes.map((note) => (
+            <Text key={note} role="caption" tone="secondary">
+              {note}
+            </Text>
+          ))}
+        </View>
+      )}
       <View role="list" aria-label={title} style={LIST}>
         {shown.map((entry) => (
           <View key={entry.id} role="listitem">

@@ -444,9 +444,19 @@ export function presentMoneyHistory(
   return {
     props: {
       title: t('funding:ui.history.title'),
-      note: t('funding:ui.history.note', {
-        limit: formatMoney(SMALL_DONOR_LIMIT_CENTS, ctx.locale),
-      }),
+      // Each sentence stands only where a period has the figure it explains.
+      notes: [
+        ...(history.some((entry) => entry.smallDonors !== null)
+          ? [
+              t('funding:ui.history.noteSmall', {
+                limit: formatMoney(SMALL_DONOR_LIMIT_CENTS, ctx.locale),
+              }),
+            ]
+          : []),
+        ...(history.some((entry) => entry.gifts !== null)
+          ? [t('funding:ui.history.noteAverage')]
+          : []),
+      ],
       entries: entries.map(({ props }) => props),
       showAll: t('funding:ui.history.showAll', { count: entries.length }),
       showFewer: t('funding:ui.showFewer'),

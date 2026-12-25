@@ -2,7 +2,9 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { size, space } from '@/ui/tokens';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTheme } from '@/ui/theme';
+import { size, space, textScale } from '@/ui/tokens';
 
 import { Link } from './link';
 import { Text } from './text';
@@ -10,17 +12,18 @@ import { Text } from './text';
 /** The official page a figure or a line was read from, worded, and its address. */
 export type SourceLineProps = { text: string; url: string; testID: string };
 
-// The line keeps a target's height, and gives back what that leaves empty around its words.
-const ROW: ViewStyle = {
-  minHeight: size.target,
-  justifyContent: 'center',
-  marginBottom: -space.x2,
-};
+// The line keeps a target's height, and gives back what that leaves empty under its words. At large
+// text the words fill it.
+const ROW: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const ROW_SNUG: ViewStyle = { ...ROW, marginBottom: -space.x2 };
 
 /** The outside link to an official page, underlined, on a line of its own. Internal to the design system. */
 export function SourceLine({ text, url, testID }: SourceLineProps): JSX.Element {
+  const theme = useTheme();
+  const layout = useBreakpoint();
+  const large = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
   return (
-    <View style={ROW}>
+    <View style={large ? ROW : ROW_SNUG}>
       <Text role="caption" tone="secondary">
         <Link external={true} href={url} testID={testID}>
           {text}

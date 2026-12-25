@@ -217,6 +217,14 @@ describe('every campaign on record', () => {
     expect(full.outside[0]?.sides[0]?.said).toBe('Independent spending. Against: $5.');
   });
 
+  it('explains only the figures a period has', () => {
+    expect(history(entry()).props?.notes).toEqual([]);
+    const small = history(entry({ smallDonors: { cents: 1, shareBp: null } })).props?.notes;
+    expect(small).toEqual([
+      'Small donors gave $200 or less in total. Their share is of the money from individuals.',
+    ]);
+  });
+
   it('keeps the order sent', () => {
     const { props } = history(entry({ cycle: 2020 }), entry({ cycle: 2026 }));
     expect(props?.entries.map((each) => each.id)).toEqual(['federal:2020', 'federal:2026']);

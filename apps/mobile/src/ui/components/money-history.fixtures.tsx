@@ -45,7 +45,10 @@ const FULL: Partial<MoneyHistoryEntryProps> = {
 };
 const HEAD = {
   title: 'Every campaign on record',
-  note: "Small donors gave $200 or less in total. Their share is of the money from individuals. Each average is of the campaign's itemized gifts.",
+  notes: [
+    'Small donors gave $200 or less in total. Their share is of the money from individuals.',
+    "Each average is of the campaign's itemized gifts.",
+  ],
   showFewer: 'Show fewer',
 };
 
@@ -71,6 +74,7 @@ export const STATES = {
   },
   notKnown: {
     ...HEAD,
+    notes: [],
     entries: [
       entry('not-known', 0, { amount: null, lines: ['The total raised is not known yet.'] }),
       entry('not-known', 1, {
@@ -85,6 +89,7 @@ export const STATES = {
   },
   many: {
     ...HEAD,
+    notes: [],
     entries: [0, 1, 2, 3, 4, 5, 6].map((at) => entry('many', at, {})),
     showAll: 'Show all 7 campaigns',
     toggleTestID: 'gallery.money-history-many-all',

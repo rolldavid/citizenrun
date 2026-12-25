@@ -378,7 +378,9 @@ export const funding = {
     },
     history: {
       title: 'Every campaign on record',
-      note: "Small donors gave {{limit}} or less in total. Their share is of the money from individuals. Each average is of the campaign's itemized gifts.",
+      noteSmall:
+        'Small donors gave {{limit}} or less in total. Their share is of the money from individuals.',
+      noteAverage: "Each average is of the campaign's itemized gifts.",
       heading: '{{period}} · {{place}}',
       raised: 'Raised, as the campaign reported it',
       raisedThrough: 'Raised, in reports through {{date}}',
