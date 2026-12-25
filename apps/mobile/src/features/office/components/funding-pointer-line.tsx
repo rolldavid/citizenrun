@@ -2,6 +2,8 @@ import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
+import { trackFundingOf, trackRecordOf } from '@/lib/view-models/listed-money';
+import type { MaybeTrackRecord } from '@/lib/view-models/listed-money';
 import { FundingPointer } from '@/ui/components/funding-pointer';
 import { presentFundingPointer } from '@/ui/present/present-funding';
 import type { FundingT } from '@/ui/present/present-funding';
@@ -18,18 +20,31 @@ export function FundingPointerLine({
   slug,
   t,
 }: {
-  item: { fundingPointer: { cycle: number | null } | null };
+  item: {
+    fundingPointer: { cycle: number | null } | null;
+    person: { name: string };
+  } & MaybeTrackRecord;
   slug: string;
   t: TFunction;
 }): JSX.Element | null {
   // The page's t takes any key as a plain string; the presenter names the catalogs it reads.
-  const pointer = presentFundingPointer(item, slug, t as unknown as FundingT);
+  const pointer = presentFundingPointer(
+    item,
+    slug,
+    t as unknown as FundingT,
+    // Their own money stands right above and says what is known, so the line only opens the page.
+    trackFundingOf(item) === null ? null : item.person.name,
+  );
   if (pointer === null) {
     return null;
   }
   return (
     <View>
-      <FundingPointer {...pointer} testID={OFFICE_TEST_IDS.fundingPointer} />
+      <FundingPointer
+        {...pointer}
+        underFigures={trackRecordOf(item) !== null}
+        testID={OFFICE_TEST_IDS.fundingPointer}
+      />
     </View>
   );
 }

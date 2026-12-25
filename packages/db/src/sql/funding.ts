@@ -652,6 +652,24 @@ export async function officeNamesByIds(
   return new Map(rows.map((row) => [row.id, row]));
 }
 
+/** The name of the government each office is of, by the office's id; no statement for no office. */
+export async function officeJurisdictionNames(
+  db: Db | Tx,
+  officeIds: readonly string[],
+): Promise<Map<string, string>> {
+  if (officeIds.length === 0) {
+    return new Map();
+  }
+  // index: offices_pkey, jurisdictions_pkey
+  const rows = await db.execute<{ id: string; name: string }>(
+    sql`select o.id, j.name
+        from offices o join jurisdictions j on j.id = o.jurisdiction_id
+        where o.id = any(${sql.param([...new Set(officeIds)])}::uuid[]) and not o.placeholder`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.id, row.name]));
+}
+
 /** An `unreconciled` committee of a period, with its key, name and line 23 figures. */
 export type UnreconciledFiler = {
   entityId: string;

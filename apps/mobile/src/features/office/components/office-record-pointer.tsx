@@ -1,6 +1,8 @@
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 
+import type { MaybeTrackRecord } from '@/lib/view-models/listed-money';
+
 import { useOfficeRecordPointer } from './record-pointer-loader';
 
 /**
@@ -15,7 +17,10 @@ export function OfficeRecordPointer({
   t,
 }: {
   item:
-    { recordPointer: { countedVotes: number; issuesCounted: number | null } | null } | undefined;
+    | ({
+        recordPointer: { countedVotes: number; issuesCounted: number | null } | null;
+      } & MaybeTrackRecord)
+    | undefined;
   slug: string | undefined;
   t: TFunction;
 }): JSX.Element | null {

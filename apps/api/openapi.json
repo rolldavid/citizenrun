@@ -8013,6 +8013,9 @@
               ]
             }
           },
+          "outsideChecked": {
+            "type": "boolean"
+          },
           "outsideNone": {
             "allOf": [
               {
@@ -8052,6 +8055,7 @@
           "smallDonors",
           "gifts",
           "outside",
+          "outsideChecked",
           "outsideNone",
           "sourceUrl"
         ]
@@ -8636,6 +8640,9 @@
               "$ref": "#/components/schemas/MoneyOutsideTotal"
             }
           },
+          "outsideChecked": {
+            "type": "boolean"
+          },
           "platformTotals": {
             "type": "array",
             "items": {
@@ -8752,6 +8759,7 @@
           "gifts",
           "smallDonors",
           "outside",
+          "outsideChecked",
           "platformTotals",
           "sources",
           "sourceLines",
@@ -16023,6 +16031,12 @@
                 ]
               }
             ]
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -16030,7 +16044,8 @@
           "candidates",
           "support",
           "oppose",
-          "counted"
+          "counted",
+          "sourceUrl"
         ]
       },
       "ReadyzResponse": {
@@ -20189,6 +20204,12 @@
                   "local"
                 ]
               },
+              "scopeName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "cycle": {
                 "type": "integer"
               },
@@ -20241,6 +20262,7 @@
             "required": [
               "scope",
               "level",
+              "scopeName",
               "cycle",
               "from",
               "to",

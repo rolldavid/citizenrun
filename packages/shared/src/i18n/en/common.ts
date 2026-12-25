@@ -306,6 +306,10 @@ export const common = {
     pr: 'Puerto Rico',
     vi: 'U.S. Virgin Islands',
   },
+  share: {
+    under: 'under {{share}}',
+    underStart: 'Under {{share}}',
+  },
   compact: {
     thousand: '{{value}}K',
     million: '{{value}}M',

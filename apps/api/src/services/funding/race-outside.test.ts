@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { PeriodOutside } from './outside.ts';
 import {
   candidateLetterOf,
+  federalElectionUrl,
   periodOfElection,
   raceOutsideOf,
   sendsRaceMoney,
@@ -362,5 +363,39 @@ describe('sendsRaceMoney', () => {
   it('a race with any candidate is never kept by a cache', () => {
     expect(sendsRaceMoney(race([null]))).toBe(true);
     expect(sendsRaceMoney({ ...race([]), candidates: [] })).toBe(false);
+  });
+});
+
+describe('federalElectionUrl', () => {
+  const of = (over: Partial<Parameters<typeof federalElectionUrl>[0]>) =>
+    federalElectionUrl({
+      officeTypeId: 'us-house',
+      state: 'NC',
+      districtKey: 'tiger:cd:3702',
+      date: '2026-11-03',
+      ...over,
+    });
+  const PAGE = 'https://www.fec.gov/data/elections';
+
+  it('is the page of the seat in the period the election falls in', () => {
+    expect(of({})).toBe(`${PAGE}/house/NC/02/2026/#independent-expenditures`);
+    expect(of({ date: '2025-09-09' })).toBe(`${PAGE}/house/NC/02/2026/#independent-expenditures`);
+    expect(of({ officeTypeId: 'us-senate', districtKey: null })).toBe(
+      `${PAGE}/senate/NC/2026/#independent-expenditures`,
+    );
+    expect(of({ officeTypeId: 'us-president', date: '2028-11-07' })).toBe(
+      `${PAGE}/president/2028/#independent-expenditures`,
+    );
+  });
+
+  it("files a delegate's seat under the whole State, as one at large is", () => {
+    expect(of({ state: 'DC', districtKey: 'tiger:cd:1198' })).toContain('/house/DC/00/2026/');
+    expect(of({ state: 'AK', districtKey: 'tiger:cd:0200' })).toContain('/house/AK/00/2026/');
+  });
+
+  it('is null for a district with no census code and for any other office', () => {
+    expect(of({ districtKey: null })).toBeNull();
+    expect(of({ districtKey: 'zz:fixture:1' })).toBeNull();
+    expect(of({ officeTypeId: 'us-delegate' })).toBeNull();
   });
 });

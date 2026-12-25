@@ -1,6 +1,8 @@
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 
+import type { MaybeTrackRecord } from '@/lib/view-models/listed-money';
+
 import { useOfficeFundingPointer } from './funding-pointer-loader';
 
 /**
@@ -14,7 +16,12 @@ export function OfficeFundingPointer({
   slug,
   t,
 }: {
-  item: { fundingPointer: { cycle: number | null } | null } | undefined;
+  item:
+    | ({
+        fundingPointer: { cycle: number | null } | null;
+        person: { name: string };
+      } & MaybeTrackRecord)
+    | undefined;
   slug: string | undefined;
   t: TFunction;
 }): JSX.Element | null {

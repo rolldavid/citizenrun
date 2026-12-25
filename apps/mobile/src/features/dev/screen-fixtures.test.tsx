@@ -9,6 +9,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadOnDemandPages } from '@/conventions/testing/render-registry';
 import { SCREEN_FIXTURES } from '@/features/dev/screen-fixtures';
 import { loadExploreMapParts } from '@/features/explore';
+import { loadTrackRecordParts } from '@/features/track-record';
 import { loadOfficeFundingPointer } from '@/features/office';
 import { loadPersonFunding, loadPersonRecord } from '@/features/profile';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -415,6 +416,7 @@ beforeAll(async () => {
   await loadPersonFunding();
   await loadPersonRecord();
   await loadOfficeFundingPointer();
+  await loadTrackRecordParts();
   // What draws a loaded post, person, office and account loads on demand as well.
   await loadOnDemandPages();
 });

@@ -78,7 +78,13 @@ import {
 } from './figures.ts';
 import { historyOf, readHistoryFacts } from './history.ts';
 import { personLobbyingLines } from './lobbying.ts';
-import { heldRowsOf, loadOutsideSpending, noneKeysOf, shownOutside } from './outside.ts';
+import {
+  heldRowsOf,
+  loadOutsideSpending,
+  noneKeysOf,
+  outsideCheckedOf,
+  shownOutside,
+} from './outside.ts';
 import type { OutsideSpending, PeriodOutside } from './outside.ts';
 import { applyRaceRule } from './race.ts';
 import { buildPeriodRows, stateEntitiesFor } from './rows.ts';
@@ -366,6 +372,11 @@ function emptyPeriod(
     gifts: null,
     smallDonors: null,
     outside: outsideWire(outside, personName, pc, scope),
+    outsideChecked: outsideCheckedOf(
+      coverageOf(pc.coverage),
+      spendingThroughFrom(scope, pc.cycle),
+      outside,
+    ),
     platformTotals: [],
     sources: null,
     sourceLines: null,
@@ -478,6 +489,7 @@ async function coveredPeriod(
     gifts: giftsOf(pc, input.scope.itemisationRuleUrl),
     smallDonors: smallDonorsOf(pc),
     outside: outsideWire(outside, person.name, pc, input.scope),
+    outsideChecked: outsideCheckedOf('covered', spendingThroughFrom(input.scope, cycle), outside),
     // L-35: period lines only, as periodLines returns them; never in a group or summed.
     platformTotals: lines.platformTotals,
     sources,
@@ -682,6 +694,7 @@ async function coveredStatePeriod(
     gifts: giftsOf(pc, input.scope.itemisationRuleUrl),
     smallDonors: smallDonorsOf(pc),
     outside: outsideWire(outside, person.name, pc, input.scope),
+    outsideChecked: outsideCheckedOf('covered', spendingThroughFrom(input.scope, cycle), outside),
     platformTotals: [],
     sources,
     sourceLines: sourceLinesOf(sources),

@@ -41,7 +41,9 @@ import type { OfficeSectionId, OfficeViewModel } from '@/features/office/view-mo
 import { NudgeSlot } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
+import { RaceOutsideBlock } from '@/features/track-record';
 import { useNow } from '@/lib/now';
+import { raceOutsideOf } from '@/lib/view-models/listed-money';
 import { ActionRow } from '@/ui/components/action-row';
 import { Screen, useHeroTop, useScreenScrollProps } from '@/ui/components/screen';
 import { focusTarget } from '@/ui/focus';
@@ -223,6 +225,7 @@ export function OfficePage({
   /** A section is drawn where the page holds one of its facts. */
   const holds = (id: OfficeSectionId): boolean => byId[id].known.length > 0;
   const hasWin = holds('win');
+  const race = raceOutsideOf(office);
   // Nobody filed is a fact only once the filing window is known.
   const hasRunning =
     data.candidates.total > 0 ||
@@ -353,6 +356,17 @@ export function OfficePage({
                 <OfficeRunning {...block} stale={stale} />
               </Block>
             ) : null}
+            {race === null || race.candidates.length === 0 ? null : (
+              <Block id="outside" style={SECTION} onPlace={place}>
+                <RaceOutsideBlock
+                  race={race}
+                  // The list stands above only where the page has it.
+                  listedAbove={data.candidates.total > 0 ? data.candidates.total : null}
+                  ctx={ctx}
+                  testID={OFFICE_TEST_IDS.raceOutside}
+                />
+              </Block>
+            )}
             {data.officeholders.length === 0 &&
             (sentOrNull(office.endedOn) !== null ||
               ((sentOrNull(office.holdersNotKnown) ?? 0) === 0 &&

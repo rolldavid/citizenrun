@@ -30,6 +30,12 @@ export type MoneyOutsideTotal = z.infer<typeof MoneyOutsideTotalSchema>;
 const TrackRecordPeriodSchema = z.object({
   scope: z.string(),
   level: z.enum(['federal', 'state', 'local']),
+  /**
+   * The place whose office a local campaign was for; null when not known, and for a federal or a
+   * state campaign, which its scope names. An older answer sends none.
+   */
+  scopeName: z.string().nullable(),
+  /** The even year of a federal period; the election year a state's or a place's period ends in. */
   cycle: z.number().int(),
   /** The days of the money raised, never of what others spent. */
   from: Day.nullable(),
@@ -84,6 +90,11 @@ export const RaceOutsideMoneySchema = z
     oppose: RaceOutsideTotalSchema.nullable(),
     /** How many of the race's candidates the two totals count, when it is not all of them. */
     counted: RenderedLineSchema.nullable(),
+    /**
+     * The official page the race's spending can be checked on: the FEC's page of the election, or the
+     * state's site; null when none is known. An older answer sends none.
+     */
+    sourceUrl: z.url().startsWith('https://').nullable(),
   })
   .meta({ id: 'RaceOutsideMoney' });
 export type RaceOutsideMoney = z.infer<typeof RaceOutsideMoneySchema>;
