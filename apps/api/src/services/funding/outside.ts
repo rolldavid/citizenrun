@@ -74,6 +74,22 @@ export function heldRowsOf(outside: PeriodOutside): number {
   return outside.withheld ? Math.max(outside.heldRows, 1) : outside.heldRows;
 }
 
+/**
+ * Whether a side with no total was looked at: the period's spending file was read, and no row is
+ * under review or withheld. Without it a side with no total is not known, never "none".
+ */
+export function outsideCheckedOf(
+  coverage: MoneyCoverage,
+  spendingThrough: string | null,
+  outside: PeriodOutside,
+): boolean {
+  return (
+    (coverage === 'covered' || coverage === 'no_report') &&
+    spendingThrough !== null &&
+    heldRowsOf(outside) === 0
+  );
+}
+
 /** The outside totals of the people in the scopes: one statement for the rows, two for the changes. */
 export async function loadOutsideSpending(
   tx: Db | Tx,

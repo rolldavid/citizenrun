@@ -153,6 +153,11 @@ async function loadAndMatch(
   expect(payload).toEqual({ bundleId, approved: mode === 'approved' });
   const matched = await runJob(filingsMatch, payload, { clock });
   expect(matched.outcome, String(matched.error)).toBe('completed');
+  // The database dated the records of this load by its own clock, which is behind the fake one.
+  await db.execute(
+    sql`update bundle_changes set created_at = ${new Date(at).toISOString()}::timestamptz
+        where bundle_id = ${bundleId}::uuid and created_at < ${new Date(START).toISOString()}::timestamptz`,
+  );
 }
 
 /** Takes every queued notice off the queue and runs it, as the worker does when its time comes. */

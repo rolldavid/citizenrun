@@ -198,6 +198,23 @@ export const record = {
         'Recorded votes we could match to an issue. Each row says which side it counts. Press a row to see every vote.',
     },
     lens: { label: 'Show', mine: 'Your issues', all: 'All topics' },
+    priorOffice: 'Earlier office: {{name}}',
+    track: {
+      label: 'Track record of {{name}}',
+      votes: 'Recorded votes',
+      years: '{{body}}, {{from}} to {{to}}',
+      year: '{{body}}, {{from}}',
+      otherVotes_one: '{{place}} · 1 vote',
+      otherVotes_other: '{{place}} · {{count, number}} votes',
+      otherNotKnown: '{{place}} · not known yet',
+      raised: 'Raised',
+      contributions: 'Contributions',
+      money: 'Campaign money',
+      campaign: '{{place}}, {{period}}',
+      through: 'Reports through {{date}}',
+      smallDonors:
+        'Of the money from individuals, {{share}} came from donors who gave {{limit}} or less',
+    },
     committees: { title: 'Committees' },
     executive: {
       title: 'Executive actions',

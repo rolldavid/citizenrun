@@ -1377,6 +1377,36 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-gift-figures',
+    path: '/dev/gallery?only=gift-figures',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-money-history',
+    path: '/dev/gallery?only=money-history',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-outside-totals',
+    path: '/dev/gallery?only=outside-totals',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-race-outside',
+    path: '/dev/gallery?only=race-outside',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-track-record',
+    path: '/dev/gallery?only=track-record',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-funding-pointer',
     path: '/dev/gallery?only=funding-pointer',
     auth: 'none',
@@ -2443,6 +2473,36 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-funding-footer-x130',
     path: '/dev/gallery?only=funding-footer&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-gift-figures-x130',
+    path: '/dev/gallery?only=gift-figures&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-money-history-x130',
+    path: '/dev/gallery?only=money-history&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-outside-totals-x130',
+    path: '/dev/gallery?only=outside-totals&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-race-outside-x130',
+    path: '/dev/gallery?only=race-outside&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-track-record-x130',
+    path: '/dev/gallery?only=track-record&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -6917,6 +6977,46 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'funding-section-funding-depth',
+    path: '/dev/screens/funding-section/fundingDepth',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-history',
+    path: '/dev/screens/funding-section/fundingHistory',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-no-report',
+    path: '/dev/screens/funding-section/fundingNoReport',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-no-report-exempt',
+    path: '/dev/screens/funding-section/fundingNoReportExempt',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-four-years',
+    path: '/dev/screens/funding-section/fundingFourYears',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-earlier-period',
+    path: '/dev/screens/funding-section/fundingEarlierPeriod',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-odd-years',
+    path: '/dev/screens/funding-section/fundingOddYears',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-older-server',
+    path: '/dev/screens/funding-section/fundingOlderServer',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-funding-person-funding-ready-x130',
     path: '/dev/screens/c-slug-funding/personFundingReady?textScale=1.3',
     auth: 'none',
@@ -6929,6 +7029,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'record-section-record-directed-x130',
     path: '/dev/screens/record-section/recordDirected?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-prior-office-only',
+    path: '/dev/screens/record-section/recordPriorOfficeOnly',
     auth: 'none',
   },
   {
@@ -7624,6 +7729,21 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/c-slug/personSupportLinks',
     auth: 'none',
   },
+  {
+    id: 'c-slug-person-track-record',
+    path: '/dev/screens/c-slug/personTrackRecord',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-track-record-state',
+    path: '/dev/screens/c-slug/personTrackRecordState',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-track-record-not-known',
+    path: '/dev/screens/c-slug/personTrackRecordNotKnown',
+    auth: 'none',
+  },
   // "I'll help" on a user's profile.
   { id: 'u-handle-user-help', path: '/dev/screens/u-handle/userHelp', auth: 'none' },
   { id: 'u-handle-user-help-offered', path: '/dev/screens/u-handle/userHelpOffered', auth: 'none' },
@@ -7947,6 +8067,26 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-report-sheet',
     path: '/dev/screens/office-slug/officeReportSheet',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-track-records',
+    path: '/dev/screens/office-slug/officeTrackRecords',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-race-outside',
+    path: '/dev/screens/office-slug/officeRaceOutside',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-race-outside-many',
+    path: '/dev/screens/office-slug/officeRaceOutsideMany',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-race-outside-not-known',
+    path: '/dev/screens/office-slug/officeRaceOutsideNotKnown',
     auth: 'none',
   },
   // Messages: the inbox and Requests, in the app's shell with Messages active.

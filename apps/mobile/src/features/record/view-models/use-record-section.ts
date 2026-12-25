@@ -80,13 +80,15 @@ export function useRecordSection(input: {
     [allTopics, viewerIssueIds, lensValue],
   );
 
+  const priorOnly = record?.coverage === 'prior_office_only';
   const { refetch: refetchRecordQuery } = recordQuery;
   const refetchRecord = useCallback(() => {
     void refetchRecordQuery();
   }, [refetchRecordQuery]);
   const reply = useReplyEditor({
     personId,
-    enabled: active && input.isOwner,
+    // Own words belong to a present office or race: earlier votes alone take no reply (INV-76).
+    enabled: active && input.isOwner && !priorOnly,
     topics: record?.topics ?? NO_TOPICS,
     refetch: refetchRecord,
   });

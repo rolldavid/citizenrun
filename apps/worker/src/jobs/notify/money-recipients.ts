@@ -1,4 +1,9 @@
-import { endedTermSql, officeTodaySql, periodLinkWithdrawnSql } from '@citizenrun/db';
+import {
+  endedTermSql,
+  officeTodaySql,
+  periodLinkWithdrawnSql,
+  personTakenDown,
+} from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import { NOTIFY_BATCH_SIZE } from './batching.ts';
@@ -65,7 +70,7 @@ export async function readMoneyOffices(
                                      and pc.coverage = 'covered'
                                      and pc.total_receipts_cents is not null
           join money_scopes ms on ms.scope = pc.scope and pc.cycle = any(ms.cycles)
-          where not exists (
+          where not ${personTakenDown(sql`pc.person_id`)} and not exists (
             select 1 from record_holds h
             where h.status = 'active' and h.target_type = 'finance_link'
               and h.person_id = pc.person_id)

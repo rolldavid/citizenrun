@@ -3,6 +3,7 @@ import {
   endedTermSql,
   governmentEndedOnSql,
   officeTodaySql,
+  personTakenDown,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
@@ -331,6 +332,7 @@ async function readOfficeholders(
           and case when g.ended_on is null then oh.until is null
                    else oh.until = g.ended_on
                         or (oh.until is null and (oh.since is null or oh.since <= g.ended_on)) end
+          and not ${personTakenDown(sql`oh.person_id`)}
         order by ${ended.inTerm} desc, oh.seat_up_next desc nulls last, oh.since asc nulls last,
                  p.name`,
     'objects',

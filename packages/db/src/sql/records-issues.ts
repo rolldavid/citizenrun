@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { personTakenDown } from './civic.ts';
 import { executiveNotWithdrawn } from './records-executive.ts';
 import type { ExecutiveActionLink, ExecutiveActionListRow } from './records-executive.ts';
 
@@ -339,13 +340,13 @@ export async function executiveByIssue(
           join mine e on e.id = one.action_id
         )
         select r.issue_id, r.total, r.via, r.quote, r.source_key, r.kind, r.scope, r.office_id,
-               o.title as office_title, r.person_id, p.name as person_name, r.holder_basis,
+               o.title as office_title, p.id as person_id, p.name as person_name, r.holder_basis,
                r.holder_conflict, r.action_date::text as action_date, r.action_text,
                r.identifier, r.title, r.number, r.agreement_model, r.measure_key,
                m.slug as measure_slug, r.source_url, r.document_url, r.checked_at
         from ranked r
         join offices o on o.id = r.office_id
-        left join people p on p.id = r.person_id
+        left join people p on p.id = r.person_id and not ${personTakenDown(sql`p.id`)}
         left join measures m on m.id = r.measure_id
         where r.n <= ${LENS_LATEST}
         order by r.issue_id, r.n`,

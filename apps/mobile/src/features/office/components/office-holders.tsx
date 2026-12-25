@@ -4,6 +4,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { TrackRecordBlock } from '@/features/track-record';
 import { PersonRow } from '@/ui/components/person-row';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
@@ -29,7 +30,8 @@ const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
  * Block 10: who holds the office now, every person the same row card: the party as a word in a
  * neutral tag, the year the holder took the seat and the day the term ends (D-944). Under a holder
  * who next faces a vote to be kept, the line that says so; under a holder whose dates have a
- * source, the row that names it and opens their footing. Under a holder with campaign
+ * source, the row that names it and opens their footing. Under every holder, their votes
+ * and money in the same two figures (INV-76). Under a holder with campaign
  * cash on record, the cash and the day it was reported, which opens the report; under a holder
  * with a funding line, that line, the same words for each. Under them all, the one line that says
  * nobody has run against the holder in years, when that is so, the one that says how many seats
@@ -84,6 +86,15 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
                 </View>
               )}
               {source === null ? null : <SourceLink {...source} />}
+              {holder === undefined ? null : (
+                <TrackRecordBlock
+                  row={holder}
+                  name={holder.person.name}
+                  ctx={ctx}
+                  form="row"
+                  testID={OFFICE_TEST_IDS.trackRecord}
+                />
+              )}
               {holder === undefined ? null : (
                 <OfficePersonDepth
                   data={data}

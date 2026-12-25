@@ -1,0 +1,147 @@
+import { civicId } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { Db } from '../client.ts';
+import { campaignLinks } from '../schema/civic.ts';
+import {
+  getTestDb,
+  insertCandidacy,
+  insertCandidacyFiling,
+  insertDeclaration,
+  insertOfficeholder,
+  insertPerson,
+  insertSuppression,
+  insertUser,
+} from '../testing/index.ts';
+import { takeDown } from './takedown.ts';
+
+// What an upheld takedown of a whole row does at once (T-suppressions, D-1124).
+
+const NOW = new Date('2027-01-15T18:00:00Z');
+
+let db: Db;
+
+beforeEach(() => {
+  db = getTestDb();
+});
+
+/** Writes the suppressions of a decision and takes the rows down with them. */
+async function decide(
+  table: 'people' | 'candidacies' | 'officeholders',
+  keys: readonly string[],
+): Promise<Awaited<ReturnType<typeof takeDown>>> {
+  return db.transaction(async (tx) => {
+    for (const targetKey of keys) {
+      await insertSuppression(tx, { targetTable: table, targetKey, field: '*' });
+    }
+    return takeDown(tx, { table, keys, now: NOW });
+  });
+}
+
+async function personState(id: string) {
+  const [row] = await db.execute<{ live: boolean; marked: boolean; runs: number; seats: number }>(
+    sql`select p.retired_at is null as live, coalesce(p.retired_at = p.reverted_at, false) as marked,
+               (select count(*)::int from candidacies c where c.person_id = p.id) as runs,
+               (select count(*)::int from officeholders h where h.person_id = p.id) as seats
+        from people p where p.id = ${id}::uuid`,
+    'objects',
+  );
+  return row;
+}
+
+describe('takeDown', () => {
+  it.each(['bundle', 'filing', 'admin'])(
+    'retires a person made by a %s, who keeps what a filing knows them by',
+    async (createdBy) => {
+      const person = await insertPerson(db, {
+        origin: { created_by: createdBy, key: 'fixture', datasets: [] },
+      });
+      const other = await insertPerson(db);
+      await insertCandidacy(db, { personId: person.id });
+      await insertOfficeholder(db, { personId: person.id });
+      expect(await decide('people', [person.sourceKey])).toEqual({
+        people: 1,
+        candidacies: 0,
+        officeholders: 0,
+      });
+      expect(await personState(person.id)).toEqual({
+        live: false,
+        marked: true,
+        runs: 1,
+        seats: 1,
+      });
+      expect(await personState(other.id)).toMatchObject({ live: true });
+    },
+  );
+
+  it('changes nothing for a person whose page is claimed', async () => {
+    const owner = await insertUser(db);
+    const person = await insertPerson(db, { claimedBy: owner.id });
+    const run = await insertCandidacy(db, { personId: person.id });
+    expect(await decide('people', [person.sourceKey])).toBe('claimed');
+    expect(await decide('candidacies', [run.filingKey])).toBe('claimed');
+    expect(await personState(person.id)).toMatchObject({ live: true, runs: 1 });
+  });
+
+  it('leaves one retired earlier for another reason without the mark', async () => {
+    const person = await insertPerson(db, { retiredAt: new Date('2027-01-01T00:00:00Z') });
+    expect(await decide('people', [person.sourceKey])).toMatchObject({ people: 0 });
+    expect(await personState(person.id)).toMatchObject({ live: false, marked: false });
+  });
+
+  it('deletes a candidacy and its filings, and keeps the person, a declaration and a link', async () => {
+    const person = await insertPerson(db);
+    const run = await insertCandidacy(db, { personId: person.id });
+    const second = await insertCandidacyFiling(db, { candidacyId: run.id });
+    const kept = await insertCandidacy(db, { personId: person.id });
+    const declaration = await insertDeclaration(db, { candidacyId: run.id });
+    await db.insert(campaignLinks).values(
+      [null, NOW].map((retiredAt, index) => {
+        const sourceKey = `fixture-link-${String(index)}`;
+        return {
+          id: civicId('campaign_links', sourceKey),
+          sourceKey,
+          personId: person.id,
+          candidacyId: run.id,
+          kind: 'website' as const,
+          url: 'https://example.test/',
+          sourceKind: 'state_list' as const,
+          sourceUrl: 'https://example.test/list',
+          checkedAt: NOW,
+          retiredAt,
+        };
+      }),
+    );
+    // One of its filings is enough, also one that came after the decision's own.
+    expect(await decide('candidacies', [second.filingKey])).toEqual({
+      people: 0,
+      candidacies: 1,
+      officeholders: 0,
+    });
+    expect(await personState(person.id)).toMatchObject({ live: true, runs: 1 });
+    const [left] = await db.execute<Record<string, number>>(
+      sql`select (select count(*)::int from candidacies where id = ${kept.id}::uuid) as kept,
+                 (select count(*)::int from candidacy_filings where candidacy_id = ${run.id}::uuid) as filings,
+                 (select count(*)::int from declarations
+                  where id = ${declaration.id}::uuid and candidacy_id is null) as declarations,
+                 (select count(*)::int from campaign_links
+                  where candidacy_id is null and retired_at is not null) as links`,
+      'objects',
+    );
+    expect(left).toEqual({ kept: 1, filings: 0, declarations: 1, links: 2 });
+  });
+
+  it('deletes the seats it names, also those of a claimed page', async () => {
+    const owner = await insertUser(db);
+    const person = await insertPerson(db, { claimedBy: owner.id });
+    const seat = await insertOfficeholder(db, { personId: person.id });
+    const other = await insertOfficeholder(db, { personId: person.id });
+    expect(await decide('officeholders', [seat.sourceKey])).toMatchObject({ officeholders: 1 });
+    expect(await personState(person.id)).toMatchObject({ live: true, seats: 1 });
+    const [left] = await db.execute<{ id: string }>(
+      sql`select id from officeholders where person_id = ${person.id}::uuid`,
+      'objects',
+    );
+    expect(left?.id).toBe(other.id);
+  });
+});

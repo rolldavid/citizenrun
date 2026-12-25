@@ -45,8 +45,10 @@ async function loadThroughJob(bundle: FixtureBundleInput, at: Date): Promise<str
   if (bundleId === null) {
     throw new Error('A bundle of this version already exists.');
   }
+  const started = await databaseNow();
   const result = await runJob(bundleLoad, { bundleId, mode: 'new' }, { clock: new FakeClock(at) });
   expect(result.outcome).toBe('completed');
+  await loadedAt(bundleId, started);
   expect(await statusOf(bundleId)).toBe('loaded');
   return bundleId;
 }
@@ -110,13 +112,45 @@ async function eightLoads(): Promise<string[]> {
 /** Loads a bundle again under its own id, as E-ADM-03 does. */
 async function loadAgain(bundleId: string, at: Date): Promise<void> {
   await setStatus(bundleId, 'loading');
+  const started = await databaseNow();
   const result = await runJob(
     bundleLoad,
     { bundleId, mode: 'reload' },
     { clock: new FakeClock(at) },
   );
   expect(result.outcome).toBe('completed');
+  await loadedAt(bundleId, started);
   expect(await statusOf(bundleId)).toBe('loaded');
+}
+
+async function databaseNow(): Promise<string> {
+  const [found] = await getTestDb().execute<{ at: string }>(
+    sql`select clock_timestamp()::text as at`,
+    'objects',
+  );
+  return found?.at ?? '';
+}
+
+/** Dates a load by the clock that dates its records, as in production, not by the fake one. */
+async function loadedAt(bundleId: string, started: string): Promise<void> {
+  await getTestDb().execute(
+    sql`update data_bundles set loaded_at = ${started}::timestamptz where id = ${bundleId}::uuid`,
+  );
+}
+
+/** Adds a bundle that has not loaded yet, to be loaded after newer ones. */
+async function waiting(bundle: FixtureBundleInput): Promise<string> {
+  await writeFixtureBundle(bundle);
+  const row = await insertDataBundle(getTestDb(), {
+    version: bundle.version,
+    status: 'rejected',
+    loadedAt: null,
+  });
+  return row.id;
+}
+
+async function changesOf(bundleId: string): Promise<number> {
+  return count('bundle_changes', sql`where bundle_id = ${bundleId}::uuid`);
 }
 
 async function setStatus(bundleId: string, status: string): Promise<void> {
@@ -409,6 +443,123 @@ describe('J-bundle.revert', () => {
     expect(await statusOf(older)).toBe('reverted');
     expect(await statusOf(target)).toBe('reverted');
     expect(await count('offices', sql`where retired_at is null`)).toBe(0);
+  });
+
+  describe('an older bundle that wrote since, held or rejected with its rows in place', () => {
+    /** The older one loaded again between two loads of the target, and left `status`. */
+    async function between(status: string): Promise<{ older: string; target: string }> {
+      const older = await loadThroughJob(input(1, titled('Fixture Older')), NOW);
+      const target = await loadThroughJob(input(3, titled('Fixture Target')), NOW);
+      await setStatus(target, 'held');
+      await loadAgain(older, LATER);
+      await setStatus(older, status);
+      await loadAgain(target, LATER);
+      expect(await liveTitle()).toBe('Fixture Target');
+      return { older, target };
+    }
+
+    it.each(['held', 'rejected'])('is undone with the target when %s', async (status) => {
+      const base = await loadThroughJob(input(0, titled('Fixture Base')), NOW);
+      const { older, target } = await between(status);
+
+      expect((await revert(target)).outcome).toBe('completed');
+      expect(refusals()).toEqual([]);
+      expect(await liveTitle()).toBe('Fixture Base');
+      expect(await statusOf(older)).toBe('reverted');
+      expect(await statusOf(target)).toBe('reverted');
+      expect(await statusOf(base)).toBe('loaded');
+    });
+
+    it('stops the revert when its records are deleted', async () => {
+      await loadThroughJob(input(0, titled('Fixture Base')), NOW);
+      const { older, target } = await between('rejected');
+      await getTestDb().execute(
+        sql`update data_bundles set changes_purged_at = now() where id = ${older}::uuid`,
+      );
+      expect((await revert(target)).outcome).toBe('permanent');
+      expect(refusals()).toEqual([['warn', target, 'undo_records_deleted', [older]]]);
+      expect(await liveTitle()).toBe('Fixture Target');
+      expect(await statusOf(older)).toBe('rejected');
+    });
+
+    it('takes in what a loaded one between them wrote over it, by a revert of that one', async () => {
+      const base = await loadThroughJob(input(0, titled('Fixture Base')), NOW);
+      const older = await loadThroughJob(input(1, titled('Fixture Older')), NOW);
+      const middle = await loadThroughJob(input(2, titled('Fixture Middle')), NOW);
+      const target = await loadThroughJob(input(3, titled('Fixture Target')), NOW);
+      await setStatus(target, 'held');
+      await setStatus(middle, 'held');
+      await loadAgain(older, LATER);
+      await setStatus(older, 'held');
+      await setStatus(middle, 'loaded');
+      await loadAgain(target, LATER);
+
+      expect((await revert(target)).outcome).toBe('permanent');
+      expect(refusals()).toEqual([['warn', target, 'older_bundle_loaded_since', [middle]]]);
+      expect(await liveTitle()).toBe('Fixture Target');
+      expect((await revert(middle)).outcome).toBe('completed');
+      expect(await liveTitle()).toBe('Fixture Base');
+      for (const id of [older, middle, target]) {
+        expect(await statusOf(id)).toBe('reverted');
+      }
+      expect(await statusOf(base)).toBe('loaded');
+    });
+  });
+
+  describe('a bundle loaded since over the content it holds, which leaves no record', () => {
+    /** The older one's load finds the target's content in place. */
+    async function sameContent(): Promise<{ older: string; target: string }> {
+      await loadThroughJob(input(0, titled('Fixture Base')), NOW);
+      const older = await waiting(input(1, titled('Fixture Same')));
+      const target = await loadThroughJob(input(2, titled('Fixture Same')), NOW);
+      await setStatus(target, 'held');
+      await loadAgain(older, LATER);
+      expect(await changesOf(older)).toBe(0);
+      await setStatus(target, 'loaded');
+      return { older, target };
+    }
+
+    it('refuses for an older one that is loaded', async () => {
+      const { older, target } = await sameContent();
+      expect((await revert(target)).outcome).toBe('permanent');
+      expect(refusals()).toEqual([['warn', target, 'older_bundle_loaded_since', [older]]]);
+      expect(await liveTitle()).toBe('Fixture Same');
+      expect((await revert(older)).outcome).toBe('completed');
+      expect(await liveTitle()).toBe('Fixture Base');
+      expect(await statusOf(target)).toBe('reverted');
+    });
+
+    it('undoes an older one that is held', async () => {
+      const { older, target } = await sameContent();
+      await setStatus(older, 'held');
+      expect((await revert(target)).outcome).toBe('completed');
+      expect(await liveTitle()).toBe('Fixture Base');
+      expect(await statusOf(older)).toBe('reverted');
+    });
+
+    it('undoes a later one that is rejected', async () => {
+      const base = await loadThroughJob(input(0, titled('Fixture Base')), NOW);
+      const target = await waiting(input(1, titled('Fixture Same')));
+      const later = await loadThroughJob(input(2, titled('Fixture Same')), NOW);
+      await setStatus(later, 'rejected');
+      // Another one puts the first title back, so that the target has something to write.
+      const back = await loadThroughJob(input(3, titled('Fixture Base')), NOW);
+      await setStatus(back, 'rejected');
+      await loadAgain(target, LATER);
+      await setStatus(target, 'held');
+      const written = await changesOf(later);
+      await loadAgain(later, LATER);
+      expect(await changesOf(later)).toBe(written);
+      await setStatus(later, 'rejected');
+      await setStatus(target, 'loaded');
+
+      expect((await revert(target)).outcome).toBe('completed');
+      expect(await liveTitle()).toBe('Fixture Base');
+      for (const id of [target, later, back]) {
+        expect(await statusOf(id)).toBe('reverted');
+      }
+      expect(await statusOf(base)).toBe('loaded');
+    });
   });
 
   it('refuses when the older bundle wrote only over a later one that is undone with it', async () => {

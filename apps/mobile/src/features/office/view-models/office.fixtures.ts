@@ -13,6 +13,7 @@ import type {
   PostView,
   PublicDeclarationView,
   ResultView,
+  TrackRecord,
   UserSummary,
 } from '@citizenrun/shared';
 
@@ -36,6 +37,14 @@ import {
   fixtureWinLineNotKnown,
   fixtureWinPathNotKnown,
 } from '@/lib/view-models/__fixtures__/civic';
+import {
+  RACE_KNOWN,
+  RACE_MANY,
+  RACE_NOT_KNOWN,
+  TRACK_KNOWN,
+  TRACK_NOT_KNOWN,
+  TRACK_STATE,
+} from '@/lib/view-models/__fixtures__/track-record';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { PublicPageChrome } from '@/features/nudges';
@@ -579,6 +588,7 @@ const OFFICE: OfficeDetail = {
     support: null,
     oppose: null,
     counted: null,
+    sourceUrl: null,
   },
   boardControl: null,
   candidates: [],
@@ -1962,6 +1972,44 @@ export const officeRecordPointerNoIssues: OfficeViewModel = withRecordPointer({
   ...RECORD_POINTER,
   issuesCounted: null,
 });
+
+/** The federal office of the pointers with track records and the race's outside spending as given. */
+function withDepth(
+  tracks: readonly TrackRecord[],
+  raceOutside: OfficeDetail['raceOutside'],
+): OfficeViewModel {
+  const base = dataOf(officeFundingPointers);
+  const trackOf = (at: number): TrackRecord => tracks[at] ?? TRACK_NOT_KNOWN;
+  const holder: Officeholder = { ...POINTED_HOLDER, trackRecord: trackOf(0) };
+  const candidates = POINTED_CANDIDATES.map((candidacy, index) => ({
+    ...candidacy,
+    trackRecord: trackOf(index + 1),
+  }));
+  return ready({
+    ...base,
+    office: { ...base.office, officeholders: [holder], candidates, raceOutside },
+    officeholders: base.officeholders.map((entry) => ({ ...entry, holder })),
+    candidates: {
+      ...base.candidates,
+      entries: base.candidates.entries.map((entry, index) => ({
+        ...entry,
+        candidacy: candidates[index] ?? entry.candidacy,
+      })),
+    },
+  });
+}
+
+const RACE_NONE = OFFICE.raceOutside;
+
+// The holder with votes in two offices, a candidate with an earlier one, and one nothing is known
+// of: the same two figures under each.
+export const officeTrackRecords: OfficeViewModel = withDepth(
+  [TRACK_KNOWN, TRACK_STATE, TRACK_NOT_KNOWN],
+  RACE_NONE,
+);
+export const officeRaceOutside: OfficeViewModel = withDepth([TRACK_KNOWN, TRACK_STATE], RACE_KNOWN);
+export const officeRaceOutsideMany: OfficeViewModel = withDepth([TRACK_KNOWN], RACE_MANY);
+export const officeRaceOutsideNotKnown: OfficeViewModel = withDepth([], RACE_NOT_KNOWN);
 
 export const officeMapStill = ready(officeReadyData, false, true);
 export const officeMapApproximate = ready(

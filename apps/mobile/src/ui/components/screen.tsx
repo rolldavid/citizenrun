@@ -282,6 +282,16 @@ export function useScreenScrollProps(
   return scroll?.props ?? null;
 }
 
+/** Brings a view of the content to the top of the screen's scroll area. */
+export type ScreenScrollTo = (target: HostInstance) => void;
+
+const ScreenScrollToContext = createContext<ScreenScrollTo | null>(null);
+
+/** For a control that leads to a part of its own page; null where the screen does not scroll itself. */
+export function useScreenScrollTo(): ScreenScrollTo | null {
+  return useContext(ScreenScrollToContext);
+}
+
 const ScreenTopContext = createContext<ReactNode>(null);
 
 /**
@@ -540,6 +550,13 @@ export function Screen({
     },
     [judge],
   );
+  const scrollTo = useCallback<ScreenScrollTo>((target) => {
+    const content = scrollRef.current?.getInnerViewRef();
+    if (content === null || content === undefined) return;
+    target.measureLayout(content, (_x, y) => {
+      scrollRef.current?.scrollTo({ x: 0, y, animated: false });
+    });
+  }, []);
   // Only where there is a status bar to stand on the hero: on the web nothing listens.
   const watchesScroll = heroOnTop && topInset > 0;
   // The page's own scroll area, where the screen does not scroll.
@@ -649,65 +666,67 @@ export function Screen({
         <ScreenFocusScope focused={focused}>
           <EntranceScope visitKey={visit}>
             <HeroTopContext.Provider value={heroTop}>
-              <ScreenScrollContext.Provider value={scrollProps}>
-                <KeyboardAvoidingView behavior="padding" style={FILL}>
-                  <View ref={contentRef} style={FILL}>
-                    <View style={frame.row}>
-                      {scroll ? (
-                        <ScrollView
-                          ref={scrollRef}
-                          style={
-                            scrollFocused
-                              ? [
-                                  frame.column,
-                                  focusRingStyle(theme, radius.none),
-                                  { outlineOffset: RING_INSET },
-                                ]
-                              : frame.column
-                          }
-                          contentContainerStyle={GROW}
-                          keyboardShouldPersistTaps="handled"
-                          // A keyboard can reach and scroll the area even when it holds only text (WCAG 2.1.1).
-                          focusable={true}
-                          scrollsChildToFocus={followsFocus}
-                          testID={`${testID}-scroll`}
-                          onScroll={watchesScroll ? onScroll : undefined}
-                          scrollEventThrottle={SCROLL_EVENTS_MS}
-                          showsVerticalScrollIndicator={false}
+              <ScreenScrollToContext.Provider value={scroll ? scrollTo : null}>
+                <ScreenScrollContext.Provider value={scrollProps}>
+                  <KeyboardAvoidingView behavior="padding" style={FILL}>
+                    <View ref={contentRef} style={FILL}>
+                      <View style={frame.row}>
+                        {scroll ? (
+                          <ScrollView
+                            ref={scrollRef}
+                            style={
+                              scrollFocused
+                                ? [
+                                    frame.column,
+                                    focusRingStyle(theme, radius.none),
+                                    { outlineOffset: RING_INSET },
+                                  ]
+                                : frame.column
+                            }
+                            contentContainerStyle={GROW}
+                            keyboardShouldPersistTaps="handled"
+                            // A keyboard can reach and scroll the area even when it holds only text (WCAG 2.1.1).
+                            focusable={true}
+                            scrollsChildToFocus={followsFocus}
+                            testID={`${testID}-scroll`}
+                            onScroll={watchesScroll ? onScroll : undefined}
+                            scrollEventThrottle={SCROLL_EVENTS_MS}
+                            showsVerticalScrollIndicator={false}
+                          >
+                            {barScrolls ? bar : null}
+                            {shellBanner}
+                            {offlineLine}
+                            <View style={[frame.box, GROW]}>
+                              {/* The panes of a split screen fill their row, so they enter by themselves. */}
+                              {width === 'split' ? children : entering(children)}
+                            </View>
+                          </ScrollView>
+                        ) : (
+                          <View style={frame.column}>
+                            {listTop === null ? shellBanner : null}
+                            {listTop === null ? offlineLine : null}
+                            <View style={[frame.box, FILL]}>
+                              <ScreenTopContext.Provider value={listTop ?? feedTop}>
+                                {children}
+                              </ScreenTopContext.Provider>
+                            </View>
+                          </View>
+                        )}
+                        {showsAside ? <RightColumn>{aside}</RightColumn> : null}
+                      </View>
+                      {footer === undefined || footer === null ? null : (
+                        <View
+                          onLayout={(event) => {
+                            setFooterHeight(event.nativeEvent.layout.height);
+                          }}
                         >
-                          {barScrolls ? bar : null}
-                          {shellBanner}
-                          {offlineLine}
-                          <View style={[frame.box, GROW]}>
-                            {/* The panes of a split screen fill their row, so they enter by themselves. */}
-                            {width === 'split' ? children : entering(children)}
-                          </View>
-                        </ScrollView>
-                      ) : (
-                        <View style={frame.column}>
-                          {listTop === null ? shellBanner : null}
-                          {listTop === null ? offlineLine : null}
-                          <View style={[frame.box, FILL]}>
-                            <ScreenTopContext.Provider value={listTop ?? feedTop}>
-                              {children}
-                            </ScreenTopContext.Provider>
-                          </View>
+                          {footerBox === null ? footer : <View style={footerBox}>{footer}</View>}
                         </View>
                       )}
-                      {showsAside ? <RightColumn>{aside}</RightColumn> : null}
                     </View>
-                    {footer === undefined || footer === null ? null : (
-                      <View
-                        onLayout={(event) => {
-                          setFooterHeight(event.nativeEvent.layout.height);
-                        }}
-                      >
-                        {footerBox === null ? footer : <View style={footerBox}>{footer}</View>}
-                      </View>
-                    )}
-                  </View>
-                </KeyboardAvoidingView>
-              </ScreenScrollContext.Provider>
+                  </KeyboardAvoidingView>
+                </ScreenScrollContext.Provider>
+              </ScreenScrollToContext.Provider>
             </HeroTopContext.Provider>
           </EntranceScope>
         </ScreenFocusScope>

@@ -237,6 +237,8 @@ export const SELECTORS = {
     // The funding pointer under each listed person; the list is read by position.
     fundingPointer: 'office.funding-pointer',
     recordPointer: 'office.record-pointer',
+    trackRecord: 'office.track-record',
+    raceOutside: 'office.race-outside',
     share: 'office.share',
     // The posts block that tags the office, and its grid.
     posts: 'office.posts',
@@ -467,6 +469,7 @@ export const SELECTORS = {
     supporterMessage: 'profile.supporter-message',
   },
   person: {
+    trackRecord: 'person.track-record',
     facts: 'person.facts',
     partyNote: 'person.party-note',
     miniMap: 'person.mini-map',
@@ -714,6 +717,11 @@ export const SELECTORS = {
     groupSpending: 'funding.group-spending',
     groupLobbying: 'funding.group-lobbying',
     sources: 'funding.sources',
+    gifts: 'funding.gifts',
+    outside: 'funding.outside',
+    coverageLink: 'funding.coverage-link',
+    history: 'funding.history',
+    historyLink: 'funding.history-link',
     underReview: 'funding.under-review',
     // A row's detail sheet: its links by position, its committee page, its report and its share.
     detail: 'funding.detail',

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BRAND } from '../brand.ts';
 import { ERROR_CODES } from '../errors.ts';
 import type { ErrorCode } from '../errors.ts';
-import { NAMESPACES, RESOURCES, createI18n, formatDate } from './index.ts';
+import { NAMESPACES, RESOURCES, createI18n, formatDate, formatShare } from './index.ts';
+import type { TFunction } from './index.ts';
 
 // Held in constants so the catalog check does not read them as catalog keys.
 const PLURAL_NAMESPACE = 'pluralFixture';
@@ -84,7 +85,7 @@ function formatted(format: string, value: unknown): string {
   );
 }
 
-describe('the money, date, cycle and percent formatters', () => {
+describe('the money, date, cycle, percent and share formatters', () => {
   it('money formats integer cents', () => {
     expect(formatted('money', 1_000_000)).toBe('[$10,000]');
     expect(formatted('money', 3750)).toBe('[$37.50]');
@@ -106,8 +107,30 @@ describe('the money, date, cycle and percent formatters', () => {
     expect(formatted('percent', 1)).toBe('[0.0%]');
   });
 
+  it('share formats basis points as percent does, without the decimal place of a whole one', () => {
+    expect(formatted('share', 2500)).toBe('[25%]');
+    expect(formatted('share', 2502)).toBe('[25%]');
+    expect(formatted('share', 2660)).toBe('[26.6%]');
+    expect(formatted('share', 0)).toBe('[0%]');
+    expect(formatted('share', 10_000)).toBe('[100%]');
+  });
+
+  it('a share above none never reads 0%, and one below all never reads 100%', () => {
+    for (const basisPoints of [1, 4]) {
+      expect(formatted('share', basisPoints)).toBe('[under 0.1%]');
+    }
+    expect(formatted('share', 5)).toBe('[0.1%]');
+    for (const basisPoints of [9_995, 9_999]) {
+      expect(formatted('share', basisPoints)).toBe('[99.9%]');
+    }
+    const t = createI18n().getFixedT('en') as unknown as TFunction;
+    expect(formatShare(4, 'en', t, 'start')).toBe('Under 0.1%');
+    expect(formatShare(4, 'en', t)).toBe('under 0.1%');
+    expect(formatShare(9_996, 'en', t, 'start')).toBe('99.9%');
+  });
+
   it('each returns the empty string for null or a value of the wrong type', () => {
-    for (const format of ['money', 'date', 'cycle', 'percent']) {
+    for (const format of ['money', 'date', 'cycle', 'percent', 'share']) {
       expect(formatted(format, null)).toBe('[]');
       expect(formatted(format, { a: 1 })).toBe('[]');
     }
@@ -117,6 +140,7 @@ describe('the money, date, cycle and percent formatters', () => {
     expect(formatted('date', 20261127)).toBe('[]');
     expect(formatted('cycle', 2025)).toBe('[]');
     expect(formatted('percent', '2660')).toBe('[]');
+    expect(formatted('share', '2660')).toBe('[]');
   });
 });
 

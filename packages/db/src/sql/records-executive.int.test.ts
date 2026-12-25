@@ -8,6 +8,7 @@ import {
   insertMeasure,
   insertOffice,
   insertPerson,
+  insertSuppression,
 } from '../testing/index.ts';
 import {
   executiveOffice,
@@ -112,6 +113,31 @@ describe('personExecutiveActions and officeExecutiveActions', () => {
       actionDate: '2025-03-01',
       checkedAt: CHECKED_AT,
     });
+  });
+
+  it('names nobody for a person taken down', async () => {
+    const db = getTestDb();
+    const { governor, person } = await offices(db);
+    await insertAction(db, {
+      key: 'exec:NC:bill_vetoed:openstates:ocd-bill/fixture-1',
+      kind: 'bill_vetoed',
+      scope: 'NC',
+      officeId: governor.id,
+      personId: person.id,
+      date: '2022-06-01',
+      measureKey: 'openstates:ocd-bill/fixture-1',
+    });
+    expect(await officeExecutiveActions(db, governor.id, ALL)).toMatchObject([
+      { personId: person.id, personName: 'Fixture Executive' },
+    ]);
+    await insertSuppression(db, {
+      targetTable: 'people',
+      targetKey: person.sourceKey,
+      field: '*',
+    });
+    expect(await officeExecutiveActions(db, governor.id, ALL)).toMatchObject([
+      { personId: null, personName: null },
+    ]);
   });
 
   it('a cursor continues after the last row, ties broken by key', async () => {

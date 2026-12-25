@@ -38,6 +38,8 @@ export const BundleStatsSchema = z.object({
       queued: z.number().int(),
       gone: z.number().int(),
       results_closed: z.number().int(),
+      /** Absent from a match before it was counted. */
+      skipped: z.number().int().optional(),
     })
     .nullable(),
   /** Campaign links skipped because their `filing:` key is not yet in candidacy_filings (D-945); absent without the file. */
