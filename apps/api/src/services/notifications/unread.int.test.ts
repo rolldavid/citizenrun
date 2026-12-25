@@ -24,6 +24,8 @@ import { describe, expect, it } from 'vitest';
 import { countUnreadNotifications } from './unread.ts';
 
 // countUnreadNotifications: E-ME-01 step 4, E-NOTIF-02 step 3 (D-435, D-801).
+// No row here is a vote's or a total's, so no switch is asked.
+const SWITCHES = { isOn: () => Promise.resolve(false) };
 const READ_AT = new Date('2027-01-15T12:00:00.000Z');
 
 /** A user with 3 unread and 2 read rows, and another user with 4 unread rows. */
@@ -89,10 +91,10 @@ async function declared() {
 describe('countUnreadNotifications', () => {
   it("counts the user's unread rows", async () => {
     const { db, user, other } = await counted();
-    expect(await countUnreadNotifications(db, user.id)).toBe(3);
-    expect(await countUnreadNotifications(db, other.id)).toBe(4);
+    expect(await countUnreadNotifications(db, user.id, SWITCHES)).toBe(3);
+    expect(await countUnreadNotifications(db, other.id, SWITCHES)).toBe(4);
     const nobody = await insertUser(db);
-    expect(await countUnreadNotifications(db, nobody.id)).toBe(0);
+    expect(await countUnreadNotifications(db, nobody.id, SWITCHES)).toBe(0);
   });
 
   it('stops counting at a thousand', async () => {
@@ -103,7 +105,7 @@ describe('countUnreadNotifications', () => {
           select gen_random_uuid(), ${user.id}::uuid, 'like', null
           from generate_series(1, 1005)`,
     );
-    expect(await countUnreadNotifications(db, user.id)).toBe(1000);
+    expect(await countUnreadNotifications(db, user.id, SWITCHES)).toBe(1000);
   });
 
   it('counts inside a transaction', async () => {
@@ -114,10 +116,10 @@ describe('countUnreadNotifications', () => {
     }
     const inside = await db.transaction(async (tx) => {
       await tx.update(notifications).set({ readAt: READ_AT }).where(eq(notifications.id, first.id));
-      return countUnreadNotifications(tx, user.id);
+      return countUnreadNotifications(tx, user.id, SWITCHES);
     });
     expect(inside).toBe(2);
-    expect(await countUnreadNotifications(db, user.id)).toBe(2);
+    expect(await countUnreadNotifications(db, user.id, SWITCHES)).toBe(2);
   });
 
   it('an admin alert is never counted', async () => {
@@ -125,12 +127,12 @@ describe('countUnreadNotifications', () => {
     const admin = await insertUser(db, { role: 'admin' });
     await insertNotification(db, { userId: admin.id, type: 'admin_alert', target: null });
     await insertNotification(db, { userId: admin.id, type: 'like', target: null });
-    expect(await countUnreadNotifications(db, admin.id)).toBe(1);
+    expect(await countUnreadNotifications(db, admin.id, SWITCHES)).toBe(1);
   });
 
   it('counts the rows Activity lists', async () => {
     const { db, viewer } = await declared();
-    expect(await countUnreadNotifications(db, viewer.id)).toBe(2);
+    expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(2);
   });
 
   it('a public declaration that has ended, gone private or been hidden is not counted', async () => {
@@ -142,7 +144,7 @@ describe('countUnreadNotifications', () => {
       const { db, viewer, declaration } = await declared();
       await db.update(declarations).set(change).where(eq(declarations.id, declaration.id));
       // The reminder of the same office still counts; the declaration row no longer does.
-      expect(await countUnreadNotifications(db, viewer.id)).toBe(1);
+      expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(1);
     }
   });
 
@@ -152,13 +154,13 @@ describe('countUnreadNotifications', () => {
       .update(users)
       .set({ status: 'suspended', suspendedAt: READ_AT })
       .where(eq(users.id, declarer.id));
-    expect(await countUnreadNotifications(db, viewer.id)).toBe(1);
+    expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(1);
   });
 
   it('a row of a retired office is not counted', async () => {
     const { db, viewer, seat } = await declared();
     await db.update(offices).set({ retiredAt: READ_AT }).where(eq(offices.id, seat.id));
-    expect(await countUnreadNotifications(db, viewer.id)).toBe(0);
+    expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(0);
   });
 
   it('the end of a government counts while a source states its day, whatever its office', async () => {
@@ -177,11 +179,11 @@ describe('countUnreadNotifications', () => {
         sql`update jurisdictions set ended_on = ${day}::date, field_meta = ${JSON.stringify(meta)}::jsonb
             where id = ${place.id}::uuid`,
       );
-    expect(await countUnreadNotifications(db, viewer.id)).toBe(0);
+    expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(0);
     await endOn('2027-12-31', {});
-    expect(await countUnreadNotifications(db, viewer.id)).toBe(0);
+    expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(0);
     await endOn('2027-12-31', { ended_on: { source_url: 'https://laws.example.test/order' } });
-    expect(await countUnreadNotifications(db, viewer.id)).toBe(1);
+    expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(1);
   });
 
   it('a row with a malformed target is not counted and does not fail the count', async () => {
@@ -193,7 +195,7 @@ describe('countUnreadNotifications', () => {
       target: { type: 'election', id: 'not-a-uuid', office_id: 'not-a-uuid' },
     });
     await insertNotification(db, { userId: viewer.id, type: 'like', target: null });
-    expect(await countUnreadNotifications(db, viewer.id)).toBe(1);
+    expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(1);
   });
 
   it('uses the unread index', async () => {
@@ -209,7 +211,7 @@ describe('countUnreadNotifications', () => {
           return [{ n: 0 }];
         },
       } as unknown as Tx; // only execute is called
-      await countUnreadNotifications(explaining, user.id);
+      await countUnreadNotifications(explaining, user.id, SWITCHES);
       return lines.join('\n');
     });
     expect(plan).toContain('notifications_unread');

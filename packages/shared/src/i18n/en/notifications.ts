@@ -89,21 +89,38 @@ export const notifications = {
     generic: "Someone filed for an office you're running for.",
   },
   newRegistration: {
+    row: '{{person}} registered to run.',
     single: '{{person}} registered to run for {{office}}.',
     grouped_one: '{{count}} candidate registered to run for {{office}}.',
     grouped_other: '{{count}} candidates registered to run for {{office}}.',
     generic: "Someone registered to run for an office you're running for.",
   },
+  // What follows the sentence of an alert, in a push and under an Activity row: the office the news
+  // is about, and in Activity its official source.
+  rowOffice: '{{office}}.',
+  rowSource: 'Source: {{host}}',
   newVote: {
-    single: '{{person}} ({{office}}) voted {{option}} on {{measure}} on {{date}}.',
-    many: '{{person}} ({{office}}) cast {{count}} recorded votes on {{date}}, including {{option}} on {{measure}}.',
-    manyIssues:
-      '{{person}} ({{office}}) cast {{count}} recorded votes on {{date}} on {{issues}}, including {{option}} on {{measure}}.',
+    row: {
+      yes: '{{person}} voted yes on {{identifier}} "{{title}}".',
+      no: '{{person}} voted no on {{identifier}} "{{title}}".',
+      present: '{{person}} voted present on {{identifier}} "{{title}}".',
+      abstain: '{{person}} abstained on {{identifier}} "{{title}}".',
+      absent: '{{person}} was absent from the vote on {{identifier}} "{{title}}".',
+      excused: '{{person}} was excused from the vote on {{identifier}} "{{title}}".',
+      notVoting: '{{person}} did not vote on {{identifier}} "{{title}}".',
+      other: '{{person}} is recorded as "{{option}}" on {{identifier}} "{{title}}".',
+    },
+    rowDay: 'Vote of {{date}}.',
+    rowMore_one: '{{count}} more new recorded vote.',
+    rowMore_other: '{{count}} more new recorded votes.',
+    allIssues: '{{count}} new recorded votes in all, including on {{issues}}.',
     grouped_one: 'New recorded votes by {{count}} official you follow.',
     grouped_other: 'New recorded votes by {{count}} officials you follow.',
   },
   newMoney: {
-    single: '{{person}} ({{office}}) has raised {{amount}} this cycle, as of {{date}}.',
+    row: '{{person}} has raised {{amount}} in {{cycle, cycle}}, as of {{date}}.',
+    rowMore_one: '{{count}} more person with a new report for this office.',
+    rowMore_other: '{{count}} more people with new reports for this office.',
     grouped_one: 'New campaign money reports for {{count}} person in races you follow.',
     grouped_other: 'New campaign money reports for {{count}} people in races you follow.',
   },
@@ -135,7 +152,6 @@ export const notifications = {
     generic: "The government of an office you're running for has an end date. Check your run plan.",
     rowEnds: 'The government of {{office}} ends on {{date}}.',
     rowEnded: 'The government of {{office}} ended on {{date}}.',
-    rowSource: 'Source: {{host}}',
   },
   claimDecision: {
     approved: 'Your claim to the profile of {{person}} was approved.',

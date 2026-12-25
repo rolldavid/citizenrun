@@ -1,5 +1,5 @@
 import { emitEvent } from '@citizenrun/db';
-import type { Db } from '@citizenrun/db';
+import type { AlertSwitches, Db } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import { dayFloors, utcDayOfId } from './groups.ts';
 import { countUnreadNotifications } from './unread.ts';
@@ -12,13 +12,14 @@ type GroupRowDb = { id: string; groupKey: string | null };
  * In one transaction: `upTo` marks every unread row of the viewer with an id up to it; `ids` marks
  * every row of each named row's group on that row's UTC day. Ids that are not the viewer's rows are
  * ignored. Sends `notification` to the viewer's sockets on commit, whether or not a row changed
- * (E-14). Answers the unread count after the update (D-435).
+ * (E-14). Answers the unread count after the update (D-435); `switches` is what `readAhead` read.
  */
 export async function markNotificationsRead(
   db: Db,
   viewerId: string,
   body: { upTo: string } | { ids: string[] },
   now: Date,
+  switches: AlertSwitches,
 ): Promise<{ unread: number }> {
   return db.transaction(async (tx) => {
     if ('upTo' in body) {
@@ -52,6 +53,6 @@ export async function markNotificationsRead(
       }
     }
     await emitEvent(tx, { u: viewerId, t: 'notification' });
-    return { unread: await countUnreadNotifications(tx, viewerId) };
+    return { unread: await countUnreadNotifications(tx, viewerId, switches) };
   });
 }

@@ -1,4 +1,4 @@
-import type { Db } from '@citizenrun/db';
+import type { AlertSwitches, Db } from '@citizenrun/db';
 import type { Logger } from '@citizenrun/shared';
 import { createHub } from './hub.ts';
 import type { Hub } from './hub.ts';
@@ -26,10 +26,12 @@ export async function startRealtime(options: {
   logger: Logger;
   now: () => Date;
   random: () => number;
+  /** The switches the unread count of a notification frame reads. */
+  flags: AlertSwitches;
   hooks?: RealtimeHooks;
 }): Promise<Realtime> {
-  const { db, databaseUrl, logger, now, random, hooks } = options;
-  const hub = createHub({ db, logger, now });
+  const { db, databaseUrl, logger, now, random, flags, hooks } = options;
+  const hub = createHub({ db, logger, now, flags });
   const listener = createListener({
     databaseUrl,
     logger,

@@ -23,7 +23,14 @@ export async function listNotifications(
   const cursor =
     query.cursor === undefined ? null : decodeCursor(NotificationsCursorSchema, query.cursor);
   const limit = query.limit ?? DEFAULT_LIMIT;
-  const { groups, hasMore } = await selectGroupPage(db, viewerId, cursor, limit, ctx.now);
+  const { groups, hasMore } = await selectGroupPage(
+    db,
+    viewerId,
+    cursor,
+    limit,
+    ctx.now,
+    ctx.flags,
+  );
   const last = groups.at(-1);
   const nextCursor =
     hasMore && last !== undefined

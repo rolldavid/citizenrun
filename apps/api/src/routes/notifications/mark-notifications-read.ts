@@ -5,6 +5,7 @@ import {
   MarkNotificationsReadResponseSchema,
 } from '@citizenrun/shared';
 import type { MarkNotificationsReadBody } from '@citizenrun/shared';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
@@ -71,7 +72,7 @@ export function markNotificationsReadHandler(
     return respond(
       c,
       MarkNotificationsReadResponseSchema,
-      await markNotificationsRead(deps.db, userId, marks, now),
+      await markNotificationsRead(deps.db, userId, marks, now, await flagsOf(deps).readAhead()),
     );
   };
 }

@@ -1281,7 +1281,7 @@ describe('GET /v1/notifications, candidate rows', () => {
     });
   });
 
-  it('a group naming a retired person is dropped and paging skips nothing', async () => {
+  it('a group naming a retired person is dropped and leaves no gap in the page', async () => {
     const viewer = await user();
     const seat = await office();
     const kept = await insertPerson(db());
@@ -1305,10 +1305,12 @@ describe('GET /v1/notifications, candidate rows', () => {
       .update(people)
       .set({ retiredAt: testApp.deps.clock.now() })
       .where(eq(people.id, retired.id));
-    const first = await page(viewer.auth, { limit: '2' });
+    const both = await page(viewer.auth, { limit: '2' });
+    expect(both.items.map((item) => item.id)).toEqual([newest, oldest]);
+    expect(both.nextCursor).toBeNull();
+    const first = await page(viewer.auth, { limit: '1' });
     expect(first.items.map((item) => item.id)).toEqual([newest]);
-    expect(first.nextCursor).not.toBeNull();
-    const second = await page(viewer.auth, { limit: '2', cursor: first.nextCursor ?? '' });
+    const second = await page(viewer.auth, { limit: '1', cursor: first.nextCursor ?? '' });
     expect(second.items.map((item) => item.id)).toEqual([oldest]);
     expect(second.nextCursor).toBeNull();
   });

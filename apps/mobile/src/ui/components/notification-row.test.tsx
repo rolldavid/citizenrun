@@ -430,6 +430,21 @@ describe('NotificationRow', () => {
     });
   });
 
+  it('a note stands whole between the sentence and the age', () => {
+    texts.props.length = 0;
+    const { rerender } = renderWithProviders(
+      <NotificationRow {...ALL.longText} note="Source: laws.example.test" />,
+    );
+    const drawn = texts.props.map((props) => props.children);
+    const at = drawn.indexOf('Source: laws.example.test');
+    expect(at).toBeGreaterThan(0);
+    expect(texts.props[at]?.numberOfLines).toBeUndefined();
+    expect(drawn.lastIndexOf(ALL.longText.ageLabel)).toBeGreaterThan(at);
+    texts.props.length = 0;
+    rerender(<NotificationRow {...ALL.longText} note={null} />);
+    expect(texts.props.map((props) => props.children)).not.toContain('Source: laws.example.test');
+  });
+
   it('with larger text the sentence is drawn whole', () => {
     // A report's outcome or a comment's words cut at three lines would hide what the row says: at
     // 130% no text is cut (06a section 9 rule 6).

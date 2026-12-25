@@ -1,13 +1,14 @@
-import { visibleTo } from '@citizenrun/db';
-import type { Db, Tx } from '@citizenrun/db';
+import { hiddenAlertIds, listedNotificationSql } from '@citizenrun/db';
+import type { AlertSwitches, Db, Tx } from '@citizenrun/db';
 import { uuidFloor } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 // L-notification-groups: a group is the rows of one user that share
-// coalesce(group_key, 'id:' || id) and one UTC day of their id's time. A row whose actor is not
-// active, or is blocked either way, is left out of the group. Days come from the id, never
-// from created_at: the id carries the application's clock, created_at the database's.
+// coalesce(group_key, 'id:' || id) and one UTC day of their id's time. A row Activity does not list
+// (listedNotificationSql; a vote or a total that is not shown now) is left out of the group, so the
+// head of a group is always a row it can show. Days come from the id, never from created_at: the id
+// carries the application's clock, created_at the database's.
 
 export const NOTIFICATIONS_WINDOW_DAYS = 7; // L-notification-groups
 export const NOTIFICATIONS_MAX_WINDOWS = 26; // L-notification-groups: 182 days, past the 180-day retention
@@ -65,6 +66,23 @@ export function dayFloors(day: string): { lo: string; hi: string } {
 
 type GroupDbRow = { gk: string; dayIdx: number; headId: string; n: number; read: boolean };
 
+/** The viewer's vote and money rows from `lo` to `hi` that show nothing now. */
+async function hiddenAlertsBetween(
+  db: Db | Tx,
+  viewerId: string,
+  range: { lo: string | undefined; hi: string | undefined },
+  switches: AlertSwitches,
+): Promise<string[]> {
+  // index: notifications_user
+  const rows = await db.execute<{ id: string; type: string; target: unknown }>(
+    sql`select id, type, target from notifications
+        where user_id = ${viewerId}::uuid and id >= ${range.lo}::uuid and id < ${range.hi}::uuid
+          and type in ('new_vote', 'new_money')`,
+    'objects',
+  );
+  return hiddenAlertIds(db, rows, switches);
+}
+
 /** The groups of one 7-day window whose first day starts at `firstDayMs`, newest head first. */
 async function windowGroups(
   db: Db | Tx,
@@ -72,6 +90,7 @@ async function windowGroups(
   firstDayMs: number,
   cursorHead: string | null,
   take: number,
+  switches: AlertSwitches,
 ): Promise<GroupDescriptor[]> {
   const f = Array.from({ length: NOTIFICATIONS_WINDOW_DAYS + 1 }, (_, index) =>
     uuidFloor(new Date(firstDayMs + index * DAY_MS)),
@@ -79,6 +98,12 @@ async function windowGroups(
   const at = (index: number) => sql`${f[index]}::uuid`;
   // uuid has no max(); the canonical text form under the C collation sorts as the uuid does.
   const head = sql`max(n.id::text collate "C")::uuid`;
+  const hidden = await hiddenAlertsBetween(
+    db,
+    viewerId,
+    { lo: f[0], hi: f[NOTIFICATIONS_WINDOW_DAYS] },
+    switches,
+  );
   // index: notifications_user
   const rows = await db.execute<GroupDbRow>(
     sql`select coalesce(n.group_key, 'id:' || n.id::text) as gk,
@@ -89,12 +114,11 @@ async function windowGroups(
                count(*)::int as n,
                bool_and(n.read_at is not null) as read
         from notifications n
-        left join users au on au.id = n.actor_id
         where n.user_id = ${viewerId}::uuid
           and n.id >= ${at(0)} and n.id < ${at(7)}
           and not (n.pinned and n.read_at is null)
-          and n.type <> 'admin_alert'
-          and (n.actor_id is null or (au.status = 'active' and ${visibleTo(viewerId, sql`n.actor_id`)}))
+          and n.id <> all(${sql.param(hidden)}::uuid[])
+          and ${listedNotificationSql(viewerId)}
         group by 1, 2
         ${cursorHead === null ? sql`` : sql`having ${head} < ${cursorHead}::uuid`}
         order by "headId" desc
@@ -129,6 +153,7 @@ export async function selectGroupPage(
   cursor: { h: string; d: string } | null,
   limit: number,
   now: Date,
+  switches: AlertSwitches,
 ): Promise<{ groups: GroupDescriptor[]; hasMore: boolean }> {
   const found: GroupDescriptor[] = [];
   // The window is the 7 UTC days ending at the cursor's day (first page: today).
@@ -142,6 +167,7 @@ export async function selectGroupPage(
         firstDayMs,
         cursor?.h ?? null,
         limit + 1 - found.length,
+        switches,
       )),
     );
     if (found.length > limit) {
@@ -162,9 +188,10 @@ export async function selectGroupPage(
 export async function selectPinned(db: Db | Tx, viewerId: string): Promise<GroupDescriptor[]> {
   // index: notifications_unread
   const rows = await db.execute<{ id: string }>(
-    sql`select id from notifications
-        where user_id = ${viewerId}::uuid and pinned and read_at is null and type <> 'admin_alert'
-        order by (type in ('deadline_changed', 'government_ends')) desc, id desc
+    sql`select n.id from notifications n
+        where n.user_id = ${viewerId}::uuid and n.pinned and n.read_at is null
+          and ${listedNotificationSql(viewerId)}
+        order by (n.type in ('deadline_changed', 'government_ends')) desc, n.id desc
         limit ${PINNED_MAX}`,
     'objects',
   );

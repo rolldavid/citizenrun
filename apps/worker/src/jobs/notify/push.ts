@@ -1,4 +1,4 @@
-import { visibleTo } from '@citizenrun/db';
+import { listedNotificationSql } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   BRAND,
@@ -267,11 +267,12 @@ export async function raiseCredentialsAlert(ctx: JobContext, tx: Tx): Promise<vo
   );
 }
 
-// Step 1's block test: no block either way between the recipient and the actor.
-async function visible(ctx: JobContext, recipientId: string, actorId: string): Promise<boolean> {
-  // index: blocks_pkey
+// Step 1's test: whether the recipient's Activity lists the row now.
+async function listed(ctx: JobContext, recipientId: string, id: string): Promise<boolean> {
+  // index: notifications_pkey
   const rows = await ctx.db.execute<{ one: number }>(
-    sql`select 1 as one where ${visibleTo(recipientId, sql`${actorId}::uuid`)}`,
+    sql`select 1 as one from notifications n
+        where n.id = ${id}::uuid and ${listedNotificationSql(recipientId)}`,
     'objects',
   );
   return rows.length > 0;
@@ -324,10 +325,11 @@ async function pushNotification(
     if (actor?.status !== 'active') {
       return;
     }
-    // A block either way since the row was written: nothing is pushed and the row stays unpushed.
-    if (!(await visible(ctx, recipient.id, row.actor_id))) {
-      return;
-    }
+  }
+  // A block either way since the row was written, or a subject no longer shown: Activity does not
+  // list the row, nothing is pushed and the row stays unpushed.
+  if (!(await listed(ctx, recipient.id, row.id))) {
+    return;
   }
   const { type } = row;
   // No other type is pushed.
@@ -407,11 +409,10 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
     group_key: string | null;
   }>(
     sql`select n.id, n.type, n.actor_id, n.target, n.group_key
-        from notifications n left join users au on au.id = n.actor_id
+        from notifications n
         where n.user_id = ${recipient.id}::uuid and n.id >= ${floor}::uuid and n.type = ${payload.type}
           and n.pushed_at is null and n.read_at is null
-          and (n.actor_id is null
-               or (au.status = 'active' and ${visibleTo(recipient.id, sql`n.actor_id`)}))
+          and ${listedNotificationSql(recipient.id)}
         order by n.id desc
         limit ${PUSH_GROUP_MAX_ROWS}`,
     'objects',

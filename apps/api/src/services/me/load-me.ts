@@ -249,7 +249,7 @@ export async function loadMe(
     },
     location,
     notificationSettings: resolveNotificationSettings(user.notificationSettings),
-    unreadNotifications: await countUnreadNotifications(db, userId),
+    unreadNotifications: await countUnreadNotifications(db, userId, flagsOf(deps)),
     calendarFeedEnabled: user.calendarFeedEnabled,
     tagPolicy: user.tagPolicy,
     bioHeld: user.bioHeld,

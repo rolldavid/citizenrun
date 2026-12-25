@@ -96,6 +96,7 @@ export * from './run/steps.ts';
 // Filing links are specific to the paperwork screen. Import @citizenrun/shared/filing-links there.
 export * from './notifications/settings.ts';
 export * from './notifications/deep-links.ts';
+export * from './notifications/alert-text.ts';
 export * from './party/index.ts';
 // The funding and record response shapes, as types only: the app's screens read them and they add
 // nothing to the web chunks (D-974).

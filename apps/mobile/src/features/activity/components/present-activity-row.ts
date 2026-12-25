@@ -1,9 +1,13 @@
 import { illustrationFor } from '@citizenrun/cards';
 import {
+  alertOfficeNote,
   daysUntil,
   formatDate,
   formatLocalTime,
   localDateTimeIn,
+  newMoneySentence,
+  newVoteNote,
+  newVoteSentence,
   relativeAge,
 } from '@citizenrun/shared';
 import type { NotificationView, TFunction, UserSummary } from '@citizenrun/shared';
@@ -38,7 +42,7 @@ export type ActivityRowProps = Omit<NotificationRowProps, 'testID' | 'action'> &
 
 type Leading = NotificationRowProps['leading'];
 type Sentence = Pick<NotificationRowProps, 'text' | 'accessibleText'>;
-type Parts = Sentence & { leading: Leading };
+type Parts = Sentence & { leading: Leading; note?: string | null };
 type Notice = Extract<NotificationView, { type: 'account_notice' }>;
 
 const YEAR_LENGTH = 4;
@@ -94,6 +98,23 @@ function faces(n: NotificationView): { leading: Leading; actor: string; others: 
     // The people the sentence counts beside the one it names.
     others: Math.max(0, n.actorCount - 1),
   };
+}
+
+/** The sentence with a note under it, which the row's name says too. */
+function noted(
+  said: Sentence,
+  notes: readonly (string | null)[],
+): Sentence & { note: string | null } {
+  const note = notes.filter((line) => line !== null).join(' ');
+  return note === ''
+    ? { ...said, note: null }
+    : { ...said, note, accessibleText: `${said.accessibleText} ${note}` };
+}
+
+/** "Source: clerk.house.gov"; null where the row has no official page to name. */
+function sourceNote(sourceUrl: string | null, t: TFunction): string | null {
+  const host = sourceDomain(sourceUrl);
+  return host === null ? null : t('notifications:rowSource', { host });
 }
 
 /** A filing date as a sentence writes it: "Fri, Nov 27", with the year when it is not this year there. */
@@ -307,17 +328,17 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
     case 'government_ends': {
       const { title } = n.office;
       const date = formatDate(n.endsOn, ctx.locale, 'medium');
-      const host = sourceDomain(n.sourceUrl);
       // Ended from its last day on, by the day at the office, as every other page says it.
       const ended = daysUntil(n.endsOn, n.timezone, ctx.now) <= 0;
       return {
         leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
-        ...sentence(
-          (name) =>
+        ...noted(
+          sentence((name) =>
             ended
               ? t('notifications:governmentEnds.rowEnded', { office: name(title), date })
               : t('notifications:governmentEnds.rowEnds', { office: name(title), date }),
-          host === null ? null : t('notifications:governmentEnds.rowSource', { host }),
+          ),
+          [sourceNote(n.sourceUrl, t)],
         ),
       };
     }
@@ -398,9 +419,55 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
       }
     }
     case 'new_registration':
-    case 'new_vote':
-    case 'new_money':
-      return null;
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...noted(
+          sentence((name) =>
+            t('notifications:newRegistration.row', { person: name(n.person.name) }),
+          ),
+          [alertOfficeNote(n.office.title, t)],
+        ),
+      };
+    case 'new_vote': {
+      const { vote } = n;
+      if (vote === null) {
+        return null;
+      }
+      const { voteDate, rollCallCount: votes } = n;
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...noted(
+          sentence((name) => newVoteSentence({ ...vote, person: name(n.person.name) }, t)),
+          [
+            newVoteNote({ office: n.office.title, voteDate, votes }, t, ctx.locale),
+            sourceNote(vote.itemUrl, t),
+          ],
+        ),
+      };
+    }
+    case 'new_money': {
+      const { totalReceiptsCents, asOf, cycle } = n;
+      if (totalReceiptsCents === null || asOf === null) {
+        return null;
+      }
+      return {
+        leading: { kind: 'office', illustration: illustrationFor(n.office.officeTypeId) },
+        ...noted(
+          sentence((name) =>
+            newMoneySentence(
+              { person: name(n.person.name), totalReceiptsCents, cycle, asOf },
+              t,
+              ctx.locale,
+            ),
+          ),
+          [
+            alertOfficeNote(n.office.title, t),
+            n.count > 1 ? t('notifications:newMoney.rowMore', { count: n.count - 1 }) : null,
+            sourceNote(n.sourceUrl, t),
+          ],
+        ),
+      };
+    }
     default:
       // A kind this build does not know is not drawn.
       return null;
