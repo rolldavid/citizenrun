@@ -191,8 +191,13 @@ import {
   unitKind,
 } from './base/listing.ts';
 import type { Check, UnitKind } from './base/listing.ts';
-import { acsIndex, acsPopulation, blockSumPopulation } from './base/population.ts';
-import type { AcsIndex, DistrictPopulation } from './base/population.ts';
+import {
+  SCHOOL_DISTRICT_LAYERS,
+  acsIndex,
+  acsPopulation,
+  blockSumPopulation,
+} from './base/population.ts';
+import type { AcsIndex, DistrictPopulation, JurisdictionPopulation } from './base/population.ts';
 import {
   registryDistrictRow,
   registryDistricts,
@@ -1280,6 +1285,22 @@ export async function runState(
   );
   const stateBudget = stateGovernmentBudget(finance, fips, ctx.now);
   recordBudgets(ctx, state, budgeted, stateBudget, coverage, checks);
+  // Exact 1-to-1 TIGER school-district populations for jurisdiction population backfill.
+  const districtByKey = new Map(districts.map((district) => [district.source_key, district]));
+  const joinCountByDistrict = new Map<string, number>();
+  for (const key of exactByPid6.values()) {
+    joinCountByDistrict.set(key, (joinCountByDistrict.get(key) ?? 0) + 1);
+  }
+  const schoolPopulationOf = (pid6: string): JurisdictionPopulation | null => {
+    const ref = joined.joins.get(pid6);
+    if (ref === undefined || !SCHOOL_DISTRICT_LAYERS.has(ref.layer)) return null;
+    const key = districtKey(ref.layer, ref.geoid);
+    if (joinCountByDistrict.get(key) !== 1) return null;
+    const district = districtByKey.get(key);
+    const meta = district?.field_meta['population'];
+    if (district === undefined || district.population === null || meta === undefined) return null;
+    return { population: district.population, meta };
+  };
   let parentUnmatched = 0;
   const jurisdictions: BJurisdiction[] = [];
   for (const unit of units) {
@@ -1303,6 +1324,7 @@ export async function runState(
         register,
         budget: budgeted.budgets.get(pid6) ?? null,
         label: labelOf(exactByPid6.get(pid6)),
+        districtPopulation: unit.kind === 'school_district' ? schoolPopulationOf(pid6) : null,
         checkedAt,
       }),
     );

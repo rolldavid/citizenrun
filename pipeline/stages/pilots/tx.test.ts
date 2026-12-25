@@ -145,6 +145,7 @@ describe('the Texas pilot expansion', () => {
     ).toEqual([
       ['county-assessor', 'Travis County Tax Assessor-Collector'],
       ['county-clerk', 'Travis County Clerk'],
+      ['county-row-other', 'Travis County Constable'],
       ['county-row-other', 'Travis County District Clerk'],
       ['county-row-other', 'Travis County Surveyor'],
       ['county-treasurer', 'Travis County Treasurer'],
@@ -159,7 +160,7 @@ describe('the Texas pilot expansion', () => {
         .map((o) => [o.title, o.seats, o.district_key, o.placeholder])
         .sort(),
     ).toEqual([['Travis County Justice of the Peace', 1, 'tiger:county:48453', true]]);
-    expect(offices).toHaveLength(13);
+    expect(offices).toHaveLength(14);
   });
 
   it('Hays County follows the cut rule', () => {
@@ -786,6 +787,7 @@ describe('the merged template expands each family unit', () => {
       [`${county} County Commissioner, Precinct 2`, 'county-commission', 1, false],
       [`${county} County Commissioner, Precinct 3`, 'county-commission', 1, false],
       [`${county} County Commissioner, Precinct 4`, 'county-commission', 1, false],
+      [`${county} County Constable`, 'county-row-other', 1, false],
       [`${county} County District Clerk`, 'county-row-other', 1, false],
       [`${county} County Judge`, 'county-executive', 1, false],
       [`${county} County Justice of the Peace`, 'trial-judge', 1, true],

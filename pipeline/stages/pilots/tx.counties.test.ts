@@ -80,6 +80,7 @@ const ROW_OFFICE_KEYS = [
   'county-attorney-8',
   'county-attorney-civil',
   'county-surveyor',
+  'constable',
 ];
 
 /**
@@ -318,18 +319,29 @@ describe('Texas counties fragment', () => {
     // (art. V, § 21); every county elects a surveyor (art. XVI, § 44(a)).
     expect(titlesFor('Galveston County', 367_407)).toEqual(
       titles('Galveston County', [
+        'Constable',
         'Criminal District Attorney',
         'Surveyor',
         'Tax Assessor-Collector',
       ]),
     );
     expect(titlesFor('Hopkins County', 38_784)).toEqual(
-      titles('Hopkins County', ['Attorney', 'Surveyor', 'Tax Assessor-Collector', 'Treasurer']),
+      titles('Hopkins County', [
+        'Attorney',
+        'Constable',
+        'Surveyor',
+        'Tax Assessor-Collector',
+        'Treasurer',
+      ]),
     );
     // Under 10,000 the sheriff is the assessor-collector (art. VIII, § 14(b)).
     expect(titlesFor('Delta County', 5_647)).toEqual(
-      titles('Delta County', ['Attorney', 'Surveyor', 'Treasurer']),
+      titles('Delta County', ['Attorney', 'Constable', 'Surveyor', 'Treasurer']),
     );
+    // Mills, Reagan, and Roberts counties abolished the office of Constable (Tex. Const. art. 5, § 18(e)).
+    for (const abolished of ['Mills County', 'Reagan County', 'Roberts County']) {
+      expect(titlesFor(abolished, 5_000), abolished).not.toContain(`${abolished} Constable`);
+    }
   });
 
   it('each saved unit expands to its offices', () => {
@@ -343,6 +355,7 @@ describe('Texas counties fragment', () => {
       ['Galveston County Commissioner, Precinct 2', 'county-commission', 1, precinct(2), false],
       ['Galveston County Commissioner, Precinct 3', 'county-commission', 1, precinct(3), false],
       ['Galveston County Commissioner, Precinct 4', 'county-commission', 1, precinct(4), false],
+      ['Galveston County Constable', 'county-row-other', 1, galveston, false],
       ['Galveston County Criminal District Attorney', 'district-attorney', 1, galveston, false],
       ['Galveston County District Clerk', 'county-row-other', 1, galveston, false],
       ['Galveston County Judge', 'county-executive', 1, galveston, false],
@@ -549,7 +562,7 @@ describe('Texas statute pass, county', () => {
       'Wharton',
     ]);
     expect(countyEntry('county-attorney-civil').powers).toEqual([]);
-    for (const key of ROW_OFFICE_KEYS.filter((k) => k !== 'county-surveyor')) {
+    for (const key of ROW_OFFICE_KEYS.filter((k) => k !== 'county-surveyor' && k !== 'constable')) {
       const entry = countyEntry(key);
       expect([entry.office_type, entry.schedule, entry.track_set], key).toEqual([
         'district-attorney',
@@ -563,6 +576,19 @@ describe('Texas statute pass, county', () => {
       'county-row-other',
       null,
       'tx_county_general',
+    ]);
+    // Art. V, § 18(a), (e): a constable in each justice precinct, abolished in Mills, Reagan, and Roberts.
+    const constable = countyEntry('constable');
+    expect([
+      constable.office_type,
+      constable.applies_to?.name_pattern,
+      constable.schedule,
+      constable.seat_count_known,
+    ]).toEqual([
+      'county-row-other',
+      '^(?!(?:Mills|Reagan|Roberts) County$)',
+      'tx_county_general',
+      false,
     ]);
   });
 

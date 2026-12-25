@@ -265,6 +265,7 @@ describe('Louisiana pilot expansion', () => {
           jurisdiction.name,
         ).toEqual([
           ['city-council', true],
+          ['city-officer', false],
           ['mayor', true],
         ]);
       }
@@ -339,6 +340,7 @@ describe('Louisiana pilot expansion', () => {
       'parish-governing-body': 1,
       'municipal-mayor': 7,
       'municipal-governing-body': 7,
+      'municipal-chief-of-police': 7,
       'public-service-commission': 5,
       'supreme-court': 7,
       'district-court-18': 1,
@@ -358,7 +360,7 @@ describe('Louisiana pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(49);
+    expect(run.expand.counts['election_years_unknown']).toBe(56);
     // The four-year parish and statewide offices of the gubernatorial cycle keep 2027 only.
     for (const office of officesOf(run, 'state:LA').filter(
       (o) => o.office_type_id === 'governor' || o.office_type_id === 'state-education-board',

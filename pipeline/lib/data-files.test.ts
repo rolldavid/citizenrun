@@ -1611,13 +1611,38 @@ describe('data/power-phrases.yaml', () => {
     }
   });
 
-  it('holds 30 phrases per power in the drafter format', async () => {
+  it('holds 30 to 40 phrases per power in the drafter format', async () => {
     const rows = await loadPowerPhrases();
     for (const row of rows) {
-      expect(row.phrases, row.power_id).toHaveLength(30);
+      expect(row.phrases.length, row.power_id).toBeGreaterThanOrEqual(30);
+      expect(row.phrases.length, row.power_id).toBeLessThanOrEqual(40);
     }
     expect(await readFile(join(dataDir(), 'power-phrases.yaml'), 'utf8')).toBe(
       renderPhrasesYaml(rows),
+    );
+  });
+
+  it('covers cannabis, firearms, reproductive health, and immigration phrases under existing powers', async () => {
+    const byId = new Map((await loadPowerPhrases()).map((row) => [row.power_id, row.phrases]));
+    expect(byId.get('state-legislation')).toEqual(
+      expect.arrayContaining([
+        'who decides marijuana legalization in my state',
+        'who passes gun laws in my state',
+        'who votes on abortion bans or protections in my state',
+        'who passes state laws on immigration enforcement',
+      ]),
+    );
+    expect(byId.get('state-health-law')).toEqual(
+      expect.arrayContaining([
+        'who decides abortion laws in my state',
+        'who sets reproductive health care rules in my state',
+      ]),
+    );
+    expect(byId.get('federal-legislation')).toEqual(
+      expect.arrayContaining([
+        'who votes on federal gun laws',
+        'who decides federal immigration and border policy',
+      ]),
     );
   });
 
@@ -1750,11 +1775,24 @@ const STARTING_SYNONYMS: readonly SearchSynonymRow[] = [
   { term: 'datacenter', expands_to: ['data center', 'large load'] },
   { term: 'bike lanes', expands_to: ['street', 'transportation'] },
   { term: 'potholes', expands_to: ['street', 'transportation'] },
+  { term: 'marijuana', expands_to: ['cannabis', 'drug'] },
+  { term: 'weed', expands_to: ['marijuana', 'cannabis'] },
+  { term: 'cannabis', expands_to: ['marijuana', 'dispensary'] },
+  { term: 'guns', expands_to: ['gun', 'firearm'] },
+  { term: 'gun control', expands_to: ['gun', 'firearm'] },
+  { term: 'firearms', expands_to: ['gun', 'firearm'] },
+  { term: 'abortion', expands_to: ['reproductive', 'health care'] },
+  { term: 'reproductive rights', expands_to: ['abortion', 'reproductive'] },
+  { term: 'birth control', expands_to: ['reproductive', 'health care'] },
+  { term: 'ice', expands_to: ['immigration', 'jail'] },
+  { term: 'border', expands_to: ['immigration'] },
+  { term: 'deportation', expands_to: ['immigration', 'jail'] },
+  { term: 'immigrants', expands_to: ['immigration'] },
 ];
 
 describe('data/search-synonyms.yaml', () => {
-  it('search-synonyms.yaml holds exactly the 36 starting terms', async () => {
-    expect(STARTING_SYNONYMS).toHaveLength(36);
+  it('search-synonyms.yaml holds all curated synonym terms', async () => {
+    expect(STARTING_SYNONYMS).toHaveLength(49);
     expect(await loadSearchSynonyms()).toEqual(STARTING_SYNONYMS);
   });
 
@@ -2008,6 +2046,17 @@ describe('data/office-types.yaml and data/relevance-defaults.yaml', () => {
     });
     expect(Object.fromEntries(relevance.get('us-vice-president') ?? [])).toEqual({
       'federal-legislation': 1,
+    });
+    expect(Object.fromEntries(relevance.get('governor') ?? [])).toEqual({
+      'state-legislation': 3,
+    });
+    expect(Object.fromEntries(relevance.get('state-senate') ?? [])).toEqual({
+      'state-legislation': 3,
+      'state-health-law': 2,
+    });
+    expect(Object.fromEntries(relevance.get('state-house') ?? [])).toEqual({
+      'state-legislation': 3,
+      'state-health-law': 2,
     });
   });
 });

@@ -547,7 +547,7 @@ describe('Delaware statute pass, statewide', () => {
     // beyond lawmaking that an id names, so it keeps its defaults.
     for (const type of ['state-senate', 'state-house'] as const) {
       expect([...(defaults.get(type) ?? [])], type).toEqual([
-        ['state-legislation', 2],
+        ['state-legislation', 3],
         ['state-health-law', 2],
       ]);
     }

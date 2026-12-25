@@ -620,7 +620,7 @@ describe('Connecticut statute pass, statewide', () => {
     // appointment of the judges the Governor nominates (art. V, § 2).
     for (const type of ['state-senate', 'state-house'] as const) {
       expect([...(defaults.get(type) ?? [])], type).toEqual([
-        ['state-legislation', 2],
+        ['state-legislation', 3],
         ['state-health-law', 2],
       ]);
       expect(

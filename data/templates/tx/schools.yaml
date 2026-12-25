@@ -203,7 +203,11 @@ government_types:
         term_limit_terms: null
         schedule: tx_no_public_election
         track_set: tx_local
-        partisan: null
+        partisan:
+          value: false
+          source_url: 'https://www.sos.texas.gov/elections/candidates-guide-for-local-political-subdivisions'
+          quote: "Can a candidate for city, school, or other political subdivision have a party affiliation appear next to their name on the ballot? Generally, no. A candidate's name may appear on the ballot only as an independent (i.e., no party affiliation). [Secs. 143.002, 144.002]."
+          citation: "Texas Secretary of State, 2027 Candidate's Guide for Local Political Subdivisions; Tex. Elec. Code §§ 143.002, 144.002"
         powers:
           - power: school-governance
             relevance: 3

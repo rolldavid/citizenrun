@@ -1067,3 +1067,56 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+
+      # St. Petersburg: strong-mayor charter form, directly elected for four-year terms.
+      - key: 'st-petersburg-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^St\. Petersburg city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.stpete.org/government/mayor___city_council/index.php'
+            quote: 'The Mayor shall be the chief administrative official of the City.'
+            citation: 'St. Petersburg City Charter § 4.01'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.stpete.org/government/mayor___city_council/index.php'
+          quote: 'The Mayor shall be elected for a four-year term and may not serve more than two consecutive terms.'
+          citation: 'St. Petersburg City Charter § 3.01'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.stpete.org/government/mayor___city_council/index.php'
+          quote: 'The Mayor shall be elected for a four-year term and may not serve more than two consecutive terms.'
+          citation: 'St. Petersburg City Charter § 3.01'
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null

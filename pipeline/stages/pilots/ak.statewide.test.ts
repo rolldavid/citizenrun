@@ -502,7 +502,7 @@ describe('Alaska statute pass, statewide', () => {
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
     // The Governor's one default, state-legislation 2, is carried with the veto clause's quote.
-    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
+    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 3]]);
     expect(powerRows('governor').find((r) => r[0] === 'state-legislation')?.[3]).toBe(
       'The governor may veto bills passed by the legislature. He may, by veto, strike or reduce items in appropriation bills.',
     );
@@ -521,7 +521,7 @@ describe('Alaska statute pass, statewide', () => {
     ]);
     for (const type of ['state-senate', 'state-house']) {
       expect([...(defaults.get(type) ?? [])], type).toEqual([
-        ['state-legislation', 2],
+        ['state-legislation', 3],
         ['state-health-law', 2],
       ]);
     }
