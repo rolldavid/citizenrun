@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import {
   BElectionSchema,
   BFilingTrackSchema,
+  BJurisdictionSchema,
   BOfficeSchema,
   BOfficeholderSchema,
   BPersonSchema,
@@ -21,6 +22,7 @@ import type {
   BResult,
 } from '@citizenrun/shared';
 import { z } from 'zod';
+import { OfficialPartyRowSchema } from '../sources/state-local-rosters/party-table.ts';
 import { readStateFilings } from '../bundle/filings-inputs.ts';
 import type { StateFilings } from '../bundle/filings-inputs.ts';
 import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
@@ -320,6 +322,34 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         FactSchema,
       );
       const stated = await rows('s09-local', S09_LOCAL_FILES.vacancies, VacancyRowSchema);
+      const officialPartyRows =
+        (await loadStageRows(
+          ctx,
+          's09-local',
+          state,
+          'official_party_table',
+          OfficialPartyRowSchema,
+        )) ?? [];
+      const jurisdictionInfo = new Map<
+        string,
+        { readonly county: string | null; readonly place: string | null }
+      >();
+      if (officialPartyRows.length > 0) {
+        const jurisdictions =
+          (await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)) ?? [];
+        const byKey = new Map(jurisdictions.map((j) => [j.source_key, j]));
+        for (const j of jurisdictions) {
+          if (j.kind === 'county') {
+            jurisdictionInfo.set(j.source_key, { county: j.name, place: null });
+          } else {
+            const parent = j.parent_key === null ? undefined : byKey.get(j.parent_key);
+            jurisdictionInfo.set(j.source_key, {
+              county: parent?.kind === 'county' ? parent.name : null,
+              place: j.name,
+            });
+          }
+        }
+      }
 
       const filingsMeta = await readStageMeta(ctx.bucket, FILINGS_STAGE, state);
       if (filingsMeta === null) absent.add(FILINGS_STAGE);
@@ -361,6 +391,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         datasetOf: datasetOf(resultsMeta),
         holders: sourced,
         people,
+        ...(officialPartyRows.length > 0 ? { officialPartyRows, jurisdictionInfo } : {}),
       });
 
       // Step 2: not running, over every current holder.

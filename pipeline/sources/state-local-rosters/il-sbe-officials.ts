@@ -136,14 +136,32 @@ const PARTY_SEAT_LINE_RE =
   /^(.+?)\s+(Precinct|Ward|Township)\s*:\s*([A-Za-z0-9][A-Za-z0-9 .#'/-]{0,60})$/iu;
 const PARTY_OFFICER_LINE_RE =
   /^(County\s+Chair(?:man|person)?|Chair(?:man|person)?|Vice[\s-]+Chair(?:man|person)?|Secretary|Treasurer)\s*[:–—-]\s*(.+)$/iu;
+const PARTY_OFFICER_TITLE_ONLY_RE =
+  /^(?:(?:1st|2nd|3rd|First|Second|Third)\s+)?(County\s+Chair(?:man|person)?|Chair(?:man|person)?|Vice[\s-]+Chair(?:man|person)?|Secretary|Treasurer)$/iu;
+const TOWN_STATE_ZIP_OR_COMMA_RE = /^(?:,|.+,\s*(?:IL|Il|Illinois)\s*\d{0,5}(?:-\d{4})?)$/iu;
+
+function canonicalPartyOfficerTitle(rawTitle: string): string {
+  const cleaned = words(rawTitle);
+  if (/chair/iu.test(cleaned) && !/vice/iu.test(cleaned)) {
+    return 'County Party Chair';
+  }
+  return titleCasePlace(cleaned);
+}
 
 /**
  * Parses pages from ISBE `partyofficials.pdf` into county party officers and precinct/ward/township
  * committeepersons across all 102 Illinois counties, dropping all contact and home address lines.
+ * Supports both inline (`Title: Name`) and multi-line (`Title` / town-or-comma line / `Name`)
+ * county party officer blocks, reads standalone or two-line footer dates, and refuses any
+ * multi-county book that produces only a single party.
  */
 export function parseIlSbePartyPages(
   pages: readonly (readonly PdfItem[])[],
-  source: { readonly sourceUrl: string; readonly readOn: string },
+  source: {
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    readonly requireBothParties?: boolean;
+  },
 ): IlBookParseResult {
   if (!IsoDateSchema.safeParse(source.readOn).success || pages.length === 0) {
     return { rows: [], asOf: null, vacant: 0, unread: [] };
@@ -152,6 +170,8 @@ export function parseIlSbePartyPages(
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const seen = new Set<string>();
+  const countiesSeen = new Set<string>();
+  const partiesEmitted = new Set<'Democratic' | 'Republican'>();
   let asOf: string | null = null;
   let county: string | null = null;
   let party: 'Democratic' | 'Republican' | null = null;
@@ -159,15 +179,23 @@ export function parseIlSbePartyPages(
   let vacant = 0;
 
   for (const page of pages) {
-    for (const line of pageLinesText(page)) {
-      if (asOf === null && /\b(?:as\s+of|updated|revised|published|dated)\b/iu.test(line)) {
-        asOf = parseWrittenDate(line);
+    const lines = pageLinesText(page);
+    let pendingOfficerTitle: string | null = null;
+    let pendingOfficerSkip = 0;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i] ?? '';
+      if (asOf === null) {
+        const directDate = parseWrittenDate(line);
+        if (directDate !== null) {
+          asOf = directDate;
+        } else if (i + 1 < lines.length) {
+          const joinedDate = parseWrittenDate(`${line} ${lines[i + 1] ?? ''}`);
+          if (joinedDate !== null) asOf = joinedDate;
+        }
       }
-      if (
-        /^Page\s+\d+/iu.test(line) ||
-        /^Illinois\s+State\s+Board\s+of\s+Elections/iu.test(line) ||
-        isContactOrAddressLine(line)
-      ) {
+
+      if (/^Page\s+\d+/iu.test(line) || /^Illinois\s+State\s+Board\s+of\s+Elections/iu.test(line)) {
         continue;
       }
 
@@ -177,7 +205,10 @@ export function parseIlSbePartyPages(
         !/\b(?:Democrat(?:ic)?|Republican|Party|Committee)\b/iu.test(countyMatch[1])
       ) {
         county = `${titleCasePlace(countyMatch[1])} County`;
+        countiesSeen.add(county);
         currentRole = null;
+        pendingOfficerTitle = null;
+        pendingOfficerSkip = 0;
         continue;
       }
 
@@ -188,6 +219,8 @@ export function parseIlSbePartyPages(
       ) {
         party = 'Democratic';
         currentRole = null;
+        pendingOfficerTitle = null;
+        pendingOfficerSkip = 0;
         continue;
       }
       if (
@@ -197,6 +230,8 @@ export function parseIlSbePartyPages(
       ) {
         party = 'Republican';
         currentRole = null;
+        pendingOfficerTitle = null;
+        pendingOfficerSkip = 0;
         continue;
       }
 
@@ -205,11 +240,70 @@ export function parseIlSbePartyPages(
         /^County\s+Central\s+Committee\s+Officers?$/iu.test(line)
       ) {
         currentRole = titleCasePlace(line.replace(/s$/iu, ''));
+        pendingOfficerTitle = null;
+        pendingOfficerSkip = 0;
         continue;
       }
 
       if (county === null || party === null) continue;
       const partyUnit = `${county} ${party} Party`;
+
+      // Multi-line county party officer block: skip exactly one town/IL/ZIP or lone-comma line
+      // after the title, then parse the officer name on the following line.
+      if (pendingOfficerTitle !== null) {
+        if (pendingOfficerSkip > 0) {
+          pendingOfficerSkip -= 1;
+          if (TOWN_STATE_ZIP_OR_COMMA_RE.test(line) || isContactOrAddressLine(line)) {
+            continue;
+          }
+          // If the expected spacer line was skipped or absent, still consume this one slot safely.
+          continue;
+        }
+        const officeTitle = pendingOfficerTitle;
+        pendingOfficerTitle = null;
+        if (!isContactOrAddressLine(line)) {
+          const rawHolder = words(line.replace(/\s+Precinct\s*:.*$/iu, ''));
+          if (VACANCY_RE.test(rawHolder)) {
+            vacant += 1;
+            continue;
+          }
+          const holder = parseRosterPerson(rawHolder);
+          if (holder !== null) {
+            const dedupeKey = `${partyUnit}|${officeTitle}|${holder.full.toLowerCase()}`;
+            if (!seen.has(dedupeKey)) {
+              seen.add(dedupeKey);
+              partiesEmitted.add(party);
+              rows.push(
+                directoryRow({
+                  directory: IL_SBE_OFFICIALS.key,
+                  unit: { state: 'IL', name: partyUnit, kind: null, county },
+                  officeTitle,
+                  bodyName: `${party} County Central Committee`,
+                  holder,
+                  role: officeTitle,
+                  party,
+                  selection: 'elected',
+                  sourceUrl: source.sourceUrl,
+                  quote: `${partyUnit} | ${officeTitle} | ${holder.full}`,
+                  readOn: source.readOn,
+                  asOf,
+                }),
+              );
+            }
+            continue;
+          }
+          unread.push(`${partyUnit} | ${officeTitle} | ${rawHolder}`);
+          continue;
+        }
+      }
+
+      if (isContactOrAddressLine(line)) continue;
+
+      if (PARTY_OFFICER_TITLE_ONLY_RE.test(line)) {
+        pendingOfficerTitle = canonicalPartyOfficerTitle(line);
+        pendingOfficerSkip = 1;
+        continue;
+      }
 
       const seatMatch = PARTY_SEAT_LINE_RE.exec(line);
       if (seatMatch?.[1] && seatMatch[2] && seatMatch[3]) {
@@ -240,6 +334,7 @@ export function parseIlSbePartyPages(
         const dedupeKey = `${partyUnit}|${officeTitle}|${holder.full.toLowerCase()}`;
         if (seen.has(dedupeKey)) continue;
         seen.add(dedupeKey);
+        partiesEmitted.add(party);
 
         rows.push(
           directoryRow({
@@ -264,20 +359,18 @@ export function parseIlSbePartyPages(
       const officerMatch = PARTY_OFFICER_LINE_RE.exec(line);
       if (officerMatch?.[1] && officerMatch[2]) {
         const rawTitle = words(officerMatch[1]);
-        const rawHolder = words(officerMatch[2]);
+        const rawHolder = words(officerMatch[2].replace(/\s+Precinct\s*:.*$/iu, ''));
         if (VACANCY_RE.test(rawHolder)) {
           vacant += 1;
           continue;
         }
         const holder = parseRosterPerson(rawHolder);
         if (holder === null) continue;
-        const officeTitle =
-          /chair/iu.test(rawTitle) && !/vice/iu.test(rawTitle)
-            ? 'County Party Chair'
-            : titleCasePlace(rawTitle);
+        const officeTitle = canonicalPartyOfficerTitle(rawTitle);
         const dedupeKey = `${partyUnit}|${officeTitle}|${holder.full.toLowerCase()}`;
         if (seen.has(dedupeKey)) continue;
         seen.add(dedupeKey);
+        partiesEmitted.add(party);
 
         rows.push(
           directoryRow({
@@ -297,6 +390,21 @@ export function parseIlSbePartyPages(
         );
       }
     }
+  }
+
+  // Refuse any multi-county (or explicitly guarded) party book that emits only one party,
+  // preventing a heading-format change from silently mislabeling thousands of party members.
+  const mustHaveBoth = source.requireBothParties === true || countiesSeen.size >= 2;
+  if (mustHaveBoth && rows.length > 0 && partiesEmitted.size < 2) {
+    return {
+      rows: [],
+      asOf,
+      vacant,
+      unread: [
+        ...unread,
+        `single_party_book_refused: only ${[...partiesEmitted].join(',')} found across ${String(countiesSeen.size)} counties`,
+      ],
+    };
   }
 
   return { rows, asOf, vacant, unread };

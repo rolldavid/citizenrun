@@ -62730,3 +62730,96 @@
     {
       none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified AllOfficeResults.csv packages.',
     }
+
+- id: wi-courts-circuit-clerks-pdf
+  kind: crawl_host
+  name: 'Wisconsin Court System — Clerks of Circuit Court Directory (PDF)'
+  publisher: 'Wisconsin Court System'
+  url: https://www.wicourts.gov/contact/docs/clerks.pdf
+  terms_url: https://www.wicourts.gov/disclaimer.htm
+  terms_read_on: 2026-12-25
+  basis: 'Public official directory of all 72 Wisconsin Clerks of Circuit Court published by the Wisconsin Court System.'
+  licence_spdx: null
+  attribution: 'Wisconsin Court System'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: WI
+  hosts: [www.wicourts.gov]
+  fetch_class: adapter
+  notes: 'Streams the 2-page official Wisconsin Court System Clerks of Circuit Court PDF strictly in memory, extracts county and sitting Clerk of Circuit Court only, strips courthouse addresses and phones, tracks SHA-256 changes, and holds post-turnover entries pending winner confirmation.'
+  cadence: weekly
+  schedule:
+    { none: 'Wisconsin Clerks of Circuit Court PDF directory reader invoked during local roster updates.' }
+
+- id: mo-mcmea-coroners
+  kind: crawl_host
+  name: "Missouri Coroners' & Medical Examiners' Association — County Coroner Roster"
+  publisher: "Missouri Coroners' & Medical Examiners' Association"
+  url: https://www.mcmea.org/members
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public roster of Missouri county coroners published by the Missouri Coroners and Medical Examiners Association.'
+  licence_spdx: null
+  attribution: "Missouri Coroners' & Medical Examiners' Association"
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: MO
+  hosts: [www.mcmea.org, mcmea.org]
+  fetch_class: adapter
+  notes: 'Reads exact Coroner rows from the MCMEA member table for counties with an elected coroner under RSMo 58.020, excluding deputies, appointed medical examiners, and all contact details.'
+  cadence: monthly
+  schedule:
+    { none: 'Missouri elected county coroner roster reader invoked during local roster updates.' }
+
+- id: oh-boe-county-pdfs
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections — Certified Local Summary Results (PDF)'
+  publisher: 'Ohio County Boards of Elections'
+  url: https://www.boe.ohio.gov/adams/c/elecres/20251104results.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official county Board of Elections certified election summary PDFs published across 54 Ohio counties.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: OH
+  hosts: [www.boe.ohio.gov]
+  results_host: true
+  certified_label: Official Results
+  fetch_class: adapter
+  notes: 'Parses official Ohio county BOE summary PDFs with two-column splitting, repeated-copy deduplication, ballot-issue filtering, unofficial-report refusal, vote-total reconciliation, and SHA-256 change detection.'
+  cadence: on_publication
+  publication: { name: 'Official Ohio county Board of Elections election summary PDFs', every_days: 365 }
+  schedule:
+    { none: 'Ohio county BOE certified summary PDF reader invoked for county-hosted election results.' }
+
+- id: us-county-office-pages
+  kind: crawl_host
+  name: 'Verified Official County Officeholder Pages (PA, IL, KS, NY, WI, WA)'
+  publisher: 'Official County Governments'
+  url: https://www.montgomerycountypa.gov/commissioners
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official county government web pages publishing sitting elected county officeholders.'
+  licence_spdx: null
+  attribution: 'Official County Governments'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: US
+  hosts:
+    [
+      www.montgomerycountypa.gov,
+      wincoil.gov,
+      www.madisoncountyil.gov,
+      www.co.st-clair.il.us,
+      www.dgcoks.gov,
+      www.leavenworthcounty.gov,
+      www.schenectadycountyny.gov,
+      manitowoccountywi.gov,
+    ]
+  fetch_class: adapter
+  notes: 'Reads curated official county office pages and staff directories with county-name verification, dual title-and-department matching, deputy and vacancy filtering, Kansas 3/5/7 commission validation, contact stripping, and last-good retention.'
+  cadence: weekly
+  schedule:
+    { none: 'Curated official county officeholder page reader invoked during local roster updates.' }
