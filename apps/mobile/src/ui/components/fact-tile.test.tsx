@@ -391,6 +391,31 @@ describe('FactTile', () => {
     expect(draw(STATES.plain, { textScale: 1.3 }).slot.style.flexBasis).toBe('100%');
   });
 
+  it('a lead figure too wide for half the row of a small phone steps down a size and stays whole', () => {
+    const pay: FactTileProps = {
+      ...STATES.lead,
+      value: { text: '$52,900', about: false },
+      valueRole: 'numeral',
+    };
+    for (const [width, role] of [
+      [320, 'numeralHeading'],
+      [360, 'numeralTitle'],
+      [430, 'numeralTitle'],
+    ] as const) {
+      draw(pay);
+      setViewport(width, 740);
+      const value = screen.getByText('$52,900');
+      expect(value.style.fontSize, String(width)).toBe(
+        `${String(typography[role].style.fontSize ?? 0)}px`,
+      );
+    }
+    // Words wrap between them, so they keep their size.
+    draw(STATES.lead);
+    setViewport(320, 740);
+    const words = screen.getByText('4 years');
+    expect(words.style.fontSize).toBe(`${String(typography.numeralTitle.style.fontSize ?? 0)}px`);
+  });
+
   it('a derived, a disputed and a stale tile say so in one caption that wraps', () => {
     for (const state of ['derived', 'disputed', 'stale'] as const) {
       for (const scale of [1, 1.3]) {

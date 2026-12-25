@@ -7,11 +7,13 @@ import type { ViewStyle } from 'react-native';
 import type { DisplayValue } from '@/ui/display-value';
 import { elevationStyle } from '@/ui/elevation';
 import type { IconName } from '@/ui/icons';
+import { numeralWidth } from '@/ui/numeral-width';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, textScale } from '@/ui/tokens';
 
 import { WordSpace } from './fact-row';
+import { TILE_GAP } from './fact-tiles';
 import { FieldProofSheet } from './field-proof-sheet';
 import type { FieldProofProps } from './field-proof-sheet';
 import { GradientFill } from './gradient-fill';
@@ -174,8 +176,17 @@ export function FactTile({
             : value.text;
   // The mark stands where the line does: a tile has one caption.
   const caption = mark === null ? line : mark.text;
-  // Half a row holds a sum at a lead tile's size, but not once the text is large: it steps down one.
-  const numeral = lead && stacked ? 'numeralHeading' : 'numeralTitle';
+  // Half a row holds a sum at a lead tile's size, but not once the text is large or the sum is wider
+  // than half a small phone's row: it steps down one, so its digits stay together.
+  const room = (layout.mainWidth - layout.gutter * 2 - TILE_GAP) / 2 - TILE_PADDING * 2;
+  const longest = Math.max(
+    0,
+    ...(value.text ?? '')
+      .split(' ')
+      .map((word) => numeralWidth(word, layout.fontScale, 'numeralTitle')),
+  );
+  const tight = stacked || (layout.breakpoint === 'compact' && longest > room);
+  const numeral = lead && tight ? 'numeralHeading' : 'numeralTitle';
   const role = valueRole === 'numeral' || lead ? numeral : 'heading';
   // The small words before a figure: that it is an estimate, or the most or the least the law allows.
   const before = upTo
