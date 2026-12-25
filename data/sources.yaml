@@ -63414,3 +63414,90 @@
   cadence: weekly
   schedule:
     { none: 'Curated official county officeholder page reader invoked during local roster updates.' }
+
+- id: mt-county-results
+  kind: adapter
+  name: Montana county election results
+  publisher: Montana Secretary of State
+  url: https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=56&map=CTY
+  terms_url: https://electionresults.mt.gov/
+  terms_read_on: 2026-12-25
+  basis: Public election records published on the Montana Secretary of State's official election results portal; no terms of use restrict automated reading or reuse.
+  licence_spdx: null
+  attribution: Montana Secretary of State
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  hosts: [electionresults.mt.gov]
+  results_host: true
+  state: MT
+  notes: 'Reads all 56 alphabetical Montana county pages (cty=01 through cty=56) via ResultsSW.aspx?type=CTYALL, scoping contests to each county and skipping judge retention and study questions.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'County election returns published on the state results portal', every_days: 365 }
+
+- id: wi-dane-results
+  kind: adapter
+  name: Dane County, Wisconsin election results API
+  publisher: Dane County Clerk
+  url: https://api.danecounty.gov/api/v1/elections/list
+  terms_url: https://elections.countyofdane.com/
+  terms_read_on: 2026-12-25
+  basis: Official public election records published through the Dane County Clerk's open JSON election results API under Wisconsin public records law.
+  licence_spdx: null
+  attribution: Dane County Clerk
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  hosts: [api.danecounty.gov]
+  results_host: true
+  state: WI
+  notes: 'Lists elections from 2018 onward via /api/v1/elections/list and downloads contest tallies and turnout via /api/v1/elections/electionresults/<id>, certifying only Official Canvass payloads.'
+  cadence: on_publication
+  fetch_class: api
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Dane County official canvass and election results JSON feed', every_days: 180 }
+
+- id: nv-clark-results
+  kind: adapter
+  name: Clark County, Nevada election results
+  publisher: Clark County Election Department
+  url: https://elections.clarkcountynv.gov/electionresultsTV/
+  terms_url: https://www.clarkcountynv.gov/government/departments/elections/
+  terms_read_on: 2026-12-25
+  basis: Official public election records published by the Clark County Election Department under Nevada public records law.
+  licence_spdx: null
+  attribution: Clark County Election Department
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  hosts: [elections.clarkcountynv.gov]
+  results_host: true
+  state: NV
+  notes: 'Reads the active Clark County summary results HTML page with Vote For counts and turnout metadata, saving dated snapshots and certifying only when an Official banner is present.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Clark County Election Department summary results report', every_days: 365 }
+
+- id: ny-boe-uncontested
+  kind: adapter
+  name: New York county boards of elections uncontested primary designations
+  publisher: New York County Boards of Elections
+  url: https://www.elections.ny.gov/
+  terms_url: https://www.elections.ny.gov/
+  terms_read_on: 2026-12-25
+  basis: Public primary designation and contest records governed by New York Election Law section 6-160(2); personal contact and voter-registration columns are stripped in memory before parsing.
+  licence_spdx: null
+  attribution: New York County Boards of Elections
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: NY
+  notes: 'Parses certified county board primary designation lists against contested primary lists under N.Y. Election Law 6-160(2), deeming uncontested party positions elected without balloting and keeping public offices as nominations only.'
+  cadence: on_publication
+  fetch_class: adapter
+  publication:
+    { name: 'County Board of Elections certified primary designations and contested lists', every_days: 365 }
+  schedule:
+    { none: 'Invoked on verified county board primary designation snapshots after certification.' }

@@ -54,6 +54,8 @@ import {
 import type { Counts, DerivedFact } from './derive/output.ts';
 import { termLimited } from './derive/term-limited.ts';
 import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
+import { mergeUnifiedWinnersIntoResults } from './derive/winner-writer.ts';
+import type { UnifiedWinnerInput } from './derive/winner-writer.ts';
 import { CONGRESS_TERM_START } from './federal.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
@@ -74,6 +76,11 @@ export type S10Deps = {
   readonly filingAdapters: readonly DeriveFilingAdapter[];
   /** `data/office-types.yaml`: each office type's level. */
   readonly officeLevels: () => Promise<ReadonlyMap<string, string>>;
+  /** Optional verified off-ballot / uncontested winners (for example NY § 6-160 party winners) merged before `deriveHolders`. */
+  readonly uncontestedWinners?: (
+    ctx: RunContext,
+    state: string,
+  ) => Promise<readonly UnifiedWinnerInput[]>;
 };
 
 const NATION = 'US';
@@ -316,6 +323,21 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       );
       const results = await rows('s07-results', 'results', BResultSchema);
       const resultsMeta = await readStageMeta(ctx.bucket, 's07-results', state);
+      const uncontestedInputs =
+        deps.uncontestedWinners === undefined ? [] : await deps.uncontestedWinners(ctx, state);
+      const mergedWinners = mergeUnifiedWinnersIntoResults({
+        state,
+        offices,
+        results,
+        winners: uncontestedInputs,
+        checkedAt: ctx.now.toISOString(),
+      });
+      if (mergedWinners.added.length > 0) {
+        bump(counts, 'uncontested_winners_merged', mergedWinners.added.length);
+      }
+      if (mergedWinners.skipped.length > 0) {
+        bump(counts, 'uncontested_winners_skipped', mergedWinners.skipped.length);
+      }
       const extractFacts: readonly Fact[] = await rows(
         's06-extract',
         S06_EXTRACT_FILES.facts,
@@ -386,7 +408,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         elections,
         offices,
         termStarts,
-        results,
+        results: mergedWinners.results,
         resultsCheckedAt: resultsMeta?.finished_at ?? ctx.now.toISOString(),
         datasetOf: datasetOf(resultsMeta),
         holders: sourced,
