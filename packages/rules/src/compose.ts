@@ -100,8 +100,9 @@ export function composeStateRules(input: {
   readonly holidays: StateHolidays;
   readonly parts: readonly StateRulesPart[];
   readonly base?: StateRules;
+  readonly noFilerOutcome?: StateRules['noFilerOutcome'];
 }): StateRules {
-  const { state, holidays, parts, base } = input;
+  const { state, holidays, parts, base, noFilerOutcome } = input;
   if (base !== undefined && base.state !== state) {
     throw new Error(`the base rules are ${base.state}'s, not ${state}'s`);
   }
@@ -177,5 +178,12 @@ export function composeStateRules(input: {
       }
       return base?.runPlan(officeTypeId, track, on) ?? null;
     },
+    ...(noFilerOutcome !== undefined || base?.noFilerOutcome !== undefined
+      ? {
+          noFilerOutcome(args) {
+            return noFilerOutcome?.(args) ?? base?.noFilerOutcome?.(args) ?? null;
+          },
+        }
+      : {}),
   };
 }

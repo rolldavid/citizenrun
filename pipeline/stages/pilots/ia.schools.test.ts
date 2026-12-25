@@ -370,11 +370,20 @@ describe('Iowa statute pass, school', () => {
   });
 
   it('terms start as the law says', () => {
-    // A district board organizes at its first regular meeting after the canvass, or a special
-    // meeting before it (279.1(1)), and a merged area director's term "commences at the
-    // organizational meeting" (260C.11(1)): a day each board sets, so no entry has a term start.
-    for (const key of ['school-board', ...COLLEGE_KEYS]) {
-      expect(entries.get(key)?.term_start, key).toBeNull();
+    // A district board organizes at its first regular meeting after the canvass (279.1, 277.28:
+    // 0-to-30-day window), and a merged area director's term begins at the organizational meeting
+    // (260C.11(1): 0-to-45-day window).
+    expect(entries.get('school-board')?.term_start?.value).toEqual({
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 0 },
+      not_after: { kind: 'days_after_election', days: 30 },
+    });
+    for (const key of COLLEGE_KEYS) {
+      expect(entries.get(key)?.term_start?.value, key).toEqual({
+        kind: 'window',
+        not_before: { kind: 'days_after_election', days: 0 },
+        not_after: { kind: 'days_after_election', days: 45 },
+      });
     }
   });
 

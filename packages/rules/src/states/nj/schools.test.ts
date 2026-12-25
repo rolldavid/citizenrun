@@ -128,13 +128,14 @@ describe('NJ school and education rules', () => {
     expect(weekdayOf('2030-03-02')).toBe(SATURDAY);
     expect([
       petition?.track,
-      petition?.opensOn,
+      petition?.opensOn?.value ?? null,
       petition?.petitionOpens,
       petition?.closesOn.value,
       petition?.petitionDue?.value,
       petition?.closesTime?.value,
       petition?.withdrawalDeadline?.value,
     ]).toEqual(['nonpartisan', null, null, '2030-02-25', '2030-02-25', '16:00', '2030-03-02']);
+    expect(petition?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(petition?.closesTime?.citation.quote).toContain('four p.m.');
     expect(petition?.whereToFile?.value).toBe('the secretary of the board of education');
     expect(petition?.fee?.value).toEqual({ kind: 'none' });

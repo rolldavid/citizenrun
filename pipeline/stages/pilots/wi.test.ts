@@ -364,7 +364,7 @@ describe('Wisconsin, the merged template', () => {
     ]);
     const westAllis = 'tiger:place:5585300';
     expect(rows(capture('municipal'), WEST_ALLIS)).toEqual([
-      ['West Allis city Common Council', 'city-council', 1, true, westAllis],
+      ['West Allis city Common Council', 'city-council', 1, false, westAllis],
       ['West Allis city Mayor', 'mayor', 1, false, westAllis],
     ]);
 
@@ -729,8 +729,10 @@ describe('Wisconsin statute pass, merged', () => {
         `${STATUTES}60/v/34`,
       ],
     ]);
-    // The common council is a placeholder entry, which expands no power row.
-    expect(powersOf('municipal', WEST_ALLIS, 'West Allis city Common Council')).toEqual([]);
+    // The common council (seat_count_known: false) expands its statutory zoning power.
+    expect(
+      powersOf('municipal', WEST_ALLIS, 'West Allis city Common Council').map((r) => [r[0], r[1]]),
+    ).toEqual([['zoning-land-use', 3]]);
   });
 
   it("schools: Milwaukee's board manages its schools and the State Superintendent supervises", () => {

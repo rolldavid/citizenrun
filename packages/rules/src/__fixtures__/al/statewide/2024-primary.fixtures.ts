@@ -39,7 +39,7 @@ export const fixture: RulesFixture = {
     { date: '2024-03-05', kind: 'primary', party: 'republican' },
     OFFICES,
     'declaration',
-    { track: 'party_primary', opensOn: null, closesOn: '2023-11-10', closesTime: '17:00' },
+    { track: 'party_primary', opensOn: 'not_set_by_law', closesOn: '2023-11-10', closesTime: '17:00' },
     QUOTE_DECLARATION,
   ),
 };

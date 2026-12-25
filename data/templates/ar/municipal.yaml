@@ -188,7 +188,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: ar-muni-first-class-large-clerk
         office_type: city-officer
         applies_to:
@@ -575,7 +575,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: ar-muni-first-class-clerk
         office_type: city-officer
         applies_to:
@@ -957,7 +957,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: ar-muni-second-class-treasurer
         office_type: city-officer
         applies_to:
@@ -1269,7 +1269,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: ar-muni-town-recorder-treasurer
         office_type: city-officer
         applies_to:

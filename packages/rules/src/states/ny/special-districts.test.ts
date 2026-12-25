@@ -150,7 +150,7 @@ describe('NY special-district rules', () => {
     expect(track?.closesOn.value).toBe('2027-11-24');
     expect(weekdayOf('2027-11-24')).toBe(WEDNESDAY);
     expect(track?.closesOn.citation.citation).toBe('N.Y. Town Law § 176(7)');
-    expect(track?.opensOn).toBeNull();
+    expect(track?.opensOn).toMatchObject({ kind: 'not_set_by_law', value: null });
     expect(track?.closesTime).toBeNull();
     expect(track?.signatures).toBeNull();
     expect(track?.whereToFile?.value).toBe('the secretary of the fire district');

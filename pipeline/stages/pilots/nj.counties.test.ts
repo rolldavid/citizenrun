@@ -704,10 +704,20 @@ describe('New Jersey statute pass, county', () => {
     }
     expect(mergedEntry('county-executive-essex').term_years?.value).toBe(4);
     expect(mergedEntry('county-registrar-of-deeds-passaic').term_years?.value).toBe(5);
-    // A board's members serve from the annual stated meeting, which each board fixes within the
-    // first week of January (N.J.S.A. 40:20-23, 40:20-75): no rule is written.
+    // County commissioners convene and take office during the first week of January
+    // (N.J.S.A. 40:20-75: window Jan 1 to Jan 7 of the following year).
+    const firstWeekJan = {
+      kind: 'window',
+      not_before: { kind: 'fixed', month: 1, day: 1, year_offset: 1 },
+      not_after: { kind: 'fixed', month: 1, day: 7, year_offset: 1 },
+    };
     for (const entry of countyEntries().filter((o) => o.office_type === 'county-commission')) {
-      expect(entry.term_start, entry.key).toBeNull();
+      if (entry.placeholder === true) {
+        expect(entry.term_start, entry.key).toBeNull();
+      } else {
+        expect(entry.term_start?.value, entry.key).toEqual(firstWeekJan);
+        expect(entry.term_start?.citation, entry.key).toBe('N.J.S.A. 40:20-75');
+      }
     }
   });
 });

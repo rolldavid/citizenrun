@@ -436,9 +436,14 @@ describe('Idaho statute pass, county', () => {
   });
 
   it('terms start as the law says', () => {
-    // No Idaho section read fixes when a county officer's term begins: 59-404 sets only the day
-    // the oath is taken, and 31-703 and 34-617 to 34-623 give the lengths and the election years.
-    // Every county entry keeps a null term start, so none is derived.
+    // Idaho Code 59-404: county elective officers take office on the second Monday of January
+    // succeeding each general election.
+    const secondMonJan = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    };
     for (const key of [
       'county-commissioners',
       'clerk-of-the-district-court',
@@ -448,7 +453,8 @@ describe('Idaho statute pass, county', () => {
       'coroner',
       'prosecuting-attorney',
     ]) {
-      expect(countyEntry(key).term_start, key).toBeNull();
+      expect(countyEntry(key).term_start?.value, key).toEqual(secondMonJan);
+      expect(countyEntry(key).term_start?.citation, key).toBe('Idaho Code 59-404');
     }
   });
 });

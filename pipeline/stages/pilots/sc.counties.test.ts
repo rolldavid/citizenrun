@@ -747,11 +747,26 @@ describe('South Carolina statute pass, county', () => {
     expect(berkeley?.value).toEqual({ month: 1, day: 2, nth_weekday: null, year_offset: 1 });
     expect(berkeley?.citation).toBe('S.C. Code § 4-9-90');
     expect(berkeley?.source_url).toBe(`${CODE}t04c009.php`);
-    // The supervisor's own section (4-9-410) fixes no start, and the councils whose form was not
-    // read take none (4-9-610 and 4-9-810 give the first of January, 4-9-90 the second). No
-    // section read fixes the start of the row offices' terms, and the solicitor's (1-7-310: the
-    // first Wednesday after the second Tuesday in January) is neither a fixed day nor an nth
-    // weekday, so none is written.
+    // S.C. Code 4-11-10 starts sheriff, clerk of court, and coroner on the first Tuesday in January
+    // and county auditors on July 1 next following election. Councils with unread forms and
+    // solicitors stay null.
+    const firstTueJan = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' },
+      year_offset: 1,
+    };
+    for (const key of ['sheriff', 'clerk-of-court', 'coroner']) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual(firstTueJan);
+      expect(mergedEntry(key).term_start?.citation, key).toBe('S.C. Code 4-11-10');
+    }
+    expect(mergedEntry('auditor').term_start?.value).toEqual({
+      month: 7,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    expect(mergedEntry('auditor').term_start?.citation).toBe('S.C. Code 4-11-10');
     for (const key of [
       'greenville-county-council',
       'horry-county-council',
@@ -759,10 +774,6 @@ describe('South Carolina statute pass, county', () => {
       'berkeley-county-supervisor',
       'horry-county-council-chairman',
       'county-commission-placeholder',
-      'sheriff',
-      'clerk-of-court',
-      'coroner',
-      'auditor',
       'solicitor-circuit-13',
     ]) {
       expect(mergedEntry(key).term_start, key).toBeNull();

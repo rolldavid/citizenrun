@@ -144,7 +144,7 @@ describe('MT merged template', () => {
     ]);
     // Schools: the district placeholder board, the college's seven trustees.
     expect(offices('schools', 'census:139009')).toEqual([
-      ['school-board', 1, true, 'Kalispell Public Schools Board of Trustees'],
+      ['school-board', 1, false, 'Kalispell Public Schools Board of Trustees'],
     ]);
     expect(offices('schools', 'census:139011')).toEqual([
       ['community-college-board', 7, false, 'Flathead Valley Cmnty College Board of Trustees'],

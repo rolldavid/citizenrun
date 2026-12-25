@@ -515,6 +515,22 @@ government_types:
           quote: 'All Council Members, including the Mayor, except as otherwise provided in sections 5.020 and 5.120, shall serve for terms of 4 years.'
           citation: 'Henderson City Charter § 2.010(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+          quote: the first regular meeting of the City Council held in January of the year following the general municipal election
+          citation: Henderson charter 5.100
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -566,6 +582,22 @@ government_types:
           quote: 'All Council Members, including the Mayor, except as otherwise provided in sections 5.020 and 5.120, shall serve for terms of 4 years.'
           citation: 'Henderson City Charter § 2.010(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+          quote: the first regular meeting of the City Council held in January of the year following the general municipal election
+          citation: Henderson charter 5.100
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -617,6 +649,22 @@ government_types:
           quote: 'All Council Members, including the Mayor, except as otherwise provided in sections 5.020 and 5.120, shall serve for terms of 4 years.'
           citation: 'Henderson City Charter § 2.010(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+          quote: the first regular meeting of the City Council held in January of the year following the general municipal election
+          citation: Henderson charter 5.100
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -668,6 +716,22 @@ government_types:
           quote: 'All Council Members, including the Mayor, except as otherwise provided in sections 5.020 and 5.120, shall serve for terms of 4 years.'
           citation: 'Henderson City Charter § 2.010(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+          quote: the first regular meeting of the City Council held in January of the year following the general municipal election
+          citation: Henderson charter 5.100
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -719,6 +783,22 @@ government_types:
           quote: 'All Council Members, including the Mayor, except as otherwise provided in sections 5.020 and 5.120, shall serve for terms of 4 years.'
           citation: 'Henderson City Charter § 2.010(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 1
+              day: 1
+              year_offset: 1
+            not_after:
+              kind: fixed
+              month: 1
+              day: 31
+              year_offset: 1
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+          quote: the first regular meeting of the City Council held in January of the year following the general municipal election
+          citation: Henderson charter 5.100
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -2191,6 +2271,22 @@ government_types:
           quote: 'Must be voted upon by the registered voters of the City at large and shall serve for a term of 4 years.'
           citation: 'Mesquite City Charter § 3.010(6)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: at the first meeting of the City Council held in December of the year of the general municipal election
+          citation: Mesquite charter
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -2242,6 +2338,22 @@ government_types:
           quote: 'All Council members must be voted upon by the registered voters of the City at large and shall serve for terms of 4 years.'
           citation: 'Mesquite City Charter § 2.010(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: at the first meeting of the City Council held in December of the year of the general municipal election
+          citation: Mesquite charter
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -2293,6 +2405,22 @@ government_types:
           quote: 'All Council members must be voted upon by the registered voters of the City at large and shall serve for terms of 4 years.'
           citation: 'Mesquite City Charter § 2.010(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: at the first meeting of the City Council held in December of the year of the general municipal election
+          citation: Mesquite charter
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -2344,6 +2472,22 @@ government_types:
           quote: 'All Council members must be voted upon by the registered voters of the City at large and shall serve for terms of 4 years.'
           citation: 'Mesquite City Charter § 2.010(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: at the first meeting of the City Council held in December of the year of the general municipal election
+          citation: Mesquite charter
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -2395,6 +2539,22 @@ government_types:
           quote: 'All Council members must be voted upon by the registered voters of the City at large and shall serve for terms of 4 years.'
           citation: 'Mesquite City Charter § 2.010(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: at the first meeting of the City Council held in December of the year of the general municipal election
+          citation: Mesquite charter
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -2446,6 +2606,22 @@ government_types:
           quote: 'All Council members must be voted upon by the registered voters of the City at large and shall serve for terms of 4 years.'
           citation: 'Mesquite City Charter § 2.010(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 12
+              day: 1
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: at the first meeting of the City Council held in December of the year of the general municipal election
+          citation: Mesquite charter
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:

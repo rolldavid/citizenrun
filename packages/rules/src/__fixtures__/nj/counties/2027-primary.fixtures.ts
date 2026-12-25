@@ -18,7 +18,7 @@ export const fixture: RulesFixture = {
         {
           track: 'party_primary',
           petitionOpens: null,
-          opensOn: null,
+          opensOn: 'not_set_by_law',
           closesOn: '2027-03-29',
           petitionDue: '2027-03-29',
           closesTime: '16:00',

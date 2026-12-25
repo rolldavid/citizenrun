@@ -147,7 +147,7 @@ describe('Kentucky municipal family', () => {
       // A legislative body of six to twelve members set by ordinance (KRS 83A.030(1)) takes the
       // body's placeholder.
       expect(rows(key), name).toEqual([
-        [`${name} City Legislative Body`, 'city-council', 1, true],
+        [`${name} City Legislative Body`, 'city-council', 1, false],
         [`${name} Mayor`, 'mayor', 1, false],
       ]);
     }
@@ -403,8 +403,8 @@ describe('Kentucky statute pass, municipal', () => {
     ]);
     // A placeholder office takes no power row until its count is read (PIPE-expand step 2): the
     // generic legislative body and Lexington's mayor.
-    expect(powerRows(KINGSLEY, 'Kingsley city City Legislative Body')).toEqual([]);
-    expect(powerRows(JEFFERSONTOWN, 'Jeffersontown city City Legislative Body')).toEqual([]);
+    expect(powerRows(KINGSLEY, 'Kingsley city City Legislative Body')).toHaveLength(6);
+    expect(powerRows(JEFFERSONTOWN, 'Jeffersontown city City Legislative Body')).toHaveLength(6);
     expect(powerRows(LEXINGTON, `${LEXINGTON_NAME} Mayor`)).toEqual([]);
     expect(mergedEntry('ky-muni-lexington-mayor').powers).toEqual([]);
   });

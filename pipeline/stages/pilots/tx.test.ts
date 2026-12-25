@@ -334,7 +334,7 @@ describe('the Texas pilot expansion', () => {
     );
     expect(libraries).toHaveLength(6);
     const councils = run.expand.offices.filter(
-      (o) => o.office_type_id === 'city-council' && o.placeholder,
+      (o) => o.office_type_id === 'city-council' && o.seat_count_known === false,
     );
     expect(councils).toHaveLength(28);
     const defaultMayors = run.expand.offices.filter(
@@ -342,9 +342,9 @@ describe('the Texas pilot expansion', () => {
     );
     expect(defaultMayors).toHaveLength(28);
     const noElection = run.expand.offices.filter((o) =>
-      ['district-attorney', 'pension-board'].includes(o.office_type_id),
+      ['district-attorney', 'pension-board', 'school-board'].includes(o.office_type_id),
     );
-    expect(noElection).toHaveLength(4);
+    expect(noElection).toHaveLength(15);
     expect(run.expand.counts['election_years_unknown']).toBe(
       noCycle.length +
         libraries.length +
@@ -645,16 +645,17 @@ describe('the Texas template beyond the pilot scope', () => {
   it('junior college districts have trustees', () => {
     const acc = officesOf(run, 'census:191710');
     expect(acc.map((o) => [o.office_type_id, o.title, o.placeholder, o.seats])).toEqual([
-      ['community-college-board', 'Austin Community College Trustee', true, 1],
+      ['community-college-board', 'Austin Community College Trustee', false, 1],
     ]);
     expect(electionsOf(run, acc[0]?.slug ?? '')).toEqual([]);
     const type = fullTemplate.government_types.find((t) => t.key === 'junior-college-district');
     expect(type?.school_levels).toEqual(['04 - POST-SECONDARY']);
     expect(type?.elected.citation).toBe('Tex. Educ. Code § 130.082(f)');
-    // The eleven independent school districts of the capture keep their school-board placeholders.
-    expect(placeholderCount(run, 'school_district')).toBe(12);
+    expect(placeholderCount(run, 'school_district')).toBe(0);
     expect(
-      run.expand.offices.filter((o) => o.placeholder && o.office_type_id === 'school-board'),
+      run.expand.offices.filter(
+        (o) => o.seat_count_known === false && o.office_type_id === 'school-board',
+      ),
     ).toHaveLength(11);
   });
 });
@@ -804,18 +805,18 @@ describe('the merged template expands each family unit', () => {
     expect(rows('municipal', SAN_ANTONIO)).toHaveLength(11);
     expect(dates('municipal', SAN_ANTONIO, 'Mayor of San Antonio')).toEqual(['2029-11-06']);
     expect(rows('municipal', QUINTANA)).toEqual([
-      ['Quintana town Governing Body', 'city-council', 1, true],
+      ['Quintana town Governing Body', 'city-council', 1, false],
       ['Quintana town Mayor', 'mayor', 1, false],
     ]);
     expect(rows('municipal', MUSTANG)).toEqual([]);
   });
 
-  it('the schools family: the district placeholders', () => {
+  it('the schools family: the unsized statutory district boards', () => {
     expect(rows('schools', 'census:213227')).toEqual([
-      ['Austin Independent School District', 'school-board', 1, true],
+      ['Austin Independent School District Board of Trustees', 'school-board', 1, false],
     ]);
     expect(rows('schools', 'census:191710')).toEqual([
-      ['Austin Community College Trustee', 'community-college-board', 1, true],
+      ['Austin Community College Trustee', 'community-college-board', 1, false],
     ]);
   });
 

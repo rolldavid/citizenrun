@@ -8,6 +8,7 @@
 // year a seat is up follows its judge's appointment, so the template gives no stagger and stage 4
 // counts the years unknown (D-923).
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import { addDays, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
 import type {
@@ -218,10 +219,11 @@ export function withdrawalDue(general: IsoDate): Computed<IsoDate> {
 /** The judge's declaration of candidacy for retention: the incumbent's track, filed with the director. */
 function retentionTrack(office: OfficeRef, contest: ContestRef): TrackOut {
   const court = courtOf(office);
+  const closesOn = declarationDue(office, contest.date);
   return {
     track: 'incumbent',
-    opensOn: null,
-    closesOn: declarationDue(office, contest.date),
+    opensOn: openingNotSet(closesOn.citation, '2026-12-24', [closesOn.citation.citation]),
+    closesOn,
     // AS 15.35 states no hour; the Division's packets print 5:00 p.m., its office hours.
     closesTime: null,
     petitionOpens: null,

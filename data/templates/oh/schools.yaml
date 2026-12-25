@@ -171,7 +171,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
       - key: 'edison-local-board-of-education'
         office_type: 'school-board'
         applies_to:

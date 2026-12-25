@@ -70,7 +70,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.reuse == ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     # Lint, type checks and generated-file checks load the growing pipeline graph.
     env:
       NODE_OPTIONS: --max-old-space-size=7168

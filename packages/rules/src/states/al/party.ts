@@ -6,6 +6,7 @@
 // (§ 17-13-5(a)). The party fixes its members' qualifications (§ 17-13-7(a)) and its qualifying
 // fees (§ 17-13-47), so no fee is given.
 import type { StateRulesPart } from '../../compose.ts';
+import { openingNotSet } from '../../opening.ts';
 import { MONDAY, TUESDAY, addDays, nthWeekdayOfMonth } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -172,8 +173,7 @@ function partyPrimaryTrack(contest: ContestRef): TrackOut {
   const year = Number(contest.date.slice(0, 4));
   return {
     track: 'party_primary',
-    // Each party opens its own qualifying period; no statute read gives the first day.
-    opensOn: null,
+    opensOn: openingNotSet(DECLARATION_DEADLINE, '2026-12-24', [DECLARATION_DEADLINE.citation]),
     closesOn: computed(addDays(contest.date, -DECLARATION_DAYS), DECLARATION_DEADLINE),
     closesTime: computed(FIVE_PM, DECLARATION_DEADLINE),
     petitionOpens: null,

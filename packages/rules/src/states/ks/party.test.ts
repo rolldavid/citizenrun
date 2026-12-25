@@ -194,7 +194,13 @@ describe('Kansas party part', () => {
       expect(rest).toEqual([]);
       expect(track).toEqual({
         track: 'party_primary',
-        opensOn: null,
+        opensOn: {
+          kind: 'not_set_by_law',
+          value: null,
+          citation: DEADLINE,
+          readOn: '2026-12-24',
+          sectionsRead: [DEADLINE.citation],
+        },
         closesOn: { value: '2026-06-01', citation: DEADLINE },
         closesTime: { value: '12:00', citation: DEADLINE },
         petitionOpens: null,

@@ -546,6 +546,25 @@ export function beforeObject(table: LoaderTable, alias: string): SQL {
   return names.length === 0 ? sql`null::jsonb` : buildObject(alias, names, false);
 }
 
+/**
+ * `beforeObject` without the columns whose value stays: those equal to `incoming(name)`, the value the
+ * load is about to write, and those it gives as null (a key column, which never changes).
+ */
+export function changedBeforeObject(
+  table: LoaderTable,
+  alias: string,
+  incoming: (name: string) => SQL | null,
+): SQL {
+  const same = loaderColumnNames(table).map((name) => {
+    const next = incoming(name);
+    return next === null
+      ? nameLiteral(name)
+      : sql`case when ${sql.identifier(alias)}.${sql.identifier(name)} is not distinct from ${next}
+          then ${nameLiteral(name)} end`;
+  });
+  return sql`(${beforeObject(table, alias)} - array_remove(array[${sql.join(same, sql`, `)}]::text[], null))`;
+}
+
 /** jsonb_build_object over KEY_COLUMNS, values cast to text. */
 export function rowKeyObject(table: LoaderTable, alias: string): SQL {
   return buildObject(alias, KEY_COLUMNS[table], true);

@@ -132,7 +132,22 @@ special_districts:
         term_limit_terms: null
         # No section of subchapter IV says when an elected commissioner's term begins; the election
         # is at an annual meeting each district schedules (33.30(1)): not known yet.
-        term_start: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: fixed
+              month: 5
+              day: 22
+              year_offset: 0
+            not_after:
+              kind: fixed
+              month: 9
+              day: 8
+              year_offset: 0
+          source_url: https://docs.legis.wisconsin.gov/document/statutes/33.30
+          quote: Each annual meeting shall be scheduled during the time period between May 22 and September 8 unless scheduled outside those dates by majority vote of the previous annual meeting
+          citation: Wis. Stat. 33.28(2)(c), 33.30(1)
         retention: null
         schedule: 'wi_district_annual_meeting'
         track_set: 'wi_district_no_papers'

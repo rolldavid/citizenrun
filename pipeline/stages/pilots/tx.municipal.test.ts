@@ -195,7 +195,7 @@ describe('Texas municipal family', () => {
     expect([
       placeholder?.office_type,
       placeholder?.applies_to,
-      placeholder?.placeholder,
+      placeholder?.seat_count_known,
       placeholder?.title,
       placeholder?.seats,
       placeholder?.body_size,
@@ -208,7 +208,7 @@ describe('Texas municipal family', () => {
     ]).toEqual([
       'city-council',
       null,
-      true,
+      false,
       '{jurisdiction} Governing Body',
       { arrangement: 'at_large', count: null, district_count: null, label_pattern: null },
       null,
@@ -296,7 +296,7 @@ describe('Texas municipal family', () => {
 
   it('a city without a read governing body gets the default mayor and the placeholder', () => {
     expect(unitOffices(QUINTANA)).toEqual([
-      ['Quintana town Governing Body', 'city-council', 1, true, 'tiger:place:4860164'],
+      ['Quintana town Governing Body', 'city-council', 1, false, 'tiger:place:4860164'],
       ['Quintana town Mayor', 'mayor', 1, false, 'tiger:place:4860164'],
     ]);
     const body = officesOf(run, QUINTANA).find((o) => o.office_type_id === 'city-council');
@@ -530,7 +530,7 @@ describe('Texas statute pass, municipal', () => {
         `${CODES}HS/htm/HS.121.htm`,
       ],
     ]);
-    expect(powerRows(QUINTANA, 'Quintana town Governing Body')).toEqual([]);
+    expect(powerRows(QUINTANA, 'Quintana town Governing Body').length).toBeGreaterThan(0);
   });
 
   it('terms start as the law says', () => {
