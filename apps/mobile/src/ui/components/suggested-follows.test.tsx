@@ -115,7 +115,7 @@ describe('SuggestedFollows', () => {
           expect(rowsOf(props), name).toHaveLength(props.items.length);
           for (const item of props.items) {
             // The name at full contrast over the reason in the secondary color. In the right column
-            // the reason keeps to two lines at the default text size; nothing else is cut.
+            // the reason keeps to three lines at the default text size; nothing else is cut.
             const title = within(root).getByText(shownOf(item));
             const line = within(root).getByText(item.line);
             expect(title.style.color, name).toBe(written(color[theme].text));
@@ -125,7 +125,7 @@ describe('SuggestedFollows', () => {
             );
             expect(title.style.whiteSpace, name).not.toBe('nowrap');
             const held = props.placement === 'aside' && scale === 1;
-            expect(line.style.getPropertyValue('-webkit-line-clamp'), name).toBe(held ? '2' : '');
+            expect(line.style.getPropertyValue('-webkit-line-clamp'), name).toBe(held ? '3' : '');
           }
         }
       }

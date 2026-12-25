@@ -1525,7 +1525,7 @@
     "paint": {
       "text-color": "#A9AFD0",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -1582,7 +1582,7 @@
     "paint": {
       "text-color": "#A9AFD0",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -1639,7 +1639,7 @@
     "paint": {
       "text-color": "#CB6D9C",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -1696,7 +1696,7 @@
     "paint": {
       "text-color": "#4F9B54",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -1753,7 +1753,7 @@
     "paint": {
       "text-color": "#CB6D9C",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -1812,7 +1812,7 @@
     "paint": {
       "text-color": "#60A7D6",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -1886,7 +1886,7 @@
     "paint": {
       "text-color": "#16CFD8",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -1944,7 +1944,7 @@
     "paint": {
       "text-color": "#CB6D9C",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -2001,7 +2001,7 @@
     "paint": {
       "text-color": "#CB6D9C",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -2058,7 +2058,7 @@
     "paint": {
       "text-color": "#CB6D9C",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -2115,7 +2115,7 @@
     "paint": {
       "text-color": "#4F9B54",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -2174,7 +2174,7 @@
     "paint": {
       "text-color": "#60A7D6",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -2233,7 +2233,7 @@
     "paint": {
       "text-color": "#60A7D6",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -2290,7 +2290,7 @@
     "paint": {
       "text-color": "#996FDA",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   },
@@ -7490,7 +7490,7 @@
     "paint": {
       "text-color": "#F2F4FF",
       "text-halo-color": "#0C0F24",
-      "text-halo-width": 2
+      "text-halo-width": 3
     },
     "webOnly": false
   }

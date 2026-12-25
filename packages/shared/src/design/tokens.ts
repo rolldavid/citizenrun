@@ -757,7 +757,7 @@ export const mapStyle = {
   bubbleRadius4: 17,
   selectedPinLarge: 44,
   labelSize: 12,
-  labelHalo: 2,
+  labelHalo: 3, // a quarter of labelSize, the widest halo the map library draws
   labelMaxWidthEms: 8,
   labelPadding: 4, // the clear space a name keeps from the next one
   labelSlideEms: 2.4, // how far from its point a name stands to clear the largest pin on that point

@@ -12,6 +12,7 @@ import { radius, size, space } from '@/ui/tokens';
 import { HeroSourceView, useHeroSource } from '@/ui/transition';
 
 import { avatarSide } from './avatar';
+import { useLargerText } from './crowded-beside';
 import { DoubleTapHeart } from './double-tap-heart';
 import { IconButton } from './icon-button';
 import { OverTarget, printsInitials } from './list-row';
@@ -67,6 +68,9 @@ export type CardShellProps = {
   loading?: boolean;
   testID: string;
 };
+
+/** The lines a card's reason may take. */
+const REASON_LINES = 2;
 
 /** The box is 4:5: its width over its height. */
 const BOX_RATIO = 4 / 5;
@@ -210,6 +214,7 @@ export function CardShell({
   const theme = useTheme();
   const layout = useBreakpoint();
   const { t } = useTranslation('common');
+  const larger = useLargerText();
   // Called for every card, whatever its box: a recycled cell may hold a post next. Only a canvas
   // that is drawn can fly, so a media box, a pager and a card that still loads hand it nothing.
   const hero = useHeroSource({
@@ -236,8 +241,10 @@ export function CardShell({
     );
   }
 
+  // A post's name keeps to one line. A reason has two, and is whole with larger text.
+  const reasonLines = larger ? {} : { numberOfLines: REASON_LINES };
   const title = (
-    <Text role="label" numberOfLines={1}>
+    <Text role="label" {...(box.kind === 'media' ? { numberOfLines: 1 } : reasonLines)}>
       {header.title}
     </Text>
   );

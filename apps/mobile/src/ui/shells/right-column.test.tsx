@@ -176,10 +176,17 @@ describe('RightColumn', () => {
   });
 
   it("is the right column's width", () => {
-    const column = columnOf(draw(<RightColumn {...STATES.twoModules} />));
-    expect(column.style.width).toBe(`${String(size.rightColumn)}px`);
+    const container = draw(<RightColumn {...STATES.twoModules} />);
+    const column = columnOf(container);
+    const { paddingLeft, paddingRight } = modulesOf(container).style;
+    // The scroller holds room for a card's shadow at each side of the modules.
+    const room = parseFloat(paddingLeft);
+    expect(room).toBe(space.x6);
+    expect(paddingRight).toBe(paddingLeft);
+    expect(parseFloat(column.style.width) - 2 * room).toBe(size.rightColumn);
     // The gap to the feed column is the column's own, and it never grows past its width.
-    expect(column.style.marginLeft).toBe(`${String(size.columnGap)}px`);
+    expect(parseFloat(column.style.marginLeft) + room).toBe(size.columnGap);
+    expect(parseFloat(column.style.marginRight) + room).toBe(0);
     expect(column.style.flexGrow).toBe('0');
   });
 
