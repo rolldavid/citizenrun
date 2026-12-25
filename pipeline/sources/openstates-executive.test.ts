@@ -150,6 +150,37 @@ describe('parseExecutive', () => {
     expect(parseExecutive('name: [unclosed', 'nc')).toBeNull();
     expect(parseExecutive('id: not-an-ocd-id\nname: Fixture\n', 'nc')).toBeNull();
   });
+
+  it('keeps year-only and year-month role dates undated without inventing a day', () => {
+    const yaml = [
+      'id: ocd-person/00000000-0000-4000-8000-000000000501',
+      'name: Fixture Historical Person',
+      'party:',
+      '  - name: Democratic',
+      '    end_date: 2014',
+      '  - name: Independent',
+      'roles:',
+      '  - type: lower',
+      "    district: '4'",
+      '    start_date: 2009',
+      "    end_date: '2013'",
+      '  - type: upper',
+      "    district: '8'",
+      "    start_date: '2013-01'",
+      "    end_date: '2016-12-31'",
+      '  - type: lower',
+      "    district: '4'",
+      '',
+    ].join('\n');
+    const person = parseExecutive(yaml, 'zz');
+    expect(person).not.toBeNull();
+    expect(person?.party).toBe('Independent');
+    expect(person?.roles).toEqual([
+      { type: 'lower', district: '4', startDate: null, endDate: null },
+      { type: 'upper', district: '8', startDate: null, endDate: '2016-12-31' },
+      { type: 'lower', district: '4', startDate: null, endDate: null },
+    ]);
+  });
 });
 
 describe('executiveOfficeType', () => {
@@ -276,10 +307,11 @@ describe('pastLegislativeRoles', () => {
     sources: [],
   });
 
-  it('a state legislator retired in 2020 has each role since the floor', async () => {
+  it('a state legislator retired in 2020 keeps every historical role including pre-2018 terms', async () => {
     const retired = parseExecutive(await readFile(RETIRED_FIXTURE, 'utf8'), 'zz');
     if (retired === null) throw new Error('the fixture does not parse');
     expect(pastLegislativeRoles(retired, '2026-11-26')).toEqual([
+      { type: 'lower', district: '7', startDate: '2011-01-12', endDate: '2015-01-14' },
       { type: 'lower', district: '7', startDate: '2017-01-11', endDate: '2019-01-09' },
       // An unquoted district number is the same label.
       { type: 'lower', district: '7', startDate: '2019-01-09', endDate: '2020-12-31' },
@@ -288,7 +320,7 @@ describe('pastLegislativeRoles', () => {
     expect(JSON.stringify(retired)).not.toMatch(/example\.test\b.*@|fixture@|Capitol|555-0100/);
   });
 
-  it("a moved legislator's old chamber is past; the run of the current seat is not", () => {
+  it("a moved legislator's old chamber roles are past; the run of the current seat is not", () => {
     const moved = person([
       role('lower', '12', '2015-01-07', '2016-12-31'),
       role('lower', '12', '2017-01-04', '2021-01-06'),
@@ -297,7 +329,27 @@ describe('pastLegislativeRoles', () => {
       role('governor', '', '2017-01-01', '2018-01-01'),
     ]);
     expect(pastLegislativeRoles(moved, '2026-11-26')).toEqual([
+      role('lower', '12', '2015-01-07', '2016-12-31'),
       role('lower', '12', '2017-01-04', '2021-01-06'),
+    ]);
+  });
+
+  it('keeps undated historical legislative terms for retired people only', () => {
+    const undated = person([
+      role('lower', '5', null, null),
+      role('upper', '2', '2012-01-01', null),
+      role('lower', '9', '2027-01-01', null),
+    ]);
+    // For a sitting legislator, roles without an end date are open/current, not past.
+    expect(pastLegislativeRoles(undated, '2026-11-26')).toEqual([]);
+    // For a retired legislator, undated roles (and roles that started before today) are kept.
+    expect(pastLegislativeRoles(undated, '2026-11-26', { retired: true })).toEqual([
+      role('lower', '5', null, null),
+      role('upper', '2', '2012-01-01', null),
+    ]);
+    expect(pastLegislativeRoles({ ...undated, folder: 'retired' }, '2026-11-26')).toEqual([
+      role('lower', '5', null, null),
+      role('upper', '2', '2012-01-01', null),
     ]);
   });
 
@@ -356,11 +408,22 @@ describe('loadPastLegislators', () => {
       start: '2015-01-07',
       end: '2019-01-09',
     });
+    const undatedRetired = [
+      'id: ocd-person/00000000-0000-4000-8000-000000000405',
+      'name: Fixture Undated Retired',
+      'roles:',
+      '  - type: lower',
+      "    district: '11'",
+      '    start_date: 2005',
+      '    end_date: 2010',
+      '',
+    ].join('\n');
     const bucket = createMemoryBucket();
     const archive = buildTarGz([
       { path: `${ROOT}/data/zz/retired/Fixture-Retired-Legislator.yml`, body: retired },
       { path: `${ROOT}/data/zz/legislature/Fixture-Sitting-Legislator.yml`, body: current },
       { path: `${ROOT}/data/zz/retired/Fixture-Longgone-Legislator.yml`, body: longGone },
+      { path: `${ROOT}/data/zz/retired/Fixture-Undated-Retired.yml`, body: undatedRetired },
       // An executive file is not read, whatever its roles.
       { path: `${ROOT}/data/zz/executive/Fixture-Executive-Only.yml`, body: governor },
       // Congress's folder is not read: its past members come from congress-legislators.
@@ -380,6 +443,8 @@ describe('loadPastLegislators', () => {
     expect(loaded).toMatchObject({ edition: COMMIT, commit: COMMIT, invalid: 1 });
     expect(loaded.people.map((p) => [p.id, p.state, p.folder])).toEqual([
       ['ocd-person/00000000-0000-4000-8000-000000000301', 'ZZ', 'retired'],
+      ['ocd-person/00000000-0000-4000-8000-000000000403', 'ZZ', 'retired'],
+      ['ocd-person/00000000-0000-4000-8000-000000000405', 'ZZ', 'retired'],
     ]);
     await loadPastLegislators(ctx);
     expect(fetcher.requests.map((r) => [r.mode, r.req.url])).toEqual([

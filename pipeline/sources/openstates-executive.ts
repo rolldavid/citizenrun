@@ -30,8 +30,8 @@ export const MUNICIPALITIES_INDEX_PATH = /^[^/]+\/data\/([a-z]{2})\/municipaliti
 /** The files of people who no longer hold an office, of the same tarball (`data/<st>/retired/*.yml`). */
 export const RETIRED_PATH = /^[^/]+\/data\/([a-z]{2})\/retired\/[^/]+\.yml$/;
 
-/** The floor of the past legislative roles kept (D-1024): a role ended before it is not read. */
-export const PAST_ROLES_FROM = '2017-01-01';
+/** The floor of the past legislative roles kept: historical terms since 1900 are read. */
+export const PAST_ROLES_FROM = '1900-01-01';
 const COMMIT = /^[0-9a-f]{40}$/;
 
 /** A tar stream that does not follow the ustar layout. The message never holds file content. */
@@ -246,10 +246,25 @@ export type ExecutivePerson = {
   otherNames?: readonly string[];
 };
 
+const FULL_ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const PARTIAL_DATE = /^\d{4}(?:-\d{2})?$/;
+
 const DateValue = z
   .union([z.string(), z.date()])
   .transform((value) => (typeof value === 'string' ? value : value.toISOString().slice(0, 10)))
-  .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/));
+  .pipe(z.string().regex(FULL_ISO_DATE));
+// Partial dates (year or year-month) stay undated rather than guessing a calendar day.
+const RoleDateValue = z
+  .union([z.string(), z.date(), z.number().int(), z.null()])
+  .transform((value) => {
+    if (value === null) return null;
+    if (value instanceof Date) return value.toISOString().slice(0, 10);
+    const text = String(value).trim();
+    if (text === '' || PARTIAL_DATE.test(text)) return null;
+    return text;
+  })
+  .pipe(z.union([z.null(), z.string().regex(FULL_ISO_DATE)]));
+const PartyEndDateValue = z.union([DateValue, z.string().regex(PARTIAL_DATE), z.number().int()]);
 const UrlList = z.array(z.object({ url: z.string().max(2000) })).max(100);
 
 // z.object, not strictObject: the keys this module does not read are dropped at parse.
@@ -259,15 +274,15 @@ const ExecutiveFileSchema = z.object({
   given_name: z.string().max(100).optional(),
   family_name: z.string().max(100).optional(),
   party: z
-    .array(z.object({ name: z.string().max(100), end_date: DateValue.optional() }))
+    .array(z.object({ name: z.string().max(100), end_date: PartyEndDateValue.optional() }))
     .max(20)
     .optional(),
   roles: z
     .array(
       z.object({
         type: z.string().max(100),
-        start_date: DateValue.optional(),
-        end_date: DateValue.optional(),
+        start_date: RoleDateValue.optional(),
+        end_date: RoleDateValue.optional(),
         district: z
           .union([z.string().max(100), z.int()])
           .transform((value) => String(value).trim())
@@ -540,11 +555,16 @@ function sameSeat(a: Role, b: Role): boolean {
 }
 
 /**
- * A person's past legislative roles (D-1024): the roles in a legislature that ended on or after
- * PAST_ROLES_FROM and before `today`, less the roles of the unbroken run of one seat that ends with
- * a current role, which the current holding covers (a gap of more than 31 days breaks a run).
+ * A person's past legislative roles: historical roles in a legislature that ended on or after
+ * PAST_ROLES_FROM and before `today` (plus undated legislative roles of retired people), less the
+ * roles of the unbroken run of one seat that ends with a current role, which the current holding
+ * covers (a gap of more than 31 days breaks a run).
  */
-export function pastLegislativeRoles(person: ExecutivePerson, today: string): readonly Role[] {
+export function pastLegislativeRoles(
+  person: ExecutivePerson & { readonly folder?: 'retired' | 'legislature' },
+  today: string,
+  opts: { readonly retired?: boolean } = {},
+): readonly Role[] {
   const ordered = person.roles
     .filter((role) => isLegislativeRole(role.type))
     .sort((a, b) => {
@@ -552,35 +572,41 @@ export function pastLegislativeRoles(person: ExecutivePerson, today: string): re
       const right = b.startDate ?? '';
       return left < right ? -1 : left > right ? 1 : 0;
     });
+  const isRetired = opts.retired ?? person.folder === 'retired';
   const inCurrentRun = new Set<Role>();
-  ordered.forEach((role, at) => {
-    if (!isCurrentRole(role, today)) {
-      return;
-    }
-    let first = role;
-    for (let i = at - 1; i >= 0; i -= 1) {
-      const previous = ordered[i];
-      if (
-        previous === undefined ||
-        !sameSeat(previous, first) ||
-        previous.endDate === null ||
-        first.startDate === null ||
-        roleDay(first.startDate) - roleDay(previous.endDate) > PAST_ROLE_GAP_DAYS
-      ) {
-        break;
+  if (!isRetired) {
+    ordered.forEach((role, at) => {
+      if (!isCurrentRole(role, today)) {
+        return;
       }
-      inCurrentRun.add(previous);
-      first = previous;
+      let first = role;
+      for (let i = at - 1; i >= 0; i -= 1) {
+        const previous = ordered[i];
+        if (
+          previous === undefined ||
+          !sameSeat(previous, first) ||
+          previous.endDate === null ||
+          first.startDate === null ||
+          roleDay(first.startDate) - roleDay(previous.endDate) > PAST_ROLE_GAP_DAYS
+        ) {
+          break;
+        }
+        inCurrentRun.add(previous);
+        first = previous;
+      }
+    });
+  }
+  return ordered.filter((role) => {
+    if (inCurrentRun.has(role)) return false;
+    if (role.endDate === null) {
+      return isRetired && (role.startDate === null || role.startDate < today);
     }
-  });
-  return ordered.filter(
-    (role) =>
-      role.endDate !== null &&
+    return (
       role.endDate >= PAST_ROLES_FROM &&
       role.endDate < today &&
-      (role.startDate === null || role.startDate <= role.endDate) &&
-      !inCurrentRun.has(role),
-  );
+      (role.startDate === null || role.startDate <= role.endDate)
+    );
+  });
 }
 
 /** A person of the `retired/` or `legislature/` files, with the folder the file was read from. */
@@ -630,8 +656,9 @@ async function loadPast(ctx: RunContext): Promise<PastLegislators> {
       continue;
     }
     seen.add(person.id);
-    if (pastLegislativeRoles(person, ctx.today).length > 0) {
-      byId.set(person.id, { ...person, folder: retired === null ? 'legislature' : 'retired' });
+    const folder = retired === null ? 'legislature' : 'retired';
+    if (pastLegislativeRoles(person, ctx.today, { retired: folder === 'retired' }).length > 0) {
+      byId.set(person.id, { ...person, folder });
     }
   }
   const people = [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

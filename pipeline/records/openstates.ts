@@ -67,8 +67,10 @@ import {
   ALIAS_CHECK,
   aliasDigest,
   isReaderScope,
+  isWindowExpanded,
   needsReaderReplay,
   recordReaderRevision,
+  stateWindowFrom,
 } from './dump-reader.ts';
 import { writeIngestReport, writeRecordsRows, writeRecordsState } from './io.ts';
 import {
@@ -226,6 +228,7 @@ type Check = { name: string; passed: boolean; detail: string };
 
 type CommitState = {
   readonly aliasDigest?: string;
+  readonly windowFrom?: string;
   readonly bodies: readonly string[];
   readonly versionMaps: ReadonlyMap<string, readonly VersionMapRow[]>;
   readonly selections: ReadonlyMap<string, readonly SelectionRow[]>;
@@ -257,6 +260,7 @@ type StateOutcome =
       readonly kind: 'built';
       readonly built: BuiltState;
       readonly aliasDigest: string | undefined;
+      readonly windowFrom: string;
       readonly transport: DumpTransport;
       readonly month: string;
     };
@@ -1404,13 +1408,16 @@ async function prepareRun(
       stale = [];
       for (const state of requested) {
         const entry = current.states[state];
+        const configuredFrom = stateWindowFrom(bodiesByState.get(state) ?? [], state);
         const same =
-          entry?.dump_month === located.month && entry.last_modified === located.lastModified;
+          entry?.dump_month === located.month &&
+          entry.last_modified === located.lastModified &&
+          !isWindowExpanded(entry, configuredFrom);
         const replay =
           same &&
           repairScope === state &&
           requested.length === 1 &&
-          (await needsReaderReplay(ctx, repairScope, entry, aliases.get(state)));
+          (await needsReaderReplay(ctx, repairScope, entry, aliases.get(state), configuredFrom));
         if (same && !replay) {
           outcomes.set(state, { kind: 'skipped' });
           ctx.log.info('records.openstates_not_modified', { state, month: located.month });
@@ -1448,10 +1455,7 @@ async function prepareRun(
       const parsed = parseMeasureKey(entry.measureKey);
       if (parsed?.source === 'openstates') executiveBills.add(parsed.billId);
     }
-    const starts = (bodiesByState.get(state) ?? []).map(
-      (body) => body.window_from ?? DEFAULT_WINDOW_FROM,
-    );
-    windowFrom.set(state, starts.sort()[0] ?? DEFAULT_WINDOW_FROM);
+    windowFrom.set(state, stateWindowFrom(bodiesByState.get(state) ?? [], state));
   }
 
   let read: StateDumpRead;
@@ -1546,6 +1550,7 @@ async function prepareRun(
         built,
         transport,
         month: cursor.month,
+        windowFrom: windowFrom.get(state) ?? DEFAULT_WINDOW_FROM,
         aliasDigest: aliasDigest(state, aliases.get(state)),
       });
     } catch (error) {
@@ -1693,7 +1698,11 @@ export function createRecordsOpenstatesStage(
         ctx.log.warn('records.link_rate_low', { state, linkRate });
       }
       const digest = outcome.aliasDigest;
-      commits.set(state, digest ? { ...built.commit, aliasDigest: digest } : built.commit);
+      commits.set(state, {
+        ...built.commit,
+        windowFrom: outcome.windowFrom,
+        ...(digest ? { aliasDigest: digest } : {}),
+      });
       return {
         files: [
           ...RECORDS_INGEST_FILE_ORDER.map((name, i) => ({
@@ -1733,6 +1742,7 @@ export function createRecordsOpenstatesStage(
         dump_month: commit.cursor.month,
         last_modified: commit.cursor.lastModified,
         finished_at: ctx.now.toISOString(),
+        ...(commit.windowFrom === undefined ? {} : { window_from: commit.windowFrom }),
       };
       const published = cursor.states[state];
       if (
@@ -1740,7 +1750,8 @@ export function createRecordsOpenstatesStage(
         !options.restore &&
         published &&
         published.dump_month === entry.dump_month &&
-        published.last_modified === entry.last_modified
+        published.last_modified === entry.last_modified &&
+        (commit.windowFrom === undefined || !isWindowExpanded(published, commit.windowFrom))
       ) {
         // Reader-only changes have their own per-state completion receipt.
         // Concurrent shards must not rewrite the shared publisher cursor.
