@@ -595,7 +595,7 @@ export const exploreMap = ready(mapData({})) satisfies ExploreViewModel;
 // DS-store-assets: the map by county, close enough that the counties the local stack holds fill it.
 export const exploreMapStore = ready(
   mapPropsData({
-    sessionViewport: { bounds: [-79.75, 35.1, -78.05, 36.7], zoom: 7.4, area: 'lower48' },
+    sessionViewport: { bounds: [-79.43, 35.27, -78.28, 36.67], zoom: 8.1, area: 'lower48' },
   }),
 ) satisfies ExploreViewModel;
 
