@@ -127,16 +127,16 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
       'First Selectman',
     ]);
     expect(summary).toContainEqual([
-      'town',
-      'Andover',
+      'school_district',
+      'Andover School District',
       'Board of Education Member',
       'Brian St. Pierre',
       'Democratic',
       null,
     ]);
     expect(summary).toContainEqual([
-      'town',
-      'Andover',
+      'school_district',
+      'Andover School District',
       'Board of Education Member',
       'Shannon Louden',
       'Democratic',
@@ -178,6 +178,49 @@ describe('Connecticut SOTS Register and Manual Section VII reader', () => {
     expect(serialized).not.toContain('andoverct.org');
     expect(serialized).not.toContain('Box 328');
     expect(parsed.unread.some((line) => line.includes('Haddam'))).toBe(true);
+  });
+
+  it('parses inline uppercase town headings including Shelton and Winchester and routes Board of Education to school districts', () => {
+    const inlineHtml = `<!doctype html><html><body><main>
+      <p>Register and Manual Spring 2026</p>
+      <p>SHELTON. Fairfield County. CITY OFFICERS.--Mayor.--Mark Lauretti [R].
+      Board of Education.--Kathy Yolish [R], Chm.; Amy Romano [D].</p>
+      <p>WINCHESTER. (Consolidated Town and City of Winsted) Litchfield County.
+      TOWN OFFICERS.--Board of Finance.--Nora Mocarski [D]; Steven Sedlack [R].
+      Board of Assessment Appeals.--Linda Groppo [D]; John Wiarda [R].
+      Constables.--George Closson [R]; David Villa [D].</p>
+    </main></body></html>`;
+
+    const parsed = parseCtRegisterTownPage(inlineHtml, {
+      sourceUrl: `${CT_SOTS_BASE_URL}towns---w`,
+      readOn: '2026-12-24',
+    });
+    const summary = parsed.rows.map((r) => [
+      r.unit.kind,
+      r.unit.name,
+      r.officeTitle,
+      r.holder?.full,
+    ]);
+    expect(summary).toContainEqual(['city', 'Shelton', 'Mayor', 'Mark Lauretti']);
+    expect(summary).toContainEqual([
+      'school_district',
+      'Shelton School District',
+      'Board of Education Member',
+      'Kathy Yolish',
+    ]);
+    expect(summary).toContainEqual([
+      'town',
+      'Winchester',
+      'Board of Finance Member',
+      'Nora Mocarski',
+    ]);
+    expect(summary).toContainEqual([
+      'town',
+      'Winchester',
+      'Board of Assessment Appeals Member',
+      'Linda Groppo',
+    ]);
+    expect(summary).toContainEqual(['town', 'Winchester', 'Constable', 'George Closson']);
   });
 
   it('parses regional school boards with minimum five members and holds undersized boards', () => {

@@ -42,9 +42,9 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
-# Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561), but
-# field-reports-pull, which reads production's and runs once production exists. Logs print counts
-# only, and no job but field-reports-pull uploads an artifact (D-116).
+# Every job reads the staging Environment's data bucket, so it runs once staging exists, except
+# field-reports-pull, which reads production's bucket and pushes validated exports to the home
+# bucket once production exists. Logs print counts only, and no job uploads a workflow artifact.
 jobs:
   plan:
     # The daily schedule, or a dispatch of the crawl command.
@@ -139,12 +139,14 @@ jobs:
           DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
           DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
           PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: field-reports-${{ github.run_id }}
-          path: ${{ runner.temp }}/field-reports-production
-          retention-days: 1
-          if-no-files-found: error
+      - run: pnpm run pipeline field-reports push --from "$RUNNER_TEMP/field-reports-production"
+        env:
+          DATA_BUCKET: ${{ vars.HOME_DATA_BUCKET }}
+          DATA_ENDPOINT: ${{ vars.HOME_DATA_ENDPOINT }}
+          DATA_REGION: ${{ vars.HOME_DATA_REGION }}
+          DATA_ACCESS_KEY_ID: ${{ secrets.HOME_DATA_ACCESS_KEY_ID }}
+          DATA_SECRET_ACCESS_KEY: ${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}
+          PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
 
   # The field-report correction loop (PIPE-field-report-loop) after the day's crawl: it reads the
   # worker's new exports, production's pulled ones included, and fetches admitted links through the
@@ -170,10 +172,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - if: needs.field-reports-pull.result == 'success'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: field-reports-${{ github.run_id }}
-          path: ${{ runner.temp }}/field-reports-production
+        run: pnpm run pipeline field-reports fetch --out "$RUNNER_TEMP/field-reports-production"
       - run: |
           if [ -d "$RUNNER_TEMP/field-reports-production" ]; then
             pnpm run pipeline field-reports --from "$RUNNER_TEMP/field-reports-production"

@@ -138,12 +138,29 @@ describe('Pennsylvania statewide Common Pleas register', () => {
       { ...input, refs: [{ ...ref, term_years: 6 }] },
       { ...input, records: new Map([[o.slug, { ...o, title: 'Other Court' }]]) },
       { ...input, records: new Map([[o.slug, { ...o, seats: 3 }]]) },
-      { ...input, now: new Date('2026-12-29T00:00:00Z') },
       { ...input, now: new Date('2026-12-21T00:00:00Z') },
       { ...input, read: { ...read, payload: { ...payload, outcomes: { [key]: 'failed' } } } },
       { ...input, read: { ...read, payload: { ...payload, retained_checks: { [key]: at } } } },
     ])
       expect(paPleasSeats(changed)).toEqual([]);
+    // Past day 7 and failed reads with retained_checks keep active judges with original checked_at.
+    expect(paPleasSeats({ ...input, now: new Date('2026-12-29T00:00:00Z') })).toHaveLength(1);
+    const carried = paPleasSeats({
+      ...input,
+      now: new Date('2026-12-29T12:00:00Z'),
+      read: {
+        ...read,
+        read_at: '2026-12-29T06:00:00Z',
+        payload: {
+          ...payload,
+          outcomes: { [key]: 'fetch_error' },
+          attempted_at: { [key]: '2026-12-29T06:00:00Z' },
+          retained_checks: { [key]: at },
+        },
+      },
+    });
+    expect(carried).toHaveLength(1);
+    expect(carried.every((h) => h.carried === true && h.proof.checked_at === at)).toBe(true);
     for (const altered of [
       { quote: 'Unrelated' },
       { seat: '01' },

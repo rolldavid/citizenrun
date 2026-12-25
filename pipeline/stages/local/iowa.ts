@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { iowaDirectories, iowaTerm } from '../../sources/state-local-rosters/ia.ts';
@@ -111,7 +112,7 @@ export function iowaSeats(input: {
       !row.term_end ||
       row.term_start !== null ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+      !isRosterReadKept(row.read_on, input.today)
     )
       continue;
     const county =

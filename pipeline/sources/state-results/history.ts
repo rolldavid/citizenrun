@@ -3,7 +3,6 @@
 // places them, and its rows are certified by rule 3, or, for an election older than PIPE-expand's
 // window, when the authority's own page or file carries the source's certified label (rule 3 as
 // D-945 amends it). Election night still holds no request (rule 4, D-331).
-import { gunzipSync } from 'node:zlib';
 import { addDays, classifyTurnout, novemberElectionDay } from '@citizenrun/rules';
 import { TurnoutClassSchema } from '@citizenrun/shared';
 import type { BResult, TurnoutClass } from '@citizenrun/shared';
@@ -28,9 +27,17 @@ import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { localDateTime } from './due.ts';
 import type { StateResultsOutcome } from './index.ts';
-import { decodeText, fetchPage, withZip } from './read.ts';
+import { fetchPage, withZip } from './read.ts';
 import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
-import { exportsByDate, listReadableExports, readDateTallies, verifiedAtOf } from './store.ts';
+import {
+  carriesCertifiedLabel,
+  certifiedLabelOf,
+  exportsByDate,
+  listReadableExports,
+  readDateTallies,
+  verifiedAtOf,
+} from './store.ts';
+export { carriesCertifiedLabel };
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
@@ -77,45 +84,6 @@ export function historyRefusal(date: string, now: Date, zone: string): HistoryRe
   return null;
 }
 
-/** HTML entities a heading or link text carries, as text. */
-const ENTITIES: Readonly<Record<string, string>> = {
-  '&nbsp;': ' ',
-  '&#160;': ' ',
-  '&amp;': '&',
-  '&quot;': '"',
-  '&#39;': "'",
-  '&apos;': "'",
-};
-
-/** The words of a page, a JSON settings file or an export: tags dropped, entities read, spaces collapsed. */
-function visibleText(raw: Uint8Array): string {
-  let bytes = raw;
-  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
-    try {
-      bytes = new Uint8Array(gunzipSync(bytes));
-    } catch {
-      return '';
-    }
-  }
-  return decodeText(bytes)
-    .replace(/<[^>]*>/gu, ' ')
-    .replace(/&(?:nbsp|amp|quot|apos|#160|#39);/gu, (entity) => ENTITIES[entity] ?? entity)
-    .replace(/\s+/gu, ' ');
-}
-
-/**
- * True when the text carries `label` as written, case and all, as whole words: `Official Results`
- * is not found in `Unofficial Results`. Never without a label.
- */
-export function carriesCertifiedLabel(raw: Uint8Array, label: string | null | undefined): boolean {
-  const wanted = (label ?? '').replace(/\s+/gu, ' ').trim();
-  if (wanted === '') return false;
-  const escaped = wanted.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
-  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}(?:$|[^\\p{L}\\p{N}])`, 'u').test(
-    visibleText(raw),
-  );
-}
-
 function isZip(raw: Uint8Array): boolean {
   return raw[0] === 0x50 && raw[1] === 0x4b && raw[2] === 0x03 && raw[3] === 0x04;
 }
@@ -126,7 +94,7 @@ async function labelSeen(
   source: HistorySource,
   stored: StoredExport,
 ): Promise<boolean> {
-  const label = source.certifiedLabel ?? null;
+  const label = certifiedLabelOf(source, stored);
   if (label === null || label.trim() === '') return false;
   const url = source.certifiedLabelUrl?.(stored) ?? null;
   if (url !== null) {

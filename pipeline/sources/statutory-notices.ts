@@ -10,19 +10,69 @@ export const SOURCE_IDS = ['statutory-notices'] as const;
 /** Calendar date in ISO `YYYY-MM-DD` form. */
 export type IsoDate = string;
 
+export type StatutoryNoticePlatform =
+  | 'aspx'
+  | 'column'
+  | 'eclipping'
+  | 'newz'
+  | 'json_post'
+  | 'mi_json'
+  | 'ca_get'
+  | 'wp_json'
+  | 'utah_pmn'
+  | 'classifieds'
+  | 'script_only';
+
 export type StatutoryNoticePortalId =
-  | 'utah-pmn'
-  | 'sd-public-notices'
-  | 'mo-public-notices'
-  | 'ks-public-notices'
-  | 'ne-public-notices'
-  | 'il-public-notices'
-  | 'mn-public-notices'
-  | 'oh-public-notices'
-  | 'wi-public-notices'
+  | 'al-public-notices'
+  | 'ak-public-notices'
+  | 'az-public-notices'
+  | 'ar-public-notices'
+  | 'ca-public-notices'
+  | 'co-public-notices'
+  | 'ct-public-notices'
+  | 'de-public-notices'
+  | 'dc-public-notices'
+  | 'fl-public-notices'
+  | 'ga-public-notices'
+  | 'hi-public-notices'
   | 'id-public-notices'
+  | 'il-public-notices'
+  | 'in-public-notices'
+  | 'ia-public-notices'
+  | 'ks-public-notices'
+  | 'ky-public-notices'
+  | 'la-public-notices'
+  | 'me-public-notices'
+  | 'md-public-notices'
+  | 'ma-public-notices'
+  | 'mi-public-notices'
+  | 'mn-public-notices'
+  | 'ms-public-notices'
+  | 'mo-public-notices'
+  | 'mt-public-notices'
+  | 'ne-public-notices'
+  | 'nv-public-notices'
+  | 'nj-public-notices'
+  | 'nm-public-notices'
   | 'ny-public-notices'
-  | 'pa-public-notices';
+  | 'nc-public-notices'
+  | 'nd-public-notices'
+  | 'oh-public-notices'
+  | 'ok-public-notices'
+  | 'or-public-notices'
+  | 'pa-public-notices'
+  | 'sc-public-notices'
+  | 'sd-public-notices'
+  | 'tn-public-notices'
+  | 'tx-public-notices'
+  | 'utah-pmn'
+  | 'ut-public-notices'
+  | 'va-public-notices'
+  | 'wa-public-notices'
+  | 'wv-public-notices'
+  | 'wi-public-notices'
+  | 'wy-public-notices';
 
 export type StatutoryNoticePortal = {
   readonly id: StatutoryNoticePortalId;
@@ -30,9 +80,17 @@ export type StatutoryNoticePortal = {
   readonly host: string;
   readonly baseUrl: string;
   readonly name: string;
+  readonly platform: StatutoryNoticePlatform;
+  /** True when the portal answers plain HTTP search requests (false for script-only portals). */
+  readonly answersPlainRequest: boolean;
 };
 
-/** Statewide public-notice portals covered by the statutory notice extractor. */
+/**
+ * Statewide public-notice portals covered by the statutory notice extractor.
+ * Includes corrected hosts for WI (`wna.eclipping.org`), NY (`newyork.column.us`),
+ * KS (`kansaspublicnotices.com`, bare host without invalid `www.` cert), DE (covered by
+ * `mddcpublicnotices.com`), and CT (`connecticutpublicnotices.com`, script-only search).
+ */
 export const STATUTORY_NOTICE_PORTALS: readonly StatutoryNoticePortal[] = Object.freeze([
   {
     id: 'utah-pmn',
@@ -40,13 +98,17 @@ export const STATUTORY_NOTICE_PORTALS: readonly StatutoryNoticePortal[] = Object
     host: 'www.utah.gov',
     baseUrl: 'https://www.utah.gov/pmn/',
     name: 'Utah Public Notice Website',
+    platform: 'utah_pmn',
+    answersPlainRequest: true,
   },
   {
     id: 'sd-public-notices',
     state: 'SD',
-    host: 'www.sdpublicnotices.com',
-    baseUrl: 'https://www.sdpublicnotices.com/',
+    host: 'sdpublicnotices.com',
+    baseUrl: 'https://sdpublicnotices.com/',
     name: 'South Dakota Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
   },
   {
     id: 'mo-public-notices',
@@ -54,13 +116,17 @@ export const STATUTORY_NOTICE_PORTALS: readonly StatutoryNoticePortal[] = Object
     host: 'www.mopublicnotices.com',
     baseUrl: 'https://www.mopublicnotices.com/',
     name: 'Missouri Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
   },
   {
     id: 'ks-public-notices',
     state: 'KS',
-    host: 'www.kansaspublicnotices.com',
-    baseUrl: 'https://www.kansaspublicnotices.com/',
+    host: 'kansaspublicnotices.com',
+    baseUrl: 'https://kansaspublicnotices.com/',
     name: 'Kansas Public Notices',
+    platform: 'newz',
+    answersPlainRequest: true,
   },
   {
     id: 'ne-public-notices',
@@ -68,6 +134,8 @@ export const STATUTORY_NOTICE_PORTALS: readonly StatutoryNoticePortal[] = Object
     host: 'www.nepublicnotices.com',
     baseUrl: 'https://www.nepublicnotices.com/',
     name: 'Nebraska Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
   },
   {
     id: 'il-public-notices',
@@ -75,6 +143,8 @@ export const STATUTORY_NOTICE_PORTALS: readonly StatutoryNoticePortal[] = Object
     host: 'www.publicnoticeillinois.com',
     baseUrl: 'https://www.publicnoticeillinois.com/',
     name: 'Public Notice Illinois',
+    platform: 'aspx',
+    answersPlainRequest: true,
   },
   {
     id: 'mn-public-notices',
@@ -82,6 +152,8 @@ export const STATUTORY_NOTICE_PORTALS: readonly StatutoryNoticePortal[] = Object
     host: 'www.mnpublicnotice.com',
     baseUrl: 'https://www.mnpublicnotice.com/',
     name: 'Minnesota Public Notice',
+    platform: 'aspx',
+    answersPlainRequest: true,
   },
   {
     id: 'oh-public-notices',
@@ -89,13 +161,17 @@ export const STATUTORY_NOTICE_PORTALS: readonly StatutoryNoticePortal[] = Object
     host: 'www.publicnoticesohio.com',
     baseUrl: 'https://www.publicnoticesohio.com/',
     name: 'Public Notices Ohio',
+    platform: 'aspx',
+    answersPlainRequest: true,
   },
   {
     id: 'wi-public-notices',
     state: 'WI',
-    host: 'www.wisconsinpublicnotices.org',
-    baseUrl: 'https://www.wisconsinpublicnotices.org/',
+    host: 'wna.eclipping.org',
+    baseUrl: 'https://wna.eclipping.org/',
     name: 'Wisconsin Public Notices',
+    platform: 'eclipping',
+    answersPlainRequest: true,
   },
   {
     id: 'id-public-notices',
@@ -103,13 +179,17 @@ export const STATUTORY_NOTICE_PORTALS: readonly StatutoryNoticePortal[] = Object
     host: 'www.idahopublicnotices.com',
     baseUrl: 'https://www.idahopublicnotices.com/',
     name: 'Idaho Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
   },
   {
     id: 'ny-public-notices',
     state: 'NY',
-    host: 'www.newyorkpublicnotices.com',
-    baseUrl: 'https://www.newyorkpublicnotices.com/',
+    host: 'newyork.column.us',
+    baseUrl: 'https://newyork.column.us/',
     name: 'New York Public Notices',
+    platform: 'column',
+    answersPlainRequest: true,
   },
   {
     id: 'pa-public-notices',
@@ -117,10 +197,345 @@ export const STATUTORY_NOTICE_PORTALS: readonly StatutoryNoticePortal[] = Object
     host: 'www.publicnoticepa.com',
     baseUrl: 'https://www.publicnoticepa.com/',
     name: 'Public Notice Pennsylvania',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'al-public-notices',
+    state: 'AL',
+    host: 'www.alabamapublicnotices.com',
+    baseUrl: 'https://www.alabamapublicnotices.com/',
+    name: 'Alabama Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'ak-public-notices',
+    state: 'AK',
+    host: 'www.alaskapublicnotices.com',
+    baseUrl: 'https://www.alaskapublicnotices.com/',
+    name: 'Alaska Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'az-public-notices',
+    state: 'AZ',
+    host: 'www.arizonapublicnotices.com',
+    baseUrl: 'https://www.arizonapublicnotices.com/',
+    name: 'Arizona Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'ar-public-notices',
+    state: 'AR',
+    host: 'www.arkansaspublicnotices.com',
+    baseUrl: 'https://www.arkansaspublicnotices.com/',
+    name: 'Arkansas Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'ca-public-notices',
+    state: 'CA',
+    host: 'www.capublicnotice.com',
+    baseUrl: 'https://www.capublicnotice.com/search/query',
+    name: 'California Public Notice',
+    platform: 'ca_get',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'co-public-notices',
+    state: 'CO',
+    host: 'www.publicnoticecolorado.com',
+    baseUrl: 'https://www.publicnoticecolorado.com/',
+    name: 'Public Notice Colorado',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'ct-public-notices',
+    state: 'CT',
+    host: 'connecticutpublicnotices.com',
+    baseUrl: 'https://connecticutpublicnotices.com/',
+    name: 'Connecticut Public Notices',
+    platform: 'script_only',
+    answersPlainRequest: false,
+  },
+  {
+    id: 'de-public-notices',
+    state: 'DE',
+    host: 'www.mddcpublicnotices.com',
+    baseUrl: 'https://www.mddcpublicnotices.com/',
+    name: 'MDDC Public Notices (Delaware)',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'dc-public-notices',
+    state: 'DC',
+    host: 'www.mddcpublicnotices.com',
+    baseUrl: 'https://www.mddcpublicnotices.com/',
+    name: 'MDDC Public Notices (DC)',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'fl-public-notices',
+    state: 'FL',
+    host: 'floridapublicnotices.com',
+    baseUrl: 'https://floridapublicnotices.com/',
+    name: 'Florida Public Notices',
+    platform: 'json_post',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'ga-public-notices',
+    state: 'GA',
+    host: 'www.georgiapublicnotice.com',
+    baseUrl: 'https://www.georgiapublicnotice.com/',
+    name: 'Georgia Public Notice',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'hi-public-notices',
+    state: 'HI',
+    host: 'hawaiisclassifieds.com',
+    baseUrl: 'https://hawaiisclassifieds.com/category/legal-notices/',
+    name: 'Hawaii Legal Notices',
+    platform: 'classifieds',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'in-public-notices',
+    state: 'IN',
+    host: 'www.publicnoticeindiana.com',
+    baseUrl: 'https://www.publicnoticeindiana.com/',
+    name: 'Public Notice Indiana',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'ia-public-notices',
+    state: 'IA',
+    host: 'www.iowapublicnotices.com',
+    baseUrl: 'https://www.iowapublicnotices.com/',
+    name: 'Iowa Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'ky-public-notices',
+    state: 'KY',
+    host: 'kypublicnotice.com',
+    baseUrl: 'https://kypublicnotice.com/',
+    name: 'Kentucky Public Notice',
+    platform: 'newz',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'la-public-notices',
+    state: 'LA',
+    host: 'louisianapublicnotice.com',
+    baseUrl: 'https://louisianapublicnotice.com/',
+    name: 'Louisiana Public Notice',
+    platform: 'json_post',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'me-public-notices',
+    state: 'ME',
+    host: 'www.mainenotices.com',
+    baseUrl: 'https://www.mainenotices.com/',
+    name: 'Maine Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'md-public-notices',
+    state: 'MD',
+    host: 'www.mddcpublicnotices.com',
+    baseUrl: 'https://www.mddcpublicnotices.com/',
+    name: 'MDDC Public Notices (Maryland)',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'ma-public-notices',
+    state: 'MA',
+    host: 'www.masspublicnotices.org',
+    baseUrl: 'https://www.masspublicnotices.org/',
+    name: 'Massachusetts Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'mi-public-notices',
+    state: 'MI',
+    host: 'www.mipublicnotices.com',
+    baseUrl: 'https://www.mipublicnotices.com/',
+    name: 'Michigan Public Notices',
+    platform: 'mi_json',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'ms-public-notices',
+    state: 'MS',
+    host: 'www.mspublicnotices.org',
+    baseUrl: 'https://www.mspublicnotices.org/',
+    name: 'Mississippi Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'mt-public-notices',
+    state: 'MT',
+    host: 'www.montanapublicnotices.com',
+    baseUrl: 'https://www.montanapublicnotices.com/',
+    name: 'Montana Public Notices',
+    platform: 'eclipping',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'nv-public-notices',
+    state: 'NV',
+    host: 'www.nevadapublicnotice.com',
+    baseUrl: 'https://www.nevadapublicnotice.com/',
+    name: 'Nevada Public Notice',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'nj-public-notices',
+    state: 'NJ',
+    host: 'www.njpublicnotices.com',
+    baseUrl: 'https://www.njpublicnotices.com/',
+    name: 'New Jersey Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'nm-public-notices',
+    state: 'NM',
+    host: 'www.newmexicopublicnotices.com',
+    baseUrl: 'https://www.newmexicopublicnotices.com/',
+    name: 'New Mexico Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'nc-public-notices',
+    state: 'NC',
+    host: 'www.ncnotices.com',
+    baseUrl: 'https://www.ncnotices.com/',
+    name: 'North Carolina Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'nd-public-notices',
+    state: 'ND',
+    host: 'ndpublicnotices.com',
+    baseUrl: 'https://ndpublicnotices.com/',
+    name: 'North Dakota Public Notices',
+    platform: 'newz',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'ok-public-notices',
+    state: 'OK',
+    host: 'opa.eclipping.org',
+    baseUrl: 'https://opa.eclipping.org/',
+    name: 'Oklahoma Public Notices',
+    platform: 'eclipping',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'or-public-notices',
+    state: 'OR',
+    host: 'www.publicnoticeoregon.com',
+    baseUrl: 'https://www.publicnoticeoregon.com/',
+    name: 'Public Notice Oregon',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'sc-public-notices',
+    state: 'SC',
+    host: 'www.scpublicnotices.com',
+    baseUrl: 'https://www.scpublicnotices.com/',
+    name: 'South Carolina Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'tn-public-notices',
+    state: 'TN',
+    host: 'www.tnpublicnotice.com',
+    baseUrl: 'https://www.tnpublicnotice.com/',
+    name: 'Tennessee Public Notice',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'tx-public-notices',
+    state: 'TX',
+    host: 'www.texaspublicnotices.com',
+    baseUrl: 'https://www.texaspublicnotices.com/',
+    name: 'Texas Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'ut-public-notices',
+    state: 'UT',
+    host: 'www.utahlegals.com',
+    baseUrl: 'https://www.utahlegals.com/',
+    name: 'Utah Legals',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'va-public-notices',
+    state: 'VA',
+    host: 'www.publicnoticevirginia.com',
+    baseUrl: 'https://www.publicnoticevirginia.com/',
+    name: 'Public Notice Virginia',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'wa-public-notices',
+    state: 'WA',
+    host: 'www.wapublicnotices.com',
+    baseUrl: 'https://www.wapublicnotices.com/',
+    name: 'Washington Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'wv-public-notices',
+    state: 'WV',
+    host: 'wvlegals.com',
+    baseUrl: 'https://wvlegals.com/',
+    name: 'West Virginia Legals',
+    platform: 'wp_json',
+    answersPlainRequest: true,
+  },
+  {
+    id: 'wy-public-notices',
+    state: 'WY',
+    host: 'www.wyopublicnotices.com',
+    baseUrl: 'https://www.wyopublicnotices.com/',
+    name: 'Wyoming Public Notices',
+    platform: 'aspx',
+    answersPlainRequest: true,
   },
 ]);
 
-/** The seven high-signal full-name statutory notice types accepted by this extractor. */
+/** High-signal statutory notice types accepted by this extractor. */
 export type HighSignalNoticeType =
   | 'non_election'
   | 'certificate_of_election'
@@ -128,7 +543,14 @@ export type HighSignalNoticeType =
   | 'organizational_meeting'
   | 'revenue_neutral_rate'
   | 'oath_of_office'
-  | 'incumbent_directors';
+  | 'incumbent_directors'
+  | 'type_a_incumbents'
+  | 'caucus'
+  | 'filing_window'
+  | 'county_election_calendar'
+  | 'minutes_roll_call'
+  | 'election_called'
+  | 'vacancy';
 
 /** Input payload for one statutory public notice with portal metadata. */
 export type StatutoryNoticeInput = {
@@ -253,10 +675,77 @@ const HIGH_SIGNAL_PATTERNS: readonly {
     pattern:
       /\b(?:incumbent\s+(?:directors?|trustees?|board\s+members?|officers?|commissioners?)|current\s+board\s+of\s+(?:directors|trustees))\b/iu,
   },
+  {
+    type: 'type_a_incumbents',
+    pattern: /\b(?:present|current)\s+incum-?\s?bents?\b/iu,
+  },
+  {
+    type: 'caucus',
+    pattern:
+      /\b(?:notice\s+of\s+(?:town|village|municipal)\s+caucus|caucus\s+(?:will\s+be\s+held|for\s+the\s+purpose\s+of\s+nominating))\b/iu,
+  },
+  {
+    type: 'county_election_calendar',
+    pattern:
+      /\b(?:election\s+calendar\s+20\d{2}|20\d{2}\s+(?:county\s+)?election\s+calendar|taxing\s+district\s+election\s+dates?)\b/iu,
+  },
+  {
+    type: 'filing_window',
+    pattern:
+      /\b(?:declaration\s+of\s+candidacy|filing\s+for\s+(?:office|candidacy)|qualifying\s+fees?|solicitation\s+of\s+candidates|affidavit\s+of\s+candidacy)\b/iu,
+  },
+  {
+    type: 'vacancy',
+    pattern:
+      /\b(?:notice\s+of\s+vacancy|vacant\s+seat|unexpired\s+term\s+vacancy|special\s+election\s+to\s+fill\s+(?:a\s+)?vacancy)\b/iu,
+  },
+  {
+    type: 'election_called',
+    pattern:
+      /\b(?:notice\s+of\s+(?:annual\s+|general\s+|special\s+|village\s+|fire\s+district\s+)?election|offices\s+to\s+be\s+filled\s+at\s+the\s+(?:next\s+)?(?:general\s+)?village\s+election)\b/iu,
+  },
+  {
+    type: 'minutes_roll_call',
+    pattern:
+      /\b(?:minutes|proceedings|called\s+to\s+order)\b[\s\S]{0,600}\b(?:members?\s+(?:present|attending|in\s+attendance)|roll\s+call|council\s?(?:members|persons)?\s+present|trustees\s+present|commissioners\s+present|supervisors\s+present|directors\s+present|board\s+members\s+present|present\s+were)\b/iu,
+  },
 ];
 
 const EXCLUDED_NON_ELECTED_ROLE_RE =
-  /\b(?:superintendent|business\s+manager|notary\s+public|publisher|newspaper|editor|attorney|solicitor|bond\s+counsel|general\s+counsel|municipal\s+advisor|city\s+manager|village\s+administrator|town\s+administrator|district\s+manager|executive\s+director|deputy\s+clerk|district\s+clerk|board\s+clerk|recording\s+secretary|secretary\s+to\s+the\s+board|administrative\s+assistant|election\s+judge|poll\s+worker)\b/iu;
+  /\b(?:superintendent|business\s+manager|notary\s+public|publisher|newspaper|editor|attorney|solicitor|bond\s+counsel|general\s+counsel|municipal\s+advisor|city\s+manager|village\s+administrator|town\s+administrator|district\s+manager|executive\s+director|deputy\s+clerk|district\s+clerk|board\s+clerk|recording\s+secretary|secretary\s+to\s+the\s+board|administrative\s+assistant|election\s+judge|poll\s+worker|student\s+representative)\b/iu;
+
+/**
+ * Restores spaces lost when table cells are concatenated in public-notice feeds
+ * (e.g. `"OfficeIncumbentVillage TrusteeAnn Bee"` -> `"Office Incumbent Village Trustee Ann Bee"`).
+ */
+export function unglueNoticeText(raw: string): string {
+  const step1 = raw.replace(
+    /(?<=[a-z.])(?=(?:Office|Incumbent|Village|Town|Mayor|Trustee|President|Alder|Supervisor|Clerk|Treasurer|Board|Open|Municipal))/gu,
+    ' ',
+  );
+  return step1.replace(
+    /(Trustee|President|Mayor|Chairperson|Chairman|Supervisor|Clerk|Treasurer|Judge|Incumbent|Member)(?=[A-Z])/gu,
+    '$1 ',
+  );
+}
+
+/**
+ * True when a notice is about a school-board or school-district election. Callers must NEVER
+ * place such notices on a city, village, or town of the same name.
+ */
+export function isSchoolBoardNotice(text: string): boolean {
+  return /school\s+(?:board|district)\s+election|election\s+of\s+school|SCHOOL\s+BOARD/iu.test(
+    text.slice(0, 700),
+  );
+}
+
+/**
+ * True when the text immediately preceding a `"present:"` label marks a staff/guest list
+ * (`"Staff members present:"`, `"Also present:"`, `"Other city:"`) rather than a board roll call.
+ */
+export function isStaffRollCallPrefix(beforeLabel: string): boolean {
+  return /\bstaff\s*$|also\s*$|other\s+city\s*$/iu.test(beforeLabel);
+}
 
 const HONORIFIC_OR_TITLE_PREFIX_RE =
   /^(?:(?:Hon\.?|Honorable|Dr\.?|Mr\.?|Mrs\.?|Ms\.?|Mayor|Deputy\s+Mayor|Vice\s+Mayor|Council\s*member|Councilman|Councilwoman|Councilperson|Commissioner|County\s+Commissioner|Fire\s+Commissioner|Trustee|Village\s+Trustee|Town\s+Trustee|Director|Board\s+Member|Member|Supervisor|Alderman|Alderwoman|Alderperson|Selectman|Selectwoman|President|Vice\s+President|Chairman|Chairwoman|Chairperson|Chair|Vice\s+Chair(?:man|woman|person)?|Secretary|Treasurer|Clerk)\s+)+/iu;
@@ -802,10 +1291,7 @@ function extractCanvassOrCertificateNotice(cleanedBody: string): ExtractionPassO
 
 function extractStructuredListNotice(
   cleanedBody: string,
-  noticeType: Exclude<
-    HighSignalNoticeType,
-    'revenue_neutral_rate' | 'official_canvass' | 'certificate_of_election'
-  >,
+  noticeType: 'non_election' | 'organizational_meeting' | 'oath_of_office' | 'incumbent_directors',
 ): ExtractionPassOutput {
   const candidates: RawExtractionCandidate[] = [];
   const lines = cleanedBody.split('\n');
@@ -1060,7 +1546,7 @@ export function extractStatutoryNoticeOfficials(
   }
 
   const scrubbedEntity = stripNoticePii(notice.entityName);
-  const scrubbedBody = stripNoticePii(notice.body);
+  const scrubbedBody = stripNoticePii(unglueNoticeText(notice.body));
   const piiTokensStripped = scrubbedEntity.strippedCount + scrubbedBody.strippedCount;
   const entityName = scrubbedEntity.cleaned;
   const jurisdictionScopeKey = `${scope.countyKey}:${slugify(entityName) || 'unknown'}`;
@@ -1076,15 +1562,28 @@ export function extractStatutoryNoticeOfficials(
     case 'revenue_neutral_rate':
       pass = extractRollCallNotice(scrubbedBody.cleaned);
       break;
+    case 'minutes_roll_call':
+      pass = extractMinutesRollCallPass(scrubbedBody.cleaned);
+      break;
     case 'official_canvass':
     case 'certificate_of_election':
       pass = extractCanvassOrCertificateNotice(scrubbedBody.cleaned);
+      break;
+    case 'type_a_incumbents':
+      pass = extractTypeAIncumbentsPass(scrubbedBody.cleaned);
       break;
     case 'non_election':
     case 'organizational_meeting':
     case 'oath_of_office':
     case 'incumbent_directors':
       pass = extractStructuredListNotice(scrubbedBody.cleaned, noticeType);
+      break;
+    case 'caucus':
+    case 'filing_window':
+    case 'county_election_calendar':
+    case 'election_called':
+    case 'vacancy':
+      pass = { candidates: [], preRejected: [] };
       break;
   }
 
@@ -1171,5 +1670,534 @@ export function extractStatutoryNoticeOfficials(
       surnameOnlyRejected,
       piiTokensStripped,
     },
+  };
+}
+
+const MINUTES_ROLL_CALL_RE =
+  /(present(?:\s+were)?|members?\s+(?:present|attending|in\s+attendance)|roll\s+call|answering\s+roll\s+call|council\s?(?:members|persons)?\s+present|directors\s+present|trustees\s+present|commissioners\s+present|supervisors\s+present|attendance|board\s+members\s+present|those\s+present)\s*(?:was|were|is|are|included|:|-|–)*\s*(.{15,420})/giu;
+
+const MINUTES_CUT_RE =
+  /\b(?:also\s+present|others?\s+present|absent|staff|guests?|visitors?|student\s+representative)\b/iu;
+
+const MINUTES_FULL_NAME_RE =
+  /\b[A-Z][a-z'’]+(?:[A-Z][a-z]+)?(?: [A-Z]\.?)? (?:Van |De |Mc|Mac|O['’]|St\. )?[A-Z][a-z'’]+(?:[A-Z][a-z]+)?(?:-[A-Z][a-z]+)?\b/gu;
+
+const MINUTES_NON_NAME_RE =
+  /\b(?:City|County|Board|Council|Mayor|Clerk|Meeting|School|Town|Township|Village|District|President|Member|Members|Chair\w*|Public|Regular|Special|Community|Administrator|Attorney|Pledge|Allegiance|Motion|Absent|Present|Also|Vice|Trustees?|Commissioners?|Supervisors?|Director\w*|Superintendent|Center|Hall|Street|January|February|March|April|May|June|July|August|September|October|November|December|Treasurer|Secretary|Engineer|Agenda|Minutes|Officer|Manager|Consent|Open|Meetings|Act|Order|United|States|Fire|Chief|Police|High|Education|Finance|Room|Building|Court|House|Notice|Roll|Call|Student)\b/u;
+
+function extractMinutesRollCallPass(cleanedBody: string): ExtractionPassOutput {
+  if (/\b(?:foreclos|decedent|mortgage)\b/iu.test(cleanedBody.slice(0, 3000))) {
+    return { candidates: [], preRejected: [] };
+  }
+  const head = cleanedBody.slice(0, 2500);
+  const bodyHeadingMatch =
+    /\b(Board\s+of\s+(?:County\s+Commissioners|Education|Trustees|Directors|Supervisors)|City\s+Council|Town\s+Council|Township\s+Board|Village\s+Board)\b/iu.exec(
+      head,
+    );
+  const defaultOffice = bodyHeadingMatch?.[1]?.replace(/\s+/gu, ' ').trim() ?? 'Governing Body';
+
+  const candidates: RawExtractionCandidate[] = [];
+  for (const match of head.matchAll(MINUTES_ROLL_CALL_RE)) {
+    const startIdx = match.index;
+    const before = head.slice(Math.max(0, startIdx - 32), startIdx);
+    if (isStaffRollCallPrefix(before)) {
+      continue;
+    }
+    const rawSeg = match[2] ?? '';
+    const cutSeg = rawSeg.split(MINUTES_CUT_RE)[0] ?? '';
+    for (const nm of cutSeg.matchAll(MINUTES_FULL_NAME_RE)) {
+      const candidate = nm[0].trim();
+      if (MINUTES_NON_NAME_RE.test(candidate)) continue;
+      candidates.push({
+        rawName: candidate,
+        office: defaultOffice,
+        votePosition: null,
+        votesReceived: null,
+        rawText: `${match[1] ?? ''}: ${candidate}`,
+      });
+    }
+  }
+  return { candidates, preRejected: [] };
+}
+
+// --- Wisconsin Type A Incumbents & Caucus Extractor ----------------------------------------------
+
+const WI_OFFICE_RE =
+  /(?:(?:Town|Township|Village|City|County|School|Municipal|Common|District|Board|Council|Sanitary|Education|of)\s+)*(?:Chair(?:person|man|woman)?|Supervisors?|Trustees?|President|Mayor|Alder(?:person|man|woman|men)?s?|Council\s?(?:person|member|man|woman|or)s?|Clerk(?:\s?\/?\s?Treasurer)?|Treasurer|Assessor|Constable|Municipal\s+Judge|Judge|(?:School\s+)?Board\s+Mem(?:bers?)?|Members?|Commissioners?|Directors?|Comptroller)/giu;
+
+const WI_STOP_WORDS: ReadonlySet<string> = new Set(
+  `town village city april march february january december november tuesday monday sunday board term terms school district districts office offices incumbent incumbents notice election elections wisconsin county state street road hall ward wards public highway avenue all seat seats at large year years yr number no numbered expires expiring expire expiration position positions area zone branch court the vacant appointed lane drive name two one three four five six seven circuit education justice supreme appeals spring party legal of and for to in is are on by with rural regular unexpired full listed will begin beginning begins ending held currently there this that which candidates candidate individuals who person persons up if each member supervisor trustee clerk treasurer north south east west joint unified i ii iii iv v below above as following unless otherwise stated indicated whose have submitted non candidacy forms caucus between description or from length ce o`.split(
+    ' ',
+  ),
+);
+
+const WI_UNIT_STOP_WORDS: ReadonlySet<string> = new Set(
+  'april on in will notice spring november the at wisconsin county dated tuesday this clerk of school board election for february january december monday state submitted pub st parcel is type town'.split(
+    ' ',
+  ),
+);
+
+const WI_UNIT_RE =
+  /\b((?:TOWN|VILLAGE|CITY) OF ((?:[A-Z][\w.'-]+)(?: [A-Z][\w.'-]+){0,2})|SCHOOL DISTRICT OF ((?:[A-Z][\w.'-]+ ?){1,4})|((?:[A-Z][a-zA-Z.'-]+ ){1,5})(?:SCHOOL|SCHOOLS) DISTRICTS?(?!\s+of\b))\b/giu;
+
+const WI_END_RE =
+  /FURTHER GIVEN|If a primary|first day to circulate|DONE in|A description of|INFORMATION|WNAXLP|NOTICE (?:OF|IS|TOWN|VILLAGE|CITY|HEREBY)|foregoing|For Candidates|Caucus for|(?:who have|have) submitted non|Voters may|candidates (?:who )?receiv|individuals who receive|The caucus|Incumbents not/iu;
+
+const WI_TOK_RE = /[A-Z][A-Za-z'’.-]*|\||[^\sA-Z][^\s]*/gu;
+
+export type WisconsinTypeAUnit = {
+  readonly kind: 'town' | 'village' | 'city' | 'school';
+  readonly name: string;
+};
+
+export type WisconsinTypeANotice = {
+  readonly unit: WisconsinTypeAUnit | null;
+  readonly isSchoolNotice: boolean;
+  readonly incumbents: readonly string[];
+  readonly officeCount: number;
+  readonly hasCaucusMention: boolean;
+  readonly caucusDate: string | null;
+  /** Wisconsin Type A notices list print-time incumbents; load only into empty seats. */
+  readonly printTimeIncumbents: true;
+  readonly termEndMonth: '04';
+};
+
+function toTitleCase(value: string): string {
+  return value
+    .split(/\s+/u)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(' ');
+}
+
+function parseWisconsinUnit(prefixText: string, schoolOnly: boolean): WisconsinTypeAUnit | null {
+  let best: WisconsinTypeAUnit | null = null;
+  for (const m of prefixText.matchAll(WI_UNIT_RE)) {
+    const whole = m[1] ?? '';
+    const muniKind = /^(town|village|city)/iu.exec(whole);
+    const kindWord = muniKind?.[1];
+    if (kindWord !== undefined && m[2]) {
+      if (schoolOnly) continue;
+      const wordsOut: string[] = [];
+      for (const word of m[2].split(/\s+/u)) {
+        if (wordsOut.length > 0 && WI_UNIT_STOP_WORDS.has(word.toLowerCase())) break;
+        wordsOut.push(word);
+      }
+      if (wordsOut.length > 0 && !['on', 'in', 'the'].includes((wordsOut[0] ?? '').toLowerCase())) {
+        best = {
+          kind: kindWord.toLowerCase() as 'town' | 'village' | 'city',
+          name: toTitleCase(wordsOut.join(' ')),
+        };
+      }
+    } else if (m[3] || m[4]) {
+      const tokens = (m[3] ?? m[4] ?? '').trim().split(/\s+/u).filter(Boolean);
+      const iter = m[3] ? tokens : [...tokens].reverse();
+      const kept: string[] = [];
+      for (const tok of iter) {
+        const lower = tok.toLowerCase();
+        if (
+          lower !== 'area' &&
+          (WI_UNIT_STOP_WORDS.has(lower) ||
+            ['the', 'held', 'be', 'to', 'notice', 'district', 'members', 's'].includes(lower))
+        ) {
+          break;
+        }
+        kept.push(tok);
+      }
+      if (!m[3]) kept.reverse();
+      const cleaned = kept.map((w) => w.replace(/[.,;:]+$/u, '')).filter(Boolean);
+      if (cleaned.length > 0) {
+        best = { kind: 'school', name: toTitleCase(cleaned.join(' ')) };
+      }
+    }
+  }
+  return best;
+}
+
+function extractWisconsinNamesFromBody(body: string): readonly string[] {
+  const unglued = unglueNoticeText(body);
+  const replaced = unglued
+    .replace(/\b(?:Incumbents?|Office)\b/giu, ' | ')
+    .replace(WI_OFFICE_RE, ' | ');
+
+  const out: string[] = [];
+  let run: string[] = [];
+  const flush = (): void => {
+    const clean = run
+      .map((tok, idx, arr) =>
+        idx === arr.length - 1 && !/^(?:[A-Z]|Jr|Sr)\.$/u.test(tok)
+          ? tok.replace(/\.+$/u, '')
+          : tok,
+      )
+      .filter(Boolean);
+    if (
+      clean.length >= 2 &&
+      clean.length <= 5 &&
+      clean.filter((tok) => tok.replace(/\.$/u, '').length > 1).length >= 2
+    ) {
+      const candidate = clean.join(' ');
+      if (!looksPersonal(candidate) && !out.includes(candidate)) {
+        out.push(candidate);
+      }
+    }
+    run = [];
+  };
+
+  for (const m of replaced.matchAll(WI_TOK_RE)) {
+    const tok = m[0];
+    const cleanLower = tok.toLowerCase().replace(/\.$/u, '');
+    if (tok === '|' || WI_STOP_WORDS.has(cleanLower) || !/^[A-Z]/.test(tok)) {
+      flush();
+    } else {
+      run.push(tok);
+    }
+  }
+  flush();
+  return out;
+}
+
+const CAUCUS_HELD_ON_RE =
+  /\bcaucus\b[^.]{0,120}\bwill\s+be\s+held\s+on\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2})\b/iu;
+
+/**
+ * Extracts Wisconsin Type A spring-election incumbent notices and dated caucus notices from a
+ * newspaper page text (eclipping XML or Column feed text). Enforces school-vs-municipality
+ * disambiguation so a school notice is never attributed to a city or village of the same name.
+ */
+export function extractWisconsinTypeANotices(rawText: string): readonly WisconsinTypeANotice[] {
+  const normalized = unglueNoticeText(
+    rawText
+      .replace(/<[^>]+>/gu, ' ')
+      .replace(/&amp;/gu, '&')
+      .replace(/&nbsp;/gu, ' ')
+      .replace(/\s+/gu, ' '),
+  );
+  const out: WisconsinTypeANotice[] = [];
+  const re = /(?:present|current)\s+incum-?\s?bents?/giu;
+  for (const m of normalized.matchAll(re)) {
+    const idx = m.index;
+    const prefix = normalized.slice(Math.max(0, idx - 700), idx);
+    const suffix = normalized.slice(idx + m[0].length, idx + m[0].length + 1500);
+    const around = prefix.slice(-160) + suffix.slice(0, 200);
+    if (
+      /\b(?:judge|justice|branch)\b/iu.test(prefix.slice(-160) + suffix.slice(0, 90)) &&
+      !/\bmunicipal\s+judge\b/iu.test(around)
+    ) {
+      continue;
+    }
+    const endMatch = WI_END_RE.exec(suffix.slice(40));
+    const body = endMatch !== null ? suffix.slice(0, 40 + endMatch.index) : suffix.slice(0, 700);
+    const windowText = prefix + suffix.slice(0, 300);
+    const schoolFlag = isSchoolBoardNotice(windowText);
+    const unit = parseWisconsinUnit(prefix, schoolFlag);
+    const incumbents = extractWisconsinNamesFromBody(body);
+    const officeCount = [...body.matchAll(WI_OFFICE_RE)].length;
+    const caucusWindow = prefix.slice(-600) + suffix.slice(0, 900);
+    const hasCaucusMention = /\bcaucus\b/iu.test(caucusWindow);
+    const caucusDate = CAUCUS_HELD_ON_RE.exec(caucusWindow)?.[1]?.trim() ?? null;
+
+    out.push({
+      unit,
+      isSchoolNotice: schoolFlag,
+      incumbents,
+      officeCount,
+      hasCaucusMention,
+      caucusDate,
+      printTimeIncumbents: true,
+      termEndMonth: '04',
+    });
+  }
+  return out;
+}
+
+function extractTypeAIncumbentsPass(cleanedBody: string): ExtractionPassOutput {
+  const notices = extractWisconsinTypeANotices(cleanedBody);
+  const candidates: RawExtractionCandidate[] = [];
+  for (const item of notices) {
+    const officeLabel = item.isSchoolNotice ? 'School Board Member' : 'Governing Body Member';
+    for (const fullName of item.incumbents) {
+      candidates.push({
+        rawName: fullName,
+        office: officeLabel,
+        votePosition: null,
+        votesReceived: null,
+        rawText: fullName,
+      });
+    }
+  }
+  return { candidates, preRejected: [] };
+}
+
+// --- New York Fire Districts, New York Villages, Georgia Fees, Vacancies -------------------------
+
+export type NyFireDistrictNotice = {
+  readonly districtName: string | null;
+  readonly electionDateText: string | null;
+  readonly termYears: number | null;
+  readonly ballotAccess: 'petition_25_signatures' | 'letter_or_name' | 'unknown';
+  readonly filingDeadlineText: string | null;
+  readonly filingClosingTime: string | null;
+};
+
+/**
+ * Extracts seat term, ballot access requirement (25-signature petition vs written letter/name),
+ * and last filing day/hour from a New York Fire District Annual Election notice. Deliberately
+ * avoids mistaking voter-registration deadlines for candidate filing deadlines.
+ */
+export function extractNyFireDistrictNotice(rawText: string): NyFireDistrictNotice | null {
+  const text = stripNoticePii(unglueNoticeText(rawText)).cleaned;
+  if (!/\bfire\s+district\b/iu.test(text) || !/\bcommissioner\b/iu.test(text)) return null;
+
+  const districtMatch =
+    /\b([A-Z][A-Za-z0-9'.-]+(?:[ \t]+(?:of|and|&|[A-Z][A-Za-z0-9'.-]+)){0,4}[ \t]+Fire[ \t]+District(?:[ \t]+(?:No\.?[ \t]*\d+|#\d+))?)\b/u.exec(
+      text.replace(
+        /\b(?:ANNUAL[ \t]+ELECTION[ \t]+OF[ \t]+THE|NOTICE[ \t]+OF[ \t]+ANNUAL[ \t]+ELECTION[ \t]+OF[ \t]+THE)[ \t]+/giu,
+        '',
+      ),
+    );
+  const electionDateMatch =
+    /\b(?:annual\s+election\s+(?:of\s+the\s+[^.]{0,60})?will\s+be\s+held\s+on|election\s+on)\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2})\b/iu.exec(
+      text,
+    );
+  const termMatch = /\b(five|four|three|two|one|[1-5])[-\s]+year\s+term\b/iu.exec(text);
+  const wordToNum: Readonly<Record<string, number>> = {
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+  };
+  const termYears = termMatch?.[1]
+    ? (wordToNum[termMatch[1].toLowerCase()] ?? Number(termMatch[1]))
+    : null;
+
+  const needs25 =
+    /\b(?:25|twenty[-\s]?five)\s+(?:registered\s+)?(?:voters|electors|signatures)\b/iu.test(text);
+  const needsLetter =
+    /\b(?:submit\s+(?:their|his|her)\s+name\s+in\s+writing|written\s+(?:request|letter|notice)\s+to\s+the\s+(?:fire\s+district\s+)?secretary|file\s+(?:their|his|her)\s+name\s+with\s+the\s+secretary)\b/iu.test(
+      text,
+    );
+
+  let filingDeadlineText: string | null = null;
+  let filingClosingTime: string | null = null;
+  const sentences = text
+    .replace(/\b([ap])\.m\./giu, '$1__m__')
+    .split(/(?<=[.!?\n])\s+/u)
+    .map((s) => s.replace(/([ap])__m__/giu, '$1.m.'));
+  for (const sentence of sentences) {
+    if (/\bvoter\s+registration\b|\bregister\s+to\s+vote\b/iu.test(sentence)) continue;
+    if (!/\b(?:petition|nominat|candidat|submit\s+.*name|secretary)\b/iu.test(sentence)) continue;
+    const dl =
+      /\b(?:on\s+or\s+before|no\s+later\s+than|by|prior\s+to)\s+(?:(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))\s+on\s+)?(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2})\b/iu.exec(
+        sentence,
+      );
+    if (dl !== null) {
+      filingDeadlineText = dl[2]?.trim() ?? null;
+      filingClosingTime =
+        dl[1]?.trim() ??
+        /\b(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?))\b/iu.exec(sentence)?.[1]?.trim() ??
+        null;
+      break;
+    }
+  }
+
+  return {
+    districtName: districtMatch?.[1]?.replace(/^The\s+/iu, '').trim() ?? null,
+    electionDateText: electionDateMatch?.[1]?.trim() ?? null,
+    termYears: termYears !== null && Number.isFinite(termYears) ? termYears : null,
+    ballotAccess: needs25 ? 'petition_25_signatures' : needsLetter ? 'letter_or_name' : 'unknown',
+    filingDeadlineText,
+    filingClosingTime,
+  };
+}
+
+export type NyVillageOfficeUp = {
+  readonly office: string;
+  readonly seats: number;
+  readonly termYears: number | null;
+  readonly shortTerm: boolean;
+};
+
+export type NyVillageNotice = {
+  readonly villageName: string | null;
+  readonly electionDateText: string | null;
+  readonly offices: readonly NyVillageOfficeUp[];
+};
+
+/**
+ * Parses a New York Election Law 15-104(3)(a) Village Election notice. Extracts the village name
+ * strictly from the notice title/header (never from a village hall street address) and reads
+ * offices up, seat counts, term lengths, and unexpired/short terms.
+ */
+export function extractNyVillageNotice(title: string, rawBody: string): NyVillageNotice | null {
+  const cleanTitle = stripNoticePii(unglueNoticeText(title)).cleaned;
+  const body = stripNoticePii(unglueNoticeText(rawBody)).cleaned;
+  const combinedHead = `${cleanTitle}\n${body.slice(0, 300)}`;
+  if (!/\bvillage\b/iu.test(combinedHead) || !/\belection\b/iu.test(combinedHead)) return null;
+
+  const titleVillage =
+    /\b(?:Incorporated\s+)?Village\s+of\s+([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,3})\b/u.exec(
+      cleanTitle,
+    ) ??
+    /\b(?:Incorporated\s+)?Village\s+of\s+([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){0,3})\b/u.exec(
+      body.slice(0, 220),
+    );
+
+  const electionDate =
+    /\b(?:held\s+on|election\s+(?:date|on))\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2})\b/iu
+      .exec(body)?.[1]
+      ?.trim() ?? null;
+
+  const wordNum: Readonly<Record<string, number>> = {
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+  };
+  const offices: NyVillageOfficeUp[] = [];
+  const officeRe =
+    /\b(?:(one|two|three|four|five|six|[1-6])\s*(?:\(\d+\)\s*)?)?(Mayor|Village\s+Justice|Justice|Trustees?)\b[^.\n;]{0,90}/giu;
+  for (const m of body.matchAll(officeRe)) {
+    const rawCount = m[1]?.toLowerCase();
+    const seats = rawCount ? (wordNum[rawCount] ?? Number(rawCount)) : 1;
+    const rawOffice = (m[2] ?? '').trim();
+    const clause = m[0];
+    const termM = /\b(one|two|three|four|five|[1-5])[-\s]+year\s+term\b/iu.exec(clause);
+    const termYears = termM?.[1] ? (wordNum[termM[1].toLowerCase()] ?? Number(termM[1])) : null;
+    const shortTerm = /\b(?:unexpired|remaining|balance\s+of|vacancy|short\s+term)\b/iu.test(
+      clause,
+    );
+    if (termYears === null && !shortTerm && rawCount === undefined) continue;
+    offices.push({
+      office: /^trustees?$/iu.test(rawOffice) ? 'Trustee' : rawOffice,
+      seats: Number.isFinite(seats) && seats >= 1 ? seats : 1,
+      termYears: termYears !== null && Number.isFinite(termYears) ? termYears : null,
+      shortTerm,
+    });
+  }
+
+  return {
+    villageName: titleVillage?.[1]?.trim() ?? null,
+    electionDateText: electionDate,
+    offices,
+  };
+}
+
+export type GaQualifyingFeeEntry = {
+  readonly office: string;
+  readonly feeDollars: number;
+};
+
+export type GaQualifyingFeeNotice = {
+  readonly cityName: string | null;
+  readonly fees: readonly GaQualifyingFeeEntry[];
+  readonly qualifyingWindowText: string | null;
+};
+
+/**
+ * Extracts Georgia O.C.G.A. 21-2-131 municipal qualifying fee notices (dollar fee per office and
+ * qualifying window). Deliberately never loads incumbent holders from historical fee notices.
+ */
+export function extractGaQualifyingFeeNotice(rawText: string): GaQualifyingFeeNotice | null {
+  const text = stripNoticePii(unglueNoticeText(rawText)).cleaned;
+  if (!/\bqualifying\s+fees?\b/iu.test(text)) return null;
+  if (
+    /\b(?:estate\s+of|letters\s+testamentary|probate\s+court|debtors\s+and\s+creditors)\b/iu.test(
+      text,
+    )
+  ) {
+    return null;
+  }
+
+  const cityMatch =
+    /\b(?:City|Town)[ \t]+of[ \t]+([A-Z][A-Za-z'.-]+(?:[ \t]+(?!qualifying\b|fees?\b|notice\b|election\b|municipal\b)[A-Z][A-Za-z'.-]+){0,2})\b/iu.exec(
+      text,
+    );
+  const rawCity = cityMatch?.[1]?.trim() ?? null;
+  const cityName = rawCity !== null ? toTitleCase(rawCity) : null;
+  const fees: GaQualifyingFeeEntry[] = [];
+  const feeRe =
+    /\b(Mayor|Council\s*(?:member|man|woman|person)?(?:\s+(?:Post|District|Ward|Seat)\s*[0-9A-Za-z]+)?|Commissioner(?:\s+(?:Post|District)\s*[0-9A-Za-z]+)?|Alder(?:man|woman|person)(?:\s+(?:Post|District|Ward)\s*[0-9A-Za-z]+)?)\s*[:–—-]?\s*\$\s*([\d,]+(?:\.\d{2})?)\b/giu;
+  for (const m of text.matchAll(feeRe)) {
+    const office = (m[1] ?? '').replace(/\s+/gu, ' ').trim();
+    const dollars = Number((m[2] ?? '').replace(/,/gu, ''));
+    if (office !== '' && Number.isFinite(dollars) && dollars >= 0) {
+      fees.push({ office, feeDollars: dollars });
+    }
+  }
+  const windowMatch =
+    /\bqualifying\s+(?:will\s+(?:begin|open|be\s+held)|dates?|period)\b[^.\n]{0,120}/iu.exec(text);
+
+  return {
+    cityName,
+    fees,
+    qualifyingWindowText: windowMatch?.[0]?.trim() ?? null,
+  };
+}
+
+export type VacancyOrSpecialElectionNotice = {
+  readonly kind: 'vacancy' | 'special_seat_election';
+  readonly office: string | null;
+  readonly electionDateText: string | null;
+  readonly appointedBoardExcluded: boolean;
+  readonly nonSeatMeasureExcluded: boolean;
+};
+
+const APPOINTED_BOARD_STOP_RE =
+  /\b(?:planning\s+(?:board|commission)|zoning\s+(?:board|commission|appeals)|housing\s+authority|flood\s+(?:control\s+)?advisory|historic\s+preservation|parks?\s+(?:and\s+recreation\s+)?advisory|board\s+of\s+adjustment|ethics\s+board|library\s+advisory)\b/iu;
+
+const NON_SEAT_VOTE_RE =
+  /\b(?:bond\s+(?:issue|election|referendum)|millage|sales\s+tax|property\s+tax|ad\s+valorem|parcel\s+tax|budget\s+election|levy\s+election|drainage\s+district\s+(?:election|trustee))\b/iu;
+
+/**
+ * Classifies a vacancy or special-election notice, excluding appointed advisory/planning/housing
+ * boards and separating bond/tax/budget votes and landowner drainage votes from elected seats.
+ */
+export function extractVacancyOrSpecialElectionNotice(
+  title: string,
+  rawBody: string,
+): VacancyOrSpecialElectionNotice | null {
+  const combined = stripNoticePii(`${title}\n${rawBody}`).cleaned;
+  const isVacancy =
+    /\b(?:notice\s+of\s+vacancy|vacant\s+seat|unexpired\s+term|to\s+fill\s+(?:a\s+)?vacancy)\b/iu.test(
+      combined,
+    );
+  const isSpecial = /\bspecial\s+election\b/iu.test(combined);
+  if (!isVacancy && !isSpecial) return null;
+
+  if (APPOINTED_BOARD_STOP_RE.test(combined)) {
+    return {
+      kind: isVacancy ? 'vacancy' : 'special_seat_election',
+      office: null,
+      electionDateText: null,
+      appointedBoardExcluded: true,
+      nonSeatMeasureExcluded: false,
+    };
+  }
+
+  const officeMatch = OFFICE_ROLE_RE.exec(combined);
+  if (NON_SEAT_VOTE_RE.test(combined) && officeMatch === null) {
+    return {
+      kind: 'special_seat_election',
+      office: null,
+      electionDateText: null,
+      appointedBoardExcluded: false,
+      nonSeatMeasureExcluded: true,
+    };
+  }
+
+  const dateMatch =
+    /\b(?:held\s+on|election\s+(?:date|on))\s+(?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,?\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+20\d{2})\b/iu.exec(
+      combined,
+    );
+
+  return {
+    kind: isVacancy ? 'vacancy' : 'special_seat_election',
+    office: officeMatch?.[0]?.trim() ?? null,
+    electionDateText: dateMatch?.[1]?.trim() ?? null,
+    appointedBoardExcluded: false,
+    nonSeatMeasureExcluded: false,
   };
 }

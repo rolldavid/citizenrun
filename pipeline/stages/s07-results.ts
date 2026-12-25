@@ -96,6 +96,7 @@ import {
   TOTAL_MODE,
   buildContestResult,
   candidatesCut,
+  contestMagnitude,
   countedVotes,
   dropDuplicateContests,
   dropSpecialsWonByRegularWinner,
@@ -869,13 +870,19 @@ export function adultsByOffice(
   return out;
 }
 
-/** True when a contest counts more votes than its district has people of voting age. */
+/**
+ * True when a contest counts more votes than its district's voting-age population allows.
+ * Multi-seat contests allow each voter up to `seatsUp` votes, so the cap scales by `seatsUp` when
+ * `seatsUp > 1`; single-seat and unknown-magnitude contests stay strictly capped at one vote per adult.
+ */
 export function overAdults(
   row: Pick<BResult, 'office_key' | 'total_votes'>,
   adults: ReadonlyMap<string, number>,
+  seatsUp?: number | null,
 ): boolean {
   const limit = adults.get(row.office_key);
-  return limit !== undefined && row.total_votes !== null && row.total_votes > limit;
+  const multiplier = seatsUp !== undefined && seatsUp !== null && seatsUp > 1 ? seatsUp : 1;
+  return limit !== undefined && row.total_votes !== null && row.total_votes > limit * multiplier;
 }
 
 function turnoutClass(
@@ -2156,7 +2163,8 @@ async function medslPart(
       bump(counts, `skipped:${result.skip}`);
       continue;
     }
-    if (overAdults(result.row, adults)) {
+    const seatsUp = input.kind === 'retention' ? 1 : contestMagnitude(input);
+    if (overAdults(result.row, adults, seatsUp)) {
       // More votes than the district has adults: the file counted something twice.
       bump(counts, 'skipped:votes_over_population');
       ctx.log.warn('s07_results.votes_over_population', {

@@ -27,9 +27,9 @@ concurrency:
   queue: max
 
 # The staging jobs read the staging Environment's data bucket and run once staging exists; the
-# promotion runs once production exists (D-561). Logs print counts only, and no artifact holds a
-# file from raw/, funding-private/ or notices-private/ (D-116). The Open States key reaches only
-# the step of the states matrix that reads the API, in a header (OI-openstates-key).
+# promotion runs once production exists. Logs print counts only, and no job uploads a workflow
+# artifact: promote packs the published bundle directly from the home bucket. The Open States key
+# reaches only the step of the states matrix that reads the API, in a header.
 # As for full bundles, records publishers read every jurisdiction and the previous bundle.
 # Allow 12 GiB of old space on the 16 GiB hosted runner, including manual bundle dispatches.
 jobs:
@@ -71,13 +71,6 @@ jobs:
           v=''
           if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
-      - if: ${{ steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: records-${{ steps.published.outputs.version }}
-          path: ${{ runner.temp }}/records-artifact
-          retention-days: 1
-          if-no-files-found: error
       # Own words once a day, in the first run of the UTC day (D-945): the people due, a new holder
       # the day after the seat appears and each page every 30 days. A page that needs the browser
       # waits for the weekly run, which has one (D-1005); the next bundle carries the quotes.
@@ -193,13 +186,6 @@ jobs:
           v=''
           if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
-      - if: ${{ steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: records-${{ steps.published.outputs.version }}
-          path: ${{ runner.temp }}/records-artifact
-          retention-days: 1
-          if-no-files-found: error
 
   local:
     needs: states-build
@@ -256,13 +242,6 @@ jobs:
           v=''
           if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
-      - if: ${{ steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: records-${{ steps.published.outputs.version }}
-          path: ${{ runner.temp }}/records-artifact
-          retention-days: 1
-          if-no-files-found: error
 
   promote:
     needs: [congress, states-build, local]
@@ -287,10 +266,14 @@ jobs:
         run: |
           pattern='^[0-9]{8}T[0-9]{6}Z-records$'
           if ! [[ "$VERSION" =~ $pattern ]]; then echo "not a records version"; exit 1; fi
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: records-${{ needs.local.outputs.version || needs.states-build.outputs.version || needs.congress.outputs.version }}
-          path: ${{ runner.temp }}/records-artifact
       - env:
           VERSION: ${{ needs.local.outputs.version || needs.states-build.outputs.version || needs.congress.outputs.version }}
-        run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"
+          DATA_BUCKET: ${{ vars.HOME_DATA_BUCKET }}
+          DATA_ENDPOINT: ${{ vars.HOME_DATA_ENDPOINT }}
+          DATA_REGION: ${{ vars.HOME_DATA_REGION }}
+          DATA_ACCESS_KEY_ID: ${{ secrets.HOME_DATA_ACCESS_KEY_ID }}
+          DATA_SECRET_ACCESS_KEY: ${{ secrets.HOME_DATA_SECRET_ACCESS_KEY }}
+        run: pnpm run pipeline promote --version "$VERSION" --pack "$RUNNER_TEMP/promote"
+      - env:
+          VERSION: ${{ needs.local.outputs.version || needs.states-build.outputs.version || needs.congress.outputs.version }}
+        run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/promote"

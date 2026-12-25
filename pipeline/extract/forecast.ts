@@ -4,6 +4,11 @@
 import {
   AI_MODEL,
   AI_SHARE_USD,
+  ESCALATION_DAILY_BUDGET_USD,
+  ESCALATION_MAX_TOKENS,
+  ESCALATION_MODEL,
+  ESCALATION_MONTHLY_BUDGET_USD,
+  ESCALATION_ON,
   EXPECTED_INPUT_TOKENS_P95,
   EXPECTED_OUTPUT_TOKENS_P95,
   EXTRACTION_MAX_TOKENS,
@@ -13,11 +18,24 @@ import {
   outputTokensFor,
   shareMicroUsd,
 } from '@citizenrun/ai';
-import type { RateCard } from '@citizenrun/ai';
+import type { PricedModel, RateCard } from '@citizenrun/ai';
 import type { RunContext } from '../lib/runner.ts';
+import { escalationBudgetStatus, escalationReasonForEntry } from './escalation.ts';
+import type { EscalationBudgetStatus } from './escalation.ts';
 import { ledgerMonth, readLedgerObjects } from './ledger.ts';
 import { mergedQueue } from './queue.ts';
 import type { QueueEntry } from './queue.ts';
+
+export type EscalationForecast = {
+  readonly entries: number;
+  readonly worstCaseMicroUsd: number;
+  readonly monthSpentMicroUsd: number;
+  readonly daySpentMicroUsd: number;
+  readonly monthlyBudgetMicroUsd: number;
+  readonly dailyBudgetMicroUsd: number;
+  readonly cappedMonthly: boolean;
+  readonly cappedDaily: boolean;
+};
 
 export type Forecast = {
   readonly entries: { readonly A: number; readonly B: number };
@@ -36,6 +54,7 @@ export type Forecast = {
   readonly byState: Readonly<
     Record<string, { readonly entries: number; readonly worstCaseMicroUsd: number }>
   >;
+  readonly escalation: EscalationForecast;
 };
 
 /** The measured token counts of PIPE-ai-calibration; null until measured. */
@@ -59,15 +78,15 @@ function ceilDiv(a: number, b: number): number {
   return q;
 }
 
-/** The batch card a prompt of this many tokens pays (D-282). */
-function batchCard(promptTokens: number): RateCard {
-  const batch = PRICES[AI_MODEL].batch;
+/** The batch card a prompt of this many tokens pays. */
+function batchCard(model: PricedModel, promptTokens: number): RateCard {
+  const batch = PRICES[model].batch;
   return promptTokens > PROMPT_PRICE_THRESHOLD_TOKENS ? batch.over100k : batch.upTo100k;
 }
 
 /** One request's cost in micro-USD, rounded up as the ledger rounds. */
-function requestMicroUsd(inputTokens: number, outputTokens: number): number {
-  const card = batchCard(inputTokens);
+function requestMicroUsd(model: PricedModel, inputTokens: number, outputTokens: number): number {
+  const card = batchCard(model, inputTokens);
   const total = inputTokens * card.input + outputTokens * card.output;
   if (!Number.isSafeInteger(total)) {
     throw new RangeError('Cost arithmetic left the safe integer range');
@@ -75,36 +94,63 @@ function requestMicroUsd(inputTokens: number, outputTokens: number): number {
   return ceilDiv(total, TOKENS_PER_RATE);
 }
 
+const DEFAULT_ESCALATION_BUDGET: EscalationBudgetStatus = {
+  monthlyCapMicroUsd: shareMicroUsd(ESCALATION_MONTHLY_BUDGET_USD),
+  dailyCapMicroUsd: shareMicroUsd(ESCALATION_DAILY_BUDGET_USD),
+  monthSpentMicroUsd: 0,
+  daySpentMicroUsd: 0,
+  monthlyRemainingMicroUsd: shareMicroUsd(ESCALATION_MONTHLY_BUDGET_USD),
+  dailyRemainingMicroUsd: shareMicroUsd(ESCALATION_DAILY_BUDGET_USD),
+  cappedMonthly: false,
+  cappedDaily: false,
+};
+
 /**
- * The forecast of a queue (pure). Each entry's worst case is what submit reserves for it: its
- * estimated input and the reserved output tokens (EXTRACTION_MAX_TOKENS, or the measured 95th
- * percentile when it is set and lower) on the batch card its estimate falls under.
+ * The forecast of a queue (pure). Each entry's worst case is what submit reserves for it:
+ * escalated entries price on ESCALATION_MODEL at ESCALATION_MAX_TOKENS, standard entries on
+ * AI_MODEL at the reserved output tokens.
  */
 export function forecastQueue(
   entries: readonly QueueEntry[],
   ledgerMonth: { readonly settledMicroUsd: number; readonly reservedMicroUsd: number },
   budgetMicroUsd: number,
   measured: ForecastMeasurements = PRICING_MEASUREMENTS,
+  opts: {
+    readonly escalationOn?: boolean;
+    readonly escalationBudget?: EscalationBudgetStatus;
+  } = {},
 ): Forecast {
   const reservedOutput = outputTokensFor(EXTRACTION_MAX_TOKENS, measured.outputTokensP95);
   const { inputTokensP95, outputTokensP95 } = measured;
   const expectedOn = inputTokensP95 !== null && outputTokensP95 !== null;
+  const escalationOn = opts.escalationOn ?? ESCALATION_ON;
+  const escalationBudget = opts.escalationBudget ?? DEFAULT_ESCALATION_BUDGET;
   let a = 0;
   let b = 0;
   let estInputTokens = 0;
   let worstCaseMicroUsd = 0;
   let expectedMicroUsd = 0;
+  let escalationEntries = 0;
+  let escalationWorstCaseMicroUsd = 0;
   const byState = new Map<string, { entries: number; worstCaseMicroUsd: number }>();
   for (const entry of entries) {
     if (entry.pass === 'A') a += 1;
     else b += 1;
     estInputTokens += entry.est_input_tokens;
-    const worst = requestMicroUsd(entry.est_input_tokens, reservedOutput);
+    const escalated = escalationReasonForEntry(entry, { escalationOn }) !== null;
+    const model: PricedModel = escalated ? ESCALATION_MODEL : AI_MODEL;
+    const maxOut = escalated ? ESCALATION_MAX_TOKENS : reservedOutput;
+    const worst = requestMicroUsd(model, entry.est_input_tokens, maxOut);
     worstCaseMicroUsd += worst;
+    if (escalated) {
+      escalationEntries += 1;
+      escalationWorstCaseMicroUsd += worst;
+    }
     if (expectedOn) {
       expectedMicroUsd += requestMicroUsd(
+        model,
         Math.min(entry.est_input_tokens, inputTokensP95),
-        Math.min(outputTokensP95, EXTRACTION_MAX_TOKENS),
+        Math.min(outputTokensP95, escalated ? ESCALATION_MAX_TOKENS : EXTRACTION_MAX_TOKENS),
       );
     }
     const row = byState.get(entry.state) ?? { entries: 0, worstCaseMicroUsd: 0 };
@@ -130,6 +176,16 @@ export function forecastQueue(
           ? Number.POSITIVE_INFINITY
           : Math.max(1, ceilDiv(worstCaseMicroUsd, budgetMicroUsd)),
     byState: sortedByState,
+    escalation: {
+      entries: escalationEntries,
+      worstCaseMicroUsd: escalationWorstCaseMicroUsd,
+      monthSpentMicroUsd: escalationBudget.monthSpentMicroUsd,
+      daySpentMicroUsd: escalationBudget.daySpentMicroUsd,
+      monthlyBudgetMicroUsd: escalationBudget.monthlyCapMicroUsd,
+      dailyBudgetMicroUsd: escalationBudget.dailyCapMicroUsd,
+      cappedMonthly: escalationBudget.cappedMonthly,
+      cappedDaily: escalationBudget.cappedDaily,
+    },
   };
 }
 
@@ -142,7 +198,10 @@ export async function runForecast(ctx: RunContext): Promise<Forecast> {
   const { queue } = await mergedQueue(ctx.bucket, ctx.log);
   const objects = await readLedgerObjects(ctx.bucket, ledgerMonth(ctx.now));
   const budgetUsd = ctx.env.AI_BUDGET_USD ?? AI_SHARE_USD.pipeline;
-  return forecastQueue(queue, monthState(objects), shareMicroUsd(budgetUsd));
+  const escalationBudget = escalationBudgetStatus(objects, ctx.now);
+  return forecastQueue(queue, monthState(objects), shareMicroUsd(budgetUsd), PRICING_MEASUREMENTS, {
+    escalationBudget,
+  });
 }
 
 /** Micro-USD as dollars with two decimals. */
@@ -164,5 +223,13 @@ export function forecastReport(forecast: Forecast): Record<string, unknown> {
     expectedUsd: forecast.expectedMicroUsd === null ? null : dollars(forecast.expectedMicroUsd),
     monthSpentUsd: dollars(forecast.monthSpentMicroUsd),
     budgetUsd: dollars(forecast.budgetMicroUsd),
+    escalation: {
+      ...forecast.escalation,
+      worstCaseUsd: dollars(forecast.escalation.worstCaseMicroUsd),
+      monthSpentUsd: dollars(forecast.escalation.monthSpentMicroUsd),
+      daySpentUsd: dollars(forecast.escalation.daySpentMicroUsd),
+      monthlyBudgetUsd: dollars(forecast.escalation.monthlyBudgetMicroUsd),
+      dailyBudgetUsd: dollars(forecast.escalation.dailyBudgetMicroUsd),
+    },
   };
 }

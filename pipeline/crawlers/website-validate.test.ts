@@ -3,7 +3,12 @@ import { TestClock, makeFetcher, removeStateDirs } from '../lib/fetch/test-fakes
 import type { Handler } from '../lib/fetch/test-fakes.ts';
 import { scriptedRun } from '../sources/dataset.fixtures.ts';
 import type { Answer } from '../sources/dataset.fixtures.ts';
-import { validateWebsite, websiteOutcome, websiteRequestUrl } from './website-validate.ts';
+import {
+  validateWebsite,
+  validateWebsiteWithHygiene,
+  websiteOutcome,
+  websiteRequestUrl,
+} from './website-validate.ts';
 
 const PAGE = '<!doctype html><title>Town hall</title>';
 
@@ -201,5 +206,46 @@ describe('validateWebsite', () => {
     await expect(
       validateWebsite(fetcher, 'https://www.expired-district.org/', 'CO'),
     ).resolves.toEqual({ kind: 'invalid' });
+  });
+
+  it('refuses known parked domains without fetching and swaps verified .gov / moved URLs via hygiene', async () => {
+    const { fetcher, transport } = await realFetcher(() => ({
+      status: 200,
+      headers: { 'content-type': 'text/html' },
+      body: PAGE,
+    }));
+
+    expect(websiteRequestUrl('https://chamberscounty.com/')).toBeNull();
+    await expect(validateWebsite(fetcher, 'https://chamberscounty.com/', 'AL')).resolves.toEqual({
+      kind: 'invalid',
+    });
+    expect(transport.requests).toEqual([]);
+
+    const cleared = await validateWebsiteWithHygiene(
+      fetcher,
+      { webAddress: 'https://chamberscounty.com/', state: 'AL', kind: 'county' },
+      'AL',
+    );
+    expect(cleared).toEqual({
+      kind: 'invalid',
+      needsDiscovery: true,
+      hygieneAction: 'clear_parked',
+    });
+
+    const replaced = await validateWebsiteWithHygiene(
+      fetcher,
+      {
+        webAddress: 'https://algercourthouse.com/',
+        unitId: 'census:166579',
+        state: 'MI',
+        kind: 'county',
+      },
+      'MI',
+    );
+    expect(replaced).toEqual({
+      kind: 'valid',
+      website: 'https://algercounty.gov/',
+      hygieneAction: 'replace_gov',
+    });
   });
 });

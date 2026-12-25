@@ -420,7 +420,7 @@ describe('collect', () => {
     expect(ai.batches[1]?.customIds[0]).toBe(customIdFor(expired));
   });
 
-  it('max tokens splits the text into two entries for next month', async () => {
+  it('max tokens splits the text into two entries for next month when escalation is off', async () => {
     const bucket = createMemoryBucket();
     const text = 'Fixture council pay line.\nFixture council seat line.';
     const [entry] = await seed(bucket, [text]);
@@ -428,7 +428,10 @@ describe('collect', () => {
     const ai = fakeAi();
     await submit(bucket, ai, [[entry, { kind: 'max_tokens' }]]);
     ai.endAllBatches();
-    const report = await runCollect(collectCtx(bucket), collectDeps(ai));
+    const report = await runCollect(collectCtx(bucket), {
+      ...collectDeps(ai),
+      escalationOn: false,
+    });
     expect(report.requeued).toBe(2);
     expect((await readFindings(bucket, entry.text_sha256, 'A'))?.status).toBe('truncated');
     expect(await settles(bucket)).toHaveLength(1);

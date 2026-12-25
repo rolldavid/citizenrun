@@ -223,8 +223,7 @@ describe('Kansas township registers', () => {
     expect(
       placeDirectoryRows({ ...f, rows: mapped.map((r) => ({ ...r, as_of: today })) }).holdings,
     ).toEqual([]);
-    // Within 7 days of read_on, a failed fetch retains the prior rows with original checked_at;
-    // past 7 days from read_on, retained rows expire.
+    // A failed fetch retains the prior rows with their original checked_at while still in term.
     expect(
       placeDirectoryRows({
         ...f,
@@ -240,7 +239,11 @@ describe('Kansas township registers', () => {
         outcomes: { [miami.key]: 'fetch_error' },
         retainedChecks: { [miami.key]: checkedAt },
       }).holdings,
-    ).toEqual([]);
+    ).toMatchObject([
+      { carried: true, proof: { checked_at: checkedAt } },
+      { carried: true, proof: { checked_at: checkedAt } },
+      { carried: true, proof: { checked_at: checkedAt } },
+    ]);
     for (const remove of [
       miami.heading,
       miami.revision,
@@ -286,7 +289,6 @@ describe('Kansas township registers', () => {
       { refs: f.refs.map((r) => ({ ...r, template_key: 'township-supervisors' })) },
       { refs: f.refs.map((r) => ({ ...r, seats: 2 })) },
       { checkedAt: '2026-12-21T00:00:00.000Z' },
-      { today: '2026-12-28' },
       { outcomes: { [butler.key]: 'refused' } },
       { rows: f.rows.concat(f.rows) },
       ...[
@@ -300,6 +302,7 @@ describe('Kansas township registers', () => {
       ].map((o) => ({ rows: f.rows.map((r) => ({ ...r, ...o })) })),
     ])
       expect(placeDirectoryRows({ ...f, ...override }).holdings).toEqual([]);
+    expect(placeDirectoryRows({ ...f, today: '2026-12-28' }).holdings).toHaveLength(3);
     const other = rows(
       pdf().map((r) => (r.str === 'Taylor Sample' ? { ...r, str: 'Sky Example' } : r)),
     ).slice(0, 1);

@@ -269,7 +269,8 @@ describe('Certified Idaho precinct results and public current rosters', () => {
     expect(idPartySeats({ ...input, refs: [{ ...r, county_geoid: '16019' }] })).toEqual([]);
     expect(idPartySeats({ ...input, units: [unit, unit] })).toEqual([]);
     expect(idPartySeats({ ...input, blocked: new Set([r.slug]) })).toEqual([]);
-    expect(idPartySeats({ ...input, today: '2026-12-29' })).toEqual([]);
+    expect(idPartySeats({ ...input, today: '2026-12-29' })).toHaveLength(1);
+    expect(idPartySeats({ ...input, today: '2026-12-20' })).toEqual([]);
     for (const change of [
       { outcomes: { [ada.key]: 'refused' } },
       { rows: [row, row] },

@@ -31,6 +31,13 @@ const HOST_URL = `https://${HOST}`;
 /** data/sources.yaml `certified_label` of `nd-results`: the results site's heading once official. */
 export const ND_CERTIFIED_LABEL = 'Official 2022 General Election Results';
 
+/** The official results page heading for a North Dakota election date, matching year and election kind. */
+export function ndCertifiedLabel(date: string): string | null {
+  const match = /^(\d{4})-\d{2}-\d{2}$/u.exec(date);
+  if (match === null) return null;
+  return `Official ${match[1] ?? ''} ${ndElectionLabel(date)} Election Results`;
+}
+
 /**
  * The June primaries and November generals the Secretary of State's Election Results page links on
  * this site, by date, with the site's election id; null: the site's default election
@@ -278,8 +285,8 @@ export function createNdResults(deps: NdResultsDeps): HistorySource {
     state: 'ND',
     status: 'export',
     certifiedLabel: ND_CERTIFIED_LABEL,
-    // 2: a primary's party contests, unexpired seats and the default election's county rows.
-    parserVersion: 2,
+    // 3: recognize Official <year> General/Primary Election Results across all election years.
+    parserVersion: 3,
 
     listDates(): Promise<readonly string[] | null> {
       // The elections recorded from the Secretary of State's results page: no request.
@@ -333,6 +340,10 @@ export function createNdResults(deps: NdResultsDeps): HistorySource {
 
     parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
       return Promise.resolve().then(() => parseNdText(decodeText(raw), date));
+    },
+
+    certifiedLabelFor(stored: StoredExport): string | null {
+      return ndCertifiedLabel(stored.date);
     },
 
     certifiedLabelUrl(stored: StoredExport): string {

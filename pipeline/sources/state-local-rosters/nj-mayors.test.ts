@@ -74,9 +74,12 @@ describe('NJ DCA borough roster', () => {
       '2026-06-30',
     ].entries())
       expect(boroughFact(cells.with(i, value), today)).toBeNull();
+    expect(njBoroughSeat(m.row, { ...m, today: '2026-12-28' })).toEqual({
+      unit: 'census:100001',
+      slug: 'nj-sample-borough-mayor',
+    });
     for (const override of [
       { today: '2027-01-01' },
-      { today: '2026-12-28' },
       { units: [...m.units, ...m.units] },
       { refs: m.refs.map((r) => ({ ...r, county_geoid: '34005' })) },
       { refs: m.refs.map((r) => ({ ...r, template_key: 'city-mayor' })) },

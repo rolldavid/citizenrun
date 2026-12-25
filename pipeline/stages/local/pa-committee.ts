@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
@@ -72,7 +73,7 @@ export function philadelphiaSeats(input: {
     !philadelphiaReviewActive(input.today, new Date(check)) ||
     day > input.today ||
     Date.parse(check) > Date.parse(input.checkedAt) ||
-    Date.parse(input.today) - Date.parse(day) > 7 * 86400000
+    !isRosterReadKept(day, input.today)
   )
     return placed;
   const targets = new Map<string, Target | null>();

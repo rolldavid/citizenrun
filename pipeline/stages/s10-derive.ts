@@ -422,6 +422,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       for (const name of [...absent].sort()) counts[`input_absent:${name}`] = 1;
       const facts = sortFacts([
         ...holders.partyFacts,
+        ...holders.termEndFacts,
         ...running.facts,
         ...limited.facts,
         ...vacant.facts,

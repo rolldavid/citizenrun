@@ -24,8 +24,10 @@ import { NC_LIST_PAGE } from './fetch.ts';
 /** The source id of the past years' rows. */
 export const NC_HISTORY_SOURCE_ID = 'nc-sbe-history';
 
-/** The past years read: from 2018 (D-1024) to the year before the current adapter's newest. */
-export const NC_HISTORY_YEARS: readonly number[] = Object.freeze([2018, 2020, 2022, 2024]);
+/** The past years read (including odd-year municipal filings) from 2018 through 2025. */
+export const NC_HISTORY_YEARS: readonly number[] = Object.freeze([
+  2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025,
+]);
 
 /** The marker line that opens each file in the combined body, followed by the file's URL. */
 const PART_MARKER = '#nc-sbe-history ';

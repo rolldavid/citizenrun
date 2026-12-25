@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import {
   siteByKey,
@@ -51,7 +52,7 @@ export function directOfficerSeats(input: {
       day > input.today ||
       !currentSite(s, day) ||
       !currentSite(s, input.today) ||
-      !(Date.parse(input.today) - Date.parse(day) <= 7 * 86400000) ||
+      !isRosterReadKept(day, input.today) ||
       !officialUnit(s, hosts)
     )
       continue;

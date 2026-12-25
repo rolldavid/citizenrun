@@ -285,7 +285,7 @@ export function makeS07Money(deps: S07MoneyDeps = DEFAULT_DEPS): StageModule {
   return {
     id: 's07-money',
     milestone: 3,
-    blockingChecks: [WEBALL_FORMAT_CHECK, FINANCE_EDITION_CHECK],
+    blockingChecks: [WEBALL_FORMAT_CHECK],
     async states(ctx) {
       const states = await listStageStates(ctx, 's02-known');
       if (deps.due !== true) {
@@ -422,15 +422,13 @@ async function runState(
   const registered = financeAdaptersOf(state, deps.financeAdapters ?? FINANCE_ADAPTERS);
   let financeFacts: readonly Fact[] = [];
   if (registered.length > 0) {
-    const finance = await financeStep(ctx, state, registered, deps);
+    const finance = await financeStep(ctx, state, registered, deps, previous);
     checks.push(...finance.checks);
     Object.assign(datasets, finance.datasets);
-    if (finance.facts === null) {
-      // No edition: the blocking check keeps the state's last good output.
-      return { files: [], checks, datasets };
-    }
     financeFacts = finance.facts;
-    await writeCashConflicts(ctx, state, finance.conflicts, opts.dryRun);
+    if (finance.conflicts !== null) {
+      await writeCashConflicts(ctx, state, finance.conflicts, opts.dryRun);
+    }
   }
   const files = [
     // The FEC facts, then the finance facts: federal and state officeholders have different keys.
@@ -483,36 +481,158 @@ async function downloadedOn(ctx: RunContext, dataset: string, edition: string): 
   return record?.downloaded_on ?? edition;
 }
 
+function urlHost(raw: string | null | undefined): string | null {
+  if (raw === null || raw === undefined || raw === '') {
+    return null;
+  }
+  try {
+    return new URL(raw).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 /**
- * A finance state's step (PIPE-state-finance): the balances of every registered adapter of the
- * state, each tagged with its adapter id, matched to the state's current officeholders, state-level
- * and local, by name key and office (two sources per holder, D-944). `facts` is null when an
- * adapter's dataset has no edition, with the blocking `finance_edition:<ST>` check failed. Logs
- * counts only, never a name or an amount.
+ * Carries forward previously written non-FEC finance facts for skipped or failing adapters so a
+ * single adapter's missing edition or error keeps its last good facts without wiping or blocking
+ * other adapters or federal money.
+ */
+async function carriedFinanceFacts(input: {
+  readonly ctx: RunContext;
+  readonly state: string;
+  readonly previous: StageMeta | null;
+  readonly skippedIds: readonly string[];
+  readonly succeededIds: readonly string[];
+  readonly freshFacts: readonly Fact[];
+  readonly freshBalances: readonly SourcedBalance[];
+}): Promise<readonly Fact[]> {
+  if (input.previous === null || input.skippedIds.length === 0) {
+    return [];
+  }
+  const priorFacts = (
+    (await loadStageRows(input.ctx, 's07-money', input.state, S07_MONEY_FILES.facts, FactSchema)) ??
+    []
+  ).filter((fact) => fact.evidence.source_url?.startsWith(FEC_CANDIDATE_PAGES) !== true);
+  if (priorFacts.length === 0) {
+    return [];
+  }
+  if (input.succeededIds.length === 0) {
+    return priorFacts;
+  }
+  const skippedHosts = new Set<string>();
+  for (const id of input.skippedIds) {
+    const host = urlHost(input.previous.datasets[id]?.source_url);
+    if (host !== null) {
+      skippedHosts.add(host);
+    }
+  }
+  const succeededHosts = new Set<string>();
+  for (const id of input.succeededIds) {
+    const host = urlHost(input.previous.datasets[id]?.source_url);
+    if (host !== null) {
+      succeededHosts.add(host);
+    }
+  }
+  for (const balance of input.freshBalances) {
+    const host = urlHost(balance.sourceUrl);
+    if (host !== null) {
+      succeededHosts.add(host);
+    }
+  }
+  const freshHolderKeys = new Set(input.freshFacts.map((fact) => `${fact.table}|${fact.key}`));
+  const seen = new Set(
+    input.freshFacts.map(
+      (fact) => `${fact.table}|${fact.key}|${fact.field}|${fact.evidence.source_url ?? ''}`,
+    ),
+  );
+  const kept: Fact[] = [];
+  for (const fact of priorFacts) {
+    const host = urlHost(fact.evidence.source_url);
+    const exclusivelySkippedHost =
+      host !== null && skippedHosts.has(host) && !succeededHosts.has(host);
+    const uncoveredHolder = !freshHolderKeys.has(`${fact.table}|${fact.key}`);
+    if (!exclusivelySkippedHost && !uncoveredHolder) {
+      continue;
+    }
+    const dedupeKey = `${fact.table}|${fact.key}|${fact.field}|${fact.evidence.source_url ?? ''}`;
+    if (seen.has(dedupeKey)) {
+      continue;
+    }
+    seen.add(dedupeKey);
+    kept.push(fact);
+  }
+  return kept;
+}
+
+/**
+ * A finance state's step: the balances of every registered adapter of the state, each tagged with
+ * its adapter id, matched to the state's current officeholders, state-level and local, by exact
+ * normalized first and last name and office. When one adapter has no edition or fails, it keeps its
+ * last good edition and facts and skips only its own part — never wiping or blocking federal money
+ * or other healthy adapters for that state. Logs counts only, never a name or an amount.
  */
 async function financeStep(
   ctx: RunContext,
   state: string,
   registered: readonly RegisteredFinanceAdapter[],
   deps: S07MoneyDeps,
+  previous: StageMeta | null,
 ): Promise<{
-  facts: readonly Fact[] | null;
-  conflicts: readonly ConflictRow[];
+  facts: readonly Fact[];
+  conflicts: readonly ConflictRow[] | null;
   checks: Check[];
   datasets: Record<string, DatasetEntry>;
 }> {
   const datasets: Record<string, DatasetEntry> = {};
   const editions: string[] = [];
   const missing: string[] = [];
+  const succeeded: RegisteredFinanceAdapter[] = [];
+  const balances: SourcedBalance[] = [];
+  const perSource: Record<string, number> = {};
+
   for (const entry of registered) {
     const { adapter } = entry;
-    const edition =
-      deps.financeEdition === undefined
-        ? await entry.ensureEdition(ctx)
-        : await deps.financeEdition(ctx, adapter.id);
+    let edition: FinanceEdition | null;
+    try {
+      edition =
+        deps.financeEdition === undefined
+          ? await entry.ensureEdition(ctx)
+          : await deps.financeEdition(ctx, adapter.id);
+    } catch (error) {
+      ctx.log.warn('finance.adapter_failed', {
+        adapter: adapter.id,
+        state,
+        phase: 'edition',
+        error: error instanceof Error ? error.name : 'unknown',
+      });
+      edition = null;
+    }
     if (edition === null) {
       ctx.log.warn('finance.no_edition', { adapter: adapter.id, state });
       missing.push(adapter.id);
+      const priorDataset = previous?.datasets[adapter.id];
+      if (priorDataset !== undefined) {
+        datasets[adapter.id] = priorDataset;
+      }
+      continue;
+    }
+    const adapterBalances: SourcedBalance[] = [];
+    try {
+      for await (const balance of adapter.balances(ctx)) {
+        adapterBalances.push({ ...balance, sourceId: adapter.id });
+      }
+    } catch (error) {
+      ctx.log.warn('finance.adapter_failed', {
+        adapter: adapter.id,
+        state,
+        phase: 'balances',
+        error: error instanceof Error ? error.name : 'unknown',
+      });
+      missing.push(adapter.id);
+      const priorDataset = previous?.datasets[adapter.id];
+      if (priorDataset !== undefined) {
+        datasets[adapter.id] = priorDataset;
+      }
       continue;
     }
     datasets[adapter.id] = {
@@ -523,20 +643,59 @@ async function financeStep(
     editions.push(
       registered.length === 1 ? `edition ${edition.edition}` : `${adapter.id} ${edition.edition}`,
     );
+    perSource[adapter.id] = adapterBalances.length;
+    balances.push(...adapterBalances);
+    succeeded.push(entry);
   }
+
   const editionCheck = `${FINANCE_EDITION_CHECK}:${state}`;
-  if (missing.length > 0) {
-    const detail = registered.length === 1 ? 'no edition' : `no edition: ${missing.join(', ')}`;
+  const editionResult: Check =
+    missing.length === 0
+      ? { name: editionCheck, passed: true, detail: editions.join(', ') }
+      : {
+          name: editionCheck,
+          passed: false,
+          detail:
+            registered.length === 1
+              ? 'no edition'
+              : `no edition: ${missing.join(', ')}${editions.length > 0 ? `; kept: ${editions.join(', ')}` : ''}`,
+        };
+
+  if (succeeded.length === 0) {
+    const carried = await carriedFinanceFacts({
+      ctx,
+      state,
+      previous,
+      skippedIds: missing,
+      succeededIds: [],
+      freshFacts: [],
+      freshBalances: [],
+    });
+    const emptyCounts = {
+      matched: 0,
+      matchedLocal: 0,
+      unmatchedOffice: 0,
+      unmatchedName: 0,
+      ambiguous: 0,
+      conflicts: 0,
+    };
     return {
-      facts: null,
-      conflicts: [],
-      checks: [{ name: editionCheck, passed: false, detail }],
+      facts: carried,
+      conflicts: null,
+      checks: [
+        editionResult,
+        {
+          name: `${FINANCE_BALANCES_CHECK}:${state}`,
+          passed: true,
+          detail: JSON.stringify(emptyCounts),
+        },
+      ],
       datasets,
     };
   }
 
   // The state's offices and current holders: the expanded and the known offices of stage 4 and
-  // stage 2 (legislators' seats among them, D-1048), and the holders of the local bodies stage,
+  // stage 2 (legislators' seats among them), and the holders of the local bodies stage,
   // then stage 9's, then stage 2's (the legislators), the first row of each key kept, as the
   // bundle keeps a local body's holder over an earlier row of the same key.
   const parse = await loadParseContext(ctx, state, ctx.today);
@@ -594,19 +753,9 @@ async function financeStep(
       current: holder.until === null,
     }));
 
-  const balances: SourcedBalance[] = [];
-  const perSource: Record<string, number> = {};
-  for (const entry of registered) {
-    let read = 0;
-    for await (const balance of entry.adapter.balances(ctx)) {
-      balances.push({ ...balance, sourceId: entry.adapter.id });
-      read += 1;
-    }
-    perSource[entry.adapter.id] = read;
-  }
   const offices = parse.offices;
   const jurisdictions = parse.jurisdictions;
-  const resolvers = new Map(registered.map((entry) => [entry.adapter.id, entry.resolveOffice]));
+  const resolvers = new Map(succeeded.map((entry) => [entry.adapter.id, entry.resolveOffice]));
   const stateKey = `state:${state}`;
   const officeUnits = new Map(offices.map((office) => [office.slug, office.jurisdictionKey]));
   const result = balanceFacts({
@@ -615,13 +764,22 @@ async function financeStep(
     resolveOffice: (text, sourceId) =>
       resolvers.get(sourceId)?.(text, offices, jurisdictions) ?? null,
     // Every registered adapter reads a state authority's own file, in registry order.
-    authority: registered.map((entry) => entry.adapter.id),
+    authority: succeeded.map((entry) => entry.adapter.id),
     // A local office: one of a county, city, township, school or special district, never the state's.
     isLocalOffice: (slug) => {
       const unit = officeUnits.get(slug);
       return unit !== undefined && unit !== stateKey;
     },
     checkedAt: ctx.now.toISOString(),
+  });
+  const carried = await carriedFinanceFacts({
+    ctx,
+    state,
+    previous,
+    skippedIds: missing,
+    succeededIds: succeeded.map((entry) => entry.adapter.id),
+    freshFacts: result.facts,
+    freshBalances: balances,
   });
   const counts = {
     matched: result.matched,
@@ -632,17 +790,17 @@ async function financeStep(
     conflicts: result.conflicts.length,
   };
   ctx.log.info('finance.done', {
-    adapter: registered.map((entry) => entry.adapter.id).join(','),
+    adapter: succeeded.map((entry) => entry.adapter.id).join(','),
     state,
     balances: balances.length,
     ...(registered.length > 1 ? { perSource } : {}),
     ...counts,
   });
   return {
-    facts: result.facts,
+    facts: [...result.facts, ...carried],
     conflicts: result.conflicts,
     checks: [
-      { name: editionCheck, passed: true, detail: editions.join(', ') },
+      editionResult,
       { name: `${FINANCE_BALANCES_CHECK}:${state}`, passed: true, detail: JSON.stringify(counts) },
     ],
     datasets,

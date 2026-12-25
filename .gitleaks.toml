@@ -63,9 +63,22 @@ paths = [
   '''^pipeline/stages/pilots/[a-z]{2}(\.[a-z-]+)?\.test\.ts$''',
   # The expansion tests name a seat's template key, such as circuit-23-judge-retention.
   '''^pipeline/stages/expand/[a-z-]+\.test\.ts$''',
+  # The derive tests name a seat's template key, such as district-attorney-prosecutorial-district-10.
+  '''^pipeline/stages/derive/[a-z-]+\.test\.ts$''',
   # The records tests name an office by its source key, such as collier-county-sheriff-2.
   '''^pipeline/records/[a-z0-9-]+\.test\.ts$''',
   # The source reader tests name the office a roster holder lands on, such as
   # ca-court-of-appeal-district-1.
   '''^pipeline/sources/([a-z0-9-]+/)?[a-z0-9-]+\.test\.ts$''',
+]
+
+[[allowlists]]
+description = "Statutory notice ballot-access enum literal"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexes = [
+  '''^petition_25_signatures$''',
+]
+paths = [
+  '''^pipeline/sources/statutory-notices(\.test)?\.ts$''',
 ]

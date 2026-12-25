@@ -11,6 +11,26 @@ import {
   resolveCaCalaccessOffice,
 } from './ca-calaccess.ts';
 import type { FinanceAdapter, FinanceEdition } from './finance.ts';
+import {
+  ensureGaFinanceEdition,
+  gaEthicsFinance,
+  resolveGaFinanceOffice,
+} from './finance/ga-summary.ts';
+import {
+  ensureIdFinanceEdition,
+  idSosFinance,
+  resolveIdFinanceOffice,
+} from './finance/id-summary.ts';
+import {
+  ensureVtFinanceEdition,
+  resolveVtFinanceOffice,
+  vtSosFinance,
+} from './finance/vt-summary.ts';
+import {
+  ensureWvFinanceEdition,
+  resolveWvFinanceOffice,
+  wvSosFinance,
+} from './finance/wv-summary.ts';
 import { ensureMaOcpfEdition, maOcpfFinance, resolveMaOcpfOffice } from './ma-ocpf.ts';
 import { ensureTxTecEdition, resolveTxTecOffice, txTecFinance } from './tx-tec.ts';
 import { ensureWaPdcEdition, resolveWaPdcOffice, waPdcFinance } from './wa-pdc.ts';
@@ -34,12 +54,32 @@ export const FINANCE_ADAPTERS: readonly RegisteredFinanceAdapter[] = [
     ensureEdition: ensureCaCalaccessEdition,
   },
   {
+    adapter: gaEthicsFinance,
+    resolveOffice: resolveGaFinanceOffice,
+    ensureEdition: ensureGaFinanceEdition,
+  },
+  {
+    adapter: idSosFinance,
+    resolveOffice: resolveIdFinanceOffice,
+    ensureEdition: ensureIdFinanceEdition,
+  },
+  {
     adapter: maOcpfFinance,
     resolveOffice: resolveMaOcpfOffice,
     ensureEdition: ensureMaOcpfEdition,
   },
   { adapter: txTecFinance, resolveOffice: resolveTxTecOffice, ensureEdition: ensureTxTecEdition },
+  {
+    adapter: vtSosFinance,
+    resolveOffice: resolveVtFinanceOffice,
+    ensureEdition: ensureVtFinanceEdition,
+  },
   { adapter: waPdcFinance, resolveOffice: resolveWaPdcOffice, ensureEdition: ensureWaPdcEdition },
+  {
+    adapter: wvSosFinance,
+    resolveOffice: resolveWvFinanceOffice,
+    ensureEdition: ensureWvFinanceEdition,
+  },
 ];
 
 /** The registered adapters of `state`, in registry order. */

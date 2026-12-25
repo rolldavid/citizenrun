@@ -8,6 +8,7 @@
 // years in which a seat is up follow each judge's term, which no statute states; the part gives the
 // days, and the expand stage elects no seat in a year no cited source gives (D-923).
 import type { StateRulesPart } from '../../compose.ts';
+import { nyGeneralCertification } from '../statutory-certification.ts';
 import { TUESDAY, addDays, novemberElectionDay, nthWeekdayOfMonth } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -517,7 +518,6 @@ export const nyCourtsPart: StateRulesPart = {
   runPlanOfficeTypes: NY_COURT_OFFICE_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: contestRef }) => filingTracks(office, contestRef),
-  // The canvass sections (Election Law article 9) were not read: not known yet (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => nyGeneralCertification(contest),
   runPlan,
 };

@@ -8,6 +8,8 @@
 import { gunzipSync } from 'node:zlib';
 import {
   AI_MODEL,
+  ESCALATION_MODEL,
+  ESCALATION_ON,
   EXTRACTION_FIELDS,
   LedgerSession,
   PROMPT_TOKEN_LIMIT,
@@ -68,6 +70,7 @@ import {
 } from './batch-files.ts';
 import type { BatchResultLine } from './batch-files.ts';
 import { readFindings, writeFindings } from './findings-file.ts';
+import { escalationReasonAfterHaiku } from './escalation.ts';
 import { collectMinutesItem } from './minutes-collect.ts';
 import { AnyManifestSchema } from './manifest.ts';
 import type { AnyManifest } from './manifest.ts';
@@ -110,6 +113,8 @@ export type CollectDeps = {
   readonly budgetMinutes?: number | null;
   /** Clock in milliseconds for budget checks; defaults to Date.now. */
   readonly clock?: () => number;
+  /** Override ESCALATION_ON for post-Haiku escalation re-queuing; defaults to ESCALATION_ON. */
+  readonly escalationOn?: boolean;
 };
 
 export type CollectReport = {
@@ -504,6 +509,7 @@ class CollectLedger {
     usage: AiUsage,
     microUsd: number,
     line: LedgerLine = 'pages',
+    model?: string,
   ): Promise<void> {
     const manifestMonth = ledgerMonth(new Date(manifest.created_at));
     await this.load(manifestMonth);
@@ -514,6 +520,7 @@ class CollectLedger {
     let month: string;
     let reservationId: string;
     let reservedLine: LedgerLine = line;
+    let settledModel = model;
     if (found === null) {
       month = manifestMonth;
       reservationId = (await this.session(month)).recordReserve(
@@ -521,17 +528,24 @@ class CollectLedger {
         batchId,
         item.reserved_micro_usd,
         line,
+        model,
       );
     } else {
       month = found.month;
       reservationId = found.entry.reservation_id;
       reservedLine = found.entry.line;
+      settledModel = model ?? found.entry.model;
     }
     if (this.#settledNow.has(reservationId)) {
       return;
     }
     this.#settledNow.add(reservationId);
-    (await this.session(month)).settle(reservationId, { microUsd, usage }, reservedLine);
+    (await this.session(month)).settle(
+      reservationId,
+      { microUsd, usage },
+      reservedLine,
+      settledModel,
+    );
     this.settledMicroUsd += microUsd;
   }
 
@@ -742,9 +756,11 @@ async function collectPageItem(
   result: BatchResultLine | undefined,
   nextMonth: string,
   officeRefsFor: (state: string) => Promise<ReadonlyMap<string, OfficeRefRow>>,
+  escalationOn: boolean,
 ): Promise<CollectedPageItem> {
   const { bucket } = ctx;
   const entry = item.entry;
+  const model = manifest.model || AI_MODEL;
   const base = {
     text_sha256: item.text_sha256,
     pass: item.pass,
@@ -756,7 +772,7 @@ async function collectPageItem(
     content: entry.content,
     batch_id: batchId,
     custom_id: item.custom_id,
-    model: AI_MODEL,
+    model,
     prompt_version: item.prompt_version ?? manifest.prompt_versions[item.pass],
     collected_at: ctx.now.toISOString(),
   };
@@ -771,7 +787,7 @@ async function collectPageItem(
     };
   }
   const outcome = result.outcome;
-  const cost = costMicroUsd(AI_MODEL, 'batch', outcome.usage);
+  const cost = costMicroUsd(model, 'batch', outcome.usage);
   if (outcome.kind === 'refusal') {
     await writeFindings(bucket, { ...base, status: 'no_value', findings: [], dropped: {} });
     return {
@@ -806,7 +822,24 @@ async function collectPageItem(
     });
     const requeue: QueueEntry[] = [];
     let textMissing = false;
-    if (item.pass === 'A' && entry.content === 'text') {
+    const escalateReason = escalationReasonAfterHaiku({
+      model,
+      pass: item.pass,
+      entry,
+      outcomeKind: 'max_tokens',
+      keptFindings: [],
+      dropped: {},
+      text: null,
+      escalationOn,
+    });
+    if (escalateReason !== null) {
+      requeue.push({
+        ...entry,
+        escalate: escalateReason,
+        resubmit: true,
+        enqueued_at: ctx.now.toISOString(),
+      });
+    } else if (item.pass === 'A' && entry.content === 'text') {
       const text = await readStoredText(ctx, item.text_sha256);
       if (text === null) {
         textMissing = true;
@@ -886,6 +919,34 @@ async function collectPageItem(
       findings: kept.findings,
       dropped: kept.dropped,
     });
+  }
+  const escalateReason = escalationReasonAfterHaiku({
+    model,
+    pass: item.pass,
+    entry,
+    outcomeKind: 'end_turn',
+    parseInvalid: status === 'invalid',
+    keptFindings: kept.findings,
+    dropped: kept.dropped,
+    text,
+    escalationOn,
+  });
+  if (escalateReason !== null) {
+    return {
+      usage: outcome.usage,
+      microUsd: cost,
+      missingResult: false,
+      textMissing,
+      requeue: [
+        {
+          ...entry,
+          escalate: escalateReason,
+          resubmit: true,
+          enqueued_at: ctx.now.toISOString(),
+        },
+      ],
+      passB: null,
+    };
   }
   let passB: QueueEntry | null = null;
   if (
@@ -1148,6 +1209,8 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
 
     const batchPageQueue: QueueEntry[] = [];
     const batchTouched = new Set<string>();
+    const escalationOn = deps.escalationOn ?? ESCALATION_ON;
+    const pageLine: LedgerLine = manifest.model === ESCALATION_MODEL ? 'escalation' : 'pages';
     const pageGroups = fileGroups(
       manifest.items,
       (item) => item.text_sha256,
@@ -1160,6 +1223,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
           byCustomId.get(item.custom_id),
           nextMonth,
           officeRefsFor,
+          escalationOn,
         ),
       pageConcurrency,
     );
@@ -1177,7 +1241,15 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
         batchPageQueue.push(collected.passB);
         passB += 1;
       }
-      await ledger.settle(manifest, batchId, item, collected.usage, collected.microUsd);
+      await ledger.settle(
+        manifest,
+        batchId,
+        item,
+        collected.usage,
+        collected.microUsd,
+        pageLine,
+        manifest.model,
+      );
     }
     await checkpointBatch(batchId, { pageQueue: batchPageQueue, touchedStates: batchTouched });
   }

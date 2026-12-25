@@ -147,8 +147,12 @@ describe('New York City election district identity', () => {
         stored: { ...stored, read_on: '2027-04-01', read_at: '2027-04-01T08:00:00.000Z' },
       }),
     ).toHaveLength(2);
-    for (const today of ['2026-12-20', '2026-12-28', '2027-09-17'])
+    for (const today of ['2026-12-20', '2027-09-17'])
       expect(manhattanSeats({ ...input, today, now: new Date(today) })).toEqual([]);
+    // Past day 7 before reviewBy keeps stored seats with their original check timestamp.
+    expect(
+      manhattanSeats({ ...input, today: '2026-12-28', now: new Date('2026-12-28') }),
+    ).toHaveLength(2);
     expect(manhattanSeats({ ...input, stored: { ...stored, state: 'NJ' } })).toEqual([]);
   });
   it('withholds a wrong county, party, map, count, placeholder or ambiguous office', () => {

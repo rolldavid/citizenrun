@@ -141,6 +141,55 @@ describe('Colorado Municipal League directory reader', () => {
     expect(parsed.unread.some((line) => line.includes('Boulder'))).toBe(true);
   });
 
+  it('parses Name-before-Title live PDF columns, dot-leader schedules, and holds November-2026 towns while keeping Eaton and Frederick', () => {
+    const livePages: PdfItem[][] = [
+      [
+        lineItem('Printed: May 7, 2026', 740),
+        lineItem('Municipal Election Schedule', 720),
+        lineItem('Buena Vista ...... November ...... even ...... 1st Tues. after 1st Mon.', 700),
+        lineItem('Eaton ...... November ...... even ...... 1st Tues.', 680),
+        lineItem('Lyons ...... April ...... even ...... 1st Tues.', 660),
+      ],
+      [
+        lineItem('Town of Buena Vista', 740),
+        lineItem('County: Chaffee', 725),
+        { str: 'Libby Fay', x: 40, y: 705, width: 60 },
+        { str: 'Mayor', x: 240, y: 705, width: 40 },
+        lineItem('Town of Eaton', 660),
+        lineItem('County: Weld', 645),
+        { str: 'Scott Moser', x: 40, y: 625, width: 70 },
+        { str: 'Mayor', x: 240, y: 625, width: 40 },
+        { str: 'Glenn Ledall', x: 40, y: 610, width: 70 },
+        { str: 'Mayor Pro Tem', x: 240, y: 610, width: 80 },
+        lineItem('Town of Lyons', 570),
+        lineItem('County: Boulder', 555),
+        { str: 'Hollie Rogin', x: 40, y: 535, width: 75 },
+        { str: 'Mayor', x: 240, y: 535, width: 40 },
+        { str: 'Mark Browning', x: 40, y: 520, width: 85 },
+        { str: 'Town Trustee', x: 240, y: 520, width: 70 },
+      ],
+    ];
+
+    const parsed = parseCmlDirectoryPages(livePages, {
+      sourceUrl:
+        'https://www.cml.org/docs/default-source/municipal-directory/2026-municipal-directory.pdf',
+      readOn: '2026-12-24',
+    });
+
+    // Buena Vista voted in November 2026 and must be held; Eaton (moved in April 2026) and Lyons (April 2026) stay.
+    expect(parsed.unread.some((l) => l.includes('Buena Vista') && l.includes('2026-11-03'))).toBe(
+      true,
+    );
+    expect(
+      parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.role, r.asOf]),
+    ).toEqual([
+      ['Eaton', 'Mayor', 'Scott Moser', null, '2026-05-07'],
+      ['Eaton', 'Town Trustee', 'Glenn Ledall', 'Mayor Pro Tem', '2026-05-07'],
+      ['Lyons', 'Mayor', 'Hollie Rogin', null, '2026-05-07'],
+      ['Lyons', 'Town Trustee', 'Mark Browning', null, '2026-05-07'],
+    ]);
+  });
+
   it('streams both membership page and PDF strictly in memory with zero bucket writes', async () => {
     const bucket = createMemoryBucket();
     const pdfUrl =

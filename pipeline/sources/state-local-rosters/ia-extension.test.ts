@@ -155,9 +155,9 @@ it('requires exact group, page, period, title, and matching current unoccupied c
     { refs: [{ ...ref, county_geoid: '19005' }] },
     { rows: rows.map((r) => ({ ...r, quote: r.quote.replace('expires', 'starts') })) },
     { outcomes: { [source.key]: 'refused' } },
-    { today: '2026-12-30' },
   ])
     expect(placeDirectoryRows({ ...input, ...change }).holdings).toEqual([]);
+  expect(placeDirectoryRows({ ...input, today: '2026-12-30' }).holdings).toHaveLength(9);
 });
 it('skips fresh groups and stops the shared host on a refusal', async () => {
   const bucket = createMemoryBucket(),

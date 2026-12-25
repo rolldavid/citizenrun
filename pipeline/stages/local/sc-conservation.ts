@@ -1,4 +1,5 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import {
   SC_DNR,
   scDistricts,
@@ -21,22 +22,17 @@ export function scDnrSeats(input: {
 }): RosterHolding[] {
   const { read, today } = input;
   const { key } = SC_DNR,
-    { payload } = read,
-    at = payload.attempted_at?.[key] ?? read.read_at,
-    day = at.slice(0, 10);
+    { payload } = read;
+  const check = resolveDirectoryCheckOnDay(read, key, today);
   if (
     read.state !== 'SC' ||
     read.source !== 'directories' ||
-    payload.outcomes[key] !== 'ok' ||
-    payload.retained_checks?.[key] !== undefined ||
+    check === null ||
     !scDnrPeriod(today) ||
-    !scDnrPeriod(day) ||
-    read.read_at.slice(0, 10) > today ||
-    day > today ||
-    !(Date.parse(at) <= Date.parse(read.read_at)) ||
-    !(Date.parse(today) - Date.parse(day) <= 7 * 86400000)
+    !scDnrPeriod(check.day)
   )
     return [];
+  const { at, day } = check;
   const out: RosterHolding[] = [],
     rows = payload.rows.filter((row) => row.directory === key);
   const identities = new Map<string, number>();
@@ -175,7 +171,9 @@ export function scDnrSeats(input: {
         proof,
       });
     }
-    if (group.length === members.length) out.push(...group);
+    if (group.length === members.length) {
+      out.push(...(check.carried ? group.map((h) => ({ ...h, carried: true as const })) : group));
+    }
   }
   return out;
 }

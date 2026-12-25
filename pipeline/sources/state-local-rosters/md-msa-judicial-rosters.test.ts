@@ -6,6 +6,7 @@ import {
 } from './md-msa-appellate-judges.ts';
 import {
   MD_CIRCUIT_BY_COUNTY_URL,
+  deriveMdCircuitJudgeSchedules,
   findMdJudicialBranchPages,
   mdJudicialUnitFromHtml,
   parseMdJudicialJudgesHtml,
@@ -74,6 +75,36 @@ describe('Maryland Manual On-Line judicial and court officer rosters', () => {
       ["Judge of the Circuit Court for Prince George's County", 'Jordan B. Ellis', '2039'],
       ["Judge of the Orphans' Court for Prince George's County", 'Casey Vance', '2026'],
       ["Judge of the Orphans' Court for Prince George's County", 'Riley M. Mercer', '2026'],
+    ]);
+  });
+
+  it('derives even-year circuit court election dates from odd term ends and holds even or past years', () => {
+    const html = `
+      <html><head><title>Prince George's County, Maryland - Government, Judicial Branch</title></head>
+      <body>
+        <p>CIRCUIT COURT<br>
+        Appointed by Governor and/or elected by Voters to 15-year terms:<br>
+        Morgan A. Avery, Associate Judge, 2027<br>
+        Jordan B. Ellis, Associate Judge, 2035<br>
+        Casey R. Vance, Associate Judge, 2024<br>
+        Riley M. Mercer, Associate Judge, 2030</p>
+        <p>ORPHANS' COURT<br>
+        Elected by Voters to 4-year terms:<br>
+        Taylor Brooks (D), Associate Judge, 2026</p>
+      </body></html>
+    `;
+    const parsed = parseMdJudicialJudgesHtml(html, {
+      sourceUrl: 'https://msa.maryland.gov/msa/mdmanual/36loc/pg/html/pgj.html',
+      readOn: '2026-12-23',
+    });
+    const summary = deriveMdCircuitJudgeSchedules(parsed?.rows ?? []);
+    expect(summary.dated).toBe(2);
+    expect(summary.held).toBe(2);
+    expect(summary.heldRows.map((r) => r.termEnd)).toEqual(['2024', '2030']);
+    const pgCounts = summary.byUnit.get("Prince George's County");
+    expect(pgCounts ? [...pgCounts.entries()] : []).toEqual([
+      [2028, 1],
+      [2036, 1],
     ]);
   });
 

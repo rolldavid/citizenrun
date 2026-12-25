@@ -5,13 +5,18 @@
 import { UnknownModelPrice } from './src/errors.ts';
 
 export type RateCard = { readonly input: number; readonly output: number };
+export type CacheReadMultiplier = { readonly num: number; readonly den: number };
 export type ModelPrices = {
   readonly standard: { readonly upTo100k: RateCard; readonly over100k: RateCard };
   readonly batch: { readonly upTo100k: RateCard; readonly over100k: RateCard };
+  /** Cache-read price as a fraction of the input price. */
+  readonly cacheRead: CacheReadMultiplier;
 };
 
-/** Claude Haiku 5.5 only: the escalation model's card above 100,000 tokens is not verified. */
-export const PRICES: { readonly 'claude-haiku-5-5': ModelPrices } = {
+export type PricedModel = 'claude-haiku-5-5' | 'claude-sonnet-5-6' | 'claude-opus-5-6';
+
+/** Verified provider price cards in micro-USD per million tokens. */
+export const PRICES: Readonly<Record<PricedModel, ModelPrices>> = {
   'claude-haiku-5-5': {
     standard: {
       upTo100k: { input: 100_000, output: 500_000 },
@@ -21,6 +26,29 @@ export const PRICES: { readonly 'claude-haiku-5-5': ModelPrices } = {
       upTo100k: { input: 50_000, output: 250_000 },
       over100k: { input: 250_000, output: 1_250_000 },
     },
+    cacheRead: { num: 1, den: 10 },
+  },
+  'claude-sonnet-5-6': {
+    standard: {
+      upTo100k: { input: 2_000_000, output: 10_000_000 },
+      over100k: { input: 2_000_000, output: 10_000_000 },
+    },
+    batch: {
+      upTo100k: { input: 1_000_000, output: 5_000_000 },
+      over100k: { input: 1_000_000, output: 5_000_000 },
+    },
+    cacheRead: { num: 1, den: 20 },
+  },
+  'claude-opus-5-6': {
+    standard: {
+      upTo100k: { input: 4_000_000, output: 20_000_000 },
+      over100k: { input: 4_000_000, output: 20_000_000 },
+    },
+    batch: {
+      upTo100k: { input: 2_000_000, output: 10_000_000 },
+      over100k: { input: 2_000_000, output: 10_000_000 },
+    },
+    cacheRead: { num: 1, den: 20 },
   },
 };
 
@@ -84,12 +112,11 @@ export type AiUsage = {
 };
 export type PriceMode = 'standard' | 'batch';
 
-/** The common denominator of the cache multipliers: 1 = 20/20, 1.25 = 25/20, 2 = 40/20, 0.1 = 2/20. */
+/** The common denominator of the cache multipliers: 1 = 20/20, 1.25 = 25/20, 2 = 40/20, 0.1 = 2/20, 0.05 = 1/20. */
 const MULTIPLIER_DEN = 20;
 const W_INPUT = MULTIPLIER_DEN;
 const W_WRITE_5M = (MULTIPLIER_DEN * CACHE_WRITE_5M_NUM) / CACHE_WRITE_5M_DEN;
 const W_WRITE_1H = (MULTIPLIER_DEN * CACHE_WRITE_1H_NUM) / CACHE_WRITE_1H_DEN;
-const W_READ = (MULTIPLIER_DEN * CACHE_READ_NUM) / CACHE_READ_DEN;
 const TOKENS_PER_RATE = 1_000_000;
 
 function pricesFor(model: string): ModelPrices {
@@ -121,7 +148,8 @@ function ceilDiv(a: number, b: number): number {
 
 /** Cost of one call in micro-USD, rounded up; throws UnknownModelPrice for a model with no card. */
 export function costMicroUsd(model: string, mode: PriceMode, usage: AiUsage): number {
-  const prices = pricesFor(model)[mode];
+  const modelPrices = pricesFor(model);
+  const prices = modelPrices[mode];
   const counts = [
     usage.inputTokens,
     usage.outputTokens,
@@ -134,11 +162,12 @@ export function costMicroUsd(model: string, mode: PriceMode, usage: AiUsage): nu
   const promptTokens =
     usage.inputTokens + usage.cacheWrite5mTokens + usage.cacheWrite1hTokens + usage.cacheReadTokens;
   const card = promptTokens > PROMPT_PRICE_THRESHOLD_TOKENS ? prices.over100k : prices.upTo100k;
+  const wRead = (MULTIPLIER_DEN * modelPrices.cacheRead.num) / modelPrices.cacheRead.den;
   const total20 =
     W_INPUT * card.input * usage.inputTokens +
     W_WRITE_5M * card.input * usage.cacheWrite5mTokens +
     W_WRITE_1H * card.input * usage.cacheWrite1hTokens +
-    W_READ * card.input * usage.cacheReadTokens +
+    wRead * card.input * usage.cacheReadTokens +
     W_INPUT * card.output * usage.outputTokens;
   assertSafe(total20);
   return ceilDiv(total20, MULTIPLIER_DEN * TOKENS_PER_RATE);

@@ -1,6 +1,7 @@
 // The published School, District and ESC Personnel download. Select only
 // district trustee roles. The export includes contact columns that must stay
 // in memory and out of all records, errors and quotes.
+import { deriveTxSchoolBoardSchedule } from '@citizenrun/rules/states/tx/schools';
 import { IsoDateSchema, nameKey, looksPersonal } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import { parse } from 'csv-parse/sync';
@@ -286,6 +287,18 @@ export function parseAskTed(trustees: string, districts: string, day: string) {
     const website =
       verified && sites.size === 1 ? host(group[0]?.['District Web Page Address']) : null;
     const currentTerms = rows.filter((t) => current(t, day)).length;
+    const derivedSchedule = deriveTxSchoolBoardSchedule(
+      rows.map((t) => {
+        const s = month(t[begin]);
+        const e = month(t[expires]);
+        return {
+          startMonth: s ? Number(s.slice(5, 7)) : null,
+          endMonth: e ? Number(e.slice(5, 7)) : null,
+          endYear: e ? Number(e.slice(0, 4)) : null,
+        };
+      }),
+      Number(day.slice(0, 4)) + (day.slice(5) >= '11-01' ? 1 : 0),
+    );
     const b = texasBoards.find(
       (t) =>
         t.district === id &&
@@ -313,6 +326,7 @@ export function parseAskTed(trustees: string, districts: string, day: string) {
       website,
       records: rows.length,
       currentTerms,
+      derivedSchedule,
       pending,
     });
   }

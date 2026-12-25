@@ -403,8 +403,36 @@ statewide:
         citation: 'Wis. Stat. 753.06(1)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 47
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Milwaukee County. The circuit has 47 branches.'
+      citation: 'Wis. Stat. 753.06(1)'
+    stagger:
+      - group: 'A'
+        seats: 11
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 5
+        every: 6
+        first: 2028
+      - group: 'C'
+        seats: 8
+        every: 6
+        first: 2029
+      - group: 'D'
+        seats: 11
+        every: 6
+        first: 2030
+      - group: 'E'
+        seats: 6
+        every: 6
+        first: 2031
+      - group: 'F'
+        seats: 6
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -492,8 +520,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(2)(a)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 8
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Kenosha County. The circuit has 8 branches.'
+      citation: 'Wis. Stat. 753.06(2)(a)'
+    stagger:
+      - group: 'A'
+        seats: 5
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2029
+      - group: 'C'
+        seats: 2
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -581,8 +625,28 @@ statewide:
         citation: 'Wis. Stat. 753.06(2)(b)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 10
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Racine County. The circuit has 10 branches.'
+      citation: 'Wis. Stat. 753.06(2)(b)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 2
+        every: 6
+        first: 2028
+      - group: 'C'
+        seats: 4
+        every: 6
+        first: 2030
+      - group: 'D'
+        seats: 2
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -670,8 +734,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(2)(c)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Walworth County. The circuit has 4 branches.'
+      citation: 'Wis. Stat. 753.06(2)(c)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2028
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -759,8 +839,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(3)(ag)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Dodge County. The circuit has 4 branches.'
+      citation: 'Wis. Stat. 753.06(3)(ag)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2029
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2031
+      - group: 'C'
+        seats: 2
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -848,8 +944,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(3)(ar)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Jefferson County. The circuit has 4 branches.'
+      citation: 'Wis. Stat. 753.06(3)(ar)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2029
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
+      - group: 'C'
+        seats: 2
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -937,8 +1049,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(3)(b)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 3
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Ozaukee County. The circuit has 3 branches.'
+      citation: 'Wis. Stat. 753.06(3)(b)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 2
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -1026,8 +1150,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(3)(c)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Washington County. The circuit has 4 branches.'
+      citation: 'Wis. Stat. 753.06(3)(c)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 2
+        every: 6
+        first: 2029
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -1115,8 +1255,32 @@ statewide:
         citation: 'Wis. Stat. 753.06(3)(d)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 12
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Waukesha County. The circuit has 12 branches.'
+      citation: 'Wis. Stat. 753.06(3)(d)'
+    stagger:
+      - group: 'A'
+        seats: 3
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 3
+        every: 6
+        first: 2029
+      - group: 'C'
+        seats: 2
+        every: 6
+        first: 2030
+      - group: 'D'
+        seats: 3
+        every: 6
+        first: 2031
+      - group: 'E'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -1204,8 +1368,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(4)(a)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Calumet County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(4)(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -1293,8 +1469,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(4)(b)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 5
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Fond du Lac County. The circuit has 5 branches.'
+      citation: 'Wis. Stat. 753.06(4)(b)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 3
+        every: 6
+        first: 2028
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -1382,8 +1574,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(4)(bn)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Green Lake County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(4)(bn)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -1471,8 +1671,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(4)(c)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Manitowoc County. The circuit has 4 branches.'
+      citation: 'Wis. Stat. 753.06(4)(c)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2029
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -1560,8 +1776,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(4)(cm)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Marquette County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(4)(cm)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -1649,8 +1873,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(4)(d)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 5
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Sheboygan County. The circuit has 5 branches.'
+      citation: 'Wis. Stat. 753.06(4)(d)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 3
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -1738,8 +1974,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(4)(dm)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Waushara County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(4)(dm)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -1827,8 +2075,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(4)(e)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 6
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Winnebago County. The circuit has 6 branches.'
+      citation: 'Wis. Stat. 753.06(4)(e)'
+    stagger:
+      - group: 'A'
+        seats: 3
+        every: 6
+        first: 2028
+      - group: 'B'
+        seats: 2
+        every: 6
+        first: 2029
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -1916,8 +2180,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(5)(ag)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 3
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Columbia County. The circuit has 3 branches.'
+      citation: 'Wis. Stat. 753.06(5)(ag)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2029
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2005,8 +2285,28 @@ statewide:
         citation: 'Wis. Stat. 753.06(5)(ar)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 17
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Dane County. The circuit has 17 branches.'
+      citation: 'Wis. Stat. 753.06(5)(ar)'
+    stagger:
+      - group: 'A'
+        seats: 5
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 5
+        every: 6
+        first: 2028
+      - group: 'C'
+        seats: 5
+        every: 6
+        first: 2030
+      - group: 'D'
+        seats: 2
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2094,8 +2394,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(5)(b)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Green County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(5)(b)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2183,8 +2495,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(5)(bn)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Lafayette County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(5)(bn)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2272,8 +2592,28 @@ statewide:
         citation: 'Wis. Stat. 753.06(5)(c)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 7
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Rock County. The circuit has 7 branches.'
+      citation: 'Wis. Stat. 753.06(5)(c)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 2
+        every: 6
+        first: 2029
+      - group: 'C'
+        seats: 2
+        every: 6
+        first: 2030
+      - group: 'D'
+        seats: 2
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2361,8 +2701,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(5)(d)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 3
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Sauk County. The circuit has 3 branches.'
+      citation: 'Wis. Stat. 753.06(5)(d)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2028
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2450,8 +2802,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(ag)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Adams County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(7)(ag)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2028
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2539,8 +2903,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(am)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Buffalo and Pepin counties. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(7)(am)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2628,8 +3000,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(ar)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Clark County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(7)(ar)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2029
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2717,8 +3101,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(b)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Crawford County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(7)(b)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2806,8 +3198,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(c)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Grant County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(7)(c)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2895,8 +3299,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(d)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Iowa County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(7)(d)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -2984,8 +3396,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(e)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Jackson County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(7)(e)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2027
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -3073,8 +3493,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(em)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Juneau County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(7)(em)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2030
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -3162,8 +3594,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(f)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 5
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'La Crosse County. The circuit has 5 branches.'
+      citation: 'Wis. Stat. 753.06(7)(f)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
+      - group: 'C'
+        seats: 3
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -3251,8 +3699,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(h)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 3
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Monroe County. The circuit has 3 branches.'
+      citation: 'Wis. Stat. 753.06(7)(h)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -3340,8 +3804,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(hm)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Pierce County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(7)(hm)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -3429,8 +3901,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(i)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Richland County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(7)(i)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -3518,8 +3998,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(j)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Trempealeau County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(7)(j)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -3607,8 +4095,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(7)(k)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Vernon County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(7)(k)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -3696,8 +4192,28 @@ statewide:
         citation: 'Wis. Stat. 753.06(8)(a)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 8
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Brown County. The circuit has 8 branches.'
+      citation: 'Wis. Stat. 753.06(8)(a)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 2
+        every: 6
+        first: 2030
+      - group: 'C'
+        seats: 3
+        every: 6
+        first: 2031
+      - group: 'D'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -3785,8 +4301,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(8)(b)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Door County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(8)(b)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2029
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -3874,8 +4402,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(8)(c)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Kewaunee County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(8)(c)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -3963,8 +4499,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(8)(d)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Marinette County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(8)(d)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -4052,8 +4596,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(8)(e)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Oconto County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(8)(e)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -4141,8 +4697,28 @@ statewide:
         citation: 'Wis. Stat. 753.06(8)(f)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 7
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Outagamie County. The circuit has 7 branches.'
+      citation: 'Wis. Stat. 753.06(8)(f)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 2
+        every: 6
+        first: 2028
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2030
+      - group: 'D'
+        seats: 2
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -4230,8 +4806,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(8)(g)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 3
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Waupaca County. The circuit has 3 branches.'
+      citation: 'Wis. Stat. 753.06(8)(g)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2029
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -4319,8 +4911,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(9)(c)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Florence and Forest counties. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(9)(c)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -4408,8 +5008,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(9)(e)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Langlade County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(9)(e)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -4497,8 +5105,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(9)(f)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Lincoln County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(9)(f)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -4586,8 +5206,28 @@ statewide:
         citation: 'Wis. Stat. 753.06(9)(g)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 6
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Marathon County. The circuit has 6 branches.'
+      citation: 'Wis. Stat. 753.06(9)(g)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2028
+      - group: 'C'
+        seats: 2
+        every: 6
+        first: 2029
+      - group: 'D'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -4675,8 +5315,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(9)(h)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Menominee and Shawano counties. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(9)(h)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -4764,8 +5416,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(9)(i)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Oneida County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(9)(i)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2029
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -4853,8 +5517,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(9)(im)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 3
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Portage County. The circuit has 3 branches.'
+      citation: 'Wis. Stat. 753.06(9)(im)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2028
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -4942,8 +5618,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(9)(j)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Price County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(9)(j)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -5031,8 +5715,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(9)(k)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Taylor County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(9)(k)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -5120,8 +5812,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(9)(L)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Vilas County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(9)(L)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2028
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -5298,8 +5998,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(a)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Ashland County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(10)(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2030
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -5387,8 +6095,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(am)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 3
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Barron County. The circuit has 3 branches.'
+      citation: 'Wis. Stat. 753.06(10)(am)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -5476,8 +6200,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(b)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Bayfield County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(10)(b)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -5565,8 +6297,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(c)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Burnett County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(10)(c)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -5654,8 +6394,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(d)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 3
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Chippewa County. The circuit has 3 branches.'
+      citation: 'Wis. Stat. 753.06(10)(d)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -5743,8 +6499,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(e)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Douglas County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(10)(e)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2027
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -5832,8 +6596,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(f)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 3
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Dunn County. The circuit has 3 branches.'
+      citation: 'Wis. Stat. 753.06(10)(f)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -5921,8 +6697,24 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(g)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 6
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Eau Claire County. The circuit has 6 branches.'
+      citation: 'Wis. Stat. 753.06(10)(g)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2028
+      - group: 'B'
+        seats: 3
+        every: 6
+        first: 2030
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2031
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -6010,8 +6802,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(gm)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Iron County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(10)(gm)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -6099,8 +6899,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(i)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Polk County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(10)(i)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -6188,8 +6996,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(j)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Rusk County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(10)(j)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -6277,8 +7093,28 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(k)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'St. Croix County. The circuit has 4 branches.'
+      citation: 'Wis. Stat. 753.06(10)(k)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2028
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2030
+      - group: 'C'
+        seats: 1
+        every: 6
+        first: 2031
+      - group: 'D'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -6366,8 +7202,20 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(L)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Sawyer County. The circuit has 2 branches.'
+      citation: 'Wis. Stat. 753.06(10)(L)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2027
+      - group: 'B'
+        seats: 1
+        every: 6
+        first: 2029
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'
@@ -6455,8 +7303,16 @@ statewide:
         citation: 'Wis. Stat. 753.06(10)(m)'
       district_count: null
       label_pattern: null
-    body_size: null
-    stagger: []
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/753.pdf'
+      quote: 'Washburn County. The circuit has one branch.'
+      citation: 'Wis. Stat. 753.06(10)(m)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 6
+        first: 2032
     term_years:
       value: 6
       source_url: 'https://docs.legis.wisconsin.gov/constitution/wi.pdf'

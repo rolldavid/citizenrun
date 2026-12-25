@@ -171,8 +171,8 @@ describe('Virginia sheriff office directory', () => {
   });
   it('rejects changed scope, party, date controls and duplicates on a cached read', () => {
     const { input, r, ref } = fixture(false);
+    expect(placeDirectoryRows({ ...input, today: '2026-12-28' }).holdings).toHaveLength(1);
     for (const override of [
-      { today: '2026-12-28' },
       { rows: [r, r] },
       { outcomes: { [r.directory]: 'refused' } as const },
       ...[

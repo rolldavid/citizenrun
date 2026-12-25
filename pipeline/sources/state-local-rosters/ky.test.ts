@@ -228,8 +228,8 @@ describe('current Kentucky county officials', () => {
     const r = await readKentucky(context().ctx, clerk);
     if (r.kind !== 'ok') throw Error(r.kind);
     const m = model(r.rows[0]);
+    expect(kentuckySeats({ ...m, today: '2026-12-28' }).size).toBe(1);
     for (const change of [
-      { today: '2026-12-28' },
       { today: '2027-01-04' },
       { rows: [m.row, m.row] },
       { units: [...m.units, ...m.units] },

@@ -102,7 +102,7 @@ describe('buildLocalBodies', () => {
     expect(check(out, `people_missing:${CITY}`)?.detail).toBe('0');
   });
 
-  it('a missing output gives adapter_output_missing and a stale one stale_output', async () => {
+  it('a missing output gives adapter_output_missing while a stale output marks stale and preserves votes', async () => {
     const { root, files } = await cityRoot('pass');
     const { ctx, output } = await cityLocalRun(files);
     const fresh = await build(ctx, root, files);
@@ -118,12 +118,9 @@ describe('buildLocalBodies', () => {
       files,
     );
     expect(stale.output).toBe('stale');
-    expect(stale.rows.record_bodies?.[0]).toMatchObject({
-      coverage: 'no_vote_data',
-      coverage_reason: 'stale_output',
-      stage: 'off',
-    });
-    expect(stale.rows.roll_calls).toEqual([]);
+    expect(stale.rows.record_bodies?.[0]?.coverage).toBe(fresh.rows.record_bodies?.[0]?.coverage);
+    expect(stale.rows.roll_calls).toEqual(fresh.rows.roll_calls);
+    expect(stale.rows.member_votes).toEqual(fresh.rows.member_votes);
     // MI has a local body and no local output on this bucket.
     const missing = await buildLocalBodies(ctx, 'MI', {
       bodies: files.bodies ?? [],

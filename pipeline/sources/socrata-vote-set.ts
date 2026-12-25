@@ -3,9 +3,12 @@
 // column map names its columns; rows are read by SoQL through the pipeline's fetcher as `api`
 // class with no app token (D-331), 1,000 a page, and each item is kept only when every member's
 // value is one of the fixed local vote values: an unlisted value drops the item, counted.
-import { IsoDateSchema, RefIdSchema, SafeUrlSchema } from '@citizenrun/shared';
+import { createHash } from 'node:crypto';
+import { IsoDateSchema, RefIdSchema, SafeUrlSchema, looksPersonal } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { RunContext } from '../lib/runner.ts';
+import { LocalSourceItemRowSchema, LocalSourceVoteRowSchema } from '../records/rows.ts';
+import type { LocalSourceItemRow, LocalSourceVoteRow } from '../records/rows.ts';
 import { digitsId, localOption } from './legistar-model.ts';
 import type { LocalItem, LocalVoteRow, MemberOption } from './legistar-model.ts';
 import { LocalSourceError, apiUrl, fetchLocalJson } from './legistar.ts';
@@ -348,4 +351,286 @@ export async function* readVoteSet(
 /** True for a member vote row of `readVoteSet`, false for an item. */
 export function isVoteRow(value: LocalItem | LocalVoteRow): value is LocalVoteRow {
   return 'personName' in value;
+}
+
+// --- wide (one-column-per-member) Socrata vote sets (e.g. Cambridge 2016-2020 resolutions) ---
+
+/** Configuration for a Socrata vote set with one column per council member and resolution dedup. */
+export const WideSocrataVoteSetEntrySchema = z.strictObject({
+  slug: z.string().max(50).regex(SLUG, 'not a slug'),
+  host: z.string().max(253).regex(HOST, 'not a host name'),
+  dataset_id: z.string().regex(DATASET_ID, 'not a Socrata dataset id'),
+  from: IsoDateSchema,
+  columns: z.strictObject({
+    item_id: ColumnSchema.nullable(),
+    event_date: ColumnSchema,
+    title: ColumnSchema.nullable(),
+    motion: ColumnSchema.nullable(),
+    result: ColumnSchema.nullable(),
+    matter_url: ColumnSchema.nullable(),
+  }),
+  /** Map from Socrata column name to display member name (`{ councillor_carl_one: 'Carl One' }`). */
+  member_columns: z.record(ColumnSchema, z.string().min(1).max(200)),
+});
+export type WideSocrataVoteSetEntry = z.infer<typeof WideSocrataVoteSetEntrySchema>;
+
+export type WideVoteSetCounts = VoteSetReadCounts & {
+  duplicateRowsCollapsed: number;
+  droppedPersonalData: number;
+};
+
+export function emptyWideVoteSetCounts(): WideVoteSetCounts {
+  return {
+    ...emptyVoteSetCounts(),
+    duplicateRowsCollapsed: 0,
+    droppedPersonalData: 0,
+  };
+}
+
+export type WideVoteSetSnapshot = {
+  readonly items: readonly LocalItem[];
+  readonly votes: readonly LocalVoteRow[];
+  readonly sourceItems: readonly LocalSourceItemRow[];
+  readonly sourceVotes: readonly LocalSourceVoteRow[];
+  readonly contentSha256: string;
+  readonly cursor: { readonly newestVoteDate: string | null };
+  readonly counts: WideVoteSetCounts;
+};
+
+export type WideVoteSetReadResult =
+  | { readonly kind: 'ok'; readonly snapshot: WideVoteSetSnapshot }
+  | { readonly kind: 'unchanged'; readonly snapshot: WideVoteSetSnapshot }
+  | {
+      readonly kind: 'failed' | 'refused';
+      readonly reason: string;
+      readonly snapshot: WideVoteSetSnapshot;
+    };
+
+export function emptyWideVoteSetSnapshot(): WideVoteSetSnapshot {
+  return {
+    items: [],
+    votes: [],
+    sourceItems: [],
+    sourceVotes: [],
+    contentSha256: createHash('sha256').update('').digest('hex'),
+    cursor: { newestVoteDate: null },
+    counts: emptyWideVoteSetCounts(),
+  };
+}
+
+/**
+ * Parses one-column-per-member Socrata rows (such as Cambridge's 2016-2020 resolutions tables),
+ * deduplicating repeated rows by resolution key, validating vote values through `localOption`,
+ * and stripping personal contact data.
+ */
+export function groupWideVoteSetRows(
+  entry: WideSocrataVoteSetEntry,
+  rows: readonly Row[],
+  from: string,
+  counts: WideVoteSetCounts = emptyWideVoteSetCounts(),
+): { item: LocalItem; votes: LocalVoteRow[] }[] {
+  const c = entry.columns;
+  const groups = new Map<string, Group>();
+  const seenResolutionKeys = new Set<string>();
+
+  for (const row of rows) {
+    counts.rows += 1;
+    const date = datePart(cell(row, c.event_date));
+    const item = cell(row, c.item_id);
+    const rawTitle = cell(row, c.title);
+    const title = rawTitle !== null && !looksPersonal(rawTitle) ? rawTitle : null;
+    const rawKey =
+      c.item_id === null ? (rawTitle === null ? null : `${date ?? ''}|${rawTitle}`) : item;
+    if (date === null || date < from || rawKey === null) {
+      counts.rowsSkipped += 1;
+      continue;
+    }
+    const itemId = digitsId('socrata', `${entry.slug}:${rawKey}`);
+    if (seenResolutionKeys.has(itemId)) {
+      counts.duplicateRowsCollapsed += 1;
+      continue;
+    }
+    seenResolutionKeys.add(itemId);
+
+    const rawResult = cell(row, c.result);
+    const result = rawResult !== null && !looksPersonal(rawResult) ? rawResult : null;
+    const rawMotion = cell(row, c.motion);
+    const motion = rawMotion !== null && !looksPersonal(rawMotion) ? rawMotion : null;
+
+    const group: Group = {
+      item: {
+        itemId,
+        eventId: date.replaceAll('-', ''),
+        eventDate: date,
+        bodyId: null,
+        actionName: motion ?? result ?? 'Roll Call Vote',
+        passed: voteSetPassed(result),
+        resultText: result,
+        matterId: itemId,
+        matterFile: item !== null && !looksPersonal(item) ? item : null,
+        matterTitle: title,
+        matterVersion: null,
+        agendaNumber: item !== null && !looksPersonal(item) ? item : null,
+        eventUrl: httpsUrl(cell(row, c.matter_url)),
+        lastModified: null,
+      },
+      votes: [],
+      options: new Map(),
+      drop: null,
+    };
+
+    for (const [col, memberName] of Object.entries(entry.member_columns)) {
+      if (looksPersonal(memberName)) {
+        counts.droppedPersonalData += 1;
+        continue;
+      }
+      const value = cell(row, col);
+      if (value === null) continue;
+      const option = localOption(value);
+      if (option === null) {
+        group.drop ??= 'unlisted';
+        break;
+      }
+      const who = `name:${memberName}`;
+      group.options.set(who, option);
+      group.votes.push({ itemId, personId: null, personName: memberName, value });
+    }
+
+    if (group.votes.length === 0 && group.drop === null) {
+      counts.rowsSkipped += 1;
+      continue;
+    }
+    groups.set(itemId, group);
+  }
+
+  const kept: { item: LocalItem; votes: LocalVoteRow[] }[] = [];
+  for (const group of groups.values()) {
+    if (group.drop === 'unlisted') {
+      counts.itemsUnlistedValue += 1;
+    } else if (group.drop === 'conflict') {
+      counts.itemsConflicting += 1;
+    } else {
+      counts.items += 1;
+      counts.votes += group.votes.length;
+      kept.push({ item: group.item, votes: group.votes });
+    }
+  }
+  return kept;
+}
+
+/**
+ * Reads a wide (one-column-per-member) Socrata vote set with paging-ignored protection,
+ * resolution-level deduplication, `contentSha256` change gating, and last-good preservation.
+ */
+export async function readWideVoteSet(
+  ctx: RunContext,
+  entry: WideSocrataVoteSetEntry,
+  from: string,
+  previous: WideVoteSetSnapshot = emptyWideVoteSetSnapshot(),
+): Promise<WideVoteSetReadResult> {
+  if (!DATE.test(from)) {
+    throw new SocrataRequestError('from is a YYYY-MM-DD date');
+  }
+  const start = from > entry.from ? from : entry.from;
+  const rows: Row[] = [];
+  let previousFirst: string | null = null;
+  const c = entry.columns;
+
+  for (let page = 0; page < SOCRATA_MAX_PAGES; page += 1) {
+    const order = [c.event_date, c.item_id ?? c.title ?? c.event_date, ':id'].join(',');
+    const url = apiUrl(voteSetResourceUrl(entry), {
+      $where: `${c.event_date} >= '${start}T00:00:00'`,
+      $order: order,
+      $limit: String(SOCRATA_PAGE),
+      $offset: String(page * SOCRATA_PAGE),
+    });
+    let json: unknown;
+    try {
+      json = await fetchLocalJson(ctx, url);
+    } catch (error) {
+      if (error instanceof LocalSourceError) {
+        const refused =
+          error.status === 403 || error.reason === 'challenge' || error.reason === 'blocked_host';
+        return { kind: refused ? 'refused' : 'failed', reason: error.reason, snapshot: previous };
+      }
+      throw error;
+    }
+    if (!Array.isArray(json)) {
+      return { kind: 'failed', reason: 'invalid_shape', snapshot: previous };
+    }
+    const first = json.length === 0 ? null : JSON.stringify(json[0]);
+    if (page > 0 && first !== null && first === previousFirst) {
+      return { kind: 'failed', reason: 'paging_ignored', snapshot: previous };
+    }
+    previousFirst = first;
+    for (const row of json) {
+      if (typeof row === 'object' && row !== null && !Array.isArray(row)) {
+        rows.push(row as Row);
+      }
+    }
+    if (json.length !== SOCRATA_PAGE) {
+      break;
+    }
+  }
+
+  const counts = emptyWideVoteSetCounts();
+  const grouped = groupWideVoteSetRows(entry, rows, start, counts);
+  const items = grouped.map((g) => g.item);
+  const votes = grouped.flatMap((g) => g.votes);
+  const contentSha256 = createHash('sha256').update(JSON.stringify({ items, votes })).digest('hex');
+
+  if (contentSha256 === previous.contentSha256 && previous.items.length > 0) {
+    return { kind: 'unchanged', snapshot: previous };
+  }
+
+  const clientSlug = voteSetClient(entry);
+  const fetchedAt = ctx.now.toISOString();
+  const sourceItems = items.map((item) =>
+    LocalSourceItemRowSchema.parse({
+      client: clientSlug,
+      source: 'socrata',
+      item_id: item.itemId,
+      event_id: item.eventId,
+      event_date: item.eventDate,
+      body_id: item.bodyId,
+      action_name: item.actionName,
+      passed: item.passed,
+      result_text: item.resultText,
+      matter_id: item.matterId,
+      matter_file: item.matterFile,
+      matter_title: item.matterTitle,
+      matter_version: item.matterVersion,
+      agenda_number: item.agendaNumber,
+      event_url: item.eventUrl,
+      last_modified: item.lastModified,
+      fetched_at: fetchedAt,
+    }),
+  );
+  const sourceVotes = votes.map((vote) =>
+    LocalSourceVoteRowSchema.parse({
+      client: clientSlug,
+      item_id: vote.itemId,
+      person_id: vote.personId,
+      person_name: vote.personName,
+      value: vote.value,
+    }),
+  );
+  const newestVoteDate =
+    items
+      .map((i) => i.eventDate)
+      .sort()
+      .at(-1) ?? previous.cursor.newestVoteDate;
+
+  return {
+    kind: 'ok',
+    snapshot: {
+      items,
+      votes,
+      sourceItems,
+      sourceVotes,
+      contentSha256,
+      cursor: { newestVoteDate },
+      counts,
+    },
+  };
 }

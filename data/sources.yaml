@@ -62730,3 +62730,288 @@
     {
       none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified AllOfficeResults.csv packages.',
     }
+
+- id: boston-roll-calls
+  kind: crawl_host
+  name: 'Boston City Council Roll-Call Votes'
+  publisher: 'City of Boston'
+  url: https://www.boston.gov/departments/city-council/city-council-roll-call-votes
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official City of Boston public legislative roll-call vote records and historical council vote CSV archives published on boston.gov.'
+  licence_spdx: null
+  attribution: 'City of Boston'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: MA
+  fetch_class: crawl
+  notes: 'Reads Boston City Council roll-call vote HTML pages newest-first with cursor stop and historical CSV archives, stripping personal contact data.'
+  cadence: daily
+  schedule:
+    {
+      none: 'Local vote reader for Boston City Council roll-call pages and historical CSV archives.',
+    }
+
+- id: ca-county-boards-votes
+  kind: dataset
+  name: 'California County Board of Supervisors Roll-Call Votes'
+  publisher: 'Chris Soria (Hugging Face Dataset)'
+  url: https://huggingface.co/datasets/chrissoria/ca-county-boards
+  terms_url: https://huggingface.co/terms-of-service
+  terms_read_on: 2026-12-25
+  basis: 'Public roll-call vote compilation for California county boards of supervisors published as an open dataset on Hugging Face, read via the keyless Datasets Server JSON API.'
+  licence_spdx: null
+  attribution: 'California County Board of Supervisors records via chrissoria/ca-county-boards'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: CA
+  fetch_class: api
+  notes: 'Reads California county board of supervisors roll-call votes via datasets-server.huggingface.co with commit-SHA change detection, preserving read_from and dropping inferred tallies and non-governing boards.'
+  cadence: daily
+  credit: false
+  schedule:
+    { none: 'Local vote reader for California county board of supervisors roll-call datasets.' }
+
+- id: ca-city-councils-votes
+  kind: dataset
+  name: 'California City Councils Roll-Call Votes'
+  publisher: 'Chris Soria (Hugging Face Dataset)'
+  url: https://huggingface.co/datasets/chrissoria/ca-city-councils
+  terms_url: https://huggingface.co/terms-of-service
+  terms_read_on: 2026-12-25
+  basis: 'Public roll-call vote compilation for California city councils published as an open dataset on Hugging Face, read via the keyless Datasets Server JSON API.'
+  licence_spdx: null
+  attribution: 'California City Council records via chrissoria/ca-city-councils'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: CA
+  fetch_class: api
+  notes: 'Reads California city council roll-call votes via datasets-server.huggingface.co with commit-SHA change detection, preserving read_from and dropping inferred tallies and non-governing boards.'
+  cadence: daily
+  credit: false
+  schedule: { none: 'Local vote reader for California city council roll-call datasets.' }
+
+- id: chicago-clerk-votes
+  kind: crawl_host
+  name: 'Chicago City Clerk eLMS Alderperson Roll-Call Votes'
+  publisher: 'Office of the City Clerk of Chicago'
+  url: https://api.chicityclerkelms.chicago.gov/matter
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public legislative management API published by the Office of the City Clerk of Chicago.'
+  licence_spdx: null
+  attribution: 'Office of the City Clerk of Chicago'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: IL
+  fetch_class: api
+  notes: 'Pages api.chicityclerkelms.chicago.gov/matter newest-first without date filters and reads actions[].votes[] per matter, stripping personal contact data.'
+  cadence: daily
+  schedule: { none: 'Local vote reader for Chicago City Clerk eLMS roll-call votes.' }
+
+- id: civicplus-meetings
+  kind: crawl_host
+  name: 'CivicPlus Municipal Calendar RSS Feeds'
+  publisher: 'Local governments publishing on CivicPlus'
+  url: https://www.civicplus.com/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public governing-body meeting calendar RSS feeds published by local governments on their own official CivicPlus websites.'
+  licence_spdx: null
+  attribution: 'Local governments publishing CivicPlus calendar RSS feeds'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  fetch_class: crawl
+  notes: 'Parses governing-body meetings from municipal CivicPlus RSSFeed.aspx calendar feeds while excluding advisory, planning, zoning, parks, and historic boards.'
+  cadence: weekly
+  schedule: { none: 'Shared CivicPlus RSS calendar parser invoked by local meeting readers.' }
+
+- id: fl-cdd-sites
+  kind: crawl_host
+  name: 'Florida Community Development District Official Websites'
+  publisher: 'Florida Community Development Districts'
+  url: https://floridajobs.org/community-planning-and-development/special-districts/special-district-accountability-program/official-list-of-special-districts
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public board-of-supervisors pages published by Florida Community Development Districts under Ch. 189, Fla. Stat.'
+  licence_spdx: null
+  attribution: 'Florida Community Development Districts'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: FL
+  fetch_class: crawl
+  notes: 'Parses Florida CDD official board-of-supervisors pages across common district site layouts, enforcing voter-seat isolation, expired-term holds, and in-memory PII stripping.'
+  cadence: weekly
+  schedule: { none: 'Shared Florida CDD website parser invoked by local roster readers.' }
+
+- id: icompass-civicweb
+  kind: crawl_host
+  name: 'iCompass CivicWeb Public Meeting Portals'
+  publisher: 'Local governments publishing on iCompass CivicWeb'
+  url: https://www.civicweb.net/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public governing-body meeting types and member rosters published by local governments on their iCompass CivicWeb public portals.'
+  licence_spdx: null
+  attribution: 'Local governments publishing on iCompass CivicWeb'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  fetch_class: crawl
+  notes: 'Parses public iCompass CivicWeb MeetingTypeList and governing-body members pages with numeric id checks, advisory-board exclusion, and 60-day liveness enforcement.'
+  cadence: weekly
+  schedule: { none: 'Shared iCompass CivicWeb parser invoked by local roster readers.' }
+
+- id: mp-cec
+  kind: crawl_host
+  name: 'Northern Mariana Islands Commonwealth Election Commission Certified Results'
+  publisher: 'Commonwealth Election Commission (CNMI)'
+  url: https://www.votecnmi.gov.mp/general-election-2026.php
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official certified general and run-off election results published by the Commonwealth Election Commission of the Northern Mariana Islands.'
+  licence_spdx: null
+  attribution: 'Commonwealth Election Commission (Northern Mariana Islands)'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: MP
+  hosts: [www.votecnmi.gov.mp]
+  results_host: true
+  certified_label: Official
+  fetch_class: adapter
+  notes: 'Parses certified Northern Mariana Islands general and run-off HTML results pages, giving the run-off block precedence for any contest decided in a run-off.'
+  cadence: on_publication
+  publication: { name: 'Official CNMI general and run-off election results', every_days: 730 }
+  schedule:
+    {
+      none: 'Territorial certified results parser for Northern Mariana Islands Commonwealth Election Commission pages.',
+    }
+
+- id: navajo-chapters
+  kind: crawl_host
+  name: 'Navajo Nation 110 Chapters Official Directory'
+  publisher: 'Navajo Nation Division of Community Development'
+  url: https://docs.google.com/spreadsheets/d/19pHQM1NK5gB6ky_uS7Bne3fkPDkEhqqyxDerTMqtmYI/export?format=csv&gid=1
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public chapter officials directory published by the Navajo Nation Division of Community Development (officials tab only).'
+  licence_spdx: null
+  attribution: 'Navajo Nation Division of Community Development'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  fetch_class: dataset
+  notes: 'Reads only the public officials tab (gid=1) of the Navajo Nation Chapter Directory CSV with a 100-chapter completeness gate, council delegate term cutoff, vacancy handling, and contact stripping.'
+  cadence: weekly
+  schedule:
+    { none: 'Tribal chapter directory parser for Navajo Nation 110 Chapters officials CSV.' }
+
+- id: open-data-works-officials
+  kind: dataset
+  name: 'Open Data Works Local Governing-Body Officials & Terms'
+  publisher: 'Open Data Works'
+  url: https://opendataworks.org/data/latest/manifest.json
+  terms_url: https://opendataworks.org/data
+  terms_read_on: 2026-12-25
+  basis: 'Published openly by Open Data Works under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Open Data Works (https://opendataworks.org/data), licensed under CC BY 4.0'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: US
+  fetch_class: dataset
+  notes: 'Reads the Open Data Works manifest and CSV packs with content_sha256 change detection, filtering strictly to elected municipal councils and county governing boards, discarding sentinel term end dates, and stripping personal contact data.'
+  cadence: weekly
+  schedule:
+    {
+      none: 'Local governing-body officials and terms reader for Open Data Works CC BY 4.0 CSV packs.',
+    }
+
+- id: pr-oce
+  kind: crawl_host
+  name: 'Puerto Rico Office of the Election Comptroller Published Donor Search'
+  publisher: 'Office of the Election Comptroller of Puerto Rico (OCE)'
+  url: https://serviciosenlinea.oce.pr.gov/PublishedDonor/Search
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public Circular 2019-04 campaign contribution disclosures published by the Office of the Election Comptroller of Puerto Rico.'
+  licence_spdx: null
+  attribution: 'Office of the Election Comptroller of Puerto Rico'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: PR
+  fetch_class: api
+  notes: 'Reads OCE published donor records in a single pageSize=6000 POST, deduplicates repeat rows, drops all private donor names and cities immediately, and returns per-committee published_gifts aggregate totals only.'
+  cadence: weekly
+  schedule:
+    { none: 'Territorial campaign finance aggregate parser for Puerto Rico OCE published gifts.' }
+
+- id: tribal-councils
+  kind: crawl_host
+  name: 'Federally Recognized Tribal Council Official Rosters'
+  publisher: 'Federally Recognized Tribal Governments and Regional Tribal Directories'
+  url: https://www.bia.gov/service/tribal-leaders-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public tribal council pages and regional tribal directories cross-checked against the federal Bureau of Indian Affairs Tribal Leaders Directory.'
+  licence_spdx: null
+  attribution: 'Federally Recognized Tribal Governments'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  fetch_class: crawl
+  notes: 'Parses tribal council official pages and regional directories (Oklahoma, Arizona ITCA, Oregon CIS) with federal BIA leader agreement checks, stale-election holds, and personal-data stripping.'
+  cadence: weekly
+  schedule: { none: 'Shared tribal council roster parser invoked by tribal leadership readers.' }
+
+- id: hud-housing-authorities
+  kind: dataset
+  name: 'HUD Public Housing Authorities Official Office Directory'
+  publisher: 'U.S. Department of Housing and Urban Development'
+  url: https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/Public_Housing_Authorities/FeatureServer/0/query
+  terms_url: https://www.hud.gov/website_policies
+  terms_read_on: 2026-12-25
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). Queries office-level agency columns only and omits executive-director fields.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'U.S. Department of Housing and Urban Development'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: US
+  fetch_class: api
+  notes: 'Queries HUD Public Housing Authorities ArcGIS FeatureServer in 2,000-row pages using an explicit office-only outFields allowlist (PARTICIPANT_CODE, FORMAL_PARTICIPANT_NAME, HA_PHN_NUM, STD_ADDR, STD_CITY, STD_ST, STD_ZIP5); executive-director fields are never requested.'
+  cadence: monthly
+  schedule: { none: 'Official contact-points collector for HUD public housing authorities.' }
+
+- id: imls-library-districts
+  kind: dataset
+  name: 'IMLS Public Libraries Survey FY2024 Administrative Entities'
+  publisher: 'Institute of Museum and Library Services'
+  url: https://www.imls.gov/sites/default/files/2026-06/pls_fy2024_csv.zip
+  terms_url: https://www.imls.gov/about/policies-notices/privacy-terms-use
+  terms_read_on: 2026-12-25
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). Reads LIBNAME, STABR, ZIP, and PHONE for active Census library special districts only.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'Institute of Museum and Library Services'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: US
+  fetch_class: dataset
+  notes: 'Streams PLS_FY24_AE CSV from the official IMLS FY2024 Public Libraries Survey zip archive, reading LIBNAME, STABR, ZIP, and PHONE and matching strictly against active Census library special districts.'
+  cadence: yearly
+  schedule: { none: 'Official contact-points collector for IMLS library special districts.' }
+
+- id: unit-homepage
+  kind: crawl_host
+  name: 'Official Government Unit Home Pages'
+  publisher: 'Local and State Government Units'
+  url: https://www.usa.gov/local-governments
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official government unit websites already stored by the pipeline crawl; extracts main-office contact points with zero additional HTTP requests.'
+  licence_spdx: null
+  attribution: 'Official government unit websites'
+  robots_checked_on: 2026-12-25
+  ci_status: unknown
+  state: US
+  fetch_class: crawl
+  notes: 'Extracts official-office contact points from already-stored unit home page HTML under each unit site robots and terms policy, rejecting personal and campaign contacts and withheld roles.'
+  cadence: monthly
+  schedule:
+    { none: 'Zero-request official contact-points parser over already-stored unit home pages.' }

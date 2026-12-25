@@ -154,29 +154,30 @@ describe('Arkansas ADE My School Info school boards reader', () => {
     expect(stateControlled.unread[0]).toContain('state control');
   });
 
-  it('streams index and detail pages strictly in memory without bucket writes', async () => {
+  it('returns zero rows when a district detail page prints No data', () => {
+    const noDataHtml = `<!doctype html><html><body><h1>Little Rock School District</h1><table><tr><th>School Board Members</th><td>No data</td></tr></table></body></html>`;
+    const parsed = parseArSchoolBoardDetail(noDataHtml, {
+      sourceUrl: buildArDetailUrl('6001000', 36),
+      readOn: '2026-12-24',
+      fiscalYear: 36,
+    });
+    expect(parsed.rows).toEqual([]);
+  });
+
+  it('is closed and returns not_found without issuing HTTP requests', async () => {
     const bucket = createMemoryBucket();
     const fetcher = streamFetcher(bucket, {
       [AR_ADE_DISTRICTS_URL]: { body: SAMPLE_INDEX_HTML },
       [buildArDetailUrl('0401000', 36)]: { body: BENTONVILLE_DETAIL_HTML },
-      [buildArDetailUrl('7203000', 36)]: { body: OVERSIZED_DETAIL_HTML },
     });
     const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-24T12:00:00Z') });
 
     const result = await readArAdeSchoolBoards(ctx, { fiscalYear: 36 });
-    expect(result.kind).toBe('ok');
-    if (result.kind !== 'ok') return;
-
-    expect(result.directory).toBe(AR_ADE_SCHOOL_BOARDS.key);
-    expect(result.rows).toHaveLength(7);
-    expect(result.counts.documents).toBe(3);
-    expect(result.unreadLines.some((l) => l.includes('Blytheville'))).toBe(true);
-    expect(result.unreadLines.some((l) => l.includes('Fayetteville'))).toBe(true);
-    // Blytheville detail page must never be fetched because it is held at index stage.
-    expect(fetcher.streamRequests.map((r) => r.url)).not.toContain(buildArDetailUrl('4702000', 36));
-    expect(fetcher.streamRequests.every((r) => r.transientStream === true)).toBe(true);
-    const keys: string[] = [];
-    for await (const entry of bucket.list('')) keys.push(entry.key);
-    expect(keys).toEqual([]);
+    expect(result).toEqual({
+      kind: 'not_found',
+      directory: AR_ADE_SCHOOL_BOARDS.key,
+      url: AR_ADE_DISTRICTS_URL,
+    });
+    expect(fetcher.streamRequests).toEqual([]);
   });
 });

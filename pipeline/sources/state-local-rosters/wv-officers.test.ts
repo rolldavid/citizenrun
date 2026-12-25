@@ -201,8 +201,8 @@ it('joins all three roles to exact single-seat offices without date, contact or 
     });
     expect(result.holdings[0]?.rosterParty).toBeUndefined();
     expect(JSON.stringify([result, row])).not.toContain('@');
+    expect(placeDirectoryRows({ ...input, today: '2026-12-29' }).holdings).toHaveLength(1);
     for (const change of [
-      { today: '2026-12-29' },
       { outcomes: {} },
       { units: [u, u] },
       { refs: [ref, ref] },

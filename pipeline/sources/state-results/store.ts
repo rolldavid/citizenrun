@@ -15,7 +15,8 @@ import {
   reviewedFor,
   withVerifiedSaves,
 } from './verified-saves.ts';
-import { decodeText, withZip } from './read.ts';
+import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
+import { decodeText, fetchPage, withZip } from './read.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
 
@@ -361,6 +362,77 @@ export async function carriesLabel(
   }
 }
 
+/** HTML entities a heading or link text carries, as text. */
+const LABEL_ENTITIES: Readonly<Record<string, string>> = {
+  '&nbsp;': ' ',
+  '&#160;': ' ',
+  '&amp;': '&',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&apos;': "'",
+};
+
+/** The words of a page, a JSON settings file or an export: tags dropped, entities read, spaces collapsed. */
+function visibleLabelText(raw: Uint8Array): string {
+  let bytes = raw;
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    try {
+      bytes = new Uint8Array(gunzipSync(bytes));
+    } catch {
+      return '';
+    }
+  }
+  return decodeText(bytes)
+    .replace(/<[^>]*>/gu, ' ')
+    .replace(/&(?:nbsp|amp|quot|apos|#160|#39);/gu, (entity) => LABEL_ENTITIES[entity] ?? entity)
+    .replace(/\s+/gu, ' ');
+}
+
+/**
+ * True when the text carries `label` as written, case and all, as whole words: `Official Results`
+ * is not found in `Unofficial Results`. Never without a label.
+ */
+export function carriesCertifiedLabel(raw: Uint8Array, label: string | null | undefined): boolean {
+  const wanted = (label ?? '').replace(/\s+/gu, ' ').trim();
+  if (wanted === '') return false;
+  const escaped = wanted.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}(?:$|[^\\p{L}\\p{N}])`, 'u').test(
+    visibleLabelText(raw),
+  );
+}
+
+/** The expected certified label for a stored export: export-specific override when provided, else static label. */
+export function certifiedLabelOf(
+  source: Pick<StateResultsSource, 'certifiedLabel' | 'certifiedLabelFor'>,
+  stored: StoredExport,
+): string | null {
+  return source.certifiedLabelFor?.(stored) ?? source.certifiedLabel ?? null;
+}
+
+/** Whether the authority's separate label page carries the expected certified label for `stored`. */
+export async function certifiedPageSeen(
+  ctx: RunContext,
+  source: StateResultsSource,
+  stored: StoredExport,
+): Promise<boolean> {
+  const label = certifiedLabelOf(source, stored);
+  if (label === null || label.trim() === '') return false;
+  const url = source.certifiedLabelUrl?.(stored) ?? null;
+  if (url === null) return false;
+  try {
+    const page = await fetchPage(ctx, source, url);
+    return page !== null && carriesCertifiedLabel(page.bytes, label);
+  } catch (error) {
+    if (error instanceof ForbiddenHostError) {
+      ctx.log.warn('results_export.label_refused', { source: source.id, host: error.host });
+      return false;
+    }
+    if (!(error instanceof ResultsFetchError)) throw error;
+    ctx.log.warn('results_export.label_unread', { source: source.id, reason: error.reason });
+    return false;
+  }
+}
+
 /**
  * True when the stored export states its results are certified or official (amendment A1): the
  * source's own reading of it (an Enhanced Voting answer's official flag, a county adapter's label),
@@ -372,7 +444,7 @@ export async function statesCertified(
   raw: Uint8Array,
 ): Promise<boolean> {
   if (source.certifiedStored !== undefined) return source.certifiedStored(stored, raw);
-  const label = source.certifiedLabel ?? null;
+  const label = certifiedLabelOf(source, stored);
   if (label === null || label === '') return false;
   return carriesLabel(source.id, raw, label);
 }
@@ -409,6 +481,7 @@ export async function readDateTallies(
   date: string,
   exports: readonly StoredExport[],
   complete = true,
+  checkLabelUrl = false,
 ): Promise<{
   readonly read: readonly ReadExport[];
   readonly failed: readonly { readonly stored: StoredExport; readonly error: ResultsFormatError }[];
@@ -455,12 +528,21 @@ export async function readDateTallies(
         source.parseStored === undefined
           ? await source.parse(raw, stored.date)
           : await source.parseStored(stored, raw);
+      let certifiedStated = await statesCertified(source, stored, raw);
+      if (
+        !certifiedStated &&
+        checkLabelUrl &&
+        !fromOwnerSave(stored) &&
+        source.certifiedLabelUrl !== undefined
+      ) {
+        certifiedStated = await certifiedPageSeen(ctx, source, stored);
+      }
       entry = CachedExportSchema.parse({
         source_id: source.id,
         object_key: stored.objectKey,
         source_sha256: stored.sha256,
         parser_version: source.parserVersion,
-        certified_stated: await statesCertified(source, stored, raw),
+        certified_stated: certifiedStated,
         tallies,
       });
     } catch (error) {

@@ -95,9 +95,10 @@ describe('New York city independently sourced council evidence', () => {
       },
     ]);
   });
-  it('declines duplicates, stale rows and mismatched map or title', () => {
+  it('declines duplicates, future rows and mismatched map or title while retaining older reads', () => {
     expect(place([sample(), sample()])).toHaveLength(0);
-    expect(place([{ ...sample(), read_on: '2026-12-10' }])).toHaveLength(0);
+    expect(place([{ ...sample(), read_on: '2026-12-10' }])).toHaveLength(1);
+    expect(place([{ ...sample(), read_on: '2026-12-21' }])).toHaveLength(0);
     expect(place([sample()], { ...record, district_key: 'ward:3651000:district-14' })).toHaveLength(
       0,
     );

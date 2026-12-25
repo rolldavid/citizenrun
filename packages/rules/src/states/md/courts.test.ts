@@ -29,7 +29,7 @@ import {
 } from '../../testing/check-fixtures.ts';
 import type { RuleDeclaration, StateSuiteInput } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
-import type { Citation, ContestRef, TrackKind, TrackOut } from '../../types.ts';
+import type { Citation, ContestRef, OfficeRef, TrackKind, TrackOut } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   MD_COURT_APPELLATE,
@@ -37,9 +37,12 @@ import {
   MD_COURT_CIRCUIT,
   MD_COURT_ORPHANS,
   MD_COURT_RETENTION,
+  circuitContestsForTermEnd,
+  circuitElectionYearFromTermEnd,
   mdCourtsPart,
   primaryDay,
 } from './courts.ts';
+import { MD_CIRCUIT_TERM_ENDS } from './circuit-cycles.ts';
 
 const rules = partRulesForTest('MD', mdCourtsPart);
 
@@ -274,10 +277,11 @@ describe('MD courts rules', () => {
   });
 
   it('presidential and gubernatorial primaries differ', () => {
-    // § 8-201(a)(2): the fourth Tuesday in April of a presidential year (2028: 25 April) and, from
-    // 1 October 2025, the fourth Tuesday in June of a gubernatorial year (2026: 23 June, while the
-    // last Tuesday is 30 June).
-    expect(contestsOf(CIRCUIT_JUDGE, 2028)).toEqual([
+    // § 8-201(a)(2): the fourth Tuesday in April of a presidential year (2028: 25 April, e.g.
+    // Baltimore City Circuit Court) and, from 1 October 2025, the fourth Tuesday in June of a
+    // gubernatorial year (2026: 23 June, while the last Tuesday is 30 June).
+    const baltimore = { ...CIRCUIT_JUDGE, templateKey: 'circuit-judge-baltimore-city' };
+    expect(contestsOf(baltimore, 2028)).toEqual([
       ['2028-04-25', 'primary', null],
       ['2028-11-07', 'general', null],
     ]);
@@ -492,6 +496,61 @@ describe('MD courts statute pass', () => {
       '2030-11-05',
     ]);
     expect(contestsOf(CIRCUIT_JUDGE, 2027)).toEqual([]);
-    expect(contestsOf(CIRCUIT_JUDGE, 2028).map(([, kind]) => kind)).toEqual(['primary', 'general']);
+    // Montgomery's two 2028 term-end judges are held; its verified seats stand in 2032.
+    expect(contestsOf(CIRCUIT_JUDGE, 2028)).toEqual([]);
+    expect(contestsOf(CIRCUIT_JUDGE, 2032).map(([, kind]) => kind)).toEqual(['primary', 'general']);
+    // Baltimore City has two judges whose 15-year terms end in 2027, standing in 2028.
+    const baltimoreCity = { ...CIRCUIT_JUDGE, templateKey: 'circuit-judge-baltimore-city' };
+    expect(contestsOf(baltimoreCity, 2028)).toEqual([
+      ['2028-04-25', 'primary', null],
+      ['2028-11-07', 'general', null],
+    ]);
+  });
+
+  it('derives circuit judge election years from stored odd term ends and holds even or past years', () => {
+    expect(circuitElectionYearFromTermEnd(2027)).toBe(2028);
+    expect(circuitElectionYearFromTermEnd(2029)).toBe(2030);
+    expect(circuitElectionYearFromTermEnd(2041)).toBe(2042);
+    // Held: even or past term-end years (such as the 9 held Maryland judges).
+    for (const heldYear of [2023, 2024, 2025, 2026, 2028, 2030]) {
+      expect(circuitElectionYearFromTermEnd(heldYear), String(heldYear)).toBeNull();
+      expect(circuitContestsForTermEnd(heldYear), String(heldYear)).toEqual([]);
+    }
+    expect(circuitContestsForTermEnd(2027).map((c) => [c.date, c.kind, c.party])).toEqual([
+      ['2028-04-25', 'primary', null],
+      ['2028-11-07', 'general', null],
+    ]);
+    // All 24 Maryland circuit courts cover 161 dated judges, 6 standing in 2028.
+    const entries = Object.values(MD_CIRCUIT_TERM_ENDS);
+    expect(entries).toHaveLength(24);
+    const totalDated = entries.reduce(
+      (sum, byYear) => sum + Object.values(byYear).reduce((s, n) => s + n, 0),
+      0,
+    );
+    const total2028 = entries.reduce((sum, byYear) => sum + (byYear[2027] ?? 0), 0);
+    expect(totalDated).toBe(161);
+    expect(total2028).toBe(6);
+    // A derivedCycle with an odd term-end year resolves to the following even-year election.
+    const fromTermEnd: OfficeRef = {
+      state: 'MD',
+      templateKey: 'circuit-judge-custom',
+      officeTypeId: 'trial-judge',
+      jurisdictionKind: 'county',
+      countyGeoid: null,
+      partisan: false,
+      schedule: MD_COURT_CIRCUIT,
+      trackSet: MD_COURT_CANDIDATE,
+      staggerGroup: null,
+      termYears: 15,
+      payAnnualCents: null,
+      population: null,
+      derivedCycle: { first: 2027, every: 15, citation: TEST_CITATION },
+    };
+    expect(
+      rules.contests({ office: fromTermEnd, year: 2028 }).map((c) => [c.date, c.kind]),
+    ).toEqual([
+      ['2028-04-25', 'primary'],
+      ['2028-11-07', 'general'],
+    ]);
   });
 });

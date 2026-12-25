@@ -959,8 +959,6 @@ const PILOT_EXPECT: Readonly<
       { officeType: 'state-house', highest: 150 },
     ],
     pensionBoard: true,
-    // No section read gives the State Board's certification a computable day.
-    certificationNotFixed: ['ny_court_general'],
   },
   GA: {
     name: 'Georgia',

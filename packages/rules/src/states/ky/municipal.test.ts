@@ -25,6 +25,7 @@ import {
   KY_MUNI_BIENNIAL,
   KY_MUNI_METRO,
   KY_MUNI_NONPARTISAN,
+  KY_MUNI_NONPARTISAN_NO_PRIMARY,
   KY_MUNI_PARTISAN,
   KY_MUNI_QUADRENNIAL,
   KY_MUNI_URBAN_COUNTY,
@@ -100,6 +101,23 @@ const declaredRules: readonly RuleDeclaration[] = [
       reason: `Nonpartisan papers close on the first Friday following the first Monday in January (KRS 83A.045(2)(a)), always January 5 to 11, when no holiday falls on a Friday; the 2022 calendar's one-year date, January 25, 2022, was a Tuesday`,
     },
   },
+  {
+    id: 'ky.ky_muni_nonpartisan_no_primary.nonpartisan',
+    trackSet: KY_MUNI_NONPARTISAN_NO_PRIMARY,
+    track: 'nonpartisan',
+    rolled: {
+      published: false,
+      fields: [
+        { field: 'closesOn', weekday: TUESDAY },
+        { field: 'petitionDue', weekday: TUESDAY },
+      ],
+      direction: 'next_business_day',
+      searchedYears: [2022, 2024, 2026],
+      rollCase: { year: 2036, field: 'closesOn', unrolled: '2036-06-03', expected: '2036-06-04' },
+      reason:
+        'Nonpartisan cities that waive the primary close on the first Tuesday after the first Monday in June (KRS 83A.045(2)(b)), June 2 to 8; it falls on 3 June, Confederate Memorial Day (KRS 2.110(1)), when 2 June is a Monday, and KRS 446.030(1)(a) carries it to the next day. The 2022, 2024 and 2026 calendars show no move (June 7, 4 and 2), and 2036 is the first even year that has it.',
+    },
+  },
 ];
 
 const suite: StateSuiteInput = {
@@ -136,6 +154,11 @@ const NONPARTISAN_COUNCIL = office({
   templateKey: 'ky-muni-nonpartisan-council',
   partisan: false,
   trackSet: KY_MUNI_NONPARTISAN,
+});
+const NONPARTISAN_JUNE_COUNCIL = office({
+  templateKey: 'ky-muni-legislative-body-nonpartisan-june',
+  partisan: false,
+  trackSet: KY_MUNI_NONPARTISAN_NO_PRIMARY,
 });
 const MAYOR = office({
   templateKey: 'ky-muni-mayor',
@@ -207,6 +230,7 @@ describe('Kentucky municipal family', () => {
       'ky_muni_urban_county',
       'ky_muni_partisan',
       'ky_muni_nonpartisan',
+      'ky_muni_nonpartisan_no_primary',
       'ky_muni_urban_county_filing',
     ]);
     for (const id of [...kyMunicipalPart.schedules, ...kyMunicipalPart.trackSets]) {
@@ -216,7 +240,7 @@ describe('Kentucky municipal family', () => {
 
   it('one track of each kind', () => {
     const cases = KY_MUNICIPAL_FIXTURES.flatMap((f) => f.cases);
-    expect(cases.length).toBe(13);
+    expect(cases.length).toBe(16);
     for (const c of cases) {
       const kinds = tracksOf(office({ ...c.office }), c.contest).map((t) => t.track);
       expect(kinds.length, c.id).toBe(1);
@@ -337,6 +361,40 @@ describe('Kentucky municipal family', () => {
       { kind: 'fixed', count: 2 },
     ]);
     expect(t?.signatures?.citation.citation).toBe('KRS 83A.170(3)');
+  });
+
+  it('a nonpartisan city that waives the primary files by the early-June deadline', () => {
+    const t2026 = trackOf(NONPARTISAN_JUNE_COUNCIL, GENERAL_2026, 'nonpartisan');
+    expect([
+      t2026?.opensOn?.value,
+      t2026?.closesOn.value,
+      t2026?.closesTime?.value,
+      t2026?.signatures?.value,
+    ]).toEqual(['2025-11-05', '2026-06-02', '16:00', { kind: 'fixed', count: 2 }]);
+    expect(t2026?.closesOn.citation.citation).toBe('KRS 83A.045(2)(b)');
+    expect(t2026?.signatures?.citation.citation).toBe('KRS 83A.170(3)');
+    expect(tracksOf(NONPARTISAN_JUNE_COUNCIL, PRIMARY_2026)).toEqual([]);
+
+    const t2028 = trackOf(
+      NONPARTISAN_JUNE_COUNCIL,
+      { date: '2028-11-07', kind: 'general', party: null },
+      'nonpartisan',
+    );
+    expect([t2028?.opensOn?.value, t2028?.closesOn.value, t2028?.fee?.value]).toEqual([
+      '2027-11-03',
+      '2028-06-06',
+      { kind: 'fixed', cents: 5000 },
+    ]);
+
+    const t2036 = trackOf(
+      NONPARTISAN_JUNE_COUNCIL,
+      { date: '2036-11-04', kind: 'general', party: null },
+      'nonpartisan',
+    );
+    expect([t2036?.closesOn.value, t2036?.petitionDue?.value]).toEqual([
+      '2036-06-04',
+      '2036-06-04',
+    ]);
   });
 
   it('councils are elected at every regular election', () => {

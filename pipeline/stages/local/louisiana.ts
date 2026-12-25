@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import { laOfficer, laSources, laPeriod } from '../../sources/state-local-rosters/la-parishes.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -79,7 +80,7 @@ export function louisianaSeats(input: {
       row.seat !== null ||
       !laPeriod(source, input.today) ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+      !isRosterReadKept(row.read_on, input.today)
     )
       continue;
     const h = fact.holder;

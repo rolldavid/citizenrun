@@ -1,4 +1,5 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheck } from './roster-retention.ts';
 import {
   kyCourtFact,
   kyCourtPeriod,
@@ -182,21 +183,17 @@ export function kyCourtSeats(input: Input): RosterHolding[] {
   const { read, now } = input,
     { payload } = read,
     { key } = KY_COURTS;
-  const at = payload.attempted_at?.[key] ?? read.read_at,
-    day = at.slice(0, 10),
+  const check = resolveDirectoryCheck(read, key, now.getTime()),
     nowDay = now.toISOString().slice(0, 10);
   if (
     read.state !== 'KY' ||
     read.source !== 'directories' ||
-    payload.outcomes[key] !== 'ok' ||
-    payload.retained_checks?.[key] !== undefined ||
-    !kyCourtPeriod(day) ||
-    !kyCourtPeriod(nowDay) ||
-    !(Date.parse(at) <= Date.parse(read.read_at)) ||
-    Date.parse(read.read_at) > now.getTime() ||
-    now.getTime() - Date.parse(at) > 7 * 86400000
+    check === null ||
+    !kyCourtPeriod(check.day) ||
+    !kyCourtPeriod(nowDay)
   )
     return [];
+  const { at, day } = check;
   const rows = payload.rows.filter((r) => r.directory === key);
   const refs = input.refs.filter(
     (r) => r.office_type_id === 'trial-judge' || r.template_key === 'circuit-court-clerk',
@@ -229,6 +226,7 @@ export function kyCourtSeats(input: Input): RosterHolding[] {
       if (!row.name) continue;
       out.push({
         kind: 'directory',
+        ...(check.carried ? { carried: true as const } : {}),
         officeKey,
         name: row.name,
         first: row.first,

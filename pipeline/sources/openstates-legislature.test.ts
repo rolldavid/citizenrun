@@ -110,6 +110,54 @@ describe('legislatorTerms', () => {
     };
     expect(legislatorTerms(person, 'upper', '2', TODAY)?.since).toBeNull();
   });
+
+  it('carries chamber service across a redistricting district change while keeping currentStart and termEnd on the current role', () => {
+    const redistricted: LegislatorRoles = {
+      id: 'ocd-person/00000000-0000-4000-8000-000000000013',
+      state: 'ZZ',
+      roles: [
+        { type: 'lower', district: '14', startDate: '2017-01-09', endDate: '2023-01-08' },
+        { type: 'lower', district: '22', startDate: '2023-01-09', endDate: '2027-01-11' },
+      ],
+    };
+    expect(legislatorTerms(redistricted, 'lower', '22', TODAY)).toEqual({
+      since: '2017-01-09',
+      termEnd: '2027-01-11',
+      currentStart: '2023-01-09',
+    });
+  });
+
+  it('leaves since null when an unbroken earlier district role in the same chamber has no start date', () => {
+    const missingEarlierStart: LegislatorRoles = {
+      id: 'ocd-person/00000000-0000-4000-8000-000000000014',
+      state: 'ZZ',
+      roles: [
+        { type: 'lower', district: '9', startDate: null, endDate: '2023-01-09' },
+        { type: 'lower', district: '15', startDate: '2023-01-09', endDate: null },
+      ],
+    };
+    expect(legislatorTerms(missingEarlierStart, 'lower', '15', TODAY)).toEqual({
+      since: null,
+      termEnd: null,
+      currentStart: '2023-01-09',
+    });
+  });
+
+  it('breaks the chamber run when a legislator leaves for more than 31 days and returns in a new district', () => {
+    const gapReturn: LegislatorRoles = {
+      id: 'ocd-person/00000000-0000-4000-8000-000000000015',
+      state: 'ZZ',
+      roles: [
+        { type: 'lower', district: '4', startDate: '2015-01-12', endDate: '2019-01-14' },
+        { type: 'lower', district: '8', startDate: '2021-01-11', endDate: null },
+      ],
+    };
+    expect(legislatorTerms(gapReturn, 'lower', '8', TODAY)).toEqual({
+      since: '2021-01-11',
+      termEnd: null,
+      currentStart: '2021-01-11',
+    });
+  });
 });
 
 describe('loadLegislature', () => {

@@ -1,6 +1,7 @@
 // One office per statutory circuit or county. Compare complete county copies
 // of the same circuit as one observation. Never pool partial lists.
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheck } from './roster-retention.ts';
 import {
   circuitKey,
   wvPages,
@@ -152,20 +153,16 @@ export function wvSeats(input: Input): RosterHolding[] {
   const { read, now } = input,
     { payload } = read,
     { key } = WV_COURTS;
-  const at = payload.attempted_at?.[key] ?? read.read_at,
-    day = at.slice(0, 10);
+  const check = resolveDirectoryCheck(read, key, now.getTime());
   if (
     read.state !== 'WV' ||
     read.source !== 'directories' ||
-    payload.outcomes[key] !== 'ok' ||
-    payload.retained_checks?.[key] !== undefined ||
-    !wvPeriod(day) ||
-    !wvPeriod(now.toISOString().slice(0, 10)) ||
-    !(Date.parse(at) <= Date.parse(read.read_at)) ||
-    Date.parse(read.read_at) > now.getTime() ||
-    now.getTime() - Date.parse(at) > 7 * 86400000
+    check === null ||
+    !wvPeriod(check.day) ||
+    !wvPeriod(now.toISOString().slice(0, 10))
   )
     return [];
+  const { at, day } = check;
   const rows = payload.rows.filter((r) => r.directory === key);
   const refs = input.refs.filter((r) => r.office_type_id === 'trial-judge');
   const batches = new Map<string, Map<string, DirectoryHolder>>();
@@ -189,6 +186,7 @@ export function wvSeats(input: Input): RosterHolding[] {
       if (!row.name) continue;
       out.push({
         kind: 'directory',
+        ...(check.carried ? { carried: true as const } : {}),
         officeKey,
         name: row.name,
         first: row.first,

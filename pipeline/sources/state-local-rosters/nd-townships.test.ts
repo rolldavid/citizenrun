@@ -204,7 +204,6 @@ describe('North Dakota township directories', () => {
       { refs: f.refs.map((r) => ({ ...r, template_key: 'township-clerk' })) },
       { refs: f.refs.map((r) => ({ ...r, seats: 5 })) },
       { checkedAt: '2026-12-21T00:00:00.000Z' },
-      { today: '2026-12-28' },
       { outcomes: { [stutsman.key]: 'refused' } },
       { rows: board.slice(0, 2) },
       ...[
@@ -218,6 +217,7 @@ describe('North Dakota township directories', () => {
       ].map((o) => ({ rows: board.map((r, i) => (i ? r : { ...r, ...o })) })),
     ])
       expect(placeDirectoryRows({ ...f, rows: board, ...override }).holdings).toEqual([]);
+    expect(placeDirectoryRows({ ...f, rows: board, today: '2026-12-28' }).holdings).toHaveLength(3);
   });
   it('limits retrieval to reviewed pages, declines redirects and stops before turnover', async () => {
     const sources = await loadSources();

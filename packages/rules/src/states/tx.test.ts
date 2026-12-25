@@ -246,6 +246,14 @@ const STATE_BOARD_MEMBER = office({
   schedule: 'tx_school_sboe',
   trackSet: 'tx_school_sboe_partisan',
 });
+const ISD_TRUSTEES = office({
+  templateKey: 'isd-board-of-trustees',
+  officeTypeId: 'school-board',
+  jurisdictionKind: 'school_district',
+  jurisdictionKey: 'census:114155',
+  schedule: 'tx_school_isd',
+  trackSet: 'tx_local',
+});
 const MUD_DIRECTORS = office({
   templateKey: 'municipal-utility-district-directors',
   officeTypeId: 'water-district-board',
@@ -281,6 +289,7 @@ const SCHEDULE_OFFICES: Readonly<
   tx_muni_local_date: { office: CITY_GOVERNING_BODY, trackSets: ['tx_local'] },
   tx_muni_charter_november: { office: HOUSTON_MAYOR, trackSets: ['tx_local'] },
   tx_school_sboe: { office: STATE_BOARD_MEMBER, trackSets: ['tx_school_sboe_partisan'] },
+  tx_school_isd: { office: ISD_TRUSTEES, trackSets: ['tx_local'] },
   tx_district_may_even: { office: MUD_DIRECTORS, trackSets: ['tx_local'] },
   tx_district_may_odd: { office: ODD_YEAR_DRAINAGE, trackSets: ['tx_local'] },
   tx_district_board_choice: { office: LIBRARY_TRUSTEES, trackSets: ['tx_local'] },

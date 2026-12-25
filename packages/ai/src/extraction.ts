@@ -325,8 +325,18 @@ export function estimateExtractionTokens(page: ExtractionPage): number {
   );
 }
 
+export type ExtractionRequestOptions = {
+  /** Optional model override for escalated pages; absent uses the default model. */
+  readonly model?: string;
+  /** Optional max output tokens override; absent uses EXTRACTION_MAX_TOKENS. */
+  readonly maxTokens?: number;
+};
+
 /** Pass A's request; throws PromptTooLargeError above the token limit. */
-export function buildExtractionRequest(page: ExtractionPage): AiRequest {
+export function buildExtractionRequest(
+  page: ExtractionPage,
+  opts?: ExtractionRequestOptions,
+): AiRequest {
   const estimatedPromptTokens = estimateExtractionTokens(page);
   assertWithinLimit(estimatedPromptTokens);
   const content: AiContentBlock[] = [];
@@ -337,9 +347,10 @@ export function buildExtractionRequest(page: ExtractionPage): AiRequest {
   return {
     system: extractInstructions(promptVersionOf(page)),
     content,
-    maxTokens: EXTRACTION_MAX_TOKENS,
+    maxTokens: opts?.maxTokens ?? EXTRACTION_MAX_TOKENS,
     outputSchema: findingsJsonSchema(allowedFieldKeys(page.refs, askedFields(page))),
     estimatedPromptTokens,
+    ...(opts?.model === undefined ? {} : { model: opts.model }),
   };
 }
 

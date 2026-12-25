@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
   boroughFact,
@@ -43,7 +44,7 @@ export function njBoroughSeat(row: DirectoryHolder, input: Input) {
     row.saved_at !== undefined ||
     !njPeriod(row.read_on) ||
     row.read_on > input.today ||
-    !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+    !isRosterReadKept(row.read_on, input.today)
   )
     return null;
   const matches = input.units.filter(

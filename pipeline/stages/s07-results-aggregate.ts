@@ -330,7 +330,7 @@ function ranked(c: ContestInput): Ranked[] {
 }
 
 /** The contest's one magnitude, or null when its rows disagree or carry none. */
-function contestMagnitude(c: ContestInput): number | null {
+export function contestMagnitude(c: ContestInput): number | null {
   const [first] = c.magnitudes;
   if (first === undefined || first === null) {
     return null;

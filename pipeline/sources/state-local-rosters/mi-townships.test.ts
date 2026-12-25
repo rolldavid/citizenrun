@@ -142,10 +142,16 @@ describe('Official Michigan township pages', () => {
   });
   it('prevents shifted hosts, municipal categories, changed offices, expired caches and mismatched proof', () => {
     const m = model();
+    expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toHaveLength(5);
+    expect(
+      placeDirectoryRows({
+        ...m,
+        outcomes: { [s.key]: 'refused' },
+        retainedChecks: { [s.key]: checkedAt },
+      }).holdings,
+    ).toHaveLength(5);
     for (const options of [
       { attemptedAt: { [s.key]: '2026-12-19T05:00:00.000Z' } },
-      { outcomes: { [s.key]: 'refused' }, retainedChecks: { [s.key]: checkedAt } },
-      { today: '2026-12-28' },
       { today: '2026-12-19' },
       { units: [{ ...unit, website: 'https://example.org/' }] },
       { units: [{ ...unit, kind: 'city' as const }] },

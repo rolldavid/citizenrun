@@ -5,7 +5,12 @@ import { holder, office, person, proof } from '../../bundle/testing/rows.ts';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { ElectRowSchema } from './output.ts';
-import { UNKNOWN_START_HOLD_DAYS, deriveHolders, seatClaim } from './holders.ts';
+import {
+  UNKNOWN_START_HOLD_DAYS,
+  deriveHolders,
+  requiresArkansasLocalRunoff,
+  seatClaim,
+} from './holders.ts';
 import type { HoldersInput } from './holders.ts';
 import { DISTRICT_1, RESULTS_URL, SHERIFF, TODAY, result } from './zz-derive.fixtures.ts';
 
@@ -523,7 +528,7 @@ describe('derived holders', () => {
       state: 'seated',
       from: '2023-02-16',
       to: '2027-01-01',
-      basis: 'stand_in',
+      basis: 'unknown_start',
     });
     expect(seatClaim(win2022, [win2022], null, 4, '2027-01-01')).toEqual({ state: 'expired' });
 
@@ -701,7 +706,12 @@ describe('derived holders', () => {
     });
     expect(
       seatClaim(janRunoff, [janRunoff, win2026], FIRST_MONDAY_OF_JANUARY, 4, '2027-01-05'),
-    ).toEqual({ state: 'seated', from: '2027-01-05', to: '2031-01-06', basis: 'cited' });
+    ).toEqual({
+      state: 'seated',
+      from: '2027-01-05',
+      to: '2031-01-06',
+      basis: 'cited_term_start',
+    });
   });
 
   it('stacks multi-seat cohorts with deduplication and withholds when unique winners exceed seats', () => {
@@ -878,6 +888,104 @@ describe('derived holders', () => {
     expect(noMajority.officeholders).toEqual([]);
   });
 
+  it('guards Arkansas local November general pluralities that require a December runoff', () => {
+    const arMayor = 'ar-benton-mayor';
+    const arSheriff = 'ar-benton-sheriff';
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map([
+      [arMayor, jan1],
+      [arSheriff, jan1],
+    ]);
+
+    // Municipal 44% vs 36% (only 8-point lead, below 50% and below 40%+20pt): must NOT seat.
+    const muniBelowThreshold = result(arMayor, '2026-11-03', {
+      total_votes: 1000,
+      candidates: [
+        { name: 'Dana Fox', party: null, votes: 440, winner: true },
+        { name: 'Lee Morgan', party: null, votes: 360, winner: false },
+        { name: 'Robin Hale', party: null, votes: 200, winner: false },
+      ],
+    });
+    const mayorOffice = office(arMayor, { office_type_id: 'mayor', term_years: 4 });
+    expect(requiresArkansasLocalRunoff(muniBelowThreshold, mayorOffice, 'AR')).toBe(true);
+    const heldOut = deriveHolders(
+      input({
+        state: 'AR',
+        today: '2027-01-02',
+        offices: [mayorOffice],
+        termStarts,
+        results: [muniBelowThreshold],
+      }),
+    );
+    expect(heldOut.officeholders).toEqual([]);
+    expect(heldOut.elects).toEqual([]);
+
+    // Municipal 45% vs 22% (at least 40% AND at least 20-point lead): wins outright and seats.
+    const muniFortyTwenty = result(arMayor, '2026-11-03', {
+      total_votes: 1000,
+      candidates: [
+        { name: 'Dana Fox', party: null, votes: 450, winner: true },
+        { name: 'Lee Morgan', party: null, votes: 220, winner: false },
+        { name: 'Robin Hale', party: null, votes: 180, winner: false },
+        { name: 'Sam Cruz', party: null, votes: 150, winner: false },
+      ],
+    });
+    expect(requiresArkansasLocalRunoff(muniFortyTwenty, mayorOffice, 'AR')).toBe(false);
+    const wonOutright = deriveHolders(
+      input({
+        state: 'AR',
+        today: '2027-01-02',
+        offices: [mayorOffice],
+        termStarts,
+        results: [muniFortyTwenty],
+      }),
+    );
+    expect(wonOutright.people.map((p) => p.name)).toEqual(['Dana Fox']);
+
+    // County office 48% vs 26% (no 40%+20pt rule for county offices; majority >50% required): must NOT seat.
+    const sheriffOffice = office(arSheriff, { office_type_id: 'sheriff', term_years: 4 });
+    const countyPlurality = result(arSheriff, '2026-11-03', {
+      total_votes: 1000,
+      candidates: [
+        { name: 'Alex Reed', party: null, votes: 480, winner: true },
+        { name: 'Pat Cole', party: null, votes: 260, winner: false },
+        { name: 'Kim West', party: null, votes: 260, winner: false },
+      ],
+    });
+    expect(requiresArkansasLocalRunoff(countyPlurality, sheriffOffice, 'AR')).toBe(true);
+    const heldCounty = deriveHolders(
+      input({
+        state: 'AR',
+        today: '2027-01-02',
+        offices: [sheriffOffice],
+        termStarts,
+        results: [countyPlurality],
+      }),
+    );
+    expect(heldCounty.officeholders).toEqual([]);
+
+    // When a certified December 1 general runoff is present, the runoff winner IS seated.
+    const decRunoff = result(arMayor, '2026-12-01', {
+      source_key: `${arMayor}|2026-12-01|general_runoff|`,
+      kind: 'general_runoff',
+      total_votes: 900,
+      candidates: [
+        { name: 'Lee Morgan', party: null, votes: 490, winner: true },
+        { name: 'Dana Fox', party: null, votes: 410, winner: false },
+      ],
+    });
+    const runoffSeated = deriveHolders(
+      input({
+        state: 'AR',
+        today: '2027-01-02',
+        offices: [mayorOffice],
+        termStarts,
+        results: [muniBelowThreshold, decRunoff],
+      }),
+    );
+    expect(runoffSeated.people.map((p) => p.name)).toEqual(['Lee Morgan']);
+  });
+
   it('replaces a sourced holder only when all four replacement conditions hold', () => {
     const termStarts = new Map([[SHERIFF, FIRST_MONDAY_OF_JANUARY]]);
     const win2026 = result(SHERIFF, '2026-11-03', {
@@ -1003,7 +1111,7 @@ describe('derived holders', () => {
       state: 'seated',
       from: '2027-01-05',
       to: '2031-01-07',
-      basis: 'cited',
+      basis: 'cited_term_start',
     });
 
     // roll: first business day in January -> 2027-01-04 (Jan 1 Fri holiday -> Sat -> Sun -> Mon).
@@ -1035,10 +1143,10 @@ describe('derived holders', () => {
       state: 'seated',
       from: '2026-11-17',
       to: '2030-11-12',
-      basis: 'cited',
+      basis: 'cited_term_start',
     });
 
-    // window: within 40 days after election -> seated by 2026-12-13.
+    // window: within 40 days after election -> returns window_start and publishes no exact day.
     const winRule: TermStartRule = {
       kind: 'window',
       not_before: { kind: 'days_after_election', days: 0 },
@@ -1046,17 +1154,19 @@ describe('derived holders', () => {
     };
     expect(seatClaim(win2026, [win2026], winRule, 4, '2026-12-12')).toEqual({
       state: 'elect',
-      takesOfficeOn: '2026-12-13',
-      basis: 'cited_term_start',
+      takesOfficeOn: null,
+      basis: 'window_start',
+      window: { earliest: '2026-11-03', latest: '2026-12-13' },
     });
     expect(seatClaim(win2026, [win2026], winRule, 4, '2026-12-13')).toEqual({
       state: 'seated',
       from: '2026-12-13',
       to: '2030-12-13',
-      basis: 'cited',
+      basis: 'window_start',
+      startWindow: { earliest: '2026-11-03', latest: '2026-12-13' },
     });
 
-    // per_seat: conservative latest across seats (Jan 3).
+    // per_seat: conservative latest across seats without publishing a single exact day.
     const perSeatRule: TermStartRule = {
       kind: 'per_seat',
       seats: [
@@ -1067,8 +1177,128 @@ describe('derived holders', () => {
     };
     expect(seatClaim(win2026, [win2026], perSeatRule, 4, '2027-01-02')).toEqual({
       state: 'elect',
-      takesOfficeOn: '2027-01-03',
+      takesOfficeOn: null,
+      basis: 'window_start',
+      window: { earliest: '2027-01-01', latest: '2027-01-03' },
+    });
+  });
+
+  it('caps shortened transition terms at the next regular contest start and writes exact cited dates', () => {
+    const janFirst: TermStartRule = {
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    };
+    const win2025 = result(SHERIFF, '2025-11-04', {
+      candidates: [{ name: 'Morgan Lee', party: null, votes: 900, winner: true }],
+      checked_at: '2025-12-01T00:00:00.000Z',
+    });
+    // Statutory even-year transition schedules the next regular general in Nov 2026, ending the
+    // 2025 two-year term on 2027-01-01 instead of 2028-01-01.
+    expect(
+      seatClaim(win2025, [win2025], janFirst, 2, '2026-06-01', {
+        nextRegularElectionDate: '2026-11-03',
+      }),
+    ).toEqual({
+      state: 'seated',
+      from: '2026-01-01',
+      to: '2027-01-01',
       basis: 'cited_term_start',
+    });
+    expect(
+      seatClaim(win2025, [win2025], janFirst, 2, '2027-01-01', {
+        nextRegularElectionDate: '2026-11-03',
+      }),
+    ).toEqual({ state: 'expired' });
+
+    // Unlisted office with an exact cited term start populates since and term_end on the winner.
+    const termStarts = new Map([[SHERIFF, janFirst]]);
+    const unseated = deriveHolders(
+      input({
+        today: '2026-06-01',
+        offices: [office(SHERIFF, { term_years: 2 })],
+        elections: [
+          {
+            source_key: `${SHERIFF}|2026-11-03|general`,
+            office_key: SHERIFF,
+            election_date: '2026-11-03',
+            kind: 'general',
+            party: null,
+            elects_outright: false,
+            turnout_class: 'midterm_general',
+            deadline_conflict: null,
+            field_meta: {},
+          },
+        ],
+        termStarts,
+        results: [win2025],
+      }),
+    );
+    expect(unseated.officeholders[0]).toMatchObject({
+      since: '2026-01-01',
+      term_end: '2027-01-01',
+    });
+
+    // Sourced holder matching a certified winner gets a term_end fact only (never writes since).
+    const existing = holder(SHERIFF, 'roster:zz:morgan-lee', {
+      since: '2020-01-01',
+      term_end: null,
+    });
+    const existingPerson = person('roster:zz:morgan-lee', {
+      name: 'Morgan Lee',
+      first_name: 'Morgan',
+      last_name: 'Lee',
+    });
+    const reelected = deriveHolders(
+      input({
+        today: '2026-06-01',
+        offices: [office(SHERIFF, { term_years: 2 })],
+        elections: [
+          {
+            source_key: `${SHERIFF}|2026-11-03|general`,
+            office_key: SHERIFF,
+            election_date: '2026-11-03',
+            kind: 'general',
+            party: null,
+            elects_outright: false,
+            turnout_class: 'midterm_general',
+            deadline_conflict: null,
+            field_meta: {},
+          },
+        ],
+        termStarts,
+        results: [win2025],
+        holders: [existing],
+        people: peopleOf(existingPerson),
+      }),
+    );
+    expect(reelected.termEndFacts).toEqual([
+      expect.objectContaining({
+        table: 'officeholders',
+        key: existing.source_key,
+        field: 'term_end',
+        value: '2027-01-01',
+      }),
+    ]);
+
+    // Window start rules never write since or term_end to derived officeholders.
+    const winStartRule: TermStartRule = {
+      kind: 'window',
+      not_before: { kind: 'days_after_election', days: 3 },
+      not_after: { kind: 'days_after_election', days: 40 },
+    };
+    const windowDerived = deriveHolders(
+      input({
+        today: '2026-06-01',
+        offices: [office(SHERIFF, { term_years: 4 })],
+        termStarts: new Map([[SHERIFF, winStartRule]]),
+        results: [win2025],
+      }),
+    );
+    expect(windowDerived.officeholders[0]).toMatchObject({
+      since: null,
+      term_end: null,
     });
   });
 
@@ -1292,7 +1522,7 @@ describe('derived holders', () => {
       state: 'seated',
       from: '2027-02-11',
       to: '2031-01-01',
-      basis: 'stand_in',
+      basis: 'unknown_start',
     });
 
     const oldPerson = person('roster:old', {

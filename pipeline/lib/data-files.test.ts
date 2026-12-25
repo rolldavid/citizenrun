@@ -301,6 +301,7 @@ describe('the register files', () => {
       'mi-sos-results',
       'mn-sos-results',
       'mo-sos-results',
+      'mp-cec',
       'mt-results',
       'nc-enrs',
       'nd-enr-results',
@@ -796,6 +797,7 @@ describe('sourceHostRules', () => {
       'www.sos.mo.gov',
       'www.sos.nd.gov',
       'www.sos.nh.gov',
+      'www.votecnmi.gov.mp',
     ]);
   });
 

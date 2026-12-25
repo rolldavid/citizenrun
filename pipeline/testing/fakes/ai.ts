@@ -273,7 +273,7 @@ export class FakeAi implements AiClient {
 
   createMessage(request: AiRequest, opts: { readonly key: string }): Promise<AiOutcome> {
     return Promise.resolve().then(() => {
-      const params = toMessageParams(AI_MODEL, request);
+      const params = toMessageParams(request.model ?? AI_MODEL, request);
       this.#throwPendingFailure();
       const script = this.#scripts.get(opts.key);
       if (script === undefined) throw new UnexpectedOutboundCall(`message ${opts.key}`);
@@ -299,7 +299,7 @@ export class FakeAi implements AiClient {
     opts: { readonly key: string },
   ): Promise<{ readonly inputTokens: number }> {
     return Promise.resolve().then(() => {
-      const params = toMessageParams(AI_MODEL, request);
+      const params = toMessageParams(request.model ?? AI_MODEL, request);
       this.#throwPendingFailure();
       this.#requests.push({
         via: 'count',
@@ -321,7 +321,9 @@ export class FakeAi implements AiClient {
         }
         seen.add(item.customId);
       }
-      const params = items.map((item) => toMessageParams(AI_MODEL, item.request));
+      const params = items.map((item) =>
+        toMessageParams(item.model ?? item.request.model ?? AI_MODEL, item.request),
+      );
       this.#throwPendingFailure();
       for (const item of items) {
         if (!this.#scripts.has(item.customId)) {

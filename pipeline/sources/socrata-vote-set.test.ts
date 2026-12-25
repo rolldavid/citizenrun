@@ -1,6 +1,7 @@
 // A listed Socrata vote set read through its column map: one saved page of Dallas's council
 // voting record (3 and 10 December 2025, twelve whole items of fifteen members), and made-up rows
 // (`Fixture Member <n>`) for the shapes the saved page does not have.
+import { looksPersonal } from '@citizenrun/shared';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
@@ -13,10 +14,14 @@ import type { LocalItem, LocalVoteRow } from './legistar-model.ts';
 import { LocalSourceError } from './legistar.ts';
 import {
   SocrataVoteSetEntrySchema,
+  WideSocrataVoteSetEntrySchema,
   emptyVoteSetCounts,
+  emptyWideVoteSetCounts,
   groupVoteSetRows,
+  groupWideVoteSetRows,
   isVoteRow,
   readVoteSet,
+  readWideVoteSet,
   voteSetBodyKey,
   voteSetPageUrl,
   voteSetPassed,
@@ -309,5 +314,88 @@ describe('a listed Socrata vote set', () => {
     expect(bad({ columns: { ...DALLAS.columns, item_id: null, title: null } })).toBe(false);
     expect(bad({ columns: { ...DALLAS.columns, motion: 'vote' } })).toBe(false);
     expect(bad({ columns: { ...DALLAS.columns, vote_value: 'Vote Cast' } })).toBe(false);
+  });
+
+  it('reads wide one-column-per-member resolutions (Cambridge 2016-2020), collapses repeated rows, preserves last-good, and refuses personal data', async () => {
+    const cambridge = WideSocrataVoteSetEntrySchema.parse({
+      slug: 'cambridge-ma-resolutions',
+      host: 'data.cambridgema.gov',
+      dataset_id: '3g59-fvq4',
+      from: '2016-01-01',
+      columns: {
+        item_id: 'resolution_number',
+        event_date: 'meeting_date',
+        title: 'resolution_title',
+        motion: 'action',
+        result: 'result',
+        matter_url: null,
+      },
+      member_columns: {
+        councillor_carl: 'Carl Example',
+        councillor_maya: 'Maya Lin',
+        councillor_elena: 'Elena Novak',
+      },
+    });
+
+    const rows = [
+      {
+        resolution_number: 'POR-2019-101',
+        meeting_date: '2019-06-10T00:00:00.000',
+        resolution_title: 'Policy Order regarding municipal solar roofs',
+        action: 'Adopted',
+        result: 'Passed',
+        councillor_carl: 'Yes',
+        councillor_maya: 'Yes',
+        councillor_elena: 'No',
+      },
+      // Repeated resolution row (as seen in 3g59-fvq4) must collapse cleanly!
+      {
+        resolution_number: 'POR-2019-101',
+        meeting_date: '2019-06-10T00:00:00.000',
+        resolution_title: 'Policy Order regarding municipal solar roofs',
+        action: 'Adopted',
+        result: 'Passed',
+        councillor_carl: 'Yes',
+        councillor_maya: 'Yes',
+        councillor_elena: 'No',
+      },
+      {
+        resolution_number: 'POR-2020-202',
+        meeting_date: '2020-02-03T00:00:00.000',
+        resolution_title: 'Contact resident@example.org at 617-555-0199',
+        action: 'Adopted',
+        result: 'Passed',
+        councillor_carl: 'Yes',
+        councillor_maya: 'Absent',
+        councillor_elena: 'Yes',
+      },
+    ];
+
+    const counts = emptyWideVoteSetCounts();
+    const grouped = groupWideVoteSetRows(cambridge, rows, '2016-01-01', counts);
+    expect(grouped).toHaveLength(2);
+    expect(counts.duplicateRowsCollapsed).toBe(1);
+    expect(counts.votes).toBe(6);
+    expect(grouped[1]?.item.matterTitle).toBeNull();
+    for (const g of grouped) {
+      if (g.item.matterTitle !== null) expect(looksPersonal(g.item.matterTitle)).toBe(false);
+    }
+
+    const { ctx } = harness(() => ({ body: JSON.stringify(rows), contentType: JSON_TYPE }));
+    const first = await readWideVoteSet(ctx, cambridge, '2016-01-01');
+    expect(first.kind).toBe('ok');
+    if (first.kind !== 'ok') return;
+    expect(first.snapshot.items).toHaveLength(2);
+    expect(first.snapshot.votes).toHaveLength(6);
+    expect(first.snapshot.sourceItems).toHaveLength(2);
+    expect(first.snapshot.sourceVotes).toHaveLength(6);
+
+    const second = await readWideVoteSet(ctx, cambridge, '2016-01-01', first.snapshot);
+    expect(second.kind).toBe('unchanged');
+
+    const failing = harness(() => ({ kind: 'error', status: 503, reason: 'http_status' }));
+    const failed = await readWideVoteSet(failing.ctx, cambridge, '2016-01-01', first.snapshot);
+    expect(failed.kind).toBe('failed');
+    expect(failed.snapshot).toEqual(first.snapshot);
   });
 });

@@ -154,11 +154,11 @@ it('places only on the exact single-seat state trial court, including multi-coun
       placeDirectoryRows({ ...m, rows: m.rows.map((r) => ({ ...r, ...change })) }).holdings,
     ).toEqual([]);
   }
+  expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toHaveLength(2);
   for (const input of [
     { rows: m.rows.concat(m.rows) },
     { refs: m.refs.concat(m.refs) },
     { units: m.units.slice(1) },
-    { today: '2026-12-28' },
     { today: '2028-11-07' },
   ]) {
     expect(placeDirectoryRows({ ...m, ...input }).holdings).toEqual([]);

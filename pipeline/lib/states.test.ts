@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { STATE_CODES } from '@citizenrun/shared';
-import { PIPELINE_STATES, UnknownStateError, stateByCode, stateByFips } from './states.ts';
+import {
+  PIPELINE_STATES,
+  PIPELINE_STATES_AND_TERRITORIES,
+  PIPELINE_TERRITORIES,
+  UnknownStateError,
+  stateByCode,
+  stateByFips,
+  stateOrTerritoryByCode,
+  territoryByCode,
+} from './states.ts';
 
 describe('the pipeline states', () => {
   it('has 51 rows ordered by FIPS', () => {
@@ -35,5 +44,17 @@ describe('the pipeline states', () => {
     expect(stateByFips('72')).toBeNull();
     expect(stateByCode('WA').fips).toBe('53');
     expect(() => stateByCode('XX')).toThrow(UnknownStateError);
+  });
+
+  it('exposes the five territories separately beside PIPELINE_STATES without altering the 51 states', () => {
+    expect(PIPELINE_TERRITORIES).toHaveLength(5);
+    expect(PIPELINE_TERRITORIES.map((t) => t.code)).toEqual(['AS', 'GU', 'MP', 'PR', 'VI']);
+    expect(PIPELINE_STATES_AND_TERRITORIES).toHaveLength(56);
+    expect(territoryByCode('PR')?.fips).toBe('72');
+    expect(territoryByCode('VI')?.fips).toBe('78');
+    expect(territoryByCode('WA')).toBeNull();
+    expect(stateOrTerritoryByCode('PR').fips).toBe('72');
+    expect(stateOrTerritoryByCode('WA').fips).toBe('53');
+    expect(() => stateOrTerritoryByCode('XX')).toThrow(UnknownStateError);
   });
 });

@@ -252,16 +252,16 @@ describe('Minnesota, the merged template', () => {
       ['Falcon Heights city Council', 'city-council', false],
       ['Falcon Heights city Mayor', 'mayor', false],
     ]);
-    // 205.07 and 205.13, subd. 1a: a November general in every even year, filing from the 112th to
-    // the 98th day before it in 2026.
+    // Falcon Heights is a verified odd-year city (mayor 2027, 4-year cycle from 2023); filing runs
+    // from the 112th to the 98th day before the November general election (205.13, subd. 1a).
     expect(datesOf(r, FALCON_HEIGHTS_CITY, 'Falcon Heights city Mayor').slice(0, 1)).toEqual([
-      ['2026-11-03', 'general', null],
+      ['2027-11-02', 'general', null],
     ]);
     const mayor = officeByTitle(r, FALCON_HEIGHTS_CITY, 'Falcon Heights city Mayor');
-    const [general2026] = electionsOf(r, mayor.slug);
+    const [general2027] = electionsOf(r, mayor.slug);
     expect(
-      tracksOf(r, general2026?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
-    ).toEqual([['nonpartisan', '2026-07-14', '2026-07-28']]);
+      tracksOf(r, general2027?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
+    ).toEqual([['nonpartisan', '2027-07-13', '2027-07-27']]);
     // A town: three supervisors, a clerk and a treasurer (367.03); White Bear township elects in
     // November of even years (205.075, subd. 2).
     expect(rows(r, WHITE_BEAR_TOWNSHIP).map((row) => [row[0], row[2]])).toEqual([

@@ -97,6 +97,7 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's03-contests':
     case 's03-pay':
     case 's06-crawl':
+    case 's06-contacts':
     case 's06-extract':
     case 's07-results':
     case 's07-money':
