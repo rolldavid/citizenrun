@@ -7,7 +7,7 @@ import { fundingShown, line } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { loadDisputedPeriods } from './disputed.ts';
-import { coverageOf, outsideWire, spendingSpanOf } from './figures.ts';
+import { coverageOf, httpsOrNull, outsideWire, spendingSpanOf } from './figures.ts';
 import {
   heldRowsOf,
   loadOutsideSpending,
@@ -99,6 +99,39 @@ export function periodOfElection(
             election.date <= pc.windowTo;
     }) ?? null
   );
+}
+
+/** A congressional district's code in the census geography its district is stored by. */
+const CONGRESS_DISTRICT = /^tiger:cd:\d{2}(\d{2})$/;
+/** The census code of a delegate's district, which the FEC files under the whole State. */
+const DELEGATE_DISTRICT = '98';
+
+/**
+ * The FEC's page of a federal election, at its list of independent expenditures; null for a House
+ * seat whose district has no census code.
+ */
+export function federalElectionUrl(i: {
+  officeTypeId: string;
+  state: string;
+  districtKey: string | null;
+  date: string;
+}): string | null {
+  const page = (path: string): string =>
+    `https://www.fec.gov/data/elections/${path}/${String(federalPeriod(i.date))}/#independent-expenditures`;
+  switch (i.officeTypeId) {
+    case 'us-president':
+      return page('president');
+    case 'us-senate':
+      return page(`senate/${i.state}`);
+    case 'us-house': {
+      const code = CONGRESS_DISTRICT.exec(i.districtKey ?? '')?.[1];
+      return code === undefined
+        ? null
+        : page(`house/${i.state}/${code === DELEGATE_DISTRICT ? '00' : code}`);
+    }
+    default:
+      return null;
+  }
 }
 
 /** The race's independent spending of one side; communications to members and naming ones are not in it. */
@@ -199,7 +232,7 @@ export function raceOutsideOf(
     candidateLetter: string | null;
   },
   spending: OutsideSpending,
-): RaceOutsideMoney {
+): Omit<RaceOutsideMoney, 'sourceUrl'> {
   const { candidateLetter: letter } = input;
   const [period] = [...input.periods.values()].sort((a, b) => b.cycle - a.cycle);
   const read = input.candidates.map((candidate) => {
@@ -292,9 +325,11 @@ export async function raceOutsideMoney(
     candidates: readonly RaceCandidate[];
     /** How many more people are in the race than `candidates` holds. */
     unread: number;
+    /** The FEC's page of the election; a state's race takes its scope's site. */
+    federalUrl?: string | null;
   },
 ): Promise<RaceOutsideMoney> {
-  const empty = { candidates: [], ...NO_TOTALS };
+  const empty = { candidates: [], ...NO_TOTALS, sourceUrl: null };
   if (!ctx.switches.fundingOn) {
     return { status: 'off', ...empty };
   }
@@ -347,23 +382,27 @@ export async function raceOutsideMoney(
       return pc?.scope === FEDERAL ? [...noneKeysOf(c.key, [pc.cycle]).values()] : [];
     }),
   });
-  return raceOutsideOf(
-    {
-      candidates: named,
-      unread: input.unread,
-      year: yearOf(election.date),
-      periods,
-      scope,
-      candidateLetter,
-    },
-    spending,
-  );
+  return {
+    ...raceOutsideOf(
+      {
+        candidates: named,
+        unread: input.unread,
+        year: yearOf(election.date),
+        periods,
+        scope,
+        candidateLetter,
+      },
+      spending,
+    ),
+    sourceUrl:
+      input.scope === FEDERAL ? (input.federalUrl ?? null) : httpsOrNull(scope.stateSiteUrl),
+  };
 }
 
 /**
  * Whether the race says anything a hold or a switch must take back at once: any candidate's figure
  * or "none" line, whether or not a total stands (PC12C-01).
  */
-export function sendsRaceMoney(race: RaceOutsideMoney): boolean {
+export function sendsRaceMoney(race: Pick<RaceOutsideMoney, 'status' | 'candidates'>): boolean {
   return race.status === 'known' || race.candidates.length > 0;
 }

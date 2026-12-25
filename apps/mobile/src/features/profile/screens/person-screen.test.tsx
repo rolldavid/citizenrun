@@ -6,6 +6,7 @@ import type { JSX, ReactElement, ReactNode, Ref } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding/fixtures';
+import { loadTrackRecordParts } from '@/features/track-record';
 import { loadPersonFunding } from '@/features/profile/components/funding-parts';
 import { PersonDocumentTitle } from '@/features/profile/components/person-document-title';
 import { loadPersonPage } from '@/features/profile/components/person-page-loader';
@@ -1140,6 +1141,7 @@ describe('Funding on the person page', () => {
   beforeAll(async () => {
     await loadPersonFunding();
     await loadPersonRecord();
+    await loadTrackRecordParts();
   });
 
   const SECTION_FIXTURES: Readonly<Record<string, PersonViewModel>> = sections;
@@ -1155,6 +1157,9 @@ describe('Funding on the person page', () => {
       'personSectionsInline',
       'personSectionsEntry',
       'personRecordOnly',
+      'personTrackRecord',
+      'personTrackRecordState',
+      'personTrackRecordNotKnown',
     ]);
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
@@ -1237,6 +1242,30 @@ describe('Funding on the person page', () => {
       openTab(tab);
       expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
       expect(screen.getByTestId('person.screen').textContent).not.toMatch(/\$\s?\d/u);
+    }
+  });
+
+  it('the votes and money stand over the tabs, and never on a page that asks for help', () => {
+    setViewport(...COMPACT);
+    draw(sections.personTrackRecord);
+    const strip = screen.getByTestId('person.track-record');
+    expect(strip.getAttribute('aria-label')).toBe('Track record of Carol Wynn');
+    expect(strip.textContent).toContain('3,812');
+    expect(strip.textContent).toContain('$4,123,456');
+    draw(sections.personTrackRecordNotKnown);
+    expect(
+      screen.getByTestId('person.track-record').textContent.match(/not known yet/gu),
+    ).toHaveLength(2);
+    const known = dataOf(sections.personTrackRecord).person.trackRecord;
+    for (const vm of [sections.personFundingEntry, sections.personSectionsOff]) {
+      const data = dataOf(vm);
+      draw({
+        status: 'ready',
+        refreshing: false,
+        stale: false,
+        data: { ...data, person: { ...data.person, trackRecord: known } },
+      });
+      expect(screen.queryByTestId('person.track-record')).toBeNull();
     }
   });
 

@@ -76,6 +76,8 @@ export const PERSON_TEST_IDS = {
   positions: 'person.positions',
   position: 'person.position',
   positionsNone: 'person.positions-none',
+  // The person's votes and money, in two figures over the tabs.
+  trackRecord: 'person.track-record',
   // The campaign's own links: the block, a link by its kind, a source page by its place from 1.
   support: 'person.support',
   supportSource: 'person.support-source',

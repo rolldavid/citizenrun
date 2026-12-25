@@ -1,8 +1,9 @@
 import type { MoneyKindFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import type { Db } from '../client.ts';
+import type { Db, Tx } from '../client.ts';
 import { MONEY_FAILURES_KEPT } from './load-money-stage.ts';
+import { inCheck, makeSet } from './money-gate-sets.ts';
 import type { GateFailure, ReferenceFailureSummary } from './load-money-stage.ts';
 
 // Step 3 of PIPE-money-loader (F9): person keys resolved through people or candidacy_filings and
@@ -23,7 +24,7 @@ export type PersonResolution = {
 
 /** Resolves person keys by F9: `filing:<filing key>` through candidacy_filings to its candidacy's person, any other key through people.source_key, then along merged_into. */
 export async function resolvePersonKeys(
-  db: Db,
+  db: Db | Tx,
   keys: readonly string[],
 ): Promise<PersonResolution> {
   const resolved = new Map<string, string>();
@@ -93,7 +94,7 @@ const PERSON_KEY_FILES = sql`('finance_filer_links', 'money_person_cycles', 'sta
                               'money_category_breakdowns')`;
 
 /** The distinct person keys of the staged finance links, person cycles, state lobbying rows and category breakdowns. */
-export async function stagedPersonKeys(db: Db, bundleId: string): Promise<string[]> {
+export async function stagedPersonKeys(db: Db | Tx, bundleId: string): Promise<string[]> {
   const rows = await db.execute<{ key: string }>(
     sql`select distinct s.data ->> 'person_key' as key from staging.money_records_rows s
         where s.bundle_id = ${bundleId}::uuid
@@ -105,20 +106,22 @@ export async function stagedPersonKeys(db: Db, bundleId: string): Promise<string
   return rows.map((row) => row.key);
 }
 
-/** The match between a staged receipt `r` and a staged finance link `l` (T-money_receipts). */
-export const RECEIPT_LINK_MATCH = sql`
-  l.data ->> 'scope' = r.data ->> 'scope'
-  and (l.data ->> 'cycle')::int = (r.data ->> 'cycle')::int
-  and (
-    (r.data ->> 'recipient_committee_id' is not null
-      and l.data ->> 'filer_kind' = 'fec_committee'
-      and l.data ->> 'fec_committee_id' = r.data ->> 'recipient_committee_id')
-    or (r.data ->> 'candidate_id' is not null
-      and l.data ->> 'filer_kind' = 'fec_candidate'
-      and l.data ->> 'fec_candidate_id' = r.data ->> 'candidate_id')
-    or (r.data ->> 'state_filer_id' is not null
-      and l.data ->> 'filer_kind' = 'state_filer'
-      and l.data ->> 'state_filer_id' = r.data ->> 'state_filer_id'))`;
+/**
+ * The filer a staged finance link `l` names, as `<filer kind>:<filer id>`, null when it names none: a
+ * receipt of the link's scope and cycle that names the same filer is the link's (T-money_receipts).
+ */
+export const LINK_FILER = sql`
+  (l.data ->> 'filer_kind') || ':' || case l.data ->> 'filer_kind'
+    when 'fec_committee' then l.data ->> 'fec_committee_id'
+    when 'fec_candidate' then l.data ->> 'fec_candidate_id'
+    when 'state_filer' then l.data ->> 'state_filer_id' end`;
+
+/** The filers a staged receipt `r` names, `k.filer` in the form of LINK_FILER: one row for each. */
+export const RECEIPT_FILERS = sql`
+  cross join lateral (values
+    ('fec_committee:' || (r.data ->> 'recipient_committee_id')),
+    ('fec_candidate:' || (r.data ->> 'candidate_id')),
+    ('state_filer:' || (r.data ->> 'state_filer_id'))) as k(filer)`;
 
 /**
  * Deletes from staging the links, person cycles, state lobbying rows and category breakdowns
@@ -126,7 +129,7 @@ export const RECEIPT_LINK_MATCH = sql`
  * all pending (found before the links are deleted). Returns how many rows were skipped.
  */
 export async function skipPendingRows(
-  db: Db,
+  db: Db | Tx,
   bundleId: string,
   pending: ReadonlySet<string>,
 ): Promise<number> {
@@ -134,31 +137,50 @@ export async function skipPendingRows(
     return 0;
   }
   const keys = sql.param([...pending]);
-  const [receipts] = await db.execute<{ n: number }>(
-    sql`with gone as (
-          delete from staging.money_records_rows r
-          where r.bundle_id = ${bundleId}::uuid and r.file = 'money_receipts'
-            and exists (select 1 from ${staged(bundleId, 'finance_filer_links')} l where ${RECEIPT_LINK_MATCH})
-            and not exists (select 1 from ${staged(bundleId, 'finance_filer_links')} l
-                            where ${RECEIPT_LINK_MATCH}
-                              and (l.data ->> 'person_key') <> all(${keys}::text[]))
-          returning 1
-        )
-        select count(*)::int as n from gone`,
-    'objects',
-  );
-  const [people] = await db.execute<{ n: number }>(
-    sql`with gone as (
-          delete from staging.money_records_rows s
-          where s.bundle_id = ${bundleId}::uuid
-            and s.file in ${PERSON_KEY_FILES}
-            and (s.data ->> 'person_key') = any(${keys}::text[])
-          returning 1
-        )
-        select count(*)::int as n from gone`,
-    'objects',
-  );
-  return (receipts?.n ?? 0) + (people?.n ?? 0);
+  return inCheck(db, async (tx) => {
+    // `kept`: a link of the filer names a person who is not pending.
+    await makeSet(
+      tx,
+      'skip_filers',
+      sql`select l.data ->> 'scope' as scope, (l.data ->> 'cycle')::int as cycle, ${LINK_FILER} as filer,
+                 coalesce(bool_or((l.data ->> 'person_key') <> all(${keys}::text[])), false) as kept
+          from ${staged(bundleId, 'finance_filer_links')} l
+          group by 1, 2, 3`,
+    );
+    await makeSet(
+      tx,
+      'skip_receipts',
+      sql`select r.line from ${staged(bundleId, 'money_receipts')} r
+          ${RECEIPT_FILERS}
+          join skip_filers f
+            on f.filer = k.filer and f.scope = r.data ->> 'scope' and f.cycle = (r.data ->> 'cycle')::int
+          group by r.line
+          having not bool_or(f.kept)`,
+    );
+    const [receipts] = await tx.execute<{ n: number }>(
+      sql`with gone as (
+            delete from staging.money_records_rows r
+            using skip_receipts x
+            where r.bundle_id = ${bundleId}::uuid and r.file = 'money_receipts' and r.part = ''
+              and r.line = x.line
+            returning 1
+          )
+          select count(*)::int as n from gone`,
+      'objects',
+    );
+    const [people] = await tx.execute<{ n: number }>(
+      sql`with gone as (
+            delete from staging.money_records_rows s
+            where s.bundle_id = ${bundleId}::uuid
+              and s.file in ${PERSON_KEY_FILES}
+              and (s.data ->> 'person_key') = any(${keys}::text[])
+            returning 1
+          )
+          select count(*)::int as n from gone`,
+      'objects',
+    );
+    return (receipts?.n ?? 0) + (people?.n ?? 0);
+  });
 }
 
 /** A person map as two parallel arrays, for `unnest(keys, ids) as pm(key, id)`. */
@@ -172,7 +194,7 @@ export function personArrays(persons: ReadonlyMap<string, string>): { keys: SQL;
 
 /** The first MONEY_FAILURES_KEPT `(file, line)` pairs a query yields, in file and line order, and the total. */
 export async function firstFailures(
-  db: Db,
+  db: Db | Tx,
   query: SQL,
 ): Promise<{ failures: GateFailure[]; total: number }> {
   const rows = await db.execute<{ file: MoneyKindFileName; line: number; total: number }>(
@@ -196,7 +218,7 @@ export async function firstFailures(
  * key or name).
  */
 export async function checkReferences(
-  db: Db,
+  db: Db | Tx,
   bundleId: string,
   persons: PersonResolution,
 ): Promise<{ failures: GateFailure[]; total: number; summary: ReferenceFailureSummary }> {

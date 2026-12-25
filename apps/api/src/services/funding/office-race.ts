@@ -2,13 +2,26 @@ import type { Db, Tx } from '@citizenrun/db';
 import type { RaceOutsideMoney } from '@citizenrun/shared';
 import { fundingShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
+import { sql } from 'drizzle-orm';
 import { listRaceCandidates } from '../offices/list-candidates.ts';
-import { raceOutsideMoney } from './race-outside.ts';
+import { federalElectionUrl, raceOutsideMoney } from './race-outside.ts';
 
 const FEDERAL = 'federal';
 
 /** The most people one race reads; past it `counted` says how many the totals are of. */
 const RACE_CANDIDATES_MAX = 200;
+
+/** The key of the district an office is elected from. */
+async function districtKeyOf(tx: Db | Tx, officeId: string): Promise<string | null> {
+  // index: offices_pkey, districts_pkey
+  const rows = await tx.execute<{ key: string }>(
+    sql`select d.source_key as key
+        from offices o join districts d on d.id = o.district_id
+        where o.id = ${officeId}::uuid`,
+    'objects',
+  );
+  return rows[0]?.key ?? null;
+}
 
 /**
  * The outside spending an office page carries (D-1117): of everyone in the race, not only of the
@@ -25,13 +38,16 @@ export async function officeRaceOutside(
 ): Promise<RaceOutsideMoney> {
   const { office } = input;
   const scope = office.level === FEDERAL ? FEDERAL : office.state;
-  const { election, candidates, unread } = fundingShown(ctx, scope)
-    ? await listRaceCandidates(tx, {
-        officeId: office.id,
-        today: input.today,
-        limit: RACE_CANDIDATES_MAX,
-      })
-    : { election: null, candidates: [], unread: 0 };
+  const [{ election, candidates, unread }, districtKey] = fundingShown(ctx, scope)
+    ? await Promise.all([
+        listRaceCandidates(tx, {
+          officeId: office.id,
+          today: input.today,
+          limit: RACE_CANDIDATES_MAX,
+        }),
+        scope === FEDERAL ? districtKeyOf(tx, office.id) : null,
+      ])
+    : [{ election: null, candidates: [], unread: 0 }, null];
   return raceOutsideMoney(tx, ctx, {
     scope,
     election:
@@ -40,5 +56,14 @@ export async function officeRaceOutside(
         : { ...election, officeId: office.id, officeTypeId: office.officeTypeId },
     candidates,
     unread,
+    federalUrl:
+      election === null
+        ? null
+        : federalElectionUrl({
+            officeTypeId: office.officeTypeId,
+            state: office.state,
+            districtKey,
+            date: election.date,
+          }),
   });
 }

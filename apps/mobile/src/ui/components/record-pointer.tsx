@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
 import { Link } from './link';
@@ -12,6 +13,8 @@ export type RecordPointerProps = {
   text: string;
   /** The person's record page. */
   href: string;
+  /** The line follows a track record, whose figures start at the row's own edge on a phone. */
+  underFigures?: boolean;
   testID: string;
 };
 
@@ -20,19 +23,27 @@ export type RecordPointerProps = {
 // nothing else that can be pressed stands within it.
 const ROW: ViewStyle = {
   minHeight: size.target,
-  marginTop: space.x1,
+  marginTop: space.x2,
+  marginBottom: space.x2,
   paddingLeft: space.rowPadding + size.avatar.sm + space.x3,
   paddingRight: space.rowPadding,
 };
+const ROW_AT_EDGE: ViewStyle = { ...ROW, paddingLeft: space.rowPadding };
 
 /**
  * C-RecordPointer: the one voting-record line under a person's row on an office page. A link in
  * the secondary caption, underlined line by line as it wraps. It carries the words it is given and
  * nothing else: no category, no direction and no topic's name.
  */
-export function RecordPointer({ text, href, testID }: RecordPointerProps): JSX.Element {
+export function RecordPointer({
+  text,
+  href,
+  underFigures = false,
+  testID,
+}: RecordPointerProps): JSX.Element {
+  const compact = useBreakpoint().breakpoint === 'compact';
   return (
-    <View style={ROW}>
+    <View style={underFigures && compact ? ROW_AT_EDGE : ROW}>
       <Text role="caption" tone="secondary">
         <Link href={href} testID={testID}>
           {text}

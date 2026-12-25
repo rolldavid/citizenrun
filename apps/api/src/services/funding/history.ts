@@ -5,7 +5,7 @@ import type { MoneyHistoryEntry, MoneyScopeView } from '@citizenrun/shared';
 import type { SourceCredit } from '@citizenrun/shared/funding';
 import { line } from '@citizenrun/shared/record';
 import { coverageFieldsOf, giftsOf, periodSourceUrl, smallDonorsOf } from './figures.ts';
-import { noneKeysOf, outsideNoneLine, shownOutside } from './outside.ts';
+import { noneKeysOf, outsideCheckedOf, outsideNoneLine, shownOutside } from './outside.ts';
 import type { OutsideSpending } from './outside.ts';
 import { factsOf, levelOf } from './scopes.ts';
 import type { ScopeFacts } from './scopes.ts';
@@ -73,6 +73,8 @@ export function historyOf(
     const { coverage, coverageLine, coverageUrl } = coverageFieldsOf(pc, person.name);
     const covered = coverage === 'covered';
     const outside = shownOutside(spending, pc, coverage);
+    const spendingThrough =
+      scope?.periods.find((period) => period.cycle === pc.cycle)?.spendingThrough ?? null;
     const gifts = covered ? giftsOf(pc, null) : null;
     const small = covered ? smallDonorsOf(pc) : null;
     const raisedCents = covered ? pc.totalReceiptsCents : null;
@@ -109,12 +111,12 @@ export function historyOf(
               covered: gifts.lines.covered,
             },
       outside: outside.totals,
+      outsideChecked: outsideCheckedOf(coverage, spendingThrough, outside),
       outsideNone: outsideNoneLine(
         {
           scope: pc.scope,
           coverage,
-          spendingThrough:
-            scope?.periods.find((period) => period.cycle === pc.cycle)?.spendingThrough ?? null,
+          spendingThrough,
           outside,
           noneKey,
         },

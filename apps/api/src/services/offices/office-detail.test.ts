@@ -322,6 +322,7 @@ const NO_RACE: OfficeDetail['raceOutside'] = {
   support: null,
   oppose: null,
   counted: null,
+  sourceUrl: null,
 };
 
 describe('buildOfficeDetail', () => {

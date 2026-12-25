@@ -1,6 +1,9 @@
 import type { Db } from '@citizenrun/db';
 import {
+  insertJurisdiction,
   insertMoneyPersonCycle,
+  insertMoneyScope,
+  insertOffice,
   insertPerson,
   insertRecordHold,
   insertRecordOverride,
@@ -212,6 +215,13 @@ describe('raceOutsideMoney', () => {
       },
     });
     expect(found.counted).toBeNull();
+    // The site the state's spending is searched on.
+    const [scope] = await db.execute<{ url: string }>(
+      sql`select state_site_url as url from money_scopes where scope = 'WA'`,
+      'objects',
+    );
+    expect(scope?.url).toMatch(/^https:/u);
+    expect(found.sourceUrl).toBe(scope?.url);
     // Their Funding section names the year on the total and on the row.
     const money = await buildPersonMoney(
       db,
@@ -249,6 +259,7 @@ describe('raceOutsideMoney', () => {
       support: null,
       oppose: null,
       counted: null,
+      sourceUrl: null,
     });
     expect(testApp.statementCount()).toBe(0);
   });
@@ -299,6 +310,51 @@ describe('trackRecordFunding', () => {
       to: '2026-06-30',
       raisedCents: 1_000_000,
     });
+  });
+
+  it('a local campaign has the name of the place its office is of', async () => {
+    await turnFundingOn(testApp);
+    const county = await insertJurisdiction(db, {
+      state: 'WA',
+      kind: 'county',
+      name: 'Fixture County',
+    });
+    const seat = await insertOffice(db, {
+      jurisdictionId: county.id,
+      officeTypeId: 'county-commission',
+    });
+    await insertMoneyScope(db, {
+      scope: 'WA-FIXCO',
+      windowRule: 'latest_campaign',
+      ruleM: null,
+      officialHosts: ['elections.fixturecounty.example.test'],
+      stateSiteUrl: 'https://elections.fixturecounty.example.test/',
+      cycles: [2025],
+      currentCycle: 2025,
+    });
+    const row = await insertPerson(db, { name: 'Fixture Commissioner' });
+    await insertMoneyPersonCycle(db, {
+      person: { id: row.id, sourceKey: row.sourceKey },
+      scope: 'WA-FIXCO',
+      cycle: 2025,
+      officeId: seat.id,
+      coverage: 'covered',
+      campaignReportFiled: true,
+      windowFrom: '2022-01-01',
+      windowTo: '2025-12-31',
+      totalReceiptsCents: 420_000,
+    });
+    const ids = [row.id, w.people.gottheimer.person.id];
+    const ctx = await context();
+    testApp.resetStatementCount();
+    const found = await trackRecordFunding(db, ctx, ids);
+    expect(testApp.statementCount()).toBeLessThanOrEqual(4);
+    expect(found.get(row.id)?.period).toMatchObject({
+      level: 'local',
+      scopeName: 'Fixture County',
+      cycle: 2025,
+    });
+    expect(found.get(w.people.gottheimer.person.id)?.period?.scopeName).toBeNull();
   });
 
   it('a newer reported period with no total is not known, not the older one', async () => {

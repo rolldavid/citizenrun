@@ -9,6 +9,8 @@ import type { TrackRecordFundingPeriodLevel } from './trackRecordFundingPeriodLe
 export type TrackRecordFundingPeriod = {
   scope: string;
   level: TrackRecordFundingPeriodLevel;
+  /** @nullable */
+  scopeName: string | null;
   cycle: number;
   /** @nullable */
   from: string | null;
