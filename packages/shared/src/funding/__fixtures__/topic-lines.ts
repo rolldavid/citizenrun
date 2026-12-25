@@ -38,6 +38,7 @@ export function topicLineInput(over: Partial<TopicLineInput> = {}): TopicLineInp
     financeLinkHeld: false,
     topicLineOverride: false,
     racePending: false,
+    noReport: false,
     window: WINDOW,
     loadedCycles: [2024, 2026],
     campaignLinkEveryCycle: true,
