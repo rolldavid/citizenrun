@@ -16,6 +16,7 @@ export const SIGN_IN_LIMITS_PATH = '/sign-in-limits/clear';
 export const CLEAR_SIGN_IN_LIMITS_SQL = `
   delete from rate_limits
   where key like 'em:%:code:1h' or key like 'ip:%:auth_code:1h'
+    or key like 'ip:%:auth_code:1d'
     or key like 'ip:%:network_auth_code:1h' or key like 'ip:%:network_auth_code:1d'
     or key like 'ip:%:signup:1d'`;
 

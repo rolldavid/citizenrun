@@ -3,6 +3,7 @@ import {
   FLAG_CACHE_MS,
   createDb,
   createPool,
+  dayPeriod,
   moderationFlags,
   posts,
   removalRequests,
@@ -13,6 +14,7 @@ import {
   insertPerson,
   insertPost,
   insertPostMedia,
+  insertRateCounter,
   insertUser,
 } from '@citizenrun/db/testing';
 import { BRAND, brandVariant, createI18n, newId } from '@citizenrun/shared';
@@ -21,6 +23,7 @@ import { itemUrl } from '@citizenrun/shared/record';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
+import { networkHashOf } from '../../middleware/rate-limit.ts';
 import {
   insertWorkedExamples,
   turnFundingOn,
@@ -565,6 +568,26 @@ describe('the public forms', () => {
     expect(await from('2001:db8:5:99::1', 20)).toBe(429);
     expect(await from('2001:db8:6:1::1', 21)).toBe(200);
     expect(await dailyCount(testApp, 'removal.intimate.day')).toBe(21);
+  });
+
+  it('one IPv6 network sends at most sixty requests a day', async () => {
+    const testApp = await createTestApp();
+    const from = async (ip: string, n: number) => {
+      const token = await openForm(testApp, '/report-intimate-image');
+      const contact = `requester${String(n)}@example.test`;
+      const fields = imageFields(token, { contact, description: 'On a post.' });
+      return (await postForm(testApp, '/report-intimate-image', fields, { ip })).status;
+    };
+    const now = testApp.deps.clock.now();
+    const network = networkHashOf(testApp.deps.keyRing, '2001:db8:5:1::1', now) ?? '';
+    await insertRateCounter(testApp.deps.db, {
+      key: `ip:${network}:network_rmv:1d`,
+      windowStart: new Date(`${dayPeriod(now)}T00:00:00.000Z`),
+      count: 59,
+    });
+    expect(await from('2001:db8:5:1::1', 1)).toBe(200);
+    expect(await from('2001:db8:5:2::1', 2)).toBe(429);
+    expect(await from('2001:db8:6:1::1', 3)).toBe(200);
   });
 
   it('each form has a daily ceiling of its own', async () => {

@@ -25,11 +25,14 @@ export const EMAIL_CODES_PER_EMAIL_PER_HOUR = 3;
  */
 export const EMAIL_CODES_PER_ADDRESS_PER_HOUR = 30;
 
+/** The same for a UTC day, for an IPv4 address or an IPv6 /64 (L-account-constants). */
+export const EMAIL_CODES_PER_ADDRESS_PER_DAY = 100;
+
 /** Email sign-in starts one IPv6 /48 may make in an hour, all its addresses together. */
 export const EMAIL_CODES_PER_NETWORK_PER_HOUR = 200;
 
-/** The same for a UTC day: below SIGNIN_EMAIL_OPEN_CEILING, so no one network uses that up. */
-export const EMAIL_CODES_PER_NETWORK_PER_DAY = 1000;
+/** The same for a UTC day: a small part of SIGNIN_EMAIL_OPEN_CEILING, so a few networks cannot use that up. */
+export const EMAIL_CODES_PER_NETWORK_PER_DAY = 300;
 
 /** Milliseconds between two sends of one challenge's code (L-account-constants). */
 export const EMAIL_CODE_RESEND_MIN_MS = 30 * SECOND_MS;
@@ -91,8 +94,11 @@ export const STARRED_MAX = 3;
 /** Most code points in a bio after normalisation (L-account-constants). */
 export const BIO_MAX = 160;
 
-/** Accounts one network address may create in a day (L-account-constants). */
-export const SIGNUPS_PER_ADDRESS_PER_DAY = 5;
+/**
+ * Accounts one network address may create in a day (L-account-constants): a campus, an office, a
+ * meeting or a phone network can stand behind one address.
+ */
+export const SIGNUPS_PER_ADDRESS_PER_DAY = 30;
 
 /** Data exports a user may request in a day (L-account-constants). */
 export const EXPORTS_PER_DAY = 1;

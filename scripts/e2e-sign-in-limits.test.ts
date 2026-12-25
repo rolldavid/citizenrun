@@ -58,7 +58,7 @@ describe('the sign-in limits server', () => {
       'return `em:${emailHash}:code:1h`;',
     );
     expect(read('apps/api/src/config/rate-limits.ts')).toMatch(
-      /'auth\.emailStart': \[\s*\{[^}]*subject: 'ip',\s*action: 'auth_code',[^}]*window: '1h',[^}]*\},\s*\{[^}]*subject: 'network',\s*action: 'auth_code',[^}]*window: '1h',[^}]*\},\s*\{[^}]*subject: 'network',\s*action: 'auth_code',[^}]*window: '1d',[^}]*\},\s*\]/,
+      /'auth\.emailStart': \[\s*\{[^}]*subject: 'ip',\s*action: 'auth_code',[^}]*window: '1h',[^}]*\},\s*\{[^}]*subject: 'ip',\s*action: 'auth_code',[^}]*window: '1d',[^}]*\},\s*\{[^}]*subject: 'network',\s*action: 'auth_code',[^}]*window: '1h',[^}]*\},\s*\{[^}]*subject: 'network',\s*action: 'auth_code',[^}]*window: '1d',[^}]*\},\s*\]/,
     );
     expect(read('apps/api/src/middleware/rate-limit-store.ts')).toContain(
       'return addrKey(networkHash, `network_${action}`, window);',
@@ -70,6 +70,7 @@ describe('the sign-in limits server', () => {
       [
         'em:%:code:1h',
         'ip:%:auth_code:1h',
+        'ip:%:auth_code:1d',
         'ip:%:network_auth_code:1h',
         'ip:%:network_auth_code:1d',
         'ip:%:signup:1d',

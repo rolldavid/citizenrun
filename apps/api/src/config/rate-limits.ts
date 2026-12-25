@@ -1,4 +1,5 @@
 import {
+  EMAIL_CODES_PER_ADDRESS_PER_DAY,
   EMAIL_CODES_PER_ADDRESS_PER_HOUR,
   EMAIL_CODES_PER_NETWORK_PER_DAY,
   EMAIL_CODES_PER_NETWORK_PER_HOUR,
@@ -52,6 +53,13 @@ export const RATE_LIMIT_POLICIES = {
       action: 'auth_code',
       limit: EMAIL_CODES_PER_ADDRESS_PER_HOUR,
       window: '1h',
+      store: 'db',
+    },
+    {
+      subject: 'ip',
+      action: 'auth_code',
+      limit: EMAIL_CODES_PER_ADDRESS_PER_DAY,
+      window: '1d',
       store: 'db',
     },
     {
@@ -218,10 +226,11 @@ export const RATE_LIMIT_POLICIES = {
   web_wellknown: [
     { subject: 'ip', action: 'web_wellknown', limit: 120, window: '1m', store: 'memory' },
   ], // E-WEB-20 to E-WEB-23
-  // E-WEB-31, E-WEB-33. A day of one network's requests stays under the ceiling of one form.
+  // E-WEB-31, E-WEB-33. One network's day is a small part of the ceiling of one form.
   web_form: [
     { subject: 'ip', action: 'rmv', limit: 5, window: '1h', store: 'db' },
     { subject: 'network', action: 'rmv', limit: 20, window: '1h', store: 'db' },
+    { subject: 'network', action: 'rmv', limit: 60, window: '1d', store: 'db' },
   ],
   web_beacon: [{ subject: 'ip', action: 'web_beacon', limit: 30, window: '1m', store: 'memory' }], // E-WEB-34
   'funding.read': [

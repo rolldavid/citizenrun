@@ -381,6 +381,27 @@ describe('POST /v1/auth/email/start', () => {
     expect(other.status).toBe(200);
   });
 
+  it('a hundred a day per address, IPv4 or IPv6 /64', async () => {
+    const now = testApp.deps.clock.now();
+    const dayStart = new Date(`${dayPeriod(now)}T00:00:00.000Z`);
+    const toDayEnd = (dayStart.getTime() + 24 * HOUR_MS - now.getTime()) / SECOND_MS;
+    for (const [ip, same, other] of [
+      ['203.0.113.7', '203.0.113.7', '203.0.113.8'],
+      ['2001:db8:5:1::1', '2001:db8:5:1::2', '2001:db8:5:2::1'],
+    ] as const) {
+      await insertRateCounter(testApp.deps.db, {
+        key: `ip:${addressHashOf(testApp.deps.keyRing, ip, now)}:auth_code:1d`,
+        windowStart: dayStart,
+        count: 99,
+      });
+      await startOk('hundredth@example.test', { ip });
+      const refused = await start('next@example.test', { ip: same });
+      await expectError(refused, 429, 'rate_limited');
+      expect(refused.headers.get('retry-after')).toBe(String(toDayEnd));
+      await startOk('elsewhere@example.test', { ip: other });
+    }
+  });
+
   it('keys never hold an address', async () => {
     const starts = ['203.0.113.7', '203.0.113.7', '203.0.113.8'];
     for (const [index, ip] of starts.entries()) {
@@ -394,10 +415,11 @@ describe('POST /v1/auth/email/start', () => {
     const ring = testApp.deps.keyRing;
     const ipKeys = keys.filter((key) => key.startsWith('ip:')).sort();
     expect(ipKeys).toEqual(
-      [
-        `ip:${addressHashOf(ring, '203.0.113.7', now)}:auth_code:1h`,
-        `ip:${addressHashOf(ring, '203.0.113.8', now)}:auth_code:1h`,
-      ].sort(),
+      ['203.0.113.7', '203.0.113.8']
+        .flatMap((ip) =>
+          ['1h', '1d'].map((window) => `ip:${addressHashOf(ring, ip, now)}:auth_code:${window}`),
+        )
+        .sort(),
     );
     expect(keys.filter((key) => key.startsWith('em:'))).toHaveLength(3);
     expect(keys.every((key) => key.startsWith('ip:') || key.startsWith('em:'))).toBe(true);
@@ -593,15 +615,15 @@ describe('POST /v1/auth/email/start', () => {
     expect(testApp.fakes.mailer.sent).toHaveLength(4);
   });
 
-  it('one IPv6 network asks for at most a thousand codes a day', async () => {
+  it('one IPv6 network asks for at most 300 codes a day', async () => {
     const now = testApp.deps.clock.now();
     const network = networkHashOf(testApp.deps.keyRing, '2001:db8:5:1::1', now) ?? '';
     await insertRateCounter(testApp.deps.db, {
       key: `ip:${network}:network_auth_code:1d`,
       windowStart: new Date(`${dayPeriod(now)}T00:00:00.000Z`),
-      count: 999,
+      count: 299,
     });
-    await startOk('thousandth@example.test', { ip: '2001:db8:5:1::1' });
+    await startOk('last-of-day@example.test', { ip: '2001:db8:5:1::1' });
     await expectError(
       await start('next@example.test', { ip: '2001:db8:5:2::1' }),
       429,
