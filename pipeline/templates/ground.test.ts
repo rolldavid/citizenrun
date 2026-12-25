@@ -498,7 +498,7 @@ describe('groundCited', () => {
     const ga2016 =
       'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0';
     const { bucket, fetcher } = setup({
-      [ga2016]: { body: html, contentType: 'text/html; charset=utf-8' },
+      [ga2016]: { body: pdf, contentType: 'application/pdf' },
     });
     const { log, lines } = captureLogger();
     const ctx = fixtureContext({ bucket, fetcher, now: NOW, log });
@@ -779,6 +779,73 @@ describe('staleEditionWarnings', () => {
       checked_at: null,
       text_sha256: null,
       reason: 'challenge',
+    });
+  });
+
+  it('treats an HTML response at a PDF URL as a refusal and preserves prior verified proof', async () => {
+    const payPdfUrl = 'https://example.test/nm/official-pay-table.pdf';
+    const blockHtml =
+      '<!DOCTYPE html><html><head><title>Access Denied</title></head><body><p>Request blocked by security policy.</p></body></html>';
+    const priorPdfMark: PreviousMarks = {
+      'statewide.0.pay': {
+        grounded: true,
+        checked_at: '2026-10-15T12:00:00.000Z',
+        text_sha256: 'c'.repeat(64),
+        reason: 'grounded',
+        source_url: payPdfUrl,
+        quote: CODE_QUOTE,
+      },
+    };
+
+    // Case 1: HTTP 200 text/html at a .pdf URL carries the prior verified proof and its date.
+    const htmlHeader = setup({
+      [payPdfUrl]: { body: blockHtml, contentType: 'text/html; charset=utf-8' },
+    });
+    const carried = await groundCited(
+      htmlHeader.ctx,
+      [item('statewide.0.pay', CODE_QUOTE, payPdfUrl)],
+      {
+        state: 'ZZ',
+        previous: priorPdfMark,
+      },
+    );
+    expect(carried['statewide.0.pay']).toEqual({
+      grounded: true,
+      checked_at: '2026-10-15T12:00:00.000Z',
+      text_sha256: 'c'.repeat(64),
+      reason: 'carried',
+    });
+
+    // Without prior proof, it is marked refused rather than not_found.
+    const noPrior = await groundCited(
+      htmlHeader.ctx,
+      [item('statewide.0.pay', CODE_QUOTE, payPdfUrl)],
+      {
+        state: 'ZZ',
+        previous: null,
+      },
+    );
+    expect(noPrior['statewide.0.pay']).toEqual({
+      grounded: false,
+      checked_at: null,
+      text_sha256: null,
+      reason: 'refused',
+    });
+
+    // Case 2: HTTP 200 claiming application/pdf but sending an HTML block body also preserves prior proof.
+    const spoofedHeader = setup({
+      [payPdfUrl]: { body: blockHtml, contentType: 'application/pdf' },
+    });
+    const carriedSpoofed = await groundCited(
+      spoofedHeader.ctx,
+      [item('statewide.0.pay', CODE_QUOTE, payPdfUrl)],
+      { state: 'ZZ', previous: priorPdfMark },
+    );
+    expect(carriedSpoofed['statewide.0.pay']).toEqual({
+      grounded: true,
+      checked_at: '2026-10-15T12:00:00.000Z',
+      text_sha256: 'c'.repeat(64),
+      reason: 'carried',
     });
   });
 });

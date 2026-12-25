@@ -716,6 +716,7 @@ export async function runMoneyStateDraft(
     noFiler,
     entries: funding.links.filter((link) => link.scope === state),
     filers: new Map(filers.map((filer) => [filer.filerId, filer])),
+    today: ctx.today,
   });
   const unnamedOrg = classified.rows.filter(
     (row) => row.category === 'organisation' && row.organisationName === null,

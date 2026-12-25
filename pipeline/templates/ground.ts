@@ -18,7 +18,7 @@ import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { DocxUnreadable, extractDocxText } from '../crawlers/text-docx.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
-import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
+import { PdfUnreadable, extractPdfText, isHtmlAtPdfUrl, isPdfUrl } from '../crawlers/text-pdf.ts';
 import { extractRtfText } from '../crawlers/text-rtf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
@@ -307,14 +307,6 @@ async function pageText(
 /** Body limit for official template PDFs such as municipal charters. */
 export const TEMPLATE_PDF_MAX_BYTES = 50_000_000;
 
-function isPdfUrl(raw: string): boolean {
-  try {
-    return new URL(raw).pathname.toLowerCase().endsWith('.pdf');
-  } catch {
-    return false;
-  }
-}
-
 function hostOf(url: string): string {
   try {
     return new URL(url).hostname;
@@ -550,6 +542,18 @@ export async function groundCited(
         );
         if (gaFallback.kind === 'ok') {
           result = gaFallback;
+        }
+      }
+    }
+    if (result.kind === 'ok' && !senate) {
+      const expectPdf =
+        isPdfUrl(url) || isPdfUrl(directUrl) || isPdfUrl(result.finalUrl) || nyPdfUrl !== null;
+      if (expectPdf) {
+        const rawBody = await ctx.bucket.getBytes(result.cacheKey);
+        if (isHtmlAtPdfUrl(directUrl, result.contentType, rawBody, true)) {
+          // A PDF address answering HTTP 200 with HTML is a refusal/block page; keep prior proof.
+          result = { kind: 'disallowed', reason: 'blocked_host' };
+          prefetchedPage = null;
         }
       }
     }
