@@ -202,9 +202,7 @@ describe('the contact block of an office in words', () => {
       name: "Call Clerk's office, 336 555 2368",
       open: { target: { kind: 'phone' } },
     });
-    expect(rowOf({ desk: 'utility_outage' }).action?.name).toBe(
-      'Call Report an outage, 336 555 2368',
-    );
+    expect(rowOf({ desk: 'utility_outage' }).action?.name).toBe('Call Outage line, 336 555 2368');
     expect(
       rowOf({ kind: 'office_mailbox', value: 'clerk@wrentown.example', desk: 'clerk' }).action,
     ).toMatchObject({
