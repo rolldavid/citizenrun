@@ -230,10 +230,20 @@ describe('Utah counties fragment', () => {
   it('county officers are elected in their dated years', () => {
     // 17-66-202(2)(b): the treasurer, recorder, surveyor and assessor took a six-year term in 2014,
     // so are elected in 2020 and every four years after; the other officers in 2014 and every four.
+    const elected2030 = [
+      ['2030-06-25', 'primary', 'constitution'],
+      ['2030-06-25', 'primary', 'democratic'],
+      ['2030-06-25', 'primary', 'forward'],
+      ['2030-06-25', 'primary', 'green'],
+      ['2030-06-25', 'primary', 'independent_american'],
+      ['2030-06-25', 'primary', 'libertarian'],
+      ['2030-06-25', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     for (const office of ['Clerk', 'Auditor', 'Sheriff', 'Attorney']) {
       expect(electionDates(PIUTE_COUNTY, `Piute County ${office}`), office).toEqual([
         ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
+        ...elected2030,
       ]);
     }
     for (const office of ['Treasurer', 'Recorder', 'Surveyor', 'Assessor']) {
@@ -241,7 +251,7 @@ describe('Utah counties fragment', () => {
     }
     expect(electionDates(SALT_LAKE_COUNTY, 'Salt Lake County District Attorney')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
   });
 

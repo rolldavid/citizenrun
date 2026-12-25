@@ -370,6 +370,20 @@ describe('ID school and education boards', () => {
         ['write_in', null, '2026-03-06', '17:00', null],
       ],
       [
+        '2030-05-21',
+        'primary',
+        'democratic',
+        ['party_primary', '2030-02-25', '2030-03-01', '17:00', null],
+        ['write_in', null, '2030-03-08', '17:00', null],
+      ],
+      [
+        '2030-05-21',
+        'primary',
+        'republican',
+        ['party_primary', '2030-02-25', '2030-03-01', '17:00', null],
+        ['write_in', null, '2030-03-08', '17:00', null],
+      ],
+      [
         '2030-11-05',
         'general',
         null,

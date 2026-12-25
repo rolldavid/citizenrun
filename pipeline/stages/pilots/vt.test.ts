@@ -390,6 +390,9 @@ describe('Vermont, the merged template', () => {
     ]) {
       expect(datesOf(counties, CHITTENDEN_COUNTY, title), title).toEqual([
         ...ELECTED_2026,
+        ['2030-08-13', 'primary', 'democratic'],
+        ['2030-08-13', 'primary', 'progressive'],
+        ['2030-08-13', 'primary', 'republican'],
         ['2030-11-05', 'general', null],
       ]);
     }

@@ -242,6 +242,9 @@ describe('Idaho counties fragment', () => {
     ]) {
       expect(electionDates(CLARK, title), title).toEqual([
         ...ELECTED_2026,
+        ['2030-05-21', 'primary', 'democratic'],
+        ['2030-05-21', 'primary', 'libertarian'],
+        ['2030-05-21', 'primary', 'republican'],
         ['2030-11-05', 'general', null],
       ]);
     }

@@ -236,18 +236,21 @@ describe('Wyoming counties fragment', () => {
   it('elections follow the schedules', () => {
     // 22-2-105(a)(ii): the officers in 1974 and every fourth year (2026; 2030 is past the window),
     // the board at every general election.
+    const elected2030 = [
+      ['2030-08-20', 'primary', 'constitution'],
+      ['2030-08-20', 'primary', 'democratic'],
+      ['2030-08-20', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     for (const [key, county] of [
       [HOT_SPRINGS, 'Hot Springs County'],
       [LARAMIE, 'Laramie County'],
       [SHERIDAN, 'Sheridan County'],
     ] as const) {
-      expect(electionDates(key, `${county} Sheriff`)).toEqual([
-        ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
-      ]);
+      expect(electionDates(key, `${county} Sheriff`)).toEqual([...ELECTED_2026, ...elected2030]);
       expect(electionDates(key, `${county} Clerk of District Court`)).toEqual([
         ...ELECTED_2026,
-        ['2030-11-05', 'general', null],
+        ...elected2030,
       ]);
       expect(electionDates(key, `${county} Board of County Commissioners`)).toEqual([
         ...ELECTED_2026,
@@ -256,7 +259,7 @@ describe('Wyoming counties fragment', () => {
     }
     expect(electionDates(LARAMIE, 'District Attorney, Laramie County')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
   });
 

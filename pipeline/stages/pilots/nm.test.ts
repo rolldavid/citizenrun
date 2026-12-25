@@ -239,7 +239,7 @@ describe('New Mexico, the merged template', () => {
     ]);
     expect(datesOf(statewide, STATE, 'Governor of New Mexico')).toEqual([
       ...partisan('2026-06-02', '2026-11-03'),
-      ['2030-11-05', 'general', null],
+      ...partisan('2030-06-04', '2030-11-05'),
     ]);
 
     // Counties: Bernalillo's five commission districts (4-38-3(A)), its row officers, its district
@@ -427,7 +427,7 @@ describe('New Mexico, the merged template', () => {
     // (1-8-52(A), 1-8-66(A)).
     expect(datesOf(counties, BERNALILLO_COUNTY, 'Bernalillo County Sheriff')).toEqual([
       ...partisan('2026-06-02', '2026-11-03'),
-      ['2030-11-05', 'general', null],
+      ...partisan('2030-06-04', '2030-11-05'),
     ]);
     expect(datesOf(counties, BERNALILLO_COUNTY, 'Bernalillo County Clerk')).toEqual(
       partisan('2028-06-06', '2028-11-07'),
@@ -443,6 +443,8 @@ describe('New Mexico, the merged template', () => {
           ['write_in', '2026-06-25', '2026-06-25'],
         ],
       ],
+      ['2030-06-04', 'primary', [['party_primary', '2030-03-12', '2030-03-12']]],
+      ['2030-06-04', 'primary', [['party_primary', '2030-03-12', '2030-03-12']]],
       [
         '2030-11-05',
         'general',

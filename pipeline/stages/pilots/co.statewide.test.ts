@@ -379,6 +379,10 @@ describe('CO statewide family', () => {
         '2026-06-30 primary republican',
         '2026-06-30 primary unity',
         '2026-11-03 general',
+        '2030-06-25 primary democratic',
+        '2030-06-25 primary libertarian',
+        '2030-06-25 primary republican',
+        '2030-06-25 primary unity',
         '2030-11-05 general',
       ]);
     }

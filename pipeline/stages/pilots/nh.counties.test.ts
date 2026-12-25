@@ -263,9 +263,14 @@ describe('New Hampshire counties fragment', () => {
       expect(electionDates(key, title), title).toEqual([...ELECTED_2026, ...ELECTED_2028]);
     }
     // RSA 653:1, V: Rockingham's officers were elected for four years in 2026, Coos's in 2024.
+    const elected2030 = [
+      ['2030-06-11', 'primary', 'democratic'],
+      ['2030-06-11', 'primary', 'republican'],
+      ['2030-11-05', 'general', null],
+    ];
     expect(electionDates(ROCKINGHAM, 'Rockingham County Sheriff')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     expect(electionDates(COOS, 'Coos County Treasurer')).toEqual(ELECTED_2028);
     // RSA 653:1, VI(i): Coos elected districts 1 and 3 in 2026 and elects 1 and 2 in 2028.
@@ -276,7 +281,7 @@ describe('New Hampshire counties fragment', () => {
     expect(electionDates(COOS, 'Coos County Commissioner, District 2')).toEqual(ELECTED_2028);
     expect(electionDates(COOS, 'Coos County Commissioner, District 3')).toEqual([
       ...ELECTED_2026,
-      ['2030-11-05', 'general', null],
+      ...elected2030,
     ]);
     // RSA 653:1, VI(b): Carroll elected districts 2 and 3 in 2026 and elects 1 and 3 in 2028.
     expect(electionDates(CARROLL, 'Carroll County Commissioner, District 1')).toEqual(ELECTED_2028);

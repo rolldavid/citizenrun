@@ -427,6 +427,8 @@ describe('Colorado counties fragment', () => {
     // The window holds 2026 and 2028. Row officers: 1982 and every four years (2026, 2030).
     expect(dates(counties, GILPIN, 'Gilpin County Sheriff')).toEqual([
       ...EVEN_2026,
+      '2030-06-25 primary democratic',
+      '2030-06-25 primary republican',
       '2030-11-05 general',
     ]);
     // Gilpin's board: one seat in 2026 (group A), two in 2028 (group B).

@@ -272,6 +272,8 @@ describe('Kansas municipal family', () => {
       ['2026-08-04', 'primary', 'democratic'],
       ['2026-08-04', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
+      ['2030-08-06', 'primary', 'democratic'],
+      ['2030-08-06', 'primary', 'republican'],
       ['2030-11-05', 'general', null],
     ]);
     // The party declaration by noon, June 1, 2026 (25-205(a)); the independent nomination petition

@@ -269,10 +269,12 @@ describe('CA expansion', () => {
       '2026-06-02 primary',
       '2026-11-03 general',
       '2030-06-04 primary',
+      '2030-11-05 general',
     ]);
     expect(dates(office('Governor').slug)).toEqual([
       '2026-06-02 primary',
       '2026-11-03 general',
+      '2030-06-04 primary',
       '2030-11-05 general',
     ]);
     // The sheriff and district attorney elected in 2022 serve until the 2028 presidential primary (§ 1300(d)).
@@ -282,7 +284,7 @@ describe('CA expansion', () => {
     ]);
     // A county officer's primary elects a majority winner (§ 8140); the voter-nominated one does not.
     const assessor = electionsOf(run, office('Colusa County Assessor').slug);
-    expect(assessor.map((e) => e.kind)).toEqual(['primary', 'general', 'primary']);
+    expect(assessor.map((e) => e.kind)).toEqual(['primary', 'general', 'primary', 'general']);
     // Board members of four-year terms on a two-year cycle, and the placeholders: no source gives
     // their years, so they have no election (D-923).
     for (const title of [
@@ -392,6 +394,7 @@ describe('California, every family', () => {
     expect(datesIn(r, 'Insurance Commissioner')).toEqual([
       '2026-06-02 primary',
       '2026-11-03 general',
+      '2030-06-04 primary',
       '2030-11-05 general',
     ]);
     for (const n of [1, 2, 3, 4]) {
@@ -403,6 +406,7 @@ describe('California, every family', () => {
       expect(datesIn(r, title), title).toEqual([
         '2026-06-02 primary',
         '2026-11-03 general',
+        '2030-06-04 primary',
         '2030-11-05 general',
       ]);
     }
@@ -426,6 +430,7 @@ describe('California, every family', () => {
       '2026-06-02 primary',
       '2026-11-03 general',
       '2030-06-04 primary',
+      '2030-11-05 general',
     ]);
     expect(datesIn(r, 'Los Angeles County Executive')).toEqual([
       '2028-03-07 primary',
@@ -463,6 +468,7 @@ describe('California, every family', () => {
       '2026-06-02 primary',
       '2026-11-03 general',
       '2030-06-04 primary',
+      '2030-11-05 general',
     ]);
     expect(rowsOf(r, unitNamed(r, 'Kern Community College District'))).toEqual([
       [

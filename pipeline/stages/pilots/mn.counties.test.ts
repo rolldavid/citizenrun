@@ -202,11 +202,13 @@ describe('MN counties family', () => {
     expect(dates('Traverse County Sheriff')).toEqual([
       '2026-08-11 primary',
       '2026-11-03 general',
+      '2030-08-13 primary',
       '2030-11-05 general',
     ]);
     expect(dates('Hennepin County Attorney')).toEqual([
       '2026-08-11 primary',
       '2026-11-03 general',
+      '2030-08-13 primary',
       '2030-11-05 general',
     ]);
     // Each commissioner district's years are its county board's (375.025, subd. 4).

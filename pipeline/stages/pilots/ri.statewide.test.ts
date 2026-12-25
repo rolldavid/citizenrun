@@ -234,6 +234,8 @@ describe('RI statewide family', () => {
         '2026-09-09 primary democratic',
         '2026-09-09 primary republican',
         '2026-11-03 general',
+        '2030-09-10 primary democratic',
+        '2030-09-10 primary republican',
         '2030-11-05 general',
       ]);
     }

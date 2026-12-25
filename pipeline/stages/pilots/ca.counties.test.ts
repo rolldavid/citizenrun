@@ -275,6 +275,7 @@ describe('CA counties family', () => {
       '2026-06-02 primary',
       '2026-11-03 general',
       '2030-06-04 primary',
+      '2030-11-05 general',
     ]);
     expect(dates('Los Angeles County Sheriff')).toEqual([
       '2028-03-07 primary',

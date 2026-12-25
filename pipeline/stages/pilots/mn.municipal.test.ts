@@ -219,22 +219,16 @@ describe('Minnesota municipal family', () => {
     // The charter cities' years are their charters', not read here.
     expect(dates(MINNEAPOLIS, 'Minneapolis city Mayor')).toEqual([]);
     expect(dates(ST_PAUL, 'St. Paul city Council')).toEqual([]);
-    // 205.075: every second Tuesday in March; one supervisor each year, the clerk in even years
-    // and the treasurer in odd years (367.03).
+    // 205.075, subd. 2: White Bear township elects in November of even years.
     expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors')).toEqual([
-      ['2026-03-10', 'general', null],
-      ['2027-03-09', 'general', null],
-      ['2028-03-14', 'general', null],
-      ['2029-03-13', 'general', null],
+      ['2026-11-03', 'general', null],
+      ['2028-11-07', 'general', null],
     ]);
     expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([
-      ['2026-03-10', 'general', null],
-      ['2028-03-14', 'general', null],
+      ['2026-11-03', 'general', null],
+      ['2028-11-07', 'general', null],
     ]);
-    expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Treasurer')).toEqual([
-      ['2027-03-09', 'general', null],
-      ['2029-03-13', 'general', null],
-    ]);
+    expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Treasurer')).toEqual([]);
   });
 
   it('the affidavit periods reach the elections', () => {
@@ -246,9 +240,9 @@ describe('Minnesota municipal family', () => {
     expect(firstTracks(FALCON_HEIGHTS, 'Falcon Heights city Mayor')).toEqual([
       ['nonpartisan', '2026-07-14', '2026-07-28', '17:00'],
     ]);
-    // The March 2026 town election's period closed on 13 January 2026.
+    // The November 2026 town election's period runs 14 to 28 July 2026.
     expect(firstTracks(WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([
-      ['nonpartisan', '2025-12-30', '2026-01-13', '17:00'],
+      ['nonpartisan', '2026-07-14', '2026-07-28', '17:00'],
     ]);
   });
 

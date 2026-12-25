@@ -295,6 +295,10 @@ describe('NY statewide family', () => {
         '2026-06-23 primary republican',
         '2026-06-23 primary working_families',
         '2026-11-03 general',
+        '2030-06-25 primary conservative',
+        '2030-06-25 primary democratic',
+        '2030-06-25 primary republican',
+        '2030-06-25 primary working_families',
         '2030-11-05 general',
       ]);
     }
