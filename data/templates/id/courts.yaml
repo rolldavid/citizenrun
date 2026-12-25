@@ -847,8 +847,8 @@ government_types:
           amount_cents: 16450800
           period: 'year'
           source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/'
-          quote: 'Commencing on July 1, 2023, magistrate judges shall receive an annual salary in an amount of eight thousand dollars (,000) less than the annual salary of a district judge.'
-          citation: 'Idaho Code § 59-502(1)–(4) (,508 Supreme Court − ,000 Court of Appeals − ,000 District Judge − ,000 Magistrate Judge = ,508)'
+          quote: 'Commencing on July 1, 2023, magistrate judges shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a district judge.'
+          citation: 'Idaho Code § 59-502(1)–(4) ($186,508 Supreme Court − $8,000 Court of Appeals − $6,000 District Judge − $8,000 Magistrate Judge = $164,508)'
         pay_range: null
         benefits: null
         eligibility:

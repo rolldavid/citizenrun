@@ -95,6 +95,8 @@ describe('ks-or-primary-party-batch19', () => {
     const first = stored[0];
     if (!first) throw Error('missing stored row');
     expect(first.roster_party).toBe('democratic');
+    expect(first.term_start).toBe('2026-08-05');
+    expect(first.term_end).toBe('2028-08-02');
     expect(
       matchDirectoryUnit(first, [
         { source_key: 'census:200001', kind: 'county', name: 'Johnson County' },
@@ -200,6 +202,8 @@ describe('ks-or-primary-party-batch19', () => {
     expect(stored.every((r) => r !== null)).toBe(true);
     const first = stored[0];
     if (!first) throw Error('missing stored row');
+    expect(first.term_start).toBe('2026-06-23');
+    expect(first.term_end).toBe('2028-06-20');
     expect(
       matchDirectoryUnit(first, [
         { source_key: 'census:410001', kind: 'county', name: 'Clackamas County' },

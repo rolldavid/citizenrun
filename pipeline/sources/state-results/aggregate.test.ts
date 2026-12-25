@@ -3,7 +3,12 @@ import { join } from 'node:path';
 import { BResultSchema } from '@citizenrun/shared';
 import type { BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { choiceRole, resolveContestMagnitude, tallyToResult } from './aggregate.ts';
+import {
+  choiceRole,
+  parseContestTermFromTitle,
+  resolveContestMagnitude,
+  tallyToResult,
+} from './aggregate.ts';
 import { ncEnrs } from './nc.ts';
 import type { ContestTally } from './types.ts';
 
@@ -373,5 +378,52 @@ describe('choiceRole', () => {
     expect(choiceRole('Total Votes Cast')).toBe('non_vote');
     expect(choiceRole('Total Ballots Cast')).toBe('non_vote');
     expect(choiceRole('Vi Lyles')).toBe('candidate');
+  });
+});
+
+describe('parseContestTermFromTitle', () => {
+  it('parses full and unexpired term lengths and explicit dates without guessing', () => {
+    expect(parseContestTermFromTitle('U.S. Senator Unexpired Term Ending 01/03/2029')).toEqual({
+      kind: 'short',
+      years: null,
+      start: null,
+      end: '2029-01-03',
+    });
+    expect(
+      parseContestTermFromTitle(
+        'Justice of Supreme Court - Partial Term Ending 1/1/2027 (1) Position',
+      ),
+    ).toEqual({
+      kind: 'short',
+      years: null,
+      start: null,
+      end: '2027-01-01',
+    });
+    expect(parseContestTermFromTitle('STATE SENATOR 4 YEAR TERM (1) POSITION')).toEqual({
+      kind: 'full',
+      years: 4,
+      start: null,
+      end: null,
+    });
+    expect(parseContestTermFromTitle('Member of Council Full Term Commencing 1/1/2026')).toEqual({
+      kind: 'full',
+      years: null,
+      start: '2026-01-01',
+      end: null,
+    });
+    expect(parseContestTermFromTitle('ATHENS CUSD BOARD MEMBER-2YR UNEXPIRED TERM')).toEqual({
+      kind: 'short',
+      years: 2,
+      start: null,
+      end: null,
+    });
+    expect(parseContestTermFromTitle('FOR LIBRARY TRUSTEE TO SERVE A FULL 6-YEAR TERM')).toEqual({
+      kind: 'full',
+      years: 6,
+      start: null,
+      end: null,
+    });
+    expect(parseContestTermFromTitle('City Tax Levy for a 5 year term')).toBeNull();
+    expect(parseContestTermFromTitle('MAYOR')).toBeNull();
   });
 });

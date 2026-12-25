@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { deflateRawSync, gunzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { textSha256 } from '../crawlers/text-store.ts';
@@ -15,6 +15,7 @@ import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { AL_GRAPHQL_URL } from './al-law.ts';
 import { LARGE_DOCUMENT_MAX_BYTES, TEMPLATE_PDF_MAX_BYTES, groundCited } from './ground.ts';
 import type { GroundItem, PreviousMarks } from './ground.ts';
+import { SECOND_PUBLISHER_EDITION_AT, buildSecondPublisherCorpus } from './second-publisher.ts';
 
 // Hand-written statute section fixtures in the ZZ world, an HTML page and its PDF form (D-876).
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's03');
@@ -483,5 +484,129 @@ describe('groundCited', () => {
     });
     const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });
     expect(marks['a']?.reason).toBe('grounded');
+  });
+
+  it('extracts paragraphs from a DOCX file even when served as application/zip', async () => {
+    const xml = Buffer.from(
+      `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>${CODE_QUOTE}</w:t></w:r></w:p></w:body></w:document>`,
+      'utf8',
+    );
+    const name = Buffer.from('word/document.xml', 'utf8');
+    const compressed = deflateRawSync(xml);
+    let crc = 0xffffffff;
+    for (const byte of xml) {
+      crc ^= byte;
+      for (let i = 0; i < 8; i += 1) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+    crc = (crc ^ 0xffffffff) >>> 0;
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(8, 8);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(compressed.length, 18);
+    local.writeUInt32LE(xml.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(8, 10);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(compressed.length, 20);
+    central.writeUInt32LE(xml.length, 24);
+    central.writeUInt16LE(name.length, 28);
+    const offset = local.length + name.length + compressed.length;
+    const eocd = Buffer.alloc(22);
+    eocd.writeUInt32LE(0x06054b50, 0);
+    eocd.writeUInt16LE(1, 8);
+    eocd.writeUInt16LE(1, 10);
+    eocd.writeUInt32LE(central.length + name.length, 12);
+    eocd.writeUInt32LE(offset, 16);
+    const docxBytes = new Uint8Array(Buffer.concat([local, name, compressed, central, name, eocd]));
+
+    const docxUrl = 'https://nj.gov/elections/schedule.docx';
+    const { ctx } = setup({
+      [docxUrl]: { body: docxBytes, contentType: 'application/zip' },
+    });
+    const marks = await groundCited(ctx, [item('a', CODE_QUOTE, docxUrl)], {
+      state: 'NJ',
+      previous: null,
+    });
+    expect(marks['a']).toMatchObject({
+      grounded: true,
+      reason: 'grounded',
+      checked_at: NOW.toISOString(),
+    });
+  });
+
+  it('falls back to the second law publisher when a covered state host challenges, preserving edition date and newer prior checks', async () => {
+    const ncUrl =
+      'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-61.html';
+    const ncQuote =
+      'Each district attorney shall devote his full time to the duties of his office.';
+    const corpus = buildSecondPublisherCorpus('NC', [
+      {
+        section_number: '7A-61',
+        section_title: 'District attorney',
+        text: ncQuote,
+        act_status: 'in_force',
+      },
+    ]);
+    const { ctx } = setup({
+      [ncUrl]: { kind: 'challenge', status: 403 },
+    });
+    const ncItem: GroundItem = {
+      path: 'statewide.0.job_restrictions.0',
+      node: { source_url: ncUrl, quote: ncQuote, citation: 'G.S. 7A-61' },
+    };
+
+    const marks = await groundCited(ctx, [ncItem], {
+      state: 'NC',
+      previous: null,
+      secondPublisher: () => Promise.resolve(corpus),
+    });
+    expect(marks['statewide.0.job_restrictions.0']).toMatchObject({
+      grounded: true,
+      reason: 'grounded',
+      checked_at: SECOND_PUBLISHER_EDITION_AT,
+    });
+
+    // Never replace a newer earlier check date with an older second-publisher edition date.
+    const newerPrevious: PreviousMarks = {
+      'statewide.0.job_restrictions.0': {
+        grounded: true,
+        checked_at: '2026-11-15T00:00:00.000Z',
+        text_sha256: 'd'.repeat(64),
+        reason: 'grounded',
+        source_url: ncUrl,
+        quote: ncQuote,
+      },
+    };
+    const preserved = await groundCited(ctx, [ncItem], {
+      state: 'NC',
+      previous: newerPrevious,
+      secondPublisher: () => Promise.resolve(corpus),
+    });
+    expect(preserved['statewide.0.job_restrictions.0']).toEqual({
+      grounded: true,
+      checked_at: '2026-11-15T00:00:00.000Z',
+      text_sha256: 'd'.repeat(64),
+      reason: 'carried',
+    });
+
+    // Strict calendar rule paths never use the second law publisher fallback.
+    const strictMarks = await groundCited(ctx, [ncItem], {
+      state: 'NC',
+      previous: null,
+      rulePaths: new Set(['statewide.0.job_restrictions.0']),
+      secondPublisher: () => Promise.resolve(corpus),
+    });
+    expect(strictMarks['statewide.0.job_restrictions.0']).toEqual({
+      grounded: false,
+      checked_at: null,
+      text_sha256: null,
+      reason: 'challenge',
+    });
   });
 });
