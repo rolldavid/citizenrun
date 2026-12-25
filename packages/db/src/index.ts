@@ -173,6 +173,7 @@ export {
   searchPeopleSql,
   searchRerankFacts,
   searchUsersSql,
+  titledOffices,
   toSearchRerankOffice,
   viewerSearchState,
   withBoundedReads,
