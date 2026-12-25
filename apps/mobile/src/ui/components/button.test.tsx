@@ -610,6 +610,14 @@ describe('Button', () => {
     expect(nativeProps().hitSlop).toEqual({ top: 4, bottom: 4, left: 0, right: 0 });
   });
 
+  it('a small button takes what it lacks on the side that has room', () => {
+    draw({ ...STATES.small, room: { top: 0 } });
+    expect(nativeProps().hitSlop).toEqual({ top: 0, bottom: 8, left: 0, right: 0 });
+    // A button of the standard size is a target as it is drawn.
+    draw({ ...STATES.small, size: 'md', room: { top: 0 } });
+    expect(nativeProps().hitSlop).toBeUndefined();
+  });
+
   it('a small button is as high with an icon as without: the icon takes the label line and no more', () => {
     const line = typography.label.style.lineHeight;
     if (line === undefined) {

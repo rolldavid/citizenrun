@@ -85,6 +85,11 @@ onFlowComplete:
     id: 'onboarding.issue-schools'
 - tapOn:
     id: 'onboarding.issue-rent-housing-star'
+# Below the first screen on a small phone.
+- scrollUntilVisible:
+    element:
+      id: 'onboarding.issues-continue'
+    direction: DOWN
 - tapOn:
     id: 'onboarding.issues-continue'
 # The device is put on the seeded Durham point; the position finds its districts.

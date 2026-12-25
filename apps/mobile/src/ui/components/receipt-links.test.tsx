@@ -63,12 +63,16 @@ describe('ReceiptLinks', () => {
             const anchor = links[index] as HTMLElement;
             // The whole label is the link, in body, underlined as it wraps.
             expect(anchor.textContent, name).toBe(link.label);
-            const run = anchor.parentElement as HTMLElement;
+            const run = anchor.querySelector('[dir="auto"]') as HTMLElement;
+            const words = run.firstElementChild as HTMLElement;
             expect(parseFloat(run.style.fontSize), name).toBeCloseTo(16 * scale);
-            expect(anchor.style.textDecorationLine, name).toBe('underline');
-            expect(anchor.style.whiteSpace, name).toBe('normal');
+            expect(words.style.textDecorationLine, name).toBe('underline');
+            expect(words.style.whiteSpace, name).toBe('normal');
             // Its host stands under it, in the secondary meta line.
-            const host = run.nextElementSibling?.firstElementChild as HTMLElement;
+            const under = anchor.parentElement?.nextElementSibling as HTMLElement;
+            const host = under.firstElementChild as HTMLElement;
+            // A press on the host opens the link, whose target reaches under it.
+            expect(window.getComputedStyle(under).pointerEvents, name).toBe('none');
             expect(host.textContent, name).toBe(link.host);
             expect(parseFloat(host.style.fontSize), name).toBeCloseTo(12 * scale);
             expect(host.style.color, name).toBe(written(color[theme].textSecondary));

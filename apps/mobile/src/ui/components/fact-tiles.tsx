@@ -5,7 +5,7 @@ import type { ViewStyle } from 'react-native';
 import { space } from '@/ui/tokens';
 
 /** The room between two tiles: between two steps of the space scale. */
-const TILE_GAP = space.x2 + space.pip;
+export const TILE_GAP = space.x2 + space.pip;
 
 const TILES: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: TILE_GAP };
 

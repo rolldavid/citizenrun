@@ -398,6 +398,21 @@ describe('the nightly local forms', () => {
     }
   });
 
+  it("the nightly phone job installs the tools the stack's worker reads videos with", () => {
+    const workflow = z
+      .object({
+        jobs: z.record(
+          z.string(),
+          z.object({ steps: z.array(z.object({ run: z.string().optional() })).default([]) }),
+        ),
+      })
+      .parse(parse(readFileSync(join(ROOT, '.github/workflows/nightly.yml'), 'utf8')));
+    const runs = (workflow.jobs['maestro-android']?.steps ?? []).map((step) => step.run ?? '');
+    const installs = runs.findIndex((run) => /apt-get install .*\bffmpeg\b/.test(run));
+    expect(installs).toBeGreaterThanOrEqual(0);
+    expect(installs).toBeLessThan(runs.findIndex((run) => run.includes('scripts/e2e-stack.ts')));
+  });
+
   it('passes the Durham point to the phone flows', () => {
     const fixture = mkdtempSync(join(tmpdir(), 'seed-facts-'));
     try {

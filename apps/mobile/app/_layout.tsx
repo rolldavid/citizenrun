@@ -42,6 +42,7 @@ import { getI18n } from '@/lib/i18n';
 import { requestSearchFocus } from '@/lib/navigation';
 import { RootErrorBoundary } from '@/lib/root-error-boundary';
 import { assertRouterPath } from '@/lib/router-path';
+import { useScreenRestart } from '@/lib/screen-restart';
 import { links } from '@/platform/links';
 import type { PageKeyEvent } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
@@ -91,6 +92,8 @@ export default function RootLayout() {
   const pathname = usePathname();
   const router = useRouter();
   const vm = useRootViewModel();
+  const route = routePattern(segments);
+  useScreenRestart(pathname, route, vm.boot === 'ready');
   // The mark comes first: the stack asks the new route for its animation as soon as it is pushed.
   const heroPush = useCallback(
     (href: string) => {
@@ -121,7 +124,7 @@ export default function RootLayout() {
     );
   return (
     <RootErrorBoundary
-      route={routePattern(segments)}
+      route={route}
       fallback={({ onRetry }) => <ErrorFallback onRetry={onRetry} />}
     >
       <I18nextProvider i18n={getI18n()}>

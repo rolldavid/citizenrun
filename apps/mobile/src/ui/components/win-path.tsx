@@ -13,6 +13,7 @@ import { WordSpace } from './fact-row';
 import { FieldProofSheet } from './field-proof-sheet';
 import type { FieldProofProps } from './field-proof-sheet';
 import { Icon } from './icon';
+import { useLineTarget } from './line-target';
 import { Link } from './link';
 import { Pressable, useInteractionPreview } from './pressable';
 import { SourceLink } from './source-link';
@@ -82,6 +83,8 @@ const DETAILS: ViewStyle = { marginTop: space.x2, gap: space.x2 };
 // One detail: a block of the page's ground, as a meter's input is.
 const BLOCK: ViewStyle = { borderRadius: radius.control, padding: space.x3 };
 const LINKS: ViewStyle = { paddingHorizontal: space.x3, gap: space.x2 };
+// The site's name under the link is part of its target: a press on it falls through.
+const LINK_ROOM = { top: space.x1 };
 
 /** How far under the baseline the underline of a sentence sits: no token holds it. */
 const UNDERLINE_OFFSET = '0.18em';
@@ -210,6 +213,7 @@ type PartRowProps = { part: Part; id: string; onOpenProof: (proof: FieldProofPro
  * tag where its sentence would stand, and the page where we look.
  */
 function PartRow({ part, id, onOpenProof }: PartRowProps): JSX.Element {
+  const linkTarget = useLineTarget('body');
   const theme = useTheme();
   const { t } = useTranslation('common');
   const row = useRef<ViewInstance>(null);
@@ -307,12 +311,20 @@ function PartRow({ part, id, onOpenProof }: PartRowProps): JSX.Element {
             <View style={LINKS}>
               {part.links.map((link, index) => (
                 <View key={link.url}>
-                  <Link href={link.url} external={true} testID={`${id}-link-${String(index + 1)}`}>
+                  <Link
+                    href={link.url}
+                    external={true}
+                    drawn={linkTarget}
+                    room={LINK_ROOM}
+                    testID={`${id}-link-${String(index + 1)}`}
+                  >
                     {link.label}
                   </Link>
-                  <Text role="meta" tone="secondary" selectable={true}>
-                    {link.host}
-                  </Text>
+                  <View pointerEvents="none">
+                    <Text role="meta" tone="secondary" selectable={true}>
+                      {link.host}
+                    </Text>
+                  </View>
                 </View>
               ))}
             </View>

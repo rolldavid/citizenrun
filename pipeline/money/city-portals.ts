@@ -59,6 +59,7 @@ import type {
 
 export const AUS_TRANSACTIONS = 'tx-austincf-transactions';
 export const AUS_REPORTS = 'tx-austincf-reports';
+export const DAL_TRANSACTIONS = 'tx-dallascf-transactions';
 export const CHI_LOBBY_COMPENSATION = 'il-chicago-lobby-compensation';
 export const MOCO_LOBBY_ACTIVITY = 'md-moco-lobby-activity';
 export const PHL_CAMPAIGN_FINANCE = 'pa-phila-campfin';
@@ -68,6 +69,7 @@ export const PDX_LOBBYING = 'or-portland-lobbying';
 export const SOURCE_IDS = [
   AUS_TRANSACTIONS,
   AUS_REPORTS,
+  DAL_TRANSACTIONS,
   CHI_LOBBY_COMPENSATION,
   MOCO_LOBBY_ACTIVITY,
 ] as const;
@@ -128,6 +130,16 @@ export const CITY_PORTALS: readonly CityPortal[] = [
     note: 'Campaign finance transaction and report detail sets (2022 on), Public Domain. The lobbyist sets file compensation as ranges (7 of 134,683 client rows give an exact amount), so no lobbying adapter is built.',
   },
   {
+    city: 'Dallas',
+    state: 'TX',
+    scope: 'TX-DAL',
+    status: 'finance_adapter',
+    sourceIds: [DAL_TRANSACTIONS],
+    hosts: ['www.dallasopendata.com'],
+    reason: null,
+    note: 'Campaign finance transactions dataset (ndxz-gccx, 2024 on), Open Data Commons Attribution License; queried without contributor street, ZIP, or individual giver name.',
+  },
+  {
     city: 'San Diego',
     state: 'CA',
     scope: null,
@@ -135,7 +147,7 @@ export const CITY_PORTALS: readonly CityPortal[] = [
     sourceIds: [],
     hosts: ['data.sandiego.gov', 'seshat.datasd.org'],
     reason: 'historical_only',
-    note: "The City Clerk's transactions set holds yearly files for 2012 to 2021 only (last changed 2023-09); current filings are on NetFile, which refuses the fetcher.",
+    note: "The City Clerk's transactions set holds yearly files for 2012 to 2021 only (last changed 2023-09); current filings moved to eFile (not NetFile).",
   },
   {
     city: 'Seattle',
@@ -1329,8 +1341,549 @@ export const austinCfEntry: StateAdapterEntry = {
   create: (classifier) => createAustinCfAdapter({ classifier }),
 };
 
+// ---------------------------------------------------------------------------------------------
+// Dallas campaign finance (TX-DAL, Socrata ndxz-gccx)
+
+export const DAL_SCOPE = 'TX-DAL';
+export const DAL_HOST = 'www.dallasopendata.com';
+export const DAL_DATASET_ID = 'ndxz-gccx';
+export const DAL_RESOURCE = `https://${DAL_HOST}/resource/${DAL_DATASET_ID}.json`;
+export const DAL_PAGE_ROWS = 5000;
+const DAL_MAX_BYTES = 50_000_000;
+
+/** Non-PII Socrata columns requested from Dallas's campaign finance dataset. */
+export const DAL_COLUMNS = [
+  'candidate_name',
+  'record_type',
+  'transaction_date',
+  'amount',
+  'contact_type',
+  'entity_name',
+  'report_id',
+  'transaction_id',
+  'filing_date',
+  'office_sought',
+  'district',
+  'election_date',
+] as const;
+
+/** Columns that hold contributor address or personal giver identity and are NEVER requested. */
+export const DAL_NEVER_SELECTED = [
+  'first_name',
+  'last_name',
+  'contributor_name',
+  'street',
+  'address',
+  'city',
+  'zip',
+  'zip_code',
+  'phone',
+  'email',
+] as const;
+
+const DAL_CLASSES: Readonly<Record<string, ContributorCategory>> = {
+  INDIVIDUAL: 'individual',
+  ENTITY: 'organisation',
+  PAC: 'organisation',
+  SELF: 'self',
+  UNCLASSIFIED: 'unclassified',
+};
+
+const DAL_CONTRIBUTION_TYPES = /\b(?:CONTRIBUTION|IN[- ]?KIND|MONETARY|RECEIPT|COH)\b/iu;
+const DAL_NON_CONTRIBUTION_TYPES =
+  /\b(?:EXPENDITURE|DISBURSEMENT|LOAN|TRANSFER|REFUND|RETURNED|INTEREST|PLEDGE)\b/iu;
+const DAL_OWN_COMMITTEE_CUE =
+  /\b(?:CAMPAIGN|CANDIDATE|CARRYOVER|COMMITTEE|ELECT|EXPLORATORY|FOR|FRIENDS|REELECT|TRANSFER)\b/u;
+const DAL_ORG_CUE =
+  /\b(?:INC|LLC|LLP|CORP|CORPORATION|COMPANY|CO|ASSOCIATES|PARTNERS|GROUP|BANK|TRUST|INSURANCE|LAW|FIRM|PARTY|PAC|UNION|ASSOCIATION|FUND)\b/u;
+
+/** Maps a Dallas office string to a local office type and district under Dallas city. */
+export function dallasLocalOfficeOf(officeText: string | null): {
+  readonly officeTypeId: string;
+  readonly jurisdictionName: string;
+  readonly district: string | null;
+} | null {
+  if (officeText === null) return null;
+  const text = officeText.replace(/\s+/gu, ' ').trim();
+  if (text === '') return null;
+  const upper = text.toUpperCase();
+  if (/\bMAYOR\b/u.test(upper) || /\bPLACE\s*15\b/u.test(upper)) {
+    return { officeTypeId: 'mayor', jurisdictionName: 'Dallas city', district: null };
+  }
+  const distMatch = /\b(?:DISTRICT|DIST\.?|PLACE)\s*#?\s*0?(\d{1,2})\b/iu.exec(text);
+  if (distMatch?.[1] !== undefined) {
+    const num = Number(distMatch[1]);
+    if (num >= 1 && num <= 14) {
+      return {
+        officeTypeId: 'city-council',
+        jurisdictionName: 'Dallas city',
+        district: String(num),
+      };
+    }
+  }
+  if (/\bCOUNCIL\b/u.test(upper)) {
+    return { officeTypeId: 'city-council', jurisdictionName: 'Dallas city', district: null };
+  }
+  return null;
+}
+
+/** Stable Dallas filer identifier derived from the normalised candidate name. */
+export function dallasFilerId(candidateName: string): string {
+  const clean = candidateName.replace(/\s+/gu, ' ').trim().toUpperCase();
+  return `DAL-${createHash('sha256').update(clean).digest('hex').slice(0, 12)}`;
+}
+
+export const dallasCfProfile: StateAdapterProfile = {
+  classes: DAL_CLASSES,
+  tiers: ['jurisdiction_office_full_name', 'full_name'],
+  chamberOf: () => null,
+  termYears: null,
+  localOfficeOf: (officeText) => dallasLocalOfficeOf(officeText),
+  duplicateRule: 'superseded_original',
+  reportUrl: () => null,
+  nameFormat: 'first_last',
+  stateNameTokens: ['TX', 'TEXAS', 'DALLAS'],
+  datasets: [DAL_TRANSACTIONS],
+};
+
+export type DallasCfOptions = {
+  readonly sources?: () => Promise<readonly SourceEntry[]>;
+  readonly classifier?: StateClassifier;
+  readonly pageRows?: number;
+};
+
+type DallasCfAdapter = StateMoneyAdapter & { report(): AdapterReport };
+
+type DallasRawRow = Record<string, unknown>;
+
+function dalStr(row: DallasRawRow, key: string): string {
+  const value = row[key];
+  if (typeof value === 'string') return value.replace(/\s+/gu, ' ').trim();
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return '';
+}
+
+function dalDate(raw: string): string | null {
+  if (raw === '') return null;
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/u.exec(raw);
+  if (iso !== null) return `${iso[1] ?? ''}-${iso[2] ?? ''}-${iso[3] ?? ''}`;
+  const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/u.exec(raw);
+  if (us !== null) {
+    return `${us[3] ?? ''}-${(us[1] ?? '').padStart(2, '0')}-${(us[2] ?? '').padStart(2, '0')}`;
+  }
+  return null;
+}
+
+/** Creates the Dallas local campaign finance adapter (`tx-dallascf`, scope `TX-DAL`). */
+export function createDallasCfAdapter(opts: DallasCfOptions = {}): DallasCfAdapter {
+  const loadRegister = opts.sources ?? (() => loadSources());
+  const classifier = opts.classifier ?? unclassifiedStateClassifier();
+  const pageRows = opts.pageRows ?? DAL_PAGE_ROWS;
+  const tally = new CategoryCentsTally();
+  const dropped: Record<string, number> = {};
+  let rowsRead = 0;
+  let requests = 0;
+  let duplicatesRemoved = 0;
+  let today: string | null = null;
+  let edition: string | null = null;
+  let cachePromise: Promise<{
+    filers: StateFiler[];
+    rows: StateContributionRow[];
+  }> | null = null;
+
+  const bumpDrop = (reason: string, by = 1): void => {
+    if (by > 0) dropped[reason] = (dropped[reason] ?? 0) + by;
+  };
+
+  const getJson = async (ctx: RunContext, url: string): Promise<unknown> => {
+    requests += 1;
+    let text = '';
+    const answer: StreamResult = await ctx.fetcher.stream(
+      { url, class: 'api', state: 'TX', maxBytes: DAL_MAX_BYTES },
+      async (body: Readable) => {
+        const chunks: Buffer[] = [];
+        for await (const chunk of body as AsyncIterable<Buffer>) chunks.push(chunk);
+        text = Buffer.concat(chunks).toString('utf8');
+      },
+    );
+    if (answer.kind !== 'streamed') {
+      throw new CityPortalError(
+        DAL_TRANSACTIONS,
+        answer.kind === 'error' ? answer.reason : answer.kind,
+      );
+    }
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      throw new CityPortalError(DAL_TRANSACTIONS, 'invalid_json');
+    }
+  };
+
+  const loadAll = (ctx: RunContext) => {
+    cachePromise ??= (async () => {
+      const entry = (await loadRegister()).find((item) => item.id === DAL_TRANSACTIONS);
+      if (entry === undefined) throw new CityPortalError(DAL_TRANSACTIONS, 'not_registered');
+      if (entry.forbidden || entry.link_only === true) {
+        throw new CityPortalError(DAL_TRANSACTIONS, 'forbidden');
+      }
+      today = ctx.today;
+
+      const meta = (await getJson(ctx, `https://${DAL_HOST}/api/views/${DAL_DATASET_ID}.json`)) as {
+        rowsUpdatedAt?: unknown;
+        columns?: { fieldName?: string }[];
+      } | null;
+      if (meta === null || typeof meta !== 'object' || !Array.isArray(meta.columns)) {
+        throw new CityPortalFieldsChanged(DAL_TRANSACTIONS, 'metadata');
+      }
+      if (typeof meta.rowsUpdatedAt === 'number' && Number.isFinite(meta.rowsUpdatedAt)) {
+        edition = new Date(meta.rowsUpdatedAt * 1000).toISOString();
+      }
+      const availableFields = new Set(
+        meta.columns.map((c) => c.fieldName ?? '').filter((f) => f !== '' && !f.startsWith(':')),
+      );
+      for (const reqField of ['candidate_name', 'record_type', 'transaction_date', 'amount']) {
+        if (!availableFields.has(reqField)) {
+          throw new CityPortalFieldsChanged(DAL_TRANSACTIONS, reqField);
+        }
+      }
+      const selectCols = DAL_COLUMNS.filter((c) => availableFields.has(c));
+
+      const rawRows: DallasRawRow[] = [];
+      for (let offset = 0; ; offset += pageRows) {
+        const params = new URLSearchParams({
+          $select: selectCols.join(','),
+          $where: `transaction_date >= '${String(STATE_MONEY_FIRST_YEAR)}-01-01'`,
+          $order: 'transaction_date ASC',
+          $limit: String(pageRows),
+          $offset: String(offset),
+        });
+        const page = await getJson(ctx, `${DAL_RESOURCE}?${params.toString()}`);
+        if (!Array.isArray(page)) {
+          throw new CityPortalFieldsChanged(DAL_TRANSACTIONS, 'rows_array');
+        }
+        rowsRead += page.length;
+        for (const item of page) {
+          if (item !== null && typeof item === 'object' && !Array.isArray(item)) {
+            rawRows.push(item as DallasRawRow);
+          }
+        }
+        if (page.length < pageRows) break;
+      }
+
+      const filers = new Map<string, StateFiler>();
+      const unreadableFilers = new Set<string>();
+      type DalPart = {
+        readonly txKey: string | null;
+        readonly version: string;
+        readonly filerId: string;
+        readonly reportId: string;
+        readonly date: string;
+        readonly amountCents: number;
+        readonly contributorClass: string;
+        readonly organisationName: string | null;
+      };
+      const parts: DalPart[] = [];
+
+      for (const row of rawRows) {
+        const candidateName = dalStr(row, 'candidate_name');
+        if (candidateName === '') {
+          bumpDrop('no_candidate');
+          continue;
+        }
+        const filerId = dallasFilerId(candidateName);
+        if (!filers.has(filerId)) {
+          const officeRaw = dalStr(row, 'office_sought') || null;
+          const local = dallasLocalOfficeOf(officeRaw);
+          const districtRaw = dalStr(row, 'district');
+          const elecDate = dalDate(dalStr(row, 'election_date'));
+          const elecYear = elecDate !== null ? Number(elecDate.slice(0, 4)) : null;
+          filers.set(filerId, {
+            filerId,
+            officeText: officeRaw,
+            district: local?.district ?? (districtRaw !== '' ? districtRaw : null),
+            candidateName,
+            electionYear:
+              elecYear !== null && elecYear >= 1990 && elecYear <= 2100 ? elecYear : null,
+            jurisdictionText: 'Dallas city',
+          });
+        }
+
+        const recordType = dalStr(row, 'record_type');
+        if (DAL_NON_CONTRIBUTION_TYPES.test(recordType)) {
+          const upper = recordType.toUpperCase();
+          bumpDrop(
+            upper.includes('LOAN')
+              ? 'loan'
+              : upper.includes('TRANSFER')
+                ? 'transfer'
+                : upper.includes('REFUND') || upper.includes('RETURN')
+                  ? 'refund'
+                  : upper.includes('INTEREST')
+                    ? 'interest'
+                    : 'non_contribution',
+          );
+          continue;
+        }
+        if (recordType !== '' && !DAL_CONTRIBUTION_TYPES.test(recordType)) {
+          bumpDrop('non_contribution');
+          continue;
+        }
+
+        const date = dalDate(dalStr(row, 'transaction_date'));
+        if (date === null) {
+          bumpDrop('row_unreadable');
+          unreadableFilers.add(filerId);
+          continue;
+        }
+        if (date > ctx.today) {
+          bumpDrop('future_date');
+          continue;
+        }
+        if (Number(date.slice(0, 4)) < STATE_MONEY_FIRST_YEAR) {
+          bumpDrop('before_window');
+          continue;
+        }
+
+        let amountCents: number;
+        try {
+          amountCents = parseCents(dalStr(row, 'amount').replace(/^\$/u, '').replace(/,/gu, ''));
+        } catch (error) {
+          if (error instanceof AmountFormatError) {
+            bumpDrop('row_unreadable');
+            unreadableFilers.add(filerId);
+            continue;
+          }
+          throw error;
+        }
+
+        const contactType = dalStr(row, 'contact_type').toUpperCase();
+        const entityNameRaw = dalStr(row, 'entity_name');
+        const reportId = dalStr(row, 'report_id') || `dal-${date.slice(0, 4)}`;
+        const txId = dalStr(row, 'transaction_id');
+        const filingDate = dalDate(dalStr(row, 'filing_date')) ?? date;
+        const version = `${filingDate}|${reportId.padStart(12, '0')}`;
+
+        let contributorClass = 'UNCLASSIFIED';
+        let organisationName: string | null = null;
+        if (contactType.includes('INDIVIDUAL') || contactType.includes('PERSON')) {
+          contributorClass = 'INDIVIDUAL';
+        } else if (contactType.includes('SELF') || contactType.includes('CANDIDATE')) {
+          contributorClass = 'SELF';
+        } else if (contactType.includes('PAC')) {
+          contributorClass = 'PAC';
+        } else if (
+          contactType.includes('ENTITY') ||
+          contactType.includes('CORP') ||
+          contactType.includes('ORG')
+        ) {
+          contributorClass = 'ENTITY';
+        }
+
+        if (contributorClass === 'ENTITY' || contributorClass === 'PAC') {
+          if (
+            entityNameRaw !== '' &&
+            DAL_OWN_COMMITTEE_CUE.test(entityNameRaw.toUpperCase()) &&
+            candidateName
+              .toUpperCase()
+              .split(/\s+/u)
+              .some((part) => part.length >= 3 && entityNameRaw.toUpperCase().includes(part))
+          ) {
+            bumpDrop('transfer');
+            continue;
+          }
+          if (
+            entityNameRaw !== '' &&
+            !looksPersonal(entityNameRaw) &&
+            (!looksLikePersonName(entityNameRaw) || DAL_ORG_CUE.test(entityNameRaw.toUpperCase()))
+          ) {
+            organisationName = entityNameRaw;
+          }
+        }
+
+        parts.push({
+          txKey: txId !== '' ? `${filerId}\u0000${txId}` : null,
+          version,
+          filerId,
+          reportId,
+          date,
+          amountCents,
+          contributorClass,
+          organisationName,
+        });
+      }
+
+      const latest = new Map<string, string>();
+      for (const part of parts) {
+        if (part.txKey === null) continue;
+        const prev = latest.get(part.txKey);
+        if (prev === undefined || part.version > prev) latest.set(part.txKey, part.version);
+      }
+
+      const seenTx = new Set<string>();
+      const namedGroups = new Map<
+        string,
+        {
+          filerId: string;
+          reportId: string;
+          date: string;
+          contributorClass: string;
+          organisationName: string | null;
+          industryKey: string | null;
+          amountCents: number;
+        }
+      >();
+      const sums = new IndividualSums(tally, byteOrder);
+
+      for (const part of parts) {
+        if (part.txKey !== null) {
+          if (part.version < (latest.get(part.txKey) ?? '') || seenTx.has(part.txKey)) {
+            duplicatesRemoved += 1;
+            continue;
+          }
+          seenTx.add(part.txKey);
+        }
+        if (unreadableFilers.has(part.filerId)) {
+          bumpDrop('filer_withheld_unreadable');
+          continue;
+        }
+        if (part.contributorClass === 'ENTITY' || part.contributorClass === 'PAC') {
+          const industryKey = organisationProposal(
+            classifier,
+            part.organisationName,
+            part.amountCents,
+          );
+          const gKey = [
+            part.filerId,
+            part.contributorClass,
+            part.organisationName ?? '',
+            industryKey ?? '',
+          ].join('\u0000');
+          const existing = namedGroups.get(gKey);
+          if (existing === undefined) {
+            namedGroups.set(gKey, {
+              filerId: part.filerId,
+              reportId: part.reportId,
+              date: part.date,
+              contributorClass: part.contributorClass,
+              organisationName: part.organisationName,
+              industryKey,
+              amountCents: part.amountCents,
+            });
+          } else {
+            existing.amountCents += part.amountCents;
+            if (part.date > existing.date) {
+              existing.date = part.date;
+              existing.reportId = part.reportId;
+            }
+          }
+          continue;
+        }
+        sums.add({
+          filerId: part.filerId,
+          contributorClass: part.contributorClass,
+          reportId: part.reportId,
+          date: part.date,
+          amountCents: part.amountCents,
+          category: NO_CATEGORY,
+          classified: false,
+          contributor: null,
+          counted: false,
+        });
+      }
+
+      const rows: StateContributionRow[] = [];
+      for (const group of namedGroups.values()) {
+        if (group.amountCents <= 0) {
+          bumpDrop('negative_or_zero_group');
+          continue;
+        }
+        if (group.organisationName === null) bumpDrop('entity_unnamed');
+        rows.push({
+          filerId: group.filerId,
+          reportId: group.reportId,
+          date: group.date,
+          amountCents: group.amountCents,
+          contributorClass: group.contributorClass,
+          organisationName: group.organisationName,
+          industryKey: group.industryKey,
+          contributorsCapped: null,
+        });
+      }
+      for (const ind of sums.rows()) {
+        if (ind.amountCents <= 0) {
+          bumpDrop('negative_or_zero_group');
+          continue;
+        }
+        rows.push(ind);
+      }
+
+      return {
+        filers: [...filers.values()].sort((a, b) => byteOrder(a.filerId, b.filerId)),
+        rows,
+      };
+    })();
+    return cachePromise;
+  };
+
+  return {
+    id: 'tx-dallascf',
+    state: 'TX',
+
+    async *filers(ctx) {
+      yield* (await loadAll(ctx)).filers;
+    },
+
+    async *contributions(ctx, window: StateWindow) {
+      if (window.rule !== 'two_year_dated') {
+        throw new CityPortalError(DAL_TRANSACTIONS, 'window_rule_unsupported');
+      }
+      const { rows } = await loadAll(ctx);
+      const wanted = new Set(window.filerIds);
+      for (const row of rows) {
+        if (wanted.has(row.filerId) && row.date >= window.from && row.date <= window.to) {
+          yield row;
+        }
+      }
+    },
+
+    report() {
+      const datasets: Record<
+        string,
+        { edition: string; downloaded_on: string; source_url: string }
+      > = {};
+      if (today !== null) {
+        datasets[DAL_TRANSACTIONS] = {
+          edition: edition ?? today,
+          downloaded_on: today,
+          source_url: DAL_RESOURCE,
+        };
+      }
+      return {
+        datasets,
+        rowsRead,
+        requests,
+        duplicatesRemoved,
+        rowsDropped: Object.entries(dropped)
+          .filter(([, count]) => count > 0)
+          .sort(([a], [b]) => byteOrder(a, b))
+          .map(([reason, count]) => ({ reason, count })),
+        categoryCents: tally.snapshot(),
+      };
+    },
+  };
+}
+
+/** Dallas's entry for the state adapter registry: scope TX-DAL. */
+export const dallasCfEntry: StateAdapterEntry = {
+  id: 'tx-dallascf',
+  state: 'TX',
+  scope: DAL_SCOPE,
+  profile: dallasCfProfile,
+  create: (classifier) => createDallasCfAdapter({ classifier }),
+};
+
 /** The city finance adapters this module builds, by scope code. */
-export const CITY_FINANCE_ADAPTERS: readonly StateAdapterEntry[] = [austinCfEntry];
+export const CITY_FINANCE_ADAPTERS: readonly StateAdapterEntry[] = [austinCfEntry, dallasCfEntry];
 
 // ---------------------------------------------------------------------------------------------
 // City lobbying: shared

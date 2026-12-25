@@ -16,6 +16,8 @@ const BLOCK: ViewStyle = { gap: space.x3 };
 const NAME: ViewStyle = { paddingVertical: space.x2 };
 // A link in a line of its own keeps a target's height.
 const TARGET: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const METHOD = { role: 'caption', tone: 'secondary' } as const;
+const RECEIPT = { role: 'meta', tone: 'secondary' } as const;
 /** The room the share column keeps: a figure of one decimal place and its sign, at any text size. */
 const SHARE_WIDTH = size.target * 2 + space.x4;
 
@@ -77,21 +79,19 @@ export function MoneySources({
             {method.text}
           </Text>
         )}
-        <View style={TARGET}>
-          <Text role="caption" tone="secondary">
-            <Link href={method.href} testID={`${testID}-method`}>
-              {method.label}
-            </Link>
-          </Text>
-        </View>
+        <Link href={method.href} row={TARGET} line={METHOD} testID={`${testID}-method`}>
+          {method.label}
+        </Link>
         {receipt === null ? null : (
-          <View style={TARGET}>
-            <Text role="meta" tone="secondary">
-              <Link external={true} href={receipt.url} testID={`${testID}-receipt`}>
-                {receipt.text}
-              </Link>
-            </Text>
-          </View>
+          <Link
+            external={true}
+            href={receipt.url}
+            row={TARGET}
+            line={RECEIPT}
+            testID={`${testID}-receipt`}
+          >
+            {receipt.text}
+          </Link>
         )}
       </View>
     </View>

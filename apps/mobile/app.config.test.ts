@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { buildConfig, googleIosUrlScheme } from './app.config.ts';
 import type { BrandJson, BuildInput } from './app.config.ts';
+import { keepBackupSetting } from './backup-off.config.ts';
 import { addNewestLink } from './newest-link.config.ts';
 
 const MOBILE_DIR = import.meta.dirname;
@@ -123,6 +124,7 @@ const PLUGIN_ORDER = [
   '@maplibre/maplibre-react-native',
   'react-native-compressor',
   './newest-link.config.ts',
+  './backup-off.config.ts',
 ];
 
 // The Google sign-in library's pods that need module maps, while its own plugin entry is omitted.
@@ -280,6 +282,24 @@ describe('buildConfig', () => {
     for (const variant of ['development', 'staging', 'production'] as const) {
       expect(build(variant).android?.allowBackup, variant).toBe(false);
     }
+  });
+
+  it('the Android backup setting stands over a bundled library’s', () => {
+    const manifest = (more: Record<string, string> = {}) => ({
+      manifest: {
+        $: { 'xmlns:android': 'http://schemas.android.com/apk/res/android' },
+        queries: [],
+        application: [{ $: { 'android:name': '.MainApplication' as const, ...more } }],
+      },
+    });
+    const changed = keepBackupSetting(manifest());
+    expect(changed.manifest.$['xmlns:tools']).toBe('http://schemas.android.com/tools');
+    expect(changed.manifest.application?.[0]?.$['tools:replace']).toBe('android:allowBackup');
+    expect(keepBackupSetting(changed)).toEqual(changed);
+    const other = keepBackupSetting(manifest({ 'tools:replace': 'android:label' }));
+    expect(other.manifest.application?.[0]?.$['tools:replace']).toBe(
+      'android:label,android:allowBackup',
+    );
   });
 
   it('development uses the development identifiers', () => {

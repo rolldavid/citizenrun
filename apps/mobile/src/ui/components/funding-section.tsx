@@ -11,6 +11,7 @@ import { Button } from './button';
 import { FundingFooter } from './funding-footer';
 import { FundingGroup, FundingPeriod } from './funding-period';
 import type { FundingPeriodProps } from './funding-period';
+import { useLineTarget } from './line-target';
 import { Link } from './link';
 import { MoneyHistory } from './money-history';
 import type { MoneyHistoryProps } from './money-history';
@@ -83,6 +84,7 @@ const AFTER_HEADER: ViewStyle = { marginTop: space.x3 };
 const BLOCK: ViewStyle = { marginTop: space.x4 };
 const HISTORY: ViewStyle = { marginTop: space.x6 };
 // At its own width, at the start of the column.
+const NOT_SHOWN = { role: 'caption', tone: 'secondary' } as const;
 const CONTROL: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
 const SELECT: ViewStyle = { alignSelf: 'stretch', maxWidth: size.rightColumn };
 // The line under the scope control, as wide as the column whatever the control's own width.
@@ -127,6 +129,7 @@ export function FundingSection({
   headingLevel,
   testID,
 }: FundingSectionProps): JSX.Element {
+  const notShownTarget = useLineTarget('caption', 'text');
   // Announce the requested scope only once its periods have arrived.
   const [said, setSaid] = useState<string | null>(null);
   const readyScope = periodLoading ? null : scope?.value;
@@ -288,11 +291,14 @@ export function FundingSection({
           )}
           {notShown === null ? null : (
             <View style={BLOCK}>
-              <Text role="caption" tone="secondary">
-                <Link href={notShown.href} testID={partTestIDs.notShown}>
-                  {notShown.text}
-                </Link>
-              </Text>
+              <Link
+                href={notShown.href}
+                line={NOT_SHOWN}
+                drawn={notShownTarget}
+                testID={partTestIDs.notShown}
+              >
+                {notShown.text}
+              </Link>
             </View>
           )}
         </>

@@ -55,8 +55,9 @@ import {
   useUpgradeBlocked,
 } from '../data/system-state';
 
-import { closeCreateDialog, openCreateDialog, useCreateDialogOpen } from './create-dialog-store';
+import { closeCreateDialog, useCreateDialogOpen } from './create-dialog-store';
 import { useGuardState } from './guard-state';
+import { openCreate } from './open-create';
 import { buildShell, guardSessionOf, homeHoldsSplash, systemScreenFor } from './root.build';
 import type { NavItem, RootViewModel } from './root.types';
 import { buildSuspended } from './suspended.build';
@@ -223,9 +224,8 @@ export function useRootViewModel(): RootViewModel {
     suspendedScreen,
     createDialogOpen,
     onNavigate: (item: NavItem) => {
-      // PC6B-10: at medium and expanded Post opens the create dialog with no URL change.
-      if (item === 'post' && shell.signedIn && breakpoint !== 'compact') {
-        openCreateDialog();
+      if (item === 'post' && shell.signedIn) {
+        openCreate(breakpoint);
         return;
       }
       navigateTo(navTargetFor(item, shell.signedIn));

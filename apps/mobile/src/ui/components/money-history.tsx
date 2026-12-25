@@ -79,6 +79,7 @@ const LINE: ViewStyle = { marginTop: space.x1 };
 const PART: ViewStyle = { marginTop: space.x3 };
 // The page the office's name opens, on a line as high as a target.
 const OFFICE: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const OFFICE_LINE = { role: 'caption' } as const;
 // What others spent stands apart from what the campaign raised.
 const OTHERS: ViewStyle = { marginTop: space.x3, gap: space.x3 };
 // A view that takes focus from code is no control, so it draws no ring of its own.
@@ -111,13 +112,9 @@ function Entry({ entry }: { entry: MoneyHistoryEntryProps }): JSX.Element {
           )}
         </View>
         {office === null ? null : (
-          <View style={OFFICE}>
-            <Text role="caption">
-              <Link href={office.href} testID={office.testID}>
-                {office.title}
-              </Link>
-            </Text>
-          </View>
+          <Link href={office.href} row={OFFICE} line={OFFICE_LINE} testID={office.testID}>
+            {office.title}
+          </Link>
         )}
         {lines.map((line) => (
           <View key={line} style={LINE}>

@@ -480,6 +480,8 @@ export const links: Links = {
   subscribeHistoryStep,
   holdBack,
   newestLink: () => null,
+  keepPlace: () => undefined,
+  takeRestart: () => null,
 };
 
 export type * from './types';

@@ -4,6 +4,7 @@ import type { JSX, ReactNode, Ref } from 'react';
 import { Text as NativeText } from 'react-native';
 import type { TextInstance, TextStyle } from 'react-native';
 
+import { head } from '@/platform/head';
 import { useTheme } from '@/ui/theme';
 import { ToneContext, toneColor } from '@/ui/tone';
 import type { ResolvedTone, TextTone } from '@/ui/tone';
@@ -42,8 +43,8 @@ type WebHeadingProps = { 'aria-level'?: 1 | 2 | 3; tabIndex?: -1 };
 
 const TEXT_ALIGN = { start: 'left', center: 'center', end: 'right' } as const;
 
-/** True under a C-Text: what is drawn there stands in its line of text. */
-const TextRunContext = createContext(false);
+/** Under a C-Text, the height of its lines: what is drawn there stands in one of them. Null elsewhere. */
+const TextRunContext = createContext<number | null>(null);
 
 /**
  * True where the caller is drawn inside a C-Text. A phone sets a box that stands there on the line
@@ -51,7 +52,7 @@ const TextRunContext = createContext(false);
  * as text.
  */
 export function useInTextRun(): boolean {
-  return useContext(TextRunContext);
+  return useContext(TextRunContext) !== null;
 }
 
 /** The largest text scale a holder lets the C-Text in it take; null where there is no holder. */
@@ -115,6 +116,18 @@ function roomUnderLastLine(face: TextStyle, grows: number): number {
 }
 
 /**
+ * The height of the line a text stands in. A phone gives every line of a text the height its first
+ * words ask for, so a smaller text at the start would press all the lines together and cut the
+ * letters of the larger one: there it takes the height of the text around it.
+ */
+function lineHeightIn(run: number | null, own: number | undefined): number | undefined {
+  return head.pageLines || run === null || own === undefined ? own : Math.max(run, own);
+}
+
+/** A phone cuts a text at its box, below which the tails of the last line stand (roomUnderLastLine). */
+const DRAWN_WHOLE: TextStyle = { overflow: 'visible' };
+
+/**
  * A level 1 heading takes focus from code only so a screen reader announces a new screen. It is not
  * a control, so it draws no focus ring. A style of its own replaces the browser's ring, which a
  * width alone does not.
@@ -153,6 +166,7 @@ export function Text({
   const theme = useTheme();
   const parentTone = useContext(ToneContext);
   const held = useContext(ScaleLimitContext);
+  const run = useContext(TextRunContext);
   const asked = tone ?? (parentTone === null ? 'primary' : 'inherit');
   const resolved: ResolvedTone = asked === 'inherit' ? (parentTone ?? 'primary') : asked;
 
@@ -163,21 +177,23 @@ export function Text({
   const face = faceStyle(role, children);
   // A phone grows the text with its own text size, up to the limit of the role.
   const room = roomUnderLastLine(face, Math.max(scale, largest ?? 1));
+  const lineHeight = lineHeightIn(run, times(face.lineHeight, scale));
   const style: TextStyle = {
     ...face,
     fontSize: times(face.fontSize, scale),
-    lineHeight: times(face.lineHeight, scale),
+    lineHeight,
     letterSpacing: times(face.letterSpacing, scale),
     color: toneColor(theme.color, resolved),
     ...(tabular ? tabularNums : {}),
     ...(align === undefined ? {} : { textAlign: TEXT_ALIGN[align] }),
     ...(heading === 1 || (heading !== undefined && focusTarget) ? FOCUS_TARGET : {}),
     ...(room === 0 ? {} : { paddingBottom: room, marginBottom: -room }),
+    ...(head.pageLines ? {} : DRAWN_WHOLE),
   };
 
   return (
     <ToneContext.Provider value={resolved}>
-      <TextRunContext.Provider value={true}>
+      <TextRunContext.Provider value={lineHeight ?? 0}>
         <NativeText
           ref={ref}
           {...headingProps(heading, focusTarget)}
