@@ -1208,7 +1208,7 @@ const noReport = (coverageLine: RenderedLine): PersonMoney =>
         ],
       }),
     ],
-    history: [...HISTORY.slice(4), ...HISTORY.slice(1, 4)],
+    history: HISTORY.slice(1),
   });
 
 export const fundingNoReport: FundingSectionModel = sectionReady(
@@ -1244,6 +1244,7 @@ function statePeriods(
       return moneyPeriod({
         cycle,
         soFar,
+        through: soFar ? FIXTURE_THROUGH : to,
         outside: [outsideTotal('state_ie', 'support', 8_120_000, NAME, spent, cycle)],
         sourceUrl: `https://${LA.host}/candidates/F-2001`,
         totalsCheck: {
