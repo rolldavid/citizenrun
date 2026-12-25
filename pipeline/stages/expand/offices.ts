@@ -6,6 +6,7 @@ import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { MS_JUDICIAL, mississippiSalary } from '../../pay/mississippi-salary.ts';
+import { OHIO_EXECUTIVE_STATUTE, ohioExecutiveSalary } from '../../pay/ohio-statutory.ts';
 import { isWestVirginiaCourt, westVirginiaSalary } from '../../pay/west-virginia-salary.ts';
 import { vermontExecutive } from '../../pay/vermont-salary.ts';
 import type { Evidence } from '../../lib/confidence.ts';
@@ -271,6 +272,25 @@ function entryPayEvidence(
       { ...stated, amount_cents: rate.amount },
     );
   }
+  if (pay.source_url === OHIO_EXECUTIVE_STATUTE) {
+    const rate = ohioExecutiveSalary(pay.quote, ctx.today, entry.office_type, entry.key);
+    if (
+      ctx.state !== 'OH' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      rate === null ||
+      rate.base2026 !== pay.amount_cents ||
+      (ctx.today >= '2027-01-01' && ctx.out.grounded[payPath]?.grounded !== true)
+    ) {
+      return null;
+    }
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation: rate.citation },
+      { ...stated, amount_cents: rate.amount },
+    );
+  }
   return citedEvidence(ctx.out, payPath, pay, stated);
 }
 
@@ -416,7 +436,20 @@ export function entryOffices(
       ? null
       : citedEvidence(ctx.out, `${path}.benefits`, entry.benefits, entry.benefits.value);
   const placeholder = entry.placeholder === true;
+  const seatCountKnown = !placeholder && entry.seat_count_known !== false;
+  const unsizedOffice = !placeholder && entry.seat_count_known === false;
   const powers = placeholder ? [] : powerRows(ctx, entry, path, target);
+  const paySetBy =
+    !placeholder && entry.pay !== null && 'local' in entry.pay && 'set_by' in entry.pay
+      ? entry.pay
+      : null;
+  const powersSetBy = !placeholder && entry.powers_local !== undefined ? entry.powers_local : null;
+  if (paySetBy !== null) {
+    facts['pay_set_by'] = citedMeta(ctx.out, `${path}.pay`, paySetBy);
+  }
+  if (powersSetBy !== null) {
+    facts['powers_set_by'] = citedMeta(ctx.out, `${path}.powers_local`, powersSetBy);
+  }
 
   const union =
     entry.district === null ? null : `county_union:${ctx.state}:${entry.district.county_union}`;
@@ -475,6 +508,8 @@ export function entryOffices(
       template_seats: variant.templateSeats,
       population,
       ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
+      ...(entry.term_start === null ? {} : { term_start: entry.term_start.value }),
+      ...(unsizedOffice ? { seat_count_known: false } : {}),
     };
     const joined = officePay({
       office: {
@@ -515,6 +550,7 @@ export function entryOffices(
         office_type_id: entry.office_type,
         title: variant.title,
         placeholder,
+        ...(unsizedOffice ? { seats_known: false, seat_count_known: false } : {}),
         seats: variant.seats,
         body_size: ref.body_size,
         term_years: ref.term_years,
@@ -523,6 +559,8 @@ export function entryOffices(
         party_selection: ref.party_selection,
         ...EMPTY_COLUMNS,
         ...joined.columns,
+        ...(paySetBy === null ? {} : { pay_set_by: paySetBy.set_by }),
+        ...(powersSetBy === null ? {} : { powers_set_by: powersSetBy.set_by }),
         eligibility: entryEligibility(ctx.out, entry, path, identity),
         field_meta: fieldMeta,
       },
@@ -552,7 +590,7 @@ export function entryOffices(
       seatsMeta: count === null ? null : citedMeta(ctx.out, `${path}.seats.count`, count),
       stagger: entry.stagger,
       templateSeats: count !== null && isGrounded(ctx, `${path}.seats.count`) ? count.value : null,
-      seatsUpNext: placeholder ? 'none' : 'contests',
+      seatsUpNext: placeholder || !seatCountKnown ? 'none' : 'contests',
     });
   }
   const districtCount = entry.seats.district_count;
@@ -723,6 +761,7 @@ export function placeholderEntryOffice(
       pay_range: null,
       template_seats: null,
       population: unit.population,
+      ...(entry.term_start === null ? {} : { term_start: entry.term_start.value }),
     },
     seatsUpNext: 'none',
     statewide: false,
@@ -817,6 +856,19 @@ export function unitOffices(
         drafts.push(placeholderEntryOffice(unit, entry, path, ctx));
       }
       continue;
+    }
+    if (entry.seat_count_known === false) {
+      // Skip the unsized statutory entry when a more specific sized entry applies for the same type.
+      const servedBySized = applying.some(
+        (other) =>
+          other.entry !== entry &&
+          other.entry.office_type === entry.office_type &&
+          other.entry.placeholder !== true &&
+          other.entry.seat_count_known !== false,
+      );
+      if (servedBySized) {
+        continue;
+      }
     }
     // This single, district-wide office takes over the original unit's
     // placeholder identity and registered slug. Never alias a split board.

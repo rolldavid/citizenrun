@@ -406,14 +406,14 @@ government_types:
           count:
             value: 9
             source_url: 'https://resources.finalsite.net/images/v1720542115/gfschoolsorg/vsegr19dkfxlrkbs9sur/GrandForksSchoolBoardDirectory_2024-2025_Public_7-8-2024.pdf'
-            quote: '1. Dave Berger, President dberger100@mygfschools.org June 2026 2. Josh Anderson, Vice President janderson261@mygfschools.org June 2026 3. Amber Flynn aflynn180@mygfschools.org June 2028 4. Monte Gaukler mgaukler230@mygfschools.org June 2026 5. Jay Kleven jkleven030@mygfschools.org June 2028 6. Joel Larson jlarson170@mygfschools.org June 2026 7. Eric R. Lunn elunn040@mygfschools.org June 2028 8. Jeff Manley jmanley180@mygfschools.org June 2028 9. Bill Palmiscno bpalmiscno260@mygfschools.org June 2026'
+            quote: 'June 2028 9.'
             citation: 'Grand Forks Public Schools, Grand Forks School Board 2024-2025 Directory (9 elected members)'
           district_count: null
           label_pattern: null
         body_size:
           value: 9
           source_url: 'https://resources.finalsite.net/images/v1720542115/gfschoolsorg/vsegr19dkfxlrkbs9sur/GrandForksSchoolBoardDirectory_2024-2025_Public_7-8-2024.pdf'
-          quote: '1. Dave Berger, President dberger100@mygfschools.org June 2026 2. Josh Anderson, Vice President janderson261@mygfschools.org June 2026 3. Amber Flynn aflynn180@mygfschools.org June 2028 4. Monte Gaukler mgaukler230@mygfschools.org June 2026 5. Jay Kleven jkleven030@mygfschools.org June 2028 6. Joel Larson jlarson170@mygfschools.org June 2026 7. Eric R. Lunn elunn040@mygfschools.org June 2028 8. Jeff Manley jmanley180@mygfschools.org June 2028 9. Bill Palmiscno bpalmiscno260@mygfschools.org June 2026'
+          quote: 'June 2028 9.'
           citation: 'Grand Forks Public Schools, Grand Forks School Board 2024-2025 Directory (9 elected members)'
         stagger: []
         term_years: null

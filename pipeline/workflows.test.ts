@@ -955,10 +955,12 @@ describe('pipeline-bundle.yml', () => {
         STAGES_RAN:
           "${{ (inputs.kind || 'full') == 'full' && format('--stages-ran {0}', github.run_id) || '' }}",
         PROMOTE_ALL: '${{ inputs.promote_all }}',
+        WITHHOLD: '${{ inputs.withhold }}',
       },
       run: [
         'args=(--kind "$KIND" --state "$STATES" --artifact-dir "$RUNNER_TEMP/bundle-artifact")',
         'if [ "$PROMOTE_ALL" = \'true\' ]; then args+=(--artifact-all); fi',
+        'if [ -n "${WITHHOLD:-}" ]; then args+=(--withhold "$WITHHOLD"); fi',
         'pnpm run pipeline bundle "${args[@]}" $STAGES_RAN',
         '',
       ].join('\n'),
@@ -991,7 +993,7 @@ function runArtifactStep(script: string, folder: string, promoteJson: string | n
 }
 
 /** The bundle job's write step with `pnpm` replaced by a stub that records its arguments. */
-function runBundleStep(promoteAll: string): string[] {
+function runBundleStep(promoteAll: string, withhold = ''): string[] {
   const dir = mkdtempSync(join(tmpdir(), 'bundle-step-'));
   const calls = join(dir, 'calls.txt');
   try {
@@ -1006,6 +1008,7 @@ function runBundleStep(promoteAll: string): string[] {
         STATES: 'all',
         STAGES_RAN: '--stages-ran 42',
         PROMOTE_ALL: promoteAll,
+        WITHHOLD: withhold,
         STUB_CALLS: calls,
       },
     });
@@ -1129,6 +1132,26 @@ describe('the promotion of a published bundle (PIPE-promote)', () => {
       expect(runBundleStep(off)).toEqual([...base, '--stages-ran', '42']);
     }
     expect(runBundleStep('true')).toEqual([...base, '--artifact-all', '--stages-ran', '42']);
+  });
+
+  it('the withhold input defaults to empty and forwards --withhold only when set', () => {
+    expect(bundle.on.workflow_dispatch.inputs.withhold).toMatchObject({
+      type: 'string',
+      required: false,
+      default: '',
+    });
+    const base = [
+      ...['run', 'pipeline', 'bundle', '--kind', 'full', '--state', 'all'],
+      ...['--artifact-dir', '/fixture/bundle-artifact'],
+    ];
+    expect(runBundleStep('false', '')).toEqual([...base, '--stages-ran', '42']);
+    expect(runBundleStep('false', 'results')).toEqual([
+      ...base,
+      '--withhold',
+      'results',
+      '--stages-ran',
+      '42',
+    ]);
   });
 
   it('the filings publication alone writes the artifact', () => {
@@ -1346,7 +1369,7 @@ const SUMMARY_ENV = {
   ...AI_ENV,
   AI_SUMMARY_BUDGET_USD: '${{ vars.AI_SUMMARY_BUDGET_USD }}',
 };
-const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false };
+const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false, queue: 'max' };
 /** The label stage6Jobs gives the phrases-draft job. */
 const PHRASES_JOB = 'pipeline-ai-submit.yml phrases-draft';
 /** The daily submit job, which also submits the labels queue (PIPE-ai-label). */
@@ -1512,7 +1535,7 @@ describe('the stage 6 workflows', () => {
     expect(job(crawl, 'collect')['timeout-minutes']).toBe(360);
     expect(job(crawl, 'bodies-plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'bodies')['timeout-minutes']).toBe(360);
-    expect(job(submit, 'ai-submit')['timeout-minutes']).toBe(60);
+    expect(job(submit, 'ai-submit')['timeout-minutes']).toBe(120);
     // An hourly urgent submit ends before the next one starts.
     expect(job(submit, 'ai-submit-urgent')['timeout-minutes']).toBe(30);
     expect(job(submit, 'ai-calibrate')['timeout-minutes']).toBe(60);
@@ -1526,14 +1549,16 @@ describe('the stage 6 workflows', () => {
       'pnpm run pipeline forms --state "$STATE" --weekly',
     ]);
     expect(runs(submit, 'ai-submit')).toEqual([
-      'pnpm run pipeline ai-submit',
+      'pnpm run pipeline ai-submit --budget-minutes 75',
       'pnpm run pipeline ai-submit --kind label',
       'pnpm run pipeline ai-submit --kind minutes',
       'pnpm run pipeline ai-submit --kind donor',
       'pnpm run pipeline summaries-due',
       'pnpm run pipeline ai-submit --kind summary',
     ]);
-    expect(runs(submit, 'ai-submit-urgent')).toEqual(['pnpm run pipeline ai-submit --urgent']);
+    expect(runs(submit, 'ai-submit-urgent')).toEqual([
+      'pnpm run pipeline ai-submit --urgent --budget-minutes 20',
+    ]);
     expect(runs(submit, 'spike-labels')).toEqual(['pnpm run pipeline spike-labels --part "$PART"']);
     expect(runs(submit, 'summary-measure')).toEqual([
       'pnpm run pipeline summary-measure --per-tier 40',
@@ -1542,7 +1567,9 @@ describe('the stage 6 workflows', () => {
     expect(runs(submit, 'phrases-draft')).toEqual([
       'pnpm run pipeline phrases-draft --out "$RUNNER_TEMP/phrases-draft.yaml"',
     ]);
-    expect(runs(collect, 'ai-collect')).toEqual(['pnpm run pipeline ai-collect']);
+    expect(runs(collect, 'ai-collect')).toEqual([
+      'pnpm run pipeline ai-collect --budget-minutes 35',
+    ]);
   });
 
   it('every job but the field-report pull runs on ubuntu-24.04 in the staging Environment with the RAILWAY_STAGING_READY condition', () => {
@@ -1626,7 +1653,11 @@ describe('the stage 6 workflows', () => {
       ['pipeline-ai-submit.yml', submit],
       ['pipeline-ai-collect.yml', collect],
     ] as const) {
-      expect(flow.concurrency, file).toEqual({ group: flow.name, 'cancel-in-progress': false });
+      expect(flow.concurrency, file).toEqual({
+        group: flow.name,
+        'cancel-in-progress': false,
+        queue: 'max',
+      });
     }
     expect(crawl.concurrency).toEqual({
       group:
@@ -1896,7 +1927,9 @@ describe('the stage 6 workflows', () => {
     expect(daily.if).toBe(SUBMIT_DAILY_IF);
     expect(hourly.if).toBe(`${READY} && github.event.schedule == '${SUBMIT_HOURLY_CRON}'`);
     expect(hourly.if).not.toContain('workflow_dispatch');
-    expect(runs(submit, 'ai-submit-urgent')).toEqual(['pnpm run pipeline ai-submit --urgent']);
+    expect(runs(submit, 'ai-submit-urgent')).toEqual([
+      'pnpm run pipeline ai-submit --urgent --budget-minutes 20',
+    ]);
     expect(runs(submit, 'ai-submit')).not.toContain('pnpm run pipeline ai-submit --urgent');
     // Both share the ledger's one group with collect; the urgent job has no group of its own.
     expect(daily.concurrency).toEqual(ONE_WRITER);
@@ -1912,10 +1945,12 @@ describe('the stage 6 workflows', () => {
 
   it('the daily ai-submit job runs ai-submit --kind label after the page submit, then --kind minutes', () => {
     const steps = job(submit, 'ai-submit').steps;
-    expect(steps[2]?.run?.trim()).toBe('pnpm run pipeline ai-submit');
+    expect(steps[2]?.run?.trim()).toBe('pnpm run pipeline ai-submit --budget-minutes 75');
     expect(steps[3]?.run?.trim()).toBe('pnpm run pipeline ai-submit --kind label');
+    expect(steps[3]?.if).toBe('${{ !cancelled() }}');
     expect(steps[3]?.uses).toBeUndefined();
     expect(steps[4]?.run?.trim()).toBe('pnpm run pipeline ai-submit --kind minutes');
+    expect(steps[4]?.if).toBe('${{ !cancelled() }}');
     expect(steps[4]?.uses).toBeUndefined();
   });
 
@@ -1926,12 +1961,12 @@ describe('the stage 6 workflows', () => {
     const minutes = commands.indexOf('pnpm run pipeline ai-submit --kind minutes');
     const donor = commands.indexOf('pnpm run pipeline ai-submit --kind donor');
     expect(label).toBeGreaterThan(-1);
-    // After the labels and the minutes passes, before the summary steps, with no condition:
-    // without the key or with the model switched off the command itself skips and the job passes.
+    // After the labels and the minutes passes, before the summary steps, guarded by !cancelled()
+    // so a page submit failure never starves later queues.
     expect(minutes).toBe(label + 1);
     expect(donor).toBe(minutes + 1);
     expect(donor).toBe(entry.steps.length - 3);
-    expect(entry.steps[donor]?.if).toBeUndefined();
+    expect(entry.steps[donor]?.if).toBe('${{ !cancelled() }}');
     expect(entry.concurrency).toEqual(ONE_WRITER);
     expect(entry.if).toBe(SUBMIT_DAILY_IF);
     expect(entry.env?.['AI_DONORS_BUDGET_USD']).toBe('${{ vars.AI_DONORS_BUDGET_USD }}');
@@ -1955,8 +1990,8 @@ describe('the stage 6 workflows', () => {
     expect(due).toBeGreaterThan(label);
     expect(summary).toBe(due + 1);
     expect(summary).toBe(entry.steps.length - 1);
-    expect(entry.steps[due]?.if).toBeUndefined();
-    expect(entry.steps[summary]?.if).toBeUndefined();
+    expect(entry.steps[due]?.if).toBe('${{ !cancelled() }}');
+    expect(entry.steps[summary]?.if).toBe('${{ !cancelled() }}');
     // One ledger writer: the summary steps run only in the daily job of the pipeline-ai group.
     expect(entry.concurrency).toEqual(ONE_WRITER);
     expect(entry.if).toBe(SUBMIT_DAILY_IF);
@@ -2302,6 +2337,7 @@ const BROWSER_JOBS: readonly (readonly [string, string])[] = [
   ['pipeline-bundle.yml', 'stages'],
   ['pipeline-crawl-daily.yml', 'crawl'],
   ['pipeline-crawl-daily.yml', 'reground'],
+  ['pipeline-crawl-registered.yml', 'crawl'],
   ['pipeline-crawl.yml', 'crawl'],
   ['pipeline-crawl.yml', 'forms'],
   ['pipeline-crawl.yml', 'browser-probe'],
@@ -4964,5 +5000,93 @@ describe('pipeline-local.yml', () => {
   it('the Sunday that the plan keeps keyless is the day pipeline-crawl collects', () => {
     expect(crawl.on.schedule.map((entry) => entry.cron)).toContain('37 2 * * 0');
     expect(job(crawl, 'collect').if).toContain("github.event.schedule == '37 2 * * 0'");
+  });
+});
+
+describe('pipeline-crawl-registered.yml', () => {
+  const registered = workflow('pipeline-crawl-registered.yml');
+
+  it('runs daily at 23:17 before daily local in its own queued concurrency group', () => {
+    expect(registered.name).toBe('pipeline-crawl-registered');
+    expect(Object.keys(registered.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
+    expect(registered.on.schedule.map((entry) => entry.cron)).toEqual(['17 23 * * *']);
+    expect(registered.on.workflow_dispatch.inputs).toEqual({
+      states: { description: expect.any(String), type: 'string', default: 'all' },
+      crawl_minutes: { description: expect.any(String), type: 'string', default: '120' },
+    });
+    expect(registered.permissions).toEqual({ contents: 'read' });
+    expect(registered.concurrency).toEqual({
+      group: 'pipeline-crawl-registered',
+      'cancel-in-progress': false,
+      queue: 'max',
+    });
+    expect(text('pipeline-crawl-registered.yml')).not.toMatch(
+      /upload-artifact|pull_request_target|ANTHROPIC|AI_BUDGET_USD|FEC_API_KEY/,
+    );
+  });
+
+  it('plans all states and runs registered-scope crawl in the shared per-state crawl group', () => {
+    expect(Object.keys(registered.jobs)).toEqual(['plan', 'crawl']);
+    for (const [id, entry] of Object.entries(registered.jobs)) {
+      expect(entry['runs-on'], id).toBe('ubuntu-24.04');
+      expect(entry.environment, id).toBe('staging');
+      expect(entry.if.startsWith(READY), id).toBe(true);
+      expect(entry.steps[0]?.uses, id).toBe(CHECKOUT);
+      expect(entry.steps[1]?.uses, id).toBe('./.github/actions/setup');
+      for (const step of entry.steps.slice(2)) {
+        expect(step.uses, id).toBeUndefined();
+        expect(step.run ?? '', id).not.toContain('${{');
+      }
+    }
+    const plan = job(registered, 'plan');
+    expect(plan['timeout-minutes']).toBe(15);
+    expect(plan.env).toEqual(DATA_ENV);
+    expect(plan.outputs).toEqual({ states: '${{ steps.plan.outputs.states }}' });
+    expect(plan.steps[2]?.env).toEqual({
+      STATES: "${{ inputs.states || 'all' }}",
+      CRAWL_MINUTES: "${{ inputs.crawl_minutes || '120' }}",
+    });
+    const planned = runStatesPlanScript(
+      plan.steps[2]?.run ?? '',
+      { STATES: 'all', CRAWL_MINUTES: '120' },
+      '{"states":["FL","TX"]}',
+    );
+    expect(planned.args).toEqual([
+      'run',
+      'pipeline',
+      'crawl',
+      '--state',
+      'all',
+      '--crawl-scope',
+      'registered',
+      '--budget-minutes',
+      '120',
+      '--plan-out',
+      join(planned.dir, 'plan.json'),
+    ]);
+    expect(planned.output).toBe('states=["FL","TX"]\n');
+
+    const matrix = job(registered, 'crawl');
+    expect(matrix.needs).toBe('plan');
+    expect(matrix['timeout-minutes']).toBe(360);
+    expect(matrix.container).toBe(PLAYWRIGHT_IMAGE);
+    expect(matrix.env).toEqual({ ...DATA_ENV, PIPELINE_BROWSER: '1' });
+    expect(matrix.strategy).toEqual({
+      matrix: { state: '${{ fromJSON(needs.plan.outputs.states) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+    expect(matrix.concurrency).toEqual({
+      group: 'pipeline-crawl-state-${{ matrix.state }}',
+      'cancel-in-progress': false,
+      queue: 'max',
+    });
+    expect(matrix.steps[2]?.env).toEqual({
+      STATE: '${{ matrix.state }}',
+      CRAWL_MINUTES: "${{ inputs.crawl_minutes || '120' }}",
+    });
+    expect(matrix.steps[2]?.run).toBe(
+      'pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope registered',
+    );
   });
 });

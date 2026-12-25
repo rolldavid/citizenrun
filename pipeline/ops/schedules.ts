@@ -2,10 +2,12 @@
 // checkout: each job's crons, gate, time limit and the pipeline commands its steps run (D-986).
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ScheduleEntrySchema } from '@citizenrun/shared';
-import type { ScheduleEntry } from '@citizenrun/shared';
+import { RunRecordSchema, ScheduleEntrySchema } from '@citizenrun/shared';
+import type { RunRecord, ScheduleEntry } from '@citizenrun/shared';
 import { parse } from 'yaml';
 import { z } from 'zod';
+import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import { JOB_RUN_PERIOD } from '../lib/freshness.ts';
 
 const WORKFLOW_FILE = /^pipeline-[a-z0-9-]+\.yml$/;
@@ -178,4 +180,111 @@ export function cronsOf(
   job: string,
 ): readonly string[] {
   return schedules.find((entry) => entry.workflow === workflow && entry.job === job)?.crons ?? [];
+}
+
+/** Maximum hours allowed without a non-urgent `ai_submit.done` before alerting. */
+export const DAILY_SUBMIT_MAX_AGE_HOURS = 26;
+
+const HOUR_MS = 3_600_000;
+const DAY_MS = 86_400_000;
+
+export type AiSubmitDoneEvent = {
+  readonly event: string;
+  readonly time: string;
+  readonly urgent?: boolean;
+  readonly exitCode?: number;
+};
+
+export type DailySubmitAlarm = {
+  readonly ok: boolean;
+  readonly reason: 'ok' | 'never_succeeded' | 'stale';
+  readonly lastSuccessAt: string | null;
+  readonly ageHours: number | null;
+  readonly thresholdHours: number;
+};
+
+/**
+ * Flags when no non-urgent `ai_submit.done` (`urgent: false`, exit 0) has succeeded within
+ * `thresholdHours` (default 26 hours), so green hourly `--urgent` runs cannot mask a stalled
+ * daily submit job.
+ */
+export function checkDailyAiSubmitHealth(
+  events: readonly AiSubmitDoneEvent[],
+  now: Date,
+  thresholdHours: number = DAILY_SUBMIT_MAX_AGE_HOURS,
+): DailySubmitAlarm {
+  let latestMs: number | null = null;
+  let latestIso: string | null = null;
+  for (const item of events) {
+    if (item.event !== 'ai_submit.done') continue;
+    if (item.urgent !== false) continue;
+    if (item.exitCode !== undefined && item.exitCode !== 0) continue;
+    const ms = Date.parse(item.time);
+    if (Number.isNaN(ms)) continue;
+    if (latestMs === null || ms > latestMs) {
+      latestMs = ms;
+      latestIso = item.time;
+    }
+  }
+  if (latestMs === null || latestIso === null) {
+    return {
+      ok: false,
+      reason: 'never_succeeded',
+      lastSuccessAt: null,
+      ageHours: null,
+      thresholdHours,
+    };
+  }
+  const ageHours = Math.max(0, (now.getTime() - latestMs) / HOUR_MS);
+  return {
+    ok: ageHours <= thresholdHours,
+    reason: ageHours <= thresholdHours ? 'ok' : 'stale',
+    lastSuccessAt: latestIso,
+    ageHours,
+    thresholdHours,
+  };
+}
+
+function isNonUrgentSubmitRecord(record: RunRecord): boolean {
+  if (record.command !== 'ai-submit') return false;
+  if (record.outcome !== 'success' || record.exit_code !== 0) return false;
+  if (record.job === 'ai-submit-urgent') return false;
+  if (record.counts.urgent === 1) return false;
+  return record.job === 'ai-submit' || record.counts.urgent === 0;
+}
+
+/**
+ * Checks recent `reports/runs/` records in `bucket` for a successful non-urgent `ai-submit` run
+ * within `thresholdHours` (default 26 hours).
+ */
+export async function checkDailyAiSubmitFromRuns(
+  bucket: DataBucket,
+  now: Date,
+  thresholdHours: number = DAILY_SUBMIT_MAX_AGE_HOURS,
+): Promise<DailySubmitAlarm> {
+  const daysBack = Math.max(2, Math.ceil(thresholdHours / 24) + 1);
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const events: AiSubmitDoneEvent[] = [];
+  for (let i = 0; i <= daysBack; i += 1) {
+    const day = new Date(todayUtc - i * DAY_MS).toISOString().slice(0, 10);
+    const prefix = bucketKeys.runRecordsPrefix(day);
+    for await (const info of bucket.list(prefix)) {
+      if (!info.key.endsWith('.json')) continue;
+      let record: RunRecord | null;
+      try {
+        record = await bucket.getJson(info.key, RunRecordSchema);
+      } catch (error) {
+        if (error instanceof BucketJsonError) continue;
+        throw error;
+      }
+      if (record === null || !isNonUrgentSubmitRecord(record)) continue;
+      events.push({
+        event: 'ai_submit.done',
+        time: record.finished_at,
+        urgent: false,
+        exitCode: record.exit_code,
+      });
+    }
+  }
+  return checkDailyAiSubmitHealth(events, now, thresholdHours);
 }

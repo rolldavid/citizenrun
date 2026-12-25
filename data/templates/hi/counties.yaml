@@ -1283,6 +1283,11 @@ government_types:
           source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
           quote: 'No person shall serve as mayor for more than two consecutive full terms.'
           citation: 'Kauai County Charter § 7.01'
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'The electors of the county shall elect a mayor whose term of office shall be four years beginning at twelve o’clock meridian on the first working day of December following the election of the mayor.'
+          citation: 'Kauai County Charter § 7.01'
         schedule: 'hi_county_kauai'
         track_set: 'hi_county_nonpartisan'
         partisan:
@@ -1357,6 +1362,11 @@ government_types:
           quote: 'The electors of the county shall elect a prosecuting attorney, whose term of office shall be four years beginning at twelve o’clock meridian on the first working day of December following the election.'
           citation: 'Kauai County Charter § 9A.01'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'The electors of the county shall elect a prosecuting attorney, whose term of office shall be four years beginning at twelve o’clock meridian on the first working day of December following the election.'
+          citation: 'Kauai County Charter § 9A.01'
         schedule: 'hi_county_kauai'
         track_set: 'hi_county_nonpartisan'
         partisan:
@@ -1420,6 +1430,11 @@ government_types:
           value: 4
           source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
           quote: 'No person shall be elected to the office of councilmember for more than four consecutive two year terms.'
+          citation: 'Kauai County Charter § 3.03'
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+          quote: 'The terms of office of councilmembers shall be for two years beginning at twelve o’clock meridian on the first working day of December following their election.'
           citation: 'Kauai County Charter § 3.03'
         schedule: 'hi_county_kauai'
         track_set: 'hi_county_nonpartisan'

@@ -228,12 +228,17 @@ describe('New Hampshire municipal family', () => {
       [WEARE, 'Weare town'],
     ] as const) {
       expect(rows(key)).toEqual(townRows(name, 3));
-      // The unofficial ballot: nominations from the floor, nothing filed (RSA 669:11, 669:54).
-      for (const office of officesOf(run, key)) {
-        for (const e of electionsOf(run, office.slug)) {
-          expect(tracksOf(run, e.source_key)).toEqual([]);
-        }
-      }
+      // Towns whose ballot vs. floor status is unverified show the RSA 669:19 filing period with
+      // instructions to confirm with the town clerk (RSA 669:11, 669:19, 669:54).
+      expect(trackRows(key, `Selectman, ${name}`, '2027-03-09')).toEqual([
+        [
+          'nonpartisan',
+          '2027-01-20',
+          '2027-01-29',
+          '17:00',
+          'ask the town clerk (official-ballot towns file under RSA 669:19; unofficial-ballot towns nominate from the floor under RSA 669:54)',
+        ],
+      ]);
       // One selectman, one trustee, the clerk and the treasurer each year (RSA 41:8, 31:22,
       // 41:16, 41:26); a supervisor in even years (RSA 41:46-a).
       expect(electionDates(key, `Selectman, ${name}`)).toEqual(TOWN_ELECTIONS);

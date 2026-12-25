@@ -62,8 +62,14 @@ function Fact({
   );
 }
 
-/** What the numbers are made of, in three facts, with the page that says all of it. */
-export function LandingCount({ layout }: { layout: LandingLayout }): JSX.Element {
+/** What the numbers are made of, in three facts, with the page that says all of it where it is open. */
+export function LandingCount({
+  layout,
+  linked,
+}: {
+  layout: LandingLayout;
+  linked: boolean;
+}): JSX.Element {
   const { t } = useLandingText();
   const fills = layout.form === 'expanded';
   return (
@@ -72,11 +78,13 @@ export function LandingCount({ layout }: { layout: LandingLayout }): JSX.Element
         <Text role="eyebrow" tone="brand" heading={2}>
           {t('common:ui.nav.method')}
         </Text>
-        <MoreLink
-          label={t('feed:landing.countMore')}
-          href="/how-we-count"
-          testID="landing.how-we-count"
-        />
+        {linked ? (
+          <MoreLink
+            label={t('feed:landing.countMore')}
+            href="/how-we-count"
+            testID="landing.how-we-count"
+          />
+        ) : null}
       </View>
       <View style={{ flexDirection: fills ? 'row' : 'column', gap: space.x3 }}>
         <Fact

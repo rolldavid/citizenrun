@@ -593,6 +593,23 @@ describe('scoreOffice', () => {
     });
   });
 
+  it('a holder of an office whose number of seats is not known is not taken to be up next', async () => {
+    await eachZone(() => {
+      const score = (seatsKnown: boolean) =>
+        scoreOffice(
+          { ...fixtures.fixtureOfficeE3, seats: 1, bodySize: null, seatsKnown },
+          LAUNCH_EASE_WEIGHTS,
+          fixtures.fixtureNowE3,
+        );
+      const known = score(true);
+      expect(rowOf(known.easeInputs, 'open_seat').value).toBe(0);
+      expect(rowOf(known.easeInputs, 'incumbent_cash').value).not.toBeNull();
+      const unknown = score(false);
+      expect(rowOf(unknown.easeInputs, 'open_seat').value).toBeNull();
+      expect(rowOf(unknown.easeInputs, 'incumbent_cash').value).toBeNull();
+    });
+  });
+
   it('a closed office reads filing closed on its coming election', async () => {
     await eachZone(() => {
       const scores = scoreOffice(

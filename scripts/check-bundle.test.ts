@@ -10,6 +10,7 @@ import {
   type RouteMeasure,
   BundleConfigSchema,
   bundleProblems,
+  bundleReport,
   bundleTable,
   entryChunkNames,
   groupChunks,
@@ -19,10 +20,12 @@ import {
   parseChunk,
   parseModuleDefinition,
   readChunks,
+  reportPath,
   settledNotes,
   sizeGroups,
   sourcesOf,
   writeBaseline,
+  writeReport,
 } from './check-bundle.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
@@ -613,6 +616,82 @@ describe('check-bundle', () => {
     const written = BundleConfigSchema.parse(JSON.parse(readFileSync(configPath, 'utf8')));
     expect(written).toEqual({ ...CONFIG, baseline: { index: measures[0]?.sizes } });
     expect(written.baseline.index?.total).toBeGreaterThan(0);
+  });
+
+  it('report totals', () => {
+    const report = bundleReport({
+      routes: { index: { entry: 200000, common: 150000, route: 100000 } },
+      limitBytes: 500000,
+      lazyViolations: [],
+    });
+    expect(report).toEqual({
+      routes: { index: { entry: 200000, common: 150000, route: 100000, total: 450000 } },
+      pass: true,
+    });
+  });
+
+  it('the limit is exclusive', () => {
+    const report = bundleReport({
+      routes: {
+        index: { entry: 1, common: 1, route: 1 },
+        other: { entry: 250000, common: 150000, route: 100000 },
+      },
+      limitBytes: 500000,
+      lazyViolations: [],
+    });
+    expect(report.pass).toBe(false);
+  });
+
+  it('a lazy module fails', () => {
+    const report = bundleReport({
+      routes: { 'office/[slug]/index': { entry: 1, common: 1, route: 1 } },
+      limitBytes: 500000,
+      lazyViolations: [
+        {
+          route: 'office/[slug]/index',
+          module: 'node_modules/maplibre-gl/dist/maplibre-gl.js',
+        },
+      ],
+    });
+    expect(report.pass).toBe(false);
+  });
+
+  const META = {
+    date: '2027-01-15T15:00:00.000Z',
+    gitSha: null,
+    environment: 'local',
+    device: 'fixture',
+  } as const;
+
+  it('no absolute path in the report', () => {
+    writeFixtureExport({
+      smallShared: [join(root, 'packages/shared/src/small.ts'), join(root, MAPLIBRE_MODULE)],
+    });
+    const path = join(root, 'reports/web-js.json');
+    writeReport(path, measureBundle(distDir, root, CONFIG), CONFIG.limitBytes, root, META);
+    const text = readFileSync(path, 'utf8');
+    expect(text).not.toContain(root);
+    const report = JSON.parse(text) as { lazyViolations: { module: string }[]; pass: boolean };
+    expect(report).toMatchObject({ ...META, limitBytes: 500000, pass: false });
+    expect(report.lazyViolations).toEqual([{ route: 'index', module: MAPLIBRE_MODULE }]);
+  });
+
+  it('a route whose chunks could not all be told does not pass', () => {
+    const path = join(root, 'web-js.json');
+    const passOf = (measured: RouteMeasure): unknown => {
+      writeReport(path, [measured], 500000, root, META);
+      return (JSON.parse(readFileSync(path, 'utf8')) as { pass: unknown }).pass;
+    };
+    expect(passOf(measure(400000))).toBe(true);
+    expect(passOf({ ...measure(400000), missing: ['gone.js'] })).toBe(false);
+    expect(passOf({ ...measure(400000), unresolved: ['apps/mobile/app/_layout.tsx'] })).toBe(false);
+  });
+
+  it('--report takes a file', () => {
+    expect(reportPath(['--update'])).toBeNull();
+    expect(reportPath(['--report', '/tmp/web-js.json'])).toBe('/tmp/web-js.json');
+    expect(reportPath(['--report'])).toBeUndefined();
+    expect(reportPath(['--report', '--update'])).toBeUndefined();
   });
 
   it('reads the script tags of index.html under the chunk folder only', () => {

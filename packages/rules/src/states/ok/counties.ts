@@ -22,6 +22,7 @@ import {
   roll,
 } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
+import { okLocalCertification } from '../statutory-certification.ts';
 import type {
   Citation,
   Computed,
@@ -454,8 +455,6 @@ export const okCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: OK_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // The packets publish the certification days, but no canvass section has been read, so no date
-  // is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => okLocalCertification(contest),
   runPlan,
 };

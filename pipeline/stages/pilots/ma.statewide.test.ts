@@ -312,7 +312,9 @@ describe('MA statewide family', () => {
           (group) =>
             `${group.group}:${String(group.districts)}:${String(group.first)}+${String(group.every)}`,
         ),
-        chamber.term_start?.value.nth_weekday,
+        chamber.term_start && !('kind' in chamber.term_start.value)
+          ? chamber.term_start.value.nth_weekday
+          : undefined,
         chamber.eligibility.map((item) => item.kind),
       ]),
     ).toEqual([
@@ -448,6 +450,7 @@ describe('MA statewide family', () => {
         '2026-09-01 primary democratic',
         '2026-09-01 primary republican',
         '2026-11-03 general',
+        '2030-11-05 general',
       ]);
     }
     // The councillors are elected biennially: 2026, and 2028 on section 28's seventh Tuesday

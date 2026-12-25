@@ -44,10 +44,10 @@ const EXCLUDED_ANCESTORS =
   'nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"],del,s';
 
 const NON_SITTING_OR_STAFF =
-  /\b(?:clerk|staff|manager|administrator|attorney|counsel|solicitor|superintendent|(?:administrative|executive|office|staff|legal|board|council|committee|mayor'?s?)\s+assistant|assistant\s+to|assistant(?!\s+(?:secretary|treasurer|sec\.?|treas\.?)\b)|aide|coordinator|specialist|analyst|engineer|liaison|student|ex[- ]?officio|non-?voting|recording|executive\s+(?:director|secretary|assistant)|director\s+of(?!\s+(?:(?:the\s+)?board\b|(?:district|dist\.?|division|div\.?|ward|precinct|pct\.?|zone|area|seat|sub-?district|region)\b))|deputy\s+(?:clerk|director)|chief\s+(?:of\s+staff|executive|financial|operating|administrative)|accountant|auditor|bookkeeper|consultant|receptionist|inspector|planner|assessor|collector|emerit(?:us|a)|former|past|previous|retired|candidate|nominee|elect|interim|acting|vacan(?:t|cy)|open\s+seat|unfilled|resigned|deceased|alumni)\b/iu;
+  /\b(?:clerk|staff|manager|administrator|attorney|counsel|solicitor|superintendent|(?:administrative|executive|office|staff|legal|board|council|committee|mayor'?s?)\s+assistant|assistant\s+to|assistant(?!\s+(?:secretary|treasurer|sec\.?|treas\.?)\b)|aide|coordinator|specialist|analyst|engineer|liaison|student|ex[- ]?officio|non-?voting|recording|executive\s+(?:director|secretary|assistant)|director\s+of(?!\s+(?:(?:the\s+)?board\b|(?:district|dist\.?|division|div\.?|ward|precinct|pct\.?|zone|area|seat|sub-?district|region)\b))|deputy\s+(?:clerk|director)|chief\s+(?:of\s+staff|executive|financial|operating|administrative)|accountant|auditor|bookkeeper|consultant|receptionist|inspector|planner|assessor|collector|emerit(?:us|a)|former|past|previous|retired|candidate|nominee|elect|interim|acting|vacan(?:t|cy)|open\s+seat|unfilled|resigned|deceased|alumni|zba|bor\s+(?:member|chair|alternate)|pc\s+board)\b/iu;
 
 const REJECT_PAGE_OR_SECTION =
-  /\b(?:youth|student|advisory|junior|shadow|planning|zoning|historic(?:al)?|ethics|appeals?|adjustment|redevelopment|chamber|foundation|nonprofit|association|friends|alumni|booster|pta|pto|museum|employees?|past|former|previous|retired|archives?|history|candidates?|elections?|nominees?|news|events?|calendar|agendas?|minutes)\b|\b(?:parks?(?:\s+(?:and|&)\s+recreation)?|library|arts?|housing|transit|airport|cemetery)\s+(?:advisory\s+)?(?:board|commission|committee|council|department|authority)\b/iu;
+  /\b(?:youth|student|advisory|junior|shadow|planning|zoning|historic(?:al)?|ethics|appeals?|adjustment|redevelopment|chamber|foundation|nonprofit|association|friends|alumni|booster|pta|pto|museum|board\s+of\s+review|employees?|past|former|previous|retired|archives?|history|candidates?|elections?|nominees?|news|events?|calendar|agendas?|minutes)\b|\b(?:parks?(?:\s+(?:and|&)\s+recreation)?|library|arts?|housing|transit|airport|cemetery)\s+(?:advisory\s+)?(?:board|commission|committee|council|department|authority)\b/iu;
 
 const REJECT_NON_GOVERNING_PAGE = /\b(?:staff|departments?|meetings?|contact)\b/iu;
 
@@ -58,7 +58,7 @@ const CONTACT_CLASS =
   /\b(?:email|e-mail|mail|phone|telephone|tel|fax|address|location|contact|social|twitter|facebook|linkedin|instagram|website)\b/i;
 
 const CONTACT_LABEL =
-  /^(?:e-?mail|phone|tel(?:ephone)?|fax|call|office\s+phone|cell|mobile|address|mailing\s+address|office\s+address|contact(?:\s+(?:us|me|office|info))?|send\s+(?:an?\s+)?e-?mail|website|bio|biography|profile|read\s+more|view\s+profile|learn\s+more)$/i;
+  /^(?:e-?mail|phone|tel(?:ephone)?|fax|call|office\s+phone|cell|mobile|address|mailing\s+address|office\s+address|contact(?:\s+(?:us|me|office|info|(?:&|and)\s+bio(?:graphy)?))?|send\s+(?:an?\s+)?e-?mail|website|bio|biography|profile|read\s+more|view\s+profile|learn\s+more)$/i;
 
 const PARTY_LABEL =
   /^(?:party\s*:\s*)?(?:d|r|i|np|dem(?:ocrat(?:ic)?)?|rep(?:ublican)?|ind(?:ependent)?|non[- ]?partisan|unaffiliated|libertarian|green)$/i;
@@ -138,8 +138,13 @@ const CMS_CARD_SELECTOR = [
   '.cp-card',
   '.cp-staff-item',
   '.cp-directory-item',
+  '.fr-view',
   '.rz-card',
   '.rz_card',
+  'a.qlink',
+  '.fusion-column-wrapper',
+  '.staff-card__header',
+  '[class*="profile-card"]',
   '.govaccess-card',
   '.granicus-card',
 ].join(', ');
@@ -156,8 +161,12 @@ const CARD_NAME_SELECTOR = [
   '.bio-name',
   '.person-name',
   '.staff-name',
+  '.staff-card__name',
+  '[class*="__name"]',
   '.directory-name',
   '.widgetTitle',
+  '.qlink-title',
+  '.fusion-title-heading',
   '.et_pb_member_header',
   '.et_pb_module_header',
   '.et_pb_toggle_title',
@@ -180,6 +189,10 @@ const CARD_META_SELECTOR = [
   '.official-role',
   '.person-title',
   '.staff-title',
+  '.staff-card__position',
+  '[class*="__title"]',
+  '[class*="__position"]',
+  '.rz-business-desc',
   '.job-title',
   '.position',
   '.role',
@@ -575,7 +588,7 @@ function extractCardMember(
   }
 
   // Also allow immediate non-PII sibling lines after (or before) the primary line.
-  for (const offset of [1, 2, -1]) {
+  for (const offset of [1, 2, 3, -1]) {
     const idx = primaryLineIdx + offset;
     if (idx < 0 || idx >= lines.length || seenMetaIdx.has(idx)) continue;
     const text = lines[idx] ?? '';
@@ -626,7 +639,9 @@ function extractCardMember(
         seatText = meta.text;
         quoteIndices.push(meta.idx);
       } else if (titleText === null) {
-        titleText = meta.text;
+        titleText = meta.text
+          .replace(/\s*[|•·]\s*[^|•·]+$/u, (tail) => (termFromText(tail) !== null ? '' : tail))
+          .trim();
         quoteIndices.push(meta.idx);
       } else if (metaSeat !== null && seatText === null) {
         seatText = meta.text;
@@ -634,7 +649,7 @@ function extractCardMember(
       }
     }
   } else {
-    // Title-first card (`<h3>District 4</h3><p>Avery Quill</p>`).
+    // Title-first card (`<h3>District 4</h3><p>Avery Quill</p>` or `<h3>Councilmember</h3><h3>Avery Quill</h3><h3>District 4</h3>`).
     const primarySeat = deps.seatLabelOf(primaryText);
     if (deps.roleOfTitle(primaryText, primarySeat) === null) return null;
     const nameCandidate = metaLines.find(
@@ -650,6 +665,24 @@ function extractCardMember(
     titleText = primaryText;
     seatText = primarySeat;
     quoteIndices.push(nameCandidate.idx);
+    if (seatText === null) {
+      const extraSeat = metaLines.find(
+        (meta) =>
+          meta.idx !== nameCandidate.idx &&
+          Math.abs(meta.idx - nameCandidate.idx) <= 2 &&
+          !NON_SITTING_OR_STAFF.test(meta.text) &&
+          deps.seatLabelOf(meta.text) !== null &&
+          cleanSpan(
+            lines,
+            Math.min(...quoteIndices, meta.idx),
+            Math.max(...quoteIndices, meta.idx),
+          ) !== null,
+      );
+      if (extraSeat !== undefined) {
+        seatText = extraSeat.text;
+        quoteIndices.push(extraSeat.idx);
+      }
+    }
     nameEl = card;
   }
 
@@ -787,9 +820,53 @@ export function parseDrupalViewsCards(
   return collectValidatedCards($, root, '.views-row', pageUrl, keys, deps, true);
 }
 
+/** Parses Revize Business Directory cards (containers holding `.rz-business-desc`). */
+function parseRevizeBusinessDirectoryCards(
+  $: CheerioAPI,
+  root: Selection,
+  pageUrl: string,
+  keys: TextKeys,
+  deps: DirectoryCardDeps,
+): ParsedCardFound[] {
+  const descs = root.find('.rz-business-desc').toArray();
+  if (descs.length < 2) return [];
+  const out: ParsedCardFound[] = [];
+  const seenNames = new Set<string>();
+  const seenSeats = new Set<string>();
+  const seenCards = new Set<unknown>();
+  for (const descNode of descs) {
+    const desc = $(descNode);
+    if (desc.closest(EXCLUDED_ANCESTORS).length > 0) continue;
+    const card = desc.parent();
+    const rawCard = card.get(0);
+    if (rawCard === undefined || seenCards.has(rawCard) || card.find('table').length > 0) continue;
+    seenCards.add(rawCard);
+    const found = extractCardMember($, card, pageUrl, keys, deps, false);
+    if (found === null) continue;
+    const named = deps.memberName(found.nameText);
+    if (named === null) continue;
+    const key = named.name.full.toLowerCase();
+    if (seenNames.has(key)) continue;
+    const inlineMeta = splitInlineMeta(named.titles, deps);
+    const combined = [...inlineMeta.titles, ...(found.titleText ? [found.titleText] : [])].join(
+      ', ',
+    );
+    const seat = deps.seatLabelOf(found.seatText) ?? deps.seatLabelOf(combined);
+    const seatNorm = seat !== null && seat !== deps.atLargeLabel ? deps.seatKey(seat) : null;
+    if (seatNorm !== null && seenSeats.has(seatNorm)) {
+      return [];
+    }
+    seenNames.add(key);
+    if (seatNorm !== null) seenSeats.add(seatNorm);
+    out.push(found);
+  }
+  return out.length >= 2 ? out : [];
+}
+
 /**
  * Parses repeated CMS member cards (CivicEngage, Granicus, OpenCities, GovAccess, Laserfiche,
- * WordPress Gutenberg/Divi/Beaver Builder, Bootstrap) pairing a heading/name with a role/seat.
+ * Revize, WordPress Gutenberg/Divi/Beaver Builder/Avada/Bricks, Bootstrap) pairing a heading/name
+ * with a role/seat.
  */
 export function parseCmsDirectoryCards(
   $: CheerioAPI,
@@ -799,5 +876,7 @@ export function parseCmsDirectoryCards(
 ): ParsedCardFound[] {
   const root = deps.mainContentRoot($);
   if (pageIsRejected($, root)) return [];
+  const revizeBiz = parseRevizeBusinessDirectoryCards($, root, pageUrl, keys, deps);
+  if (revizeBiz.length >= 2) return revizeBiz;
   return collectValidatedCards($, root, CMS_CARD_SELECTOR, pageUrl, keys, deps, false);
 }

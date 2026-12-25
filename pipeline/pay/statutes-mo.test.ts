@@ -14,6 +14,7 @@ beforeAll(async () => {
     state: 'MO',
     grounded: {
       pay: { grounded: true, reason: 'grounded', checked_at: '2026-12-01T00:00:00.000Z' },
+      pay_max: { grounded: true, reason: 'grounded', checked_at: '2026-12-01T00:00:00.000Z' },
     },
   }));
 });
@@ -228,5 +229,61 @@ describe('RSMo 162.013 ordinary school board service', () => {
       });
       expect(result.meta['pay_amount_cents']?.source_url).toBe(source_url);
     }
+  });
+});
+
+describe('Missouri special district meeting attendance caps', () => {
+  it('assigns RSMo 247.060.5 and 190.055.4 pay_max without asserting actual pay', () => {
+    const water = officePay({
+      office: {
+        source_key: 'fixture-water',
+        jurisdiction_key: 'census:299999',
+        jurisdiction_kind: 'special_district',
+        special_district_function: '91 - WATER SUPPLY UTILITY',
+        unit_name: 'Public Water Supply District No. 1',
+        population: null,
+        office_type_id: 'water-district-board',
+        template_key: 'public-water-supply-district-directors',
+        title: 'Public Water Supply District No. 1 Board of Directors',
+        placeholder: false,
+      },
+      template: [],
+      county: null,
+      inputs: { register: [], statute: rows },
+      now: new Date('2026-12-20'),
+    });
+    expect(water.columns).toMatchObject({
+      pay_amount_cents: null,
+      pay_max_cents: 10000,
+      pay_max_period: 'meeting',
+      pay_max_annual_cents: null,
+    });
+    expect(water.meta['pay_max_cents']?.rule_citation).toBe('RSMo 247.060.5');
+
+    const ambulance = officePay({
+      office: {
+        source_key: 'fixture-amb',
+        jurisdiction_key: 'census:299998',
+        jurisdiction_kind: 'special_district',
+        special_district_function: '32 - HEALTH',
+        unit_name: 'Fixture Ambulance District',
+        population: null,
+        office_type_id: 'special-district-other',
+        template_key: 'ambulance-district-directors',
+        title: 'Fixture Ambulance District Board of Directors',
+        placeholder: false,
+      },
+      template: [],
+      county: null,
+      inputs: { register: [], statute: rows },
+      now: new Date('2026-12-20'),
+    });
+    expect(ambulance.columns).toMatchObject({
+      pay_amount_cents: null,
+      pay_max_cents: 10000,
+      pay_max_period: 'meeting',
+      pay_max_annual_cents: null,
+    });
+    expect(ambulance.meta['pay_max_cents']?.rule_citation).toBe('RSMo 190.055.4');
   });
 });

@@ -42,6 +42,11 @@ government_types:
           quote: there shall be elected in each county, by the qualified voters, a County Judge, who shall be well informed in the law of the State; shall be a conservator of the peace, and shall hold his office for four years
           citation: Tex. Const. art. 5, § 15
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm'
+          quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+          citation: "Tex. Gov't Code § 601.003(a)"
         schedule: tx_county_general
         track_set: tx_partisan
         partisan:
@@ -155,6 +160,11 @@ government_types:
           quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
           citation: Tex. Const. art. 5, § 18(b)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm'
+          quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+          citation: "Tex. Gov't Code § 601.003(a)"
         schedule: tx_county_general
         track_set: tx_partisan
         partisan:
@@ -258,6 +268,11 @@ government_types:
           quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
           citation: Tex. Const. art. 5, § 18(b)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm'
+          quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+          citation: "Tex. Gov't Code § 601.003(a)"
         schedule: tx_county_general
         track_set: tx_partisan
         partisan:
@@ -361,6 +376,11 @@ government_types:
           quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
           citation: Tex. Const. art. 5, § 18(b)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm'
+          quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+          citation: "Tex. Gov't Code § 601.003(a)"
         schedule: tx_county_general
         track_set: tx_partisan
         partisan:
@@ -464,6 +484,11 @@ government_types:
           quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
           citation: Tex. Const. art. 5, § 18(b)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm'
+          quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+          citation: "Tex. Gov't Code § 601.003(a)"
         schedule: tx_county_general
         track_set: tx_partisan
         partisan:
@@ -575,6 +600,11 @@ government_types:
           quote: There shall be elected for each county, by the qualified voters, a County Clerk, who shall hold his office for four years
           citation: Tex. Const. art. 5, § 20
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm'
+          quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+          citation: "Tex. Gov't Code § 601.003(a)"
         schedule: tx_county_general
         track_set: tx_partisan
         partisan:
@@ -666,6 +696,11 @@ government_types:
           quote: There shall be a Clerk for the District Court of each county, who shall be elected by the qualified voters and who shall hold his office for four years
           citation: Tex. Const. art. 5, § 9
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm'
+          quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+          citation: "Tex. Gov't Code § 601.003(a)"
         schedule: tx_county_general
         track_set: tx_partisan
         partisan:
@@ -752,6 +787,11 @@ government_types:
           quote: There shall be elected by the qualified voters of each county a Sheriff, who shall hold his office for the term of four years
           citation: Tex. Const. art. 5, § 23
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm'
+          quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+          citation: "Tex. Gov't Code § 601.003(a)"
         schedule: tx_county_general
         track_set: tx_partisan
         partisan:
@@ -851,6 +891,11 @@ government_types:
           quote: An assessor-collector of taxes shall hold office for four years
           citation: Tex. Const. art. 8, § 14(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://tcss.legis.texas.gov/resources/GV/htm/GV.601.htm'
+          quote: 'The regular term of an elective state, district, county, or precinct office begins on January 1 of the year following the general election for state and county officers.'
+          citation: "Tex. Gov't Code § 601.003(a)"
         schedule: tx_county_general
         track_set: tx_partisan
         partisan:

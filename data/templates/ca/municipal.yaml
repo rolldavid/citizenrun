@@ -41,6 +41,11 @@ government_types:
           source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
           quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
           citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 0 }
+          source_url: 'https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf'
+          quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205].'
+          citation: 'City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)'
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -100,6 +105,11 @@ government_types:
           source_url: https://cd2.lacity.gov/about/your-city-government
           quote: A Mayor, City Controller, and City Attorney are elected by City residents every four years. Fifteen City Council members representing fifteen districts are elected by the people for four-year terms, for a maximum of three terms.
           citation: City of Los Angeles, Your City Government
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 0 }
+          source_url: 'https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf'
+          quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205].'
+          citation: 'City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)'
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -190,6 +200,11 @@ government_types:
           source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
           quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
           citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 0 }
+          source_url: 'https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf'
+          quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205].'
+          citation: 'City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)'
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -245,6 +260,11 @@ government_types:
           source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
           quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
           citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 0 }
+          source_url: 'https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf'
+          quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205].'
+          citation: 'City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)'
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -1197,6 +1217,124 @@ government_types:
           source_url: https://www.sf.gov/about-board-of-supervisors
           quote: The Board of Supervisors is the legislative branch of the City and County of San Francisco. The Board consists of 11 members. Each member is elected on a non-partisan basis from a district where he or she lives.
           citation: City and County of San Francisco, About Board of Supervisors
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65300
+            quote: Each planning agency shall prepare and the legislative body of each county and city shall adopt a comprehensive, long-term general plan for the physical development of the county or city
+            citation: Cal. Government Code § 65300
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1947.12
+            quote: This section is not intended to expand or limit the authority of local governments to establish local policies regulating rents consistent with Chapter 2.7 (commencing with Section 1954.50)
+            citation: Cal. Civil Code § 1947.12(m)(2)
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=17958.5
+            quote: (a)Except as provided in subdivision (c) and in Section 17922.6, in adopting the ordinances or regulations pursuant to Section 17958, a city or county may make those changes or modifications in the requirements contained in the provisions published in the California Building Standards Code and the other regulations adopted pursuant to Section 17922, including, but not limited to, green building standards, as it determines, pursuant to the provisions of Section 17958.7, are reasonably necessary because of local climatic, geological, or topographical conditions.
+            citation: Cal. Health and Safety Code § 17958.5(a)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
+            quote: (b)Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.
+            citation: Cal. Government Code § 53083(b)
+          - power: local-wage-labor-standards
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
+            quote: (1)“Local jurisdiction” means any city, county, district, or agency, or any subdivision or combination thereof. (2)“State agency” means any state office, officer, department, division, bureau, board, commission, or agency, or any subdivision thereof. (3)“Labor standards” means any legal requirements regarding wages paid, hours worked, and other conditions of employment. (b)Local jurisdictions may enforce state labor standards requirements regarding the payment of wages set forth in Division 2 (commencing with Section 200). (c)This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.
+            citation: Cal. Labor Code § 1205(a) to (c)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=101460
+            quote: Every governing body of a city shall appoint a health officer, except when the city has made other arrangements, as specified in this code, for the county to exercise the same powers and duties within the city, as are conferred upon city health officers by law.
+            citation: Cal. Health and Safety Code § 101460
+          - power: local-campaign-finance
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=85702.5
+            quote: (a)A county or city may, by ordinance or resolution, impose a limit on contributions to a candidate for elective county or city office that is different from the limit set forth in subdivision (d) of Section 85301.
+            citation: Cal. Government Code § 85702.5(a)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=3505
+            quote: The governing body of a public agency, or such boards, commissions, administrative officers or other representatives as may be properly designated by law or by such governing body, shall meet and confer in good faith regarding wages, hours, and other terms and conditions of employment with representatives of such recognized employee organizations
+            citation: Cal. Government Code § 3505
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: san-jose-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^San Jose city$
+          population_min: null
+          population_max: null
+        title: Mayor of San Jose
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://library.municode.com/ca/san_jose/codes/code_of_ordinances?nodeId=CH
+            quote: For the purpose of electing members of the Council, excepting the Mayor, the City shall be divided into ten (10) numbered Districts as nearly equal in population as practicable.
+            citation: San Jose City Charter art. IV, § 403
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: san-jose-city-council-member
+        office_type: city-council
+        applies_to:
+          name_pattern: ^San Jose city$
+          population_min: null
+          population_max: null
+        title: San Jose City Council Member, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://library.municode.com/ca/san_jose/codes/code_of_ordinances?nodeId=CH
+            quote: For the purpose of electing members of the Council, excepting the Mayor, the City shall be divided into ten (10) numbered Districts as nearly equal in population as practicable.
+            citation: San Jose City Charter art. IV, § 403
+          label_pattern: District {n}
+        body_size:
+          value: 10
+          source_url: https://library.municode.com/ca/san_jose/codes/code_of_ordinances?nodeId=CH
+          quote: For the purpose of electing members of the Council, excepting the Mayor, the City shall be divided into ten (10) numbered Districts as nearly equal in population as practicable.
+          citation: San Jose City Charter art. IV, § 403
         stagger: []
         term_years: null
         term_limit_terms: null

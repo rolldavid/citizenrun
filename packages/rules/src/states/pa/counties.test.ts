@@ -360,6 +360,6 @@ describe('Pennsylvania counties family rules', () => {
         office: office(BERKS_COMMISSIONERS, 'cert'),
         contest: ELECTION_2029,
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

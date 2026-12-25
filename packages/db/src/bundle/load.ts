@@ -24,7 +24,7 @@ import { BundleAssetError, copyAssets } from './copy-assets.ts';
 import { markFieldReportsFixed } from './field-reports.ts';
 import { applyForms } from './forms.ts';
 import { applyGeometry } from './geometry.ts';
-import { evaluateHolds } from './holds.ts';
+import { HOLD_TODAY_ZONE, evaluateHolds } from './holds.ts';
 import { deferredCounts, prepareLoad, recordRejection, stagedCounts } from './prepare.ts';
 import type { PreparedLoad } from './prepare.ts';
 import type { BundleReader } from './reader.ts';
@@ -55,9 +55,6 @@ export type LoadResult = {
 export { revertBundle } from './revert.ts';
 export type { RevertOutcome } from './revert.ts';
 export { BundleRestageError, restageForMatch } from './stage.ts';
-
-/** The zone whose calendar date is "today" for the holds: the last United States zone to change date. */
-const HOLD_TODAY_ZONE = 'Pacific/Pago_Pago';
 
 /**
  * The public tables a load writes (the upsert's file tables, `powers` for the power phrases, and

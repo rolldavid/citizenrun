@@ -184,7 +184,7 @@ describe('MN school and education rules', () => {
       expect(early?.opensOn?.value).toBe(daysBefore(primary, 84));
       expect(early?.closesOn.value).toBe(daysBefore(primary, 70));
       for (const d of [late?.opensOn?.value, late?.closesOn.value, early?.closesOn.value]) {
-        expect(weekdayOf(d ?? ''), d).toBe(TUESDAY);
+        expect(weekdayOf(d ?? ''), d ?? undefined).toBe(TUESDAY);
       }
       expect(weekdayOf(early?.withdrawalDeadline?.value ?? ''), primary).toBe(THURSDAY);
     }

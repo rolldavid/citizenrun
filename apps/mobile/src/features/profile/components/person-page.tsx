@@ -269,6 +269,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
           <PersonFilings
             data={data}
             facts={presentPersonFacts(data, t, ctx, bind, compact)}
+            bind={bind}
             onOpenProof={setProof}
             t={t}
             ctx={ctx}

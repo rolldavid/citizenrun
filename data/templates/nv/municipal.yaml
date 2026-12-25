@@ -770,6 +770,11 @@ government_types:
           quote: 'The Mayor must be voted upon by the registered voters of the City at large, and except as otherwise provided in sections 5.010 and 5.100, his or her term of office is 4 years.'
           citation: 'North Las Vegas City Charter § 2.010(6)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html'
+          quote: 'shall qualify and enter upon the discharge of their respective duties on the 1st day of the month next following their election'
+          citation: 'North Las Vegas City Charter §§ 5.080–5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -826,6 +831,11 @@ government_types:
           quote: 'Each Council Member must be voted upon only by the registered voters of the ward that he or she seeks to represent, and except as otherwise provided in sections 5.010 and 5.100, his or her term of office is 4 years.'
           citation: 'North Las Vegas City Charter § 2.010(5)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html'
+          quote: 'shall qualify and enter upon the discharge of their respective duties on the 1st day of the month next following their election'
+          citation: 'North Las Vegas City Charter §§ 5.080–5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -882,6 +892,11 @@ government_types:
           quote: 'Each Council Member must be voted upon only by the registered voters of the ward that he or she seeks to represent, and except as otherwise provided in sections 5.010 and 5.100, his or her term of office is 4 years.'
           citation: 'North Las Vegas City Charter § 2.010(5)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html'
+          quote: 'shall qualify and enter upon the discharge of their respective duties on the 1st day of the month next following their election'
+          citation: 'North Las Vegas City Charter §§ 5.080–5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -938,6 +953,11 @@ government_types:
           quote: 'Each Council Member must be voted upon only by the registered voters of the ward that he or she seeks to represent, and except as otherwise provided in sections 5.010 and 5.100, his or her term of office is 4 years.'
           citation: 'North Las Vegas City Charter § 2.010(5)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html'
+          quote: 'shall qualify and enter upon the discharge of their respective duties on the 1st day of the month next following their election'
+          citation: 'North Las Vegas City Charter §§ 5.080–5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:
@@ -994,6 +1014,11 @@ government_types:
           quote: 'Each Council Member must be voted upon only by the registered voters of the ward that he or she seeks to represent, and except as otherwise provided in sections 5.010 and 5.100, his or her term of office is 4 years.'
           citation: 'North Las Vegas City Charter § 2.010(5)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html'
+          quote: 'shall qualify and enter upon the discharge of their respective duties on the 1st day of the month next following their election'
+          citation: 'North Las Vegas City Charter §§ 5.080–5.100'
         schedule: nv_muni_charter
         track_set: nv_muni_nonpartisan
         partisan:

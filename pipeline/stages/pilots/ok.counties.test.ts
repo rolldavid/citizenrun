@@ -236,11 +236,15 @@ describe('Oklahoma counties fragment', () => {
     // 1996, every four years.
     for (const office of ['Treasurer', 'Assessor', 'Commissioner, District 1']) {
       const title = `Cimarron County ${office}`;
-      expect(electionDates(CIMARRON_COUNTY, title), title).toEqual(CYCLE_2026);
+      expect(electionDates(CIMARRON_COUNTY, title), title).toEqual([
+        ...CYCLE_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
-    expect(electionDates(TULSA_COUNTY, 'Tulsa County Commissioner, District 3')).toEqual(
-      CYCLE_2026,
-    );
+    expect(electionDates(TULSA_COUNTY, 'Tulsa County Commissioner, District 3')).toEqual([
+      ...CYCLE_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     for (const office of ['Sheriff', 'Clerk', 'Court Clerk', 'Commissioner, District 2']) {
       const title = `Cimarron County ${office}`;
       expect(electionDates(CIMARRON_COUNTY, title), title).toEqual(CYCLE_2028);
@@ -347,7 +351,10 @@ describe('Oklahoma counties fragment', () => {
       );
     }
     // Four-year terms elected in 2022 and 2026 (19 O.S. § 215.20), on the partisan cycle.
-    expect(electionDates(STATE, 'District Attorney, District 7')).toEqual(CYCLE_2026);
+    expect(electionDates(STATE, 'District Attorney, District 7')).toEqual([
+      ...CYCLE_2026,
+      ['2030-11-05', 'general', null],
+    ]);
     const attorney = officeByTitle(STATE, 'District Attorney, District 7');
     const primary = electionsOf(run, attorney.slug).find(
       (e) => e.kind === 'primary' && e.party === 'democratic',
@@ -623,8 +630,8 @@ describe('Oklahoma statute pass, county', () => {
     });
     expect(daStart === null ? null : termStartDate(daStart.value, 2026)).toBe('2027-01-04');
     expect(daStart === null ? null : termStartDate(daStart.value, 2022)).toBe('2023-01-02');
-    // Every other county officer begins "on the first business day in January following" the
-    // election (§ 131(A), (B), (C)), which neither a fixed day nor a weekday of the month states.
+    // Every other county officer begins "on the first business day in January" (§ 131(A), (B), (C)):
+    // Jan 1 rolls off weekends and New Year's Day (2027-01-04, 2029-01-02).
     for (const key of [
       'county-commissioner-district-1',
       'county-commissioner-district-2',
@@ -634,7 +641,18 @@ describe('Oklahoma statute pass, county', () => {
       'court-clerk',
       'county-assessor',
     ]) {
-      expect(mergedEntry(key).term_start, key).toBeNull();
+      const start = mergedEntry(key).term_start;
+      expect(start?.value, key).toEqual({
+        kind: 'roll',
+        month: 1,
+        day: 1,
+        skip: 'weekend_or_holiday',
+        year_offset: 1,
+      });
+      if (start) {
+        expect(termStartDate(start.value, 2026), key).toBe('2027-01-04');
+        expect(termStartDate(start.value, 2028), key).toBe('2029-01-02');
+      }
     }
   });
 });

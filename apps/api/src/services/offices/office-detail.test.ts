@@ -77,6 +77,7 @@ function holder(who: PersonSummary): OfficeholderInput {
     seatLabel: null,
     since: null,
     termEnd: null,
+    termEndedOn: null,
     fieldMeta: {},
     seatUpNext: null,
     termLimited: null,
@@ -151,6 +152,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     featuredOfficeholder: null,
     featuredHolderSince: null,
     featuredHolderTermEnd: null,
+    featuredHolderTermEndedOn: null,
     featuredHolderParty: null,
     openSeat: null,
     lastResult: null,
@@ -220,10 +222,13 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     termYears: null,
     termLimitTerms: null,
     electorate: null,
+    seatsKnown: true,
     benefits: null,
     meetingTimes: null,
     payChangeNote: null,
     whereToFile: null,
+    bodyPageUrl: null,
+    contactUrl: null,
     partySelection: null,
     eligibility: null,
     entrenched: null,
@@ -281,6 +286,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     electorContests: [],
     officeholders: [],
     holderParties: [],
+    holdersNotKnown: 0,
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
@@ -406,6 +412,15 @@ describe('buildOfficeDetail', () => {
       majority: null,
       partySplit: null,
     });
+  });
+
+  it('board control states no number of seats that is not known', () => {
+    const board = (seatsKnown: boolean) =>
+      buildOfficeDetail(
+        input({ summary: summary({ seats: 1, bodySize: 5 }), row: row({ seatsKnown }) }),
+      ).boardControl;
+    expect(board(true)).toMatchObject({ seats: 1, bodySize: 5 });
+    expect(board(false)).toBeNull();
   });
 
   it('votesBasis follows votesEstimated, and is null with no votes to win', () => {
@@ -684,7 +699,7 @@ describe('buildOfficeDetail', () => {
         since: PROOF,
         term_end: { ...PROOF, second_source_url: 'https://example.test/fixture-rule' },
       },
-      { since: '2023-01-02', termEnd: '2027-01-04' },
+      { since: '2023-01-02', termEnd: '2027-01-04', termEndedOn: null },
       { now: NOW },
     );
     expect(proof.invalid).toEqual([]);
@@ -698,6 +713,7 @@ describe('buildOfficeDetail', () => {
         seatLabel: null,
         since: '2023-01-02',
         termEnd: '2027-01-04',
+        termEndedOn: null,
         fieldMeta: proof.entries,
         seatUpNext: null,
         termLimited: null,
@@ -723,13 +739,52 @@ describe('buildOfficeDetail', () => {
     expect(
       officeholderFieldMeta(
         { since: PROOF, term_end: { bad: 1 } },
-        { since: null, termEnd: '2027-01-04' },
+        { since: null, termEnd: '2027-01-04', termEndedOn: null },
         { now: NOW },
       ),
     ).toEqual({ entries: {}, invalid: ['term_end'] });
-    expect(officeholderFieldMeta({}, { since: '2023-01-02', termEnd: null }, { now: NOW })).toEqual(
-      { entries: {}, invalid: [] },
+    expect(
+      officeholderFieldMeta(
+        {},
+        { since: '2023-01-02', termEnd: null, termEndedOn: null },
+        { now: NOW },
+      ),
+    ).toEqual({ entries: {}, invalid: [] });
+  });
+
+  it('an official link is sent with its proof only, and never a contact link for a judge', () => {
+    const linked = row({
+      bodyPageUrl: 'https://city.example.test/council',
+      contactUrl: 'https://city.example.test/contact',
+      fieldMeta: { body_page_url: PROOF, contact_url: PROOF },
+    });
+    const sent = buildOfficeDetail(input({ row: linked }));
+    expect(sent).toMatchObject({
+      bodyPageUrl: 'https://city.example.test/council',
+      contactUrl: 'https://city.example.test/contact',
+      fieldMeta: {
+        bodyPageUrl: { sourceUrl: PROOF.source_url },
+        contactUrl: { sourceUrl: PROOF.source_url },
+      },
+    });
+
+    // No proof, or one that does not parse: no link.
+    for (const fieldMeta of [{}, { body_page_url: { bad: 1 }, contact_url: { bad: 1 } }]) {
+      const unproven = buildOfficeDetail(input({ row: { ...linked, fieldMeta } }));
+      expect(unproven).toMatchObject({ bodyPageUrl: null, contactUrl: null });
+    }
+    // An address that is not a safe link is not one.
+    const unsafe = buildOfficeDetail(
+      input({ row: { ...linked, contactUrl: 'https://clerk@city.example.test/contact' } }),
     );
+    expect(unsafe.contactUrl).toBeNull();
+
+    const judge = buildOfficeDetail(
+      input({ row: linked, summary: summary({ officeTypeId: 'trial-judge' }) }),
+    );
+    expect(judge.bodyPageUrl).toBe('https://city.example.test/council');
+    expect(judge.contactUrl).toBeNull();
+    expect(judge.fieldMeta.contactUrl).toBeUndefined();
   });
 
   it('later keys have their empty forms', () => {

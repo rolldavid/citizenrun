@@ -203,9 +203,12 @@ describe('TN statewide family', () => {
     // four years (Tenn. Const. art. III, § 4): the primaries of the first Thursday in August 2026
     // and the general of 3 November 2026.
     const governor = officesOf(run, STATE).find((o) => o.title === 'Governor of Tennessee');
-    expect(dates(governor?.slug ?? '')).toEqual(Y2026);
+    expect(dates(governor?.slug ?? '')).toEqual([...Y2026, '2030-11-05 general']);
     // Senate district 29 (odd) is elected in 2026, district 30 (even) in 2028.
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:47029').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:47029').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:47030').slug)).toEqual(Y2028);
     // Every House district every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:47083').slug)).toEqual([

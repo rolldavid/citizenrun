@@ -206,6 +206,7 @@ const OfficeSeatsRowSchema = z.looseObject({
   office_type_id: z.string().min(1),
   jurisdiction_key: z.string().min(1),
   seats: z.int().min(0).nullable().optional(),
+  seats_known: z.boolean().nullable().optional(),
 });
 type OfficeSeatsRow = z.infer<typeof OfficeSeatsRowSchema>;
 
@@ -243,7 +244,8 @@ function bodySeats(offices: readonly OfficeSeatsRow[], body: MinutesBody): numbe
   for (const office of offices) {
     if (office.jurisdiction_key !== body.jurisdiction_key || !types.has(office.office_type_id))
       continue;
-    if (office.seats === null || office.seats === undefined) continue;
+    if (office.seats === null || office.seats === undefined || office.seats_known === false)
+      continue;
     total = (total ?? 0) + office.seats;
   }
   return total;

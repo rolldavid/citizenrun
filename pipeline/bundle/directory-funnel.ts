@@ -1,0 +1,736 @@
+// Per-directory funnel accounting from stage 9b through post-bundle reconciliation,
+// plus per-state officeholder drop detection. Strictly counts, keys, and drop reasons only:
+// never person names, person keys, or contact data.
+import { createHash } from 'node:crypto';
+import { Readable } from 'node:stream';
+import { BundleManifestSchema } from '@citizenrun/shared';
+import type { BOffice, BOfficeholder } from '@citizenrun/shared';
+import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
+import { readNdjsonGz } from '../lib/ndjson.ts';
+import type { RunContext } from '../lib/runner.ts';
+import { currentLoads } from './load-status.ts';
+import type { LoadStatusReason, LoadStatusResult } from './load-status.ts';
+
+/** Stage 9b output file holding one funnel row per registered directory of the state. */
+export const DIRECTORY_FUNNEL_FILE = 'directory_funnel';
+
+/** Default threshold for warning on unexpected per-state officeholder drops. */
+export const STATE_HOLDER_DROP_MIN_PERCENT = 1;
+
+/** Minimum absolute per-state drop required before raising a drop warning. */
+export const STATE_HOLDER_DROP_MIN_COUNT = 10;
+
+const MANIFEST_FILE = 'manifest.json';
+
+export const DirectoryFunnelStatusSchema = z.enum([
+  'ok',
+  'empty',
+  'failed',
+  'skipped',
+  'cached',
+  'not_due',
+]);
+export type DirectoryFunnelStatus = z.infer<typeof DirectoryFunnelStatusSchema>;
+
+export const DirectoryLossReasonSchema = z.enum([
+  'schema_unkept',
+  'unit_unmatched',
+  'office_unmatched',
+  'office_not_body',
+  'seat_unknown',
+  'precinct_vtd_unverified',
+  'not_current',
+  'directory_out_of_scope',
+  'manual_out_of_scope',
+  'retained_expired',
+  'roster_over_seats',
+  'merge_replaced',
+  'roster_personal',
+  'name_key_missing',
+]);
+export type DirectoryLossReason = z.infer<typeof DirectoryLossReasonSchema>;
+
+export const DirectoryBundleDropReasonSchema = z.enum([
+  'precinct_ramp_dropped',
+  'office_missing_in_bundle',
+  'bundle_filtered',
+]);
+export type DirectoryBundleDropReason = z.infer<typeof DirectoryBundleDropReasonSchema>;
+
+const OfficeCountMapSchema = z.record(z.string().min(1).max(200), z.int().positive());
+
+/** Stage 9b per-directory funnel row: strictly counts, keys, and drop reasons (zero PII). */
+export const DirectoryFunnelRowSchema = z.strictObject({
+  directory: z.string().min(1).max(120),
+  state: z.string().regex(/^[A-Z]{2}$/),
+  status: DirectoryFunnelStatusSchema,
+  raw_outcome: z.string().min(1).max(40).optional(),
+  rows_read: z.int().nonnegative(),
+  rows_matched: z.int().nonnegative(),
+  people_seated: z.int().nonnegative(),
+  sole_source: z.int().nonnegative(),
+  confirmed_source: z.int().nonnegative(),
+  loss_reasons: z.partialRecord(DirectoryLossReasonSchema, z.int().positive()),
+  /**
+   * Seated holder counts keyed strictly by public office slug (never person keys or names),
+   * used after bundle merge and precinct ramp to compute `people_landed`.
+   */
+  seated_by_office: OfficeCountMapSchema.optional(),
+});
+export type DirectoryFunnelRow = z.infer<typeof DirectoryFunnelRowSchema>;
+
+/** Per-directory merge attribution produced by `mergeRosterHolders`. */
+export type DirectoryMergeAttribution = {
+  readonly peopleSeated: number;
+  readonly soleSource: number;
+  readonly confirmedSource: number;
+  readonly lossReasons: Readonly<Partial<Record<DirectoryLossReason, number>>>;
+  readonly seatedByOffice: Readonly<Record<string, number>>;
+};
+
+/** Post-bundle reconciled funnel row for one directory (counts and reasons only). */
+export type BundleDirectoryFunnelRow = {
+  readonly directory: string;
+  readonly state: string;
+  readonly status: DirectoryFunnelStatus;
+  readonly raw_outcome?: string;
+  readonly rows_read: number;
+  readonly rows_matched: number;
+  readonly people_seated: number;
+  readonly sole_source: number;
+  readonly confirmed_source: number;
+  readonly people_landed: number;
+  readonly loss_reasons: Readonly<Partial<Record<DirectoryLossReason, number>>>;
+  readonly dropped_in_bundle: Readonly<Partial<Record<DirectoryBundleDropReason, number>>>;
+};
+
+/** Per-state unexpected officeholder drop relative to a previous accepted baseline. */
+export type StateHolderDrop = {
+  readonly state: string;
+  readonly previous: number;
+  readonly current: number;
+  readonly dropped: number;
+  readonly drop_percent: number;
+};
+
+export type PreviousStateHolderUnavailableReason =
+  | LoadStatusReason
+  | 'no_accepted_full'
+  | 'manifest_missing'
+  | 'files_missing'
+  | 'file_unverified'
+  | 'read_error';
+
+export type PreviousStateHolderCountsResult =
+  | {
+      readonly status: 'ok';
+      readonly version: string;
+      readonly counts: ReadonlyMap<string, number>;
+    }
+  | {
+      readonly status: 'unavailable';
+      readonly reason: PreviousStateHolderUnavailableReason;
+      readonly version?: string;
+    };
+
+/** Aggregate post-bundle directory funnel summary and state-level drop warnings. */
+export type BundleDirectoryFunnelSummary = {
+  readonly directories: readonly BundleDirectoryFunnelRow[];
+  readonly totals: {
+    readonly directories: number;
+    readonly zero_row_directories: number;
+    readonly failed_directories: number;
+    readonly rows_read: number;
+    readonly rows_matched: number;
+    readonly people_seated: number;
+    readonly sole_source: number;
+    readonly confirmed_source: number;
+    readonly people_landed: number;
+    readonly dropped_in_bundle: number;
+  };
+  readonly currentHoldersByState: Readonly<Record<string, number>>;
+  readonly stateDrops: readonly StateHolderDrop[];
+  readonly baselineVersion: string | null;
+  readonly comparisonUnavailableReason: PreviousStateHolderUnavailableReason | null;
+};
+
+export type DirectoryPlacementTelemetryInput = {
+  readonly directory: string;
+  readonly rows: number;
+  readonly placed: number;
+  readonly dropReasons: Readonly<Partial<Record<string, number>>>;
+};
+
+export type BuildStateDirectoryFunnelInput = {
+  readonly state: string;
+  /** Every registered directory key for this state (including 0-row, skipped, failed, and gated keys). */
+  readonly registeredDirectories: readonly string[];
+  /** Stored or refreshed outcomes per directory key. */
+  readonly outcomes: Readonly<Record<string, string>>;
+  /** Freshly read raw row counts before schema filtering (only for directories read in this run). */
+  readonly freshRawRows?: ReadonlyMap<string, number>;
+  /** Freshly read raw outcomes (only for directories attempted in this run). */
+  readonly freshOutcomes?: ReadonlyMap<string, string>;
+  /** Raw rows rejected by schema validation during fresh reads, per directory. */
+  readonly schemaUnkept?: ReadonlyMap<string, number>;
+  /** Stored kept row counts per directory (used when a directory was cached rather than freshly read). */
+  readonly storedRowsByDirectory: ReadonlyMap<string, number>;
+  /** Directories explicitly skipped because they are idle, gated, or outside rotation/cadence. */
+  readonly notDueDirectories?: ReadonlySet<string>;
+  /** Per-directory placement telemetry from `placeDirectoryRows` (and any saved-report placement). */
+  readonly placementTelemetry?: readonly DirectoryPlacementTelemetryInput[];
+  /** Total matched holdings per directory prior to fallback filtering and merge. */
+  readonly matchedHoldingsByDirectory: ReadonlyMap<string, number>;
+  /** Holdings dropped by fallback filters before `mergeRosterHolders`, per directory. */
+  readonly fallbackReplacedByDirectory?: ReadonlyMap<string, number>;
+  /** Surviving seated counts and merge-stage losses from `mergeRosterHolders`. */
+  readonly mergeAttribution: Readonly<Record<string, DirectoryMergeAttribution>>;
+};
+
+function byteOrder(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+function mapPlacementDropReason(raw: string): DirectoryLossReason | null {
+  if (raw === 'no_office') return 'office_unmatched';
+  const parsed = DirectoryLossReasonSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
+
+function addPositive(
+  target: Partial<Record<DirectoryLossReason, number>>,
+  reason: DirectoryLossReason,
+  delta: number,
+): void {
+  if (delta <= 0) return;
+  target[reason] = (target[reason] ?? 0) + delta;
+}
+
+function sortedPositiveRecord<K extends string>(
+  source: Readonly<Partial<Record<K, number>>>,
+): Partial<Record<K, number>> {
+  const out: Partial<Record<K, number>> = {};
+  for (const key of Object.keys(source).sort(byteOrder) as K[]) {
+    const value = source[key];
+    if (value !== undefined && value > 0) out[key] = value;
+  }
+  return out;
+}
+
+function classifyStatus(input: {
+  readonly freshOutcome: string | undefined;
+  readonly storedOutcome: string | undefined;
+  readonly rowsRead: number;
+  readonly notDue: boolean;
+}): DirectoryFunnelStatus {
+  const isOk = (outcome: string): boolean => outcome === 'ok' || outcome === 'ok_partly_refused';
+  if (input.freshOutcome !== undefined) {
+    if (!isOk(input.freshOutcome)) return 'failed';
+    return input.rowsRead === 0 ? 'empty' : 'ok';
+  }
+  if (input.storedOutcome !== undefined) {
+    if (!isOk(input.storedOutcome)) return 'failed';
+    return input.rowsRead === 0 ? 'empty' : 'cached';
+  }
+  return input.notDue ? 'not_due' : 'skipped';
+}
+
+/**
+ * Builds deterministic, strictly counts-only stage 9b funnel rows for every registered directory
+ * of a state, ensuring zero-row, failed, skipped, cached, and not-due directories are never omitted.
+ */
+export function buildStateDirectoryFunnel(
+  input: BuildStateDirectoryFunnelInput,
+): readonly DirectoryFunnelRow[] {
+  const telemetryByDir = new Map<string, DirectoryPlacementTelemetryInput[]>();
+  for (const entry of input.placementTelemetry ?? []) {
+    const list = telemetryByDir.get(entry.directory) ?? [];
+    list.push(entry);
+    telemetryByDir.set(entry.directory, list);
+  }
+
+  const allKeys = new Set<string>(input.registeredDirectories);
+  for (const key of Object.keys(input.outcomes)) allKeys.add(key);
+  for (const key of input.freshOutcomes?.keys() ?? []) allKeys.add(key);
+  for (const key of input.freshRawRows?.keys() ?? []) allKeys.add(key);
+  for (const key of input.storedRowsByDirectory.keys()) allKeys.add(key);
+  for (const key of telemetryByDir.keys()) allKeys.add(key);
+  for (const key of input.matchedHoldingsByDirectory.keys()) allKeys.add(key);
+  for (const key of Object.keys(input.mergeAttribution)) allKeys.add(key);
+
+  const out: DirectoryFunnelRow[] = [];
+  for (const directory of [...allKeys].sort(byteOrder)) {
+    const freshOutcome = input.freshOutcomes?.get(directory);
+    const storedOutcome = input.outcomes[directory];
+    const rawOutcome = freshOutcome ?? storedOutcome;
+    const storedRows = input.storedRowsByDirectory.get(directory) ?? 0;
+    const freshRows = input.freshRawRows?.get(directory);
+    const rowsRead = freshRows !== undefined ? freshRows : storedRows;
+    const status = classifyStatus({
+      freshOutcome,
+      storedOutcome,
+      rowsRead,
+      notDue: input.notDueDirectories?.has(directory) === true,
+    });
+
+    const lossReasons: Partial<Record<DirectoryLossReason, number>> = {};
+    addPositive(lossReasons, 'schema_unkept', input.schemaUnkept?.get(directory) ?? 0);
+    for (const entry of telemetryByDir.get(directory) ?? []) {
+      for (const [rawReason, count] of Object.entries(entry.dropReasons)) {
+        if (count === undefined || count <= 0) continue;
+        const mapped = mapPlacementDropReason(rawReason);
+        if (mapped !== null) addPositive(lossReasons, mapped, count);
+      }
+    }
+    addPositive(
+      lossReasons,
+      'merge_replaced',
+      input.fallbackReplacedByDirectory?.get(directory) ?? 0,
+    );
+
+    const merge = input.mergeAttribution[directory];
+    if (merge !== undefined) {
+      for (const [reason, count] of Object.entries(merge.lossReasons)) {
+        if (count <= 0) continue;
+        const parsed = DirectoryLossReasonSchema.safeParse(reason);
+        if (parsed.success) addPositive(lossReasons, parsed.data, count);
+      }
+    }
+
+    const rowsMatched = input.matchedHoldingsByDirectory.get(directory) ?? 0;
+    const peopleSeated = merge?.peopleSeated ?? 0;
+    const soleSource = merge?.soleSource ?? 0;
+    const confirmedSource = merge?.confirmedSource ?? 0;
+    const seatedByOffice =
+      merge !== undefined && Object.keys(merge.seatedByOffice).length > 0
+        ? sortedPositiveRecord(merge.seatedByOffice)
+        : undefined;
+
+    out.push(
+      DirectoryFunnelRowSchema.parse({
+        directory,
+        state: input.state,
+        status,
+        ...(rawOutcome !== undefined && rawOutcome !== '' ? { raw_outcome: rawOutcome } : {}),
+        rows_read: rowsRead,
+        rows_matched: rowsMatched,
+        people_seated: peopleSeated,
+        sole_source: soleSource,
+        confirmed_source: confirmedSource,
+        loss_reasons: sortedPositiveRecord(lossReasons),
+        ...(seatedByOffice !== undefined ? { seated_by_office: seatedByOffice } : {}),
+      }),
+    );
+  }
+  return out;
+}
+
+/**
+ * Reconciles stage 9b directory funnel rows against the final bundle's surviving offices and
+ * current officeholders (after assembly, precinct ramp, fact merge, and plausibility), computing
+ * exact `people_landed` and `dropped_in_bundle` per directory.
+ */
+export function reconcileBundleDirectoryFunnel(input: {
+  readonly rows: readonly DirectoryFunnelRow[];
+  readonly finalOffices: readonly Pick<BOffice, 'source_key'>[];
+  readonly finalOfficeholders: readonly Pick<BOfficeholder, 'office_key' | 'until'>[];
+  readonly rampDroppedOffices?: ReadonlySet<string>;
+}): readonly BundleDirectoryFunnelRow[] {
+  const finalOfficeKeys = new Set(input.finalOffices.map((o) => o.source_key));
+  const currentHoldersByOffice = new Map<string, number>();
+  for (const holder of input.finalOfficeholders) {
+    if (holder.until !== null) continue;
+    currentHoldersByOffice.set(
+      holder.office_key,
+      (currentHoldersByOffice.get(holder.office_key) ?? 0) + 1,
+    );
+  }
+  const rampDropped = input.rampDroppedOffices ?? new Set<string>();
+
+  return [...input.rows]
+    .sort((a, b) => byteOrder(a.state, b.state) || byteOrder(a.directory, b.directory))
+    .map((row) => {
+      const droppedInBundle: Partial<Record<DirectoryBundleDropReason, number>> = {};
+      const addDrop = (reason: DirectoryBundleDropReason, count: number): void => {
+        if (count <= 0) return;
+        droppedInBundle[reason] = (droppedInBundle[reason] ?? 0) + count;
+      };
+
+      let peopleLanded = 0;
+      const byOffice = row.seated_by_office;
+      if (byOffice !== undefined && Object.keys(byOffice).length > 0) {
+        for (const [officeKey, seatedCount] of Object.entries(byOffice)) {
+          if (rampDropped.has(officeKey)) {
+            addDrop('precinct_ramp_dropped', seatedCount);
+            continue;
+          }
+          if (!finalOfficeKeys.has(officeKey)) {
+            addDrop('office_missing_in_bundle', seatedCount);
+            continue;
+          }
+          const surviving = currentHoldersByOffice.get(officeKey) ?? 0;
+          const landed = Math.min(seatedCount, surviving);
+          peopleLanded += landed;
+          if (seatedCount > landed) {
+            addDrop('bundle_filtered', seatedCount - landed);
+          }
+        }
+      } else if (row.people_seated > 0) {
+        // Fallback for rows written without per-office breakdown: assume seated holders survived.
+        peopleLanded = row.people_seated;
+      }
+
+      return {
+        directory: row.directory,
+        state: row.state,
+        status: row.status,
+        ...(row.raw_outcome !== undefined ? { raw_outcome: row.raw_outcome } : {}),
+        rows_read: row.rows_read,
+        rows_matched: row.rows_matched,
+        people_seated: row.people_seated,
+        sole_source: row.sole_source,
+        confirmed_source: row.confirmed_source,
+        people_landed: peopleLanded,
+        loss_reasons: sortedPositiveRecord(row.loss_reasons),
+        dropped_in_bundle: sortedPositiveRecord(droppedInBundle),
+      };
+    });
+}
+
+function toCountMap(
+  source: ReadonlyMap<string, number> | Readonly<Record<string, number>>,
+): ReadonlyMap<string, number> {
+  if (source instanceof Map) {
+    return source as ReadonlyMap<string, number>;
+  }
+  return new Map(Object.entries(source));
+}
+
+/**
+ * Detects states whose landed current officeholders fell by strictly more than `minDropPercent`
+ * (default 1%) and at least `minDropCount` (default 10) people compared to `previousByState`,
+ * excluding any state marked with an expected turnover. Runs strictly per state so national
+ * growth never masks a single-state regression.
+ */
+export function detectStateHolderDrops(input: {
+  readonly currentByState: ReadonlyMap<string, number> | Readonly<Record<string, number>>;
+  readonly previousByState: ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
+  readonly expectedTurnoverStates?: ReadonlySet<string>;
+  readonly minDropPercent?: number;
+  readonly minDropCount?: number;
+}): readonly StateHolderDrop[] {
+  if (input.previousByState === null) return [];
+  const minPercent = input.minDropPercent ?? STATE_HOLDER_DROP_MIN_PERCENT;
+  const minCount = input.minDropCount ?? STATE_HOLDER_DROP_MIN_COUNT;
+  const currentEntries = toCountMap(input.currentByState);
+  const previousEntries = toCountMap(input.previousByState);
+
+  const drops: StateHolderDrop[] = [];
+  for (const [state, previous] of previousEntries) {
+    if (previous <= 0) continue;
+    if (input.expectedTurnoverStates?.has(state) === true) continue;
+    const current = currentEntries.get(state) ?? 0;
+    const dropped = previous - current;
+    if (dropped < minCount) continue;
+    if (dropped * 100 <= previous * minPercent) continue;
+    const dropPercent = Math.round((dropped / previous) * 10_000) / 100;
+    drops.push({
+      state,
+      previous,
+      current,
+      dropped,
+      drop_percent: dropPercent,
+    });
+  }
+  return drops.sort((a, b) => b.dropped - a.dropped || byteOrder(a.state, b.state));
+}
+
+export type BundleStateFunnelInput = {
+  readonly state: string;
+  readonly offices: readonly Pick<BOffice, 'source_key'>[];
+  readonly officeholders: readonly Pick<BOfficeholder, 'office_key' | 'person_key' | 'until'>[];
+  readonly directoryFunnel?: readonly DirectoryFunnelRow[];
+};
+
+/**
+ * Computes the complete post-bundle directory funnel summary and per-state drop alerts across all
+ * finalized states of a bundle.
+ */
+export function summarizeBundleDirectoryFunnel(input: {
+  readonly states: readonly BundleStateFunnelInput[];
+  readonly rampDroppedOffices?: ReadonlySet<string>;
+  readonly previousHolders?: PreviousStateHolderCountsResult | null;
+  readonly previousHoldersByState?:
+    ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
+  readonly expectedTurnoverStates?: ReadonlySet<string>;
+  readonly minDropPercent?: number;
+  readonly minDropCount?: number;
+}): BundleDirectoryFunnelSummary {
+  const reconciled: BundleDirectoryFunnelRow[] = [];
+  const currentHoldersByState: Record<string, number> = {};
+
+  for (const stateEntry of [...input.states].sort((a, b) => byteOrder(a.state, b.state))) {
+    const distinctCurrent = new Set<string>();
+    for (const holder of stateEntry.officeholders) {
+      if (holder.until !== null) continue;
+      distinctCurrent.add(`${holder.office_key}|${holder.person_key}`);
+    }
+    currentHoldersByState[stateEntry.state] = distinctCurrent.size;
+
+    const funnelRows = stateEntry.directoryFunnel ?? [];
+    if (funnelRows.length > 0) {
+      reconciled.push(
+        ...reconcileBundleDirectoryFunnel({
+          rows: funnelRows,
+          finalOffices: stateEntry.offices,
+          finalOfficeholders: stateEntry.officeholders,
+          ...(input.rampDroppedOffices !== undefined
+            ? { rampDroppedOffices: input.rampDroppedOffices }
+            : {}),
+        }),
+      );
+    }
+  }
+
+  let zeroRowDirectories = 0;
+  let failedDirectories = 0;
+  let rowsRead = 0;
+  let rowsMatched = 0;
+  let peopleSeated = 0;
+  let soleSource = 0;
+  let confirmedSource = 0;
+  let peopleLanded = 0;
+  let droppedInBundle = 0;
+
+  for (const row of reconciled) {
+    if (row.rows_read === 0) zeroRowDirectories += 1;
+    if (row.status === 'failed') failedDirectories += 1;
+    rowsRead += row.rows_read;
+    rowsMatched += row.rows_matched;
+    peopleSeated += row.people_seated;
+    soleSource += row.sole_source;
+    confirmedSource += row.confirmed_source;
+    peopleLanded += row.people_landed;
+    for (const count of Object.values(row.dropped_in_bundle)) {
+      droppedInBundle += count;
+    }
+  }
+
+  let previousByState: ReadonlyMap<string, number> | Readonly<Record<string, number>> | null = null;
+  let baselineVersion: string | null = null;
+  let comparisonUnavailableReason: PreviousStateHolderUnavailableReason | null = null;
+
+  if (input.previousHolders !== undefined) {
+    if (input.previousHolders === null) {
+      comparisonUnavailableReason = 'missing';
+    } else if (input.previousHolders.status === 'ok') {
+      previousByState = input.previousHolders.counts;
+      baselineVersion = input.previousHolders.version;
+    } else {
+      comparisonUnavailableReason = input.previousHolders.reason;
+      baselineVersion = input.previousHolders.version ?? null;
+    }
+  } else if (input.previousHoldersByState !== undefined) {
+    previousByState = input.previousHoldersByState;
+  }
+
+  const stateDrops = detectStateHolderDrops({
+    currentByState: currentHoldersByState,
+    previousByState,
+    ...(input.expectedTurnoverStates !== undefined
+      ? { expectedTurnoverStates: input.expectedTurnoverStates }
+      : {}),
+    ...(input.minDropPercent !== undefined ? { minDropPercent: input.minDropPercent } : {}),
+    ...(input.minDropCount !== undefined ? { minDropCount: input.minDropCount } : {}),
+  });
+
+  return {
+    directories: reconciled,
+    totals: {
+      directories: reconciled.length,
+      zero_row_directories: zeroRowDirectories,
+      failed_directories: failedDirectories,
+      rows_read: rowsRead,
+      rows_matched: rowsMatched,
+      people_seated: peopleSeated,
+      sole_source: soleSource,
+      confirmed_source: confirmedSource,
+      people_landed: peopleLanded,
+      dropped_in_bundle: droppedInBundle,
+    },
+    currentHoldersByState,
+    stateDrops,
+    baselineVersion,
+    comparisonUnavailableReason,
+  };
+}
+
+/** Emits strictly counts-only structured logs for the post-bundle directory funnel and state drops. */
+export function emitBundleDirectoryFunnelLogs(
+  log: Pick<RunContext['log'], 'info' | 'warn'>,
+  summary: BundleDirectoryFunnelSummary,
+): void {
+  if (summary.directories.length > 0) {
+    log.info('bundle.directory_funnel', {
+      totals: summary.totals,
+      directories: summary.directories,
+      ...(summary.baselineVersion !== null ? { baseline_version: summary.baselineVersion } : {}),
+    });
+  }
+  if (summary.comparisonUnavailableReason !== null) {
+    log.warn('bundle.state_holder_comparison_unavailable', {
+      reason: summary.comparisonUnavailableReason,
+      ...(summary.baselineVersion !== null ? { version: summary.baselineVersion } : {}),
+    });
+  } else if (summary.baselineVersion !== null) {
+    log.info('bundle.state_holder_comparison', {
+      baseline_version: summary.baselineVersion,
+      states_compared: Object.keys(summary.currentHoldersByState).length,
+      drops: summary.stateDrops.length,
+    });
+  }
+  for (const drop of summary.stateDrops) {
+    log.warn('bundle.state_holder_drop', {
+      state: drop.state,
+      previous: drop.previous,
+      current: drop.current,
+      dropped: drop.dropped,
+      drop_percent: drop.drop_percent,
+      ...(summary.baselineVersion !== null ? { baseline_version: summary.baselineVersion } : {}),
+    });
+  }
+}
+
+const PublishedJurisdictionSchema = z.looseObject({
+  source_key: z.string(),
+  state: z.string().nullable(),
+});
+
+const PublishedOfficeStateSchema = z.looseObject({
+  source_key: z.string(),
+  jurisdiction_key: z.string(),
+});
+
+const PublishedHolderStateSchema = z.looseObject({
+  office_key: z.string(),
+  person_key: z.string(),
+  until: z.string().nullable(),
+});
+
+/**
+ * Reads per-state current officeholder counts from the accepted full bundle reported by
+ * `currentLoads`, never from an unaccepted published pointer. Returns an explicit unavailable
+ * reason whenever a comparison cannot be made so callers can log why.
+ */
+export async function previousStateHolderCounts(
+  ctx: Pick<RunContext, 'bucket'>,
+  opts: {
+    readonly loads?: LoadStatusResult | null;
+    readonly clock?: () => Date;
+  } = {},
+): Promise<PreviousStateHolderCountsResult> {
+  let activeVersion: string | undefined;
+  try {
+    const loads =
+      opts.loads !== undefined ? opts.loads : await currentLoads(ctx.bucket, opts.clock);
+    if (loads === null) {
+      return { status: 'unavailable', reason: 'missing' };
+    }
+    if (loads.status !== 'ok') {
+      return { status: 'unavailable', reason: loads.status };
+    }
+    const active = loads.report.loads.find((row) => row.kind === 'full')?.active;
+    if (!active || active.version === '') {
+      return { status: 'unavailable', reason: 'no_accepted_full' };
+    }
+    activeVersion = active.version;
+
+    const manifest = await ctx.bucket.getJson(
+      bucketKeys.bundleFile(active.version, MANIFEST_FILE),
+      BundleManifestSchema,
+    );
+    if (manifest === null) {
+      return { status: 'unavailable', reason: 'manifest_missing', version: active.version };
+    }
+
+    const jurisdictionFiles = manifest.files.filter((f) => f.name === 'jurisdictions');
+    const officeFiles = manifest.files.filter((f) => f.name === 'offices');
+    const holderFiles = manifest.files.filter((f) => f.name === 'officeholders');
+    if (jurisdictionFiles.length === 0 || officeFiles.length === 0 || holderFiles.length === 0) {
+      return { status: 'unavailable', reason: 'files_missing', version: manifest.version };
+    }
+
+    const readVerified = async (entry: BundleManifestSchemaType): Promise<Uint8Array | null> => {
+      const bytes = await ctx.bucket.getBytes(bucketKeys.bundleFile(manifest.version, entry.path));
+      if (bytes === null || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
+        return null;
+      }
+      return bytes;
+    };
+
+    const jurisdictionState = new Map<string, string>();
+    for (const entry of jurisdictionFiles) {
+      const bytes = await readVerified(entry);
+      if (bytes === null) {
+        return { status: 'unavailable', reason: 'file_unverified', version: manifest.version };
+      }
+      for await (const row of readNdjsonGz(
+        Readable.from([Buffer.from(bytes)]),
+        PublishedJurisdictionSchema,
+      )) {
+        if (row.state !== null && /^[A-Z]{2}$/.test(row.state)) {
+          jurisdictionState.set(row.source_key, row.state);
+        }
+      }
+    }
+
+    const officeState = new Map<string, string>();
+    for (const entry of officeFiles) {
+      const bytes = await readVerified(entry);
+      if (bytes === null) {
+        return { status: 'unavailable', reason: 'file_unverified', version: manifest.version };
+      }
+      for await (const row of readNdjsonGz(
+        Readable.from([Buffer.from(bytes)]),
+        PublishedOfficeStateSchema,
+      )) {
+        const state = jurisdictionState.get(row.jurisdiction_key);
+        if (state !== undefined) officeState.set(row.source_key, state);
+      }
+    }
+
+    const distinctByState = new Map<string, Set<string>>();
+    for (const entry of holderFiles) {
+      const bytes = await readVerified(entry);
+      if (bytes === null) {
+        return { status: 'unavailable', reason: 'file_unverified', version: manifest.version };
+      }
+      for await (const row of readNdjsonGz(
+        Readable.from([Buffer.from(bytes)]),
+        PublishedHolderStateSchema,
+      )) {
+        if (row.until !== null) continue;
+        const state = officeState.get(row.office_key);
+        if (state === undefined) continue;
+        const set = distinctByState.get(state) ?? new Set<string>();
+        set.add(`${row.office_key}|${row.person_key}`);
+        distinctByState.set(state, set);
+      }
+    }
+
+    const counts = new Map<string, number>();
+    for (const [state, set] of distinctByState) {
+      counts.set(state, set.size);
+    }
+    return { status: 'ok', version: manifest.version, counts };
+  } catch {
+    return {
+      status: 'unavailable',
+      reason: 'read_error',
+      ...(activeVersion !== undefined ? { version: activeVersion } : {}),
+    };
+  }
+}
+
+type BundleManifestSchemaType = z.infer<typeof BundleManifestSchema>['files'][number];

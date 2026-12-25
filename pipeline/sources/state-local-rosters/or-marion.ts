@@ -65,7 +65,8 @@ export const marionReports = {
 } as const;
 const parties = ['democratic', 'republican'] as const;
 type Party = (typeof parties)[number];
-export const marionPeriod = (day: string) => day >= '2026-12-21' && day < '2027-01-15';
+// ORS 248.015(6): 2026-2028 PCP term runs until the 35th day after the May 16, 2028 primary.
+export const marionPeriod = (day: string) => day >= '2026-12-21' && day < '2028-06-20';
 export function currentMarionLinks(html: string) {
   const $ = load(html);
   const headers = $('h4').filter((_, h) =>

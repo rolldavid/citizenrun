@@ -146,6 +146,18 @@ describe('office reference rows', () => {
       citation: CYCLE.citation,
     });
   });
+
+  it('accepts an optional cited term-start rule', () => {
+    const rule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' as const },
+      year_offset: 1,
+    };
+    expect(OfficeRefRowSchema.parse(ROW).term_start).toBeUndefined();
+    expect(OfficeRefRowSchema.parse({ ...ROW, term_start: null }).term_start).toBeNull();
+    expect(OfficeRefRowSchema.parse({ ...ROW, term_start: rule }).term_start).toEqual(rule);
+  });
 });
 
 it('exposes known NY legislative district identifiers only for their partisan rules', () => {

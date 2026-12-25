@@ -1,6 +1,7 @@
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import {
+  SITEMAP_PART_NAME,
   SITEMAP_PART_URLS,
   escapeXml,
   partName,
@@ -60,6 +61,12 @@ describe('the sitemap writers', () => {
     );
   });
 
+  it('an entry with no known date has no lastmod', () => {
+    expect(urlsetXml([{ loc: `${ORIGIN}/corrections`, lastmod: null }])).toContain(
+      '<url><loc>https://app.example.test/corrections</loc></url>\n',
+    );
+  });
+
   it('values are escaped', () => {
     const xml = urlsetXml([{ loc: `${ORIGIN}/office/a&b`, lastmod: '2027-01-02' }]);
     expect(xml).toContain('<loc>https://app.example.test/office/a&amp;b</loc>');
@@ -86,6 +93,11 @@ describe('the sitemap writers', () => {
   it('part names have four digits', () => {
     expect(partName('offices', 1)).toBe('offices-0001.xml.gz');
     expect(partName('people', 12)).toBe('people-0012.xml.gz');
+    expect(partName('records', 1)).toBe('records-0001.xml.gz');
+    for (const name of [partName('offices', 1), partName('people', 2), partName('records', 3)]) {
+      expect(SITEMAP_PART_NAME.test(name), name).toBe(true);
+    }
+    expect(SITEMAP_PART_NAME.test('users-0001.xml.gz')).toBe(false);
   });
 
   it('120,001 office urls give three parts', async () => {

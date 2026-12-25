@@ -16,6 +16,7 @@ import {
   TUESDAY,
 } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { nmLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -393,7 +394,6 @@ export const nmSchoolsPart: StateRulesPart = {
         throw new RangeError(`nm schools: unknown track set ${office.trackSet}`);
     }
   },
-  // The state canvassing board's sections were not read for a computable date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => nmLocalCertification(contest),
   runPlan: schoolRunPlan,
 };

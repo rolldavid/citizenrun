@@ -393,6 +393,7 @@ const SEARCH: ExploreSearch = {
   onFocusChange: noop,
   onSelectPlace: noop,
   onOpenOffice: noop,
+  onRetry: noop,
   onClose: noop,
 };
 

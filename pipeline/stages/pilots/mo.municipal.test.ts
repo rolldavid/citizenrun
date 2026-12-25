@@ -234,6 +234,7 @@ describe('Missouri municipal family', () => {
     expect(dates(ST_LOUIS, 'St. Louis Mayor')).toEqual([
       ['2025-03-04', 'primary', null],
       ['2025-04-08', 'general', null],
+      ['2029-04-03', 'general', null],
     ]);
     expect(dates(ST_LOUIS, 'St. Louis Comptroller')).toEqual(dates(ST_LOUIS, 'St. Louis Mayor'));
     expect(dates(ST_LOUIS, 'St. Louis President of the Board of Aldermen')).toEqual([

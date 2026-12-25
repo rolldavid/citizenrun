@@ -314,6 +314,7 @@ const FIXTURE_ROWS = {
   durhamPoint: [{ district_id: '00000000-0000-4000-8000-000000000001', lat: 36.03, lng: -78.87 }],
   officeWithDeadline: [{ slug: 'zz-fixture-office-with-deadline' }],
   officeNotKnown: [{ slug: 'zz-fixture-office-not-known' }],
+  postOfSeed02: [{ id: '00000000-0000-4000-8000-000000000002' }],
 } as const;
 
 describe('the seed facts', () => {
@@ -322,6 +323,7 @@ describe('the seed facts', () => {
       'durhamPoint',
       'officeNotKnown',
       'officeWithDeadline',
+      'postOfSeed02',
     ]);
     const point = collapsed(SEED_FACT_QUERIES.durhamPoint);
     expect(point).toContain('d.id as district_id');
@@ -336,6 +338,10 @@ describe('the seed facts', () => {
     expect(notKnown).toContain('o.pay_annual_cents is null');
     expect(notKnown).toContain('o.pay_amount_cents is null');
     expect(notKnown).toContain("o.pay_kind is distinct from 'none'");
+    // A repost is newer than the account's own posts in the seed data and is no page of its own.
+    const post = collapsed(SEED_FACT_QUERIES.postOfSeed02);
+    expect(post).toContain("u.handle = 'seed_user_02' and p.kind = 'post' and p.status = 'live'");
+    expect(post).toContain('order by p.created_at desc, p.id desc limit 1');
     // Every value is bound: no statement holds a placeholder of a template or a quoted parameter.
     for (const sql of Object.values(SEED_FACT_QUERIES)) {
       expect(sql).not.toContain('${');
@@ -362,18 +368,20 @@ describe('the seed facts', () => {
     }
   });
 
-  it('reads the three facts and binds the district to the two offices', async () => {
+  it('reads the facts and binds the district to the two offices', async () => {
     const asked: { key: SeedFactKey; params: readonly string[] }[] = [];
     expect(await readSeedFacts(fakeQuery(FIXTURE_ROWS, asked))).toEqual({
       durhamPoint: { lat: 36.03, lng: -78.87 },
       officeWithDeadline: 'zz-fixture-office-with-deadline',
       officeNotKnown: 'zz-fixture-office-not-known',
+      postOfSeed02: '00000000-0000-4000-8000-000000000002',
     });
     const district = FIXTURE_ROWS.durhamPoint[0].district_id;
     expect(asked).toEqual([
       { key: 'durhamPoint', params: [] },
       { key: 'officeWithDeadline', params: [district] },
       { key: 'officeNotKnown', params: [district] },
+      { key: 'postOfSeed02', params: [] },
     ]);
   });
 
@@ -388,6 +396,9 @@ describe('the seed facts', () => {
     );
     await expect(readSeedFacts(fakeQuery({ ...FIXTURE_ROWS, durhamPoint: [] }))).rejects.toThrow(
       'seed fact durhamPoint not found: the Durham County district with a label point',
+    );
+    await expect(readSeedFacts(fakeQuery({ ...FIXTURE_ROWS, postOfSeed02: [] }))).rejects.toThrow(
+      'seed fact postOfSeed02 not found: a live post written by seed_user_02',
     );
   });
 

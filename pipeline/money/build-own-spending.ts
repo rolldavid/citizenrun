@@ -7,7 +7,14 @@ import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows, stageFileObjectName } from '../lib/runner.ts';
 import type { RunContext, StageOutput, StageResult } from '../lib/runner.ts';
-import { BULK_STAGE, FUNDING_STAGE, MONEY_SCOPE, stageFile } from './build-inputs.ts';
+import {
+  BULK_STAGE,
+  CORE_BULK_DATASETS,
+  FUNDING_STAGE,
+  MONEY_SCOPE,
+  stageFile,
+} from './build-inputs.ts';
+import { bulkFileName } from './bulk.ts';
 import { writeStageRows } from './inputs.ts';
 import {
   OwnSpendingReportSchema,
@@ -63,6 +70,7 @@ export async function ownSpendingOnlyBuild(
   ctx: RunContext,
   out: StageOutput,
   cycles: readonly number[],
+  currentCycle?: number,
 ): Promise<StageResult> {
   const previous = await readStageMeta(ctx.bucket, FUNDING_STAGE, MONEY_SCOPE);
   const links = await stageFile(ctx, FUNDING_STAGE, 'finance_filer_links', BFinanceFilerLinkSchema);
@@ -79,7 +87,29 @@ export async function ownSpendingOnlyBuild(
       datasets: {},
     };
   }
-  const own = await runOwnSpending(ctx, { links, cycles, mode: 'own_spending_only' });
+  const bulkMeta = await readStageMeta(ctx.bucket, BULK_STAGE, MONEY_SCOPE);
+  const bulkNames = new Set((bulkMeta?.files ?? []).map((file) => file.name));
+  const hasCompleteCore = (cycle: number): boolean =>
+    CORE_BULK_DATASETS.every((dataset) => bulkNames.has(bulkFileName(dataset, cycle)));
+  const activeCycles =
+    currentCycle === undefined
+      ? cycles
+      : cycles.filter((cycle) => cycle <= currentCycle || hasCompleteCore(cycle));
+  const linkCycles = new Set(links.map((link) => link.cycle));
+  const emptyCycles =
+    currentCycle === undefined
+      ? new Set<number>()
+      : new Set(
+          activeCycles.filter(
+            (cycle) => cycle === currentCycle && !hasCompleteCore(cycle) && !linkCycles.has(cycle),
+          ),
+        );
+  const own = await runOwnSpending(ctx, {
+    links,
+    cycles: activeCycles,
+    mode: 'own_spending_only',
+    emptyCycles,
+  });
   const files: StageResult['files'][number][] = [];
   for (const file of previous.files) {
     if (OWN_SPENDING_FILES.includes(file.name)) continue;

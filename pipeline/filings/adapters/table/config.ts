@@ -3,7 +3,7 @@
 // a configuration that could read a column it does not name, guess a column, or place an office by
 // a rule no fixture case proves (D-084, PIPE-filings).
 import { readFile, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join, posix } from 'node:path';
 import {
   CandidacyStatusFromFilingSchema,
   ElectionKindSchema,
@@ -248,7 +248,7 @@ export function checkTableAdapterConfig(
   officeTypeIds: ReadonlySet<string>,
 ): readonly string[] {
   const problems: string[] = [];
-  if (fileName !== `${config.source}.yaml`) {
+  if (basename(fileName) !== `${config.source}.yaml`) {
     problems.push(`${fileName}: the file is not named after its source`);
   }
   if (!PIPELINE_STATE_CODES.has(config.state)) {
@@ -264,14 +264,33 @@ export function checkTableAdapterConfig(
   return problems;
 }
 
-/** Every configuration under data/filings/table-adapters/, in file-name order; the folder may be absent. */
+/** Recursively lists `.yaml` config paths relative to `folder`, skipping `__fixtures__`. */
+async function listConfigFiles(folder: string, prefix = ''): Promise<string[]> {
+  const entries = await readdir(folder, { withFileTypes: true });
+  const found: string[] = [];
+  for (const entry of entries) {
+    if (entry.isDirectory()) {
+      if (entry.name === '__fixtures__') continue;
+      const nested = await listConfigFiles(
+        join(folder, entry.name),
+        prefix === '' ? entry.name : posix.join(prefix, entry.name),
+      );
+      found.push(...nested);
+    } else if (entry.isFile() && entry.name.endsWith('.yaml')) {
+      found.push(prefix === '' ? entry.name : posix.join(prefix, entry.name));
+    }
+  }
+  return found.sort();
+}
+
+/** Every configuration under data/filings/table-adapters/ (including county subfolders), in path order; the folder may be absent. */
 export async function loadTableAdapterConfigs(
   dir: string = dataDir(),
 ): Promise<readonly TableAdapterConfig[]> {
   const folder = join(dir, TABLE_ADAPTERS_DIR);
   let names: string[];
   try {
-    names = (await readdir(folder)).filter((name) => name.endsWith('.yaml')).sort();
+    names = await listConfigFiles(folder);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return [];

@@ -241,14 +241,23 @@ describe('Wyoming counties fragment', () => {
       [LARAMIE, 'Laramie County'],
       [SHERIDAN, 'Sheridan County'],
     ] as const) {
-      expect(electionDates(key, `${county} Sheriff`)).toEqual(ELECTED_2026);
-      expect(electionDates(key, `${county} Clerk of District Court`)).toEqual(ELECTED_2026);
+      expect(electionDates(key, `${county} Sheriff`)).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
+      expect(electionDates(key, `${county} Clerk of District Court`)).toEqual([
+        ...ELECTED_2026,
+        ['2030-11-05', 'general', null],
+      ]);
       expect(electionDates(key, `${county} Board of County Commissioners`)).toEqual([
         ...ELECTED_2026,
         ...ELECTED_2028,
       ]);
     }
-    expect(electionDates(LARAMIE, 'District Attorney, Laramie County')).toEqual(ELECTED_2026);
+    expect(electionDates(LARAMIE, 'District Attorney, Laramie County')).toEqual([
+      ...ELECTED_2026,
+      ['2030-11-05', 'general', null],
+    ]);
   });
 
   it('party and independent filers have their own deadlines', () => {

@@ -10,6 +10,8 @@ import {
   RefIdSchema,
   SourceKeySchema,
   SlugSchema,
+  isSeatCountKnown,
+  openingKnown,
 } from '@citizenrun/shared';
 import type { BundleFileName } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -36,7 +38,16 @@ import { calendarClaims, type CalendarClaims } from '../templates/calendar-evide
 import { payClaim, type PayClaim } from '../pay/evidence.ts';
 import { payFeedback } from './collection/pay-feedback.ts';
 import { calendarFeedback } from './collection/calendar-feedback.ts';
-import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
+import {
+  bit,
+  fields,
+  planKey,
+  PlanSchema,
+  statePlan,
+  summarizeReaderRepairs,
+  summary,
+} from './collection/engine.ts';
+import type { Plan } from './collection/engine.ts';
 import {
   DEFAULT_NATIONAL_DISPATCH_BUDGET,
   allocateDispatchBudget,
@@ -158,6 +169,7 @@ const officeSchema = z.object({
   electorate: z.number().nullish(),
   meeting_times: z.array(z.string()).nullish(),
   placeholder: z.boolean(),
+  seat_count_known: z.boolean().optional(),
   seats: z.int().positive(),
   body_page_url: z.string().nullable().optional(),
   pay_kind: z.string().nullable(),
@@ -208,6 +220,7 @@ type Office = {
   type: string;
   unit: string;
   placeholder: boolean;
+  seatCountKnown: boolean;
   seats: number;
   page: boolean;
   paid: boolean;
@@ -280,9 +293,16 @@ export async function scanOffices(
   const pin = await readManifest(bucket, version, BundleManifestSchema, 'full:manifest');
   if (pin.manifest.kind !== 'full' || pin.manifest.schema_revision > BUNDLE_SCHEMA_REVISION)
     throw new Error('Unsupported full edition');
-  async function* rows<T>(name: BundleFileName, schema: z.ZodType<T>) {
+  async function* rows<T>(
+    name: BundleFileName,
+    schema: z.ZodType<T>,
+    opts: { readonly optional?: boolean } = {},
+  ) {
     const files = pin.manifest.files.filter((f) => f.name === name);
-    if (!files.length) throw new Error('Missing office scan input');
+    if (!files.length) {
+      if (opts.optional) return;
+      throw new Error('Missing office scan input');
+    }
     for (const file of files) {
       let count = 0;
       for await (const row of verifiedRows(
@@ -356,6 +376,7 @@ export async function scanOffices(
         (o.electorate != null ? bit('electorate') : 0) |
         (o.meeting_times?.length ? bit('meetings') : 0),
       placeholder: o.placeholder,
+      seatCountKnown: isSeatCountKnown(o),
       seats: o.seats,
       page: Boolean(o.body_page_url),
       paid:
@@ -418,7 +439,8 @@ export async function scanOffices(
     if (office && /^https?:[/][/]/u.test(p.source_url ?? '') && p.quote?.trim())
       office.attributes |= bit('citedAuthority');
   }
-  for await (const r of rows('results', resultSchema)) {
+  const resultsMeasured = pin.manifest.files.some((f) => f.name === 'results');
+  for await (const r of rows('results', resultSchema, { optional: true })) {
     if (
       r.certified &&
       r.election_date <= today &&
@@ -455,8 +477,7 @@ export async function scanOffices(
     office.attributes |= bit('track');
     if (!close || close < today || close > date) continue;
     // Never join fees, deadlines, or destinations across alternative filing paths.
-    const timelyCited =
-      t.opens_on && t.opens_on <= close && (t.source_url?.trim() || t.rule_citation?.trim());
+    const timelyCited = openingKnown(t) && (t.source_url?.trim() || t.rule_citation?.trim());
     const destination = timelyCited && t.where_to_file?.trim();
     const basics = Boolean(destination && !office.placeholder && office.eligibility);
     const threshold = t.fee_cents !== null || t.signatures !== null;
@@ -497,10 +518,10 @@ export async function scanOffices(
       ? 0
       : o.attributes |
         bit('nonPlaceholder') |
-        bit('sized') |
+        (o.seatCountKnown ? bit('sized') : 0) |
         (headcount > 0 ? bit('withHolder') : 0) |
         (independent.has(slug) ? bit('nonResultHolder') : 0) |
-        (headcount === o.seats ? bit('headcountAgrees') : 0) |
+        (o.seatCountKnown && headcount === o.seats ? bit('headcountAgrees') : 0) |
         (headcount > 0 && o.paid ? bit('holderAndPay') : 0) |
         (o.closing && headcount > 0 ? bit('nearHolder') : 0) |
         (supported ? bit('sourcedRoster') : 0) |
@@ -588,6 +609,7 @@ export async function scanOffices(
     places,
     proofs,
     observations,
+    resultsMeasured,
   };
 }
 
@@ -680,7 +702,11 @@ export async function publishPriorities(
     claims,
     payClaims,
     publishedAt,
+    resultsMeasured,
   } = await scanOffices(bucket, version, day, assignments);
+  if (!resultsMeasured) {
+    ctx.log.warn('office_scan.results_not_measured', { version });
+  }
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer?.version !== version) throw new Error('Publication changed while scanning');
   const lines = [
@@ -691,6 +717,12 @@ export async function publishPriorities(
       ' on ' +
       day +
       '. Office counts, including placeholders. A roster gap requires a new check for missing evidence or a headcount mismatch. Partial and over-capacity counts exclude placeholders. Basics cover at least one track at the earliest closing date through day 60. Threshold gaps lack a basic track with a fee or signature count at that same close. Margin means any past certified general, general runoff or special with a margin. These counts precede app loading and identity checks.',
+    ...(resultsMeasured
+      ? []
+      : [
+          '',
+          'Results file was omitted from this publication; certified-outcome and margin signals were not measured.',
+        ]),
     '',
     '| Scope | Offices | Placeholders | Holder | Result only | Pay | Powers | Margin | Future election | Closing | Roster gaps | Filing gaps | Threshold gaps | Page without holder | Partial | Over capacity | Sourced roster | Priority units |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
@@ -720,6 +752,7 @@ export async function publishPriorities(
   let zeroYieldReceipts = 0;
   const allOutcomes: Outcome[] = [];
   const allDispatches: Dispatch[] = [];
+  const measuredPlans: Plan[] = [];
   const partyRoutes = new Set<string>();
   const untriedUnitsByRoute = new Map<string, number>();
   const gapAcc = createGapDiagnosticsAccumulator();
@@ -789,6 +822,7 @@ export async function publishPriorities(
         }
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
+        measuredPlans.push(feedback.plan);
         gapAcc.addParserDiagnostics(code, feedback.localDiagnostics);
         if (code !== 'US') {
           try {
@@ -883,10 +917,16 @@ export async function publishPriorities(
           });
         }
         reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
-      } catch {
+      } catch (error) {
         // A missing or damaged method ledger cannot block evidence collection or erase its history.
         unavailable.push(code);
-        ctx.log.warn('collection.plan_unavailable', { state: code });
+        ctx.log.warn('collection.plan_unavailable', {
+          state: code,
+          errorClass: error instanceof Error ? error.name.slice(0, 100) : 'UnknownError',
+          errorMessage: (error instanceof Error ? error.message : String(error))
+            .replace(/https?:\/\/\S+/gu, '[url]')
+            .slice(0, 300),
+        });
       }
     }
     if (code === 'US') continue;
@@ -953,7 +993,7 @@ export async function publishPriorities(
   });
   const dispatchMetrics = summarizeBudgetedDispatch(nationalSchedule);
   const prioritizedOrder = orderWorkBySchedule(order, nationalSchedule);
-  if (!unavailable.length && !incomplete.length && !missing.length && prioritizedOrder.length) {
+  if (prioritizedOrder.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
       if (active?.version === version)
@@ -1060,7 +1100,7 @@ export async function publishPriorities(
     topCmsPatterns: 20,
     topResultsStates: 15,
   });
-  if (!unavailable.length && !incomplete.length) {
+  if (reports.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
       if (active?.version === version) {
@@ -1076,6 +1116,7 @@ export async function publishPriorities(
   }
   const totalCost =
     Math.round(diagnostics.byMethod.reduce((sum, row) => sum + row.totalCost, 0) * 10_000) / 10_000;
+  const readerRepairs = summarizeReaderRepairs(measuredPlans, 25);
   const engineHealth = {
     version,
     day,
@@ -1086,6 +1127,8 @@ export async function publishPriorities(
     rejectedReceipts,
     zeroYieldReceipts,
     totalCost,
+    reader_repair: readerRepairs.reader_repair,
+    readerRepairs,
     starvedRoutes: starvedByRoute.size,
     dispatchBudget: dispatchMetrics.budget,
     allocatedTotal: dispatchMetrics.allocatedTotal,
@@ -1234,12 +1277,24 @@ export async function publishPriorities(
     '',
     '### Collection decisions',
     '',
-    'Each plan contains up to 2,000 office and field examples. Credits count distinct roster placements and office page or contact observations matched to proof in a full publication over 90 days. Rejections are capacity conflicts. Pending means a matching supported publication is still needed. These are collection signals before loading. The crawl, discovery and local plans can reprioritize eligible work. No requests are added. Owner and search counts request review only.',
+    'Each plan contains up to 2,000 office and field examples. Credits count distinct roster placements and office page or contact observations matched to proof in a full publication over 90 days. Rejections are capacity conflicts. Pending means a matching supported publication is still needed. These are collection signals before loading. The crawl, discovery and local plans can reprioritize eligible work. No requests are added. Owner, reader-repair and search counts request review only.',
     '',
-    '| Scope | Examples | Credits | Rejected | Pending | Regressions | Flat fields for two editions | Access review | Search review |',
-    '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+    '| Scope | Examples | Credits | Rejected | Pending | Regressions | Flat fields for two editions | Access review | Reader repair | Broken readers | Search review |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|',
     ...reports,
   );
+  if (readerRepairs.reader_repair > 0) {
+    lines.push(
+      '',
+      '#### Broken readers (reader-repair)',
+      '',
+      `Broken directory readers recorded across measured scopes: ${String(readerRepairs.reader_repair)} across ${String(readerRepairs.states)} states (format=${String(readerRepairs.byReason.format)}, not_found=${String(readerRepairs.byReason.not_found)}${readerRepairs.byReason.unknown > 0 ? `, unknown=${String(readerRepairs.byReason.unknown)}` : ''}).`,
+      '',
+      '| State | Directory | Failure reason |',
+      '|---|---|---|',
+      ...readerRepairs.top.map((entry) => `| ${entry.state} | ${entry.source} | ${entry.reason} |`),
+    );
+  }
   lines.push(...resultsLines);
   if (disputes.length)
     lines.push(

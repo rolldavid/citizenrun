@@ -115,4 +115,42 @@ describe('Nevada district and appellate bases', () => {
     ).toBeNull();
     expect(rate('district-court-judges-1', 'state-appellate-judge').columns.pay_kind).toBeNull();
   });
+
+  it('expires Supreme Court Seats B and D on 2027-01-04 while keeping Seats A and E through 2028-12-31', async () => {
+    const { template } = await fragmentTemplateForTest(
+      join(import.meta.dirname, '../../data/templates/nv/courts.yaml'),
+    );
+    const byKey = new Map(template.statewide.map((o) => [o.key, o]));
+    for (const key of ['supreme-court-seat-b', 'supreme-court-seat-d']) {
+      const pay = byKey.get(key)?.pay;
+      if (!pay || !('amount_cents' in pay)) throw new Error(`Missing pay for ${key}`);
+      expect(cachedPayInForce(pay, '2027-01-03', pay.amount_cents, 'state-appellate-judge')).toBe(
+        true,
+      );
+      expect(cachedPayInForce(pay, '2027-01-04', pay.amount_cents, 'state-appellate-judge')).toBe(
+        false,
+      );
+      expect(
+        cachedPayInForce(
+          { ...pay, source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html' },
+          '2027-01-04',
+          pay.amount_cents,
+          'state-appellate-judge',
+        ),
+      ).toBe(false);
+    }
+    for (const key of ['supreme-court-seat-a', 'supreme-court-seat-e']) {
+      const pay = byKey.get(key)?.pay;
+      if (!pay || !('amount_cents' in pay)) throw new Error(`Missing pay for ${key}`);
+      expect(cachedPayInForce(pay, '2027-01-04', pay.amount_cents, 'state-appellate-judge')).toBe(
+        true,
+      );
+      expect(cachedPayInForce(pay, '2028-12-31', pay.amount_cents, 'state-appellate-judge')).toBe(
+        true,
+      );
+      expect(cachedPayInForce(pay, '2029-01-01', pay.amount_cents, 'state-appellate-judge')).toBe(
+        false,
+      );
+    }
+  });
 });

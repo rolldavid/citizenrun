@@ -23,6 +23,17 @@ import {
 } from './common.ts';
 import type { FieldMetaRow } from './common.ts';
 
+/** A value is proved by an entry with a source URL; no value, no entry. */
+function sourced(
+  value: string | number | null | undefined,
+  proof: FieldMetaRow | undefined,
+): boolean {
+  if (value === null || value === undefined) {
+    return proof === undefined;
+  }
+  return proof !== undefined && proof.source_url !== null;
+}
+
 const BJurisdictionObject = z.strictObject({
   source_key: SourceKeySchema,
   kind: z.enum([
@@ -55,6 +66,10 @@ const BJurisdictionObject = z.strictObject({
   // proof in field_meta. Optional so a row of an earlier revision, or one with neither, still parses.
   government_employees_fte: z.int().min(0).nullable().optional(),
   government_employees_year: z.int().min(1990).max(2100).nullable().optional(),
+  // D-1111: the last day of a government that ended, and the government that took its place, each
+  // with its proof in field_meta. A unit merely absent from an edition is not ended.
+  ended_on: IsoDateSchema.nullable().optional(),
+  successor_key: SourceKeySchema.nullable().optional(),
   field_meta: FieldMetaMapSchema,
 });
 export const BJurisdictionSchema = BJurisdictionObject.refine(
@@ -65,7 +80,19 @@ export const BJurisdictionSchema = BJurisdictionObject.refine(
       : (j.government_employees_year ?? null) !== null &&
         j.field_meta.government_employees_fte !== undefined,
   'a government_employees_fte needs its year and its proof in field_meta, and a null one neither',
-);
+)
+  .refine(
+    (j) =>
+      sourced(j.ended_on, j.field_meta.ended_on) &&
+      sourced(j.successor_key, j.field_meta.successor_key),
+    'an ended_on or successor_key needs its proof with a source URL in field_meta, and a null one no proof',
+  )
+  .refine(
+    (j) =>
+      (j.successor_key ?? null) === null ||
+      ((j.ended_on ?? null) !== null && j.successor_key !== j.source_key),
+    'a successor_key names another government, and only for one that ended',
+  );
 export type BJurisdiction = z.infer<typeof BJurisdictionSchema>;
 
 export const BDistrictSchema = z.strictObject({
@@ -168,15 +195,44 @@ const BodyPageUrlSchema = SafeUrlSchema.refine(
 /** The office columns that link to the governing body's pages (D-1017). */
 const BODY_PAGE_COLUMNS = ['body_page_url', 'contact_url'] as const;
 
-/** A body page link is proved by the page it was read on and its link text; no link, no proof. */
-function bodyPageProved(
-  value: string | null | undefined,
+/** A value proved by the page it was read on and the text there (a body page link by its link text, a pay minimum by the law's words); no value, no proof. */
+function quoted(
+  value: string | number | null | undefined,
   proof: FieldMetaRow | undefined,
 ): boolean {
   if (value === null || value === undefined) {
     return proof === undefined;
   }
   return proof !== undefined && proof.source_url !== null && proof.quote !== null;
+}
+
+/** Local authority that sets pay or delegated powers under state statute. */
+export const LocalSetBySchema = z.enum([
+  'governing_body',
+  'town_board',
+  'township_board',
+  'council',
+  'county_commission',
+  'county_board',
+  'school_board',
+  'district_board',
+  'voters',
+  'town_meeting',
+  'charter',
+  'ordinance',
+  'commission',
+]);
+export type LocalSetBy = z.infer<typeof LocalSetBySchema>;
+
+/** True when any column of the pay minimum holds a value (D-1111). */
+function hasPayMin(o: {
+  pay_min_cents?: number | null | undefined;
+  pay_min_period?: string | null | undefined;
+  pay_min_annual_cents?: number | null | undefined;
+}): boolean {
+  return [o.pay_min_cents, o.pay_min_period, o.pay_min_annual_cents].some(
+    (value) => (value ?? null) !== null,
+  );
 }
 
 export const BOfficeSchema = z
@@ -188,6 +244,8 @@ export const BOfficeSchema = z
     office_type_id: RefIdSchema,
     title: text(200),
     placeholder: z.boolean(),
+    // False when the office's existence is established by statute but its seat count varies locally.
+    seat_count_known: z.boolean().optional(),
     seats: z.int().min(1).max(1000),
     body_size: z.int().min(1).max(1000).nullable(),
     seats_up_next: z.int().min(0).max(1000).nullable(),
@@ -206,6 +264,9 @@ export const BOfficeSchema = z
     pay_max_cents: z.int().min(0).nullable().default(null),
     pay_max_period: z.enum(['meeting', 'day', 'month', 'year']).nullable().default(null),
     pay_max_annual_cents: z.int().min(0).nullable().default(null),
+    // Statute-cited local delegation for pay or powers. Optional for backward compatibility.
+    pay_set_by: LocalSetBySchema.nullable().optional(),
+    powers_set_by: LocalSetBySchema.nullable().optional(),
     benefits: z
       .array(z.enum(['health', 'retirement', 'other']))
       .max(3)
@@ -228,6 +289,14 @@ export const BOfficeSchema = z
     // D-948: the body-level roll-call count, written by the bundle writer; absent or null when the
     // office sits in no body with records. Optional so a row of an earlier revision still parses.
     record_activity: z.int().min(0).nullable().optional(),
+    // D-1111: false when the number of seats is not known; `seats` is then 1 and states nothing.
+    // Absent or null reads as true. Such an office is not a placeholder: its other facts are known.
+    seats_known: z.boolean().nullable().optional(),
+    // D-1111: the least a law lets the body pay, shown in the law's words. It is never pay: nothing
+    // sorts, filters or ranks by it. Optional so a row of an earlier revision still parses.
+    pay_min_cents: z.int().min(0).nullable().optional(),
+    pay_min_period: z.enum(['meeting', 'day', 'month', 'year']).nullable().optional(),
+    pay_min_annual_cents: z.int().min(0).nullable().optional(),
     field_meta: FieldMetaMapSchema,
   })
   .refine(
@@ -274,9 +343,47 @@ export const BOfficeSchema = z
       (o.pay_max_cents === null && o.pay_max_period === null && o.pay_max_annual_cents === null),
   ) // a placeholder office has no pay maximum
   .refine(
-    (o) => BODY_PAGE_COLUMNS.every((column) => bodyPageProved(o[column], o.field_meta[column])),
+    (o) =>
+      (o.pay_min_annual_cents ?? null) === null ||
+      o.pay_max_annual_cents === null ||
+      (o.pay_min_annual_cents ?? 0) <= o.pay_max_annual_cents,
+    'pay minimum cannot exceed pay maximum',
+  )
+  .refine(
+    (o) => !o.placeholder || o.seat_count_known !== true,
+    'a placeholder office cannot mark seat_count_known true',
+  )
+  .refine(
+    (o) =>
+      !o.placeholder || ((o.pay_set_by ?? null) === null && (o.powers_set_by ?? null) === null),
+    'a placeholder office has no local pay or powers delegation',
+  )
+  .refine(
+    (o) => (o.pay_set_by ?? null) === null || o.field_meta['pay_set_by'] !== undefined,
+    'pay_set_by requires proof in field_meta',
+  )
+  .refine(
+    (o) => (o.powers_set_by ?? null) === null || o.field_meta['powers_set_by'] !== undefined,
+    'powers_set_by requires proof in field_meta',
+  )
+  .refine(
+    (o) => BODY_PAGE_COLUMNS.every((column) => quoted(o[column], o.field_meta[column])),
     'a body page or contact page needs its page URL and link text in field_meta, and a null one no proof',
-  ); // D-1017
+  ) // D-1017
+  .refine(
+    (o) => o.seats_known !== false || (!o.placeholder && o.seats === 1),
+    'an office whose number of seats is not known is no placeholder and has seats 1',
+  ) // D-1111
+  .refine(
+    (o) =>
+      !hasPayMin(o) || ((o.pay_min_cents ?? null) !== null && (o.pay_min_period ?? null) !== null),
+    'a pay minimum is an amount with its period',
+  ) // D-1111, as the maximum
+  .refine((o) => !o.placeholder || !hasPayMin(o), 'a placeholder office has no pay minimum')
+  .refine(
+    (o) => quoted(o.pay_min_cents, o.field_meta.pay_min_cents),
+    "a pay minimum needs the law's URL and words in field_meta, and a null one no proof",
+  );
 export type BOffice = z.infer<typeof BOfficeSchema>;
 
 export const BOfficePowerSchema = z
@@ -392,11 +499,15 @@ const ELECTOR_CONTEST_META_KEYS: ReadonlySet<string> = new Set([
   'candidates',
 ]);
 
+export const OpeningBasisSchema = z.enum(['date', 'not_set_by_law']);
+export type TrackOpeningBasis = z.infer<typeof OpeningBasisSchema>;
+
 /** One way onto a state's presidential ballot, from a rules module's presidentialTracks: a filing track without its keys. */
 export const BallotTrackSchema = z
   .strictObject({
     track: TrackSchema,
     opens_on: IsoDateSchema.nullable(),
+    opening_basis: OpeningBasisSchema.optional(),
     closes_on: IsoDateSchema.nullable(),
     closes_time: LocalTimeSchema.nullable(), // null unless a source states the hour
     petition_opens: IsoDateSchema.nullable(),
@@ -427,6 +538,7 @@ export const BallotTrackSchema = z
       ].every((v) => v === null),
   ) // a track that holds a value has its https source (D-598)
   .refine((t) => t.opens_on === null || t.closes_on === null || t.opens_on <= t.closes_on)
+  .refine((t) => t.opening_basis !== 'not_set_by_law' || t.opens_on === null)
   .refine((t) => t.closes_time === null || t.closes_on !== null);
 export type BallotTrack = z.infer<typeof BallotTrackSchema>;
 
@@ -481,6 +593,7 @@ export const BFilingTrackSchema = z
     election_key: SourceKeySchema,
     track: TrackSchema,
     opens_on: IsoDateSchema.nullable(),
+    opening_basis: OpeningBasisSchema.optional(),
     closes_on: IsoDateSchema.nullable(),
     closes_time: LocalTimeSchema.nullable(), // null unless a source states the hour
     petition_opens: IsoDateSchema.nullable(),
@@ -512,6 +625,17 @@ export const BFilingTrackSchema = z
       ].every((v) => v === null),
   ) // a track that holds a value has its https source (D-598)
   .refine((t) => t.opens_on === null || t.closes_on === null || t.opens_on <= t.closes_on)
+  .refine(
+    (t) => t.opening_basis !== 'not_set_by_law' || t.opens_on === null,
+    'a track whose opening is not set by law has no opens_on date',
+  )
+  .refine(
+    (t) =>
+      t.opening_basis !== 'not_set_by_law' ||
+      t.field_meta['opens_on'] !== undefined ||
+      t.source_url !== null,
+    'not_set_by_law requires a source or proof in field_meta.opens_on',
+  )
   .refine((t) => t.closes_time === null || t.closes_on !== null);
 export type BFilingTrack = z.infer<typeof BFilingTrackSchema>;
 
@@ -529,8 +653,15 @@ export const PhotoRecordSchema = z.strictObject({
     'CC-BY-2.5',
     'CC-BY-3.0',
     'CC-BY-4.0',
+    // D-1111: share-alike, shown whole on the person's own page only (isProfileOnlyLicense).
+    'CC-BY-SA-1.0',
+    'CC-BY-SA-2.0',
+    'CC-BY-SA-2.5',
+    'CC-BY-SA-3.0',
+    'CC-BY-SA-4.0',
     'LicenseRef-PD',
     'LicenseRef-PD-USGov',
+    'LicenseRef-Released', // a portrait a legislature released; license_url is the page of its terms
   ]),
   license_url: SafeUrlSchema,
   credit_text: text(400),
@@ -589,16 +720,17 @@ export const BPersonAliasSchema = z.strictObject({
 });
 export type BPersonAlias = z.infer<typeof BPersonAliasSchema>;
 
-/** The officeholder proofs `field_meta` holds: who holds the seat, `since`, `term_end`, `not_running` and `term_limited`. */
+/** The officeholder proofs `field_meta` holds: who holds the seat, `since`, `term_end`, `term_ended_on`, `not_running` and `term_limited`. */
 const OFFICEHOLDER_META_KEYS: ReadonlySet<string> = new Set([
   'person',
   'since',
   'term_end',
+  'term_ended_on',
   'not_running',
   'term_limited',
 ]);
 
-export const BOfficeholderSchema = z.strictObject({
+const BOfficeholderObject = z.strictObject({
   source_key: SourceKeySchema,
   office_key: SlugSchema,
   person_key: SourceKeySchema,
@@ -607,18 +739,28 @@ export const BOfficeholderSchema = z.strictObject({
   until: IsoDateSchema.nullable(),
   // O-D: the day the current term ends; defaulted so a row of an earlier revision still parses.
   term_end: IsoDateSchema.nullable().default(null),
+  // D-1111: the day the term ended by law, set only while no successor is on file; never worked out
+  // from term_end alone. Optional so a row of an earlier revision still parses.
+  term_ended_on: IsoDateSchema.nullable().optional(),
   seat_up_next: z.boolean().nullable(),
   term_limited: z.boolean().nullable(),
   not_running: z.boolean().nullable(),
   cash_on_hand_cents: z.int().min(0).nullable(),
   cash_as_of: IsoDateSchema.nullable(),
   cash_source_url: SafeUrlSchema.nullable(),
-  // The proof of the holder, since, term_end, not_running and term_limited only (D-944, D-945, D-942 O-A); defaulted like term_end.
+  // The proof of the holder, since, term_end, term_ended_on, not_running and term_limited only (D-944, D-945, D-942 O-A, D-1111); defaulted like term_end.
   field_meta: FieldMetaMapSchema.refine(
     (m) => Object.keys(m).every((key) => OFFICEHOLDER_META_KEYS.has(key)),
-    'officeholder field_meta holds person, since, term_end, not_running and term_limited only',
+    'officeholder field_meta holds person, since, term_end, term_ended_on, not_running and term_limited only',
   ).default({}),
 });
+export const BOfficeholderSchema = BOfficeholderObject.refine(
+  (h) => sourced(h.term_ended_on, h.field_meta.term_ended_on),
+  'a term_ended_on needs its proof with a source URL in field_meta, and a null one no proof',
+).refine(
+  (h) => (h.term_ended_on ?? null) === null || h.until === null,
+  'a term_ended_on is for a holder with no until: one who left has no open question',
+); // D-1111
 export type BOfficeholder = z.infer<typeof BOfficeholderSchema>;
 
 export const BGivenNameAliasSchema = z.strictObject({

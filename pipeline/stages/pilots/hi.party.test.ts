@@ -290,7 +290,7 @@ describe('Hawaii statute pass, party', () => {
         officesOf(mergedRun, key).map((o) => [o.title, o.office_type_id, o.eligibility]),
         key,
       ).toEqual([
-        [`Honolulu County ${LABELS[party]} Party Committee Officer`, 'party-committee', []],
+        [`Honolulu County ${LABELS[party]} Party Committee Officer`, 'party-committee', null],
       ]);
     }
   });

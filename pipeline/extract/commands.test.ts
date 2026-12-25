@@ -201,6 +201,27 @@ describe('the AI commands', () => {
     const collect = command('ai-collect', new FakeAi());
     expect(await collect.run(ctx, parseArgs(['ai-collect', '--pages', '3']), null)).toBe(2);
     expect(await collect.run(ctx, parseArgs(['ai-collect', '--state', 'NC']), null)).toBe(2);
+    // --budget-minutes accepts 1..360 for pages submit and collect, and rejects invalid values.
+    expect(await submit?.run(ctx, parseArgs(['ai-submit', '--budget-minutes', '75']), null)).toBe(
+      0,
+    );
+    expect(await submit?.run(ctx, parseArgs(['ai-submit', '--budget-minutes', '0']), null)).toBe(2);
+    expect(await submit?.run(ctx, parseArgs(['ai-submit', '--budget-minutes', '361']), null)).toBe(
+      2,
+    );
+    expect(
+      await submit?.run(
+        ctx,
+        parseArgs(['ai-submit', '--kind', 'label', '--budget-minutes', '30']),
+        null,
+      ),
+    ).toBe(2);
+    expect(await collect.run(ctx, parseArgs(['ai-collect', '--budget-minutes', '35']), null)).toBe(
+      0,
+    );
+    expect(await collect.run(ctx, parseArgs(['ai-collect', '--budget-minutes', '0']), null)).toBe(
+      2,
+    );
   });
 
   it('ai-collect without a key logs ai.skipped and exits 0 before any bucket call', async () => {

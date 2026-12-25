@@ -572,11 +572,14 @@ describe('New York statute pass, court', () => {
           ? 'Part-Time City Court Judge of {jurisdiction}'
           : 'City Court Judge of {jurisdiction}',
       );
-      expect([e.schedule, e.track_set, e.partisan?.value, e.term_start], e.key).toEqual([
+      expect(
+        [e.schedule, e.track_set, e.partisan?.value, e.term_start?.value ?? null],
+        e.key,
+      ).toEqual([
         'ny_court_primary_general',
         'ny_court_designating',
         true,
-        null,
+        e.term_start === null ? null : { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
       ]);
       expect(e.seats.count?.quote, e.key).toContain(`${city}, `);
     }
@@ -643,10 +646,20 @@ describe('New York statute pass, court', () => {
       expect(rule?.citation, key).toBe(citation);
       expect(rule === null ? null : termStartDate(rule.value, 2027), key).toBe('2028-01-01');
     }
-    // No section read fixes when a Family Court or city court term begins (art. VI, § 13(a) gives
-    // the Family Court's ten years only; § 2104 a full term only for a vacancy's successor).
-    expect(merged('family-court-orange').term_start).toBeNull();
-    expect(cityCourts().every((e) => e.term_start === null)).toBe(true);
+    // Public Officers Law § 4 sets 1 January as the default start for city and family courts where
+    // not otherwise fixed by law.
+    expect(merged('family-court-orange').term_start?.value).toEqual({
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    expect(merged('family-court-orange').term_start?.citation).toBe('N.Y. Public Officers Law § 4');
+    expect(
+      cityCourts()
+        .filter((e) => e.term_start !== null)
+        .every((e) => e.term_start?.citation === 'N.Y. Public Officers Law § 4'),
+    ).toBe(true);
   });
 
   it('no court has a retention election', () => {

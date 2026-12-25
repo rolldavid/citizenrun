@@ -27,6 +27,13 @@ import { KS_BRIEF, KS_JUDICIARY } from './kansas-salary.ts';
 import { MS_JUDICIAL, mississippiSalary } from './mississippi-salary.ts';
 import { NE_COURTS, nebraskaSalary } from './nebraska-salary.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
+import {
+  OHIO_EXECUTIVE_STATUTE,
+  OHIO_LEGISLATURE_STATUTE,
+  OHIO_LSC_GUIDEBOOK,
+  ohioExecutiveCachedInForce,
+  ohioLegislatorSalary,
+} from './ohio-statutory.ts';
 
 export const HI_SALARY_REPORT =
   'https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf';
@@ -81,10 +88,37 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf',
     { from: '2025-07-01', through: '2027-06-30' },
   ],
-  // NRS 3.030 and 2A.080 set different first-Monday increases. Limit
+  // NRS 2.050, 3.030 and 2A.080 set different first-Monday increases. Limit
   // these bases to the reviewed period, before each adjustment.
+  [
+    'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-2',
+    { from: '2026-01-01', through: '2027-01-03' },
+  ],
+  [
+    'https://www.leg.state.nv.us/NRS/NRS-002.html#NRS002Sec050-3',
+    { from: '2026-01-01', through: '2028-12-31' },
+  ],
   ['https://www.leg.state.nv.us/NRS/NRS-003.html', { from: '2026-01-01', through: '2027-01-03' }],
   ['https://www.leg.state.nv.us/NRS/NRS-002A.html', { from: '2026-01-01', through: '2028-12-31' }],
+  // D.C. Code § 1-611.09(a-1), (b-1) and § 1-204.03(d): emergency amendment effective
+  // January 2, 2027 through March 16, 2027 raises the Mayor's annual salary to $288,000
+  // and the Chairman's and Attorney General's salaries to $278,000.
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09',
+    { from: '2023-01-02', through: '2027-01-01', series: 'dc-elected-pay' },
+  ],
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.09#a-1-2027',
+    { from: '2027-01-02', through: '2027-03-16', series: 'dc-elected-pay' },
+  ],
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03',
+    { from: '2023-01-02', through: '2027-01-01', series: 'dc-chair-pay' },
+  ],
+  [
+    'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.03#d-2027',
+    { from: '2027-01-02', through: '2027-03-16', series: 'dc-chair-pay' },
+  ],
   // Nebraska LB 513, second annual step. Recheck at the next fiscal year.
   [NE_COURTS, { from: '2026-07-01', through: '2027-06-30' }],
   // Idaho Code § 59-502. Recheck all three connected rates for FY 2028.
@@ -133,20 +167,18 @@ const SCHEDULES = new Map<string, PayPeriod>([
     { from: '2026-07-01', through: '2027-06-30' },
   ],
   // IL P.A. 104-464 Art. 29 §§ 25 and 35 cover a fiscal year. Ohio LSC's
-  // member column is calendar 2026 and R.C. 101.27(B)(2)(h) changes it in 2027.
-  // R.C. 141.011(A) also steps Ohio statewide executive salaries each calendar year through 2028.
+  // member column is calendar 2026; R.C. 101.27(B)(2)(h)-(i) set 2027 and 2028.
+  // R.C. 141.011(A) steps Ohio statewide executive salaries each calendar year through 2028.
   [
     'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm',
     { from: '2026-07-01', through: '2027-06-30' },
   ],
+  [OHIO_LSC_GUIDEBOOK, { from: '2026-01-01', through: '2026-12-31', series: 'oh-legislature' }],
   [
-    'https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/a-guidebook-for-ohio-legislators-2025.pdf',
-    { from: '2026-01-01', through: '2026-12-31' },
+    OHIO_LEGISLATURE_STATUTE,
+    { from: '2027-01-01', through: '2028-12-31', series: 'oh-legislature' },
   ],
-  [
-    'https://codes.ohio.gov/ohio-revised-code/section-141.011',
-    { from: '2026-01-01', through: '2026-12-31' },
-  ],
+  [OHIO_EXECUTIVE_STATUTE, { from: '2026-01-01', through: '2028-12-31' }],
   // The term changes for Maryland's executives and legislators happen a week apart.
   // Item 1A(4) of the 2022 Assembly resolution covers the days before the 2027 term.
   [
@@ -234,10 +266,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
   [MI_SALARY_ISSUE, { from: '2026-10-01', through: '2027-09-30' }],
   // Michigan Public Act 21 of 2026, Article 3, § 351 (FY 2026-27 Department of Education appropriations).
   [MI_SBE_FY27, { from: '2026-10-01', through: '2027-09-30' }],
-  // The Michigan Manual states a rate for the 2025–2026 session only.
+  // Mich. Const. 1963, art. IV, § 12: previously approved SOCC legislator salaries continue
+  // in effect for 2027–2028 unless both chambers approve a new determination by concurrent resolution.
   [
     'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf',
-    { from: '2025-01-01', through: '2026-12-31' },
+    { from: '2025-01-01', through: '2028-12-31' },
   ],
   // Missouri Register, December 1, 2026, Appendices D and E, FY27.
   [
@@ -551,6 +584,19 @@ export function cachedPayInForce(
   }
   if (meta?.source_url === OHIO_JUDICIAL_CHART) {
     return annual !== null && annual === ohioJudicialSalary(meta.quote, today);
+  }
+  if (meta?.source_url === OHIO_LEGISLATURE_STATUTE) {
+    return (
+      annual !== null && annual === ohioLegislatorSalary(meta.quote, today, officeType)?.amount
+    );
+  }
+  if (meta?.source_url === OHIO_EXECUTIVE_STATUTE) {
+    return ohioExecutiveCachedInForce(meta, today, annual, officeType);
+  }
+  // Legacy cached Nevada Supreme Court rows that predate the subsection fragment.
+  if (meta?.source_url === 'https://www.leg.state.nv.us/NRS/NRS-002.html') {
+    if (meta.quote?.includes('January 2027')) return today >= '2026-01-01' && today <= '2027-01-03';
+    if (meta.quote?.includes('January 2029')) return today >= '2026-01-01' && today <= '2028-12-31';
   }
   return payInForce(meta?.source_url, today, officeType);
 }

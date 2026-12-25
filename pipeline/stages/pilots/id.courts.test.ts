@@ -329,8 +329,20 @@ describe('Idaho courts family', () => {
       ['2026-05-19', 'primary', null, ['nonpartisan', '2026-02-23', '2026-02-27', '17:00']],
       ['2026-11-03', 'general', null],
     ];
-    expect(datesOf('Idaho District Judge, Fourth Judicial District')).toEqual(elected2026);
-    expect(datesOf('Idaho District Judge, Seventh Judicial District')).toEqual(elected2026);
+    const primary2030 = [
+      '2030-05-21',
+      'primary',
+      null,
+      ['nonpartisan', '2030-02-25', '2030-03-01', '17:00'],
+    ];
+    expect(datesOf('Idaho District Judge, Fourth Judicial District')).toEqual([
+      ...elected2026,
+      primary2030,
+    ]);
+    expect(datesOf('Idaho District Judge, Seventh Judicial District')).toEqual([
+      ...elected2026,
+      primary2030,
+    ]);
     // Part of each appellate body is elected at every even-year primary: 2026 and 2028.
     for (const title of [
       'Justice of the Idaho Supreme Court',

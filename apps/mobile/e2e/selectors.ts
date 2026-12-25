@@ -143,6 +143,7 @@ export const SELECTORS = {
     ),
     tagOfficeChosen: derived('post.tag-office', (id: string) => `post.tag-office-chosen-${id}`),
     submit: 'post.submit',
+    back: 'post.back',
     discard: 'post.discard',
     keep: 'post.keep',
     // The post page, and its dialog form at expanded.

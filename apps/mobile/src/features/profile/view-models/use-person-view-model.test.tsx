@@ -491,7 +491,7 @@ describe('usePersonViewModel on a public page', () => {
     expect(readyOf(hook.result.current).publicPage).toBeNull();
   });
 
-  it('without a session Follow and Message ask in place, and claim and help lead to sign-in', async () => {
+  it("without a session Follow, Message and I'll help ask in place, and claim leads to sign-in", async () => {
     const carol = readyOf(personUnclaimed).person;
     const dana = readyOf(personClaimed).person;
     expect(dana.help).not.toBeNull();
@@ -548,12 +548,17 @@ describe('usePersonViewModel on a public page', () => {
     act(() => {
       help?.onToggle();
     });
+    expect(signUpRequest()?.action).toEqual({
+      kind: 'help',
+      userId: dana.claimedBy?.id,
+      handle: dana.claimedBy?.handle,
+    });
+    expect(signUpRequest()?.subject?.title).toBe(dana.name);
 
-    expect(routerCalls.map((call) => call.op)).toEqual(['push', 'push', 'push']);
+    expect(routerCalls.map((call) => call.op)).toEqual(['push', 'push']);
     expect(routerCalls.map((call) => nextOf(call.path ?? ''))).toEqual([
       `/c/${carol.slug}`,
       `/c/${carol.slug}`,
-      `/c/${dana.slug}`,
     ]);
     expect(stub.requests.filter((request) => request.method !== 'GET')).toEqual([]);
   });

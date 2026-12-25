@@ -5013,6 +5013,15 @@ government_types:
           quote: Each judge of a court of common pleas shall be elected for six years at the general election
           citation: R.C. 2301.01(B)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 3
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-2301.03'
+          quote: '(3) The judge of the court of common pleas of Hamilton county whose term begins on January 3, 1997, and the successors to that judge shall each be elected and designated as the drug court judge of the court of common pleas of Hamilton county.'
+          citation: 'R.C. 2301.03(B)(3)'
         schedule: oh_judicial
         track_set: oh_judicial
         partisan:
@@ -5172,6 +5181,15 @@ government_types:
           quote: The probate judge shall hold office for six years, commencing on the ninth day of February next following the judge's election.
           citation: R.C. 2101.02
         term_limit_terms: null
+        term_start:
+          value:
+            month: 2
+            day: 9
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-2101.02'
+          quote: "commencing on the ninth day of February next following the judge's election"
+          citation: 'R.C. 2101.02'
         schedule: oh_judicial
         track_set: oh_judicial
         partisan:

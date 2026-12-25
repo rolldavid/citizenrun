@@ -10,6 +10,7 @@ import {
   ISSUE_IDS,
   IanaZoneSchema,
   IsoDateSchema,
+  LocalTimeSchema,
   PartySchema,
   RefIdSchema,
   SOURCE_URL_MAX,
@@ -17,6 +18,7 @@ import {
   SlugSchema,
   SourceKeySchema,
   StateCodeSchema,
+  TrackSchema,
   US_ZONE_NAMES,
   parseSafeUrl,
   text,
@@ -57,6 +59,7 @@ import { normaliseParty } from './party.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
 import { waveJurisdictions } from './waves.ts';
+import { WITHHOLDABLE } from '../bundle/load-status.ts';
 import { fragmentFileName } from '../templates/fragments.ts';
 import { isTemplateFolder, listTemplateFiles } from '../templates/load.ts';
 import { DataFileError, parseYamlWith, readYamlFile } from './yaml.ts';
@@ -2048,6 +2051,202 @@ export async function checkStateDonorCategories(dir: string = dataDir()): Promis
   }
 }
 
+// --- data/bundle-withholds.yaml ---
+
+export const BUNDLE_WITHHOLDS_FILE = 'bundle-withholds.yaml';
+
+/** One temporary leaf-table file withhold with an automatic UTC expiry date. */
+export const BundleWithholdSchema = z.strictObject({
+  file: z.enum(WITHHOLDABLE),
+  reason: text(500),
+  expires_on: CalendarDateSchema,
+});
+export type BundleWithhold = z.infer<typeof BundleWithholdSchema>;
+
+export const BundleWithholdsFileSchema = z
+  .array(BundleWithholdSchema)
+  .max(WITHHOLDABLE.length)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.file)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'file'],
+          message: 'duplicate withheld file',
+        });
+      }
+      seen.add(row.file);
+    });
+  });
+export type BundleWithholdsFile = z.infer<typeof BundleWithholdsFileSchema>;
+
+/** Loads `<dir>/bundle-withholds.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadBundleWithholds(
+  dir: string = dataDir(),
+): Promise<readonly BundleWithhold[]> {
+  const path = join(dir, BUNDLE_WITHHOLDS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, BundleWithholdsFileSchema);
+  return deepFreeze(rows);
+}
+
+/** Returns only entries whose `expires_on` is on or after `todayUtc` (`YYYY-MM-DD`). */
+export function activeBundleWithholds(
+  entries: readonly BundleWithhold[],
+  todayUtc: string,
+): readonly BundleWithhold[] {
+  return entries.filter((entry) => entry.expires_on >= todayUtc);
+}
+
+// --- data/special-elections.yaml ---
+
+export const SPECIAL_ELECTIONS_FILE = 'special-elections.yaml';
+
+export const SpecialElectionTargetSchema = z
+  .strictObject({
+    office_slug: SlugSchema.optional(),
+    office_type_id: RefIdSchema,
+    district_key: SourceKeySchema.optional(),
+    jurisdiction_name: text(200).optional(),
+    jurisdiction_kind: z
+      .enum(['state', 'county', 'city', 'township', 'school_district', 'special_district'])
+      .optional(),
+    seat_label: text(120).optional(),
+    template_key: z
+      .string()
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+      .optional(),
+  })
+  .refine(
+    (target) =>
+      target.office_slug !== undefined ||
+      target.district_key !== undefined ||
+      target.jurisdiction_name !== undefined ||
+      target.template_key !== undefined,
+    'target needs office_slug, district_key, jurisdiction_name, or template_key',
+  );
+export type SpecialElectionTarget = z.infer<typeof SpecialElectionTargetSchema>;
+
+export const SpecialElectionFilingSchema = z
+  .strictObject({
+    track: TrackSchema,
+    opens_on: CalendarDateSchema.nullable(),
+    closes_on: CalendarDateSchema.nullable(),
+    closes_time: LocalTimeSchema.nullable().default(null),
+    petition_opens: CalendarDateSchema.nullable().default(null),
+    petition_due: CalendarDateSchema.nullable().default(null),
+    fee_cents: z.int().min(0).nullable().default(null),
+    signatures: z.int().min(0).nullable().default(null),
+    where_to_file: text(500).nullable().default(null),
+    basis: z.enum(['scraped', 'computed', 'both']).default('scraped'),
+    rule_citation: text(300).nullable().default(null),
+  })
+  .refine(
+    (filing) =>
+      filing.opens_on === null || filing.closes_on === null || filing.opens_on <= filing.closes_on,
+    'opens_on must be on or before closes_on',
+  )
+  .refine(
+    (filing) => filing.closes_time === null || filing.closes_on !== null,
+    'closes_time requires closes_on',
+  )
+  .refine(
+    (filing) =>
+      filing.petition_opens === null ||
+      filing.petition_due === null ||
+      filing.petition_opens <= filing.petition_due,
+    'petition_opens must be on or before petition_due',
+  );
+export type SpecialElectionFiling = z.infer<typeof SpecialElectionFilingSchema>;
+
+export const SpecialElectionEntrySchema = z
+  .strictObject({
+    id: RegisterIdSchema,
+    state: StateCodeSchema,
+    election_date: CalendarDateSchema,
+    primary_date: CalendarDateSchema.nullable().default(null),
+    party: PartySchema.nullable().default(null),
+    elects_outright: z.boolean().default(true),
+    term_end: CalendarDateSchema.nullable().default(null),
+    seats: z.int().min(1).max(100).nullable().default(null),
+    target: SpecialElectionTargetSchema,
+    filing: z.array(SpecialElectionFilingSchema).min(1).max(5),
+    source_url: SafeUrlSchema,
+    quote: text(2000),
+    rule_citation: text(300).nullable().default(null),
+    verified_on: CalendarDateSchema,
+    notes: text(1000).nullable().default(null),
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.primary_date !== null && entry.primary_date > entry.election_date) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['primary_date'],
+        message: 'primary_date must be on or before election_date',
+      });
+    }
+    const seenTracks = new Set<string>();
+    const earliestElection = entry.primary_date ?? entry.election_date;
+    entry.filing.forEach((filing, i) => {
+      if (seenTracks.has(filing.track)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['filing', i, 'track'],
+          message: 'duplicate filing track for special election',
+        });
+      }
+      seenTracks.add(filing.track);
+      if (filing.closes_on !== null && filing.closes_on > earliestElection) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['filing', i, 'closes_on'],
+          message: 'closes_on must be on or before election date',
+        });
+      }
+      if (filing.petition_due !== null && filing.petition_due > earliestElection) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['filing', i, 'petition_due'],
+          message: 'petition_due must be on or before election date',
+        });
+      }
+    });
+  });
+export type SpecialElectionEntry = z.infer<typeof SpecialElectionEntrySchema>;
+
+export const SpecialElectionsFileSchema = z
+  .array(SpecialElectionEntrySchema)
+  .max(5000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'id'],
+          message: 'duplicate special election id',
+        });
+      }
+      seen.add(row.id);
+    });
+  });
+export type SpecialElectionsFile = z.infer<typeof SpecialElectionsFileSchema>;
+
+/** Loads `<dir>/special-elections.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadSpecialElections(
+  dir: string = dataDir(),
+): Promise<readonly SpecialElectionEntry[]> {
+  const path = join(dir, SPECIAL_ELECTIONS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, SpecialElectionsFileSchema);
+  return deepFreeze(rows);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -2088,6 +2287,8 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     records: validateRecordsDir,
     // DATA-records-executive-action-issues: the rules that tie a kind of executive act to an issue.
     executiveActionIssues: loadExecutiveActionIssues,
+    bundleWithholds: loadBundleWithholds,
+    specialElections: loadSpecialElections,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

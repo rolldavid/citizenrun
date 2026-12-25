@@ -20,17 +20,32 @@
 // only the members' names from a roster line or a vote table, and a title or text that holds
 // contact data is dropped.
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { load } from 'cheerio';
 import type { Cheerio, CheerioAPI } from 'cheerio';
 import { assertNever, looksPersonal } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { FetchClass } from '../lib/fetch/types.ts';
+import { dataDir } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { StoredEvent } from '../stages/local/state.ts';
 import type { LocalItem, LocalMatterText, LocalVoteRow } from './legistar-model.ts';
 import { LocalSourceError, apiUrl, fetchLocalJson } from './legistar.ts';
-import { cleanRows, directoryRow, fetchBody, holderName } from './state-local-rosters/types.ts';
-import type { DirectoryRow, DirectoryUnit, HolderName } from './state-local-rosters/types.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  fetchBody,
+  hasUnsafeComma,
+  holderName,
+} from './state-local-rosters/types.ts';
+import type {
+  DirectoryRead,
+  DirectoryRow,
+  DirectoryUnit,
+  HolderName,
+} from './state-local-rosters/types.ts';
 
 export const SOURCE_IDS = ['primegov', 'escribe'] as const;
 
@@ -1241,31 +1256,322 @@ export function eventContent(read: PlatformDocumentRead): {
   return { items: [...read.items], votes: [...read.votes], texts: [...read.texts] };
 }
 
+const ROSTER_HONORIFIC_RE =
+  /^(?:Hon\.?|Honorable|Dr\.?|Rev\.?|Prof\.?|Mr\.?|Mrs\.?|Ms\.?|Miss)\s+/iu;
+const ROSTER_CREDENTIAL_RE =
+  /(?:,?\s+(?:Ph\.?D\.?|M\.?D\.?|J\.?D\.?|Esq\.?|CPA|MBA|MPA|PE|P\.E\.))+$/iu;
+
+const STAFF_OR_NON_VOTING_ROSTER_RE =
+  /\b(?:clerk|manager|administrator|attorney|counsel|solicitor|assistant|aide|liaison|alternate|staff|recording\s+secretary|executive\s+director|director\s+of|coordinator|specialist|analyst|engineer|planner|inspector|chief|superintendent|interim|acting|former|past|retired|emerit(?:us|a)|vacan(?:t|cy)|unfilled|open\s+seat|student|youth|junior|ex[- ]?officio|non[- ]?voting|appointed|advisory|intern|volunteer)\b|\bdeputy\s+(?!mayor\b|reeve\b)\w+/iu;
+
+const NON_GOVERNING_BODY_RE =
+  /\b(?:code\s+enforcement|review\s+board|design\s+review|architectural\s+review|planning\s+(?:commission|board)|zoning\s+(?:board|commission)|board\s+of\s+(?:appeals|adjustment|zoning)|advisory\s+(?:board|commission|committee|council)|parks?\s+(?:and\s+recreation\s+)?(?:board|commission|committee)|library\s+(?:board|commission)|historic(?:al)?\s+(?:preservation\s+)?(?:board|commission)|arts?\s+(?:board|commission)|ethics\s+(?:board|commission)|housing\s+(?:authority|commission)|human\s+(?:rights|relations)|civil\s+service|pension\s+board|retirement\s+board|airport\s+(?:board|commission)|youth\s+(?:council|commission|board)|audit\s+committee|finance\s+committee|budget\s+committee|standing\s+committee)\b/iu;
+
+const GOVERNING_BODY_MEETING_RE =
+  /\b(?:(?:city|town|village|borough|county|common|municipal|metro(?:politan)?|parish)\s+(?:council|commission|board|legislature|assembly)|mayor\s*(?:&|and|\/)\s*(?:city\s+|town\s+|village\s+)?council|board\s+of\s+(?:commissioners|supervisors|trustees|directors|education|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?)|legislators|freeholders)|county\s+(?:commissioners|supervisors)|school\s+(?:board|committee)|select\s?board|township\s+(?:board|committee)|village\s+board|town\s+board|commissioners'?\s+court|fiscal\s+court|police\s+jury)\b/iu;
+
+const PlatformHostsSchema = z.object({
+  primegov: z.array(z.string().regex(CLIENT)),
+  escribe: z.array(z.string().regex(CLIENT)),
+});
+
+/** Loads the verified PrimeGov and eScribe portal client lists from `data/primegov-escribe-hosts.json`. */
+export async function loadPlatformClients(): Promise<{
+  readonly primegov: readonly string[];
+  readonly escribe: readonly string[];
+}> {
+  const raw = await readFile(join(dataDir(), 'primegov-escribe-hosts.json'), 'utf8');
+  return PlatformHostsSchema.parse(JSON.parse(raw));
+}
+
+/** True when a label names staff, a non-voting/ex-officio member, an appointee, or a vacancy. */
+export function isStaffOrNonVotingLabel(text: string): boolean {
+  return STAFF_OR_NON_VOTING_ROSTER_RE.test(clean(text));
+}
+
+/** True when a meeting body name identifies an elected governing body rather than an advisory/review board. */
+export function isGoverningMeetingBody(bodyName: string | null): boolean {
+  if (bodyName === null) return false;
+  const text = clean(bodyName);
+  if (text === '' || NON_GOVERNING_BODY_RE.test(text)) return false;
+  return GOVERNING_BODY_MEETING_RE.test(text);
+}
+
+/** Normalizes a roster member's name by stripping honorifics and credentials and re-parsing. */
+export function normalizeRosterHolderName(name: HolderName): HolderName | null {
+  const cleaned = clean(name.full)
+    .replace(ROSTER_HONORIFIC_RE, '')
+    .replace(ROSTER_CREDENTIAL_RE, '')
+    .trim();
+  if (cleaned === '' || looksPersonal(cleaned) || isStaffOrNonVotingLabel(cleaned)) {
+    return null;
+  }
+  const reparsed = holderName(cleaned);
+  if (reparsed === null || reparsed.first === null || reparsed.last === null) return null;
+  if (hasUnsafeComma(cleaned, reparsed)) return null;
+  return reparsed;
+}
+
 /**
- * The members a document names as stage-9 directory rows of `unit`: the mayor as the office
- * `Mayor`, every other member on `bodyName` with the seat and role as written. Rows that carry
- * contact data are dropped (D-084).
+ * The members a document names as directory rows of `unit`: the mayor as the office `Mayor`,
+ * every other member on `bodyName` with the seat and role as written. Names are normalized,
+ * staff/non-voting/appointed/vacant entries and non-governing bodies are rejected, and rows that
+ * carry contact data are dropped.
  */
 export function rosterRows(
   read: Pick<PlatformDocumentRead, 'platform' | 'roster'>,
-  opts: { readonly unit: DirectoryUnit; readonly bodyName: string; readonly readOn: string },
+  opts: {
+    readonly unit: DirectoryUnit;
+    readonly bodyName: string;
+    readonly readOn: string;
+    readonly asOf?: string | null | undefined;
+    readonly seatCount?: number | null | undefined;
+  },
 ): { readonly rows: DirectoryRow[]; readonly droppedContact: number } {
-  const rows = read.roster.map((entry) => {
-    const mayor = entry.title !== null && /^mayor$/i.test(entry.title);
-    return directoryRow({
+  const cleanBodyName = clean(opts.bodyName);
+  if (cleanBodyName === '' || NON_GOVERNING_BODY_RE.test(cleanBodyName)) {
+    return { rows: [], droppedContact: 0 };
+  }
+
+  const seen = new Set<string>();
+  const mayorRows: DirectoryRow[] = [];
+  const bodyRows: DirectoryRow[] = [];
+  let droppedContact = 0;
+
+  for (const entry of read.roster) {
+    if (
+      looksPersonal(entry.quote) ||
+      looksPersonal(entry.name.full) ||
+      (entry.title !== null && looksPersonal(entry.title)) ||
+      (entry.role !== null && looksPersonal(entry.role)) ||
+      (entry.seat !== null && looksPersonal(entry.seat))
+    ) {
+      droppedContact += 1;
+      continue;
+    }
+
+    if (
+      (entry.title !== null && isStaffOrNonVotingLabel(entry.title)) ||
+      (entry.role !== null && isStaffOrNonVotingLabel(entry.role)) ||
+      (entry.seat !== null && isStaffOrNonVotingLabel(entry.seat)) ||
+      isStaffOrNonVotingLabel(entry.quote)
+    ) {
+      continue;
+    }
+
+    const normalizedName = normalizeRosterHolderName(entry.name);
+    if (normalizedName === null) continue;
+
+    const mayor = entry.title !== null && /^mayor$/i.test(clean(entry.title));
+    const dedupKey = `${normalizedName.full.toLowerCase()}|${mayor ? 'mayor' : 'body'}`;
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
+
+    const row = directoryRow({
       directory: read.platform,
       unit: opts.unit,
       officeTitle: mayor ? 'Mayor' : null,
-      bodyName: mayor ? null : opts.bodyName,
-      seat: entry.seat,
-      holder: entry.name,
-      role: entry.role,
+      bodyName: mayor ? null : cleanBodyName,
+      seat: entry.seat === null ? null : clean(entry.seat),
+      holder: normalizedName,
+      role: entry.role === null ? null : clean(entry.role),
       sourceUrl: entry.sourceUrl,
-      quote: entry.quote,
+      quote: clean(entry.quote),
       readOn: opts.readOn,
+      asOf: opts.asOf ?? null,
     });
+    if (mayor) {
+      mayorRows.push(row);
+    } else {
+      bodyRows.push(row);
+    }
+  }
+
+  const cleanedMayors = cleanRows(mayorRows);
+  const cleanedBody = cleanRows(bodyRows);
+  droppedContact += cleanedMayors.droppedContact + cleanedBody.droppedContact;
+
+  const knownSeatCount =
+    opts.seatCount !== undefined && opts.seatCount !== null && opts.seatCount > 0
+      ? opts.seatCount
+      : null;
+  const finalBodyRows =
+    knownSeatCount !== null && cleanedBody.rows.length > knownSeatCount ? [] : cleanedBody.rows;
+
+  return {
+    rows: [...cleanedMayors.rows, ...finalBodyRows],
+    droppedContact,
+  };
+}
+
+function daysBetween(olderIso: string, newerIso: string): number | null {
+  if (!validDate(olderIso) || !validDate(newerIso)) return null;
+  const older = Date.parse(`${olderIso}T00:00:00.000Z`);
+  const newer = Date.parse(`${newerIso}T00:00:00.000Z`);
+  return Math.floor((newer - older) / 86_400_000);
+}
+
+/**
+ * Selects the newest non-cancelled governing-body meeting with a readable HTML document (preferring
+ * HTML minutes over HTML agendas) within `maxAgeDays` of `readOn`.
+ */
+export function selectNewestRosterMeeting(
+  meetings: readonly PlatformMeeting[],
+  opts: {
+    readonly bodyPattern?: RegExp | undefined;
+    readonly maxAgeDays?: number | undefined;
+    readonly readOn?: string | undefined;
+  } = {},
+): PlatformMeeting | null {
+  const maxAgeDays = opts.maxAgeDays ?? 365;
+  const eligible = meetings.filter((meeting) => {
+    if (meeting.cancelled) return false;
+    if (!isGoverningMeetingBody(meeting.bodyName)) return false;
+    if (
+      opts.bodyPattern !== undefined &&
+      (meeting.bodyName === null || !opts.bodyPattern.test(meeting.bodyName))
+    ) {
+      return false;
+    }
+    if (opts.readOn !== undefined) {
+      const age = daysBetween(meeting.date, opts.readOn);
+      if (age === null || age > maxAgeDays) return false;
+    }
+    return meeting.documents.some(
+      (doc) => doc.format === 'html' && (doc.kind === 'minutes' || doc.kind === 'agenda'),
+    );
   });
-  return cleanRows(rows);
+
+  if (eligible.length === 0) return null;
+
+  const hasHtmlMinutes = (meeting: PlatformMeeting): boolean =>
+    meeting.documents.some((doc) => doc.format === 'html' && doc.kind === 'minutes');
+
+  const sorted = [...eligible].sort((a, b) => {
+    const minDiff = Number(hasHtmlMinutes(b)) - Number(hasHtmlMinutes(a));
+    if (minDiff !== 0) return minDiff;
+    if (a.date !== b.date) return a.date > b.date ? -1 : 1;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+
+  return sorted[0] ?? null;
+}
+
+export type PlatformRosterTarget = {
+  readonly platform: MeetingPlatform;
+  readonly client: string;
+  readonly unit: DirectoryUnit;
+  readonly bodyName?: string;
+  readonly bodyPattern?: RegExp;
+  /** Archive year for PrimeGov (`ListArchivedMeetings?year=<yyyy>`); defaults to current year from `ctx.today`. */
+  readonly year?: number;
+  readonly maxAgeDays?: number;
+  readonly seatCount?: number | null;
+};
+
+/**
+ * Stage-ready helper: reads the newest governing-body minutes (or agenda fallback) from a PrimeGov
+ * or eScribe portal client and returns normalized, contact-stripped `DirectoryRow` entries.
+ */
+export async function readPlatformRoster(
+  ctx: RunContext,
+  target: PlatformRosterTarget,
+): Promise<DirectoryRead> {
+  const directory = target.platform;
+  const host = platformHost(target.platform, target.client);
+  const startUrl = `https://${host}/`;
+
+  let meetings: PlatformMeeting[];
+  try {
+    if (target.platform === 'primegov') {
+      const year = target.year ?? Number(ctx.today.slice(0, 4));
+      meetings = await primegovMeetings(ctx, target.client, { year });
+    } else {
+      meetings = await escribeMeetingList(ctx, target.client, target.unit.state);
+    }
+  } catch (error) {
+    if (error instanceof LocalSourceError) {
+      if (error.reason === 'daily_cap' || error.reason === 'retry_later') {
+        return { kind: 'deferred', directory };
+      }
+      if (
+        error.status === 403 ||
+        error.reason === 'challenge' ||
+        error.reason === 'blocked_host' ||
+        error.reason === 'local_only'
+      ) {
+        return { kind: 'refused', directory, url: startUrl, status: error.status };
+      }
+      return { kind: 'fetch_error', directory, url: startUrl };
+    }
+    throw error;
+  }
+
+  const chosen = selectNewestRosterMeeting(meetings, {
+    bodyPattern: target.bodyPattern,
+    maxAgeDays: target.maxAgeDays,
+    readOn: ctx.today,
+  });
+  if (chosen === null) {
+    return { kind: 'not_found', directory, url: startUrl };
+  }
+
+  let docRead: PlatformDocumentRead | null;
+  try {
+    if (target.platform === 'primegov') {
+      docRead = await readPrimegovMeeting(ctx, chosen, target.unit.state);
+    } else {
+      const kind: EscribeDocumentKind = chosen.documents.some(
+        (doc) => doc.format === 'html' && doc.kind === 'minutes',
+      )
+        ? 'minutes'
+        : 'agenda';
+      docRead = await readEscribeMeeting(ctx, chosen, kind, target.unit.state);
+    }
+  } catch (error) {
+    if (error instanceof LocalSourceError) {
+      if (error.reason === 'daily_cap' || error.reason === 'retry_later') {
+        return { kind: 'deferred', directory };
+      }
+      if (
+        error.status === 403 ||
+        error.reason === 'challenge' ||
+        error.reason === 'blocked_host' ||
+        error.reason === 'local_only'
+      ) {
+        return { kind: 'refused', directory, url: chosen.url ?? startUrl, status: error.status };
+      }
+      return { kind: 'fetch_error', directory, url: chosen.url ?? startUrl };
+    }
+    throw error;
+  }
+
+  if (docRead === null || !docRead.published) {
+    return { kind: 'format', directory, url: chosen.url ?? startUrl };
+  }
+
+  const resolvedBody = target.bodyName ?? chosen.bodyName ?? 'City Council';
+  const result = rosterRows(docRead, {
+    unit: target.unit,
+    bodyName: resolvedBody,
+    readOn: ctx.today,
+    asOf: docRead.date ?? chosen.date,
+    seatCount: target.seatCount,
+  });
+
+  if (result.rows.length === 0) {
+    return { kind: 'format', directory, url: docRead.sourceUrl };
+  }
+
+  return {
+    kind: 'ok',
+    directory,
+    rows: result.rows,
+    counts: countsOf(result.rows, 2, result.droppedContact, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
+  };
 }
 
 // --- discovery ---

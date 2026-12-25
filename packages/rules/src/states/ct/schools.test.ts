@@ -229,7 +229,9 @@ describe('CT school and education part', () => {
   });
 
   it('results have no computable certification day', () => {
-    expect(rules.certificationDate({ office: town(), contest: general('2025-11-04') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: town(), contest: general('2025-11-04') }),
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

@@ -34,8 +34,71 @@ export const MO_MANUAL: DirectorySource = {
 const EDITION = 'fa9df62ceda2d9aaed79516a8909fd404ccf2ea21aafcd451643c8bca508089f';
 const MAX_BYTES = 4_000_000;
 
-export function inManualPeriod(day: string): boolean {
-  return day >= '2025-01-01' && day <= '2026-12-31';
+// Non-charter first- and second-class counties elect treasurers in presidential
+// years (RSMo 54.010.2), whereas third- and fourth-class counties elect them in
+// midterm years (RSMo 54.010.3). Matches data/templates/mo/counties.yaml.
+const presidentialTreasurerCounties = new Set([
+  'Boone County',
+  'Buchanan County',
+  'Callaway County',
+  'Camden County',
+  'Cape Girardeau County',
+  'Cass County',
+  'Christian County',
+  'Cole County',
+  'Franklin County',
+  'Greene County',
+  'Jasper County',
+  'Lincoln County',
+  'Newton County',
+  'Platte County',
+  'St. Francois County',
+  'Taney County',
+]);
+
+// Statutory four-year cycles and term starts matching data/templates/mo/counties.yaml:
+// - Midterm-cycle offices (RSMo 49.020 presiding commissioner, 51.020, 52.010.1,
+//   54.010.3 3rd/4th-class treasurer, 55.050, 56.010/56.020, 59.020, 483.015.1)
+//   turn over after the November 2026 election (stop 2026-12-31).
+// - Presidential-cycle offices (RSMo 49.020 district commissioners, 54.010.2
+//   1st/2nd-class treasurer, 57.010.1, 58.020, 60.010.1, 473.730.1, and Jackson
+//   County Charter art. V, § 1) serve through 2028-12-31.
+// - County assessors (RSMo 53.010.1) are elected in presidential years and enter
+//   office on September 1 following the election, so 2024 terms run through 2029-08-31.
+function manualRoleStop(role: string, county?: string): string | null {
+  if (role === 'Assessor') return '2029-08-31';
+  if (
+    role === 'Sheriff' ||
+    role === 'Coroner' ||
+    role === 'County Surveyor' ||
+    role === 'Public Administrator' ||
+    role === 'Commissioner, First District' ||
+    role === 'Commissioner, Second District'
+  )
+    return '2028-12-31';
+  if (role === 'Treasurer')
+    return county !== undefined && presidentialTreasurerCounties.has(county)
+      ? '2028-12-31'
+      : '2026-12-31';
+  if (role === 'Prosecuting Attorney')
+    return county === 'Jackson County' ? '2028-12-31' : '2026-12-31';
+  if (
+    role === 'Auditor' ||
+    role === 'Clerk Circuit Court' ||
+    role === 'Clerk County Commission' ||
+    role === 'Collector of Revenue' ||
+    role === 'Presiding Commissioner' ||
+    role === 'Recorder of Deeds'
+  )
+    return '2026-12-31';
+  return null;
+}
+
+export function inManualPeriod(day: string, role?: string, county?: string): boolean {
+  if (day < '2025-01-01') return false;
+  if (role === undefined) return day <= '2029-08-31';
+  const stop = manualRoleStop(role, county);
+  return stop !== null && day <= stop;
 }
 
 // Only additional spellings of the same office. A combined role cannot fill either separate one.
@@ -92,10 +155,11 @@ export function readManualPages(
   pages: readonly (readonly PdfItem[])[],
   today: string,
   savedAt?: string,
+  currentDay = today,
 ): DirectoryRead {
   const { key: directory, url } = MO_MANUAL;
   const invalid = { kind: 'format', directory, url } as const;
-  if (!inManualPeriod(today) || pages.length !== 94) return invalid;
+  if (!inManualPeriod(today) || !inManualPeriod(currentDay) || pages.length !== 94) return invalid;
   const all = new Map<string, DirectoryRow | null>();
   const counties = new Set<string>();
   let county: string | null = null,
@@ -114,6 +178,7 @@ export function readManualPages(
         if (county === null) continue;
         const officeTitle = [...titles.keys()].find((title) => line.startsWith(title + ', '));
         if (officeTitle === undefined) continue;
+        if (!inManualPeriod(currentDay, officeTitle, county)) continue;
         const id = county + '|' + officeTitle;
         const rest = line.slice(officeTitle.length + 2);
         const withSuffix = /^([^,]+,\s*(?:Jr\.?|Sr\.?|II|III|IV|V)),/iu.exec(rest);
@@ -216,7 +281,12 @@ export async function readMissouriManual(ctx: RunContext): Promise<DirectoryRead
       createHash('sha256').update(bytes).digest('hex') !== EDITION
     )
       return invalid;
-    return readManualPages(await pdfItems(bytes), save.saved_at.slice(0, 10), save.saved_at);
+    return readManualPages(
+      await pdfItems(bytes),
+      save.saved_at.slice(0, 10),
+      save.saved_at,
+      ctx.today,
+    );
   }
   if (body.kind !== 'ok') return readFailure(directory, body);
   // A new issue or revised file needs a fresh layout review.

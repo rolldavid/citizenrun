@@ -19,6 +19,7 @@ import {
   pageTitle,
   registrableDomain,
 } from '../crawlers/discover.ts';
+import { routeContentPages } from '../crawlers/parsers/bodies/page-router.ts';
 import { decodeHtml } from '../crawlers/text-decode.ts';
 import { websiteRequestUrl } from '../crawlers/website-validate.ts';
 import { BucketKeyError } from '../lib/bucket.ts';
@@ -694,7 +695,7 @@ export function pageLinks(html: string, pageUrl: string): readonly Link[] {
 }
 
 const STRONG_BODY =
-  /\b(?:board\s+of\s+(?:(?:county|city|town|village|township|borough|municipal|district|school|fire|water|park|chosen)\s+)?(?:supervisors|commissioners|education|directors|trustees|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|freeholders|school\s+(?:directors|trustees|commissioners|committee)|legislators|representatives|burgesses|governors)|board\s+of\s+mayor\s+(?:and|&)\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|commissioners|council|burgesses|trustees)|(?:city|town|village|borough|township|county|common|municipal|metropolitan|metro|parish|tribal|district|consolidated)\s+council|(?:county|town|township|village|city|parish|borough|municipal|district)\s+(?:board|commission|commissioners|legislature|trustees|supervisors|assembly|alder(?:m[ae]n|wom[ae]n|persons?)|council(?:l)?ors|select(?:m[ae]n|wom[ae]n|persons?))|township\s+committee|school\s+(?:board|committee)|select\s?board|fiscal\s+court|commissioners'?\s+court|quorum\s+court|police\s+jury|governing\s+board|county\s+legislature|warden\s+(?:and|&)\s+burgesses|mayor\s*(?:and|&|\/)\s*(?:(?:city|town|village|borough|common|municipal)\s+)?(?:council|board(?:\s+of\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|trustees|commissioners|burgesses))?|commission(?:ers)?|alder(?:m[ae]n|wom[ae]n|persons?)|trustees|burgesses))\b/i;
+  /\b(?:board\s+of\s+(?:(?:county|city|town|village|township|borough|municipal|district|school|fire|water|park|chosen)\s+)?(?:supervisors|commissioners|education|directors|trustees|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|freeholders|school\s+(?:directors|trustees|commissioners|committee)|legislators|representatives|burgesses|governors)|board\s+of\s+mayor\s+(?:and|&)\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|commissioners|council|burgesses|trustees)|(?:city|town|village|borough|township|county|common|municipal|metropolitan|metro|parish|tribal|district|consolidated)\s+council|(?:county|town|township|village|city|parish|borough|municipal|district)\s+(?:board|commission|commissioners|legislature|trustees|supervisors|assembly|alder(?:m[ae]n|wom[ae]n|persons?)|council(?:l)?ors|select(?:m[ae]n|wom[ae]n|persons?))|township\s+committee|school\s+(?:board|committee)|select\s?board|fiscal\s+court|commissioners'?\s+court|quorum\s+court|police\s+jury|governing\s+(?:board|body)|county\s+legislature|warden\s+(?:and|&)\s+burgesses|mayor\s*(?:and|&|\/)\s*(?:(?:city|town|village|borough|common|municipal)\s+)?(?:council|board(?:\s+of\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|trustees|commissioners|burgesses))?|commission(?:ers)?|alder(?:m[ae]n|wom[ae]n|persons?)|trustees|burgesses))\b/i;
 const WEAK_BODY =
   /\b(?:council(?:l)?ors?|councilmembers?|council|commissioners?|supervisors?|trustees?|directors|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|legislators?|freeholders?|burgesses?|police\s+jurors?|board)\b/i;
 /** A word that names a body, not one of its members. */
@@ -702,7 +703,9 @@ const BODY_NOUN = /\b(?:council|board|commission)\b/i;
 const NOT_THE_BODY =
   /\b(?:polic(?:y|ies)|bylaws?|scholarships?|foundation|planning|zoning|historic|preservation|parks?|recreation|library|housing|appeals?|adjustment|ethics|advisory|arts?|tree|airport|personnel|civil\s+service|human\s+relations|youth|seniors?|beautification|design|tourism|economic|redevelopment|cemetery|health|review|equalization|elections?|canvass\w*|realtors?|chamber|funeral|nursing|medical|pharmacy|licens\w*|examiners|boards\s+(?:and|&)\s+commissions|staff|employment|jobs?|careers?)\b/i;
 const MEMBERSHIP =
-  /\b(?:members?|meet\s+(?:the|your|our)|roster|elected\s+officials|directory\s+of\s+(?:elected\s+)?officials|(?:elected\s+)?officials\s+directory|council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
+  /\b(?:members?|meet\s+(?:the|your|our)|roster|elected\s+(?:officials|officers)|directory\s+of\s+(?:elected\s+)?officials|(?:elected\s+)?officials\s+directory|council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
+const BODY_DIRECTORY =
+  /\b(?:board|council|commission|trustee|supervisor|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?|board)|governing\s+body)\s+(?:directory|bios|biographies|profiles)\b/i;
 const TITLE_PLURALS =
   /\b(?:council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
 const OFFICIALS_LIST =
@@ -755,7 +758,7 @@ export function classifyPage(page: {
   const text = `${page.anchor} | ${page.title ?? ''} | ${pathWords(page.url)}`;
   const body = isBody(text);
   const stripped = text.replace(new RegExp(STRONG_BODY.source, 'gi'), ' ');
-  const member = MEMBERSHIP.test(stripped);
+  const member = MEMBERSHIP.test(stripped) || BODY_DIRECTORY.test(text);
   const officials = OFFICIALS_LIST.test(text);
   const score =
     (STRONG_BODY.test(text) ? 2 : body ? 1 : 0) +
@@ -770,9 +773,8 @@ export function classifyPage(page: {
     return { role: 'meetings', score };
   }
   if (
-    (member && body) ||
-    (TITLE_PLURALS.test(stripped) && !other) ||
-    (!other && officials && !NOT_CURRENT_OFFICIALS.test(text))
+    !NOT_CURRENT_OFFICIALS.test(text) &&
+    ((member && body) || (TITLE_PLURALS.test(stripped) && !other) || (!other && officials))
   ) {
     return { role: 'members', score };
   }
@@ -998,6 +1000,7 @@ type FoundPage = {
   readonly anchor: string;
   readonly title: string | null;
   readonly headings?: readonly string[];
+  readonly html?: string;
   readonly depth: number;
 };
 
@@ -1134,6 +1137,7 @@ async function walkSite(
       anchor: link.anchor,
       title: pageTitle(answer.html),
       headings: pageHeadings(answer.html),
+      html: answer.html,
       depth: link.depth,
     });
     return { url: finalUrl, html: answer.html };
@@ -1192,6 +1196,7 @@ async function walkSite(
           title,
           anchor: header,
           headings: pageHeadings(found.html),
+          html: found.html,
           depth: 2,
         };
         if (classifyPage(page)?.role === visible.role) pages.push(page);
@@ -1212,6 +1217,10 @@ async function walkSite(
 export function selectBodyPages(
   found: readonly FoundPage[],
   named: readonly CandidatePage[],
+  contentRouting?: {
+    readonly home: { readonly url: string; readonly html: string };
+    readonly unit: { readonly name: string; readonly kind: BodyUnitKind; readonly state: string };
+  },
 ): readonly GoverningBodyPage[] {
   const ranked: Ranked[] = [];
   for (const page of found) {
@@ -1236,6 +1245,34 @@ export function selectBodyPages(
       if (!GoverningBodyPageSchema.safeParse(row).success) continue;
       out.push(row);
       taken += 1;
+    }
+  }
+  if (contentRouting !== undefined) {
+    let membersCount = out.filter((p) => p.role === 'members').length;
+    if (membersCount < BODY_ROLE_CAPS.members) {
+      const downloaded: { readonly url: string; readonly html: string }[] = [contentRouting.home];
+      const seenDownloaded = new Set<string>([contentRouting.home.url]);
+      for (const page of found) {
+        if (page.html === undefined || seenDownloaded.has(page.url)) continue;
+        seenDownloaded.add(page.url);
+        downloaded.push({ url: page.url, html: page.html });
+      }
+      const routed = routeContentPages(downloaded, contentRouting.unit, { cap: 2 });
+      const selectedUrls = new Set(out.map((p) => p.url));
+      for (const idx of routed.selectedIndices) {
+        if (membersCount >= BODY_ROLE_CAPS.members || out.length >= REGISTRY_PAGES_MAX) break;
+        const picked = downloaded[idx];
+        if (picked === undefined || selectedUrls.has(picked.url)) continue;
+        const row = {
+          url: picked.url,
+          page_kind: BODY_ROLE_PAGE_KIND.members,
+          role: 'members' as const,
+        };
+        if (!GoverningBodyPageSchema.safeParse(row).success) continue;
+        out.push(row);
+        selectedUrls.add(picked.url);
+        membersCount += 1;
+      }
     }
   }
   return out;
@@ -1450,7 +1487,11 @@ export async function discoverUnit(
           );
         });
     const found = [...walked.pages, ...walked.platformLinks];
-    const pages = selectBodyPages(found, named);
+    const pages = selectBodyPages(
+      found,
+      named,
+      directoryOnly ? undefined : { home, unit: { name: unit.name, kind: unit.kind, state } },
+    );
     const linkHosts = new Set(walked.linkHosts);
     for (const page of named) linkHosts.add(hostOf(page.url));
     const platform = choosePlatform({ linkHosts, homeHtml: answer.html });

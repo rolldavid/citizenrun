@@ -12,7 +12,15 @@ import type {
   ResolvedResultContest,
   ResultContestSource,
 } from './contest.ts';
+import { resolveOffice as resolveFl } from './contest-maps/fl.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
+import { resolveOffice as resolveIl } from './contest-maps/il.ts';
+import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
+import { resolveOffice as resolveNy } from './contest-maps/ny.ts';
+import { resolveOffice as resolveOh } from './contest-maps/oh.ts';
+import { resolveOffice as resolveTn } from './contest-maps/tn.ts';
+import { resolveOffice as resolveWa } from '../../filings/adapters/wa-sos/contest-map.ts';
+import { enhancedVotingAnswerSite } from './clarity.ts';
 import type { ContestTally, ResultsState } from './types.ts';
 
 const ballots = {
@@ -299,6 +307,135 @@ function idCommittee(tally: ContestTally) {
   return { party, precinct: label.replace(/^(?:Precinct|Pct\.?) /iu, '').trim() };
 }
 
+const SINGLE_COUNTY_MAPS: Readonly<
+  Partial<
+    Record<ResultsState, (row: ReturnType<typeof contestRow>, parse: ParseContext) => string | null>
+  >
+> = {
+  FL: resolveFl,
+  IL: resolveIl,
+  MI: resolveMi,
+  NY: resolveNy,
+  OH: resolveOh,
+  TN: resolveTn,
+  WA: resolveWa,
+};
+
+const STATE_FIPS_PREFIX: Readonly<Partial<Record<ResultsState, string>>> = {
+  FL: '12',
+  IL: '17',
+  MI: '26',
+  NY: '36',
+  OH: '39',
+  TN: '47',
+  WA: '53',
+};
+
+function cleanEnhancedTitle(raw: string): string {
+  return raw
+    .replace(/<br\s*\/?>/giu, ' ')
+    .replace(/^for\s+/iu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function slugMatchesCounty(client: string, county: string, state: ResultsState): boolean {
+  const expected = `${county.toLowerCase().replace(/[^a-z0-9]+/gu, '-')}-${state.toLowerCase()}`;
+  const withoutCounty = `${county
+    .replace(/\s+county$/iu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, '-')}-${state.toLowerCase()}`;
+  const lower = client.toLowerCase();
+  return lower === expected || lower === withoutCounty;
+}
+
+/**
+ * Resolves single-county local/county contests from Enhanced Voting county sites in OH, NY, MI,
+ * FL, IL, TN, and WA via each state's contest map, strictly enforcing that the target office's
+ * jurisdiction lies wholly inside the reporting county (never placing statewide or multi-county
+ * offices from one county's partial returns).
+ */
+function resolveWhollyContainedCountyContest(
+  state: ResultsState,
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source: ResultContestSource,
+  inventory: InventoryResolveContext | null,
+): ResolvedResultContest | undefined {
+  const mapper = SINGLE_COUNTY_MAPS[state];
+  const fipsPrefix = STATE_FIPS_PREFIX[state];
+  if (
+    mapper === undefined ||
+    fipsPrefix === undefined ||
+    parse.state !== state ||
+    source.severalPerDate !== true ||
+    source.resolver !== 'inventory' ||
+    inventory === null ||
+    electionDate > parse.today
+  ) {
+    return undefined;
+  }
+  const county = tally.jurisdictionText?.trim() ?? '';
+  if (county === '') return undefined;
+  const site = enhancedVotingAnswerSite(sourceUrl);
+  if (site === null || site.state !== state || !slugMatchesCounty(site.client, county, state)) {
+    return undefined;
+  }
+  const countyFolded = foldUnitName(county, ['county']);
+  const counties = inventory.units.filter(
+    (u) =>
+      u.active &&
+      u.kind === 'county' &&
+      u.countyGeoids.length === 1 &&
+      (u.countyGeoids[0] ?? '').startsWith(fipsPrefix) &&
+      foldUnitName(u.name, ['county']) === countyFolded,
+  );
+  const [countyUnit] = counties;
+  const fips = countyUnit?.countyGeoids[0];
+  if (counties.length !== 1 || countyUnit === undefined || fips === undefined) {
+    return undefined;
+  }
+  const cleanedTally: ContestTally = {
+    ...tally,
+    contestName: cleanEnhancedTitle(tally.contestName),
+    jurisdictionText: countyUnit.name,
+  };
+  const officeSlug = mapper(contestRow(state, cleanedTally, electionDate, sourceUrl), parse);
+  if (officeSlug === null) return undefined;
+  const office = parse.offices.find((o) => o.slug === officeSlug && !o.placeholder);
+  if (office === undefined || office.jurisdictionKey === `state:${state}`) {
+    return undefined;
+  }
+  if (office.jurisdictionKey !== countyUnit.key) {
+    const unit = inventory.units.find((u) => u.key === office.jurisdictionKey && u.active);
+    if (unit === undefined || unit.countyGeoids.length !== 1 || unit.countyGeoids[0] !== fips) {
+      return undefined;
+    }
+  }
+  const party =
+    tally.partyText !== null && !/^nonpartisan$/iu.test(tally.partyText)
+      ? filingParty(tally.partyText)
+      : null;
+  const calendar = parse.elections.filter(
+    (e) => e.officeSlug === officeSlug && e.date === electionDate,
+  );
+  const chosen = calendar.length === 1 ? calendar[0] : calendar.find((e) => e.party === party);
+  if (chosen !== undefined) {
+    return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+  }
+  const kind = kindFromLabel(tally.electionLabel);
+  if (kind === null) return undefined;
+  const partyKind = kind === 'primary' || kind === 'primary_runoff';
+  return {
+    officeSlug,
+    kind,
+    party: partyKind && state !== 'WA' ? party : null,
+    electionKey: null,
+  };
+}
+
 export function resolveEnhancedCounty(
   state: ResultsState,
   tally: ContestTally,
@@ -308,7 +445,18 @@ export function resolveEnhancedCounty(
   source: ResultContestSource | undefined,
   inventory: InventoryResolveContext | null,
 ): ResolvedResultContest | null | undefined {
-  if (source?.id !== 'enhanced-voting' || (state !== 'ID' && state !== 'WA')) return undefined;
+  if (source?.id !== 'enhanced-voting') return undefined;
+  if (state !== 'ID' && state !== 'WA') {
+    return resolveWhollyContainedCountyContest(
+      state,
+      tally,
+      electionDate,
+      sourceUrl,
+      parse,
+      source,
+      inventory,
+    );
+  }
   const county = tally.jurisdictionText;
   // Statewide Idaho Enhanced Voting sites (`.../elections/id/<ballot>/data`, no reporting county):
   // place federal, statewide, legislative and appellate/district judicial contests through the ID
@@ -412,7 +560,20 @@ export function resolveEnhancedCounty(
     const kind = kindFromLabel(tally.electionLabel) ?? ballot.kind;
     return { officeSlug: localSlug, kind, party: null, electionKey: null };
   }
-  if (!match?.[1] && !committee) return undefined;
+  if (!match?.[1] && !committee) {
+    if (state === 'WA') {
+      return resolveWhollyContainedCountyContest(
+        state,
+        tally,
+        electionDate,
+        sourceUrl,
+        parse,
+        source,
+        inventory,
+      );
+    }
+    return undefined;
+  }
   if (
     !ballot ||
     electionDate > parse.today ||

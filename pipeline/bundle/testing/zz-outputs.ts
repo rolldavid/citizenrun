@@ -451,6 +451,7 @@ export function zzBundleDeps(
     templateStates: () => Promise.resolve(['ZZ']),
     rulesFor: (state) => (state === 'ZZ' ? ZZ_RULES : null),
     writerRevision: 0,
+    withholds: () => Promise.resolve([]),
     ...extra,
   };
 }

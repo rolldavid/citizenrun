@@ -399,24 +399,15 @@ describe('a refused host', () => {
     expect(refusalOf('www.example-city.test')).toBeNull();
   });
 
-  it('keeps the separate Indiana forms catalog under the portal decision', async () => {
+  it('unblocks the Indiana and Nebraska public forms hosts from ToS-boilerplate refusal', async () => {
     const refusalOf = await loadFormsRefusals();
-    const { entries } = await loadFormsLibrary('IN');
-    expect(entries.length).toBeGreaterThan(0);
-    expect(refusalOf('www.in.gov')).toBe('link_only');
-    expect(refusalOf('forms.in.gov')).toBe('link_only');
-    for (const entry of entries) {
-      expect(refusalOf(new URL(entry.source_url).hostname)).toBe('link_only');
+    expect(refusalOf('www.in.gov')).toBeNull();
+    expect(refusalOf('forms.in.gov')).toBeNull();
+    const { entries: neEntries } = await loadFormsLibrary('NE');
+    expect(neEntries.length).toBeGreaterThan(0);
+    for (const entry of neEntries) {
+      expect(refusalOf(new URL(entry.source_url).hostname)).toBeNull();
     }
-  });
-
-  it('every Nebraska form host is refused by the repository registers', async () => {
-    const refusalOf = await loadFormsRefusals();
-    const { entries } = await loadFormsLibrary('NE');
-    expect(entries.length).toBeGreaterThan(0);
-    expect(new Set(entries.map((e) => refusalOf(new URL(e.source_url).hostname)))).toEqual(
-      new Set(['forbidden']),
-    );
   });
 
   it('uses the newest seeded copy, as of its save, never the fetched file, and makes no request', async () => {

@@ -11,6 +11,7 @@
 import { cycleOf, inCycle } from '../../cycles.ts';
 import { IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { inCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -418,7 +419,6 @@ export const inCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: IN_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // No canvass or certification section has been read, so no date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => inCertification(contest),
   runPlan,
 };

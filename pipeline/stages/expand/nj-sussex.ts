@@ -71,7 +71,7 @@ type District = Pick<
 export function sussexPrecincts(vtds: readonly District[], today: string, now: Date) {
   if (
     today < '2026-12-21' ||
-    today >= '2027-03-21' ||
+    today >= '2027-06-08' ||
     !(now.getTime() >= Date.parse(SUSSEX_2026.checkedAt))
   )
     return null;

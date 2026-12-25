@@ -292,14 +292,18 @@ describe('North Dakota special districts', () => {
       null,
     ];
     const expected = [
-      ...SWA_COUNTIES.map((c) =>
+      ...SWA_COUNTIES.flatMap((c) =>
         SWA_2002_CYCLE.has(c)
-          ? director(`${c} County`, '2026-06-09', 'primary')
-          : director(`${c} County`, '2028-06-13', 'primary'),
+          ? [
+              director(`${c} County`, '2026-06-09', 'primary'),
+              director(`${c} County`, '2030-06-11', 'primary'),
+            ]
+          : [director(`${c} County`, '2028-06-13', 'primary')],
       ),
       director('City of Dickinson', '2026-06-09', 'general'),
       director('City of Dickinson', '2028-06-13', 'general'),
       director('City of Mandan', '2026-06-09', 'general'),
+      director('City of Mandan', '2030-06-11', 'general'),
     ].sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1));
     expect(elections(SOUTHWEST_WATER)).toEqual(expected);
   });
@@ -453,9 +457,15 @@ describe('North Dakota statute pass, special-district', () => {
     if (fargo?.term_start) {
       expect(termStartDate(fargo.term_start.value, 2026)).toBe('2026-07-01');
     }
-    // 4.1-20-18 fixes six-year terms but no day a term begins.
+    // N.D.C.C. § 44-01-03: state and district officers qualify and enter office on January 1.
     const [supervisors] = entriesOf('soil-conservation-district');
-    expect(supervisors?.term_start).toBeNull();
+    expect(supervisors?.term_start?.value).toEqual({
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    expect(supervisors?.term_start?.citation).toBe('N.D.C.C. § 44-01-03');
   });
 
   it('school and district pay and ceilings', () => {

@@ -175,7 +175,7 @@ describe('TN school and education rules', () => {
         office,
         contest: { date: '2026-08-06', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

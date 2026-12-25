@@ -1,0 +1,39 @@
+# From Create's first stage to its last with one photo: the newest item of the system's picker, kept
+# at its crop. The item is chosen by the system's own words, inside a flow for each platform.
+appId: ${APP_ID}
+---
+- tapOn:
+    id: 'post.file-input'
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: 'Photo taken.*'
+          index: 0
+      # Android 14's picker names its button with the count of the items chosen ("Add (1)").
+      - tapOn:
+          text: 'Add( \(\d+\))?'
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      # One photo of this year, as the picker names it: the tab and the grid begin with the word too.
+      - tapOn:
+          text: 'Photo, [^,]+, \d+:\d+.[AP]M'
+          index: 0
+      # "Add" until iOS 26; iOS 27 draws a tick that is read as "Done".
+      - tapOn: 'Add|Done'
+- extendedWaitUntil:
+    visible:
+      id: 'post.crop-confirm'
+    timeout: 30000
+# Something is being made: Create has the room of the tab bar.
+- assertNotVisible:
+    id: 'shell.tab-post'
+- tapOn:
+    id: 'post.crop-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'post.caption-field'
+    timeout: 30000

@@ -221,6 +221,7 @@ describe('the loader columns', () => {
     expect(holder).toEqual(
       expect.arrayContaining([
         ['term_end', 'date'],
+        ['term_ended_on', 'date'],
         ['field_meta', 'jsonb'],
       ]),
     );
@@ -249,6 +250,16 @@ describe('the loader columns', () => {
     expect(columnType('offices', 'pay_max_annual_cents')).toBe('bigint');
   });
 
+  it('records the pay minimum', () => {
+    expect(columnType('offices', 'pay_min_cents')).toBe('bigint');
+    expect(columnType('offices', 'pay_min_period')).toBe('text');
+    expect(columnType('offices', 'pay_min_annual_cents')).toBe('bigint');
+  });
+
+  it('records whether the number of seats is known', () => {
+    expect(columnType('offices', 'seats_known')).toBe('bool');
+  });
+
   it('records the body-level record count of an office as an integer', () => {
     const office = LOADER_COLUMNS.offices.map((column) => [column.name, column.type]);
     expect(office).toContainEqual(['record_activity', 'int']);
@@ -266,6 +277,11 @@ describe('the loader columns', () => {
     );
     expect(columnType('jurisdictions', 'government_employees_fte')).toBe('int');
     expect(columnType('jurisdictions', 'government_employees_year')).toBe('int');
+  });
+
+  it("records a government's last day and its successor", () => {
+    expect(columnType('jurisdictions', 'ended_on')).toBe('date');
+    expect(columnType('jurisdictions', 'successor_id')).toBe('uuid');
   });
 
   it("records the proof of a person's party", () => {

@@ -157,6 +157,7 @@ async function summaryRow(
     viewerId,
     singleIssueId,
     todayPagoPago: TODAY,
+    now: new Date(`${TODAY}T20:00:00.000Z`),
   });
   if (row === undefined) {
     throw new Error('The office summary query returned no row.');
@@ -331,12 +332,26 @@ describe('officeSummaryRows featured officeholder and live bodies', () => {
       viewerId: null,
       singleIssueId: null,
       todayPagoPago: TODAY_PAGO_PAGO,
+      now: new Date(`${TODAY_PAGO_PAGO}T20:00:00.000Z`),
     });
     if (row === undefined) {
       throw new Error('The office summary query returned no row.');
     }
     return row;
   }
+
+  it('an office whose number of seats is not known features no holder as if it had one seat', async () => {
+    const db = getTestDb();
+    const officeId = await heldHouseOffice(db);
+    expect((await featuredOf(db, officeId)).featuredPersonId).not.toBeNull();
+    await db.execute(sql`update offices set seats_known = false where id = ${officeId}::uuid`);
+    expect((await featuredOf(db, officeId)).featuredPersonId).toBeNull();
+    // A holder whose seat is known to be up next is still featured.
+    await db.execute(
+      sql`update officeholders set seat_up_next = true where office_id = ${officeId}::uuid`,
+    );
+    expect((await featuredOf(db, officeId)).featuredPersonId).not.toBeNull();
+  });
 
   it('the featured officeholder is null for an office whose body is listed', async () => {
     const db = getTestDb();

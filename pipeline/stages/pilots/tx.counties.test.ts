@@ -386,6 +386,7 @@ describe('Texas counties fragment', () => {
       '2026-05-26 primary_runoff democratic',
       '2026-05-26 primary_runoff republican',
       '2026-11-03 general',
+      '2030-11-05 general',
     ]);
     const general = electionsOf(run, treasurer.slug).find((e) => e.kind === 'general');
     expect(
@@ -616,9 +617,9 @@ describe('Texas statute pass, county', () => {
     for (const da of districtAttorneys()) {
       rule(da.key, da.term_start);
     }
-    // The milestone 2 county offices are another pass's and keep no term start here.
+    // All county officers begin on January 1 under Tex. Gov't Code § 601.003(a).
     for (const key of MILESTONE_2_KEYS) {
-      expect(countyEntry(key).term_start, key).toBeNull();
+      rule(key, countyEntry(key).term_start);
     }
   });
 });

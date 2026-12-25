@@ -27,8 +27,12 @@ const H_278 = 'https://legislature.idaho.gov/sessioninfo/2025/legislation/H0278/
 
 /** The schedule of a precinct committeeman: the primary in each even-numbered year. */
 export const ID_PARTY_PRIMARY = 'id_party_primary';
+/** The schedule of a county central committee chair elected by the precinct committeemen (34-502). */
+export const ID_PARTY_COUNTY_CHAIR = 'id_party_county_chair';
 /** The track set of a precinct committeeman: the declaration of candidacy and the write-in declaration. */
 export const ID_PARTY_PRECINCT_COMMITTEE = 'id_party_precinct_committee';
+/** The track set of a party office whose candidates file no paper with an election officer. */
+export const ID_PARTY_NO_FILING = 'id_party_no_filing';
 
 /** The office type whose run plan the part answers. */
 export const PARTY_OFFICE_TYPE = 'party-precinct-committee';
@@ -191,6 +195,10 @@ function yearOf(date: IsoDate): number {
 }
 
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
+  if (office.schedule === ID_PARTY_COUNTY_CHAIR) {
+    assertServed(year);
+    return [];
+  }
   if (office.schedule !== ID_PARTY_PRIMARY) {
     throw new RangeError(`ID party: unknown schedule ${office.schedule}`);
   }
@@ -255,6 +263,10 @@ function writeInTrack(primary: IsoDate, after: NonNullable<AfterH278>): TrackOut
 }
 
 function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
+  if (office.trackSet === ID_PARTY_NO_FILING) {
+    assertServed(yearOf(contest.date));
+    return [];
+  }
   if (office.trackSet !== ID_PARTY_PRECINCT_COMMITTEE) {
     throw new RangeError(`ID party: unknown track set ${office.trackSet}`);
   }
@@ -271,6 +283,10 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
 }
 
 function certificationDate(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
+  if (office.schedule === ID_PARTY_COUNTY_CHAIR) {
+    assertServed(yearOf(contest.date));
+    return null;
+  }
   if (office.schedule !== ID_PARTY_PRIMARY) {
     throw new RangeError(`ID party: unknown schedule ${office.schedule}`);
   }
@@ -343,8 +359,8 @@ function runPlan(
 
 export const idPartyPart: StateRulesPart = {
   family: 'party',
-  schedules: [ID_PARTY_PRIMARY],
-  trackSets: [ID_PARTY_PRECINCT_COMMITTEE],
+  schedules: [ID_PARTY_PRIMARY, ID_PARTY_COUNTY_CHAIR],
+  trackSets: [ID_PARTY_PRECINCT_COMMITTEE, ID_PARTY_NO_FILING],
   runPlanOfficeTypes: [PARTY_OFFICE_TYPE],
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),

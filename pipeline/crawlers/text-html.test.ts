@@ -150,4 +150,29 @@ describe('extractHtmlText', () => {
   it('applies NFC', () => {
     expect(extractHtmlText('<p>Cafe\u0301</p>')).toBe('Caf\u00e9');
   });
+
+  it('preserves header elements inside article cards while still removing page chrome headers', () => {
+    const html = `<!doctype html><html><body>
+      <header class="site-header"><h1>Fixture Special District</h1><nav>Home | Meetings</nav></header>
+      <main>
+        <h2>Board of Directors</h2>
+        <article class="person-card">
+          <header><h3>Avery Quill</h3></header>
+          <p>Board President</p>
+        </article>
+        <article class="person-card">
+          <header>Jordan Cedar</header>
+          <p>Vice President</p>
+        </article>
+      </main>
+      <footer>District Footer</footer>
+    </body></html>`;
+    const text = extractHtmlText(html);
+    expect(text).toBe(
+      'Board of Directors\nAvery Quill\nBoard President\nJordan Cedar\nVice President',
+    );
+    expect(text).not.toContain('Fixture Special District');
+    expect(text).not.toContain('Home | Meetings');
+    expect(text).not.toContain('District Footer');
+  });
 });

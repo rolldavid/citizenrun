@@ -149,7 +149,8 @@ function pendingActionOf(value: unknown): PendingAction | null {
       return isMatch(personId, UUID) && isMatch(slug, SLUG) ? { kind, personId, slug } : null;
     }
     case 'follow_user':
-    case 'message': {
+    case 'message':
+    case 'help': {
       const userId = text('userId');
       const handle = text('handle');
       return isMatch(userId, UUID) && isMatch(handle, HANDLE) ? { kind, userId, handle } : null;

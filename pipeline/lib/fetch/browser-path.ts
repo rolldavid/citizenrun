@@ -306,6 +306,29 @@ type Loaded = {
   readonly status: number;
 };
 
+/**
+ * Async FIFO serialization queue ensuring at most one browser operation runs at a time.
+ * Always releases its turn on both normal completion and thrown/rejected errors.
+ */
+export class AsyncSerialQueue {
+  private tail: Promise<void> = Promise.resolve();
+
+  enqueue<T>(task: () => Promise<T>): Promise<T> {
+    const previous = this.tail;
+    let release: (() => void) | undefined;
+    this.tail = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    return previous.then(async () => {
+      try {
+        return await task();
+      } finally {
+        release?.();
+      }
+    });
+  }
+}
+
 /** Opens the shared browser path over one context (PIPE-browser). The caller closes it. */
 export async function openBrowserPath(
   fetcher: PipelineFetcher,
@@ -317,6 +340,7 @@ export async function openBrowserPath(
   const via = headed ? 'browser_local' : 'browser';
   const gate = createRouteGate(fetcher, log, { refusePath: opts.refusePath });
   const driver = await (opts.driver ?? playwrightDriver)(fetcher, gate, { headed });
+  const queue = new AsyncSerialQueue();
   // Page loads per host in this process, counted against the cap.
   const loads = new Map<string, number>();
   // Hosts whose main document this process has already read (a 403 to the first one refuses us).
@@ -541,9 +565,9 @@ export async function openBrowserPath(
     };
   };
 
-  const render = async (req: FetchRequest): Promise<FetchResult> => {
+  const renderUnlocked = async (req: FetchRequest): Promise<FetchResult> => {
     if (reviewedPdf(req)) {
-      return download(
+      return downloadUnlocked(
         {
           ...req,
           maxBytes: Math.min(req.maxBytes ?? UNTRUSTED_PAGE_MAX_BYTES, UNTRUSTED_PAGE_MAX_BYTES),
@@ -554,7 +578,7 @@ export async function openBrowserPath(
     if (req.formPdf) {
       if (req.class !== 'adapter' || (req.method ?? 'GET') !== 'GET' || req.body !== undefined)
         throw new FetchRequestError('a form needs an adapter GET');
-      return download(req, null);
+      return downloadUnlocked(req, null);
     }
     const started = clock.now();
     const url = httpsUrl(req.url);
@@ -731,7 +755,7 @@ export async function openBrowserPath(
     }
   };
 
-  const download = async (
+  const downloadUnlocked = async (
     req: FetchRequest & {
       readonly control?: string;
       readonly from?: 'navigation' | 'page_request';
@@ -863,13 +887,14 @@ export async function openBrowserPath(
 
   /** The session's form steps, each page load counted against its host's cap and each export recorded. */
   const wrapForm = (session: FormBrowserSession): FormBrowserSession => {
-    const loading = async <T>(pageUrl: string, step: () => Promise<T>): Promise<T> => {
-      if (!takeLoad(hostOf(pageUrl))) {
-        throw new BrowserExportError('disallowed', 'host_cap');
-      }
-      await closeCurrent();
-      return step();
-    };
+    const loading = <T>(pageUrl: string, step: () => Promise<T>): Promise<T> =>
+      queue.enqueue(async () => {
+        if (!takeLoad(hostOf(pageUrl))) {
+          throw new BrowserExportError('disallowed', 'host_cap');
+        }
+        await closeCurrent();
+        return step();
+      });
     const exported = (pageUrl: string, started: number, result: ExportResult): ExportResult => {
       opts.manifest.add({
         source_id: opts.sourceIdFor?.(pageUrl) ?? null,
@@ -927,21 +952,36 @@ export async function openBrowserPath(
     };
   };
 
+  const render = (req: FetchRequest): Promise<FetchResult> =>
+    queue.enqueue(() => renderUnlocked(req));
+
+  const download = (
+    req: FetchRequest & {
+      readonly control?: string;
+      readonly from?: 'navigation' | 'page_request';
+    },
+    key: string | null,
+  ): Promise<FetchResult> => queue.enqueue(() => downloadUnlocked(req, key));
+
   return {
     render,
     download,
-    async form() {
-      form ??= wrapForm(await driver.formSession());
-      return form;
+    form() {
+      return queue.enqueue(async () => {
+        form ??= wrapForm(await driver.formSession());
+        return form;
+      });
     },
-    async close() {
-      try {
-        await closeCurrent();
-        await form?.close();
-        await driver.close();
-      } finally {
-        await opts.manifest.flush();
-      }
+    close() {
+      return queue.enqueue(async () => {
+        try {
+          await closeCurrent();
+          await form?.close();
+          await driver.close();
+        } finally {
+          await opts.manifest.flush();
+        }
+      });
     },
   };
 }

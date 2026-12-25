@@ -338,6 +338,7 @@ describe('Illinois statewide family', () => {
         ['2026-03-17', 'primary', 'democratic'],
         ['2026-03-17', 'primary', 'republican'],
         ['2026-11-03', 'general', null],
+        ['2030-11-05', 'general', null],
       ]);
     }
     const trustees = officesOf(run, STATE).filter((o) => o.office_type_id === 'pension-board');

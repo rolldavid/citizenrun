@@ -1,8 +1,18 @@
-import { nextCronFire } from '@citizenrun/shared';
+import { RunRecordSchema, nextCronFire } from '@citizenrun/shared';
+import type { RunRecord } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
 import { parseCron } from '../lib/cron.ts';
 import { repoRoot } from '../lib/paths.ts';
-import { cronsOf, readSchedules, schedulesOf } from './schedules.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import {
+  DAILY_SUBMIT_MAX_AGE_HOURS,
+  checkDailyAiSubmitFromRuns,
+  checkDailyAiSubmitHealth,
+  cronsOf,
+  readSchedules,
+  schedulesOf,
+} from './schedules.ts';
 
 const schedules = await readSchedules(repoRoot());
 
@@ -116,6 +126,132 @@ describe('readSchedules', () => {
       crons: ['5 1 * * *', '7 2 * * 1'],
       timeout_minutes: 10,
       commands: ['money-exports pull'],
+    });
+  });
+});
+
+describe('daily ai-submit 26-hour staleness alarm', () => {
+  const NOW = new Date('2026-12-24T16:00:00.000Z');
+
+  it('passes when a non-urgent ai_submit.done succeeded within 26 hours', () => {
+    const alarm = checkDailyAiSubmitHealth(
+      [
+        { event: 'ai_submit.done', time: '2026-12-23T14:00:00.000Z', urgent: false, exitCode: 0 },
+        { event: 'ai_submit.done', time: '2026-12-24T15:47:00.000Z', urgent: true, exitCode: 0 },
+      ],
+      NOW,
+    );
+    expect(alarm).toEqual({
+      ok: true,
+      reason: 'ok',
+      lastSuccessAt: '2026-12-23T14:00:00.000Z',
+      ageHours: 26,
+      thresholdHours: DAILY_SUBMIT_MAX_AGE_HOURS,
+    });
+  });
+
+  it('flags stale when only hourly urgent runs succeeded in the last 26 hours', () => {
+    const stale = checkDailyAiSubmitHealth(
+      [
+        { event: 'ai_submit.done', time: '2026-12-23T13:00:00.000Z', urgent: false, exitCode: 0 },
+        { event: 'ai_submit.done', time: '2026-12-24T15:47:00.000Z', urgent: true, exitCode: 0 },
+      ],
+      NOW,
+    );
+    expect(stale).toMatchObject({
+      ok: false,
+      reason: 'stale',
+      lastSuccessAt: '2026-12-23T13:00:00.000Z',
+      ageHours: 27,
+      thresholdHours: 26,
+    });
+
+    // Hourly urgent runs alone never satisfy the daily check; failed daily runs are ignored too.
+    const urgentOnly = checkDailyAiSubmitHealth(
+      [
+        { event: 'ai_submit.done', time: '2026-12-24T15:47:00.000Z', urgent: true, exitCode: 0 },
+        { event: 'ai_submit.done', time: '2026-12-24T14:00:00.000Z', urgent: false, exitCode: 1 },
+      ],
+      NOW,
+    );
+    expect(urgentOnly).toEqual({
+      ok: false,
+      reason: 'never_succeeded',
+      lastSuccessAt: null,
+      ageHours: null,
+      thresholdHours: 26,
+    });
+  });
+
+  it('reads run records from the bucket and ignores urgent runs when evaluating staleness', async () => {
+    const bucket = createMemoryBucket();
+    const record = (overrides: Partial<RunRecord>): RunRecord => ({
+      version: 1,
+      record_id: '0193d2c4-7a1e-7c3b-9f00-5e1d2c3b4a01',
+      run_id: 'run-1',
+      workflow: 'pipeline-ai-submit.yml',
+      job: 'ai-submit-urgent',
+      trigger: 'schedule',
+      command: 'ai-submit',
+      scope: null,
+      started_at: '2026-12-24T14:47:00.000Z',
+      finished_at: '2026-12-24T14:48:00.000Z',
+      exit_code: 0,
+      outcome: 'success',
+      error_class: null,
+      counts: { urgent: 1, reserved: 0, batches: 0 },
+      git_sha: 'a'.repeat(40),
+      ...overrides,
+    });
+
+    // Only a green urgent run exists -> flagged as never_succeeded.
+    const urgentRec = record({});
+    await bucket.putJson(
+      bucketKeys.runRecord('2026-12-24', urgentRec.record_id),
+      urgentRec,
+      RunRecordSchema,
+    );
+    expect(await checkDailyAiSubmitFromRuns(bucket, NOW)).toMatchObject({
+      ok: false,
+      reason: 'never_succeeded',
+    });
+
+    // A stale daily run (28 hours ago) -> flagged as stale.
+    const oldDaily = record({
+      record_id: '0193d2c4-7a1e-7c3b-9f00-5e1d2c3b4a02',
+      job: 'ai-submit',
+      started_at: '2026-12-23T11:47:00.000Z',
+      finished_at: '2026-12-23T12:00:00.000Z',
+      counts: { urgent: 0, reserved: 100, batches: 1 },
+    });
+    await bucket.putJson(
+      bucketKeys.runRecord('2026-12-23', oldDaily.record_id),
+      oldDaily,
+      RunRecordSchema,
+    );
+    expect(await checkDailyAiSubmitFromRuns(bucket, NOW)).toMatchObject({
+      ok: false,
+      reason: 'stale',
+      ageHours: 28,
+    });
+
+    // A recent daily run (2 hours ago) -> healthy.
+    const freshDaily = record({
+      record_id: '0193d2c4-7a1e-7c3b-9f00-5e1d2c3b4a03',
+      job: 'ai-submit',
+      started_at: '2026-12-24T13:47:00.000Z',
+      finished_at: '2026-12-24T14:00:00.000Z',
+      counts: { urgent: 0, reserved: 500, batches: 1 },
+    });
+    await bucket.putJson(
+      bucketKeys.runRecord('2026-12-24', freshDaily.record_id),
+      freshDaily,
+      RunRecordSchema,
+    );
+    expect(await checkDailyAiSubmitFromRuns(bucket, NOW)).toMatchObject({
+      ok: true,
+      reason: 'ok',
+      ageHours: 2,
     });
   });
 });

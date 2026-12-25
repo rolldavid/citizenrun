@@ -250,6 +250,49 @@ it('holds an ambiguous, inactive, expired or unrelated district even with five n
   expect(confirmTexasWater(units, missing, now, inputs()).size).toBe(0);
 });
 
+it('accepts a carried statute check under 14 days old and refuses one 14 days old or older', async () => {
+  const { out } = await fixture();
+  const carriedAt = (checkedAt: string) => ({
+    ...out,
+    grounded: Object.fromEntries(
+      Object.entries(out.grounded).map(([k, mark]) => [
+        k,
+        k.startsWith('special_districts.0.')
+          ? { ...mark, reason: 'carried' as const, checked_at: checkedAt }
+          : mark,
+      ]),
+    ),
+  });
+  // 13 days and 23 hours before `now` (2026-11-16T02:00:00.000Z) -> accepted.
+  expect(confirmTexasWater(units, carriedAt('2026-11-02T03:00:00.000Z'), now, inputs()).size).toBe(
+    1,
+  );
+  // Exactly 14 days old -> refused.
+  expect(confirmTexasWater(units, carriedAt('2026-11-02T02:00:00.000Z'), now, inputs()).size).toBe(
+    0,
+  );
+  // Older than 14 days -> refused.
+  expect(confirmTexasWater(units, carriedAt('2026-11-01T00:00:00.000Z'), now, inputs()).size).toBe(
+    0,
+  );
+  // Ungrounded carried mark or missing hash -> refused.
+  const electedMark = out.grounded['special_districts.0.elected'];
+  if (!electedMark) throw Error('missing grounded fixture mark');
+  const ungrounded = {
+    ...out,
+    grounded: {
+      ...out.grounded,
+      'special_districts.0.elected': {
+        ...electedMark,
+        grounded: false,
+        reason: 'carried' as const,
+        checked_at: '2026-11-15T00:00:00.000Z',
+      },
+    },
+  };
+  expect(confirmTexasWater(units, ungrounded, now, inputs()).size).toBe(0);
+});
+
 it('requests only a count and five public fields, refuses partial or changed input, and stores no raw page', async () => {
   expect((await loadSources()).find((x) => x.id === TX_WATER_SOURCE)).toMatchObject({
     state: 'TX',

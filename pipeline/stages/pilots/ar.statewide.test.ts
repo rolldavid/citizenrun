@@ -266,10 +266,13 @@ describe('AR statewide family', () => {
     // The window runs from late 2025 to late 2029. The constitutional officers are elected in 2022
     // and every four years (Amendment 63, § 1): 2026 only in the window.
     for (const title of OFFICERS) {
-      expect(dates(stateOffice(title).slug), title).toEqual(Y2026);
+      expect(dates(stateOffice(title).slug), title).toEqual([...Y2026, '2030-11-05 general']);
     }
     // Senate district 2 (group A) is elected in 2026, district 1 (group B) in 2028.
-    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:05002').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:05002').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general',
+    ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:05001').slug)).toEqual(Y2028);
     // Every House and congressional district every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:05010').slug)).toEqual([

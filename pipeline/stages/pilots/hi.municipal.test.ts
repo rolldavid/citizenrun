@@ -199,6 +199,7 @@ describe('Hawaii municipal family', () => {
       expect(dates(council(r)), r).toEqual([
         ['2026-08-08', 'primary', null],
         ['2026-11-03', 'general', null],
+        ['2030-08-10', 'primary', null],
       ]);
     }
     // Districts I, III, V, VII and IX and the mayor: 2028 (August 12 and November 7).

@@ -19,6 +19,12 @@ import { learner } from './learning.ts';
 import { playbook } from './playbook.ts';
 import { capacityRoute, pendingCapacity } from './roster-capacity.ts';
 import type { CapacityCheck } from './roster-capacity.ts';
+import { synthesizeSelfImprovement } from './self-improve.ts';
+import type {
+  MethodPriorityOverrides,
+  SelfImproveInput,
+  SelfImproveReport,
+} from './self-improve.ts';
 
 export const fields = [
   'nonPlaceholder',
@@ -83,6 +89,8 @@ const action = z.strictObject({
   due: IsoDateSchema.nullable(),
   review: z.enum(['free', 'identity', 'search-review']),
 });
+export const ReaderRepairReasonSchema = z.enum(['format', 'not_found']);
+export type ReaderRepairReason = z.infer<typeof ReaderRepairReasonSchema>;
 export const PlanSchema = z.strictObject({
   state: z.string().regex(/^[A-Z]{2}$/u),
   version: z.string().regex(/^\d{8}T\d{6}Z-full$/u),
@@ -94,6 +102,7 @@ export const PlanSchema = z.strictObject({
     z.strictObject({
       source: token,
       kind: z.enum(['terms-stop', 'owner-review', 'reader-repair', 'retry']),
+      reason: ReaderRepairReasonSchema.optional(),
     }),
   ),
   actions: z.array(action).max(2000),
@@ -116,6 +125,7 @@ type Input = {
   pending: number;
   capacity?: readonly CapacityCheck[];
   access: Plan['access'];
+  methodOverrides?: MethodPriorityOverrides;
 };
 type Cohort = {
   field: Field;
@@ -279,11 +289,18 @@ export function prepare(input: Input) {
     const priority = capacityRoute(scope, conflicts.get(slug));
     const spec = priority ?? playbook(scope);
     const hasHistory = spec.methods.some((m) => byType.has(type + '|' + field + '|' + m));
-    const methods = priority
+    const baseMethods = priority
       ? spec.methods
       : hasHistory
         ? rank(scope, spec.methods)
         : rotateMethods(spec.methods, flatByKey.get(cohortId(type, field)) ?? 0);
+    const override = !priority ? input.methodOverrides?.get(cohortId(type, field)) : undefined;
+    const methods = override
+      ? [
+          ...override.filter((m) => baseMethods.includes(m)),
+          ...baseMethods.filter((m) => !override.includes(m)),
+        ]
+      : baseMethods;
     const local = hasHistory
       ? (byScope.get(scopeKey) ?? []).filter(
           (t) =>
@@ -396,7 +413,7 @@ export async function statePlan(
   const eligible = quarantinePlacements(previous?.receipts ?? [], attempts, proofs);
   if (eligible.disputed)
     ctx.log.warn('collection.publication_conflict', { state, count: eligible.disputed });
-  const { receipts, pending } = reconcile(
+  const { receipts, pending, quarantined, quarantineReasons } = reconcile(
     eligible.previous,
     eligible.attempts,
     offices,
@@ -404,6 +421,13 @@ export async function statePlan(
     day,
     bit('sourcedRoster'),
   );
+  if (quarantined) {
+    ctx.log.warn('collection.receipt_quarantined', {
+      state,
+      count: quarantined,
+      reasons: quarantineReasons,
+    });
+  }
   const access: Plan['access'] = [];
   const dirs =
     state === 'US'
@@ -417,7 +441,13 @@ export async function statePlan(
   ) {
     for (const [source, status] of Object.entries(dirs.payload.outcomes)) {
       const kind = classifyAccess(status);
-      if (kind && token.safeParse(source).success) access.push({ source, kind });
+      if (kind && token.safeParse(source).success) {
+        const reason =
+          kind === 'reader-repair' && (status === 'format' || status === 'not_found')
+            ? status
+            : undefined;
+        access.push(reason ? { source, kind, reason } : { source, kind });
+      }
     }
   }
   return {
@@ -428,7 +458,104 @@ export async function statePlan(
   };
 }
 
+export type ReaderRepairEntry = {
+  readonly state: string;
+  readonly source: string;
+  readonly reason: ReaderRepairReason | 'unknown';
+};
+
+export type ReaderRepairStateSummary = {
+  readonly state: string;
+  readonly count: number;
+  readonly format: number;
+  readonly not_found: number;
+  readonly unknown: number;
+};
+
+export type ReaderRepairSummary = {
+  readonly reader_repair: number;
+  readonly states: number;
+  readonly byReason: Readonly<Record<ReaderRepairReason | 'unknown', number>>;
+  readonly byState: readonly ReaderRepairStateSummary[];
+  readonly top: readonly ReaderRepairEntry[];
+};
+
+/** Lists broken readers recorded on one state plan using directory keys and failure reasons only. */
+export function readerRepairEntries(plan: Plan): readonly ReaderRepairEntry[] {
+  return plan.access
+    .filter((entry) => entry.kind === 'reader-repair')
+    .map((entry): ReaderRepairEntry => ({
+      state: plan.state,
+      source: entry.source,
+      reason: entry.reason ?? 'unknown',
+    }))
+    .sort((a, b) => a.source.localeCompare(b.source) || a.reason.localeCompare(b.reason));
+}
+
+/**
+ * Aggregates broken readers across state plans: counts, failure reasons, per-state totals, and a
+ * state-balanced top list so a single state with many stopped readers does not hide other states.
+ */
+export function summarizeReaderRepairs(plans: readonly Plan[], topLimit = 25): ReaderRepairSummary {
+  const byReason: Record<ReaderRepairReason | 'unknown', number> = {
+    format: 0,
+    not_found: 0,
+    unknown: 0,
+  };
+  const grouped = new Map<string, ReaderRepairEntry[]>();
+  let total = 0;
+  for (const plan of plans) {
+    const stateEntries = readerRepairEntries(plan);
+    if (stateEntries.length === 0) continue;
+    const list = grouped.get(plan.state) ?? [];
+    for (const entry of stateEntries) {
+      byReason[entry.reason] += 1;
+      list.push(entry);
+      total += 1;
+    }
+    grouped.set(plan.state, list);
+  }
+  const sortedStates = [...grouped.keys()].sort((a, b) => a.localeCompare(b));
+  const byState: ReaderRepairStateSummary[] = sortedStates.map((state) => {
+    const list = grouped.get(state) ?? [];
+    list.sort((a, b) => a.source.localeCompare(b.source) || a.reason.localeCompare(b.reason));
+    const counts = { format: 0, not_found: 0, unknown: 0 };
+    for (const entry of list) counts[entry.reason] += 1;
+    return { state, count: list.length, ...counts };
+  });
+  const limit = Math.max(0, topLimit);
+  const top: ReaderRepairEntry[] = [];
+  for (let round = 0; top.length < limit; round += 1) {
+    let added = false;
+    for (const state of sortedStates) {
+      const entry = grouped.get(state)?.[round];
+      if (entry === undefined) continue;
+      top.push(entry);
+      added = true;
+      if (top.length >= limit) break;
+    }
+    if (!added) break;
+  }
+  return {
+    reader_repair: total,
+    states: sortedStates.length,
+    byReason,
+    byState,
+    top,
+  };
+}
+
 export function summary(plan: Plan) {
+  const repairs = readerRepairEntries(plan);
+  const topRepairs =
+    repairs.length === 0
+      ? '—'
+      : repairs
+          .slice(0, 3)
+          .map((entry) =>
+            entry.reason === 'unknown' ? entry.source : `${entry.source} (${entry.reason})`,
+          )
+          .join(', ') + (repairs.length > 3 ? ` +${String(repairs.length - 3)}` : '');
   return [
     plan.state,
     plan.actions.length,
@@ -439,6 +566,15 @@ export function summary(plan: Plan) {
       .length,
     plan.metrics.filter((m) => m.flat >= 2).length,
     plan.access.filter((a) => a.kind === 'owner-review').length,
+    repairs.length,
+    topRepairs,
     plan.actions.filter((a) => a.review === 'search-review').length,
   ];
+}
+
+export function selfImproveFromPlan(
+  plan: Plan,
+  extras: Omit<SelfImproveInput, 'day' | 'plans'> = {},
+): SelfImproveReport {
+  return synthesizeSelfImprovement({ ...extras, day: plan.day, plans: [plan] });
 }

@@ -132,7 +132,8 @@ function aiSetup(
   return { ai, budgetUsd };
 }
 
-const SUBMIT_USAGE = 'ai-submit [--kind pages|label|minutes|donor|summary] [--urgent] [--dry-run]';
+const SUBMIT_USAGE =
+  'ai-submit [--kind pages|label|minutes|donor|summary] [--urgent] [--budget-minutes <1-360>] [--dry-run]';
 const SUBMIT_KINDS: ReadonlySet<string> = new Set([
   'pages',
   'label',
@@ -140,13 +141,29 @@ const SUBMIT_KINDS: ReadonlySet<string> = new Set([
   'donor',
   'summary',
 ]);
-const SUBMIT_FLAGS: ReadonlySet<string> = new Set(['kind', 'urgent']);
+const SUBMIT_FLAGS: ReadonlySet<string> = new Set(['kind', 'urgent', 'budget-minutes']);
+const COLLECT_FLAGS: ReadonlySet<string> = new Set(['budget-minutes']);
 /** `--urgent` takes no value: the command line hands it on as the flag `urgent` with this value. */
 const URGENT = 'urgent';
+const BUDGET_MINUTES_FLAG = 'budget-minutes';
+const MAX_BUDGET_MINUTES = 360;
 const SWITCH_ON = '';
 const CALIBRATE_USAGE = 'ai-calibrate --pages <1-1000> [--dry-run]';
-const COLLECT_USAGE = 'ai-collect [--dry-run]';
+const COLLECT_USAGE = 'ai-collect [--budget-minutes <1-360>] [--dry-run]';
 const PAGES = /^[1-9]\d{0,3}$/;
+const POSITIVE_INT = /^[1-9]\d{0,2}$/;
+
+function parseBudgetMinutes(args: ParsedArgs): number | null | undefined {
+  const value = args.flags.get(BUDGET_MINUTES_FLAG);
+  if (value === undefined) {
+    return null;
+  }
+  if (!POSITIVE_INT.test(value)) {
+    return undefined;
+  }
+  const minutes = Number(value);
+  return minutes <= MAX_BUDGET_MINUTES ? minutes : undefined;
+}
 
 function parsePages(args: ParsedArgs): number | null {
   const value = args.flags.get('pages');
@@ -305,11 +322,14 @@ export function aiCommands(deps: AllDeps): readonly Command[] {
       async run(ctx, args) {
         const kind = args.flags.get('kind') ?? 'pages';
         const urgentFlag = args.flags.get(URGENT);
+        const budgetMinutes = parseBudgetMinutes(args);
         if (
           args.states !== null ||
           [...args.flags.keys()].some((flag) => !SUBMIT_FLAGS.has(flag)) ||
           !SUBMIT_KINDS.has(kind) ||
-          (urgentFlag !== undefined && (urgentFlag !== SWITCH_ON || kind !== 'pages'))
+          (urgentFlag !== undefined && (urgentFlag !== SWITCH_ON || kind !== 'pages')) ||
+          budgetMinutes === undefined ||
+          (budgetMinutes !== null && kind !== 'pages')
         ) {
           return usageError(ctx, 'ai-submit', SUBMIT_USAGE);
         }
@@ -333,9 +353,13 @@ export function aiCommands(deps: AllDeps): readonly Command[] {
         if (setup === 2) {
           return 2;
         }
-        // PIPE-extract-on-change: the hourly run submits only open-window notice and calendar
-        // entries, under the same ledger and reservation rule as the daily run.
-        const report = await runSubmit(ctx, { ...setup, purpose: 'extract', urgent });
+        // The hourly run submits only open-window notice and calendar entries under the same ledger.
+        const report = await runSubmit(ctx, {
+          ...setup,
+          purpose: 'extract',
+          urgent,
+          ...(budgetMinutes === null ? {} : { budgetMinutes }),
+        });
         return report.exitCode;
       },
     },
@@ -368,7 +392,12 @@ export function aiCommands(deps: AllDeps): readonly Command[] {
       usage: COLLECT_USAGE,
       needsFetcher: () => false,
       async run(ctx, args) {
-        if (args.flags.size > 0 || args.states !== null) {
+        const budgetMinutes = parseBudgetMinutes(args);
+        if (
+          [...args.flags.keys()].some((flag) => !COLLECT_FLAGS.has(flag)) ||
+          budgetMinutes === undefined ||
+          args.states !== null
+        ) {
           return usageError(ctx, 'ai-collect', COLLECT_USAGE);
         }
         if (skipWithoutKey(ctx, 'ai-collect')) {
@@ -388,6 +417,7 @@ export function aiCommands(deps: AllDeps): readonly Command[] {
         const report = await runCollect(ctx, {
           ...setup,
           ...(deps.categoryFiles === undefined ? {} : { categoryFiles: deps.categoryFiles }),
+          ...(budgetMinutes === null ? {} : { budgetMinutes }),
           rebuildStates: async (runCtx, states) => {
             const result = await runStage(s06Extract, runCtx, states, { dryRun });
             return result.summaries.filter((row) => row.status !== 'done').map((row) => row.state);

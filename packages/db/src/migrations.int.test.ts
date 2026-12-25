@@ -4174,6 +4174,60 @@ describe('the jurisdiction employment migration', () => {
   });
 });
 
+// The columns of the approved facts (D-1111): a row the previous code writes names none of them.
+describe('the approved facts migrations', () => {
+  async function columnsOf(table: string, names: readonly string[]): Promise<unknown[]> {
+    return rows(
+      sql`select column_name as name, data_type as type, is_nullable as nullable,
+                 column_default as "default"
+          from information_schema.columns
+          where table_schema = 'public' and table_name = ${table}
+            and column_name = any(${sql.param([...names])}::text[])
+          order by column_name`,
+    );
+  }
+
+  it('an officeholder has a nullable day its term ended', async () => {
+    expect(await columnsOf('officeholders', ['term_ended_on'])).toEqual([
+      { name: 'term_ended_on', type: 'date', nullable: 'YES', default: null },
+    ]);
+  });
+
+  it('an office has a nullable pay minimum with its validated checks', async () => {
+    expect(
+      await columnsOf('offices', ['pay_min_cents', 'pay_min_period', 'pay_min_annual_cents']),
+    ).toEqual([
+      { name: 'pay_min_annual_cents', type: 'bigint', nullable: 'YES', default: null },
+      { name: 'pay_min_cents', type: 'bigint', nullable: 'YES', default: null },
+      { name: 'pay_min_period', type: 'text', nullable: 'YES', default: null },
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.offices'::regclass and contype = 'c' and convalidated
+          and conname in ('offices_pay_min_cents_check', 'offices_pay_min_period_check')`),
+    ).toEqual(['offices_pay_min_cents_check', 'offices_pay_min_period_check']);
+  });
+
+  it('the seats of an office are known unless a row says otherwise', async () => {
+    expect(await columnsOf('offices', ['seats_known'])).toEqual([
+      { name: 'seats_known', type: 'boolean', nullable: 'NO', default: 'true' },
+    ]);
+  });
+
+  it('a jurisdiction has a nullable last day and a successor that is a jurisdiction', async () => {
+    expect(await columnsOf('jurisdictions', ['ended_on', 'successor_id'])).toEqual([
+      { name: 'ended_on', type: 'date', nullable: 'YES', default: null },
+      { name: 'successor_id', type: 'uuid', nullable: 'YES', default: null },
+    ]);
+    const validated = await rows<{ validated: boolean }>(
+      sql`select convalidated as validated from pg_constraint
+          where conrelid = 'public.jurisdictions'::regclass
+            and conname = 'jurisdictions_successor_id_fkey'`,
+    );
+    expect(validated).toEqual([{ validated: true }]);
+  });
+});
+
 // T-office_pay_years and B-office_pay_years (D-1024): the table the pay years migration adds, its
 // checks, and the loader's upsert and delete of the rows a full bundle carries.
 describe('the office pay years migration', () => {
@@ -5381,6 +5435,81 @@ describe('the restore key migration', () => {
         expect(await keyCount()).toBe(1);
         await client.query('delete from sessions where user_id = $1::uuid', [userId]);
         expect(await keyCount()).toBe(0);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+});
+
+describe('the gift figures migration', () => {
+  it(
+    'applies over rows the previous code wrote, which it still writes, and rewrites no table',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_add_money_gift_figures'));
+      expect(ours).toHaveLength(1);
+      const own = ours[0] ?? '';
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      // The previous head: every migration that sorts before this one.
+      for (const name of names.filter((other) => other >= own)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      const tables = ['finance_filer_links', 'money_person_cycles', 'money_scopes'];
+      const filesOf = async (): Promise<unknown[]> =>
+        (
+          await client.query(
+            `select relname, relfilenode from pg_class where relname = any($1) and relkind = 'r'
+             order by relname`,
+            [tables],
+          )
+        ).rows;
+      // The previous code's insert, which names none of the new columns.
+      const insertCycle = (personId: string, cycle: number) =>
+        client.query(
+          `insert into money_person_cycles (id, source_key, person_id, scope, cycle, role,
+             window_first_cycle, linked_committees, candidate_ids, candidate_ids_checked,
+             campaign_report_filed, coverage, checked_at)
+           values ($1::uuid, $2, $3::uuid, 'federal', $4, 'officeholder', $4, '[]'::jsonb,
+                   '{}'::text[], false, false, 'covered', now())`,
+          [newId(), `fixture:people:gifts|federal|${String(cycle)}`, personId, cycle],
+        );
+      try {
+        const personId = newId();
+        await client.query(
+          `insert into people (id, source_key, name, slug)
+           values ($1::uuid, 'fixture:people:gifts', 'Fixture Person', 'fixture-person-gifts')`,
+          [personId],
+        );
+        await insertCycle(personId, 2024);
+        const before = await filesOf();
+        expect(before).toHaveLength(3);
+        cpSync(join(source, own), join(folder, own), { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        expect(await filesOf()).toEqual(before);
+        await insertCycle(personId, 2026);
+        const stored = await client.query(
+          `select num_nonnulls(gift_donor_count, gift_count, gift_cents, gift_median_cents,
+                               gift_through, small_donor_cents, itemisation_threshold_cents,
+                               no_report_reason, no_report_threshold_cents, no_report_url)::int as n
+           from money_person_cycles`,
+        );
+        expect(stored.rows).toEqual([{ n: 0 }, { n: 0 }]);
+        const unchecked = await client.query(
+          `select conname from pg_constraint
+           where conrelid = any($1::regclass[]) and not convalidated`,
+          [tables],
+        );
+        expect(unchecked.rows).toEqual([]);
       } finally {
         await client.end();
       }

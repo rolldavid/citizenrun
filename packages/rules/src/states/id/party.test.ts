@@ -21,6 +21,8 @@ import {
   COUNTY_CANVASS,
   FIRST_SERVED_YEAR,
   H_278_FROM,
+  ID_PARTY_COUNTY_CHAIR,
+  ID_PARTY_NO_FILING,
   ID_PARTY_PRECINCT_COMMITTEE,
   ID_PARTY_PRIMARY,
   NO_FEE,
@@ -106,8 +108,8 @@ describe('Idaho party part', () => {
   it('ids carry the family prefix', () => {
     // The pipeline's family test checks that data/templates/id/party.yaml names each id.
     expect(idPartyPart.family).toBe('party');
-    expect(idPartyPart.schedules).toEqual([ID_PARTY_PRIMARY]);
-    expect(idPartyPart.trackSets).toEqual([ID_PARTY_PRECINCT_COMMITTEE]);
+    expect(idPartyPart.schedules).toEqual([ID_PARTY_PRIMARY, ID_PARTY_COUNTY_CHAIR]);
+    expect(idPartyPart.trackSets).toEqual([ID_PARTY_PRECINCT_COMMITTEE, ID_PARTY_NO_FILING]);
     for (const id of [...idPartyPart.schedules, ...idPartyPart.trackSets]) {
       expect(id).toMatch(/^id_party_[a-z0-9_]+$/);
     }

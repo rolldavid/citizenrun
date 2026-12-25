@@ -1231,7 +1231,7 @@ async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise<void> 
     drop(ctx, event, 'switch_off');
     return;
   }
-  const offices = await readMoneyOffices(ctx.db, payload);
+  const offices = await readMoneyOffices(ctx.db, { ...payload, now: ctx.now() });
   const totals: Counts = { recipients: 0, inserted: 0 };
   for (const office of offices) {
     const row = newMoneyRow({ ...office, bundleId: payload.bundleId, scope: payload.scope });

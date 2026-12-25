@@ -499,6 +499,7 @@ describe('New York statute pass, school', () => {
     expect(termStarts).toEqual([
       ['rensselaer-board-of-education', july, 'N.Y. Educ. Law § 2502(9-a)(n)'],
       ['rochester-board-of-education', january, 'N.Y. Educ. Law § 2553(9)(e)'],
+      ['syracuse-board-of-education', january, 'N.Y. Public Officers Law § 4'],
     ]);
     // Members elected on 18 May 2027 take office on 1 July 2027; Rochester's members elected in
     // November 2025 took office on 1 January 2026.

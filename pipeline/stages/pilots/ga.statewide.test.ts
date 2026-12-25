@@ -266,17 +266,17 @@ describe('GA statewide family', () => {
     // The executive officers are elected in 1986 and every fourth year (Const. art. V, §§ I, III):
     // 2026 only in the window.
     for (const [, title] of EXECUTIVES) {
-      expect(dates(stateOffice(title)), title).toEqual(Y2026);
+      expect(dates(stateOffice(title)), title).toEqual([...Y2026, '2030-11-05 general']);
     }
     // The commission seats follow § 46-2-1.1(b): seats 1 and 4 in 2028, seat 5 in 2026, seats 2
     // and 3 at the 2025 special, seat 3 again in 2026; seat 2 next in 2030, past the window.
     const seat = (n: number) =>
       dates(stateOffice(`Public Service Commissioner, District ${String(n)}`));
     expect(seat(1)).toEqual(Y2028);
-    expect(seat(2)).toEqual(SPECIAL_2025);
-    expect(seat(3)).toEqual([...SPECIAL_2025, ...Y2026]);
+    expect(seat(2)).toEqual([...SPECIAL_2025, '2030-11-05 general']);
+    expect(seat(3)).toEqual([...SPECIAL_2025, ...Y2026, '2032-11-02 general']);
     expect(seat(4)).toEqual(Y2028);
-    expect(seat(5)).toEqual(Y2026);
+    expect(seat(5)).toEqual([...Y2026, '2032-11-02 general']);
     // The General Assembly and the seats in Congress: every even year.
     expect(dates(refOf((r) => r.district_key === 'tiger:sldu:13001').slug)).toEqual([
       ...Y2026,

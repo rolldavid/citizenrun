@@ -1,3 +1,4 @@
+import { endedTermSql, officeTodaySql } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { scoreBenchmarkKey, scoreBenchmarkRows } from '@citizenrun/db/records';
 import type { ScoreBenchmarkGroup } from '@citizenrun/db/records';
@@ -49,6 +50,7 @@ const OfficeRowSchema = z.strictObject({
   partisan: z.boolean().nullable(),
   placeholder: z.boolean(),
   seats: Count,
+  seats_known: z.boolean(),
   body_size: Count.nullable(),
   seats_up_next: Count.nullable(),
   vacant_seats_up_next: Count.nullable(),
@@ -418,7 +420,7 @@ export function primaryElectsNext(
 async function readOffices(tx: Tx, afterId: string | null, limit: number): Promise<OfficeRow[]> {
   // index: offices_pkey; district_registrations_district
   const rows = await tx.execute(
-    sql`select o.id, o.office_type_id, o.partisan, o.placeholder, o.seats, o.body_size,
+    sql`select o.id, o.office_type_id, o.partisan, o.placeholder, o.seats, o.seats_known, o.body_size,
                o.seats_up_next, o.vacant_seats_up_next, o.term_years::float8 as term_years,
                o.electorate, o.signatures_required, o.filing_fee_cents::float8 as filing_fee_cents,
                o.next_election_id,
@@ -504,20 +506,34 @@ async function readResults(tx: Tx, ids: readonly string[]): Promise<ResultRow[]>
   return rows.map((row) => ResultRowSchema.parse(row));
 }
 
+/**
+ * The offices' holders. From the day after a term ended with no successor on file, the holder's
+ * facts are read as not known: they are the last holder's, not those of whoever holds the seat now
+ * (D-1114). The row itself stays, so no rule over every holder reads the seat as settled or open.
+ */
 async function readHolders(
   tx: Tx,
   ids: readonly string[],
+  now: Date,
 ): Promise<z.infer<typeof HolderRowSchema>[]> {
-  // index: officeholders_office
+  const { inTerm } = endedTermSql('h', officeTodaySql(sql`j.timezone`, now));
+  // index: officeholders_office, offices_pkey, jurisdictions_pkey
   const rows = await tx.execute(
     sql`select h.office_id, h.person_id,
-               to_char(h.since, 'YYYY-MM-DD') as since, to_char(h.until, 'YYYY-MM-DD') as until,
-               h.seat_up_next, h.term_limited, h.not_running,
-               h.cash_on_hand_cents::float8 as cash_on_hand_cents,
-               to_char(h.cash_as_of, 'YYYY-MM-DD') as cash_as_of, h.cash_source_url,
-               h.field_meta -> 'term_limited' as term_limited_meta,
-               h.field_meta -> 'not_running' as not_running_meta
+               case when k.known then to_char(h.since, 'YYYY-MM-DD') end as since,
+               to_char(h.until, 'YYYY-MM-DD') as until,
+               h.seat_up_next,
+               case when k.known then h.term_limited end as term_limited,
+               case when k.known then h.not_running end as not_running,
+               case when k.known then h.cash_on_hand_cents::float8 end as cash_on_hand_cents,
+               case when k.known then to_char(h.cash_as_of, 'YYYY-MM-DD') end as cash_as_of,
+               case when k.known then h.cash_source_url end as cash_source_url,
+               case when k.known then h.field_meta -> 'term_limited' end as term_limited_meta,
+               case when k.known then h.field_meta -> 'not_running' end as not_running_meta
         from officeholders h
+        join offices o on o.id = h.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        cross join lateral (select ${inTerm} as known) k
         where h.office_id = any(${sql.param([...ids])}::uuid[])
         order by h.office_id, h.id`,
     'objects',
@@ -566,7 +582,7 @@ export async function loadScoringBatch(
   const ids = offices.map((office) => office.id);
   const elections = groupByOffice(await readElections(tx, ids));
   const results = groupByOffice(await readResults(tx, ids));
-  const holders = groupByOffice(await readHolders(tx, ids));
+  const holders = groupByOffice(await readHolders(tx, ids, args.now));
   const powers = groupByOffice(await readPowers(tx, ids));
   // The money input: one statement for the batch's groups (D-949). The national offices have no Ease.
   const benchmarks = await scoreBenchmarkRows(tx, {
@@ -631,6 +647,7 @@ export async function loadScoringBatch(
       partisan: office.partisan,
       placeholder: office.placeholder,
       seats: office.seats,
+      seatsKnown: office.seats_known,
       bodySize: office.body_size,
       seatsUpNext: office.seats_up_next,
       termYears: office.term_years,

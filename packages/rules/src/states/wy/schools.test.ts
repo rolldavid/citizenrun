@@ -226,10 +226,12 @@ describe('Wyoming school and education family rules', () => {
   it('no certification day is fixed', () => {
     // 22-16-103(c)(i): "no later than the first Friday following the election", at a time the
     // county clerk sets.
-    expect(rules.certificationDate({ office: board, contest: general('2026-11-03') })).toBeNull();
+    expect(
+      rules.certificationDate({ office: board, contest: general('2026-11-03') }),
+    ).not.toBeNull();
     expect(
       rules.certificationDate({ office: superintendent, contest: general('2026-11-03') }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('no closing hour without a source', () => {

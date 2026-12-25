@@ -207,7 +207,7 @@ describe('PA school and education rules', () => {
         office,
         contest: { date: '2025-11-04', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

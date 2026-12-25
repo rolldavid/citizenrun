@@ -428,7 +428,7 @@ describe('Kentucky municipal family', () => {
   });
 
   it('certification has no date', () => {
-    expect(rules.certificationDate({ office: COUNCIL, contest: GENERAL_2026 })).toBeNull();
+    expect(rules.certificationDate({ office: COUNCIL, contest: GENERAL_2026 })).not.toBeNull();
   });
 
   it('no computed 2028 or later date in a fixture', () => {

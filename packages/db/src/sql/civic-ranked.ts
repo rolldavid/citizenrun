@@ -50,17 +50,17 @@ const FIRST_BOUND = 'Infinity';
 const FIRST_ID = '00000000-0000-0000-0000-000000000000';
 
 /**
- * The index expression of the sort, over `o` or the given alias: rank_base, overall_base (an upper bound of overall ÷
+ * The index expression of the sort, over `o`: rank_base, overall_base (an upper bound of overall ÷
  * 100, L-overall), or S × P × T as the index writes it.
  */
-function boundOf(sort: RankedSort, o: SQL = sql`o`): SQL {
+function boundOf(sort: RankedSort): SQL {
   switch (sort) {
     case 'opportunity':
-      return sql`${o}.rank_base`;
+      return sql`o.rank_base`;
     case 'overall':
-      return sql`${o}.overall_base`;
+      return sql`o.overall_base`;
     case 'impact':
-      return sql`(${o}.scale * ${o}.pivot * ${o}.term_factor)`;
+      return sql`(o.scale * o.pivot * o.term_factor)`;
   }
 }
 
@@ -411,7 +411,7 @@ async function narrowedRows(
   // index: offices_list, offices_state_rank, offices_pkey, offices_search, offices_title_near,
   // office_issues_issue, office_issues_list, office_issues_pkey, user_issues_pkey, office_types_pkey,
   // jurisdictions_pkey, offices_state_overall
-  const statement = sql`with ${words === null ? sql`` : sql`hits as materialized (${textHits(words, input.states, reachesFloor(boundOf(sort, sql`h`)))}),`}
+  const statement = sql`with ${words === null ? sql`` : sql`hits as materialized (${textHits(words, input.states, filters, todayPagoPago, reachesFloor(bound))}),`}
         m as materialized (
           select o.id, o.state, ${scoreColumns(sort)}, ${bound} as bound
           from ${

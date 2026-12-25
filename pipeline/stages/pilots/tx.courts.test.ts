@@ -453,10 +453,10 @@ describe('Texas courts family', () => {
         kind === 'trial-judge'
           ? [] // the district courts stay on the base's no-election schedule
           : in2026.includes(title)
-            ? cycle(2026)
+            ? [...cycle(2026), ['2032-11-02', 'general', null]]
             : in2028.includes(title)
               ? cycle(2028)
-              : [];
+              : [['2030-11-05', 'general', null]];
       expect(datesOf(STATE, title), title).toEqual(expected);
     }
     expect(datesOf(STATE, 'Travis County Court at Law Judge')).toEqual([]);

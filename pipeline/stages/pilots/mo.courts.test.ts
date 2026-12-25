@@ -310,7 +310,9 @@ describe('Missouri courts family', () => {
     // 2030, both outside the window.
     for (const d of [1, 3, 4]) {
       const title = `Circuit Judge, Circuit 5, Division ${String(d)}`;
-      expect(electionView(officeSlug(STATE_KEY, title)), title).toEqual([]);
+      expect(electionView(officeSlug(STATE_KEY, title)), title).toEqual([
+        ['2030-11-05', 'general', null],
+      ]);
     }
     // The one-judge counties' associate circuit judges: the 1978 cycle, so 2026.
     for (const [key, title] of [
@@ -320,6 +322,7 @@ describe('Missouri courts family', () => {
       expect(electionView(officeSlug(key, title)), title).toEqual([
         ...PRIMARIES_2026,
         ['2026-11-03', 'general', null],
+        ['2030-11-05', 'general', null],
       ]);
     }
     // No source read gives the years of a two-judge county's seats, nor of any retention question

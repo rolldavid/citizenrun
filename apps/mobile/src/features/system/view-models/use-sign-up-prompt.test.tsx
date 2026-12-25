@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
 import {
@@ -10,7 +10,11 @@ import {
   takePendingAction,
 } from '@/lib/pending-action';
 import type { AccountAction } from '@/lib/pending-action';
-import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import {
+  resetSessionPresence,
+  setSessionCheckFailed,
+  setSessionPresence,
+} from '@/lib/session-state';
 import { chosenSignUpMethod, resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
@@ -56,6 +60,11 @@ const EXPANDED = [1440, 900] as const;
 
 let stub: ApiStub;
 const onPost = vi.fn();
+
+// The host loads the prompt on the first press. Loaded here, no case waits for a slow machine to compile it.
+beforeAll(async () => {
+  await import('@/ui/components/sign-up-prompt');
+}, 60_000);
 
 beforeEach(() => {
   stub = installApiStub([]);
@@ -272,6 +281,25 @@ describe('useSignUpPrompt', () => {
       expect(pendingActionResult()?.status).toBe('done');
     });
     expect(screen.queryByTestId('signup.prompt')).toBeNull();
+  });
+
+  it('asks as of a visitor when nobody can say who is here, and acts if an account answers', async () => {
+    stub.use([{ method: 'POST', path: `/v1/offices/${ID}/follow`, reply: json(200, {}) }]);
+    press(draw(FOLLOW));
+    act(() => {
+      setSessionCheckFailed(true);
+    });
+    expect(await screen.findByTestId('signup.prompt')).toBeDefined();
+    expect(stub.requests).toEqual([]);
+    act(() => {
+      setSessionPresence('present');
+    });
+    await waitFor(() => {
+      expect(pendingActionResult()).toMatchObject({ action: FOLLOW, status: 'done' });
+    });
+    await waitFor(() => {
+      expect(screen.queryByTestId('signup.prompt')).toBeNull();
+    });
   });
 
   it('opens Create, a comment and nothing of their own account for a person with one', () => {

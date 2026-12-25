@@ -78,6 +78,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -148,6 +153,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -218,6 +228,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -288,6 +303,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -358,6 +378,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -428,6 +453,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -498,6 +528,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -568,6 +603,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -638,6 +678,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -708,6 +753,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -778,6 +828,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -848,6 +903,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -918,6 +978,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -988,6 +1053,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1058,6 +1128,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1128,6 +1203,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1198,6 +1278,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1268,6 +1353,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1338,6 +1428,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1408,6 +1503,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1478,6 +1578,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1548,6 +1653,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1618,6 +1728,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1688,6 +1803,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1758,6 +1878,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1828,6 +1953,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1898,6 +2028,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -1968,6 +2103,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2038,6 +2178,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2108,6 +2253,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2178,6 +2328,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2248,6 +2403,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2318,6 +2478,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2388,6 +2553,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2458,6 +2628,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2528,6 +2703,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2598,6 +2778,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2668,6 +2853,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2738,6 +2928,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2808,6 +3003,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2878,6 +3078,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -2948,6 +3153,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3018,6 +3228,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3088,6 +3303,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3158,6 +3378,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3228,6 +3453,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3298,6 +3528,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3368,6 +3603,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3438,6 +3678,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3508,6 +3753,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3578,6 +3828,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3648,6 +3903,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3718,6 +3978,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3788,6 +4053,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3858,6 +4128,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3928,6 +4203,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:
@@ -3998,6 +4278,11 @@ government_types:
           quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
           citation: Cal. Const. art. VI, § 16(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+          quote: '(c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+          citation: 'Cal. Const. art. VI, § 16(c)'
         schedule: ca_judicial
         track_set: ca_superior_court
         partisan:

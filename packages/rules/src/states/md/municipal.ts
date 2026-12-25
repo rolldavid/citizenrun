@@ -24,6 +24,7 @@ import {
   roll,
 } from '../../dates.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
+import { mdLocalCertification } from '../statutory-certification.ts';
 import type {
   Citation,
   Computed,
@@ -526,7 +527,6 @@ export const mdMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...MD_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // The canvass and certification sections were not read: no date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => mdLocalCertification(contest),
   runPlan,
 };

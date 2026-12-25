@@ -279,8 +279,14 @@ describe('North Dakota municipal fragment', () => {
 
   it('elections follow the schedules', () => {
     // Fargo's mayor was elected in June 2026 for a term to June 2030; Minot's mayor likewise.
-    expect(electionDates(FARGO, 'Fargo city Mayor')).toEqual([CITY_2026]);
-    expect(electionDates(MINOT, 'Minot city Mayor')).toEqual([CITY_2026]);
+    expect(electionDates(FARGO, 'Fargo city Mayor')).toEqual([
+      CITY_2026,
+      ['2030-06-11', 'general', null],
+    ]);
+    expect(electionDates(MINOT, 'Minot city Mayor')).toEqual([
+      CITY_2026,
+      ['2030-06-11', 'general', null],
+    ]);
     // Half of each commission at each city election (40-09-04), with its seats up not known.
     for (const [key, title] of [
       [FARGO, 'Fargo city Board of City Commissioners'],

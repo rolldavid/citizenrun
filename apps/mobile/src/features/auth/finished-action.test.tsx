@@ -101,6 +101,8 @@ describe('FinishedActionSlot', () => {
     stub.use([{ method: 'GET', path: `/v1/users/${USER.handle}`, reply: json(200, USER) }]);
     end(follow);
     await said(DONE, `You follow ${String(USER.name)}.`);
+    end({ ...follow, kind: 'help' });
+    await said(DONE, `You offered to help ${String(USER.name)}.`);
     queryClient.get().clear();
     stub.use([
       {

@@ -1,5 +1,6 @@
 import type { S3Client } from '@aws-sdk/client-s3';
-import type { Media, MessageMediaJson, MessagePhoto } from '@citizenrun/shared';
+import { isProfileOnlyLicense, shareAlikeLicense } from '@citizenrun/shared';
+import type { Media, MessageMediaJson, MessagePhoto, ProfilePhoto } from '@citizenrun/shared';
 import { mediaUrl } from '@citizenrun/shared/storage';
 
 /** The bucket a mapper signs with: the media bucket's client and name, from `deps.storage.media`. */
@@ -30,9 +31,56 @@ export async function toAvatarMedia(
   };
 }
 
-/** people.photo_key with photo_width and photo_height; blurhash, thumb, poster and durationMs null; null for a null key. */
+/** The photo columns of a person every mapper of a person photo reads; the licence decides where it may go. */
+export type PersonPhotoRow = {
+  photoKey: string | null;
+  photoWidth: number | null;
+  photoHeight: number | null;
+  photoLicense: string | null;
+};
+
+/**
+ * The photo a round avatar, a row or a card may show: people.photo_key with photo_width and
+ * photo_height; blurhash, thumb, poster and durationMs null. Null for a null key, and for a
+ * share-alike licence, whose photo is toProfilePhoto's alone (D-089, D-1110).
+ */
 export async function toPersonPhoto(
-  row: { photoKey: string | null; photoWidth: number | null; photoHeight: number | null },
+  row: PersonPhotoRow,
+  media: MediaBucket,
+  now: Date,
+): Promise<Media | null> {
+  return isProfileOnlyLicense(row.photoLicense) ? null : personPhotoMedia(row, media, now);
+}
+
+/**
+ * The photo of a person's own page where its licence keeps it there; null for every other licence.
+ * A share-alike photo is shown with its credit, its licence and its source or not at all (D-333).
+ */
+export async function toProfilePhoto(
+  row: PersonPhotoRow & { photoCredit: string | null; photoSourceUrl: string | null },
+  media: MediaBucket,
+  now: Date,
+): Promise<ProfilePhoto | null> {
+  const license = shareAlikeLicense(row.photoLicense);
+  if (license === null || row.photoCredit === null || row.photoSourceUrl === null) {
+    return null;
+  }
+  const photo = await personPhotoMedia(row, media, now);
+  return photo === null
+    ? null
+    : {
+        media: photo,
+        credit: row.photoCredit,
+        licenseId: license.id,
+        licenseName: license.name,
+        licenseUrl: license.url,
+        sourceUrl: row.photoSourceUrl,
+      };
+}
+
+// Signs a person photo whatever its licence, so it stays in this file.
+async function personPhotoMedia(
+  row: Omit<PersonPhotoRow, 'photoLicense'>,
   media: MediaBucket,
   now: Date,
 ): Promise<Media | null> {

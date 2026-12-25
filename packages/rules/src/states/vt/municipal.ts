@@ -9,6 +9,7 @@
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
 import { MONDAY, TUESDAY, addDays, daysBefore, nthWeekdayOfMonth, weekdayOf } from '../../dates.ts';
+import { openingNotSet } from '../../opening.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -238,7 +239,7 @@ function petitionTrack(petition: Petition, election: IsoDate): TrackOut {
   const due = sixthMondayBefore(election);
   return {
     track: 'nonpartisan',
-    opensOn: null,
+    opensOn: openingNotSet(petition.deadline, '2026-12-23', [petition.deadline.citation]),
     closesOn: computed(due, petition.deadline),
     closesTime: computed(FIVE_PM, petition.deadline),
     petitionOpens: null,

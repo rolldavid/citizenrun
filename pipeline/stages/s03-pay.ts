@@ -780,10 +780,11 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
               downloaded_on: checked.slice(0, 10),
               source_url: issue.url,
             };
+          const fetchThrough = issue.fetchThrough ?? issue.through;
           if (
             !fetchRequested.has(ctx) ||
             ctx.today < issue.from ||
-            ctx.today > issue.through ||
+            (fetchThrough !== null && ctx.today > fetchThrough) ||
             (current && ctx.now.getTime() - Date.parse(checked) < 30 * 86_400_000)
           ) {
             appendAll(registerOut, previous);

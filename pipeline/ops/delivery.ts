@@ -1,6 +1,7 @@
 // The daily operations check reads counts and validated publication metadata. A successful
 // fetch or publication alone cannot attest to what the application has matched.
 import {
+  BundleManifestSchema,
   BundlePointerSchema,
   FilingMatchReceiptSchema,
   FRESHNESS_FAMILIES,
@@ -14,6 +15,8 @@ import type { CoverageStats } from '../bundle/coverage.ts';
 import { currentLoads } from '../bundle/load-status.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { activeBundleWithholds, loadBundleWithholds } from '../lib/data-files.ts';
+import type { BundleWithhold } from '../lib/data-files.ts';
 
 type ReportInputs = Pick<OpsSnapshot, 'sources' | 'coverage' | 'generated_at'>;
 const HOUR = 3_600_000;
@@ -122,6 +125,10 @@ function coverageTable(stats: CoverageStats): string[] {
 export async function deliverySummary(
   bucket: DataBucket,
   snapshot: ReportInputs,
+  opts: {
+    readonly clock?: () => Date;
+    readonly withholds?: readonly BundleWithhold[];
+  } = {},
 ): Promise<{ markdown: string; warnings: string[] }> {
   const warnings: string[] = [];
   const lines = [
@@ -130,12 +137,21 @@ export async function deliverySummary(
     'Publication ages show when a bundle was written. Only a matching worker receipt confirms a filing match pass.',
     '',
   ];
-  const loads = await currentLoads(bucket, new Date(snapshot.generated_at));
-  if (!loads)
-    warnings.push(
-      'Database load report missing, invalid or out of date. App editions are unconfirmed.',
+  const loadStatus = await currentLoads(bucket, opts.clock);
+  const loads = loadStatus.report;
+  if (loadStatus.status !== 'ok')
+    warnings.push(`Database load report ${loadStatus.status}. App editions are unconfirmed.`);
+  else lines.push('Database checked · ' + loadStatus.report.checked_at, '');
+  const today = snapshot.generated_at.slice(0, 10);
+  const configuredWithholds = opts.withholds ?? (await loadBundleWithholds());
+  const activeWithholds = activeBundleWithholds(configuredWithholds, today);
+  for (const entry of activeWithholds) {
+    warnings.push(`Bundle file ${entry.file} withheld until ${entry.expires_on}`);
+    lines.push(
+      `Withheld bundle file · ${entry.file} · expires ${entry.expires_on} · ${entry.reason}`,
     );
-  else lines.push('Database checked · ' + loads.checked_at, '');
+  }
+  if (activeWithholds.length > 0) lines.push('');
   for (const kind of LOAD_KINDS) {
     const attempt = loads?.loads.find((row) => row.kind === kind);
     const pointer =
@@ -183,6 +199,13 @@ export async function deliverySummary(
       warnings.push('Full publication is over 48 hours old');
     if (kind === 'full' && snapshot.coverage?.version !== version)
       warnings.push('Full publication and coverage report differ or coverage is missing');
+    if (kind === 'full') {
+      const manifest = await bucket.readIndexFile(pointer.manifest, BundleManifestSchema);
+      const withheldChecks = (manifest?.checks ?? []).filter((c) => c.name.startsWith('withheld:'));
+      for (const check of withheldChecks) {
+        lines.push(`  - Withheld file · ${check.name.slice('withheld:'.length)} · ${check.detail}`);
+      }
+    }
     if (kind !== 'filings' && kind !== 'full') continue;
     const receipt = await bucket.readIndexFile(
       filingMatchReceiptKey(version),

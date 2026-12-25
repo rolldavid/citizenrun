@@ -10,6 +10,7 @@ import {
   inventoryGroup,
   kindFromLabel,
   resolveResultContest,
+  siteCountyFips,
 } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
 import { STATE_RESULTS_SOURCES } from './index.ts';
@@ -384,16 +385,14 @@ describe('resolveResultContest through the contest inventory', () => {
     ).toBeNull();
   });
 
-  it('the four pilot sources still resolve through their filing maps', async () => {
+  it('NC, WA, LA, and VA statewide sources use the inventory resolver and fall back to their contest maps', async () => {
     const list = await tallies('NC', 'results_pct_20251104.zip', '2025-11-04');
     const mayor = find(list, 'CITY OF CHARLOTTE MAYOR');
     const expected = resolveResultContest('NC', mayor, '2025-11-04', URL_OF, context('NC'));
     expect(expected?.officeSlug).toBe('nc-charlotte-city-mayor-of-charlotte');
-    // Each pilot's statewide source, listed first, reads its filing map; an archive source beside
-    // it (Washington's Enhanced Voting county sites) reads the inventory.
     for (const state of ['NC', 'WA', 'LA', 'VA'] as const) {
       const [first, ...others] = STATE_RESULTS_SOURCES[state] ?? [];
-      expect(first?.resolver ?? 'filing_map', state).toBe('filing_map');
+      expect(first?.resolver, state).toBe('inventory');
       expect(
         others.map((source) => source.resolver),
         state,
@@ -409,6 +408,63 @@ describe('resolveResultContest through the contest inventory', () => {
         resolver: 'filing_map',
       }),
     ).toEqual(expected);
+  });
+
+  it('resolves Virginia independent city officers even when jurisdictionText names the city', () => {
+    const vaParse: ParseContext = {
+      state: 'VA',
+      today: '2026-12-24',
+      checkedAt: '2026-12-24T12:00:00.000Z',
+      jurisdictions: [
+        { key: 'census:510710', kind: 'city', name: 'Norfolk city', parentKey: null },
+      ],
+      districts: [
+        { key: 'tiger:place:5157000', jurisdictionKey: 'census:510710', name: 'Norfolk city' },
+      ],
+      offices: [
+        {
+          slug: 'va-norfolk-city-treasurer',
+          jurisdictionKey: 'census:510710',
+          districtKey: 'tiger:place:5157000',
+          officeTypeId: 'county-treasurer',
+          title: 'Norfolk city Treasurer',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: 'va-norfolk-city-treasurer|2025-11-04|general|',
+          officeSlug: 'va-norfolk-city-treasurer',
+          date: '2025-11-04',
+          kind: 'general',
+          party: null,
+        },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+    const cityTreasurer: ContestTally = {
+      contestName: 'Treasurer',
+      jurisdictionText: 'Norfolk City',
+      districtText: 'Norfolk City',
+      partyText: null,
+      electionLabel: 'General',
+      magnitude: 1,
+      candidates: [
+        { name: 'Daun S. Hester', partyText: 'Democratic', votes: 42000, writeIn: false },
+      ],
+      writeInTotal: 150,
+    };
+    const [va] = STATE_RESULTS_SOURCES.VA ?? [];
+    expect(
+      resolveResultContest('VA', cityTreasurer, '2025-11-04', URL_OF, vaParse, va, null),
+    ).toEqual({
+      officeSlug: 'va-norfolk-city-treasurer',
+      kind: 'general',
+      party: null,
+      electionKey: 'va-norfolk-city-treasurer|2025-11-04|general|',
+    });
   });
 
   it('a filing-map source of a state with no contest map places nothing', () => {
@@ -432,5 +488,50 @@ describe('resolveResultContest through the contest inventory', () => {
       jurisdictionText: 'FIXTURE',
       countyFips: null,
     });
+  });
+
+  it('recognises municipal, town meeting, school, and regular election labels while keeping primary/special precedence', () => {
+    expect(kindFromLabel('2025 Municipal')).toBe('general');
+    expect(kindFromLabel('Town Meeting')).toBe('general');
+    expect(kindFromLabel('2025 School District Election')).toBe('general');
+    expect(kindFromLabel('Annual Election')).toBe('general');
+    expect(kindFromLabel('Regular Election')).toBe('general');
+    expect(kindFromLabel('2025 Municipal Primary')).toBe('primary');
+    expect(kindFromLabel('2025 Municipal Special')).toBe('special');
+    expect(kindFromLabel('Recall Election')).toBeNull();
+  });
+
+  it('resolves county FIPS across County, Parish, Borough, and County-of-X phrasings', () => {
+    const countyUnits = [
+      {
+        key: 'census:220001',
+        kind: 'county' as const,
+        name: 'Fixture Parish',
+        folded: 'fixture parish',
+        countyGeoids: ['22071'],
+        active: true,
+      },
+      {
+        key: 'census:020001',
+        kind: 'county' as const,
+        name: 'Northstar Borough',
+        folded: 'northstar borough',
+        countyGeoids: ['02090'],
+        active: true,
+      },
+      {
+        key: 'census:420001',
+        kind: 'county' as const,
+        name: 'Pine County',
+        folded: 'pine county',
+        countyGeoids: ['42003'],
+        active: true,
+      },
+    ];
+    expect(siteCountyFips('Fixture Parish', countyUnits)).toBe('22071');
+    expect(siteCountyFips('Parish of Fixture', countyUnits)).toBe('22071');
+    expect(siteCountyFips('Northstar', countyUnits)).toBe('02090');
+    expect(siteCountyFips('County of Pine', countyUnits)).toBe('42003');
+    expect(siteCountyFips('Unknown County', countyUnits)).toBeNull();
   });
 });

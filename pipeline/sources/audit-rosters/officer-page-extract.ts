@@ -1,0 +1,1156 @@
+// Unified audit and budget officer-page extractor for local governments and special districts.
+// Reads the first 30 pages (or certificate/roll-call pages) of PDF audit/budget filings and
+// officer worksheets of XLSX workbooks, enforces mandatory post-election freshness
+// (`asOfDate >= lastElectionDate` or explicit `termEnd > today`), rejects appointed boards and
+// receiverships, and strips all personal contact data immediately in memory.
+import { looksPersonal } from '@citizenrun/shared';
+import { extractPdfText } from '../../crawlers/text-pdf.ts';
+import { readSheetsSync } from '../../lib/xlsx-sync.ts';
+import {
+  directoryRow,
+  holderName,
+  rowCarriesContact,
+  words,
+  type DirectoryRow,
+  type DirectoryUnit,
+  type HolderName,
+} from '../state-local-rosters/types.ts';
+
+/** Maximum number of front-matter pages scanned in an audit or budget PDF. */
+export const MAX_OFFICER_PAGES = 30;
+/** Default ceiling on distinct board holders extracted from a single filing. */
+export const DEFAULT_MAX_BOARD_SIZE = 25;
+
+export type FreshnessReason = 'term_end_future' | 'as_of_post_election';
+
+export type AuditRejectionReason =
+  | 'appointed_board'
+  | 'stale_pre_election'
+  | 'no_officer_page'
+  | 'no_valid_officers'
+  | 'board_overflow';
+
+export type AuditOfficerExtractOptions = {
+  /** Source/directory key recorded on emitted DirectoryRow values. */
+  readonly directory: string;
+  /** Target local government unit. */
+  readonly unit: DirectoryUnit;
+  /** HTTPS URL of the filing or index page. */
+  readonly sourceUrl: string;
+  /** Current run date (`YYYY-MM-DD`). */
+  readonly today: string;
+  /** Explicit report as-of / fiscal-year-end date (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`), if known. */
+  readonly asOfDate?: string | null;
+  /** Most recent election date for this unit/board (`YYYY-MM-DD`), required unless explicit `termEnd > today`. */
+  readonly lastElectionDate: string | null;
+  /** Maximum pages scanned from the front of a PDF (clamped to `MAX_OFFICER_PAGES`). */
+  readonly maxPages?: number;
+  /** Maximum governing-board members allowed before triggering an overflow rejection. */
+  readonly maxBoardSize?: number;
+  /** Optional default governing body name when the officer table does not state one. */
+  readonly bodyName?: string | null;
+};
+
+export type AuditOfficerExtractionResult = {
+  readonly rows: readonly DirectoryRow[];
+  readonly asOfDate: string | null;
+  readonly pagesScanned: number;
+  readonly matchedPages: readonly number[];
+  readonly rejectedAppointed: boolean;
+  readonly rejectedReason: AuditRejectionReason | null;
+  readonly droppedStale: number;
+  readonly droppedAppointedRows: number;
+  readonly droppedPiiCount: number;
+  readonly piiTokensStripped: number;
+};
+
+const EMAIL_G = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/giu;
+const PHONE_G =
+  /(?:\b(?:tel|telephone|phone|ph|cell|mobile|fax)\s*[:.#-]?\s*)?(?:\+?1[\s.-]?)?\(?\b[2-9]\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b(?:\s*(?:ext\.?|x)\s*\d{1,5})?/giu;
+const PO_BOX_G =
+  /\b(?:p\.?\s*o\.?\s*box|post\s+office\s+box|rr\s+\d+\s+box|hc\s+\d+\s+box)\s+[a-z0-9-]+(?:,\s*[a-z .'-]+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?)?/giu;
+const STREET_WITH_CITY_G =
+  /\b\d{1,6}\s+(?:[NSEW]\.?\s+|(?:north|south|east|west)\s+)?(?:[a-z0-9'.-]+\s+){0,4}(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|ct|court|pl|place|way|hwy|highway|pkwy|parkway|cir|circle|ter|terrace|trl|trail|loop|pike|route|rt)\.?(?:\s*(?:#|apt\.?|ste\.?|suite|unit)\s*[a-z0-9-]+)?(?:,\s*[a-z .'-]+,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?)?/giu;
+const SSN_G = /\b\d{3}-\d{2}-\d{4}\b/gu;
+const DOB_G =
+  /\b(?:dob|date\s+of\s+birth|birth\s*date|born)\s*[:#-]?\s*\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/giu;
+const VOTER_ID_G = /\b(?:voter\s*(?:id|#|no\.?|number)|vuid|vr#)\s*[:#-]?\s*[a-z0-9-]{4,20}\b/giu;
+
+const SSN_CHECK = /\b\d{3}-\d{2}-\d{4}\b/u;
+const DOB_CHECK =
+  /\b(?:dob|date\s+of\s+birth|birth\s*date|born)\s*[:#-]?\s*\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/iu;
+const VOTER_ID_CHECK =
+  /\b(?:voter\s*(?:id|#|no\.?|number)|vuid|vr#)\s*[:#-]?\s*[a-z0-9-]{4,20}\b/iu;
+
+/**
+ * Strips personal emails, phone/fax numbers, street addresses, PO boxes, SSNs, DOBs, and voter IDs
+ * immediately in memory before any line or cell is parsed or quoted.
+ */
+export function stripInlinePii(text: string): {
+  readonly cleaned: string;
+  readonly stripped: number;
+} {
+  let stripped = 0;
+  const replaceCount = (input: string, pattern: RegExp): string =>
+    input.replace(pattern, () => {
+      stripped += 1;
+      return ' ';
+    });
+
+  let out = text;
+  out = replaceCount(out, EMAIL_G);
+  out = replaceCount(out, SSN_G);
+  out = replaceCount(out, DOB_G);
+  out = replaceCount(out, VOTER_ID_G);
+  out = replaceCount(out, PHONE_G);
+  out = replaceCount(out, PO_BOX_G);
+  out = replaceCount(out, STREET_WITH_CITY_G);
+
+  const cleaned = out
+    .replace(/\(\s*\)/gu, ' ')
+    .replace(/\s*[,;|]\s*(?=[,;|]|$)/gu, ' ')
+    .replace(/[ \t]+/gu, ' ')
+    .trim();
+  return { cleaned, stripped };
+}
+
+/** True when `text` still contains any personal contact data, SSN, DOB, or voter ID. */
+export function containsAnyPii(text: string): boolean {
+  return (
+    looksPersonal(text) || SSN_CHECK.test(text) || DOB_CHECK.test(text) || VOTER_ID_CHECK.test(text)
+  );
+}
+
+const PII_HEADER_RE =
+  /\b(?:e-?mail|phone|telephone|tel\b|cell|mobile|fax|address|street|po\s*box|mailing|home\s+addr|zip\s*code|postal|ssn|social\s+security|dob|birth\s*date|date\s+of\s+birth|voter\s*id|vuid|contact\s+info)\b/iu;
+
+/** True when a table/worksheet column header represents personal contact or sensitive data. */
+export function isPiiColumnHeader(header: string): boolean {
+  return PII_HEADER_RE.test(header.trim());
+}
+
+const MONTHS: Readonly<Record<string, string>> = {
+  jan: '01',
+  january: '01',
+  feb: '02',
+  february: '02',
+  mar: '03',
+  march: '03',
+  apr: '04',
+  april: '04',
+  may: '05',
+  jun: '06',
+  june: '06',
+  jul: '07',
+  july: '07',
+  aug: '08',
+  august: '08',
+  sep: '09',
+  sept: '09',
+  september: '09',
+  oct: '10',
+  october: '10',
+  nov: '11',
+  november: '11',
+  dec: '12',
+  december: '12',
+};
+
+function pad2(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+function validMonthDay(year: number, month: number, day: number): boolean {
+  if (year < 1990 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const check = new Date(Date.UTC(year, month - 1, day));
+  return (
+    check.getUTCFullYear() === year &&
+    check.getUTCMonth() === month - 1 &&
+    check.getUTCDate() === day
+  );
+}
+
+/**
+ * Normalizes a date expression from an audit/budget document into `YYYY-MM-DD`, `YYYY-MM`, or
+ * `YYYY`. Returns null when no valid date is recognized.
+ */
+export function normalizeAuditDate(raw: string | null | undefined): string | null {
+  if (raw === null || raw === undefined) return null;
+  const text = words(raw).replace(/^[(:;\s-]+|[):;.\s-]+$/gu, '');
+  if (text === '') return null;
+
+  const isoFull = /\b((?:19|20)\d{2})-(\d{2})-(\d{2})\b/u.exec(text);
+  if (isoFull !== null) {
+    const y = Number(isoFull[1]);
+    const m = Number(isoFull[2]);
+    const d = Number(isoFull[3]);
+    return validMonthDay(y, m, d) ? `${String(y)}-${pad2(m)}-${pad2(d)}` : null;
+  }
+
+  const isoMonth = /\b((?:19|20)\d{2})-(\d{2})\b/u.exec(text);
+  if (isoMonth !== null) {
+    const y = Number(isoMonth[1]);
+    const m = Number(isoMonth[2]);
+    return y >= 1990 && y <= 2100 && m >= 1 && m <= 12 ? `${String(y)}-${pad2(m)}` : null;
+  }
+
+  const slashFull = /\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/u.exec(text);
+  if (slashFull !== null) {
+    const m = Number(slashFull[1]);
+    const d = Number(slashFull[2]);
+    const rawYear = Number(slashFull[3]);
+    const y = rawYear < 100 ? 2000 + rawYear : rawYear;
+    return validMonthDay(y, m, d) ? `${String(y)}-${pad2(m)}-${pad2(d)}` : null;
+  }
+
+  const slashMonth = /\b(\d{1,2})\/((?:19|20)\d{2})\b/u.exec(text);
+  if (slashMonth !== null) {
+    const m = Number(slashMonth[1]);
+    const y = Number(slashMonth[2]);
+    return y >= 1990 && y <= 2100 && m >= 1 && m <= 12 ? `${String(y)}-${pad2(m)}` : null;
+  }
+
+  const namedFull =
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+((?:19|20)\d{2})\b/iu.exec(
+      text,
+    );
+  if (namedFull !== null) {
+    const monthKey = (namedFull[1] ?? '').toLowerCase();
+    const monthStr = MONTHS[monthKey];
+    const day = Number(namedFull[2]);
+    const year = Number(namedFull[3]);
+    if (monthStr !== undefined && validMonthDay(year, Number(monthStr), day)) {
+      return `${String(year)}-${monthStr}-${pad2(day)}`;
+    }
+  }
+
+  const namedMonth =
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?,?\s+((?:19|20)\d{2})\b/iu.exec(
+      text,
+    );
+  if (namedMonth !== null) {
+    const monthKey = (namedMonth[1] ?? '').toLowerCase();
+    const monthStr = MONTHS[monthKey];
+    const year = Number(namedMonth[2]);
+    if (monthStr !== undefined && year >= 1990 && year <= 2100) {
+      return `${String(year)}-${monthStr}`;
+    }
+  }
+
+  const bareYear = /^(?:fy\s*)?((?:19|20)\d{2})$/iu.exec(text);
+  if (bareYear?.[1] !== undefined) {
+    return bareYear[1];
+  }
+
+  return null;
+}
+
+const AS_OF_PATTERNS: readonly RegExp[] = [
+  /(?:for\s+the\s+)?(?:fiscal\s+)?year\s+ended\s+([a-z]+\.?\s+\d{1,2},?\s+(?:19|20)\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|(?:19|20)\d{2}-\d{2}-\d{2})/iu,
+  /\bas\s+of\s+([a-z]+\.?\s+\d{1,2},?\s+(?:19|20)\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|(?:19|20)\d{2}-\d{2}-\d{2}|[a-z]+\.?\s+(?:19|20)\d{2})/iu,
+  /\b(?:period\s+ended|adopted|certified|dated)\s*:?\s*([a-z]+\.?\s+\d{1,2},?\s+(?:19|20)\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|(?:19|20)\d{2}-\d{2}-\d{2})/iu,
+];
+
+/** Extracts the report's fiscal-year-end or as-of date from document text, or null when absent. */
+export function extractAsOfDateFromText(text: string): string | null {
+  for (const pattern of AS_OF_PATTERNS) {
+    const match = pattern.exec(text);
+    if (match?.[1] !== undefined) {
+      const normalized = normalizeAuditDate(match[1]);
+      if (normalized !== null) return normalized;
+    }
+  }
+  return null;
+}
+
+/** True when `termEnd` (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`) is strictly after `today` (`YYYY-MM-DD`). */
+export function isTermEndAfterToday(termEnd: string | null, today: string): boolean {
+  if (termEnd === null) return false;
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(termEnd)) return termEnd > today;
+  if (/^\d{4}-\d{2}$/u.test(termEnd)) return termEnd > today.slice(0, 7);
+  if (/^\d{4}$/u.test(termEnd)) return termEnd > today.slice(0, 4);
+  return false;
+}
+
+function isAsOfAtOrAfterElection(asOfDate: string, lastElectionDate: string): boolean {
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(asOfDate)) {
+    return asOfDate >= lastElectionDate;
+  }
+  if (/^\d{4}-\d{2}$/u.test(asOfDate)) {
+    // Only treat a month-granularity as-of date as post-election when the month is strictly after
+    // the election month so a mid-month election is never falsely satisfied.
+    return asOfDate > lastElectionDate.slice(0, 7);
+  }
+  if (/^\d{4}$/u.test(asOfDate)) {
+    return asOfDate > lastElectionDate.slice(0, 4);
+  }
+  return false;
+}
+
+/**
+ * Mandatory post-election freshness guard:
+ * passes if and only if explicit `termEnd > today` OR `asOfDate >= lastElectionDate`.
+ */
+export function checkOfficerFreshness(input: {
+  readonly asOfDate: string | null;
+  readonly lastElectionDate: string | null;
+  readonly termEnd: string | null;
+  readonly today: string;
+}): FreshnessReason | null {
+  if (isTermEndAfterToday(input.termEnd, input.today)) {
+    return 'term_end_future';
+  }
+  if (
+    input.asOfDate !== null &&
+    input.lastElectionDate !== null &&
+    isAsOfAtOrAfterElection(input.asOfDate, input.lastElectionDate)
+  ) {
+    return 'as_of_post_election';
+  }
+  return null;
+}
+
+/** Patterns indicating that the governing board itself is appointed or under receivership. */
+const APPOINTED_BOARD_PATTERNS: readonly RegExp[] = [
+  /\bappointed\s+by\b/iu,
+  /\bboard\s+of\s+managers\b/iu,
+  /\b(?:court[-\s]+appointed\s+|state\s+|fiscal\s+)?receivership\b/iu,
+  /\b(?:court[-\s]+appointed\s+|state\s+|fiscal\s+)?receiver\b/iu,
+  /\bstate\s+conservator\b/iu,
+  /\bemergency\s+(?:financial\s+)?manager\b/iu,
+  /\b(?:members|trustees|directors|commissioners)\s+(?:are|were)\s+appointed\b/iu,
+  /\bappointed\s+(?:governing\s+)?(?:board|commission|authority|trustees|directors)\b/iu,
+  /\bnon-?elected\s+(?:board|commission|authority)\b/iu,
+  /\bserving\s+at\s+the\s+pleasure\s+of\b/iu,
+];
+
+/** True when a board/section description marks the governing board as appointed or in receivership. */
+export function isAppointedBoardText(text: string): boolean {
+  return APPOINTED_BOARD_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+const ELECTED_SECTION_HEADING_RE =
+  /^\s*(?:elected\s+(?:officials|officers|board|representatives|members|leaders)|governing\s+(?:board|body)|board\s+of\s+(?:trustees|directors|commissioners|supervisors|aldermen|selectmen|education)|(?:city|town|village|borough|township|county)\s+(?:council|board|commission|officials)|selectboard|roll\s+call|certificate\s+of\s+(?:adoption|budget|audit))\b/iu;
+
+const APPOINTED_SECTION_HEADING_RE =
+  /^\s*(?:appointed\s+(?:officials|officers|staff|management|board|members)|administrative\s+(?:officials|officers|staff)|management\s+(?:officials|staff|team)|key\s+(?:staff|personnel)|principal\s+administrative|independent\s+auditors?|department\s+heads?)\b/iu;
+
+const OFFICER_PAGE_CUE_RE =
+  /\b(?:elected\s+officials|principal\s+officials|principal\s+officers|directory\s+of\s+officials|list\s+of\s+officials|roster\s+of\s+(?:officials|officers|board)|schedule\s+of\s+officials|municipal\s+officials|township\s+officials|village\s+officials|city\s+officials|county\s+officials|district\s+officials|governing\s+(?:board|body)|board\s+of\s+(?:trustees|directors|commissioners|supervisors|aldermen|selectmen|managers)|selectboard|officers\s+and\s+directors|certificate\s+of\s+(?:adoption|budget|audit)|roll\s+call)\b/iu;
+
+const APPOINTED_OR_STAFF_TITLE_RE =
+  /\b(?:appointed|ex[-\s]?officio|interim|acting|city\s+manager|town\s+manager|village\s+manager|township\s+manager|county\s+manager|district\s+manager|general\s+manager|office\s+manager|business\s+manager|administrator|executive\s+director|finance\s+director|finance\s+officer|chief\s+financial\s+officer|cfo|cao|ceo|cpa|independent\s+auditor|auditor\s+firm|legal\s+counsel|general\s+counsel|district\s+counsel|city\s+attorney|town\s+attorney|village\s+attorney|county\s+counsel|solicitor|engineer|police\s+chief|chief\s+of\s+police|fire\s+chief|superintendent|public\s+works|human\s+resources|hr\s+director|building\s+inspector|zoning|planning\s+director|recording\s+secretary|deputy\s+clerk|assistant\s+clerk|bookkeeper|accountant|receiver|conservator)\b/iu;
+
+const ELECTED_TITLE_RE =
+  /\b(?:mayor|vice\s+mayor|mayor\s+pro\s+tem(?:pore)?|deputy\s+mayor|council\s*member|councilmember|councilman|councilwoman|councilor|councillor|alderman|alderwoman|alderperson|trustee|president|vice\s+president|commissioner|supervisor|selectman|selectwoman|selectperson|selectboard|director|board\s+member|member|chairman|chairwoman|chairperson|chair|vice\s+chair(?:man|woman|person)?|secretary[-\s/]treasurer|secretary|treasurer|town\s+clerk|township\s+clerk|village\s+clerk|city\s+clerk|borough\s+clerk|county\s+clerk|clerk|assessor|tax\s+collector|collector|constable|warden|burgess|freeholder|legislator|register\s+of\s+deeds|sheriff|coroner|auditor|comptroller|controller|judge)\b/iu;
+
+const PLACEHOLDER_NAME_RE =
+  /\b(?:vacan\w*|unknown|open\s+seat|open|tbd|to\s+be\s+determined|unfilled|deceased|resigned|former|none|n\/a|pending|elected|appointed|council|board|district|township|village|municipality|county|office|seat|ward|term|expires|fiscal|audit|budget|total|page|subtotal)\b/iu;
+
+const DOT_LEADER_RE = /\.{4,}\s*\d+\s*$/u;
+
+/** True when `title` names an appointed/administrative/staff role rather than an elected board seat. */
+export function isAppointedOrStaffTitle(title: string): boolean {
+  return APPOINTED_OR_STAFF_TITLE_RE.test(title);
+}
+
+/** True when `title` names an elected local governing-board or officer position. */
+export function isElectedBoardTitle(title: string): boolean {
+  const clean = words(title);
+  if (clean === '' || isAppointedOrStaffTitle(clean)) return false;
+  return ELECTED_TITLE_RE.test(clean);
+}
+
+/** Parses a person name in either `First Last` or unambiguous `Last, First` order. */
+function parseOfficerHolder(raw: string): HolderName | null {
+  let clean = words(raw)
+    .replace(/^(?:hon\.?|honorable|mr\.?|mrs\.?|ms\.?|dr\.?)\s+/iu, '')
+    .replace(/\s*\([^)]*\)\s*/gu, ' ')
+    .trim();
+  if (clean === '' || PLACEHOLDER_NAME_RE.test(clean) || containsAnyPii(clean)) return null;
+
+  const lastFirst = /^([A-Z][\p{L}'’-]+),\s+([A-Z][\p{L}'’-]+(?:\s+[A-Z]\.?)?)$/u.exec(clean);
+  if (lastFirst !== null) {
+    const first = lastFirst[2] ?? '';
+    const last = lastFirst[1] ?? '';
+    if (!/^(?:Jr\.?|Sr\.?|II|III|IV|V|VI)$/iu.test(first)) {
+      clean = `${first} ${last}`;
+    }
+  }
+
+  const parsed = holderName(clean);
+  if (parsed === null || parsed.first === null || parsed.last === null) return null;
+  if (PLACEHOLDER_NAME_RE.test(parsed.full)) return null;
+  return parsed;
+}
+
+const SEAT_EXTRACT_RE =
+  /\b((?:district|ward|seat|place|position|precinct|zone|division|post|at[-\s]?large)\s*(?:#?\s*[A-Z0-9-]+)?)\b/iu;
+
+function extractSeatAndOffice(rawTitle: string): {
+  readonly officeTitle: string;
+  readonly seat: string | null;
+  readonly role: string | null;
+} {
+  let cleaned = words(rawTitle).replace(/^[-–—:•*]+\s*|\s*[-–—:]+$/gu, '');
+  let seat: string | null = null;
+  const seatMatch = SEAT_EXTRACT_RE.exec(cleaned);
+  if (seatMatch?.[1] !== undefined) {
+    seat = words(seatMatch[1]);
+    cleaned = words(
+      cleaned
+        .replace(seatMatch[0], ' ')
+        .replace(/\s*[,/-]\s*$/u, '')
+        .replace(/^\s*[,/-]\s*/u, ''),
+    );
+  }
+  const roleMatch =
+    /\b(Mayor\s+Pro\s+Tem(?:pore)?|Vice\s+Mayor|Deputy\s+Mayor|Vice\s+President|President|Vice\s+Chair(?:man|woman|person)?|Chair(?:man|woman|person)?|Secretary[-\s/]Treasurer|Secretary|Treasurer)\b/iu.exec(
+      cleaned,
+    );
+  const role = roleMatch?.[1] !== undefined ? words(roleMatch[1]) : null;
+  const officeTitle = cleaned === '' ? words(rawTitle) : cleaned;
+  return { officeTitle, seat, role };
+}
+
+function extractTermEndFromFragment(text: string): {
+  readonly termEnd: string | null;
+  readonly remainder: string;
+} {
+  const labeled =
+    /(?:term\s+(?:ends?|expires?|exp\.?|ending)|expires?|exp\.?)\s*[:#-]?\s*([a-z]+\.?\s+\d{1,2},?\s+(?:19|20)\d{2}|[a-z]+\.?\s+(?:19|20)\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}\/(?:19|20)\d{2}|(?:19|20)\d{2}-\d{2}-\d{2}|(?:19|20)\d{2}-\d{2}|(?:19|20)\d{2})/iu.exec(
+      text,
+    );
+  if (labeled?.[1] !== undefined) {
+    const normalized = normalizeAuditDate(labeled[1]);
+    if (normalized !== null) {
+      return {
+        termEnd: normalized,
+        remainder: words(text.replace(labeled[0], ' ')),
+      };
+    }
+  }
+
+  const trailingRange = /\b(?:19|20)\d{2}\s*[-–—]\s*((?:19|20)\d{2})\b/u.exec(text);
+  if (trailingRange?.[1] !== undefined) {
+    return {
+      termEnd: trailingRange[1],
+      remainder: words(text.replace(trailingRange[0], ' ')),
+    };
+  }
+
+  const trailingDate =
+    /(?:^|[\s,;(|-])([a-z]+\.?\s+\d{1,2},?\s+(?:19|20)\d{2}|[a-z]+\.?\s+(?:19|20)\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}\/(?:19|20)\d{2}|(?:19|20)\d{2}-\d{2}-\d{2}|(?:19|20)\d{2}-\d{2}|(?:19|20)\d{2})\s*\)?$/iu.exec(
+      text,
+    );
+  if (trailingDate?.[1] !== undefined) {
+    const normalized = normalizeAuditDate(trailingDate[1]);
+    if (normalized !== null) {
+      return {
+        termEnd: normalized,
+        remainder: words(text.slice(0, trailingDate.index)),
+      };
+    }
+  }
+
+  return { termEnd: null, remainder: words(text) };
+}
+
+type CandidateOfficer = {
+  readonly officeTitle: string;
+  readonly seat: string | null;
+  readonly role: string | null;
+  readonly holder: HolderName;
+  readonly termStart: string | null;
+  readonly termEnd: string | null;
+  readonly pageNumber: number;
+  readonly quote: string;
+};
+
+const ROLL_CALL_PREFIX_RE =
+  /^(?:roll\s+call|present|members\s+present|board\s+members\s+present)\s*:\s*(.+)$/iu;
+
+function parseRollCallLine(line: string, pageNumber: number): readonly CandidateOfficer[] {
+  const match = ROLL_CALL_PREFIX_RE.exec(line);
+  if (match?.[1] === undefined) return [];
+  const entries = match[1].split(/[,;]/u).map((part) => words(part));
+  const out: CandidateOfficer[] = [];
+  let carryTitle: string | null = null;
+  for (const part of entries) {
+    if (part === '') continue;
+    const stripped = part.replace(/^and\s+/iu, '').trim();
+    const plural =
+      /^(Council\s*members|Councilmembers|Trustees|Directors|Commissioners|Supervisors|Selectmen|Aldermen|Board\s+Members)\s+(.+)$/iu.exec(
+        stripped,
+      );
+    if (plural?.[1] !== undefined && plural[2] !== undefined) {
+      const singular = plural[1].replace(/s$/iu, '');
+      carryTitle = singular;
+      const holder = parseOfficerHolder(plural[2]);
+      if (holder !== null) {
+        const { officeTitle, seat, role } = extractSeatAndOffice(singular);
+        out.push({
+          officeTitle,
+          seat,
+          role,
+          holder,
+          termStart: null,
+          termEnd: null,
+          pageNumber,
+          quote: words(`${officeTitle} ${holder.full}`),
+        });
+      }
+      continue;
+    }
+
+    const titled =
+      /^(Mayor\s+Pro\s+Tem|Vice\s+Mayor|Deputy\s+Mayor|Mayor|Vice\s+President|President|Vice\s+Chair(?:man|woman|person)?|Chair(?:man|woman|person)?|Secretary[-\s/]Treasurer|Secretary|Treasurer|Clerk|Trustee|Director|Commissioner|Supervisor|Selectman|Selectwoman|Selectperson|Council\s*member|Councilmember|Alderman|Board\s+Member)\s+(.+)$/iu.exec(
+        stripped,
+      );
+    if (titled?.[1] !== undefined && titled[2] !== undefined) {
+      const rawTitle = titled[1];
+      const holder = parseOfficerHolder(titled[2]);
+      if (holder !== null && isElectedBoardTitle(rawTitle)) {
+        const { officeTitle, seat, role } = extractSeatAndOffice(rawTitle);
+        carryTitle = officeTitle;
+        out.push({
+          officeTitle,
+          seat,
+          role,
+          holder,
+          termStart: null,
+          termEnd: null,
+          pageNumber,
+          quote: words(`${officeTitle} ${holder.full}`),
+        });
+      }
+      continue;
+    }
+
+    if (carryTitle !== null) {
+      const holder = parseOfficerHolder(stripped);
+      if (holder !== null) {
+        const { officeTitle, seat, role } = extractSeatAndOffice(carryTitle);
+        out.push({
+          officeTitle,
+          seat,
+          role,
+          holder,
+          termStart: null,
+          termEnd: null,
+          pageNumber,
+          quote: words(`${officeTitle} ${holder.full}`),
+        });
+      }
+    }
+  }
+  return out;
+}
+
+type ColumnOrder = 'title_first' | 'name_first';
+
+function detectHeaderOrder(line: string): ColumnOrder | null {
+  const lower = line.toLowerCase();
+  const nameIdx = lower.search(/\b(?:name|official|member\s+name|officer\s+name)\b/u);
+  const titleIdx = lower.search(/\b(?:title|office|position|role)\b/u);
+  if (nameIdx >= 0 && titleIdx >= 0) {
+    return nameIdx < titleIdx ? 'name_first' : 'title_first';
+  }
+  return null;
+}
+
+function parseLineAsOfficer(
+  rawLine: string,
+  columnOrder: ColumnOrder,
+  pageNumber: number,
+): { readonly officer: CandidateOfficer | null; readonly rejectedAppointed: boolean } {
+  if (DOT_LEADER_RE.test(rawLine)) {
+    return { officer: null, rejectedAppointed: false };
+  }
+  if (/\b(?:appointed\s+by|appointed\)|\(appointed|ex[-\s]?officio)\b/iu.test(rawLine)) {
+    return { officer: null, rejectedAppointed: true };
+  }
+
+  // Split multi-space columns, tabs, pipes, or colon/dash separators.
+  let parts: string[];
+  if (rawLine.includes('\t')) {
+    parts = rawLine
+      .split(/\t+/u)
+      .map((p) => words(p))
+      .filter(Boolean);
+  } else if (rawLine.includes('|')) {
+    parts = rawLine
+      .split('|')
+      .map((p) => words(p))
+      .filter(Boolean);
+  } else if (/\s{2,}/u.test(rawLine)) {
+    parts = rawLine
+      .split(/\s{2,}/u)
+      .map((p) => words(p))
+      .filter(Boolean);
+  } else if (/^[^:]{2,50}:\s+.+$/u.test(rawLine)) {
+    const colon = rawLine.indexOf(':');
+    parts = [words(rawLine.slice(0, colon)), words(rawLine.slice(colon + 1))].filter(Boolean);
+  } else if (/\s+[-–—]\s+/u.test(rawLine)) {
+    parts = rawLine
+      .split(/\s+[-–—]\s+/u)
+      .map((p) => words(p))
+      .filter(Boolean);
+  } else {
+    return { officer: null, rejectedAppointed: false };
+  }
+
+  if (parts.length < 2) {
+    return { officer: null, rejectedAppointed: false };
+  }
+
+  let termEnd: string | null = null;
+  const working = [...parts];
+
+  // Peel trailing term-expiration column if present.
+  if (working.length >= 3) {
+    const last = working.at(-1) ?? '';
+    const extracted = extractTermEndFromFragment(last);
+    if (extracted.termEnd !== null && extracted.remainder === '') {
+      termEnd = extracted.termEnd;
+      working.pop();
+    } else if (extracted.termEnd !== null) {
+      termEnd = extracted.termEnd;
+      working[working.length - 1] = extracted.remainder;
+    }
+  }
+
+  // Peel inline term expiration from the second column if still absent.
+  if (termEnd === null && working.length >= 2) {
+    const second = working[1] ?? '';
+    const extracted = extractTermEndFromFragment(second);
+    if (extracted.termEnd !== null && extracted.remainder !== '') {
+      termEnd = extracted.termEnd;
+      working[1] = extracted.remainder;
+    }
+  }
+
+  const firstCol = working[0] ?? '';
+  const secondCol = working[1] ?? '';
+  const extraSeatCol = working.length >= 3 ? (working[2] ?? '') : '';
+
+  const tryPair = (
+    titleCandidate: string,
+    nameCandidate: string,
+  ): { readonly officer: CandidateOfficer | null; readonly rejectedAppointed: boolean } => {
+    if (isAppointedOrStaffTitle(titleCandidate)) {
+      return { officer: null, rejectedAppointed: true };
+    }
+    if (!isElectedBoardTitle(titleCandidate)) {
+      return { officer: null, rejectedAppointed: false };
+    }
+    const holder = parseOfficerHolder(nameCandidate);
+    if (holder === null) {
+      return { officer: null, rejectedAppointed: false };
+    }
+    const combinedTitle =
+      extraSeatCol !== '' && SEAT_EXTRACT_RE.test(extraSeatCol)
+        ? `${titleCandidate} ${extraSeatCol}`
+        : titleCandidate;
+    const { officeTitle, seat, role } = extractSeatAndOffice(combinedTitle);
+    const quoteParts = [officeTitle, seat, holder.full, termEnd].filter(
+      (part): part is string => part !== null && part !== '',
+    );
+    return {
+      officer: {
+        officeTitle,
+        seat,
+        role,
+        holder,
+        termStart: null,
+        termEnd,
+        pageNumber,
+        quote: words(quoteParts.join(' — ')),
+      },
+      rejectedAppointed: false,
+    };
+  };
+
+  if (columnOrder === 'name_first') {
+    const primary = tryPair(secondCol, firstCol);
+    if (primary.officer !== null || primary.rejectedAppointed) return primary;
+    return tryPair(firstCol, secondCol);
+  }
+  const primary = tryPair(firstCol, secondCol);
+  if (primary.officer !== null || primary.rejectedAppointed) return primary;
+  return tryPair(secondCol, firstCol);
+}
+
+function detectBodyName(pageText: string): string | null {
+  const match =
+    /\b(Board\s+of\s+(?:Trustees|Directors|Commissioners|Supervisors|Aldermen|Selectmen|Education)|(?:City|Town|Village|Borough|Township)\s+(?:Council|Board)|Selectboard|County\s+Commission)\b/iu.exec(
+      pageText,
+    );
+  return match?.[1] !== undefined ? words(match[1]) : null;
+}
+
+function finalizeOfficers(
+  candidates: readonly CandidateOfficer[],
+  options: AuditOfficerExtractOptions,
+  meta: {
+    readonly asOfDate: string | null;
+    readonly pagesScanned: number;
+    readonly matchedPages: readonly number[];
+    readonly detectedBodyName: string | null;
+    readonly rejectedAppointed: boolean;
+    readonly droppedAppointedRows: number;
+    readonly piiTokensStripped: number;
+  },
+): AuditOfficerExtractionResult {
+  const maxBoardSize = options.maxBoardSize ?? DEFAULT_MAX_BOARD_SIZE;
+  if (meta.rejectedAppointed) {
+    return {
+      rows: [],
+      asOfDate: meta.asOfDate,
+      pagesScanned: meta.pagesScanned,
+      matchedPages: meta.matchedPages,
+      rejectedAppointed: true,
+      rejectedReason: 'appointed_board',
+      droppedStale: 0,
+      droppedAppointedRows: meta.droppedAppointedRows,
+      droppedPiiCount: 0,
+      piiTokensStripped: meta.piiTokensStripped,
+    };
+  }
+
+  if (meta.matchedPages.length === 0 && candidates.length === 0) {
+    return {
+      rows: [],
+      asOfDate: meta.asOfDate,
+      pagesScanned: meta.pagesScanned,
+      matchedPages: [],
+      rejectedAppointed: false,
+      rejectedReason: 'no_officer_page',
+      droppedStale: 0,
+      droppedAppointedRows: meta.droppedAppointedRows,
+      droppedPiiCount: 0,
+      piiTokensStripped: meta.piiTokensStripped,
+    };
+  }
+
+  let droppedStale = 0;
+  let droppedPiiCount = 0;
+  const deduped = new Map<string, DirectoryRow>();
+
+  for (const candidate of candidates) {
+    const freshness = checkOfficerFreshness({
+      asOfDate: meta.asOfDate,
+      lastElectionDate: options.lastElectionDate,
+      termEnd: candidate.termEnd,
+      today: options.today,
+    });
+    if (freshness === null) {
+      droppedStale += 1;
+      continue;
+    }
+
+    const row = directoryRow({
+      directory: options.directory,
+      unit: options.unit,
+      officeTitle: candidate.officeTitle,
+      bodyName: options.bodyName ?? meta.detectedBodyName,
+      seat: candidate.seat,
+      holder: candidate.holder,
+      role: candidate.role,
+      termStart: candidate.termStart,
+      termEnd: candidate.termEnd,
+      selection: 'elected',
+      asOf: meta.asOfDate,
+      readOn: options.today,
+      sourceUrl: options.sourceUrl,
+      quote: candidate.quote,
+    });
+
+    if (rowCarriesContact(row) || containsAnyPii(row.quote)) {
+      droppedPiiCount += 1;
+      continue;
+    }
+
+    const dedupeKey = `${candidate.holder.full.toLowerCase()}|${candidate.officeTitle.toLowerCase()}|${(candidate.seat ?? '').toLowerCase()}`;
+    if (!deduped.has(dedupeKey)) {
+      deduped.set(dedupeKey, row);
+    }
+  }
+
+  const rows = [...deduped.values()];
+  if (rows.length > maxBoardSize) {
+    return {
+      rows: [],
+      asOfDate: meta.asOfDate,
+      pagesScanned: meta.pagesScanned,
+      matchedPages: meta.matchedPages,
+      rejectedAppointed: false,
+      rejectedReason: 'board_overflow',
+      droppedStale,
+      droppedAppointedRows: meta.droppedAppointedRows,
+      droppedPiiCount,
+      piiTokensStripped: meta.piiTokensStripped,
+    };
+  }
+
+  if (rows.length === 0) {
+    return {
+      rows: [],
+      asOfDate: meta.asOfDate,
+      pagesScanned: meta.pagesScanned,
+      matchedPages: meta.matchedPages,
+      rejectedAppointed: false,
+      rejectedReason: droppedStale > 0 ? 'stale_pre_election' : 'no_valid_officers',
+      droppedStale,
+      droppedAppointedRows: meta.droppedAppointedRows,
+      droppedPiiCount,
+      piiTokensStripped: meta.piiTokensStripped,
+    };
+  }
+
+  return {
+    rows,
+    asOfDate: meta.asOfDate,
+    pagesScanned: meta.pagesScanned,
+    matchedPages: meta.matchedPages,
+    rejectedAppointed: false,
+    rejectedReason: null,
+    droppedStale,
+    droppedAppointedRows: meta.droppedAppointedRows,
+    droppedPiiCount,
+    piiTokensStripped: meta.piiTokensStripped,
+  };
+}
+
+/**
+ * Extracts elected governing-board officers from the first 30 pages of a PDF audit/budget filing.
+ * Strips personal contact data immediately in memory, rejects appointed boards/receiverships, and
+ * enforces the post-election freshness guard (`asOfDate >= lastElectionDate` or `termEnd > today`).
+ */
+export function extractOfficersFromPdfPages(
+  pages: readonly string[],
+  options: AuditOfficerExtractOptions,
+): AuditOfficerExtractionResult {
+  const limit = Math.min(options.maxPages ?? MAX_OFFICER_PAGES, MAX_OFFICER_PAGES);
+  const scanned = pages.slice(0, Math.max(0, limit));
+
+  let asOfDate = options.asOfDate ?? null;
+  let piiTokensStripped = 0;
+  let droppedAppointedRows = 0;
+  let detectedBodyName: string | null = null;
+  const matchedPages: number[] = [];
+  const candidates: CandidateOfficer[] = [];
+  let boardRejectedAppointed = false;
+
+  for (let i = 0; i < scanned.length; i += 1) {
+    const rawPage = scanned[i] ?? '';
+    const pageNumber = i + 1;
+
+    if (asOfDate === null) {
+      asOfDate = extractAsOfDateFromText(rawPage);
+    }
+
+    if (!OFFICER_PAGE_CUE_RE.test(rawPage)) {
+      continue;
+    }
+
+    matchedPages.push(pageNumber);
+    if (detectedBodyName === null) {
+      detectedBodyName = detectBodyName(rawPage);
+    }
+
+    // Strip PII from every line BEFORE inspecting or parsing the page.
+    const rawLines = rawPage.split(/\r?\n/u);
+    const cleanedLines: string[] = [];
+    for (const rawLine of rawLines) {
+      // Preserve multi-space column gaps while scrubbing inline PII tokens.
+      const segments = rawLine.split(/(\s{2,}|\t+)/u);
+      const scrubbed = segments
+        .map((seg) => {
+          if (/^\s+$/u.test(seg)) return seg;
+          const res = stripInlinePii(seg);
+          piiTokensStripped += res.stripped;
+          return res.cleaned;
+        })
+        .join('')
+        .trim();
+      if (scrubbed !== '') cleanedLines.push(scrubbed);
+    }
+
+    const joinedClean = cleanedLines.join('\n');
+    const hasExplicitElectedSection = /\belected\s+(?:officials|officers|board)\b/iu.test(
+      joinedClean,
+    );
+
+    // If the governing board itself is explicitly described as appointed / board of managers / receiver,
+    // reject the entire board unless it only appears inside a clearly separate appointed-staff block.
+    if (isAppointedBoardText(joinedClean) && !hasExplicitElectedSection) {
+      boardRejectedAppointed = true;
+      break;
+    }
+
+    let section: 'elected' | 'appointed' | 'neutral' = 'neutral';
+    let columnOrder: ColumnOrder = 'title_first';
+
+    for (const line of cleanedLines) {
+      const rollCall = parseRollCallLine(line, pageNumber);
+      if (rollCall.length > 0 && section !== 'appointed') {
+        candidates.push(...rollCall);
+        continue;
+      }
+
+      if (ELECTED_SECTION_HEADING_RE.test(line) && !APPOINTED_SECTION_HEADING_RE.test(line)) {
+        section = 'elected';
+        if (isAppointedBoardText(line)) {
+          boardRejectedAppointed = true;
+          break;
+        }
+        continue;
+      }
+      if (APPOINTED_SECTION_HEADING_RE.test(line)) {
+        section = 'appointed';
+        continue;
+      }
+
+      if (section !== 'appointed' && isAppointedBoardText(line)) {
+        boardRejectedAppointed = true;
+        break;
+      }
+
+      if (section === 'appointed') {
+        droppedAppointedRows += 1;
+        continue;
+      }
+
+      const detectedOrder = detectHeaderOrder(line);
+      if (detectedOrder !== null) {
+        columnOrder = detectedOrder;
+        continue;
+      }
+
+      const parsed = parseLineAsOfficer(line, columnOrder, pageNumber);
+      if (parsed.rejectedAppointed) {
+        droppedAppointedRows += 1;
+        continue;
+      }
+      if (parsed.officer !== null) {
+        candidates.push(parsed.officer);
+      }
+    }
+
+    if (boardRejectedAppointed) break;
+  }
+
+  return finalizeOfficers(candidates, options, {
+    asOfDate,
+    pagesScanned: scanned.length,
+    matchedPages,
+    detectedBodyName,
+    rejectedAppointed: boardRejectedAppointed,
+    droppedAppointedRows,
+    piiTokensStripped,
+  });
+}
+
+/** Extracts elected officers from raw PDF bytes using the shared PDF text-layer reader. */
+export async function extractOfficersFromPdfBytes(
+  bytes: Uint8Array,
+  options: AuditOfficerExtractOptions,
+): Promise<AuditOfficerExtractionResult> {
+  const pdf = await extractPdfText(bytes, options.sourceUrl);
+  const pages = pdf.text.split('\f');
+  return extractOfficersFromPdfPages(pages, options);
+}
+
+const OFFICER_SHEET_NAME_RE =
+  /\b(?:officials?|officers?|board|council|trustees?|directors?|roster|governance|cover|info|general)\b/iu;
+
+/**
+ * Extracts elected governing-board officers from parsed XLSX workbook sheets.
+ * Drops PII columns before inspecting cells, strips residual inline PII, rejects appointed boards,
+ * and enforces the mandatory post-election freshness guard.
+ */
+export function extractOfficersFromWorkbookRows(
+  sheets: readonly { readonly name: string; readonly rows: readonly (string | null)[][] }[],
+  options: AuditOfficerExtractOptions,
+): AuditOfficerExtractionResult {
+  let asOfDate = options.asOfDate ?? null;
+  let piiTokensStripped = 0;
+  let droppedAppointedRows = 0;
+  let detectedBodyName: string | null = null;
+  let rejectedAppointed = false;
+  const matchedPages: number[] = [];
+  const candidates: CandidateOfficer[] = [];
+
+  for (let sheetIdx = 0; sheetIdx < sheets.length; sheetIdx += 1) {
+    const sheet = sheets[sheetIdx];
+    if (sheet === undefined || sheet.rows.length === 0) continue;
+
+    // Scan top rows for as-of dates and board-level appointed markers.
+    const topText = sheet.rows
+      .slice(0, 12)
+      .map((row) => row.filter((c): c is string => c !== null).join(' '))
+      .join('\n');
+    if (asOfDate === null) {
+      asOfDate = extractAsOfDateFromText(topText);
+    }
+
+    const sheetLooksLikeOfficers =
+      OFFICER_SHEET_NAME_RE.test(sheet.name) || OFFICER_PAGE_CUE_RE.test(topText);
+    if (!sheetLooksLikeOfficers) continue;
+
+    matchedPages.push(sheetIdx + 1);
+    if (detectedBodyName === null) {
+      detectedBodyName = detectBodyName(topText);
+    }
+
+    const hasExplicitElectedSection = /\belected\s+(?:officials|officers|board)\b/iu.test(topText);
+    if (isAppointedBoardText(topText) && !hasExplicitElectedSection) {
+      rejectedAppointed = true;
+      break;
+    }
+
+    // Locate header row with Name and Title/Office columns.
+    let headerIdx = -1;
+    let nameCol = -1;
+    let titleCol = -1;
+    let seatCol = -1;
+    let termEndCol = -1;
+    let termStartCol = -1;
+    let selectionCol = -1;
+    const droppedCols = new Set<number>();
+
+    for (let r = 0; r < Math.min(sheet.rows.length, 20); r += 1) {
+      const row = sheet.rows[r] ?? [];
+      const headers = row.map((cell) => (cell === null ? '' : words(cell)));
+      const foundName = headers.findIndex((h) =>
+        /\b(?:name|official\s+name|officer\s+name|member\s+name|incumbent)\b/iu.test(h),
+      );
+      const foundTitle = headers.findIndex((h) =>
+        /\b(?:title|office|position|role|capacity)\b/iu.test(h),
+      );
+      if (foundName >= 0 && foundTitle >= 0 && foundName !== foundTitle) {
+        headerIdx = r;
+        nameCol = foundName;
+        titleCol = foundTitle;
+        seatCol = headers.findIndex((h) =>
+          /\b(?:seat|ward|district|place|post|division)\b/iu.test(h),
+        );
+        termEndCol = headers.findIndex((h) =>
+          /\b(?:term\s*end|term\s*exp|expir|end\s*date|term\s*to)\b/iu.test(h),
+        );
+        termStartCol = headers.findIndex((h) =>
+          /\b(?:term\s*start|start\s*date|elected\s*date|took\s*office|term\s*from)\b/iu.test(h),
+        );
+        selectionCol = headers.findIndex((h) =>
+          /\b(?:selection|elected\s*\/\s*appointed|status|method)\b/iu.test(h),
+        );
+        headers.forEach((h, idx) => {
+          if (isPiiColumnHeader(h)) droppedCols.add(idx);
+        });
+        break;
+      }
+    }
+
+    if (headerIdx < 0) continue;
+
+    let inAppointedSection = false;
+    for (let r = headerIdx + 1; r < sheet.rows.length; r += 1) {
+      const row = sheet.rows[r] ?? [];
+      const nonPiiCells = row
+        .map((cell, idx) => (droppedCols.has(idx) || cell === null ? '' : words(cell)))
+        .filter(Boolean);
+      const rowBanner = nonPiiCells.join(' ');
+      if (rowBanner === '') continue;
+
+      if (APPOINTED_SECTION_HEADING_RE.test(rowBanner)) {
+        inAppointedSection = true;
+        continue;
+      }
+      if (ELECTED_SECTION_HEADING_RE.test(rowBanner)) {
+        inAppointedSection = false;
+        continue;
+      }
+      if (inAppointedSection) {
+        droppedAppointedRows += 1;
+        continue;
+      }
+      if (isAppointedBoardText(rowBanner)) {
+        rejectedAppointed = true;
+        break;
+      }
+
+      const readCleanCell = (col: number): string => {
+        if (col < 0 || droppedCols.has(col)) return '';
+        const raw = row[col];
+        if (raw === null || raw === undefined) return '';
+        const res = stripInlinePii(raw);
+        piiTokensStripped += res.stripped;
+        return res.cleaned;
+      };
+
+      const selectionText = readCleanCell(selectionCol);
+      if (/\b(?:appointed|ex[-\s]?officio|receiver)\b/iu.test(selectionText)) {
+        droppedAppointedRows += 1;
+        continue;
+      }
+
+      const rawTitle = readCleanCell(titleCol);
+      const rawName = readCleanCell(nameCol);
+      if (rawTitle === '' || rawName === '') continue;
+
+      if (isAppointedOrStaffTitle(rawTitle)) {
+        droppedAppointedRows += 1;
+        continue;
+      }
+      if (!isElectedBoardTitle(rawTitle)) continue;
+
+      const holder = parseOfficerHolder(rawName);
+      if (holder === null) continue;
+
+      const rawSeat = readCleanCell(seatCol);
+      const rawTermEnd = readCleanCell(termEndCol);
+      const rawTermStart = readCleanCell(termStartCol);
+
+      const { officeTitle, seat: extractedSeat, role } = extractSeatAndOffice(rawTitle);
+      const seat = rawSeat !== '' ? rawSeat : extractedSeat;
+      const termEnd = normalizeAuditDate(rawTermEnd);
+      const termStart = normalizeAuditDate(rawTermStart);
+      const quoteParts = [officeTitle, seat, holder.full, termEnd].filter(
+        (part): part is string => part !== null && part !== '',
+      );
+
+      candidates.push({
+        officeTitle,
+        seat,
+        role,
+        holder,
+        termStart,
+        termEnd,
+        pageNumber: sheetIdx + 1,
+        quote: words(quoteParts.join(' — ')),
+      });
+    }
+
+    if (rejectedAppointed) break;
+  }
+
+  return finalizeOfficers(candidates, options, {
+    asOfDate,
+    pagesScanned: sheets.length,
+    matchedPages,
+    detectedBodyName,
+    rejectedAppointed,
+    droppedAppointedRows,
+    piiTokensStripped,
+  });
+}
+
+/** Extracts elected officers from raw XLSX bytes using the shared synchronous workbook reader. */
+export function extractOfficersFromXlsxBytes(
+  bytes: Uint8Array,
+  options: AuditOfficerExtractOptions,
+): AuditOfficerExtractionResult {
+  const sheets = readSheetsSync(bytes);
+  return extractOfficersFromWorkbookRows(sheets, options);
+}

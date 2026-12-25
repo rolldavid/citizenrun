@@ -172,8 +172,28 @@ function mower(pages: readonly Line[]) {
   return entries;
 }
 
-export function townshipYear(day: string) {
-  return day >= '2026-09-29' && day < '2027-01-01';
+// Minnesota town general elections are held on the second Tuesday in March
+// (Minn. Stat. 205.075, subd. 1: 2027-03-09, 2028-03-14, 2029-03-13) unless a
+// town adopts the November even-year schedule (subd. 2; terms begin the first
+// Monday in January under Minn. Stat. 367.03, subd. 4). Stop each officer
+// before their own scheduled election instead of dropping all rows on January 1.
+function townshipTermStop(years: string): string | null {
+  if (years === '3/2025 … 3/2027') return '2027-03-09';
+  if (years === '3/2026 … 3/2028') return '2028-03-14';
+  if (years === '11/2024 … 11/2028') return '2029-01-01';
+  const endYear = /(20\d\d)$/.exec(years)?.[1];
+  if (endYear === '2027') return '2027-03-09';
+  if (endYear === '2028') return '2028-03-14';
+  if (endYear === '2029') return '2029-03-13';
+  if (endYear !== undefined && endYear <= '2026') return '2027-01-01';
+  return null;
+}
+
+export function townshipYear(day: string, years?: string) {
+  if (day < '2026-09-29') return false;
+  if (years === undefined) return day < '2029-01-01';
+  const stop = townshipTermStop(years);
+  return stop !== null && day < stop;
 }
 
 const unsafe =
@@ -185,7 +205,8 @@ export function townshipOfficer(entry: Entry, s: Source, day: string) {
   if (!holder || holder.full !== name || unsafe.test(name) || hasUnsafeComma(name, holder))
     return null;
   const becker = s.county === 'Becker';
-  if (becker && (!town.endsWith(' Twp') || !townshipYear(day) || day < '2026-12-20')) return null;
+  if (becker && (!town.endsWith(' Twp') || !townshipYear(day, years) || day < '2026-12-20'))
+    return null;
   const unit = town.replace(becker ? / Twp$/ : / Township$/, '');
   const statedRange = s.county === 'Morrison' || becker;
   if (!/^[A-Z][a-zA-Z .'-]*$/.test(unit)) return null;
@@ -201,6 +222,7 @@ export function townshipOfficer(entry: Entry, s: Source, day: string) {
         : !(statedRange ? /^202[4-6]-202[7-9]$/ : /^202[7-9]$/).test(years)
   )
     return null;
+  if (!townshipYear(day, years)) return null;
   if (
     statedRange &&
     Number(term[1]) - Number(term[0]) !== (title === 'Clerk' || title === 'Treasurer' ? 2 : 3)
@@ -298,7 +320,9 @@ function registerEntries(entries: readonly Entry[], s: Source, day: string): Dir
         .filter((e) => e.title !== 'Clerk' && e.title !== 'Treasurer')
         .map((e) => e.years.slice(-4))
         .sort();
-      if (years.join(',') !== '2027,2028,2029' || officers.some((r) => !r)) continue;
+      const verified =
+        day < '2027-03-09' ? officers : group.map((e) => townshipOfficer(e, s, '2026-12-20'));
+      if (years.join(',') !== '2027,2028,2029' || verified.some((r) => !r)) continue;
     }
     const names = new Set(officers.map((x) => x?.holder?.full.toLowerCase()).filter(Boolean));
     if (names.size !== officers.filter(Boolean).length) continue;

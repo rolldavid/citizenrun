@@ -431,11 +431,17 @@ describe('Alaska, the merged template', () => {
     // The Governor and the Lieutenant Governor: every fourth year from 2022, so 2026 only.
     const statewide = capture('statewide');
     for (const title of ['Governor of Alaska', 'Lieutenant Governor of Alaska']) {
-      expect(datesOf(statewide, STATE, title), title).toEqual(Y2026);
+      expect(datesOf(statewide, STATE, title), title).toEqual([
+        ...Y2026,
+        '2030-11-05 general null',
+      ]);
     }
     // Senate District A (group B) in 2026; Senate District T (group A) in 2028; the House and the
     // U.S. House every even year.
-    expect(dates(statewide, refOf('tiger:sldu:0200A').slug)).toEqual(Y2026);
+    expect(dates(statewide, refOf('tiger:sldu:0200A').slug)).toEqual([
+      ...Y2026,
+      '2030-11-05 general null',
+    ]);
     expect(dates(statewide, refOf('tiger:sldu:0200T').slug)).toEqual(Y2028);
     expect(dates(statewide, refOf('tiger:sldl:02001').slug)).toEqual([...Y2026, ...Y2028]);
     expect(dates(statewide, refOf('tiger:cd:0200').slug)).toEqual([...Y2026, ...Y2028]);

@@ -4,7 +4,11 @@
 import { createHash } from 'node:crypto';
 import { BOfficeholderSchema, BResultSchema } from '@citizenrun/shared';
 import type { BOfficeholder, BResult } from '@citizenrun/shared';
-import { BFinanceFilerLinkSchema, BMoneyReceiptSchema } from '@citizenrun/shared/kinds';
+import {
+  BFinanceFilerLinkSchema,
+  BMoneyReceiptSchema,
+  BMoneyScopeSchema,
+} from '@citizenrun/shared/kinds';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { NdjsonLineError, readNdjsonGz } from '../lib/ndjson.ts';
@@ -200,12 +204,39 @@ export type LoadedPeriods = {
   readonly cycles: number[];
   /** Each closed period left out, with the core parses its bulk output lacks. */
   readonly leftOut: { cycle: number; missing: string[] }[];
+  /** Current period with no published FEC bulk files yet, allowed to build as empty. */
+  readonly emptyCycles: ReadonlySet<number>;
 };
 
 /**
- * The build's periods: every period of `federal.cycles` but a closed one (below `currentCycle`)
- * whose newest `s07-money-bulk` output lacks a core parse. The current period is always kept; a
- * missing parse of it is the blocking `input:s07-money-bulk` of the bulk read.
+ * Cycles that already carried published data in the previous `s07-funding` output, so a
+ * previously populated current cycle never degrades silently into an empty cycle.
+ */
+async function previouslyPopulatedCycles(ctx: RunContext): Promise<Set<number>> {
+  const out = new Set<number>();
+  const meta = await readStageMeta(ctx.bucket, FUNDING_STAGE, MONEY_SCOPE);
+  if (meta === null) {
+    return out;
+  }
+  const scopes = await stageFile(ctx, FUNDING_STAGE, 'money_scopes', BMoneyScopeSchema);
+  for (const scope of scopes ?? []) {
+    if (scope.scope !== 'federal') continue;
+    for (const period of scope.periods) {
+      if (period.summary_through !== null || period.spending_through !== null) {
+        out.add(period.cycle);
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The build's periods: every period of `federal.cycles` up to `currentCycle`, leaving out closed
+ * periods (`< currentCycle`) whose newest `s07-money-bulk` output lacks a core parse. Future
+ * configured periods (`> currentCycle`) are omitted until every core bulk file is published. A
+ * brand-new current cycle (`=== currentCycle`) with missing core bulk files and no prior populated
+ * funding output is recorded in `emptyCycles` so a partly published new cycle builds cleanly as an
+ * empty period; a previously populated cycle still fails `input:s07-money-bulk` on missing parses.
  */
 export async function loadedPeriods(
   ctx: RunContext,
@@ -214,20 +245,34 @@ export async function loadedPeriods(
 ): Promise<LoadedPeriods> {
   const meta = await requiredMeta(ctx, BULK_STAGE);
   const names = new Set(meta.files.map((file) => file.name));
+  const priorPopulated = await previouslyPopulatedCycles(ctx);
   const cycles: number[] = [];
   const leftOut: { cycle: number; missing: string[] }[] = [];
+  const emptyCycles = new Set<number>();
   for (const cycle of [...new Set(scopeCycles)].sort((a, b) => a - b)) {
-    const missing =
-      cycle >= currentCycle
-        ? []
-        : CORE_BULK_DATASETS.filter((dataset) => !names.has(bulkFileName(dataset, cycle)));
+    const missing = CORE_BULK_DATASETS.filter(
+      (dataset) => !names.has(bulkFileName(dataset, cycle)),
+    );
+    if (cycle > currentCycle) {
+      if (missing.length === 0) {
+        cycles.push(cycle);
+      }
+      continue;
+    }
+    if (cycle === currentCycle) {
+      cycles.push(cycle);
+      if (missing.length > 0 && !priorPopulated.has(cycle)) {
+        emptyCycles.add(cycle);
+      }
+      continue;
+    }
     if (missing.length === 0) {
       cycles.push(cycle);
     } else {
       leftOut.push({ cycle, missing: [...missing] });
     }
   }
-  return { cycles, leftOut };
+  return { cycles, leftOut, emptyCycles };
 }
 
 /** The `fec-lobbyist-bundle` rows of the newest `s07-money-bulk` output; none when it has none. */
@@ -350,6 +395,7 @@ export async function loadBulkInputs(
   ctx: RunContext,
   cycles: readonly number[],
   keepTxn: (row: CommitteeTxnRow) => boolean = (row) => BUILD_TXN_TYPES.has(row.transactionType),
+  emptyCycles: ReadonlySet<number> = new Set(),
 ): Promise<BulkInputs> {
   const meta = await requiredMeta(ctx, BULK_STAGE);
   const cm = new Map<string, CmRow>();
@@ -377,6 +423,10 @@ export async function loadBulkInputs(
     }
   };
   for (const cycle of cycles) {
+    if (emptyCycles.has(cycle)) {
+      spendingEditions.set(cycle, null);
+      continue;
+    }
     for (const row of await required('fec-cm', cycle, CmRowSchema)) {
       cm.set(`${String(cycle)}|${row.committeeId}`, row);
       cmRows.push(row);

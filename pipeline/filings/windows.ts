@@ -3,7 +3,13 @@
 // a filings source is due on a run. A window is open from the day before a track opens to 7 days
 // after it closes, the day read in the state's default zone (PIPE-timezones). No line logs a key.
 import { addDays } from '@citizenrun/rules';
-import { IsoDateSchema, localDateTimeIn } from '@citizenrun/shared';
+import {
+  IsoDateSchema,
+  OpeningBasisSchema,
+  effectiveOpeningDate,
+  localDateTimeIn,
+} from '@citizenrun/shared';
+import type { OpeningBasis } from '@citizenrun/shared';
 import { z } from 'zod';
 import { BucketJsonError } from '../lib/bucket.ts';
 import type { RunContext, StageId } from '../lib/runner.ts';
@@ -24,6 +30,8 @@ export type WindowTrack = {
   readonly electionDate: string;
   readonly opensOn: string | null;
   readonly closesOn: string | null;
+  readonly petitionOpens?: string | null;
+  readonly openingBasis?: OpeningBasis | null;
 };
 
 /** The office of a track: its slug and the jurisdiction it belongs to. */
@@ -43,6 +51,8 @@ export type DueSubject = {
 export const WINDOW_LEAD_DAYS = 1;
 /** Days after a track closes during which its window still counts as open, for withdrawals. */
 export const WINDOW_GRACE_DAYS = 7;
+/** Lookback before `closesOn` when a track has no opening date on file. */
+export const UNKNOWN_OPEN_LOOKBACK_DAYS = 90;
 /** The UTC hour of the daily run (09:29 UTC). */
 export const DAILY_HOUR_UTC = 9;
 /** The `state` of a national source (the FEC), due on the daily run only. */
@@ -60,7 +70,9 @@ function byteOrder(a: string, b: string): number {
 /**
  * One window per distinct (jurisdiction of the track's office, opens_on, closes_on), with the
  * earliest election date among its tracks. A statewide office's window has `jurisdictionKey` null.
- * A track with `opens_on` or `closes_on` null, or whose office is not listed, gives no window.
+ * When `opens_on` is null and `closes_on` is known, `opens_on` falls back to `closes_on - 90 days`
+ * so tracks with no statutory opening date stay in hourly polling before filing closes. A track
+ * with `closes_on` null, or whose office is not listed, gives no window.
  * Pure; the windows are sorted by jurisdiction, then opening and closing dates.
  */
 export function windowsFromTracks(
@@ -72,21 +84,28 @@ export function windowsFromTracks(
   const statewide = stateJurisdictionKey(state);
   const windows = new Map<string, FilingWindow>();
   for (const track of tracks) {
-    if (track.opensOn === null || track.closesOn === null) {
+    if (track.closesOn === null) {
       continue;
     }
+    const opensOn =
+      effectiveOpeningDate({
+        opens_on: track.opensOn,
+        closes_on: track.closesOn,
+        petition_opens: track.petitionOpens ?? null,
+        opening_basis: track.openingBasis ?? null,
+      }) ?? addDays(track.closesOn, -UNKNOWN_OPEN_LOOKBACK_DAYS);
     const jurisdiction = jurisdictionOf.get(track.officeSlug);
     if (jurisdiction === undefined) {
       continue;
     }
     const jurisdictionKey = jurisdiction === statewide ? null : jurisdiction;
-    const id = JSON.stringify([jurisdictionKey, track.opensOn, track.closesOn]);
+    const id = JSON.stringify([jurisdictionKey, opensOn, track.closesOn]);
     const found = windows.get(id);
     if (found === undefined || track.electionDate < found.electionDate) {
       windows.set(id, {
         state,
         jurisdictionKey,
-        opensOn: track.opensOn,
+        opensOn,
         closesOn: track.closesOn,
         electionDate: track.electionDate,
       });
@@ -145,6 +164,8 @@ const TrackFields = z.object({
   election_key: z.string(),
   opens_on: IsoDateSchema.nullable(),
   closes_on: IsoDateSchema.nullable(),
+  petition_opens: IsoDateSchema.nullable().optional(),
+  opening_basis: OpeningBasisSchema.optional(),
 });
 const ElectionFields = z.object({
   source_key: z.string(),
@@ -202,6 +223,8 @@ export async function stateWindows(ctx: RunContext, state: string): Promise<Fili
         electionDate: election.date,
         opensOn: track.opens_on,
         closesOn: track.closes_on,
+        ...(track.petition_opens !== undefined ? { petitionOpens: track.petition_opens } : {}),
+        ...(track.opening_basis !== undefined ? { openingBasis: track.opening_basis } : {}),
       });
     }
   }

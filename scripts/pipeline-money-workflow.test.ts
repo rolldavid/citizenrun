@@ -932,6 +932,16 @@ describe('pipeline-money.yml and the donor categories', () => {
     const allowList = [...script.matchAll(/^\s*'([^']+)'\)/gm)].map((match) => match[1]);
     expect(allowList).toContain('money-categories --bulk');
   });
+
+  it('a dispatch offers money-categories --build, run through the allow-list', () => {
+    expect(asMap(dispatchInputs().command, 'command input').options).toContain(
+      'money-categories --build',
+    );
+    const script = steps(job('dispatch')).map(runOf).join('\n');
+    expect(script).toContain(`'money-categories --build') p money-categories --build ;;`);
+    const allowList = [...script.matchAll(/^\s*'([^']+)'\)/gm)].map((match) => match[1]);
+    expect(allowList).toContain('money-categories --build');
+  });
 });
 
 describe('pipeline-money.yml and the state money refresh (D-945)', () => {

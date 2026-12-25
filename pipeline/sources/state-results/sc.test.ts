@@ -107,11 +107,41 @@ describe('sc-results parse', () => {
 describe('sc-results fetch', () => {
   it('names each recorded election’s site and settings', async () => {
     expect(scSiteUrl('2022-11-08')).toBe('https://www.enr-scvotes.org/SC/115412/');
-    expect(scSiteUrl('2022-06-14')).toBeNull();
+    expect(scSiteUrl('2022-06-14')).toBe('https://www.enr-scvotes.org/SC/114143/');
+    expect(scSiteUrl('2026-11-03')).toBe('https://www.enr-scvotes.org/SC/127300/');
+    expect(scSiteUrl('2026-06-09')).toBe('https://www.enr-scvotes.org/SC/126294/');
+    expect(scSiteUrl('2022-07-04')).toBeNull();
     expect(scSettingsUrl(EXPORT_URL)).toBe(
       'https://www.enr-scvotes.org/SC/115412/313728/json/en/electionsettings.json',
     );
     expect(await scResults.listDates({} as never)).toEqual(Object.keys(SC_ELECTIONS).sort());
+  });
+
+  it('extracts trailing primary party codes and collapses doubled spaces in contest names', () => {
+    const xml = new TextEncoder().encode(
+      '<?xml version="1.0"?>' +
+        '<ElectionResult>' +
+        '<ElectionName>2026 Statewide Primaries</ElectionName>' +
+        '<Region>SC</Region>' +
+        '<ElectionVoterTurnout totalVoters="1000" ballotsCast="500" voterTurnout="50.00" />' +
+        '<Contest key="1" text="U.S.  Senate  - REP" voteFor="1" isQuestion="false">' +
+        '<Choice key="1" text="REP Fixture Candidate A" party="REP" totalVotes="300" />' +
+        '<Choice key="2" text="REP Fixture Candidate B" party="REP" totalVotes="200" />' +
+        '</Contest>' +
+        '<Contest key="2" text="State  House of Representatives, District  99 - DEM" voteFor="1" isQuestion="false">' +
+        '<Choice key="3" text="DEM Fixture Candidate C" party="DEM" totalVotes="180" />' +
+        '</Contest>' +
+        '</ElectionResult>',
+    );
+    const list = parseScDetailXml(xml);
+    expect(list.map((t) => [t.contestName, t.partyText])).toEqual([
+      ['State House of Representatives, District 99', 'DEM'],
+      ['U.S. Senate', 'REP'],
+    ]);
+    expect(list[1]?.candidates.map((c) => [c.name, c.partyText, c.votes])).toEqual([
+      ['Fixture Candidate A', 'REP', 300],
+      ['Fixture Candidate B', 'REP', 200],
+    ]);
   });
 });
 

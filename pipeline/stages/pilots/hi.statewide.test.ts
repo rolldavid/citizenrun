@@ -420,8 +420,11 @@ describe('HI statewide family', () => {
       ['2026-08-08', 'primary', 'republican'],
       ['2026-11-03', 'general', null],
     ];
-    expect(dates('Governor of Hawaii')).toEqual(partisan2026);
-    expect(dates('Lieutenant Governor of Hawaii')).toEqual(partisan2026);
+    expect(dates('Governor of Hawaii')).toEqual([...partisan2026, ['2030-11-05', 'general', null]]);
+    expect(dates('Lieutenant Governor of Hawaii')).toEqual([
+      ...partisan2026,
+      ['2030-11-05', 'general', null],
+    ]);
     // Trustees: the nonpartisan primary and the general of their group's year.
     const trustees2026: [string, string, string | null][] = [
       ['2026-08-08', 'primary', null],
@@ -431,9 +434,18 @@ describe('HI statewide family', () => {
       ['2028-08-12', 'primary', null],
       ['2028-11-07', 'general', null],
     ];
-    expect(dates(`${TRUSTEE}, Maui Resident`)).toEqual(trustees2026);
-    expect(dates(`${TRUSTEE}, Oahu Resident`)).toEqual(trustees2026);
-    expect(dates(`${TRUSTEE}, At-Large`, 3)).toEqual(trustees2026);
+    expect(dates(`${TRUSTEE}, Maui Resident`)).toEqual([
+      ...trustees2026,
+      ['2030-08-10', 'primary', null],
+    ]);
+    expect(dates(`${TRUSTEE}, Oahu Resident`)).toEqual([
+      ...trustees2026,
+      ['2030-08-10', 'primary', null],
+    ]);
+    expect(dates(`${TRUSTEE}, At-Large`, 3)).toEqual([
+      ...trustees2026,
+      ['2030-08-10', 'primary', null],
+    ]);
     expect(dates(`${TRUSTEE}, Hawaii Resident`)).toEqual(trustees2028);
     expect(dates(`${TRUSTEE}, Kauai Resident`)).toEqual(trustees2028);
     expect(dates(`${TRUSTEE}, Molokai Resident`)).toEqual(trustees2028);

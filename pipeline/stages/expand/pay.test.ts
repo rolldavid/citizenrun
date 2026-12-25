@@ -243,6 +243,60 @@ describe('officePay', () => {
     expect(out.counts['pay_conflict']).toBe(1);
   });
 
+  it('a statutory floor (pay_min) is never pay, and pay below the floor is dropped with a conflict', () => {
+    const floorRow = statuteRow({
+      key: 'zz-council-floor',
+      pay_min: {
+        amount_cents: 1_000_000,
+        period: 'year',
+        annual_floor_cents: 1_000_000,
+        source_url: STATUTE_URL,
+        quote: 'Fixture text: minimum annual salary is $10,000.',
+        citation: 'ZZ Code § 201',
+      },
+      grounded: { pay_min: GROUNDED },
+    });
+    const floorOnly = run({ register: [], statute: [floorRow] });
+    expect(floorOnly.columns).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      pay_annual_cents: null,
+      pay_min_cents: 1_000_000,
+      pay_min_period: 'year',
+      pay_min_annual_cents: 1_000_000,
+    });
+    expect(floorOnly.meta['pay_min_cents']).toMatchObject({
+      source_url: STATUTE_URL,
+      confidence: 'medium',
+    });
+    expect(floorOnly.counts['pay_min_known']).toBe(1);
+
+    // Register pay ($7,200/yr) below the $10,000/yr statutory floor is dropped with a conflict row.
+    const belowFloor = run({ register: [registerRow()], statute: [floorRow] });
+    expect(belowFloor.columns).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_annual_cents: null,
+      pay_min_cents: 1_000_000,
+    });
+    expect(belowFloor.counts['pay_below_min']).toBe(1);
+    expect(belowFloor.conflicts).toHaveLength(1);
+    expect(belowFloor.conflicts[0]?.field).toBe('pay_min_cents');
+
+    // Register pay ($12,000/yr) at or above the floor is kept alongside pay_min.
+    const aboveFloor = run({
+      register: [registerRow({ pay: { kind: 'salary', amount_cents: 100_000, period: 'month' } })],
+      statute: [floorRow],
+    });
+    expect(aboveFloor.columns).toMatchObject({
+      pay_amount_cents: 100_000,
+      pay_annual_cents: 1_200_000,
+      pay_min_cents: 1_000_000,
+    });
+    expect(aboveFloor.conflicts).toEqual([]);
+  });
+
   it('monthly against yearly', () => {
     const out = run({
       register: [registerRow({ pay: { kind: 'salary', amount_cents: 50_000, period: 'month' } })],
@@ -639,10 +693,10 @@ describe('statuteApplies', () => {
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
   la: [laRules, 92, 'ff5ce81dea817f4afe17619542fd2fdd241ce9a9abd546e21e6c17159f7720ef'],
-  va: [vaRules, 46, '084f37d959124d5d45e7f5840d03dca92e38b1356482acde2dde7f8f82ea3f9c'],
-  nc: [ncRules, 38, 'ab00c730c292019f5debeff45f216dda753447c0451e6263fea7a7a89103723e'],
-  tx: [txRules, 321, '642f224d151f920371f6ca85a24f98ae277cc391f50a0b88ad420ca6ec6df729'],
-  wa: [waRules, 153, '39890c2750889f5ee0baa78e281f8af5fd58e85d2f1bbd88dd70509900cdae97'],
+  va: [vaRules, 46, '10f9f2b3066b09b4caf44e239ae3ed8670506364cd641cb3fbd8da055132c86d'],
+  nc: [ncRules, 38, '09ad82e0c85c1c18f6e4c9c9159833160fa27176c919a637fa05c559aa1ea6cd'],
+  tx: [txRules, 349, 'a90616664c77cc46b9dd7b0c26505a509addb3ef650494cc346f096838e9bcf7'],
+  wa: [waRules, 153, '7746feb76e4bd7d27690d89ec0ac5a811a31ea1c8ed6c3c430d6dc17076698de'],
 };
 
 describe('the pilots', () => {

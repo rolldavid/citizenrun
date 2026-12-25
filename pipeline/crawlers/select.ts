@@ -35,14 +35,33 @@ function decodePart(s: string): string {
   }
 }
 
-/** The URL's path and query, percent-decoded, with a `+` in the query read as a space. */
+/** Common governing-body roster paths not already matched by ROSTER_RULE verbatim. */
+const ROSTER_BODY_PATH_RULE =
+  /\b(?:board of education|school board|board of trustees|township board|board of supervisors|board of selectmen|select board|selectboard|governing body|aldermen|alderpersons|councilors|councillors|mayor and council)\b/i;
+
+/** Non-roster path/title words that must not be promoted as roster pages by ROSTER_BODY_PATH_RULE. */
+const NON_ROSTER_PAGE_RULE =
+  /\b(?:agendas?|minutes|meeting schedule|meeting calendar|policies|policy|bylaws|budget|news|events?|calendar|forms?|permits?|jobs?|careers?|employment|staff directory|planning|zoning|advisory|archives?|history|former|past)\b/i;
+
+/** The URL's path and query, percent-decoded, with `+`, `-`, and `_` normalised as spaces. */
 export function decodedPathAndQuery(url: string): string {
   try {
     const parsed = new URL(url);
-    return decodePart(parsed.pathname) + decodePart(parsed.search.replaceAll('+', ' '));
+    return (
+      decodePart(parsed.pathname).replace(/[-_]+/g, ' ') +
+      decodePart(parsed.search.replaceAll('+', ' ')).replace(/[-_]+/g, ' ')
+    );
   } catch {
     return '';
   }
+}
+
+function matchesRosterBodyPath(page: PageWords): boolean {
+  const fields = [decodedPathAndQuery(page.url), page.anchor, page.title ?? ''];
+  return (
+    fields.some((field) => ROSTER_BODY_PATH_RULE.test(field)) &&
+    !fields.some((field) => NON_ROSTER_PAGE_RULE.test(field))
+  );
 }
 
 /** Matches in the decoded URL path and query, plus the anchor, plus the title. */
@@ -51,11 +70,11 @@ export function pageScore(page: {
   readonly anchor: string;
   readonly title: string | null;
 }): number {
-  return (
+  const base =
     keywordMatches(decodedPathAndQuery(page.url)) +
     keywordMatches(page.anchor) +
-    keywordMatches(page.title ?? '')
-  );
+    keywordMatches(page.title ?? '');
+  return base > 0 ? base : matchesRosterBodyPath(page) ? 1 : 0;
 }
 
 type PageWords = { readonly url: string; readonly anchor: string; readonly title: string | null };
@@ -73,9 +92,9 @@ export function isNoticePage(page: PageWords): boolean {
   return matchesAny(NOTICE_RULE, page);
 }
 
-/** True when ROSTER_RULE matches the decoded URL path, the anchor or the title, and NOTICE_RULE does not. */
+/** True when ROSTER_RULE (or a governing-body roster path) matches the decoded URL path, the anchor or the title, and NOTICE_RULE does not. */
 export function isRosterPage(page: PageWords): boolean {
-  return !isNoticePage(page) && matchesAny(ROSTER_RULE, page);
+  return !isNoticePage(page) && (matchesAny(ROSTER_RULE, page) || matchesRosterBodyPath(page));
 }
 
 /** The kind of page a site's selection keeps. */

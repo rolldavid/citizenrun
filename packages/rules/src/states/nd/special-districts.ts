@@ -208,8 +208,8 @@ function countyTrack(contest: ContestRef, holidays: StateHolidays): readonly Tra
       petitionOpens: null,
       petitionDue: due,
       fee: computed({ kind: 'none' }, COUNTY_PETITION),
-      // N.D.C.C. § 61-24.5-06: 2% of county gubernatorial vote, capped at 300 signers.
-      signatures: computed({ kind: 'fixed', count: 300 }, COUNTY_PETITION),
+      // N.D.C.C. § 61-24.5-06: 2% of qualified electors; this section names no cap.
+      signatures: null,
       alternatives: [],
       whereToFile: computed('the county auditor', COUNTY_PETITION),
       withdrawalDeadline: null,

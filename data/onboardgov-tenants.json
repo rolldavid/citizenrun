@@ -1,0 +1,830 @@
+{
+  "tenants": [
+    {
+      "host": "boards.alexandriava.gov",
+      "title": "City of Alexandria, VA",
+      "memberRows": 542,
+      "boards": 53,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "boards.charlottesville.gov",
+      "title": "City of Charlottesville",
+      "memberRows": 239,
+      "boards": 52,
+      "electedSeatsCurrent": 1
+    },
+    {
+      "host": "boards.cityofsacramento.org",
+      "title": "City of Sacramento, CA",
+      "memberRows": 214,
+      "boards": 30,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "boards.coventryct.org",
+      "title": "Town of Coventry",
+      "memberRows": 272,
+      "boards": 100,
+      "electedSeatsCurrent": 20
+    },
+    {
+      "host": "boards.eltownhall.com",
+      "title": "Town of East Lyme",
+      "memberRows": 234,
+      "boards": 67,
+      "electedSeatsCurrent": 16
+    },
+    {
+      "host": "boards.greenvillesc.gov",
+      "title": "Greenville, SC",
+      "memberRows": 121,
+      "boards": 21,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "boards.lasvegasnevada.gov",
+      "title": "City of Las Vegas",
+      "memberRows": 160,
+      "boards": 18,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "boards.lincolncountync.gov",
+      "title": "Lincoln County, NC",
+      "memberRows": 141,
+      "boards": 25,
+      "electedSeatsCurrent": 1
+    },
+    {
+      "host": "boards.rockvillemd.gov",
+      "title": "Rockville, MD",
+      "memberRows": 152,
+      "boards": 21,
+      "electedSeatsCurrent": 7
+    },
+    {
+      "host": "boards.sedgwickcounty.org",
+      "title": "Sedgwick County",
+      "memberRows": 325,
+      "boards": 32,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "boardsict.wichita.gov",
+      "title": "City of Wichita KS",
+      "memberRows": 351,
+      "boards": 40,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.ashevillenc.gov",
+      "title": "City of Asheville",
+      "memberRows": 240,
+      "boards": 32,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.ashfordtownhall.org",
+      "title": "Ashford CT",
+      "memberRows": 106,
+      "boards": 18,
+      "electedSeatsCurrent": 45
+    },
+    {
+      "host": "onboard.auburnmaine.gov",
+      "title": "City of Auburn ME",
+      "memberRows": 159,
+      "boards": 22,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.balchspringstx.gov",
+      "title": "Balch Springs, TX",
+      "memberRows": 62,
+      "boards": 12,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.bangormaine.gov",
+      "title": "City of Bangor",
+      "memberRows": 152,
+      "boards": 20,
+      "electedSeatsCurrent": 16
+    },
+    {
+      "host": "onboard.berlinct.gov",
+      "title": "Town of Berlin",
+      "memberRows": 233,
+      "boards": 47,
+      "electedSeatsCurrent": 30
+    },
+    {
+      "host": "onboard.bethel-ct.gov",
+      "title": "Town of Bethel",
+      "memberRows": 190,
+      "boards": 43,
+      "electedSeatsCurrent": 42
+    },
+    {
+      "host": "onboard.bloomfieldct.gov",
+      "title": "Town of Bloomfield CT",
+      "memberRows": 219,
+      "boards": 37,
+      "electedSeatsCurrent": 35
+    },
+    {
+      "host": "onboard.bloomfieldtwpnj.com",
+      "title": "Township of Bloomfield",
+      "memberRows": 217,
+      "boards": 25,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.brentwoodtn.gov",
+      "title": "City of Brentwood",
+      "memberRows": 106,
+      "boards": 12,
+      "electedSeatsCurrent": 7
+    },
+    {
+      "host": "onboard.bristolri.gov",
+      "title": "Town of Bristol",
+      "memberRows": 299,
+      "boards": 34,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.brla.gov",
+      "title": "City of Baton Rouge",
+      "memberRows": 276,
+      "boards": 40,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.brookfieldct.gov",
+      "title": "Town of Brookfield CT",
+      "memberRows": 281,
+      "boards": 66,
+      "electedSeatsCurrent": 29
+    },
+    {
+      "host": "onboard.bryantx.gov",
+      "title": "City of Bryan, TX",
+      "memberRows": 177,
+      "boards": 41,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.carolinemd.org",
+      "title": "Caroline County, MD",
+      "memberRows": 243,
+      "boards": 38,
+      "electedSeatsCurrent": 2
+    },
+    {
+      "host": "onboard.cityofallen.org",
+      "title": "City of Allen, TX",
+      "memberRows": 106,
+      "boards": 15,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.cityofbrookings-sd.gov",
+      "title": "City of Brookings, SD",
+      "memberRows": 122,
+      "boards": 16,
+      "electedSeatsCurrent": 5
+    },
+    {
+      "host": "onboard.cityofhenderson.com",
+      "title": "City of Henderson, NV",
+      "memberRows": 145,
+      "boards": 17,
+      "electedSeatsCurrent": 5
+    },
+    {
+      "host": "onboard.cityofsunprairie.com",
+      "title": "City of Sun Prairie",
+      "memberRows": 202,
+      "boards": 30,
+      "electedSeatsCurrent": 9
+    },
+    {
+      "host": "onboard.clevelandcounty.com",
+      "title": "Cleveland County",
+      "memberRows": 163,
+      "boards": 29,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.cliftonnj.org",
+      "title": "City of Clifton",
+      "memberRows": 511,
+      "boards": 61,
+      "electedSeatsCurrent": 10
+    },
+    {
+      "host": "onboard.co.champaign.il.us",
+      "title": "Champaign County IL",
+      "memberRows": 354,
+      "boards": 88,
+      "electedSeatsCurrent": 11
+    },
+    {
+      "host": "onboard.covingtonky.gov",
+      "title": "City of Covington KY",
+      "memberRows": 186,
+      "boards": 39,
+      "electedSeatsCurrent": 5
+    },
+    {
+      "host": "onboard.cranstonri.gov",
+      "title": "City of Cranston",
+      "memberRows": 200,
+      "boards": 37,
+      "electedSeatsCurrent": 9
+    },
+    {
+      "host": "onboard.cstx.gov",
+      "title": "City of College Station",
+      "memberRows": 100,
+      "boards": 17,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.cumberlandri.org",
+      "title": "Town of Cumberland",
+      "memberRows": 136,
+      "boards": 23,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.davidsoncountync.gov",
+      "title": "County of Davidson",
+      "memberRows": 217,
+      "boards": 20,
+      "electedSeatsCurrent": 3
+    },
+    {
+      "host": "onboard.eastham-ma.gov",
+      "title": "Town of Eastham",
+      "memberRows": 194,
+      "boards": 35,
+      "electedSeatsCurrent": 24
+    },
+    {
+      "host": "onboard.eastonct.gov",
+      "title": "Town of Easton",
+      "memberRows": 253,
+      "boards": 47,
+      "electedSeatsCurrent": 15
+    },
+    {
+      "host": "onboard.eastprovidenceri.gov",
+      "title": "City of East Providence",
+      "memberRows": 161,
+      "boards": 24,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.edmondok.gov",
+      "title": "City of Edmond",
+      "memberRows": 217,
+      "boards": 25,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.essexct.gov",
+      "title": "Town of Essex CT",
+      "memberRows": 117,
+      "boards": 35,
+      "electedSeatsCurrent": 23
+    },
+    {
+      "host": "onboard.gahanna.gov",
+      "title": "City of Gahanna",
+      "memberRows": 68,
+      "boards": 12,
+      "electedSeatsCurrent": 7
+    },
+    {
+      "host": "onboard.greenwichct.gov",
+      "title": "Town of Greenwich CT",
+      "memberRows": 277,
+      "boards": 35,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.hamiltonnj.com",
+      "title": "Township of Hamilton",
+      "memberRows": 117,
+      "boards": 13,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.hiltonheadislandsc.gov",
+      "title": "Town of Hilton Head Island",
+      "memberRows": 109,
+      "boards": 17,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.irvingtx.gov",
+      "title": "City of Irving",
+      "memberRows": 138,
+      "boards": 19,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.las-cruces.org",
+      "title": "CITY OF LAS CRUCES",
+      "memberRows": 134,
+      "boards": 20,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.lincolnri.org",
+      "title": "Town of Lincoln",
+      "memberRows": 71,
+      "boards": 13,
+      "electedSeatsCurrent": 10
+    },
+    {
+      "host": "onboard.losaltoshills.ca.gov",
+      "title": "Town of Los Altos Hills",
+      "memberRows": 94,
+      "boards": 13,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.loudoun.gov",
+      "title": "Loudoun County",
+      "memberRows": 452,
+      "boards": 44,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.martinsvilleva.gov",
+      "title": "City of Martinsville",
+      "memberRows": 92,
+      "boards": 24,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.mauston.com",
+      "title": "City of Mauston",
+      "memberRows": 86,
+      "boards": 19,
+      "electedSeatsCurrent": 8
+    },
+    {
+      "host": "onboard.middletownnj.org",
+      "title": "Township of Middletown",
+      "memberRows": 167,
+      "boards": 24,
+      "electedSeatsCurrent": 5
+    },
+    {
+      "host": "onboard.milwaukieoregon.gov",
+      "title": "City of Milwaukie",
+      "memberRows": 112,
+      "boards": 15,
+      "electedSeatsCurrent": 5
+    },
+    {
+      "host": "onboard.monmouthcountynj.gov",
+      "title": "County of Monmouth, NJ",
+      "memberRows": 246,
+      "boards": 20,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.muni.org",
+      "title": "Anchorage AK",
+      "memberRows": 378,
+      "boards": 54,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.newbraunfels.gov",
+      "title": "City of New Braunfels",
+      "memberRows": 260,
+      "boards": 35,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.nsmithfieldri.org",
+      "title": "Town of North Smithfield",
+      "memberRows": 120,
+      "boards": 22,
+      "electedSeatsCurrent": 5
+    },
+    {
+      "host": "onboard.odessa-tx.gov",
+      "title": "City of Odessa, TX",
+      "memberRows": 149,
+      "boards": 25,
+      "electedSeatsCurrent": 7
+    },
+    {
+      "host": "onboard.oldlyme-ct.gov",
+      "title": "Town of Old Lyme",
+      "memberRows": 240,
+      "boards": 44,
+      "electedSeatsCurrent": 52
+    },
+    {
+      "host": "onboard.orangecountync.gov",
+      "title": "Orange County, NC",
+      "memberRows": 242,
+      "boards": 34,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.orcity.org",
+      "title": "Oregon City, OR",
+      "memberRows": 123,
+      "boards": 14,
+      "electedSeatsCurrent": 5
+    },
+    {
+      "host": "onboard.oshkoshwi.gov",
+      "title": "City of Oshkosh",
+      "memberRows": 112,
+      "boards": 17,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.pawtucketri.com",
+      "title": "Pawtucket, RI",
+      "memberRows": 146,
+      "boards": 19,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.pharr-tx.gov",
+      "title": "Pharr, TX",
+      "memberRows": 115,
+      "boards": 17,
+      "electedSeatsCurrent": 7
+    },
+    {
+      "host": "onboard.plainfieldct.org",
+      "title": "Town of Plainfield",
+      "memberRows": 111,
+      "boards": 19,
+      "electedSeatsCurrent": 41
+    },
+    {
+      "host": "onboard.plainfieldnj.gov",
+      "title": "City of Plainfield",
+      "memberRows": 112,
+      "boards": 19,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.pleasantprairiewi.gov",
+      "title": "Village of Pleasant Prairie",
+      "memberRows": 54,
+      "boards": 8,
+      "electedSeatsCurrent": 5
+    },
+    {
+      "host": "onboard.plymouth-ma.gov",
+      "title": "Plymouth, MA",
+      "memberRows": 570,
+      "boards": 74,
+      "electedSeatsCurrent": 184
+    },
+    {
+      "host": "onboard.polknc.org",
+      "title": "Polk County",
+      "memberRows": 156,
+      "boards": 27,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.portlandmaine.gov",
+      "title": "City of Portland",
+      "memberRows": 150,
+      "boards": 21,
+      "electedSeatsCurrent": 6
+    },
+    {
+      "host": "onboard.putnamct.us",
+      "title": "Town of Putnam CT",
+      "memberRows": 142,
+      "boards": 23,
+      "electedSeatsCurrent": 38
+    },
+    {
+      "host": "onboard.reedsburgwi.gov",
+      "title": "City of Reedsburg",
+      "memberRows": 142,
+      "boards": 22,
+      "electedSeatsCurrent": 10
+    },
+    {
+      "host": "onboard.richmondri.com",
+      "title": "Town of Richmond",
+      "memberRows": 102,
+      "boards": 27,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.roanokeva.gov",
+      "title": "City of Roanoke, VA",
+      "memberRows": 253,
+      "boards": 49,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.rockyhillct.gov",
+      "title": "Rocky Hill, CT",
+      "memberRows": 176,
+      "boards": 25,
+      "electedSeatsCurrent": 30
+    },
+    {
+      "host": "onboard.romulusgov.com",
+      "title": "City of Romulus",
+      "memberRows": 110,
+      "boards": 18,
+      "electedSeatsCurrent": 7
+    },
+    {
+      "host": "onboard.rowancountync.gov",
+      "title": "Rowan County",
+      "memberRows": 357,
+      "boards": 80,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.sangertexas.org",
+      "title": "Sanger TX",
+      "memberRows": 50,
+      "boards": 8,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.scotlandcounty.org",
+      "title": "Scotland County",
+      "memberRows": 143,
+      "boards": 23,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.smithfieldri.gov",
+      "title": "Town of Smithfield",
+      "memberRows": 198,
+      "boards": 38,
+      "electedSeatsCurrent": 2
+    },
+    {
+      "host": "onboard.southportland.gov",
+      "title": "City of South Portland",
+      "memberRows": 163,
+      "boards": 20,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.southwickma.org",
+      "title": "Town of Southwick",
+      "memberRows": 259,
+      "boards": 46,
+      "electedSeatsCurrent": 45
+    },
+    {
+      "host": "onboard.suffieldct.gov",
+      "title": "Town of Suffield",
+      "memberRows": 232,
+      "boards": 39,
+      "electedSeatsCurrent": 56
+    },
+    {
+      "host": "onboard.tiverton.ri.gov",
+      "title": "Town of Tiverton",
+      "memberRows": 158,
+      "boards": 31,
+      "electedSeatsCurrent": 17
+    },
+    {
+      "host": "onboard.tollandct.gov",
+      "title": "Town of Tolland",
+      "memberRows": 204,
+      "boards": 33,
+      "electedSeatsCurrent": 28
+    },
+    {
+      "host": "onboard.town.hull.ma.us",
+      "title": "Town of Hull, MA",
+      "memberRows": 221,
+      "boards": 29,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.town.sturbridge.ma.us",
+      "title": "Sturbridge, MA",
+      "memberRows": 205,
+      "boards": 38,
+      "electedSeatsCurrent": 32
+    },
+    {
+      "host": "onboard.townofdurhamct.org",
+      "title": "Town of Durham CT",
+      "memberRows": 181,
+      "boards": 29,
+      "electedSeatsCurrent": 38
+    },
+    {
+      "host": "onboard.townofwarren-ri.gov",
+      "title": "Town of Warren, RI",
+      "memberRows": 151,
+      "boards": 32,
+      "electedSeatsCurrent": 19
+    },
+    {
+      "host": "onboard.townofwinchester.org",
+      "title": "Town of Winchester CT",
+      "memberRows": 83,
+      "boards": 11,
+      "electedSeatsCurrent": 4
+    },
+    {
+      "host": "onboard.trophyclub.org",
+      "title": "Town of Trophy Club",
+      "memberRows": 64,
+      "boards": 9,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboard.upperarlingtonoh.gov",
+      "title": "City of Upper Arlington",
+      "memberRows": 112,
+      "boards": 15,
+      "electedSeatsCurrent": 7
+    },
+    {
+      "host": "onboard.villageofmukwonago.gov",
+      "title": "Village of Mukwonago",
+      "memberRows": 109,
+      "boards": 14,
+      "electedSeatsCurrent": 6
+    },
+    {
+      "host": "onboard.waterfordct.org",
+      "title": "Town of Waterford",
+      "memberRows": 278,
+      "boards": 36,
+      "electedSeatsCurrent": 59
+    },
+    {
+      "host": "onboard.waunakee.com",
+      "title": "Village of Waunakee",
+      "memberRows": 122,
+      "boards": 17,
+      "electedSeatsCurrent": 7
+    },
+    {
+      "host": "onboard.westerlyri.gov",
+      "title": "Town of Westerly",
+      "memberRows": 214,
+      "boards": 52,
+      "electedSeatsCurrent": 14
+    },
+    {
+      "host": "onboard.wichitafallstx.gov",
+      "title": "Wichita Falls, TX",
+      "memberRows": 196,
+      "boards": 26,
+      "electedSeatsCurrent": 7
+    },
+    {
+      "host": "onboard.wiltonct.gov",
+      "title": "Town of Wilton CT",
+      "memberRows": 156,
+      "boards": 33,
+      "electedSeatsCurrent": 43
+    },
+    {
+      "host": "onboard.windhamct.gov",
+      "title": "Windham CT",
+      "memberRows": 137,
+      "boards": 26,
+      "electedSeatsCurrent": 42
+    },
+    {
+      "host": "onboardgov.argyletx.com",
+      "title": "Town of Argyle, TX",
+      "memberRows": 34,
+      "boards": 5,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboardgov.colchesterct.gov",
+      "title": "Town of Colchester, CT",
+      "memberRows": 146,
+      "boards": 29,
+      "electedSeatsCurrent": 21
+    },
+    {
+      "host": "onboardgov.dartmouthma.gov",
+      "title": "Town of Dartmouth",
+      "memberRows": 555,
+      "boards": 49,
+      "electedSeatsCurrent": 341
+    },
+    {
+      "host": "onboardgov.fortworthtexas.gov",
+      "title": "City of Fort Worth, TX",
+      "memberRows": 490,
+      "boards": 53,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboardgov.gallatinmt.gov",
+      "title": "Gallatin County MT",
+      "memberRows": 281,
+      "boards": 58,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboardgov.graymaine.org",
+      "title": "Town of Gray",
+      "memberRows": 69,
+      "boards": 12,
+      "electedSeatsCurrent": 4
+    },
+    {
+      "host": "onboardgov.harnett.org",
+      "title": "Harnett County NC",
+      "memberRows": 177,
+      "boards": 21,
+      "electedSeatsCurrent": 0
+    },
+    {
+      "host": "onboardgov.newbergoregon.gov",
+      "title": "City of Newberg, OR",
+      "memberRows": 138,
+      "boards": 14,
+      "electedSeatsCurrent": 7
+    },
+    {
+      "host": "onboardgov.newshorehamri.gov",
+      "title": "New Shoreham, RI",
+      "memberRows": 242,
+      "boards": 41,
+      "electedSeatsCurrent": 18
+    },
+    {
+      "host": "onboardgov.northreadingma.gov",
+      "title": "Town of North Reading MA",
+      "memberRows": 212,
+      "boards": 38,
+      "electedSeatsCurrent": 20
+    },
+    {
+      "host": "onboardgov.reddingct.gov",
+      "title": "Town of Redding CT",
+      "memberRows": 128,
+      "boards": 27,
+      "electedSeatsCurrent": 51
+    },
+    {
+      "host": "onboardgov.salemct.gov",
+      "title": "Town of Salem, CT",
+      "memberRows": 81,
+      "boards": 13,
+      "electedSeatsCurrent": 51
+    },
+    {
+      "host": "onboardgov.sunnyvaletx.gov",
+      "title": "Town of Sunnyvale, TX",
+      "memberRows": 42,
+      "boards": 6,
+      "electedSeatsCurrent": 7
+    },
+    {
+      "host": "onboardgov.superiorwi.gov",
+      "title": "City of Superior, WI",
+      "memberRows": 171,
+      "boards": 32,
+      "electedSeatsCurrent": 11
+    },
+    {
+      "host": "onboardgov.townofprospect.gov",
+      "title": "Town of Prospect CT",
+      "memberRows": 147,
+      "boards": 28,
+      "electedSeatsCurrent": 21
+    },
+    {
+      "host": "onboardgov.virginiabeach.gov",
+      "title": "City of Virginia Beach, VA",
+      "memberRows": 513,
+      "boards": 55,
+      "electedSeatsCurrent": 0
+    }
+  ]
+}

@@ -531,8 +531,17 @@ describe('Illinois statute pass, municipal', () => {
     expect(chicago === undefined ? null : termStartDate(chicago, 2027)).toBe('2027-05-17');
     const township = entry('township-trustees').term_start?.value;
     expect(township === undefined ? null : termStartDate(township, 2029)).toBe('2029-05-21');
+    // Chicago clerk and treasurer also begin at noon on the third Monday in May (2027 Candidates
+    // Guide, citing 65 ILCS 20/21-5(b), 21-12).
+    for (const key of ['chicago-clerk', 'chicago-treasurer']) {
+      const start = entry(key).term_start;
+      expect(start?.value, key).toEqual(MAY_THIRD_MONDAY);
+      expect(start?.source_url, key).toBe(
+        'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2027%20Candidates%20Guide.pdf',
+      );
+    }
     // 65 ILCS 5/3.1-10-15 starts every other municipal term at the first meeting after the results,
-    // a day no rule fixes; no section read fixes the highway commissioner's.
+    // a day no rule fixes.
     for (const key of [
       'mayor',
       'village-president',
@@ -542,13 +551,20 @@ describe('Illinois statute pass, municipal', () => {
       'town-clerk',
       'city-clerk',
       'city-treasurer',
-      'chicago-clerk',
-      'chicago-treasurer',
-      'highway-commissioner',
       ...ALDERPERSON_KEYS,
     ]) {
       expect(entry(key).term_start, key).toBeNull();
     }
+    const highwayStart = entry('highway-commissioner').term_start;
+    expect(highwayStart?.value).toEqual({
+      month: 5,
+      day: null,
+      nth_weekday: { n: 3, weekday: 'mon' },
+      year_offset: 0,
+    });
+    expect(highwayStart === null ? null : termStartDate(highwayStart.value, 2025)).toBe(
+      '2025-05-19',
+    );
   });
 
   it('uses the 1981 cycle for the three elected township offices of 10 ILCS 5/2A-33', () => {

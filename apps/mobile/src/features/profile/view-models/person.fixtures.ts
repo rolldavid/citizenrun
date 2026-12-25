@@ -77,6 +77,9 @@ const TREASURER_SEAT: Seat = {
   since: '2019-01-01',
   until: null,
   termEnd: null,
+  timezone: 'America/Chicago',
+  termEndedOn: null,
+  fieldMeta: {},
   current: true,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -87,6 +90,9 @@ const DEPUTY_SEAT: Seat = {
   since: '2015-01-01',
   until: '2018-12-31',
   termEnd: null,
+  timezone: 'America/Chicago',
+  termEndedOn: null,
+  fieldMeta: {},
   current: false,
   partyLabel: DEMOCRATIC_LABEL,
 };
@@ -105,6 +111,7 @@ const CAROL_WYNN: PersonDetail = {
   nameAsFiled: null,
   photoLicense: null,
   photoSourceUrl: null,
+  profilePhoto: null,
   photoSource: null,
   origin: 'bundle',
   website: 'https://carolwynn.example',
@@ -380,6 +387,29 @@ export const personSeatMapApproximate = ready({
     officeTitle: TREASURER.title,
   },
 });
+// The proofs of the ended seat and of the depth states below.
+const DEPTH_CHECKED_AT = '2026-11-09T15:00:00.000Z';
+const DEPTH_ROSTER = 'https://wrencounty.example/officials/roster';
+
+const ENDED_SEAT: Seat = {
+  ...TREASURER_SEAT,
+  termEnd: '2026-11-01',
+  termEndedOn: '2026-10-31',
+  fieldMeta: {
+    termEndedOn: depthProof(
+      'https://wrencounty.example/charter',
+      'The term of the Treasurer runs through October 31, 2026.',
+    ),
+  },
+};
+/** The current seat's term is over and no successor is on file. */
+export const personTermEnded = ready(
+  dataOf({ ...CAROL_WYNN, seats: [ENDED_SEAT, DEPUTY_SEAT] }, true),
+);
+/** The same seat once the days it is shown for are over: who holds it is not known. */
+export const personSeatNotKnown = ready(
+  dataOf({ ...CAROL_WYNN, seats: [{ ...ENDED_SEAT, current: false }, DEPUTY_SEAT] }, false),
+);
 export const personNoCurrentSeat = ready(dataOf({ ...CAROL_WYNN, seats: [DEPUTY_SEAT] }, false));
 
 // The candidate states. Carol Wynn stands again for her seat and her profile is unclaimed; Dana
@@ -554,6 +584,7 @@ const DANA_BASE: PersonDetail = {
   nameAsFiled: null,
   photoLicense: null,
   photoSourceUrl: null,
+  profilePhoto: null,
   photoSource: 'owner',
   origin: 'filing',
   website: 'https://example.test/okafor',
@@ -568,6 +599,9 @@ const DANA_BASE: PersonDetail = {
       since: '2024-01-01',
       until: null,
       termEnd: '2027-12-31',
+      timezone: 'America/New_York',
+      termEndedOn: null,
+      fieldMeta: {},
       current: true,
       partyLabel: UNKNOWN_LABEL,
     },
@@ -827,9 +861,6 @@ export const personToolsOff: PersonViewModel = ready({
 // nonpartisan ballot, a fusion candidate, the seats' term ends, and the President. Every person,
 // office and source is invented.
 
-const DEPTH_CHECKED_AT = '2026-11-09T15:00:00.000Z';
-const DEPTH_ROSTER = 'https://wrencounty.example/officials/roster';
-
 function depthProof(sourceUrl: string, quote: string): FieldMeta {
   return {
     sourceUrl,
@@ -944,6 +975,9 @@ export const personNonpartisanJudge: PersonViewModel = ready(
           since: '2014-01-06',
           until: null,
           termEnd: '2029-01-01',
+          timezone: 'America/Chicago',
+          termEndedOn: null,
+          fieldMeta: {},
           current: true,
           partyLabel: NONPARTISAN_SEAT_LABEL,
         },
@@ -1054,6 +1088,9 @@ export const personPresident: PersonViewModel = ready(
           since: '2025-01-20',
           until: null,
           termEnd: '2029-01-20',
+          timezone: 'America/Chicago',
+          termEndedOn: null,
+          fieldMeta: {},
           current: true,
           partyLabel: PRESIDENT_LABEL,
         },

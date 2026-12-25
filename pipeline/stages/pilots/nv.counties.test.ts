@@ -275,7 +275,9 @@ describe('Nevada counties fragment', () => {
     expect(
       offices.every(
         (o) =>
-          o.term_start?.value.month === 1 &&
+          o.term_start !== null &&
+          !('kind' in o.term_start.value) &&
+          o.term_start.value.month === 1 &&
           o.term_start.value.nth_weekday?.n === 1 &&
           o.term_start.value.nth_weekday.weekday === 'mon' &&
           o.term_start.value.year_offset === 1,
@@ -364,7 +366,10 @@ describe('Nevada counties fragment', () => {
     // Charter, Sec. 5.005: nonpartisan offices.
     for (const title of ['Carson City Sheriff', 'Carson City Treasurer']) {
       expect(officeByTitle(large, CARSON_CITY, title).partisan, title).toBe(false);
-      expect(electionDates(large, CARSON_CITY, title), title).toEqual(NONPARTISAN_2026);
+      expect(electionDates(large, CARSON_CITY, title), title).toEqual([
+        ...NONPARTISAN_2026,
+        ['2030-06-11', 'primary', null],
+      ]);
     }
   });
 
@@ -376,9 +381,15 @@ describe('Nevada counties fragment', () => {
       'Clark County Treasurer',
       'Clark County Public Administrator',
     ]) {
-      expect(electionDates(large, CLARK, title), title).toEqual(PARTISAN_2026);
+      expect(electionDates(large, CLARK, title), title).toEqual([
+        ...PARTISAN_2026,
+        ['2030-11-05', 'general', null],
+      ]);
     }
-    expect(electionDates(large, CLARK, 'Clark County Sheriff')).toEqual(NONPARTISAN_2026);
+    expect(electionDates(large, CLARK, 'Clark County Sheriff')).toEqual([
+      ...NONPARTISAN_2026,
+      ['2030-06-11', 'primary', null],
+    ]);
     expect(officeByTitle(large, CLARK, 'Clark County Sheriff').partisan).toBe(false);
     // 244.025: part of the three-member board at each general election.
     expect(electionDates(small, HUMBOLDT, 'Humboldt County Board of County Commissioners')).toEqual(

@@ -207,7 +207,7 @@ government_types:
       - key: 'county-commissioner-district-1'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(?!Miami-Dade County$).*$'
+          name_pattern: '^(?!(?:Alachua|Brevard|Broward|Charlotte|Clay|Columbia|Duval|Hillsborough|Lee|Leon|Miami-Dade|Orange|Osceola|Palm Beach|Pinellas|Polk|Sarasota|Seminole|Volusia|Wakulla) County$).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Commissioner, {label}'
@@ -232,6 +232,16 @@ government_types:
           quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'days_after_election'
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
+          citation: 's. 100.041(2)(a), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -332,7 +342,7 @@ government_types:
       - key: 'county-commissioner-district-2'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(?!Miami-Dade County$).*$'
+          name_pattern: '^(?!(?:Alachua|Brevard|Broward|Charlotte|Clay|Columbia|Duval|Hillsborough|Lee|Leon|Miami-Dade|Orange|Osceola|Palm Beach|Pinellas|Polk|Sarasota|Seminole|Volusia|Wakulla) County$).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Commissioner, {label}'
@@ -357,6 +367,16 @@ government_types:
           quote: 'each county commissioner from an even-numbered district shall be elected at the general election in each even-numbered year the number of which is not a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'days_after_election'
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'each county commissioner from an even-numbered district shall be elected at the general election in each even-numbered year the number of which is not a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
+          citation: 's. 100.041(2)(a), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -457,7 +477,7 @@ government_types:
       - key: 'county-commissioner-district-3'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(?!Miami-Dade County$).*$'
+          name_pattern: '^(?!(?:Alachua|Brevard|Broward|Charlotte|Clay|Columbia|Duval|Hillsborough|Lee|Leon|Miami-Dade|Orange|Osceola|Palm Beach|Pinellas|Polk|Sarasota|Seminole|Volusia|Wakulla) County$).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Commissioner, {label}'
@@ -482,6 +502,16 @@ government_types:
           quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'days_after_election'
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
+          citation: 's. 100.041(2)(a), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -582,7 +612,7 @@ government_types:
       - key: 'county-commissioner-district-4'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(?!Miami-Dade County$).*$'
+          name_pattern: '^(?!(?:Alachua|Brevard|Broward|Charlotte|Clay|Columbia|Duval|Hillsborough|Lee|Leon|Miami-Dade|Orange|Osceola|Palm Beach|Pinellas|Polk|Sarasota|Seminole|Volusia|Wakulla) County$).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Commissioner, {label}'
@@ -607,6 +637,16 @@ government_types:
           quote: 'each county commissioner from an even-numbered district shall be elected at the general election in each even-numbered year the number of which is not a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'days_after_election'
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'each county commissioner from an even-numbered district shall be elected at the general election in each even-numbered year the number of which is not a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
+          citation: 's. 100.041(2)(a), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -707,7 +747,7 @@ government_types:
       - key: 'county-commissioner-district-5'
         office_type: 'county-commission'
         applies_to:
-          name_pattern: '^(?!Miami-Dade County$).*$'
+          name_pattern: '^(?!(?:Alachua|Brevard|Broward|Charlotte|Clay|Columbia|Duval|Hillsborough|Lee|Leon|Miami-Dade|Orange|Osceola|Palm Beach|Pinellas|Polk|Sarasota|Seminole|Volusia|Wakulla) County$).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Commissioner, {label}'
@@ -732,6 +772,646 @@ government_types:
           quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
           citation: 's. 100.041(2)(a), F.S.'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'days_after_election'
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
+          citation: 's. 100.041(2)(a), F.S.'
+        schedule: 'fl_county_partisan'
+        track_set: 'fl_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
+          quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
+          citation: 's. 99.061(2), F.S.'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 's. 125.01(1)(h), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Enforce the Florida Building Code as provided in s. 553.80 and adopt and enforce local technical amendments to the Florida Building Code as provided in s. 553.73(4).'
+            citation: 's. 125.01(1)(bb), F.S.'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide hospitals, ambulance service, and health and welfare programs.'
+            citation: 's. 125.01(1)(e), F.S.'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; regulate the placement of signs, lights, and other structures within the right-of-way limits of the county road system; provide and regulate parking facilities; and develop and enforce plans for the control of traffic and parking.'
+            citation: 's. 125.01(1)(m), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Levy and collect taxes, both for county purposes and for the providing of municipal services within any municipal service taxing unit, and special assessments; borrow and expend money; and issue bonds, revenue certificates, and other obligations of indebtedness, which power shall be exercised in such manner, and subject to such limitations, as may be provided by general law.'
+            citation: 's. 125.01(1)(r), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and operate air, water, rail, and bus terminals; port facilities; and public transportation systems.'
+            citation: 's. 125.01(1)(l), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate waste and sewage collection and disposal, water and alternative water supplies, including, but not limited to, reclaimed water and water from aquifer storage and recovery and desalination systems, and conservation programs.'
+            citation: 's. 125.01(1)(k)1., F.S.'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.021'
+            quote: 'that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected'
+            citation: 's. 99.021(1)(a)1., F.S.'
+          - kind: 'residency'
+            value: 'resides in the commissioner district'
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'One commissioner residing in each district shall be elected as provided by law.'
+            citation: 'Art. VIII, s. 1(e), Fla. Const.'
+          - kind: 'party_member'
+            value: 'a member of the party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking nomination as a candidate of a political party to be a member of that political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+          - kind: 'other'
+            value: 'a candidate with no party affiliation: a member of no party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking to qualify for office as a candidate with no party affiliation to not be a member of any political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commissioner-charter-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?:Alachua|Brevard|Broward|Charlotte|Clay|Columbia|Duval|Hillsborough|Lee|Leon|Orange|Osceola|Palm Beach|Pinellas|Polk|Sarasota|Seminole|Volusia|Wakulla) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/124.01'
+            quote: 'There shall be one county commissioner for each of such county commissioners’ districts, who shall be elected by the qualified electors of the county, as provided by s. 1(e), Art. VIII of the State Constitution.'
+            citation: 's. 124.01(2), F.S.'
+          label_pattern: 'District 1'
+        body_size:
+          value: 5
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/124.01'
+          quote: 'There shall be five county commissioners’ districts in each county, which shall be numbered one to five, inclusive, and shall be as nearly equal in proportion to population as possible.'
+          citation: 's. 124.01(1), F.S.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
+          citation: 's. 100.041(2)(a), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_county_partisan'
+        track_set: 'fl_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
+          quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
+          citation: 's. 99.061(2), F.S.'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 's. 125.01(1)(h), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Enforce the Florida Building Code as provided in s. 553.80 and adopt and enforce local technical amendments to the Florida Building Code as provided in s. 553.73(4).'
+            citation: 's. 125.01(1)(bb), F.S.'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide hospitals, ambulance service, and health and welfare programs.'
+            citation: 's. 125.01(1)(e), F.S.'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; regulate the placement of signs, lights, and other structures within the right-of-way limits of the county road system; provide and regulate parking facilities; and develop and enforce plans for the control of traffic and parking.'
+            citation: 's. 125.01(1)(m), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Levy and collect taxes, both for county purposes and for the providing of municipal services within any municipal service taxing unit, and special assessments; borrow and expend money; and issue bonds, revenue certificates, and other obligations of indebtedness, which power shall be exercised in such manner, and subject to such limitations, as may be provided by general law.'
+            citation: 's. 125.01(1)(r), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and operate air, water, rail, and bus terminals; port facilities; and public transportation systems.'
+            citation: 's. 125.01(1)(l), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate waste and sewage collection and disposal, water and alternative water supplies, including, but not limited to, reclaimed water and water from aquifer storage and recovery and desalination systems, and conservation programs.'
+            citation: 's. 125.01(1)(k)1., F.S.'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.021'
+            quote: 'that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected'
+            citation: 's. 99.021(1)(a)1., F.S.'
+          - kind: 'residency'
+            value: 'resides in the commissioner district'
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'One commissioner residing in each district shall be elected as provided by law.'
+            citation: 'Art. VIII, s. 1(e), Fla. Const.'
+          - kind: 'party_member'
+            value: 'a member of the party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking nomination as a candidate of a political party to be a member of that political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+          - kind: 'other'
+            value: 'a candidate with no party affiliation: a member of no party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking to qualify for office as a candidate with no party affiliation to not be a member of any political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commissioner-charter-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?:Alachua|Brevard|Broward|Charlotte|Clay|Columbia|Duval|Hillsborough|Lee|Leon|Orange|Osceola|Palm Beach|Pinellas|Polk|Sarasota|Seminole|Volusia|Wakulla) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/124.01'
+            quote: 'There shall be one county commissioner for each of such county commissioners’ districts, who shall be elected by the qualified electors of the county, as provided by s. 1(e), Art. VIII of the State Constitution.'
+            citation: 's. 124.01(2), F.S.'
+          label_pattern: 'District 2'
+        body_size:
+          value: 5
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/124.01'
+          quote: 'There shall be five county commissioners’ districts in each county, which shall be numbered one to five, inclusive, and shall be as nearly equal in proportion to population as possible.'
+          citation: 's. 124.01(1), F.S.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'each county commissioner from an even-numbered district shall be elected at the general election in each even-numbered year the number of which is not a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
+          citation: 's. 100.041(2)(a), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_county_partisan'
+        track_set: 'fl_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
+          quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
+          citation: 's. 99.061(2), F.S.'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 's. 125.01(1)(h), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Enforce the Florida Building Code as provided in s. 553.80 and adopt and enforce local technical amendments to the Florida Building Code as provided in s. 553.73(4).'
+            citation: 's. 125.01(1)(bb), F.S.'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide hospitals, ambulance service, and health and welfare programs.'
+            citation: 's. 125.01(1)(e), F.S.'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; regulate the placement of signs, lights, and other structures within the right-of-way limits of the county road system; provide and regulate parking facilities; and develop and enforce plans for the control of traffic and parking.'
+            citation: 's. 125.01(1)(m), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Levy and collect taxes, both for county purposes and for the providing of municipal services within any municipal service taxing unit, and special assessments; borrow and expend money; and issue bonds, revenue certificates, and other obligations of indebtedness, which power shall be exercised in such manner, and subject to such limitations, as may be provided by general law.'
+            citation: 's. 125.01(1)(r), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and operate air, water, rail, and bus terminals; port facilities; and public transportation systems.'
+            citation: 's. 125.01(1)(l), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate waste and sewage collection and disposal, water and alternative water supplies, including, but not limited to, reclaimed water and water from aquifer storage and recovery and desalination systems, and conservation programs.'
+            citation: 's. 125.01(1)(k)1., F.S.'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.021'
+            quote: 'that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected'
+            citation: 's. 99.021(1)(a)1., F.S.'
+          - kind: 'residency'
+            value: 'resides in the commissioner district'
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'One commissioner residing in each district shall be elected as provided by law.'
+            citation: 'Art. VIII, s. 1(e), Fla. Const.'
+          - kind: 'party_member'
+            value: 'a member of the party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking nomination as a candidate of a political party to be a member of that political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+          - kind: 'other'
+            value: 'a candidate with no party affiliation: a member of no party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking to qualify for office as a candidate with no party affiliation to not be a member of any political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commissioner-charter-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?:Alachua|Brevard|Broward|Charlotte|Clay|Columbia|Duval|Hillsborough|Lee|Leon|Orange|Osceola|Palm Beach|Pinellas|Polk|Sarasota|Seminole|Volusia|Wakulla) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/124.01'
+            quote: 'There shall be one county commissioner for each of such county commissioners’ districts, who shall be elected by the qualified electors of the county, as provided by s. 1(e), Art. VIII of the State Constitution.'
+            citation: 's. 124.01(2), F.S.'
+          label_pattern: 'District 3'
+        body_size:
+          value: 5
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/124.01'
+          quote: 'There shall be five county commissioners’ districts in each county, which shall be numbered one to five, inclusive, and shall be as nearly equal in proportion to population as possible.'
+          citation: 's. 124.01(1), F.S.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
+          citation: 's. 100.041(2)(a), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_county_partisan'
+        track_set: 'fl_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
+          quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
+          citation: 's. 99.061(2), F.S.'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 's. 125.01(1)(h), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Enforce the Florida Building Code as provided in s. 553.80 and adopt and enforce local technical amendments to the Florida Building Code as provided in s. 553.73(4).'
+            citation: 's. 125.01(1)(bb), F.S.'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide hospitals, ambulance service, and health and welfare programs.'
+            citation: 's. 125.01(1)(e), F.S.'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; regulate the placement of signs, lights, and other structures within the right-of-way limits of the county road system; provide and regulate parking facilities; and develop and enforce plans for the control of traffic and parking.'
+            citation: 's. 125.01(1)(m), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Levy and collect taxes, both for county purposes and for the providing of municipal services within any municipal service taxing unit, and special assessments; borrow and expend money; and issue bonds, revenue certificates, and other obligations of indebtedness, which power shall be exercised in such manner, and subject to such limitations, as may be provided by general law.'
+            citation: 's. 125.01(1)(r), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and operate air, water, rail, and bus terminals; port facilities; and public transportation systems.'
+            citation: 's. 125.01(1)(l), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate waste and sewage collection and disposal, water and alternative water supplies, including, but not limited to, reclaimed water and water from aquifer storage and recovery and desalination systems, and conservation programs.'
+            citation: 's. 125.01(1)(k)1., F.S.'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.021'
+            quote: 'that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected'
+            citation: 's. 99.021(1)(a)1., F.S.'
+          - kind: 'residency'
+            value: 'resides in the commissioner district'
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'One commissioner residing in each district shall be elected as provided by law.'
+            citation: 'Art. VIII, s. 1(e), Fla. Const.'
+          - kind: 'party_member'
+            value: 'a member of the party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking nomination as a candidate of a political party to be a member of that political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+          - kind: 'other'
+            value: 'a candidate with no party affiliation: a member of no party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking to qualify for office as a candidate with no party affiliation to not be a member of any political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commissioner-charter-district-4'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?:Alachua|Brevard|Broward|Charlotte|Clay|Columbia|Duval|Hillsborough|Lee|Leon|Orange|Osceola|Palm Beach|Pinellas|Polk|Sarasota|Seminole|Volusia|Wakulla) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/124.01'
+            quote: 'There shall be one county commissioner for each of such county commissioners’ districts, who shall be elected by the qualified electors of the county, as provided by s. 1(e), Art. VIII of the State Constitution.'
+            citation: 's. 124.01(2), F.S.'
+          label_pattern: 'District 4'
+        body_size:
+          value: 5
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/124.01'
+          quote: 'There shall be five county commissioners’ districts in each county, which shall be numbered one to five, inclusive, and shall be as nearly equal in proportion to population as possible.'
+          citation: 's. 124.01(1), F.S.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'each county commissioner from an even-numbered district shall be elected at the general election in each even-numbered year the number of which is not a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
+          citation: 's. 100.041(2)(a), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_county_partisan'
+        track_set: 'fl_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
+          quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
+          citation: 's. 99.061(2), F.S.'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 's. 125.01(1)(h), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Enforce the Florida Building Code as provided in s. 553.80 and adopt and enforce local technical amendments to the Florida Building Code as provided in s. 553.73(4).'
+            citation: 's. 125.01(1)(bb), F.S.'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide hospitals, ambulance service, and health and welfare programs.'
+            citation: 's. 125.01(1)(e), F.S.'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; regulate the placement of signs, lights, and other structures within the right-of-way limits of the county road system; provide and regulate parking facilities; and develop and enforce plans for the control of traffic and parking.'
+            citation: 's. 125.01(1)(m), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Levy and collect taxes, both for county purposes and for the providing of municipal services within any municipal service taxing unit, and special assessments; borrow and expend money; and issue bonds, revenue certificates, and other obligations of indebtedness, which power shall be exercised in such manner, and subject to such limitations, as may be provided by general law.'
+            citation: 's. 125.01(1)(r), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and operate air, water, rail, and bus terminals; port facilities; and public transportation systems.'
+            citation: 's. 125.01(1)(l), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate waste and sewage collection and disposal, water and alternative water supplies, including, but not limited to, reclaimed water and water from aquifer storage and recovery and desalination systems, and conservation programs.'
+            citation: 's. 125.01(1)(k)1., F.S.'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.021'
+            quote: 'that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected'
+            citation: 's. 99.021(1)(a)1., F.S.'
+          - kind: 'residency'
+            value: 'resides in the commissioner district'
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'One commissioner residing in each district shall be elected as provided by law.'
+            citation: 'Art. VIII, s. 1(e), Fla. Const.'
+          - kind: 'party_member'
+            value: 'a member of the party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking nomination as a candidate of a political party to be a member of that political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+          - kind: 'other'
+            value: 'a candidate with no party affiliation: a member of no party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking to qualify for office as a candidate with no party affiliation to not be a member of any political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commissioner-charter-district-5'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?:Alachua|Brevard|Broward|Charlotte|Clay|Columbia|Duval|Hillsborough|Lee|Leon|Orange|Osceola|Palm Beach|Pinellas|Polk|Sarasota|Seminole|Volusia|Wakulla) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/124.01'
+            quote: 'There shall be one county commissioner for each of such county commissioners’ districts, who shall be elected by the qualified electors of the county, as provided by s. 1(e), Art. VIII of the State Constitution.'
+            citation: 's. 124.01(2), F.S.'
+          label_pattern: 'District 5'
+        body_size:
+          value: 5
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/124.01'
+          quote: 'There shall be five county commissioners’ districts in each county, which shall be numbered one to five, inclusive, and shall be as nearly equal in proportion to population as possible.'
+          citation: 's. 124.01(1), F.S.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'each county commissioner from an odd-numbered district shall be elected at the general election in each year the number of which is a multiple of 4, for a 4-year term commencing on the second Tuesday following such election'
+          citation: 's. 100.041(2)(a), F.S.'
+        term_limit_terms: null
+        term_start: null
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -858,6 +1538,16 @@ government_types:
           quote: 'In each county, a clerk of the circuit court, sheriff, superintendent of schools, property appraiser, and tax collector shall be chosen by the qualified electors at the general election in each year the number of which is a multiple of 4.'
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
+          citation: 's. 100.041(4), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -937,6 +1627,16 @@ government_types:
           quote: 'In each county, a clerk of the circuit court, sheriff, superintendent of schools, property appraiser, and tax collector shall be chosen by the qualified electors at the general election in each year the number of which is a multiple of 4.'
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
+          citation: 's. 100.041(4), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1008,6 +1708,16 @@ government_types:
           quote: 'In each county, a clerk of the circuit court, sheriff, superintendent of schools, property appraiser, and tax collector shall be chosen by the qualified electors at the general election in each year the number of which is a multiple of 4.'
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
+          citation: 's. 100.041(4), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1079,6 +1789,16 @@ government_types:
           quote: 'A supervisor of elections shall be elected in each county at the general election in each year the number of which is a multiple of four for a 4-year term commencing on the first Tuesday after the first Monday in January succeeding his or her election.'
           citation: 's. 98.015(1), F.S.'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/98.015'
+          quote: 'commencing on the first Tuesday after the first Monday in January succeeding his or her election.'
+          citation: 's. 98.015(1), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -1155,6 +1875,16 @@ government_types:
           quote: 'In each county, a clerk of the circuit court, sheriff, superintendent of schools, property appraiser, and tax collector shall be chosen by the qualified electors at the general election in each year the number of which is a multiple of 4.'
           citation: 's. 100.041(1), F.S.'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
+          citation: 's. 100.041(4), F.S.'
         schedule: 'fl_county_partisan'
         track_set: 'fl_county_partisan'
         partisan:
@@ -2844,6 +3574,16 @@ government_types:
           quote: 'There shall be elected by the electors of each county, for terms of four years, a sheriff, a tax collector, a property appraiser, a supervisor of elections, and a clerk of the circuit court.'
           citation: 'Art. VIII, s. 1(d), Fla. Const.'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'on_or_after'
+            month: 1
+            from_day: 2
+            weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/100.041'
+          quote: 'shall commence on the first Tuesday after the first Monday in January following his or her election'
+          citation: 's. 100.041(4), F.S.'
         schedule: 'fl_county_miami_dade'
         track_set: 'fl_county_miami_dade'
         partisan:

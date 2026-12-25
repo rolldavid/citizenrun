@@ -5,6 +5,7 @@ import type { ErrorInfo, ReactNode } from 'react';
 import { links } from '@/platform/links';
 
 import { componentFromStack, isChunkLoadError, reportClientError } from './client-errors';
+import { currentPath, replaceWith, safeInternalPath } from './navigation';
 
 export type RootErrorFallbackProps = { onRetry: () => void };
 
@@ -22,6 +23,8 @@ type RootErrorBoundaryState = { phase: 'ok' | 'caught' | 'reloading' | 'failed' 
  *  and otherwise shows the fallback. */
 export class RootErrorBoundary extends Component<RootErrorBoundaryProps, RootErrorBoundaryState> {
   override state: RootErrorBoundaryState = { phase: 'ok' };
+  /** The page the error took away, and whether it was a code file that did not come. */
+  private failed: { path: string; code: boolean } | null = null;
 
   static getDerivedStateFromError(): RootErrorBoundaryState {
     return { phase: 'caught' };
@@ -34,15 +37,30 @@ export class RootErrorBoundary extends Component<RootErrorBoundaryProps, RootErr
       { route: this.props.route, component: componentFromStack(info.componentStack) },
       'app.render_failed',
     );
-    if (isChunkLoadError(error) && links.reloadOnce('chunk_error')) {
+    const code = isChunkLoadError(error);
+    if (code && links.reloadOnce('chunk_error')) {
       this.setState({ phase: 'reloading' });
       return;
     }
+    this.failed = { path: safeInternalPath(currentPath()), code };
+    links.removePublicHero(); // the page the server drew would cover the fallback
     this.setState({ phase: 'failed' });
   }
 
+  /**
+   * Opens the page that failed: the navigator went with it, and a new one starts on its first route. The
+   * router keeps a code file that did not come as failed, so on the web that page is loaded again.
+   */
   private readonly retry = (): void => {
-    this.setState({ phase: 'ok' });
+    const { failed } = this;
+    if (failed?.code === true && links.loadAgain(failed.path)) {
+      return;
+    }
+    this.setState({ phase: 'ok' }, () => {
+      if (failed !== null && currentPath() !== failed.path) {
+        replaceWith(failed.path);
+      }
+    });
   };
 
   override render(): ReactNode {

@@ -117,22 +117,35 @@ function verify(row: DirectoryHolder, day: string) {
   return nameKey(row.first, row.last);
 }
 
-function bench(area: Area, rows: DirectoryHolder[], offices: Map<string, string>, day: string) {
+function bench(
+  area: Area,
+  rows: DirectoryHolder[],
+  offices: Map<string, string>,
+  day: string,
+  today: string,
+) {
   const counties = new Set<string>(
     arCounties.filter((c) => area.counties.includes(c.fips)).map((c) => c.name),
   );
   if (!counties.size || counties.size !== area.counties.length) return null;
+  const active = new Map<string, string>();
+  for (const [seat, slug] of offices) {
+    if (circuitPeriod(today, area.name, seat)) active.set(seat, slug);
+  }
+  if (!active.size) return null;
   const members = new Map<string, DirectoryHolder>();
   const seen = new Set<string>();
   for (const row of rows) {
     if (row.body_name !== area.name && !counties.has(row.unit_name)) continue;
+    if (row.body_name === area.name && row.seat && !circuitPeriod(today, area.name, row.seat))
+      continue;
     const key = verify(row, day);
     if (
       !key ||
       row.body_name !== area.name ||
       !counties.has(row.unit_name) ||
       !row.seat ||
-      !offices.has(row.seat)
+      !active.has(row.seat)
     )
       return null;
     const token = row.unit_name + '|' + row.seat;
@@ -142,7 +155,7 @@ function bench(area: Area, rows: DirectoryHolder[], offices: Map<string, string>
     if (prior && prior.name !== row.name) return null;
     if (!prior) members.set(row.seat, row);
   }
-  return seen.size === counties.size * offices.size ? members : null;
+  return seen.size === counties.size * active.size ? members : null;
 }
 
 export function arCircuitSeats(input: Input): RosterHolding[] {
@@ -153,14 +166,15 @@ export function arCircuitSeats(input: Input): RosterHolding[] {
   // this source's own timestamp, even when another source just refreshed.
   const at = payload.attempted_at === undefined ? read.read_at : payload.attempted_at[key];
   if (!at) return [];
-  const day = at.slice(0, 10);
+  const day = at.slice(0, 10),
+    today = now.toISOString().slice(0, 10);
   if (
     read.state !== 'AR' ||
     read.source !== 'directories' ||
     payload.outcomes[key] !== 'ok' ||
     payload.retained_checks?.[key] !== undefined ||
     !circuitPeriod(day) ||
-    !circuitPeriod(now.toISOString().slice(0, 10)) ||
+    !circuitPeriod(today) ||
     !(Date.parse(at) <= Date.parse(read.read_at)) ||
     Date.parse(read.read_at) > now.getTime() ||
     now.getTime() - Date.parse(at) > 7 * 86400000
@@ -192,7 +206,7 @@ export function arCircuitSeats(input: Input): RosterHolding[] {
       continue;
     const offices = scope(area, input);
     if (!offices) continue;
-    const group = bench(area, rows, offices, day);
+    const group = bench(area, rows, offices, day, today);
     if (!group || [...group.values()].some((r) => conflicts.has(nameKey(r.first, r.last) ?? '')))
       continue;
     for (const [seat, row] of group) {

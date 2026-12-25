@@ -20,9 +20,17 @@ import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import {
+  OHIO_EXECUTIVE_STATUTE,
+  OHIO_LEGISLATURE_STATUTE,
+  OHIO_LSC_GUIDEBOOK,
+} from '../../pay/ohio-statutory.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
+import { statewideOffices } from '../expand/statewide.ts';
+import { GROUNDED, UNGROUNDED, district, knownInput } from '../s02-known.fixtures.ts';
+import { buildKnownBodies } from '../s02-known.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
 
@@ -238,17 +246,21 @@ describe('OH statewide family', () => {
     expect(statewide.slice(single.statewide.length).map((entry) => entry.key)).toEqual(
       PENSION_SEATS.map(([key]) => key),
     );
-    // The chambers are the single file's but for pay, eligibility, job restrictions, powers and
-    // term start, which the single file left null or empty and the family/statute passes completed.
+    // The chambers are the single file's but for pay, next_pay, eligibility, job restrictions,
+    // powers and term start, which the single file left null or empty and the template completed.
     expect(
-      legislature.map((chamber) => ({
-        ...chamber,
-        pay: null,
-        powers: [],
-        eligibility: [],
-        job_restrictions: [],
-        term_start: null,
-      })),
+      legislature.map((chamber) => {
+        const rest = {
+          ...chamber,
+          pay: null,
+          powers: [],
+          eligibility: [],
+          job_restrictions: [],
+          term_start: null,
+        };
+        delete rest.next_pay;
+        return rest;
+      }),
     ).toEqual(single.legislature);
     expect(
       single.legislature.map((c) => [
@@ -347,6 +359,103 @@ describe('OH statewide family', () => {
     expect(office('Ohio Attorney General').pay_annual_cents).toBe(13312100);
   });
 
+  it('steps General Assembly salaries through 2027 and 2028 under R.C. 101.27(B)(2)(h)-(i)', async () => {
+    const districts = units.knownRefs
+      .filter((ref) => ref.district_key.startsWith('tiger:sld'))
+      .map((ref) => district('OH', ref.district_key, ref.slug));
+    const input = await knownInput({
+      state: 'OH',
+      stateFips: '39',
+      stateName: 'Ohio',
+      districts,
+    });
+    for (const [today, mark, amount, source] of [
+      ['2026-12-31', 'pay', 7_360_900, OHIO_LSC_GUIDEBOOK],
+      ['2027-01-02', 'next_pay', 7_489_700, OHIO_LEGISLATURE_STATUTE],
+      ['2027-12-31', 'next_pay', 7_489_700, OHIO_LEGISLATURE_STATUTE],
+      ['2028-01-02', 'next_pay', 7_620_800, OHIO_LEGISLATURE_STATUTE],
+      ['2028-12-31', 'next_pay', 7_620_800, OHIO_LEGISLATURE_STATUTE],
+      ['2029-01-01', 'next_pay', null, undefined],
+      ['2027-01-02', 'pay', null, undefined],
+    ] as const) {
+      const grounded = { ...run.template.grounded };
+      for (const chamber of [0, 1]) {
+        for (const field of ['pay', 'next_pay']) {
+          grounded[`legislature.${String(chamber)}.${field}`] =
+            field === mark ? GROUNDED : UNGROUNDED;
+        }
+      }
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      expect(known.offices.filter((o) => o.office_type_id === 'state-house')).toHaveLength(99);
+      expect(known.offices.filter((o) => o.office_type_id === 'state-senate')).toHaveLength(33);
+      for (const legislator of known.offices) {
+        expect(legislator.pay_annual_cents, today).toBe(amount);
+        expect(legislator.field_meta['pay_annual_cents']?.source_url, today).toBe(source);
+      }
+      expect(known.officeRefs.every((r) => r.pay_annual_cents === null)).toBe(true);
+    }
+  });
+
+  it('steps statewide executive salaries through 2027 and 2028 under R.C. 141.011(A)', async () => {
+    const { relevanceDefaults } = await knownInput({});
+    const rates2026 = [18_020_300, 13_312_100, 13_312_100, 13_312_100, 13_312_100, 13_312_100];
+    const rates2027 = [18_335_700, 13_545_000, 13_545_000, 13_545_000, 13_545_000, 13_545_000];
+    const rates2028 = [18_656_500, 13_782_100, 13_782_100, 13_782_100, 13_782_100, 13_782_100];
+    const unknown = [null, null, null, null, null, null];
+    for (const [today, isGrounded, amounts] of [
+      ['2026-12-31', true, rates2026],
+      ['2027-01-02', true, rates2027],
+      ['2027-12-31', true, rates2027],
+      ['2028-01-02', true, rates2028],
+      ['2028-12-31', true, rates2028],
+      ['2029-01-01', true, unknown],
+      ['2027-01-02', false, unknown],
+      ['2028-01-02', false, unknown],
+    ] as const) {
+      const grounded = { ...run.template.grounded };
+      for (let i = 0; i < 6; i++) {
+        grounded[`statewide.${String(i)}.pay`] = isGrounded ? GROUNDED : UNGROUNDED;
+      }
+      const { drafts } = statewideOffices({
+        template: run.template.template,
+        stateFips: '39',
+        stateName: 'Ohio',
+        statePopulation: null,
+        ctx: {
+          state: 'OH',
+          out: { ...run.template, grounded },
+          rules,
+          today,
+          now: new Date(today),
+          relevanceDefaults,
+          newestRetrievedOn: null,
+          districtKeys: new Set(),
+          unionPopulations: new Map(),
+        },
+      });
+      const executives = drafts.filter(({ office: o }) => o.office_type_id !== 'pension-board');
+      expect(
+        executives.map(({ office: o }) => o.pay_annual_cents),
+        `${today} grounded=${String(isGrounded)}`,
+      ).toEqual(amounts);
+      if (amounts[0] !== null) {
+        expect(
+          executives.every(
+            ({ office: o }) =>
+              o.field_meta['pay_annual_cents']?.source_url === OHIO_EXECUTIVE_STATUTE,
+          ),
+          today,
+        ).toBe(true);
+      }
+      expect(executives.every(({ ref }) => ref.pay_annual_cents === null)).toBe(true);
+    }
+  });
+
   it('legislative offices take their chamber eligibility', () => {
     // The chambers' offices are stage 2's (PIPE-known-bodies); their eligibility comes from the
     // chamber entry this fragment completed, merged with the common items.
@@ -379,8 +488,8 @@ describe('OH statewide family', () => {
       '2026-05-05 primary republican',
       '2026-11-03 general',
     ];
-    expect(dates('Governor of Ohio')).toEqual(exec2026);
-    expect(dates('Ohio Auditor of State')).toEqual(exec2026);
+    expect(dates('Governor of Ohio')).toEqual([...exec2026, '2030-11-05 general']);
+    expect(dates('Ohio Auditor of State')).toEqual([...exec2026, '2030-11-05 general']);
     // The retirement boards conduct their own elections: no public election (D-330).
     for (const [, title] of PENSION_SEATS) {
       expect(dates(title), title).toEqual([]);

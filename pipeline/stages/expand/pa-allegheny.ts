@@ -8,7 +8,8 @@ import type { EntryTarget } from './offices.ts';
 
 export const ALLEGHENY_2026 = {
   checkedAt: '2026-12-20T23:38:07.000Z',
-  recheckOn: '2027-03-20',
+  // Next Pennsylvania general primary (fourth Tuesday in April 2028, 25 P.S. § 2753).
+  recheckOn: '2028-04-25',
   party: 'party:PA:42003:democratic',
   unit: 'Allegheny County Democratic Party',
   membership: 'https://www.alleghenydems.com/committee-members',

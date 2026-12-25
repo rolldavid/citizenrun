@@ -1,4 +1,11 @@
-import { FRIDAY, daysBefore, federalHolidays, weekdayOf } from '@citizenrun/rules';
+import {
+  FRIDAY,
+  daysBefore,
+  federalHolidays,
+  openingNotSet,
+  rulesFor,
+  weekdayOf,
+} from '@citizenrun/rules';
 import type { BElection } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
@@ -172,5 +179,194 @@ describe('tracksFor', () => {
     // The commission's party track set files nothing for a general under zz_party.
     const result = run(electionOf(GENERAL_2028), { ...COMMISSION_REF, track_set: 'zz_party' });
     expect(result).toEqual({ kept: [], implausible: [] });
+  });
+
+  it('hides statutory petition caps as null signatures in ND, SD, SC, and MD while preserving true fixed minima', () => {
+    const check = (
+      state: string,
+      trackSet: string,
+      schedule: string,
+      officeTypeId: string,
+      contest: { date: string; kind: BElection['kind']; party: string | null },
+      trackKind: string,
+    ) => {
+      const ref: OfficeRefRow = {
+        ...COMMISSION_REF,
+        slug: `${state.toLowerCase()}-fixture-${trackSet}`,
+        office_type_id: officeTypeId,
+        schedule,
+        track_set: trackSet,
+        template_key: trackSet,
+      };
+      const election: BElection = {
+        ...electionOf(PRIMARY_2028),
+        source_key: `${ref.slug}|${contest.date}|${contest.kind}|${contest.party ?? ''}`,
+        office_key: ref.slug,
+        election_date: contest.date,
+        kind: contest.kind,
+        party: contest.party,
+      };
+      const rules = rulesFor(state);
+      if (rules === null) throw new Error(`missing rules for ${state}`);
+      const result = tracksFor({
+        election,
+        ref,
+        state,
+        rules,
+        now: ZZ_NOW,
+        newestRetrievedOn: null,
+      });
+      return result.kept.find((t) => t.track === trackKind);
+    };
+
+    // ND cities (40-21-07), ND counties (16.1-11-11), ND water/park by city (40-21-07), and ND water by county (61-24.5-06).
+    expect(
+      check(
+        'ND',
+        'nd_muni_nonpartisan',
+        'nd_muni_city',
+        'city-council',
+        { date: '2028-06-13', kind: 'general', party: null },
+        'nonpartisan',
+      )?.signatures,
+    ).toBeNull();
+    expect(
+      check(
+        'ND',
+        'nd_county_nonpartisan',
+        'nd_county_nonpartisan',
+        'county-commission',
+        { date: '2028-06-13', kind: 'primary', party: null },
+        'nonpartisan',
+      )?.signatures,
+    ).toBeNull();
+    expect(
+      check(
+        'ND',
+        'nd_district_city_petition',
+        'nd_district_city',
+        'special-district',
+        { date: '2028-06-13', kind: 'general', party: null },
+        'nonpartisan',
+      )?.signatures,
+    ).toBeNull();
+    expect(
+      check(
+        'ND',
+        'nd_district_county_petition',
+        'nd_district_primary',
+        'special-district',
+        { date: '2028-06-13', kind: 'primary', party: null },
+        'nonpartisan',
+      )?.signatures,
+    ).toBeNull();
+    // ND court (16.1-11-06(1)(b)(3)(c)) requires "at least three hundred signatures": stays 300.
+    expect(
+      check(
+        'ND',
+        'nd_court_judicial',
+        'nd_court_district',
+        'trial-judge',
+        { date: '2028-06-13', kind: 'primary', party: null },
+        'nonpartisan',
+      )?.signatures,
+    ).toBe(300);
+
+    // SD counties (SDCL 12-6-7) and SD party convention delegates (SDCL 12-6-4 / 12-6-7): capped at 50 -> null.
+    expect(
+      check(
+        'SD',
+        'sd_county_partisan',
+        'sd_county_partisan',
+        'sheriff',
+        { date: '2028-06-06', kind: 'primary', party: 'democratic' },
+        'party_primary',
+      )?.signatures,
+    ).toBeNull();
+    expect(
+      check(
+        'SD',
+        'sd_party_convention_delegate',
+        'sd_party_primary',
+        'party-county-committee',
+        { date: '2028-06-06', kind: 'primary', party: 'democratic' },
+        'party_primary',
+      )?.signatures,
+    ).toBeNull();
+    // SD circuit court (SDCL 12-9-4) requires "not less than fifty registered voters": stays 50.
+    expect(
+      check(
+        'SD',
+        'sd_court_circuit',
+        'sd_court_circuit',
+        'trial-judge',
+        { date: '2028-06-06', kind: 'primary', party: null },
+        'nonpartisan',
+      )?.signatures,
+    ).toBe(50);
+
+    // SC counties petition route (7-11-70) and SC soil boards (48-9-1220): capped -> null.
+    expect(
+      check(
+        'SC',
+        'sc_county_partisan',
+        'sc_county_partisan',
+        'sheriff',
+        { date: '2028-11-07', kind: 'general', party: null },
+        'independent',
+      )?.signatures,
+    ).toBeNull();
+    expect(
+      check(
+        'SC',
+        'sc_district_nonpartisan',
+        'sc_district_swcd',
+        'special-district',
+        { date: '2028-11-07', kind: 'general', party: null },
+        'nonpartisan',
+      )?.signatures,
+    ).toBeNull();
+
+    // MD petition route (§ 5-703(e)(1): lesser of 10,000 or 1%): capped -> null.
+    expect(
+      check(
+        'MD',
+        'md_county_partisan',
+        'md_county_gubernatorial',
+        'sheriff',
+        { date: '2026-11-03', kind: 'general', party: null },
+        'independent',
+      )?.signatures,
+    ).toBeNull();
+  });
+
+  it('emits opening_basis not_set_by_law with opens_on null and field_meta.opens_on proof', () => {
+    const election = electionOf(`${COUNCIL_1}|2027-11-02|general|`);
+    const rulesWithNotSet = {
+      ...ZZ_RULES,
+      filingTracks: (input: Parameters<typeof ZZ_RULES.filingTracks>[0]) =>
+        ZZ_RULES.filingTracks(input).map((track) => ({
+          ...track,
+          opensOn: openingNotSet(track.closesOn.citation, '2026-12-23', [
+            track.closesOn.citation.citation,
+          ]),
+        })),
+    };
+    const result = tracksFor({
+      election,
+      ref: COUNCIL_1_REF,
+      state: 'ZZ',
+      rules: rulesWithNotSet,
+      now: ZZ_NOW,
+      newestRetrievedOn: null,
+    });
+    expect(result.kept).toHaveLength(1);
+    const [track] = result.kept;
+    expect(track?.opens_on).toBeNull();
+    expect(track?.opening_basis).toBe('not_set_by_law');
+    expect(track?.field_meta['opens_on']).toMatchObject({
+      source_url: CODE_URL,
+      confidence: 'medium',
+    });
   });
 });

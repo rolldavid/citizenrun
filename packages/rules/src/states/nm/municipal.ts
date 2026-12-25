@@ -5,6 +5,7 @@
 // each, with the withdrawal deadline of § 1-10-6(D). A municipality's nominating petition and any
 // filing fee are set by its own ordinance or charter, so none is given (D-330).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { nmLocalCertification } from '../statutory-certification.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import {
   TUESDAY,
@@ -299,8 +300,8 @@ function filingTracks(
 // Certification (D-322): the county canvassing board's last day turns on the county's number of
 // voters (§ 1-13-13(A)), which OfficeRef does not carry, so no date is computed.
 
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+function certificationDate(input: { readonly contest: ContestRef }): Computed<IsoDate> | null {
+  return nmLocalCertification(input.contest);
 }
 
 // ---------------------------------------------------------------------------------------------

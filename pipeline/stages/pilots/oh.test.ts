@@ -327,10 +327,14 @@ describe('Ohio pilot expansion', () => {
       expect(
         committee.map((o) => [o.office_type_id, o.party_selection]),
         key,
-      ).toEqual([['party-precinct-committee', 'primary_ballot']]);
+      ).toEqual([
+        ['party-precinct-committee', 'primary_ballot'],
+        ['party-committee', 'primary_ballot'],
+      ]);
       const party = key.split(':')[3] ?? '';
       // R.C. 3517.03: elected at the primary of an even-numbered year; the first in the window.
-      expect(electionDates(committee[0]?.slug ?? '').slice(0, 1), key).toEqual([
+      const precinct = committee.find((o) => o.office_type_id === 'party-precinct-committee');
+      expect(electionDates(precinct?.slug ?? '').slice(0, 1), key).toEqual([
         ['2026-05-05', 'primary', party],
       ]);
     }
@@ -461,7 +465,10 @@ describe('Ohio, every family', () => {
     // Ohio Const. art. III, sec. 2: elected in 2022 and every fourth year; the 2026 primary is the
     // first Tuesday after the first Monday in May (R.C. 3501.01).
     for (const title of ['Governor of Ohio', 'Ohio Auditor of State', 'Ohio Treasurer of State']) {
-      expect(datesOf('statewide', 'state:OH', title), title).toEqual(ELECTED_2026);
+      expect(datesOf('statewide', 'state:OH', title), title).toEqual([
+        ...ELECTED_2026,
+        '2030-11-05 general',
+      ]);
     }
     // A seat elected only by a system's members is not a public election: no contest.
     const pension = rowsOf('statewide', 'state:OH').filter((o) => o[1] === 'pension-board');
@@ -486,10 +493,14 @@ describe('Ohio, every family', () => {
     ]);
     // The executive from 2010 and the odd districts in 2026; the even districts and the prosecuting
     // attorney in 2028 (the counties part's oh_county_charter and the base's schedules).
-    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Executive')).toEqual(ELECTED_2026);
-    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Council, District 11')).toEqual(
-      ELECTED_2026,
-    );
+    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Executive')).toEqual([
+      ...ELECTED_2026,
+      '2030-11-05 general',
+    ]);
+    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Council, District 11')).toEqual([
+      ...ELECTED_2026,
+      '2030-11-05 general',
+    ]);
     expect(datesOf('counties', cuyahoga, 'Cuyahoga County Council, District 10')).toEqual(
       ELECTED_2028,
     );

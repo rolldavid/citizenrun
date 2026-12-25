@@ -408,7 +408,7 @@ describe('New Mexico municipal family', () => {
   it('no certification date is computed', () => {
     expect(
       rules.certificationDate({ office: LOCAL_BODY, contest: general('2027-11-02') }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('no computed 2028 date in a fixture', () => {

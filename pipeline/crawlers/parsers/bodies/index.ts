@@ -3,16 +3,21 @@
 // grounded against the page's main text, the exact text the AI would be sent (PIPE-grounding). A
 // page whose registered purpose code read goes to no model; any other page is extracted by stage 6.
 import { extractHtmlText } from '../../text-html.ts';
-import { groundFinding, textKeys } from '../../../extract/grounding.ts';
+import { groundFinding, isQuoteGrounded, textKeys } from '../../../extract/grounding.ts';
 import type { CanonicalValue } from '../../../extract/canonical.ts';
 import type { GoverningBodyRole } from '../../../crawl/registry-schema.ts';
+import { holderName } from '../../../sources/state-local-rosters/types.ts';
+import { looksPersonal } from '@citizenrun/shared';
 import { cmsFamilyToken, detectCmsFamily } from './cms.ts';
 import type { CmsFamily } from './cms.ts';
 import { schoolList } from './school.ts';
-import { readMembers } from './members.ts';
+import { readMembers, roleOfTitle, seatLabelOf } from './members.ts';
 import type { BodyMember, MemberFamily } from './members.ts';
 import { readSentences } from './sentences.ts';
 import type { FindingTarget, SentenceField } from './sentences.ts';
+import { buildBoardPage, readBoardByWinnerKey } from './winner-key.ts';
+import type { BoardGovernmentKind } from './winner-key.ts';
+import { readAndSecondCheckBoard } from './winner-key-scorer.ts';
 
 export type { CmsFamily } from './cms.ts';
 export { CMS_FAMILIES, cmsFamilyFromToken, cmsFamilyToken, detectCmsFamily } from './cms.ts';
@@ -27,6 +32,50 @@ export {
 } from './members.ts';
 export type { FindingTarget, SentenceField } from './sentences.ts';
 export { termFromText, writtenDate } from './terms.ts';
+export {
+  boardSelectionBasis,
+  extractBoardSizeHits,
+  extractNumberedSeats,
+  readBoardSizeFromPages,
+} from './board-size.ts';
+export type {
+  BoardSelectionBasis,
+  BoardSizeHeadMode,
+  BoardSizeHit,
+  BoardSizePageInput,
+  BoardSizeResult,
+  BoardSizeUnitKind,
+  NumberedSeatMatch,
+} from './board-size.ts';
+export {
+  checkElectedNotAppointed,
+  checkMemberNotStaff,
+  checkRightBoard,
+  checkRightGovernment,
+  extractBodyLines,
+  extractHtmlTitle,
+  extractPageHeadings,
+  extractPageSignals,
+  extractRosterRows,
+  extractStructuredLines,
+  hasStreetOrHomeAddress,
+  isRosterCandidate,
+  isTemplateFillerPage,
+  routeAndCheckPages,
+  routeContentPages,
+  scoreRosterCandidate,
+  stripAddressLines,
+} from './page-router.ts';
+export type {
+  CheckedRosterRow,
+  DownloadedPage,
+  PageSignals,
+  ParsedRosterRow,
+  RouteAndCheckResult,
+  RouterLaw,
+  RouterUnit,
+  RouterUnitKind,
+} from './page-router.ts';
 export { fingerprintDirectory, rankDirectoryCandidates } from './directory-fingerprint.ts';
 export type {
   DirectoryFingerprintInput,
@@ -36,6 +85,35 @@ export type {
   RejectionReason,
   UniversalParser,
 } from './directory-fingerprint.ts';
+export { buildBoardPage, readBoardByWinnerKey };
+export type {
+  BoardGovernmentKind,
+  BoardPageCandidate,
+  BuildBoardPageInput,
+  ParsedBoardPage,
+  WinnerKeyReadResult,
+  WinnerKeyReadStats,
+  WinnerKeyReadStatus,
+  WinnerKeyRow,
+} from './winner-key.ts';
+export {
+  createBoardPageScorer,
+  evaluateBoardPageScorer,
+  extractCandidateFeatures,
+  fitBoardPageScorer,
+  readAndSecondCheckBoard,
+  scoreBoardPageForSecondCheck,
+  secondCheckWinnerKeyRows,
+} from './winner-key-scorer.ts';
+export type {
+  BoardPageScorer,
+  FeatureVector,
+  LabeledBoardPage,
+  ScorerEvaluationMetrics,
+  SecondCheckReadResult,
+  SecondCheckScores,
+  VerifiedWinnerKeyRow,
+} from './winner-key-scorer.ts';
 
 /** A grounded value a page's sentence states, in its canonical form (PIPE-grounding step 6). */
 export type BodyFinding = {
@@ -70,6 +148,12 @@ export function readBodyPage(page: {
   readonly today: string;
   readonly schoolBoard?: { readonly seats: number; readonly districtNumber: boolean };
   readonly districtBoard?: { readonly district: string; readonly recent: boolean };
+  readonly winnerKey?: {
+    readonly kind: BoardGovernmentKind;
+    readonly winners: readonly string[];
+    readonly losers?: readonly string[];
+    readonly left?: readonly string[];
+  };
 }): BodyPageRead {
   const text = extractHtmlText(page.html);
   const keys = textKeys(text);
@@ -143,7 +227,50 @@ export function readBodyPage(page: {
     }
   }
   if (list.tooMany) bump('member_list_too_long');
-  const resolvedMembers = school.length ? school : list.members;
+  const primaryMembers = school.length ? school : list.members;
+  const winnerKeyMembers: BodyMember[] = [];
+  if (
+    primaryMembers.length === 0 &&
+    !list.tooMany &&
+    (page.role === 'members' || page.role === 'home') &&
+    page.winnerKey !== undefined &&
+    page.winnerKey.winners.length > 0
+  ) {
+    const checked = readAndSecondCheckBoard({
+      url: page.url,
+      html: page.html,
+      kind: page.winnerKey.kind,
+      winners: page.winnerKey.winners,
+      ...(page.winnerKey.losers === undefined ? {} : { losers: page.winnerKey.losers }),
+      ...(page.winnerKey.left === undefined ? {} : { left: page.winnerKey.left }),
+    });
+    if (checked.read.status === 'ok') {
+      for (const row of checked.verifiedRows) {
+        const parsedName = holderName(row.name);
+        if (parsedName === null) continue;
+        const quoteCandidate =
+          row.contextSnippet.trim() !== '' && isQuoteGrounded(row.contextSnippet, keys)
+            ? row.contextSnippet.trim()
+            : row.name;
+        if (looksPersonal(quoteCandidate) || !isQuoteGrounded(quoteCandidate, keys)) continue;
+        const title = row.contextSnippet.trim() === '' ? null : row.contextSnippet.trim();
+        const seat = title === null ? null : seatLabelOf(title);
+        winnerKeyMembers.push({
+          family: 'winner_key',
+          name: parsedName,
+          role: roleOfTitle(title, seat) ?? 'member',
+          title,
+          seat,
+          termStart: null,
+          termEnd: null,
+          memberPage: null,
+          quote: quoteCandidate,
+          termQuote: null,
+        });
+      }
+    }
+  }
+  const resolvedMembers = winnerKeyMembers.length > 0 ? winnerKeyMembers : primaryMembers;
   if (page.role === 'members' && resolvedMembers.length === 0 && !list.tooMany) {
     bump('body_no_members');
     bumpCms('body_no_members');
@@ -179,7 +306,8 @@ export function readBodyPage(page: {
     url: page.url,
     role: page.role,
     cmsFamily,
-    family: school.length ? 'school_board' : list.family,
+    family:
+      winnerKeyMembers.length > 0 ? 'winner_key' : school.length ? 'school_board' : list.family,
     members: resolvedMembers,
     findings: kept.filter((f) => f.group === null || !failedGroups.has(f.group)),
     counts,
@@ -187,19 +315,19 @@ export function readBodyPage(page: {
 }
 
 /**
- * True when code read what the page is registered for: a member list on a members page, the
- * meeting times on a meetings page, stated pay on a compensation page, anything on the body's home
- * or contact page. Such a page is not sent to a model.
+ * True when code read what the page is registered for: a member list on a members or home page,
+ * the meeting times on a meetings page, stated pay on a compensation page, or anything on the
+ * body's contact page. A home page that yielded no members is never closed by findings alone.
  */
 export function readByCode(read: BodyPageRead): boolean {
   switch (read.role) {
     case 'members':
+    case 'home':
       return read.members.length > 0;
     case 'meetings':
       return read.findings.some((f) => f.field === 'meeting_times');
     case 'compensation':
       return read.findings.some((f) => f.field === 'pay_amount');
-    case 'home':
     case 'contact':
       return read.members.length > 0 || read.findings.length > 0;
   }

@@ -184,7 +184,15 @@ describe('CA statewide family', () => {
     expect(own['federal']).toEqual(single.federal);
     expect(own['parties_with_primaries']).toEqual(single.parties_with_primaries);
     expect(own['calendar_pages']).toEqual(single.calendar_pages);
-    expect(own['eligibility_common']).toEqual(single.eligibility_common);
+    expect(
+      (own['eligibility_common'] as { kind: string; citation: string }[]).map((e) => [
+        e.kind,
+        e.citation,
+      ]),
+    ).toEqual([
+      ['registered_voter', 'Cal. Elec. Code § 201'],
+      ['min_age', 'Cal. Gov. Code § 1020(a)'],
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -239,11 +247,16 @@ describe('CA statewide family', () => {
     // The window runs from 2025-10-27 to 2029-11-30. The Insurance Commissioner is elected with the
     // Governor (Ins. Code § 12900(a)); the Board's members at the gubernatorial elections (Cal.
     // Const. art. XIII, § 17): the top-two primary of 2 June 2026 and the general of 3 November.
-    expect(dates('Insurance Commissioner')).toEqual(['2026-06-02 primary', '2026-11-03 general']);
+    expect(dates('Insurance Commissioner')).toEqual([
+      '2026-06-02 primary',
+      '2026-11-03 general',
+      '2030-11-05 general',
+    ]);
     for (const n of [1, 2, 3, 4]) {
       expect(dates(`Member, State Board of Equalization, District ${String(n)}`)).toEqual([
         '2026-06-02 primary',
         '2026-11-03 general',
+        '2030-11-05 general',
       ]);
     }
     // The retirement boards conduct their own elections: no state date (D-330).
@@ -405,6 +418,7 @@ describe('California statute pass, statewide', () => {
 
   it("legislators carry the constitution's qualifications", () => {
     const expected = [
+      ['min_age', '18'],
       [
         'residency',
         'resident of the legislative district for one year and of California for 3 years',
@@ -426,11 +440,12 @@ describe('California statute pass, statewide', () => {
         items?.map((e) => [e.kind, e.value]),
         chamber,
       ).toEqual(expected);
-      // Cal. Const. art. IV, §§ 2(c) and 13.
+      // Cal. Gov. Code § 1020(a) plus Cal. Const. art. IV, §§ 2(c) and 13.
       expect(
         items?.map((e) => e.source_url),
         chamber,
       ).toEqual([
+        `${LEGINFO}GOV&sectionNum=1020.`,
         `${LEGINFO}CONS&sectionNum=SEC.%202.&article=IV`,
         `${LEGINFO}CONS&sectionNum=SEC.%202.&article=IV`,
         `${LEGINFO}CONS&sectionNum=SEC.%2013.&article=IV`,

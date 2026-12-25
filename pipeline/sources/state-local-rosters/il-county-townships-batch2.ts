@@ -118,10 +118,41 @@ export function parseIlDeKalbTownshipsPdf(
   let inTownships = false;
   let currentTown = '';
   let currentTermEnd: string | null = null;
+  let city: { kind: 'city' | 'village'; name: string } | null = null;
 
   for (const page of pages) {
     for (const line of groupPdfLines(page, 2)) {
       const full = lineSlice(line, 0, 500);
+      const place = /^(City|Village|Town) of ([A-Z][A-Za-z .'-]+)$/u.exec(full);
+      if (place !== null) {
+        city = { kind: place[1] === 'City' ? 'city' : 'village', name: place[2] ?? '' };
+        continue;
+      }
+      if (/ Township$/u.test(full)) city = null;
+      const seat =
+        /^(?:(\d{1,2})\s+Ward\s+)?(Mayor|President|Clerk|Trustee|Alder(?:man|woman|person))\s+(.+?)\s+\d{1,2}\/\d{1,2}\/(20\d\d)$/u.exec(
+          full,
+        );
+      if (city !== null && seat !== null) {
+        const who = parseRosterPerson(seat[3] ?? '');
+        if (who === null) unread.push(`${city.name} | ${full}`);
+        else
+          rows.push(
+            directoryRow({
+              directory,
+              unit: { state: 'IL', name: city.name, kind: city.kind, county: 'DeKalb' },
+              officeTitle: seat[2] ?? '',
+              seat: seat[1] ? `Ward ${seat[1]}` : null,
+              holder: who,
+              termEnd: seat[4] ?? null,
+              selection: 'elected',
+              sourceUrl: source.sourceUrl,
+              quote: words(`${city.name} | ${seat[2] ?? ''} | ${who.full} | ${seat[4] ?? ''}`),
+              readOn: source.readOn,
+            }),
+          );
+        continue;
+      }
       if (/^Townships\s+of\s+DeKalb\s+County$/iu.test(full)) {
         inTownships = true;
         continue;
@@ -235,7 +266,7 @@ export function parseIlWhitesideTownshipsPdf(
         currentTown = '';
         continue;
       }
-      if (/^TOWNSHIP\s+CLERKS$/iu.test(full)) {
+      if (/^TOWNSHIP\s+CLERKS?$/iu.test(full)) {
         currentOffice = 'Clerk';
         currentTown = '';
         continue;

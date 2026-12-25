@@ -2,7 +2,7 @@ import { usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { keepForSignIn } from '@/lib/pending-action';
-import { useSessionPresence } from '@/lib/session-state';
+import { useAssumedPresence } from '@/lib/session-state';
 import {
   rememberSignUpMethod,
   setSignUpRequest,
@@ -79,11 +79,13 @@ function goToSignIn(request: SignUpRequest, method: SignUpMethod | null): void {
 
 /**
  * The one sign-up prompt of the app. A visitor is asked in place; a person with an account has their
- * press done at once; until it is known who is here, the press waits. Null until the first press.
+ * press done at once; until it is known who is here, the press waits. Where nobody can say, the prompt
+ * opens as for a visitor, and the press is done at once if an account answers after all. Null until the
+ * first press.
  */
 export function useSignUpPrompt(onPost: () => void): SignUpPromptModel | null {
   const request = useSignUpRequest();
-  const presence = useSessionPresence();
+  const presence = useAssumedPresence();
   const path = usePathname();
   const [shown, setShown] = useState<{
     request: SignUpRequest;

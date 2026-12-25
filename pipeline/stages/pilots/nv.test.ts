@@ -518,11 +518,17 @@ describe('Nevada, the merged template', () => {
     // The Governor and the executive officers: 2026 (every fourth year from 2022).
     const statewide = capture('statewide');
     for (const title of ['Governor of Nevada', 'Nevada State Controller']) {
-      expect(elections(statewide, STATE, title), title).toEqual(PARTISAN_2026);
+      expect(elections(statewide, STATE, title), title).toEqual([
+        ...PARTISAN_2026,
+        ['2030-11-05', 'general', null, [['independent', '2030-03-04', '2030-03-15']]],
+      ]);
     }
-    // The Regents (NRS 396.040(2)): District 2 in 2026, District 1 in 2028, District 12 not in
-    // the window; the State Board's District 1 in 2028.
-    expect(elections(statewide, STATE, 'Board of Regents, District 2')).toEqual(NONPARTISAN_2026);
+    // The Regents (NRS 396.040(2)): District 2 in 2026 (next 2030 primary), District 1 in 2028,
+    // District 12 next in 2030; the State Board's District 1 in 2028.
+    expect(elections(statewide, STATE, 'Board of Regents, District 2')).toEqual([
+      ...NONPARTISAN_2026,
+      ['2030-06-11', 'primary', null, [['nonpartisan', '2030-03-04', '2030-03-15']]],
+    ]);
     expect(elections(statewide, STATE, 'Board of Regents, District 1')).toEqual(NONPARTISAN_2028);
     expect(elections(statewide, STATE, 'Board of Regents, District 12')).toEqual([]);
     expect(elections(statewide, STATE, 'State Board of Education, District 1')).toEqual(
@@ -532,6 +538,7 @@ describe('Nevada, the merged template', () => {
     expect(elections(statewide, STATE, 'Justice of the Nevada Supreme Court, Seat B')).toEqual([
       ['2026-06-09', 'primary', null, [['nonpartisan', '2026-01-05', '2026-01-16']]],
       ['2026-11-03', 'general', null, []],
+      ['2032-11-02', 'general', null, []],
     ]);
     // A district judge of the Eighth: 2026, the January period; the Fifth's single entry, its
     // departments unread, no contest.
@@ -545,6 +552,7 @@ describe('Nevada, the merged template', () => {
     ).toEqual([
       ['2026-06-09', 'primary', null, [['nonpartisan', '2026-01-05', '2026-01-16']]],
       ['2026-11-03', 'general', null, []],
+      ['2032-11-02', 'general', null, []],
     ]);
     expect(
       elections(courts, STATE, 'Nevada District Court Judge, Fifth Judicial District'),
@@ -554,8 +562,26 @@ describe('Nevada, the merged template', () => {
     // commissioners with no cited year.
     const large = capture('counties/large');
     const small = capture('counties/small');
-    expect(elections(large, CLARK, 'Clark County Treasurer')).toEqual(PARTISAN_2026);
-    expect(elections(large, CLARK, 'Clark County Sheriff')).toEqual(NONPARTISAN_2026);
+    const partisanGeneral2030: ElectionRow = [
+      '2030-11-05',
+      'general',
+      null,
+      [['independent', '2030-03-04', '2030-03-15']],
+    ];
+    const nonpartisanPrimary2030: ElectionRow = [
+      '2030-06-11',
+      'primary',
+      null,
+      [['nonpartisan', '2030-03-04', '2030-03-15']],
+    ];
+    expect(elections(large, CLARK, 'Clark County Treasurer')).toEqual([
+      ...PARTISAN_2026,
+      partisanGeneral2030,
+    ]);
+    expect(elections(large, CLARK, 'Clark County Sheriff')).toEqual([
+      ...NONPARTISAN_2026,
+      nonpartisanPrimary2030,
+    ]);
     expect(elections(small, ESMERALDA, 'Esmeralda County Board of County Commissioners')).toEqual([
       ...PARTISAN_2026,
       ...PARTISAN_2028,
@@ -563,7 +589,10 @@ describe('Nevada, the merged template', () => {
     expect(elections(large, CLARK, 'Clark County Commissioner, District A')).toEqual([]);
     // Carson City's officers are nonpartisan (Charter, Sec. 5.005); its Supervisors each even
     // year; its Mayor's years not cited.
-    expect(elections(large, CARSON_CITY, 'Carson City Treasurer')).toEqual(NONPARTISAN_2026);
+    expect(elections(large, CARSON_CITY, 'Carson City Treasurer')).toEqual([
+      ...NONPARTISAN_2026,
+      nonpartisanPrimary2030,
+    ]);
     expect(elections(large, CARSON_CITY, 'Carson City Board of Supervisors')).toEqual([
       ...NONPARTISAN_2026,
       ...NONPARTISAN_2028,
@@ -571,9 +600,10 @@ describe('Nevada, the merged template', () => {
     expect(elections(large, CARSON_CITY, 'Carson City Mayor')).toEqual([]);
     // Las Vegas: even wards in 2026, odd wards and the Mayor in 2028 (Charter 5.020(2)).
     const municipal = capture('municipal');
-    expect(elections(municipal, LAS_VEGAS, 'Las Vegas city Council Member, Ward 2')).toEqual(
-      NONPARTISAN_2026,
-    );
+    expect(elections(municipal, LAS_VEGAS, 'Las Vegas city Council Member, Ward 2')).toEqual([
+      ...NONPARTISAN_2026,
+      nonpartisanPrimary2030,
+    ]);
     expect(elections(municipal, LAS_VEGAS, 'Las Vegas city Mayor')).toEqual(NONPARTISAN_2028);
     // Fallon's council: the general city election of each even November with the March
     // declaration; the default Mayor's years are its own city's.

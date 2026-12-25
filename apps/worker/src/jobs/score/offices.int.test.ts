@@ -128,6 +128,8 @@ type HolderSpec = {
   cashAsOf?: string;
   cashSourceUrl?: string;
   since?: string;
+  termEndedOn?: string;
+  seatUpNext?: boolean;
 };
 
 type OfficeSpec = {
@@ -203,6 +205,8 @@ async function insertScoredOffice(
       cashAsOf: holder.cashAsOf ?? null,
       cashSourceUrl: holder.cashSourceUrl ?? null,
       since: holder.since ?? null,
+      termEndedOn: holder.termEndedOn ?? null,
+      seatUpNext: holder.seatUpNext ?? null,
     });
   }
   return { officeId: office.id, electionIds };
@@ -410,6 +414,69 @@ const SCORE_COLUMNS_NULL = {
   overall_base: null,
   retention_only: null,
 };
+
+// D-1114: from the day after the last day of a term with no successor on file, the holder gives
+// nothing to Ease or to the entrenched line; the nightly run corrects the stored scores that day.
+describe('J-score.offices, a holder whose term ended', () => {
+  /** E3 with both cycles uncontested, and the holder in office eleven years: may be entrenched. */
+  function entrenchedSpec(days: Days, holders: readonly HolderSpec[]): OfficeSpec {
+    const spec = e3Spec(days);
+    return {
+      ...spec,
+      results: (spec.results ?? []).map((result) => ({ ...result, contested: false })),
+      holders: (spec.holders ?? []).flatMap((holder) =>
+        holders.map((over) => ({ ...holder, since: days.daysAgo(4_018), ...over })),
+      ),
+    };
+  }
+
+  it('one seat: known through the last day, then not known, and never an open seat', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const { officeId } = await insertScoredOffice(
+      db,
+      entrenchedSpec(days, [{ termEndedOn: days.today }]),
+    );
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const before = await storedScores(officeId);
+    expect(before.entrenched).toBe(true);
+    expect(row(before, 'open_seat')).toMatchObject({ known: true, value: 0 });
+    expect(row(before, 'incumbent_cash')).toMatchObject({ known: true, value: 12_500_000 });
+
+    clock.advance(DAY_MS);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const after = await storedScores(officeId);
+    expect(after.entrenched).toBeNull();
+    expect(row(after, 'open_seat')).toMatchObject({ known: false, value: null });
+    expect(row(after, 'incumbent_cash')).toMatchObject({ known: false, value: null });
+    expect(row(after, 'uncontested')).toMatchObject({ known: true, value: 1 });
+    expect(after.ease).not.toBeNull();
+    const [office] = await db.execute<{ vacant: number | null }>(
+      sql`select vacant_seats_up_next as vacant from offices where id = ${officeId}::uuid`,
+      'objects',
+    );
+    expect(office?.vacant).toBe(0);
+  });
+
+  it('several seats: the other holder is read, and no fact is claimed for every seat', async () => {
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const spec = entrenchedSpec(days, [
+      { termEndedOn: days.daysAgo(1), seatUpNext: true, notRunning: true },
+      { seatUpNext: true, since: days.daysAgo(400), cashOnHandCents: 100_000 },
+    ]);
+    const { officeId } = await insertScoredOffice(getTestDb(), {
+      ...spec,
+      office: { ...spec.office, seats: 2, bodySize: 2, seatsUpNext: 2 },
+    });
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const stored = await storedScores(officeId);
+    expect(stored.entrenched).toBeNull();
+    expect(row(stored, 'open_seat')).toMatchObject({ known: false, value: null });
+    expect(row(stored, 'incumbent_cash')).toMatchObject({ known: true, value: 100_000 });
+  });
+});
 
 describe('J-score.offices', () => {
   it("stores the scoring package's values", async () => {

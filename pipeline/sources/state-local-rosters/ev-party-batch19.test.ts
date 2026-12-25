@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { directoryHolderOf } from '../../stages/s09-local.ts';
+import { matchDirectoryUnit } from '../../stages/local/directory-match.ts';
 import {
   EV_PARTY_BATCH19_CONFIGS,
   EV_PARTY_BATCH19_SOURCES,
@@ -136,12 +138,94 @@ describe('ev-party-batch19', () => {
     if (read.kind !== 'ok') return;
     // Pct 1: Alice wins (120); Bob & Carol tied at cutoff 2 -> omitted.
     // Pct 2: David wins (80 > 25 write-in); Elena loses to write-in (15 <= 25).
-    expect(read.rows.map((r) => [r.party, r.seat, r.holder?.full])).toEqual([
-      ['Democratic', 'Ada Township, Precinct 1', 'Alice Example'],
-      ['Republican', 'Ada Township, Precinct 2', 'David Placeholder'],
+    expect(
+      read.rows.map((r) => [r.party, r.unit.name, r.unit.kind, r.seat, r.holder?.full]),
+    ).toEqual([
+      [
+        'democratic',
+        'Kent County Democratic Party',
+        null,
+        'Ada Township, Precinct 1',
+        'Alice Example',
+      ],
+      [
+        'republican',
+        'Kent County Republican Party',
+        null,
+        'Ada Township, Precinct 2',
+        'David Placeholder',
+      ],
     ]);
     expect(read.counts.droppedContact).toBe(0);
     expect(read.rows[0]?.asOf).toBe('2026-08-14');
+
+    // Every emitted row passes DirectoryHolderSchema and resolves to the county party unit, not the county government.
+    const units = [
+      { source_key: 'census:100001', kind: 'county' as const, name: 'Kent County' },
+      {
+        source_key: 'party:MI:26081:democratic',
+        kind: 'party' as const,
+        name: 'Kent County Democratic Party',
+      },
+      {
+        source_key: 'party:MI:26081:republican',
+        kind: 'party' as const,
+        name: 'Kent County Republican Party',
+      },
+    ];
+    const stored = read.rows.map(directoryHolderOf);
+    expect(stored.every((r) => r !== null)).toBe(true);
+    expect(stored.map((r) => r?.roster_party)).toEqual(['democratic', 'republican']);
+    expect(stored.map((r) => (r ? matchDirectoryUnit(r, units) : null))).toEqual([
+      'party:MI:26081:democratic',
+      'party:MI:26081:republican',
+    ]);
+  });
+
+  it('accepts Democratic and Republican party names in any letter case', () => {
+    const kent = mustConfig('mi-kent-precinct-delegates');
+    const raw = evPayload({
+      electionDate: '2026-08-04',
+      isOfficialResults: true,
+      ballotItems: [
+        {
+          name: [{ languageId: 'en', text: 'Ada Township, Precinct 3 Delegate' }],
+          voteFor: [{ languageId: 'en', text: 'Vote for 1' }],
+          partyName: 'DEMOCRATIC',
+          summaryResults: {
+            ballotOptions: [
+              {
+                name: [{ languageId: 'en', text: 'Nora Example' }],
+                voteCount: 40,
+                isWriteIn: false,
+              },
+            ],
+          },
+        },
+        {
+          name: [{ languageId: 'en', text: 'Ada Township, Precinct 4 Delegate' }],
+          voteFor: [{ languageId: 'en', text: 'Vote for 1' }],
+          partyName: 'republican',
+          summaryResults: {
+            ballotOptions: [
+              {
+                name: [{ languageId: 'en', text: 'Owen Sample' }],
+                voteCount: 55,
+                isWriteIn: false,
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const read = parseEvPartyBatch19Json(kent, raw, TODAY);
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.rows.map((r) => [r.party, r.unit.name])).toEqual([
+      ['democratic', 'Kent County Democratic Party'],
+      ['republican', 'Kent County Republican Party'],
+    ]);
+    expect(read.rows.every((r) => directoryHolderOf(r) !== null)).toBe(true);
   });
 
   it('parses Cuyahoga OH County Central Committee and excludes State Central Committee', () => {
@@ -188,8 +272,8 @@ describe('ev-party-batch19', () => {
     const read = parseEvPartyBatch19Json(cuyahoga, raw, TODAY);
     expect(read.kind).toBe('ok');
     if (read.kind !== 'ok') return;
-    expect(read.rows.map((r) => [r.seat, r.holder?.full, r.party])).toEqual([
-      ['Bay Village-01-A', 'Grace Sample', 'Democratic'],
+    expect(read.rows.map((r) => [r.seat, r.holder?.full, r.party, r.unit.name])).toEqual([
+      ['Bay Village-01-A', 'Grace Sample', 'democratic', 'Cuyahoga County Democratic Party'],
     ]);
   });
 

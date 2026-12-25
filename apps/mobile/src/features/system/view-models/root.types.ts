@@ -36,7 +36,8 @@ export type RootViewModel = {
   createDialogOpen: boolean; // medium and expanded only
   onNavigate: (item: NavItem) => void;
   onReselect: (item: NavItem) => void;
-  onHowWeCount: () => void;
+  /** Null while the page is not open to be linked. */
+  onHowWeCount: (() => void) | null;
   onSignUp: () => void; // comes back to the page it was pressed on
   onLogIn: () => void; // comes back to the page it was pressed on
   onSettings: () => void;

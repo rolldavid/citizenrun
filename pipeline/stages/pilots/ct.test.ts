@@ -326,8 +326,8 @@ describe('Connecticut, the merged template', () => {
       false,
       'county_union:CT:court-probate-tobacco-valley',
     ]);
-    // Schools: Waterbury's charter board, a town board on the placeholder entry, and a regional
-    // district on step 3's placeholder.
+    // Schools: Waterbury's charter board, a town board with seat_count_known: false, and a
+    // regional district on step 3's placeholder.
     const schools = family('schools');
     expect(rows(schools, WATERBURY_SCHOOLS)).toEqual([
       ['Waterbury Board of Education', 'school-board', 10, false, 'tiger:unsd:0904830'],
@@ -337,7 +337,7 @@ describe('Connecticut, the merged template', () => {
         'Board of Education, Andover School District',
         'school-board',
         1,
-        true,
+        false,
         'tiger:elsd:0900030',
       ],
     ]);
@@ -370,7 +370,10 @@ describe('Connecticut, the merged template', () => {
   it('elections follow the schedules', () => {
     // The officers and the judges of probate in 2026 only within the window (four-year terms,
     // § 9-181, § 45a-18(b)); the Teachers' Retirement Board sets its own elections.
-    expect(datesOf(family('statewide'), STATE, 'Governor of Connecticut')).toEqual(STATE_YEAR);
+    expect(datesOf(family('statewide'), STATE, 'Governor of Connecticut')).toEqual([
+      ...STATE_YEAR,
+      '2030-11-05 general',
+    ]);
     expect(
       datesOf(
         family('statewide'),
@@ -380,10 +383,10 @@ describe('Connecticut, the merged template', () => {
     ).toEqual([]);
     expect(
       datesOf(family('courts'), STATE, 'Judge of probate, Tobacco Valley Probate District'),
-    ).toEqual(STATE_YEAR);
+    ).toEqual([...STATE_YEAR, '2030-11-05 general']);
     expect(
       datesOf(family('courts'), WEST_HARTFORD, 'Judge of probate, West Hartford town'),
-    ).toEqual(STATE_YEAR);
+    ).toEqual([...STATE_YEAR, '2030-11-05 general']);
     // Registrars at the state election, biennially since 1964 (§ 9-190a): 2026 and 2028.
     expect(
       datesOf(family('courts'), WEST_HARTFORD, 'Registrar of voters, West Hartford town'),
@@ -575,9 +578,9 @@ describe('Connecticut, the full-state check', () => {
       // town whose registrars serve it, on the legislative body placeholder entry only.
       township: { entry: 149 },
       city: { entry: 20, 'placeholder entry': 10 },
-      // Hartford's and Waterbury's charter boards; 147 town boards on the placeholder entry; the
-      // 17 regional districts on step 3's placeholder.
-      school_district: { entry: 2, 'placeholder entry': 147, 'step 3 placeholder': 17 },
+      // Hartford's and Waterbury's charter boards plus 147 town boards (seat_count_known: false);
+      // the 17 regional districts on step 3's placeholder.
+      school_district: { entry: 149, 'step 3 placeholder': 17 },
       // 121 in the five appointed blocks; 295 on step 3's placeholder.
       special_district: { 'not elected': 121, 'step 3 placeholder': 295 },
     });
@@ -736,10 +739,13 @@ describe('Connecticut statute pass, merged', () => {
     const rule = district?.offices.find((o) => o.key === 'waterbury-board-of-education')?.term_start
       ?.value;
     expect(rule === undefined ? null : termStartDate(rule, 2027)).toBe('2027-12-01');
-    // A placeholder board carries no power row (PIPE-expand step 2).
+    // Town boards carry the same statutory powers (§§ 10-220(a), 10-153d(b)).
     expect(
-      powersOf('schools', ANDOVER_SCHOOLS, 'Board of Education, Andover School District'),
-    ).toEqual([]);
+      cited('schools', ANDOVER_SCHOOLS, 'Board of Education, Andover School District'),
+    ).toEqual([
+      ['public-employee-bargaining', 2, CHAP('166')],
+      ['school-governance', 3, CHAP('170')],
+    ]);
   });
 
   it('party: a town committee member is a qualified elector on the enrollment list', () => {

@@ -224,10 +224,17 @@ export function kindFromLabel(label: string | null): ElectionKind | null {
   if (text.includes('primary')) return 'primary';
   // Virginia's database names its May town and city elections `Local Election`: generals of those offices.
   if (text.includes('general') || text.includes('local election')) return 'general';
-  // An archive's regular election of local offices on its own date: a `Municipal Election`, Texas's
-  // `Uniform Election` (its uniform election dates) and Illinois's `Consolidated Election`, which a
-  // county site may name `2023 Consolidated` alone.
-  if (/\b(?:(?:municipal|uniform) election|consolidated)\b/u.test(text)) return 'general';
+  // An archive's regular election of local offices on its own date: a `Municipal` or `Municipal
+  // Election`, `Town Meeting`, `School Election`, `Annual Election`, `Regular Election`,
+  // `City/Town/Borough/Village/District Election`, Texas's `Uniform Election`, and Illinois's
+  // `Consolidated Election` (`2023 Consolidated`).
+  if (
+    /\b(?:municipal|uniform election|consolidated|town meeting|(?:school(?: board| district)?|annual|regular|district|city|town|borough|village) election)\b/u.test(
+      text,
+    )
+  ) {
+    return 'general';
+  }
   return null;
 }
 
@@ -334,23 +341,25 @@ const countiesByName = new WeakMap<
   Map<string, readonly string[]>
 >();
 
+const COUNTY_STRIP_WORDS = ['county of', 'parish of', 'borough of', 'county', 'parish', 'borough'];
+
 /**
  * The county code of a county site's export: the one county unit its place text names (`Oakland`,
- * `Volusia County`), when that unit has one county code; null otherwise.
+ * `Volusia County`, `Orleans Parish`), when that unit has one county code; null otherwise.
  */
 export function siteCountyFips(
   jurisdictionText: string | null,
   units: InventoryResolveContext['units'],
 ): string | null {
   if (jurisdictionText === null) return null;
-  const folded = foldUnitName(jurisdictionText, ['county']);
+  const folded = foldUnitName(jurisdictionText, COUNTY_STRIP_WORDS);
   if (folded === '') return null;
   let byName = countiesByName.get(units);
   if (byName === undefined) {
     byName = new Map();
     for (const unit of units) {
       if (!unit.active || unit.kind !== 'county' || unit.countyGeoids.length !== 1) continue;
-      const name = foldUnitName(unit.name, ['county']);
+      const name = foldUnitName(unit.name, COUNTY_STRIP_WORDS);
       byName.set(name, [...(byName.get(name) ?? []), unit.countyGeoids[0] ?? '']);
     }
     countiesByName.set(units, byName);
@@ -406,25 +415,30 @@ function officeOf(
         : map(contestRow(state, tally, electionDate, sourceUrl), parse);
     }
     case 'inventory': {
-      if (source === undefined || inventory === null) return null;
-      const county =
-        source.severalPerDate === true
-          ? siteCountyFips(tally.jurisdictionText, inventory.units)
-          : null;
-      const found = resolveInventoryContest(inventoryGroup(source, tally, county), {
-        ...inventory,
-        state,
-      });
-      if ('officeSlug' in found) {
-        // A county site holds only its county's votes: a unit the Census lists in another county
-        // (a city or school district reaching over the county line) gets no partial result.
-        return county === null || inCounty(found.key, county, inventory.units)
-          ? found.officeSlug
-          : null;
+      if (source === undefined) return null;
+      if (inventory !== null) {
+        const county =
+          source.severalPerDate === true
+            ? siteCountyFips(tally.jurisdictionText, inventory.units)
+            : null;
+        const found = resolveInventoryContest(inventoryGroup(source, tally, county), {
+          ...inventory,
+          state,
+        });
+        if ('officeSlug' in found) {
+          // A county site holds only its county's votes: a unit the Census lists in another county
+          // (a city or school district reaching over the county line) gets no partial result.
+          return county === null || inCounty(found.key, county, inventory.units)
+            ? found.officeSlug
+            : null;
+        }
+      } else if (state !== 'NC' && state !== 'WA' && state !== 'LA' && state !== 'VA') {
+        return null;
       }
-      // A contest the inventory does not place (a statewide or legislative office) goes to the
-      // state's results contest map, when the state has one. A county site's export holds only its
-      // county's votes of such a contest, so a several-per-date source's is left unplaced.
+      // A contest the inventory does not place (or when no inventory context is passed for a
+      // statewide source) goes to the state's results contest map, when the state has one. A county
+      // site's export holds only its county's votes of such a contest, so a several-per-date
+      // source's is left unplaced.
       const map = source.severalPerDate === true ? undefined : CONTEST_MAPS[state];
       return map === undefined
         ? null
@@ -503,8 +517,7 @@ export function resolveResultContest(
     officeSlug === null &&
     state === 'NC' &&
     source?.id === 'nc-enrs' &&
-    source.severalPerDate !== true &&
-    (source.resolver ?? 'filing_map') === 'filing_map'
+    source.severalPerDate !== true
   ) {
     return resolveNcBoardPrimary(tally, contestRow(state, tally, electionDate, sourceUrl), parse);
   }

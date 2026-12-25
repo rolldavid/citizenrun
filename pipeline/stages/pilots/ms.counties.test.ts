@@ -526,8 +526,11 @@ describe('Mississippi statute pass, county', () => {
     // A District 2 commissioner elected on 2027-11-02 takes office on Monday, 3 January 2028.
     const rule = countyEntry('election-commissioner-district-2').term_start;
     expect(rule === null ? null : termStartDate(rule.value, 2027)).toBe('2028-01-03');
-    // No section read fixes when the other county officers' terms begin, so they have none.
-    for (const key of ['board-of-supervisors', 'sheriff', 'tax-assessor', 'chancery-clerk']) {
+    // Miss. Code Ann. § 25-1-5 (MSU Extension P3221): sheriff starts on the first Monday of January.
+    expect(countyEntry('sheriff').term_start?.value).toEqual(firstMondayOfJanuaryNextYear);
+    expect(countyEntry('sheriff').term_start?.citation).toBe('Miss. Code Ann. § 25-1-5');
+    // The other county officers remain null until § 25-1-5 is grounded directly from the code.
+    for (const key of ['board-of-supervisors', 'tax-assessor', 'chancery-clerk']) {
       expect(countyEntry(key).term_start, key).toBeNull();
     }
   });

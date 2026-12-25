@@ -1,6 +1,12 @@
 // PIPE-template-schema: the shape of data/templates/<st>.yaml. Frozen once released; later changes
 // are additive.
-import { PartySchema, RefIdSchema, SafeUrlSchema, text } from '@citizenrun/shared';
+import {
+  LocalSetBySchema,
+  PartySchema,
+  RefIdSchema,
+  SafeUrlSchema,
+  text,
+} from '@citizenrun/shared';
 import { z } from 'zod';
 
 export const TEMPLATE_SCHEMA_VERSION = 1;
@@ -38,6 +44,22 @@ export const PowerEntrySchema = z.strictObject({
   citation: text(300),
 });
 
+export const LocalCitedPaySchema = z.strictObject({
+  local: z.literal(true),
+  set_by: LocalSetBySchema,
+  source_url: SafeUrlSchema,
+  quote: text(2000),
+  citation: text(300),
+});
+
+export const LocalPowersDelegationSchema = z.strictObject({
+  local: z.literal(true),
+  set_by: LocalSetBySchema,
+  source_url: SafeUrlSchema,
+  quote: text(2000),
+  citation: text(300),
+});
+
 export const PayEntrySchema = z.union([
   z.strictObject({
     kind: z.enum(['salary', 'stipend', 'per_meeting', 'none']),
@@ -49,6 +71,7 @@ export const PayEntrySchema = z.union([
   }),
   z.strictObject({ rule: z.literal('county_pay') }), // computed by rules.countyPay (D-317)
   z.strictObject({ local: z.literal(true) }), // set by each body; left to the crawl
+  LocalCitedPaySchema, // set locally with statute citation naming who decides
 ]);
 
 export const StaggerGroupSchema = z.strictObject({
@@ -58,20 +81,112 @@ export const StaggerGroupSchema = z.strictObject({
   first: z.int().min(1990).max(2100),
 });
 
-/** O-D: the day a term begins, as the constitution or statute states it (PIPE-template-schema). */
-export const TermStartRuleSchema = z.strictObject({
+export const WeekdayNameSchema = z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
+export type WeekdayName = z.infer<typeof WeekdayNameSchema>;
+
+/** Fixed calendar day or nth weekday of a month (original term-start shape). */
+export const FixedOrNthTermStartRuleSchema = z.strictObject({
   month: z.int().min(1).max(12),
   day: z.int().min(1).max(31).nullable(), // a fixed day, or
   nth_weekday: z
     .strictObject({
       n: z.int().min(1).max(5),
-      weekday: z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']),
+      weekday: WeekdayNameSchema,
     })
     .nullable(),
   year_offset: z.int().min(0).max(1), // 1: the year after the election
 });
 
-/** O-D: when a term begins, from the constitution or statute; exactly one of day and nth_weekday (rule 11). */
+/** First occurrence of a weekday on or after `month`/`from_day`. */
+export const OnOrAfterTermStartRuleSchema = z.strictObject({
+  kind: z.literal('on_or_after'),
+  month: z.int().min(1).max(12),
+  from_day: z.int().min(1).max(31),
+  weekday: WeekdayNameSchema,
+  year_offset: z.int().min(0).max(1),
+});
+
+/** Fixed calendar day rolled forward off Sunday, weekend, or legal holiday. */
+export const RollSkipSchema = z.enum([
+  'sunday',
+  'weekend',
+  'sunday_or_holiday',
+  'weekend_or_holiday',
+]);
+export const RollTermStartRuleSchema = z.strictObject({
+  kind: z.literal('roll'),
+  month: z.int().min(1).max(12),
+  day: z.int().min(1).max(31),
+  skip: RollSkipSchema,
+  year_offset: z.int().min(0).max(1),
+});
+
+/** Offset measured from election day: fixed day count or nth weekday after election day. */
+export const DaysAfterElectionTermStartRuleSchema = z.strictObject({
+  kind: z.literal('days_after_election'),
+  days: z.int().min(0).max(365).nullable(),
+  nth_weekday: z
+    .strictObject({
+      n: z.int().min(1).max(12),
+      weekday: WeekdayNameSchema,
+    })
+    .nullable(),
+});
+
+/** One endpoint of a statutory term-start window. */
+export const TermStartWindowBoundSchema = z.union([
+  z.strictObject({
+    kind: z.literal('fixed'),
+    month: z.int().min(1).max(12),
+    day: z.int().min(1).max(31),
+    year_offset: z.int().min(0).max(1),
+  }),
+  z.strictObject({
+    kind: z.literal('days_after_election'),
+    days: z.int().min(0).max(365),
+  }),
+]);
+
+/** Statutory start window bounded by earliest (`not_before`) and latest (`not_after`) lawful day. */
+export const WindowTermStartRuleSchema = z.strictObject({
+  kind: z.literal('window'),
+  not_before: TermStartWindowBoundSchema,
+  not_after: TermStartWindowBoundSchema,
+});
+
+export const SingleTermStartRuleSchema = z.union([
+  FixedOrNthTermStartRuleSchema,
+  OnOrAfterTermStartRuleSchema,
+  RollTermStartRuleSchema,
+  DaysAfterElectionTermStartRuleSchema,
+  WindowTermStartRuleSchema,
+]);
+
+/** Per-seat statutory term starts for multi-seat bodies or courts whose seats begin on distinct dates. */
+export const PerSeatTermStartRuleSchema = z.strictObject({
+  kind: z.literal('per_seat'),
+  seats: z
+    .array(
+      z.strictObject({
+        seat_label: text(100),
+        start: SingleTermStartRuleSchema,
+      }),
+    )
+    .min(1)
+    .max(100),
+});
+
+/** The day or statutory window a term begins, as constitution or statute states it. */
+export const TermStartRuleSchema = z.union([
+  FixedOrNthTermStartRuleSchema,
+  OnOrAfterTermStartRuleSchema,
+  RollTermStartRuleSchema,
+  DaysAfterElectionTermStartRuleSchema,
+  WindowTermStartRuleSchema,
+  PerSeatTermStartRuleSchema,
+]);
+
+/** Cited statutory or constitutional term-start rule. */
 export const TermStartSchema = cited(TermStartRuleSchema).nullable().default(null);
 
 /** O-E: the yes share that retains a judge. */
@@ -125,6 +240,7 @@ export const OfficeEntrySchema = z.strictObject({
   track_set: z.string().regex(/^[a-z0-9_]+$/), // a track-set id the state's rules module exports
   partisan: cited(z.boolean()).nullable(),
   powers: z.array(PowerEntrySchema).max(20), // empty: the national defaults apply (D-319)
+  powers_local: LocalPowersDelegationSchema.optional(),
   pay: PayEntrySchema.nullable(), // null: not known yet
   next_pay: NextPaySchema,
   pay_range: z
@@ -148,6 +264,9 @@ export const OfficeEntrySchema = z.strictObject({
   // PIPE-template-schema: the entry of a body each unit sets beside the type's other
   // entries (PIPE-expand step 2); absent: an ordinary entry
   placeholder: z.literal(true).optional(),
+  // False when office existence is established by statute (carrying statutory powers, pay,
+  // eligibility, and filing tracks) while multi-seat board size varies locally.
+  seat_count_known: z.literal(false).optional(),
   // D-993 item 1: the law elects part of the body at each regular election its schedule gives and
   // states no split, so each of those elections is the body's, with its seats up null ("not known
   // yet"); cited to the text that elects it in parts. Only on an at-large entry with no stagger
@@ -200,7 +319,7 @@ export const PartyCommitteeSchema = z.strictObject({
   seats_rule: cited(text(300)), // 'one per precinct per party', 'one or more per precinct'
   term_years: cited(z.number().positive()).nullable(),
   parties: z.array(PartySchema).min(1),
-  offices: z.array(OfficeEntrySchema).min(1).max(2), // party-precinct-committee and, where provided, party-committee
+  offices: z.array(OfficeEntrySchema).min(1).max(4), // party-precinct-committee and, where provided, party-committee offices
 });
 
 // A salary for a day of legislative service is neither a meeting payment
@@ -323,8 +442,18 @@ export type PartyCommittee = z.infer<typeof PartyCommitteeSchema>;
 export type ChamberEntry = z.infer<typeof ChamberEntrySchema>;
 export type FederalEntry = z.infer<typeof FederalEntrySchema>;
 export type PayEntry = z.infer<typeof PayEntrySchema>;
+export type LocalCitedPay = z.infer<typeof LocalCitedPaySchema>;
+export type LocalPowersDelegation = z.infer<typeof LocalPowersDelegationSchema>;
 export type StaggerGroup = z.infer<typeof StaggerGroupSchema>;
 export type PowerEntry = z.infer<typeof PowerEntrySchema>;
 export type TemplateEligibility = z.infer<typeof TemplateEligibilitySchema>;
+export type FixedOrNthTermStartRule = z.infer<typeof FixedOrNthTermStartRuleSchema>;
+export type OnOrAfterTermStartRule = z.infer<typeof OnOrAfterTermStartRuleSchema>;
+export type RollTermStartRule = z.infer<typeof RollTermStartRuleSchema>;
+export type DaysAfterElectionTermStartRule = z.infer<typeof DaysAfterElectionTermStartRuleSchema>;
+export type TermStartWindowBound = z.infer<typeof TermStartWindowBoundSchema>;
+export type WindowTermStartRule = z.infer<typeof WindowTermStartRuleSchema>;
+export type SingleTermStartRule = z.infer<typeof SingleTermStartRuleSchema>;
+export type PerSeatTermStartRule = z.infer<typeof PerSeatTermStartRuleSchema>;
 export type TermStartRule = z.infer<typeof TermStartRuleSchema>;
 export type Retention = NonNullable<z.infer<typeof RetentionSchema>>;

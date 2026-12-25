@@ -176,7 +176,9 @@ describe('VA pilot expansion', () => {
       ['2027-06-15', 'primary', 'republican'],
       ['2027-11-02', 'general', null],
     ]);
-    expect(electionLines(slugOf(HENRICO, 'county-row-other'))).toEqual([]);
+    expect(electionLines(slugOf(HENRICO, 'county-row-other'))).toEqual([
+      ['2031-11-04', 'general', null],
+    ]);
   });
 
   it('the 2025 statewide general is in the window', () => {

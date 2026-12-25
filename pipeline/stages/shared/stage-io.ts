@@ -26,10 +26,41 @@ export class StageFileInvalid extends Error {
   }
 }
 
+/** Default backoff before a single retry when a stage file differs from its `_meta.json`. */
+export const STAGE_MISMATCH_RETRY_DELAY_MS = 1500;
+
+export type LoadStageRowsOptions = {
+  /** Override the retry backoff in milliseconds (for fast unit tests). */
+  readonly retryDelayMs?: number;
+};
+
+async function streamStageRows<T>(
+  ctx: RunContext,
+  stage: StageId,
+  state: string,
+  name: string,
+  schema: z.ZodType<T>,
+  meta: StageMeta,
+): Promise<readonly T[]> {
+  const rows: T[] = [];
+  for await (const row of readStageRows(ctx.bucket, stage, state, name, schema, meta)) {
+    rows.push(row);
+  }
+  return rows;
+}
+
+function waitMs(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
 /**
  * Every row of a complete output's file (`_meta.json` present and listing it), or null when the
- * state has no complete output or the file is not listed. Throws StageFileInvalid, naming the
- * stage, state, file and line number but never the content.
+ * state has no complete output or the file is not listed. Retries once on a hash/size mismatch
+ * against `_meta.json` so a concurrent stage write completing mid-read recovers cleanly. Throws
+ * StageFileInvalid, naming the stage, state, file and line number but never the content.
  */
 export async function loadStageRows<T>(
   ctx: RunContext,
@@ -38,26 +69,46 @@ export async function loadStageRows<T>(
   name: string,
   schema: z.ZodType<T>,
   snapshot?: StageMeta,
+  opts?: LoadStageRowsOptions,
 ): Promise<readonly T[] | null> {
   const meta = snapshot ?? (await readStageMeta(ctx.bucket, stage, state));
   if (meta === null || !meta.files.some((file) => file.name === name)) {
     return null;
   }
-  const rows: T[] = [];
   try {
-    for await (const row of readStageRows(ctx.bucket, stage, state, name, schema, meta)) {
-      rows.push(row);
-    }
+    return await streamStageRows(ctx, stage, state, name, schema, meta);
   } catch (error) {
     if (error instanceof NdjsonLineError) {
       throw new StageFileInvalid(stage, state, name, error.lineNumber);
     }
-    if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {
+    if (error instanceof StageOutputMissingError) {
       throw new StageFileInvalid(stage, state, name, null);
     }
-    throw error;
+    if (!(error instanceof StageOutputMismatchError)) {
+      throw error;
+    }
+    const delayMs = opts?.retryDelayMs ?? STAGE_MISMATCH_RETRY_DELAY_MS;
+    ctx.log.warn('stage_io.mismatch_retry', { stage, state, file: name, delayMs });
+    await waitMs(delayMs);
+    const freshMeta = await readStageMeta(ctx.bucket, stage, state);
+    if (freshMeta === null || !freshMeta.files.some((file) => file.name === name)) {
+      throw new StageFileInvalid(stage, state, name, null);
+    }
+    try {
+      return await streamStageRows(ctx, stage, state, name, schema, freshMeta);
+    } catch (retryError) {
+      if (retryError instanceof NdjsonLineError) {
+        throw new StageFileInvalid(stage, state, name, retryError.lineNumber);
+      }
+      if (
+        retryError instanceof StageOutputMismatchError ||
+        retryError instanceof StageOutputMissingError
+      ) {
+        throw new StageFileInvalid(stage, state, name, null);
+      }
+      throw retryError;
+    }
   }
-  return rows;
 }
 
 /** `stage-out/<stage>/`, the prefix of every state's output of the stage. */

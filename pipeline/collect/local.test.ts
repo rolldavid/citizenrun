@@ -687,8 +687,10 @@ describe('collect-local never loads a manual or terms-refused page (R2, A9)', ()
 
   it("reads the refused hosts from the repository's terms decisions", async () => {
     const hosts = await readTermsRefusedHosts();
-    expect(hosts).toContain('dos.fl.gov');
-    expect(hosts).toContain('www.cookcountyclerkil.gov');
+    expect(hosts).toContain('holmeselectionsfl.gov');
+    expect(hosts).toContain('www.colesco.illinois.gov');
+    expect(hosts).not.toContain('dos.fl.gov');
+    expect(hosts).not.toContain('www.cookcountyclerkil.gov');
   });
 });
 

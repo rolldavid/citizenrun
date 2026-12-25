@@ -17,6 +17,7 @@ import type { PersonDetailSeatsItem } from './personDetailSeatsItem.ts';
 import type { PersonDetailTools } from './personDetailTools.ts';
 import type { PersonDetailViewer } from './personDetailViewer.ts';
 import type { PersonPosition } from './personPosition.ts';
+import type { ProfilePhoto } from './profilePhoto.ts';
 
 export interface PersonDetail {
   id: string;
@@ -39,6 +40,7 @@ export interface PersonDetail {
   photoLicense: string | null;
   /** @nullable */
   photoSourceUrl: string | null;
+  profilePhoto: ProfilePhoto | null;
   /** @nullable */
   photoSource: PersonDetailPhotoSource;
   /** @nullable */

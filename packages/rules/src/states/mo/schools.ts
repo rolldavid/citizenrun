@@ -21,6 +21,7 @@ import {
 } from '../../dates.ts';
 import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { moLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -315,7 +316,9 @@ function declarationTrack(office: OfficeRef, date: IsoDate, holidays: StateHolid
     fee: computed({ kind: 'none' }, window.citation),
     signatures: computed({ kind: 'none' }, window.citation),
     alternatives: [],
-    whereToFile: whereToFile(office),
+    whereToFile:
+      whereToFile(office) ??
+      computed('the school district conducting the election', window.citation),
     withdrawalDeadline: computed(addDays(date, -WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
   };
 }
@@ -464,7 +467,6 @@ export const moSchoolsPart: StateRulesPart = {
   runPlanOfficeTypes: ['school-board', 'community-college-board'],
   contests: ({ office, year }) => contestsFor(office, year),
   filingTracks: ({ office, contest }, holidays) => tracksFor(office, contest, holidays),
-  // No section read gives a computable day a school or trustee result is certified (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => moLocalCertification(contest),
   runPlan: runPlanFor,
 };

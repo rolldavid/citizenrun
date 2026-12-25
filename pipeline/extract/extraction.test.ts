@@ -437,6 +437,81 @@ describe('submit', () => {
       reservedMicroUsd: 1800,
     });
   });
+
+  it('submits in chunks, stops cleanly on time budget, and a rerun submits none of the completed entries again', async () => {
+    const bucket = createMemoryBucket();
+    const entries = await seedEntries(bucket, 6);
+    await writeQueue(bucket, entries);
+    const ai = scripted(entries);
+    let nowMs = 1_000_000;
+    let createCount = 0;
+    const textReads = new Map<string, number>();
+    const watched: DataBucket = new Proxy(bucket, {
+      get(target, prop, receiver) {
+        if (prop === 'getBytes') {
+          return (key: string) => {
+            if (key.startsWith('cache/text/')) {
+              textReads.set(key, (textReads.get(key) ?? 0) + 1);
+            }
+            return target.getBytes(key);
+          };
+        }
+        return Reflect.get(target, prop, receiver) as unknown;
+      },
+    });
+    class AdvancingAi extends FakeAi {
+      override createBatch(items: readonly AiBatchItem[]) {
+        createCount += 1;
+        // Advance clock by 40 seconds per batch so budget of 1 minute (60s) stops after chunk 2.
+        nowMs += 40_000;
+        return super.createBatch(items);
+      }
+    }
+    const timedAi = scripted(entries, new AdvancingAi({ now: () => FIXTURE_NOW }));
+    const first = await runSubmit(fixtureContext(watched, { runId: 'run-chunk-1' }), {
+      ai: timedAi,
+      budgetUsd: 42,
+      purpose: 'extract',
+      chunkSize: 2,
+      budgetMinutes: 1,
+      clock: () => nowMs,
+    });
+    expect(first).toEqual({
+      reserved: 4,
+      batches: ['msgbatch_fake_1', 'msgbatch_fake_2'],
+      droppedTooLarge: 0,
+      stopped: 'time_budget',
+      exitCode: 0,
+    });
+    expect(createCount).toBe(2);
+    // A time budget stop does not write pipeline-stopped.json.
+    expect(await readStopped(bucket, MONTH)).toBeNull();
+    // Each processed text was read exactly once (no double-build).
+    expect([...textReads.values()]).toEqual([1, 1, 1, 1]);
+    // Exactly two batches and two append-only ledger objects exist, and only chunk 3 remains queued.
+    expect(await listOpenMarkers(bucket)).toEqual(['msgbatch_fake_1', 'msgbatch_fake_2']);
+    expect(await readLedgerObjects(bucket, MONTH)).toHaveLength(2);
+    expect((await readQueue(bucket)).map(queueKey)).toEqual(entries.slice(4).map(queueKey));
+
+    // A rerun submits only the remaining 2 entries and never re-submits chunk 1 or chunk 2 entries.
+    const second = await runSubmit(fixtureContext(bucket, { runId: 'run-chunk-2' }), {
+      ai,
+      budgetUsd: 42,
+      purpose: 'extract',
+      chunkSize: 2,
+    });
+    expect(second).toEqual({
+      reserved: 2,
+      batches: ['msgbatch_fake_1'],
+      droppedTooLarge: 0,
+      stopped: null,
+      exitCode: 0,
+    });
+    expect(ai.batches).toEqual([
+      { batchId: 'msgbatch_fake_1', customIds: entries.slice(4).map(customIdFor) },
+    ]);
+    expect(await readQueue(bucket)).toEqual([]);
+  });
 });
 
 describe('batches', () => {

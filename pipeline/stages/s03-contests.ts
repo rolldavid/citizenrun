@@ -9,7 +9,7 @@ import type { StateCode } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { ParseContext } from '../filings/types.ts';
 import { readStageMeta } from '../lib/runner.ts';
-import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { readMedslLocalRows } from '../sources/medsl-local.ts';
@@ -51,8 +51,12 @@ export const S03_CONTESTS_FILES = Object.freeze({
 } as const);
 
 export const INVENTORY_VALID = 'inventory_valid';
+export const INVENTORY_SHRINK = 'inventory_shrink';
 export const CONTESTS_CHECK = 'contests';
-export const S03_CONTESTS_BLOCKING_CHECKS = [INVENTORY_VALID] as const;
+export const S03_CONTESTS_BLOCKING_CHECKS = [INVENTORY_VALID, INVENTORY_SHRINK] as const;
+export const INVENTORY_SHRINK_MAX_PCT = 10;
+export const INVENTORY_SHRINK_MIN_ROWS = 10;
+const MEDSL_YEAR_SET: ReadonlySet<number> = new Set(MEDSL_YEARS);
 
 /** The counts of the non-blocking `contests` check, in the order its detail lists them. */
 export const CONTESTS_COUNTS = [
@@ -363,16 +367,59 @@ function zeroCounts(): Record<ContestsCount, number> {
   >;
 }
 
-/** The non-blocking `contests` check: every count as `name=count`. */
-export function contestsCheck(counts: Readonly<Record<ContestsCount, number>>): {
+/** The non-blocking `contests` check: every count as `name=count` and the MEDSL years read. */
+export function contestsCheck(
+  counts: Readonly<Record<ContestsCount, number>>,
+  yearsRead: readonly number[] = [],
+): {
   name: string;
   passed: boolean;
   detail: string;
 } {
+  const base = CONTESTS_COUNTS.map((name) => `${name}=${String(counts[name])}`).join(' ');
+  const years = yearsRead.length === 0 ? 'none' : yearsRead.join(',');
   return {
     name: CONTESTS_CHECK,
     passed: true,
-    detail: CONTESTS_COUNTS.map((name) => `${name}=${String(counts[name])}`).join(' '),
+    detail: `${base} years_read=${years}`,
+  };
+}
+
+/** The MEDSL years recorded as read in a previous stage metadata record. */
+export function previousYearsRead(meta: StageMeta | null): readonly MedslYear[] {
+  const detail = meta?.checks.find((check) => check.name === CONTESTS_CHECK)?.detail ?? '';
+  const token = detail.split(' ').find((part) => part.startsWith('years_read='));
+  if (token === undefined) return [];
+  const raw = token.slice('years_read='.length);
+  if (raw === '' || raw === 'none') return [];
+  return raw
+    .split(',')
+    .map((part) => Number(part))
+    .filter((year): year is MedslYear => MEDSL_YEAR_SET.has(year));
+}
+
+/**
+ * The blocking `inventory_shrink` check: fails when the new inventory drops by more than 10% and
+ * more than 10 rows compared to the previous inventory. Passes when there is no previous output.
+ */
+export function inventoryShrinkCheck(
+  currentRows: number,
+  previousRows: number | null,
+): { name: string; passed: boolean; detail: string } {
+  if (previousRows === null) {
+    return {
+      name: INVENTORY_SHRINK,
+      passed: true,
+      detail: `rows=${String(currentRows)} previous=none`,
+    };
+  }
+  const drop = previousRows - currentRows;
+  const shrunk =
+    drop > INVENTORY_SHRINK_MIN_ROWS && drop * 100 > previousRows * INVENTORY_SHRINK_MAX_PCT;
+  return {
+    name: INVENTORY_SHRINK,
+    passed: !shrunk,
+    detail: `rows=${String(currentRows)} previous=${String(previousRows)} drop=${String(Math.max(0, drop))}`,
   };
 }
 
@@ -442,17 +489,21 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
       return (await listStageStates(ctx, 's01-base')).filter((state) => state !== 'US');
     },
     async run(ctx, state, opts): Promise<StageResult> {
-      const [rules, units, template] = await Promise.all([
+      const [rules, units, template, previousMeta] = await Promise.all([
         deps.loadRules(),
         deps.loadUnits(ctx, state),
         deps.hasTemplate(ctx, state),
+        readStageMeta(ctx.bucket, 's03-contests', state),
       ]);
       const counts = zeroCounts();
       const groups: ContestGroup[] = [];
+      const yearStatus = new Map<MedslYear, 'ok' | 'failed' | 'needs_seed' | 'not_found'>();
+      const yearsRead: MedslYear[] = [];
 
       for (const year of MEDSL_YEARS) {
         const source = await deps.loadMedslYear(ctx, year, state);
         if (source.status !== 'ok') {
+          yearStatus.set(year, source.status);
           // A guestbook year is `needs_seed` until the owner seeds it (OI-medsl-guestbook).
           ctx.log.info('contests.medsl_year', { state, year, status: source.status });
           continue;
@@ -460,6 +511,8 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
         try {
           appendAll(groups, await medslGroups(source, state, counts));
           counts.medsl_years += 1;
+          yearStatus.set(year, 'ok');
+          yearsRead.push(year);
         } catch (error) {
           if (error instanceof MedslFormatError) {
             ctx.log.warn('contests.medsl_year', {
@@ -468,6 +521,7 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
               status: 'failed',
               line: error.line,
             });
+            yearStatus.set(year, 'failed');
             counts.medsl_year_failed += 1;
             continue;
           }
@@ -480,11 +534,20 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
               status: 'header',
               missing: error.missing.join(','),
             });
+            yearStatus.set(year, 'failed');
             counts.medsl_year_failed += 1;
             continue;
           }
           throw error;
         }
+      }
+
+      const lost = previousYearsRead(previousMeta).filter(
+        (year) => yearStatus.get(year) === 'failed',
+      );
+      if (lost.length > 0) {
+        ctx.log.warn('contests.year_unreadable', { state, lost });
+        return { files: [], checks: [], datasets: {}, skipped: true };
       }
 
       for (const source of deps.resultsSources(state)) {
@@ -520,13 +583,17 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
         await opts.out.writeRows(S03_CONTESTS_FILES.inventory, rows),
         await opts.out.writeRows(S03_CONTESTS_FILES.unplaced, unplacedRows),
       ];
-      const check = contestsCheck(counts);
+      const previousRows =
+        previousMeta?.files.find((file) => file.name === S03_CONTESTS_FILES.inventory)?.rows ??
+        null;
+      const shrink = inventoryShrinkCheck(rows.length, previousRows);
+      const check = contestsCheck(counts, yearsRead);
       const yearChecks = contestsYearChecks(groups, unplaced);
       ctx.log.info('contests.counts', { state, ...counts });
       for (const year of yearChecks) {
         ctx.log.info('contests.year', { state, year: year.name.slice(-4), counts: year.detail });
       }
-      return { files, checks: [inventoryValid(rows), check, ...yearChecks], datasets: {} };
+      return { files, checks: [inventoryValid(rows), shrink, check, ...yearChecks], datasets: {} };
     },
     // The results stage asks for the archived elections from the year on; the inventory then
     // reads them with everything else stored.

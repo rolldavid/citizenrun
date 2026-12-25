@@ -51,6 +51,85 @@ import { officeLabel } from './match.ts';
 /** The stage the facts are written by unless the caller names another. */
 export const BODY_FACTS_ORIGIN: StageId = 's09-local';
 
+/** Multi-member local governing-body types whose unsized placeholders can hold a directory roster. */
+export const PLACEHOLDER_BODY_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'county-commission',
+  'city-council',
+  'school-board',
+  'township-board',
+  'soil-water-conservation-board',
+  'water-district-board',
+  'fire-district-board',
+  'hospital-district-board',
+  'transit-board',
+  'public-power-board',
+  'special-district-other',
+]);
+
+/**
+ * General-purpose and school-board office types whose unsized placeholders may accept a single-page
+ * official web roster. Special districts stay excluded until their district type is proven elected.
+ */
+export const PLACEHOLDER_PAGE_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'county-commission',
+  'city-council',
+  'school-board',
+  'township-board',
+]);
+
+const PAST_OR_FORMER_HEADING =
+  /\b(?:past|former|previous|prior|retired|archived?|historical|emerit(?:us|a))\b/iu;
+
+const NON_GOVERNING_BOARD_HEADING =
+  /\b(?:library|planning|zoning|parks?(?:\s+(?:and|&)\s+recreation)?|recreation|advisory|ethics|appeals?|adjustment|housing|historic(?:al)?\s+preservation|arts?|beautification|board\s+of\s+review|human\s+relations|economic\s+development|redevelopment|airport|cemetery|joint\s+powers|foundation)\s+(?:board|commission|committee|authority|council|trustees)\b/iu;
+
+const GOVERNING_BODY_HEADING_BY_TYPE: Readonly<Record<string, RegExp>> = {
+  'city-council':
+    /\b(?:(?:city|town|village|borough|common|municipal|metro(?:politan)?)\s+(?:council|board|commission|trustees|alder(?:m[ae]n|wom[ae]n|persons?))|board\s+of\s+(?:alder(?:m[ae]n|wom[ae]n|persons?)|trustees|commissioners|select(?:m[ae]n|wom[ae]n|persons?)|representatives|mayor\s+(?:and|&)\s+alder(?:m[ae]n|wom[ae]n|persons?))|select\s?board|governing\s+body|mayor\s*(?:and|&|\/)\s*council|council\s+members?|city\s+commissioners?|elected\s+officials?)\b/iu,
+  'county-commission':
+    /\b(?:(?:county|parish)\s+(?:board|commission|commissioners?|council|legislature|supervisors?)|board\s+of\s+(?:(?:county\s+)?(?:commissioners?|supervisors?)|freeholders|legislators)|commissioners'?\s+court|fiscal\s+court|quorum\s+court|police\s+jury|elected\s+officials?)\b/iu,
+  'township-board':
+    /\b(?:(?:township|town)\s+(?:board|committee|council|trustees|supervisors?)|board\s+of\s+(?:trustees|supervisors|select(?:m[ae]n|wom[ae]n|persons?))|select\s?board|elected\s+officials?)\b/iu,
+  'school-board':
+    /\b(?:school\s+(?:board|committee|directors|trustees)|board\s+of\s+(?:education|school\s+(?:directors|trustees|commissioners)|trustees|directors))\b/iu,
+};
+
+/**
+ * Verifies that an official page's primary headings/title name the target elected governing body
+ * and do not indicate past/former members or a non-governing/appointed board.
+ */
+export function isSafePlaceholderRosterPage(html: string, officeTypeId: string): boolean {
+  const expected = GOVERNING_BODY_HEADING_BY_TYPE[officeTypeId];
+  if (expected === undefined) return false;
+  const $ = load(html);
+  const headings: string[] = [];
+  const titleText = $('title').first().text().replace(/\s+/gu, ' ').trim();
+  if (titleText !== '') headings.push(titleText);
+  $('h1, h2').each((_, el) => {
+    const node = $(el);
+    if (
+      node.closest('nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"]')
+        .length > 0
+    ) {
+      return;
+    }
+    const hText = node.text().replace(/\s+/gu, ' ').trim();
+    if (hText !== '') headings.push(hText);
+  });
+  if (headings.length === 0) return false;
+  if (headings.some((h) => PAST_OR_FORMER_HEADING.test(h) || NON_GOVERNING_BOARD_HEADING.test(h))) {
+    return false;
+  }
+  return headings.some((h) => expected.test(h));
+}
+
+/** Upper bound on sitting members accepted onto an unsized placeholder governing body. */
+export const PLACEHOLDER_BODY_MAX_SEATS = 45;
+
+/** Recognizable district, ward, division, position, or at-large seat label on a placeholder body. */
+export const PLACEHOLDER_SEAT_LABEL =
+  /^(?:(?:council(?:manic)?|commission(?:er)?|supervisor(?:ial|y)?|election|aldermanic|magisterial|director|trustee|single[-\s]member|residency|school(?:\s+board)?|police\s+jury|parish|county|city|board|metro(?:politan)?|super)\s+)*(?:(?:1st|2nd|3rd|[4-9]th|1\dth|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+)?(?:district|dist\.?|ward|wd\.?|division|div\.?|position|pos\.?|seat|place|pl\.?|post|zone|area|sub-?dist(?:rict)?\.?|precinct|pct\.?|section|sect?\.?|group|region|beat|at[-\s]large)\b|^[A-Za-z][A-Za-z.'-]*(?:[\s-]+[A-Za-z][A-Za-z.'-]*){0,4}\s+(?:(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)\s+)?(?:district|residency\s+(?:seat|area)|sub-?district)$/iu;
+
 /** The seat office type of a mayor and of a county executive (PIPE-local-bodies step 3). */
 const ROLE_OFFICE_TYPES = { mayor: 'mayor', executive: 'county-executive' } as const;
 
@@ -75,6 +154,10 @@ const GOVERNING_BOARD_FAMILIES: readonly ReadonlySet<string>[] = [
   new Set(['school-board', 'community-college-board', 'state-education-board']),
   new Set(['city-council', 'township-board', 'county-commission']),
 ];
+
+const GOVERNING_BOARD_OFFICE_TYPES: ReadonlySet<string> = new Set(
+  GOVERNING_BOARD_FAMILIES.flatMap((group) => [...group]),
+);
 
 /**
  * The unit's offices for a discovered governing body: exact match on `body.office_type_ids` first,
@@ -202,7 +285,49 @@ export function metropolitanDistrict(
 }
 
 const JURISDICTION_DISTRICT_NUMBER =
-  /\b(?:(?:public|unified|independent|consolidated|community|union|joint|elementary|high)\s+){0,2}(?:school|fire(?:\s+protection)?|water(?:\s*(?:and|&|-)\s*(?:sewer|sanitation))?|sewer|sanitation|hospital|public\s+utility|utility|metropolitan|metro|soil\s+(?:and|&)\s+water\s+conservation|conservation|library|cemetery|port|transit|irrigation|drainage|park(?:\s*(?:and|&)\s*recreation)?|recreation|improvement|management|services?|service|special|judicial)\s+district\s+(?:no\.?\s*|number\s*|#\s*)?(?:[0-9]{1,4}[a-z]?|[a-z]{1,2}-?\d{1,3}[a-z]?)\b/giu;
+  /\b(?:(?:public|unified|independent|consolidated|community|union|joint|elementary|high)\s+){0,2}(?:school|fire(?:\s+protection)?|water(?:\s*(?:and|&|-)\s*(?:sewer|sanitation))?|sewer|sanitation|hospital|public\s+utility|utility|metropolitan|metro|soil\s+(?:and|&)\s+water\s+conservation|conservation|library|cemetery|port|transit|irrigation|drainage|park(?:\s*(?:and|&)\s*recreation)?|recreation|improvement|management|services?|service|special|judicial)\s+district\s+(?:no\.?\s*|number\s*|#\s*)?(?:[0-9]{1,4}(?:-[0-9a-z]{1,4}|[a-z])?|[a-z]{1,2}-?\d{1,3}(?:-[0-9a-z]{1,4}|[a-z])?)\b/giu;
+
+const NAMED_SEAT_SUFFIX =
+  /^([A-Za-z][A-Za-z.'-]*(?:[\s-]+[A-Za-z][A-Za-z.'-]*){0,4}?)\s+(?:(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)\s+)?(?:district|residency\s+(?:seat|area)|sub-?district|ward|precinct|beat)$/iu;
+
+const NAMED_SEAT_QUALIFIER =
+  /\s+(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)$/iu;
+
+const GENERIC_NAMED_SEAT_STEM =
+  /^(?:county|city|town|village|borough|parish|state|school|public|special|water|fire|hospital|conservation|at[- ]large|single[- ]member|super|election|magisterial|supervisor|council|board|member|seat|district|ward|precinct)$/iu;
+
+/**
+ * Extracts a trailing comma-delimited named district or residency seat (`Braddock District`,
+ * `Mount Vernon District`, `East Maui Residency Seat`, `Makawao-Haiku-Paia Residency Seat`) from
+ * a governing-body office title when no numeric/lettered or At-Large seat label is present.
+ */
+export function namedSeatLabel(title: string | null, officeTypeId?: string): string | null {
+  if (title === null) return null;
+  if (officeTypeId !== undefined && !GOVERNING_BOARD_OFFICE_TYPES.has(officeTypeId)) return null;
+  const commaIdx = title.lastIndexOf(',');
+  if (commaIdx === -1) return null;
+  const suffix = title.slice(commaIdx + 1).trim();
+  const match = NAMED_SEAT_SUFFIX.exec(suffix);
+  const stem = match?.[1]?.trim();
+  if (stem === undefined || stem === '' || GENERIC_NAMED_SEAT_STEM.test(stem)) return null;
+  return suffix;
+}
+
+function namedSeatKey(label: string): string | null {
+  const match = NAMED_SEAT_SUFFIX.exec(label.trim());
+  const rawStem = match?.[1]?.trim();
+  if (rawStem === undefined || rawStem === '') return null;
+  const stem = rawStem.replace(NAMED_SEAT_QUALIFIER, '').trim();
+  if (stem === '' || GENERIC_NAMED_SEAT_STEM.test(stem)) return null;
+  const key = stem
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/['’]/gu, '')
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+  return key === '' ? null : key;
+}
 
 /** Extracts a seat label from an office title or district key without confusing a numbered jurisdiction name (`School District 1`, `Fire Protection District 2`) for a seat. */
 export function officeSeatLabel(title: string | null, districtKey: string): string | null {
@@ -225,7 +350,7 @@ export function bodyOfficeOf(
     jurisdictionKey: office.jurisdiction_key,
     officeTypeId: office.office_type_id,
     seats: office.seats,
-    label: seatLabel ?? rawLabel,
+    label: seatLabel ?? rawLabel ?? namedSeatLabel(office.title, office.office_type_id),
     ...(rawLabel !== null && seatLabel === null
       ? { jurisdictionDistrictLabel: true as const }
       : {}),
@@ -256,6 +381,8 @@ export type BodyFactsInput = {
   /** `YYYY-MM-DD`. */
   readonly today: string;
   readonly origin?: StageId;
+  /** Unsized 1-seat placeholder governing-body slugs eligible for single-page roster seating. */
+  readonly placeholderBodies?: ReadonlySet<string>;
 };
 
 /** A fetched body page that yielded no verified roster or link proof for an office. */
@@ -288,7 +415,7 @@ export type Placement =
 // district key the same label can be "district-2" or "district-a". These additional
 // forms must match both the kind and the identifier. Keep the written label on the holding.
 const SEAT_QUALIFIER =
-  /^(?:(?:councilmanic|commissioner|supervisorial|supervisory|election|aldermanic|magisterial|director|trustee|single[- ]member|residency|judicial|school|commission|council|board)\s+)+/i;
+  /^(?:(?:councilmanic|commissioner|supervisorial|supervisory|election|aldermanic|magisterial|director|trustee|single[- ]member|residency|judicial|school|commission|council|board|super)\s+)+/i;
 
 const AT_LARGE_POSITION_KINDS: ReadonlySet<string> = new Set([
   'position',
@@ -310,6 +437,8 @@ const ALT_KIND_PREFIX: Readonly<Record<string, string>> = {
   pct: 'precinct',
   pl: 'place',
   pos: 'position',
+  sec: 'section',
+  sect: 'section',
   subdist: 'subdistrict',
   'sub-dist': 'subdistrict',
   'sub-district': 'subdistrict',
@@ -362,7 +491,7 @@ const PLACEMENT_ORDINAL: Readonly<Record<string, string>> = {
 function placementKey(label: string): { id: string; kind: string; alternate: boolean } | null {
   const trimmed = label.trim().replace(SEAT_QUALIFIER, '');
   const ordinal =
-    /^(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)\s+(district|dist\.?|ward|wd\.?|position|pos\.?|seat|precinct|pct\.?|zone|area|sub-?dist(?:rict)?\.?|division|div\.?|post|place|pl\.?|region|group)$/i.exec(
+    /^(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|13th|14th|15th|16th|17th|18th|19th|20th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth)\s+(district|dist\.?|ward|wd\.?|position|pos\.?|seat|precinct|pct\.?|section|sect\.?|sec\.?|zone|area|sub-?dist(?:rict)?\.?|division|div\.?|post|place|pl\.?|region|group)$/i.exec(
       trimmed,
     );
   if (ordinal?.[1] !== undefined && ordinal[2] !== undefined) {
@@ -370,7 +499,7 @@ function placementKey(label: string): { id: string; kind: string; alternate: boo
     const rawKind = ordinal[2].toLowerCase().replace(/\.$/, '');
     const kind = ALT_KIND_PREFIX[rawKind] ?? rawKind;
     if (num !== undefined) {
-      const id = seatKey(`${kind} ${num}`);
+      const id = kind === 'section' ? `section:${num}` : seatKey(`${kind} ${num}`);
       return id === null ? null : { id, kind, alternate: false };
     }
   }
@@ -390,7 +519,7 @@ function placementKey(label: string): { id: string; kind: string; alternate: boo
     };
   }
   const match =
-    /^((?:dist|pos|pct|div|pl|wd|sub-?dist)\.?[ \t]+|[a-z]+-)([1-9]\d{0,2}[a-z]?|[a-z]|ii|iii|iv|vi|vii|viii|ix|xi|xii|xiii|xiv|xv|xvi|xvii|xviii|xix|xx)$/i.exec(
+    /^((?:dist|pos|pct|div|pl|wd|sec|sect|section|sub-?dist)\.?[ \t]+|[a-z]+-)([1-9]\d{0,2}[a-z]?|[a-z]|ii|iii|iv|vi|vii|viii|ix|xi|xii|xiii|xiv|xv|xvi|xvii|xviii|xix|xx)$/i.exec(
       trimmed,
     );
   if (!match) return null;
@@ -400,7 +529,13 @@ function placementKey(label: string): { id: string; kind: string; alternate: boo
     : rawPrefix.replace(/\.?\s+$/, '');
   const kind = ALT_KIND_PREFIX[prefixStem] ?? prefixStem;
   if (!kind || !match[2]) return null;
-  const id = seatKey(kind + ' ' + match[2]);
+  const id =
+    kind === 'section'
+      ? (() => {
+          const parsed = seatKey('district ' + match[2]);
+          return parsed === null ? null : `section:${parsed}`;
+        })()
+      : seatKey(kind + ' ' + match[2]);
   return id === null ? null : { id, kind, alternate: true };
 }
 
@@ -432,7 +567,18 @@ export function placeMember(
       : { listed: 'seat_unknown' };
   }
   const wanted = placementKey(member.seat);
-  if (wanted === null) return { listed: 'seat_unknown' };
+  if (wanted === null) {
+    const wantedNamed = namedSeatKey(member.seat);
+    if (wantedNamed === null) return { listed: 'seat_unknown' };
+    const namedMatches = bodyOffices.filter((o) => {
+      const lbl = effectiveOfficeLabel(o);
+      return lbl !== null && placementKey(lbl) === null && namedSeatKey(lbl) === wantedNamed;
+    });
+    const [namedMatch] = namedMatches;
+    return namedMatches.length === 1 && namedMatch !== undefined
+      ? { slug: namedMatch.slug, seat: member.seat }
+      : { listed: 'seat_unknown' };
+  }
   const explicitAtLargeSeat = /\bat[- ]large\b/i.test(member.seat) && wanted.id !== 'at-large';
   const explicitAtLargePosition =
     explicitAtLargeSeat &&
@@ -902,7 +1048,7 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         bump('members_not_current');
         continue;
       }
-      const placement =
+      let placement: Placement =
         member.family === 'school_board' && bodyOffices.length === 1 && bodyOffices[0]?.schoolBoard
           ? { slug: bodyOffices[0].slug, seat: null }
           : member.family !== 'school_board' &&
@@ -912,6 +1058,22 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
               bodyOffices[0].jurisdictionDistrictLabel === true
             ? ({ listed: 'seat_unknown' } as const)
             : placeMember(member, bodyOffices, unitOffices);
+      if (
+        'listed' in placement &&
+        placement.listed === 'seat_unknown' &&
+        member.role === 'member' &&
+        member.seat !== null &&
+        bodyOffices.length === 1 &&
+        bodyOffices[0] !== undefined &&
+        bodyOffices[0].seats === 1 &&
+        input.placeholderBodies?.has(bodyOffices[0].slug) === true &&
+        PLACEHOLDER_PAGE_OFFICE_TYPES.has(bodyOffices[0].officeTypeId) &&
+        isSafePlaceholderRosterPage(stored.html, bodyOffices[0].officeTypeId) &&
+        effectiveOfficeLabel(bodyOffices[0]) === null &&
+        PLACEHOLDER_SEAT_LABEL.test(member.seat.trim())
+      ) {
+        placement = { slug: bodyOffices[0].slug, seat: member.seat };
+      }
       if ('listed' in placement) {
         listed.push(listedRow(body.unit_key, member, stored, placement.listed));
         continue;
@@ -942,8 +1104,20 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       placed.set(row.office_key, list);
     }
     for (const [slug, rows] of placed) {
-      const seats = unitOffices.find((o) => o.slug === slug)?.seats ?? 1;
-      if (rows.length <= seats) {
+      const office = unitOffices.find((o) => o.slug === slug);
+      const seats = office?.seats ?? 1;
+      const sourceUrls = new Set(rows.map((r) => r.source_url));
+      const onlyUrl = sourceUrls.size === 1 ? [...sourceUrls][0] : undefined;
+      const onlyPage = onlyUrl === undefined ? undefined : input.pages.get(onlyUrl);
+      const singlePagePlaceholder =
+        seats === 1 &&
+        office !== undefined &&
+        onlyPage !== undefined &&
+        input.placeholderBodies?.has(slug) === true &&
+        PLACEHOLDER_PAGE_OFFICE_TYPES.has(office.officeTypeId) &&
+        isSafePlaceholderRosterPage(onlyPage.html, office.officeTypeId) &&
+        rows.length <= PLACEHOLDER_BODY_MAX_SEATS;
+      if (rows.length <= seats || singlePagePlaceholder) {
         members.push(...rows);
         continue;
       }

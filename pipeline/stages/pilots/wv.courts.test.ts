@@ -369,6 +369,11 @@ describe('West Virginia courts fragment expanded over the saved units', () => {
         null,
       ],
       ['Justice of the Supreme Court of Appeals of West Virginia', '2028-05-09', 'general', null],
+      ['Family Court Judge, Eleventh Family Court Circuit', '2032-05-11', 'general', null],
+      ['Family Court Judge, Fifth Family Court Circuit', '2032-05-11', 'general', null],
+      ['Family Court Judge, Third Family Court Circuit', '2032-05-11', 'general', null],
+      ['Judge of the Circuit Court, Eighth Judicial Circuit', '2032-05-11', 'general', null],
+      ['Judge of the Circuit Court, Third Judicial Circuit', '2032-05-11', 'general', null],
     ]);
     expect(elections(countyKey('Kanawha County'))).toEqual([
       ['Kanawha County Magistrate', '2028-05-09', 'general', null],
@@ -381,11 +386,11 @@ describe('West Virginia courts fragment expanded over the saved units', () => {
         .map((o) => [o.title, o.seats_up_next])
         .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
     expect(upNext(STATE_KEY)).toEqual([
-      ['Family Court Judge, Eleventh Family Court Circuit', null],
-      ['Family Court Judge, Fifth Family Court Circuit', null],
-      ['Family Court Judge, Third Family Court Circuit', null],
-      ['Judge of the Circuit Court, Eighth Judicial Circuit', null],
-      ['Judge of the Circuit Court, Third Judicial Circuit', null],
+      ['Family Court Judge, Eleventh Family Court Circuit', 5],
+      ['Family Court Judge, Fifth Family Court Circuit', 2],
+      ['Family Court Judge, Third Family Court Circuit', 2],
+      ['Judge of the Circuit Court, Eighth Judicial Circuit', 8],
+      ['Judge of the Circuit Court, Third Judicial Circuit', 2],
       ['Judge of the Intermediate Court of Appeals of West Virginia', 1],
       ['Justice of the Supreme Court of Appeals of West Virginia', 1],
     ]);

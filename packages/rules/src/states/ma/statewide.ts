@@ -10,6 +10,7 @@
 // (the declaration's proof is in the family test); no roll is applied. The last day to withdraw is
 // the Friday after the filing day, which no legal holiday reaches either.
 import type { StateRulesPart } from '../../compose.ts';
+import { maStateCountyCertification } from '../statutory-certification.ts';
 import {
   TUESDAY,
   addDays,
@@ -487,8 +488,7 @@ export const maStatewidePart: StateRulesPart = {
     office.schedule === MA_STATE_ELECTION ? stateElectionContests(year) : [],
   filingTracks: ({ office, contest }) =>
     office.trackSet === MA_PARTISAN ? partisanTracks(office, contest) : [],
-  // No section read gives a computable day for the certification of the state election (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => maStateCountyCertification(contest),
   runPlan,
 };
 

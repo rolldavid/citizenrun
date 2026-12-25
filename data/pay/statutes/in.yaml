@@ -2,4 +2,26 @@
 # quotes are grounded by the pay stage; a maximum is never pay (D-317).
 schema_version: 1
 state: IN
-entries: []
+entries:
+  - key: in-prosecuting-attorney-floor
+    office_types:
+      - district-attorney
+    applies_to:
+      jurisdiction_kind: county
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 11010800
+      period: year
+      annual_floor_cents: 11010800
+      source_url: 'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1'
+      quote: 'Prosecutor - Full-time ,168 ,513 Prosecutor - Part-time @ .66 ,591 ,119 Prosecutor - Part-time @ .6 ,901 ,108'
+      citation: 'Chief Justice of Indiana letter to State Budget Agency (March 5, 2024), IC 33-39-6-5, prosecuting attorney statutory floor (60% part-time minimum)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Statutory 60% part-time minimum salary floor for county prosecuting attorneys; full-time prosecutors earn higher statutory pay.

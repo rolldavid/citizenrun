@@ -1,0 +1,235 @@
+// Shared-platform roster collection helpers for CivicPlus `/m/directory`, OnBoardGOV boards,
+// and PrimeGov / eScribe public meeting portals. Scoped cleanly to a single state's units and
+// skipped cleanly when the directory key is already fresh in stored outcomes.
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  CIVICPLUS_DIRECTORY_KEY,
+  loadCivicPlusDirectories,
+  readCivicPlusDirectory,
+} from '../../sources/civicplus-directory.ts';
+import {
+  ONBOARDGOV_KEY,
+  loadOnBoardGovTenants,
+  readOnBoardGovTenant,
+} from '../../sources/onboardgov.ts';
+import {
+  loadPlatformClients,
+  platformClientsOfBody,
+  readPlatformRoster,
+} from '../../sources/primegov-escribe.ts';
+import type { MeetingPlatform } from '../../sources/primegov-escribe.ts';
+import { unitHosts } from '../../sources/state-local-rosters/official-site.ts';
+import type { UnitRecord } from '../../sources/state-local-rosters/official-site.ts';
+import { cleanRows, countsOf } from '../../sources/state-local-rosters/types.ts';
+import type {
+  DirectoryRead,
+  DirectoryRow,
+  DirectoryUnit,
+  DirectoryUnitKind,
+} from '../../sources/state-local-rosters/types.ts';
+import { loadStateBodies } from './bodies.ts';
+
+function toDirectoryKind(kind: UnitRecord['kind']): DirectoryUnitKind | null {
+  switch (kind) {
+    case 'county':
+    case 'city':
+    case 'township':
+    case 'school_district':
+    case 'special_district':
+      return kind;
+    case 'coop':
+    case 'nation':
+    case 'party':
+    case 'state':
+      return null;
+  }
+}
+
+function toDirectoryUnit(unit: UnitRecord): DirectoryUnit {
+  return {
+    state: unit.state,
+    kind: toDirectoryKind(unit.kind),
+    name: unit.name,
+    county: null,
+  };
+}
+
+function parentHostCandidates(host: string): string[] {
+  const clean = host
+    .trim()
+    .toLowerCase()
+    .replace(/^www\./u, '');
+  const out = [clean];
+  if (clean.startsWith('boards.')) {
+    out.push(clean.slice('boards.'.length));
+  }
+  const parts = clean.split('.');
+  if (parts.length > 2) {
+    out.push(parts.slice(1).join('.'));
+  }
+  return out;
+}
+
+function aggregateReads(directory: string, reads: readonly DirectoryRead[]): DirectoryRead | null {
+  if (reads.length === 0) return null;
+  const allRows: DirectoryRow[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  const unreadLines: string[] = [];
+  let documents = 0;
+  let droppedContact = 0;
+
+  for (const read of reads) {
+    if (read.kind === 'ok') {
+      allRows.push(...read.rows);
+      documents += read.counts.documents;
+      droppedContact += read.counts.droppedContact;
+      unreadLines.push(...read.unreadLines);
+      refused.push(...read.refused);
+      failed.push(...read.failed);
+    } else if (read.kind === 'refused') {
+      refused.push(read.url);
+    } else if (read.kind === 'fetch_error' || read.kind === 'format') {
+      failed.push(read.url);
+    }
+  }
+
+  if (allRows.length === 0) {
+    if (refused.length > 0 && failed.length === 0) {
+      return { kind: 'refused', directory, url: refused[0] ?? '', status: null };
+    }
+    return null;
+  }
+
+  const cleaned = cleanRows(allRows);
+  return {
+    kind: 'ok',
+    directory,
+    rows: cleaned.rows,
+    counts: countsOf(
+      cleaned.rows,
+      documents,
+      droppedContact + cleaned.droppedContact,
+      unreadLines.length,
+    ),
+    refused,
+    failed,
+    unreadLines,
+  };
+}
+
+/**
+ * Reads shared-platform directories (CivicPlus, OnBoardGOV, PrimeGov/eScribe) for `state`
+ * scoped strictly to units present in `units` and respecting `skip`.
+ */
+export async function readSharedSystemDirectories(
+  ctx: RunContext,
+  state: string,
+  units: readonly UnitRecord[],
+  skip: ReadonlySet<string>,
+): Promise<DirectoryRead[]> {
+  if (units.length === 0) return [];
+  const out: DirectoryRead[] = [];
+  const bySourceKey = new Map(units.map((u) => [u.source_key, u]));
+  const hosts = unitHosts(units);
+
+  if (!skip.has(CIVICPLUS_DIRECTORY_KEY)) {
+    const entries = await loadCivicPlusDirectories().catch(() => []);
+    const matched = entries.filter(
+      (entry) =>
+        entry.state === state &&
+        entry.governingBodyMembers > 0 &&
+        bySourceKey.has(`census:${entry.censusPid6}`),
+    );
+    const reads: DirectoryRead[] = [];
+    for (const entry of matched) {
+      const unit = bySourceKey.get(`census:${entry.censusPid6}`);
+      if (unit === undefined) continue;
+      try {
+        const read = await readCivicPlusDirectory(ctx, {
+          host: entry.host,
+          unit: toDirectoryUnit(unit),
+        });
+        if (read.kind === 'deferred') break;
+        reads.push(read);
+      } catch {
+        reads.push({ kind: 'failed', directory: CIVICPLUS_DIRECTORY_KEY });
+      }
+    }
+    const aggregated = aggregateReads(CIVICPLUS_DIRECTORY_KEY, reads);
+    if (aggregated !== null) out.push(aggregated);
+  }
+
+  if (!skip.has(ONBOARDGOV_KEY)) {
+    const tenants = await loadOnBoardGovTenants().catch(() => []);
+    const reads: DirectoryRead[] = [];
+    for (const tenant of tenants) {
+      if (tenant.electedSeatsCurrent <= 0) continue;
+      let matchedUnit: UnitRecord | null = null;
+      for (const candidate of parentHostCandidates(tenant.host)) {
+        const found = hosts.get(candidate) ?? null;
+        if (found !== null) {
+          matchedUnit = found;
+          break;
+        }
+      }
+      if (matchedUnit === null) continue;
+      try {
+        const read = await readOnBoardGovTenant(ctx, {
+          host: tenant.host,
+          unit: toDirectoryUnit(matchedUnit),
+        });
+        if (read.kind === 'deferred') break;
+        reads.push(read);
+      } catch {
+        reads.push({ kind: 'failed', directory: ONBOARDGOV_KEY });
+      }
+    }
+    const aggregated = aggregateReads(ONBOARDGOV_KEY, reads);
+    if (aggregated !== null) out.push(aggregated);
+  }
+
+  if (!skip.has('primegov') || !skip.has('escribe')) {
+    const [bodies, known] = await Promise.all([
+      loadStateBodies(ctx, state).catch(() => []),
+      loadPlatformClients().catch(() => ({ primegov: [] as string[], escribe: [] as string[] })),
+    ]);
+    const knownByPlatform: Record<MeetingPlatform, ReadonlySet<string>> = {
+      primegov: new Set(known.primegov),
+      escribe: new Set(known.escribe),
+    };
+    const readsByPlatform: Record<MeetingPlatform, DirectoryRead[]> = {
+      primegov: [],
+      escribe: [],
+    };
+    const seen = new Set<string>();
+    for (const body of bodies) {
+      const unit = bySourceKey.get(body.unit_key);
+      if (unit === undefined) continue;
+      for (const client of platformClientsOfBody(body)) {
+        if (skip.has(client.platform)) continue;
+        if (!knownByPlatform[client.platform].has(client.client)) continue;
+        const dedupeKey = `${client.platform}:${client.client}:${body.unit_key}`;
+        if (seen.has(dedupeKey)) continue;
+        seen.add(dedupeKey);
+        try {
+          const read = await readPlatformRoster(ctx, {
+            platform: client.platform,
+            client: client.client,
+            unit: toDirectoryUnit(unit),
+          });
+          if (read.kind === 'deferred') break;
+          readsByPlatform[client.platform].push(read);
+        } catch {
+          readsByPlatform[client.platform].push({ kind: 'failed', directory: client.platform });
+        }
+      }
+    }
+    for (const platform of ['primegov', 'escribe'] as const) {
+      const aggregated = aggregateReads(platform, readsByPlatform[platform]);
+      if (aggregated !== null) out.push(aggregated);
+    }
+  }
+
+  return out;
+}

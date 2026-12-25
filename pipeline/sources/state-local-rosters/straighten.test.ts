@@ -1,0 +1,432 @@
+import { describe, expect, it } from 'vitest';
+import { load } from 'cheerio';
+import { directoryRow, holderName } from './types.ts';
+import type { DirectoryRow } from './types.ts';
+import type { PdfItem } from './va.ts';
+import {
+  buildRosterFingerprint,
+  computeHolderOverlap,
+  findOfficeWordInName,
+  straightenHtml,
+  straightenPdfItems,
+  validateRosterRead,
+} from './straighten.ts';
+
+function makeRow(opts: {
+  readonly unitName: string;
+  readonly officeTitle: string;
+  readonly holder?: string | null;
+  readonly county?: string | null;
+  readonly quote?: string;
+}): DirectoryRow {
+  const parsed =
+    opts.holder === undefined || opts.holder === null
+      ? null
+      : (holderName(opts.holder) ?? {
+          full: opts.holder,
+          first: opts.holder.split(' ')[0] ?? null,
+          middle: null,
+          last: opts.holder.split(' ').at(-1) ?? null,
+          suffix: null,
+          nickname: null,
+        });
+  return directoryRow({
+    directory: 'test-county-roster',
+    unit: {
+      state: 'IL',
+      name: opts.unitName,
+      kind: 'township',
+      county: opts.county ?? 'DeKalb',
+    },
+    officeTitle: opts.officeTitle,
+    holder: parsed,
+    sourceUrl: 'https://dekalbcounty.org/officials',
+    quote: opts.quote ?? `${opts.unitName} ${opts.officeTitle} ${opts.holder ?? ''}`.trim(),
+    readOn: '2026-12-24',
+  });
+}
+
+const BASE_HTML = `<!doctype html>
+<html>
+  <head><title>DeKalb County Township Officials</title></head>
+  <body>
+    <h1>DeKalb County Township Officials</h1>
+    <h3>Afton Township</h3>
+    <table>
+      <tr><th>Office</th><th>Official</th><th>Term</th></tr>
+      <tr><td>Supervisor</td><td>Alice Bennett</td><td>2029</td></tr>
+      <tr><td>Clerk</td><td>Robert Carter</td><td>2029</td></tr>
+      <tr><td>Assessor</td><td>Carol Dawson</td><td>2029</td></tr>
+      <tr><td>Highway Commissioner</td><td>David Evans</td><td>2029</td></tr>
+      <tr><td>Trustee</td><td>Ellen Foster</td><td>2029</td></tr>
+      <tr><td>Trustee</td><td>Frank Graham</td><td>2029</td></tr>
+      <tr><td>Trustee</td><td>Grace Hughes</td><td>2029</td></tr>
+      <tr><td>Trustee</td><td>Henry Irving</td><td>2029</td></tr>
+      <tr><td>Collector</td><td>Irene Jenkins</td><td>2029</td></tr>
+      <tr><td>Moderator</td><td>James Kelly</td><td>2029</td></tr>
+    </table>
+    <p><strong>Certified Roster</strong></p>
+  </body>
+</html>`;
+
+const BASE_HOLDERS = [
+  'Alice Bennett',
+  'Robert Carter',
+  'Carol Dawson',
+  'David Evans',
+  'Ellen Foster',
+  'Frank Graham',
+  'Grace Hughes',
+  'Henry Irving',
+  'Irene Jenkins',
+  'James Kelly',
+];
+
+const BASE_ROWS: DirectoryRow[] = BASE_HOLDERS.map((name, idx) =>
+  makeRow({
+    unitName: 'Afton',
+    officeTitle:
+      idx < 4
+        ? (['Supervisor', 'Clerk', 'Assessor', 'Highway Commissioner'][idx] ?? 'Trustee')
+        : 'Trustee',
+    holder: name,
+  }),
+);
+
+describe('buildRosterFingerprint (zero-PII)', () => {
+  it('stores salted hashes and table geometry without persisting any personal name', () => {
+    const fp = buildRosterFingerprint({
+      directory: 'il-dekalb-townships',
+      url: 'https://dekalbcounty.org/officials',
+      readOn: '2026-12-24',
+      rows: BASE_ROWS,
+      html: BASE_HTML,
+      salt: 'fixed-test-salt',
+    });
+
+    const serialized = JSON.stringify(fp);
+    for (const name of BASE_HOLDERS) {
+      expect(serialized).not.toContain(name);
+      const lastName = name.split(' ')[1] ?? '';
+      expect(serialized).not.toContain(lastName);
+    }
+    expect(fp.holderHashes).toHaveLength(10);
+    expect(fp.tables).toHaveLength(1);
+    expect(fp.tables[0]?.columnCount).toBe(3);
+    expect(fp.tables[0]?.headers).toEqual(['Office', 'Official', 'Term']);
+    expect(fp.tagBindings.length).toBeGreaterThan(0);
+  });
+});
+
+describe('straightenHtml', () => {
+  it('mends an inserted first column and restores renamed heading/bold tags when overlap >= 50%', () => {
+    const fp = buildRosterFingerprint({
+      directory: 'il-dekalb-townships',
+      url: 'https://dekalbcounty.org/officials',
+      readOn: '2026-12-24',
+      rows: BASE_ROWS,
+      html: BASE_HTML,
+      salt: 'salt-1',
+    });
+
+    // Simulate layout drift: inserted leading "#" column, h3 -> h4, strong -> b.
+    const drifted = BASE_HTML.replace(/(<tr\b[^>]*>)/gi, '$1<td>#</td>')
+      .replace(/<(\/?)h3\b/gi, '<$1h4')
+      .replace(/<(\/?)strong\b/gi, '<$1b');
+
+    const result = straightenHtml(fp, drifted);
+
+    expect(result.applied).toBe(true);
+    expect(result.refusedReason).toBeNull();
+    expect(result.overlap.overlap).toBe(1);
+    expect(result.log).toContain('col');
+    expect(result.log.some((entry) => entry.startsWith('tag '))).toBe(true);
+
+    const $ = load(result.html);
+    const firstDataCells = $('table tr')
+      .eq(1)
+      .children('td,th')
+      .map((_, el) => $(el).text().trim())
+      .get();
+    expect(firstDataCells).toEqual(['Supervisor', 'Alice Bennett', '2029']);
+    expect($('h3').first().text().trim()).toBe('Afton Township');
+    expect($('strong').first().text().trim()).toBe('Certified Roster');
+  });
+
+  it('restores original column positions when columns are reordered and an extra column is added', () => {
+    const fp = buildRosterFingerprint({
+      directory: 'il-dekalb-townships',
+      url: 'https://dekalbcounty.org/officials',
+      readOn: '2026-12-24',
+      rows: BASE_ROWS,
+      html: BASE_HTML,
+      salt: 'salt-reorder',
+    });
+
+    const swappedHtml = `<!doctype html>
+    <html><body>
+      <h3>Afton Township</h3>
+      <table>
+        <tr><th>Term</th><th>Notes</th><th>Official</th><th>Office</th></tr>
+        <tr><td>2029</td><td>Active</td><td>Alice Bennett</td><td>Supervisor</td></tr>
+        <tr><td>2029</td><td>Active</td><td>Robert Carter</td><td>Clerk</td></tr>
+        <tr><td>2029</td><td>Active</td><td>Carol Dawson</td><td>Assessor</td></tr>
+        <tr><td>2029</td><td>Active</td><td>David Evans</td><td>Highway Commissioner</td></tr>
+        <tr><td>2029</td><td>Active</td><td>Ellen Foster</td><td>Trustee</td></tr>
+        <tr><td>2029</td><td>Active</td><td>Frank Graham</td><td>Trustee</td></tr>
+        <tr><td>2029</td><td>Active</td><td>Grace Hughes</td><td>Trustee</td></tr>
+        <tr><td>2029</td><td>Active</td><td>Henry Irving</td><td>Trustee</td></tr>
+        <tr><td>2029</td><td>Active</td><td>Irene Jenkins</td><td>Collector</td></tr>
+        <tr><td>2029</td><td>Active</td><td>James Kelly</td><td>Moderator</td></tr>
+      </table>
+    </body></html>`;
+
+    const result = straightenHtml(fp, swappedHtml);
+    expect(result.applied).toBe(true);
+    expect(result.log).toContain('col');
+
+    const $ = load(result.html);
+    const firstDataCells = $('table tr')
+      .eq(1)
+      .children('td,th')
+      .map((_, el) => $(el).text().trim())
+      .get();
+    expect(firstDataCells).toEqual(['Supervisor', 'Alice Bennett', '2029']);
+  });
+
+  it('still mends column shift at 70% overlap (30% turnover) above the 50% safety gate', () => {
+    const fp = buildRosterFingerprint({
+      directory: 'il-dekalb-townships',
+      url: 'https://dekalbcounty.org/officials',
+      readOn: '2026-12-24',
+      rows: BASE_ROWS,
+      html: BASE_HTML,
+      salt: 'salt-70',
+    });
+
+    // Replace 3 of 10 names (70% overlap) and insert a new first column.
+    const drifted = BASE_HTML.replace('Henry Irving', 'Nora Peterson')
+      .replace('Irene Jenkins', 'Oscar Quinn')
+      .replace('James Kelly', 'Paula Ross')
+      .replace(/(<tr\b[^>]*>)/gi, '$1<td>1</td>');
+
+    const result = straightenHtml(fp, drifted);
+    expect(result.overlap.overlap).toBeCloseTo(0.7, 5);
+    expect(result.applied).toBe(true);
+    expect(result.refusedReason).toBeNull();
+    expect(result.log).toContain('col');
+  });
+
+  it('REFUSES to straighten at 30% overlap (70% post-election turnover)', () => {
+    const fp = buildRosterFingerprint({
+      directory: 'il-dekalb-townships',
+      url: 'https://dekalbcounty.org/officials',
+      readOn: '2026-12-24',
+      rows: BASE_ROWS,
+      html: BASE_HTML,
+      salt: 'salt-turnover',
+    });
+
+    // Replace 7 of 10 names -> 30% overlap (< 50% safety gate).
+    const postElectionHtml = BASE_HTML.replace('David Evans', 'Liam Adams')
+      .replace('Ellen Foster', 'Maya Brooks')
+      .replace('Frank Graham', 'Noah Cooper')
+      .replace('Grace Hughes', 'Olivia Diaz')
+      .replace('Henry Irving', 'Peter Edwards')
+      .replace('Irene Jenkins', 'Quinn Flores')
+      .replace('James Kelly', 'Rachel Green')
+      .replace(/(<tr\b[^>]*>)/gi, '$1<td>NEW</td>')
+      .replace(/<(\/?)h3\b/gi, '<$1h4');
+
+    const overlap = computeHolderOverlap(fp, { html: postElectionHtml });
+    expect(overlap.matched).toBe(3);
+    expect(overlap.total).toBe(10);
+    expect(overlap.overlap).toBeCloseTo(0.3, 5);
+    expect(overlap.allowed).toBe(false);
+
+    const result = straightenHtml(fp, postElectionHtml);
+    expect(result.applied).toBe(false);
+    expect(result.refusedReason).toBe('insufficient_holder_overlap');
+    expect(result.html).toBe(postElectionHtml);
+    expect(result.log).toEqual([]);
+  });
+});
+
+describe('straightenPdfItems', () => {
+  const oldPdfItems: PdfItem[] = [
+    { str: 'Afton Township', x: 40, y: 720, width: 80 },
+    { str: 'Supervisor', x: 40, y: 700, width: 60 },
+    { str: 'Alice Bennett', x: 200, y: 700, width: 80 },
+    { str: 'Clerk', x: 40, y: 680, width: 40 },
+    { str: 'Robert Carter', x: 200, y: 680, width: 80 },
+    { str: 'Assessor', x: 40, y: 660, width: 50 },
+    { str: 'Carol Dawson', x: 200, y: 660, width: 80 },
+    { str: 'Highway Commissioner', x: 40, y: 640, width: 110 },
+    { str: 'David Evans', x: 200, y: 640, width: 80 },
+    { str: 'Trustee', x: 40, y: 620, width: 50 },
+    { str: 'Ellen Foster', x: 200, y: 620, width: 80 },
+  ];
+
+  const pdfRows = [
+    makeRow({ unitName: 'Afton', officeTitle: 'Supervisor', holder: 'Alice Bennett' }),
+    makeRow({ unitName: 'Afton', officeTitle: 'Clerk', holder: 'Robert Carter' }),
+    makeRow({ unitName: 'Afton', officeTitle: 'Assessor', holder: 'Carol Dawson' }),
+    makeRow({ unitName: 'Afton', officeTitle: 'Highway Commissioner', holder: 'David Evans' }),
+    makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Ellen Foster' }),
+  ];
+
+  it('mends a uniform 6-point horizontal PDF margin shift when >= 5 anchors agree > 60%', () => {
+    const fp = buildRosterFingerprint({
+      directory: 'mn-morrison-townships',
+      url: 'https://co.morrison.mn.us/townships.pdf',
+      readOn: '2026-12-24',
+      rows: pdfRows,
+      pdfItems: oldPdfItems,
+      salt: 'pdf-salt',
+    });
+
+    const shiftedPdf = oldPdfItems.map((item) => ({ ...item, x: item.x + 6 }));
+    const result = straightenPdfItems(fp, shiftedPdf);
+
+    expect(result.applied).toBe(true);
+    expect(result.refusedReason).toBeNull();
+    expect(result.offsetX).toBe(6);
+    expect(result.matchedAnchors).toBeGreaterThanOrEqual(5);
+    expect(result.modalAgreement).toBeGreaterThan(0.6);
+    expect(result.items[2]?.x).toBe(200);
+  });
+
+  it('refuses PDF shift when holder overlap drops below 50%', () => {
+    const fp = buildRosterFingerprint({
+      directory: 'mn-morrison-townships',
+      url: 'https://co.morrison.mn.us/townships.pdf',
+      readOn: '2026-12-24',
+      rows: pdfRows,
+      pdfItems: oldPdfItems,
+      salt: 'pdf-salt-low',
+    });
+
+    // Only 1 of 5 holders kept (20% overlap).
+    const turnedOverPdf = oldPdfItems.map((item) => {
+      const replacement: Record<string, string> = {
+        'Robert Carter': 'Liam Adams',
+        'Carol Dawson': 'Maya Brooks',
+        'David Evans': 'Noah Cooper',
+        'Ellen Foster': 'Olivia Diaz',
+      };
+      return { ...item, str: replacement[item.str] ?? item.str, x: item.x + 6 };
+    });
+
+    const result = straightenPdfItems(fp, turnedOverPdf);
+    expect(result.applied).toBe(false);
+    expect(result.refusedReason).toBe('insufficient_holder_overlap');
+    expect(result.offsetX).toBe(0);
+    expect(result.items).toBe(turnedOverPdf);
+  });
+});
+
+describe('validateRosterRead (4 Universal Pre-Publish Guards)', () => {
+  it('passes a clean read satisfying all four guards', () => {
+    const rows = [
+      makeRow({ unitName: 'Afton', officeTitle: 'Mayor', holder: 'Mary Ward' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Thomas Judge' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Edward Smith' }),
+      makeRow({ unitName: 'Malta', officeTitle: 'Mayor', holder: 'John Ward Jr.' }),
+    ];
+
+    const verdict = validateRosterRead({
+      rows,
+      expectedHost: 'dekalbcounty.org',
+      expectedJurisdictions: ['DeKalb County'],
+      documentUrl: 'https://dekalbcounty.org/township-officials',
+      documentHead: 'DeKalb County Elected Officials Directory',
+      seatCapacities: { mayor: 1, trustee: 3 },
+      expectedPlaceHeadings: 2,
+    });
+
+    expect(verdict.ok).toBe(true);
+    expect(verdict.violations).toEqual([]);
+  });
+
+  it('Guard 1 (Right-Page): catches a page belonging to the wrong county or host', () => {
+    const rows = [makeRow({ unitName: 'Afton', officeTitle: 'Mayor', holder: 'Alice Bennett' })];
+
+    const verdict = validateRosterRead({
+      rows,
+      expectedHost: 'livingstoncounty.us',
+      expectedJurisdictions: ['Livingston County'],
+      documentUrl: 'https://othercounty.gov/school-directory',
+      documentHead: 'Wyoming County School Board Directory',
+    });
+
+    expect(verdict.ok).toBe(false);
+    expect(verdict.violations.some((v) => v.guard === 'right_page')).toBe(true);
+  });
+
+  it('Guard 2 (Template Seat-Capacity): catches 2 holders in a 1-seat office and board overflow', () => {
+    const rows = [
+      makeRow({ unitName: 'Afton', officeTitle: 'Mayor', holder: 'Alice Bennett' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Mayor', holder: 'Robert Carter' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Township Board', holder: 'Carol Dawson' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Township Board', holder: 'David Evans' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Township Board', holder: 'Ellen Foster' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Township Board', holder: 'Frank Graham' }),
+    ];
+
+    const verdict = validateRosterRead({
+      rows,
+      seatCapacities: { mayor: 1, 'township board': 3 },
+    });
+
+    expect(verdict.ok).toBe(false);
+    const capacityViolations = verdict.violations.filter((v) => v.guard === 'seat_capacity');
+    expect(capacityViolations).toHaveLength(2);
+    expect(capacityViolations[0]?.message).toContain('2 holders for 1 template seat');
+    expect(capacityViolations[1]?.message).toContain('4 holders for 3 template seat');
+  });
+
+  it('Guard 3 (Office-Word-as-Name): rejects office titles while allowing surnames Ward and Judge', () => {
+    expect(findOfficeWordInName('Mary Ward', 'Ward')).toBeNull();
+    expect(findOfficeWordInName('Thomas Judge', 'Judge')).toBeNull();
+    expect(findOfficeWordInName('John Ward Jr.', 'Ward')).toBeNull();
+    expect(findOfficeWordInName('Edward Howard', 'Howard')).toBeNull();
+
+    expect(findOfficeWordInName('Vice Chair', 'Chair')).toBe('vice');
+    expect(findOfficeWordInName('Ward John Smith', 'Smith')).toBe('ward');
+    expect(findOfficeWordInName('Judge Mary Smith', 'Smith')).toBe('judge');
+    expect(findOfficeWordInName('County Clerk', 'Clerk')).toBe('county');
+
+    const rows = [
+      makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Vice Chair' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Ward John Smith' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Mary Ward' }),
+      makeRow({ unitName: 'Afton', officeTitle: 'Trustee', holder: 'Thomas Judge' }),
+    ];
+
+    const verdict = validateRosterRead({ rows });
+    expect(verdict.ok).toBe(false);
+    const nameViolations = verdict.violations.filter((v) => v.guard === 'office_word_as_name');
+    expect(nameViolations).toHaveLength(2);
+    expect(nameViolations.map((v) => v.rowIndex)).toEqual([0, 1]);
+  });
+
+  it('Guard 4 (Place-Heading Parity + Zero-PII): catches missing places and contact leakage', () => {
+    const rows = [
+      makeRow({
+        unitName: 'Afton',
+        officeTitle: 'Supervisor',
+        holder: 'Alice Bennett',
+        quote: 'Afton Supervisor Alice Bennett alice@example.com 555-234-5678',
+      }),
+    ];
+
+    const verdict = validateRosterRead({
+      rows,
+      expectedPlaceHeadings: ['Afton', 'Malta', 'Cortland'],
+    });
+
+    expect(verdict.ok).toBe(false);
+    expect(verdict.violations.some((v) => v.guard === 'place_heading_parity')).toBe(true);
+    expect(verdict.violations.some((v) => v.guard === 'contact_pii')).toBe(true);
+  });
+});

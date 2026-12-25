@@ -103,11 +103,17 @@ describe('migration-compat', () => {
     const { setup, run, cleanup } = plan(true);
     expect(setup).toEqual([
       { argv: ['git', 'worktree', 'add', '--detach', WORKTREE, SHA], cwd: ROOT },
-      { argv: ['pnpm', 'install', '--frozen-lockfile'], cwd: WORKTREE },
+      {
+        argv: ['pnpm', 'install', '--frozen-lockfile'],
+        cwd: WORKTREE,
+        env: { pnpm_config_engine_strict: 'false' },
+      },
     ]);
     expect(run.argv).toEqual(TEST_RUN);
     expect(run.cwd).toBe(WORKTREE);
+    // The base's own engine range may leave out the Node this checkout runs on.
     expect(run.env).toEqual({
+      pnpm_config_engine_strict: 'false',
       TEST_MIGRATIONS_DIR: join(ROOT, 'packages/db/migrations'),
       TZ: 'UTC',
     });

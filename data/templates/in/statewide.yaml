@@ -53,7 +53,13 @@ statewide:
         source_url: 'https://www.in.gov/history/about-indiana-history-and-trivia/explore-indiana-history-by-topic/indiana-documents-leading-to-statehood/constitution-of-1851-as-originally-written/article-5-executive'
         quote: 'Every bill which shall have passed the General Assembly, shall be presented to the Governor; if he approve, he shall sign it; but if not, he shall return it, with his objections, to the House in which it shall have originated;'
         citation: 'Ind. Const. art. 5, sec. 14'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22102400
+      period: 'year'
+      source_url: 'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1'
+      quote: 'Supreme Court $214,586 $221,024'
+      citation: 'IC 4-2-1-1(a) (Governor annual salary equals 100% of a Supreme Court Justice beginning January 13, 2025) and Chief Justice letter to State Budget Agency (March 5, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -240,6 +246,15 @@ statewide:
       source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
       quote: 'no person shall be eligible to either of said offices, more than eight years in any period of twelve years.'
       citation: 'Ind. Const. art. 6, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+      quote: 'First day of term for an individual elected to the following offices in the 2026 general election: secretary of state, state comptroller, and treasurer of state. (IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4).'
+      citation: 'IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4'
     schedule: 'in_convention'
     track_set: 'in_convention_office'
     partisan:
@@ -294,6 +309,15 @@ statewide:
       source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
       quote: 'no person shall be eligible to either of said offices, more than eight years in any period of twelve years.'
       citation: 'Ind. Const. art. 6, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+      quote: 'First day of term for an individual elected to the following offices in the 2026 general election: secretary of state, state comptroller, and treasurer of state. (IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4).'
+      citation: 'IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4'
     schedule: 'in_convention'
     track_set: 'in_convention_office'
     partisan:
@@ -348,6 +372,15 @@ statewide:
       source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
       quote: 'no person shall be eligible to either of said offices, more than eight years in any period of twelve years.'
       citation: 'Ind. Const. art. 6, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf'
+      quote: 'First day of term for an individual elected to the following offices in the 2026 general election: secretary of state, state comptroller, and treasurer of state. (IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4).'
+      citation: 'IC 3-10-2-7; IC 4-5-1-1; IC 4-7-1-1; IC 4-8.1-2-4'
     schedule: 'in_convention'
     track_set: 'in_convention_office'
     partisan:

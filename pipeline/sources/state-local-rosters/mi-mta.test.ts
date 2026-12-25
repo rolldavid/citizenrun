@@ -1,17 +1,28 @@
 import { Readable } from 'node:stream';
+import { BOfficeholderSchema } from '@citizenrun/shared';
 import { expect, it } from 'vitest';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
+import { readStageRows, runStage } from '../../lib/runner.ts';
+import type { StageId, StageModule } from '../../lib/runner.ts';
 import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import {
   directoryHolderOf,
+  makeS09Local,
   mergeRosterHolders,
   placeDirectoryRows,
 } from '../../stages/s09-local.ts';
-import { mtaSeats, retainMta, mtaRotation, mtaTargets } from '../../stages/local/mi-mta.ts';
+import {
+  MTA_TERM_END,
+  mtaSeats,
+  retainMta,
+  mtaRotation,
+  mtaTargets,
+} from '../../stages/local/mi-mta.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { countsOf } from './types.ts';
 import {
   MTA,
   mtaDays,
@@ -269,7 +280,7 @@ it('needs an active unambiguous township and independently consistent county, FI
     { rows: f.rows.map((r) => ({ ...r, unit_name: 'Other township' })) },
     { rows: f.rows.map((r) => ({ ...r, term_end: '2028-01-02' })) },
     { rows: f.rows.map((r) => ({ ...r, seat: '1' })) },
-    { today: '2026-12-28' },
+    { today: MTA_TERM_END },
     { checkedAt: '2026-12-21T02:00:00Z' },
     { outcomes: { [directory]: 'refused' } },
   ])
@@ -330,7 +341,9 @@ it('rotates seven disjoint groups on the weekly schedule and stops the whole hos
   }
   expect(mtaRotation(today, { 'mi-mta-2': 'refused' }).skip).toHaveLength(7);
   expect(retainMta('2026-12-27', { directory, read_on: today })).toBe(true);
-  expect(retainMta('2026-12-28', { directory, read_on: today })).toBe(false);
+  expect(retainMta('2026-12-28', { directory, read_on: today })).toBe(true);
+  expect(retainMta('2028-11-19', { directory, read_on: today })).toBe(true);
+  expect(retainMta(MTA_TERM_END, { directory, read_on: today })).toBe(false);
 });
 function runProfile() {
   const bucket = createMemoryBucket(),
@@ -397,7 +410,8 @@ it('sweeps the six missing groups once without renewing a fresh receipt or chang
     .filter((r) => r !== null);
   expect(rows[0]).toMatchObject({ directory, read_on: next });
   expect(mtaSeats({ ...f, rows, today: next }, null).size).toBe(5);
-  expect(mtaSeats({ ...f, rows, today: '2026-12-29' }, null).size).toBe(0);
+  expect(mtaSeats({ ...f, rows, today: '2026-12-29' }, null).size).toBe(5);
+  expect(mtaSeats({ ...f, rows, today: MTA_TERM_END }, null).size).toBe(0);
   expect(
     mtaSeats({ ...f, rows: rows.map((r) => ({ ...r, directory: 'mi-mta-4' })), today: next }, null)
       .size,
@@ -419,4 +433,159 @@ it('preserves finished groups and stops all remaining work on a refusal or a dea
   );
   expect(timed.map((r) => r.kind)).toEqual(['ok']);
   expect(calls).toEqual([mtaProfile('00500')]);
+});
+
+it('retains prior MTA township officers with their original date after a blank/format read past 7 days', () => {
+  const f = model();
+  for (const day of ['2026-12-27', '2027-01-03', '2028-11-19']) {
+    const placed = placeDirectoryRows({
+      ...f,
+      today: day,
+      checkedAt: day + 'T03:17:00.000Z',
+      outcomes: { [directory]: 'format' },
+      attemptedAt: { [directory]: day + 'T03:17:00.000Z' },
+      retainedChecks: { [directory]: checkedAt },
+    });
+    expect(placed.holdings).toHaveLength(5);
+    expect(placed.holdings.every((h) => h.carried === true)).toBe(true);
+    expect(placed.holdings.every((h) => h.proof.checked_at === checkedAt)).toBe(true);
+  }
+  const expired = placeDirectoryRows({
+    ...f,
+    today: MTA_TERM_END,
+    checkedAt: MTA_TERM_END + 'T03:17:00.000Z',
+    outcomes: { [directory]: 'format' },
+    attemptedAt: { [directory]: MTA_TERM_END + 'T03:17:00.000Z' },
+    retainedChecks: { [directory]: checkedAt },
+  });
+  expect(expired.holdings).toHaveLength(0);
+});
+
+it('s09-local retains prior good MTA township officers with original date when MTA returns format 14 days later', async () => {
+  const f = model();
+  const bucket = createMemoryBucket();
+  const seed = (id: StageId, files: Record<string, readonly object[]>): StageModule => ({
+    id,
+    milestone: 2,
+    blockingChecks: [],
+    states: () => Promise.resolve(['MI']),
+    async run(_c, _s, opts) {
+      const written = [];
+      for (const [name, list] of Object.entries(files)) {
+        written.push(await opts.out.writeRows(name, list as Record<string, unknown>[]));
+      }
+      return { files: written, checks: [], datasets: {} };
+    },
+  });
+  const fetcher = fakeFetcher(bucket, {});
+  const seedCtx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt), runId: 'mta-seed' });
+  await runStage(
+    seed('s01-base', {
+      jurisdictions: f.units,
+    }),
+    seedCtx,
+    ['MI'],
+    { dryRun: false },
+  );
+  await runStage(
+    seed('s02-known', {
+      offices: [],
+      office_refs: [],
+      officeholders: [],
+      people: [],
+    }),
+    seedCtx,
+    ['MI'],
+    { dryRun: false },
+  );
+  await runStage(
+    seed('s04-expand', {
+      offices: [...f.records.values()],
+      office_refs: f.refs,
+    }),
+    seedCtx,
+    ['MI'],
+    { dryRun: false },
+  );
+  const initialRows = mtaRows(profile(), township, today) ?? [];
+  const runDay = async (day: string, runId: string, respondOk: boolean) => {
+    const ctx = fixtureContext({
+      bucket,
+      fetcher,
+      now: new Date(day + 'T20:00:00.000Z'),
+      runId,
+    });
+    const stage = makeS09Local({
+      loadDiscovery: () =>
+        Promise.resolve({
+          progress: { pass: 'A' as const, done: true, checked_through: today },
+          clients: [],
+        }),
+      budget: 0,
+      rosters: {
+        refreshDays: 7,
+        judges: () => Promise.resolve({ entries: [], counts: {}, edition: null }),
+        directories: () =>
+          Promise.resolve(
+            respondOk
+              ? [
+                  {
+                    kind: 'ok' as const,
+                    directory,
+                    rows: initialRows,
+                    counts: countsOf(initialRows, 1, 0, 0),
+                    failed: [],
+                    refused: [],
+                    unreadLines: [],
+                  },
+                ]
+              : [{ kind: 'format' as const, directory, url: MTA }],
+          ),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        specialDistricts: () => Promise.resolve(null),
+        charters: (_c, _s, previous) =>
+          Promise.resolve({
+            records: previous,
+            counts: {
+              due: 0,
+              read: 0,
+              hydrated: 0,
+              no_charter: 0,
+              skipped_failed: 0,
+              calls: 0,
+            },
+            stopped: 'no_key' as const,
+          }),
+        elections: () => Promise.resolve([]),
+      },
+    });
+    expect((await runStage(stage, ctx, ['MI'], { dryRun: false })).exitCode).toBe(0);
+    const holders = [];
+    for await (const row of readStageRows(
+      bucket,
+      's09-local',
+      'MI',
+      'officeholders',
+      BOfficeholderSchema,
+    )) {
+      holders.push(row);
+    }
+    return holders;
+  };
+
+  // Day 0 (2026-12-20): initial successful MTA read places all 5 township officers.
+  const initial = await runDay('2026-12-20', 'mta-day-0', true);
+  expect(initial).toHaveLength(5);
+  expect(initial.every((h) => h.field_meta['person']?.checked_at === checkedAt)).toBe(true);
+
+  // Day 7 (2026-12-27) and Day 14 (2027-01-03): MTA returns blank/format; all 5 officers stay
+  // seated with their original 2026-12-20 checked_at timestamp.
+  for (const [day, runId] of [
+    ['2026-12-27', 'mta-day-7'],
+    ['2027-01-03', 'mta-day-14'],
+  ] as const) {
+    const retained = await runDay(day, runId, false);
+    expect(retained).toHaveLength(5);
+    expect(retained.every((h) => h.field_meta['person']?.checked_at === checkedAt)).toBe(true);
+  }
 });

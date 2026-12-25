@@ -101,6 +101,20 @@ describe('POST /v1/offices/:id/field-reports', () => {
     expect(FieldReportCreatedSchema.parse(await response.json()).id).toMatch(UUID_PATTERN);
   });
 
+  it('takes a report that the person is wrong, or is no longer in office', async () => {
+    const target = await office();
+    const { userId, auth } = await user();
+    for (const field of ['wrong_person', 'no_longer_in_office']) {
+      const response = await report(target.id, {
+        auth,
+        body: { field, message: 'Someone else holds this seat.' },
+      });
+      expect(response.status, field).toBe(201);
+    }
+    const stored = await reportsOf(userId);
+    expect(stored.map((row) => row.field).sort()).toEqual(['no_longer_in_office', 'wrong_person']);
+  });
+
   it('rejects invalid input', async () => {
     const target = await office();
     const { userId, auth } = await user();

@@ -1,0 +1,90 @@
+name: pipeline-crawl-registered
+
+on:
+  schedule:
+    - cron: '17 23 * * *' # daily: refresh due registered governing-body, calendar and roster pages before daily local
+  workflow_dispatch:
+    inputs:
+      states:
+        description: State codes separated by commas, or all
+        type: string
+        default: all
+      crawl_minutes:
+        description: Crawl budget per state in minutes (1-330)
+        type: string
+        default: '120'
+
+permissions:
+  contents: read
+
+# Dedicated queue for daily registered-scope refreshes so they never wait behind full discovery crawls.
+# Each state job still holds the shared per-state crawl group so no two crawls touch one state at once.
+concurrency:
+  group: pipeline-crawl-registered
+  cancel-in-progress: false
+  queue: max
+
+# Every job reads the staging Environment's data bucket once staging is ready.
+# Logs print counts only and no job uploads an artifact.
+jobs:
+  plan:
+    if: vars.RAILWAY_STAGING_READY == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      states: ${{ steps.plan.outputs.states }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - id: plan
+        env:
+          STATES: ${{ inputs.states || 'all' }}
+          CRAWL_MINUTES: ${{ inputs.crawl_minutes || '120' }}
+        run: |
+          pnpm run pipeline crawl --state "$STATES" --crawl-scope registered --budget-minutes "$CRAWL_MINUTES" --plan-out "$RUNNER_TEMP/plan.json"
+          echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+
+  crawl:
+    needs: plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.states != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 360
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      matrix:
+        state: ${{ fromJSON(needs.plan.outputs.states) }}
+      max-parallel: 20
+      fail-fast: false
+    concurrency:
+      group: pipeline-crawl-state-${{ matrix.state }}
+      cancel-in-progress: false
+      queue: max
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          STATE: ${{ matrix.state }}
+          CRAWL_MINUTES: ${{ inputs.crawl_minutes || '120' }}
+        run: pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope registered

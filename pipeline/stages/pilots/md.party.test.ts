@@ -267,7 +267,12 @@ describe('Maryland party family', () => {
             electionsOf(run, o.slug).map((e) => [e.election_date, e.kind, e.party]),
           ),
           jurisdiction,
-        ).toEqual([[['2026-06-23', 'primary', party]]]);
+        ).toEqual([
+          [
+            ['2026-06-23', 'primary', party],
+            ['2030-06-25', 'primary', party],
+          ],
+        ]);
       }
     }
   });
@@ -292,6 +297,13 @@ describe('Maryland party family', () => {
             'party_primary',
             null,
             '2026-02-24',
+            '21:00',
+            'The local board of elections of the county',
+          ],
+          [
+            'party_primary',
+            null,
+            '2030-02-26',
             '21:00',
             'The local board of elections of the county',
           ],

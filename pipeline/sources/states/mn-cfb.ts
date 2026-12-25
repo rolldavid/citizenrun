@@ -305,6 +305,7 @@ export const mnCfbProfile: StateAdapterProfile = {
   stateNameTokens: ['MINNESOTA', 'MINN', 'MN'],
   datasets: [MN_DATASET_ID],
   purposeClasses: MN_PURPOSE_CLASSES,
+  // No payeeEntityClasses: expenditures.csv files no vendor entity type, so payees stay unclassified.
 };
 
 // ---------------------------------------------------------------------------------------------

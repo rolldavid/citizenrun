@@ -1,6 +1,7 @@
 // City clerks submit updates after elections and can amend the public register
 // throughout the year. https://iowaleague.org/cities-in-iowa/updating-city-information/
 // No member portal, mailing lists, personal contacts, or raw page cache.
+import { nameKey } from '@citizenrun/shared';
 import { readWeeklyGroups } from './weekly.ts';
 import { load } from 'cheerio';
 import {
@@ -10,7 +11,13 @@ import {
   type LeagueTarget,
 } from './municipal-profiles.ts';
 import type { RunContext } from '../../lib/runner.ts';
-import { directoryRow, rowCarriesContact, words, type DirectoryRead } from './types.ts';
+import {
+  directoryRow,
+  rowCarriesContact,
+  words,
+  type DirectoryRead,
+  type DirectoryRow,
+} from './types.ts';
 
 export const IA_LEAGUE = 'https://iowaleague.org/cities-in-iowa/';
 export const leagueDays = Array.from({ length: 7 }, (_, i) => 'ia-league-' + String(i));
@@ -104,6 +111,56 @@ export function leagueFact(t: LeagueTarget, url: string, name: string, day: stri
   return rowCarriesContact(row) ? null : row;
 }
 
+const councilForms = new Set([
+  'Mayor-council',
+  'Council-manager',
+  'Council-manager-at-large',
+  'Council-manager-ward',
+  'Home rule charter',
+  'Special charter',
+  'Commission',
+]);
+
+export function leagueCouncilFact(
+  t: LeagueTarget,
+  url: string,
+  name: string,
+  form: string,
+  day: string,
+) {
+  const directory = leagueGroup(t.place);
+  const holder = mayorName(name);
+  if (
+    !directory ||
+    !leagueDay(day) ||
+    !profilePattern.test(url) ||
+    !holder ||
+    !councilForms.has(form)
+  )
+    return null;
+  const row = directoryRow({
+    directory,
+    unit: { kind: 'city', state: 'IA', name: t.city, county: t.county },
+    holder,
+    officeTitle: 'Council Member',
+    bodyName: 'City Council',
+    formOfGovernment: form,
+    readOn: day,
+    sourceUrl: url,
+    quote: [
+      t.city,
+      'City Officials',
+      'Council Member',
+      name,
+      'Type of Government',
+      form,
+      'County',
+      t.county,
+    ].join(' … '),
+  });
+  return rowCarriesContact(row) ? null : row;
+}
+
 export function leagueMayor(html: string, t: LeagueTarget, url: string, day: string) {
   const $ = load(html);
   const title = $('h1.city-title');
@@ -111,8 +168,6 @@ export function leagueMayor(html: string, t: LeagueTarget, url: string, day: str
     const keys = $('div.group-col > strong').filter((_, e) => words($(e).text()) === label);
     return keys.length === 1 ? words(keys.next('p').text()) : '';
   };
-  // Iowa Code 372.4 and 372.13(11). A mayor-council city can use
-  // wards, so a plain list of council members cannot establish their seats.
   if (
     title.length !== 1 ||
     cityKey(words(title.text())) !== cityKey(t.city) ||
@@ -139,6 +194,54 @@ export function leagueMayor(html: string, t: LeagueTarget, url: string, day: str
   return leagueFact(t, url, words(cells.eq(1).text()), day);
 }
 
+export function leagueOfficials(
+  html: string,
+  t: LeagueTarget,
+  url: string,
+  day: string,
+): DirectoryRow[] {
+  const $ = load(html);
+  const title = $('h1.city-title');
+  const field = (label: string) => {
+    const keys = $('div.group-col > strong').filter((_, e) => words($(e).text()) === label);
+    return keys.length === 1 ? words(keys.next('p').text()) : '';
+  };
+  const form = field('Type of Government');
+  if (
+    title.length !== 1 ||
+    cityKey(words(title.text())) !== cityKey(t.city) ||
+    field('County') !== t.county ||
+    !councilForms.has(form)
+  )
+    return [];
+  const headings = $('div.group-tbl-col > h4').filter(
+    (_, e) => words($(e).text()) === 'City Officials',
+  );
+  if (headings.length !== 1 || headings.next('table').length !== 1) return [];
+  const rows: DirectoryRow[] = [];
+  const mayor = leagueMayor(html, t, url, day);
+  if (mayor) rows.push(mayor);
+  const officials = headings.next('table').children('tbody').children('tr');
+  const councilCandidates: { row: DirectoryRow; id: string }[] = [];
+  const seen = new Set<string>();
+  const dupes = new Set<string>();
+  for (const tr of officials.toArray()) {
+    const cells = $(tr).children('td');
+    if (cells.length !== 2 || cells.children().length) continue;
+    if (words(cells.eq(0).text()) !== 'Council Member') continue;
+    const row = leagueCouncilFact(t, url, words(cells.eq(1).text()), form, day);
+    const id = row?.holder && nameKey(row.holder.first, row.holder.last);
+    if (!row || !id) continue;
+    if (seen.has(id)) dupes.add(id);
+    seen.add(id);
+    councilCandidates.push({ row, id });
+  }
+  for (const { row, id } of councilCandidates) {
+    if (!dupes.has(id)) rows.push(row);
+  }
+  return rows;
+}
+
 // Parse the public index once per sweep. Only the selected place codes can
 // trigger a profile request, even when several groups are missing.
 function iaReader(ctx: RunContext, targets: readonly LeagueTarget[]) {
@@ -161,7 +264,7 @@ function iaReader(ctx: RunContext, targets: readonly LeagueTarget[]) {
       'IA',
       directory,
       profiles,
-      leagueMayor,
+      leagueOfficials,
       pages,
       IA_LEAGUE,
       expired,

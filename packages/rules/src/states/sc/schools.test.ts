@@ -309,6 +309,6 @@ describe('SC school and education rules', () => {
         office: office(CHARLESTON_TRUSTEE),
         contest: { date: '2026-11-03', kind: 'general', party: null },
       }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });

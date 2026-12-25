@@ -5,7 +5,7 @@
 // Each county's overview page prints the county heading, official website, meeting schedule,
 // districting method, and a multi-column grid of sitting commissioners or councilmembers.
 // Street addresses, phone numbers, fax numbers, social handles, and email addresses are dropped
-// at parse and every output row passes `cleanRows` (D-084).
+// at parse and every output row passes `cleanRows`.
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -28,7 +28,39 @@ export const SOURCE_IDS = ['fl-fac-commissioners'] as const;
 
 export const FL_FAC_PDF_URL =
   'https://www.fl-counties.com/wp-content/uploads/2026/02/County-Directory-Feb-24.pdf';
+export const FL_FAC_AS_OF = '2026-02-24';
+// Second Tuesday following the November 3, 2026 general election (Fla. Stat. § 100.041(2)(a)).
+export const FL_FAC_2026_TURNOVER = '2026-11-17';
+// Second Tuesday following the November 7, 2028 general election (Fla. Stat. § 100.041(2)(a)).
+const FL_FAC_2028_TURNOVER = '2028-11-21';
+// Charter counties whose odd-numbered single-member districts were on the November 2026 ballot
+// rather than following the Fla. Stat. § 100.041(2)(a) odd-district presidential-year cycle.
+const FL_INVERTED_CHARTER_COUNTIES = new Set(['Orange County', 'Hillsborough County']);
 export const FL_COUNTY_COUNT = 67;
+
+// Returns true when a commissioner or county mayor seat from the 2026-02-24 directory remains
+// legally current on `day`. Under Fla. Stat. § 100.041(2)(a) and Miami-Dade Home Rule Charter
+// s. 3.01(A), even-numbered commission districts turned over on 2026-11-17 while odd-numbered
+// districts elected in 2024 serve until 2028-11-21. At-large, unnumbered, non-Miami-Dade mayor,
+// and inverted-charter seats fail closed on and after 2026-11-17. Duval County (consolidated
+// Jacksonville) elects on an odd-year municipal cycle (2023 -> July 1, 2027).
+export function flFacSeatCurrent(
+  countyName: string,
+  officeTitle: string | null,
+  seat: string | null,
+  day: string,
+): boolean {
+  if (day < FL_FAC_2026_TURNOVER) return true;
+  if (countyName === 'Duval County') return day < '2027-07-01';
+  if (day >= FL_FAC_2028_TURNOVER) return false;
+  if (FL_INVERTED_CHARTER_COUNTIES.has(countyName)) return false;
+  if (officeTitle === 'Mayor') return countyName === 'Miami-Dade County';
+  if (seat === null) return false;
+  const match = /^(?:District|Dist\.?)\s+(\d+)$/iu.exec(seat.trim());
+  if (!match?.[1]) return false;
+  const districtNumber = Number(match[1]);
+  return districtNumber >= 1 && districtNumber % 2 === 1;
+}
 
 export const FL_FAC_COMMISSIONERS: DirectorySource = {
   key: 'fl-fac-commissioners',
@@ -55,6 +87,7 @@ export const FL_FAC_COMMISSIONERS: DirectorySource = {
     'electedFrom',
     'meetingSchedule',
     'unitSite',
+    'asOf',
   ],
   notes:
     '2026 Florida Association of Counties Directory PDF covering all 67 Florida counties: sitting county commissioners/councilmembers with seats, county districting methods, regular meeting schedules, and official county websites. Street addresses, phone/fax numbers, social handles and emails are dropped at parse.',
@@ -296,6 +329,7 @@ export function parseFlFacDirectoryPages(
           quote: words(
             `${countyName} | ${bodyName}${electedFrom ? ` | ${electedFrom}` : ''} | ${unitSite}`,
           ),
+          asOf: FL_FAC_AS_OF,
           readOn: source.readOn,
         }),
       );
@@ -321,6 +355,7 @@ export function parseFlFacDirectoryPages(
         }
         const { seat, role, isMayor } = parseSeatAndRole(card.seatLine);
         const officeTitle = isMayor ? 'Mayor' : defaultOfficeTitle;
+        if (!flFacSeatCurrent(countyName, officeTitle, seat, source.readOn)) continue;
         const holderKey = `${countyKey}|${officeTitle}|${seat ?? ''}|${holder.full.toLowerCase()}`;
         if (seenHolders.has(holderKey)) continue;
         seenHolders.add(holderKey);
@@ -338,6 +373,7 @@ export function parseFlFacDirectoryPages(
             electedFrom: isMayor ? null : electedFrom,
             sourceUrl: source.sourceUrl,
             quote: `${countyName} | ${officeTitle}${seat ? ` | ${seat}` : ''} | ${holder.full}`,
+            asOf: FL_FAC_AS_OF,
             readOn: source.readOn,
           }),
         );

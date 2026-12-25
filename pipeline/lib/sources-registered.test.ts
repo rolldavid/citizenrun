@@ -288,9 +288,7 @@ const LOCAL_VOTE_SOURCES = [
 
 const FORBIDDEN_PLATFORM_SOURCES = [
   { id: 'boarddocs', hosts: ['go.boarddocs.com', 'boarddocs.com'] },
-  { id: 'civicweb', hosts: ['civicweb.net'] },
   { id: 'civicclerk-portal', hosts: ['www.civicclerk.com', 'portal.civicclerk.com'] },
-  { id: 'municode-meetings', hosts: ['municodemeetings.com', 'meetings.municode.com'] },
 ] as const;
 
 /** The meeting platforms beyond Legistar whose terms allow reading, with a client host each serves. */
@@ -345,7 +343,7 @@ describe('the local vote sources', () => {
     expect(minutes?.hosts).toBeUndefined();
   });
 
-  it('BoardDocs, CivicWeb, the CivicClerk portals and Municode Meetings are forbidden and never read', async () => {
+  it('BoardDocs and the CivicClerk portals stay forbidden while CivicWeb and Municode Meetings are unblocked', async () => {
     const sources = await loadSources();
     const rules = sourceHostRules(sources);
     for (const want of FORBIDDEN_PLATFORM_SOURCES) {
@@ -360,6 +358,10 @@ describe('the local vote sources', () => {
       for (const host of want.hosts) {
         expect(rules.forbiddenHosts, host).toContain(host);
       }
+    }
+    for (const unblockedId of ['civicweb', 'municode-meetings']) {
+      const entry = sources.find((candidate) => candidate.id === unblockedId);
+      expect(entry?.forbidden, unblockedId).toBe(false);
     }
   });
 
@@ -412,17 +414,18 @@ describe('the meeting platforms beyond Legistar', () => {
     }
   });
 
-  it('every Municode Meetings client host is refused, and the Municode library keeps its own entry', async () => {
+  it('CivicWeb and Municode Meetings client hosts are unblocked alongside the Municode library', async () => {
     const sources = await loadSources();
     const rules = sourceHostRules(sources);
     for (const host of [
+      'tuscolacounty.civicweb.net',
       'sheboygan-wi.municodemeetings.com',
       'norman-ok.municodemeetings.com',
       'meetings.municode.com',
+      'library.municode.com',
     ]) {
-      expect(isForbiddenHost(host, rules), host).toBe(true);
+      expect(isForbiddenHost(host, rules), host).toBe(false);
     }
-    expect(isForbiddenHost('library.municode.com', rules)).toBe(false);
     const library = sources.find((entry) => entry.id === 'us-library-municode-com');
     expect(library?.forbidden).toBe(false);
   });

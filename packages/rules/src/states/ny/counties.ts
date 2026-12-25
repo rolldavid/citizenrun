@@ -12,6 +12,7 @@
 // rules are cited to the Erie County Board of Elections' political calendars, which state the dates
 // and name the sections (P3's fallback).
 import type { StateRulesPart } from '../../compose.ts';
+import { nyGeneralCertification } from '../statutory-certification.ts';
 import { TUESDAY, addDays, novemberElectionDay, nthWeekdayOfMonth } from '../../dates.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import type { KeyCycleLike } from '../../cycles.ts';
@@ -711,7 +712,6 @@ export const nyCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: NY_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
-  // No canvass section was readable, so no certification date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => nyGeneralCertification(contest),
   runPlan,
 };

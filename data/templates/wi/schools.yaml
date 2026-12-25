@@ -231,7 +231,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
   # Technical college districts: the district board is appointed (38.10).
   - key: 'technical-college-district'
     kind: 'school_district'

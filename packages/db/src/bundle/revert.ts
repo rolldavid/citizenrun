@@ -17,6 +17,7 @@ import {
   rowKeyMatch,
 } from './columns.ts';
 import type { LoaderTable, RevertTable } from './columns.ts';
+import { seatsOverridden } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
 import { columnSuppressed, rowSuppressed } from './suppressions.ts';
 import { officesKept, peopleKept } from './upsert.ts';
@@ -65,7 +66,11 @@ function undoUpdate(run: Run, now: SQL): SQL {
       keeps === null
         ? sql`c.before ? ${nameLiteral(name)}`
         : sql`c.before ? ${nameLiteral(name)} and not (${keeps})`;
-    return sql`${id(name)} = case when ${restore} then r.${id(name)} else t.${id(name)} end`;
+    const value = sql`case when ${restore} then r.${id(name)} else t.${id(name)} end`;
+    // A number of seats an admin stated is known, whatever the load before said (D-1111).
+    return run.table === 'offices' && name === 'seats_known'
+      ? sql`${id(name)} = (${seatsOverridden('t')} or ${value})`
+      : sql`${id(name)} = ${value}`;
   });
   if (run.table === 'offices') {
     items.push(sql`updated_at = ${now}`);

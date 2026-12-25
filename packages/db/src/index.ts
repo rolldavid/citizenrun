@@ -124,6 +124,7 @@ export {
   officeListRankedPage,
   officeListSetPage,
   officeSummaryRows,
+  officesWithLiveRecords,
   PLACE_SET_MAX,
   placeOfficeCounts,
   SET_PATH_MAX,
@@ -140,6 +141,7 @@ export type {
   PlaceOfficeCount,
   OfficeSummaryRow,
 } from './sql/civic.ts';
+export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { personalImpactSql, singleIssueImpactSql, opportunitySql } from './sql/impact.ts';
 export {
   rankedScanRound,

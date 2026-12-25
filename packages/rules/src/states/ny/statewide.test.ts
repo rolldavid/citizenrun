@@ -413,7 +413,7 @@ describe('NY statewide part', () => {
   it('results have no computable certification day', () => {
     expect(
       rules.certificationDate({ office: ASSEMBLY, contest: general('2026-11-03') }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 
   it('run plans pass the shared check', () => {

@@ -43,12 +43,12 @@ beforeEach(async () => {
   await resetStorage();
 });
 
-async function context(): Promise<{ ctx: RunContext; bucket: DataBucket }> {
+async function context(now: string = NOW): Promise<{ ctx: RunContext; bucket: DataBucket }> {
   const { bucket } = await getTestBucket('data');
   const { log } = captureLogger();
   const ctx = createRunContext({
     env: { ...ENV, PIPELINE_RUN_ID: testRunId() },
-    now: new Date(NOW),
+    now: new Date(now),
     bucket,
     fetcher: NO_FETCHER,
     log,
@@ -248,5 +248,24 @@ describe('money-links', () => {
     expect(
       await bucket.getJson(bucketKeys.fundingStateKey('link-queue.json'), LinkQueueStateSchema),
     ).toBeNull();
+  });
+
+  it('on 2027-01-02 builds cleanly when 2028 has no published FEC bulk files yet, while still failing if a closed cycle is missing', async () => {
+    const { ctx, bucket } = await context('2027-01-02T12:00:00.000Z');
+    await writeLegislators(bucket);
+    await runStage(bulkStage(cnRows('cn26.txt', 2026)), ctx, ['US'], { dryRun: false });
+    const ok = await runStage(moneyLinksStage, ctx, ['US'], { dryRun: false });
+    expect(ok.exitCode).toBe(0);
+    const links = await rowsOf(bucket, 'links', BFinanceFilerLinkSchema);
+    expect(links.length).toBeGreaterThan(20);
+    expect(links.filter((row) => row.cycle === 2028)).toEqual([]);
+    const [report] = await rowsOf(bucket, 'run_report', LinkRunReportSchema);
+    expect(report?.loaded_cycles).toEqual([2018, 2020, 2022, 2024, 2026, 2028]);
+
+    // A missing closed cycle (2024) still fails on 2027-01-02.
+    await runStage(bulkStage(cnRows('cn26.txt', 2026), false), ctx, ['US'], { dryRun: false });
+    const missingClosed = await runStage(moneyLinksStage, ctx, ['US'], { dryRun: false });
+    expect(missingClosed.exitCode).toBe(1);
+    expect(missingClosed.summaries[0]?.failedChecks).toEqual(['input:s07-money-bulk']);
   });
 });

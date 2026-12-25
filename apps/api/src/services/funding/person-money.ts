@@ -111,7 +111,7 @@ export async function resolveMoneyPerson(tx: Db | Tx, ref: string): Promise<Peri
   return row === undefined ? null : { ...row, name: displayPersonName(row.name) };
 }
 
-/** A stored coverage as the wire vocabulary; an unknown value reads as not covered. */
+/** A stored coverage as the wire vocabulary; a value it does not have (`no_report`, or an unknown one) reads as not covered. */
 export function coverageOf(stored: string): MoneyCoverage {
   const parsed = MoneyCoverageSchema.safeParse(stored);
   return parsed.success ? parsed.data : 'not_covered';

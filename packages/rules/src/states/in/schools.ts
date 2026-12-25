@@ -18,6 +18,7 @@ import {
 import type { HolidayCalendar } from '../../dates.ts';
 import { IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { inCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -248,7 +249,6 @@ export const inSchoolsPart: StateRulesPart = {
   runPlanOfficeTypes: ['school-board'],
   contests: ({ office, year }) => contestsFor(office, year),
   filingTracks: ({ office, contest: ref }, holidays) => tracksFor(office, ref, holidays),
-  // No section read gives the day a school board result is certified (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => inCertification(contest),
   runPlan: runPlanFor,
 };
