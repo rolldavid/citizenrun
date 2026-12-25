@@ -22,6 +22,7 @@ import { GroupCard } from './group-card';
 import { Pressable } from './pressable';
 import { Tag } from './tag';
 import { Text } from './text';
+import { WordSpace } from './word-space';
 
 export type TableProps = {
   /** Repeat labels beside values when a short public table would otherwise scroll sideways. */
@@ -162,24 +163,6 @@ function boxOf(
 /** A value as the table words it: "about" before an estimate, and null for one nobody knows. */
 function wordsOf(value: DisplayValue, about: (value: string) => string): string | null {
   return value.text === null ? null : value.about ? about(value.text) : value.text;
-}
-
-// Out of the row's layout, so a word space takes no room in it.
-const WORD_SPACE: ViewStyle = { position: 'absolute' };
-
-/**
- * A space between two cells of a row that is one target. Each cell stands in a box of its own with
- * nothing between them in the page's text, where the last word of one would run into the first
- * word of the next. It draws nothing and no screen reader meets it.
- */
-function WordSpace(): JSX.Element {
-  return (
-    <View style={WORD_SPACE}>
-      <Text role="caption" hidden={true}>
-        {' '}
-      </Text>
-    </View>
-  );
 }
 
 /**
