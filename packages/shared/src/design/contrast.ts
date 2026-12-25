@@ -210,6 +210,7 @@ export const MARK_PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [
   ['accentHover', 'bg'],
   ['accentHover', 'surface'],
   ['ringStart', 'track'],
+  ['ringStart', 'bg'], // a lit confidence dot
   ['ringStart', 'surface'],
   ['ringStart', 'tintBlue'],
   ['ringEnd', 'track'],

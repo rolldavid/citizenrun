@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { postUpload } from '@/features/post';
 import { writeMeToCache } from '@/features/system';
+import type * as SystemModuleNs from '@/features/system';
 import { markNavigationReady, peekFeedOrigin, resetNavigationState } from '@/lib/navigation';
 import { feedQueryKey } from '@/lib/optimistic-feed';
 import {
@@ -33,6 +34,7 @@ import { linksFake } from '@/test/platform/links';
 import { locationFake } from '@/test/platform/location';
 import { storageFake } from '@/test/platform/storage';
 import { queryClientFake } from '@/test/platform/query-client';
+import { setViewport } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import type * as BreakpointModuleNs from '@/ui/shells/use-breakpoint';
@@ -57,6 +59,13 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 const tracker = vi.hoisted(() => ({ record: vi.fn(), visibleChanged: vi.fn() }));
 vi.mock('../data/feed-events', () => ({ useFeedEventTracker: () => tracker }));
 // The right column shows at expanded only; a test widens the layout by this switch.
+type SystemModule = typeof SystemModuleNs;
+const openCreate = vi.hoisted(() => vi.fn());
+vi.mock('@/features/system', async (importOriginal) => ({
+  ...(await importOriginal<SystemModule>()),
+  openCreate,
+}));
+
 const layout = vi.hoisted(() => ({ wide: false }));
 type BreakpointModule = typeof BreakpointModuleNs;
 vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
@@ -85,6 +94,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   layout.wide = false;
+  setViewport(1024, 768);
   vi.restoreAllMocks();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
@@ -398,6 +408,33 @@ it.each(['post', 'office'] as const)(
   },
 );
 
+it('"Edit" on a refused post asks for it back and opens Create in the form of the window', () => {
+  const onEdit = vi.fn();
+  vi.spyOn(postUpload, 'getState').mockReturnValue({
+    status: 'failed',
+    failure: 'links_not_allowed',
+    onRetry: null,
+    onEdit,
+    onDiscard: () => undefined,
+  });
+  const edit = (hook: ReturnType<typeof mount>): void => {
+    const { upload } = hook.data();
+    if (upload?.status !== 'failed') throw new Error('missing the refused post');
+    act(() => upload.onEdit?.());
+  };
+  setViewport(430, 932);
+  const phone = mount();
+  edit(phone);
+  expect(onEdit).toHaveBeenCalledTimes(1);
+  expect(openCreate).toHaveBeenLastCalledWith('compact');
+  phone.unmount();
+
+  setViewport(1440, 900);
+  edit(mount());
+  expect(onEdit).toHaveBeenCalledTimes(2);
+  expect(openCreate).toHaveBeenLastCalledWith('expanded');
+});
+
 it('lets a viewer cancel after going offline and never replays delete, hide or location', async () => {
   const mine = { ...post, viewer: { ...post.viewer, isAuthor: true } };
   const hook = mount(fixtureFeedPage([postItem(0, mine), setLocationItem(1)]));
@@ -442,15 +479,31 @@ it.each(['live', 'held', 'failed'] as const)(
       { method: 'GET', path: '/v1/feed', reply: json(200, page) },
     ]);
     const hook = mount();
-    expect(hook.data().ownNewPost?.post.status).toBe('processing');
+    expect(hook.data().ownNewPosts[0]?.post.status).toBe('processing');
     act(hook.data().onRefresh);
     await waitFor(() => {
-      expect(hook.data().ownNewPost?.post.status).toBe(status);
+      expect(hook.data().ownNewPosts[0]?.post.status).toBe(status);
     });
     expect(stub.requests.filter((r) => r.path === path)).toHaveLength(1);
     expect(reads().map((r) => r.query)).toEqual([{ refresh: '1' }]);
   },
 );
+
+it('keeps every post of this session on top, newest first', async () => {
+  const [second, first] = [fixtureFeedPost(89), fixtureFeedPost(88)];
+  const ids = [second.id, first.id];
+  vi.spyOn(postUpload, 'recentPostIds').mockReturnValue(ids);
+  for (const post of [first, second]) {
+    queryClient
+      .get()
+      .setQueryData(getGetPostQueryKey(post.id), post, { updatedAt: Date.now() + 1000 });
+  }
+  stub.use([{ method: 'GET', path: '/v1/feed', reply: json(200, page) }]);
+  const hook = mount();
+  await waitFor(() => {
+    expect(hook.data().ownNewPosts.map((own) => own.post.id)).toEqual(ids);
+  });
+});
 
 it('refreshes the snapshot after saving location without refetching own post sources', async () => {
   const pending = fixtureFeedPost(88, { status: 'processing' });

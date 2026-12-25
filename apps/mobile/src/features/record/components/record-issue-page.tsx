@@ -71,6 +71,7 @@ const PERSON_LINK: ViewStyle = {
   minHeight: size.target,
   justifyContent: 'center',
 };
+const PERSON_LINE = { role: 'caption', tone: 'secondary' } as const;
 // The rule between two rows: the list leaves its row gap above it, and it keeps as much below.
 const ROW_RULE: ViewStyle = { marginBottom: space.x2 };
 const MONEY_RULE: ViewStyle = { marginBottom: space.x4 };
@@ -278,13 +279,9 @@ export function RecordIssuePage({
           <ScrollToVote index={linkedVoteIndex} />
         </Suspense>
       ) : null}
-      <View style={PERSON_LINK}>
-        <Text role="caption" tone="secondary">
-          <Link href={person.href} testID={ISSUE_TEST_IDS.person}>
-            {person.name}
-          </Link>
-        </Text>
-      </View>
+      <Link href={person.href} row={PERSON_LINK} line={PERSON_LINE} testID={ISSUE_TEST_IDS.person}>
+        {person.name}
+      </Link>
 
       {families.map(({ claim, props, focused }) =>
         props.lines.length === 0 ? null : (
@@ -496,7 +493,7 @@ export function RecordIssuePage({
           separator="soft"
           // The topic is already visible. Load rows below it so the control keeps focus.
           status={votes.status === 'loading' ? 'loadingMore' : votes.status}
-          loadingShape="row"
+          loadingShape="plainRow"
           inset={REACH}
           end={end}
           onEndReached={votes.onEndReached}

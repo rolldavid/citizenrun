@@ -1,20 +1,24 @@
 import { assertNever, sentOrNull } from '@citizenrun/shared';
+import { useIsFocused } from 'expo-router';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { errorSentence, useRunPresent } from '@/features/run/components/run-plan-parts';
 import { useRunPlanReady } from '@/features/run/components/run-plan-ready-loader';
 import type { RunPlanViewModel } from '@/features/run/view-models/run-plan.types';
 import { useRunPlanViewModel } from '@/features/run/view-models/use-run-plan-view-model';
-import { dismissTo, goBack, useScreenFocused } from '@/lib/navigation';
+import { dismissTo, drawsRouteSheet, goBack, useScreenFocused } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import type { ScreenProps } from '@/ui/components/screen';
+import { RouteSheet } from '@/ui/components/sheet';
 import { Skeleton } from '@/ui/components/skeleton';
 import { ToastOutlet } from '@/ui/components/toast';
+import { useFocusBackOnLeave } from '@/ui/focus-back';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
@@ -41,7 +45,35 @@ const RING: ViewStyle = { marginBottom: space.x6 };
  * The frame of every state: the screen at the page's width under a bar that names the plan. On a
  * phone the route is a sheet and the bar holds a close control; wider, a back button.
  */
-function Frame({ onClose, offline = false, aside, children }: FrameProps): JSX.Element {
+function Frame(props: FrameProps): JSX.Element {
+  const { t } = useRunPresent();
+  const { breakpoint } = useBreakpoint();
+  const inFront = useIsFocused();
+  if (breakpoint !== 'compact') {
+    return <PlanPage {...props} />;
+  }
+  if (drawsRouteSheet()) {
+    return (
+      <RouteSheet
+        label={t('run:title')}
+        inFront={inFront}
+        onLeave={props.onClose}
+        testID="run.route-sheet"
+      >
+        {(close) => <PlanPage {...props} onClose={close} />}
+      </RouteSheet>
+    );
+  }
+  // The system's sheet starts below the status bar, so it keeps its own insets and not the window's.
+  return (
+    <SafeAreaProvider>
+      <PlanPage {...props} />
+    </SafeAreaProvider>
+  );
+}
+
+/** The screen in the frame, whatever holds it. */
+function PlanPage({ onClose, offline = false, aside, children }: FrameProps): JSX.Element {
   const { t } = useRunPresent();
   const { breakpoint } = useBreakpoint();
   const appBar: NonNullable<ScreenProps['appBar']> =
@@ -88,6 +120,10 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
   const art = inSheet ? 'none' : 'chair';
   // What draws a ready plan arrives on demand: the loading blocks keep its place until then.
   const shown = drawnState(vm, useRunPlanReady());
+  // A dialog that is open as the plan is first drawn waits until the plan's own sheet is up, or the
+  // sheet would come up over it.
+  const focused = useScreenFocused();
+  const standing = focused || !drawsRouteSheet();
   switch (shown.status) {
     case 'loading':
       return (
@@ -155,7 +191,9 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
       const { CalendarBlock, FiledSurveyDialog, NotRunning, RunPlanContent, calendarIsAside } =
         shown.parts;
       const close = (): void => {
-        dismissTo(data.officeHref);
+        // The app's own sheet stands over the page it was opened from, and goes back to it.
+        if (inSheet && drawsRouteSheet()) goBack(data.officeHref);
+        else dismissTo(data.officeHref);
       };
       if (data.kind === 'notRunning') {
         return (
@@ -179,7 +217,10 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
           <RunPlanContent data={data} stale={stale} inSheet={inSheet} breakpoint={breakpoint} />
           {/* The filing question, over the plan and after the plan's own dialogs. */}
           {over || data.filedSurvey === null ? null : (
-            <FiledSurveyDialog open={data.filedSurvey.open} onAnswer={data.filedSurvey.onAnswer} />
+            <FiledSurveyDialog
+              open={data.filedSurvey.open && standing}
+              onAnswer={data.filedSurvey.onAnswer}
+            />
           )}
         </Frame>
       );
@@ -197,7 +238,9 @@ export function RunPlanScreenView({ vm }: { vm: RunPlanViewModel }): JSX.Element
     <ScreenVisit>
       <RunPlanStates vm={vm} />
       {/* iOS lays the sheet over the whole app, the toast's own host with it, so the sheet draws it. */}
-      {breakpoint === 'compact' ? <ToastOutlet place="window" active={focused} /> : null}
+      {breakpoint === 'compact' && !drawsRouteSheet() ? (
+        <ToastOutlet place="window" active={focused} />
+      ) : null}
     </ScreenVisit>
   );
 }
@@ -205,6 +248,8 @@ export function RunPlanScreenView({ vm }: { vm: RunPlanViewModel }): JSX.Element
 export function RunPlanScreen({ slug }: { slug: string }): JSX.Element {
   const { t } = useRunPresent();
   const vm = useRunPlanViewModel(slug);
+  // Closing the plan gives the focus back to what opened it.
+  useFocusBackOnLeave();
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('run:title') })}</head.Title>

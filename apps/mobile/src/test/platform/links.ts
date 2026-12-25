@@ -11,6 +11,8 @@ import type {
   PageFontFace,
   PageKeyEvent,
   ReloadReason,
+  RouteSheetPresentation,
+  ScreenRestart,
 } from '@/platform/links/types';
 
 /** openIssuedUrl records no URL (a presigned link is a secret); openMail and openContact record no address; runViewTransition no node. */
@@ -31,7 +33,8 @@ export type LinksFakeCall =
   | { op: 'keepAddress' }
   | { op: 'releaseAddress' }
   | { op: 'runViewTransition'; name: string | null }
-  | { op: 'subscribeHistoryStep' };
+  | { op: 'subscribeHistoryStep' }
+  | { op: 'keepPlace'; path: string; route: string | null };
 
 /** A scripted app target: one answer for every path, or a function of the path the code passed. */
 export type ScriptedAppTarget = AppTarget | null | ((path: string) => AppTarget | null);
@@ -48,8 +51,10 @@ const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
   keysSupported: boolean;
   appSettingsSupported: boolean;
+  routeSheet: RouteSheetPresentation;
   storeListingSupported: boolean;
   appPromotionSupported: boolean;
+  appOffered: boolean | null;
   open: OpenOutcome;
   issuedUrl: OpenOutcome;
   fontsReady: boolean;
@@ -57,11 +62,14 @@ const state: {
   publicPageData: PublicPageData | null;
   viewTransitionsSupported: boolean;
   newestLink: string | null;
+  restart: ScreenRestart | null;
 } = {
   keysSupported: true,
   appSettingsSupported: true,
+  routeSheet: 'formSheet',
   storeListingSupported: false,
   appPromotionSupported: false,
+  appOffered: null,
   open: 'opened',
   issuedUrl: 'opened',
   fontsReady: true,
@@ -69,6 +77,7 @@ const state: {
   publicPageData: null,
   viewTransitionsSupported: false,
   newestLink: null,
+  restart: null,
 };
 
 export const links: Links = {
@@ -94,6 +103,9 @@ export const links: Links = {
   openAppSettings: () => {
     calls.push({ op: 'openAppSettings' });
     return Promise.resolve(true);
+  },
+  get routeSheet() {
+    return { presentation: state.routeSheet };
   },
   get appSettingsSupported() {
     return state.appSettingsSupported;
@@ -134,6 +146,9 @@ export const links: Links = {
   },
   get appPromotionSupported() {
     return state.appPromotionSupported;
+  },
+  get appOffered() {
+    return state.appOffered ?? state.appPromotionSupported;
   },
   appTarget: (path) =>
     typeof state.appTarget === 'function' ? state.appTarget(path) : state.appTarget,
@@ -181,6 +196,14 @@ export const links: Links = {
     };
   },
   newestLink: () => state.newestLink,
+  keepPlace: (path, route) => {
+    calls.push({ op: 'keepPlace', path, route });
+  },
+  takeRestart: () => {
+    const { restart } = state;
+    state.restart = null;
+    return restart;
+  },
 };
 
 export const linksFake = {
@@ -214,6 +237,10 @@ export const linksFake = {
   setAppSettingsSupported: (value: boolean): void => {
     state.appSettingsSupported = value;
   },
+  /** 'formSheet' by default (the phone apps); a test of the web's sheet sets 'transparentModal'. */
+  setRouteSheet: (presentation: RouteSheetPresentation): void => {
+    state.routeSheet = presentation;
+  },
   setStoreListingSupported: (value: boolean): void => {
     state.storeListingSupported = value;
   },
@@ -223,6 +250,10 @@ export const linksFake = {
   },
   set appPromotionSupported(value: boolean) {
     state.appPromotionSupported = value;
+  },
+  /** True by default on the web, as where the stores have the app; false says that none has it yet. */
+  set appOffered(value: boolean) {
+    state.appOffered = value;
   },
   get storeListingSupported(): boolean {
     return state.storeListingSupported;
@@ -254,6 +285,10 @@ export const linksFake = {
   setNewestLink: (url: string | null): void => {
     state.newestLink = url;
   },
+  /** The restart takeRestart tells of, once (default null). */
+  scriptRestart: (restart: ScreenRestart): void => {
+    state.restart = restart;
+  },
   scriptFontsReady: (answer: boolean): void => {
     state.fontsReady = answer;
   },
@@ -269,9 +304,11 @@ export const linksFake = {
     reloaded.clear();
     scriptedReloads.clear();
     state.appSettingsSupported = true;
+    state.routeSheet = 'formSheet';
     state.storeListingSupported = false;
     state.keysSupported = true;
     state.appPromotionSupported = false;
+    state.appOffered = null;
     state.open = 'opened';
     state.issuedUrl = 'opened';
     state.fontsReady = true;
@@ -279,5 +316,6 @@ export const linksFake = {
     state.publicPageData = null;
     state.viewTransitionsSupported = false;
     state.newestLink = null;
+    state.restart = null;
   },
 };

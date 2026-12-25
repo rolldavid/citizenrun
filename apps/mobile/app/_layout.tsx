@@ -10,12 +10,14 @@ import {
 } from 'expo-router';
 import { ctx as routeContext } from 'expo-router/_ctx';
 import * as SplashScreen from 'expo-splash-screen';
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect } from 'react';
+import { useCallback, useEffect, useLayoutEffect } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 
 import { FinishedActionSlot } from '@/features/auth/root';
 import { GetAppBarSlot } from '@/features/nudges/root';
 import { CreateDialogHost } from '@/features/post/root';
+// Opening the app only needs the presentation of an office's route, not the plan.
+import { officeUnderPlanOptions } from '@/features/run/data/run-plan-presentation';
 import {
   AdultsOnlyScreen,
   AgreementsScreen,
@@ -42,6 +44,7 @@ import { getI18n } from '@/lib/i18n';
 import { requestSearchFocus } from '@/lib/navigation';
 import { RootErrorBoundary } from '@/lib/root-error-boundary';
 import { assertRouterPath } from '@/lib/router-path';
+import { useScreenRestart } from '@/lib/screen-restart';
 import { links } from '@/platform/links';
 import type { PageKeyEvent } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
@@ -49,7 +52,8 @@ import { ToastHost } from '@/ui/components/toast';
 import { FontsProvider } from '@/ui/fonts';
 import { useNavigatorTheme } from '@/ui/shells/navigator-theme';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { ShortcutProvider, useDefaultShortcut, useShortcutList } from '@/ui/shortcuts';
+import { ShortcutListSlot } from '@/ui/shortcut-list-host';
+import { ShortcutProvider, useDefaultShortcut } from '@/ui/shortcuts';
 import { ThemeProvider } from '@/ui/theme';
 import { HeroTransitionProvider } from '@/ui/transition';
 import type { HeroKind } from '@/ui/transition';
@@ -57,12 +61,6 @@ import type { HeroKind } from '@/ui/transition';
 // The native splash stays up until the first screen has something to show. The root view-model lets it
 // go, or Home does where Home is that screen (D-195).
 void SplashScreen.preventAutoHideAsync();
-
-// The list `?` opens loads the first time it is asked for, so its rows stay off every route's first
-// load (D-1076).
-const ShortcutListDialog = lazy(() =>
-  import('@/ui/shortcut-list-dialog').then((m) => ({ default: m.ShortcutListDialog })),
-);
 
 // The route files a shared transition opens, with the layout above each, as the router's own
 // loader names them. The web build fetches a route's code on demand, and a screen that was not
@@ -87,10 +85,14 @@ function preloadHeroRoute(kind: HeroKind): void {
 }
 
 export default function RootLayout() {
+  // Before the first hook that takes words: a hook finds the instance only once it is made.
+  const i18n = getI18n();
   const segments = useSegments();
   const pathname = usePathname();
   const router = useRouter();
   const vm = useRootViewModel();
+  const route = routePattern(segments);
+  useScreenRestart(pathname, route, vm.boot === 'ready');
   // The mark comes first: the stack asks the new route for its animation as soon as it is pushed.
   const heroPush = useCallback(
     (href: string) => {
@@ -121,10 +123,10 @@ export default function RootLayout() {
     );
   return (
     <RootErrorBoundary
-      route={routePattern(segments)}
+      route={route}
       fallback={({ onRetry }) => <ErrorFallback onRetry={onRetry} />}
     >
-      <I18nextProvider i18n={getI18n()}>
+      <I18nextProvider i18n={i18n}>
         <QueryClientProvider client={queryClient.get()}>
           <ThemeProvider choice={vm.themeChoice}>
             <FontsProvider ready={vm.fontsReady}>
@@ -150,7 +152,10 @@ export default function RootLayout() {
                       <NavigationGuard />
                       <RootStack />
                       {vm.createDialogOpen ? (
-                        <CreateDialogHost onClose={vm.onCloseCreateDialog} />
+                        <CreateDialogHost
+                          behind={vm.createDialogBehind}
+                          onClose={vm.onCloseCreateDialog}
+                        />
                       ) : null}
                       <SignUpHost onPost={openPost} />
                       <FinishedActionSlot />
@@ -194,16 +199,6 @@ export function SearchShortcutDefault({
   return null;
 }
 
-/** The shortcut list's place: nothing until `?` is pressed, then the dialog once its code is here. */
-export function ShortcutListSlot() {
-  const { entries } = useShortcutList();
-  return entries === null ? null : (
-    <Suspense fallback={null}>
-      <ShortcutListDialog />
-    </Suspense>
-  );
-}
-
 /** Turns the guard's redirects on. It reads the query cache and the router, so it stands inside both. */
 function NavigationGuard(): null {
   useNavigationGuard();
@@ -229,7 +224,10 @@ function RootStack() {
       <Stack screenOptions={{ headerShown: false, animation: 'default' }}>
         <Stack.Screen
           name="office/[slug]"
-          options={({ route }) => (arrivesByHero(route) ? { animation: 'none' } : {})}
+          options={({ route }) => ({
+            ...officeUnderPlanOptions(breakpoint, rootState, route.key),
+            ...(arrivesByHero(route) ? { animation: 'none' as const } : {}),
+          })}
         />
         <Stack.Screen
           name="p/[id]"

@@ -158,13 +158,13 @@ describe('Georgia sheriff register', () => {
   });
   it('fails closed on geographic ambiguity, inconsistent office evidence, stale or refused cache rows', () => {
     const { input, r, u, ref, o } = fixture();
+    expect(placeDirectoryRows({ ...input, today: '2026-12-28' }).holdings).toHaveLength(1);
     for (const override of [
       { rows: [r, r] },
       { refs: [ref, ref] },
       { units: [u, u] },
       { units: [{ ...u, state: 'MS' }] },
       { units: [{ ...u, census_active: false }] },
-      { today: '2026-12-28' },
       { today: '2026-12-19' },
       { checkedAt: '2026-12-21T10:00:00.000Z' },
       { outcomes: { [r.directory]: 'refused' } as const },

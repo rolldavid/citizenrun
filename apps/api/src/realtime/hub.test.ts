@@ -99,6 +99,8 @@ const SESSION_3 = '0195a7e0-0000-7000-8000-000000000003';
 const CONVERSATION = '0195a7e0-0000-7000-8000-0000000000c1';
 const MESSAGE = '0195a7e0-0000-7000-8000-0000000000e1';
 
+// The unread count reads its switches; it is mocked too.
+const flags = { isOn: () => Promise.resolve(false) };
 const db = {} as Db; // the count and session queries are mocked and never read it
 
 let lines: string[] = [];
@@ -112,7 +114,12 @@ function makeHub(): Hub {
       lines.push(line);
     },
   });
-  const hub = createHub({ db, logger, now: () => new Date() });
+  const hub = createHub({
+    db,
+    logger,
+    now: () => new Date(),
+    flags,
+  });
   hubs.push(hub);
   return hub;
 }
@@ -314,7 +321,7 @@ describe('createHub', () => {
       ]);
       expect(countMessages).toHaveBeenCalledTimes(1);
       expect(countNotifications).toHaveBeenCalledTimes(1);
-      expect(countNotifications).toHaveBeenCalledWith(db, USER_A);
+      expect(countNotifications).toHaveBeenCalledWith(db, USER_A, flags);
     });
 
     it('the counts are read when the window ends', async () => {

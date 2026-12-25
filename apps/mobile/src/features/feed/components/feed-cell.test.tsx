@@ -162,9 +162,10 @@ describe('feedItemKeys', () => {
 
   it("the viewer's new post opens without a report, and has no like while it is prepared", () => {
     const { data, opened } = recording();
-    const processing = postProcessing.data.ownNewPost;
-    const failed = postFailed.data.ownNewPost;
-    if (processing === null || failed === null) throw new Error('the fixture has no new post');
+    const processing = postProcessing.data.ownNewPosts[0];
+    const failed = postFailed.data.ownNewPosts[0];
+    if (processing === undefined || failed === undefined)
+      throw new Error('the fixture has no new post');
     const keys = feedItemKeys({ kind: 'own', post: processing }, 0, data);
     expect(keys?.like).toBeNull();
     expect(keys?.bookmark).toBeNull();

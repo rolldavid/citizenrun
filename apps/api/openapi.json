@@ -10616,6 +10616,81 @@
               "asOf",
               "sourceUrl"
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "government_ends"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "declarationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "endsOn": {
+                "type": "string",
+                "format": "date"
+              },
+              "timezone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sourceUrl": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "declarationId",
+              "endsOn",
+              "timezone",
+              "sourceUrl"
+            ]
           }
         ]
       },

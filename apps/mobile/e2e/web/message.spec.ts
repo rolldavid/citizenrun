@@ -50,6 +50,8 @@ const A_HANDLE = 'seed_user_12';
 const B_HANDLE = 'seed_user_11';
 /** A seed account with conversations of its own, whose last messages it sent. */
 const INBOX_HANDLE = 'seed_user_01';
+/** Two seed accounts whose seed conversation is longer than a phone's window. */
+const LONG_HANDLES = ['seed_user_02', 'seed_user_03'] as const;
 /** Accounts B does not follow and has no seed conversation with; each project uses one of each. */
 const ACCEPTED_POOL = [
   'seed_user_33',
@@ -433,6 +435,47 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
       await member.context.close();
     }
   }
+});
+
+test("the newest message stays in view beside a keyboard and right after one's own", async ({
+  browser,
+}, testInfo) => {
+  const reader = await memberFor(browser, LONG_HANDLES[0]);
+  const other = await memberFor(browser, LONG_HANDLES[1]);
+  const { page } = reader;
+  // The list moves to its end as it does on a phone, not at once.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const id = await conversationId(reader, other.id);
+  await withLiveSocket(page, () => page.goto(`/messages/${id}`));
+  await threadReady(page);
+  /** Waits until the thread's newest bubble stands whole over the list's lower edge. */
+  const newestInView = (text: string): Promise<void> =>
+    expect
+      .poll(
+        async () => {
+          const newest = await lowest(page.getByTestId(messages.bubble));
+          const list = await page.getByTestId(messages.thread).boundingBox();
+          if (newest === null || list === null) return null;
+          const under = Math.max(0, Math.round(newest.bottom - (list.y + list.height)));
+          return `${newest.text.includes(text) ? 'newest' : 'older'}, ${String(under)} below`;
+        },
+        { message: `"${text}" is in view`, timeout: LIVE_MS },
+      )
+      .toBe('newest, 0 below');
+  await newestInView('');
+  // The room a keyboard takes from a small phone's window.
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height: 420 });
+  await newestInView('');
+  // Answers at several moments of the move to one's own message, each a few lines high.
+  for (const [at, wait] of [0, 40, 80, 160].entries()) {
+    const mark = `${testInfo.project.name} ${String(testInfo.retry)} ${String(at)}.`;
+    expectSent(await sendFromComposer(page, `Own ${mark}`));
+    await page.waitForTimeout(wait);
+    await sendByApi(other, reader.id, `Answer ${mark} ${'One more line of it. '.repeat(6)}`.trim());
+    await newestInView(`Answer ${mark}`);
+  }
+  await reader.context.close();
+  await other.context.close();
 });
 
 test('a thread is drawn with the code that came with the inbox', async ({ browser }) => {

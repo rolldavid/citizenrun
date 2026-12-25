@@ -18,11 +18,13 @@ const NAMESPACES = ['post', 'common', 'errors'] as const;
 const TEST_IDS = {
   row: 'feed.upload',
   retry: 'feed.upload-retry',
+  edit: 'feed.upload-edit',
   discard: 'feed.upload-discard',
 } as const;
 
 const FAILED: ViewStyle = { paddingTop: space.x3, paddingBottom: space.x3, gap: space.x2 };
-const DISCARD: ViewStyle = { alignSelf: 'flex-start' };
+const WAYS_OUT: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
+const SENDING_WAY_OUT: ViewStyle = { flexDirection: 'row', paddingBottom: space.x2 };
 
 type Upload = NonNullable<PostUploadViewModel>;
 
@@ -36,7 +38,46 @@ export function uploadSentence(
     : t('post:upload.progress', { current: upload.current, total: upload.total });
 }
 
-/** The post that was not sent: why, a way to send it again where one can succeed, and a way out. */
+function DiscardButton({ onPress, t }: { onPress: () => void; t: TFunction }): JSX.Element {
+  return (
+    <Button
+      variant="quiet"
+      size="sm"
+      label={t('post:upload.discard')}
+      onPress={onPress}
+      testID={TEST_IDS.discard}
+    />
+  );
+}
+
+/** The post on its way: how far it has come, and the way out, which a slow connection may need. */
+function UploadGoing({
+  upload,
+  value,
+  max,
+  t,
+}: {
+  upload: Exclude<Upload, { status: 'failed' }>;
+  value: number;
+  max: number;
+  t: TFunction;
+}): JSX.Element {
+  const { gutter } = useBreakpoint();
+  return (
+    <View testID={TEST_IDS.row}>
+      <UploadProgress value={value} max={max} text={uploadSentence(upload, t)} />
+      {/* The button's words stand under the sentence: its own side goes into the gutter. */}
+      <View style={[SENDING_WAY_OUT, { paddingLeft: gutter - space.x2, paddingRight: gutter }]}>
+        <DiscardButton onPress={upload.onDiscard} t={t} />
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The post that was not sent: why, a way to send it again or to change it where one can succeed,
+ * and a way out.
+ */
 function UploadFailed({
   upload,
   t,
@@ -45,7 +86,7 @@ function UploadFailed({
   t: TFunction;
 }): JSX.Element {
   const layout = useBreakpoint();
-  const { onRetry } = upload;
+  const { onRetry, onEdit } = upload;
   return (
     <View
       // The feed column runs to the edges on a phone, where the words keep the gutter.
@@ -63,14 +104,17 @@ function UploadFailed({
           : { action: { label: t('common:ui.retry'), onPress: onRetry, testID: TEST_IDS.retry } })}
       />
       {/* A notice carries one action, so the way out stands under it. */}
-      <View style={DISCARD}>
-        <Button
-          variant="quiet"
-          size="sm"
-          label={t('post:upload.discard')}
-          onPress={upload.onDiscard}
-          testID={TEST_IDS.discard}
-        />
+      <View style={WAYS_OUT}>
+        {onEdit === null ? null : (
+          <Button
+            variant="secondary"
+            size="sm"
+            label={t('post:upload.edit')}
+            onPress={onEdit}
+            testID={TEST_IDS.edit}
+          />
+        )}
+        <DiscardButton onPress={upload.onDiscard} t={t} />
       </View>
     </View>
   );
@@ -90,21 +134,9 @@ export function UploadRow({ upload }: { upload: PostUploadViewModel }): JSX.Elem
   }
   switch (upload.status) {
     case 'preparing':
-      return (
-        <View testID={TEST_IDS.row}>
-          <UploadProgress value={upload.fraction} max={1} text={uploadSentence(upload, t)} />
-        </View>
-      );
+      return <UploadGoing upload={upload} value={upload.fraction} max={1} t={t} />;
     case 'uploading':
-      return (
-        <View testID={TEST_IDS.row}>
-          <UploadProgress
-            value={upload.sentBytes}
-            max={upload.totalBytes}
-            text={uploadSentence(upload, t)}
-          />
-        </View>
-      );
+      return <UploadGoing upload={upload} value={upload.sentBytes} max={upload.totalBytes} t={t} />;
     case 'failed':
       return <UploadFailed upload={upload} t={t} />;
     default:

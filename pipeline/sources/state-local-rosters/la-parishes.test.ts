@@ -185,13 +185,13 @@ describe('Louisiana Office exports', () => {
   });
   it('fails closed on geographic ambiguity, inconsistent office evidence, stale or refused cache rows', () => {
     const { input, r, u, ref, o } = fixture();
+    expect(placeDirectoryRows({ ...input, today: '2026-12-28' }).holdings).toHaveLength(1);
     for (const override of [
       { rows: [r, r] },
       { refs: [ref, ref] },
       { units: [u, u] },
       { units: [{ ...u, state: 'MS' }] },
       { units: [{ ...u, census_active: false }] },
-      { today: '2026-12-28' },
       { today: '2026-12-19' },
       { checkedAt: '2026-12-21T10:00:00.000Z' },
       { outcomes: { [r.directory]: 'refused' } as const },
@@ -378,6 +378,7 @@ describe('Louisiana at-large parish committee seats', () => {
   it('rejects conflicting identities, changed proof, stale data and the wrong party unit or office', () => {
     const { input, u, ref, o } = committeeFixture();
     const other = committeeFixture(rep).input;
+    expect(placeDirectoryRows({ ...input, today: '2026-12-28' }).holdings).toHaveLength(2);
     for (const change of [
       { rows: [...input.rows, ...input.rows] },
       { rows: [...input.rows, ...other.rows] },
@@ -385,7 +386,6 @@ describe('Louisiana at-large parish committee seats', () => {
       { rows: input.rows.map((r) => ({ ...r, quote: r.quote.replace('at Large', 'District 2') })) },
       { units: [{ ...u, source_key: 'party:LA:22001:republican' }] },
       { units: [{ ...u, kind: 'county' as const, census_active: true }] },
-      { today: '2026-12-28' },
       { today: '2028-04-04' },
       { refs: [{ ...ref, seats: 6 }] },
       { refs: [{ ...ref, county_geoid: '22003' }] },

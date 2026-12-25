@@ -1,6 +1,6 @@
 # TEST-maestro-two-posts: a post that is discarded, then two posts, all in one session. Create stays
 # mounted behind Home, so each starts with nothing of the one before it, and Home has its tab bar
-# after each. Targets are found by id; text finds only the captions the flow itself types.
+# after each. Targets are found by id; text tells apart the captions the flow itself types.
 appId: ${APP_ID}
 tags:
   - m10
@@ -89,7 +89,9 @@ onFlowComplete:
     timeout: 15000
 # Sent: one post is sent at a time. A post's caption is read with its author's handle before it.
 - extendedWaitUntil:
-    visible: '.*First caption\.'
+    visible:
+      id: 'feed.item-caption'
+      text: '.*First caption\.'
     timeout: 60000
 # The second post, from the same screen.
 - tapOn:
@@ -113,7 +115,23 @@ onFlowComplete:
       id: 'shell.tab-post'
     timeout: 15000
 - extendedWaitUntil:
-    visible: '.*Second caption\.'
+    visible:
+      id: 'feed.item-caption'
+      text: '.*Second caption\.'
     timeout: 60000
+# The first post still stands under the second.
+- repeat:
+    times: 6
+    while:
+      notVisible:
+        id: 'feed.item-caption'
+        text: '.*First caption\.'
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 30%
+- assertVisible:
+    id: 'feed.item-caption'
+    text: '.*First caption\.'
 - assertVisible:
     id: 'shell.tab-post'

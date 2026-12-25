@@ -689,7 +689,9 @@ describe('statuteApplies', () => {
  * canonical JSON of each pilot's offices, captured from the code of the previous commit with the
  * same inputs, today and now. Texas's was captured again from its family folder once its office
  * families were added and its party primaries came to elect outright, and again once its counties
- * template named its criminal district attorneys, county attorneys and county surveyors.
+ * template named its criminal district attorneys, county attorneys and county surveyors. North
+ * Carolina's was captured again after its district attorneys gained G.S. 163-1(a) term starts and
+ * updated G.S. 7A-61 quotes.
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
   la: [laRules, 87, '68a2b3555f334a323cbe05648099e8eb945c10c0492ad3a13fa5adac90280c1f'],

@@ -230,10 +230,10 @@ describe('Iowa county elected official directories', () => {
       { records: new Map([[rec.slug, { ...rec, placeholder: true }]]) },
       { rows: rows.map((x) => ({ ...x, source_url: school.url })) },
       { rows: rows.map((x) => ({ ...x, quote: 'Different evidence' })) },
-      { today: '2026-12-28' },
       { today: '2026-12-19' },
     ])
       expect(placeDirectoryRows({ ...m, ...opts }).holdings).toHaveLength(0);
+    expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toHaveLength(1);
   });
   it('does not infer service across a regular election or out-of-cycle end year', () => {
     expect(iowaTerm('2027', '2027-10-01')).toBe(true);

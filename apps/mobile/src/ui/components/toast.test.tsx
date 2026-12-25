@@ -727,6 +727,17 @@ describe('the toast of a failed toggle', () => {
     expect(within(toast()).getByText('Bookmark was not saved. Try again.')).toBeDefined();
   });
 
+  it('a discarded post that may be up says so and where to delete it', () => {
+    mount();
+    fail({ action: 'discardPost', code: 'unavailable' });
+    expect(
+      within(toast()).getByText(
+        'The post you discarded may still be up, so look on your profile and delete it there.',
+      ),
+    ).toBeDefined();
+    expect(toast().getAttribute('role')).toBe('alert');
+  });
+
   it('a failed Run shows its sentence', () => {
     mount();
     fail({ action: 'run', code: 'internal' });

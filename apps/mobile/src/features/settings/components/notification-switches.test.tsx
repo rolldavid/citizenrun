@@ -101,7 +101,7 @@ describe('NotificationSwitches', () => {
       'At 30, 14, 7, 3 and 1 days for offices you follow or run for.',
     );
     expect(screen.getByTestId('settings.notify-deadline-changed').textContent).toContain(
-      'Sent at once, even at night.',
+      'Also when the government of an office you run for gets an end date. Sent at once, even at night.',
     );
 
     // The saved values: every push on, the reminder email off until asked for, the other two on.
@@ -225,6 +225,9 @@ describe('NotificationSwitches', () => {
     const link = screen.getByTestId('settings.notify-add-email');
     expect(within(root).getByRole('link', { name: 'Add an email' })).toBe(link);
     expect(link.getAttribute('href')).toBe('/settings/account');
+    // A line of words, and 44 to press.
+    const reach = link.firstElementChild as HTMLElement;
+    expect([reach.style.top, reach.style.bottom]).toEqual(['-10px', '-10px']);
   });
 
   it('a bouncing address warns', () => {

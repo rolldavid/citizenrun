@@ -18,7 +18,7 @@ const APP_NAME = 'Fixture App';
 const TOKEN = 'eyJwIjoidW5zdWJzY3JpYmUifQ.a+b/c=d_e-f';
 const SENTENCES: Readonly<Record<UnsubscribeKind, string>> = {
   deadline_reminder: 'This stops the filing deadline reminder emails.',
-  deadline_changed: 'This stops the emails about changed filing details.',
+  deadline_changed: 'This stops the emails about changed filing details and governments that end.',
   account_notice: 'This stops the emails about your account.',
   all: 'This stops the deadline reminder, filing change and account emails.',
 };

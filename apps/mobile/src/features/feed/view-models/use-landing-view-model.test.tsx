@@ -116,6 +116,12 @@ describe('useLandingViewModel', () => {
     expect(read).toHaveBeenCalledTimes(1);
   });
 
+  it('offers the app only while a store has it', () => {
+    expect(open().current.vm.publicPage.onOpenInApp).not.toBeNull();
+    linksFake.appOffered = false;
+    expect(open().current.vm.publicPage.onOpenInApp).toBeNull();
+  });
+
   it.each([
     ['the server lists corrections', json(200, { items: [], nextCursor: null }), true],
     ['the pages are not open', apiError(404, 'not_found'), false],

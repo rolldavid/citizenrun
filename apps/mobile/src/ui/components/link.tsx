@@ -14,6 +14,7 @@ import { radius, rule } from '@/ui/tokens';
 import { Pressable, useInteractionPreview, useOnGradientSurface } from './pressable';
 import type { PressableProps } from './pressable';
 import { Text, useInTextRun } from './text';
+import type { TextProps } from './text';
 
 export type LinkProps = {
   /** An in-app path, or with `external` an outside https:// URL. */
@@ -46,6 +47,12 @@ export type LinkProps = {
    * All of it answers a press, however many lines the words take, and the underline stays on them.
    */
   row?: ViewStyle;
+  /**
+   * The type of a link that is a line of text of its own, with nothing else in the line. Its words are
+   * drawn and underlined as in a sentence, and it has a box, so that `row`, `drawn` and `room` reach
+   * it. It stands outside any C-Text, and its children are plain words.
+   */
+  line?: Pick<TextProps, 'role' | 'tone'>;
   /** Called with nothing before an underlined in-app link in a line of text is followed. */
   onPress?: () => void;
   testID: string;
@@ -93,6 +100,23 @@ const OUTSIDE_ANCHOR = { hrefAttrs: OUTSIDE };
 const OUTSIDE_USER = { target: '_blank', rel: LINK_REL } as const;
 const OUTSIDE_USER_ANCHOR = { hrefAttrs: OUTSIDE_USER };
 
+/** The underline of words in a line of text: a decoration of the text, which wraps with it. */
+function runUnderline(
+  theme: ReturnType<typeof useTheme>,
+  inverse: boolean,
+  thick: boolean,
+): TextStyle & WebRunStyle {
+  return {
+    textDecorationLine: 'underline',
+    textDecorationColor: inverse ? theme.color.onBrand : theme.color.linkText,
+    // On the brand color the words are drawn in the color that reads there, as the underline is.
+    ...(inverse ? { color: theme.color.onBrand } : {}),
+    textDecorationThickness: thick ? rule.underlineHover : rule.underline,
+    textUnderlineOffset: UNDERLINE_OFFSET,
+    whiteSpace: 'normal',
+  };
+}
+
 const AS_WIDE_AS_WORDS: ViewStyle = { alignItems: 'flex-start' };
 
 type RunLinkProps = {
@@ -130,13 +154,7 @@ function RunLink({
   const focused = isFocused || preview.focused === true;
   const thick = isHovered || preview.hovered === true || focused;
   const style: TextStyle & WebRunStyle = {
-    textDecorationLine: 'underline',
-    textDecorationColor: inverse ? theme.color.onBrand : theme.color.linkText,
-    // On the brand color the words are drawn in the color that reads there, as the underline is.
-    ...(inverse ? { color: theme.color.onBrand } : {}),
-    textDecorationThickness: thick ? rule.underlineHover : rule.underline,
-    textUnderlineOffset: UNDERLINE_OFFSET,
-    whiteSpace: 'normal',
+    ...runUnderline(theme, inverse, thick),
     ...(focused ? focusRingStyle(theme, radius.none) : {}),
     ...(focused && onGradient ? { outlineColor: theme.color.focusRingOnHero } : {}),
   };
@@ -201,6 +219,7 @@ export function Link({
   drawn,
   room,
   row,
+  line,
   onPress,
   testID,
   children,
@@ -221,7 +240,7 @@ export function Link({
     ) : inRun ? (
       words
     ) : (
-      <Text role="body" {...(inverse ? { tone: 'onBrand' } : {})}>
+      <Text {...(line ?? { role: 'body', ...(inverse ? { tone: 'onBrand' as const } : {}) })}>
         {words}
       </Text>
     );
@@ -268,6 +287,7 @@ export function Link({
       feedback="none"
       hover="none"
       radius={radius.none}
+      within={line !== undefined}
       label={accessibleName}
       {...(drawn === undefined ? {} : { drawn })}
       {...(room === undefined ? {} : { room })}
@@ -277,19 +297,26 @@ export function Link({
         ? content
         : ({ hovered, focused }) => {
             const thick = hovered || focused;
-            const underlined = (
-              <View
-                style={{
-                  alignSelf: 'flex-start',
-                  borderBottomWidth: thick ? rule.underlineHover : rule.underline,
-                  borderBottomColor: inverse ? theme.color.onBrand : theme.color.linkText,
-                  // The room the thicker underline takes, so nothing moves when it thickens.
-                  marginBottom: thick ? 0 : rule.underlineHover - rule.underline,
-                }}
-              >
-                {content}
-              </View>
-            );
+            const underlined =
+              line !== undefined ? (
+                <Text {...line}>
+                  <NativeText style={runUnderline(theme, inverse, thick)}>
+                    {words ?? children}
+                  </NativeText>
+                </Text>
+              ) : (
+                <View
+                  style={{
+                    alignSelf: 'flex-start',
+                    borderBottomWidth: thick ? rule.underlineHover : rule.underline,
+                    borderBottomColor: inverse ? theme.color.onBrand : theme.color.linkText,
+                    // The room the thicker underline takes, so nothing moves when it thickens.
+                    marginBottom: thick ? 0 : rule.underlineHover - rule.underline,
+                  }}
+                >
+                  {content}
+                </View>
+              );
             return row === undefined ? underlined : <View style={row}>{underlined}</View>;
           }}
     </Pressable>

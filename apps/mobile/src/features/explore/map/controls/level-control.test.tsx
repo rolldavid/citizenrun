@@ -157,6 +157,22 @@ describe('LevelControl', () => {
     expect(screen.getByRole('radiogroup').style.flexWrap).toBe('wrap');
   });
 
+  it('ends its row with a hairline of room, so rounding never sends the last cell to a second row', () => {
+    draw({ words: false, level: 'local' });
+    const bar = screen.getByRole('radiogroup');
+    const end = bar.lastElementChild;
+    if (!(end instanceof HTMLElement)) throw new Error('the bar is empty');
+    expect(end.getAttribute('role')).toBeNull();
+    // The room comes out of the bar's own inset: the bar is as wide as its cells ask.
+    const inset = (side: string): number =>
+      parseFloat(getComputedStyle(bar).getPropertyValue(side));
+    expect(parseFloat(end.style.width)).toBeGreaterThan(0);
+    expect(inset('padding-left')).toBe(inset('padding-right') + parseFloat(end.style.width));
+    // Where the room itself takes a row, that row has no height and no gap over it.
+    expect(end.style.height).toBe('0px');
+    expect(bar.style.rowGap).toBe('');
+  });
+
   it('says of a level whose districts start closer that the map must be zoomed in', () => {
     draw({ waiting: ['local', 'special'] });
     expect(cell('local').getAttribute('aria-label')).toBe('Local, zoom in to see it');

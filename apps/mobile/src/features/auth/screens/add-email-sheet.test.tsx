@@ -157,11 +157,24 @@ describe('AddEmailSheet', () => {
     redraw({ ...AT_CODE, code: { ...CODE, onSubmit: onSubmitCode, status: 'wrong' } });
     expect(input('auth.code-field').value).toBe('');
     expect(sheet().textContent).toContain('That code did not match. Try again or send a new one.');
+
+    // A spent code takes no press, and the button says why.
+    for (const [status, reason] of [
+      ['locked', 'Too many tries'],
+      ['expired', 'Code expired'],
+    ] as const) {
+      redraw({ ...AT_CODE, code: { ...CODE, onSubmit: onSubmitCode, status } });
+      const spent = within(sheet()).getByTestId('auth.code-verify');
+      expect(isDisabled(spent)).toBe(true);
+      expect(spent.textContent).toBe(reason);
+    }
   });
 
-  it('an address that belongs to another account is said on the field', () => {
-    draw({ ...AT_EMAIL, email: { ...EMAIL, errorCode: 'email_in_use' } });
-    const sentence = 'That email belongs to another account.';
+  it.each([
+    ['email_in_use', 'That email belongs to another account.'],
+    ['account_banned', "That email can't be used here."],
+  ] as const)('an address that cannot be added is said on the field: %s', (errorCode, sentence) => {
+    draw({ ...AT_EMAIL, email: { ...EMAIL, errorCode } });
     expect(within(sheet()).getByRole('alert').textContent).toBe(sentence);
     // On the field: the address is still asked for, and nothing else says it.
     expect(within(sheet()).getAllByText(sentence)).toHaveLength(1);

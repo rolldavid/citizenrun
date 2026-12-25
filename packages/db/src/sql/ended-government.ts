@@ -13,6 +13,16 @@ export function governmentEndedOnSql(jurisdiction: string, today: SQL): SQL {
 }
 
 /**
+ * The official page that states the last day of the government at `jurisdiction`; null when the
+ * government has no such day or the day has no page. A day is told to a runner only with its page.
+ */
+export function governmentEndSourceSql(jurisdiction: string): SQL {
+  const j = sql.identifier(jurisdiction);
+  return sql`case when ${j}.ended_on is not null
+                  then nullif(${j}.field_meta -> 'ended_on' ->> 'source_url', '') end`;
+}
+
+/**
  * Whether an election is one of its government's: held on or before its last day. It reads no
  * clock: once a law has set the day a government ends, a later election of it will not be held.
  */

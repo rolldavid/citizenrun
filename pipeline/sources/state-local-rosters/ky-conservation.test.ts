@@ -219,7 +219,12 @@ describe('Kentucky conservation district supervisors', () => {
       read_at: '2026-12-29T00:00:00Z',
       payload: { ...read.payload, attempted_at: { [book.directory]: checked } },
     };
-    expect(conservationSeats({ ...f, today: '2026-12-29', read: stale })).toEqual([]);
+    expect(conservationSeats({ ...f, today: '2026-12-29', read: stale })).toMatchObject([
+      { proof: { checked_at: checked } },
+      { proof: { checked_at: checked } },
+      { proof: { checked_at: checked } },
+      { proof: { checked_at: checked } },
+    ]);
     expect(
       conservationSeats({
         ...f,

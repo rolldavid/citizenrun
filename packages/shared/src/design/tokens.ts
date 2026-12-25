@@ -495,9 +495,10 @@ export const rule = {
   underlineHover: 2, // the same under a pointer or keyboard focus
 } as const;
 
-/** The 4-point grid plus the one 2-point gap between pips. */
+/** The 4-point grid, a 2-point step, and the one gap between the dots of a confidence mark. */
 export const space = {
   pip: 2,
+  dotGap: 3,
   x1: 4,
   x2: 8,
   x3: 12,

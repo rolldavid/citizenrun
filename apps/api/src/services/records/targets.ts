@@ -26,7 +26,6 @@ import {
   itemUrl,
   localMemberVoteKey,
   memberVoteKey,
-  ownWordsShown,
   parseClaimKey,
   parseCommitteeSeatKey,
   parseFundingNoneKey,
@@ -46,8 +45,14 @@ import { resolvePerson } from '../people/resolve-person.ts';
 import { spendingPeopleOfEntity } from './clock-elections.ts';
 import { topicListsPublished } from './context.ts';
 import { seatSourceUrl } from './person-service.ts';
-import { recordScopeOf } from './record-scope.ts';
-import { claimInSection, ownScopeOf, recordSectionsOf } from './section-gate.ts';
+import {
+  claimInSection,
+  ownScopeOf,
+  ownWordsInSection,
+  recordSectionsOf,
+  voteInSection,
+} from './section-gate.ts';
+import type { RecordSection } from './section-gate.ts';
 import { topicLineMoneyScope } from './topic-lines.ts';
 
 // The one resolver of a dispute target, shared by the report route, the /support form, the admin
@@ -635,13 +640,19 @@ async function labelsOf(tx: Db | Tx, measureId: string | null): Promise<LabelDbR
   );
 }
 
-async function sectionShows(tx: Db | Tx, ctx: RecordContext, personId: string): Promise<boolean> {
-  return (await recordSectionsOf(tx, ctx, [personId])).has(personId);
+/** The person's Record section, by whose rules a report on a part of it is taken; undefined when none shows. */
+async function sectionOf(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  personId: string,
+): Promise<RecordSection | undefined> {
+  return (await recordSectionsOf(tx, ctx, [personId])).get(personId);
 }
 
 type MemberVoteDbRow = {
   roll_call_id: string;
   body_id: string;
+  vote_date: string;
   measure_id: string | null;
   measure_key: string | null;
   measure_slug: string | null;
@@ -663,7 +674,7 @@ async function resolveMemberVote(
   }
   // index: roll_calls_source_key_key, people_source_key_key, member_votes primary key
   const [row] = await tx.execute<MemberVoteDbRow>(
-    sql`select rc.id as roll_call_id, rc.body_id, rc.measure_id, m.source_key as measure_key,
+    sql`select rc.id as roll_call_id, rc.body_id, rc.vote_date::text as vote_date, rc.measure_id, m.source_key as measure_key,
                m.slug as measure_slug, m.identifier, p.id as person_id, p.slug as person_slug,
                exists (select 1 from member_votes mv
                        where mv.roll_call_id = rc.id and mv.person_id = p.id) as voted,
@@ -684,10 +695,13 @@ async function resolveMemberVote(
   const labelled = labels.some(
     (label) => label.status !== 'withdrawn' && label.method !== 'title_only',
   );
+  const section =
+    labelled && shownStage(ctx, { ...row, id: row.body_id }) !== 'off'
+      ? await sectionOf(tx, ctx, row.person_id)
+      : undefined;
   const shows =
-    shownStage(ctx, { ...row, id: row.body_id }) !== 'off' &&
-    labelled &&
-    (await sectionShows(tx, ctx, row.person_id));
+    section !== undefined &&
+    voteInSection(section, { bodyId: row.body_id, voteDate: row.vote_date });
   return {
     targetType: 'member_vote',
     targetKey,
@@ -841,9 +855,7 @@ async function resolveClaim(
     ),
   ];
   const directed = body !== undefined && bodyStageShown(ctx, body) === 'directed';
-  const section = directed
-    ? (await recordSectionsOf(tx, ctx, [row.person_id])).get(row.person_id)
-    : undefined;
+  const section = directed ? await sectionOf(tx, ctx, row.person_id) : undefined;
   const shows = section !== undefined && claimInSection(section, parts);
   return {
     targetType: 'claim',
@@ -910,9 +922,10 @@ async function resolvePersonQuote(
     return recordMissing('person_quote', targetKey);
   }
   const target = { targetType: 'person_quote' as const, targetKey };
-  const scope = await recordScopeOf(tx, row.person_id);
+  const section = await sectionOf(tx, ctx, row.person_id);
   const shows =
-    ownWordsShown(ctx, scope?.scope ?? null) &&
+    section !== undefined &&
+    ownWordsInSection(ctx, section) &&
     !withdrawn(await activeOverridesFor(tx, [target]), target);
   return {
     ...NO_RECORD_FIELDS,
@@ -1146,7 +1159,7 @@ async function resolveTopicLine(
   if (row === undefined || !row.issue_found) {
     return recordMissing('topic_line', targetKey);
   }
-  const section = (await recordSectionsOf(tx, ctx, [row.id])).get(row.id);
+  const section = await sectionOf(tx, ctx, row.id);
   // The lines' money scope: federal, the person's state scope, or none (no line, nothing shows).
   const recordScope = section === undefined ? null : ownScopeOf(section);
   const moneyScope =

@@ -74,6 +74,7 @@ function options(hooks?: Parameters<typeof startRealtime>[0]['hooks']) {
     logger: createLogger({ service: 'api', level: 'error', sink: () => undefined }),
     now: () => new Date(0),
     random: () => 0,
+    flags: { isOn: () => Promise.resolve(false) },
     ...(hooks === undefined ? {} : { hooks }),
   };
 }

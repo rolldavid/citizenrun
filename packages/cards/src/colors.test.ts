@@ -47,7 +47,15 @@ describe('canvasColorsFrom', () => {
     'every key of the %s colors comes from the tokens of its theme',
     (theme, colors, tokens) => {
       expect(Object.keys(colors).sort()).toEqual(
-        [...TOKEN_KEYS, 'theme', 'issue', 'level', 'lightText', 'lightTextSecondary'].sort(),
+        [
+          ...TOKEN_KEYS,
+          'theme',
+          'issue',
+          'level',
+          'posterStops',
+          'lightText',
+          'lightTextSecondary',
+        ].sort(),
       );
       expect(colors.theme).toBe(theme);
       for (const key of TOKEN_KEYS) {
@@ -101,6 +109,8 @@ describe('canvasColorsFrom', () => {
       'lightText',
       'lightTextSecondary',
     ] as const;
+    expect(light.posterStops).toEqual(gradient.light.featured.stops);
+    expect(dark.posterStops).toEqual(light.posterStops);
     for (const key of POSTER_KEYS) {
       expect(dark[key], key).toBe(light[key]);
     }

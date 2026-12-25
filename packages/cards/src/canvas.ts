@@ -10,14 +10,14 @@ export const CANVAS = {
   margin: 66,
   measure: 948, // 1080 - 2 x 66
   heroMinHeight: 640, // office page hero
-  preview: { width: 1200, height: 630, canvasWidth: 504 }, // D-274; 504 = 630 x 1080 / 1350
+  preview: { width: 1200, height: 630 }, // D-274
   minType: 40,
   thumbnailMinType: 72, // smallest type on a feed canvas and on a thumbnail
   // False only when a phone draws tracked text unlike the server.
   trackingEnabled: false, // D-837: Android shifts tracked text by half its spacing
   photoSlotEnabled: false, // the photo variant: off until the ten-portrait test passes
   track: { number: -0.03, title: -0.02, statement: -0.025, headline: -0.02, caps: 0.04 }, // em
-  stroke: { keyline: 3, pager: 4, thumbRule: 5, previewRule: 2 },
+  stroke: { keyline: 3, pager: 4, thumbRule: 5 },
   // The rx of each rounded rectangle; a pill of another height takes half its height.
   radius: {
     tile: 18,

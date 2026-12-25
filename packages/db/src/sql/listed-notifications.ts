@@ -1,0 +1,103 @@
+import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { users } from '../schema/accounts.ts';
+import { comments, posts } from '../schema/social.ts';
+import { personTakenDown } from './civic.ts';
+import { governmentEndSourceSql } from './ended-government.ts';
+import { ownComment, ownPost, visibleComment, visiblePost, visibleTo } from './visibility.ts';
+
+// Which notification rows Activity lists (L-notification-groups): the one rule of the list, the
+// unread count and the push. A row it leaves out is in none of the three, so the badge never holds
+// a row nobody can open. The vote and the total of a `new_vote` and a `new_money` row are the
+// alert reads' part (hiddenAlertIds): this rule names no record or money table (INV-85).
+
+const lstP = alias(posts, 'lst_p');
+const lstPu = alias(users, 'lst_pu');
+const lstC = alias(comments, 'lst_c');
+const lstCu = alias(users, 'lst_cu');
+
+// The survivor of a merged person is at most this many steps away (PersonSummary).
+const MAX_MERGE_HOPS = 5;
+
+// A target id is read as a uuid only when it is one, so a malformed target is left out instead of
+// failing the statement.
+const UUID_PATTERN =
+  '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
+
+function targetId(key: 'id' | 'office_id' | 'person_id' | 'post_id'): SQL {
+  return sql`(case when n.target ->> ${sql.raw(`'${key}'`)} ~ ${UUID_PATTERN}
+                   then (n.target ->> ${sql.raw(`'${key}'`)})::uuid end)`;
+}
+
+/** The post exists and the viewer may see it, or wrote it. */
+function postShown(viewerId: string, id: SQL): SQL {
+  return sql`exists (select 1 from ${posts} ${lstP} join ${users} ${lstPu} on ${lstPu.id} = ${lstP.authorId}
+    where ${lstP.id} = ${id} and (${visiblePost(viewerId, lstP, lstPu)} or ${ownPost(viewerId, lstP)}))`;
+}
+
+/** The comment is on the target's post, and the viewer may see it, or wrote it. */
+function commentShown(viewerId: string): SQL {
+  return sql`exists (select 1 from ${comments} ${lstC} join ${users} ${lstCu} on ${lstCu.id} = ${lstC.authorId}
+    where ${lstC.id} = ${targetId('id')} and ${lstC.postId} = ${targetId('post_id')}
+      and (${visibleComment(viewerId, lstC, lstCu)} or ${ownComment(viewerId, lstC)}))`;
+}
+
+function officeLive(id: SQL): SQL {
+  return sql`exists (select 1 from offices lst_o where lst_o.id = ${id} and lst_o.retired_at is null)`;
+}
+
+/** The person, or the one they were merged into, has a page: not retired, roster-only or taken down. */
+function personLive(id: SQL): SQL {
+  return sql`exists (
+    with recursive lst_chain(id, merged_into, retired_at, roster_only, hops) as (
+      select p.id, p.merged_into, p.retired_at, p.roster_only, 0 from people p where p.id = ${id}
+      union all
+      select p.id, p.merged_into, p.retired_at, p.roster_only, c.hops + 1
+      from lst_chain c join people p on p.id = c.merged_into
+      where c.hops < ${sql.raw(String(MAX_MERGE_HOPS))}
+    )
+    select 1 from lst_chain lc
+    where lc.merged_into is null and lc.retired_at is null and not lc.roster_only
+      and not ${personTakenDown(sql`lc.id`)})`;
+}
+
+/**
+ * True when Activity lists the row `n` of `notifications` for the viewer: not an `admin_alert`
+ * (D-801), its actor active and not blocked either way, and what its target names still shown. A
+ * row with no target names nothing to hide. Callers alias the table as `n`.
+ */
+export function listedNotificationSql(viewerId: string): SQL {
+  // index: users_pkey, blocks_pkey, posts_pkey, comments_pkey, offices_pkey, people_pkey,
+  // declarations_pkey, candidacies_pkey, jurisdictions_pkey
+  return sql`(n.type <> 'admin_alert'
+    and (n.actor_id is null
+         or (exists (select 1 from users lst_a where lst_a.id = n.actor_id and lst_a.status = 'active')
+             and ${visibleTo(viewerId, sql`n.actor_id`)}))
+    and (n.target is null or case
+      when n.type in ('like', 'tag', 'repost') then ${postShown(viewerId, targetId('id'))}
+      when n.type in ('comment', 'reply')
+        then ${postShown(viewerId, targetId('post_id'))} and ${commentShown(viewerId)}
+      when n.type = 'public_declaration'
+        then n.actor_id is not null and ${officeLive(targetId('office_id'))}
+          and exists (select 1 from declarations lst_d
+                      where lst_d.id = ${targetId('id')} and lst_d.is_public
+                        and lst_d.ended_at is null and lst_d.hidden_at is null)
+      when n.type in ('deadline_reminder', 'deadline_changed')
+        then ${officeLive(targetId('office_id'))}
+      when n.type = 'government_ends'
+        then exists (select 1 from offices lst_o join jurisdictions lst_j on lst_j.id = lst_o.jurisdiction_id
+                     where lst_o.id = ${targetId('office_id')}
+                       and (${governmentEndSourceSql('lst_j')}) is not null)
+      when n.type in ('new_filing', 'new_vote', 'new_money')
+        then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
+      when n.type = 'claim_prompt'
+        then ${officeLive(targetId('office_id'))} and ${personLive(targetId('id'))}
+      when n.type = 'claim_decision' then ${personLive(targetId('person_id'))}
+      when n.type = 'new_registration'
+        then ${officeLive(targetId('office_id'))} and ${personLive(targetId('person_id'))}
+          and exists (select 1 from candidacies lst_cy
+                      where lst_cy.id = ${targetId('id')}
+                        and lst_cy.status not in ('withdrawn', 'disqualified'))
+      else true end))`;
+}

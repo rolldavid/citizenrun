@@ -2,6 +2,7 @@ import { createI18n } from '@citizenrun/shared';
 import type { FilingTrack, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requestNudge } from '@/features/nudges';
@@ -20,7 +21,14 @@ import { linksFake } from '@/test/platform/links';
 import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls, setRoute, setScreenFocused } from '@/test/router-mock';
+import {
+  resetRouterMock,
+  routerCalls,
+  setCanGoBack,
+  setRoute,
+  setScreenFocused,
+} from '@/test/router-mock';
+import { setScreenFocused as setTestScreenFocused } from '@/test/router';
 import { ToastHost } from '@/ui/components/toast';
 import type * as ToastModule from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
@@ -191,6 +199,24 @@ afterEach(() => {
 });
 
 describe('RunPlanScreenView', () => {
+  it('keeps no room for the status bar inside the sheet, which starts below it', () => {
+    setViewport(...COMPACT);
+    renderWithProviders(
+      <SafeAreaInsetsContext.Provider value={{ top: 59, right: 0, bottom: 34, left: 0 }}>
+        <RunPlanScreenView vm={fixtures.runPlanLoading} />
+      </SafeAreaInsetsContext.Provider>,
+    );
+    const above: string[] = [];
+    for (
+      let at = screen.getByTestId('run.close').parentElement;
+      at !== null;
+      at = at.parentElement
+    ) {
+      above.push(getComputedStyle(at).paddingTop);
+    }
+    expect(above).not.toContain('59px');
+  });
+
   it('draws its toast itself while it is the sheet in front, and leaves it to the app otherwise', () => {
     const toastIsInTheRoute = (): boolean => {
       const drawn = screen.getAllByTestId('run.calendar-added');
@@ -262,6 +288,137 @@ describe('RunPlanScreenView', () => {
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     fireEvent.click(close);
     expect(routerCalls.at(-1)).toEqual({ op: 'dismissTo', path: OFFICE });
+  });
+
+  describe('the web, where the plan draws its own sheet', () => {
+    const SHEET = 'run.route-sheet';
+    const settle = (ms: number = motion.duration.sheet): void => {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    };
+    const pressEscape = (): void => {
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.keyUp(document, { key: 'Escape' });
+    };
+    beforeEach(() => {
+      vi.useFakeTimers();
+      linksFake.setRouteSheet('transparentModal');
+      setViewport(...COMPACT);
+      setCanGoBack(true);
+    });
+
+    afterEach(() => {
+      linksFake.reset();
+      setTestScreenFocused(true);
+    });
+
+    it('holds every state in one named sheet, the loading one from the start', () => {
+      for (const [name, vm] of Object.entries(FIXTURES)) {
+        draw(vm);
+        const sheet = screen.getByTestId(SHEET);
+        expect(sheet.getAttribute('role'), name).toBe('dialog');
+        expect(sheet.getAttribute('aria-label'), name).toBe('Your run plan');
+        expect(sheet.contains(screen.getByTestId('run.sheet')), name).toBe(true);
+      }
+    });
+
+    it('goes down first and then back to the page it was opened from, once', () => {
+      const ways = {
+        close: () => fireEvent.click(screen.getByTestId('run.close')),
+        grabber: () => fireEvent.click(screen.getByTestId(`${SHEET}-grabber`)),
+        scrim: () => fireEvent.click(screen.getByTestId(`${SHEET}-scrim`)),
+        escape: pressEscape,
+      };
+      for (const [name, way] of Object.entries(ways)) {
+        routerCalls.length = 0;
+        draw(fixtures.runPlanOpen);
+        settle();
+        way();
+        way();
+        settle(motion.duration.sheet - 1);
+        expect(routerCalls, name).toEqual([]);
+        settle(1);
+        expect(routerCalls, name).toEqual([{ op: 'back', path: null }]);
+        settle(5000);
+        expect(routerCalls, name).toHaveLength(1);
+      }
+    });
+
+    it('closes onto the office where nothing stands under it', () => {
+      setCanGoBack(false);
+      draw(fixtures.runPlanOpen);
+      fireEvent.click(screen.getByTestId('run.close'));
+      settle();
+      expect(routerCalls).toEqual([{ op: 'replace', path: OFFICE }]);
+    });
+
+    it('a plan that leaves while it goes down asks for nothing more', () => {
+      draw(fixtures.runPlanOpen);
+      fireEvent.click(screen.getByTestId('run.close'));
+      cleanup();
+      settle(5000);
+      expect(routerCalls).toEqual([]);
+    });
+
+    it('Escape closes the sheet inside first, and leaves the plan', () => {
+      draw(fixtures.runPlanOpen);
+      settle();
+      fireEvent.click(screen.getByTestId('run.step-file-paperwork'));
+      expect(screen.getByTestId('run.step-sheet')).toBeTruthy();
+      pressEscape();
+      settle(motion.duration.sheet + motion.duration.fade);
+      expect(screen.queryByTestId('run.step-sheet')).toBeNull();
+      expect(screen.getByTestId('run.sheet')).toBeTruthy();
+      expect(routerCalls).toEqual([]);
+    });
+
+    it('is out of sight under another page and keeps its place', () => {
+      draw(fixtures.runPlanOpen);
+      settle();
+      const plan = screen.getByTestId('run.sheet');
+      const seen = (): boolean => {
+        for (let at: HTMLElement | null = plan; at !== null; at = at.parentElement) {
+          if (getComputedStyle(at).display === 'none') return false;
+        }
+        return true;
+      };
+      expect(seen()).toBe(true);
+      act(() => {
+        setScreenFocused(false);
+        setTestScreenFocused(false);
+      });
+      expect(seen()).toBe(false);
+      pressEscape();
+      settle(5000);
+      expect(routerCalls).toEqual([]);
+      act(() => {
+        setScreenFocused(true);
+        setTestScreenFocused(true);
+      });
+      expect(seen()).toBe(true);
+      expect(screen.getByTestId('run.sheet')).toBe(plan);
+    });
+
+    it('a filing question that is open from the start stands over the sheet', () => {
+      const onAnswer = vi.fn();
+      draw(planWith(fixtures.runPlanClaimApproved, { filedSurvey: { open: true, onAnswer } }));
+      settle();
+      pressEscape();
+      expect(onAnswer.mock.calls).toEqual([[null]]);
+      settle(5000);
+      expect(routerCalls).toEqual([]);
+    });
+
+    it('wider windows and phones draw no sheet of their own', () => {
+      setViewport(...MEDIUM);
+      draw(fixtures.runPlanOpen);
+      expect(screen.queryByTestId(SHEET)).toBeNull();
+      linksFake.setRouteSheet('formSheet');
+      setViewport(...COMPACT);
+      draw(fixtures.runPlanOpen);
+      expect(screen.queryByTestId(SHEET)).toBeNull();
+    });
   });
 
   it('wider screens have back', () => {
@@ -714,7 +871,10 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByText(english('run:forms.none'))).toBeTruthy();
 
     draw(fixtures.runPlanFormsLoading);
-    expect(screen.getByTestId('run.forms-loading').children).toHaveLength(3);
+    const waiting = screen.getByTestId('run.forms-loading');
+    expect(waiting.children).toHaveLength(3);
+    // A form's row has no mark at its start, and neither has the row that stands for it.
+    expect(waiting.querySelectorAll('[style*="border-radius: 9999px"]')).toHaveLength(0);
 
     const onRetryForms = vi.fn();
     draw(planWith(fixtures.runPlanFormsError, { onRetryForms }));

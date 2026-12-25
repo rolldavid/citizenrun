@@ -103,7 +103,8 @@ const DOCUMENT_PAGE_RULE_LINES = [
 ];
 
 const PUBLIC_HERO_RULE_LINES = [
-  '#os-hero{box-sizing:border-box;margin:0;padding:108px 16px 24px;background:var(--bg);color:var(--text);font:400 16px/22px var(--font-sans);display:flex;flex-direction:column;gap:8px;min-height:100vh}',
+  '#os-hero{box-sizing:border-box;margin:0;padding:64px 16px 24px;background:var(--bg);color:var(--text);font:400 16px/22px var(--font-sans);display:flex;flex-direction:column;gap:8px;min-height:100vh}',
+  '#os-hero[data-app-bar]{padding-top:108px}',
   '#os-hero *{box-sizing:border-box;margin:0}',
   '@media (min-width:380px){#os-hero{padding-left:24px;padding-right:24px}}',
   '@media (min-width:600px){#os-hero{padding-left:calc(72px + (100vw - 72px - 600px)/2);padding-right:calc((100vw - 72px - 600px)/2)}}',
@@ -463,7 +464,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('PUBLIC_HERO_CSS is the hero stylesheet, exactly', () => {
-    expect(PUBLIC_HERO_RULE_LINES.length).toBe(35);
+    expect(PUBLIC_HERO_RULE_LINES.length).toBe(36);
     expect(publicHeroRules().split('\n')).toEqual(PUBLIC_HERO_RULE_LINES);
     // Joined as the document page joins its parts: one line feed between the properties and each rule.
     expect(PUBLIC_HERO_CSS).toBe([tokensCss(), ...PUBLIC_HERO_RULE_LINES].join('\n'));
@@ -536,13 +537,22 @@ describe('server CSS from tokens', () => {
     expect(rules).toContain('@media (scripting:none){body{overflow:auto}}');
   });
 
-  it('the hero band is the bar plus the app bar', () => {
-    const band = size.getAppBar + size.appBar + space.x4;
-    expect(band).toBe(108);
+  it('the hero band is the app bar, under the announcement bar where the page has one', () => {
+    const band = size.appBar + space.x4;
+    expect(band).toBe(64);
     expect(PUBLIC_HERO_CSS).toContain(
       `padding:${String(band)}px ${String(gutter.narrow)}px ${String(space.x6)}px`,
     );
-    expect(PUBLIC_HERO_CSS).toContain('padding:108px 16px 24px');
+    expect(publicHeroRules().split('\n')).toContain(
+      `#os-hero[data-app-bar]{padding-top:${String(size.getAppBar + band)}px}`,
+    );
+    const landing = LANDING_HERO_CSS.split('\n');
+    expect(landing).toContain(`#os-hero[data-app-bar]{--bar:${String(size.getAppBar)}px}`);
+    expect(landing.find((line) => line.startsWith('#os-hero{box-sizing'))).toMatch(
+      /padding-top:var\(--bar\);.*;--bar:0px;/,
+    );
+    // The card beside the words is as high as the window lets it, less the bar where there is one.
+    expect(LANDING_HERO_CSS).toContain('(100vh - var(--bar) - ');
     // The column at expanded starts where the app's page block does: right of the rail, centered in the rest.
     expect(PUBLIC_HERO_CSS).toContain(
       `padding-left:calc(${String(size.rail)}px + max(${String(gutter.regular)}px,(100vw - ${String(size.rail)}px - ${String(size.pageBlock)}px)/2))`,
@@ -658,13 +668,13 @@ describe('server CSS from tokens', () => {
     expect(publicHeroRules()).not.toContain('--accent');
   });
 
-  it('the hero reserves the bar and the app bar', () => {
-    expect(PUBLIC_HERO_CSS).toContain('padding:108px 16px 24px');
+  it('the hero reserves the app bar', () => {
+    expect(PUBLIC_HERO_CSS).toContain('padding:64px 16px 24px');
     expect(PUBLIC_HERO_CSS).toContain('.os-hero__media--card{aspect-ratio:4/5}');
-    // The band is the hero's own top padding, so nothing of it stands under the two bars.
+    // The band is the hero's own top padding, so nothing of it stands under the bar.
     const hero = publicHeroRules()
       .split('\n')
       .find((line) => line.startsWith('#os-hero{box-sizing'));
-    expect(declarationValue(hero ?? '', 'padding')).toBe('108px 16px 24px');
+    expect(declarationValue(hero ?? '', 'padding')).toBe('64px 16px 24px');
   });
 });

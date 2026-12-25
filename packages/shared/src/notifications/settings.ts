@@ -45,8 +45,11 @@ export type StoredNotificationSettings = {
   [K in SettableNotificationType]?: { push: boolean; email?: boolean };
 } & { message_previews?: boolean };
 
-/** A key the notify jobs read: a settable type, or `admin_alert`, which is always on. */
-export type NotificationSettingKey = SettableNotificationType | 'admin_alert';
+/**
+ * A key the notify jobs read: a settable type; `admin_alert`, which is always on; or
+ * `government_ends`, which follows the switches of `deadline_changed`.
+ */
+export type NotificationSettingKey = SettableNotificationType | 'admin_alert' | 'government_ends';
 
 const SETTABLE_TYPES = SettableNotificationTypeSchema.options;
 const EMAIL_CHANNEL_TYPE_SET: ReadonlySet<SettableNotificationType> = new Set(EMAIL_CHANNEL_TYPES);
@@ -90,7 +93,8 @@ export function resolveNotificationSetting(
   if (key === 'admin_alert') {
     return true;
   }
-  const item = resolveItem(key, readObject(stored).get(key));
+  const type = key === 'government_ends' ? 'deadline_changed' : key;
+  const item = resolveItem(type, readObject(stored).get(type));
   return channel === 'push' ? item.push : item.email === true;
 }
 

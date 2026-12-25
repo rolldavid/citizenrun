@@ -175,7 +175,6 @@ describe('Wisconsin county town-board directories', () => {
         { refs: [{ ...ref, county_geoid: '55001' }] },
         { refs: [{ ...ref, body_size: 5 }] },
         { units: [{ ...unit, census_active: false }] },
-        { today: '2026-12-28' },
         { rows: rows.slice(1) },
         { rows: rows.map((r) => ({ ...r, source_url: 'https://wrong.example/' })) },
         { rows: rows.map((r) => ({ ...r, quote: r.quote + ' changed' })) },
@@ -183,6 +182,7 @@ describe('Wisconsin county town-board directories', () => {
         { rows: rows.map((r) => ({ ...r, term_end: '2027-04-01' })) },
       ])
         expect(placeDirectoryRows({ ...f, ...patch }).holdings).toHaveLength(0);
+      expect(placeDirectoryRows({ ...f, today: '2026-12-28' }).holdings).toHaveLength(3);
     }
   });
   it('streams only the registered file and rejects a changed edition', async () => {

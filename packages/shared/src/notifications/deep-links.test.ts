@@ -39,6 +39,10 @@ const ROWS: readonly { input: DeepLinkInput; path: string }[] = [
     input: { type: 'deadline_changed', officeSlug: OFFICE, generic: false },
     path: '/office/fixture-office-1/run',
   },
+  {
+    input: { type: 'government_ends', officeSlug: OFFICE, generic: false },
+    path: '/office/fixture-office-1/run',
+  },
   { input: { type: 'claim_decision', personSlug: PERSON }, path: '/c/fixture-person-1' },
   {
     input: { type: 'new_registration', personSlug: PERSON, generic: false },
@@ -110,6 +114,7 @@ describe('notificationDeepLink', () => {
       { type: 'deadline_reminder', officeSlug: OFFICE, declared: true, generic: true },
       { type: 'deadline_reminder', officeSlug: OFFICE, declared: false, generic: true },
       { type: 'deadline_changed', officeSlug: OFFICE, generic: true },
+      { type: 'government_ends', officeSlug: OFFICE, generic: true },
     ];
     for (const input of generic) {
       expect(notificationDeepLink(input), input.type).toBe('/profile');

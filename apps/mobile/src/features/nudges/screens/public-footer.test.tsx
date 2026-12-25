@@ -33,15 +33,15 @@ function chrome(): PublicPageChrome {
   return fixtures.nudgePublicPage.footer;
 }
 
-function draw(value: PublicPageChrome, testID: 'public.footer' | 'office.public-footer'): void {
+function draw(value: PublicPageChrome): void {
   cleanup();
-  renderWithProviders(<PublicFooter chrome={value} testID={testID} />);
+  renderWithProviders(<PublicFooter chrome={value} />);
 }
 
 describe('PublicFooter', () => {
   it('Open in app comes before Sign up', () => {
     const errors = vi.spyOn(console, 'error');
-    draw(chrome(), 'public.footer');
+    draw(chrome());
     const footer = screen.getByTestId('public.footer');
     const openInApp = within(footer).getByTestId('public.open-in-app');
     const signUp = within(footer).getByTestId('public.sign-up');
@@ -64,7 +64,7 @@ describe('PublicFooter', () => {
       setViewport(width, 900);
       for (const [name, specimen] of Object.entries(fixtures)) {
         if (specimen.footer === null) continue;
-        draw(specimen.footer, 'public.footer');
+        draw(specimen.footer);
         const said = `${name} at ${String(width)}`;
         expect(screen.queryAllByRole('button'), said).toHaveLength(1);
         expect(screen.queryAllByRole('link'), said).toHaveLength(1);
@@ -78,7 +78,7 @@ describe('PublicFooter', () => {
   });
 
   it('Sign up is a link with next', () => {
-    draw(chrome(), 'public.footer');
+    draw(chrome());
     const signUp = screen.getByRole('link', { name: t('nudges:public.signUp') });
     expect(signUp.getAttribute('data-testid')).toBe('public.sign-up');
     expect(signUp.tagName).toBe('A');
@@ -87,30 +87,29 @@ describe('PublicFooter', () => {
 
   it('Open in app calls back', () => {
     const onOpenInApp = vi.fn();
-    draw({ ...chrome(), onOpenInApp }, 'public.footer');
+    draw({ ...chrome(), onOpenInApp });
     const openInApp = screen.getByRole('button', { name: t('nudges:public.openInApp') });
     expect(openInApp.getAttribute('data-testid')).toBe('public.open-in-app');
     fireEvent.click(openInApp);
     expect(onOpenInApp).toHaveBeenCalledTimes(1);
   });
 
-  it('takes the office testID', () => {
-    draw(chrome(), 'office.public-footer');
-    const footer = screen.getByTestId('office.public-footer');
-    expect(screen.queryByTestId('public.footer')).toBeNull();
-    // Its buttons keep their own ids on every page.
-    expect(within(footer).getByTestId('public.open-in-app')).toBeDefined();
+  it('stands with Sign up alone while no store has the app', () => {
+    draw({ ...chrome(), onOpenInApp: null });
+    const footer = screen.getByTestId('public.footer');
+    expect(within(footer).queryByTestId('public.open-in-app')).toBeNull();
+    expect(within(footer).queryAllByRole('button')).toHaveLength(0);
     expect(within(footer).getByTestId('public.sign-up')).toBeDefined();
   });
 
   it('the QR popover anchors to Open in app', async () => {
-    draw(chrome(), 'public.footer');
+    draw(chrome());
     expect(screen.queryByTestId('public.qr')).toBeNull();
     const open = fixtures.nudgeQrOpen.nudge?.qr;
     if (open === undefined) {
       throw new Error('the open fixture holds no popover');
     }
-    draw({ ...chrome(), qr: open }, 'public.footer');
+    draw({ ...chrome(), qr: open });
     const popover = screen.getByTestId('public.qr');
     expect(popover.getAttribute('role')).toBe('dialog');
     expect(await within(popover).findByRole('img')).toBeDefined();
@@ -127,7 +126,7 @@ describe('PublicFooter', () => {
       [1440, 900],
     ] as const) {
       setViewport(width, height);
-      draw(chrome(), 'public.footer');
+      draw(chrome());
       const openInApp = screen.getByTestId('public.open-in-app');
       const signUp = screen.getByTestId('public.sign-up');
       expect(

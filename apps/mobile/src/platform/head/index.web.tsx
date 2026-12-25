@@ -81,6 +81,38 @@ function CoveredView({ target }: Pick<ModalLayerProps, 'target'>): null {
   return null;
 }
 
-export const head: HeadModule = { ThemeColor, Title, ModalLayer, CoveredView };
+function HiddenLayer({ target }: Pick<ModalLayerProps, 'target'>): null {
+  useLayoutEffect(() => {
+    const node = target.current;
+    if (!(node instanceof HTMLElement)) return undefined;
+    // The library keeps the focus in the modal it opened last, and hands it on from two stops beside
+    // the box: all of it goes, up to the element the library put in the page.
+    let layer = node;
+    while (layer.parentElement !== null && layer.parentElement !== document.body) {
+      layer = layer.parentElement;
+    }
+    const held = layer.contains(document.activeElement) ? document.activeElement : null;
+    const shown = layer.style.display;
+    layer.style.display = 'none';
+    return () => {
+      layer.style.display = shown;
+      // Once the whole of the change is drawn: until then the box itself may still be out of sight.
+      queueMicrotask(() => {
+        const free = document.activeElement === null || document.activeElement === document.body;
+        if (free && held instanceof HTMLElement && held.isConnected) held.focus();
+      });
+    };
+  }, [target]);
+  return null;
+}
+
+export const head: HeadModule = {
+  ThemeColor,
+  Title,
+  ModalLayer,
+  CoveredView,
+  HiddenLayer,
+  pageLines: true,
+};
 
 export type * from './types';

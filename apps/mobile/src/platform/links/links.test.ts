@@ -62,13 +62,32 @@ const brandHost = vi.hoisted(() => {
   return state;
 });
 
+const restart = vi.hoisted(() => {
+  const state: { kept: unknown[]; answer: unknown } = { kept: [], answer: null };
+  return {
+    state,
+    native: {
+      keepPlace: (url: string, route: string | null) => {
+        state.kept.push([url, route]);
+      },
+      takeRestart: () => state.answer,
+    },
+  };
+});
+
 const linking = vi.hoisted(() => {
   const state: { url: string | null } = { url: null };
   return state;
 });
 
 vi.mock('react-native', () => rn);
-vi.mock('expo-linking', () => ({ getLinkingURL: () => linking.url }));
+vi.mock('expo-linking', () => ({
+  getLinkingURL: () => linking.url,
+  createURL: (path: string) => 'fixture-scheme:/' + path,
+}));
+vi.mock('expo', () => ({
+  requireOptionalNativeModule: (name: string) => (name === 'ScreenRestart' ? restart.native : null),
+}));
 vi.mock('@/lib/env', () => ({ getAppEnv: (): AppEnv => env.value }));
 vi.mock('expo-constants', () => ({
   default: {
@@ -156,6 +175,19 @@ describe('links', () => {
     expect(web.newestLink()).toBeNull();
     linking.url = 'fixture-scheme://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081';
     expect(phone.newestLink()).toBeNull();
+  });
+
+  it('keeps the page for a screen that starts again, and tells of the restart', () => {
+    phone.keepPlace('/office/x', '/office/[slug]');
+    web.keepPlace('/office/x', '/office/[slug]');
+    expect(restart.state.kept).toEqual([['fixture-scheme://office/x', '/office/[slug]']]);
+
+    expect(phone.takeRestart()).toBeNull();
+    restart.state.answer = { name: 'IllegalStateException', route: null };
+    expect(phone.takeRestart()).toEqual({ name: 'IllegalStateException', route: null });
+    restart.state.answer = { name: 7 };
+    expect(phone.takeRestart()).toBeNull();
+    expect(web.takeRestart()).toBeNull();
   });
 
   it('external links use the system browser', async () => {
@@ -391,6 +423,16 @@ describe('links', () => {
     expect(fakeLinks.keysSupported).toBe(true);
   });
 
+  it('a route that is a sheet is the system sheet on a phone, and leaves the page in place on the web', () => {
+    expect(phone.routeSheet).toEqual({ presentation: 'formSheet' });
+    expect(web.routeSheet).toEqual({ presentation: 'transparentModal' });
+    expect(fakeLinks.routeSheet).toEqual({ presentation: 'formSheet' });
+    linksFake.setRouteSheet('transparentModal');
+    expect(fakeLinks.routeSheet).toEqual({ presentation: 'transparentModal' });
+    linksFake.reset();
+    expect(fakeLinks.routeSheet).toEqual({ presentation: 'formSheet' });
+  });
+
   it('the settings flag', () => {
     expect(phone.appSettingsSupported).toBe(true);
     expect(web.appSettingsSupported).toBe(false);
@@ -596,6 +638,24 @@ describe('app hand-over', () => {
     });
   });
 
+  it('offers the app only where this visitor can get it', () => {
+    const offered = (): boolean[] =>
+      [IPHONE_SAFARI, ANDROID_CHROME, DESKTOP_CHROME].map((agent) => {
+        withAgent(agent);
+        return web.appOffered;
+      });
+    expect(offered()).toEqual([false, false, false]);
+    env.value = { appStoreUrl: APPLE_STORE, playStoreUrl: null, ...NO_SIGN_IN };
+    expect(offered()).toEqual([true, false, true]);
+    env.value = { appStoreUrl: null, playStoreUrl: GOOGLE_STORE, ...NO_SIGN_IN };
+    expect(offered()).toEqual([false, true, true]);
+    // A build with no domain of its own is no visitor's: there the offers stand for the local stack.
+    env.value = { appStoreUrl: null, playStoreUrl: null, ...NO_SIGN_IN };
+    brandHost.value = null;
+    expect(offered()).toEqual([true, true, true]);
+    expect(phone.appOffered).toBe(false);
+  });
+
   it('app targets without a host', () => {
     brandHost.value = null;
     const pkg = brandVariant('staging').androidPackage;
@@ -790,6 +850,10 @@ describe('app hand-over', () => {
     linksFake.appPromotionSupported = true;
     linksFake.storeListingSupported = true;
     expect(fakeLinks.appPromotionSupported).toBe(true);
+    expect(fakeLinks.appOffered).toBe(true);
+    linksFake.appOffered = false;
+    expect(fakeLinks.appOffered).toBe(false);
+    expect(fakeLinks.appPromotionSupported).toBe(true);
     expect(fakeLinks.storeListingSupported).toBe(true);
     const target = { kind: 'link', href: 'https://go.example.test/x', device: 'ios' } as const;
     linksFake.scriptAppTarget(target);
@@ -815,6 +879,7 @@ describe('app hand-over', () => {
 
     linksFake.reset();
     expect(fakeLinks.appPromotionSupported).toBe(false);
+    expect(fakeLinks.appOffered).toBe(false);
     expect(fakeLinks.storeListingSupported).toBe(false);
     expect(fakeLinks.appTarget('/x')).toBeNull();
     expect(fakeLinks.readPublicPageData()).toBeNull();

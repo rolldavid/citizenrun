@@ -244,7 +244,7 @@ it('matches exact county, class, office, district and capacity, and never infers
   expect(
     placeDirectoryRows({ ...m, rows: m.rows.map((r) => ({ ...r, as_of: '2026-04-01' })) }).holdings,
   ).toHaveLength(0);
-  expect(placeDirectoryRows({ ...m, today: '2026-12-29' }).holdings).toHaveLength(0);
+  expect(placeDirectoryRows({ ...m, today: '2026-12-29' }).holdings).toHaveLength(5);
   expect(
     placeDirectoryRows({ ...m, outcomes: { [PA_DCED_OFFICIALS.key]: 'failed' } }).holdings,
   ).toHaveLength(0);
@@ -383,7 +383,9 @@ it('does not reset the evidence clock when a failed refresh has an eligible earl
   const { holdings } = placeDirectoryRows(input);
   expect(holdings).toHaveLength(1);
   expect(holdings[0]).toMatchObject({ carried: true, proof: { checked_at: checked } });
-  expect(placeDirectoryRows({ ...input, today: '2026-12-28' }).holdings).toHaveLength(0);
+  expect(placeDirectoryRows({ ...input, today: '2026-12-28' }).holdings).toMatchObject([
+    { carried: true, proof: { checked_at: checked } },
+  ]);
 });
 
 it('withholds county office scopes where independent reports conflicted', () => {
@@ -640,7 +642,7 @@ it('binds the reviewed DCED borough ID to its exact Census office and only place
       records: new Map([[o.slug, { ...o, district_key }]]),
     }).holdings,
   ).toHaveLength(0);
-  expect(placeDirectoryRows({ ...m, today: '2026-12-29' }).holdings).toHaveLength(0);
+  expect(placeDirectoryRows({ ...m, today: '2026-12-29' }).holdings).toHaveLength(6);
   expect(placeDirectoryRows({ ...m, rows: m.rows.slice(1) }).holdings).toHaveLength(6);
   // Borough councils without a hand-entered county receipt also place cleanly onto their borough-council office.
   const avalon = jurisdiction('census:133999', {

@@ -24,6 +24,7 @@ const LINES: ViewStyle = { gap: space.x1 };
 const LINKS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.x4 };
 // Each link keeps a target's height to itself.
 const LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const LINK_LINE = { role: 'caption' } as const;
 
 /**
  * C-RecordFooters: what stands at the foot of every record. A rule, the fixed footers in the
@@ -47,13 +48,15 @@ export function RecordFooters({ lines, links, note, testID }: RecordFootersProps
         {links.length === 0 ? null : (
           <View style={LINKS}>
             {links.map((link, index) => (
-              <View key={index} style={LINK}>
-                <Text role="caption">
-                  <Link href={link.href} testID={`${testID}-link-${String(index)}`}>
-                    {link.label}
-                  </Link>
-                </Text>
-              </View>
+              <Link
+                key={index}
+                href={link.href}
+                row={LINK}
+                line={LINK_LINE}
+                testID={`${testID}-link-${String(index)}`}
+              >
+                {link.label}
+              </Link>
             ))}
           </View>
         )}

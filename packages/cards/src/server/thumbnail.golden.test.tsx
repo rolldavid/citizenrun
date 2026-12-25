@@ -733,7 +733,18 @@ describe('checks of the other kinds', () => {
     const model = { ...ofKind(kindModelOf('poster'), 'poster'), issueId: TILE_ISSUE };
     const root = canvasOf(model);
     const rects = elementsOf([root], Rect).map((rect) => rect.props);
-    expect(rects[0]).toEqual({ x: 0, y: 0, width: 1080, height: 1350, fill: 'c-poster-bg' });
+    const [ground] = elementsOf([root], 'linearGradient');
+    expect(rects[0]).toEqual({
+      x: 0,
+      y: 0,
+      width: 1080,
+      height: 1350,
+      fill: `url(#${String(ground?.props.id)})`,
+    });
+    expect(elementsOf(ground?.children ?? [], 'stop').map((stop) => stop.props.stopColor)).toEqual([
+      'c-poster-start',
+      'c-poster-end',
+    ]);
     expect(rects[1]).toMatchObject({ x: 760, y: 0, width: 320, height: 320 });
     expect(String(rects[1]?.fill)).toMatch(/^url\(#/);
     // The plate, then the tile with the light theme's pair in both themes.
@@ -777,8 +788,8 @@ describe('checks of the other kinds', () => {
     ]);
     const [district] = elementsOf([placedGroups(root)[1] ?? root], 'path');
     expect(district?.props).toMatchObject({ fill: 'c-poster-text' });
-    // A poster's thumbnail draws no gradient but its glow.
-    expect(elementsOf([root], 'linearGradient')).toEqual([]);
+    // A poster's thumbnail draws its ground's gradient and its glow, and no other.
+    expect(elementsOf([root], 'linearGradient')).toHaveLength(1);
   });
 
   it('a poster is the same in both themes', () => {
@@ -818,9 +829,12 @@ describe('checks of the other kinds', () => {
     expect(placedGroups(root).map((group) => group.props.transform)).toEqual([
       `translate(668 728) scale(${String(Math.round(((374 - 56) / 96) * 1000) / 1000)})`,
     ]);
-    expect(elementsOf([root], 'linearGradient')).toEqual([]);
+    // The ground's gradient alone: the drawing's body is flat.
+    expect(elementsOf([root], 'linearGradient')).toHaveLength(1);
     const markup = markupOfModel(model, 'dark');
-    expect(markup).toContain(CARD_COLORS.dark.posterBg);
+    for (const [stop] of CARD_COLORS.dark.posterStops) {
+      expect(markup).toContain(`stop-color="${stop}"`);
+    }
     expect(markup).not.toContain(CARD_COLORS.dark.surface);
   });
 

@@ -37,8 +37,8 @@ function targetTypeOf(kind: ReplayKind): ModerationReplayEntry['targetType'] {
  * permanent failure), or the job's creation time for an automatic change; the entry is written at
  * `replay/moderation/<UTC date of at>/<job id>.json`, so a retry writes the same key and bytes.
  * A suspension for an under-13 finding says so, from the admin action or the payload, so a restore
- * deletes the account by the same rule (D-492). Logs the kind only; the entry is never logged or
- * presigned.
+ * deletes the account by the same rule (D-492); a late ban says so too, so a restore only suspends
+ * the account. Logs the kind only; the entry is never logged or presigned.
  */
 export const replayLogJob: JobDefinition<'replay.log'> = {
   name: 'replay.log',
@@ -47,6 +47,7 @@ export const replayLogJob: JobDefinition<'replay.log'> = {
   async handle(payload, ctx) {
     let at = ctx.job.createdOn;
     let under13 = payload.under13 === true;
+    let lateBan = false;
     if (payload.adminActionId !== null) {
       const [action] = await ctx.db
         .select({ createdAt: adminActions.createdAt, target: adminActions.target })
@@ -57,6 +58,7 @@ export const replayLogJob: JobDefinition<'replay.log'> = {
       }
       at = action.createdAt;
       under13 = action.target?.['under_13'] === true;
+      lateBan = action.target?.['late_ban'] === true;
     }
     const targetType = targetTypeOf(payload.kind);
     const user = targetType === 'user';
@@ -69,6 +71,7 @@ export const replayLogJob: JobDefinition<'replay.log'> = {
       reason: payload.kind === 'user_suspended' ? payload.reason : null,
       at: at.toISOString(),
       ...(payload.kind === 'user_suspended' && under13 ? { under13 } : {}),
+      ...(payload.kind === 'user_suspended' && lateBan ? { lateBan } : {}),
     };
     await writeReplayEntry(ctx.storage.backups, 'replay/moderation', ctx.job.id, entry);
     ctx.log.info('replay.logged', { kind: payload.kind });

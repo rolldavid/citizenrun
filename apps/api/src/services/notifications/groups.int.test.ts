@@ -16,6 +16,8 @@ import { countUnreadNotifications } from './unread.ts';
 
 // L-notification-groups at the query level (TEST-notify-grouping). The grouped
 // rows are factory rows of type `like` sharing a group_key.
+// No row here is a vote's or a total's, so no switch is asked.
+const SWITCHES = { isOn: () => Promise.resolve(false) };
 const NOW = new Date('2027-03-10T12:00:00.000Z');
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -47,7 +49,7 @@ async function allPages(db: Db, userId: string, limit: number): Promise<GroupDes
   const pages: GroupDescriptor[][] = [];
   let cursor: { h: string; d: string } | null = null;
   for (;;) {
-    const { groups, hasMore } = await selectGroupPage(db, userId, cursor, limit, NOW);
+    const { groups, hasMore } = await selectGroupPage(db, userId, cursor, limit, NOW, SWITCHES);
     pages.push(groups);
     const last = groups.at(-1);
     if (!hasMore || last === undefined) {
@@ -66,7 +68,7 @@ describe('L-notification-groups', () => {
     await like(db, viewer.id, at(1, 9), { groupKey, actorId: a.id });
     await like(db, viewer.id, at(1, 10), { groupKey, actorId: b.id });
     const newest = await like(db, viewer.id, at(1, 11), { groupKey, actorId: c.id });
-    const { groups, hasMore } = await selectGroupPage(db, viewer.id, null, 20, NOW);
+    const { groups, hasMore } = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
     expect(hasMore).toBe(false);
     expect(groups).toEqual([
       { groupKey, day: '2027-03-09', headId: newest.id, count: 3, read: false },
@@ -80,7 +82,7 @@ describe('L-notification-groups', () => {
     const groupKey = `like:${newId()}`;
     const late = await like(db, viewer.id, at(2, 23, 59), { groupKey, actorId: actor.id });
     const early = await like(db, viewer.id, at(1, 0, 1), { groupKey, actorId: actor.id });
-    const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW);
+    const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
     expect(groups.map((group) => [group.day, group.headId, group.count])).toEqual([
       ['2027-03-09', early.id, 1],
       ['2027-03-08', late.id, 1],
@@ -101,7 +103,7 @@ describe('L-notification-groups', () => {
     const kept = await like(db, viewer.id, at(1, 9), { groupKey: mixed, actorId: active.id });
     await like(db, viewer.id, at(1, 10), { groupKey: mixed, actorId: suspended.id });
     await like(db, viewer.id, at(1, 11), { groupKey: onlySuspended, actorId: suspended.id });
-    const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW);
+    const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
     expect(groups).toEqual([
       { groupKey: mixed, day: '2027-03-09', headId: kept.id, count: 1, read: false },
     ]);
@@ -143,17 +145,17 @@ describe('L-notification-groups', () => {
         actorId: actor.id,
       });
     }
-    const first = await selectGroupPage(db, viewer.id, null, 10, NOW);
+    const first = await selectGroupPage(db, viewer.id, null, 10, NOW, SWITCHES);
     const last = first.groups.at(-1);
     if (last === undefined) {
       throw new Error('The first page is empty.');
     }
     const cursor = { h: last.headId, d: last.day };
-    const before = await selectGroupPage(db, viewer.id, cursor, 10, NOW);
+    const before = await selectGroupPage(db, viewer.id, cursor, 10, NOW, SWITCHES);
     // New rows arrive: new groups today, and a new row of a group already on page 1.
     const fresh = await like(db, viewer.id, at(0, 11), { groupKey: `like:${newId()}` });
     await like(db, viewer.id, at(0, 11, 30), { groupKey: keys[29] ?? null, actorId: actor.id });
-    const after = await selectGroupPage(db, viewer.id, cursor, 10, NOW);
+    const after = await selectGroupPage(db, viewer.id, cursor, 10, NOW, SWITCHES);
     expect(after).toEqual(before);
     expect(after.groups.map((group) => group.headId)).not.toContain(fresh.id);
     const firstIds = new Set(first.groups.map((group) => group.headId));
@@ -164,7 +166,7 @@ describe('L-notification-groups', () => {
     const db = getTestDb();
     const viewer = await insertUser(db);
     const old = await like(db, viewer.id, at(20));
-    const page = await selectGroupPage(db, viewer.id, null, 20, NOW);
+    const page = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
     expect(page.groups.map((group) => group.headId)).toEqual([old.id]);
     expect(page.hasMore).toBe(false);
 
@@ -172,11 +174,11 @@ describe('L-notification-groups', () => {
     const reached = await insertUser(db);
     const edge = await like(db, reached.id, at(NOTIFICATIONS_MAX_WINDOWS * 7 - 1));
     expect(
-      (await selectGroupPage(db, reached.id, null, 20, NOW)).groups.map((g) => g.headId),
+      (await selectGroupPage(db, reached.id, null, 20, NOW, SWITCHES)).groups.map((g) => g.headId),
     ).toEqual([edge.id]);
     const beyond = await insertUser(db);
     await like(db, beyond.id, at(183));
-    expect(await selectGroupPage(db, beyond.id, null, 20, NOW)).toEqual({
+    expect(await selectGroupPage(db, beyond.id, null, 20, NOW, SWITCHES)).toEqual({
       groups: [],
       hasMore: false,
     });
@@ -211,14 +213,14 @@ describe('L-notification-groups', () => {
         read: false,
       });
     }
-    expect((await selectGroupPage(db, viewer.id, null, 20, NOW)).groups).toEqual([]);
+    expect((await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES)).groups).toEqual([]);
 
     const read = pinned[2];
     if (read === undefined) {
       throw new Error('No pinned row was written.');
     }
     await db.update(notifications).set({ readAt: NOW }).where(eq(notifications.id, read.id));
-    expect((await selectGroupPage(db, viewer.id, null, 20, NOW)).groups).toEqual([
+    expect((await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES)).groups).toEqual([
       { groupKey: `id:${read.id}`, day: '2027-03-09', headId: read.id, count: 1, read: true },
     ]);
     expect((await selectPinned(db, viewer.id)).map((head) => head.headId)).not.toContain(read.id);
@@ -252,7 +254,7 @@ describe('L-notification-groups', () => {
     const heads = await selectPinned(db, viewer.id);
     expect(heads.map((head) => head.headId)).toEqual([changed.id, ...newestFour]);
     const oldestTwo = others.slice(0, 2).map((row) => row.id);
-    const listed = (await selectGroupPage(db, viewer.id, null, 20, NOW)).groups.map(
+    const listed = (await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES)).groups.map(
       (group) => group.headId,
     );
     for (const id of oldestTwo) {
@@ -275,7 +277,7 @@ describe('L-notification-groups', () => {
       target: null,
       createdAt: at(1),
     });
-    const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW);
+    const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
     expect(groups).toEqual([
       { groupKey, day: '2027-03-09', headId: mine.id, count: 1, read: false },
     ]);
@@ -298,7 +300,7 @@ describe('L-notification-groups', () => {
       pinned: true,
       createdAt: at(1, 11),
     });
-    expect(await selectGroupPage(db, admin.id, null, 20, NOW)).toEqual({
+    expect(await selectGroupPage(db, admin.id, null, 20, NOW, SWITCHES)).toEqual({
       groups: [],
       hasMore: false,
     });
@@ -320,11 +322,12 @@ describe('L-notification-groups', () => {
           return [];
         },
       } as unknown as Tx; // only execute is called
-      await selectGroupPage(explaining, viewer.id, null, 20, NOW);
+      await selectGroupPage(explaining, viewer.id, null, 20, NOW, SWITCHES);
       return lines;
     });
-    // The first statement is the window query.
+    // The first statement reads the vote and money rows of the window, the second is the window query.
     expect(plans[0]).toContain('notifications_user');
+    expect(plans[1]).toContain('notifications_user');
   });
 
   it("a blocked actor's rows are left out of the group count", async () => {
@@ -340,14 +343,14 @@ describe('L-notification-groups', () => {
     await like(db, viewer.id, at(1, 12), { groupKey, actorId: d.id });
     await insertBlock(db, { blockerId: viewer.id, blockedId: c.id });
     await insertBlock(db, { blockerId: d.id, blockedId: viewer.id });
-    const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW);
+    const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
     expect(groups).toEqual([
       { groupKey, day: '2027-03-09', headId: newest.id, count: 2, read: false },
     ]);
     // A group whose every actor is blocked is absent.
     const alone = `like:${newId()}`;
     await like(db, viewer.id, at(2, 9), { groupKey: alone, actorId: c.id });
-    expect((await selectGroupPage(db, viewer.id, null, 20, NOW)).groups).toHaveLength(1);
+    expect((await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES)).groups).toHaveLength(1);
   });
 
   it('admin alerts are never listed or counted', async () => {
@@ -364,9 +367,9 @@ describe('L-notification-groups', () => {
       groupKey: `like:${newId()}`,
       actorId: actor.id,
     });
-    const { groups } = await selectGroupPage(db, admin.id, null, 20, NOW);
+    const { groups } = await selectGroupPage(db, admin.id, null, 20, NOW, SWITCHES);
     expect(groups.map((group) => group.headId)).toEqual([liked.id]);
     expect(await selectPinned(db, admin.id)).toEqual([]);
-    expect(await countUnreadNotifications(db, admin.id)).toBe(1);
+    expect(await countUnreadNotifications(db, admin.id, SWITCHES)).toBe(1);
   });
 });

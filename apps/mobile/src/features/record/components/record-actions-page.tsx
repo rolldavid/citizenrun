@@ -38,6 +38,7 @@ const IN_LIST: ViewStyle = {
 const ROW: ViewStyle = { ...IN_LIST, paddingBottom: space.x3 };
 const HEADER: ViewStyle = { ...IN_LIST, paddingTop: space.x4, paddingBottom: space.x3 };
 const PERSON_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+const PERSON_LINE = { role: 'caption', tone: 'secondary' } as const;
 const EMPTY: ViewStyle = { marginTop: space.x2 };
 const END: ViewStyle = { ...IN_LIST, paddingTop: space.x4, paddingBottom: space.x12 };
 
@@ -63,13 +64,14 @@ export function RecordActionsPage({ vm }: { vm: ReadyActions }): JSX.Element {
 
   const header = (
     <View style={HEADER}>
-      <View style={PERSON_LINK}>
-        <Text role="caption" tone="secondary">
-          <Link href={person.recordHref} testID={ACTIONS_TEST_IDS.person}>
-            {person.name}
-          </Link>
-        </Text>
-      </View>
+      <Link
+        href={person.recordHref}
+        row={PERSON_LINK}
+        line={PERSON_LINE}
+        testID={ACTIONS_TEST_IDS.person}
+      >
+        {person.name}
+      </Link>
       {none ? (
         <View style={EMPTY}>
           <Text role="body" testID={ACTIONS_TEST_IDS.empty}>
@@ -112,7 +114,7 @@ export function RecordActionsPage({ vm }: { vm: ReadyActions }): JSX.Element {
           header={header}
           // The person is already in view: more rows load below them.
           status={items.status === 'loading' ? 'loadingMore' : items.status}
-          loadingShape="row"
+          loadingShape="plainRow"
           inset={REACH}
           end={end}
           onEndReached={items.onEndReached}

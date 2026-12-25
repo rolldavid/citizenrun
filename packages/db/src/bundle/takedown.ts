@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { retireTakenDownContactPoints } from './contact-takedown.ts';
+import { rowSuppressed } from './suppressions.ts';
 
 // Takes the rows a whole-row suppression names out of the app (T-suppressions, D-1124): in the
 // admin's decision itself, and in every load, revert and filings match, which find a row that came
@@ -97,6 +98,115 @@ export async function takeDown(
     }
   }
   return applyTakedowns(tx, { now: input.now });
+}
+
+/** One suppression a lift took away: what is needed to write it again, and no value it kept out. */
+export type LiftedSuppression = { table: string; key: string; field: string; reason: string };
+
+/** A suppression that stays when its request's takedown is lifted, and whose it is from then on. */
+export type KeptSuppression = {
+  table: string;
+  key: string;
+  field: string;
+  /** The other request that keeps it out; null when an admin does. */
+  requestId: string | null;
+  reason: string;
+};
+
+/** How long a decision or a lift waits for a lock (T-suppressions). */
+const LOCK_WAIT = '5s';
+
+/**
+ * Takes the lock under which takedowns are decided and lifted, one at a time, and then, for a lift,
+ * the people and offices the request's suppressions name, which a decision and an admin's edit also
+ * lock before they write a suppression. Take it before any other row. From here to its end the
+ * transaction waits for no lock longer than LOCK_WAIT: a data load can hold a row for minutes, and
+ * every decision would wait behind this one. Postgres then answers 55P03, for the caller to pass on.
+ */
+export async function lockTakedowns(tx: Tx, requestId?: string): Promise<void> {
+  await tx.execute(sql`select set_config('lock_timeout', ${LOCK_WAIT}, true)`);
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended('takedowns', 0))`);
+  if (requestId === undefined) {
+    return;
+  }
+  for (const table of ['people', 'offices'] as const) {
+    // no index on request_id: takedowns are few and a lift is rare; people_source_key_key,
+    // offices_source_key_key
+    await tx.execute(
+      sql`select t.id from ${sql.identifier(table)} t
+          where t.source_key in (
+            select x.target_key from suppressions x
+            where x.request_id = ${requestId}::uuid and x.target_table = ${table})
+          order by t.id for update of t`,
+    );
+  }
+}
+
+/**
+ * Lifts the takedown a removal request made (T-suppressions): deletes the suppressions that name the
+ * request and returns them, none when there is nothing to lift. One in `kept` stays in force, under
+ * the request or the admin that also keeps it out. A person whom that takedown alone retired is back
+ * at once when a candidacy or a seat of theirs is left, unless another suppression names them; one
+ * with neither has no page to show, and returns with the next load or filing that brings one. What a
+ * takedown deleted (a candidacy, a seat, a contact point, a photo, a website, where to file) returns
+ * with the next load or filing that has it.
+ */
+export async function liftTakedown(
+  tx: Tx,
+  input: { requestId: string; kept?: readonly KeptSuppression[] },
+): Promise<LiftedSuppression[]> {
+  await lockTakedowns(tx, input.requestId);
+  for (const kept of input.kept ?? []) {
+    // `created_at` stays: it is when the person was retired.
+    // index: suppressions_target_key
+    await tx.execute(
+      sql`update suppressions set request_id = ${kept.requestId}::uuid, reason = ${kept.reason}
+          where target_table = ${kept.table} and target_key = ${kept.key} and field = ${kept.field}
+            and request_id = ${input.requestId}::uuid`,
+    );
+  }
+  // no index: takedowns are few and a lift is rare
+  const lifted = await tx.execute<{
+    target_table: string;
+    target_key: string;
+    field: string;
+    reason: string;
+    created_at: string;
+  }>(
+    sql`delete from suppressions where request_id = ${input.requestId}::uuid
+        returning target_table, target_key, field, reason, created_at::text as created_at`,
+    'objects',
+  );
+  for (const row of lifted) {
+    if (row.target_table === 'people' && row.field === '*') {
+      // One retired before the takedown was retired for another reason, and stays so.
+      // index: people_source_key_key; suppressions_target_key; candidacies_person_election_key;
+      // officeholders_person
+      await tx.execute(
+        sql`update people p set retired_at = null
+            where p.source_key = ${row.target_key} and p.merged_into is null
+              and p.retired_at = p.reverted_at and p.retired_at >= ${row.created_at}::timestamptz
+              and not ${rowSuppressed('people', sql`p.source_key`)}
+              and (exists (select 1 from candidacies c where c.person_id = p.id)
+                   or exists (select 1 from officeholders h where h.person_id = p.id))`,
+      );
+    } else if (row.target_table === 'people' || row.target_table === 'offices') {
+      // index: people_source_key_key; offices_source_key_key
+      await tx.execute(
+        sql`update ${sql.identifier(row.target_table)} t set overrides = t.overrides - ${row.field}::text
+            where t.source_key = ${row.target_key}
+              and t.overrides -> ${row.field}::text -> 'suppressed' = 'true'::jsonb`,
+      );
+    }
+  }
+  return lifted
+    .map(({ target_table: table, target_key: key, field, reason }) => ({
+      table,
+      key,
+      field,
+      reason,
+    }))
+    .sort((a, b) => (`${a.table} ${a.field} ${a.key}` < `${b.table} ${b.field} ${b.key}` ? -1 : 1));
 }
 
 /** Deletes candidacies with their filings; a declaration and a campaign link only lose the link. */

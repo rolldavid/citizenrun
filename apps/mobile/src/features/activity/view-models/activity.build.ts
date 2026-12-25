@@ -20,6 +20,7 @@ export function isShownInActivity(n: NotificationView): boolean {
       return n.actors.length > 0;
     case 'deadline_reminder':
     case 'deadline_changed':
+    case 'government_ends':
     case 'like':
     case 'comment':
     case 'reply':
@@ -31,6 +32,7 @@ export function isShownInActivity(n: NotificationView): boolean {
     case 'new_filing':
     case 'claim_prompt':
     case 'claim_decision':
+    case 'new_registration':
       return true;
     case 'account_notice':
       switch (n.notice) {
@@ -47,10 +49,10 @@ export function isShownInActivity(n: NotificationView): boolean {
           // A notice this build does not know.
           return false;
       }
-    case 'new_registration':
     case 'new_vote':
+      return n.vote !== null;
     case 'new_money':
-      return false;
+      return n.totalReceiptsCents !== null && n.asOf !== null;
     default:
       // A type this build does not know (admin_alert among them, D-801) is not drawn.
       return false;
@@ -74,6 +76,7 @@ export function activityHref(n: NotificationView): Href | null {
         generic: false,
       });
     case 'deadline_changed':
+    case 'government_ends':
       return notificationDeepLink({ type: n.type, officeSlug: n.office.slug, generic: false });
     case 'like':
     case 'comment':
@@ -109,13 +112,13 @@ export function activityHref(n: NotificationView): Href | null {
       return notificationDeepLink({ type: 'help_offer' });
     case 'new_filing':
     case 'claim_prompt':
+    case 'new_registration':
       return notificationDeepLink({ type: n.type, personSlug: n.person.slug, generic: false });
     case 'claim_decision':
       return notificationDeepLink({ type: 'claim_decision', personSlug: n.person.slug });
-    case 'new_registration':
     case 'new_vote':
     case 'new_money':
-      return null;
+      return notificationDeepLink({ type: n.type, personSlug: n.person.slug });
     default:
       return assertNever(n);
   }

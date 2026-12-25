@@ -120,9 +120,9 @@ export async function unreadCounts(member: Member): Promise<UnreadMessageCounts>
 /**
  * Runs `navigate` and resolves once the page's realtime socket is open and its badge counts are
  * settled. The resync of every open asks for Me again, on every route, so a request for Me made
- * after the socket shows the open. It asks for the counts again too, but the query client starts
- * no second request while their first is still out, so no later request for them can be waited
- * for: the wait is for the counts to have answered and for no request for either to be out.
+ * after the socket shows the open. It asks for the counts again too, after their first request when
+ * that one is still out: the wait is for the counts to have answered and for no request for either
+ * to be out. A count asked for once more after that takes nothing back that a frame has set.
  * The order is that of the page's own events, not of two clocks.
  */
 export async function withLiveSocket(page: Page, navigate: () => Promise<unknown>): Promise<void> {

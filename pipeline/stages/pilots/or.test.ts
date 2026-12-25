@@ -698,7 +698,7 @@ describe('Oregon statute pass, merged', () => {
     }
   });
 
-  it('party: a precinct committeeperson carries seven eligibility rows and no term start', () => {
+  it('party: a precinct committeeperson carries seven eligibility rows and a 35-day term start', () => {
     const office = officeByTitle(
       capture('party'),
       MULTNOMAH_DEMOCRATS,
@@ -715,9 +715,20 @@ describe('Oregon statute pass, merged', () => {
       ['other', `${ORS}ors248.html`],
       ['other', `${ORS}ors248.html`],
     ]);
-    // ORS 248.015(6): the 35th day after the primary is no term-start rule.
+    // ORS 248.015(6): the 35th day after the primary starts the precinct committeeperson term.
     expect(
       capture('party').template.template.party_committee.offices.map((o) => [o.key, o.term_start]),
-    ).toEqual([['precinct-committeeperson', null]]);
+    ).toEqual([
+      [
+        'precinct-committeeperson',
+        {
+          value: { kind: 'days_after_election', days: 35, nth_weekday: null },
+          source_url: `${ORS}ors248.html`,
+          quote:
+            'The term of office of a precinct committeeperson is from the 35th day after the date of the primary election until the 35th day after the date of the next following primary election.',
+          citation: 'ORS 248.015(6)',
+        },
+      ],
+    ]);
   });
 });

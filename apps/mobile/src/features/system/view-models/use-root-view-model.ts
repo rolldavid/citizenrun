@@ -55,8 +55,13 @@ import {
   useUpgradeBlocked,
 } from '../data/system-state';
 
-import { closeCreateDialog, openCreateDialog, useCreateDialogOpen } from './create-dialog-store';
+import {
+  closeCreateDialog,
+  useCreateDialogBehind,
+  useCreateDialogOpen,
+} from './create-dialog-store';
 import { useGuardState } from './guard-state';
+import { openCreate } from './open-create';
 import { buildShell, guardSessionOf, homeHoldsSplash, systemScreenFor } from './root.build';
 import type { NavItem, RootViewModel } from './root.types';
 import { buildSuspended } from './suspended.build';
@@ -75,6 +80,7 @@ export function useRootViewModel(): RootViewModel {
   const { path, me, routeClass } = g;
   const { breakpoint } = g.input;
   const createDialogOpen = useCreateDialogOpen();
+  const createDialogBehind = useCreateDialogBehind(path);
   // The suspension visit is memory outside React; Continue renders again through this.
   const [, continued] = useReducer((count: number) => count + 1, 0);
 
@@ -222,10 +228,10 @@ export function useRootViewModel(): RootViewModel {
     shell,
     suspendedScreen,
     createDialogOpen,
+    createDialogBehind,
     onNavigate: (item: NavItem) => {
-      // PC6B-10: at medium and expanded Post opens the create dialog with no URL change.
-      if (item === 'post' && shell.signedIn && breakpoint !== 'compact') {
-        openCreateDialog();
+      if (item === 'post' && shell.signedIn) {
+        openCreate(breakpoint);
         return;
       }
       navigateTo(navTargetFor(item, shell.signedIn));

@@ -148,7 +148,7 @@ describe('StickyFooter', () => {
           if (action !== undefined) {
             const button = screen.getByTestId(action.testID);
             expect(button.textContent, state).toBe(action.label);
-            expect(faceOf(button).style.minHeight, state).toBe(`${String(size.button)}px`);
+            expect(faceOf(button).style.minHeight, state).toBe(`${String(size.buttonLarge)}px`);
           }
         }
       }

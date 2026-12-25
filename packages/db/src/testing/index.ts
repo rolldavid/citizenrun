@@ -63,6 +63,7 @@ export * from './factories-money.ts';
 export * from './money-lobbying.ts';
 export * from './money-categories.ts';
 export * from './factories-records.ts';
+export { insertMoneyLoads, insertVoteLoads } from './alert-loads.ts';
 export {
   MONEY_GATE_CASES,
   baseMoneyRows,

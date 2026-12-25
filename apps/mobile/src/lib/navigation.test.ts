@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { resetSessionPresence } from '@/lib/session-state';
 import { resetRouterMock, routerModule, routerCalls, setCanGoBack } from '@/test/router-mock';
+import { linksFake } from '@/test/platform/links';
 import { storageFake } from '@/test/platform/storage';
 
 import {
@@ -420,6 +421,49 @@ describe('the router calls', () => {
     markNavigationReady();
     dismissTo('/settings');
     expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/settings' }]);
+  });
+});
+
+describe('the plan as the app’s own sheet', () => {
+  const PLAN = '/office/county-treasurer/run';
+
+  afterEach(() => {
+    linksFake.reset();
+  });
+
+  it('a plan that takes the place of another route stands over its office’s page', () => {
+    linksFake.setRouteSheet('transparentModal');
+    markNavigationReady();
+    for (const [go, op] of [
+      [replaceWith, 'replace'],
+      [dismissTo, 'dismissTo'],
+    ] as const) {
+      routerCalls.length = 0;
+      go(PLAN);
+      expect(routerCalls, op).toEqual([
+        { op, path: '/office/county-treasurer' },
+        { op: 'push', path: PLAN },
+      ]);
+    }
+    // A plan that is opened over a page has that page under it.
+    routerCalls.length = 0;
+    navigateTo(PLAN);
+    expect(routerCalls).toEqual([{ op: 'push', path: PLAN }]);
+    for (const path of ['/office/county-treasurer', '/settings', '/office/run']) {
+      routerCalls.length = 0;
+      replaceWith(path);
+      expect(routerCalls, path).toEqual([{ op: 'replace', path }]);
+    }
+  });
+
+  it('a phone, whose navigator draws the sheet, is asked for nothing more', () => {
+    markNavigationReady();
+    replaceWith(PLAN);
+    dismissTo(PLAN);
+    expect(routerCalls).toEqual([
+      { op: 'replace', path: PLAN },
+      { op: 'dismissTo', path: PLAN },
+    ]);
   });
 });
 

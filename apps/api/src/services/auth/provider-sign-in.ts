@@ -7,7 +7,11 @@ import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { finishSignIn } from './complete-sign-in.ts';
 import { consumeNonce, findUsableNonce } from './nonces.ts';
-import { applyExistingIdentity, resolveIdentity } from './resolve-identity.ts';
+import {
+  applyExistingIdentity,
+  resolveIdentity,
+  resolveIdentityForWrite,
+} from './resolve-identity.ts';
 import type { IdentityInput, Resolution } from './resolve-identity.ts';
 import type { NewSession } from './sessions.ts';
 import {
@@ -119,7 +123,7 @@ export async function providerSignIn(
     }
     let checked = first.kind === 'new';
     for (let attempt = 1; attempt <= MAX_RESOLUTIONS; attempt += 1) {
-      const resolution = await resolveIdentity(tx, identity, deps.keyRing);
+      const resolution = await resolveIdentityForWrite(tx, identity, deps.keyRing);
       const refusal = refusalOf(resolution, intent, viewer);
       if (refusal !== null) {
         return { refuse: refusal };

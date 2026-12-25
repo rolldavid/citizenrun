@@ -10,7 +10,7 @@ import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 import { upload } from '@/platform/upload';
 import type { PickedPhoto, PickedVideo, PickOutcome } from '@/platform/upload';
-import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { linksFake } from '@/test/platform/links';
 import { slideImageFake } from '@/test/platform/slide-image';
@@ -474,6 +474,22 @@ describe('useCreateViewModel', () => {
     expect(hook.result.current.draftCaption).toBe('The failed one');
   });
 
+  it('a dialog that waited behind a page still has its slides and the caption as typed', async () => {
+    let inFront = true;
+    const hook = mount({ presentation: 'dialog', inFront: () => inFront });
+    await toDetails(hook);
+    act(() => {
+      hook.result.current.onCaptionChange('Half a sen');
+    });
+    inFront = false;
+    hook.rerender();
+    inFront = true;
+    hook.rerender();
+    expect(hook.result.current.studio.stage).toBe('details');
+    expect(hook.result.current.draftCaption).toBe('Half a sen');
+    expect(ops('release')).toHaveLength(0);
+  });
+
   it('leaving without posting releases the picks and keeps the draft', async () => {
     storageFake.seed({ 'draft:post': { text: 'A kept caption', savedAt: NOW.toISOString() } });
     const hook = mount();
@@ -764,6 +780,76 @@ describe('the post studio', () => {
     await advance(0);
     expect(hook.result.current.stage).toBe('details');
     expect(studioOf(hook).slides).toMatchObject([{ boxes: [{ text: 'As it was' }] }]);
+  });
+
+  it('the shape, the crop and the slides stay as they are while the pictures are made', async () => {
+    const hook = mount();
+    await choose(hook, picked([photo(1), photo(2)]));
+    const { media, ratio } = hook.result.current;
+    expect(ratio).toBe('portrait');
+    act(() => {
+      hook.result.current.onNext();
+      hook.result.current.onRatioChange('square');
+      hook.result.current.onCropChange(media[0]?.id ?? '', { x: 1, y: 1, width: 80, height: 100 });
+      hook.result.current.onRemoveMedia(media[1]?.id ?? '');
+    });
+    await advance(0);
+    expect(hook.result.current.stage).toBe('details');
+    expect(hook.result.current.ratio).toBe('portrait');
+    expect(hook.result.current.media).toEqual(media);
+    // Back in the editor the shape is the person's again.
+    act(() => {
+      hook.result.current.onBack();
+      hook.result.current.onRatioChange('square');
+    });
+    expect(hook.result.current.ratio).toBe('square');
+  });
+
+  it('a refused post opens again in the dialog as it was, words and slide in view included', async () => {
+    const first = mount({ presentation: 'dialog' });
+    writeSlide(first, 'Words to keep');
+    await choose(first, picked([photo(1)]));
+    act(() => {
+      studioOf(first).onSelectSlide(studioOf(first).slides[0]?.id ?? '');
+      first.result.current.onNext();
+    });
+    await advance(0);
+    stub.use([
+      { method: 'POST', path: '/v1/uploads', reply: apiError(429, 'daily_limit_reached') },
+    ]);
+    const made = first.result.current;
+    act(() => {
+      first.result.current.onPost('  As typed ');
+    });
+    first.unmount();
+    await advance(0);
+    const refused = postUpload.getState();
+    if (refused?.status !== 'failed') throw new Error('expected a refused post');
+    refused.onEdit?.();
+
+    const again = mount({ presentation: 'dialog' });
+    const vm = again.result.current;
+    expect(vm.stage).toBe('details');
+    expect([vm.media, vm.ratio]).toEqual([made.media, made.ratio]);
+    expect(vm.studio.slideId).toBe(made.studio.slideId);
+    expect(vm.draftCaption).toBe('  As typed ');
+    expect(vm.uploadBusy).toBe(false);
+    // The draft outlives a reload, as that of any post being made.
+    expect(storage.get('draft:post')?.text).toBe('  As typed ');
+    // A slide added now takes an id of its own.
+    act(() => {
+      again.result.current.onBack();
+      studioOf(again).onAddTextSlide();
+    });
+    const ids = studioOf(again).slides.map((slide) => slide.id);
+    expect(ids).toHaveLength(made.media.length + 1);
+    expect(new Set(ids).size).toBe(ids.length);
+    // The files are Create's again: leaving frees them.
+    const released = vi.spyOn(upload, 'release');
+    again.unmount();
+    const freed = released.mock.calls.flatMap(([items]) => items.map((item) => item.previewUri));
+    released.mockRestore();
+    expect(freed).toContain(photo(1).previewUri);
   });
 
   it('a slide that cannot be drawn stays in the editor and frees what was made', async () => {

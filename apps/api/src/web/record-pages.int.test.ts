@@ -141,7 +141,51 @@ describe('GET /c/:slug/funding', () => {
   it('the head has the title and description, is indexed (no noindex in the head or the header), no image', async () => {
     const path = `/c/${holderSlug()}/funding`;
     const html = await productionPage(path);
-    expectHead(html, `Fixture Moneyholder: Record | ${PRODUCTION_NAME}`, 'Record', path);
+    expectHead(
+      html,
+      `Fixture Moneyholder: Record | ${PRODUCTION_NAME}`,
+      'Raised $4,000,000 in 2025-26.',
+      path,
+    );
+  });
+
+  it('a total that is not known is said in words, never as a figure', async () => {
+    const path = `/c/${holderSlug()}/funding`;
+    await app.deps.db.execute(
+      sql`update money_person_cycles set total_receipts_cents = null
+          where person_id = ${fixture.personIds[0] ?? ''}::uuid`,
+    );
+    const unknown = headOf(await okPage(await get(path)));
+    expect(unknown).toContain(
+      '<meta name="description" content="The total raised is not known yet.">',
+    );
+    // A period no report covers says why, in the words of the page.
+    await app.deps.db.execute(
+      sql`update money_person_cycles set coverage = 'race_pending', total_receipts_cents = 400000000
+          where person_id = ${fixture.personIds[0] ?? ''}::uuid`,
+    );
+    const pending = headOf(await okPage(await get(path)));
+    expect(pending).not.toContain('$');
+    expect(pending).not.toContain('content="Record"');
+  });
+
+  it("a hold on the campaign's own link takes the figure out of the head on the next request", async () => {
+    const path = `/c/${holderSlug()}/funding`;
+    expect(headOf(await okPage(await get(path)))).toContain('Raised $4,000,000');
+    const [link] = await app.deps.db.execute<{ id: string; source_key: string }>(
+      sql`select id, source_key from finance_filer_links
+          where person_id = ${fixture.personIds[0] ?? ''}::uuid and fec_committee_id is not null`,
+      'objects',
+    );
+    await insertRecordHold(app.deps.db, {
+      targetType: 'finance_link',
+      targetKey: link?.source_key ?? '',
+      targetId: link?.id ?? '',
+      personId: fixture.personIds[0] ?? '',
+    });
+    for (const held of [path, `/c/${holderSlug()}`]) {
+      expect(headOf(await okPage(await get(held))), held).not.toContain('Raised');
+    }
   });
 
   it("the data block holds the page's values and nothing held", async () => {
@@ -243,6 +287,21 @@ describe('GET /committees/:fecId', () => {
       html,
       `Zqxmoney Fixture Committee: Committee | ${PRODUCTION_NAME}`,
       'Committee',
+      path,
+    );
+    // Receipts the page itself says: its description names them, with their period.
+    await app.deps.db.execute(
+      sql`update money_filers f set receipts_cents = 120000000, receipts_individuals_cents = 60000000,
+            receipts_orgs_cents = 60000000, receipts_individual_contributors = 40
+          from donor_entities e where e.id = f.entity_id and e.fec_committee_id = ${fixture.fecId}`,
+    );
+    await app.deps.db.execute(
+      sql`update donor_entities set fec_committee_type = 'O' where fec_committee_id = ${fixture.fecId}`,
+    );
+    expectHead(
+      await productionPage(path),
+      `Zqxmoney Fixture Committee: Committee | ${PRODUCTION_NAME}`,
+      'Zqxmoney Fixture Committee reported $1,200,000 in receipts for 2025-26.',
       path,
     );
   });
@@ -353,7 +412,25 @@ describe('GET /c/:slug/record, /c/:slug/record/:issueId and /measures/:slug', ()
   it('the head has the title and the summary line, is indexed, no image', async () => {
     await recordsOn();
     const record = await productionPage(`/c/${f.member.slug}/record`);
-    expect(headOf(record)).toContain('<meta name="description" content="Record">');
+    // Every roll call the page lists, counted once however many topics it stands under.
+    const [listed] = await app.deps.db.execute<{ count: number }>(
+      sql`select count(distinct mv.roll_call_id)::int as count
+          from member_votes mv
+          join roll_calls rc on rc.id = mv.roll_call_id
+          join measure_labels ml on ml.measure_id = rc.measure_id
+            and ml.status in ('tagged', 'audited') and ml.method <> 'title_only'
+          where mv.person_id = ${f.member.id}::uuid`,
+      'objects',
+    );
+    expect(listed?.count).toBeGreaterThan(1);
+    const line = `${String(listed?.count)} recorded votes, listed by topic.`;
+    expect(headOf(record)).toContain(`<meta name="description" content="${line}">`);
+    // The person's own page says it after its sentence.
+    const person = headOf(await okPage(await get(`/c/${f.member.slug}`)));
+    expect(person).toMatch(
+      /<meta name="description" content="[^"]+ \d+ recorded votes, listed by topic\.">/,
+    );
+    expect(person).toContain(line);
     expect(headOf(record)).not.toContain(NOINDEX);
     const issue = await okPage(await get(`/c/${f.member.slug}/record/${f.issueId}`));
     expect(headOf(issue)).toMatch(/<meta name="description" content="\d+ recorded votes? on /);

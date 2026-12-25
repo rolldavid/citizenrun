@@ -627,6 +627,15 @@ describe('Maryland composed rules, statute pass', () => {
       '2030-11-05',
     ]);
     expect(contestsOf(circuit, 2027)).toEqual([]);
-    expect(contestsOf(circuit, 2028).map(([, kind]) => kind)).toEqual(['primary', 'general']);
+    // Montgomery's two 2028 term-end judges are held; its verified seats stand in 2032.
+    expect(contestsOf(circuit, 2028)).toEqual([]);
+    expect(contestsOf(circuit, 2032).map(([, kind]) => kind)).toEqual(['primary', 'general']);
+    // Baltimore City has two judges whose 15-year terms end in 2027, standing in 2028.
+    const baltimoreCity = fixtureOffice(
+      'MD',
+      { ...CIRCUIT_JUDGE, templateKey: 'circuit-judge-baltimore-city' },
+      'baltimore circuit judge',
+    );
+    expect(contestsOf(baltimoreCity, 2028).map(([, kind]) => kind)).toEqual(['primary', 'general']);
   });
 });

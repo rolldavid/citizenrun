@@ -690,7 +690,7 @@ function dataOf(feed: readonly FeedItem[], binders: HomeBinders = BINDERS): Home
     onCloseWhy: noop,
     upload: null,
     postedSeq: 0,
-    ownNewPost: null,
+    ownNewPosts: [],
     toast: null,
     openMenuItemId: null,
     deletePost: null,
@@ -739,7 +739,7 @@ function ownPost(status: PostView['status']): PostView {
 }
 
 function withOwnPost(status: PostView['status']): Ready {
-  return feedWith({ ownNewPost: BINDERS.post(ownPost(status), null) });
+  return feedWith({ ownNewPosts: [BINDERS.post(ownPost(status), null)] });
 }
 
 function withUpload(upload: PostUploadViewModel): Ready {
@@ -1238,6 +1238,7 @@ export const homeToastHidden = feedWith({
 export const uploadPreparing = withUpload({
   status: 'preparing',
   fraction: 0.4,
+  onDiscard: noop,
 }) satisfies HomeViewModel;
 
 // 2 of 3 files, 60% of the bytes.
@@ -1247,12 +1248,14 @@ export const uploadProgress = withUpload({
   total: 3,
   sentBytes: 1_800_000,
   totalBytes: 3_000_000,
+  onDiscard: noop,
 }) satisfies HomeViewModel;
 
 export const uploadFailed = withUpload({
   status: 'failed',
   failure: 'upload_failed',
   onRetry: noop,
+  onEdit: null,
   onDiscard: noop,
 }) satisfies HomeViewModel;
 
@@ -1260,6 +1263,7 @@ export const uploadRefused = withUpload({
   status: 'failed',
   failure: 'daily_limit_reached',
   onRetry: null,
+  onEdit: noop,
   onDiscard: noop,
 }) satisfies HomeViewModel;
 

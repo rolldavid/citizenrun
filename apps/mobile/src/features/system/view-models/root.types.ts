@@ -34,6 +34,7 @@ export type RootViewModel = {
   };
   suspendedScreen: SuspendedViewModel | null; // SCR-system-suspended while suspended; the banner calls its onAppeal
   createDialogOpen: boolean; // medium and expanded only
+  createDialogBehind: boolean; // it waits, with what is being made, behind a page a link opened
   onNavigate: (item: NavItem) => void;
   onReselect: (item: NavItem) => void;
   /** Null while the page is not open to be linked. */

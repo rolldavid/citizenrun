@@ -2,6 +2,7 @@
 // Handles labeled vote lists (`Ayes (8): ... Nays (1): ...`), line-by-line `Name: Aye` tables,
 // stated tally verification, meeting-level roster closure, and strict personal-contact filtering.
 import { looksPersonal } from '@citizenrun/shared';
+import { appendAll } from '../lib/arrays.ts';
 
 export type RollCallBucket = 'yes' | 'no' | 'absent' | 'abstain' | 'recused';
 
@@ -323,7 +324,7 @@ function parseLabeledRollCalls(rawText: string): PrintedRollCall[] {
     }
 
     if (cur[bucket].length === 0) {
-      cur[bucket].push(...parsedNames);
+      appendAll(cur[bucket], parsedNames);
     } else {
       for (const name of parsedNames) {
         if (!cur[bucket].includes(name)) cur[bucket].push(name);
