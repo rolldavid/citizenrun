@@ -7,6 +7,8 @@ import {
   insertFollow,
   insertJurisdiction,
   insertOffice,
+  insertOfficeholder,
+  insertPerson,
   insertRateCounter,
   insertUser,
   makeOffice,
@@ -1093,6 +1095,23 @@ describe('GET /v1/offices while the database is busy', () => {
     expect((await list(null, { sort: 'pay', limit: '5' })).status).toBe(503);
     testApp.fakes.clock.advance(1);
     expect((await list(null, query)).status).toBe(503);
+  });
+
+  it('the kept list names no holder, so a person removed since is not shown', async () => {
+    const office = await insertOffice(testApp.deps.db, {
+      seats: 1,
+      nextFilingDeadline: plus(TODAY, 30),
+    });
+    const person = await insertPerson(testApp.deps.db, { name: 'Fixture Holder' });
+    await insertOfficeholder(testApp.deps.db, { personId: person.id, officeId: office.id });
+    const query = { sort: 'deadline', limit: '5' };
+    expect(await (await list(null, query)).text()).toContain('Fixture Holder');
+    databaseBusy();
+    const again = (await (await list(null, query)).json()) as OfficeListPage;
+    expect(again.items.map((item) => [item.id, item.featuredOfficeholder])).toEqual([
+      [office.id, null],
+    ]);
+    expect(JSON.stringify(again)).not.toContain('Fixture Holder');
   });
 
   it('a search and a signed-in reader are never answered from what was kept', async () => {

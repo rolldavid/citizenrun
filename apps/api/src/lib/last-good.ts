@@ -13,21 +13,28 @@ export const LAST_GOOD_MAX = 200;
 
 export type LastGood<T> = {
   /**
-   * `read()`'s answer, kept under `key`. When the database is busy: the kept answer, if it is at
+   * `read()`'s answer; `keep` of it is kept under `key`. When the database is busy: the kept answer, if it is at
    * most LAST_GOOD_KEEP_MS old. Any other failure, and a busy one with nothing kept, is thrown.
    */
   get(key: string, now: Date, read: () => Promise<T>): Promise<T>;
 };
 
-/** `name` is what the log calls the read; the key itself is never logged. */
-export function createLastGood<T>(logger: Pick<Logger, 'warn'>, name: string): LastGood<T> {
+/**
+ * `name` is what the log calls the read; the key itself is never logged. `keep` leaves out of an
+ * answer what a removal, a hold or a switch may take away before it is given again.
+ */
+export function createLastGood<T>(
+  logger: Pick<Logger, 'warn'>,
+  name: string,
+  keep: (value: T) => T,
+): LastGood<T> {
   const kept = new Map<string, { value: T; at: number }>();
   return {
     async get(key, now, read) {
       try {
         const value = await read();
         kept.delete(key);
-        kept.set(key, { value, at: now.getTime() });
+        kept.set(key, { value: keep(value), at: now.getTime() });
         const oldest = kept.keys().next();
         if (kept.size > LAST_GOOD_MAX && oldest.done !== true) {
           kept.delete(oldest.value);

@@ -8,6 +8,7 @@ import {
 import type { ListOfficesQuery, OfficeListPage, OfficeListQuery } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import { createLastGood } from '../../lib/last-good.ts';
+import { officeToKeep } from '../../services/explore/kept-office.ts';
 import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
@@ -77,7 +78,10 @@ export function keptListKey(signedIn: boolean, query: OfficeListQuery): string |
  * answer, a visitor gets the list's last answer.
  */
 export function listOfficesHandler(deps: Deps): Handler<RouterEnv, string, ListOfficesInput> {
-  const lastGood = createLastGood<OfficeListPage>(deps.logger, 'explore.offices');
+  const lastGood = createLastGood<OfficeListPage>(deps.logger, 'explore.offices', (page) => ({
+    ...page,
+    items: page.items.map(officeToKeep),
+  }));
   return async (c) => {
     const viewer = c.get('viewer');
     const query = parseOfficeListQuery(c.req.valid('query'));

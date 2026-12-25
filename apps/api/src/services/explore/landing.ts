@@ -13,6 +13,7 @@ import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../
 import { loadPostViews } from '../posts/post-view.ts';
 import { candidateStreamPage } from './candidate-stream.ts';
 import { NO_HOME } from './home-districts.ts';
+import { officeToKeep } from './kept-office.ts';
 import { postStreamPage } from './post-stream.ts';
 
 // E-EXP-07 (D-1088): a few offices whose filing closes soon, and a strip of public posts, filled up
@@ -262,7 +263,9 @@ function sourceOf(deps: Deps): Source {
       strip: kept(deps, 'strip', LANDING_STRIP_KEEP_MS, { posts: [], candidates: [] }, (now) =>
         stripIds(deps, now),
       ),
-      shownOffices: createLastGood(deps.logger, 'explore.landing'),
+      shownOffices: createLastGood(deps.logger, 'explore.landing', (offices) =>
+        offices.map(officeToKeep),
+      ),
     };
     sources.set(deps, source);
   }
