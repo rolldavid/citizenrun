@@ -1,4 +1,5 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import { vtBooks, vtMember, vtPeriod } from '../../sources/state-local-rosters/vt-towns.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -57,16 +58,9 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
   }
   const out: RosterHolding[] = [];
   for (const book of vtBooks) {
-    const at = read.payload.attempted_at?.[book.key] ?? read.read_at;
-    const day = at.slice(0, 10);
-    if (
-      read.payload.outcomes[book.key] !== 'ok' ||
-      !vtPeriod(day) ||
-      day > today ||
-      !(Date.parse(at) <= Date.parse(read.read_at)) ||
-      !(Date.parse(today) - Date.parse(day) <= 7 * 86400000)
-    )
-      continue;
+    const check = resolveDirectoryCheckOnDay(read, book.key, today);
+    if (check === null || !vtPeriod(check.day)) continue;
+    const { at, day } = check;
     const groups = new Map<string, DirectoryHolder[]>();
     for (const row of read.payload.rows) {
       if (row.directory !== book.key) continue;
@@ -137,7 +131,7 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
       // Confirm its county and town label in the companion clerk register.
       if (book.role === 'Treasurer') {
         const clerk = vtBooks[1];
-        const checked = read.payload.attempted_at?.[clerk.key] ?? read.read_at;
+        const clerkCheck = resolveDirectoryCheckOnDay(read, clerk.key, today);
         const source = read.payload.rows.filter(
           (r) => r.directory === clerk.key && unitKey(r.unit_name) === unitKey(town),
         );
@@ -145,8 +139,8 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
         if (
           source.length !== 1 ||
           !row ||
-          read.payload.outcomes[clerk.key] !== 'ok' ||
-          checked.slice(0, 10) !== day ||
+          clerkCheck === null ||
+          clerkCheck.day !== day ||
           row.read_on !== day ||
           row.as_of !== clerk.date ||
           row.source_url !== clerk.url ||
@@ -203,7 +197,9 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
           proof: { source_url: book.url, quote: r.quote, confidence: 'medium', checked_at: at },
         });
       }
-      if (group.length === size) out.push(...group);
+      if (group.length === size) {
+        out.push(...(check.carried ? group.map((h) => ({ ...h, carried: true as const })) : group));
+      }
     }
   }
   return out;

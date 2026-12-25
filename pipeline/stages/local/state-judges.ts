@@ -22,6 +22,7 @@ import { UT_JUDGES } from '../../sources/state-local-rosters/ut-judges.ts';
 import { WI_JUDGES } from '../../sources/state-local-rosters/wi-judges.ts';
 import { WV_APPELLATE_JUDGES } from '../../sources/state-local-rosters/wv-appellate-judges.ts';
 import { WY_JUDGES } from '../../sources/state-local-rosters/wy-judges.ts';
+import { resolveDirectoryCheck } from './roster-retention.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
@@ -51,7 +52,6 @@ const JUDICIAL_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'trial-judge',
 ]);
 
-const MAX_AGE_MS = 7 * 86_400_000;
 const IsoDateSchema = z.iso.date();
 
 function fullIsoDate(value: string | null | undefined): string | null {
@@ -110,14 +110,11 @@ export function stateJudgeSeats(input: StateJudgeSeatsInput): RosterHolding[] {
   const out: RosterHolding[] = [];
   const { payload } = read;
 
-  for (const [directoryKey, outcome] of Object.entries(payload.outcomes)) {
+  for (const directoryKey of Object.keys(payload.outcomes)) {
     if (!STATE_JUDGE_DIRECTORIES.has(directoryKey)) continue;
-    if (outcome !== 'ok' && outcome !== 'ok_partly_refused') continue;
-    if (payload.retained_checks?.[directoryKey] !== undefined) continue;
-
-    const at = payload.attempted_at?.[directoryKey] ?? read.read_at;
-    const atMs = Date.parse(at);
-    if (!Number.isFinite(atMs) || atMs > readAtMs || now.getTime() - atMs > MAX_AGE_MS) continue;
+    const check = resolveDirectoryCheck(read, directoryKey, now.getTime());
+    if (check === null) continue;
+    const { at } = check;
 
     const dirRows = payload.rows.filter((row) => row.directory === directoryKey);
     if (dirRows.length === 0) continue;
@@ -178,6 +175,7 @@ export function stateJudgeSeats(input: StateJudgeSeatsInput): RosterHolding[] {
         const termEnd = fullIsoDate(row.term_end);
         out.push({
           kind: 'directory',
+          ...(check.carried ? { carried: true as const } : {}),
           officeKey,
           name: row.name,
           first: row.first,

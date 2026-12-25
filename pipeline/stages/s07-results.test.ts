@@ -263,6 +263,46 @@ describe('the voting-age guard', () => {
     ).toBe(false);
   });
 
+  it('scales the adult cap by seats_up for multi-seat contests while keeping single-seat strict', () => {
+    // Voting-age population is 609,441. A 2-seat contest allows up to 1,218,882 total votes.
+    expect(
+      overAdults(
+        { office_key: 'nj-us-representative-district-7', total_votes: 930_279 },
+        adults,
+        2,
+      ),
+    ).toBe(false);
+    expect(
+      overAdults(
+        { office_key: 'nj-us-representative-district-7', total_votes: 1_218_882 },
+        adults,
+        2,
+      ),
+    ).toBe(false);
+    expect(
+      overAdults(
+        { office_key: 'nj-us-representative-district-7', total_votes: 1_218_883 },
+        adults,
+        2,
+      ),
+    ).toBe(true);
+    // Single-seat (1) or null/missing seats_up stays strictly capped at 1x adult population.
+    expect(
+      overAdults(
+        { office_key: 'nj-us-representative-district-7', total_votes: 609_442 },
+        adults,
+        1,
+      ),
+    ).toBe(true);
+    expect(
+      overAdults(
+        { office_key: 'nj-us-representative-district-7', total_votes: 609_442 },
+        adults,
+        null,
+      ),
+    ).toBe(true);
+  });
+
   it('keeps a contest whose district has no known voting-age population', () => {
     expect(adults.has('nj-governor')).toBe(false);
     expect(overAdults({ office_key: 'nj-governor', total_votes: 9_000_000 }, adults)).toBe(false);

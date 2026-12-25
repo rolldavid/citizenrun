@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import {
   okCardRole,
   okCounties,
@@ -80,7 +81,7 @@ export function oklahomaSeats(input: {
       !okCurrent(title, input.today) ||
       !okCurrent(title, row.read_on) ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+      !isRosterReadKept(row.read_on, input.today)
     )
       continue;
     const h = okOfficer(row.name);

@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import {
   MULTNOMAH,
@@ -132,7 +133,7 @@ function countySeats(input: Input, county: County) {
     !county.period(day) ||
     !county.period(input.today) ||
     !(Date.parse(check) <= Date.parse(input.checkedAt)) ||
-    !(Date.parse(input.today) - Date.parse(day) <= 7 * 86400000) ||
+    !isRosterReadKept(day, input.today) ||
     day > input.today
   )
     return placed;

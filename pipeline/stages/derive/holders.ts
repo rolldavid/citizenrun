@@ -118,6 +118,66 @@ const PARTY_SINCE_WINDOW_DAYS = 120;
 const DEFAULT_PARTY_LOOKBACK_YEARS = 4;
 const UNEXPIRED_KEY = /\bunexpired\b/iu;
 
+/** Arkansas county office types requiring a majority in November or a December runoff (Ark. Code § 7-5-106). */
+const AR_COUNTY_RUNOFF_TYPES: ReadonlySet<string> = new Set([
+  'county-executive',
+  'sheriff',
+  'county-clerk',
+  'county-assessor',
+  'county-treasurer',
+  'county-commission',
+  'county-row-other',
+]);
+
+/** Arkansas municipal office types subject to the majority or 40%-with-20-point-lead runoff rule (Ark. Code § 7-5-106). */
+const AR_MUNICIPAL_RUNOFF_TYPES: ReadonlySet<string> = new Set([
+  'mayor',
+  'city-council',
+  'city-officer',
+]);
+
+/**
+ * True when an Arkansas local November general election leader fell below the statutory threshold
+ * to win outright and therefore required a December runoff before anyone could be seated.
+ * County offices require a strict majority (>50%); municipal offices win outright with a strict
+ * majority or at least 40% of votes cast and a lead of at least 20 percentage points over second place.
+ */
+export function requiresArkansasLocalRunoff(
+  result: BResult,
+  office: Pick<BOffice, 'office_type_id' | 'seats'>,
+  officeState: string,
+): boolean {
+  if (
+    officeState !== 'AR' ||
+    result.kind !== 'general' ||
+    result.election_date.slice(5, 7) !== '11' ||
+    office.seats !== 1
+  ) {
+    return false;
+  }
+  const isCounty = AR_COUNTY_RUNOFF_TYPES.has(office.office_type_id);
+  const isMunicipal = AR_MUNICIPAL_RUNOFF_TYPES.has(office.office_type_id);
+  if (!isCounty && !isMunicipal) return false;
+  const candidates = result.candidates ?? [];
+  const winners = candidates.filter((candidate) => candidate.winner);
+  if (winners.length !== 1) return false;
+  const top = winners[0];
+  if (top === undefined) return false;
+  const totalVotes =
+    result.total_votes ?? candidates.reduce((sum, candidate) => sum + candidate.votes, 0);
+  if (totalVotes <= 0) return true;
+  if (top.votes * 2 > totalVotes) return false;
+  if (isMunicipal) {
+    const runnerUpVotes = candidates
+      .filter((candidate) => candidate !== top)
+      .reduce((max, candidate) => Math.max(max, candidate.votes), 0);
+    const hasFortyPercent = top.votes * 5 >= totalVotes * 2;
+    const hasTwentyPointLead = (top.votes - runnerUpVotes) * 5 >= totalVotes;
+    if (hasFortyPercent && hasTwentyPointLead) return false;
+  }
+  return true;
+}
+
 function compareGeneralDesc(a: BResult, b: BResult): number {
   if (a.election_date !== b.election_date) {
     return a.election_date > b.election_date ? -1 : 1;
@@ -153,6 +213,7 @@ function isOutrightPrimaryWinner(
  */
 function certifiedElectingDesc(
   results: readonly BResult[],
+  office: Pick<BOffice, 'office_type_id' | 'seats'>,
   officeState: string,
   electionsByKey: ReadonlyMap<string, BElection>,
 ): BResult[] {
@@ -161,7 +222,8 @@ function certifiedElectingDesc(
       result.certified &&
       result.party === null &&
       GENERAL_KINDS.has(result.kind) &&
-      !UNEXPIRED_KEY.test(result.source_key),
+      !UNEXPIRED_KEY.test(result.source_key) &&
+      !requiresArkansasLocalRunoff(result, office, officeState),
   );
   const outrightPrimaries = results.filter((result) => {
     if (UNEXPIRED_KEY.test(result.source_key)) return false;
@@ -649,7 +711,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         seatedCohorts.push({ result: precinct.result, claim: null });
       }
     } else {
-      const electing = certifiedElectingDesc(results, officeState, electionsByKey);
+      const electing = certifiedElectingDesc(results, office, officeState, electionsByKey);
       electingResults = electing;
       if (electing.length === 0) continue;
       let pending: {

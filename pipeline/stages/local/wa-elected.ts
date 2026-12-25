@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import {
   waElectedSource,
@@ -299,7 +300,7 @@ export function waElectedSeats(input: Input) {
       day !== r.read_on ||
       day > input.today ||
       !(Date.parse(at) <= Date.parse(input.checkedAt)) ||
-      !(Date.parse(input.today) - Date.parse(day) <= 7 * 86400000)
+      !isRosterReadKept(day, input.today)
     )
       continue;
     const proof = waElectedMember(s, p, r.seat, r.name, day);

@@ -212,11 +212,6 @@ describe('Kentucky municipal family', () => {
     // Wednesday November 3, 2027 follows Monday November 1; Tuesday June 6, 2028 follows Monday
     // June 5. The county clerk's fee is $50.00 (KRS 64.012(1)(v)); the nominating papers need two
     // petition signers.
-    const body = officeTitled(KINGSLEY, 'Kingsley city City Legislative Body');
-    const elections = electionsOf(run, body?.slug ?? '');
-    const at = (date: string, kind: string, party: string | null) =>
-      elections.find((e) => e.election_date === date && e.kind === kind && e.party === party)
-        ?.source_key ?? '';
     const shape = (key: string) =>
       tracksOf(run, key).map((t) => [
         t.track,
@@ -226,8 +221,24 @@ describe('Kentucky municipal family', () => {
         t.fee_cents,
         t.signatures,
       ]);
-    expect(shape(at('2028-11-07', 'general', null))).toEqual([
+
+    const genericBody = officeTitled(JEFFERSONTOWN, 'Jeffersontown city City Legislative Body');
+    const genericGeneral =
+      electionsOf(run, genericBody?.slug ?? '').find(
+        (e) => e.election_date === '2028-11-07' && e.kind === 'general' && e.party === null,
+      )?.source_key ?? '';
+    expect(shape(genericGeneral)).toEqual([
       ['independent', '2027-11-03', '2028-06-06', '16:00', 5000, 2],
+    ]);
+
+    // Kingsley is a nonpartisan city that waives the primary: nonpartisan candidates file by June 6.
+    const nonpartisanBody = officeTitled(KINGSLEY, 'Kingsley city City Legislative Body');
+    const nonpartisanGeneral =
+      electionsOf(run, nonpartisanBody?.slug ?? '').find(
+        (e) => e.election_date === '2028-11-07' && e.kind === 'general',
+      )?.source_key ?? '';
+    expect(shape(nonpartisanGeneral)).toEqual([
+      ['nonpartisan', '2027-11-03', '2028-06-06', '16:00', 5000, 2],
     ]);
   });
 
@@ -362,7 +373,7 @@ describe('Kentucky statute pass, municipal', () => {
     // Each office of the saved units carries its entry's rows, quote and page.
     for (const [unit, title, key] of [
       [JEFFERSONTOWN, 'Jeffersontown city Mayor', 'ky-muni-mayor'],
-      [KINGSLEY, 'Kingsley city Mayor', 'ky-muni-mayor'],
+      [KINGSLEY, 'Kingsley city Mayor', 'ky-muni-mayor-nonpartisan-june'],
       [LOUISVILLE, `${LOUISVILLE_NAME} Mayor`, 'ky-muni-louisville-mayor'],
       [LOUISVILLE, LOUISVILLE_DISTRICT_1, 'ky-muni-louisville-council'],
       [LOUISVILLE, `${LOUISVILLE_NAME} Council Member, District 26`, 'ky-muni-louisville-council'],

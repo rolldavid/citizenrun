@@ -1,4 +1,5 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheck } from './roster-retention.ts';
 import {
   AK_COUNCILS,
   akCouncilFact,
@@ -96,20 +97,16 @@ export function akCouncilSeats(input: {
   const { read, now } = input,
     { payload } = read,
     key = AK_COUNCILS.key;
-  const at = payload.attempted_at?.[key] ?? read.read_at,
-    day = at.slice(0, 10);
+  const check = resolveDirectoryCheck(read, key, now.getTime());
   if (
     read.state !== 'AK' ||
     read.source !== 'directories' ||
-    payload.outcomes[key] !== 'ok' ||
-    payload.retained_checks?.[key] !== undefined ||
-    !akCouncilPeriod(day) ||
-    !akCouncilPeriod(now.toISOString().slice(0, 10)) ||
-    !(Date.parse(at) <= Date.parse(read.read_at)) ||
-    Date.parse(read.read_at) > now.getTime() ||
-    now.getTime() - Date.parse(at) > 7 * 86400000
+    check === null ||
+    !akCouncilPeriod(check.day) ||
+    !akCouncilPeriod(now.toISOString().slice(0, 10))
   )
     return [];
+  const { at, day } = check;
   const unitKey = (name: string) =>
     name
       .toLowerCase()
@@ -159,6 +156,7 @@ export function akCouncilSeats(input: {
       if (!row.name) return [];
       out.push({
         kind: 'directory',
+        ...(check.carried ? { carried: true as const } : {}),
         officeKey: r.slug,
         name: row.name,
         first: row.first,

@@ -1,4 +1,5 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import {
   conservationDay,
   conservationBooks,
@@ -31,17 +32,9 @@ export function conservationSeats(input: {
   const offices = input.refs.filter((r) => r.office_type_id === 'soil-water-conservation-board');
   for (const book of conservationBooks) {
     const { directory, url } = book;
-    const at = payload.attempted_at?.[directory] ?? read.read_at,
-      day = at.slice(0, 10);
-    if (
-      payload.outcomes[directory] !== 'ok' ||
-      payload.retained_checks?.[directory] !== undefined ||
-      !conservationDay(day) ||
-      day > today ||
-      !(Date.parse(at) <= Date.parse(read.read_at)) ||
-      !(Date.parse(today) - Date.parse(day) <= 7 * 86400000)
-    )
-      continue;
+    const check = resolveDirectoryCheckOnDay(read, directory, today);
+    if (check === null || !conservationDay(check.day)) continue;
+    const { at, day } = check;
     const rows = payload.rows.filter(
       (r) =>
         r.directory === directory &&
@@ -158,7 +151,9 @@ export function conservationSeats(input: {
         proof: { source_url: url, quote: fact.quote, confidence: 'medium', checked_at: at },
       });
     }
-    if (group.length === 4) out.push(...group);
+    if (group.length === 4) {
+      out.push(...(check.carried ? group.map((h) => ({ ...h, carried: true as const })) : group));
+    }
   }
   return out;
 }

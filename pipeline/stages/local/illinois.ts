@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { IsoDateSchema, IsoInstantSchema, SafeUrlSchema, SlugSchema } from '@citizenrun/shared';
@@ -392,7 +393,7 @@ export function illinoisHoldings(
     !inIllinoisPeriod(now.slice(0, 10)) ||
     !inIllinoisPeriod(checkedAt.slice(0, 10)) ||
     checkedAt > now ||
-    !(Date.parse(now) - Date.parse(checkedAt) <= 7 * 86400000)
+    !isRosterReadKept(checkedAt.slice(0, 10), now.slice(0, 10))
   )
     return result;
   const seen = new Set<string>(),

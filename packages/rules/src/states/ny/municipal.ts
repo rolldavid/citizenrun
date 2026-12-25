@@ -10,6 +10,7 @@
 // city takes the placeholder offices, whose years its charter sets (D-330): no contest.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { nyGeneralCertification } from '../statutory-certification.ts';
 import {
   MONDAY,
   THURSDAY,
@@ -1069,7 +1070,6 @@ export const nyMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...NY_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // The canvass sections were not read for a computable day: no date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => nyGeneralCertification(contest),
   runPlan,
 };

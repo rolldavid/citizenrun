@@ -15,7 +15,6 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   JSON_TYPE,
   LOCAL_NOW,
-  fixtureBody,
   fromReplies,
   legistarJson,
   legistarText,
@@ -33,7 +32,6 @@ import {
 } from './__fixtures__/local/zz-local-stage.ts';
 import { writeParsedListing } from '../sources/census-gus.ts';
 import { backfillOwed, fixtureTowns } from './__fixtures__/local-daily/zz-daily-discovery.ts';
-import { bodyCoverage } from './bodies.ts';
 import { readPreviousReport } from './io.ts';
 import {
   LOCAL_STAGE,
@@ -205,7 +203,7 @@ describe('runRecordsLocal (TEST-records-local)', () => {
     expect(out.personMatches).toEqual([]);
   });
 
-  it("a failing client's body becomes no_vote_data", async () => {
+  it('a failing client keeps its last-good rows with their original date instead of wiping votes', async () => {
     const { bucket, first } = await cityFirstRun();
     const before = await output(first.ctx, 'ZZ');
     expect(bodyRows(before, CITY).rollCalls.length).toBeGreaterThan(0);
@@ -217,33 +215,29 @@ describe('runRecordsLocal (TEST-records-local)', () => {
     const result = await runRecordsLocal(second.ctx, { states: ['ZZ'], files: files() });
     expect(result.checks.every((check) => check.passed)).toBe(true);
     const out = await output(second.ctx, 'ZZ');
-    const status = statusOf(out, CITY);
-    expect(status).toMatchObject({ status: 'failed', reason: 'adapter_error' });
-    expect(bodyRows(out, CITY)).toEqual({
-      rollCalls: [],
-      memberVotes: [],
-      service: [],
-      measures: [],
-      versions: [],
-      selection: [],
-    });
-    expect(out.personMatches).toEqual([]);
-    const failure = status.reason === null ? null : { reason: status.reason };
-    expect(bodyCoverage(fixtureBody(CITY), { rollCallsWithMemberVotes: 0, failure })).toEqual({
-      coverage: 'no_vote_data',
-      reason: 'adapter_error',
-    });
+    expect(statusOf(out, CITY)).toEqual(statusOf(before, CITY));
+    expect(bodyRows(out, CITY)).toEqual(bodyRows(before, CITY));
     // The snapshot stays, so a recovered client needs no new backfill.
     expect(await sourceRows(second.ctx, 'ZZ')).toEqual(sourceBefore);
+
+    // A body closed by decision (coverage !== 'votes') still leaves.
+    const closedFiles = files();
+    const closedBodies = (closedFiles.bodies ?? []).map((b) =>
+      b.key === CITY ? { ...b, coverage: 'no_vote_data' as const } : b,
+    );
+    const closed = stageHarness(bucket, () => badGateway);
+    await runRecordsLocal(closed.ctx, {
+      states: ['ZZ'],
+      files: { ...closedFiles, bodies: closedBodies },
+    });
+    const closedOut = await output(closed.ctx, 'ZZ');
+    expect(bodyRows(closedOut, CITY).rollCalls).toEqual([]);
   });
 
-  it('a client not refreshed for 16 days fails with not_refreshed; for 14 days it keeps its rows', async () => {
+  it('a previously refreshed client keeps its last-good rows even past 15 days without refresh', async () => {
     const { bucket, first } = await cityFirstRun();
     const before = await output(first.ctx, 'ZZ');
-    for (const [days, kept] of [
-      [14, true],
-      [16, false],
-    ] as const) {
+    for (const days of [14, 16, 40] as const) {
       const later = stageHarness(
         bucket,
         fromReplies(fixtureCityReplies()),
@@ -253,15 +247,9 @@ describe('runRecordsLocal (TEST-records-local)', () => {
       await runRecordsLocal(later.ctx, { states: ['ZZ'], files: files(), requestBudget: 0 });
       expect(later.fetcher.requests).toEqual([]);
       const out = await output(later.ctx, 'ZZ');
-      if (kept) {
-        expect(statusOf(out, CITY)).toEqual(statusOf(before, CITY));
-        expect(bodyRows(out, CITY)).toEqual(bodyRows(before, CITY));
-        expect(out.personMatches).toEqual(before.personMatches);
-      } else {
-        expect(statusOf(out, CITY)).toMatchObject({ status: 'failed', reason: 'not_refreshed' });
-        expect(bodyRows(out, CITY).rollCalls).toEqual([]);
-        expect(bodyRows(out, CITY).memberVotes).toEqual([]);
-      }
+      expect(statusOf(out, CITY)).toEqual(statusOf(before, CITY));
+      expect(bodyRows(out, CITY)).toEqual(bodyRows(before, CITY));
+      expect(out.personMatches).toEqual(before.personMatches);
       expect((await readClientsState(later.ctx)).clients['fixture-city']?.processed_on).toBe(
         '2025-12-20',
       );

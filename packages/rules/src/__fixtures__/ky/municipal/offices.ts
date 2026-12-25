@@ -48,6 +48,15 @@ export const MUNICIPAL_OFFICES = {
     partisan: false,
     termYears: 2,
   }),
+  /** The legislative body of a nonpartisan city whose ordinance waives the primary (KRS 83A.045(2)(b)). */
+  nonpartisanNoPrimaryCouncil: cityOffice({
+    templateKey: 'ky-muni-legislative-body-nonpartisan-june',
+    officeTypeId: 'city-council',
+    schedule: 'ky_muni_biennial',
+    trackSet: 'ky_muni_nonpartisan_no_primary',
+    partisan: false,
+    termYears: 2,
+  }),
   /** A partisan city's mayor, on a fixture derived cycle of 2022 and every four years after. */
   mayor: {
     ...cityOffice({
@@ -141,6 +150,13 @@ export function filingCases(
       contest: general,
       expect: [expectTrack('nonpartisan', dates.opens, dates.primaryFiling)],
       quote: quotes.primaryFiling,
+    },
+    {
+      id: `ky-${String(year)}-municipal-nonpartisan-no-primary-council`,
+      office: MUNICIPAL_OFFICES.nonpartisanNoPrimaryCouncil,
+      contest: general,
+      expect: [expectTrack('nonpartisan', dates.opens, dates.juneFiling)],
+      quote: quotes.juneFiling,
     },
   ];
 }

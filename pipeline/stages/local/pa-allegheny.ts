@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import {
   ALLEGHENY_COMMITTEE,
@@ -81,7 +82,7 @@ export function alleghenySeats(input: Parameters<typeof philadelphiaSeats>[0]) {
     !(Date.parse(check) <= Date.parse(input.checkedAt)) ||
     !alleghenyReviewActive(input.today, new Date(check)) ||
     day > input.today ||
-    Date.parse(input.today) - Date.parse(day) > 7 * 86400000
+    !isRosterReadKept(day, input.today)
   )
     return placed;
 

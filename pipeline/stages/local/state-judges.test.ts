@@ -199,8 +199,8 @@ describe('stateJudgeSeats', () => {
     });
     expect(placed).toEqual([]);
 
-    // Stale read (> 7 days old) yields nothing.
-    const stale = stateJudgeSeats({
+    // Read older than 7 days stays preserved with its original check timestamp until replaced.
+    const carriedAge = stateJudgeSeats({
       state: 'WI',
       read: {
         ...read,
@@ -221,7 +221,8 @@ describe('stateJudgeSeats', () => {
       records,
       blocked: new Set(),
     });
-    expect(stale).toEqual([]);
+    expect(carriedAge).toHaveLength(1);
+    expect(carriedAge[0]?.proof.checked_at).toBe('2026-12-22T12:00:00.000Z');
   });
 
   it('propagates only strict ISO termEnd dates and drops partial, malformed, or expired dates safely', () => {

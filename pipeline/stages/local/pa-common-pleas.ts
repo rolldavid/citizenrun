@@ -1,4 +1,5 @@
 import { nameKey, type BOffice } from '@citizenrun/shared';
+import { resolveDirectoryCheck } from './roster-retention.ts';
 import {
   PA_PLEAS,
   paPleasMember,
@@ -63,22 +64,16 @@ export function paPleasSeats(input: {
   const { read, now } = input,
     { payload } = read,
     { key } = PA_PLEAS;
-  const at = payload.attempted_at?.[key] ?? read.read_at,
-    day = at.slice(0, 10);
+  const check = resolveDirectoryCheck(read, key, now.getTime());
   if (
     read.state !== 'PA' ||
     read.source !== 'directories' ||
-    payload.outcomes[key] !== 'ok' ||
-    payload.retained_checks?.[key] !== undefined ||
+    check === null ||
     !paPleasPeriod(now.toISOString().slice(0, 10)) ||
-    !paPleasPeriod(day) ||
-    !Number.isFinite(Date.parse(read.read_at)) ||
-    !Number.isFinite(Date.parse(at)) ||
-    Date.parse(read.read_at) > now.getTime() ||
-    Date.parse(at) > Date.parse(read.read_at) ||
-    now.getTime() - Date.parse(at) > 7 * 86400000
+    !paPleasPeriod(check.day)
   )
     return [];
+  const { at, day } = check;
   const groups = new Map<string, DirectoryHolder[]>();
   const names = new Map<string, string | null>();
   for (const row of payload.rows) {
@@ -172,6 +167,7 @@ export function paPleasSeats(input: {
       if (!row.name) continue;
       out.push({
         kind: 'directory',
+        ...(check.carried ? { carried: true as const } : {}),
         officeKey: r.slug,
         name: row.name,
         first: row.first,

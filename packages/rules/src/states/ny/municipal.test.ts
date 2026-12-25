@@ -685,11 +685,17 @@ describe('New York municipal family', () => {
     ).toEqual([]);
   });
 
-  it('no date is certified', () => {
+  it('general elections certify 25 days after election day under N.Y. Elec. Law § 9-214', () => {
+    const cert = rules.certificationDate({
+      office: SUPERVISOR,
+      contest: { date: '2026-11-03', kind: 'general', party: null },
+    });
+    expect(cert?.value).toBe('2026-11-28');
+    expect(cert?.citation.citation).toBe('N.Y. Elec. Law § 9-214');
     expect(
       rules.certificationDate({
         office: SUPERVISOR,
-        contest: { date: '2026-11-03', kind: 'general', party: null },
+        contest: { date: '2026-06-23', kind: 'primary', party: 'democratic' },
       }),
     ).toBeNull();
   });

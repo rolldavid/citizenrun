@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
   TX_COURTS,
@@ -70,7 +71,7 @@ export function texasCourtSeats(input: {
       r.seat !== null ||
       !txCourtPeriod(r.read_on) ||
       r.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(r.read_on) <= 7 * 86400000) ||
+      !isRosterReadKept(r.read_on, input.today) ||
       r.saved_at !== undefined ||
       r.as_of !== undefined ||
       !txCitation(r.office_title, r.source_url) ||

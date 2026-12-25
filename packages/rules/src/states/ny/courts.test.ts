@@ -444,7 +444,10 @@ describe('New York courts part', () => {
     expect(tracks(erie, { date: '2022-06-28', kind: 'primary', party: 'democratic' })).toEqual([]);
     expect(tracks(erie, { date: '2026-11-03', kind: 'retention', party: null })).toEqual([]);
     expect(FIRST_SERVED_DATE).toBe('2023-01-01');
-    expect(rules.certificationDate({ office: erie, contest: GENERAL_2026 })).toBeNull();
+    const cert = rules.certificationDate({ office: erie, contest: GENERAL_2026 });
+    expect(cert?.value).toBe('2026-11-28');
+    expect(cert?.citation.citation).toBe('N.Y. Elec. Law § 9-214');
+    expect(rules.certificationDate({ office: erie, contest: PRIMARY_2026 })).toBeNull();
   });
 
   it('no computed date in a fixture', () => {

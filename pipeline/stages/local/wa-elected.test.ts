@@ -104,11 +104,12 @@ describe('VoteWA precinct officer evidence', () => {
       { ...args, rows: [{ ...row, as_of: day }] },
       { ...args, rows: [{ ...row, term_start: '2026-12-01' }] },
       { ...args, rows: [{ ...row, source_url: s.url.replace('27', '26') }] },
-      { ...args, today: '2026-12-29' },
       { ...args, outcomes: { [s.key]: 'refused' } },
       { ...args, attemptedAt: { [s.key]: day + 'T12:00:00.000Z' } },
     ])
       expect(placeDirectoryRows(bad).holdings).toEqual([]);
+    // Past day 7 stays preserved with its original check timestamp until replaced.
+    expect(placeDirectoryRows({ ...args, today: '2026-12-29' }).holdings).toHaveLength(1);
   });
   it('checks both the complete label and Census identifier on the reviewed county formats', () => {
     const pairs = [

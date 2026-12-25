@@ -11,6 +11,11 @@
 import { wikidataReceipts } from './local/wikidata-retention.ts';
 import { directoryCheck, directoryDetail, directorySchedule } from './local/directory-access.ts';
 import {
+  CARRIED_DIRECTORY_OUTCOMES,
+  isRosterReadKept,
+  shouldKeepPreviousDirectoryRows,
+} from './local/roster-retention.ts';
+import {
   BElectionSchema,
   BResultSchema,
   BJurisdictionSchema,
@@ -361,7 +366,7 @@ import {
 } from '../sources/state-local-rosters/ca-county.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
-import { MTA_TERM_END, mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
+import { mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
 import {
   isMta,
   mtaDays,
@@ -4617,9 +4622,9 @@ const GRADUATED_SUBDIVISION_SEAT =
 const GRADUATED_NAMED_SEAT =
   /^[A-Za-z][A-Za-z.'-]*(?:[\s-]+[A-Za-z][A-Za-z.'-]*){0,4}\s+(?:(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)\s+)?(?:district|residency\s+(?:seat|area)|sub-?district)$/iu;
 
-// A blocked request says nothing about a vacancy. A changed document, a terms refusal,
-// or even a partial successful response supersedes the earlier read entirely.
-const interrupted = new Set(['failed', 'fetch_error', 'deferred', 'refused']);
+// Any non-ok directory outcome preserves previously stored good rows with their last-good
+// check date so a failed read, refusal, or layout change never erases sitting officeholders.
+const interrupted = CARRIED_DIRECTORY_OUTCOMES;
 
 /**
  * The directory rows of a state on its offices (B4): a holder on the office its title and seat name
@@ -4769,11 +4774,16 @@ export function placeDirectoryRows(input: {
     }
   };
   const factSeen = new Set<string>();
-  const addFact = (office: string, field: string, value: Fact['value'], row: DirectoryHolder) => {
+  const addFact = (
+    office: string,
+    field: string,
+    value: Fact['value'],
+    row: DirectoryHolder,
+    factCheckedAt: string,
+  ) => {
     const key = `${office}|${field}|${JSON.stringify(value)}`;
     if (factSeen.has(key)) return;
     factSeen.add(key);
-    const checked = input.attemptedAt?.[row.directory] ?? input.checkedAt;
     const fact = FactSchema.parse({
       table: 'offices',
       key: office,
@@ -4785,17 +4795,17 @@ export function placeDirectoryRows(input: {
         source_url: row.source_url,
         quote: row.quote,
         rule_citation: null,
-        checked_at: checked,
+        checked_at: factCheckedAt,
       },
       origin: 's09-local',
     });
     facts.push(fact);
-    // A failed reader can carry forward an old row under a new batch timestamp.
+    // A failed reader carries forward an old row with its original timestamp; never record a fresh attempt.
     const status = input.outcomes?.[row.directory];
     if (
       (status === 'ok' || status === 'ok_partly_refused') &&
-      row.read_on === checked.slice(0, 10) &&
-      (!row.saved_at || row.saved_at === checked)
+      row.read_on === factCheckedAt.slice(0, 10) &&
+      (!row.saved_at || row.saved_at === factCheckedAt)
     )
       observeLink(attempts, fact, 'state-directory');
     bump(`fact_${field}`);
@@ -4982,9 +4992,7 @@ export function placeDirectoryRows(input: {
         ksTownshipKeys.has(row.directory) ||
         ndTownshipKeys.has(row.directory) ||
         kyLegacyKeys.has(row.directory)) &&
-        (checkedAt.slice(0, 10) !== row.read_on ||
-          status === 'refused' ||
-          status === 'terms_refused'))
+        checkedAt.slice(0, 10) !== row.read_on)
     ) {
       retainedDropDetail = 'source_status_rejected';
     } else if (Date.parse(attemptedAt) > Date.parse(input.checkedAt)) {
@@ -5012,11 +5020,6 @@ export function placeDirectoryRows(input: {
           ohioBatch8Source(row.directory) !== undefined)
       ) {
         retainedDropDetail = 'missing_as_of';
-      } else if (
-        !(isMta(row.directory) && input.today < MTA_TERM_END) &&
-        !(Date.parse(input.today) - Date.parse(row.read_on) <= ROSTER_KEEP_DAYS * 86400000)
-      ) {
-        retainedDropDetail = 'age_expired';
       } else if (
         row.term_start !== null &&
         row.term_start > row.read_on.slice(0, row.term_start.length)
@@ -5370,8 +5373,7 @@ export function placeDirectoryRows(input: {
         districtCounts.get(row.seat) !== 1 ||
         !row.name ||
         row.source_url !== NYC_COUNCIL.url ||
-        row.read_on > input.today ||
-        !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000) ||
+        !isRosterReadKept(row.read_on, input.today) ||
         row.term_start !== null ||
         row.term_end !== null)
     ) {
@@ -5461,15 +5463,17 @@ export function placeDirectoryRows(input: {
       candidates[unitKey] = list;
     }
 
-    // The unit's facts, on the body's offices.
-    if (!carried && (role === 'member' || (row.office_title === null && row.name === null))) {
+    // The unit's facts, on the body's offices (carried rows keep their last-good checkedAt).
+    if (role === 'member' || (row.office_title === null && row.name === null)) {
       for (const office of bodyOffices) {
-        if (row.body_size !== null) addFact(office.slug, 'body_size', row.body_size, row);
-        if (row.term_years !== null) addFact(office.slug, 'term_years', row.term_years, row);
+        if (row.body_size !== null)
+          addFact(office.slug, 'body_size', row.body_size, row, checkedAt);
+        if (row.term_years !== null)
+          addFact(office.slug, 'term_years', row.term_years, row, checkedAt);
         if (row.meeting_schedule !== null) {
           const classes = meetingClassesOf(row.meeting_schedule);
           if ('classes' in classes) {
-            addFact(office.slug, 'meeting_times', classes.classes.split(','), row);
+            addFact(office.slug, 'meeting_times', classes.classes.split(','), row, checkedAt);
           } else {
             bump(classes.skip);
           }
@@ -5477,7 +5481,7 @@ export function placeDirectoryRows(input: {
         const page = row.body_page;
         const own = unit?.website ?? null;
         if (page !== null && own !== null && hostName(page) === hostName(own)) {
-          addFact(office.slug, 'body_page_url', page, row);
+          addFact(office.slug, 'body_page_url', page, row, checkedAt);
         }
       }
     }
@@ -6718,13 +6722,49 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   };
 
   // An interrupted directory must not crowd out current evidence, fill a reported vacancy,
-  // upgrade a newer source or win a new collection credit.
+  // upgrade a newer source or win a new collection credit. For multi-seat boards, supersede
+  // carried holders per seat/vacancy instead of wiping the entire board.
+  const normSeat = (label: string | null | undefined): string | null => {
+    const trimmed = label?.trim().toLowerCase() ?? '';
+    return trimmed === '' ? null : trimmed;
+  };
   const priorOccupied = new Set(
     input.officeholders.filter((r) => r.until === null).map((r) => r.office_key),
   );
   const occupied = new Set(priorOccupied);
-  for (const row of input.holdings) if (!row.carried) occupied.add(row.officeKey);
-  for (const row of input.vacancies ?? []) occupied.add(row.office_key);
+  const nonCarriedSeatsByOffice = new Map<string, Set<string>>();
+  const noteNonCarriedSeat = (officeKey: string, label: string | null | undefined): void => {
+    const seat = normSeat(label);
+    if (seat === null) return;
+    const set = nonCarriedSeatsByOffice.get(officeKey) ?? new Set<string>();
+    set.add(seat);
+    nonCarriedSeatsByOffice.set(officeKey, set);
+  };
+  for (const row of input.officeholders) {
+    if (row.until === null) noteNonCarriedSeat(row.office_key, row.seat_label);
+  }
+  for (const row of input.holdings) {
+    if (!row.carried) {
+      occupied.add(row.officeKey);
+      noteNonCarriedSeat(row.officeKey, row.seatLabel);
+    }
+  }
+  const labeledVacanciesByOffice = new Map<string, Set<string>>();
+  const unlabeledVacanciesByOffice = new Map<string, number>();
+  for (const row of input.vacancies ?? []) {
+    occupied.add(row.office_key);
+    const seat = normSeat(row.seat_label);
+    if (seat !== null) {
+      const set = labeledVacanciesByOffice.get(row.office_key) ?? new Set<string>();
+      set.add(seat);
+      labeledVacanciesByOffice.set(row.office_key, set);
+    } else {
+      unlabeledVacanciesByOffice.set(
+        row.office_key,
+        (unlabeledVacanciesByOffice.get(row.office_key) ?? 0) + 1,
+      );
+    }
+  }
   // When both a directory (or special-district register) and an official/extracted page report on
   // an unsized placeholder board, the directory wins so page mismatches never empty the board.
   const directoryCoveredPlaceholders = new Set<string>();
@@ -6749,10 +6789,49 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const pageSourcesByOffice = new Map<string, Map<string, Set<string>>>();
   const deferredPageHoldings: { readonly holding: RosterHolding; readonly key: string }[] = [];
   const retained = new Set<string>();
-  for (const found of input.holdings) {
-    if (found.carried && occupied.has(found.officeKey)) {
-      bump('roster_retained_superseded');
-      continue;
+  // Process current holdings before carried ones so multi-seat boards allocate fresh seats first
+  // and fill remaining non-vacant seats from carried rows without exceeding capacity.
+  const orderedHoldings = [
+    ...input.holdings.filter((h) => !h.carried),
+    ...input.holdings.filter((h) => h.carried),
+  ];
+  for (const found of orderedHoldings) {
+    if (found.carried) {
+      const officeSeats = input.seats.get(found.officeKey) ?? 1;
+      if (officeSeats <= 1) {
+        if (occupied.has(found.officeKey)) {
+          bump('roster_retained_superseded');
+          continue;
+        }
+      } else {
+        const seat = normSeat(found.seatLabel);
+        const labeledVacancies = labeledVacanciesByOffice.get(found.officeKey);
+        const unlabeledVacancies = unlabeledVacanciesByOffice.get(found.officeKey) ?? 0;
+        const nonCarriedSeats = nonCarriedSeatsByOffice.get(found.officeKey);
+        if (
+          seat !== null &&
+          (labeledVacancies?.has(seat) === true || nonCarriedSeats?.has(seat) === true)
+        ) {
+          bump('roster_retained_superseded');
+          continue;
+        }
+        const cleanedKey = holderNameKey(found.first, found.last, found.name);
+        if (
+          cleanedKey !== null &&
+          currentOn(found.officeKey).some((row) => keyOf(row.person_key) === cleanedKey)
+        ) {
+          bump('roster_retained_superseded');
+          continue;
+        }
+        const maxNamedSeats = Math.max(
+          0,
+          officeSeats - (labeledVacancies?.size ?? 0) - unlabeledVacancies,
+        );
+        if (currentOn(found.officeKey).length >= maxNamedSeats) {
+          bump('roster_retained_superseded');
+          continue;
+        }
+      }
     }
     const holding = withoutContactData(found);
     if (holding === null) {
@@ -8592,7 +8671,30 @@ async function runRosters(
           }
         }
         const accepted = rows.length - start;
-        if (accepted < previous.length)
+        const priorStatus = stored?.payload.outcomes[key];
+        const priorAt =
+          priorStatus === 'ok' || priorStatus === 'ok_partly_refused'
+            ? (stored?.payload.attempted_at?.[key] ?? stored?.read_at)
+            : stored?.payload.retained_checks?.[key];
+        if (
+          shouldKeepPreviousDirectoryRows(previous.length, accepted) &&
+          priorAt !== undefined &&
+          !txChairSource(key) &&
+          !txCountyPartyConfig(key) &&
+          !txPartyBatch3Config(key) &&
+          !txBatch4Config(key)
+        ) {
+          rows.length = start;
+          outcomes[key] = 'format';
+          retainedChecks[key] = priorAt;
+          appendAll(rows, previous);
+          ctx.log.warn('local.directory_rows_preserved', {
+            state,
+            directory: key,
+            previousRows: previous.length,
+            currentRows: accepted,
+          });
+        } else if (accepted < previous.length) {
           ctx.log.warn('local.directory_rows_reduced', {
             state,
             directory: key,
@@ -8601,6 +8703,7 @@ async function runRosters(
             refusedPages: read.refused.length,
             failedPages: read.failed.length,
           });
+        }
       }
       counts['directory_rows_unkept'] = dropped;
       counts['directory_retries'] = retry.size;

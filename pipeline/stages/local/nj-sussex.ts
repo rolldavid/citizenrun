@@ -1,3 +1,4 @@
+import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey } from '@citizenrun/shared';
 import {
   SUSSEX_COMMITTEE,
@@ -73,7 +74,7 @@ export function sussexSeats(input: Parameters<typeof philadelphiaSeats>[0]) {
     !sussexPeriod(day) ||
     Date.parse(check) < Date.parse(SUSSEX_2026.checkedAt) ||
     day > input.today ||
-    Date.parse(input.today) - Date.parse(day) > 7 * 86400000
+    !isRosterReadKept(day, input.today)
   )
     return placed;
 
