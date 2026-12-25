@@ -72,6 +72,8 @@ export type FundingPeriodProps = {
   }[];
   /** The one line of a period that is not covered; then no group of the period is drawn. */
   coverageLine: string | null;
+  /** The period that line is of, over it. */
+  coverageLabel?: string | null;
   /** The page behind that line. */
   coverageLink?: SourceLineProps | null;
   /** Small donors, gifts, the average and the median. */
@@ -471,6 +473,7 @@ export function FundingPeriod({
   figures = null,
   totals,
   coverageLine,
+  coverageLabel = null,
   coverageLink = null,
   gifts = null,
   outside = null,
@@ -519,6 +522,11 @@ export function FundingPeriod({
       )}
       {coverageLine === null ? null : (
         <View>
+          {coverageLabel === null ? null : (
+            <Text role="label" selectable={true}>
+              {coverageLabel}
+            </Text>
+          )}
           <Text role="body" selectable={true}>
             {coverageLine}
           </Text>

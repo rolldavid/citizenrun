@@ -47,6 +47,7 @@ const COVERAGE_AND_PRIOR_OFFICE = [
   'recordDocumentsOnly',
   'recordNoRecordedVotes',
   'recordPriorOffice',
+  'recordPriorOfficeOnly',
 ] as const;
 const SHEET = 'record.report-sheet';
 const EDITOR = 'record.reply-editor';
@@ -523,7 +524,7 @@ describe('RecordSectionScreenView', () => {
             topic.reply?.text ?? '',
           ]),
         );
-        if (name === 'recordPriorOffice') {
+        if (name === 'recordPriorOffice' || name === 'recordPriorOfficeOnly') {
           for (const body of vm.data.record.bodies) {
             data.add(body.name);
             data.add(`Earlier office: ${body.name}`);

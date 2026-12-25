@@ -13,9 +13,9 @@ const VOTES = {
   ],
 };
 const MONEY = {
-  label: 'Raised, 2025-26',
+  label: 'Raised',
   figure: '$4,123,456',
-  lines: ['Federal, reports through Sep 30, 2026'],
+  lines: ['Federal, 2025-26', 'Reports through Sep 30, 2026'],
 };
 const NOT_KNOWN = {
   votes: { label: 'Recorded votes', figure: null, lines: [] },

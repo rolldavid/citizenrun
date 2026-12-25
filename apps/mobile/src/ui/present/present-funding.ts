@@ -209,6 +209,8 @@ const SOURCES_INDIVIDUALS = 'money.sources_individuals';
 
 /** The ids of a period's parts that are no group. */
 const GIFTS_ID = 'funding.gifts';
+/** What every sentence of a period nobody filed a report for starts with. */
+const NO_REPORT = 'money.no_report_';
 const OUTSIDE_ID = 'funding.outside';
 const SOURCE_ID = 'funding.period-source';
 export const COVERAGE_LINK_ID = 'funding.coverage-link';
@@ -735,6 +737,10 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       figures: bare ? unknown : figures,
       totals,
       coverageLine,
+      coverageLabel:
+        period.coverageLine?.template.startsWith(NO_REPORT) === true
+          ? cycleLabel(period.cycle)
+          : null,
       coverageLink: covered ? null : presentSourceLine(period.coverageUrl, t, COVERAGE_LINK_ID),
       gifts: gifts.props,
       outside: outside.props,

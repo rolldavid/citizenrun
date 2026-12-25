@@ -30,14 +30,14 @@ describe('a track record', () => {
 
   it('names a period of money by its level, and only the card has the small-donor share', () => {
     expect(present(TRACK_KNOWN)?.money).toEqual({
-      label: 'Raised, 2025-26',
+      label: 'Raised',
       figure: '$4,123,456',
-      lines: ['Federal, reports through Sep 30, 2026'],
+      lines: ['Federal, 2025-26', 'Reports through Sep 30, 2026'],
     });
-    expect(present(TRACK_KNOWN, 'card')?.money?.lines[1]).toBe(
+    expect(present(TRACK_KNOWN, 'card')?.money?.lines[2]).toBe(
       '25.0% of the money from individuals came from donors who gave $200 or less',
     );
-    expect(present(TRACK_STATE)?.money?.label).toBe('Contributions, 2025-26');
+    expect(present(TRACK_STATE)?.money?.label).toBe('Contributions');
   });
 
   it('what is not known keeps its place', () => {

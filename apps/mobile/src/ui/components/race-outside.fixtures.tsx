@@ -28,7 +28,7 @@ const HEAD = {
   showFewer: 'Show fewer',
 };
 const TOTALS = {
-  label: 'Independent spending in the race · 2025-26',
+  label: 'Independent spending in the race (2025-26)',
   figures: [
     { id: 'support', label: 'For', value: '$1,243,500', said: 'For: $1,243,500.' },
     { id: 'oppose', label: 'Against', value: '$1,291,250', said: 'Against: $1,291,250.' },

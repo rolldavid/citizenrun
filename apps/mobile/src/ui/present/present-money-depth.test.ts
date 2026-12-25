@@ -137,8 +137,8 @@ describe('outside spending', () => {
       'funding.outside',
     );
     expect(props?.kinds.map((kind) => kind.label)).toEqual([
-      'Independent spending · 2025-26',
-      "Electioneering communications, the FEC's calculated share · 2025-26",
+      'Independent spending (2025-26)',
+      "Electioneering communications, the FEC's calculated share (2025-26)",
     ]);
     expect(props?.kinds[0]?.sides.map((side) => [side.label, side.figure])).toEqual([
       ['For', '$5'],
@@ -245,6 +245,9 @@ describe('outside spending in a race', () => {
     ]);
     expect(props?.people.every((each) => each.first)).toBe(true);
     expect(props?.short).toBeNull();
+    expect(props?.totals?.lines).toEqual([
+      'Counted for all 3 candidates in this race, 2026 election year.',
+    ]);
     expect(props?.people[2]?.line).toContain('Dana Okafor');
   });
 

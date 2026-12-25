@@ -4,7 +4,7 @@ import type { ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { space, textScale } from '@/ui/tokens';
+import { size, space, textScale } from '@/ui/tokens';
 
 import { WordSpace } from './fact-row';
 import { FigureCard } from './figure-head';
@@ -36,8 +36,13 @@ const STACKED: ViewStyle = { gap: space.x3 };
 const HALF: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 };
 const VALUE: ViewStyle = { marginTop: space.pip, alignItems: 'flex-start' };
 const LINE: ViewStyle = { marginTop: space.pip };
-// Under a row the figures start where the row's own words do.
+// Under a row the figures start where the row's words do, past its small avatar, as the lines under
+// them do; a phone has no room for that beside two figures, and starts them at the row's own edge.
 const ROW: ViewStyle = { paddingHorizontal: space.rowPadding, paddingVertical: space.x1 };
+const ROW_WIDE: ViewStyle = {
+  ...ROW,
+  paddingLeft: space.rowPadding + size.avatar.sm + space.x3,
+};
 
 function Half({ half, stacked }: { half: TrackRecordHalf; stacked: boolean }): JSX.Element {
   return (
@@ -82,6 +87,7 @@ export function TrackRecord({
   const theme = useTheme();
   const layout = useBreakpoint();
   const stacked = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
+  const compact = layout.breakpoint === 'compact';
   if (votes === null && money === null) {
     return null;
   }
@@ -93,7 +99,11 @@ export function TrackRecord({
   );
   return (
     <View role="group" aria-label={label} testID={testID}>
-      {form === 'card' ? <FigureCard>{halves}</FigureCard> : <View style={ROW}>{halves}</View>}
+      {form === 'card' ? (
+        <FigureCard>{halves}</FigureCard>
+      ) : (
+        <View style={compact ? ROW : ROW_WIDE}>{halves}</View>
+      )}
     </View>
   );
 }

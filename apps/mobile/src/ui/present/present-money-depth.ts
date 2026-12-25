@@ -531,32 +531,32 @@ export function presentRaceOutside(
   const side = (
     id: 'support' | 'oppose',
     total: { cents: number; line: RenderedLine } | null,
-  ): { figure: SetFigure; line: string | null }[] => {
+  ): SetFigure[] => {
     const label = sideLabel(id, t);
     if (total === null) {
       // Unknown only while the race is; a known race with no total of a side says nothing of it.
-      return race.status === 'known'
-        ? []
-        : [{ figure: { id, label, value: null, said: null }, line: null }];
+      return race.status === 'known' ? [] : [{ id, label, value: null, said: null }];
     }
     const said = presentLine(total.line, t);
-    return said === null
-      ? []
-      : [
-          {
-            figure: { id, label, value: formatMoney(total.cents, ctx.locale), said },
-            line: said,
-          },
-        ];
+    return said === null ? [] : [{ id, label, value: formatMoney(total.cents, ctx.locale), said }];
   };
   const sides = [...side('support', race.support), ...side('oppose', race.oppose)];
   const counted = race.counted === null ? null : presentLine(race.counted, t);
-  const period = periodOf(race.support?.line ?? race.oppose?.line ?? null, t, ctx);
-  const label = t('funding:ui.race.total');
-  const lines = [
-    ...sides.flatMap(({ line }) => (line === null ? [] : [line])),
-    ...(counted === null ? [] : [counted]),
-  ];
+  const total = race.support?.line ?? race.oppose?.line ?? null;
+  const period = periodOf(total, t, ctx);
+  // What a state's own filings give comes from the spenders identified so far, and says so.
+  const label =
+    total?.template.startsWith('money.race_outside_state') === true
+      ? t('funding:ui.race.totalSoFar')
+      : t('funding:ui.race.total');
+  const year = total?.values['year'];
+  // Without a count sent, a known race counts everyone in it.
+  const coversAll = race.status === 'known' && race.counted === null && typeof year === 'number';
+  const lines = coversAll
+    ? [t('funding:ui.race.countedAll', { count: read.length, year })]
+    : counted === null
+      ? []
+      : [counted];
   return {
     title: t('funding:ui.outside.title'),
     note: t('funding:ui.race.note'),
@@ -567,7 +567,7 @@ export function presentRaceOutside(
         : {
             label:
               period === null ? label : t('funding:ui.outside.period', { kind: label, period }),
-            figures: sides.map((each) => each.figure),
+            figures: sides,
             lines,
           },
     people,

@@ -77,20 +77,15 @@ function moneyOf(
     return { label: t('record:ui.track.money'), figure: null, lines: [] };
   }
   const { cycle, through, smallDonorShareBp } = period;
-  const place = placeOf(period, t);
   return {
     label:
-      period.level === 'federal'
-        ? t('record:ui.track.raised', { period: cycleLabel(cycle) })
-        : t('record:ui.track.contributions', { period: cycleLabel(cycle) }),
+      period.level === 'federal' ? t('record:ui.track.raised') : t('record:ui.track.contributions'),
     figure: formatMoney(period.raisedCents, ctx.locale),
     lines: [
-      through === null
-        ? place
-        : t('record:ui.track.through', {
-            place,
-            date: formatDate(through, ctx.locale, 'medium'),
-          }),
+      t('record:ui.track.campaign', { place: placeOf(period, t), period: cycleLabel(cycle) }),
+      ...(through === null
+        ? []
+        : [t('record:ui.track.through', { date: formatDate(through, ctx.locale, 'medium') })]),
       // A list keeps to the pair of figures; the person's own page has the room for the share.
       ...(form === 'card' && smallDonorShareBp !== null
         ? [

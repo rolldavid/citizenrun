@@ -9,7 +9,6 @@ import { Button } from './button';
 import { FigureCard } from './figure-head';
 import { FigureSet } from './figure-set';
 import type { SetFigure } from './figure-set';
-import { GroupCard } from './group-card';
 import { Link } from './link';
 import { OutsideKinds } from './outside-totals';
 import type { OutsideKind } from './outside-totals';
@@ -41,7 +40,7 @@ export type RaceOutsideProps = {
   totals: {
     label: string;
     figures: readonly SetFigure[];
-    /** The sentences of the two totals, then how many people they count. */
+    /** How many people the two totals count. */
     lines: readonly string[];
   } | null;
   people: readonly RaceOutsidePerson[];
@@ -141,7 +140,7 @@ export function RaceOutside({
             </Text>
           </View>
           {totals === null ? null : (
-            <GroupCard>
+            <FigureCard>
               <Text role="meta">{totals.label}</Text>
               {totals.figures.length === 0 ? null : (
                 <View style={SIDES}>
@@ -155,7 +154,7 @@ export function RaceOutside({
                   </Text>
                 </View>
               ))}
-            </GroupCard>
+            </FigureCard>
           )}
           {listed.length === 0 ? null : (
             <View role="list" aria-label={title} style={LIST}>

@@ -371,7 +371,7 @@ export const funding = {
       independentSoFar: 'Independent spending, from the spenders identified so far',
       members: "Organizations' messages to their own members",
       naming: "Electioneering communications, the FEC's calculated share",
-      period: '{{kind}} · {{period}}',
+      period: '{{kind}} ({{period}})',
       year: '{{year}} election year',
       span: '{{from}} to {{to}}',
       said: '{{kind}}. {{side}}: {{amount}}.',
@@ -396,6 +396,10 @@ export const funding = {
     race: {
       note: 'What others spent for or against the people in this race. Their campaigns did not receive it.',
       total: 'Independent spending in the race',
+      totalSoFar: 'Independent spending in the race, from the spenders identified so far',
+      countedAll_one: 'Counted for the 1 candidate in this race, {{year}} election year.',
+      countedAll_other:
+        'Counted for all {{count, number}} candidates in this race, {{year}} election year.',
       showAll_one: 'Show the 1 person',
       showAll_other: 'Show all {{count, number}} people',
       short:

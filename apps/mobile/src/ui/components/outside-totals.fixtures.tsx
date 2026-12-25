@@ -11,7 +11,7 @@ const HEAD = {
 };
 export const INDEPENDENT: OutsideKind = {
   id: 'independent',
-  label: 'Independent spending · 2025-26',
+  label: 'Independent spending (2025-26)',
   sides: [
     {
       id: 'support',
@@ -29,7 +29,7 @@ export const INDEPENDENT: OutsideKind = {
 };
 export const MEMBERS: OutsideKind = {
   id: 'members',
-  label: "Organizations' messages to their own members · 2025-26",
+  label: "Organizations' messages to their own members (2025-26)",
   sides: [
     {
       id: 'support',
@@ -41,7 +41,7 @@ export const MEMBERS: OutsideKind = {
 };
 const NAMING: OutsideKind = {
   id: 'naming',
-  label: "Electioneering communications, the FEC's calculated share · 2025-26",
+  label: "Electioneering communications, the FEC's calculated share (2025-26)",
   sides: [
     {
       id: 'none',
@@ -66,7 +66,7 @@ export const STATES = {
       {
         id: 'independentSoFar',
         label:
-          'Independent spending, from the spenders identified so far · Jan 1, 2025 to Dec 31, 2026',
+          'Independent spending, from the spenders identified so far (Jan 1, 2025 to Dec 31, 2026)',
         sides: INDEPENDENT.sides.map((side) => ({ ...side, figure: '$1,243,500,000' })),
       },
     ],
