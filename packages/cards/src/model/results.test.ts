@@ -84,6 +84,9 @@ describe('buildResultsModel', () => {
     expect(model({ marginVotes: 12 }, { seatsKnown: false }).statement).toBe(
       'Decided by 12 votes.',
     );
+    expect(model({ contested: false, marginVotes: null }, { seatsKnown: false }).statement).toBe(
+      'Nobody else ran.',
+    );
     expect(model({ contested: null, marginVotes: null }).statement).toBe('The results are in.');
   });
 

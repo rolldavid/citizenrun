@@ -158,6 +158,7 @@ export const cards = {
   },
   results: {
     noOpponent: 'Won with no opponent.',
+    uncontested: 'Nobody else ran.',
     wonBy_one: 'Won by {{count, number}} vote.',
     wonBy_other: 'Won by {{count, number}} votes.',
     decidedBy_one: 'Decided by {{count, number}} vote.',

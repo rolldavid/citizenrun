@@ -360,7 +360,14 @@ export function presentResults(
   return {
     columns: [
       { id: 'year', header: t('office:results.colYear'), width: YEAR_WIDTH },
-      { id: 'winner', header: t('office:results.colWinner'), width: WORDS_WIDTH },
+      {
+        id: 'winner',
+        // With the number of seats not known, nobody is said to have won alone (D-1111).
+        header: seatsNotKnown(office)
+          ? t('office:results.colElected')
+          : t('office:results.colWinner'),
+        width: WORDS_WIDTH,
+      },
       {
         id: 'margin',
         header: t('office:results.colMargin'),

@@ -14,11 +14,11 @@ import { titleAltSentence } from './run-against.ts';
 
 function statementOf(data: ResultsData, t: TFunction): string {
   const { office, result } = data;
+  // With the number of seats not known, nobody is said to have won alone (D-1111).
   if (result.contested === false) {
-    return t('cards:results.noOpponent');
+    return seatsNotKnown(office) ? t('cards:results.uncontested') : t('cards:results.noOpponent');
   }
   if (result.marginVotes !== null) {
-    // With the number of seats not known, nobody is said to have won alone (D-1111).
     return seatsNotKnown(office)
       ? t('cards:results.decidedBy', { count: result.marginVotes })
       : t('cards:results.wonBy', { count: result.marginVotes });

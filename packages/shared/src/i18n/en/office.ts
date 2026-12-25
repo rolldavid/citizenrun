@@ -155,6 +155,7 @@ export const office = {
     caption: 'Past results',
     colYear: 'Year',
     colWinner: 'Winner',
+    colElected: 'Elected',
     colMargin: 'Margin',
     colVotes: 'Votes cast',
     turnout: 'Turnout',
