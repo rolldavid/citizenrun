@@ -9,6 +9,7 @@ import { LocalSourceError } from './legistar.ts';
 import {
   PlatformRequestError,
   chooseMainMeetingBody,
+  escribeCalendarMeetings,
   escribeHost,
   escribeMeetingId,
   escribeMeetingList,
@@ -19,19 +20,23 @@ import {
   loadPlatformClients,
   meetingEvent,
   normalizeRosterHolderName,
+  parseEscribeCalendarMeetings,
   parseEscribeMeeting,
   parseEscribeMeetingList,
   parsePrimegovDocument,
   parsePrimegovMeetings,
+  parsePrimegovMinutesText,
   platformClientOf,
   platformClientsIn,
   platformClientsOfBody,
   platformDigits,
+  primegovCompiledPdfUrl,
   primegovDocumentUrl,
   primegovHost,
   primegovMeetings,
   readEscribeMeeting,
   readPlatformRoster,
+  readPlatformVotes,
   readPrimegovMeeting,
   rosterLine,
   rosterRows,
@@ -1071,5 +1076,248 @@ describe('finding portal clients', () => {
       ['https://www.gamma.example/', 'crawl', 'TX'],
     ]);
     expect(scan.pages).toBe(3);
+  });
+});
+
+describe('member vote preservation on PrimeGov (OKC format) and eScribe', () => {
+  const OKC_LIST = [
+    {
+      id: 9101,
+      committeeId: 1,
+      dateTime: '2026-11-10T08:30:00',
+      time: '08:30 AM',
+      title: 'City Council - Regular Meeting',
+      documentList: [
+        { id: 10, templateId: 77001, templateName: 'Minutes', compileOutputType: 1, link: null },
+      ],
+    },
+    {
+      id: 9102,
+      committeeId: 44,
+      dateTime: '2026-11-12T13:30:00',
+      time: '01:30 PM',
+      title: 'Planning Commission - Regular Meeting',
+      documentList: [
+        { id: 11, templateId: 77002, templateName: 'Minutes', compileOutputType: 1, link: null },
+      ],
+    },
+  ];
+
+  const OKC_MINUTES_TEXT = `
+CITY COUNCIL MINUTES
+November 10, 2026
+Rowan Fairweather, Mayor
+Imogen Castellanos, Ward 1
+Theo Okonkwo, Ward 2
+Priya Ramaswamy, Ward 3
+Elena Novak, Representative
+
+Item VII.A. Ordinance 26-1042 amending municipal drainage fees.
+Moved by Castellanos, seconded by Okonkwo, to adopt Ordinance 26-1042. Motion carried.
+Ayes (4): Mayor Rowan Fairweather, Ward 1 Imogen Castellanos, Ward 2 Theo Okonkwo, Representative Elena Novak.
+Nays (1): Ward 3 Priya Ramaswamy.
+Absent (0): None.
+
+Item VII.B. Resolution 26-1043 approving transit shelter contract.
+Moved by Ramaswamy, seconded by Novak, to approve Resolution 26-1043. Motion passed.
+Ayes (5): Rowan Fairweather, Imogen Castellanos, Theo Okonkwo, Priya Ramaswamy, Elena Novak.
+Nays (0): None.
+
+Item VII.C. Single-name artifact should be dropped.
+Ayes (1): Rowan Fairweather.
+Nays (0): None.
+
+Item VII.D. Contact poisoning check for resident@example.org 555-201-7777.
+Moved by Okonkwo, to approve item with public note. Motion carried.
+Ayes: Rowan Fairweather, resident@example.org, 555-201-7777, Imogen Castellanos, Theo Okonkwo.
+Nays: Priya Ramaswamy.
+`;
+
+  it('synthesizes compiled PDF URL for PDF-only PrimeGov minutes and extracts every OKC member vote', () => {
+    const meetings = parsePrimegovMeetings(OKC_LIST, 'okc');
+    expect(meetings).toHaveLength(2);
+    expect(meetings[0]?.documents).toEqual([
+      {
+        kind: 'minutes',
+        name: 'Minutes',
+        format: 'pdf',
+        url: primegovCompiledPdfUrl('okc', '77001'),
+      },
+    ]);
+
+    const read = parsePrimegovMinutesText(
+      OKC_MINUTES_TEXT,
+      {
+        platform: 'primegov',
+        client: 'okc',
+        id: '9101',
+        date: '2026-11-10',
+        bodyId: '1',
+        url: null,
+      },
+      primegovCompiledPdfUrl('okc', '77001'),
+    );
+
+    expect(read.published).toBe(true);
+    expect(read.date).toBe('2026-11-10');
+    expect(read.roster.map((m) => [m.name.full, m.title, m.seat])).toEqual([
+      ['Rowan Fairweather', 'Mayor', null],
+      ['Imogen Castellanos', null, 'Ward 1'],
+      ['Theo Okonkwo', null, 'Ward 2'],
+      ['Priya Ramaswamy', null, 'Ward 3'],
+      ['Elena Novak', 'Representative', null],
+    ]);
+    // Items VII.A (5 votes), VII.B (5 votes), VII.D (4 votes); VII.C dropped for single name.
+    expect(read.items).toHaveLength(3);
+    expect(read.votes).toHaveLength(14);
+    const [firstItem, secondItem, thirdItem] = read.items;
+    expect(firstItem?.matterFile).toBe('26-1042');
+    expect(firstItem?.passed).toBe(true);
+    expect(read.votes.filter((v) => v.itemId === firstItem?.itemId)).toEqual([
+      { itemId: firstItem?.itemId, personId: null, personName: 'Rowan Fairweather', value: 'Yes' },
+      { itemId: firstItem?.itemId, personId: null, personName: 'Imogen Castellanos', value: 'Yes' },
+      { itemId: firstItem?.itemId, personId: null, personName: 'Theo Okonkwo', value: 'Yes' },
+      { itemId: firstItem?.itemId, personId: null, personName: 'Elena Novak', value: 'Yes' },
+      { itemId: firstItem?.itemId, personId: null, personName: 'Priya Ramaswamy', value: 'No' },
+    ]);
+    expect(read.votes.filter((v) => v.itemId === secondItem?.itemId)).toHaveLength(5);
+    // Title with personal contact info is stripped to null, and poisoned voter tokens are dropped.
+    expect(thirdItem?.matterTitle).toBeNull();
+    expect(
+      read.votes.filter((v) => v.itemId === thirdItem?.itemId).map((v) => v.personName),
+    ).toEqual(['Rowan Fairweather', 'Imogen Castellanos', 'Theo Okonkwo', 'Priya Ramaswamy']);
+    expectNoPersonalData(read);
+  });
+
+  it('extracts prose roll calls from PrimeGov HTML minutes and eScribe HTML minutes', () => {
+    const htmlWithProse = `<!DOCTYPE html><html><body><div id="MeetingContents">
+      ${item('71001', '1.', '26-0201', 'Ordinance approving municipal fiber lease.')}
+      ${para('Motion carried. Ayes (3): Castellanos, Okonkwo, Novak. Nays (1): Ramaswamy.')}
+      ${item('71002', '2.', '26-0202', 'Resolution approving unanimous parks grant.')}
+      ${vote([['Yes:', '3', 'Castellanos, Okonkwo, Ramaswamy']])}
+    </div></body></html>`;
+    const pgRead = parsePrimegovDocument(
+      htmlWithProse,
+      PG_MEETING,
+      'https://fixtureville.primegov.com/Portal/Meeting?meetingTemplateId=99',
+    );
+    expect(pgRead.items).toHaveLength(2);
+    expect(pgRead.votes).toHaveLength(7);
+    expectNoPersonalData(pgRead);
+
+    const escribeProseHtml = `<!DOCTYPE html><html><body><div class="AgendaItems">
+      <div class="AgendaItem AgendaItem10">
+        <div class="AgendaItemCounter">1.</div>
+        <div class="AgendaItemTitle">Adopt water rate schedule</div>
+        <div class="AgendaItemMinutes"><p>Motion carried. Ayes (3): Maya Lin, Carlos Vega, Representative Elena Novak. Nays (1): Theo Okonkwo.</p></div>
+      </div>
+    </div></body></html>`;
+    const esRead = parseEscribeMeeting(
+      escribeProseHtml,
+      ES_MEETING,
+      'https://pub-fixtureville.escribemeetings.com/Meeting.aspx?Id=0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0&Agenda=PostMinutes&lang=English',
+    );
+    expect(esRead.items).toHaveLength(1);
+    expect(esRead.votes).toHaveLength(4);
+    expectNoPersonalData(esRead);
+  });
+
+  it('reads eScribe GetCalendarMeetings date ranges and tracks change detection with last-good preservation', async () => {
+    const calPayload = {
+      d: [
+        {
+          ID: ES_GUID,
+          MeetingName: 'City Council - Regular Meeting',
+          MeetingType: 'City Council',
+          StartDate: '2026/10/06 17:30',
+          HasAgenda: true,
+          HasMinutes: true,
+          MeetingCancelled: false,
+        },
+        {
+          ID: ES_GUID_2,
+          MeetingName: 'Planning Commission',
+          MeetingType: 'Planning Commission',
+          StartDate: '2026/10/08 18:00',
+          HasAgenda: true,
+          HasMinutes: true,
+          MeetingCancelled: false,
+        },
+      ],
+    };
+    const parsedCal = parseEscribeCalendarMeetings(calPayload, 'greensboro-nc');
+    expect(parsedCal).toHaveLength(2);
+    expect(parsedCal[0]?.date).toBe('2026-10-06');
+    expect(parsedCal[0]?.documents.every((d) => d.format === 'html')).toBe(true);
+
+    const { ctx, fetcher } = harness((url, req) => {
+      if (
+        url.pathname === '/MeetingsCalendarView.aspx/GetCalendarMeetings' &&
+        req.method === 'POST'
+      ) {
+        return { body: JSON.stringify(calPayload), contentType: JSON_TYPE };
+      }
+      if (url.searchParams.get('Agenda') === 'PostMinutes') {
+        return html(ESCRIBE_MINUTES);
+      }
+      return undefined;
+    });
+
+    const listed = await escribeCalendarMeetings(
+      ctx,
+      'greensboro-nc',
+      { startDate: '2026-10-01', endDate: '2026-10-31' },
+      'NC',
+    );
+    expect(listed).toHaveLength(2);
+    expect(fetcher.requests[0]?.req.method).toBe('POST');
+
+    const firstRun = await readPlatformVotes(ctx, {
+      platform: 'escribe',
+      client: 'greensboro-nc',
+      state: 'NC',
+      clientSlug: 'escribe-greensboro-nc',
+      dateRange: { startDate: '2026-10-01', endDate: '2026-10-31' },
+    });
+    expect(firstRun.kind).toBe('ok');
+    if (firstRun.kind !== 'ok') return;
+    expect(firstRun.meetingsRead).toBe(1);
+    expect(firstRun.snapshot.items).toHaveLength(3);
+    expect(firstRun.snapshot.votes).toHaveLength(13);
+    expect(firstRun.snapshot.sourceItems).toHaveLength(3);
+    expect(firstRun.snapshot.sourceVotes).toHaveLength(13);
+    expect(firstRun.snapshot.contentSha256).toMatch(/^[0-9a-f]{64}$/);
+    expectNoPersonalData(firstRun.snapshot);
+
+    // Second run with same meetings returns unchanged with zero extra minutes fetches.
+    const secondRun = await readPlatformVotes(
+      ctx,
+      {
+        platform: 'escribe',
+        client: 'greensboro-nc',
+        state: 'NC',
+        clientSlug: 'escribe-greensboro-nc',
+        dateRange: { startDate: '2026-10-01', endDate: '2026-10-31' },
+      },
+      firstRun.snapshot,
+    );
+    expect(secondRun.kind).toBe('unchanged');
+    expect(secondRun.snapshot.votes).toHaveLength(13);
+
+    // Failing host preserves last-good snapshot intact.
+    const failing = harness(() => ({ kind: 'error', status: 503, reason: 'http_status' }));
+    const failedRun = await readPlatformVotes(
+      failing.ctx,
+      {
+        platform: 'escribe',
+        client: 'greensboro-nc',
+        state: 'NC',
+        clientSlug: 'escribe-greensboro-nc',
+        dateRange: { startDate: '2026-10-01', endDate: '2026-10-31' },
+      },
+      firstRun.snapshot,
+    );
+    expect(failedRun.kind).toBe('failed');
+    expect(failedRun.snapshot).toEqual(firstRun.snapshot);
   });
 });
