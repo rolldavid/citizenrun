@@ -407,7 +407,7 @@ export async function readIaCsv(
     }
     onRecord(record);
   }
-  return null;
+  return width < 0 ? onHeader([]) : null;
 }
 
 function isZip(bytes: Uint8Array): boolean {

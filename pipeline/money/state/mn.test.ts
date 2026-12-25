@@ -876,6 +876,11 @@ describe('the mn-cfb header checks and the source', () => {
         }),
       ).rejects.toMatchObject({ name: 'MnFieldsChanged', datasetId: MN_DATASET_ID, column });
     }
+    const empty = fakeFetcher({ file: Buffer.alloc(0) });
+    await expect(collect(makeMnCfbAdapter(RECORDED).filers(context(empty)))).rejects.toMatchObject({
+      name: 'MnFieldsChanged',
+      datasetId: MN_DATASET_ID,
+    });
   });
 
   it("a column read that the register's recorded field list lacks fails before any request", async () => {

@@ -476,7 +476,7 @@ export async function readNjCsv(
     }
     onRecord(record);
   }
-  return null;
+  return width < 0 ? onHeader([]) : null;
 }
 
 // ---------------------------------------------------------------------------------------------

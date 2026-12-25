@@ -116,6 +116,13 @@ export const ND_OFFICES: Readonly<Record<string, NdOffice>> = {
   'Supreme Court Justice': { chamber: null, officeType: 'state-appellate-judge' },
 };
 
+/** Specific office keys that disambiguate North Dakota statewide offices sharing one office type. */
+const ND_STATEWIDE_OFFICE_KEYS: Readonly<Record<string, string>> = {
+  'State Auditor': 'auditor',
+  'Tax Commissioner': 'tax-commissioner',
+  'Agriculture Commissioner': 'agriculture-commissioner',
+};
+
 /** Every key read from each item of the files list. */
 export const ND_DOWNLOAD_KEYS = ['id', 'dataType', 'year'] as const;
 /** Every key read from each item of the candidates list. */
@@ -263,6 +270,13 @@ export const ndSosProfile: StateAdapterProfile = {
   termYears: null,
   statewideOfficeOf(officeText): string | null {
     return officeOf(officeText)?.officeType ?? null;
+  },
+  statewideOfficeKeyOf(officeText): string | null {
+    if (officeText === null) return null;
+    const text = oneSpace(officeText);
+    return Object.hasOwn(ND_STATEWIDE_OFFICE_KEYS, text)
+      ? (ND_STATEWIDE_OFFICE_KEYS[text] ?? null)
+      : null;
   },
   // The file lists each report as last filed; a contribution listed on two reports is kept once.
   duplicateRule: 'exact_repeat_other_report',
