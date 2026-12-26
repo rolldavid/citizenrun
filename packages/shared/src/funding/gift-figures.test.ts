@@ -55,7 +55,7 @@ describe('giftFigures', () => {
     ] as const) {
       // Four people may give 350,000 for each of the two elections.
       for (const between of [1, 40_701, 2_800_000, -40_701]) {
-        expect(at(giftThrough, through, between), `${giftThrough} ${between}`).toBeNull();
+        expect(at(giftThrough, through, between), `${giftThrough} ${String(between)}`).toBeNull();
       }
       expect(at(giftThrough, through, 2_800_001)).not.toBeNull();
       // The same sum: nothing is parted.
