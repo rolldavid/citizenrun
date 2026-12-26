@@ -33,6 +33,7 @@ import { declarations } from '../schema/social.ts';
 import { electionStandsSql, governmentEndedOnSql } from './ended-government.ts';
 import { endedTermSql, officeTodaySql } from './ended-term.ts';
 import { opportunitySql, overallSql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
+import { votesWithinSql } from './next-votes.ts';
 import { openOfficeIdsSql, openOfficesSql, openSeatSql } from './open-seat.ts';
 import type { OpenSeatReason } from './open-seat.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
@@ -202,6 +203,8 @@ export type OfficeSummaryRow = {
   electionCandidates: OfficeElectionCandidateRow[];
   /** The latest election_date of the office's non-retired elections. */
   lastElectionDate: string | null;
+  /** The elections still to come whose day a source states, the soonest first, each with the stored proof of its day. */
+  comingElections: { electionDate: string; kind: ElectionKind; proof: unknown }[];
   following: boolean;
   bookmarked: boolean;
   /** The viewer's open declaration on the office (`declarations_one_open`); null for a null viewer. */
@@ -676,6 +679,13 @@ export async function officeSummaryRows(
           (select max(e3.election_date) from elections e3
             where e3.office_id = o.id and e3.retired_at is null
               and ${electionStandsSql('e3', 'j')})::text as "lastElectionDate",
+          (select coalesce(jsonb_agg(jsonb_build_object(
+                    'electionDate', e4.election_date, 'kind', e4.kind,
+                    'proof', e4.field_meta -> 'election_date') order by e4.election_date, e4.id), '[]'::jsonb)
+           from elections e4
+           where e4.office_id = o.id and e4.retired_at is null and e4.election_date >= ${today}
+             and e4.field_meta ? 'election_date'
+             and ${electionStandsSql('e4', 'j')}) as "comingElections",
           exists (select 1 from follows f
             where f.follower_id = ${viewer} and f.target_type = 'office' and f.target_id = o.id) as "following",
           exists (select 1 from bookmarks b
@@ -1047,6 +1057,8 @@ export type OfficeListFilters = {
   minEase?: number | null;
   /** Only offices whose seat is known to be open at this moment (openSeatSql); absent is no filter. */
   openAt?: Date | null;
+  /** Only offices whose next vote is within `days` days of `now`, on their own day; absent is no filter. */
+  voteWithin?: { now: Date; days: number } | null;
   q: string | null;
   /** Leave out the offices of this user's districts (L-explore-mix's state phase); absent is no filter. */
   excludeDistrictsOf?: string | null;
@@ -1436,6 +1448,10 @@ export function officeListFilterSql(
     // Joined to the open offices, which are worked out once.
     parts.push(sql`o.id in (${openOfficeIdsSql(openAt)})`);
   }
+  const voteWithin = filters.voteWithin ?? null;
+  if (voteWithin !== null) {
+    parts.push(sql`o.id in (${votesWithinSql(voteWithin)})`);
+  }
   if (filters.q !== null) {
     // index: offices_search, offices_title_near
     parts.push(textMatch(sql`o`, filters.q));
@@ -1658,6 +1674,7 @@ export function narrows(filters: OfficeListFilters): boolean {
     filters.deadlineWithinDays !== null ||
     (filters.minImpact ?? null) !== null ||
     (filters.minEase ?? null) !== null ||
+    (filters.voteWithin ?? null) !== null ||
     asksOpen(filters)
   );
 }
@@ -1702,6 +1719,9 @@ export function filterJoins(filters: OfficeListFilters): SQL {
                     ${filters.jurisdictionKinds === null ? sql`` : jurisdiction}`;
 }
 
+/** Which opening order a list begins with: the whole list's, or the one of a level of government alone. */
+export type OpeningOf = { level: string | null };
+
 type RankedPageInput = {
   states: readonly string[];
   filters: OfficeListFilters;
@@ -1711,8 +1731,8 @@ type RankedPageInput = {
   todayPagoPago: string;
   after: OfficeListAfter;
   limit: number;
-  /** Leave out the offices of the opening order, which came before these. */
-  pastOpening?: boolean;
+  /** Leave out the offices of this opening order, which came before these. */
+  pastOpening?: OpeningOf;
 };
 
 /** What every listed office of the ranked path passes, besides its state, the filters and the cursor. */
@@ -1723,25 +1743,34 @@ function listedSql(input: RankedPageInput): SQL[] {
     ...(input.sort === 'deadline'
       ? [sql`o.next_filing_deadline >= ${input.todayPagoPago}::date`]
       : []),
-    ...(input.pastOpening === true
-      ? [sql`not exists (select from office_opening_order w where w.office_id = o.id)`]
-      : []),
+    ...(input.pastOpening === undefined
+      ? []
+      : [
+          sql`not exists (select from ${openingRowsSql(input.pastOpening)} w where w.office_id = o.id)`,
+        ]),
   ];
 }
 
+/** The rows (place, office_id) of an opening order. */
+function openingRowsSql({ level }: OpeningOf): SQL {
+  return level === null
+    ? sql`office_opening_order`
+    : sql`(select l.place, l.office_id from office_level_order l where l.level = ${level})`;
+}
+
 /**
- * The offices of the opening order (L-office-list) after `place`, at most `limit`, with their places. An
+ * The offices of an opening order (L-office-list) after `place`, at most `limit`, with their places. An
  * office retired since the last scoring run is left out.
  */
 export async function officeOpeningPage(
   db: Db | Tx,
-  input: { place: number; limit: number },
+  input: OpeningOf & { place: number; limit: number },
 ): Promise<(OfficeListRow & { place: number })[]> {
-  // index: office_opening_order_pkey, offices_pkey, jurisdictions_pkey
+  // index: office_opening_order_pkey, office_level_order_pkey, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<OfficeListDbRow & { place: number }>(
     sql`select o.id, (o.rank_base::float8)::text as k, false as p, w.place,
                o.next_filing_deadline::text as "nextFilingDeadline", j.timezone, null::int as total
-        from office_opening_order w
+        from ${openingRowsSql(input)} w
         join offices o on o.id = w.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
         where w.place > ${input.place}::int and o.retired_at is null and not o.placeholder

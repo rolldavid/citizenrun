@@ -34,6 +34,7 @@ const JURISDICTION_KINDS_MAX = 8;
 const MIN_PAY_MAX_CENTS = 100_000_000;
 const MAX_HOURS_MAX = 80;
 const DEADLINE_WITHIN_MAX_DAYS = 365;
+const VOTE_WITHIN_MAX_DAYS = 365;
 const SCORE_MAX = 100;
 const OFFICE_LIST_LIMIT_MAX = 50;
 const OFFICE_LIST_LIMIT_DEFAULT = 20;
@@ -88,6 +89,8 @@ export const ListOfficesQuerySchema = z
     minEase: z.coerce.number().int().min(0).max(SCORE_MAX).optional(),
     /** Only offices whose seat up next is known to be open (`OfficeSummary.openSeat` not null). */
     openSeat: BooleanText.optional(),
+    /** Only offices whose next vote (`OfficeSummary.nextVote`) is today or within this many days. */
+    voteWithin: z.coerce.number().int().min(1).max(VOTE_WITHIN_MAX_DAYS).optional(),
     q: ListNameSchema.optional(),
     sort: OfficeSortSchema.default('opportunity'),
     cursor: OfficeListCursorTextSchema.optional(),
@@ -115,6 +118,7 @@ export const MapPlaceQuerySchema = ListOfficesQuerySchema.pick({
   minImpact: true,
   minEase: true,
   openSeat: true,
+  voteWithin: true,
 }).meta({ id: 'MapPlaceQuery' });
 
 export type MapPlaceQuery = z.infer<typeof MapPlaceQuerySchema>;
@@ -144,6 +148,8 @@ export type OfficeListQuery = {
   minEase?: number;
   /** Only offices whose seat up next is known to be open; `false` is no filter. */
   openSeat?: boolean;
+  /** Only offices whose next vote is at most this many days away. */
+  voteWithin?: number;
   q?: string;
   sort: OfficeSort;
   cursor?: string;
@@ -193,6 +199,7 @@ export function parseOfficeListQuery(raw: ListOfficesQuery): OfficeListQuery {
     ...(raw.minImpact === undefined ? {} : { minImpact: raw.minImpact }),
     ...(raw.minEase === undefined ? {} : { minEase: raw.minEase }),
     ...(raw.openSeat === undefined ? {} : { openSeat: raw.openSeat === 'true' }),
+    ...(raw.voteWithin === undefined ? {} : { voteWithin: raw.voteWithin }),
     ...(raw.q === undefined ? {} : { q: raw.q }),
     sort: raw.sort,
     ...(raw.cursor === undefined ? {} : { cursor: raw.cursor }),
@@ -277,6 +284,7 @@ export const QueryOfficesBodySchema = z
     minImpact: z.number().int().min(0).max(SCORE_MAX).optional(),
     minEase: z.number().int().min(0).max(SCORE_MAX).optional(),
     openSeat: z.boolean().optional(),
+    voteWithin: z.number().int().min(1).max(VOTE_WITHIN_MAX_DAYS).optional(),
     q: ListNameSchema.optional(),
     sort: OfficeSortSchema.default('opportunity'),
     cursor: OfficeListCursorTextSchema.optional(),
@@ -314,6 +322,7 @@ export function officeListQueryOfBody(body: QueryOfficesBody): {
     ...(body.minImpact === undefined ? {} : { minImpact: body.minImpact }),
     ...(body.minEase === undefined ? {} : { minEase: body.minEase }),
     ...(body.openSeat === undefined ? {} : { openSeat: body.openSeat }),
+    ...(body.voteWithin === undefined ? {} : { voteWithin: body.voteWithin }),
     ...(body.q === undefined ? {} : { q: body.q }),
     sort: body.sort,
     ...(body.cursor === undefined ? {} : { cursor: body.cursor }),

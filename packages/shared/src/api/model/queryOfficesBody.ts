@@ -65,6 +65,11 @@ export interface QueryOfficesBody {
   minEase?: number;
   openSeat?: boolean;
   /**
+   * @minimum 1
+   * @maximum 365
+   */
+  voteWithin?: number;
+  /**
    * @minLength 1
    * @maxLength 100
    */

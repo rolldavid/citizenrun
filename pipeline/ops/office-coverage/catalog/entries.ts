@@ -520,6 +520,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     missing: 'always_present',
     dimensions: ['run'],
   }),
+  entry('office.next-vote', 'derived', onOffice('nextVote.**'), {
+    owner: 'api/offices',
+    grain: 'election',
+    upstream: ['elections.election_date', 'elections.kind', 'elections.field_meta'],
+    freshness: 'official_pages',
+    missing: 'null_not_known',
+    dimensions: ['run'],
+  }),
   entry('office.next-election', 'derived', onOffice('nextElection.**'), {
     owner: 'api/offices',
     grain: 'election',

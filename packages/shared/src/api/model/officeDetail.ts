@@ -36,6 +36,7 @@ import type { OfficeDetailIssuesItem } from './officeDetailIssuesItem.ts';
 import type { OfficeDetailLastBallot } from './officeDetailLastBallot.ts';
 import type { OfficeDetailLean } from './officeDetailLean.ts';
 import type { OfficeDetailNextElection } from './officeDetailNextElection.ts';
+import type { OfficeDetailNextVote } from './officeDetailNextVote.ts';
 import type { OfficeDetailOfficeholdersItem } from './officeDetailOfficeholdersItem.ts';
 import type { OfficeDetailOpenSeat } from './officeDetailOpenSeat.ts';
 import type { OfficeDetailOutline } from './officeDetailOutline.ts';
@@ -134,6 +135,8 @@ export interface OfficeDetail {
   votesEstimated: boolean | null;
   /** @nullable */
   nextElection: OfficeDetailNextElection;
+  /** @nullable */
+  nextVote: OfficeDetailNextVote;
   filingDeadline: LocalDeadline | null;
   filingStatus: FilingStatus;
   /** @nullable */

@@ -20,6 +20,7 @@ import {
   fieldFamily,
   isElectoralOfficeType,
   localDateTimeIn,
+  nextVoteOf,
   officeBenchmarkScope,
   roundDiv,
   targetElection,
@@ -99,6 +100,7 @@ const ElectionRowSchema = z.strictObject({
   id: z.uuid(),
   office_id: z.uuid(),
   election_date: IsoDate,
+  election_date_meta: z.unknown(),
   kind: ElectionKindSchema,
   party: z.string().nullable(),
   filing_opens: IsoDate.nullable(),
@@ -163,6 +165,8 @@ export type OfficeBatchEntry = {
   zone: string | null;
   storedNextElectionId: string | null;
   elections: readonly ScoringElection[];
+  /** The day of the next vote on the office (nextVoteOf); null where none is known. */
+  nextVoteOn: string | null;
 };
 
 export type ScoringBatch = {
@@ -187,6 +191,22 @@ function metaOf(
     return null;
   }
   return toFieldMeta(stored, { family: fieldFamily(table, column), now });
+}
+
+/**
+ * The day of the next vote on an office by its own day `today`: the shared nextVoteOf, asked of the
+ * elections of its government that are still to come. readElections leaves out those after the
+ * government's last day.
+ */
+function nextVoteOnOf(rows: readonly ElectionRow[], today: string, now: Date): string | null {
+  const coming = rows
+    .filter((row) => row.election_date >= today)
+    .map((row) => ({
+      electionDate: row.election_date,
+      kind: row.kind,
+      electionDateMeta: metaOf(row.election_date_meta, 'elections', 'election_date', now),
+    }));
+  return nextVoteOf(coming, today)?.electionDate ?? null;
 }
 
 /** One stored field_meta entry of `table.column` as a proof, through the one field-meta mapper; null when absent or unparsable. */
@@ -484,6 +504,7 @@ async function readElections(tx: Tx, ids: readonly string[]): Promise<ElectionRo
   const rows = await tx.execute(
     sql`select e.id, e.office_id,
                to_char(e.election_date, 'YYYY-MM-DD') as election_date,
+               e.field_meta -> 'election_date' as election_date_meta,
                e.kind, e.party,
                to_char(e.filing_opens, 'YYYY-MM-DD') as filing_opens,
                to_char(e.filing_deadline, 'YYYY-MM-DD') as filing_deadline,
@@ -710,6 +731,7 @@ export async function loadScoringBatch(
       zone,
       storedNextElectionId: office.next_election_id,
       elections: scoringElections,
+      nextVoteOn: nextVoteOnOf(electionRows, localDateTimeIn(zone, args.now).date, args.now),
     });
   }
   return { offices, inputs };

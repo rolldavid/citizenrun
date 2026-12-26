@@ -405,6 +405,60 @@ export const officeOpeningOrder = pgTable(
 );
 
 /**
+ * The same for someone who named one level of government and nothing else: the first offices of each
+ * level, by place. Made with office_opening_order; a level without a row keeps the order of the scores.
+ */
+export const officeLevelOrder = pgTable(
+  'office_level_order',
+  {
+    level: text('level').notNull(),
+    place: integer('place').notNull(),
+    officeId: uuid('office_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'office_level_order_pkey',
+      columns: [table.level, table.place],
+    }),
+    foreignKey({
+      name: 'office_level_order_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    check('office_level_order_place_check', sql`${table.place} > 0`),
+    check(
+      'office_level_order_level_check',
+      sql`${table.level} in ('federal', 'state', 'county', 'local', 'special')`,
+    ),
+    index('office_level_order_office').on(table.officeId),
+  ],
+);
+
+/**
+ * The day of the next vote on an office (the shared nextVoteOf), one row per live office that has one:
+ * what a list and the map's tiles filter by. Each scoring run makes it again. The day may have passed
+ * since the last run, so every reader compares it with the office's own day.
+ */
+export const officeNextVotes = pgTable(
+  'office_next_votes',
+  {
+    officeId: uuid('office_id').notNull(),
+    voteOn: date('vote_on', { mode: 'string' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ name: 'office_next_votes_pkey', columns: [table.officeId] }),
+    foreignKey({
+      name: 'office_next_votes_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    index('office_next_votes_day').on(table.voteOn, table.officeId),
+  ],
+);
+
+/**
  * An office's pay for one year and period, as a source states it (T-office_pay_years, D-1024).
  * Loaded from the bundle's office_pay_years file and replaced with its office by each load: a year
  * the file no longer holds is deleted. The office's own pay columns stay its current pay.

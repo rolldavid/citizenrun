@@ -61,4 +61,49 @@ describe('openingOrder', () => {
     expect(some.length).toBeGreaterThanOrEqual(PAGE);
     expect(some.length).toBeLessThanOrEqual(400);
   });
+
+  describe('of one level, which may have few states or kinds of office', () => {
+    const pagesOf = (order: readonly OpeningOffice[]): OpeningOffice[][] =>
+      Array.from({ length: order.length - PAGE + 1 }, (_unused, from) =>
+        order.slice(from, from + PAGE),
+      );
+
+    it('shares each page out among the two kinds there are, and keeps to two of a state', () => {
+      const order = openingOrder(offices(40, 2, 10), 'least');
+      expect(order).toHaveLength(OPENING_PLACES);
+      expect(new Set(order.map((row) => row.id)).size).toBe(OPENING_PLACES);
+      // The first page takes no office that needs a licence before its thirteenth place.
+      for (const page of pagesOf(order.slice(OPENING_PLACES / 2))) {
+        expect(most(page, (row) => row.state)).toBeLessThanOrEqual(2);
+        expect(most(page, (row) => row.officeTypeId)).toBeLessThanOrEqual(13);
+      }
+    });
+
+    it('shares each page out among the few states there are', () => {
+      const order = openingOrder(offices(5, 9, 10), 'least');
+      expect(order).toHaveLength(450);
+      for (const page of pagesOf(order.slice(0, 200))) {
+        expect(new Set(page.map((row) => row.state)).size).toBe(5);
+        expect(most(page, (row) => row.state)).toBeLessThanOrEqual(7);
+      }
+    });
+
+    it('is the order of the whole list wherever that one is mixed', () => {
+      const all = offices(50, 20, 10);
+      expect(openingOrder(all, 'least')).toEqual(openingOrder(all));
+    });
+
+    it('opens with licensed offices only where the level has no other', () => {
+      const judges = offices(40, 1, 10);
+      expect(judges.every((row) => row.licensed)).toBe(true);
+      expect(openingOrder(judges, 'least')).toHaveLength(400);
+      const order = openingOrder(offices(40, 2, 10), 'least');
+      expect(order.slice(0, 12).some((row) => row.licensed)).toBe(false);
+      expect(order.slice(12, PAGE).some((row) => row.licensed)).toBe(true);
+    });
+
+    it('says nothing for a level within one page', () => {
+      expect(openingOrder(offices(4, 5, 1), 'least')).toEqual([]);
+    });
+  });
 });

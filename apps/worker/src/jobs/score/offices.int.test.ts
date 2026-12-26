@@ -1125,6 +1125,118 @@ describe('J-score.offices', () => {
     expect(await order()).toEqual([]);
   });
 
+  it('each run makes the opening order of each level again, mixed by state', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    await insertScoredOffice(db, e3Spec(daysFrom(clock)));
+    const ids = (await Promise.all(Array.from({ length: 40 }, () => insertOffice(db)))).map(
+      (row) => row.id,
+    );
+    // The first ten are the strongest, of one state; all are mayors but every fifth, a sheriff.
+    await db.execute(
+      sql`update offices o set rank_base = 0.9 - x.n * 0.01,
+                 state = (select r.state from state_rules r order by r.state offset case when x.n <= 10 then 0 else x.n % 15 end limit 1),
+                 office_type_id = case when x.n % 5 = 0 then 'sheriff' else 'mayor' end
+          from unnest(${sql.param(ids)}::uuid[]) with ordinality as x(id, n) where o.id = x.id`,
+    );
+    const order = () =>
+      db.execute<{ level: string; place: number; id: string; state: string }>(
+        sql`select l.level, l.place, l.office_id as id, o.state::text as state
+            from office_level_order l join offices o on o.id = l.office_id order by l.level, l.place`,
+        'objects',
+      );
+    // No page of the whole list can be mixed from two kinds, and the sheriffs fill no page of theirs.
+    expect(await refreshOfficeOpeningOrder(db, '2027-03-05')).toBe(32);
+    const rows = await order();
+    expect(new Set(rows.map((row) => row.level))).toEqual(new Set(['local']));
+    expect(rows.map((row) => row.place)).toEqual(Array.from({ length: 32 }, (_, n) => n + 1));
+    expect(new Set(rows.map((row) => row.id)).size).toBe(32);
+    const first = rows.slice(0, 12).map((row) => row.state);
+    expect(first.filter((state) => state === first[0])).toHaveLength(2);
+    expect(await refreshOfficeOpeningOrder(db, '2027-03-05')).toBe(0);
+    // The job scores none of them, for they have no election, and so ends the order.
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await order()).toEqual([]);
+  });
+
+  it('stores the day of the next vote of each office, as the shared rule says it, and follows a change', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const { daysAhead: days } = daysFrom(clock);
+    const proof = (more: object = {}) => ({
+      election_date: {
+        source_url: 'https://example.test/calendar',
+        quote: null,
+        confidence: 'low',
+        checked_at: CHECKED_AT,
+        ...more,
+      },
+    });
+    type Vote = { on: string; kind: 'primary' | 'general' | 'retention'; meta?: object };
+    const office = async (...votes: Vote[]): Promise<string> => {
+      const { officeId } = await insertScoredOffice(db, {});
+      for (const { on, kind, meta = proof() } of votes) {
+        await insertElection(db, { officeId, electionDate: on, kind, fieldMeta: meta });
+      }
+      return officeId;
+    };
+    const today = await office(
+      { on: days(-1), kind: 'primary' },
+      { on: days(0), kind: 'primary' },
+      { on: days(40), kind: 'general' },
+    );
+    const race = await office(
+      { on: days(10), kind: 'retention' },
+      { on: days(20), kind: 'general', meta: {} },
+      { on: days(40), kind: 'general' },
+    );
+    const expected = await office({
+      on: days(50),
+      kind: 'general',
+      meta: proof({ derived: { rule: 'result_cycle', inputs: ['fixture'] } }),
+    });
+    const noDay = await office({ on: days(30), kind: 'general', meta: {} });
+    const ending = await office({ on: days(60), kind: 'general' });
+    await db.execute(
+      sql`update jurisdictions set ended_on = ${days(59)}::date
+          where id = (select jurisdiction_id from offices where id = ${ending}::uuid)`,
+    );
+    const stored = async () =>
+      new Map(
+        (
+          await db.execute<{ id: string; day: string }>(
+            sql`select office_id as id, vote_on::text as day from office_next_votes`,
+            'objects',
+          )
+        ).map((row) => [row.id, row.day]),
+      );
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const before = new Map([
+      [today, days(0)],
+      [race, days(40)],
+      [expected, days(50)],
+    ]);
+    expect(await stored()).toEqual(before);
+    expect(before.has(noDay)).toBe(false);
+    // A day later the first has voted, the second was moved, and the third is retired.
+    await db.execute(
+      sql`update elections set election_date = ${days(45)}::date
+          where office_id = ${race}::uuid and election_date = ${days(40)}::date`,
+    );
+    await db.execute(sql`update offices set retired_at = now() where id = ${expected}::uuid`);
+    clock.advance(86_400_000);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await stored()).toEqual(
+      new Map([
+        [today, days(40)],
+        [race, days(45)],
+      ]),
+    );
+    await db.execute(sql`update elections set retired_at = now() where office_id = ${race}::uuid`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await stored()).toEqual(new Map([[today, days(40)]]));
+  });
+
   it('the first offices of each power follow the scores, the powers and the retired offices', async () => {
     const db = getTestDb();
     const clock = new FakeClock();

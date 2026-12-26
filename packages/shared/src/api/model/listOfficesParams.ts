@@ -54,6 +54,11 @@ export type ListOfficesParams = {
   minEase?: number | null;
   openSeat?: ListOfficesOpenSeat;
   /**
+   * @minimum 1
+   * @maximum 365
+   */
+  voteWithin?: number;
+  /**
    * @minLength 1
    * @maxLength 100
    */

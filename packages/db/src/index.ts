@@ -141,6 +141,7 @@ export type {
   OfficeListSet,
   OfficeListSort,
   OfficeListViewer,
+  OpeningOf,
   PlaceOfficeCount,
   OfficeSummaryRow,
 } from './sql/civic.ts';
@@ -216,6 +217,8 @@ export {
   type SearchRerankFact,
 } from './sql/search.ts';
 export { LICENCE_WORDS, refreshOfficeOpeningOrder } from './sql/office-opening.ts';
+export { dropRetiredNextVotes, writeNextVotes } from './sql/next-votes.ts';
+export type { NextVoteDay } from './sql/next-votes.ts';
 export { namedPlaces, type OfficeOfBody } from './sql/search-places.ts';
 export { recomputeHeadlineDeadlines } from './sql/headline-deadline.ts';
 export { buildSuggestionsFor } from './sql/suggestions.ts';

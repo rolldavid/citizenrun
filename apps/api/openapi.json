@@ -6500,6 +6500,13 @@
                   "type": "string"
                 },
                 "maxItems": 20000
+              },
+              "votes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20000
               }
             },
             "required": [
@@ -11261,6 +11268,29 @@
               "party"
             ]
           },
+          "nextVote": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "electionDate": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "kind": {
+                "$ref": "#/components/schemas/ElectionKind"
+              },
+              "expected": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "electionDate",
+              "kind",
+              "expected"
+            ]
+          },
           "filingDeadline": {
             "$ref": "#/components/schemas/LocalDeadline"
           },
@@ -12649,6 +12679,7 @@
           "votesHigh",
           "votesEstimated",
           "nextElection",
+          "nextVote",
           "filingDeadline",
           "filingStatus",
           "headlineIssueId",
@@ -13311,6 +13342,29 @@
               "party"
             ]
           },
+          "nextVote": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "electionDate": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "kind": {
+                "$ref": "#/components/schemas/ElectionKind"
+              },
+              "expected": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "electionDate",
+              "kind",
+              "expected"
+            ]
+          },
           "filingDeadline": {
             "$ref": "#/components/schemas/LocalDeadline"
           },
@@ -13528,6 +13582,7 @@
           "votesHigh",
           "votesEstimated",
           "nextElection",
+          "nextVote",
           "filingDeadline",
           "filingStatus",
           "headlineIssueId",
@@ -16784,6 +16839,11 @@
           },
           "openSeat": {
             "type": "boolean"
+          },
+          "voteWithin": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
           },
           "q": {
             "type": "string",
@@ -27867,6 +27927,16 @@
             "required": false,
             "name": "openSeat",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            },
+            "required": false,
+            "name": "voteWithin",
+            "in": "query"
           }
         ],
         "responses": {
@@ -31091,6 +31161,16 @@
             },
             "required": false,
             "name": "openSeat",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            },
+            "required": false,
+            "name": "voteWithin",
             "in": "query"
           },
           {
