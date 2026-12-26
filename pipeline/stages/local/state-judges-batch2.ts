@@ -7,6 +7,7 @@ import { AL_ALACOURT_JUDGES } from '../../sources/state-local-rosters/al-alacour
 import { AR_DISTRICT_JUDGES } from '../../sources/state-local-rosters/ar-district-judges.ts';
 import { AZ_APPELLATE_JUDGES } from '../../sources/state-local-rosters/az-appellate-judges.ts';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
+import { AZ_MARICOPA_JUSTICES } from '../../sources/state-local-rosters/az-maricopa-justices.ts';
 import { CA_ALAMEDA_JUDGES } from '../../sources/state-local-rosters/ca-alameda-judges.ts';
 import { CA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ca-appellate-judges.ts';
 import { CA_FRESNO_JUDGES } from '../../sources/state-local-rosters/ca-fresno-judges.ts';
@@ -69,7 +70,7 @@ import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts'
 const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
   AL: [AL_ALACOURT_JUDGES.key],
   AR: [AR_DISTRICT_JUDGES.key],
-  AZ: [AZ_APPELLATE_JUDGES.key, AZ_MARICOPA_JUDGES.key],
+  AZ: [AZ_APPELLATE_JUDGES.key, AZ_MARICOPA_JUDGES.key, AZ_MARICOPA_JUSTICES.key],
   CA: [
     CA_APPELLATE_JUDGES.key,
     CA_OC_JUDGES.key,

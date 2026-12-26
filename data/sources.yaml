@@ -64041,3 +64041,55 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: az-maricopa-justices
+  kind: crawl_host
+  name: 'Maricopa County Justice Courts — Our Judges'
+  publisher: 'Maricopa County Justice Courts'
+  url: https://justicecourts.maricopa.gov/about-us/our-judges
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official public directory of sitting Justices of the Peace across all 26 Maricopa County Justice Court precincts. No terms of use page found in the 2026-12-26 review. Reads only judge names and precinct labels; court phone numbers and bio links are never retained.'
+  licence_spdx: null
+  attribution: 'Maricopa County Justice Courts'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: AZ
+  hosts: [justicecourts.maricopa.gov]
+  robots_decisions:
+    - {
+        url: 'https://justicecourts.maricopa.gov/about-us/our-judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-26: robots.txt answered 404 (every path allowed). Covers all 26 Maricopa County justice precincts and refreshes on 1 January of odd-numbered years when new terms begin under A.R.S. § 22-111.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-maricopa-school-boards
+  kind: crawl_host
+  name: 'Maricopa County School Superintendent — Governing Board Directory'
+  publisher: 'Maricopa County School Superintendent'
+  url: https://schoolsup.org/governing-board-directory
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official public directory published by the Maricopa County School Superintendent linking the governing board page and district website of all 57 Maricopa County public school districts. No terms of use page found in the 2026-12-26 review.'
+  licence_spdx: null
+  attribution: 'Maricopa County School Superintendent'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: AZ
+  hosts: [schoolsup.org]
+  robots_decisions:
+    - {
+        url: 'https://schoolsup.org/governing-board-directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-26: robots.txt answered 200 and does not disallow the product token. Supplies governing board page URLs for all 57 Maricopa County school districts to governing-body discovery, discarding agenda-vendor links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
