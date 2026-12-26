@@ -13,6 +13,8 @@ export type BareFieldProps = {
   label: string;
   /** Null where something above the field hears the key. */
   onEscape: (() => void) | null;
+  /** True while a question stands over it: it takes the focus again once that is gone. */
+  waits?: boolean;
   /** Of the words, the caret and, sheerer, the placeholder. */
   color: string;
   /** The face, the size, the line and the place of the words: what they are written on decides. */
@@ -50,12 +52,14 @@ export function BareField({
   placeholder,
   label,
   onEscape,
+  waits = false,
   color,
   style,
   testID,
 }: BareFieldProps): JSX.Element {
   const field = useRef<TextInputInstance>(null);
   useEffect(() => {
+    if (waits) return undefined;
     // After the frame that draws the field: a dialog that opens a menu gives the focus back first.
     const frame = requestAnimationFrame(() => {
       field.current?.focus();
@@ -63,7 +67,7 @@ export function BareField({
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [waits]);
   return (
     <TextInput
       ref={field}

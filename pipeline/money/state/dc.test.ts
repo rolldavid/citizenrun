@@ -850,13 +850,35 @@ describe('the dc-ocf receipts', () => {
       { kind: 'organisation', name: str(party, 'CONTRIBUTORNAME'), connectedOrg: null },
     ]);
     const quiet = recordingClassifier();
-    const shaped = parseDcRow(
-      { ...party, CONTRIBUTORTYPE: 'Sole Proprietorship', CONTRIBUTORNAME: 'PERSON, FIXTURE' },
-      filerFor,
-      reader(quiet),
-    );
-    expect(shaped).toMatchObject({ kind: 'named', organisationName: null, industryKey: null });
+    for (const personShaped of [
+      'PERSON, FIXTURE',
+      'Jane Fixture',
+      'John A. Fixture',
+      'Robert Fixture Jr.',
+    ]) {
+      const shaped = parseDcRow(
+        { ...party, CONTRIBUTORTYPE: 'Sole Proprietorship', CONTRIBUTORNAME: personShaped },
+        filerFor,
+        reader(quiet),
+      );
+      expect(shaped, personShaped).toMatchObject({
+        kind: 'named',
+        organisationName: null,
+        industryKey: null,
+      });
+    }
     expect(quiet.texts).toEqual([]);
+    // Two- or three-word names carrying an organisation word still remain named.
+    const orgClassifier = recordingClassifier();
+    const keptOrg = parseDcRow(
+      { ...party, CONTRIBUTORTYPE: 'Corporation', CONTRIBUTORNAME: 'Fixture Builders LLC' },
+      filerFor,
+      reader(orgClassifier),
+    );
+    expect(keptOrg).toMatchObject({ kind: 'named', organisationName: 'Fixture Builders LLC' });
+    expect(orgClassifier.texts).toEqual([
+      { kind: 'organisation', name: 'Fixture Builders LLC', connectedOrg: null },
+    ]);
   });
 
   it('each receipt counts once: the table holds a receipt as filed, so no row is a repeat', async () => {

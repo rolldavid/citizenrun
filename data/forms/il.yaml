@@ -32,6 +32,7 @@
     - city-council
     - city-officer
     - township-board
+    - township-officer
     - party-committee
     - party-precinct-committee
   jurisdiction_key: null
@@ -75,6 +76,7 @@
   title: Statement of Candidacy (Nomination by Caucus) (SBE Form P-1K)
   office_types:
     - township-board
+    - township-officer
     - city-officer
     - mayor
     - city-council

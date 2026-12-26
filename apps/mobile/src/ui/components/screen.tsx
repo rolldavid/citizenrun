@@ -15,7 +15,7 @@ import {
 } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 import type {
   HostInstance,
   NativeScrollEvent,
@@ -50,6 +50,7 @@ import { gutter, radius, rule, size, space, z } from '@/ui/tokens';
 
 import { BannerSlotContext } from './banner-slot';
 import { isElement } from './focus-rest';
+import { FormScroll } from './form-scroll';
 import { Notice } from './notice';
 
 export type ScreenProps = {
@@ -680,7 +681,7 @@ export function Screen({
                       <View ref={contentRef} style={FILL}>
                         <View style={frame.row}>
                           {scroll ? (
-                            <ScrollView
+                            <FormScroll
                               ref={scrollRef}
                               style={
                                 scrollFocused
@@ -708,7 +709,7 @@ export function Screen({
                                 {/* The panes of a split screen fill their row, so they enter by themselves. */}
                                 {width === 'split' ? children : entering(children)}
                               </View>
-                            </ScrollView>
+                            </FormScroll>
                           ) : (
                             <View style={frame.column}>
                               {listTop === null ? shellBanner : null}

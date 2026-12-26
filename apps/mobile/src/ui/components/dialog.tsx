@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentRef, JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, ScrollView, View } from 'react-native';
+import { Modal, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -18,6 +18,7 @@ import { HeroOverlayHost } from '@/ui/transition';
 
 import { Button } from './button';
 import { useDialogFocus } from './dialog-focus';
+import { FormScroll, keepFocusHere } from './form-scroll';
 import { mediaDialogSize } from './media-dialog';
 import { useOverlay } from './overlay-registry';
 import { Pressable } from './pressable';
@@ -28,6 +29,8 @@ import { usePageOverlay } from './use-page-overlay';
 export type DialogProps = {
   open: boolean;
   onClose: () => void;
+  /** A press on the scrim, where it does another thing than Escape. Default `onClose`. */
+  onPressOutside?: () => void;
   /**
    * 'lg': a frame its children lay out. 'media': the same, sized to a 4:5 picture and a pane beside
    * it (`mediaDialogSize`).
@@ -192,6 +195,7 @@ export function usePresence(
 export function DialogFrame({
   open,
   onClose,
+  onPressOutside = onClose,
   size: sizeName = 'sm',
   title,
   body,
@@ -288,6 +292,7 @@ export function DialogFrame({
             accessibilityViewIsModal={true}
             testID={testID}
             onFocus={(event) => {
+              keepFocusHere(event);
               if (event.target === event.currentTarget) setHoldsFocus(true);
             }}
             onBlur={(event) => {
@@ -317,7 +322,7 @@ export function DialogFrame({
             ]}
           >
             {scrolls ? (
-              <ScrollView
+              <FormScroll
                 style={SCROLL}
                 contentContainerStyle={SCROLLED}
                 keyboardShouldPersistTaps="handled"
@@ -325,7 +330,7 @@ export function DialogFrame({
                 showsVerticalScrollIndicator={false}
               >
                 {words}
-              </ScrollView>
+              </FormScroll>
             ) : (
               words
             )}
@@ -355,7 +360,7 @@ export function DialogFrame({
                 focusable={false}
                 onFocusChange={onScrimFocus}
                 testID={`${testID}-scrim`}
-                onPress={onClose}
+                onPress={onPressOutside}
               >
                 <View style={{ width: layout.width }} />
               </Pressable>

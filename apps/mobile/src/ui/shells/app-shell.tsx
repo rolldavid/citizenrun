@@ -14,7 +14,6 @@ import type { HostInstance, ViewStyle } from 'react-native';
 
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
-import { useRunShortcut } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
@@ -199,7 +198,6 @@ export function ShellLayout({
   const theme = useTheme();
   const mainRef = useRef<HostInstance>(null);
   const inApp = mode === 'app';
-  const runShortcut = useRunShortcut();
   // On a phone a visitor has a bar at the top in place of the tabs.
   const visitor = inApp && breakpoint === 'compact' && viewer.kind === 'visitor' ? viewer : null;
   useMainLandmark(mainRef, inApp);
@@ -237,9 +235,6 @@ export function ShellLayout({
               variant={breakpoint === 'medium' ? 'icons' : 'labeled'}
               active={active}
               unread={unread}
-              onSearch={() => {
-                runShortcut('/');
-              }}
               viewer={viewer}
               onNavigate={onNavigate}
               onReselect={(item) => {

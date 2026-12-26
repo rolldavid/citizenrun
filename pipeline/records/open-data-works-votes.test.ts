@@ -273,13 +273,13 @@ describe('Open Data Works local votes pack reader', () => {
         'm-1,136562,Common Council,governing,2026-06-15,0,legistar,https://milwaukee.legistar.com/MeetingDetail.aspx?ID=1',
       ].join('\n'),
       'odw-agenda-items.csv': [
-        'agenda_item_id,meeting_id,government_id,agenda_number,matter_id,title,motion_text,outcome,passed',
-        '1001,m-1,136562,4A,5001,Ordinance 14,Adopt Ordinance 14,Passed,1',
+        'agenda_item_id,meeting_id,government_id,agenda_number,matter_file,title,motion_text,outcome,passed',
+        '1001,m-1,136562,4A,260142,Ordinance 14,Adopt Ordinance 14,Passed,1',
       ].join('\n'),
-      'odw-agenda-item-votes.csv': [
-        'agenda_item_id,government_id,official_id,voter_name,vote',
-        '1001,136562,v1,Elena Alvarez,Aye',
-        '1001,136562,v2,Marcus Bennett,Nay',
+      'odw-votes.csv': [
+        'agenda_item_id,government_id,official_id,voter_name,vote,motion_seq',
+        '1001,136562,v1,Elena Alvarez,Aye,1',
+        '1001,136562,v2,Marcus Bennett,Nay,1',
       ].join('\n'),
     });
 
@@ -407,5 +407,108 @@ describe('Open Data Works local votes pack reader', () => {
     );
     expect(bad.kind).toBe('format');
     expect(bad.state.meetingsContentSha256).toBe(contentSha1);
+  });
+
+  it('handles matter_file, multi-motion motion_seq splits, "other" votes, and expanded governing body keywords', async () => {
+    const meetingsCsv = [
+      'meeting_id,government_id,body_name,body_kind,meeting_date,cancelled,platform,source_url',
+      'm-10,111111,Board of Mayor and Aldermen,governing,2026-06-01,0,legistar,https://city1.legistar.com/m10',
+      'm-11,222222,Assembly,governing,2026-06-02,0,legistar,https://city2.legistar.com/m11',
+      'm-12,333333,Board of Commission,governing,2026-06-03,0,legistar,https://city3.legistar.com/m12',
+      'm-13,444444,Mayor & Council,governing,2026-06-04,0,legistar,https://city4.legistar.com/m13',
+      "m-14,555555,Commissioner's Court,governing,2026-06-05,0,legistar,https://county5.legistar.com/m14",
+    ].join('\n');
+
+    const itemsCsv = [
+      'agenda_item_id,meeting_id,government_id,agenda_number,matter_file,title,motion_text,outcome,passed',
+      '9001,m-10,111111,3A,ORD-2026-07,Zoning Code Update,Adopt Ordinance,Passed,1',
+      '9002,m-11,222222,4B,AO-2026-11,Transit Budget,Approve Budget,Passed,1',
+      '9003,m-12,333333,5C,RES-2026-02,Road Paving,Approve Paving,Passed,1',
+      '9004,m-13,444444,6D,ORD-2026-03,Parks Bond,Approve Bond,Passed,1',
+      '9005,m-14,555555,7E,COURT-2026-04,County Tax Rate,Adopt Tax Rate,Passed,1',
+    ].join('\n');
+
+    const votesCsv = [
+      'agenda_item_id,government_id,official_id,voter_name,vote,motion_seq,motion_text,outcome,passed',
+      // Item 9001 has TWO distinct motions (motion_seq 1 and 2) where Elena votes differently, plus an "other" vote!
+      '9001,111111,v1,Elena Alvarez,Aye,1,Motion to Amend,Failed,0',
+      '9001,111111,v2,Marcus Bennett,Nay,1,Motion to Amend,Failed,0',
+      '9001,111111,v3,Clara Ortiz,other,1,Motion to Amend,Failed,0',
+      '9001,111111,v1,Elena Alvarez,Nay,2,Final Passage,Passed,1',
+      '9001,111111,v2,Marcus Bennett,Aye,2,Final Passage,Passed,1',
+      '9001,111111,v3,Clara Ortiz,Aye,2,Final Passage,Passed,1',
+      // Single-motion items across the other 4 newly supported governing body names
+      '9002,222222,a1,Alice Smith,Yes,1,,,',
+      '9003,333333,b1,Bob Jones,Aye,1,,,',
+      '9004,444444,c1,Carol Lee,Yes,1,,,',
+      '9005,555555,d1,Dan Park,Aye,1,,,',
+    ].join('\n');
+
+    const bodies = new Map<string, OdwBodyLinkContext>([
+      [
+        '111111',
+        {
+          governmentId: '111111',
+          clientSlug: 'bma-city',
+          aliases: null,
+          allowed: new Set([P(1), P(2), P(3)]),
+          holders: [
+            { person: P(1), name: 'Elena Alvarez', lastName: 'Alvarez', since: '2024-01-01' },
+            { person: P(2), name: 'Marcus Bennett', lastName: 'Bennett', since: '2024-01-01' },
+            { person: P(3), name: 'Clara Ortiz', lastName: 'Ortiz', since: '2024-01-01' },
+          ],
+        },
+      ],
+    ]);
+
+    const result = buildOdwLocalVotes({
+      meetings: await parseCsvRecords(meetingsCsv),
+      agendaItems: await parseCsvRecords(itemsCsv),
+      agendaItemVotes: await parseCsvRecords(votesCsv),
+      bodies,
+      checkedAt: '2026-12-25T10:00:00.000Z',
+      today: '2026-12-25',
+    });
+
+    // All 5 governments are recognized (6 roll calls total: 2 from item 9001 + 1 each from the other 4).
+    expect(result.counts['governments_with_votes']).toBe(5);
+    expect(result.counts['multi_motion_items']).toBe(1);
+    expect(result.counts['vote_value_unknown'] ?? 0).toBe(0);
+    expect(result.rollCalls).toHaveLength(6);
+
+    const bma = result.byGovernment.get('111111');
+    expect(bma?.rollCalls).toHaveLength(2);
+    // Both roll calls inherit measure_key from `matter_file`!
+    for (const rc of bma?.rollCalls ?? []) {
+      expect(rc.measure_key).not.toBeNull();
+      expect(rc.measure_type).toBe('local_matter');
+    }
+    const amendRc = bma?.rollCalls.find((rc) => rc.motion_text === 'Motion to Amend');
+    const passRc = bma?.rollCalls.find((rc) => rc.motion_text === 'Final Passage');
+    expect(amendRc).toMatchObject({
+      yes_count: 1,
+      no_count: 1,
+      not_voting_count: 1,
+      passed: false,
+      roll_number: '3A-m1',
+    });
+    expect(passRc).toMatchObject({
+      yes_count: 2,
+      no_count: 1,
+      not_voting_count: 0,
+      passed: true,
+      roll_number: '3A-m2',
+    });
+    // All 6 member votes across both motions link cleanly (including "other" -> not_voting).
+    expect(bma?.memberVotes).toHaveLength(6);
+    const elenaVotes = bma?.memberVotes
+      .filter((v) => v.person_key === P(1))
+      .map((v) => v.option)
+      .sort();
+    expect(elenaVotes).toEqual(['no', 'yes']);
+    const claraOther = bma?.memberVotes.find(
+      (v) => v.person_key === P(3) && v.roll_call_key === amendRc?.source_key,
+    );
+    expect(claraOther?.option).toBe('not_voting');
   });
 });

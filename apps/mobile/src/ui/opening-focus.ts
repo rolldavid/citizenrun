@@ -3,6 +3,8 @@ import type { RefObject } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import type { FocusEvent, HostInstance, ScrollViewInstance } from 'react-native';
 
+import { placeInScroll } from './place-in-scroll';
+
 /** How long a page that has just opened keeps its place, counted from its first focus, in milliseconds. */
 const HOLD_MS = 1000;
 /** The longest it waits for that first focus, which a slow start gives long after the page is drawn. */
@@ -15,19 +17,12 @@ const REST_MS = 500;
 
 /** Scrolls `area` just far enough to show all of `control`, and not at all when it is in view. */
 function reveal(control: HostInstance, area: ScrollViewInstance): void {
-  const inner = area.getInnerViewRef();
-  const outer = area.getNativeScrollRef();
-  if (inner === null || outer === null) return;
-  outer.measureInWindow((_x, top, _width, height) => {
-    inner.measureInWindow((_innerX, start) => {
-      control.measureInWindow((_controlX, y, _controlWidth, tall) => {
-        const over = Math.min(0, y - top);
-        const under = Math.max(0, y + tall - (top + height));
-        if (tall > 0 && over + under !== 0) {
-          area.scrollTo({ y: top - start + (over === 0 ? under : over), animated: false });
-        }
-      });
-    });
+  placeInScroll(control, area, ({ offset, height, top, tall }) => {
+    const over = Math.min(0, top);
+    const under = Math.max(0, top + tall - height);
+    if (over + under !== 0) {
+      area.scrollTo({ y: offset + (over === 0 ? under : over), animated: false });
+    }
   });
 }
 

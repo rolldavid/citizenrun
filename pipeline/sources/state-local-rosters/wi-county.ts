@@ -38,11 +38,21 @@ export const WI_COUNTY_OFFICERS: DirectorySource = {
 const directory = WI_COUNTY_OFFICERS.key;
 const titles = ['County Clerk', 'Treasurer', 'Register of Deeds'] as const;
 type Title = (typeof titles)[number];
+/** Unresolved treasurer discrepancy held until verified against certified county returns. */
+const HELD_TREASURER_COUNTIES: ReadonlySet<string> = new Set(['Monroe']);
+
 // Wis. Stat. 59.20(2)(a). These three offices are on the 2024–2028
 // election cycle. Review again for the next biennial Blue Book.
 export function wiCountyPeriod(day: string): boolean {
   return day >= '2026-12-21' && day < '2027-07-01';
 }
+
+// Wisconsin county executives are elected in spring nonpartisan elections (Wis. Stat. 59.17).
+// Do not publish April 2025 Blue Book executives on or after the April 2027 spring election.
+export function wiCountyExecutivePeriod(day: string): boolean {
+  return day >= '2026-12-21' && day < '2027-04-06';
+}
+
 const slug = (county: string) =>
   'https://www.wiconstitutionalofficers.org/' +
   county.toLowerCase().replaceAll('.', '').replaceAll(' ', '-') +
@@ -56,6 +66,8 @@ export function wiCountyOfficeType(title: string | null) {
       return 'county-treasurer';
     case 'Register of Deeds':
       return 'county-row-other';
+    case 'County Executive':
+      return 'county-executive';
     default:
       return null;
   }
@@ -65,6 +77,9 @@ export function wiCountyTitle(county: string, title: string): string | null {
   // Unresolved disagreements with incumbent evidence.
   if (title === 'County Clerk' && ['Marinette County', 'Waupaca County'].includes(county))
     return null;
+  if (title === 'Treasurer' && HELD_TREASURER_COUNTIES.has(county.replace(/ County$/u, '')))
+    return null;
+  if (title === 'County Executive') return county + ' Executive';
   return county + ' ' + (title === 'County Clerk' ? 'Clerk' : title);
 }
 export function wiCountyScope(
@@ -80,15 +95,19 @@ export function wiCountyScope(
   today: string,
 ): boolean {
   const age = Date.parse(today) - Date.parse(row.read_on);
+  const isExecutive = row.office_title === 'County Executive';
+  const expectedUrl = isExecutive ? blueBook : members;
+  const periodOk = isExecutive
+    ? wiCountyExecutivePeriod(today) && wiCountyExecutivePeriod(row.read_on)
+    : wiCountyPeriod(today) && wiCountyPeriod(row.read_on);
   return (
     row.directory === directory &&
-    row.source_url === members &&
+    row.source_url === expectedUrl &&
     row.unit_kind === 'county' &&
     row.seat === null &&
     !!row.office_title &&
     wiCountyTitle(row.unit_name, row.office_title) !== null &&
-    wiCountyPeriod(today) &&
-    wiCountyPeriod(row.read_on) &&
+    periodOk &&
     age >= 0 &&
     age <= 7 * 86400000
   );
@@ -135,6 +154,138 @@ const normalize = (s: string) =>
     .toLowerCase()
     .replace(/,?\s+(jr|sr|ii|iii|iv|v)\.?$/iu, ' $1')
     .replace(/\.(?= |$)/g, '');
+
+function surnameOf(s: string): string {
+  const h = holderName(words(s));
+  return h?.last ? normalize(h.last) : '';
+}
+
+function titleCaseName(s: string): string {
+  const cleaned = words(s);
+  if (cleaned !== cleaned.toUpperCase()) return cleaned;
+  return cleaned
+    .toLowerCase()
+    .replace(/(^|[\s'-])([a-z])/gu, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
+}
+
+export type WiBlueBookBoardSummary = {
+  readonly county: string;
+  readonly chairName: string | null;
+  readonly supervisorCount: number;
+};
+
+/**
+ * Extracts elected County Executives (strictly marked `CE`—never hired County Administrators `CA`
+ * or Administrative Coordinators `AC`) from pages 19–20 of the 2025–2026 Wisconsin Blue Book.
+ */
+export function parseWiBlueBookExecutives(
+  pages: readonly (readonly PdfItem[])[],
+  day: string,
+  counties?: ReadonlySet<string>,
+): readonly DirectoryRow[] {
+  if (!wiCountyExecutivePeriod(day)) return [];
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  // Pages 19 and 20 (1-based) list County, Board Chair (supervisors), Executive/Admin (CE/CA/AC), Treasurer.
+  const execBands: readonly [number, number, number, number, number, number][] = [
+    [19, 45, 40, 520, 175, 274],
+    [20, 54, 280, 520, 184, 283],
+  ];
+  for (const [p, x, lo, hi, left, right] of execBands) {
+    const page = pages[p - 1] ?? [];
+    for (const item of page) {
+      if (Math.abs(item.x - x) >= 2 || item.y < lo || item.y > hi) continue;
+      const county = words(item.str);
+      if (counties !== undefined && !counties.has(county)) continue;
+      if (!/^[A-Z][A-Za-z. ]{1,30}$/u.test(county)) continue;
+      const cell = words(
+        page
+          .filter((c) => Math.abs(c.y - item.y) < 2 && c.x >= left - 1 && c.x < right - 1)
+          .sort((a, b) => a.x - b.x)
+          .map((c) => c.str)
+          .join(' '),
+      );
+      // Accept strictly elected County Executive (`CE`); reject hired `CA` and `AC`.
+      const execMatch = /^(.+?)\s*\(CE\)$/u.exec(cell) ?? /^(.+?)\s+CE$/u.exec(cell);
+      if (!execMatch?.[1]) continue;
+      const rawName = titleCaseName(execMatch[1]);
+      if (
+        /\b(?:acting|interim|appointed|former|deputy|vacant|vacancy|unknown|administrator|coordinator)\b/iu.test(
+          rawName,
+        )
+      ) {
+        continue;
+      }
+      const holder = holderName(rawName);
+      if (!holder || holder.full !== rawName) continue;
+      const unit = `${county} County`;
+      if (seen.has(unit)) continue;
+      seen.add(unit);
+      rows.push(
+        directoryRow({
+          directory,
+          unit: { state: 'WI', kind: 'county', name: unit, county: null },
+          officeTitle: 'County Executive',
+          holder,
+          party: null,
+          selection: 'elected',
+          readOn: day,
+          asOf: '2025-04-01',
+          sourceUrl: blueBook,
+          quote: `${unit} … County Executive ${rawName} (CE)`,
+        }),
+      );
+    }
+  }
+  return rows;
+}
+
+/**
+ * Extracts county board chairs and supervisor board sizes from pages 19–20 of the Wisconsin Blue Book.
+ * Each printed board cell formats the chair and total supervisors as `<Chair Name> (<count>)`.
+ */
+export function parseWiBlueBookBoardSizes(
+  pages: readonly (readonly PdfItem[])[],
+  counties?: ReadonlySet<string>,
+): readonly WiBlueBookBoardSummary[] {
+  const summaries: WiBlueBookBoardSummary[] = [];
+  const seen = new Set<string>();
+  const chairBands: readonly [number, number, number, number, number, number][] = [
+    [19, 45, 40, 520, 95, 175],
+    [20, 54, 280, 520, 104, 184],
+  ];
+  for (const [p, x, lo, hi, left, right] of chairBands) {
+    const page = pages[p - 1] ?? [];
+    for (const item of page) {
+      if (Math.abs(item.x - x) >= 2 || item.y < lo || item.y > hi) continue;
+      const county = words(item.str);
+      if (counties !== undefined && !counties.has(county)) continue;
+      if (!/^[A-Z][A-Za-z. ]{1,30}$/u.test(county) || seen.has(county)) continue;
+      const cell = words(
+        page
+          .filter((c) => Math.abs(c.y - item.y) < 2 && c.x >= left - 1 && c.x < right - 1)
+          .sort((a, b) => a.x - b.x)
+          .map((c) => c.str)
+          .join(' '),
+      );
+      const match = /^(.+?)\s*\((\d{1,2})\)$/u.exec(cell);
+      if (!match?.[1] || !match[2]) continue;
+      const supervisorCount = Number.parseInt(match[2], 10);
+      if (!Number.isInteger(supervisorCount) || supervisorCount < 3 || supervisorCount > 50) {
+        continue;
+      }
+      const chairRaw = titleCaseName(match[1]);
+      const chairHolder = holderName(chairRaw);
+      seen.add(county);
+      summaries.push({
+        county: `${county} County`,
+        chairName: chairHolder?.full ?? null,
+        supervisorCount,
+      });
+    }
+  }
+  return summaries;
+}
 function treasury(html: string) {
   const $ = load(html);
   if (
@@ -200,7 +351,8 @@ export function parseWiCountyMembers(
     for (const role of titles) {
       const entry = names.get(county + '|' + role);
       const printed = entry?.name ?? '';
-      if (!printed || !wiCountyTitle(unit, role)) continue;
+      if (!wiCountyTitle(unit, role)) continue;
+      if (role !== 'Treasurer' && !printed) continue;
       const segments = text.split(role + ' ');
       const part = segments[1];
       if (
@@ -209,14 +361,26 @@ export function parseWiCountyMembers(
         !segments[0]?.endsWith(role === 'County Clerk' ? ' Contacts' : '| ')
       )
         continue;
-      const name =
+      const rawName =
         /^([A-Za-z.'’ -]+?(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?)\s*(?=\||\(?\d{3}[-.) ])/i.exec(
           part,
         )?.[1];
-      if (!name || !text.includes(role + ' ' + name) || normalize(name) !== normalize(printed))
+      if (!rawName || !text.includes(role + ' ' + rawName)) continue;
+      const name = titleCaseName(rawName);
+      const matchesBlueBook = printed !== '' && normalize(name) === normalize(printed);
+      if (role === 'Treasurer') {
+        const treasuryRaw = treasuryNames.get(county) ?? '';
+        const treasuryName = titleCaseName(treasuryRaw);
+        const exactAgree = treasuryName !== '' && normalize(treasuryName) === normalize(name);
+        const surnameAgree =
+          treasuryName !== '' &&
+          surnameOf(treasuryName) !== '' &&
+          surnameOf(treasuryName) === surnameOf(name) &&
+          normalize(treasuryName).slice(0, 1) === normalize(name).slice(0, 1);
+        if (!exactAgree && !surnameAgree) continue;
+      } else if (!matchesBlueBook) {
         continue;
-      if (role === 'Treasurer' && normalize(treasuryNames.get(county) ?? '') !== normalize(name))
-        continue;
+      }
       const holder = holderName(name);
       if (
         !holder ||
@@ -226,27 +390,31 @@ export function parseWiCountyMembers(
         )
       )
         continue;
+      // Never carry over a predecessor's party when the current treasurer differs from the Blue Book.
+      const party = matchesBlueBook ? (entry?.party ?? null) : null;
       all.push(
         directoryRow({
           directory,
           unit: { state: 'WI', kind: 'county', name: unit, county: null },
           officeTitle: role,
           holder,
-          party: entry?.party ?? null,
+          party,
           readOn: day,
           sourceUrl: members,
-          quote: unit + ' … ' + role + ' ' + name + (entry?.party ? ' (' + entry.party + ')' : ''),
+          quote: unit + ' … ' + role + ' ' + name + (party ? ' (' + party + ')' : ''),
         }),
       );
     }
   }
+  const executives = parseWiBlueBookExecutives(pages, day, new Set(cards.keys()));
+  all.push(...executives);
   const { rows, droppedContact } = cleanRows(all);
   if (!titles.every((t) => rows.some((r) => r.officeTitle === t))) return invalid;
   return {
     kind: 'ok',
     directory,
     rows,
-    counts: countsOf(rows, 3, droppedContact, cards.size * titles.length - all.length),
+    counts: countsOf(rows, 3, droppedContact, Math.max(0, cards.size * titles.length - all.length)),
     refused: [],
     failed: [],
     unreadLines: [],

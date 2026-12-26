@@ -347,6 +347,14 @@ export const WA_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
   'APPEALS COURT JUDGE': 'state-appellate-judge',
 };
 
+/** Specific office keys that disambiguate Washington statewide offices sharing one office type. */
+export const WA_STATEWIDE_OFFICE_KEYS: Readonly<Record<string, string>> = {
+  'LIEUTENANT GOVERNOR': 'lieutenant-governor',
+  'STATE AUDITOR': 'auditor',
+  'STATE SUPREME COURT JUSTICE': 'supreme-court',
+  'APPEALS COURT JUDGE': 'court-of-appeals',
+};
+
 /** The `office` values of the filer query: both chambers and every statewide office. */
 export const WA_FILER_OFFICES: readonly string[] = [
   ...Object.keys(CHAMBERS),
@@ -677,6 +685,15 @@ export const waPdcProfile: StateAdapterProfile = {
     const office = officeText.trim().toUpperCase();
     return Object.hasOwn(WA_STATEWIDE_OFFICES, office)
       ? (WA_STATEWIDE_OFFICES[office] ?? null)
+      : null;
+  },
+  statewideOfficeKeyOf(officeText) {
+    if (officeText === null) {
+      return null;
+    }
+    const office = officeText.trim().toUpperCase();
+    return Object.hasOwn(WA_STATEWIDE_OFFICE_KEYS, office)
+      ? (WA_STATEWIDE_OFFICE_KEYS[office] ?? null)
       : null;
   },
   localOfficeOf: waLocalOfficeOf,
