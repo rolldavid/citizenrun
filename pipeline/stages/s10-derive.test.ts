@@ -112,6 +112,36 @@ describe('s10-derive', () => {
     });
   });
 
+  it('a result that names the holder a winner of a state office breaks their run of terms', async () => {
+    const house = 'zz-state-house-district-5';
+    const said = async (officeKey: string, name: string) => {
+      const bucket = createMemoryBucket();
+      await seedDeriveInputs(bucket);
+      const { known, results } = fixtureRows();
+      await writeOutput(bucket, 's02-known', {
+        ...known,
+        offices: [...known.offices, office(house, { office_type_id: 'state-house' })],
+        elections: [],
+      });
+      const candidates = [
+        { name, party: null, votes: 900, winner: true },
+        { name: 'Robin Hale', party: null, votes: 800, winner: false },
+      ];
+      await writeOutput(bucket, 's07-results', {
+        results: [...results, result(officeKey, '2025-11-04', { candidates })],
+      });
+      const ctx = filingsRunContext({ bucket, now: NOW });
+      expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      const facts = await rows(bucket, 'facts', DerivedFactSchema);
+      return facts.find((fact) => fact.field === 'term_limited' && fact.key.startsWith(COUNCIL_2))
+        ?.value;
+    };
+    expect(await said(house, 'SAM R ORTIZ')).toBeUndefined();
+    expect(await said(house, 'Lee Ortiz')).toBe(true);
+    // Another local office can be held beside it, or by someone of the same name.
+    expect(await said(SHERIFF, 'Sam Ortiz')).toBe(true);
+  });
+
   it('a stage 8 incumbency fact keeps the derived value out', async () => {
     const bucket = createMemoryBucket();
     const key = `${COUNCIL_2}|legistar:zz-city:201|2025-01-01`;

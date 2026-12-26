@@ -64,6 +64,7 @@ export const DEPS: S10Deps = {
         ['sheriff', 'county'],
         ['city-council', 'local'],
         ['us-house', 'federal'],
+        ['state-house', 'state'],
         ['water-board', 'special'],
       ]),
     ),
@@ -173,7 +174,8 @@ export function fixtureRows() {
     office(COUNCIL_2, {
       office_type_id: 'city-council',
       term_years: 1,
-      term_limit_terms: 2,
+      // One-year terms since the start of 2025: the third runs on TODAY.
+      term_limit_terms: 3,
       field_meta: {
         term_limit_terms: proof({ rule_citation: 'Fixture City Charter 2-1' }),
       },

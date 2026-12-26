@@ -1,14 +1,16 @@
 import { FieldMetaRowSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { holder, office, proof } from '../../bundle/testing/rows.ts';
+import { holder, office, person, proof } from '../../bundle/testing/rows.ts';
 import { OPENSTATES_PEOPLE_TARBALL } from '../../sources/openstates-executive.ts';
 import { HOUSE_TERM, SENATE_TERM } from '../federal.ts';
 import { termHistory } from './histories.ts';
 import type { HistorySources, TermHistory } from './histories.ts';
-import { termLimited } from './term-limited.ts';
-import type { TermLimitedInput } from './term-limited.ts';
-import { COUNCIL_2, HOUSE_1, TODAY } from './zz-derive.fixtures.ts';
+import { termLimited, winsByName } from './term-limited.ts';
+import type { TermLimitedInput, Win } from './term-limited.ts';
+import type { LegislatorRole } from '../../sources/openstates-legislature.ts';
+import { COUNCIL_2, HOUSE_1, TODAY, result } from './zz-derive.fixtures.ts';
 
+const SENATE = { officeTypeId: 'state-senate', bothChambers: false };
 const NOW = new Date('2027-03-20T12:00:00.000Z');
 const HOLDER = holder(COUNCIL_2, 'legistar:zz-city:201', { since: '2025-01-01' });
 const HISTORY_URL = 'https://webapi.legistar.com/v1/zz-city/Bodies/7/OfficeRecords';
@@ -24,6 +26,7 @@ function history(
     lifetime,
     runStart: '2025-01-06',
     shortRoles: 0,
+    seats: [],
     sourceUrl: HISTORY_URL,
     checkedAt: CHECKED,
     ...run,
@@ -44,6 +47,8 @@ function input(found: TermHistory | null, extra: Partial<TermLimitedInput> = {})
     history: () => found,
     choiceDays: () => ['2026-11-03'],
     termStarts: new Map(),
+    state: 'ZZ',
+    wins: () => [],
     ...extra,
   };
 }
@@ -68,7 +73,7 @@ describe('term-limited', () => {
   });
 
   it('lifetime plus one within the limit: false', () => {
-    expect(values(history(1, 1))).toEqual([false]);
+    expect(values(history(1, 1, { runStart: '2027-01-06' }))).toEqual([false]);
   });
 
   it('counts no part of a term as a whole one', () => {
@@ -116,7 +121,7 @@ describe('term-limited', () => {
   });
 
   it('lifetime at the limit but a break in between: null', () => {
-    const out = termLimited(input(history(1, 2)), NOW);
+    const out = termLimited(input(history(1, 2, { runStart: '2027-01-06' })), NOW);
     expect(out.facts).toEqual([]);
     expect(out.counts).toEqual({ term_limited_unknown: 1 });
   });
@@ -134,6 +139,8 @@ describe('term-limited', () => {
           history: () => null,
           choiceDays: () => [],
           termStarts: new Map(),
+          state: 'ZZ',
+          wins: () => [],
         },
         NOW,
       );
@@ -191,12 +198,16 @@ describe('term-limited', () => {
       legistar: new Map(),
     };
     expect(
-      termHistory({ personKey: `openstates:${id}`, termYears: 4, today: TODAY }, sources),
+      termHistory(
+        { personKey: `openstates:${id}`, termYears: 4, today: TODAY, ...SENATE },
+        sources,
+      ),
     ).toEqual({
-      consecutive: 3,
+      consecutive: 2,
       lifetime: 3,
       runStart: '2019-01-09',
       shortRoles: 0,
+      seats: [{ districts: ['4'], from: '2019-01-09', until: null }],
       sourceUrl: OPENSTATES_PEOPLE_TARBALL,
       checkedAt: CHECKED,
     });
@@ -220,11 +231,261 @@ describe('term-limited', () => {
       },
     };
     expect(
-      termHistory({ personKey: `openstates:${id}`, termYears: 4, today: TODAY }, ended),
+      termHistory({ personKey: `openstates:${id}`, termYears: 4, today: TODAY, ...SENATE }, ended),
     ).toBeNull();
     // The same role read on its last day counts two.
     expect(
-      termHistory({ personKey: `openstates:${id}`, termYears: 4, today: '2027-01-08' }, ended),
+      termHistory(
+        { personKey: `openstates:${id}`, termYears: 4, today: '2027-01-08', ...SENATE },
+        ended,
+      ),
     ).toMatchObject({ consecutive: 2, lifetime: 2 });
+  });
+});
+
+describe("a legislator's terms", () => {
+  const ID = 'ocd-person/00000000-0000-4000-8000-000000000001';
+  const JANUARY = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+  const seat = (type: string, district: string | number) =>
+    `zz-${type === 'upper' ? 'state-senate' : 'state-house'}-district-${String(district)}`;
+  const role = (
+    type: string,
+    district: string,
+    startDate: string | null,
+    endDate: string | null = null,
+  ): LegislatorRole => ({ type, district, startDate, endDate });
+
+  /** The value for the holder of the seat of the last role: House terms of two years, limit four. */
+  function valueOf(
+    roles: readonly [LegislatorRole, ...LegislatorRole[]],
+    given: {
+      today?: string;
+      state?: string;
+      termYears?: number;
+      limit?: number;
+      /** The general elections on file, by district. */
+      days?: Readonly<Record<string, readonly string[]>>;
+      wins?: readonly Win[];
+      office?: string;
+    } = {},
+  ): boolean | null {
+    const present = roles[roles.length - 1] ?? roles[0];
+    const held = given.office ?? seat(present.type, present.district ?? '');
+    const type = held.includes('state-senate') ? 'state-senate' : 'state-house';
+    const chamber = type === 'state-senate' ? 'upper' : 'lower';
+    const days = given.days ?? { '7': ['2024-11-05'], '24': ['2022-11-08'] };
+    const offices = Object.keys(days).map((district) =>
+      office(seat(chamber, district), {
+        office_type_id: type,
+        term_years: given.termYears ?? 2,
+        term_limit_terms: given.limit ?? 4,
+      }),
+    );
+    const today = given.today ?? '2026-12-26';
+    const sources: HistorySources = {
+      congress: null,
+      openStates: { checkedAt: CHECKED, people: new Map([[ID, { id: ID, state: 'ZZ', roles }]]) },
+      legistar: new Map(),
+    };
+    const { facts } = termLimited(
+      {
+        today,
+        state: given.state ?? 'ZZ',
+        offices,
+        holders: [holder(held, `openstates:${ID}`)],
+        history: (row, asked) =>
+          termHistory({ personKey: row.person_key, today, ...asked }, sources),
+        choiceDays: (row) => days[row.slug.replace(/^.*-/, '')] ?? [],
+        termStarts: new Map(offices.map((row) => [row.slug, JANUARY])),
+        wins: () => given.wins ?? [],
+      },
+      NOW,
+    );
+    const [fact] = facts;
+    return typeof fact?.value === 'boolean' ? fact.value : null;
+  }
+
+  it('counts the chamber, whatever the number of the district', () => {
+    const moved = role('lower', '7', '2023-01-01');
+    expect(valueOf([role('lower', '24', '2019-01-01', '2023-01-01'), moved])).toBe(true);
+    expect(valueOf([role('lower', '24', '2021-01-01', '2023-01-01'), moved])).toBe(false);
+  });
+
+  it('counts a time that is on file under two districts once', () => {
+    const twice = (from: string) =>
+      valueOf([
+        role('lower', '24', from, '2023-01-02'),
+        role('lower', '7', from, '2023-01-01'),
+        role('lower', '7', '2023-01-01'),
+      ]);
+    expect(twice('2021-01-01')).toBe(false);
+    expect(twice('2019-01-01')).toBe(true);
+  });
+
+  it('goes by the elections of every district a time is on file under', () => {
+    const roles = [
+      role('upper', '24', '2019-01-01', '2025-01-01'),
+      role('upper', '7', '2019-01-01', '2024-12-31'),
+      role('upper', '7', '2025-01-01'),
+    ] as const;
+    const read = (district24: string[], today = '2024-12-20') =>
+      valueOf(roles, {
+        termYears: 4,
+        limit: 2,
+        days: { '24': district24, '7': ['2026-11-03'] },
+        today,
+      });
+    expect(read(['2022-11-08'])).toBe(true);
+    // Elected in 2020 or in 2022: the fewest whole terms either can have been.
+    expect(read(['2024-11-05'])).toBeNull();
+    expect(read(['2024-11-05'], '2026-12-26')).toBe(true);
+    expect(read([], '2026-12-26')).toBeNull();
+  });
+
+  it('a term that has just begun counts', () => {
+    const run = [role('upper', '7', '2021-01-01')] as const;
+    const four = { termYears: 4, limit: 2 };
+    expect(valueOf(run, { ...four, today: '2025-02-01' })).toBe(true);
+    expect(valueOf(run, { ...four, today: '2024-12-20' })).toBe(false);
+    // With no election on file the days alone say that a second term runs, not that both are whole.
+    expect(valueOf(run, { ...four, today: '2025-03-01', days: { '7': [] } })).toBeNull();
+  });
+
+  it('a part of a term beside the whole ones may count: null', () => {
+    const appointed = role('lower', '7', '2020-01-06');
+    expect(valueOf([appointed])).toBeNull();
+    expect(valueOf([appointed], { limit: 5 })).toBe(false);
+  });
+
+  it('time in the chamber with no first day on file is not known to be short', () => {
+    const roles = [
+      role('lower', '24', null, '2010-12-31'),
+      role('lower', '7', '2025-01-01'),
+    ] as const;
+    expect(valueOf(roles)).toBeNull();
+    expect(valueOf([role('upper', '24', null, '2010-12-31'), roles[1]])).toBe(false);
+  });
+
+  it('keeps the two chambers apart', () => {
+    expect(
+      valueOf([role('upper', '24', '2019-01-01', '2023-01-01'), role('lower', '7', '2023-01-01')]),
+    ).toBe(false);
+  });
+
+  it('a term in an earlier district is whole by the elections of that district', () => {
+    const four = { termYears: 4, limit: 2 };
+    const days = { '24': ['2018-11-06'], '7': ['2024-11-05'] };
+    const now = role('upper', '7', '2023-01-01');
+    const whole = role('upper', '24', '2019-01-01', '2023-01-01');
+    expect(valueOf([whole, now], { ...four, days })).toBe(true);
+    // Elected for four years in 2020, and moved after two of them.
+    expect(valueOf([whole, now], { ...four, days: { ...days, '24': ['2020-11-03'] } })).toBeNull();
+    // When that district votes is not known, or it has no office any more.
+    expect(valueOf([whole, now], { ...four, days: { ...days, '24': [] } })).toBeNull();
+    expect(valueOf([whole, now], { ...four, days: { '7': ['2024-11-05'] } })).toBeNull();
+  });
+
+  it('more terms than the limit lets anyone serve contradict themselves: null', () => {
+    expect(valueOf([role('lower', '7', '2019-01-01')])).toBe(true);
+    expect(valueOf([role('lower', '7', '2017-01-01')])).toBeNull();
+    expect(valueOf([role('lower', '7', '2013-01-08')])).toBeNull();
+  });
+
+  it('elected again at the limit: null', () => {
+    const again = { officeTypeId: 'state-house', day: '2026-11-03' };
+    expect(valueOf([role('lower', '7', '2019-01-01')], { wins: [again] })).toBeNull();
+    // The vote that began the last term the limit allows is not another one.
+    const last = { officeTypeId: 'state-house', day: '2024-11-05' };
+    for (const today of ['2025-01-10', '2026-12-26']) {
+      expect(valueOf([role('lower', '7', '2019-01-01')], { wins: [last], today })).toBe(true);
+    }
+  });
+
+  it('a win of another office breaks the run', () => {
+    const run = [
+      role('upper', '7', '2019-01-01', '2025-01-01'),
+      role('upper', '7', '2025-01-01'),
+    ] as const;
+    const elsewhere = (day: string) => ({ wins: [{ officeTypeId: 'state-house', day }] });
+    expect(valueOf(run)).toBe(true);
+    expect(valueOf(run, elsewhere('2022-11-08'))).toBeNull();
+    // The term of the other office began when the run did.
+    expect(valueOf(run, elsewhere('2018-11-06'))).toBeNull();
+    // One from before the run, and one whose term is still to begin, leave it whole.
+    expect(valueOf(run, elsewhere('2016-11-08'))).toBe(true);
+    expect(valueOf(run, elsewhere('2026-11-03'))).toBe(true);
+  });
+
+  it('a role in the other chamber breaks the run at its end', () => {
+    const run = [
+      role('upper', '5', null, '2018-12-31'),
+      role('lower', '7', '2011-01-03', '2019-01-06'),
+      role('lower', '7', '2019-01-07'),
+    ] as const;
+    expect(valueOf(run)).toBe(true);
+    expect(valueOf(run, { today: '2024-12-26' })).toBeNull();
+    // Still in the other chamber by their file: nothing is known of the run.
+    expect(
+      valueOf([role('upper', '5', '2015-01-05'), role('lower', '7', '2019-01-07')]),
+    ).toBeNull();
+  });
+
+  it('counts both chambers where the law does', () => {
+    const roles = [
+      role('lower', '24', '2013-01-01', '2021-01-01'),
+      role('upper', '7', '2023-01-01'),
+    ] as const;
+    const given = { termYears: 4, limit: 3 };
+    expect(valueOf(roles, given)).toBe(false);
+    for (const state of ['CA', 'MI', 'OK']) expect(valueOf(roles, { ...given, state })).toBeNull();
+  });
+
+  it('counts no term that began before the limit did', () => {
+    const roles = [role('upper', '7', '2019-01-01')] as const;
+    const given = { termYears: 4, limit: 2, days: { '7': ['2022-11-08'] } };
+    expect(valueOf(roles, given)).toBe(true);
+    expect(valueOf(roles, { ...given, state: 'ND' })).toBeNull();
+    // The days alone do not say which terms those were.
+    const long = [role('upper', '7', '2010-12-01')] as const;
+    expect(valueOf(long, { ...given, limit: 3, days: { '7': [] } })).toBe(true);
+    expect(valueOf(long, { ...given, limit: 3, days: { '7': [] }, state: 'ND' })).toBeNull();
+  });
+
+  it('reads the role of the chamber the office is in, or none', () => {
+    const roles = [role('lower', '7', '2025-01-01'), role('upper', '7', '2027-01-01')] as const;
+    const given = { office: seat('upper', '7'), today: '2027-03-01' };
+    expect(valueOf(roles, given)).toBe(false);
+    expect(valueOf([role('upper', '7', '2019-01-01', '2025-01-01'), roles[0]], given)).toBeNull();
+  });
+});
+
+describe('the votes a person won', () => {
+  const SEAT = 'zz-state-house-district-7';
+  const sam = person('openstates:ocd-person/1', {
+    name: 'Sam Ortiz',
+    first_name: 'Sam',
+    last_name: 'Ortiz',
+  });
+  const won = (winner: boolean) => ({
+    candidates: [{ name: 'SAM Q. ORTIZ', party: null, votes: 1, winner }],
+  });
+
+  it('reads the winners of the votes that fill a seat, of the offices it is given', () => {
+    const wins = winsByName(
+      [
+        result(SEAT, '2022-11-08', won(true)),
+        result(SEAT, '2024-11-05', won(false)),
+        result(SEAT, '2024-06-04', { ...won(true), kind: 'primary' }),
+        result(SEAT, '2024-08-06', { ...won(true), kind: 'special' }),
+        result(SEAT, '2020-11-03', { candidates: null }),
+        result(COUNCIL_2, '2020-11-03', won(true)),
+      ],
+      [office(SEAT, { office_type_id: 'state-house' })],
+    );
+    expect(wins(sam)).toEqual([
+      { officeTypeId: 'state-house', day: '2022-11-08' },
+      { officeTypeId: 'state-house', day: '2024-08-06' },
+    ]);
+    expect(wins(undefined)).toEqual([]);
   });
 });
