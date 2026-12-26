@@ -12,6 +12,12 @@
 import { deriveLaElectionFromTermEnd } from '@citizenrun/rules/states/la';
 import type { LaMunicipalElection } from '@citizenrun/rules/states/la';
 import { parse } from 'csv-parse/sync';
+import {
+  LA_FOUR_YEAR_TERM_END_MAX,
+  normalizeLaCourtSeatLabel,
+  normalizeLaJusticeSeatLabel,
+  stripLaSeatCountNote,
+} from '../../lib/la-seat-label.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanRows,
@@ -41,7 +47,25 @@ export type LaOfficeCategory =
   | 'municipal_council_at_large'
   | 'municipal_council'
   | 'municipal_police'
-  | 'district_attorney';
+  | 'district_attorney'
+  | 'justice_of_peace'
+  | 'constable'
+  | 'city_judge'
+  | 'city_marshal'
+  | 'city_court_clerk'
+  | 'parish_court_judge'
+  | 'port_commission';
+
+/** Four-year Louisiana local categories whose suspect term ends later than 2031-01-15 are held. */
+const FOUR_YEAR_LOCAL_CATEGORIES: ReadonlySet<LaOfficeCategory> = new Set([
+  'parish_executive',
+  'parish_council_at_large',
+  'parish_body',
+  'school_board',
+  'municipal_council_at_large',
+  'municipal_council',
+  'municipal_police',
+]);
 
 export type LaOfficeEndpoint = {
   readonly officeId: string;
@@ -50,6 +74,8 @@ export type LaOfficeEndpoint = {
   readonly url: string;
   /** True when one distinct `(unit, seat)` normally holds a single sitting official. */
   readonly singleSeatPerLabel: boolean;
+  /** True when co-sitting incumbents sharing the same `(unit, seat, termEnd)` are kept together while distinct-termEnd incoming duplicates are dropped. */
+  readonly preserveSameTermCoSitters?: boolean;
 };
 
 export const LA_OFFICE_ENDPOINTS: readonly LaOfficeEndpoint[] = [
@@ -107,6 +133,57 @@ export const LA_OFFICE_ENDPOINTS: readonly LaOfficeEndpoint[] = [
     category: 'district_attorney',
     label: 'District Attorney',
     url: `${EXPORT_BASE}215_1`,
+    singleSeatPerLabel: true,
+  },
+  {
+    officeId: '265_0',
+    category: 'justice_of_peace',
+    label: 'Justice of the Peace',
+    url: `${EXPORT_BASE}265_0`,
+    singleSeatPerLabel: true,
+    preserveSameTermCoSitters: true,
+  },
+  {
+    officeId: '267_0',
+    category: 'constable',
+    label: 'Constable',
+    url: `${EXPORT_BASE}267_0`,
+    singleSeatPerLabel: true,
+    preserveSameTermCoSitters: true,
+  },
+  {
+    officeId: '250_0',
+    category: 'city_judge',
+    label: 'City Judge',
+    url: `${EXPORT_BASE}250_0`,
+    singleSeatPerLabel: true,
+  },
+  {
+    officeId: '252_0',
+    category: 'city_marshal',
+    label: 'City Marshal / City Constable',
+    url: `${EXPORT_BASE}252_0`,
+    singleSeatPerLabel: true,
+  },
+  {
+    officeId: '253_0',
+    category: 'city_court_clerk',
+    label: 'Clerk of City Court',
+    url: `${EXPORT_BASE}253_0`,
+    singleSeatPerLabel: true,
+  },
+  {
+    officeId: '220_0',
+    category: 'parish_court_judge',
+    label: 'Parish / Juvenile / Family / Municipal Court Judge',
+    url: `${EXPORT_BASE}220_0`,
+    singleSeatPerLabel: true,
+  },
+  {
+    officeId: '260_0',
+    category: 'port_commission',
+    label: 'Greater Lafourche Port Commission',
+    url: `${EXPORT_BASE}260_0`,
     singleSeatPerLabel: true,
   },
 ];
@@ -323,7 +400,7 @@ type MunicipalityParsed = {
  * `OfficeTitleDescription` such as `"Ward 1, Division A, City of Crowley"` or `"Town of Iota"`.
  */
 export function parseLaMunicipalityDesc(rawDesc: string): MunicipalityParsed | null {
-  const desc = words(rawDesc);
+  const desc = stripLaSeatCountNote(rawDesc);
   if (desc === '') return null;
   const match = /\b(City|Town|Village)\s+of\s+([^,]+)$/iu.exec(desc);
   if (!match) return null;
@@ -334,6 +411,23 @@ export function parseLaMunicipalityDesc(rawDesc: string): MunicipalityParsed | n
   if (name === '') return null;
   const prefix = words(desc.slice(0, match.index).replace(/,\s*$/u, ''));
   return { kind, name, seat: prefix === '' ? null : normalizeSeatLabel(prefix) };
+}
+
+/** Parish unit target: maps Louisiana's four consolidated city-parishes to their Census city units. */
+function parishOrConsolidatedUnit(parish: string): DirectoryUnit {
+  if (parish === 'East Baton Rouge') {
+    return { state: 'LA', name: 'Baton Rouge', kind: 'city', county: 'East Baton Rouge' };
+  }
+  if (parish === 'Lafayette') {
+    return { state: 'LA', name: 'Lafayette', kind: 'city', county: 'Lafayette' };
+  }
+  if (parish === 'Terrebonne') {
+    return { state: 'LA', name: 'Houma', kind: 'city', county: 'Terrebonne' };
+  }
+  if (parish === 'Orleans') {
+    return { state: 'LA', name: 'New Orleans', kind: 'city', county: 'Orleans' };
+  }
+  return { state: 'LA', name: `${parish} Parish`, kind: 'county', county: null };
 }
 
 function normalizeSeatLabel(raw: string): string | null {
@@ -448,7 +542,7 @@ function mapRecord(
           seatDedupKey: `parish_body|Orleans|${(seat ?? '').toLowerCase()}`,
         };
       }
-      const isPoliceJury = /^Police Juror$/iu.test(title);
+      const isPoliceJury = /^Police Juror(?:\(s\)|s)?$/iu.test(title);
       return {
         unit: { state: 'LA', name: `${parish} Parish`, kind: 'county', county: null },
         officeTitle: isPoliceJury ? 'Police Juror' : 'Parish Council Member',
@@ -535,6 +629,7 @@ function mapRecord(
 
     case 'municipal_police': {
       if (!/^(?:Chief of Police|Marshal)$/iu.test(title)) return null;
+      if (/\bcity\s+court\b/iu.test(desc)) return null;
       const muni = parseLaMunicipalityDesc(desc);
       if (muni === null) return null;
       const county = firstParishCounty(parishRaw);
@@ -567,12 +662,183 @@ function mapRecord(
         seatDedupKey: `da|${desc.toLowerCase()}`,
       };
     }
+
+    case 'justice_of_peace': {
+      if (!/^Justice(?:\(s\)|s)?\s+of\s+the\s+Peace$/iu.test(title)) return null;
+      const parish = canonicalLaParish(parishRaw);
+      if (parish === null) return null;
+      const seat = normalizeLaJusticeSeatLabel(desc);
+      if (seat === null && !/parish[- ]?wide/iu.test(desc)) return null;
+      return {
+        unit: parishOrConsolidatedUnit(parish),
+        officeTitle: 'Justice of the Peace',
+        bodyName: null,
+        seat,
+        seatDedupKey: `jp|${parish}|${(seat ?? 'parishwide').toLowerCase()}`,
+      };
+    }
+
+    case 'constable': {
+      if (!/^Constable(?:\(s\)|s)?$/iu.test(title)) return null;
+      const parish = canonicalLaParish(parishRaw);
+      if (parish === null) return null;
+      const seat = normalizeLaJusticeSeatLabel(desc);
+      if (seat === null && !/parish[- ]?wide/iu.test(desc)) return null;
+      return {
+        unit: parishOrConsolidatedUnit(parish),
+        officeTitle: 'Constable',
+        bodyName: null,
+        seat,
+        seatDedupKey: `constable|${parish}|${(seat ?? 'parishwide').toLowerCase()}`,
+      };
+    }
+
+    case 'city_judge': {
+      if (!/^City\s+Judge(?:,\s*City\s+Court)?$/iu.test(title)) return null;
+      const muni =
+        parseLaMunicipalityDesc(desc) ??
+        (/\bBaton\s+Rouge$/iu.test(desc)
+          ? { kind: 'city' as const, name: 'Baton Rouge', seat: null }
+          : null);
+      if (muni === null) return null;
+      const seat = normalizeLaCourtSeatLabel(desc);
+      return {
+        unit: {
+          state: 'LA',
+          name: muni.name,
+          kind: muni.kind,
+          county: firstParishCounty(parishRaw),
+        },
+        officeTitle: 'City Judge',
+        bodyName: null,
+        seat,
+        seatDedupKey: `city_judge|${muni.name.toLowerCase()}|${(seat ?? 'at_large').toLowerCase()}`,
+      };
+    }
+
+    case 'city_marshal': {
+      if (!/^(?:City\s+Marshal|City\s+Constable)$/iu.test(title)) return null;
+      const muni = parseLaMunicipalityDesc(desc);
+      if (muni === null) return null;
+      const canonicalTitle = /^City\s+Constable$/iu.test(title) ? 'City Constable' : 'City Marshal';
+      return {
+        unit: {
+          state: 'LA',
+          name: muni.name,
+          kind: muni.kind,
+          county: firstParishCounty(parishRaw),
+        },
+        officeTitle: canonicalTitle,
+        bodyName: null,
+        seat: null,
+        seatDedupKey: `city_marshal|${canonicalTitle.toLowerCase()}|${muni.name.toLowerCase()}`,
+      };
+    }
+
+    case 'city_court_clerk': {
+      if (!/^Clerk(?:\s+of\s+City\s+Court)?$/iu.test(title)) return null;
+      const muni = parseLaMunicipalityDesc(desc);
+      if (muni === null) return null;
+      const seat = normalizeLaJusticeSeatLabel(desc);
+      return {
+        unit: {
+          state: 'LA',
+          name: muni.name,
+          kind: muni.kind,
+          county: firstParishCounty(parishRaw),
+        },
+        officeTitle: 'Clerk of City Court',
+        bodyName: null,
+        seat,
+        seatDedupKey: `city_court_clerk|${muni.name.toLowerCase()}|${(seat ?? 'at_large').toLowerCase()}`,
+      };
+    }
+
+    case 'parish_court_judge': {
+      if (!/^Judge(?:,\s*Family\s+Court)?$/iu.test(title)) return null;
+      const parish = canonicalLaParish(parishRaw);
+      if (parish === null) return null;
+      const unit = parishOrConsolidatedUnit(parish);
+      if (/^Judge,\s*Family\s+Court$/iu.test(title)) {
+        const seat = normalizeLaCourtSeatLabel(desc);
+        return {
+          unit,
+          officeTitle: 'Family Court Judge',
+          bodyName: null,
+          seat,
+          seatDedupKey: `family_court|${parish}|${(seat ?? 'at_large').toLowerCase()}`,
+        };
+      }
+      if (/^Juvenile\s+Court\b/iu.test(desc)) {
+        const seat = normalizeLaCourtSeatLabel(desc);
+        return {
+          unit,
+          officeTitle: 'Juvenile Court Judge',
+          bodyName: null,
+          seat,
+          seatDedupKey: `juvenile_court|${parish}|${(seat ?? 'at_large').toLowerCase()}`,
+        };
+      }
+      if (/^Municipal\s+and\s+Traffic\s+Court\b/iu.test(desc)) {
+        const seat = normalizeLaCourtSeatLabel(desc);
+        return {
+          unit,
+          officeTitle: 'Municipal and Traffic Court Judge',
+          bodyName: null,
+          seat,
+          seatDedupKey: `muni_traffic_court|${parish}|${(seat ?? 'at_large').toLowerCase()}`,
+        };
+      }
+      if (/^(?:1st|2nd)\s+City\s+Court\b/iu.test(desc)) {
+        const court = /^(1st|2nd)\s+City\s+Court/iu.exec(desc)?.[1] ?? '';
+        const seat = normalizeLaCourtSeatLabel(desc);
+        return {
+          unit,
+          officeTitle: `${court} City Court Judge`,
+          bodyName: null,
+          seat,
+          seatDedupKey: `orleans_city_court|${court.toLowerCase()}|${(seat ?? 'at_large').toLowerCase()}`,
+        };
+      }
+      if (/^(?:(?:1st|2nd)\s+)?Parish\s+Court\b/iu.test(desc)) {
+        const prefix = /^(1st|2nd)\s+Parish\s+Court/iu.exec(desc)?.[1];
+        const seat = normalizeLaCourtSeatLabel(desc);
+        const officeTitle = prefix ? `${prefix} Parish Court Judge` : 'Parish Court Judge';
+        return {
+          unit,
+          officeTitle,
+          bodyName: null,
+          seat,
+          seatDedupKey: `parish_court|${parish}|${officeTitle.toLowerCase()}|${(seat ?? 'at_large').toLowerCase()}`,
+        };
+      }
+      return null;
+    }
+
+    case 'port_commission': {
+      if (!/^Member$/iu.test(title) || !/^Greater\s+Lafourche\s+Port\s+Commission\b/iu.test(desc)) {
+        return null;
+      }
+      const seat = normalizeLaCourtSeatLabel(desc);
+      return {
+        unit: {
+          state: 'LA',
+          name: 'Greater Lafourche Port Commission',
+          kind: 'special_district',
+          county: 'Lafourche',
+        },
+        officeTitle: 'Port Commissioner',
+        bodyName: 'Greater Lafourche Port Commission',
+        seat,
+        seatDedupKey: `port|greater_lafourche|${(seat ?? 'at_large').toLowerCase()}`,
+      };
+    }
   }
 }
 
 type CandidateRow = {
   readonly row: DirectoryRow;
-  readonly termEnd: string;
+  readonly termEnd: string | null;
   readonly seatDedupKey: string | null;
 };
 
@@ -587,7 +853,8 @@ function laHoldFloor(today: string): string {
 /**
  * Parses one Louisiana Secretary of State Office Export CSV into sitting-incumbent
  * `DirectoryRow` records, keeping terms ended within 60 days so the placer can apply the shared
- * turnover hold. Returns `null` when the CSV header does not match the expected schema.
+ * turnover hold and holding suspect four-year term ends later than 2031-01-15. Returns `null`
+ * when the CSV header does not match the expected schema.
  */
 export function parseLaOfficeCsv(
   endpoint: LaOfficeEndpoint,
@@ -597,6 +864,7 @@ export function parseLaOfficeCsv(
   readonly rows: DirectoryRow[];
   readonly droppedContact: number;
   readonly unread: number;
+  readonly heldTermEnd: number;
 } | null {
   let records: string[][];
   try {
@@ -620,8 +888,10 @@ export function parseLaOfficeCsv(
   }
 
   const holdFloor = laHoldFloor(today);
+  const checkFourYearMax = FOUR_YEAR_LOCAL_CATEGORIES.has(endpoint.category);
   const candidates: CandidateRow[] = [];
   let unread = 0;
+  let heldTermEnd = 0;
 
   for (const cells of records) {
     // Only read non-PII columns: 0=OfficeTitle, 1=OfficeTitleDescription, 2=FirstName,
@@ -636,8 +906,18 @@ export function parseLaOfficeCsv(
     const expRaw = words(cells[13] ?? '');
     const parishRaw = words(cells[14] ?? '');
 
-    const termEnd = parseLaExpDate(expRaw);
-    if (termEnd === null || termEnd < holdFloor) {
+    const parsedTermEnd = parseLaExpDate(expRaw);
+    if (expRaw !== '' && parsedTermEnd === null) {
+      unread += 1;
+      continue;
+    }
+    if (parsedTermEnd !== null && parsedTermEnd < holdFloor) {
+      unread += 1;
+      continue;
+    }
+    // Keep undated appointed rows on six-year/judicial/constable exports; skip blank dates on
+    // regular four-year lists where undated rows lack term verification.
+    if (parsedTermEnd === null && checkFourYearMax) {
       unread += 1;
       continue;
     }
@@ -654,9 +934,22 @@ export function parseLaOfficeCsv(
       continue;
     }
 
-    const quoteParts = [officeTitleRaw, descRaw, holder.full, partyRaw, expRaw, parishRaw].filter(
-      Boolean,
-    );
+    // Hold suspect four-year term ends later than 2031-01-15: keep the person without the date.
+    const termEndHeld =
+      checkFourYearMax && parsedTermEnd !== null && parsedTermEnd > LA_FOUR_YEAR_TERM_END_MAX;
+    if (termEndHeld) {
+      heldTermEnd += 1;
+    }
+    const termEnd = termEndHeld ? null : parsedTermEnd;
+
+    const quoteParts = [
+      officeTitleRaw,
+      descRaw,
+      holder.full,
+      partyRaw,
+      termEndHeld ? '' : expRaw,
+      parishRaw,
+    ].filter(Boolean);
 
     const row = directoryRow({
       directory: LA_LOCAL_OFFICIALS.key,
@@ -667,18 +960,19 @@ export function parseLaOfficeCsv(
       holder,
       party: normalizeParty(partyRaw),
       termEnd,
+      selection: parsedTermEnd === null ? 'appointed' : null,
       sourceUrl: endpoint.url,
       quote: quoteParts.join(' … '),
       readOn: today,
     });
 
-    candidates.push({ row, termEnd, seatDedupKey: mapped.seatDedupKey });
+    candidates.push({ row, termEnd: parsedTermEnd, seatDedupKey: mapped.seatDedupKey });
   }
 
-  // For single-seat offices, the SOS export occasionally lists both the sitting incumbent
-  // (earlier non-expired `ExpDate`) and an already-certified incoming winner (later `ExpDate`).
-  // Keep only the sitting incumbent with the earliest non-expired `termEnd`, and drop
-  // ambiguous ties where two different people share the exact same `termEnd`.
+  // For single-seat offices (and JP/constable exports where sitting + incoming rows can share a
+  // ward/district), keep the earliest current termEnd while dropping incoming-elect duplicates.
+  // When `preserveSameTermCoSitters` is true (e.g. 2-seat JP/constable wards), preserve distinct
+  // people sharing the same earliest termEnd; otherwise drop ambiguous same-termEnd ties.
   const resolved: DirectoryRow[] = [];
   if (endpoint.singleSeatPerLabel) {
     const groups = new Map<string, CandidateRow[]>();
@@ -692,24 +986,42 @@ export function parseLaOfficeCsv(
       groups.set(candidate.seatDedupKey, list);
     }
     for (const list of groups.values()) {
-      // Use a recently ended row only when the seat has no current row; otherwise a current
-      // incumbent or incoming winner always wins (earliest non-expired termEnd first).
-      const current = list.filter((item) => item.termEnd >= today);
-      const pool = current.length > 0 ? current : list;
-      pool.sort((a, b) =>
-        current.length > 0
-          ? a.termEnd.localeCompare(b.termEnd)
-          : b.termEnd.localeCompare(a.termEnd),
-      );
-      const chosen = pool[0];
-      if (!chosen) continue;
-      const sameChosen = pool.filter((item) => item.termEnd === chosen.termEnd);
-      if (sameChosen.length === 1) {
-        resolved.push(chosen.row);
+      const currentDated = list.filter((item) => item.termEnd !== null && item.termEnd >= today);
+      const undated = list.filter((item) => item.termEnd === null);
+      const expired = list.filter((item) => item.termEnd !== null && item.termEnd < today);
+      let pool: CandidateRow[];
+      if (currentDated.length > 0) {
+        currentDated.sort((a, b) => (a.termEnd ?? '').localeCompare(b.termEnd ?? ''));
+        const earliest = currentDated[0]?.termEnd ?? null;
+        pool = currentDated.filter((item) => item.termEnd === earliest);
+      } else if (undated.length > 0) {
+        pool = undated;
       } else {
-        unread += sameChosen.length;
+        expired.sort((a, b) => (b.termEnd ?? '').localeCompare(a.termEnd ?? ''));
+        const latest = expired[0]?.termEnd ?? null;
+        pool = expired.filter((item) => item.termEnd === latest);
       }
-      unread += list.length - sameChosen.length;
+
+      if (endpoint.preserveSameTermCoSitters === true) {
+        const seenNames = new Set<string>();
+        let kept = 0;
+        for (const item of pool) {
+          const personKey = item.row.holder?.full.toLowerCase() ?? '';
+          if (personKey !== '' && seenNames.has(personKey)) {
+            unread += 1;
+            continue;
+          }
+          seenNames.add(personKey);
+          resolved.push(item.row);
+          kept += 1;
+        }
+        unread += list.length - kept;
+      } else if (pool.length === 1 && pool[0] !== undefined) {
+        resolved.push(pool[0].row);
+        unread += list.length - 1;
+      } else {
+        unread += list.length;
+      }
     }
   } else {
     for (const candidate of candidates) {
@@ -718,7 +1030,7 @@ export function parseLaOfficeCsv(
   }
 
   const cleaned = cleanRows(resolved);
-  return { rows: cleaned.rows, droppedContact: cleaned.droppedContact, unread };
+  return { rows: cleaned.rows, droppedContact: cleaned.droppedContact, unread, heldTermEnd };
 }
 
 async function streamLaCsv(

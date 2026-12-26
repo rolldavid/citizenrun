@@ -266,6 +266,34 @@ const laContext: ParseContext = {
       'census:300001',
     ),
     office(
+      'la-acadia-jp-ward-2',
+      'Acadia Parish Justice of the Peace, Ward 2',
+      'justice-of-the-peace',
+      'census:127793',
+      'parent_fallback:census:127793:ward-2',
+    ),
+    office(
+      'la-acadia-constable-ward-2',
+      'Acadia Parish Constable, Ward 2',
+      'county-row-other',
+      'census:127793',
+      'parent_fallback:census:127793:ward-2',
+    ),
+    office(
+      'la-ebr-jp-ward-2-district-1',
+      'East Baton Rouge Parish Justice of the Peace, Ward 2, District 1',
+      'justice-of-the-peace',
+      'census:166054',
+      'parent_fallback:census:166054:ward-2-district-1',
+    ),
+    office(
+      'la-tallulah-city-judge',
+      'Tallulah City Judge',
+      'trial-judge',
+      'census:208195',
+      'tiger:place:2274690',
+    ),
+    office(
       'la-tallulah-mayor',
       'Tallulah city Mayor',
       'mayor',
@@ -439,6 +467,27 @@ describe('Louisiana results contest map', () => {
         slug: 'la-acadia-swcd',
       },
       {
+        rule: 'justice-of-the-peace',
+        office: 'Justice(s) of the Peace',
+        district: 'Justice of the Peace Ward 2 (2 to be elected)',
+        jurisdiction: 'Acadia',
+        slug: 'la-acadia-jp-ward-2',
+      },
+      {
+        rule: 'constable',
+        office: 'Constable(s)',
+        district: 'Justice of the Peace Ward 2',
+        jurisdiction: 'Acadia',
+        slug: 'la-acadia-constable-ward-2',
+      },
+      {
+        rule: 'city-court',
+        office: 'City Judge',
+        district: 'City Court, City of Tallulah',
+        jurisdiction: 'City of Tallulah',
+        slug: 'la-tallulah-city-judge',
+      },
+      {
         rule: 'municipal',
         office: 'Mayor',
         district: 'City of Tallulah',
@@ -455,10 +504,16 @@ describe('Louisiana results contest map', () => {
   });
 
   it('places consolidated city-parish offices, spelling variants, and judicial divisions', () => {
-    // Consolidated parishes host parish row offices on the consolidated city jurisdiction.
+    // Consolidated parishes host parish row offices and justice-of-the-peace wards on the city unit.
     expect(resolveOffice(row('Sheriff', null, 'East Baton Rouge'), laContext)).toBe(
       'la-ebr-sheriff',
     );
+    expect(
+      resolveOffice(
+        row('Justice of the Peace', 'JOP Ward 2, District 1', 'East Baton Rouge'),
+        laContext,
+      ),
+    ).toBe('la-ebr-jp-ward-2-district-1');
     expect(resolveOffice(row('Assessor', null, 'Lafayette'), laContext)).toBe(
       'la-lafayette-assessor',
     );

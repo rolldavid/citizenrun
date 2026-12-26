@@ -695,18 +695,30 @@ export function entryOffices(
   }
   const districtCount = entry.seats.district_count;
   const labelPattern = entry.seats.label_pattern;
+  const explicitLabels = entry.seats.district_labels;
   if (
     (arrangement === 'by_district' || arrangement === 'mixed') &&
     districtCount !== null &&
-    labelPattern !== null
+    (labelPattern !== null || explicitLabels !== undefined)
   ) {
     const seatsMeta = citedMeta(ctx.out, `${path}.seats.district_count`, districtCount);
     const grounded = isGrounded(ctx, `${path}.seats.district_count`);
     const staggered = entry.stagger.length > 0;
     // D-965: a district that elects several members is one office with that many seats.
     const perDistrict = entry.seats.per_district ?? 1;
-    for (let n = 1; n <= districtCount.value; n += 1) {
-      const label = fillLabel(labelPattern, n);
+    const seatSpecs: readonly { readonly label: string; readonly seats: number }[] =
+      explicitLabels !== undefined
+        ? explicitLabels.map((item) =>
+            typeof item === 'string'
+              ? { label: item, seats: perDistrict }
+              : { label: item.label, seats: item.seats },
+          )
+        : Array.from({ length: districtCount.value }, (_, i) => ({
+            label: fillLabel(labelPattern ?? '', i + 1),
+            seats: perDistrict,
+          }));
+    for (const spec of seatSpecs) {
+      const label = spec.label;
       const labelKey = kebab(label);
       const wardUnit = targetWardUnitGeoid(target);
       const wholeUnit =
@@ -743,10 +755,10 @@ export function entryOffices(
       make({
         districtKey,
         title: fillTitle(entry.title, { jurisdiction: target.jurisdictionName, label }),
-        seats: perDistrict,
+        seats: spec.seats,
         seatsMeta,
         stagger: [],
-        templateSeats: grounded ? perDistrict : null,
+        templateSeats: grounded ? spec.seats : null,
         seatsUpNext: staggered ? 'none' : 'contests',
       });
     }

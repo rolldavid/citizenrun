@@ -993,4 +993,80 @@ describe('resolveInventoryContest', () => {
       ),
     ).toMatchObject({ reason: 'label_unreadable' });
   });
+
+  it('cleans Louisiana justice of the peace and constable ballot labels and resolves consolidated parishes', () => {
+    const laJpRule = rule({
+      state: 'LA',
+      source: 'la-results',
+      office_pattern: '^Justices?(?:\\(s\\))? of the Peace$',
+      office_type_id: 'justice-of-the-peace',
+      unit_kind: 'county',
+      unit_from: 'jurisdiction_name',
+      strip_words: ['parish'],
+      district_from: 'district',
+      title: 'Justice of the Peace',
+    });
+    const laConstableRule = rule({
+      state: 'LA',
+      source: 'la-results',
+      office_pattern: '^Constable(?:\\(s\\))?$',
+      office_type_id: 'county-row-other',
+      unit_kind: 'county',
+      unit_from: 'jurisdiction_name',
+      strip_words: ['parish'],
+      district_from: 'district',
+      title: 'Constable',
+      match_title: true,
+    });
+    const laUnits: readonly UnitIndexEntry[] = [
+      {
+        key: 'census:105701',
+        kind: 'county',
+        name: 'Ascension Parish',
+        folded: 'ascension parish',
+        countyGeoids: ['22005'],
+        active: true,
+      },
+      {
+        key: 'census:166054',
+        kind: 'city',
+        name: 'Baton Rouge city',
+        folded: 'baton rouge city',
+        countyGeoids: ['22033'],
+        active: true,
+      },
+    ];
+    expect(
+      placeGroup(
+        group({
+          source: 'la-results',
+          officeText: 'Justice(s) of the Peace',
+          districtText: '1st Justice Court (2 to be elected)',
+          jurisdictionText: 'Ascension',
+        }),
+        [laJpRule, laConstableRule],
+        laUnits,
+        'LA',
+      ),
+    ).toMatchObject({
+      key: 'LA|census:105701|justice-of-the-peace|district-1',
+      label: 'DISTRICT 1',
+    });
+    expect(
+      placeGroup(
+        group({
+          source: 'la-results',
+          officeText: 'Constable',
+          districtText: 'JOP Ward 2, District 1',
+          jurisdictionText: 'East Baton Rouge',
+        }),
+        [laJpRule, laConstableRule],
+        laUnits,
+        'LA',
+      ),
+    ).toMatchObject({
+      key: 'LA|census:166054|county-row-other|ward-2-district-1',
+      label: 'WARD 2, DISTRICT 1',
+    });
+  });
 });

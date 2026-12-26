@@ -850,4 +850,37 @@ describe('inventoryOffices', () => {
       ['zz-fixture-city-city-council-ward-2', 1, 5, false],
     ]);
   });
+
+  it('compares role titles on mixed office types so a parish Coroner does not suppress Constable offices', () => {
+    const parish = unit('census:220001', 'county', 'Acadia Parish', {
+      countyGeoid: '22001',
+      ownDistrictKey: 'tiger:county:22001',
+      exactViaKeys: ['tiger:county:22001'],
+    });
+    const out = plan({
+      state: 'LA',
+      units: new Map([[parish.key, parish]]),
+      rows: [
+        row(parish.key, 'county-row-other', 'WARD 2', 'Acadia Parish Constable, Ward 2', {
+          state: 'LA',
+        }),
+      ],
+      unitOffices: new Map([
+        [
+          parish.key,
+          [
+            {
+              officeTypeId: 'county-row-other',
+              placeholder: false,
+              fromPlaceholderEntry: false,
+              slug: 'la-acadia-parish-coroner',
+              title: 'Acadia Parish Coroner',
+            },
+          ],
+        ],
+      ]),
+    });
+    expect(out.offices).toHaveLength(1);
+    expect(out.offices[0]?.title).toBe('Acadia Parish Constable, Ward 2');
+  });
 });

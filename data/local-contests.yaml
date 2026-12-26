@@ -5345,6 +5345,26 @@
   district_from: district
   title: 'Constable'
   match_title: true
+- state: LA
+  source: la-results
+  office_pattern: '^(?:City Judge(?:, City Court)?|Judge, City Court)$'
+  office_type_id: trial-judge
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city of, town of, village of, city, town, village]
+  district_from: none
+  title: 'City Judge'
+  match_title: true
+- state: LA
+  source: la-results
+  office_pattern: '^(?:City Marshal|Marshal, City Court)$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city of, town of, village of, city, town, village]
+  district_from: none
+  title: 'City Marshal'
+  match_title: true
 
 # --- VA (va-results: county boards, school boards, and municipal councils and mayors) ---
 - state: VA
