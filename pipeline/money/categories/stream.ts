@@ -63,8 +63,8 @@ export type BulkPassOptions = {
   readonly dryRun: boolean;
   readonly files?: CategoryFiles;
   readonly classifier?: OpenClassifierOptions;
-  /** Optional mapping from committee ID to campaign-cycle key for in-memory gift figures. */
-  readonly campaignKeyOf?: (cmteId: string) => string;
+  /** Optional mapping from committee ID to campaign-cycle key for in-memory gift figures; null skips the row. */
+  readonly campaignKeyOf?: (cmteId: string) => string | null;
   /** Optional superseded filing numbers per grouping key to omit from gift figures. */
   readonly supersededFiles?: ReadonlyMap<string, ReadonlySet<number>>;
 };
@@ -162,14 +162,14 @@ class BulkFold {
   readonly #cells: PassCells;
   readonly #classifier: Awaited<ReturnType<typeof openClassifier>>;
   readonly #gifts: FederalGiftFiguresAccumulator;
-  readonly #campaignKeyOf: (cmteId: string) => string;
+  readonly #campaignKeyOf: (cmteId: string) => string | null;
 
   constructor(
     files: CategoryFiles,
     cells: PassCells,
     classifier: Awaited<ReturnType<typeof openClassifier>>,
     gifts: FederalGiftFiguresAccumulator,
-    campaignKeyOf: (cmteId: string) => string = (cmteId) => cmteId,
+    campaignKeyOf: (cmteId: string) => string | null = (cmteId) => cmteId,
   ) {
     const types = files.rules.indiv_transaction_types;
     this.#include = new Set(types.include.map((type) => type.code));
@@ -218,16 +218,19 @@ class BulkFold {
       line.amountCents,
       contributorNumber(contributor),
     );
-    this.#gifts.add({
-      key: this.#campaignKeyOf(line.cmteId),
-      name: line.name,
-      zip: line.zip,
-      amountCents: line.amountCents,
-      date: line.date,
-      memo: line.memo,
-      transactionType: type,
-      fileNum: line.fileNum,
-    });
+    const giftKey = this.#campaignKeyOf(line.cmteId);
+    if (giftKey !== null) {
+      this.#gifts.add({
+        key: giftKey,
+        name: line.name,
+        zip: line.zip,
+        amountCents: line.amountCents,
+        date: line.date,
+        memo: line.memo,
+        transactionType: type,
+        fileNum: line.fileNum,
+      });
+    }
   }
 
   /** True when the unknown types' cents pass 0.1% of every cent the type table was asked about. */

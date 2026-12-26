@@ -5,6 +5,7 @@ import type { BDonorCategory, BMoneyCategoryBreakdown } from '@citizenrun/shared
 import { describe, expect, it } from 'vitest';
 import {
   CATEGORY_GATE,
+  CategoriesOutputInvalid,
   FIVE_RULE_CHECK,
   assembleCategoryRows,
   categoryGate,
@@ -13,7 +14,9 @@ import {
   fiveRuleCheck,
   fiveRuleClause,
   personCycleKey,
+  readCategoriesOutput,
   withCategorySplit,
+  withGiftFigures,
 } from './bundle-categories.ts';
 import {
   FIXTURE_CAMPAIGN,
@@ -28,8 +31,13 @@ import {
   personIndividuals,
 } from './bundle-categories-testing.ts';
 import type { FixtureBounds } from './bundle-categories-testing.ts';
-import { fixtureRows, passRows } from './bundle-testing.ts';
+import { fixtureRows, passRows, writeStageOutput } from './bundle-testing.ts';
+import { CATEGORIES_STAGE, CATEGORY_OUTPUT } from './categories/build.ts';
+import { computeGiftFigures } from './categories/gift-figures.ts';
+import { categoriesContext } from './categories/__fixtures__/build/zz-build.fixtures.ts';
+import { bucketKeys } from '../lib/bucket.ts';
 import type { StageMeta } from '../lib/runner.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
 
 const VERSION = '2026-12';
 
@@ -410,6 +418,7 @@ describe('the federal split and the bundle inputs', () => {
         { name: 'donor_categories', rows: 1, sha256: 'a'.repeat(64) },
         { name: 'money_category_breakdowns', rows: 1, sha256: 'b'.repeat(64) },
         { name: 'category_split.json', rows: 1, sha256: 'c'.repeat(64) },
+        { name: 'gift_figures.json', rows: 1, sha256: 'e'.repeat(64) },
         { name: 'model.json', rows: 1, sha256: 'd'.repeat(64) },
       ],
     } as unknown as StageMeta;
@@ -417,8 +426,63 @@ describe('the federal split and the bundle inputs', () => {
       's07-money-categories/US/donor_categories': 'a'.repeat(64),
       's07-money-categories/US/money_category_breakdowns': 'b'.repeat(64),
       's07-money-categories/US/category_split.json': 'c'.repeat(64),
+      's07-money-categories/US/gift_figures.json': 'e'.repeat(64),
     });
     expect(categoryInputHashes(null)).toEqual({});
+  });
+
+  it('reads gift_figures.json from the categories stage output and joins it onto covered federal person cycles', async () => {
+    const bucket = createMemoryBucket();
+    const { ctx } = categoriesContext(bucket);
+    const rows = passRows();
+    const federalRow = rows.money_person_cycles.find(
+      (row) => row.scope === 'federal' && row.coverage === 'covered',
+    );
+    expect(federalRow).toBeDefined();
+    if (federalRow === undefined) return;
+
+    const figures = computeGiftFigures({
+      distinctDonors: 5,
+      amounts: [25_000, 50_000, 75_000, 100_000, 150_000],
+      through: '2026-10-15',
+    });
+    const meta = await writeStageOutput(bucket, CATEGORIES_STAGE, {
+      donor_categories: SCHEME,
+      money_category_breakdowns: [personIndividuals(VERSION)],
+      'category_split.json': FIXTURE_SPLIT,
+      'gift_figures.json': { [federalRow.source_key]: figures },
+    });
+    const output = await readCategoriesOutput(ctx, meta);
+    expect(output?.giftFigures?.get(federalRow.source_key)).toEqual(figures);
+
+    const stateRow = {
+      ...federalRow,
+      source_key: 'bioguide:Z000001|WA|2026',
+      scope: 'WA',
+      small_donor_cents: 12_345,
+    };
+    const joined = withGiftFigures(
+      { ...rows, money_person_cycles: [federalRow, stateRow] },
+      output?.giftFigures,
+    );
+    expect(joined.money_person_cycles[0]).toMatchObject({
+      source_key: federalRow.source_key,
+      gift_donor_count: 5,
+      gift_count: 5,
+      gift_cents: 400_000,
+      gift_median_cents: 75_000,
+      gift_through: '2026-10-15',
+      small_donor_cents: null,
+    });
+    expect(joined.money_person_cycles[1]).toEqual(stateRow);
+
+    // Tampering with gift_figures.json fails SHA-256 verification.
+    await bucket.putBytes(
+      bucketKeys.stageOut(CATEGORIES_STAGE, 'US', CATEGORY_OUTPUT.giftFigures),
+      Buffer.from('{}', 'utf8'),
+      'application/json',
+    );
+    await expect(readCategoriesOutput(ctx, meta)).rejects.toBeInstanceOf(CategoriesOutputInvalid);
   });
 });
 

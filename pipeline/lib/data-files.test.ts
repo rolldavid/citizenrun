@@ -3504,3 +3504,29 @@ describe('data/special-elections.yaml', () => {
     }
   });
 });
+
+describe('campaign finance source register entries', () => {
+  it('registers NE and SD summary sources as read sources with SD commercial-use restriction and WA PDC text/position fields', async () => {
+    const sources = await loadSources();
+    const byId = new Map(sources.map((entry) => [entry.id, entry]));
+
+    const ne = byId.get('ne-nadc-cf');
+    expect(ne).toBeDefined();
+    expect(ne === undefined ? false : isReadSource(ne)).toBe(true);
+    expect(ne?.state).toBe('NE');
+    expect(ne?.hosts).toContain('nadc-e.nebraska.gov');
+
+    const sd = byId.get('sd-sos-cf');
+    expect(sd).toBeDefined();
+    expect(sd === undefined ? false : isReadSource(sd)).toBe(true);
+    expect(sd?.state).toBe('SD');
+    expect(sd?.licence_spdx).toBe('LicenseRef-SD-SDCL-12-27-33-NonCommercial');
+    expect(sd?.basis).toContain('SDCL 12-27-33');
+    expect(sd?.basis).toContain('excluded from public open downloads');
+
+    const wa = byId.get('wa-pdc-contributions');
+    expect(wa?.fields).toEqual(
+      expect.arrayContaining(['contributor_employer_name', 'contributor_occupation', 'position']),
+    );
+  });
+});

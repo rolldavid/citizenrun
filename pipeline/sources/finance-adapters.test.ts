@@ -20,10 +20,23 @@ describe('FINANCE_ADAPTERS', () => {
     }
   });
 
-  it('the state cash adapters with a bulk file of ending balances are registered', () => {
-    expect(ids).toEqual(expect.arrayContaining(['ca-calaccess', 'tx-tec', 'wa-pdc']));
-    // Illinois's board is never read (D-325).
+  it('the state cash adapters with a bulk file of ending balances and dated summary adapters are registered', () => {
+    expect(ids).toEqual(
+      expect.arrayContaining(['ca-calaccess', 'ne-nadc-cf', 'sd-sos-cf', 'tx-tec', 'wa-pdc']),
+    );
+    expect(financeAdaptersOf('NE').map((e) => e.adapter.id)).toEqual(['ne-nadc-cf']);
+    expect(financeAdaptersOf('SD').map((e) => e.adapter.id)).toEqual(['sd-sos-cf']);
+    // Illinois's board is never read.
     expect(FINANCE_ADAPTERS.some((entry) => entry.adapter.state === 'IL')).toBe(false);
+  });
+
+  it('marks South Dakota campaign finance with its statutory non-commercial restriction', async () => {
+    const sources = await loadSources();
+    const sd = sources.find((entry) => entry.id === 'sd-sos-cf');
+    expect(sd).toBeDefined();
+    expect(sd?.licence_spdx).toBe('LicenseRef-SD-SDCL-12-27-33-NonCommercial');
+    expect(sd?.basis).toContain('SDCL 12-27-33');
+    expect(sd?.basis).toContain('commercial');
   });
 
   it('each adapter id is a read source of its state in sources.yaml', async () => {

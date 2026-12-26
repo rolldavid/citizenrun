@@ -17,6 +17,7 @@ import { loadSources } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { readZipSequential } from '../../lib/zip-stream.ts';
 import { parseCents } from '../../money/amounts.ts';
+import { normaliseText } from '../../money/categories/employer-key.ts';
 import {
   newPlatformAccumulator,
   platformAccumulatorResult,
@@ -259,8 +260,8 @@ function handIndividual(
 
 /**
  * Folds one line, already split on `|`, into the state. Pure per line: nothing of the line but
- * committee ids, an organisation's name as filed, the amount and a hash of an individual's name and
- * ZIP code is kept, and the hash only until `finishIndivState`.
+ * committee ids, an organisation's name as filed, the amount and a hash of an individual's
+ * normalised name is kept, and the hash only until `finishIndivState`.
  */
 export function foldIndivLine(
   state: IndivStreamState,
@@ -327,17 +328,16 @@ export function foldIndivLine(
     return;
   }
   if (entity === 'IND' && state.superPacIds.has(committee)) {
-    let set = state.contributors.get(committee);
-    if (set === undefined) {
-      set = new Set();
-      state.contributors.set(committee, set);
-    }
-    if (set.size < FIVE) {
-      set.add(
-        createHash('sha256')
-          .update(`${fields[index.NAME] ?? ''}|${(fields[index.ZIP_CODE] ?? '').slice(0, 5)}`)
-          .digest('hex'),
-      );
+    const canonicalName = normaliseText(fields[index.NAME] ?? '');
+    if (canonicalName !== '') {
+      let set = state.contributors.get(committee);
+      if (set === undefined) {
+        set = new Set();
+        state.contributors.set(committee, set);
+      }
+      if (set.size < FIVE) {
+        set.add(createHash('sha256').update(canonicalName).digest('hex'));
+      }
     }
   }
 }
