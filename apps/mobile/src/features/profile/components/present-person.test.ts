@@ -466,8 +466,8 @@ describe('presentCandidacy', () => {
       {
         ...base,
         statusHistory: [
-          { status: 'filed', on: '2027-03-03', sourceUrl: null },
-          { status: 'qualified', on: '2027-03-20', sourceUrl: null },
+          { status: 'filed', on: '2027-03-03', dayKnown: true, sourceUrl: null },
+          { status: 'qualified', on: '2027-03-20', dayKnown: true, sourceUrl: null },
         ],
       },
       t,
@@ -477,6 +477,45 @@ describe('presentCandidacy', () => {
       { status: 'filed', label: 'Filed', date: 'Wednesday, March 3, 2027', reached: true },
       { status: 'qualified', label: 'Qualified', date: 'Saturday, March 20, 2027', reached: true },
     ]);
+  });
+
+  // The list was read seven weeks after the election.
+  const READ_LATE = [
+    { status: 'qualified', on: '2026-12-20', dayKnown: false, sourceUrl: null },
+    { status: 'won', on: '2026-11-03', dayKnown: true, sourceUrl: null },
+  ] as const;
+
+  it('says no day where no source states it, and keeps the order of the list', () => {
+    const shown = presentCandidacy({ ...base, statusHistory: [...READ_LATE] }, t, CTX);
+    expect(shown.steps).toEqual([
+      { status: 'qualified', label: 'Qualified', date: null, reached: true },
+      { status: 'won', label: 'Won', date: 'Tuesday, November 3, 2026', reached: true },
+    ]);
+  });
+
+  it('says the day of the filing under the election where no step shows it, and never twice', () => {
+    const entry = { on: '2026-05-04', sourceUrl: null } as const;
+    const shownWith = (status: 'on_ballot' | 'filed', dayKnown: boolean) =>
+      presentCandidacy(
+        { ...base, filedOn: '2026-05-04', statusHistory: [{ ...entry, status, dayKnown }] },
+        t,
+        CTX,
+      );
+    expect(shownWith('on_ballot', false).filedLine).toBe('Filed May 4, 2026');
+    const own = shownWith('filed', true);
+    expect(own.filedLine).toBeNull();
+    expect(own.steps[0]?.date).toBe('Monday, May 4, 2026');
+    expect(presentCandidacy({ ...base, filedOn: null }, t, CTX).filedLine).toBeNull();
+  });
+
+  it('shows only the day of a win or a loss from an answer that does not say which it knows', () => {
+    const older = READ_LATE.map(({ dayKnown: _unsent, ...entry }) => entry);
+    const shown = presentCandidacy(
+      { ...base, statusHistory: older as unknown as typeof base.statusHistory },
+      t,
+      CTX,
+    );
+    expect(shown.steps.map((step) => step.date)).toEqual([null, 'Tuesday, November 3, 2026']);
   });
 
   it('leads to the results of the office only where they list this race', () => {
@@ -508,7 +547,12 @@ describe('presentCandidacy', () => {
     const shown = presentCandidacy(
       {
         ...base,
-        statusHistory: statuses.map(([status]) => ({ status, on: '2027-03-03', sourceUrl: null })),
+        statusHistory: statuses.map(([status]) => ({
+          status,
+          on: '2027-03-03',
+          dayKnown: false,
+          sourceUrl: null,
+        })),
       },
       t,
       CTX,
@@ -520,13 +564,20 @@ describe('presentCandidacy', () => {
     const shown = presentCandidacy(
       {
         ...base,
-        statusHistory: [{ status: 'runoff' as CandidacyStatus, on: '2027-06-01', sourceUrl: null }],
+        statusHistory: [
+          {
+            status: 'runoff' as CandidacyStatus,
+            on: '2027-06-01',
+            dayKnown: false,
+            sourceUrl: null,
+          },
+        ],
       },
       t,
       CTX,
     );
     expect(shown.steps).toEqual([
-      { status: 'runoff', label: 'Status changed', date: 'Tuesday, June 1, 2027', reached: true },
+      { status: 'runoff', label: 'Status changed', date: null, reached: true },
     ]);
   });
 

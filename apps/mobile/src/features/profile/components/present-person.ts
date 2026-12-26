@@ -1,5 +1,6 @@
 import {
   SOURCE_URL_MAX,
+  candidacyTimeline,
   formatDate,
   parseSafeUrl,
   termEndOf,
@@ -98,6 +99,8 @@ export type PresentedCandidacy = {
   officeTitle: string;
   officeHref: string;
   electionLine: string;
+  /** The day of the filing, where no step of the timeline shows it; null otherwise. */
+  filedLine: string | null;
   /** The way to the office's results, where they list this race's; null where they do not. */
   results: { href: string; text: string; label: string } | null;
   steps: readonly FilingTimelineStep[];
@@ -330,7 +333,7 @@ export function presentPersonOrigin(data: PersonReadyData, t: TFunction): string
 /**
  * One candidacy of the filing timeline: its office, its election, the statuses it has reached in
  * the order they were reached, and where the list is published. Only what the list states is
- * drawn: no step is added and no date is worked out.
+ * drawn: no step is added, no date is worked out, and a status whose day no source states has none.
  */
 export function presentCandidacy(
   candidacy: PersonCandidacyView,
@@ -342,11 +345,18 @@ export function presentCandidacy(
   const officeHref = `/office/${candidacy.office.slug}`;
   // Each date is the calendar date as the list writes it, with its weekday: no date is built.
   const date = formatDate(candidacy.electionDate, ctx.locale, 'weekday');
+  const timeline = candidacyTimeline(candidacy);
   return {
     id: candidacy.id,
     officeTitle: candidacy.office.title,
     officeHref,
     electionLine: t('profile:timeline.election', { date }),
+    filedLine:
+      timeline.filed === null
+        ? null
+        : t('profile:timeline.filedOn', {
+            date: formatDate(timeline.filed, ctx.locale, 'medium'),
+          }),
     results:
       sentOrNull(candidacy.resultOnFile) === true
         ? {
@@ -356,10 +366,10 @@ export function presentCandidacy(
             label: t('profile:timeline.resultsOf', { office: candidacy.office.title, date }),
           }
         : null,
-    steps: candidacy.statusHistory.map((entry) => ({
-      status: entry.status,
-      label: timelineStatusLabel(entry.status, t),
-      date: t('common:date', { date: entry.on }),
+    steps: timeline.steps.map(({ status, day }) => ({
+      status,
+      label: timelineStatusLabel(status, t),
+      date: day === null ? null : t('common:date', { date: day }),
       reached: true,
     })),
     source: source === null ? null : { href: source.url, domain: source.domain },

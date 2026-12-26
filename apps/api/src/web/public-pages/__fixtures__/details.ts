@@ -344,7 +344,7 @@ export function candidateFixture(
     party: null,
     partyLabel: UNKNOWN_PARTY,
     status,
-    statusHistory: [{ status, on: '2027-01-12', sourceUrl: null }],
+    statusHistory: [{ status, on: '2027-01-12', dayKnown: false, sourceUrl: null }],
     filedOn: null,
     sourceUrl: null,
     campaignLinks: [],

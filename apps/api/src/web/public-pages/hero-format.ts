@@ -415,8 +415,37 @@ export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): Offi
   ];
 }
 
-/** A candidacy status's timeline line with its medium date (03e section 10.3). */
-export function timelineLine(status: CandidacyStatus, on: string, t: TFunction): string {
+/** A candidacy status's words alone, for one no source gives a day. */
+function statusWords(status: CandidacyStatus, t: TFunction): string {
+  switch (status) {
+    case 'committee_registered':
+      return t('profile:timeline.status.committeeRegistered');
+    case 'filed':
+      return t('profile:timeline.status.filed');
+    case 'qualified':
+      return t('profile:timeline.status.qualified');
+    case 'on_ballot':
+      return t('profile:timeline.status.onBallot');
+    case 'advanced':
+      return t('profile:timeline.status.advanced');
+    case 'withdrawn':
+      return t('profile:timeline.status.withdrawn');
+    case 'disqualified':
+      return t('profile:timeline.status.disqualified');
+    case 'won':
+      return t('profile:timeline.status.won');
+    case 'lost':
+      return t('profile:timeline.status.lost');
+    default:
+      return assertNever(status);
+  }
+}
+
+/** A candidacy status's timeline line, with its medium date where its day is known (03e section 10.3). */
+export function timelineLine(status: CandidacyStatus, on: string | null, t: TFunction): string {
+  if (on === null) {
+    return statusWords(status, t);
+  }
   const date = formatDate(on, LOCALE, 'medium');
   switch (status) {
     case 'committee_registered':

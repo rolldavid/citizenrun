@@ -59,7 +59,7 @@ function filing(index: number, name: string, office: OfficeSummary): LandingStri
       party: null,
       partyLabel,
       status: 'filed',
-      statusHistory: [{ status: 'filed', on: '2026-11-20', sourceUrl: null }],
+      statusHistory: [{ status: 'filed', on: '2026-11-20', dayKnown: true, sourceUrl: null }],
       filedOn: '2026-11-20',
       sourceUrl: null,
       campaignLinks: [],

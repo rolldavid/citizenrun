@@ -152,7 +152,12 @@ function candidacyOf(office: OfficeSummary, person: PersonSummary): CandidacyVie
     partyLabel: person.partyLabel,
     status: 'filed',
     statusHistory: [
-      { status: 'filed', on: '2026-11-12', sourceUrl: 'https://example.test/filings' },
+      {
+        status: 'filed',
+        on: '2026-11-12',
+        dayKnown: true,
+        sourceUrl: 'https://example.test/filings',
+      },
     ],
     filedOn: '2026-11-12',
     sourceUrl: 'https://example.test/filings',

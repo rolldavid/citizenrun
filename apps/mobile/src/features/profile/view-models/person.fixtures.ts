@@ -647,7 +647,7 @@ const CAROL_FILED = candidacy({
   office: TREASURER,
   electionDate: '2027-11-02',
   electionKind: 'general',
-  history: [{ status: 'filed', on: '2027-03-03', sourceUrl: null }],
+  history: [{ status: 'filed', on: '2027-03-03', dayKnown: true, sourceUrl: null }],
   sourceUrl: 'https://example.test/filings/wynn',
 });
 
@@ -769,8 +769,8 @@ const DANA: PersonDetail = {
       electionDate: '2027-11-02',
       electionKind: 'general',
       history: [
-        { status: 'filed', on: '2027-03-10', sourceUrl: null },
-        { status: 'qualified', on: '2027-04-02', sourceUrl: null },
+        { status: 'filed', on: '2027-03-10', dayKnown: true, sourceUrl: null },
+        { status: 'qualified', on: '2027-04-02', dayKnown: false, sourceUrl: null },
       ],
       sourceUrl: 'https://example.test/filings/okafor-2027',
     }),
@@ -781,8 +781,8 @@ const DANA: PersonDetail = {
       electionDate: '2022-11-08',
       electionKind: 'general',
       history: [
-        { status: 'filed', on: '2022-03-14', sourceUrl: null },
-        { status: 'lost', on: '2022-11-08', sourceUrl: null },
+        { status: 'filed', on: '2022-03-14', dayKnown: true, sourceUrl: null },
+        { status: 'lost', on: '2022-11-08', dayKnown: true, sourceUrl: null },
       ],
       sourceUrl: null,
       resultOnFile: true,
@@ -1009,7 +1009,9 @@ export const personCommitteeOnly: PersonViewModel = unclaimedWith(
         office: TREASURER,
         electionDate: '2027-11-02',
         electionKind: 'general',
-        history: [{ status: 'committee_registered', on: '2027-02-15', sourceUrl: null }],
+        history: [
+          { status: 'committee_registered', on: '2027-02-15', dayKnown: true, sourceUrl: null },
+        ],
         sourceUrl: null,
       }),
     ],

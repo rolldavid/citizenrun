@@ -380,6 +380,14 @@ describe('the hero helpers', () => {
     expect(timelineLine('won', '2027-01-12', t)).toBe('Won, Jan 12, 2027');
   });
 
+  it('a status whose day is not known stands alone in the timeline', () => {
+    expect(timelineLine('committee_registered', null, t)).toBe('Registered a campaign committee');
+    expect(timelineLine('qualified', null, t)).toBe('Qualified');
+    expect(timelineLine('on_ballot', null, t)).toBe('On the ballot');
+    expect(timelineLine('advanced', null, t)).toBe('Advanced');
+    expect(timelineLine('disqualified', null, t)).toBe('Disqualified');
+  });
+
   it('party words come from the catalog', () => {
     const subtitle = (party: string | null, partisan: boolean | null, translate = t): string =>
       personSubtitle(officeRefFixture, party, partisan, translate);

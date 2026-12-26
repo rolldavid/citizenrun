@@ -447,7 +447,7 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
     }
     case 'new_money': {
       const { totalReceiptsCents, asOf, cycle } = n;
-      if (totalReceiptsCents === null || asOf === null) {
+      if (totalReceiptsCents === null) {
         return null;
       }
       return {
