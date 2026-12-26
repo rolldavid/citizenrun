@@ -11,4 +11,6 @@ export type MapMetaFilterKeys = {
   days: string[];
   /** @maxItems 20000 */
   open?: string[];
+  /** @maxItems 20000 */
+  votes?: string[];
 };

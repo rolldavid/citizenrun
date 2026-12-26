@@ -5,6 +5,7 @@ import {
   bodyStageShown,
   fixedStateOf,
   fundingShown,
+  lobbyingShown,
   ownWordsShown,
   personCoverage,
   recordShownForScope,
@@ -165,6 +166,20 @@ describe('the record section, own words, replies and topic lines', () => {
         'federal',
       ),
     ).toBe(false);
+  });
+
+  it('state lobbying shows with its own switch, whatever money is loaded; absent reads as off', () => {
+    const base = ctxOf({});
+    const withSwitch = (lobbyingOn: boolean, fundingOn = true): RecordContext => ({
+      ...base,
+      switches: { ...base.switches, fundingOn, lobbyingOn },
+    });
+    expect(lobbyingShown(base)).toBe(false);
+    expect(lobbyingShown(withSwitch(false))).toBe(false);
+    expect(lobbyingShown(withSwitch(true))).toBe(true);
+    expect(lobbyingShown({ ...withSwitch(true), moneyScopes: new Map() })).toBe(true);
+    // The lines stand in the Funding section: they go with it.
+    expect(lobbyingShown(withSwitch(true, false))).toBe(false);
   });
 
   it('no rule for a scope shows nothing', () => {

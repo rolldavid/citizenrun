@@ -5534,6 +5534,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'how-we-count-how-we-count-long-lists',
+    path: '/dev/screens/how-we-count/howWeCountLongLists',
+    auth: 'none',
+  },
+  {
     id: 'how-we-count-how-we-count-money-only',
     path: '/dev/screens/how-we-count/howWeCountMoneyOnly',
     auth: 'none',
@@ -8199,6 +8204,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'explore-explore-filters-open-seat',
     path: '/dev/screens/explore/exploreFiltersOpenSeat',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-next-votes',
+    path: '/dev/screens/explore/exploreNextVotes',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-filters-next-vote',
+    path: '/dev/screens/explore/exploreFiltersNextVote',
     auth: 'none',
   },
   { id: 'activity-activity-social', path: '/dev/screens/activity/activitySocial', auth: 'none' },

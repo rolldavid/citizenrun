@@ -55,7 +55,10 @@ export type ThumbModel =
       issueId: string | null;
       picture: { kind: 'drawing'; illustrationId: string } | { kind: 'district'; outline: Outline };
       tint: ThumbTint;
-      /** When filing closes; null when it has closed or no date is known. `soon`: seven days or fewer. */
+      /**
+       * When filing closes, or in a list of the votes to come the day of the vote; null when filing has
+       * closed or no date is known. `soon`: filing closes in seven days or fewer.
+       */
       date: { text: string; soon: boolean } | null;
       /** The office title, or what stands for a title the face cannot draw. */
       title: string;
@@ -339,6 +342,70 @@ function dateOf(office: OfficeSummary, t: TFunction, ctx: CardContext): OfficeTh
   };
 }
 
+type NextVote = NonNullable<OfficeSummary['nextVote']>;
+
+/** The words of a vote with its day. `short` keeps what the reader must not miss, in fewer words. */
+function voteWords(vote: NextVote, date: string, t: TFunction, short: boolean): string {
+  if (vote.expected) {
+    return short
+      ? t('cards:thumb.votesExpectedShort', { date })
+      : t('cards:thumb.votesExpected', { date });
+  }
+  switch (vote.kind) {
+    case 'primary':
+      return t('cards:thumb.votesPrimary', { date });
+    case 'primary_runoff':
+      return short
+        ? t('cards:thumb.votesRunoff', { date })
+        : t('cards:thumb.votesPrimaryRunoff', { date });
+    case 'general_runoff':
+      return t('cards:thumb.votesRunoff', { date });
+    case 'general':
+    case 'special':
+    case 'retention':
+      // A vote on keeping a holder is never a next vote.
+      return t('cards:thumb.votes', { date });
+    default:
+      return assertNever(vote.kind);
+  }
+}
+
+/** The day of a vote, with its year where it is most of a year away. */
+function voteDay(vote: NextVote, ctx: CardContext): string {
+  const daysOff = (Date.parse(vote.electionDate) - ctx.now.getTime()) / 86_400_000;
+  return formatDate(vote.electionDate, ctx.locale, daysOff >= YEAR_FROM_DAYS ? 'medium' : 'short');
+}
+
+/**
+ * The day of the office's next vote, with the kind of vote where it is a primary or a runoff; said as
+ * expected where the day is worked out. Null where none is known.
+ */
+export function nextVoteText(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
+  const vote = office.nextVote;
+  return vote === null ? null : voteWords(vote, voteDay(vote, ctx), t, false);
+}
+
+/**
+ * The pill of a list that is of the votes to come: the vote's day in place of the filing day. The
+ * first that fits of the whole words, the short ones, and the short ones with the month and the year.
+ */
+function voteDateOf(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: CardContext,
+): OfficeThumbModel['date'] {
+  const vote = office.nextVote;
+  if (vote === null) {
+    return null;
+  }
+  const day = voteDay(vote, ctx);
+  const month = voteWords(vote, formatDate(vote.electionDate, ctx.locale, 'monthYear'), t, true);
+  const text = [voteWords(vote, day, t, false), voteWords(vote, day, t, true)].find(
+    (words) => measureText(words, TILE_WORDS) <= DATE_WIDTH,
+  );
+  return { text: text ?? month, soon: false };
+}
+
 /** True when the drawing of an office's type was made for that type, and not lent by another. */
 function hasOwnDrawing(officeTypeId: string): boolean {
   return illustrationFor(officeTypeId) === officeTypeId;
@@ -359,14 +426,15 @@ function tintOf(office: OfficeSummary): ThumbTint {
 }
 
 /**
- * The office thumbnail of one office, in a list ordered by `sort`. Pure: reads no clock; the date
- * comes from ctx.now.
+ * The office thumbnail of one office, in a list ordered by `sort`. `date`: which day the pill says, of
+ * the filing or of the next vote. Pure: reads no clock; the date comes from ctx.now.
  */
 export function buildOfficeThumb(
   data: RunAgainstData,
   t: TFunction,
   ctx: CardContext,
   sort: OfficeSort = 'opportunity',
+  date: 'filing' | 'vote' = 'filing',
 ): OfficeThumbModel {
   const { office } = data;
   const place = placeText(office, t);
@@ -375,7 +443,7 @@ export function buildOfficeThumb(
     issueId: leadIssueId(office),
     picture: pictureOf(office),
     tint: tintOf(office),
-    date: dateOf(office, t, ctx),
+    date: date === 'vote' ? voteDateOf(office, t, ctx) : dateOf(office, t, ctx),
     title: officeTitleText(office, t),
     level: office.level,
     place: place === '' ? levelLabel(office.level, t) : place,

@@ -42,6 +42,7 @@ const OFFICE_FILTERS = [
   'maxHours',
   'deadlineWithin',
   'openSeat',
+  'voteWithin',
   'minImpact',
   'minEase',
   'level',
@@ -156,6 +157,7 @@ export function officeListParams(
   if (filters.maxHours !== null) params.maxHours = filters.maxHours;
   if (filters.deadlineWithin !== null) params.deadlineWithin = filters.deadlineWithin;
   if (filters.openSeat) params.openSeat = 'true';
+  if (filters.voteWithin !== null) params.voteWithin = filters.voteWithin;
   if (filters.minImpact !== null) params.minImpact = filters.minImpact;
   if (filters.minEase !== null) params.minEase = filters.minEase;
   if (filters.level !== null) params.level = filters.level;

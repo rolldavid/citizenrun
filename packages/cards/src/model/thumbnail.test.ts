@@ -130,6 +130,42 @@ describe('buildOfficeThumb', () => {
     });
   });
 
+  it('says the day of the next vote in place of the filing day where it is asked to', () => {
+    const vote = { electionDate: '2027-04-06', kind: 'general', expected: false } as const;
+    const pillOf = (nextVote: OfficeSummary['nextVote']): OfficeThumbModel['date'] => {
+      const model = buildOfficeThumb(dataWith({ nextVote }), t, ctx, 'opportunity', 'vote');
+      expect(thumbFitProblems(model)).toEqual([]);
+      return model.date;
+    };
+    expect(pillOf(vote)).toEqual({ text: 'Votes Apr 6', soon: false });
+    expect(pillOf({ ...vote, expected: true })?.text).toBe('Vote expected Apr 6');
+    // A primary and a runoff are named: neither is taken for the vote that fills the seat.
+    expect(pillOf({ ...vote, kind: 'primary' })?.text).toBe('Primary Apr 6');
+    expect(pillOf({ ...vote, kind: 'primary_runoff' })?.text).toBe('Primary runoff Apr 6');
+    expect(pillOf({ ...vote, kind: 'general_runoff' })?.text).toBe('Runoff Apr 6');
+    expect(pillOf({ ...vote, kind: 'special' })?.text).toBe('Votes Apr 6');
+    // Where the whole words are wider than the pill, what must not be missed stays.
+    expect(pillOf({ ...vote, electionDate: '2027-05-25', kind: 'primary_runoff' })?.text).toBe(
+      'Runoff May 25',
+    );
+    expect(pillOf({ ...vote, electionDate: '2027-05-25', expected: true })?.text).toBe(
+      'Expected May 25',
+    );
+    // Every day of two years, in every kind: pillOf measures each.
+    const from = Date.parse('2026-11-16');
+    for (let more = 0; more < 730; more += 1) {
+      const electionDate = new Date(from + more * 86_400_000).toISOString().slice(0, 10);
+      for (const kind of ['primary', 'primary_runoff', 'general_runoff', 'general'] as const) {
+        pillOf({ ...vote, electionDate, kind });
+      }
+      expect(pillOf({ ...vote, electionDate, expected: true })?.text).toMatch(/xpected /);
+    }
+    // A vote a year off names its year.
+    expect(pillOf({ ...vote, electionDate: '2027-11-02' })?.text).toBe('Votes Nov 2, 2027');
+    expect(pillOf(null)).toBeNull();
+    expect(thumbOf(dataWith({ nextVote: vote })).date?.text).not.toContain('Votes');
+  });
+
   it('an open seat says which of the three it is, and nothing where it is not known to be', () => {
     const openOf = (openSeat: OfficeSummary['openSeat']): string | null =>
       thumbOf(dataWith({ openSeat })).open;
@@ -525,7 +561,7 @@ describe('buildOfficeThumb', () => {
         true,
       );
     }
-    expect(Object.keys(cards.thumb)).toHaveLength(29);
+    expect(Object.keys(cards.thumb)).toHaveLength(35);
   });
 });
 

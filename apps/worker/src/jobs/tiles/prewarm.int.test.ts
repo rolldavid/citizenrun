@@ -10,6 +10,7 @@ import {
   insertDataBundle,
   insertDistrict,
   insertElection,
+  insertNextVote,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
@@ -249,7 +250,7 @@ describe('J-tiles.prewarm', () => {
   );
 
   it(
-    'judges the open seats of its keys at the moment its version was made',
+    'judges the open seats and the next votes of its keys at the moment its version was made',
     { timeout: RUN_TIMEOUT_MS },
     async () => {
       const db = getTestDb();
@@ -260,9 +261,9 @@ describe('J-tiles.prewarm', () => {
       await insertOfficeholder(db, { officeId, notRunning: true, since: '2024-12-01' });
       // They came in the term the vote of 2023 filled.
       await insertElection(db, { officeId, kind: 'general', electionDate: '2023-11-07' });
-      await insertElection(db, { officeId, kind: 'general', electionDate: '2027-11-02' });
+      await insertNextVote(db, { officeId, voteOn: '2027-11-02' });
       const job = createTilesPrewarmJob({ zooms: [8] });
-      const openAt = async (at: string): Promise<number> => {
+      const openAt = async (at: string): Promise<{ open: number; votes: number }> => {
         const clock = new FakeClock(new Date(at));
         expect((await runJob(job, SCORE, { clock })).outcome).toBe('completed');
         const [row] = await db.execute<{ keys: unknown; made: string }>(
@@ -271,10 +272,11 @@ describe('J-tiles.prewarm', () => {
           'objects',
         );
         expect(Number(row?.made)).toBe(clock.now().getTime());
-        return MapMetaSchema.shape.filterKeys.unwrap().parse(row?.keys).open?.length ?? -1;
+        const { open, votes } = MapMetaSchema.shape.filterKeys.unwrap().parse(row?.keys);
+        return { open: open?.length ?? -1, votes: votes?.length ?? -1 };
       };
-      expect(await openAt('2027-10-30T12:00:00Z')).toBe(1);
-      expect(await openAt('2027-11-04T12:00:00Z')).toBe(0);
+      expect(await openAt('2027-10-30T12:00:00Z')).toEqual({ open: 1, votes: 1 });
+      expect(await openAt('2027-11-04T12:00:00Z')).toEqual({ open: 0, votes: 0 });
     },
   );
 

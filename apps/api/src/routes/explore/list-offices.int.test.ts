@@ -12,6 +12,7 @@ import {
   insertFollow,
   insertJurisdiction,
   insertElection,
+  insertNextVote,
   insertOffice,
   insertOfficeholder,
   insertPerson,
@@ -1237,6 +1238,164 @@ describe('GET /v1/offices while the database is busy', () => {
   });
 });
 
+describe('GET /v1/offices voteWithin', () => {
+  it('leaves out an office whose stored vote a load has withdrawn, moved or left without a source', async () => {
+    const { db } = testApp.deps;
+    const seat = async () => {
+      const { id } = await insertOffice(db);
+      const vote = await insertNextVote(db, { officeId: id, voteOn: plus(TODAY, 10) });
+      return { id, electionId: vote.id };
+    };
+    const kept = await seat();
+    const withdrawn = await seat();
+    const moved = await seat();
+    const noProof = await seat();
+    await db.execute(
+      sql`update elections set retired_at = now() where id = ${withdrawn.electionId}::uuid`,
+    );
+    await db.execute(
+      sql`update elections set election_date = ${plus(TODAY, 300)}::date where id = ${moved.electionId}::uuid`,
+    );
+    await db.execute(
+      sql`update elections set field_meta = '{}'::jsonb where id = ${noProof.electionId}::uuid`,
+    );
+    const { auth } = await viewer();
+    const page = await pageOf(auth, { voteWithin: '30', scope: 'nation' });
+    expect(idsOf(page)).toEqual([kept.id]);
+    expect(page.items[0]?.nextVote?.electionDate).toBe(plus(TODAY, 10));
+  });
+
+  it('keeps the offices that vote today or within the days, on their own day, in a list and a search', async () => {
+    const { db } = testApp.deps;
+    const guam = await insertJurisdiction(db, { state: 'ZZ', timezone: 'Pacific/Guam' });
+    const samoa = await insertJurisdiction(db, { state: 'ZZ', timezone: 'Pacific/Pago_Pago' });
+    // It is 5 March in Pago Pago and already 6 March in Guam.
+    testApp.deps.clock.set(new Date('2027-03-05T20:00:00.000Z'));
+    const district = await insertDistrict(db);
+    let n = 0;
+    const office = async (
+      voteOn: string | null,
+      more: Parameters<typeof insertOffice>[1] = {},
+    ): Promise<string> => {
+      n += 1;
+      const { id } = await insertOffice(db, {
+        districtId: district.id,
+        title: `Fixture Harbor Seat ${String(n)}`,
+        ...more,
+      });
+      if (voteOn !== null) {
+        await insertNextVote(db, { officeId: id, voteOn });
+      }
+      return id;
+    };
+    const today = await office(TODAY);
+    const inTen = await office(plus(TODAY, 10));
+    const last = await office(plus(TODAY, 30));
+    const later = await office(plus(TODAY, 31));
+    const passed = await office(plus(TODAY, -1));
+    const none = await office(null);
+    // The same two days as today and the day after the last one, where it is already tomorrow.
+    const guamPassed = await office(TODAY, { jurisdictionId: guam.id });
+    const guamLast = await office(plus(TODAY, 31), { jurisdictionId: guam.id });
+    const samoaToday = await office(TODAY, { jurisdictionId: samoa.id });
+    const samoaLater = await office(plus(TODAY, 31), { jurisdictionId: samoa.id });
+    const retired = await office(plus(TODAY, 10), { retiredAt: NOW });
+    const within = [today, inTen, last, guamLast, samoaToday].sort();
+    const { userId, auth } = await viewer([district.id]);
+
+    const all = idsOf(await pageOf(auth, { limit: '50' }));
+    expect(all.sort()).toEqual([...within, later, passed, none, guamPassed, samoaLater].sort());
+    expect(all).not.toContain(retired);
+    const queries: Record<string, string>[] = [
+      {},
+      { scope: 'mine' },
+      { scope: 'nation' },
+      { q: 'harbor' },
+      { q: 'harbor', scope: 'nation' },
+      { district: district.id },
+      ...SORTS.filter((sort) => sort !== 'deadline').map((sort) => ({ sort })),
+      ...SORTS.filter((sort) => sort !== 'deadline').map((sort) => ({ sort, scope: 'nation' })),
+    ];
+    const [issue] = await db.execute<{ id: string }>(
+      sql`select id from issues order by sort limit 1`,
+      'objects',
+    );
+    for (const withIssues of [false, true]) {
+      if (withIssues) {
+        await setUserIssues(db, userId, [{ issueId: issue?.id ?? '', starred: true }]);
+      }
+      for (const query of queries) {
+        const page = await pageOf(auth, { ...query, voteWithin: '30' });
+        expect(idsOf(page).sort(), `${JSON.stringify(query)} ${String(withIssues)}`).toEqual(
+          within,
+        );
+      }
+    }
+    expect((await pageOf(auth, { scope: 'mine', voteWithin: '30' })).total).toBe(5);
+    expect(
+      (await pageOf(auth, { scope: 'mine', voteWithin: '31' })).items.map((item) => item.id),
+    ).toContain(later);
+    const posted = await testApp.request.post('/v1/offices/query', {
+      auth,
+      body: { voteWithin: 30 },
+    });
+    expect(idsOf(OfficeListPageSchema.parse(await posted.json())).sort()).toEqual(within);
+    // The next day, before a scoring run has written another one, no passed vote matches.
+    testApp.deps.clock.set(new Date('2027-03-06T20:00:00.000Z'));
+    const nextDay = idsOf(await pageOf(auth, { voteWithin: '30' }));
+    expect(nextDay.sort()).toEqual([inTen, last, later, guamLast, samoaLater].sort());
+    await expectEnvelope(await list(auth, { voteWithin: '0' }), 'invalid_request', {
+      voteWithin: 'out_of_range',
+    });
+  });
+
+  it('says the next vote of an office: a race whose day is known, and whether it is only expected', async () => {
+    const { db } = testApp.deps;
+    const district = await insertDistrict(db);
+    const meta = (more: object = {}) => ({
+      election_date: {
+        source_url: 'https://example.gov/calendar',
+        quote: null,
+        confidence: 'low',
+        checked_at: '2027-01-04T00:00:00.000Z',
+        ...more,
+      },
+    });
+    const office = async (
+      ...votes: {
+        on: string;
+        kind: 'primary' | 'general' | 'retention';
+        meta?: Record<string, unknown>;
+      }[]
+    ): Promise<string> => {
+      const { id } = await insertOffice(db, { districtId: district.id });
+      for (const { on, kind, meta: fieldMeta = meta() } of votes) {
+        await insertElection(db, { officeId: id, electionDate: on, kind, fieldMeta });
+      }
+      return id;
+    };
+    const derived = meta({ derived: { rule: 'result_cycle', inputs: ['a'] } });
+    const dated = await office(
+      { on: '2027-03-01', kind: 'primary' },
+      { on: '2027-04-06', kind: 'retention' },
+      { on: '2027-05-04', kind: 'primary', meta: {} },
+      { on: '2027-06-01', kind: 'primary' },
+      { on: '2027-11-02', kind: 'general' },
+    );
+    const guess = await office({ on: '2027-06-08', kind: 'general', meta: derived });
+    const kept = await office({ on: '2027-06-08', kind: 'retention' });
+    const { auth } = await viewer([district.id]);
+    const page = await pageOf(auth);
+    expect(new Map(page.items.map((item) => [item.id, item.nextVote]))).toEqual(
+      new Map([
+        [dated, { electionDate: '2027-06-01', kind: 'primary', expected: false }],
+        [guess, { electionDate: '2027-06-08', kind: 'general', expected: true }],
+        [kept, null],
+      ]),
+    );
+  });
+});
+
 describe('the opening order (L-office-list)', () => {
   type Listed = { id: string; state: string; officeTypeId: string };
 
@@ -1317,6 +1476,51 @@ describe('the opening order (L-office-list)', () => {
     }
   });
 
+  it('mixes one level alone in the same way, and pages through its offices once', async () => {
+    const { db } = testApp.deps;
+    // The five strongest of one state and kind, then two more in each of fourteen states.
+    const states = (
+      await db.execute<{ state: string }>(
+        sql`select state::text as state from state_rules order by state limit 14`,
+        'objects',
+      )
+    ).map((row) => row.state);
+    const kinds = ['mayor', 'city-council', 'school-board', 'city-officer', 'township-board', 'community-college-board']; // prettier-ignore
+    const local: Listed[] = [];
+    const add = async (state: string, officeTypeId: string): Promise<void> => {
+      const rank = String(0.95 - local.length * 0.01);
+      const { id } = await insertOffice(db, { state, officeTypeId, title: 'Fixture Seat', rankBase: rank }); // prettier-ignore
+      local.push({ id, state, officeTypeId });
+    };
+    for (let n = 0; n < 5; n += 1) {
+      await add(states[0] ?? '', 'township-officer');
+    }
+    for (const [n, state] of states.entries()) {
+      await add(state, kinds[(2 * n) % kinds.length] ?? '');
+      await add(state, kinds[(2 * n + 1) % kinds.length] ?? '');
+    }
+    const county = await insertOffice(db, { officeTypeId: 'sheriff', rankBase: '0.99' });
+    const byOpportunity = local.map((row) => row.id);
+    // Until a scoring run has made it, the level is by Opportunity.
+    expect((await visitorPages({ limit: '24', level: 'local' })).flat()).toEqual(byOpportunity);
+    await refreshOfficeOpeningOrder(db, TODAY);
+    const { auth } = await viewer();
+    const read = await visitorPages({ limit: '24', level: 'local' });
+    expect(mostOf(read[0] ?? [], local, 'state')).toBeLessThanOrEqual(2);
+    expect(mostOf(read[0]?.slice(0, 12) ?? [], local, 'officeTypeId')).toBeLessThanOrEqual(3);
+    for (const pages of [
+      read,
+      await visitorPages({ limit: '24', level: 'local' }),
+      await visitorPages({ limit: '7', level: 'local', scope: 'nation' }),
+      await allPages(auth, { limit: '10', level: 'local' }),
+    ]) {
+      expect(pages.flat()).toEqual(read.flat());
+      expect([...pages.flat()].sort()).toEqual([...byOpportunity].sort());
+    }
+    // A level within one page keeps the order of the scores.
+    expect((await visitorPages({ level: 'county' })).flat()).toEqual([county.id]);
+  });
+
   it('leaves out an office retired since, and the list goes on', async () => {
     const nation = await insertNation();
     const { db } = testApp.deps;
@@ -1346,15 +1550,26 @@ describe('the opening order (L-office-list)', () => {
     for (const { id } of nation.slice(0, 30)) {
       await setOfficeIssues(db, id, [{ issueId, relevance: 3 }]);
     }
+    for (const { id } of nation.slice(0, 40)) {
+      await insertNextVote(db, { officeId: id, voteOn: plus(TODAY, 60) });
+    }
     const state = nation[0]?.state ?? '';
     const lists = async () => [
       await allPages(withIssue.auth, { limit: '24' }),
       await allPages(plain.auth, { limit: '24', issue: issueId }),
       await allPages(placed.auth, { limit: '24', scope: 'nation' }),
+      await allPages(plain.auth, { limit: '24', issue: issueId, level: 'local' }),
+      await allPages(withIssue.auth, { limit: '24', level: 'local' }),
       ...(await Promise.all(
         [
           { state },
-          { level: 'county' },
+          { level: 'county,local' },
+          { level: 'local', minPay: '0' },
+          { level: 'local', q: 'fixture seat' },
+          { level: 'local', sort: 'ease' },
+          { level: 'local', state },
+          { level: 'local', voteWithin: '180' },
+          { voteWithin: '180' },
           { officeType: 'trial-judge' },
           { q: 'fixture seat' },
           { sort: 'impact' },

@@ -24,8 +24,9 @@ import type { MethodSectionAnchor } from '../view-models/how-we-count.build';
 import { FactList } from './fact-list';
 import { errorSentence } from './method-words';
 import type { MethodWords } from './method-words';
-import { NumberedList, Paragraphs, sectionTestID } from './money-sections';
+import { sectionTestID } from './money-sections';
 import { LINK_ROW, QUIET } from './page-states';
+import { NumberedList, Paragraphs } from './prose-parts';
 
 /** The sections the rubric's answer fills, in the page's order. */
 export const RUBRIC_ANCHORS = [

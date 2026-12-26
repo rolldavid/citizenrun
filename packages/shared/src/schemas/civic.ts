@@ -835,6 +835,18 @@ export const OfficeSummarySchema = z
         party: nullableText,
       })
       .nullable(),
+    /**
+     * The next vote in which voters choose who holds the office (nextVoteOf), also when filing for it
+     * has closed: `nextElection` is the one a person can still file for. `expected`: the day was worked
+     * out from past elections and is not set. Null where no source states a coming day.
+     */
+    nextVote: z
+      .object({
+        electionDate: IsoDateSchema,
+        kind: ElectionKindComponent,
+        expected: z.boolean(),
+      })
+      .nullable(),
     filingDeadline: LocalDeadlineSchema.nullable(),
     filingStatus: FilingStatusSchema,
     headlineIssueId: nullableText,
@@ -2153,6 +2165,8 @@ export const MapMetaSchema = z
         days: z.array(z.string()).max(20_000),
         /** The keys of the offices whose seat is known to be open; absent with a version whose tiles do not tell. */
         open: z.array(z.string()).max(20_000).optional(),
+        /** The keys of the offices with a known next vote; absent with a version whose tiles do not tell. */
+        votes: z.array(z.string()).max(20_000).optional(),
       })
       .optional(),
     /** Six, or nine with a version whose tiles hold the special districts, precincts and labels. */

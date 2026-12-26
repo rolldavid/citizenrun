@@ -135,7 +135,7 @@ export function logUnknownAgency(log: Logger, facts: ScopeFacts): void {
 }
 
 /** The FEC's host: the federal scope's filing system is named by the credit that covers it. */
-const FEC_HOSTS: readonly string[] = ['www.fec.gov'];
+export const FEC_HOSTS: readonly string[] = ['www.fec.gov'];
 
 /**
  * `PersonMoney.scopeViews`: each scope in the given order with its level, its stored name (a state's

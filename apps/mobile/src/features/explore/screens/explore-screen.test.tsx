@@ -368,7 +368,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(59);
+    expect(Object.keys(FIXTURES)).toHaveLength(61);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -589,6 +589,11 @@ describe('ExploreScreenView', () => {
     // A level on the map still offers every level.
     openAt('local');
     expect(screen.getByTestId(EXPLORE_TEST_IDS.emptyAllLevels)).toBeTruthy();
+    // Among the votes to come, none found says nothing of the seats known to be open.
+    const { filters } = readyOf(none).data;
+    draw(withData(none, { filters: { ...filters, openSeat: true, voteWithin: 30 } }), COMPACT);
+    gridAt(COMPACT[0]);
+    expect(screen.getByRole('heading', { name: 'No offices match.' })).toBeTruthy();
   });
 
   it("says the offices are the whole country's and offers to set a location", () => {
@@ -1294,6 +1299,26 @@ describe('ExploreScreenView', () => {
     expect(onPendingFiltersChange).toHaveBeenLastCalledWith(DEFAULT_EXPLORE_FILTERS);
   });
 
+  it('Filters asks for the next vote within some days, and says whom it leaves out', () => {
+    const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    draw(withData(fixtures.exploreFiltersOpen, { onPendingFiltersChange }), COMPACT);
+    const choices = within(screen.getByTestId(EXPLORE_TEST_IDS.filterVote)).getAllByRole('radio');
+    expect(choices.map(nameOf)).toEqual(['Any time', '30 days', '90 days', '180 days']);
+    expect(choices[0]?.getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByText(/no known vote day/)).toBeNull();
+    fireEvent.click(screen.getByTestId('explore.filter-vote-180'));
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_EXPLORE_FILTERS,
+      voteWithin: 180,
+    });
+    expect(screen.getByText('Offices with no known vote day are left out.')).toBeTruthy();
+    fireEvent.keyDown(screen.getByTestId('explore.filter-vote-180'), { key: 'ArrowLeft' });
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_EXPLORE_FILTERS,
+      voteWithin: 90,
+    });
+  });
+
   it('Filters offers the level where no map is in view, All among it', () => {
     const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
     draw(withData(fixtures.exploreFiltersSet, { onPendingFiltersChange }), COMPACT);
@@ -1691,6 +1716,32 @@ describe('ExploreScreenView', () => {
         expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.sortOpen))).toBe(words);
         expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen))).toBe('Filters');
       }
+    });
+
+    it('says the order in a word on a phone and a tablet, once it is not the usual one', () => {
+      const wordOf = (vm: ExploreViewModel, viewport: readonly [number, number]): string | null => {
+        draw(vm, viewport);
+        return screen.getByTestId(EXPLORE_TEST_IDS.sortOpen).textContent;
+      };
+      for (const viewport of [COMPACT, MEDIUM]) {
+        expect(wordOf(fixtures.exploreGrid, viewport)).toBe('');
+        for (const [sort, word, name] of [
+          ['overall', 'Overall', 'Sort: Best overall'],
+          ['impact', 'Impact', 'Sort: Most impact on my issues'],
+          ['ease', 'Easiest', 'Sort: Easiest to win'],
+          ['pay', 'Pay', 'Sort: Most pay a year'],
+          ['pay_term', 'Term', 'Sort: Most pay over the term'],
+          ['pay_hourly', 'Per hour', 'Sort: Most pay per hour'],
+          ['deadline', 'Filing', 'Sort: Filing closes soonest'],
+        ] as const) {
+          const { filters } = readyOf(fixtures.exploreGrid).data;
+          const vm = withData(fixtures.exploreGrid, { filters: { ...filters, sort } });
+          expect(wordOf(vm, viewport)).toBe(word);
+          expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.sortOpen))).toBe(name);
+        }
+      }
+      // The words of a wider button say the whole name.
+      expect(wordOf(fixtures.exploreSortEasiest, EXPANDED)).toBe('Sort: Easiest to win');
     });
 
     it('a visitor is offered no order by issues they do not have', () => {

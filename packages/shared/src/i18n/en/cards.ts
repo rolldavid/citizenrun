@@ -115,6 +115,14 @@ export const cards = {
     daysDate_one: '{{count}} day · {{date}}',
     daysDate_other: '{{count}} days · {{date}}',
     closes: 'Closes {{date}}',
+    // The day of the next vote, in place of the filing day where a list is of the votes to come.
+    votes: 'Votes {{date}}',
+    // Not the vote that fills the seat, or the second of two: named, so that no one takes it for the other.
+    votesPrimary: 'Primary {{date}}',
+    votesPrimaryRunoff: 'Primary runoff {{date}}',
+    votesRunoff: 'Runoff {{date}}',
+    votesExpected: 'Vote expected {{date}}',
+    votesExpectedShort: 'Expected {{date}}',
     captionYears_one: 'year',
     captionYears_other: 'years',
     filed: 'Filed',

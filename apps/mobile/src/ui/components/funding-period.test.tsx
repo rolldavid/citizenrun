@@ -347,7 +347,7 @@ describe('FundingPeriod', () => {
     const block = within(bare).getByTestId(lobbying.testID);
     expect(line.compareDocumentPosition(block)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(within(block).getByRole('heading', { level: 3 }).textContent).toBe(
-      'Reported by lobbyists to the state',
+      'Reported by lobbyists to Washington State',
     );
     expect(within(block).getAllByRole('listitem')).toHaveLength(2);
     expect(within(bare).getAllByRole('heading', { level: 3 })).toHaveLength(1);

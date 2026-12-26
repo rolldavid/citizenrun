@@ -100,6 +100,7 @@ export type {
 export {
   FIXTURE_FIELD_MAP,
   insertElection,
+  insertNextVote,
   insertFilingTrack,
   insertForm,
   insertOffice,

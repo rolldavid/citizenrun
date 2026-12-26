@@ -520,6 +520,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     missing: 'always_present',
     dimensions: ['run'],
   }),
+  entry('office.next-vote', 'derived', onOffice('nextVote.**'), {
+    owner: 'api/offices',
+    grain: 'election',
+    upstream: ['elections.election_date', 'elections.kind', 'elections.field_meta'],
+    freshness: 'official_pages',
+    missing: 'null_not_known',
+    dimensions: ['run'],
+  }),
   entry('office.next-election', 'derived', onOffice('nextElection.**'), {
     owner: 'api/offices',
     grain: 'election',
@@ -2254,6 +2262,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'StateLobbyingLine#kind',
       'StateLobbyingLine#roleText',
       'StateLobbyingLine#sourceUrl',
+      'StateLobbyingLine#state',
       'StateLobbyingLine#year',
     ],
     {
@@ -2339,6 +2348,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     grain: 'response',
     upstream: ['money:method'],
     note: 'The method page: thresholds, the loaded version and counts, no person.',
+  }),
+  entry('funding.method-places', 'derived', ['MoneyPlace#**'], {
+    ...MONEY,
+    grain: 'jurisdiction',
+    upstream: ['money:coverage', 'money:method'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Where campaign money is loaded: its periods, dates and count of people; a place without it has none of them and links to its official site.',
   }),
 
   // ---------------------------------------------------------------------------------------------

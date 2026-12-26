@@ -612,7 +612,7 @@ export const STATES = {
       group(
         'scope-group',
         'lobbying',
-        { text: 'Reported by lobbyists to the state', sentence: false },
+        { text: 'Reported by lobbyists to Washington State', sentence: false },
         {
           rows: [
             filed(

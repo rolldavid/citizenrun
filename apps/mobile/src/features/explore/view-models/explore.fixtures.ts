@@ -357,6 +357,7 @@ const MAP_PROPS: MapProps = {
     minEase: null,
     deadlineWithin: null,
     openSeat: false,
+    voteWithin: null,
   },
   impactFilterSet: false,
   myIssuesSet: false,
@@ -488,6 +489,7 @@ const SHEET: ExploreMapSheet = {
   place: { name: 'Fixture County', officeCount: 6, position: 1, of: 6 },
   byLevel: null,
   filtered: false,
+  byVote: false,
   sort: 'opportunity',
   level: null,
   onShowAllLevels: noop,
@@ -970,7 +972,37 @@ export const exploreOpenSeats = ready({
   total: FIXTURE_EXPLORE_OFFICES.length,
 }) satisfies ExploreViewModel;
 
-/** The same filter in the open Filters, which says what it does not claim. */
+/** Offices that vote within half a year, one of them on a day that is only expected. */
+export const exploreNextVotes = ready({
+  ...GRID_DATA,
+  filters: { ...DEFAULT_EXPLORE_FILTERS, voteWithin: 180 },
+  activeFilterCount: 1,
+  grid: {
+    ...GRID_DATA.grid,
+    items: cellsOf(
+      FIXTURE_EXPLORE_OFFICES.map((office, index) => ({
+        ...office,
+        nextVote: {
+          electionDate: index % 2 === 0 ? '2027-03-02' : '2027-04-06',
+          kind:
+            (['primary', 'general', 'primary_runoff', 'general'] as const)[index % 4] ?? 'general',
+          expected: index % 3 === 1,
+        },
+      })),
+    ),
+    source: 'offices',
+  },
+  total: FIXTURE_EXPLORE_OFFICES.length,
+}) satisfies ExploreViewModel;
+
+/** The same filter in the open Filters, which says whom it leaves out. */
+export const exploreFiltersNextVote = ready({
+  ...exploreNextVotes.data,
+  filtersOpen: true,
+  pendingTotal: FIXTURE_EXPLORE_OFFICES.length,
+}) satisfies ExploreViewModel;
+
+/** The open-seat filter in the open Filters, which says what it does not claim. */
 export const exploreFiltersOpenSeat = ready({
   ...exploreOpenSeats.data,
   filtersOpen: true,

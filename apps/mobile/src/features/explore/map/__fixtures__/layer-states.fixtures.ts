@@ -24,6 +24,7 @@ export const NO_FILTER: MapFilter = {
   minEase: null,
   deadlineWithin: null,
   openSeat: false,
+  voteWithin: null,
 };
 /** One issue chip and a pay floor: the profiles that pass are summed. */
 export const RENT_PAID: MapFilter = {
