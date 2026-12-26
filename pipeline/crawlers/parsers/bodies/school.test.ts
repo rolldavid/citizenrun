@@ -305,4 +305,103 @@ describe('expanded district-wide school board layouts', () => {
     expect(read(cardsWithTerms.replace('<p>Term: 2025–2029</p>', ''), 3)).toEqual([]);
     expect(read(cardsWithTerms.replace('Term: 2025–2029', 'Term: 2022–2026'), 3)).toEqual([]);
   });
+
+  it('rejects stale 2024-25 and 2025-26 school-year headings while accepting current 2026-27 lists', () => {
+    const listHtml = (headingText: string) => `<main><h2>${headingText}</h2>
+      <ul>
+        <li>Avery Sample, President</li>
+        <li>Casey Example, Vice President</li>
+        <li>Jordan Fixture, Member</li>
+        <li>Remy Example, Member</li>
+        <li>Skyler Sample, Member</li>
+        <li>Lee Fixture, Member</li>
+        <li>Parker Test, Member</li>
+      </ul>
+    </main>`;
+
+    for (const staleHeading of [
+      '2024-25 Board of Education Members',
+      '2024-2025 School Board Members',
+      '2025-26 Board of Education Members',
+      '2025-2026 Board of Education',
+    ]) {
+      expect(read(listHtml(staleHeading), 7), staleHeading).toEqual([]);
+    }
+
+    // Current 2026-27 heading succeeds in both December 2026 and January 2027.
+    for (const today of ['2026-12-26', '2027-01-15']) {
+      const current = readBodyPage({
+        url: 'https://district.example.org/board',
+        role: 'members',
+        today,
+        html: listHtml('2026-27 Board of Education Members'),
+        schoolBoard: { seats: 7, districtNumber: false },
+      });
+      expect(current.family).toBe('school_board');
+      expect(current.members).toHaveLength(7);
+    }
+  });
+
+  it('excludes trailing non-member secretary/treasurer/bookkeeper staff lines and rejects TBD placeholders', () => {
+    const eightWithStaff = `<main><h2>Board of Education Members</h2>
+      <ul>
+        <li>Avery Sample, President</li>
+        <li>Casey Example, Vice President</li>
+        <li>Jordan Fixture, Treasurer</li>
+        <li>Remy Example, Member</li>
+        <li>Skyler Sample, Member</li>
+        <li>Lee Fixture, Member</li>
+        <li>Parker Test, Member</li>
+        <li>Morgan Staff, Board Secretary</li>
+      </ul>
+    </main>`;
+    const rows = read(eightWithStaff, 7);
+    expect(rows.map((r) => r.name.full)).toEqual(names.slice(0, 7));
+    expect(JSON.stringify(rows)).not.toMatch(/Morgan Staff/i);
+
+    // Bookkeeper after 7 voting members is also excluded.
+    const withBookkeeper = eightWithStaff.replace('Board Secretary', 'Bookkeeper');
+    expect(read(withBookkeeper, 7).map((r) => r.name.full)).toEqual(names.slice(0, 7));
+
+    // TBD placeholder in a seat is rejected as a member.
+    const withTbd = eightWithStaff.replace('Parker Test, Member', 'TBD, Member');
+    expect(read(withTbd, 7)).toEqual([]);
+  });
+
+  it('strips home addresses and private phones from Missouri-style school board lists and tables', () => {
+    const listWithPii = `<main><h2>Board of Education Members</h2>
+      <p>Avery Sample, President</p>
+      <p>123 Oak Street</p>
+      <p>Ash Grove, MO 65604</p>
+      <p>(417) 555-0101</p>
+      <p>Casey Example, Vice President</p>
+      <p>456 Pine Avenue, Ash Grove, MO 65604</p>
+      <p>417-555-0102</p>
+      <p>Jordan Fixture, Member</p>
+      <p>789 Maple Road</p>
+      <p>Ash Grove, MO 65604</p>
+      <p>417-555-0103</p>
+    </main>`;
+    const listRows = read(listWithPii, 3);
+    expect(listRows.map((r) => r.name.full)).toEqual([
+      'Avery Sample',
+      'Casey Example',
+      'Jordan Fixture',
+    ]);
+    expect(JSON.stringify(listRows)).not.toMatch(/Oak|Pine|Maple|65604|417|555/i);
+
+    const tableWithPii = `<main><table>
+      <tr><th>Board Member</th><th>Role</th><th>Term</th><th>Phone</th><th>Home Address</th></tr>
+      <tr><td>Avery Sample</td><td>President</td><td>2024–2028</td><td>417-555-0101</td><td>123 Oak St</td></tr>
+      <tr><td>Casey Example</td><td>Vice President</td><td>2024–2028</td><td>417-555-0102</td><td>456 Pine Ave</td></tr>
+      <tr><td>Jordan Fixture</td><td>Member</td><td>2025–2029</td><td>417-555-0103</td><td>789 Maple Rd</td></tr>
+    </table></main>`;
+    const tableRows = read(tableWithPii, 3);
+    expect(tableRows.map((r) => [r.name.full, r.title, r.termEnd])).toEqual([
+      ['Avery Sample', 'President', '2028'],
+      ['Casey Example', 'Vice President', '2028'],
+      ['Jordan Fixture', 'Member', '2029'],
+    ]);
+    expect(JSON.stringify(tableRows)).not.toMatch(/Oak|Pine|Maple|417|555/i);
+  });
 });

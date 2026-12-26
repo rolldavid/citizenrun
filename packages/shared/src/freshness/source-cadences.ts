@@ -993,6 +993,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://eastprovidenceri.gov/mayor-council',
     'https://eec.ky.gov/Environmental-Protection/Waste/recycling-and-local-assistance/Documents/Co.JudgeExecutive109BoardChairs.pdf',
     'https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx',
+    'https://egs.edcounsel.law/',
     'https://elect.ky.gov/_api/web/lists/getbytitle(\'County%20Clerks\')/items?$select=County,Clerk,Modified&$top=150',
     'https://electionresults.iowa.gov/IA/',
     'https://electionresultsfiles.sos.mn.gov/',

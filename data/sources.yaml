@@ -64041,3 +64041,29 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: mo-edcounsel-school-boards
+  kind: crawl_host
+  name: 'EdCounsel Guide Service — Missouri School District Handbooks (Section G-100-S)'
+  publisher: 'EdCounsel, LLC'
+  url: https://egs.edcounsel.law/
+  terms_url: https://egs.edcounsel.law/robots.txt
+  terms_read_on: 2026-12-26
+  basis: 'Public annual board-adopted Missouri public school district Student/Parent Handbooks published via EdCounsel Guide Service (RSMo § 162.459). Reads only Section G-100-S school board member names, roles, and term dates with zero contact details.'
+  licence_spdx: null
+  attribution: 'EdCounsel, LLC / Missouri Public School Districts'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MO
+  hosts: [egs.edcounsel.law, irp.cdn-website.com]
+  robots_decisions:
+    - {
+        url: 'https://egs.edcounsel.law/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-26: egs.edcounsel.law/robots.txt allows User-agent * with no disallow rules. Reads Section G-100-S across known Missouri school district handbooks while rejecting stale school years, expired terms, TBD/vacant seats, and non-member secretary/treasurer staff.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

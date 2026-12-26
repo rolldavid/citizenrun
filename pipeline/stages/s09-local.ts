@@ -2981,6 +2981,10 @@ import {
   readMoMctaTreasurers,
 } from '../sources/state-local-rosters/mo-mcta-treasurers.ts';
 import {
+  MO_EDCOUNSEL_SCHOOL_BOARDS,
+  readMoEdcounselSchoolBoards,
+} from '../sources/state-local-rosters/mo-edcounsel-school-boards.ts';
+import {
   TN_CTAS_CIRCUIT_CLERKS,
   tnCtasCircuitClerkTitle,
   readTnCtasCircuitClerks,
@@ -10615,6 +10619,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MO_CLAY_CENTRAL_COMMITTEE.key, (ctx) => readMoClayEvCentralCommittee(ctx)],
     [MO_JACKSON_CENTRAL_COMMITTEE.key, (ctx) => readMoJacksonCentralCommittee(ctx)],
     [MO_GREENE_CENTRAL_COMMITTEE.key, (ctx) => readMoGreeneCentralCommittee(ctx)],
+    [MO_EDCOUNSEL_SCHOOL_BOARDS.key, (ctx) => readMoEdcounselSchoolBoards(ctx)],
   ],
   MS: [
     [MS_DIRECTORY.key, readMississippi],
