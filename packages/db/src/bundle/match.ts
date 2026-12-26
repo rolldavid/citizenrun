@@ -89,6 +89,8 @@ const WITHDRAWN_SHARE_MAX = 0.02; // D-328
 const WITHDRAWN_ROWS_MAX = 10; // D-328
 const RECENT_DAYS = 7; // PIPE-loader-hold-revert
 const NEW_CANDIDACY_RATIO = 3; // PIPE-loader-hold-revert
+/** The new candidacies a state may always have: a quiet one's first are no sign of a bad list (D-1135). */
+const NEW_CANDIDACIES_FLOOR = 25;
 const NOTICE_DELAY_SECONDS = 1800; // J-filings.match
 const DAY_MS = 86_400_000;
 
@@ -823,6 +825,7 @@ async function matchState(
   const ceiling = Math.max(
     (NEW_CANDIDACY_RATIO * baseline.recent) / RECENT_DAYS,
     baseline.openWindows,
+    NEW_CANDIDACIES_FLOOR,
   );
   if (!ctx.approved && work.createdByMatch > ceiling) {
     throw new StateRollback('hold');

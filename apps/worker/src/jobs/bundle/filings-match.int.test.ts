@@ -5,6 +5,7 @@ import {
   captureLogs,
   fixtureFilingRow,
   fixtureFilingSource,
+  fixtureSurname,
   fixtureVersion,
   getTestDb,
   getTestObject,
@@ -135,6 +136,11 @@ function filing(
       ...(overrides.status === undefined ? {} : { status: overrides.status }),
     },
   });
+}
+
+/** 25 more new candidates of the seat: with one other they are more than a quiet state may have. */
+function crowd(target: Seat): BFiling[] {
+  return Array.from({ length: 25 }, (_, i) => filing(target, fixtureSurname(i)));
 }
 
 /** Publishes a filings-only bundle with the rows and sources and inserts its `loading` row. */
@@ -560,8 +566,7 @@ describe('J-filings.match', () => {
     const office = await seat();
     const stays = filing(office, 'Stays');
     const leaves = filing(office, 'Leaves');
-    // Two new candidacies cross the hold of one open window, so the first load is approved.
-    await loadAndMatch((await publish([stays, leaves])).id, 'approved');
+    await loadAndMatch((await publish([stays, leaves])).id);
     await loadAndMatch((await publish([stays])).id);
     expect(await candidacyStatus(leaves.filing_key)).toBe('withdrawn');
     expect(await candidacyStatus(stays.filing_key)).toBe('filed');
@@ -599,8 +604,7 @@ describe('J-filings.match', () => {
     const office = await seat();
     const stays = filing(office, 'Stays');
     const leaves = filing(office, 'Leaves');
-    // Two new candidacies cross the hold of one open window, so the first load is approved.
-    await loadAndMatch((await publish([stays, leaves])).id, 'approved');
+    await loadAndMatch((await publish([stays, leaves])).id);
     await loadAndMatch(
       (await publish([stays], [fixtureFilingSource('zz-list', 1, { snapshot: 'none' })])).id,
     );
@@ -893,7 +897,7 @@ describe('J-filings.match', () => {
   it('a held bundle alerts and an approved run skips the hold', async () => {
     const office = await seat({ window: 'none' });
     const row = filing(office, 'Held');
-    const bundle = await publish([row]);
+    const bundle = await publish([row, ...crowd(office)]);
     await loadAndMatch(bundle.id);
     expect(await statusOf(bundle.id)).toBe('held');
     expect((await statsOf(bundle.id)).holds).toEqual(['new_candidacies:ZZ']);
@@ -920,10 +924,11 @@ describe('J-filings.match', () => {
     });
     const rows = [
       filing(heldSeat, 'Held'),
+      ...crowd(heldSeat),
       filing(open, 'Matched', { state: 'ZY', source: 'zy-list' }),
     ];
     const bundle = await publish(rows, [
-      fixtureFilingSource('zz-list', 1),
+      fixtureFilingSource('zz-list', 26),
       fixtureFilingSource('zy-list', 1, { state: 'ZY' }),
     ]);
     // Rejected before its rows were written; a full bundle of a later time then loaded.

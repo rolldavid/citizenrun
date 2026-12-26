@@ -6,10 +6,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import {
+  fixtureSurname,
   getTestDb,
   insertCandidacy,
   insertDataBundle,
   insertGivenNameAlias,
+  insertJurisdiction,
   insertOffice,
   insertOfficeholder,
   insertPerson,
@@ -544,22 +546,27 @@ describe('matchFilings', () => {
   });
 
   describe('the new-candidacy hold', () => {
-    it('one open window lets one new candidacy through and holds two', async () => {
-      const under = await run([named('Jane One')], { approved: false });
+    /** `n` new candidates from the `from`th surname on. */
+    const crowd = (from: number, n: number, overrides: FixtureFilingOverrides = {}): BFiling[] =>
+      Array.from({ length: n }, (_, i) => named(`Fixture ${fixtureSurname(from + i)}`, overrides));
+
+    it('a quiet state has 25 new candidacies and is held at 26', async () => {
+      const under = await run(crowd(0, 25), { approved: false });
       expect(under.result).toMatchObject({ status: 'matched', holds: [] });
-      const over = await run([named('Jane Two'), named('Jane Three')], { approved: false });
+      expect(under.result.match.created).toBe(25);
+      const over = await run(crowd(100, 26), { approved: false });
       expect(over.result).toMatchObject({ status: 'held', holds: ['new_candidacies:ZZ'] });
-      expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(1);
+      expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(25);
       const [held] = await db.execute<{ status: string; holds: unknown; matched_at: unknown }>(
         sql`select status, stats -> 'holds' as holds, stats -> 'matched_at' as matched_at
             from data_bundles where id = ${over.bundleId}::uuid`,
         'objects',
       );
       expect(held).toEqual({ status: 'held', holds: ['new_candidacies:ZZ'], matched_at: null });
-      expect(await noticeJobs(db)).toHaveLength(1);
-      const approved = await run([named('Jane Two'), named('Jane Three')], { approved: true });
+      expect(await noticeJobs(db)).toHaveLength(25);
+      const approved = await run(crowd(100, 26), { approved: true });
       expect(approved.result).toMatchObject({ status: 'matched', holds: [] });
-      expect(approved.result.match.created).toBe(2);
+      expect(approved.result.match.created).toBe(26);
     });
 
     it('each state is held by its own counts', async () => {
@@ -574,13 +581,36 @@ describe('matchFilings', () => {
         state: 'ZY',
         raw: { jurisdiction_text: 'Fixture Parish', office_text: 'Fixture Board' },
       };
-      // ZZ has one open window, so its one new candidacy passes; ZY has none, so its one is held.
-      const { result } = await run(
-        [named('Fixture Ashdown'), named('Fixture Birchall', elsewhere)],
-        { approved: false },
-      );
+      const { result } = await run([...crowd(0, 2), ...crowd(100, 26, elsewhere)], {
+        approved: false,
+      });
       expect(result.holds).toEqual(['new_candidacies:ZY']);
-      expect(result.match.created).toBe(1);
+      expect(result.match.created).toBe(2);
+    });
+
+    it('more open windows than the floor raise the threshold to their number', async () => {
+      const jurisdiction = await insertJurisdiction(db, { state: 'WA', name: 'Fixture Wa County' });
+      let electionId = '';
+      for (let i = 0; i < 27; i += 1) {
+        const seat = await zzElection(db, {
+          today: TODAY,
+          state: 'WA',
+          jurisdictionId: jurisdiction.id,
+          officeTitle: i === 0 ? 'Fixture Council' : `Fixture ${fixtureSurname(200 + i)}`,
+          electionDate: ELECTION_DATE,
+        });
+        if (i === 0) electionId = seat.electionId;
+      }
+      const wa = { state: 'WA', raw: { jurisdiction_text: 'Fixture Wa County' } };
+      const over = await run(crowd(0, 28, wa), { approved: false });
+      expect(over.result).toMatchObject({ status: 'held', holds: ['new_candidacies:WA'] });
+      const at = await run(crowd(0, 27, wa), { approved: false });
+      expect(at.result).toMatchObject({ status: 'matched', holds: [] });
+      expect(
+        await count(
+          sql`select count(*)::int as n from candidacies where election_id = ${electionId}::uuid`,
+        ),
+      ).toBe(27);
     });
 
     it('the threshold is three times the daily average of the last 7 days', async () => {
@@ -592,20 +622,28 @@ describe('matchFilings', () => {
         electionDate: ELECTION_DATE,
         window: 'none',
       });
-      for (let i = 0; i < 7; i += 1) {
+      // 70 in 7 days are 10 a day, so 30 pass and 31 do not.
+      for (let i = 0; i < 70; i += 1) {
         await insertCandidacy(db, {
           electionId: closed.electionId,
           createdAt: new Date(NOW.getTime() - 86_400_000),
         });
       }
-      const wa = (name: string): BFiling =>
-        named(name, { state: 'WA', raw: { jurisdiction_text: 'Fixture Wa County' } });
-      const under = await run([wa('Ann One'), wa('Ann Two'), wa('Ann Three')], { approved: false });
+      const wa = { state: 'WA', raw: { jurisdiction_text: 'Fixture Wa County' } };
+      const over = await run(crowd(0, 31, wa), { approved: false });
+      expect(over.result).toMatchObject({ status: 'held', holds: ['new_candidacies:WA'] });
+      const under = await run(crowd(0, 30, wa), { approved: false });
       expect(under.result.status).toBe('matched');
-      const over = await run([wa('Bo One'), wa('Bo Two'), wa('Bo Three'), wa('Bo Four')], {
+    });
+
+    it('the stop on removals is as it was in a quiet state', async () => {
+      await bulkCandidacies(40);
+      const { result } = await run(runners(1, 20), {
+        sources: [fullSource('zz-list', 'ZZ', 20)],
         approved: false,
       });
-      expect(over.result).toMatchObject({ status: 'held', holds: ['new_candidacies:WA'] });
+      expect(result.failedGates).toEqual(['withdrawal:ZZ']);
+      expect(result.holds).toEqual([]);
     });
   });
 
