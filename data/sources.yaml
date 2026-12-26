@@ -64041,3 +64041,155 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: az-pima-schools
+  kind: crawl_host
+  name: 'Pima County School District Governing Boards (Canceled Elections & Terms)'
+  publisher: 'Pima County School Superintendent'
+  url: https://www.schools.pima.gov/elections/canceled-elections
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Pima County School Superintendent public election records (A.R.S. § 15-424 and § 15-1442); robots.txt answered 200 with empty allow-all on 2026-12-26. Extracts factual officeholder and unopposed-appointment records only, never retaining office or footer contact details.'
+  licence_spdx: null
+  attribution: 'Pima County School Superintendent'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: AZ
+  hosts: [www.schools.pima.gov]
+  fetch_class: adapter
+  notes: 'Reads both /elections/canceled-elections (24 unopposed November 2026 appointments taking office 2027-01-01, held strictly as incoming until January 1, plus 1 JTED District 3 vacancy) and the governing board member terms PDF linked from /elections/governing-board-members-and-terms (45 continuing 2028/2030 terms, excluding all 37 terms ending 2026-12-31 on/after January 1). Streamed transiently in memory with zero PII retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-laclede-filing-list
+  kind: crawl_host
+  name: 'Laclede County Clerk April 2027 Candidate Filings'
+  publisher: 'Laclede County Clerk'
+  url: https://lacledecountyclerk.org/candidate-filings/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Laclede County Clerk public candidate filing list under RSMo 115.127; robots.txt answered 200 on 2026-12-26.'
+  licence_spdx: null
+  attribution: 'Laclede County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MO
+  hosts: [lacledecountyclerk.org]
+  fetch_class: crawl
+  notes: 'Live April 6, 2027 municipal candidate filing page overwritten on each update; saved weekdays through statutory close 2027-01-05 17:00 CT and again on 2027-01-26 (RSMo 115.125).'
+  cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: mo-jefferson-filing-list
+  kind: crawl_host
+  name: 'Jefferson County Clerk April 2027 Candidate Filings'
+  publisher: 'Jefferson County Clerk'
+  url: https://www.jeffcomo.gov/DocumentCenter/View/23147/April-6-2027-General-Municipal-Election-Candidate-Filings-PDF
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Jefferson County Clerk public candidate filing PDF under RSMo 115.127; robots.txt answered 200 on 2026-12-26. Source PDF prints home addresses and phones which must be stripped in memory.'
+  licence_spdx: null
+  attribution: 'Jefferson County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MO
+  hosts: [www.jeffcomo.gov]
+  fetch_class: crawl
+  notes: 'Live April 6, 2027 candidate filing PDF replaced in place; flagged holds_home_addresses in data/mo-filing-saves.yaml. Saved weekdays through statutory close 2027-01-05 17:00 CT and on 2027-01-26.'
+  cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: mo-stlouis-city-filing-list
+  kind: crawl_host
+  name: 'St. Louis City Board of Election Commissioners April 2027 Candidate Lists'
+  publisher: 'St. Louis City Board of Election Commissioners'
+  url: https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/index.cfm
+  terms_url: https://www.stlouis-mo.gov/government/departments/information-technology/web-development/privacy.cfm
+  terms_read_on: 2026-12-26
+  basis: 'Official St. Louis City Board of Election Commissioners candidate lists under RSMo 115.127; Privacy and Security Policy states no restriction on factual reuse. Revision PDFs print home addresses and phones which must be stripped in memory.'
+  licence_spdx: null
+  attribution: 'St. Louis City Board of Election Commissioners'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MO
+  hosts: [www.stlouis-mo.gov]
+  fetch_class: crawl
+  notes: 'Each candidate list revision uses a new filename (e.g. List-of-Candidates-General-Rev-26-12-24.pdf); saved by following matching PDF links weekdays through 2027-01-06 and on 2027-01-26.'
+  cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: mo-boone-filing-list
+  kind: crawl_host
+  name: 'Boone County Clerk April 2027 Candidate Filing'
+  publisher: 'Boone County Clerk'
+  url: https://www.boonemo.gov/clerk/elections/candidate-filing.asp
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Boone County Clerk April 2027 candidate filing page under RSMo 115.127; robots.txt answered 200 on 2026-12-26.'
+  licence_spdx: null
+  attribution: 'Boone County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MO
+  hosts: [www.boonemo.gov]
+  fetch_class: crawl
+  notes: 'Open offices and April 2027 candidate filings; saved weekdays through statutory close 2027-01-05 17:00 CT and on 2027-01-26.'
+  cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: mo-daviess-filing-list
+  kind: crawl_host
+  name: 'Daviess County Clerk April 2027 Offices Up for Election'
+  publisher: 'Daviess County Clerk'
+  url: https://daviesscoelections.com/resources-for-candidates/offices-up-for-election/
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Daviess County Clerk election filing page under RSMo 115.127; robots.txt answered 200 on 2026-12-26.'
+  licence_spdx: null
+  attribution: 'Daviess County Clerk'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MO
+  hosts: [daviesscoelections.com]
+  fetch_class: crawl
+  notes: 'County page prints an outdated 2026-12-31 closing date, but RSMo 115.127.5 sets statutory filing close at 2027-01-05 17:00 CT; saved weekdays through 2027-01-06 and on 2027-01-26.'
+  cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: mo-kceb-filing-list
+  kind: crawl_host
+  name: 'Kansas City Board of Election Commissioners April 2027 Candidate Filing'
+  publisher: 'Kansas City Board of Election Commissioners'
+  url: https://kceb.org/tdd-candidate-filing
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Kansas City Board of Election Commissioners filing notices and candidate pages under RSMo 115.127; robots.txt answered 200 on 2026-12-26.'
+  licence_spdx: null
+  attribution: 'Kansas City Board of Election Commissioners'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MO
+  hosts: [kceb.org]
+  fetch_class: crawl
+  notes: 'Covers both the Main Street Rail TDD filing notice (closes 2027-01-05 17:00 CT) and Kansas City municipal candidates page (/candidates/, charter close 2027-01-12 17:00 CT).'
+  cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: mo-april-2027-filing-lists
+  kind: crawl_host
+  name: 'Missouri April 2027 Municipal Candidate Filing Lists'
+  publisher: 'Missouri County Clerks and Election Authorities'
+  url: https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority
+  terms_url: null
+  terms_read_on: 2026-12-26
+  basis: 'Official Missouri local election authority candidate filing pages and notices under RSMo 115.125 and 115.127; cataloged in data/mo-filing-saves.yaml across 36 verified county/city offices plus charter overrides (Raymore Dec 29, Kansas City Jan 12, Springfield Jan 19).'
+  licence_spdx: null
+  attribution: 'Missouri County Clerks and Election Authorities'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: MO
+  hosts: [www.jocomo.gov, mcdonaldcountymo.gov, perrycountymo.us, pettisclerk.gov]
+  fetch_class: crawl
+  notes: 'Coordinates daily live saves (2026-12-28 to 2027-01-06), Raymore Dec 29 17:00 CT clerk follow-up, post-close snapshots of all 36 candidate pages on 2027-01-06, and certified-list saves on 2027-01-26 (RSMo 115.125).'
+  cadence: daily
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
