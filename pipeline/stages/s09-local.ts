@@ -6444,6 +6444,71 @@ export type DerivedHolder = {
   readonly sourceUrl: string;
 };
 
+/** Maximum sitting members allowed per printed precinct/district label on a single party list. */
+export const PARTY_PRECINCT_MAX_PER_DISTRICT = 2;
+
+function normalizePrecinctSeatKey(label: string | null | undefined): string | null {
+  const trimmed = label?.trim().replace(/\s+/gu, ' ').toLowerCase() ?? '';
+  if (trimmed === '') return null;
+  return trimmed.replace(/\b0+(\d+)\b/gu, '$1');
+}
+
+function isValidPartyPrecinctList(currentRows: readonly BOfficeholder[]): boolean {
+  if (currentRows.length === 0) return false;
+  const countsByPrecinct = new Map<string, number>();
+  for (const row of currentRows) {
+    const precinctKey = normalizePrecinctSeatKey(row.seat_label);
+    if (precinctKey === null) return false;
+    const next = (countsByPrecinct.get(precinctKey) ?? 0) + 1;
+    if (next > PARTY_PRECINCT_MAX_PER_DISTRICT) return false;
+    countsByPrecinct.set(precinctKey, next);
+  }
+  return true;
+}
+
+/**
+ * Collects county-level party precinct/ward/township committee offices (`county_approx:party:`
+ * without per-precinct geometry, including both unsized placeholders and `seats === 1` county
+ * precinct offices) eligible to hold a single official precinct-labeled party committee list.
+ * Never includes per-VTD offices, county party chair offices, or non-party offices.
+ */
+export function collectPartyPrecinctOffices(input: {
+  readonly offices: readonly Pick<BodyOffice, 'slug' | 'officeTypeId' | 'seats'>[];
+  readonly records: ReadonlyMap<
+    string,
+    Pick<BOffice, 'title' | 'seats' | 'body_size' | 'placeholder' | 'district_key'> &
+      Partial<Pick<BOffice, 'seat_count_known'>>
+  >;
+  readonly refs?: ReadonlyMap<string, Pick<OfficeRefRow, 'body_size'>>;
+  readonly duplicates?: ReadonlySet<string>;
+}): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const office of input.offices) {
+    if (input.duplicates?.has(office.slug) === true) continue;
+    const row = input.records.get(office.slug);
+    const ref = input.refs?.get(office.slug);
+    if (
+      row === undefined ||
+      row.seats !== 1 ||
+      row.body_size !== null ||
+      office.seats !== 1 ||
+      (ref?.body_size ?? null) !== null ||
+      !row.district_key.startsWith('county_approx:party:')
+    ) {
+      continue;
+    }
+    if (
+      office.officeTypeId === 'party-precinct-committee' ||
+      (office.officeTypeId === 'party-committee' &&
+        isUnsizedBody(row) &&
+        !/\bchair(?:man|woman|person)?\b/iu.test(row.title))
+    ) {
+      out.add(office.slug);
+    }
+  }
+  return out;
+}
+
 export type RosterMergeInput = {
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
@@ -6464,6 +6529,12 @@ export type RosterMergeInput = {
    * `placeholderBodies` when omitted.
    */
   readonly placeholderPageBodies?: ReadonlySet<string>;
+  /**
+   * County-level party precinct/ward/township committee offices (`county_approx:party:`) eligible
+   * to seat a single official precinct-labeled directory list (including > 45 rows) when every row
+   * carries a printed precinct/district label and no precinct/district has more than 2 names.
+   */
+  readonly partyPrecinctOffices?: ReadonlySet<string>;
   readonly derived: readonly DerivedHolder[];
   readonly vacancies?: readonly VacancyRow[];
 };
@@ -6928,13 +6999,20 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     }
   }
   // When both a directory (or special-district register) and an official/extracted page report on
-  // an unsized placeholder board, the directory wins so page mismatches never empty the board.
+  // an unsized placeholder board or county party precinct office, the directory wins so page
+  // mismatches never empty the board.
   const directoryCoveredPlaceholders = new Set<string>();
-  if (input.placeholderBodies !== undefined && input.placeholderBodies.size > 0) {
+  const hasDirectoryPlaceholderTargets =
+    (input.placeholderBodies !== undefined && input.placeholderBodies.size > 0) ||
+    (input.partyPrecinctOffices !== undefined && input.partyPrecinctOffices.size > 0);
+  if (hasDirectoryPlaceholderTargets) {
     for (const found of input.holdings) {
       if (found.kind !== 'directory' && found.kind !== 'special_district') continue;
+      const eligibleTarget =
+        input.placeholderBodies?.has(found.officeKey) === true ||
+        input.partyPrecinctOffices?.has(found.officeKey) === true;
       if (
-        !input.placeholderBodies.has(found.officeKey) ||
+        !eligibleTarget ||
         (input.seats.get(found.officeKey) ?? 1) !== 1 ||
         priorOccupied.has(found.officeKey)
       ) {
@@ -7134,6 +7212,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     const currentRows = currentOn(office);
     const totalCurrent = currentRows.length;
     const isPlaceholderBody = input.placeholderBodies?.has(office) === true && seats === 1;
+    const isPartyPrecinctOffice = input.partyPrecinctOffices?.has(office) === true && seats === 1;
     let rejected = totalCurrent > seats;
     let keepOnlyNameKeys: Set<string> | null = null;
     if (rejected && !isPlaceholderBody) {
@@ -7293,6 +7372,33 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
             }
           }
         }
+      }
+    }
+    if (rejected && isPartyPrecinctOffice) {
+      // A single official party committee precinct list may seat multiple members (including > 45
+      // rows on an unsized placeholder or a county_approx party precinct office) when there are no
+      // prior holders, every row comes from one official directory list, every row carries its own
+      // printed precinct/district label, and no precinct/district has more than 2 names.
+      const priorCurrent = totalCurrent - keys.size;
+      const kindsSeen = new Set<RosterKind>();
+      const sourceKeys = new Set<string>();
+      let allDirectory = true;
+      for (const entry of keys.values()) {
+        kindsSeen.add(entry.kind);
+        if (entry.kind !== 'directory' || entry.directory === undefined) {
+          allDirectory = false;
+          break;
+        }
+        sourceKeys.add(entry.directory);
+      }
+      if (
+        priorCurrent === 0 &&
+        allDirectory &&
+        kindsSeen.size === 1 &&
+        sourceKeys.size === 1 &&
+        isValidPartyPrecinctList(currentRows)
+      ) {
+        rejected = false;
       }
     }
     if (rejected && !isPlaceholderBody && seats >= 2) {
@@ -8016,6 +8122,12 @@ async function runRosters(
       }
     }
   }
+  const partyPrecinctOffices = collectPartyPrecinctOffices({
+    offices: bodyOffices,
+    records: titles,
+    refs: refBySlug,
+    duplicates: duplicateKeys,
+  });
   const holdings: RosterHolding[] = [];
   if (manhattan) {
     if (manhattan.payload.kind === 'ok') {
@@ -9889,6 +10001,7 @@ async function runRosters(
     seats,
     placeholderBodies,
     placeholderPageBodies,
+    partyPrecinctOffices,
     derived,
     vacancies: input.vacancies,
   });

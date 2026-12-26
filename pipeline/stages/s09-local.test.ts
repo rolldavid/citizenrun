@@ -79,8 +79,10 @@ import {
   ListedHolderRowSchema,
   LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
   LOCAL_TERM_END_HOLD_DAYS,
+  PARTY_PRECINCT_MAX_PER_DISTRICT,
   ROSTER_KEEP_DAYS,
   ROSTER_REFRESH_DAYS,
+  collectPartyPrecinctOffices,
   directoryHolderOf,
   directoryRole,
   directoryUnit,
@@ -7597,5 +7599,256 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       'Morgan Reid',
     ]);
     expect(tceqDistrictReportUrl('10001')).toContain('districtnumber=10001');
+  });
+
+  it('seats long single-list party precinct books over 45 rows when every row has a precinct label and at most 2 names per precinct', () => {
+    expect(PARTY_PRECINCT_MAX_PER_DISTRICT).toBe(2);
+
+    const oceanSlug = 'nj-ocean-county-republican-party-county-committee-member';
+    const ilAdamsPrecinctSlug = 'il-adams-county-democratic-party-precinct-committeeperson';
+    const ilCookWardSlug = 'il-cook-county-democratic-party-ward-or-township-committeeperson';
+    const ilAdamsChairSlug = 'il-adams-county-democratic-party-county-chair';
+    const vtdPrecinctSlug = 'pa-bucks-county-democratic-party-precinct-1';
+    const councilSlug = 'nj-fixtureville-city-council';
+
+    const officeRows = [
+      rowOffice(oceanSlug, {
+        jurisdiction_key: 'party:NJ:34029:republican',
+        district_key: 'county_approx:party:NJ:34029:republican',
+        office_type_id: 'party-precinct-committee',
+        title: 'Ocean County Republican Party County Committee Member',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+        partisan: true,
+      }),
+      rowOffice(ilAdamsPrecinctSlug, {
+        jurisdiction_key: 'party:IL:17001:democratic',
+        district_key: 'county_approx:party:IL:17001:democratic',
+        office_type_id: 'party-precinct-committee',
+        title: 'Adams County Democratic Party Precinct Committeeperson',
+        seats: 1,
+        body_size: null,
+        placeholder: false,
+        partisan: true,
+      }),
+      rowOffice(ilCookWardSlug, {
+        jurisdiction_key: 'party:IL:17031:democratic',
+        district_key: 'county_approx:party:IL:17031:democratic',
+        office_type_id: 'party-committee',
+        title: 'Cook County Democratic Party Ward or Township Committeeperson',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+        partisan: true,
+      }),
+      rowOffice(ilAdamsChairSlug, {
+        jurisdiction_key: 'party:IL:17001:democratic',
+        district_key: 'county_approx:party:IL:17001:democratic',
+        office_type_id: 'party-committee',
+        title: 'Adams County Democratic Party County Chair',
+        seats: 1,
+        body_size: null,
+        placeholder: false,
+        partisan: true,
+      }),
+      rowOffice(vtdPrecinctSlug, {
+        jurisdiction_key: 'party:PA:42017:democratic',
+        district_key: 'tiger:vtd:420170001',
+        office_type_id: 'party-precinct-committee',
+        title: 'Bucks County Democratic Party Precinct Committee, Precinct 1',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+        partisan: true,
+      }),
+      rowOffice(councilSlug, {
+        jurisdiction_key: 'census:340001',
+        district_key: 'tiger:place:3400001',
+        office_type_id: 'city-council',
+        title: 'Fixtureville City Council',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+      }),
+    ];
+    const records = new Map(officeRows.map((o) => [o.slug, o]));
+    const collected = collectPartyPrecinctOffices({
+      offices: officeRows.map(bodyOfficeOf),
+      records,
+    });
+    expect([...collected].sort()).toEqual([ilAdamsPrecinctSlug, ilCookWardSlug, oceanSlug].sort());
+
+    const mkHolding = (input: {
+      officeKey: string;
+      index: number;
+      seatLabel: string | null;
+      directory?: string;
+      kind?: RosterHolding['kind'];
+      sourceUrl?: string;
+    }): RosterHolding => {
+      const first = `Member${String(input.index)}`;
+      const last = `Holder${String(input.index)}`;
+      const name = `${first} ${last}`;
+      const kind = input.kind ?? 'directory';
+      return {
+        officeKey: input.officeKey,
+        name,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: input.seatLabel,
+        since: null,
+        sinceProof: null,
+        termEnd: null,
+        termEndProof: null,
+        website: null,
+        kind,
+        ...(kind === 'directory'
+          ? { directory: input.directory ?? 'nj-ocean-republican-committee' }
+          : {}),
+        proof: {
+          source_url:
+            input.sourceUrl ??
+            'https://co.ocean.nj.us/WebContentFiles/28e41854-5e5c-4962-92b3-04f62c19fa8e.pdf',
+          quote: `${name} — ${input.seatLabel ?? 'unlabeled'}`,
+          confidence: 'medium',
+          checked_at: DAY_1,
+        },
+      };
+    };
+
+    // 1. Ocean County NJ: 64 members across 32 distinct districts (2 per district: male & female).
+    const oceanHoldings = Array.from({ length: 64 }, (_, i) =>
+      mkHolding({
+        officeKey: oceanSlug,
+        index: i + 1,
+        seatLabel: `Barnegat Township District ${String(Math.floor(i / 2) + 1)}`,
+        directory: 'nj-ocean-republican-committee',
+      }),
+    );
+    const oceanMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: oceanHoldings,
+      seats: new Map([[oceanSlug, 1]]),
+      placeholderBodies: new Set([oceanSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(oceanMerged.officeholders).toHaveLength(64);
+    expect(oceanMerged.counts['roster_over_seats']).toBe(0);
+
+    // 2. Illinois county precinct office (seats: 1, placeholder: false): 60 distinct precincts seat cleanly.
+    const ilHoldings = Array.from({ length: 60 }, (_, i) =>
+      mkHolding({
+        officeKey: ilAdamsPrecinctSlug,
+        index: i + 100,
+        seatLabel: `Precinct Quincy ${String(i + 1)}`,
+        directory: 'il-sbe-officials',
+        sourceUrl:
+          'https://www.elections.il.gov/Downloads/ElectionOperations/PDF/partyofficials.pdf',
+      }),
+    );
+    const ilMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: ilHoldings,
+      seats: new Map([[ilAdamsPrecinctSlug, 1]]),
+      placeholderBodies: new Set(),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(ilMerged.officeholders).toHaveLength(60);
+    expect(ilMerged.counts['roster_over_seats']).toBe(0);
+
+    // 3. Reject when any single precinct has > 2 names (including zero-padded label equivalents).
+    const crowdedHoldings = [
+      ...oceanHoldings.slice(0, 50),
+      mkHolding({
+        officeKey: oceanSlug,
+        index: 999,
+        seatLabel: 'Barnegat Township District 01',
+        directory: 'nj-ocean-republican-committee',
+      }),
+    ];
+    const crowdedMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: crowdedHoldings,
+      seats: new Map([[oceanSlug, 1]]),
+      placeholderBodies: new Set([oceanSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(crowdedMerged.officeholders).toHaveLength(0);
+    expect(crowdedMerged.counts['roster_over_seats']).toBe(51);
+
+    // 4. Reject > 45 rows when any row lacks a printed precinct/district label.
+    const unlabeledHoldings = Array.from({ length: 50 }, (_, i) =>
+      mkHolding({
+        officeKey: oceanSlug,
+        index: i + 200,
+        seatLabel: i === 49 ? null : `Toms River District ${String(i + 1)}`,
+        directory: 'nj-ocean-republican-committee',
+      }),
+    );
+    const unlabeledMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: unlabeledHoldings,
+      seats: new Map([[oceanSlug, 1]]),
+      placeholderBodies: new Set([oceanSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(unlabeledMerged.officeholders).toHaveLength(0);
+    expect(unlabeledMerged.counts['roster_over_seats']).toBe(50);
+
+    // 5. Reject when two different directory lists report on the same party precinct office.
+    const twoListHoldings = [
+      ...oceanHoldings.slice(0, 30),
+      ...Array.from({ length: 30 }, (_, i) =>
+        mkHolding({
+          officeKey: oceanSlug,
+          index: i + 300,
+          seatLabel: `Jackson Township District ${String(i + 1)}`,
+          directory: 'nj-ocean-republican-committee-prior-year',
+        }),
+      ),
+    ];
+    const twoListMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: twoListHoldings,
+      seats: new Map([[oceanSlug, 1]]),
+      placeholderBodies: new Set([oceanSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(twoListMerged.officeholders).toHaveLength(0);
+    expect(twoListMerged.counts['roster_over_seats']).toBe(60);
+
+    // 6. Non-party placeholder board with > 45 labeled rows stays rejected.
+    const councilHoldings = Array.from({ length: 50 }, (_, i) =>
+      mkHolding({
+        officeKey: councilSlug,
+        index: i + 400,
+        seatLabel: `Ward ${String(i + 1)}`,
+        directory: 'nj-municipal-roster',
+      }),
+    );
+    const councilMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: councilHoldings,
+      seats: new Map([[councilSlug, 1]]),
+      placeholderBodies: new Set([councilSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(councilMerged.officeholders).toHaveLength(0);
+    expect(councilMerged.counts['roster_over_seats']).toBe(50);
   });
 });
