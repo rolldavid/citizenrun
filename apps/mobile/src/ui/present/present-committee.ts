@@ -31,6 +31,8 @@ export type CommitteePresentation = {
   facts: Omit<CommitteeFactsProps, 'itemTestID' | 'testID'> | null;
   totals: Omit<CommitteeTotalsProps, 'partTestIDs' | 'testID'>;
   /** Where its money comes from, a block for each period, newest first; null when none is sent. */
+  /** Whose campaign committee it is, where that is why no source of its money is shown. */
+  campaign: { title: string; line: string; link: { text: string; href: string } } | null;
   sources: {
     /** The accessible name of the period control. */
     label: string;
@@ -198,8 +200,8 @@ function presentCommitteeLobbying(
 /**
  * A committee's page from the API's shape: what it is in the FEC's terms, its reported facts, its
  * totals, its transfers, its filing status, its links and its change log. Everything stands in the
- * order sent. Nothing is sorted, added up or compared, no row is made that was not sent, and no
- * person is named, because the shape holds none.
+ * order sent. Nothing is sorted, added up or compared, and no row is made that was not sent. The only
+ * person named is the one whose own campaign committee it is.
  */
 export function presentCommittee(
   detail: CommitteeDetail,
@@ -378,6 +380,10 @@ export function presentCommittee(
         ];
   });
 
+  // Said in the place of the periods that are left out: the campaign's money is given together on its
+  // candidate's page.
+  const campaign = sources.length === 0 ? sentOrNull(detail.campaignOf) : null;
+
   const transfersTitle = t('funding:ui.committee.transfers');
   const transfers: CommitteePresentation['transfers'] =
     detail.transfers.length === 0
@@ -493,6 +499,17 @@ export function presentCommittee(
     facts: facts.length === 0 ? null : { title: t('funding:ui.committee.facts'), facts },
     totals: { title: t('funding:ui.committee.totals'), reported, shown, reach },
     sources: sources.length === 0 ? null : { label: period, periods: sources },
+    campaign:
+      campaign === null
+        ? null
+        : {
+            title: t('funding:ui.committee.sources'),
+            line: t('funding:ui.committee.campaignOf', { name: campaign.name }),
+            link: {
+              text: t('funding:ui.committee.campaignLink', { name: campaign.name }),
+              href: `/c/${campaign.slug}/funding`,
+            },
+          },
     lobbying: presentCommitteeLobbying(detail.stateLobbying, t, ctx),
     transfers,
     status: { title: t('funding:ui.committee.status'), entries },

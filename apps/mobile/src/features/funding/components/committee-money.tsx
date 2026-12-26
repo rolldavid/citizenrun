@@ -57,6 +57,28 @@ export function CommitteeSources({ sources }: { sources: Sources }): JSX.Element
   );
 }
 
+/** Whose campaign committee it is, in the place of the sources, and the way to that person's funding. */
+export function CommitteeCampaign({
+  campaign,
+}: {
+  campaign: NonNullable<CommitteePresentation['campaign']>;
+}): JSX.Element {
+  return (
+    <View testID={COMMITTEE_TEST_IDS.campaign}>
+      <SectionHeader label={campaign.title} />
+      <Text role="body">{campaign.line}</Text>
+      <Link
+        href={campaign.link.href}
+        row={CELL_LINK}
+        line={CELL_LINE}
+        testID={COMMITTEE_TEST_IDS.campaignLink}
+      >
+        {campaign.link.text}
+      </Link>
+    </View>
+  );
+}
+
 /** The committees it sent money to: the first rows, then more when asked for. */
 export function CommitteeTransfers({
   transfers,

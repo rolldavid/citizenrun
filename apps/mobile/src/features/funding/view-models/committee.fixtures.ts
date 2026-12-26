@@ -543,6 +543,16 @@ export const committeeSources: CommitteeViewModel = ready({
   },
 });
 
+/** A person's own campaign committee: its money is on that person's page, with the campaign's others. */
+export const committeeOwnCampaign: CommitteeViewModel = ready({
+  ...READY_DATA,
+  committee: {
+    ...LISTED,
+    fecKind: { ...LISTED.fecKind, committeeType: 'H', designation: 'P' },
+    campaignOf: { name: 'Dana Fixture', slug: 'dana-fixture' },
+  },
+});
+
 /** Too few donors for a table: the sentence that says why, and the committees that gave. */
 export const committeeFewDonors: CommitteeViewModel = ready({
   ...READY_DATA,

@@ -112,7 +112,7 @@ beforeAll(async () => {
 describe('CommitteeScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(19);
+    expect(Object.keys(FIXTURES)).toHaveLength(20);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -209,9 +209,16 @@ describe('CommitteeScreenView', () => {
       for (const id of idsIn(root)) {
         expect(id, name).not.toMatch(/^(?:person|profile|office)\./u);
       }
-      // No way from here to a person's or a user's page.
+      // No way from here to a person's or a user's page, but the one a campaign committee is of.
+      const own =
+        vm.status === 'ready' && vm.data.committee.campaignOf
+          ? `/c/${vm.data.committee.campaignOf.slug}/funding`
+          : null;
       for (const link of root.querySelectorAll('a[href]')) {
         const href = link.getAttribute('href') ?? '';
+        if (href === own) {
+          continue;
+        }
         expect(href, name).not.toMatch(/^\/(?:c|u)\//u);
       }
       if (vm.status === 'ready') {
@@ -243,6 +250,29 @@ describe('CommitteeScreenView', () => {
     draw(fixtures.committeeReady);
     expect(screen.queryByTestId('committee.sources')).toBeNull();
     expect(screen.queryByTestId('committee.lobbying')).toBeNull();
+  });
+
+  it("says whose campaign committee it is in the place of the sources, and leads to that person's page", () => {
+    draw(fixtures.committeeOwnCampaign);
+    const block = screen.getByTestId('committee.campaign');
+    expect(block.textContent).toBe(
+      "Where money comes fromThis is a campaign committee of Dana Fixture. The whole campaign's money is shown together on their page.Dana Fixture's funding",
+    );
+    const link = within(block).getByRole('link', { name: "Dana Fixture's funding" });
+    expect(link.getAttribute('href')).toBe('/c/dana-fixture/funding');
+    expect(screen.queryByTestId('committee.sources')).toBeNull();
+    // With a period that has sources the block is theirs.
+    const sources = readyOf(fixtures.committeeSources);
+    draw(
+      withData(sources, {
+        committee: {
+          ...sources.data.committee,
+          campaignOf: { name: 'Dana Fixture', slug: 'dana-fixture' },
+        },
+      }),
+    );
+    expect(screen.getByTestId('committee.sources')).toBeTruthy();
+    expect(screen.queryByTestId('committee.campaign')).toBeNull();
   });
 
   it('shows pay and expenses to a state in two columns', () => {

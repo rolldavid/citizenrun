@@ -12,6 +12,7 @@ import {
   insertPerson,
 } from '../testing/index.ts';
 import {
+  campaignPeopleOfEntity,
   categoryBreakdownsFor,
   categoryBreakdownsForEntity,
   categorySplits,
@@ -146,6 +147,7 @@ describe('categoryBreakdownsForEntity', () => {
     const cycles = async () =>
       (await categoryBreakdownsForEntity(db, entity.id)).map((r) => r.cycle);
     expect(await cycles()).toEqual([2026, 2024]);
+    expect(await campaignPeopleOfEntity(db, entity.id)).toEqual([]);
     const person = await insertPerson(db);
     await insertFinanceFilerLink(db, {
       person: { id: person.id, sourceKey: person.sourceKey },
@@ -159,6 +161,7 @@ describe('categoryBreakdownsForEntity', () => {
       campaignGroup: 'house',
     });
     expect(await cycles()).toEqual([2024]);
+    expect(await campaignPeopleOfEntity(db, entity.id)).toEqual([person.id]);
   });
 });
 

@@ -52,6 +52,7 @@ export * from './commentViewRepliesItemViewer.ts';
 export * from './commentViewStatus.ts';
 export * from './commentViewViewer.ts';
 export * from './committeeDetail.ts';
+export * from './committeeDetailCampaignOf.ts';
 export * from './committeeDetailConnectedOrganisation.ts';
 export * from './committeeDetailConnectedOrganisationSource.ts';
 export * from './committeeDetailFactsItem.ts';

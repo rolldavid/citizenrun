@@ -30,6 +30,8 @@ export const COMMITTEE_TEST_IDS = {
   reach: 'committee.reach',
   sources: 'committee.sources',
   sourcesPeriod: 'committee.sources-period',
+  campaign: 'committee.campaign',
+  campaignLink: 'committee.campaign-link',
   lobbying: 'committee.lobbying',
   transfers: 'committee.transfers',
   transferLink: 'committee.transfers-to',

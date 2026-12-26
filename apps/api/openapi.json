@@ -1484,6 +1484,25 @@
               "additionalProperties": false
             }
           },
+          "campaignOf": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "slug"
+            ],
+            "additionalProperties": false
+          },
           "stateLobbying": {
             "type": "array",
             "items": {

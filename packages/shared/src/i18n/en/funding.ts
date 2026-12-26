@@ -18,7 +18,7 @@ export const funding = {
     earmarked_small:
       'Individuals gave to {{recipientCommittee}} in fewer than 5 contributions earmarked through {{committee}}, {{cycle, cycle}}. The amount is not shown for a group this small.',
     earmarked_withheld:
-      'Individuals gave to {{recipientCommittee}} through {{committee}}, {{cycle, cycle}}. The amount is not shown, because it would show what a few people gave.',
+      'Individuals gave to {{recipientCommittee}} in contributions earmarked through {{committee}}, {{cycle, cycle}}. The amount is not shown: with it, what a few people gave directly could be worked out.',
     earmark_median_house:
       'Among {{cycle, cycle}} campaigns for the House that received {{floorCents, money}} or more in contributions earmarked through {{committee}}, the median was {{medianCents, money}}.',
     earmark_median_senate_year:
@@ -534,6 +534,9 @@ export const funding = {
       noChanges: 'No changes recorded.',
       topics: 'Topic lists',
       sources: 'Where money comes from',
+      campaignOf:
+        "This is a campaign committee of {{name}}. The whole campaign's money is shown together on their page.",
+      campaignLink: "{{name}}'s funding",
       lobbying: 'State lobbying',
       lobbyingBy: 'As {{employer}} reported to {{state}}',
       lobbyingYear: 'Year',

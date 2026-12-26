@@ -1,5 +1,5 @@
 import type { Db } from '@citizenrun/db';
-import { moneySpendingLines, moneySpendingPayees } from '@citizenrun/db/records';
+import { moneySpendingLines, moneySpendingPayees, personLinks } from '@citizenrun/db/records';
 import {
   insertDonorCategory,
   insertDonorEntity,
@@ -751,6 +751,7 @@ describe('what two people gave after the summary', () => {
         smallGroup: false,
         sideLine: null,
         line: { template: 'money.earmarked_withheld' },
+        links: [{ host: 'www.fec.gov' }],
       });
       // The list of every row says no more than the period.
       expect(listed).toEqual(row);
@@ -806,9 +807,28 @@ describe('what two people gave after the summary', () => {
     );
     expect(committee.sources).toEqual([]);
     expect(committee.sourceLines).toEqual([]);
+    // The page says whose campaign committee it is, so that nothing seems to be missing.
+    expect(committee.campaignOf).toEqual({ name: p.person.name, slug: p.person.slug });
     const answers = { ...(await answersOf(p)), committee };
     expect(sourcesIn(answers)?.sources?.individuals?.baseCents).toBe(ITEMISED);
     expectNothingToWorkOut(answers, { "the late donors' gifts": LATE });
+    // A link that is looked into names no one, and brings no source back.
+    const [link] = await personLinks(db, p.person.id, 'federal', [WORKED_CYCLE]).then((links) =>
+      links.filter((each) => each.fecCommitteeId === PRINCIPAL && each.linkKind === 'campaign'),
+    );
+    if (link === undefined) {
+      throw new Error('the campaign link is missing');
+    }
+    await insertRecordHold(db, {
+      targetType: 'finance_link',
+      targetKey: link.sourceKey,
+      personId: p.person.id,
+    });
+    const held = CommitteeDetailSchema.parse(
+      await okBody(await testApp.request.get(`/v1/committees/${PRINCIPAL}`)),
+    );
+    expect(held.campaignOf).toBeNull();
+    expect(held.sources).toEqual([]);
   });
 
   it("is not between a super PAC's listed gifts and its receipts from individuals", async () => {

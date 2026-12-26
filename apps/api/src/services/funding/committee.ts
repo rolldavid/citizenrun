@@ -1,5 +1,6 @@
 import type { Db, Tx } from '@citizenrun/db';
 import {
+  campaignPeopleOfEntity,
   categoryBreakdownsForEntity,
   donorCategoryScheme,
   entityByFecId,
@@ -33,6 +34,7 @@ import { topicListsPublished } from '../records/context.ts';
 import { committeeCorrectionItems } from '../records/correction-items.ts';
 import { loadMoneyChanges } from './changes.ts';
 import { committeeStateLobbying } from './lobbying.ts';
+import { resolveMoneyPerson } from './person-money.ts';
 import { asFilerStatus } from './rows.ts';
 import type { FundingReadContext } from './rows.ts';
 import { committeeSourceLines, committeeSources, schemeOf } from './sources.ts';
@@ -272,6 +274,16 @@ function shownTotalsOf(
     }));
 }
 
+/** The one person whose own campaign committee this is, as their page names them; null for none or several. */
+async function campaignOf(tx: Db | Tx, entityId: string): Promise<CommitteeDetail['campaignOf']> {
+  const [personId, ...others] = await campaignPeopleOfEntity(tx, entityId);
+  if (personId === undefined || others.length > 0) {
+    return null;
+  }
+  const person = await resolveMoneyPerson(tx, personId);
+  return person === null ? null : { name: person.name, slug: person.slug };
+}
+
 /** E-FND-03: a committee's page, or `not_found` (switch off, no such committee, no page). */
 export async function buildCommitteeDetail(
   tx: Db | Tx,
@@ -287,18 +299,29 @@ export async function buildCommitteeDetail(
   }
   const name = entity.displayName ?? entity.nameAsFiled;
   const cycles = ctx.moneyScopes.get(FEDERAL)?.loadedCycles ?? [];
-  const [links, filers, reach, totals, changeLog, topics, stateLobbying, sourceRows, schemeRows] =
-    await Promise.all([
-      entityLinksFrom(tx, entity.id),
-      filersFor(tx, [entity.id], cycles),
-      entityReachRows(tx, entity.id),
-      entityReceiptTotals(tx, entity.id),
-      committeeCorrectionItems(tx, ctx, entity.id),
-      committeeTopics(tx, ctx, { id: entity.id, fecId }),
-      committeeStateLobbying(tx, ctx, entity.id),
-      categoryBreakdownsForEntity(tx, entity.id),
-      donorCategoryScheme(tx),
-    ]);
+  const [
+    links,
+    filers,
+    reach,
+    totals,
+    changeLog,
+    topics,
+    stateLobbying,
+    sourceRows,
+    schemeRows,
+    campaign,
+  ] = await Promise.all([
+    entityLinksFrom(tx, entity.id),
+    filersFor(tx, [entity.id], cycles),
+    entityReachRows(tx, entity.id),
+    entityReceiptTotals(tx, entity.id),
+    committeeCorrectionItems(tx, ctx, entity.id),
+    committeeTopics(tx, ctx, { id: entity.id, fecId }),
+    committeeStateLobbying(tx, ctx, entity.id),
+    categoryBreakdownsForEntity(tx, entity.id),
+    donorCategoryScheme(tx),
+    campaignOf(tx, entity.id),
+  ]);
   const mixed =
     entity.fecCommitteeType !== null && MIX_COMMITTEE_TYPES.has(entity.fecCommitteeType);
   const sources = committeeSources(
@@ -435,6 +458,7 @@ export async function buildCommitteeDetail(
         : { name: entity.ldaRegistrantName, issueCodes: entity.ldaIssueCodes },
     sources,
     sourceLines: committeeSourceLines(sources),
+    campaignOf: campaign,
     stateLobbying,
     links: FEC_ID.test(fecId)
       ? byPeriod.filter((f) => f.cycle % 2 === 0).map((f) => committeeLink(fecId, f.cycle, name))

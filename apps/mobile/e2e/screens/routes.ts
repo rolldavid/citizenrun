@@ -5884,6 +5884,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'committees-id-committee-own-campaign',
+    path: '/dev/screens/committees-id/committeeOwnCampaign',
+    auth: 'none',
+  },
+  {
     id: 'committees-id-committee-listed-logged-out',
     path: '/dev/screens/committees-id/committeeListedLoggedOut',
     auth: 'none',

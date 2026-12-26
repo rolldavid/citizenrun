@@ -168,6 +168,32 @@ export async function categoryBreakdownsForEntity(
   return rows.map(breakdownOf);
 }
 
+/**
+ * The people whose own campaign committee this one is in a period whose breakdowns are left out for
+ * it. A link under a hold or an override in force says nothing of a person.
+ */
+export async function campaignPeopleOfEntity(db: Db | Tx, entityId: string): Promise<string[]> {
+  // index: money_category_breakdowns_entity; donor_entities_pkey; finance_filer_links_committee;
+  // record_holds_one_target; record_overrides_one_target
+  const rows = await db.execute<{ personId: string }>(
+    sql`select distinct l.person_id as "personId"
+        from donor_entities e
+        join finance_filer_links l
+          on l.fec_committee_id = e.fec_committee_id and l.link_kind = 'campaign'
+        where e.id = ${entityId}::uuid
+          and exists (select 1 from money_category_breakdowns b
+                      where b.entity_id = e.id and b.cycle = l.cycle)
+          and not exists (select 1 from record_holds h
+                          where h.status = 'active' and h.target_type = 'finance_link'
+                            and h.target_key = l.source_key)
+          and not exists (select 1 from record_overrides o
+                          where o.status = 'active' and o.target_type = 'finance_link'
+                            and o.target_key = l.source_key)`,
+    'objects',
+  );
+  return rows.map((row) => row.personId);
+}
+
 /** The published donor scheme, in sort order. */
 export async function donorCategoryScheme(db: Db | Tx): Promise<DonorCategoryRead[]> {
   // index: donor_categories_sort_key

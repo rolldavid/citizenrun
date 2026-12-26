@@ -20,7 +20,12 @@ import { space } from '@/ui/tokens';
 import type { CommitteeViewModel } from '../view-models/committee.types';
 import { COMMITTEE_TEST_IDS as TOPIC_TEST_IDS } from '../view-models/test-ids';
 
-import { CommitteeLobbying, CommitteeSources, CommitteeTransfers } from './committee-money';
+import {
+  CommitteeCampaign,
+  CommitteeLobbying,
+  CommitteeSources,
+  CommitteeTransfers,
+} from './committee-money';
 import { CommitteeTopics } from './committee-topics';
 import { COMMITTEE_TEST_IDS, REPORT_SHEET_TEST_ID, SOURCES_METHOD_HREF } from './funding-ids';
 import { useFundingWords } from './funding-words';
@@ -51,8 +56,8 @@ const TOTALS_TEST_IDS = {
 /**
  * The page itself: what the committee registered as, the topic lists it is on with the basis of
  * each, what its own filings and words say, what it reported and what the app shows of it, each as
- * it was sent. It names no person: every row here is
- * about the committee, and the only pages it leads to are other committees' and the official ones.
+ * it was sent. It names no person but the one whose own campaign committee it is: every row is about
+ * the committee, and the only other pages it leads to are other committees' and the official ones.
  */
 export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
   const { t, funding, report: reportT, ctx } = useFundingWords();
@@ -96,7 +101,7 @@ export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
       : -1;
   const dropped = page.dropped + (topics?.dropped ?? 0);
 
-  const { sources, transfers, lobbying, status, registrant, changes } = page;
+  const { sources, campaign, transfers, lobbying, status, registrant, changes } = page;
   return (
     <>
       <View style={PAGE}>
@@ -146,6 +151,12 @@ export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
         {sources === null ? null : (
           <View style={BLOCK}>
             <CommitteeSources sources={sources} />
+          </View>
+        )}
+
+        {campaign === null ? null : (
+          <View style={BLOCK}>
+            <CommitteeCampaign campaign={campaign} />
           </View>
         )}
 
