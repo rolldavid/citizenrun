@@ -703,8 +703,12 @@ describe('what two people gave after the summary', () => {
       );
       const answers = { ...(await answersOf(p)), rows };
       const period = sourcesIn(answers);
+      const committee = CommitteeDetailSchema.parse(
+        await okBody(await testApp.request.get(`/v1/committees/${conduit.fecCommitteeId ?? ''}`)),
+      );
       return {
         answers,
+        committee,
         said: JSON.stringify(answers),
         platforms: period?.platformTotals.length,
         row: period?.groups.find((g) => g.group === 'earmarked')?.rows[0],
@@ -740,11 +744,13 @@ describe('what two people gave after the summary', () => {
     });
 
     it('gives a passed-on row without its amount where that alone leaves the two', async () => {
-      const { answers, said, row, listed } = await passedOn('fixture-through-committee', {
-        direct: DIRECT,
-        platform: 0,
-        earmarked: 14_000_129,
-      });
+      const { answers, committee, said, row, listed } = await passedOn(
+        'fixture-through-committee',
+        { direct: DIRECT, platform: 0, earmarked: 14_000_129 },
+      );
+      // Nor does the page of the committee that passed them on add them up.
+      expect(committee.shownTotals).toEqual([]);
+      expect(JSON.stringify(committee)).not.toContain('14000129');
       expect(row).toMatchObject({
         amountCents: null,
         count: null,

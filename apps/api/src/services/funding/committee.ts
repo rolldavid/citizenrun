@@ -204,7 +204,9 @@ function asChannel(value: string): MoneyChannel | null {
 /** True when a row of this channel and amount is listed with a line (L-money-lines `hasRowLine`). */
 function shownByFloor(channel: MoneyChannel, recipientKind: string | null, cents: number): boolean {
   if (channel === 'earmarked_through') {
-    return recipientKind === 'jfc' ? cents >= ROW_FLOOR_CENTS : cents > 0;
+    // The person's page may withhold an amount passed on to their campaign, and a committee that
+    // passed on to one campaign alone would give it here (INV-75).
+    return false;
   }
   if (channel === 'direct') {
     return recipientKind === 'leadership_pac' ? cents >= ROW_FLOOR_CENTS : cents > 0;
