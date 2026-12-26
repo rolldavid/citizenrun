@@ -3,6 +3,7 @@ import {
   classifyParkedIp,
   classifySuspiciousDomain,
   classifySuspiciousPage,
+  hasGovernmentWord,
   isForwarderIp,
   isSuspiciousDomain,
   isSuspiciousPage,
@@ -39,6 +40,30 @@ describe('hijacked, parked, and foreign-spam domain guard', () => {
     expect(classifySuspiciousDomain('https://example.id/')).toMatchObject({
       suspicious: true,
       reason: 'non_us_tld',
+    });
+    expect(
+      classifySuspiciousDomain('https://unstoppabledomains.com/d/newburghmaine.com'),
+    ).toMatchObject({
+      suspicious: true,
+      reason: 'parked_domain',
+    });
+    expect(
+      classifySuspiciousDomain('https://mediaoptions.com/brokered-domains/manchester-com/'),
+    ).toMatchObject({
+      suspicious: true,
+      reason: 'parked_domain',
+    });
+    expect(classifySuspiciousDomain('https://www.spotcow.com/savannaillinois-com/')).toMatchObject({
+      suspicious: true,
+      reason: 'parked_domain',
+    });
+    expect(classifySuspiciousDomain('https://id-pgdemoslot.com/')).toMatchObject({
+      suspicious: true,
+      reason: 'gambling_spam',
+    });
+    expect(classifySuspiciousDomain('https://alexistogel-universe.com/')).toMatchObject({
+      suspicious: true,
+      reason: 'gambling_spam',
     });
   });
 
@@ -87,6 +112,33 @@ describe('hijacked, parked, and foreign-spam page-identity guard', () => {
     const civic =
       '<!doctype html><html lang="en"><head><title>Board of Directors | South Metro Fire Rescue</title></head><body><h1>Board of Directors</h1><p>Seven elected directors govern the fire protection district.</p></body></html>';
     expect(isSuspiciousPage(civic)).toBe(false);
+    expect(hasGovernmentWord(civic)).toBe(true);
+    expect(
+      hasGovernmentWord(
+        '<!doctype html><title>Priority Comfort HVAC</title><body>Heating and cooling services.</body>',
+      ),
+    ).toBe(false);
+  });
+
+  it('refuses tiny /lander forwarding stubs and client redirects to suspicious domains', () => {
+    const jsLander =
+      '<!doctype html><html><head><script>window.location.href="/lander"</script></head><body></body></html>';
+    expect(classifySuspiciousPage(jsLander)).toMatchObject({
+      suspicious: true,
+      reason: 'parked_domain',
+    });
+    const metaLander =
+      '<!doctype html><html><head><meta http-equiv="refresh" content="0;url=/lander"></head><body></body></html>';
+    expect(classifySuspiciousPage(metaLander)).toMatchObject({
+      suspicious: true,
+      reason: 'parked_domain',
+    });
+    const metaBroker =
+      '<!doctype html><html><head><meta http-equiv="refresh" content="0;url=https://www.spotcow.com/example/"></head><body></body></html>';
+    expect(classifySuspiciousPage(metaBroker)).toMatchObject({
+      suspicious: true,
+      reason: 'parked_domain',
+    });
   });
 
   it('classifies known parked sale-page IPs and GoDaddy forwarder IPs', () => {

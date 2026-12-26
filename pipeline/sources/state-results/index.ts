@@ -684,6 +684,13 @@ function expectedCountiesByCityOf(
   return byCity.size === 0 ? undefined : byCity;
 }
 
+function isMnExportFile(stored: StoredExport, fileName: string): boolean {
+  const target = fileName.toLowerCase();
+  const keyBase = (stored.objectKey.split('/').at(-1) ?? '').toLowerCase();
+  const urlBase = ((stored.url.split('?')[0] ?? '').split('/').at(-1) ?? '').toLowerCase();
+  return keyBase.endsWith(target) || urlBase.endsWith(target);
+}
+
 /** Rows of one election date's exports (one per county site of a several-per-date source). */
 function rowsOfDate(input: {
   readonly ctx: RunContext;
@@ -702,12 +709,20 @@ function rowsOfDate(input: {
 }): BResult[] {
   if (input.source.inventoryOnly) return [];
   const { ctx, state, date, parse, counts } = input;
+  // Minnesota's even-year `allracesbycounty.txt` already includes every county race; reading a
+  // stored `cntyRaces.txt` alongside it would duplicate every county contest and drop both copies.
+  const hasMnAllRaces =
+    input.source.id === 'mn-sos-results' &&
+    input.exports.some((item) => isMnExportFile(item.stored, 'allracesbycounty.txt'));
+  const filteredExports = hasMnAllRaces
+    ? input.exports.filter((item) => !isMnExportFile(item.stored, 'cntyRaces.txt'))
+    : input.exports;
   const expectedCountiesByCity = expectedCountiesByCityOf(input.inventory);
   const dateExports =
     input.source.aggregateDateExports === undefined
-      ? input.exports
+      ? filteredExports
       : input.source.aggregateDateExports(
-          input.exports,
+          filteredExports,
           expectedCountiesByCity === undefined ? undefined : { expectedCountiesByCity },
         );
   const resolved: {
@@ -1326,16 +1341,10 @@ async function runSource(
       const previous = stored.get(date) ?? null;
       if (
         previous !== null &&
+        !partial.has(date) &&
         (fromOwnerSave(previous) ||
-          (!partial.has(date) &&
-            (!dueSet.has(date) ||
-              !stillUncertified(
-                date,
-                ctx.today,
-                parse,
-                input.certificationByElectionKey,
-                previous,
-              ))))
+          !dueSet.has(date) ||
+          !stillUncertified(date, ctx.today, parse, input.certificationByElectionKey, previous))
       ) {
         continue;
       }

@@ -287,6 +287,81 @@ describe('tallyToResult', () => {
     expect(primary.source_key).toBe('nc-fixture-office|2025-11-04|primary|democratic');
   });
 
+  it('Minnesota nonpartisan primaries advance up to 2 * seats while partisan primaries keep 1 * seats', () => {
+    const duluthMayorPrimary = row(
+      build(
+        tally([
+          ['Roger Reinert', 8223],
+          ['Emily Larson', 4560],
+          ['Third Candidate', 310],
+        ]),
+        1,
+        {
+          officeSlug: 'mn-duluth-city-mayor',
+          electionDate: '2023-08-08',
+          kind: 'primary',
+          party: null,
+        },
+      ),
+    );
+    expect(duluthMayorPrimary.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Roger Reinert', true],
+      ['Emily Larson', true],
+      ['Third Candidate', false],
+    ]);
+    expect(duluthMayorPrimary.winner_votes).toBe(4560);
+    expect(duluthMayorPrimary.margin_votes).toBe(4250);
+    expect(duluthMayorPrimary.contested).toBe(true);
+
+    // Multi-seat Minnesota nonpartisan primary (2 seats -> top 4 advance).
+    const multiSeatPrimary = row(
+      build(
+        tally([
+          ['A', 500],
+          ['B', 450],
+          ['C', 400],
+          ['D', 350],
+          ['E', 200],
+        ]),
+        2,
+        {
+          officeSlug: 'mn-duluth-city-council-at-large',
+          electionDate: '2023-08-08',
+          kind: 'primary',
+          party: null,
+        },
+      ),
+    );
+    expect(multiSeatPrimary.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['A', true],
+      ['B', true],
+      ['C', true],
+      ['D', true],
+      ['E', false],
+    ]);
+
+    // Minnesota partisan primary still advances 1 candidate per seat for that party.
+    const partisanPrimary = row(
+      build(
+        tally([
+          ['Alice', 900],
+          ['Bob', 600],
+        ]),
+        1,
+        {
+          officeSlug: 'mn-state-senate-district-6',
+          electionDate: '2026-08-11',
+          kind: 'primary',
+          party: 'democratic',
+        },
+      ),
+    );
+    expect(partisanPrimary.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Alice', true],
+      ['Bob', false],
+    ]);
+  });
+
   it('more than 200 listed candidates are skipped', () => {
     const many = Array.from({ length: 201 }, (_, i): [string, number] => [
       `Candidate ${String(i).padStart(3, '0')}`,

@@ -25,6 +25,7 @@ import type {
   Computed,
   ContestOut,
   ContestRef,
+  CountyPayValue,
   IsoDate,
   OfficeRef,
   SignatureRule,
@@ -1612,12 +1613,33 @@ function countySchedule(key: string): CountySchedule | null {
   }
 }
 
-/** One rate only where it applies to every regular seat during the valid window. */
+function compoundedCountyDollars(
+  initial: number,
+  baseYear: number,
+  year: number,
+  newTerm: boolean,
+): number {
+  // The current schedule compounds each 5% increase since 2026 at the
+  // next term. For protected terms the former 1.75% schedule continues.
+  // Round each year's amount to whole dollars, as in the published tables.
+  let dollars = initial;
+  for (let y = baseYear + 1; y <= year; y++) {
+    const multiplier = y > LAST_SMALL_INCREASE_YEAR && newTerm ? 420 : 407;
+    dollars = Math.floor((dollars * multiplier + 200) / 400);
+  }
+  return dollars;
+}
+
+function formatDollars(dollars: number): string {
+  return '$' + dollars.toLocaleString('en-US');
+}
+
+/** One rate where uniform, or both statutory term schedules where staggered terms differ. */
 function regularCountyPay(
   office: OfficeRef,
   year: number,
   asOf?: IsoDate,
-): Computed<{ amountCents: number; period: 'year' }> | null {
+): Computed<CountyPayValue> | null {
   const key = office.templateKey;
   const geoid = office.countyGeoid;
   if (
@@ -1632,31 +1654,87 @@ function regularCountyPay(
   const schedule = countySchedule(key);
   if (population === undefined || schedule === null || schedule.type !== office.officeTypeId)
     return null;
-  // County commissioners hold staggered terms with different schedules from 2027 through
-  // January 3, 2029, so leave commissioners withheld. County auditors continue on the 2027
-  // step of the prior 1.75% schedule until the new term begins on the second Monday in March
-  // (R.C. 319.01: 2027-03-08).
-  if (
-    (key === 'county-commissioner' && year !== 2026) ||
-    (key === 'county-treasurer' && year === 2029)
-  )
-    return null;
+  if (key === 'county-treasurer' && year === 2029) return null;
   const index = CLASS_MAX.findIndex((max) => max === null || population <= max);
   const initial = schedule.base[index];
   if (initial === undefined) return null;
-  const newTerm = year === 2029 || (key === 'county-auditor' && year === 2028);
   const yearText = String(year);
+
+  // County commissioners hold staggered four-year terms under R.C. 305.01: two seats began
+  // January 2–3, 2025 (prior 1.75% schedule, CCAO table 1a) and one seat began January 1, 2027
+  // (current 5% schedule, CCAO table 1b). From January 3, 2029 all three regular seats are on
+  // the 5% schedule.
+  if (key === 'county-commissioner' && year >= 2027 && year <= 2029) {
+    const priorDollars = compoundedCountyDollars(initial, schedule.baseYear, year, false);
+    const newTermDollars = compoundedCountyDollars(initial, schedule.baseYear, year, true);
+    const mixed2029 = year === 2029 && asOf !== undefined && asOf < '2029-01-03';
+    if (year === 2027 || year === 2028 || mixed2029) {
+      const validFrom = yearText + '-01-01';
+      const validTo = year === 2029 ? '2029-01-02' : yearText + '-12-31';
+      if (asOf !== undefined && (asOf < validFrom || asOf > validTo)) return null;
+      const priorCitation = cite(
+        `Ohio county base ${yearText}, regular terms only, excluding supplements (2025-term seats). R.C. ${schedule.section}, 325.18(B) (2018), Ohio Const. II §20. R.C. 1.59(D), 2020 Census ${geoid}, class ${String(index + 1)}. CCAO 2025-14, table 1a`,
+        INCREASE_TO_2025.sourceUrl,
+        INCREASE_TO_2025.quote,
+        validFrom,
+        validTo,
+      );
+      const newTermCitation = cite(
+        `Ohio county base ${yearText}, regular terms only, excluding supplements (2027-term seat). R.C. ${schedule.section}, 325.18(B)(2), Ohio Const. II §20. R.C. 1.59(D), 2020 Census ${geoid}, class ${String(index + 1)}. CCAO 2025-14, table 1b`,
+        INCREASE_FROM_2026.sourceUrl,
+        INCREASE_FROM_2026.quote,
+        validFrom,
+        validTo,
+      );
+      return {
+        value: {
+          amountCents: priorDollars * 100,
+          maxAmountCents: newTermDollars * 100,
+          period: 'year',
+          schedules: [
+            {
+              label: 'Terms beginning Jan 2025 (2 seats)',
+              amountCents: priorDollars * 100,
+              citation: priorCitation,
+            },
+            {
+              label: 'Term beginning Jan 2027 (1 seat)',
+              amountCents: newTermDollars * 100,
+              citation: newTermCitation,
+            },
+          ],
+        },
+        citation: cite(
+          `Ohio county base ${yearText}, regular terms only, excluding supplements (${formatDollars(priorDollars)} for 2025-term seats; ${formatDollars(newTermDollars)} for 2027-term seat). R.C. ${schedule.section}, 325.18(B) (2018) & 325.18(B)(2), Ohio Const. II §20. R.C. 1.59(D), 2020 Census ${geoid}, class ${String(index + 1)}. CCAO 2025-14, tables 1a & 1b`,
+          INCREASE_FROM_2026.sourceUrl,
+          INCREASE_FROM_2026.quote,
+          validFrom,
+          validTo,
+        ),
+      };
+    }
+    const validFrom = '2029-01-03';
+    const validTo = '2029-12-31';
+    if (asOf !== undefined && (asOf < validFrom || asOf > validTo)) return null;
+    return {
+      value: { amountCents: newTermDollars * 100, period: 'year' },
+      citation: cite(
+        `Ohio county base ${yearText}, regular terms only, excluding supplements. R.C. ${schedule.section}, 325.18(B)(2), Ohio Const. II §20. R.C. 1.59(D), 2020 Census ${geoid}, class ${String(index + 1)}. CCAO 2025-14, table 1b`,
+        INCREASE_FROM_2026.sourceUrl,
+        INCREASE_FROM_2026.quote,
+        validFrom,
+        validTo,
+      ),
+    };
+  }
+
+  // County auditors continue on the 2027 step of the prior 1.75% schedule until the new term
+  // begins on the second Monday in March (R.C. 319.01: 2027-03-08).
+  const newTerm = year === 2029 || (key === 'county-auditor' && year === 2028);
   const validFrom = yearText + '-01-01';
   const validTo = key === 'county-auditor' && year === 2027 ? '2027-03-07' : yearText + '-12-31';
   if (asOf !== undefined && (asOf < validFrom || asOf > validTo)) return null;
-  // The current schedule compounds each 5% increase since 2026 at the
-  // next term. For protected terms the former 1.75% schedule continues.
-  // Round each year's amount to whole dollars, as in the published tables.
-  let dollars = initial;
-  for (let y = schedule.baseYear + 1; y <= year; y++) {
-    const multiplier = y > LAST_SMALL_INCREASE_YEAR && newTerm ? 420 : 407;
-    dollars = Math.floor((dollars * multiplier + 200) / 400);
-  }
+  const dollars = compoundedCountyDollars(initial, schedule.baseYear, year, newTerm);
   const sheriff = key === 'sheriff';
   const table =
     sheriff || key === 'clerk-of-courts' ? schedule.table + 'abcdef'.charAt(index) : schedule.table;
@@ -1682,7 +1760,7 @@ function countyPay(
   office: OfficeRef,
   year: number,
   asOf?: IsoDate,
-): Computed<{ amountCents: number; period: 'year' | 'month' }> | null {
+): Computed<CountyPayValue> | null {
   if (!Number.isInteger(year) || year < SALARY_BASE_YEAR || year > LAST_INCREASE_YEAR) return null;
   if (year > LAST_SMALL_INCREASE_YEAR) return regularCountyPay(office, year, asOf);
   // Retain the original historical calculations through 2025.
