@@ -70,6 +70,7 @@ export const PERSON_TEST_IDS = {
   // The filing timeline.
   timeline: 'person.timeline',
   candidacyOffice: 'person.candidacy-office',
+  candidacyResults: 'person.candidacy-results',
   candidacyMenu: 'person.candidacy-menu',
   matchMenu: 'person.match-menu',
   timelineSource: 'person.timeline-source',

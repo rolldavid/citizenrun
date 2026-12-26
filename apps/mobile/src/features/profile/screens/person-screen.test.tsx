@@ -2572,6 +2572,15 @@ describe('The candidate profile', () => {
     expect(sources[0]?.querySelector<HTMLElement>('[style*="min-height"]')?.style.minHeight).toBe(
       '44px',
     );
+    // The race whose result the office lists leads there; the other says no more than its day.
+    const results = within(timeline).getAllByTestId('person.candidacy-results');
+    expect(results.map((each) => each.getAttribute('href'))).toEqual([
+      '/office/county-commissioner-wren#results',
+    ]);
+    expect(results.map(nameOf)).toEqual([
+      'See the results for County Commissioner, Tuesday, November 8, 2022',
+    ]);
+    expect(results[0]?.textContent).toBe('See the results');
     // It stands between what the page says under the header and the offices held.
     expect(
       timeline.compareDocumentPosition(screen.getByRole('heading', { name: 'Offices held' })) &

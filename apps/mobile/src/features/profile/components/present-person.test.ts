@@ -1,5 +1,10 @@
 import { createI18n } from '@citizenrun/shared';
-import type { CandidacyStatus, CandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
+import type {
+  CandidacyStatus,
+  PersonCandidacyView,
+  PersonDetail,
+  TFunction,
+} from '@citizenrun/shared';
 import { isValidElement } from 'react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -53,7 +58,7 @@ const CTX: PresentCtx = { locale: 'en', now: new Date('2027-05-01T12:00:00.000Z'
 const IN_TERM: PresentCtx = { ...CTX, now: new Date('2026-11-15T12:00:00.000Z') };
 
 /** The newest candidacy of a fixture's person. */
-function newestOf(data: PersonReadyData): CandidacyView {
+function newestOf(data: PersonReadyData): PersonCandidacyView {
   const [first] = data.person.candidacies;
   if (first === undefined) {
     throw new Error('the fixture has a candidacy');
@@ -471,6 +476,20 @@ describe('presentCandidacy', () => {
       { status: 'filed', label: 'Filed', date: 'Wednesday, March 3, 2027', reached: true },
       { status: 'qualified', label: 'Qualified', date: 'Saturday, March 20, 2027', reached: true },
     ]);
+  });
+
+  it('leads to the results of the office only where they list this race', () => {
+    const past = CLAIMED.person.candidacies[1];
+    if (past === undefined) throw new Error('the fixture has a past race');
+    expect(presentCandidacy(past, t, CTX).results).toEqual({
+      href: '/office/county-commissioner-wren#results',
+      text: 'See the results',
+      label: 'See the results for County Commissioner, Tuesday, November 8, 2022',
+    });
+    expect(presentCandidacy(base, t, CTX).results).toBeNull();
+    // An answer from before the key was sent says nothing of a result.
+    const { resultOnFile: _unsent, ...older } = past;
+    expect(presentCandidacy(older as typeof past, t, CTX).results).toBeNull();
   });
 
   it('words each status of a timeline', () => {
