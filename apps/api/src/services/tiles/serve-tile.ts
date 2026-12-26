@@ -43,6 +43,8 @@ export const TILE_BUILD_TIMEOUT_MS = 2_000; // L-tile-serve step 5: the API role
 export type TileInputs = {
   version: string;
   issues: readonly string[];
+  /** The moment the open seats of the tile are judged at. */
+  now: Date;
   legend: MapLegend;
   maskStates: readonly string[] | null;
 };
@@ -82,18 +84,25 @@ function errorClassOf(error: unknown): string {
 function defaultBuildSql(req: TileRequest, inputs: TileInputs): SQL {
   const { z, x, y } = req;
   if (req.layer === 'offices') {
-    return officeTileSql({ z, x, y, issues: inputs.issues, legend: inputs.legend });
+    return officeTileSql({
+      z,
+      x,
+      y,
+      issues: inputs.issues,
+      now: inputs.now,
+      legend: inputs.legend,
+    });
   }
   if (req.layer === 'labels') {
     return labelTileSql({ z, x, y });
   }
   if (req.layer === 'precincts') {
-    return specialTileSql({ z, x, y, precinct: true, issues: inputs.issues });
+    return specialTileSql({ z, x, y, precinct: true, issues: inputs.issues, now: inputs.now });
   }
   if (req.layer === 'districts') {
     const { level } = req;
     if (level === 'special') {
-      return specialTileSql({ z, x, y, precinct: false, issues: inputs.issues });
+      return specialTileSql({ z, x, y, precinct: false, issues: inputs.issues, now: inputs.now });
     }
     const band = districtBandForZoom(z, level);
     if (band === null) {
@@ -106,6 +115,7 @@ function defaultBuildSql(req: TileRequest, inputs: TileInputs): SQL {
       level,
       band,
       issues: inputs.issues,
+      now: inputs.now,
       legend: inputs.legend,
     });
   }
@@ -136,7 +146,7 @@ export function createTileServer(deps: Deps, options: TileServerOptions = {}): T
   const inputsFor = async (req: TileRequest, version: string): Promise<TileInputs> => {
     issues ??= await selectTileIssueIds(deps.db);
     const maskStates = req.layer === 'mask' ? maskStatesFor((await getCoverage(deps)).areas) : null;
-    return { version, issues, legend: MAP_LEGEND, maskStates };
+    return { version, issues, now: deps.clock.now(), legend: MAP_LEGEND, maskStates };
   };
 
   // Step 5: one statement in a read-only transaction under the statement timeout, with JIT off (D-928).

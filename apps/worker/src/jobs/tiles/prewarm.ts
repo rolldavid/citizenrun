@@ -12,6 +12,7 @@ import {
   maskUnionFillSql,
   officeTileSql,
   refreshDistrictLabels,
+  matchToday,
   refreshDistrictOfficeCounts,
   refreshPlaceLabels,
   refreshSpecialShapes,
@@ -28,13 +29,7 @@ import {
   tileVersionPrefix,
 } from '@citizenrun/db';
 import type { CensusPlace, DistrictLevel, TileLayer } from '@citizenrun/db';
-import {
-  MAP_LEGEND,
-  coverageAreas,
-  localDateTimeIn,
-  maskStatesFor,
-  newId,
-} from '@citizenrun/shared';
+import { MAP_LEGEND, coverageAreas, maskStatesFor, newId } from '@citizenrun/shared';
 import type { MapArea, MapLegend } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -78,6 +73,8 @@ const gzip = promisify(gzipCallback);
 type RunInputs = {
   version: string;
   issues: readonly string[];
+  /** The moment the open seats of every tile of the run are judged at. */
+  now: Date;
   legend: MapLegend;
   areas: readonly MapArea[];
   maskStates: readonly string[];
@@ -146,7 +143,14 @@ async function coveredTiles(
 function tileStatement(layer: TileLayer, z: number, tile: TileAt, inputs: RunInputs): SQL {
   const { x, y } = tile;
   if (layer === 'offices') {
-    return officeTileSql({ z, x, y, issues: inputs.issues, legend: inputs.legend });
+    return officeTileSql({
+      z,
+      x,
+      y,
+      issues: inputs.issues,
+      now: inputs.now,
+      legend: inputs.legend,
+    });
   }
   if (layer === 'mask') {
     const band = maskBandForZoom(z);
@@ -159,7 +163,14 @@ function tileStatement(layer: TileLayer, z: number, tile: TileAt, inputs: RunInp
     return labelTileSql({ z, x, y });
   }
   if (layer === 'districts-special' || layer === 'precincts') {
-    return specialTileSql({ z, x, y, precinct: layer === 'precincts', issues: inputs.issues });
+    return specialTileSql({
+      z,
+      x,
+      y,
+      precinct: layer === 'precincts',
+      issues: inputs.issues,
+      now: inputs.now,
+    });
   }
   const level = DISTRICT_LEVEL_OF[layer];
   const band = districtBandForZoom(z, level);
@@ -173,6 +184,7 @@ function tileStatement(layer: TileLayer, z: number, tile: TileAt, inputs: RunInp
     level,
     band,
     issues: inputs.issues,
+    now: inputs.now,
     legend: inputs.legend,
   });
 }
@@ -256,13 +268,12 @@ async function refreshDerived(
     }
     await ctx.touch();
   }
-  // The earliest date anywhere in the country, so no open deadline is left out.
-  const today = localDateTimeIn('Pacific/Pago_Pago', ctx.now()).date;
+  const today = matchToday(ctx.now());
   for (const state of states) {
     await refreshDistrictOfficeCounts(ctx.db, { state, issues, today });
     await ctx.touch();
   }
-  const keys = await selectTileFilterKeys(ctx.db, issues);
+  const keys = await selectTileFilterKeys(ctx.db, { issues, now: ctx.now() });
   // index: tile_versions_version_key
   await ctx.db.execute(
     sql`update tile_versions set filter_keys = ${JSON.stringify(keys)}::jsonb where version = ${version}`,
@@ -341,6 +352,7 @@ export function createTilesPrewarmJob(
       const inputs: RunInputs = {
         version,
         issues,
+        now: ctx.now(),
         legend: MAP_LEGEND,
         areas,
         maskStates: maskStatesFor(areas),

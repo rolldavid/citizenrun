@@ -2070,6 +2070,8 @@ export const MapMetaSchema = z
         issues: z.array(z.string()).max(31),
         profiles: z.array(z.string()).max(5000),
         days: z.array(z.string()).max(20_000),
+        /** The keys of the offices whose seat is known to be open; absent with a version whose tiles do not tell. */
+        open: z.array(z.string()).max(20_000).optional(),
       })
       .optional(),
     /** Six, or nine with a version whose tiles hold the special districts, precincts and labels. */

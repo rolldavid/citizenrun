@@ -34,7 +34,7 @@ describe('tile keys', () => {
       'title',
     ]);
     expect(TILE_KEYS_READ.perIssue).toEqual(['n', 'd']);
-    expect(TILE_KEYS_READ.filterPrefixes).toEqual(['c:', 'l:', 't:']);
+    expect(TILE_KEYS_READ.filterPrefixes).toEqual(['c:', 'l:', 't:', 'u:']);
     expect(TILE_METRIC_KEYS).toEqual(['o', 'e', 'p', 'd']);
   });
 
