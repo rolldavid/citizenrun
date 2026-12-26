@@ -732,4 +732,120 @@ describe('verified board sizes', () => {
     expect(councilRef?.seats).toBe(6);
     expect(councilRef?.body_size).toBe(6);
   });
+
+  it('loads verified California special-district, school-board, and county-education sizes and supports override_template_size', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ca = verifiedBoardSizesForState(file, 'CA');
+
+    // Verified California special districts (fire protection, rec & park, water, library)
+    expect(ca.sizes.get('census:143238|special-district-other')?.seats).toBe(5); // Weaverville Fire
+    expect(ca.sizes.get('census:218290|special-district-other')?.seats).toBe(9); // Coffee Creek Fire
+    expect(ca.sizes.get('census:204028|special-district-other')?.seats).toBe(7); // Southern Marin Fire
+    expect(ca.sizes.get('census:205887|special-district-other')?.seats).toBe(3); // Independence Fire
+    expect(ca.sizes.get('census:201443|special-district-other')?.seats).toBe(7); // Santa Clara Valley Water
+    expect(ca.sizes.get('census:142006|special-district-other')?.seats).toBe(5); // Del Norte County Library
+
+    // Verified California county boards of education, superintendents, and 7-seat unified school boards
+    expect(ca.sizes.get('census:123083|school-board')?.seats).toBe(7); // Alameda County BOE
+    expect(ca.sizes.get('census:123083|school-superintendent')?.seats).toBe(1);
+    expect(ca.sizes.get('census:101250|school-board')).toMatchObject({
+      seats: 7,
+      overrideTemplateSize: true,
+    }); // Los Angeles Unified
+    expect(ca.sizes.get('census:178377|school-board')).toMatchObject({
+      seats: 7,
+      overrideTemplateSize: true,
+    }); // Stockton Unified
+    // Supplementary override_template_size rows replace generic base statute_strong_default rows.
+    expect(ca.sizes.get('census:210109|school-board')).toMatchObject({
+      seats: 7,
+      overrideTemplateSize: true,
+    }); // Exeter Unified
+    expect(ca.sizes.get('census:116006|school-board')).toMatchObject({
+      seats: 7,
+      overrideTemplateSize: true,
+    }); // Woodlake Unified
+
+    // Appointed Los Angeles County Board of Education is removed; held/excluded boards are absent.
+    expect(ca.removals.get('census:123085|school-board')?.reason).toBe('appointed_not_elected');
+    expect(ca.sizes.has('census:205853|special-district-other')).toBe(false); // Gasquet Fire held
+    expect(ca.sizes.has('census:210091|school-board')).toBe(false); // Shasta Union High is 5
+    expect(ca.sizes.has('census:194736|school-board')).toBe(false); // Atascadero held
+
+    // override_template_size upgrades a 5-seat template school board to 7 seats while leaving
+    // normal non-override entries unable to alter already-sized template offices.
+    const merged = mergeVerifiedBoardSizesFiles(
+      {
+        schema_version: 1,
+        sources: [
+          {
+            url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35012',
+          },
+        ],
+        sizes: [
+          {
+            state: 'CA',
+            unit_key: 'census:210109',
+            office_type_id: 'school-board',
+            seats: 5,
+            basis: 'statute_strong_default',
+            source: 0,
+          },
+        ],
+        removals: [],
+      },
+      [
+        {
+          schema_version: 1,
+          sources: [
+            {
+              url: 'https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/school-district.pdf',
+            },
+          ],
+          sizes: [
+            {
+              state: 'CA',
+              unit_key: 'census:210109',
+              office_type_id: 'school-board',
+              seats: 7,
+              basis: 'official_source',
+              source: 0,
+              override_template_size: true,
+              grade: 'A',
+            },
+          ],
+          removals: [],
+        },
+      ],
+    );
+    const out = applyVerifiedBoardSizes({
+      data: verifiedBoardSizesForState(merged, 'CA'),
+      checkedAt: '2026-12-26T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'ca-exeter-unified-school-district-governing-board-member',
+          slug: 'ca-exeter-unified-school-district-governing-board-member',
+          jurisdiction_key: 'census:210109',
+          office_type_id: 'school-board',
+          placeholder: false,
+          seats: 5,
+          body_size: 5,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'ca-exeter-unified-school-district-governing-board-member',
+          jurisdiction_key: 'census:210109',
+          office_type_id: 'school-board',
+          seats: 5,
+          body_size: 5,
+        }),
+      ],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(1);
+    expect(out.offices[0]?.seats).toBe(7);
+    expect(out.offices[0]?.body_size).toBe(7);
+    expect(out.officeRefs[0]?.seats).toBe(7);
+  });
 });

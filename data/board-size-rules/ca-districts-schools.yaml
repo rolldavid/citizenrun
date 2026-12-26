@@ -1,0 +1,2629 @@
+# Verified California special-district, school-district, county-education, and municipal
+# governing-board sizes from official LAFCO municipal service reviews, county election
+# papers, California Secretary of State local election results, and statutory authorities.
+schema_version: 1
+sources:
+  - url: https://humboldtlafco.org/wp-content/uploads/Regional-FPD-MSR_Humboldt-Bay-Fire_-Adopted_9.15.17.pdf
+  - url: https://humboldtlafco.org/wp-content/uploads/Regional-FPD-MSR_Adopted-7-17-13.pdf
+  - url: https://humboldtlafco.org/wp-content/uploads/Regional-FPD-MSR_South-County_ADOPTED-7.20.16.pdf
+  - url: https://humboldtlafco.org/wp-content/uploads/Regional-FPD-MSR_Eel-River-Valley-Lost-Coast_ADOPTED-01.18.17-1.pdf
+  - url: https://humboldtlafco.org/wp-content/uploads/County-Rec-Park-MSR_ADOPTED_9.21.16.pdf
+  - url: https://www.mendolafco.org/files/a6813f761/Mulit+Fire+District+MSR+Adopted+4-4-16+w+Reso.pdf
+  - url: https://www.mendolafco.org/files/e6bbc10b9/ADOPTED+FBRFPD+MSR-SOI+2019.pdf
+  - url: https://www.mendolafco.org/files/fc997239e/Redwood+Coast+FPD+MSR-SOI+Adopted+FINAL.pdf
+  - url: https://www.mendolafco.org/files/6e6292f02/Ukiah+Valley+FD+MSR-SOI+Adopted+2021.pdf
+  - url: https://www.mendolafco.org/files/98a56d686/2026-07-06+Adopted+MCRPD+MSR+SOI.pdf
+  - url: https://www.delnortelafco.org/wp-content/uploads/2022/11/Regional_Fire_Services_MSR-SOI_Update-Commission_Approved_Oct_2022.pdf
+  - url: https://www.delnortelafco.org/wp-content/uploads/2025/12/DNLD-2025-MSR-Commission-Approved-Nov-24-2025.pdf
+  - url: https://www.edlafco.us/files/52cf5217b/Volume+II+-+Agency+MSRs+-+Final+Countywide+Fire+Protection+and+Emergency+Medical+Services+MSR+and+SOI+Update.pdf
+  - url: https://www.marinlafco.org/files/538d57623/West+Marin+MSR+Final+Approved.pdf
+  - url: https://www.marinlafco.org/files/739ab54fb/Golden+Gate+MSR+FINAL+ADOPTED.pdf
+  - url: https://www.marinlafco.org/files/91a09b00b/Tiburon+Peninsula+MSR+-Final+R+Main.pdf
+  - url: https://www.trinitylafco.org/wp-content/uploads/2020/05/Coffee-Creek-Volunteer-FD-2.18.2020-MSR.SOI_.pdf
+  - url: https://www.trinitylafco.org/wp-content/uploads/2023/05/Hayfork-FPD-MSR-SOI-Update-Adopted-2-22-23.pdf
+  - url: https://www.trinitylafco.org/wp-content/uploads/2026/08/Middle-Trinity-Fire-Services-MSR-SOI-Update_Commission-Approved_Dec-2025.pdf
+  - url: https://www.lakelafco.org/files/9b619a48d/Adopted+Fire+Protection+Districts+MSR-SOI+2025.pdf
+  - url: https://lassen.legistar.com/View.ashx?M=F&ID=13572988&GUID=B068C843-5D9B-432F-92D7-3BC094355182
+  - url: https://lassen.legistar.com/View.ashx?M=F&ID=16192598&GUID=002A8F0B-28B3-4E91-B088-C05597DEF277
+  - url: https://www.calaveraslafco.org/files/6e9cc9ff1/jb1vet__park_district_report_final_copy_2.pdf
+  - url: https://www.solanolafco.gov/
+  - url: https://inyococa.api.civicclerk.com/v1/Meetings/GetAttachmentFile(fileId=7891)
+  - url: https://plumascoca.api.civicclerk.com/v1/Meetings/GetAttachmentFile(fileId=5405)
+  - url: https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections/november-3-2026-general-election-offices-up-for-election
+  - url: https://nevco.legistar.com/View.ashx?M=F&ID=13236503&GUID=CC095276-1EB9-40E0-ACE0-0887924D09C4
+  - url: https://agendasuite.org/iip/yuba/file/getfile/33782
+  - url: https://www.sjlafco.org/fire-districts
+  - url: https://saclafco.saccounty.gov/content/dam/lafco/documents/municipal-service-reviews/CRPD%20MSR%20Update%20-%20Final.pdf
+  - url: https://www.zone7waterca.gov/board-directors
+  - url: https://www.arfcd.org/board-members
+  - url: https://www.avek.org/board-of-directors-995f488
+  - url: https://yourscvwater.com/governance/board-directors
+  - url: https://www.sgpwa.com/board-of-directors/
+  - url: https://www.dwa.org/board-of-directors-b1a5454
+  - url: https://www.mpwmd.net/who-we-are/board-of-directors/
+  - url: https://www.valleywater.org/how-we-operate/board-directors
+  - url: https://bimid.com/about/
+  - url: https://www.mcwd.dst.ca.us/board-of-directors
+  - url: https://www.mesawater.org/leadership/board
+  - url: https://aedn.assembly.ca.gov/system/files/2024-06/sb-907.pdf
+  - url: https://www.baldwinpark.com/268/City-Council
+  - url: https://www.colma.ca.gov/departments/city-council/
+  - url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35012
+  - url: https://ci.ferndale.ca.us/departments/city-council/
+  - url: https://loomis.ca.gov/departments/city-council/
+  - url: https://www.cityofwinters.org/178/City-Council
+  - url: https://sandcity.org/city-council/
+  - url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%203.&article=IX
+    quote:
+      A superintendent of schools for each county may be elected by the qualified electors thereof
+      at each gubernatorial election
+  - url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/school-district.pdf
+sizes:
+  - state: CA
+    unit_key: census:100716
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 47
+    derived_from: 'Official municipal council page: 5 council seats (Loomis town)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123129
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 49
+    derived_from: 'Official municipal council page: 5 council seats (Sand City city)'
+    grade: B
+    as_of: 2026
+    includes_mayor: true
+  - state: CA
+    unit_key: census:161164
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 43
+    derived_from: 'Official municipal council page: 5 council seats (Baldwin Park city)'
+    grade: A
+    as_of: 2026
+    includes_mayor: true
+  - state: CA
+    unit_key: census:161304
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 48
+    derived_from: 'Official municipal council page: 5 council seats (Winters city)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:183845
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 44
+    derived_from: 'Official municipal council page: 5 council seats (Colma town)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:203967
+    office_type_id: city-council
+    seats: 4
+    basis: charter_or_official_record
+    source: 46
+    derived_from: 'Official municipal council page: 4 council seats (Ferndale city)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100617
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Colusa County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100630
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Marin County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100633
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Monterey County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100642
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Solano County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:101203
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 3 4 5 6 7; Oakland Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:101223
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 4 6; Clovis Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:101247
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 3 4 5 7; Compton Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:101250
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 3 4 5 6 7; Los Angeles Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:101263
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 4 6; Dos Palos-Oro Loma Joint Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:101274
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 4 5 6 7; Napa Valley Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:101276
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 3 4 5 7; Capistrano Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:101304
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      Cal. Ed. Code § 35012 and official district board page / CA SOS ballot records (own page;
+      San Francisco Unified)
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:101307
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 3 4 5 6 7; Lucia Mar Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:101317
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Happy Valley
+      Elementary School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:101319
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      Cal. Ed. Code § 35012 and official district board page / CA SOS ballot records (own page;
+      Pajaro Valley Joint Unified)
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:101333
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Gratton Elementary
+      School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:115812
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: ; Mendota Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:115846
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Richmond Elementary
+      School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:115892
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Twin Ridges
+      Elementary School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:115970
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 4 7; Vacaville Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:115987
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      Cal. Ed. Code § 35012 and official district board page / CA SOS ballot records (area 6
+      on the ballot, the law allows 5 or 7; Turlock Unified)
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:116005
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      Cal. Ed. Code § 35012 and official district board page / CA SOS ballot records (area 6
+      on the ballot, the law allows 5 or 7; Visalia Unified)
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:116006
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 2 3 4 5 6; Woodlake Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:123083
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Alameda County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123086
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Mono County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123088
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (San Mateo County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123091
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Tulare County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123694
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 3 4 6; Sacramento City Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:137615
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 2 4 6; Modesto City School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:161096
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Butte County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161097
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Contra Costa County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161098
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Fresno County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161103
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Lassen County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161104
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Mendocino County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161106
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Modoc County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161107
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Napa County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161108
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Riverside County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161109
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Sacramento County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161110
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (San Bernardino County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161111
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (San Diego County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161114
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Santa Barbara County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161118
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Sutter County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161120
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Ventura County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161121
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Yolo County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:178166
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Pine Ridge Elementary
+      School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:178181
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Freshwater Elementary
+      School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:178183
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      Cal. Ed. Code § 35012 and official district board page / CA SOS ballot records (own page;
+      Klamath-Trinity Joint Unified)
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:178211
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 2 3 4 5 6 7; Tehachapi Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:178222
+    office_type_id: school-board
+    seats: 3
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 3-member governing board (Ravendale-Termo
+      Elementary School District)'
+    grade: B
+    as_of: 2026
+  - state: CA
+    unit_key: census:178243
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 3 7; Norwalk-La Mirada Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:178261
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 3 4 6; ABC Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:178279
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (El Nido Elementary
+      School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:178327
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Desert Center
+      Unified School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:178337
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      Cal. Ed. Code § 35012 and official district board page / CA SOS ballot records (own page;
+      Twin Rivers Unified)
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:178340
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 2 3 4 5 6 7; San Juan Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:178377
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 3 4 5 6 7; Stockton Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:178380
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 4 6; San Luis Coastal Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:178398
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Los Olivos Elementary
+      School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:178414
+    office_type_id: school-board
+    seats: 3
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 3-member governing board (Pacific Elementary
+      School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:178436
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      Cal. Ed. Code § 35012 and official district board page / CA SOS ballot records (area 7
+      on the ballot; Fairfield-Suisun Unified)
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:178450
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Hickman Community
+      Charter School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:178458
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Valley Home
+      Joint Elementary School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:178470
+    office_type_id: school-board
+    seats: 3
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 3-member governing board (Kirkwood Elementary
+      School District)'
+    grade: B
+    as_of: 2026
+  - state: CA
+    unit_key: census:178475
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Junction City
+      Elementary School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:178494
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 3 5 6; Porterville Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:178503
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 6; Marysville Joint Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:183752
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (El Dorado County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:183753
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Glenn County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:183756
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Santa Clara County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:184432
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Tuolumne County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:188147
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 3 4 5 6 7; Fresno Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:188169
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 3 4 5 6 7; Morgan Hill Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:189634
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Kern County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:191982
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 5 6 7 67 92; Paso Robles Joint Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:193101
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Tehama County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:194294
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Twain Harte
+      School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:194942
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Santa Cruz County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:201481
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 4 7; Los Banos Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:201494
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Mountain Elementary
+      School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:202964
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 3 4 5 6 7; Pasadena Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:202972
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Howell Mountain
+      Elementary School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:203019
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 2 6 7; Woodland Joint Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:203964
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Amador County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:207575
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 7-member county board
+      of education (Madera County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:207576
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 42
+    derived_from:
+      'Cal. Ed. Code § 1000 and Assembly SB 907 analysis / board page: 5-member county board
+      of education (Orange County)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:210033
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Kings River-Hardwick
+      Union Elementary School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:210064
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 5 6 7; Hemet Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:210090
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (North Cow Creek
+      Elementary School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:210105
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    derived_from:
+      'Cal. Ed. Code § 35012 and district board page: 5-member governing board (Reeds Creek
+      Elementary School District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:210109
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 2 7; Exeter Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:212217
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 6 7; Elk Grove Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:212994
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 2 3 4 5 6 7; Newport-Mesa Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:213255
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 2 7; Manteca Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:213280
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 1 3 4 5 7; Orange Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:213282
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from:
+      'Cal. Ed. Code § 35012 (5 or 7 members) and CA SOS 2022-2024 school election results (trustee
+      areas on ballot: 2 3 4 5 7; Lodi Unified School District)'
+    grade: A
+    as_of: 2026
+    override_template_size: true
+  - state: CA
+    unit_key: census:100617
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Colusa County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100622
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Inyo County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100630
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Marin County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100633
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Monterey County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100642
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Solano County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123083
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Alameda County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123084
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Calaveras
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123086
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Mono County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123087
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Placer County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123088
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (San Mateo
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123089
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Siskiyou County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123090
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Stanislaus
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123091
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Tulare County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161095
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Alpine County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161096
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Butte County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161097
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Contra Costa
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161098
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Fresno County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161099
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Humboldt County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161100
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Imperial County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161101
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Kings County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161102
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Lake County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161103
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Lassen County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161104
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Mendocino
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161105
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Merced County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161106
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Modoc County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161107
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Napa County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161108
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Riverside
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161110
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (San Bernardino
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161112
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (San Joaquin
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161113
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (San Luis Obispo
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161114
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Santa Barbara
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161115
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Shasta County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161116
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Sierra County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161117
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Sonoma County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161118
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Sutter County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161119
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Trinity County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161120
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Ventura County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:161121
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Yolo County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:183752
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (El Dorado
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:183753
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Glenn County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:183754
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Plumas County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:183755
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (San Benito
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:183757
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Yuba County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:184432
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Tuolumne County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:189634
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Kern County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:193099
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Del Norte
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:193100
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Nevada County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:193101
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Tehama County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:194942
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from:
+      'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Santa Cruz
+      County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:203964
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Amador County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:203965
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Mariposa County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:207575
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Madera County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:207576
+    office_type_id: school-superintendent
+    seats: 1
+    basis: statute_fixed
+    source: 50
+    derived_from: 'Cal. Const. art. IX, § 3: single elected county superintendent of schools (Orange County)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100853
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 24
+    derived_from:
+      Inyo County election papers (size added from full terms of two cycles, 3 full + 2 short
+      in one paper; Lone Pine Fire Pro District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100915
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 34
+    derived_from:
+      'Official district board directory: 9-member elected board (SANTA CLARITA VALLEY WATER
+      AGENCY)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100966
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 27
+    derived_from:
+      Nevada County election papers (size added from full terms of two cycles, 4+3; own page
+      says seven; Nevada Co Consolidated Fire District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100975
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 41
+    derived_from: 'Official district board directory: 5-member elected board (MESA CONSOLIDATED WATER DIST)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:100995
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 25
+    derived_from:
+      Plumas County election papers (size added from full terms of two cycles, 2 full + 3 short;
+      votes in November of odd years; Hamilton Branch Fire Protection District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:101067
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 29
+    derived_from:
+      'San Joaquin LAFCO municipal service review: 5-member elected board (Thornton Rural Co
+      Fire Protec Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123214
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 39
+    derived_from:
+      'Official district board directory: 5-member elected board (BETHEL ISLAND MUNICIPAL IMPROVEMENT
+      DISTRICT)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123218
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 10
+    derived_from: 'Del Norte LAFCO municipal service review: 5-member elected board (Crescent Fire Pro District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123222
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 12
+    derived_from:
+      'El Dorado LAFCO municipal service review: 5-member elected board (Georgetown Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123264
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 2
+    derived_from:
+      'Humboldt LAFCO municipal service review: 3-member elected board (Garberville Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123266
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 2
+    derived_from:
+      'Humboldt LAFCO municipal service review: 5-member elected board (Telegraph Ridge Fire
+      Prot Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123268
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from:
+      'Humboldt LAFCO municipal service review: 5-member elected board (Willow Creek Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123270
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 3
+    derived_from:
+      'Humboldt LAFCO municipal service review: 5-member elected board (Ferndale Fire Protection
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123271
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 4
+    derived_from:
+      'Humboldt LAFCO municipal service review: 5-member elected board (North Humboldt Recreation
+      and Park District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123354
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 13
+    derived_from:
+      'Marin LAFCO municipal service review: 5-member elected board (Marin County Resources
+      Conservation Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123362
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (Redwood Val Calpella
+      Fire Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123363
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (Fort Bragg Rural Fire
+      Protection District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123511
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 29
+    derived_from:
+      'San Joaquin LAFCO municipal service review: 5-member elected board (Lincoln Rural County
+      Fire Protec Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123585
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 26
+    derived_from:
+      Sonoma County election papers (size added from full terms of two cycles, 3+2; Graton Fire
+      Protec District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123668
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 28
+    derived_from:
+      Yuba County election papers (size added from full terms of two cycles, 2+1; Plumas Brophy
+      Fire District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:123670
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 28
+    derived_from:
+      Yuba County election papers (size added from full terms of two cycles, 3+2; Foothill Fire
+      Protec District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:141930
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 22
+    derived_from:
+      'Calaveras LAFCO municipal service review: 5-member elected board (San Andreas Recreation
+      and Park District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142003
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 10
+    derived_from:
+      'Del Norte LAFCO municipal service review: 5-member elected board (Klamath Fire Protec
+      District 5)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142006
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 11
+    derived_from:
+      'Del Norte LAFCO municipal service review: 5-member elected board (Del Norte County Library
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142012
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 12
+    derived_from:
+      'El Dorado LAFCO municipal service review: 5-member elected board (El Dorado Co Fire Protec
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142120
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      'Humboldt LAFCO municipal service review: 5-member elected board (Arcata Fire Protection
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142123
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 2
+    derived_from:
+      'Humboldt LAFCO municipal service review: 3-member elected board (Myers Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142125
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 3
+    derived_from:
+      'Humboldt LAFCO municipal service review: 3-member elected board (Petrolia Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142257
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 20
+    derived_from:
+      Lassen County election papers (size added from full terms of two cycles, 2+3; Janesville
+      Fire Protection Dist.)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142258
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 21
+    derived_from:
+      Lassen County election papers (size added from full terms of two cycles, 3 full + 2 short;
+      1992 says 4; Standish-litchfield Fire Protection District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142260
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 20
+    derived_from:
+      Lassen County election papers (size added from full terms of two cycles, 3+2; Lake Forest
+      Fire Protection Dist)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142378
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 13
+    derived_from:
+      'Marin LAFCO municipal service review: 5-member elected board (Bolinas Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142384
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 15
+    derived_from: 'Marin LAFCO municipal service review: 5-member elected board (Tiburon Fire Protec District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142404
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 5
+    derived_from:
+      'Mendocino LAFCO municipal service review: 3-member elected board (Long Valley Fire Protection
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142405
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (Mendocino Fire Protection
+      Dist.)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142422
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (Albion-little River
+      Fire Protection District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142423
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (Piercy Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142427
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (Leggett Valley Fire
+      Protection Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142428
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 9
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (Mendocino Coast Recreation
+      and Park District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142489
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 40
+    derived_from: 'Official district board directory: 5-member elected board (MAMMOTH WATER DISTRICT)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142522
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 37
+    derived_from:
+      'Official district board directory: 5-member elected board (MONTEREY PENINSULA WATER MANAGEMENT
+      DISTRICT)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142552
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 27
+    derived_from:
+      Nevada County election papers (size added from full terms of two cycles, 2+3; Peardale
+      Chicago Park Fire Protection District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142691
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 35
+    derived_from: 'Official district board directory: 7-member elected board (SAN GORGONIO PASS WATER AGENCY)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142692
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 36
+    derived_from: 'Official district board directory: 5-member elected board (DESERT WATER AGENCY)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:142703
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 32
+    derived_from:
+      'Official district board directory: 5-member elected board (AMERICAN RIVER FLOOD CONTROL
+      DISTRICT)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:143237
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 17
+    derived_from:
+      'Trinity LAFCO municipal service review: 5-member elected board (Hayfork Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:143238
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 18
+    derived_from:
+      'Trinity LAFCO municipal service review: 5-member elected board (Weaverville Fire Protect
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:143239
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 18
+    derived_from:
+      'Trinity LAFCO municipal service review: 5-member elected board (Junction City Fire Protectn
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:143360
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 28
+    derived_from:
+      Yuba County election papers (size added from full terms of two cycles, 2+1; Linda Fire
+      Protection District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:184498
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (South Coast Fire Protec
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:184531
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 23
+    derived_from:
+      'Solano LAFCO municipal service review: 5-member elected board (Cordelia Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:189650
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 10
+    derived_from:
+      'Del Norte LAFCO municipal service review: 5-member elected board (Smith River Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:189657
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 3
+    derived_from:
+      'Humboldt LAFCO municipal service review: 5-member elected board (Rio Dell Fire Protection
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:189693
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 29
+    derived_from:
+      'San Joaquin LAFCO municipal service review: 3-member elected board (Tuxedo Country Club
+      Rural Fire Pro Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:192391
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 33
+    derived_from:
+      'Official district board directory: 7-member elected board (ANTELOPE VALLEY EAST KERN
+      WATER AGENCY)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:198597
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (Redwood Coast Fire
+      Protection District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:198598
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (Hopland Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:201384
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 2
+    derived_from:
+      'Humboldt LAFCO municipal service review: 5-member elected board (Redway Fire Protection
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:201443
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 38
+    derived_from: 'Official district board directory: 7-member elected board (SANTA CLARA VALLEY WATER DISTRICT)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:203994
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 10
+    derived_from:
+      'Del Norte LAFCO municipal service review: 5-member elected board (Fort Dick Fire Protection
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:204028
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 14
+    derived_from:
+      'Marin LAFCO municipal service review: 7-member elected board (Southern Marin Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:204055
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 30
+    derived_from:
+      'Sacramento LAFCO municipal service review: 5-member elected board (Cordova Recreation
+      and Park District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:205864
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 12
+    derived_from:
+      'El Dorado LAFCO municipal service review: 5-member elected board (Garden Valley Fire
+      Protec Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:205886
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 24
+    derived_from:
+      Inyo County election papers (size added from full terms of two cycles, 3+2; Big Pine County
+      Fire Protection District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:205887
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 24
+    derived_from:
+      Inyo County election papers (size added from full terms of two cycles, 1+2; Independence
+      Fire Protection District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:205916
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 20
+    derived_from:
+      Lassen County election papers (size added from full terms of two cycles, 1+2; Big Valley
+      Fire Protection Dist)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:205917
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 20
+    derived_from:
+      Lassen County election papers (size added from full terms of two cycles, 2+1; Doyle Fire
+      Protection District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:205943
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 13
+    derived_from:
+      'Marin LAFCO municipal service review: 5-member elected board (Stinson Beach Fire Protec
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:205951
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (Covelo Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:205955
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from:
+      'Mendocino LAFCO municipal service review: 5-member elected board (Little Lake Fire Protec
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:206086
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 26
+    derived_from:
+      Sonoma County election papers (size added from full terms of two cycles, 4+3; Sonoma County
+      Fire District (scfd))
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:211910
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from:
+      'Humboldt LAFCO municipal service review: 5-member elected board (Blue Lake Fire Protection
+      Dist)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:211913
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 8
+    derived_from: 'Mendocino LAFCO municipal service review: 5-member elected board (Ukiah Valley Fire District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:216647
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 24
+    derived_from:
+      Inyo County election papers (size added from full terms of two cycles, 3+2; Southern Inyo
+      Fire Protection District)
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:217574
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 31
+    derived_from: 'Official district board directory: 7-member elected board (ZONE 7 WATER AGENCY)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:218290
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 16
+    derived_from:
+      'Trinity LAFCO municipal service review: 9-member elected board (Coffee Creek Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:220791
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 19
+    derived_from:
+      'Lake LAFCO municipal service review: 5-member elected board (Lake Pillsbury Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:245665
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 3
+    derived_from:
+      'Humboldt LAFCO municipal service review: 5-member elected board (Bridgeville Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:249948
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 2
+    derived_from:
+      'Humboldt LAFCO municipal service review: 5-member elected board (Briceland Fire Protection
+      District)'
+    grade: A
+    as_of: 2026
+  - state: CA
+    unit_key: census:249950
+    office_type_id: special-district-other
+    seats: 3
+    basis: official_source
+    source: 2
+    derived_from:
+      'Humboldt LAFCO municipal service review: 3-member elected board (Fruitland Ridge Fire
+      Protection District)'
+    grade: A
+    as_of: 2026
+removals:
+  - state: CA
+    unit_key: census:123085
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=1000

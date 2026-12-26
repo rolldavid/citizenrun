@@ -2,13 +2,22 @@ import { describe, expect, it } from 'vitest';
 import {
   CARRIED_DIRECTORY_OUTCOMES,
   ROSTER_UNCONFIRMED_DAYS,
+  californiaHandoverDate,
+  californiaSchoolBoardHandoverDate,
+  californiaSpecialDistrictHandoverDate,
+  californiaTermEndBoundary,
+  evaluateCaliforniaTermGuard,
+  evaluateCountyListSeatGuard,
   isRosterAgeUnconfirmed,
   isRosterReadKept,
+  isUnchangedEditionAfterElection,
+  mostRecentCaliforniaHandoverOnOrBefore,
+  nthWeekdayOfMonth,
   resolveDirectoryCheck,
   resolveDirectoryCheckOnDay,
   shouldKeepPreviousDirectoryRows,
 } from './roster-retention.ts';
-import { mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
+import { districtHoldings, mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { DirectoryHolder, StoredDirectories } from './state.ts';
 import { jurisdiction as rowJurisdiction, office as rowOffice } from '../../bundle/testing/rows.ts';
@@ -289,5 +298,440 @@ describe('roster retention helpers', () => {
       holdings: sevenCarried,
     });
     expect(withUnlabeledVacancy.officeholders).toHaveLength(6);
+  });
+
+  it('computes California statutory Dec 4 special-district and Dec 11 school-board handover dates', () => {
+    expect(nthWeekdayOfMonth(2026, 12, 5, 1)).toBe('2026-12-04');
+    expect(nthWeekdayOfMonth(2026, 12, 5, 2)).toBe('2026-12-11');
+    expect(nthWeekdayOfMonth(2026, 2, 5, 5)).toBeNull();
+
+    // First Friday in December (Cal. Elections Code §§ 10507, 10554)
+    expect(californiaSpecialDistrictHandoverDate(2024)).toBe('2024-12-06');
+    expect(californiaSpecialDistrictHandoverDate(2026)).toBe('2026-12-04');
+    expect(californiaSpecialDistrictHandoverDate(2028)).toBe('2028-12-01');
+    expect(californiaHandoverDate(2026, 'special_district')).toBe('2026-12-04');
+
+    // Second Friday in December (Cal. Education Code § 5017)
+    expect(californiaSchoolBoardHandoverDate(2024)).toBe('2024-12-13');
+    expect(californiaSchoolBoardHandoverDate(2026)).toBe('2026-12-11');
+    expect(californiaSchoolBoardHandoverDate(2028)).toBe('2028-12-08');
+    expect(californiaHandoverDate(2026, 'school_board')).toBe('2026-12-11');
+
+    // Imprecise year / December term ends map to statutory handover day, never Dec 31.
+    expect(californiaTermEndBoundary('2026', 'special_district')).toBe('2026-12-04');
+    expect(californiaTermEndBoundary('2026-12', 'special_district')).toBe('2026-12-04');
+    expect(californiaTermEndBoundary('2026-12-04', 'special_district')).toBe('2026-12-04');
+    expect(californiaTermEndBoundary('2026', 'school_board')).toBe('2026-12-11');
+    expect(californiaTermEndBoundary('2026-12', 'school_board')).toBe('2026-12-11');
+    expect(californiaTermEndBoundary('2026-12-11', 'school_board')).toBe('2026-12-11');
+    expect(californiaTermEndBoundary('2026-06', 'school_board')).toBe('2026-06-30');
+
+    // Most recent even-year handover relative to run day
+    expect(mostRecentCaliforniaHandoverOnOrBefore('2026-12-03', 'special_district')).toBe(
+      '2024-12-06',
+    );
+    expect(mostRecentCaliforniaHandoverOnOrBefore('2026-12-04', 'special_district')).toBe(
+      '2026-12-04',
+    );
+    expect(mostRecentCaliforniaHandoverOnOrBefore('2026-12-05', 'school_board')).toBe('2024-12-13');
+    expect(mostRecentCaliforniaHandoverOnOrBefore('2026-12-11', 'school_board')).toBe('2026-12-11');
+    expect(mostRecentCaliforniaHandoverOnOrBefore('2027-01-09', 'school_board')).toBe('2026-12-11');
+  });
+
+  it('guards California Dec 4 special-district and Dec 11 school-board term boundaries strictly', () => {
+    // Special district: Dec 4, 2026 boundary
+    for (const end of ['2026', '2026-12', '2026-12-04']) {
+      expect(
+        evaluateCaliforniaTermGuard({
+          category: 'special_district',
+          today: '2026-12-04',
+          termEnd: end,
+          readOn: '2026-11-20',
+        }),
+        `sd on handover ${end}`,
+      ).toEqual({ allow: true, effectiveTermEnd: '2026-12-04' });
+
+      expect(
+        evaluateCaliforniaTermGuard({
+          category: 'special_district',
+          today: '2026-12-05',
+          termEnd: end,
+          readOn: '2026-12-05',
+        }),
+        `sd after handover ${end}`,
+      ).toEqual({
+        allow: false,
+        reason: 'term_ended',
+        effectiveTermEnd: '2026-12-04',
+        handoverDate: '2026-12-04',
+      });
+    }
+
+    // School board: still current on Dec 5 (after Dec 4), current on Dec 11, ended on Dec 12.
+    for (const end of ['2026', '2026-12', '2026-12-11']) {
+      expect(
+        evaluateCaliforniaTermGuard({
+          category: 'school_board',
+          today: '2026-12-05',
+          termEnd: end,
+          readOn: '2026-12-05',
+        }),
+        `school on Dec 5 ${end}`,
+      ).toEqual({ allow: true, effectiveTermEnd: '2026-12-11' });
+
+      expect(
+        evaluateCaliforniaTermGuard({
+          category: 'school_board',
+          today: '2026-12-11',
+          termEnd: end,
+          readOn: '2026-12-11',
+        }),
+        `school on Dec 11 ${end}`,
+      ).toEqual({ allow: true, effectiveTermEnd: '2026-12-11' });
+
+      expect(
+        evaluateCaliforniaTermGuard({
+          category: 'school_board',
+          today: '2026-12-12',
+          termEnd: end,
+          readOn: '2026-12-12',
+        }),
+        `school on Dec 12 ${end}`,
+      ).toEqual({
+        allow: false,
+        reason: 'term_ended',
+        effectiveTermEnd: '2026-12-11',
+        handoverDate: '2026-12-11',
+      });
+    }
+
+    // Pre-handover undated lists without post-handover proof are blocked after Dec 4 / Dec 11.
+    expect(
+      evaluateCaliforniaTermGuard({
+        category: 'special_district',
+        today: '2026-12-05',
+        termEnd: null,
+        listMadeOn: '2026-11-20',
+        readOn: '2026-12-26',
+      }),
+    ).toEqual({
+      allow: false,
+      reason: 'pre_handover_without_proof',
+      effectiveTermEnd: null,
+      handoverDate: '2026-12-04',
+    });
+
+    expect(
+      evaluateCaliforniaTermGuard({
+        category: 'school_board',
+        today: '2026-12-12',
+        termEnd: null,
+        listMadeOn: '2026-07-07',
+        readOn: '2026-12-26',
+      }),
+    ).toEqual({
+      allow: false,
+      reason: 'pre_handover_without_proof',
+      effectiveTermEnd: null,
+      handoverDate: '2026-12-11',
+    });
+
+    // Post-handover proof allows current undated rosters, and 2028/2030 seats on pre-handover lists survive.
+    expect(
+      evaluateCaliforniaTermGuard({
+        category: 'school_board',
+        today: '2026-12-26',
+        termEnd: null,
+        listMadeOn: '2026-12-15',
+        readOn: '2026-12-26',
+      }),
+    ).toEqual({ allow: true, effectiveTermEnd: null });
+
+    expect(
+      evaluateCaliforniaTermGuard({
+        category: 'school_board',
+        today: '2026-12-26',
+        termEnd: '2028-12',
+        listMadeOn: '2026-07-07',
+        readOn: '2026-12-26',
+      }),
+    ).toEqual({ allow: true, effectiveTermEnd: '2028-12-08' });
+  });
+
+  it('enforces seat-by-seat county list date guards and refuses unchanged post-election editions', () => {
+    // An April 2025 list rejects seats voted on in November 2025 while keeping seats running to 2027.
+    expect(
+      evaluateCountyListSeatGuard({
+        today: '2026-01-15',
+        listMadeOn: '2025-04-15',
+        seatLastElectionDate: '2025-11-04',
+        termEnd: null,
+      }),
+    ).toEqual({ allow: false, reason: 'voted_after_list_made', effectiveTermEnd: null });
+
+    expect(
+      evaluateCountyListSeatGuard({
+        today: '2026-03-10',
+        listMadeOn: '2026-03-01',
+        seatLastElectionDate: '2023-11-07',
+        termEnd: '2027-12-31',
+      }),
+    ).toEqual({ allow: true, effectiveTermEnd: '2027-12-31' });
+
+    // No holder with a printed term end before today passes, and notBefore holds early loads.
+    expect(
+      evaluateCountyListSeatGuard({
+        today: '2027-01-09',
+        listMadeOn: '2026-06-01',
+        termEnd: '2026-12-31',
+      }),
+    ).toEqual({ allow: false, reason: 'term_ended', effectiveTermEnd: '2026-12-31' });
+
+    expect(
+      evaluateCountyListSeatGuard({
+        today: '2027-01-08',
+        listMadeOn: '2027-01-05',
+        notBefore: '2027-01-11',
+        termEnd: '2028-12-31',
+      }),
+    ).toEqual({ allow: false, reason: 'before_not_before', effectiveTermEnd: '2028-12-31' });
+
+    // An unchanged edition after a November vote is refused until names update or re-election is confirmed.
+    expect(
+      isUnchangedEditionAfterElection({
+        bodyVoted: true,
+        previousEditionNames: ['Alice One', 'Bob Two', 'Cara Three'],
+        currentEditionNames: ['cara three', 'Alice One', 'Bob Two'],
+      }),
+    ).toBe(true);
+    expect(
+      isUnchangedEditionAfterElection({
+        bodyVoted: true,
+        previousEditionNames: ['Alice One', 'Bob Two', 'Cara Three'],
+        currentEditionNames: ['Alice One', 'Dana Four', 'Cara Three'],
+      }),
+    ).toBe(false);
+    expect(
+      isUnchangedEditionAfterElection({
+        bodyVoted: true,
+        previousEditionNames: ['Alice One', 'Bob Two'],
+        currentEditionNames: ['Alice One', 'Bob Two'],
+        allIncumbentsConfirmedReelected: true,
+      }),
+    ).toBe(false);
+  });
+
+  it('drops ended Dec 4 special-district and Dec 11 school-board rows in placeDirectoryRows while keeping 2028 seats', () => {
+    const fireUnit = rowJurisdiction('census:143238', {
+      state: 'CA',
+      kind: 'special_district',
+      name: 'Weaverville Fire Protect Dist',
+      parent_key: 'state:CA',
+      population: null,
+      census_active: true,
+      website: null,
+    });
+    const fireOffice = rowOffice('ca-weaverville-fire-protect-dist', {
+      jurisdiction_key: fireUnit.source_key,
+      district_key: 'county_approx:census:143238',
+      office_type_id: 'special-district-other',
+      title: 'Weaverville Fire Protect Dist',
+      placeholder: false,
+      seats: 5,
+      body_size: 5,
+      term_years: 4,
+      partisan: false,
+    });
+    const schoolUnit = rowJurisdiction('census:178377', {
+      state: 'CA',
+      kind: 'school_district',
+      name: 'Stockton Unified School District',
+      parent_key: 'state:CA',
+      population: 200000,
+      census_active: true,
+      website: null,
+    });
+    const schoolOffice = rowOffice('ca-stockton-unified-school-district-governing-board-member', {
+      jurisdiction_key: schoolUnit.source_key,
+      district_key: 'tiger:unsd:0638010',
+      office_type_id: 'school-board',
+      title: 'Stockton Unified School District Governing Board Member',
+      placeholder: false,
+      seats: 7,
+      body_size: 7,
+      term_years: 4,
+      partisan: false,
+    });
+    const makeCaRow = (overrides: Partial<DirectoryHolder>): DirectoryHolder => ({
+      directory: 'ca-fixture-county-list',
+      unit_name: fireUnit.name,
+      unit_kind: 'special_district',
+      office_title: 'Director',
+      body_name: 'Board of Directors',
+      role: 'member',
+      seat: null,
+      name: 'Alex Pine',
+      first: 'Alex',
+      middle: null,
+      last: 'Pine',
+      suffix: null,
+      term_start: null,
+      term_end: '2026',
+      body_size: null,
+      term_years: 4,
+      meeting_schedule: null,
+      unit_site: null,
+      body_page: null,
+      source_url: 'https://elections.fixture.ca.gov/list',
+      quote: 'Alex Pine, Director, Term 2022-2026',
+      read_on: '2026-12-05',
+      ...overrides,
+    });
+
+    const rows: DirectoryHolder[] = [
+      // Special district ended Dec 4 (printed as year-only 2026)
+      makeCaRow({ name: 'Alex Pine', first: 'Alex', last: 'Pine', term_end: '2026' }),
+      // Special district ended Dec 4 (printed as 2026-12)
+      makeCaRow({ name: 'Blair Oak', first: 'Blair', last: 'Oak', term_end: '2026-12' }),
+      // Special district pre-handover undated row
+      makeCaRow({
+        name: 'Casey Cedar',
+        first: 'Casey',
+        last: 'Cedar',
+        term_end: null,
+        as_of: '2026-11-15',
+      }),
+      // Special district continuing term to 2028 -> kept
+      makeCaRow({ name: 'Devon Birch', first: 'Devon', last: 'Birch', term_end: '2028-12-01' }),
+      // School board ended Dec 11 (printed as 2026-12) -> kept on Dec 5, dropped on Dec 12
+      makeCaRow({
+        unit_name: schoolUnit.name,
+        unit_kind: 'school_district',
+        office_title: 'Trustee',
+        body_name: 'Board of Education',
+        name: 'Elena Maple',
+        first: 'Elena',
+        last: 'Maple',
+        term_end: '2026-12',
+      }),
+      // School board pre-handover undated row (Madera July 2026 pattern) -> kept on Dec 5, dropped on Dec 12
+      makeCaRow({
+        unit_name: schoolUnit.name,
+        unit_kind: 'school_district',
+        office_title: 'Trustee',
+        body_name: 'Board of Education',
+        name: 'Frank Willow',
+        first: 'Frank',
+        last: 'Willow',
+        term_end: null,
+        as_of: '2026-07-07',
+      }),
+      // School board continuing term to 2028 -> always kept
+      makeCaRow({
+        unit_name: schoolUnit.name,
+        unit_kind: 'school_district',
+        office_title: 'Trustee',
+        body_name: 'Board of Education',
+        name: 'Grace Aspen',
+        first: 'Grace',
+        last: 'Aspen',
+        term_end: '2028',
+      }),
+    ];
+
+    const shared = {
+      outcomes: { 'ca-fixture-county-list': 'ok' },
+      units: [fireUnit, schoolUnit],
+      offices: [
+        {
+          slug: fireOffice.slug,
+          jurisdictionKey: fireUnit.source_key,
+          officeTypeId: fireOffice.office_type_id,
+          seats: 5,
+          label: null,
+        },
+        {
+          slug: schoolOffice.slug,
+          jurisdictionKey: schoolUnit.source_key,
+          officeTypeId: schoolOffice.office_type_id,
+          seats: 7,
+          label: null,
+        },
+      ],
+      records: new Map([
+        [fireOffice.slug, fireOffice],
+        [schoolOffice.slug, schoolOffice],
+      ]),
+    };
+
+    // Dec 5, 2026: special district Dec 4 terms & undated pre-Dec-4 row are dropped, while
+    // school board Dec 11 terms remain active until Dec 11.
+    const dec5 = placeDirectoryRows({
+      ...shared,
+      rows,
+      checkedAt: '2026-12-05T12:00:00.000Z',
+      today: '2026-12-05',
+    });
+    expect(dec5.holdings.map((h) => h.name).sort()).toEqual([
+      'Devon Birch',
+      'Elena Maple',
+      'Frank Willow',
+      'Grace Aspen',
+    ]);
+
+    // Dec 12, 2026: school board Dec 11 term and July 2026 undated row are also dropped;
+    // only 2028 seats on both boards remain seated.
+    const dec12 = placeDirectoryRows({
+      ...shared,
+      rows: rows.map((r) => ({ ...r, read_on: '2026-12-12' })),
+      checkedAt: '2026-12-12T12:00:00.000Z',
+      today: '2026-12-12',
+    });
+    expect(dec12.holdings.map((h) => h.name).sort()).toEqual(['Devon Birch', 'Grace Aspen']);
+
+    // Special-district links also filter ended Dec 4 terms in districtHoldings.
+    const sdLinks = [
+      {
+        officeSlug: fireOffice.slug,
+        seatLabel: null,
+        holder: {
+          source: 'ca-fixture-sd',
+          district_key: fireUnit.source_key,
+          full_name: 'Alex Pine',
+          first_name: 'Alex',
+          middle_name: null,
+          last_name: 'Pine',
+          suffix: null,
+          role: 'Director',
+          seat: null,
+          term_start: '2022-12-02',
+          term_end: '2026-12-04',
+          source_url: 'https://elections.fixture.ca.gov/sd',
+          quote: 'Alex Pine, Director, term ends Dec 4, 2026',
+        },
+      },
+      {
+        officeSlug: fireOffice.slug,
+        seatLabel: null,
+        holder: {
+          source: 'ca-fixture-sd',
+          district_key: fireUnit.source_key,
+          full_name: 'Devon Birch',
+          first_name: 'Devon',
+          middle_name: null,
+          last_name: 'Birch',
+          suffix: null,
+          role: 'Director',
+          seat: null,
+          term_start: '2024-12-06',
+          term_end: '2028-12-01',
+          source_url: 'https://elections.fixture.ca.gov/sd',
+          quote: 'Devon Birch, Director, term ends Dec 1, 2028',
+        },
+      },
+    ];
+    expect(
+      districtHoldings(sdLinks, '2026-12-05T12:00:00.000Z', '2026-12-05').map((h) => h.name),
+    ).toEqual(['Devon Birch']);
   });
 });
