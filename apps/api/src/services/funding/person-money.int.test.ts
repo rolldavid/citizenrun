@@ -27,14 +27,22 @@ import {
   turnFundingOn,
 } from './testing/worked-examples.ts';
 
-// E-FND-01's `lobbying` (D-942): an official's state lobbying lines in a loaded state scope. Fixture
-// rows in the made-up scope ZZ, employers `Fixture Employer <n>`; no real lobbying record.
+// E-FND-01's `lobbying` (D-942): an official's state lobbying lines, behind their own switch and
+// their own hosts, whatever campaign money the state has loaded. Fixture rows under real state codes,
+// because the hosts are kept by state: employers `Fixture Employer <n>`; no real lobbying record.
 
-const STATE = 'ZZ';
+const STATE = 'WA';
 const HOSTS = ['data.example.test'];
+const URLS: Readonly<Record<string, string>> = {
+  WA: 'https://my.pdc.wa.gov/lobbyist/public/-/#/public/l7-report/zz-fixture',
+  // Ohio and Maine have no campaign money scope, so no answer of theirs can be asked for by scope.
+  OH: 'https://www2.jlec-olig.state.oh.us/olac/zz-fixture',
+  ME: 'https://mainelobbying.com/zz-fixture',
+};
 const SPELLING_MARKER = 'ZQXLOBBYISTMARKER';
 const LINE_KEYS = [
   'key',
+  'state',
   'kind',
   'year',
   'employerName',
@@ -54,9 +62,10 @@ beforeEach(async () => {
   await insertFederalScope(testApp.deps.db);
 });
 
-async function loadStateScope(db: Db): Promise<void> {
+/** A state's campaign money scope, whose hosts are never those of its lobbying filings. */
+async function loadStateScope(db: Db, scope = STATE): Promise<void> {
   await insertMoneyScope(db, {
-    scope: STATE,
+    scope,
     windowRule: 'latest_campaign',
     ruleM: null,
     officialHosts: HOSTS,
@@ -66,42 +75,60 @@ async function loadStateScope(db: Db): Promise<void> {
   });
 }
 
-async function readContext(): Promise<FundingReadContext> {
+/** The context of a request, with the lobbying switch set by hand; `null` leaves it as resolved. */
+async function readContext(lobbyingOn: boolean | null = true): Promise<FundingReadContext> {
   resetRecordContextCache();
   const record = await resolveRecordContext(testApp.deps, testApp.deps.clock.now());
-  return { ...record, log: testApp.deps.logger };
+  return {
+    ...record,
+    switches: lobbyingOn === null ? record.switches : { ...record.switches, lobbyingOn },
+    log: testApp.deps.logger,
+  };
 }
 
 async function official(slug = 'fixture-legislator') {
   return (await insertOfficial(testApp.deps.db, 'Fixture Legislator', slug)).person;
 }
 
-async function linesOf(personId: string, scope = STATE): Promise<StateLobbyingLine[]> {
+/** One lobbying row about an official, in `state`, linked to that state's own filing site. */
+async function lobbyingRow(
+  personId: string,
+  state: string,
+  id: string,
+  more: Parameters<typeof insertStateLobbyingRow>[1] = {},
+): Promise<void> {
+  await insertStateLobbyingRow(testApp.deps.db, {
+    personId,
+    scope: state,
+    sourceKey: `lobby:${state}:zz-fixture:${id}`,
+    sourceUrl: URLS[state] ?? '',
+    ...more,
+  });
+}
+
+type Asked = { scope?: string; scopes?: readonly string[]; lobbyingOn?: boolean | null };
+
+async function linesOf(personId: string, asked: Asked = {}): Promise<StateLobbyingLine[]> {
+  const { scope = STATE, scopes = [scope], lobbyingOn = true } = asked;
   const lines = await personLobbyingLines(
     testApp.deps.db,
-    await readContext(),
-    personId,
-    scope,
-    'Fixture Legislator',
+    await readContext(lobbyingOn),
+    { id: personId, name: 'Fixture Legislator' },
+    { scope, scopes },
   );
   return lines.map((l) => StateLobbyingLineSchema.parse(l));
 }
 
+const keysIn = (lines: readonly StateLobbyingLine[]): string[] => lines.map((l) => l.key);
+
 describe("a person's state lobbying lines", () => {
   it("a state scope sends the person's lobbying lines newest year first", async () => {
     const db = testApp.deps.db;
-    await loadStateScope(db);
     await turnFundingOn(testApp);
     const person = await official();
     const other = await official('fixture-other');
-    await insertStateLobbyingRow(db, {
-      personId: person.id,
-      sourceKey: 'lobby:ZZ:zz-fixture:b-2023',
-      year: 2023,
-    });
-    await insertStateLobbyingRow(db, {
-      personId: person.id,
-      sourceKey: 'lobby:ZZ:zz-fixture:c-2025',
+    await lobbyingRow(person.id, 'WA', 'b-2023', { year: 2023 });
+    await lobbyingRow(person.id, 'WA', 'c-2025', {
       year: 2025,
       kind: 'official_benefit',
       benefitKind: 'travel',
@@ -109,22 +136,19 @@ describe("a person's state lobbying lines", () => {
       amountCents: null,
       amountText: 'Travel and lodging',
     });
-    await insertStateLobbyingRow(db, {
-      personId: person.id,
-      sourceKey: 'lobby:ZZ:zz-fixture:a-2025',
-      year: 2025,
-    });
-    await insertStateLobbyingRow(db, { personId: other.id, sourceKey: 'lobby:ZZ:zz-fixture:o' });
-    await insertStateLobbyingRow(db, { sourceKey: 'lobby:ZZ:zz-fixture:employer' });
+    await lobbyingRow(person.id, 'WA', 'a-2025', { year: 2025 });
+    await lobbyingRow(other.id, 'WA', 'o');
+    await insertStateLobbyingRow(db, { scope: 'WA', sourceKey: 'lobby:WA:zz-fixture:employer' });
 
     const lines = await linesOf(person.id);
-    expect(lines.map((l) => l.key)).toEqual([
-      'lobby:ZZ:zz-fixture:a-2025',
-      'lobby:ZZ:zz-fixture:c-2025',
-      'lobby:ZZ:zz-fixture:b-2023',
+    expect(keysIn(lines)).toEqual([
+      'lobby:WA:zz-fixture:a-2025',
+      'lobby:WA:zz-fixture:c-2025',
+      'lobby:WA:zz-fixture:b-2023',
     ]);
     expect(lines[1]).toEqual({
-      key: 'lobby:ZZ:zz-fixture:c-2025',
+      key: 'lobby:WA:zz-fixture:c-2025',
+      state: 'WA',
       kind: 'official_benefit',
       year: 2025,
       employerName: expect.stringMatching(/^Fixture Employer \d+$/) as unknown,
@@ -132,7 +156,7 @@ describe("a person's state lobbying lines", () => {
       benefitKind: 'travel',
       amountCents: null,
       amountText: 'Travel and lodging',
-      sourceUrl: 'https://data.example.test/resource/zz-fixture.json',
+      sourceUrl: URLS['WA'],
       checkedAt: expect.stringMatching(/Z$/) as unknown,
       // The employer's report about the official: the organisation, the official and the year.
       line: {
@@ -147,63 +171,105 @@ describe("a person's state lobbying lines", () => {
     expect(lines[0]).toMatchObject({ amountCents: 500_000, amountText: '$5,000' });
   });
 
-  it('federal sends an empty list', async () => {
-    const db = testApp.deps.db;
-    await loadStateScope(db);
-    await turnFundingOn(testApp);
-    const uncovered = await official();
-    const funded = await insertFundedPerson(db, {
-      name: 'Fixture Funded',
-      slug: 'fixture-funded',
-      campaign: {
-        fecId: 'C99020001',
-        name: 'FIXTURE FUNDED FOR CONGRESS',
-        candidateId: 'H9ZZ02001',
-        group: 'house',
-      },
-    });
-    for (const person of [uncovered, funded.person]) {
-      await insertStateLobbyingRow(db, { personId: person.id });
-      expect(await linesOf(person.id, 'federal')).toEqual([]);
-      const money = PersonMoneySchema.parse(
-        await okBody(await testApp.request.get(`/v1/people/${person.id}/money`)),
-      );
-      expect(money.scope).toBe('federal');
-      expect(money.lobbying).toEqual([]);
-    }
-    const built = await buildPersonMoney(db, await readContext(), funded.person.id, {});
-    expect(built === 'not_found' ? null : built.coverage).toBe('covered');
-    expect(built === 'not_found' ? null : built.lobbying).toEqual([]);
-  });
-
-  it('a state without a loaded money scope sends nothing for that state (404 as today)', async () => {
+  it('an official of a state with no campaign money has the rows of that state', async () => {
     const db = testApp.deps.db;
     await turnFundingOn(testApp);
     const person = await official();
-    await insertStateLobbyingRow(db, { personId: person.id });
+    await lobbyingRow(person.id, 'OH', 'a');
+    await lobbyingRow(person.id, 'ME', 'b');
 
+    const built = await buildPersonMoney(db, await readContext(), person.id, {});
+    if (built === 'not_found') throw new Error('the section is missing');
+    const money = PersonMoneySchema.parse(built);
+    // No campaign money is loaded for the person, and none is made up.
+    expect(money).toMatchObject({ scope: 'federal', coverage: 'not_covered', periods: [] });
+    expect(keysIn(money.lobbying)).toEqual(['lobby:ME:zz-fixture:b', 'lobby:OH:zz-fixture:a']);
+    // Rows of two states stand together, so each says which state it was reported to.
+    expect(money.lobbying.map((l) => l.state)).toEqual(['ME', 'OH']);
+  });
+
+  it("a state's rows stand once, in that state's answer when the person has one", async () => {
+    await turnFundingOn(testApp);
+    const person = await official();
+    await lobbyingRow(person.id, 'WA', 'wa');
+    await lobbyingRow(person.id, 'OH', 'oh');
+    const scopes = ['federal', 'WA'];
+
+    // Washington's rows with Washington's money; Ohio has no answer of its own: with the first.
+    expect(keysIn(await linesOf(person.id, { scope: 'WA', scopes }))).toEqual([
+      'lobby:WA:zz-fixture:wa',
+    ]);
+    expect(keysIn(await linesOf(person.id, { scope: 'federal', scopes }))).toEqual([
+      'lobby:OH:zz-fixture:oh',
+    ]);
+  });
+
+  it('a state asked for by name sends its rows though the person has no money there', async () => {
+    const db = testApp.deps.db;
+    await loadStateScope(db);
+    await turnFundingOn(testApp);
+    const person = await official();
+    await lobbyingRow(person.id, 'WA', 'wa');
+    await lobbyingRow(person.id, 'OH', 'oh');
+    const built = await buildPersonMoney(db, await readContext(), person.id, { scope: 'WA' });
+    expect(built === 'not_found' ? null : keysIn(built.lobbying)).toEqual([
+      'lobby:WA:zz-fixture:wa',
+    ]);
+  });
+
+  it("a row read from a data file links to the state's page, and never to the file", async () => {
+    await turnFundingOn(testApp);
+    const person = await official();
+    const file = 'https://prd.tecprd.ethicsefile.com/public/lobby/public/TEC_LA_CSV.zip';
+    await lobbyingRow(person.id, 'TX', 'file', { sourceUrl: file });
+    await lobbyingRow(person.id, 'TX', 'elsewhere', { sourceUrl: 'https://example.org/a.html' });
+    const lines = await linesOf(person.id, { scope: 'TX' });
+    expect(lines.map((l) => [l.key, l.sourceUrl])).toEqual([
+      ['lobby:TX:zz-fixture:file', 'https://www.ethics.texas.gov/data-reports/lobby/'],
+    ]);
+    const logged = testApp.logs.filter((l) => l.parsed['event'] === 'funding.link_invalid');
+    expect(logged.map((l) => l.parsed['key'])).toEqual(['lobby:TX:zz-fixture:elsewhere']);
+  });
+
+  it('nothing is sent while the lobbying switch is off, loaded campaign money or not', async () => {
+    const db = testApp.deps.db;
+    await loadStateScope(db);
+    await turnFundingOn(testApp);
+    const person = await official();
+    await lobbyingRow(person.id, 'WA', 'wa');
+
+    expect(await linesOf(person.id, { lobbyingOn: false })).toEqual([]);
+    expect(await linesOf(person.id, { lobbyingOn: null })).toEqual([]);
+    // As the route answers today: the switch is off until it is stored and turned on.
+    const money = PersonMoneySchema.parse(
+      await okBody(await testApp.request.get(`/v1/people/${person.id}/money?scope=WA`)),
+    );
+    expect(money.lobbying).toEqual([]);
+    expect(keysIn(await linesOf(person.id))).toEqual(['lobby:WA:zz-fixture:wa']);
+  });
+
+  it('nothing is sent while funding is off, with the lobbying switch on', async () => {
+    const db = testApp.deps.db;
+    const person = await official();
+    await lobbyingRow(person.id, 'WA', 'wa');
     expect(await linesOf(person.id)).toEqual([]);
+    expect(await buildPersonMoney(db, await readContext(), person.id, {})).toBe('not_found');
+  });
+
+  it('a state without a loaded money scope is still no scope to ask for', async () => {
+    await turnFundingOn(testApp);
+    const person = await official();
+    await lobbyingRow(person.id, 'OH', 'oh');
     await expectEnvelope(
-      await testApp.request.get(`/v1/people/${person.id}/money?scope=${STATE}`),
+      await testApp.request.get(`/v1/people/${person.id}/money?scope=OH`),
       'not_found',
     );
   });
 
-  it('a loaded state scope sends nothing while funding is off', async () => {
-    const db = testApp.deps.db;
-    await loadStateScope(db);
-    const person = await official();
-    await insertStateLobbyingRow(db, { personId: person.id });
-    expect(await linesOf(person.id)).toEqual([]);
-  });
-
   it('no line carries a vote key or a lobbyist marker', async () => {
-    const db = testApp.deps.db;
-    await loadStateScope(db);
     await turnFundingOn(testApp);
     const person = await official();
-    await insertStateLobbyingRow(db, {
-      personId: person.id,
+    await lobbyingRow(person.id, 'WA', 'marked', {
       employerDisplayName: 'Fixture Employer Reviewed',
       employerNamesAsFiled: [`${SPELLING_MARKER} AND ASSOCIATES`, 'FIXTURE EMPLOYER REVIEWED'],
     });
@@ -220,26 +286,27 @@ describe("a person's state lobbying lines", () => {
     expect(findForbiddenKeys(lines)).toEqual([]);
   });
 
-  it('a line whose link fails is left out and logged with its key only', async () => {
+  it("a link off the state's own list is left out and logged with its key only", async () => {
     const db = testApp.deps.db;
+    // The campaign money scope names data.example.test: that list is not asked any more.
     await loadStateScope(db);
     await turnFundingOn(testApp);
     const person = await official();
-    await insertStateLobbyingRow(db, {
-      personId: person.id,
-      sourceKey: 'lobby:ZZ:zz-fixture:kept',
+    await lobbyingRow(person.id, 'WA', 'kept');
+    await lobbyingRow(person.id, 'WA', 'money-host', {
+      sourceUrl: 'https://data.example.test/resource/zz-fixture.json',
     });
-    await insertStateLobbyingRow(db, {
-      personId: person.id,
-      sourceKey: 'lobby:ZZ:zz-fixture:elsewhere',
-      sourceUrl: 'https://elsewhere.example.org/resource/zz-fixture.json',
-    });
+    // Another state's official site is no place for a Washington filing.
+    await lobbyingRow(person.id, 'WA', 'other-state', { sourceUrl: URLS['OH'] ?? '' });
 
-    expect((await linesOf(person.id)).map((l) => l.key)).toEqual(['lobby:ZZ:zz-fixture:kept']);
+    expect(keysIn(await linesOf(person.id))).toEqual(['lobby:WA:zz-fixture:kept']);
     const logged = testApp.logs.filter((l) => l.parsed['event'] === 'funding.link_invalid');
-    expect(logged.map((l) => l.parsed['key'])).toEqual(['lobby:ZZ:zz-fixture:elsewhere']);
+    expect(logged.map((l) => l.parsed['key'])).toEqual([
+      'lobby:WA:zz-fixture:money-host',
+      'lobby:WA:zz-fixture:other-state',
+    ]);
     for (const line of logged) {
-      expect(line.raw).not.toContain('elsewhere.example.org');
+      expect(line.raw).not.toContain('example.test');
     }
   });
 });

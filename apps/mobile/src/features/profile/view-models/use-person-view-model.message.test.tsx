@@ -120,6 +120,38 @@ afterEach(() => {
   resetShareHandoff();
 });
 
+describe("the first drawing and the owner's profile", () => {
+  it('waits for the owner, whose bio stands over the page, and comes with them', () => {
+    const id = ownerId(6);
+    reads.person = { ...DANA, claimedBy: ownerSummary(id) };
+    reads.owner = undefined;
+    const hook = renderHookWithClient(() => usePersonViewModel(DANA.slug));
+    expect(hook.result.current).toEqual({ status: 'loading' });
+    reads.owner = ownerProfile(id, false);
+    hook.rerender();
+    expect(readyOf(hook.result.current).claimedProfile?.bio).toBe(ownerProfile(id, false).bio);
+  });
+
+  it('waits no longer than a moment', async () => {
+    const id = ownerId(7);
+    reads.person = { ...DANA, claimedBy: ownerSummary(id) };
+    reads.owner = undefined;
+    const hook = renderHookWithClient(() => usePersonViewModel(DANA.slug));
+    expect(hook.result.current).toEqual({ status: 'loading' });
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    expect(readyOf(hook.result.current).claimedProfile).toBeNull();
+  });
+
+  it('an unclaimed person is drawn at once', () => {
+    reads.person = { ...DANA, claimed: false, claimedBy: null };
+    reads.owner = undefined;
+    const hook = renderHookWithClient(() => usePersonViewModel(DANA.slug));
+    expect(hook.result.current.status).toBe('ready');
+  });
+});
+
 describe("Message to a claimed profile's owner", () => {
   it('messageHref is null for an unclaimed person, for the owner and while canMessage is false', async () => {
     const unclaimedId = ownerId(1);

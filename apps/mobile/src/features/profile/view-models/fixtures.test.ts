@@ -237,6 +237,12 @@ describe("a person's page fixtures", () => {
         'personSeatMapApproximate',
         'personNoCurrentSeat',
         'personGovernmentEnded',
+        'personNameChecked',
+        'personNameDisputed',
+        'personSeveralOffices',
+        'personFirstRace',
+        'personNameAged',
+        'personNameResult',
         'personTermEnded',
         'personSeatNotKnown',
         'personStale',
@@ -316,8 +322,8 @@ describe("a person's page fixtures", () => {
       items: [],
       status: 'end',
     });
-    // The page before its posts answer draws no posts block.
-    expect(personData(personFixtures.personOfficeholder).posts).toBeNull();
+    // No post tags the person of the other states either.
+    expect(personData(personFixtures.personOfficeholder).posts?.items).toEqual([]);
   });
 
   it('the report sheet and the share menu', () => {
@@ -336,7 +342,13 @@ describe("a person's page fixtures", () => {
     const message = personData(personFixtures.personMessage);
     expect(message.messageHref).toMatch(/^\/messages\/to-[0-9a-f-]{36}$/);
     expect(message.person).toEqual(personData(personFixtures.personOfficeholder).person);
-    const toOwner = ['personClaimed', 'personClaimedOffered', 'personHelpError', 'personToolsOff'];
+    const toOwner = [
+      'personClaimed',
+      'personClaimedOffered',
+      'personFirstRace',
+      'personHelpError',
+      'personToolsOff',
+    ];
     for (const [name, vm] of Object.entries(PERSON_STATES)) {
       if (vm.status !== 'ready' || name === 'personMessage') continue;
       if (toOwner.includes(name)) {

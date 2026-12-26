@@ -85,7 +85,7 @@ function candidacyFor(filedOffice: OfficeSummary): CandidacyView {
     partyLabel: FILER.partyLabel,
     status: 'filed',
     statusHistory: [
-      { status: 'filed', on: '2026-11-09', sourceUrl: 'https://elections.fixture.test/filings' },
+      { status: 'filed', on: '2026-11-09', dayKnown: true, sourceUrl: 'https://elections.fixture.test/filings' },
     ],
     filedOn: '2026-11-09',
     sourceUrl: 'https://elections.fixture.test/filings',

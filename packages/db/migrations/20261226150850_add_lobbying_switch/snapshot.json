@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "ebb25978-063f-4036-833f-506edcac370a",
+  "prevIds": [
+    "0aa3166a-394e-4c39-8a27-8fc8692908b7"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_flags"
+      ],
+      "writes": [
+        "s|ck|public.app_flags.app_flags_key_check"
+      ],
+      "reads": [
+        "n|tbl|public.app_flags",
+        "n|sch|public",
+        "n|col|public.app_flags.key",
+        "e|col|public.app_flags.key"
+      ],
+      "sqlHash": "84ccb845d2c7733b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"app_flags\",\"app_flags_key_check\"]",
+      "set": {
+        "value": "\"key\" in (\n    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',\n    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',\n    'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on', 'lobbying_on')"
+      }
+    }
+  ]
+}

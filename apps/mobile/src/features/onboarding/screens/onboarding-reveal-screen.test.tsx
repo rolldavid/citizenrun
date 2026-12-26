@@ -113,7 +113,7 @@ function rowNames(): string[] {
 /** The map reports that it has loaded. */
 function mapReady(): void {
   act(() => {
-    mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
+    mapFake.emitStatus({ kind: 'ready', styleErrors: 0, missing: 0 });
   });
 }
 

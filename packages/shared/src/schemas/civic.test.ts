@@ -228,6 +228,7 @@ describe('civic shapes', () => {
       'payMaxCents',
       'payMinCents',
       'hoursPerWeek',
+      'termYears',
       'filingFeeCents',
       'filingDeadline',
       'featuredHolderSince',
@@ -1169,6 +1170,7 @@ describe('PersonPosition', () => {
       relation: 'prior_office',
       years: { from: 2019, to: 2024 },
       votesCast: null,
+      incomplete: true,
     };
     const parse = (status: string, bodies: unknown[]) =>
       TrackRecordSchema.safeParse({ ...NOT_KNOWN_TRACK_RECORD, votes: { status, bodies } }).success;
@@ -1272,6 +1274,7 @@ describe('the contact points of an office', () => {
     kind: 'phone',
     value: '(336) 555-2368',
     desk: 'main_office',
+    alsoElections: false,
     sourceUrl: 'https://city.example.test/contact',
     checkedOn: '2026-12-20',
   };

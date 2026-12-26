@@ -199,6 +199,7 @@ type LostCandidate = {
   readonly slug: string;
   readonly unitKey: string;
   readonly districtKey: string;
+  readonly templateKey: string | null;
   readonly officeTypeId: string | null;
   readonly isPlaceholder: boolean;
 };
@@ -208,14 +209,41 @@ type GainedCandidate = {
   readonly base: string;
   readonly unitKey: string;
   readonly districtKey: string;
+  readonly templateKey: string | null;
   readonly officeTypeId: string | null;
   readonly jurisdictionKind: string | null;
 };
+
+const WHOLE_UNIT_TIGER = /^tiger:(?:county|place|cousub|concity|unsd|elsd|scsd):\d+$/u;
+const WARD_DISTRICT_KEY = /^ward:[^:]+:(.+)$/u;
+
+/**
+ * Normalizes a district key to the logical land slot within `unitKey` so an office moving between
+ * a fallback district (`parent_fallback:` or `county_approx:`) and an exact boundary (`ward:` or
+ * unit `tiger:`) stays in the same 1-to-1 transfer group without crossing distinct wards or
+ * legislative districts.
+ */
+function canonicalDistrictSlot(unitKey: string, districtKey: string): string {
+  const fallbackPrefix = `parent_fallback:${unitKey}:`;
+  if (districtKey.startsWith(fallbackPrefix)) {
+    const label = districtKey.slice(fallbackPrefix.length);
+    return label === 'all' ? 'whole-unit' : `sub:${label}`;
+  }
+  const ward = WARD_DISTRICT_KEY.exec(districtKey);
+  if (ward?.[1] !== undefined) {
+    return `sub:${ward[1]}`;
+  }
+  if (districtKey === `county_approx:${unitKey}` || WHOLE_UNIT_TIGER.test(districtKey)) {
+    return 'whole-unit';
+  }
+  return districtKey;
+}
 
 function parseOfficeRequest(req: OfficeSlugRequest): GainedCandidate | null {
   let unitKey = req.jurisdictionKey ?? null;
   let districtKey = req.districtKey ?? null;
   let officeTypeId = req.officeTypeId ?? null;
+  let templateKey: string | null = null;
   if (req.identity.startsWith('contest:')) {
     const parts = req.identity.split('|');
     if (parts.length === 4) {
@@ -228,6 +256,9 @@ function parseOfficeRequest(req: OfficeSlugRequest): GainedCandidate | null {
       unitKey ??= parts[0] ?? null;
       districtKey ??= parts[2] ?? null;
       const keyPart = parts[1] ?? '';
+      if (keyPart !== '' && keyPart !== 'placeholder') {
+        templateKey = keyPart;
+      }
       if (officeTypeId === null && KNOWN_OFFICE_TYPES.has(keyPart)) {
         officeTypeId = keyPart;
       }
@@ -241,6 +272,7 @@ function parseOfficeRequest(req: OfficeSlugRequest): GainedCandidate | null {
     base: req.base,
     unitKey,
     districtKey,
+    templateKey,
     officeTypeId,
     jurisdictionKind: req.jurisdictionKind ?? null,
   };
@@ -262,6 +294,7 @@ function parseLostEntry(
       slug,
       unitKey,
       districtKey,
+      templateKey: null,
       officeTypeId: prior?.office_type_id ?? parts[2] ?? null,
       isPlaceholder: prior?.placeholder === true,
     };
@@ -275,12 +308,14 @@ function parseLostEntry(
   const districtKey = prior?.district_key ?? partDistrict;
   if (unitKey === '' || districtKey === '') return null;
   const isPlaceholder = keyPart === 'placeholder' || prior?.placeholder === true;
+  const templateKey = keyPart === '' || keyPart === 'placeholder' ? null : keyPart;
   const officeTypeId = prior?.office_type_id ?? (KNOWN_OFFICE_TYPES.has(keyPart) ? keyPart : null);
   return {
     identity,
     slug,
     unitKey,
     districtKey,
+    templateKey,
     officeTypeId,
     isPlaceholder,
   };
@@ -320,6 +355,14 @@ function compatibleTransfer(lost: LostCandidate, gained: GainedCandidate): boole
     if (!sameType && !specialUpgrade) {
       return false;
     }
+  }
+  if (
+    lost.templateKey !== null &&
+    gained.templateKey !== null &&
+    lost.templateKey === gained.templateKey &&
+    lost.districtKey !== gained.districtKey
+  ) {
+    return true;
   }
   return slugMatchesBase(lost.slug, gained.base);
 }
@@ -363,7 +406,7 @@ export function planOfficeSlugTransfers(
     seenFresh.add(req.identity);
     const parsed = parseOfficeRequest(req);
     if (parsed === null) continue;
-    const landKey = `${parsed.unitKey}\0${parsed.districtKey}`;
+    const landKey = `${parsed.unitKey}\0${canonicalDistrictSlot(parsed.unitKey, parsed.districtKey)}`;
     const list = gainedByLand.get(landKey) ?? [];
     list.push(parsed);
     gainedByLand.set(landKey, list);
@@ -382,7 +425,7 @@ export function planOfficeSlugTransfers(
     if (hasPrior && prior === undefined) continue;
     const parsed = parseLostEntry(identity, slug, prior);
     if (parsed === null) continue;
-    const landKey = `${parsed.unitKey}\0${parsed.districtKey}`;
+    const landKey = `${parsed.unitKey}\0${canonicalDistrictSlot(parsed.unitKey, parsed.districtKey)}`;
     if (!gainedByLand.has(landKey)) continue;
     const list = lostByLand.get(landKey) ?? [];
     list.push(parsed);
@@ -436,6 +479,36 @@ export function applyOfficeSlugTransfers(
     next.set(transfer.toIdentity, transfer.slug);
   }
   return next;
+}
+
+/**
+ * The transfers stage 4 recorded in its office references (`slug_from`), as they still hold: the
+ * registry gives the slug to the old identity alone, that identity is no office of `offices`, the
+ * new one has no slug yet, and no other office claims the slug.
+ */
+export function recordedOfficeSlugTransfers(
+  registry: SlugRegistry,
+  offices: readonly {
+    readonly identity: string;
+    readonly slug: string;
+    readonly slug_from?: string | undefined;
+  }[],
+): readonly OfficeSlugTransfer[] {
+  const alive = new Set(offices.map((office) => office.identity));
+  const claims = new Map<string, number>();
+  for (const { slug } of offices) claims.set(slug, (claims.get(slug) ?? 0) + 1);
+  const holders = new Map<string, number>();
+  for (const slug of registry.values()) holders.set(slug, (holders.get(slug) ?? 0) + 1);
+  return offices.flatMap(({ identity, slug, slug_from: from }) =>
+    from !== undefined &&
+    registry.get(from) === slug &&
+    holders.get(slug) === 1 &&
+    !alive.has(from) &&
+    !registry.has(identity) &&
+    claims.get(slug) === 1
+      ? [{ fromIdentity: from, toIdentity: identity, slug }]
+      : [],
+  );
 }
 
 /** Assigns office slugs, preserving addresses across strictly 1-to-1 replacements. */

@@ -26,10 +26,13 @@ export function mississippiBillSourceUrl(
 ): string | null {
   if (bill.state !== 'MS' || !officialHosts.includes(MISSISSIPPI)) return null;
   const { session, identifier } = bill;
-  if (session !== '2025' && session !== '20251E') return null;
+  if (!session) return null;
+  const sessionMatch = /^(20\d{2})(1E)?$/.exec(session);
+  if (!sessionMatch?.[1] || Number(sessionMatch[1]) < 2025) return null;
+  const isSpecial = sessionMatch[2] === '1E';
   const [, code, number] = /^(HB|SB|HC|SC|JR|SN|SR) ([1-9][0-9]{0,3})$/.exec(identifier) ?? [];
   if (!code || !number) return null;
-  if (session === '20251E' && !['HB', 'SB', 'SR'].includes(code)) return null;
+  if (isSpecial && !['HB', 'SB', 'SR'].includes(code)) return null;
   const id = code + number.padStart(4, '0');
   return historyUrl(
     urls,
@@ -44,14 +47,22 @@ export function newMexicoBillSourceUrl(
   officialHosts: readonly string[],
   bill: Measure,
 ): string | null {
-  if (bill.state !== 'NM' || bill.session !== '2025' || !officialHosts.includes(NEW_MEXICO))
+  const { session } = bill;
+  if (
+    bill.state !== 'NM' ||
+    !session ||
+    !/^20\d{2}$/.test(session) ||
+    Number(session) < 2025 ||
+    !officialHosts.includes(NEW_MEXICO)
+  )
     return null;
   const [, chamber, type, number] =
     /^([HS])(B|M|JM|JR) ([1-9][0-9]{0,3})$/.exec(bill.identifier) ?? [];
   if (!chamber || !type || !number) return null;
+  const shortYear = session.slice(2);
   return historyUrl(
     urls,
     NM_HISTORY,
-    `http://${NEW_MEXICO}/Legislation/Legislation?chamber=${chamber}&legType=${type}&legNo=${number}&year=25`,
+    `http://${NEW_MEXICO}/Legislation/Legislation?chamber=${chamber}&legType=${type}&legNo=${number}&year=${shortYear}`,
   );
 }

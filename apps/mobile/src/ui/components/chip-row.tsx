@@ -1,8 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX, Ref } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { LayoutChangeEvent, ScrollViewInstance, ViewInstance, ViewStyle } from 'react-native';
-import { Defs, LinearGradient, Rect, Stop, Svg } from 'react-native-svg';
 
 import { elevationStyle } from '@/ui/elevation';
 import { useReducedMotion } from '@/ui/motion';
@@ -11,6 +10,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
 import { Chip } from './chip';
+import { EdgeFade } from './edge-fade';
 import { Icon } from './icon';
 import { IssueChip } from './issue-chip';
 import { KeyGroup } from './key-group';
@@ -290,26 +290,14 @@ function RowEnd({
   testID: string;
 }): JSX.Element {
   const theme = useTheme();
-  const id = `row-end-${useId().replace(/[^A-Za-z0-9]/g, '')}`;
   const after = side === 'after';
-  const ground = theme.color.bg;
   return (
     <View
       style={[END, after ? { right: 0 } : { left: 0 }]}
       pointerEvents="box-none"
       {...HIDDEN_FROM_READERS}
     >
-      <View style={ROW_END_FILL} pointerEvents="none">
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id={id} x1={after ? '0' : '1'} y1="0" x2={after ? '1' : '0'} y2="0">
-              <Stop offset="0" stopColor={ground} stopOpacity={0} />
-              <Stop offset={FADE_SHARE} stopColor={ground} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill={`url(#${id})`} />
-        </Svg>
-      </View>
+      <EdgeFade side={side} ground={theme.color.bg} solidFrom={FADE_SHARE} style={ROW_END_FILL} />
       <View style={[ARROW_BOX, after ? { right: RING_ROOM } : { left: RING_ROOM }]}>
         <Pressable
           role="button"

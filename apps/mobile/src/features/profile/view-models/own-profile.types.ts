@@ -26,7 +26,7 @@ export type OwnProfileViewModel = ViewState<{
   posts: Paged<PostCell> | null; // E-USR-02; null while another tab is open
   running: Paged<RunningEntry>;
   supporters: readonly SupporterRow[] | null; // one row per offer of E-HELP-03's first page (50), newest first; null when none
-  claimed: { href: Href; currentStatus: CandidacyStatus | null } | null; // SCR-profile: '/c/<slug>' and the newest candidacy's status, null until E-PPL-01 answers
+  claimed: { href: Href; currentStatus: CandidacyStatus | null } | null; // SCR-profile: '/c/<slug>' and the status of the race stood in now, else of the newest, null until E-PPL-01 answers
   bookmarks: Paged<OfficeEntry>;
   followList: FollowListViewModel | null; // not null while a list is open
   editHref: Href; // '/settings/profile'

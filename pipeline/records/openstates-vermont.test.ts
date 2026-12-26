@@ -30,6 +30,29 @@ describe('Vermont measure sources', () => {
     expect(counts).toEqual({ bill_source_url_upgraded: 1 });
   });
 
+  it('computes the ending year for 2027-2028 regular biennium status URLs', () => {
+    const raw2028 = root + 'status/2028/H.42';
+    const counts = {};
+    expect(
+      measureSourceUrl(
+        [raw2028],
+        [host],
+        { state: 'VT', session: '2027-2028', identifier: 'H 42' },
+        counts,
+      ),
+    ).toBe(raw2028.replace('http:', 'https:'));
+    expect(counts).toEqual({ bill_source_url_upgraded: 1 });
+    // Mismatched year (2026 URL for 2027-2028 session) is still refused.
+    expect(
+      measureSourceUrl(
+        [prefix + 'H.42'],
+        [host],
+        { state: 'VT', session: '2027-2028', identifier: 'H 42' },
+        {},
+      ),
+    ).toBeNull();
+  });
+
   it('preserves existing safe links and requires a unique status identity', () => {
     const counts = {};
     const secure = 'https://example.test/measure';

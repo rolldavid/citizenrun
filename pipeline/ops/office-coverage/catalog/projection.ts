@@ -1,6 +1,7 @@
 // The initial projection: the public response shapes a person reads to answer "can someone act on
 // this seat today", by family. Only shared schemas are read; the pipeline imports no app code.
 import {
+  CandidacyViewSchema,
   CommitteeDetailSchema,
   CoverageSchema,
   DeclarationViewSchema,
@@ -113,6 +114,9 @@ export const PROJECTION_ROOTS: readonly ProjectionRoot[] = Object.freeze([
   root('FieldMeta', FieldMetaSchema, 'field-meta', 'offices', ['office', 'person', 'run']),
 ]);
 
+/** The bases no response sends as they stand: an office's page and a person's each extend this one. */
+const NAMED_BASES: readonly z.ZodType[] = [CandidacyViewSchema];
+
 /** A leaf with the family of its root. */
 export type ProjectionLeaf = Leaf & { readonly family: ProjectionFamily };
 
@@ -121,7 +125,7 @@ export function projectionLeaves(
   roots: readonly ProjectionRoot[] = PROJECTION_ROOTS,
 ): ProjectionLeaf[] {
   const familyOf = new Map(roots.map((entry) => [entry.name, entry.family]));
-  return leafPaths(roots).map((leaf) => {
+  return leafPaths(roots, NAMED_BASES).map((leaf) => {
     const rootName = /^[A-Za-z0-9]+/.exec(leaf.path)?.[0] ?? '';
     const family = familyOf.get(rootName);
     if (family === undefined) {

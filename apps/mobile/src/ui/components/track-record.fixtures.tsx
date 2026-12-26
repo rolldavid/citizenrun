@@ -55,6 +55,19 @@ export const STATES = {
     form: 'card',
     testID: 'gallery.track-record-not-known-card',
   },
+  // Some of the votes are on file, not all.
+  notComplete: {
+    label: 'Track record of Lee Fixture',
+    votes: {
+      label: 'Recorded votes',
+      figure: null,
+      missing: 'not complete',
+      lines: ['Fixture House of Representatives, 2023 to 2026'],
+    },
+    money: NOT_KNOWN.money,
+    form: 'card',
+    testID: 'gallery.track-record-not-complete',
+  },
   // Funding is off for everyone: the votes stand alone.
   votesOnly: {
     label: 'Track record of Dana Fixture',

@@ -212,6 +212,8 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.state_ie_oppose_year',
   'money.race_outside_state_support_year',
   'money.race_outside_state_oppose_year',
+  'money.own_spending_joined',
+  'money.funded_amount',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -382,6 +384,7 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.filer_asof_lagging': ['oCents', 'sCents', 'committee', 'cycle', 'through'],
   'money.filer_asof_over_itemised': ['committee', 'cycle', 'oCents', 'sCents'],
   'money.funded': ['committee', 'amountCents', 'funder', 'cycle', 'shareBp'],
+  'money.funded_amount': ['committee', 'amountCents', 'funder', 'cycle'],
   'money.receipts_mix': ['committee', 'receiptsCents', 'cycle', 'individualsBp', 'organizationsBp'],
   'money.receipts_mix_small': COMMITTEE_ONLY,
   'money.affiliated': ['a', 'b'],
@@ -455,6 +458,7 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.own_spending_heading': ['name', 'cycle', 'totalCents'],
   'money.own_spending_line': OWN_SPENDING_LINE,
   'money.own_spending_line_mapped': OWN_SPENDING_LINE,
+  'money.own_spending_joined': ['cents', 'count'],
   'money.own_spending_not_itemised': ['cents'],
   'money.own_spending_conflict': ['totalCents', 'secondSourceCents'],
   'money.link_own_spending': NONE,

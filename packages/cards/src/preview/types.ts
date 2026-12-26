@@ -19,7 +19,7 @@ export type PreviewInput =
       type: 'person';
       format: 'preview';
       name: string;
-      status: 'committee' | 'filed' | 'won' | 'holds' | 'term_ended' | 'none';
+      status: 'committee' | 'filed' | 'won' | 'holds' | 'term_ran' | 'term_ended' | 'none';
       officeTitle: string | null;
       officeCard: RunAgainstData | null;
       photoDataUri: string | null;

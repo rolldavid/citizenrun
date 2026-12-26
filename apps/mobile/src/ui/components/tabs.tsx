@@ -19,8 +19,11 @@ import { Text } from './text';
 import { WordSpace } from './word-space';
 
 export type TabsProps = {
-  /** A count of 0 is not drawn; one above 99 is drawn as "99+". */
-  tabs: readonly { id: string; label: string; count?: number }[];
+  /**
+   * A count of 0 is not drawn; one above 99 is drawn as "99+". With `countIsPart` there are more than
+   * it says, and it is drawn as "24+".
+   */
+  tabs: readonly { id: string; label: string; count?: number; countIsPart?: boolean }[];
   /** The id of the tab whose section is showing. */
   active: string;
   onChange: (id: string) => void;
@@ -138,7 +141,9 @@ function TabCell({ tab, selected, focusable, target, testID, onPress }: TabCellP
       ? null
       : countBadgeOverflows(tab.count)
         ? t('ui.badge.overflow')
-        : String(tab.count);
+        : tab.countIsPart === true
+          ? t('ui.badge.atLeast', { count: String(tab.count) })
+          : String(tab.count);
   const tone = selected ? 'onTintBlue' : 'secondary';
   return (
     <Pressable

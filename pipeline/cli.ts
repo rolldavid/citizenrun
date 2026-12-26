@@ -218,6 +218,7 @@ import {
   dueStates,
   makeS06Crawl,
   openWindowStates,
+  retryCrawlStates,
   sortedStateCodes,
 } from './stages/s06-crawl.ts';
 import {
@@ -358,6 +359,12 @@ import { orderFor } from './ops/collection/work-order.ts';
 import { rosterOrder } from './ops/collection/roster-order.ts';
 import { orderFormRun } from './ops/collection/form-feedback.ts';
 import { publishPriorities } from './ops/office-scan.ts';
+import {
+  DEFAULT_LOOKAHEAD_DAYS,
+  formatLawWatchGroups,
+  groupQuoteDateAlerts,
+  scanTemplatesDirectory,
+} from './ops/law-watch.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { buildDailyPlan, renderDailyPlanMarkdown } from './ops/daily-plan.ts';
 import type { DailyGapPlan, DailyPlanOptions } from './ops/daily-plan.ts';
@@ -1062,8 +1069,8 @@ const SEED_USAGE = `usage: pnpm run pipeline ${SEED_LINE}`;
 const SEED_FLAGS: ReadonlySet<string> = new Set(['dataset', 'edition', 'file', 'source-url']);
 const PLAN_OUT = 'plan-out';
 
-/** `base --part websites`: step 10 alone on the state's newest stage 1 output (D-320, PIPE-base-load). */
-const BASE_PARTS: readonly NonNullable<StageOptions['part']>[] = ['websites'];
+/** `base --part websites|wards`: rerun step 10 or ward layers alone on the state's newest stage 1 output. */
+const BASE_PARTS: readonly NonNullable<StageOptions['part']>[] = ['websites', 'wards'];
 
 /**
  * A stage command: the module over `--state`, or with `--plan-out` only the states it would run.
@@ -1535,7 +1542,14 @@ function crawlCommand(): Command {
       const chosen =
         states === null || states === 'all' ? all : all.filter((c) => states.includes(c));
       const selection =
-        due === undefined ? chosen : dueStates(chosen, await openWindowStates(ctx), ctx.now);
+        due === undefined
+          ? chosen
+          : dueStates(
+              chosen,
+              await openWindowStates(ctx),
+              ctx.now,
+              await retryCrawlStates(ctx, chosen),
+            );
       const planOut = args.flags.get(PLAN_OUT);
       if (planOut !== undefined) {
         const ordered =
@@ -3080,6 +3094,75 @@ const templatesRegroundCommand: Command = {
       `states=${String(regrounded)} skipped=${String(results.length - regrounded)} ${regroundLine(total)} listed=${String(listed)}`,
     );
     return 0;
+  },
+};
+
+const LAW_WATCH_USAGE =
+  'law-watch [--today <YYYY-MM-DD>] [--horizon-days <N>] [--lookback-days <N>] [--dir <path>] [--json]';
+
+/**
+ * `law-watch`: zero-network scan of `data/templates/` for statutory date cliffs within the
+ * lookahead window, grouped by law line so repeated template citations print once with counts.
+ */
+const lawWatchCommand: Command = {
+  name: 'law-watch',
+  usage: LAW_WATCH_USAGE,
+  needsFetcher: () => false,
+  async beforeEnv(args) {
+    const allowed = new Set(['today', 'horizon-days', 'lookback-days', 'dir', 'json']);
+    if (args.states !== null || [...args.flags.keys()].some((flag) => !allowed.has(flag))) {
+      console.error(`usage: pnpm run pipeline ${LAW_WATCH_USAGE}`);
+      return 2;
+    }
+    const today = args.flags.get('today') ?? new Date().toISOString().slice(0, 10);
+    if (!isDay(today)) {
+      console.error(`usage: pnpm run pipeline ${LAW_WATCH_USAGE}`);
+      return 2;
+    }
+    const horizonRaw = args.flags.get('horizon-days');
+    const lookbackRaw = args.flags.get('lookback-days');
+    const horizonDays =
+      horizonRaw === undefined
+        ? DEFAULT_LOOKAHEAD_DAYS
+        : /^\d+$/.test(horizonRaw)
+          ? Number(horizonRaw)
+          : Number.NaN;
+    const lookbackDays =
+      lookbackRaw === undefined ? 0 : /^\d+$/.test(lookbackRaw) ? Number(lookbackRaw) : Number.NaN;
+    if (!Number.isFinite(horizonDays) || !Number.isFinite(lookbackDays)) {
+      console.error(`usage: pnpm run pipeline ${LAW_WATCH_USAGE}`);
+      return 2;
+    }
+    const dir = args.flags.get('dir') ?? join(repoRoot(), 'data', 'templates');
+    const alerts = await scanTemplatesDirectory(dir, { today, horizonDays, lookbackDays });
+    const groups = groupQuoteDateAlerts(alerts);
+    if (args.flags.has('json')) {
+      console.log(
+        JSON.stringify(
+          {
+            today,
+            horizon_days: horizonDays,
+            lookback_days: lookbackDays,
+            alerts: alerts.length,
+            law_lines: groups.length,
+            groups,
+          },
+          null,
+          2,
+        ),
+      );
+      return 0;
+    }
+    for (const line of formatLawWatchGroups(groups)) {
+      console.log(line);
+    }
+    console.log(
+      `law-watch today=${today} horizon_days=${String(horizonDays)} alerts=${String(alerts.length)} law_lines=${String(groups.length)}`,
+    );
+    return 0;
+  },
+  run() {
+    return Promise.resolve(0);
   },
 };
 
@@ -6716,6 +6799,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     payDiscoverCommand,
     payCommand(),
     templatesRegroundCommand,
+    lawWatchCommand,
     localCyclesCommand,
     secondPassCommand,
     fieldReportsCommand,

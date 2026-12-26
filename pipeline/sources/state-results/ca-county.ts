@@ -1,6 +1,7 @@
 // California county-site results (`ca-county-results` and CA `enhanced-voting`): resolves whole-county
 // and single-county municipal, school, community-college and special-district contests strictly within
 // the reporting county so no cross-county district or statewide race can receive a partial result.
+import { isSubUnitDistrictKey } from '../../lib/district-keys.ts';
 import { normaliseOfficeText } from '../../filings/filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../filings/types.ts';
 import { foldUnitName } from '../../stages/contests/resolve.ts';
@@ -111,7 +112,7 @@ function matchOffice(
       o.officeTypeId === officeTypeId &&
       (titleMatch === undefined || titleMatch.test(o.title)) &&
       (seatSuffix === null
-        ? !o.districtKey.startsWith('parent_fallback:')
+        ? !isSubUnitDistrictKey(o.districtKey)
         : o.districtKey.endsWith(seatSuffix)),
   );
   return pickOne(candidates, electionDate, parse);

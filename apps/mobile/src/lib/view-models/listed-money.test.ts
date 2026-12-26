@@ -2,7 +2,14 @@ import type { OfficeDetail, RaceOutsideMoney } from '@citizenrun/shared';
 import { NOT_KNOWN_TRACK_RECORD } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import { raceOutsideOf, trackFundingOf, trackRecordOf } from './listed-money';
+import { TRACK_KNOWN } from './__fixtures__/track-record';
+import {
+  knownTrackRecordOf,
+  raceOutsideOf,
+  trackFundingOf,
+  trackRecordGaps,
+  trackRecordOf,
+} from './listed-money';
 
 const RACE: RaceOutsideMoney = {
   status: 'not_known',
@@ -62,5 +69,61 @@ describe('the track record of a listed person', () => {
         trackRecord: { ...NOT_KNOWN_TRACK_RECORD, votes: { status: 'off', bodies: [] } },
       }),
     ).toEqual({ votes: null, funding: NOT_KNOWN_TRACK_RECORD.funding });
+  });
+
+  it('keeps the halves that say a figure, and tells which are missing', () => {
+    const { votes, funding } = TRACK_KNOWN;
+    const none = NOT_KNOWN_TRACK_RECORD;
+    expect(knownTrackRecordOf({ trackRecord: none })).toBeNull();
+    expect(trackRecordGaps({ trackRecord: none })).toEqual({
+      votes: true,
+      incomplete: false,
+      money: true,
+    });
+    expect(knownTrackRecordOf({ trackRecord: { votes, funding: none.funding } })).toEqual({
+      votes,
+      funding: null,
+    });
+    expect(trackRecordGaps({ trackRecord: { votes, funding: none.funding } })).toEqual({
+      votes: false,
+      incomplete: false,
+      money: true,
+    });
+    expect(trackRecordGaps({ trackRecord: TRACK_KNOWN })).toEqual({
+      votes: false,
+      incomplete: false,
+      money: false,
+    });
+    // A half that is off, or was not sent, is not missing.
+    expect(trackRecordGaps({ trackRecord: { funding } })).toEqual({
+      votes: false,
+      incomplete: false,
+      money: false,
+    });
+    expect(trackRecordGaps({})).toEqual({ votes: false, incomplete: false, money: false });
+  });
+
+  it('a body with its votes counted leads one without, and no count at all is not known', () => {
+    const [first] = TRACK_KNOWN.votes.bodies;
+    if (first === undefined) throw new Error('the fixture has a body');
+    const uncounted = { ...first, bodyKey: 'uncounted', votesCast: null };
+    const of = (bodies: (typeof first)[]) => ({
+      trackRecord: { votes: { status: 'known' as const, bodies } },
+    });
+    expect(knownTrackRecordOf(of([uncounted, first]))?.votes?.bodies).toEqual([first, uncounted]);
+    expect(knownTrackRecordOf(of([uncounted]))).toBeNull();
+    expect(trackRecordGaps(of([uncounted]))).toEqual({
+      votes: true,
+      incomplete: false,
+      money: false,
+    });
+    // Some of the votes are on file: they are not complete, which is another thing.
+    const partly = { ...uncounted, incomplete: true };
+    expect(trackRecordGaps(of([partly]))).toEqual({ votes: false, incomplete: true, money: false });
+    expect(trackRecordGaps(of([partly, first]))).toEqual({
+      votes: false,
+      incomplete: false,
+      money: false,
+    });
   });
 });

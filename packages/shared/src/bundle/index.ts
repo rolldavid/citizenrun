@@ -13,6 +13,7 @@ export * from './finance-reports.ts';
 export * from './campaign-links.ts';
 export * from './committees.ts';
 export { contactPlaceKeys } from './contact-address.ts';
+export { SHARED_HOSTS } from './contact-hosts.ts';
 export * from './contact-points.ts';
 export {
   ATTENDANCE_PERIOD_KINDS,

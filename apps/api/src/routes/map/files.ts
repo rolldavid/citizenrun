@@ -95,9 +95,15 @@ export function registerMapFileRoutes(
       return c.body(built.body, 200, { 'Content-Type': JSON_CONTENT_TYPE });
     }
     const sprite = SPRITE_FILE.exec(file);
-    if (sprite !== null && sprite[1] === assets.spriteHash) {
+    if (sprite !== null) {
+      const files =
+        sprite[1] === assets.spriteHash
+          ? assets.spriteFiles
+          : sprite[1] === assets.previousSprite.hash
+            ? assets.previousSprite.files
+            : null;
       const name = sprite[2] === '@2x' ? 'sprite@2x' : 'sprite';
-      const found = assets.spriteFiles.get(sprite[3] === 'png' ? `${name}.png` : `${name}.json`);
+      const found = files?.get(sprite[3] === 'png' ? `${name}.png` : `${name}.json`);
       if (found !== undefined) {
         return c.body(new Uint8Array(found.bytes), 200, {
           'Content-Type': found.contentType,

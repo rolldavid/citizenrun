@@ -61,14 +61,15 @@ export function HoverTooltip({
           ? t('explore:map.tooltipName', { level, name: target.name })
           : t('explore:map.tooltipLevel', { level, text: words });
       }
-      case 'place':
-        return t('explore:map.tooltipLevel', {
-          level: wordOf(target.level),
-          text:
-            target.count === 1 && target.title !== null
-              ? target.title
-              : t('explore:map.tooltipOffices', { count: target.count }),
-        });
+      case 'place': {
+        const words =
+          target.count === 1 && target.title !== null
+            ? target.title
+            : t('explore:map.tooltipOffices', { count: target.count });
+        return target.level === null
+          ? words
+          : t('explore:map.tooltipLevel', { level: wordOf(target.level), text: words });
+      }
       case 'bubble':
         return t('explore:map.tooltipOffices', { count: target.count });
     }

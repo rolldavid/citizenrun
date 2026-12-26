@@ -13,6 +13,7 @@ import {
   loadSlugRegistry,
   officeIdentity,
   planOfficeSlugTransfers,
+  recordedOfficeSlugTransfers,
   saveSlugRegistry,
 } from './slug.ts';
 
@@ -570,6 +571,25 @@ describe('1-to-1 office slug preservation', () => {
     ).toEqual([]);
   });
 
+  it('takes a recorded transfer only while the registry gives the slug to the old identity alone', () => {
+    const offices = [
+      { identity: 'new', slug: 'zz-alpha-council', slug_from: 'old' },
+      { identity: 'other', slug: 'zz-alpha-mayor' },
+    ];
+    const taken = (entries: readonly (readonly [string, string])[]) =>
+      recordedOfficeSlugTransfers(new Map(entries), offices);
+    const old = ['old', 'zz-alpha-council'] as const;
+    expect(taken([old])).toEqual([
+      { fromIdentity: 'old', toIdentity: 'new', slug: 'zz-alpha-council' },
+    ]);
+    // Done by an earlier edition, or held by another identity by now.
+    expect(taken([['new', 'zz-alpha-council']])).toEqual([]);
+    expect(taken([['third', 'zz-alpha-council']])).toEqual([]);
+    expect(taken([old, ['third', 'zz-alpha-council']])).toEqual([]);
+    // The new identity has a slug of its own.
+    expect(taken([old, ['new', 'zz-alpha-council-2']])).toEqual([]);
+  });
+
   it('ignores older retired registry entries that were absent from the prior published bundle', () => {
     const registry = new Map([
       ['census:1|council-v1|tiger:place:1', 'zz-alpha-council-old'],
@@ -694,5 +714,190 @@ describe('1-to-1 office slug preservation', () => {
     const all = await loadPublishedOffices(bucket);
     expect(all?.size).toBe(2);
     expect(all?.get('ga-sylvester-city')?.placeholder).toBe(true);
+  });
+
+  it('preserves office slugs when by-district seats move from parent_fallback to ward boundaries', () => {
+    const registry = new Map([
+      [
+        'census:168001|board-of-supervisors|parent_fallback:census:168001:district-1',
+        'ms-desoto-county-board-of-supervisors-district-1',
+      ],
+      [
+        'census:168001|board-of-supervisors|parent_fallback:census:168001:district-2',
+        'ms-desoto-county-board-of-supervisors-district-2',
+      ],
+      [
+        'census:168001|election-commissioners|parent_fallback:census:168001:district-1',
+        'ms-desoto-county-election-commissioner-district-1',
+      ],
+      [
+        'census:105001|quorum-court|parent_fallback:census:105001:district-1',
+        'ar-baxter-county-justice-of-the-peace-district-1',
+      ],
+    ]);
+    const priorOffices = new Map([
+      [
+        'ms-desoto-county-board-of-supervisors-district-1',
+        {
+          jurisdiction_key: 'census:168001',
+          district_key: 'parent_fallback:census:168001:district-1',
+          office_type_id: 'county-commission',
+          placeholder: false,
+        },
+      ],
+      [
+        'ms-desoto-county-board-of-supervisors-district-2',
+        {
+          jurisdiction_key: 'census:168001',
+          district_key: 'parent_fallback:census:168001:district-2',
+          office_type_id: 'county-commission',
+          placeholder: false,
+        },
+      ],
+      [
+        'ms-desoto-county-election-commissioner-district-1',
+        {
+          jurisdiction_key: 'census:168001',
+          district_key: 'parent_fallback:census:168001:district-1',
+          office_type_id: 'county-row-other',
+          placeholder: false,
+        },
+      ],
+      [
+        'ar-baxter-county-justice-of-the-peace-district-1',
+        {
+          jurisdiction_key: 'census:105001',
+          district_key: 'parent_fallback:census:105001:district-1',
+          office_type_id: 'county-commission',
+          placeholder: false,
+        },
+      ],
+    ]);
+    const result = assignOfficeSlugs(
+      registry,
+      [
+        {
+          identity: 'census:168001|board-of-supervisors|ward:28033:district-1',
+          base: 'ms-desoto-county-board-of-supervisors-district-1',
+          officeTypeId: 'county-commission',
+          jurisdictionKey: 'census:168001',
+          jurisdictionKind: 'county',
+          districtKey: 'ward:28033:district-1',
+        },
+        {
+          identity: 'census:168001|board-of-supervisors|ward:28033:district-2',
+          base: 'ms-desoto-county-board-of-supervisors-district-2',
+          officeTypeId: 'county-commission',
+          jurisdictionKey: 'census:168001',
+          jurisdictionKind: 'county',
+          districtKey: 'ward:28033:district-2',
+        },
+        {
+          identity: 'census:168001|election-commissioners|ward:28033:district-1',
+          base: 'ms-desoto-county-election-commissioner-district-1',
+          officeTypeId: 'county-row-other',
+          jurisdictionKey: 'census:168001',
+          jurisdictionKind: 'county',
+          districtKey: 'ward:28033:district-1',
+        },
+        {
+          identity: 'census:105001|quorum-court|ward:05005:district-1',
+          base: 'ar-baxter-county-justice-of-the-peace-district-1',
+          officeTypeId: 'county-commission',
+          jurisdictionKey: 'census:105001',
+          jurisdictionKind: 'county',
+          districtKey: 'ward:05005:district-1',
+        },
+      ],
+      { priorOffices },
+    );
+    expect(result.failures).toEqual([]);
+    expect(result.transfers).toHaveLength(4);
+    expect(result.assigned.get('census:168001|board-of-supervisors|ward:28033:district-1')).toBe(
+      'ms-desoto-county-board-of-supervisors-district-1',
+    );
+    expect(result.assigned.get('census:168001|board-of-supervisors|ward:28033:district-2')).toBe(
+      'ms-desoto-county-board-of-supervisors-district-2',
+    );
+    expect(result.assigned.get('census:168001|election-commissioners|ward:28033:district-1')).toBe(
+      'ms-desoto-county-election-commissioner-district-1',
+    );
+    expect(result.assigned.get('census:105001|quorum-court|ward:05005:district-1')).toBe(
+      'ar-baxter-county-justice-of-the-peace-district-1',
+    );
+    expect(
+      result.registry.has(
+        'census:168001|board-of-supervisors|parent_fallback:census:168001:district-1',
+      ),
+    ).toBe(false);
+
+    // Reverting from a ward boundary back to parent_fallback keeps the same address too.
+    const reverted = assignOfficeSlugs(result.registry, [
+      {
+        identity: 'census:168001|board-of-supervisors|parent_fallback:census:168001:district-1',
+        base: 'ms-desoto-county-board-of-supervisors-district-1',
+        officeTypeId: 'county-commission',
+        jurisdictionKey: 'census:168001',
+        jurisdictionKind: 'county',
+        districtKey: 'parent_fallback:census:168001:district-1',
+      },
+    ]);
+    expect(
+      reverted.assigned.get(
+        'census:168001|board-of-supervisors|parent_fallback:census:168001:district-1',
+      ),
+    ).toBe('ms-desoto-county-board-of-supervisors-district-1');
+  });
+
+  it('preserves office slugs when whole-unit seats upgrade from county_approx to exact boundaries and blocks cross-district transfers', () => {
+    const registry = new Map([
+      ['census:220001|school-board|county_approx:census:220001', 'zz-sample-school-board'],
+      ['census:220002|city-council|parent_fallback:census:220002:all', 'zz-sample-city-council'],
+      [
+        'census:220003|board-of-supervisors|parent_fallback:census:220003:district-1',
+        'zz-county-supervisor-district-1',
+      ],
+    ]);
+    const result = assignOfficeSlugs(registry, [
+      {
+        identity: 'census:220001|school-board|tiger:unsd:9900001',
+        base: 'zz-sample-school-board',
+        officeTypeId: 'school-board',
+        jurisdictionKey: 'census:220001',
+        jurisdictionKind: 'school_district',
+        districtKey: 'tiger:unsd:9900001',
+      },
+      {
+        identity: 'census:220002|city-council|tiger:place:9900002',
+        base: 'zz-sample-city-council',
+        officeTypeId: 'city-council',
+        jurisdictionKey: 'census:220002',
+        jurisdictionKind: 'city',
+        districtKey: 'tiger:place:9900002',
+      },
+      {
+        identity: 'census:220003|board-of-supervisors|ward:99003:district-2',
+        base: 'zz-county-supervisor-district-2',
+        officeTypeId: 'county-commission',
+        jurisdictionKey: 'census:220003',
+        jurisdictionKind: 'county',
+        districtKey: 'ward:99003:district-2',
+      },
+    ]);
+    expect(result.assigned.get('census:220001|school-board|tiger:unsd:9900001')).toBe(
+      'zz-sample-school-board',
+    );
+    expect(result.assigned.get('census:220002|city-council|tiger:place:9900002')).toBe(
+      'zz-sample-city-council',
+    );
+    // Different district label must NOT inherit District 1's slug.
+    expect(result.assigned.get('census:220003|board-of-supervisors|ward:99003:district-2')).toBe(
+      'zz-county-supervisor-district-2',
+    );
+    expect(
+      result.registry.get(
+        'census:220003|board-of-supervisors|parent_fallback:census:220003:district-1',
+      ),
+    ).toBe('zz-county-supervisor-district-1');
   });
 });

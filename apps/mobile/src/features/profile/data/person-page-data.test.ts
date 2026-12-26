@@ -2,12 +2,17 @@ import { PersonDetailSchema } from '@citizenrun/shared';
 import type { PersonDetail } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import { personClaimed } from '../view-models/person.fixtures';
+import { personClaimed, personLoggedOut } from '../view-models/person.fixtures';
 
 import { personPlaceholderFromPage } from './person-page-data';
 import type { PersonPageAnswer } from './use-person-page-answer';
 
 function personOf(): PersonDetail {
+  if (personLoggedOut.status !== 'ready') throw new Error('the personLoggedOut fixture is ready');
+  return personLoggedOut.data.person;
+}
+
+function claimedOf(): PersonDetail {
   if (personClaimed.status !== 'ready') throw new Error('the personClaimed fixture is ready');
   return personClaimed.data.person;
 }
@@ -20,17 +25,15 @@ function answerOf(person: PersonDetail): PersonPageAnswer {
 
 describe('personPlaceholderFromPage', () => {
   it('sets claimedBy to null and keeps every other key', () => {
-    const person = personOf();
-    expect(person.claimedBy).not.toBeNull();
-    const answer = answerOf(person);
+    const answer = answerOf(personOf());
     const result = personPlaceholderFromPage(answer);
-    expect(result.claimedBy).toBeNull();
-    for (const [key, value] of Object.entries(answer.data)) {
-      expect(Reflect.get(result, key), key).toEqual(value);
-    }
-    expect(Object.keys(result)).toHaveLength(Object.keys(answer.data).length + 1);
-    // Whether the profile is claimed stays its own fact.
-    expect(result.claimed).toBe(true);
+    expect(result).toEqual({ ...answer.data, claimedBy: null });
+  });
+
+  it('gives nothing for a claimed person, whose owner the page leaves out', () => {
+    const person = claimedOf();
+    expect(person.claimedBy).not.toBeNull();
+    expect(personPlaceholderFromPage(answerOf(person))).toBeNull();
   });
 
   it('does not change the answer', () => {

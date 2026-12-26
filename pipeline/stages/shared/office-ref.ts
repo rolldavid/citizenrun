@@ -113,6 +113,9 @@ export const OfficeRefRowSchema = z.strictObject({
   seat_count_known: z.boolean().optional(),
   // Statutory list of lawful board sizes for ballot-based size resolution.
   legal_sizes: z.array(z.int().min(1).max(50)).min(2).max(10).optional(),
+  // PIPE-slugs: the old identity stage 4 took this office's slug from; absent when it took none, or
+  // in a row written before it.
+  slug_from: z.string().min(1).max(700).optional(),
 });
 export type OfficeRefRow = z.infer<typeof OfficeRefRowSchema>;
 
@@ -134,6 +137,7 @@ const PLACE_KEYED_RULES_STATES: ReadonlySet<string> = new Set([
   'IN',
   'LA',
   'MN',
+  'MO',
   'ND',
   'OH',
   'PA',

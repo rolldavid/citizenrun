@@ -687,12 +687,18 @@ export const BoundarySourceSchema = z
       .string()
       .regex(/^\d{2}$/, 'not a two-digit state FIPS code')
       .optional(),
-    /** Property carrying each feature's unit GEOID in a multi-unit state file. */
+    /** Property carrying each feature's unit GEOID or name in a multi-unit layer. */
     unit_field: text(100).optional(),
+    /** Optional mapping from trimmed unit_field values (case-insensitive) to 5-to-7-digit unit GEOIDs. */
+    unit_map: z.record(text(100), z.string().regex(/^\d{5,7}$/, 'not a unit GEOID')).optional(),
+    /** Optional leading character length taken from unit_field to form the unit GEOID (e.g. 5 for county). */
+    unit_prefix_length: z.int().min(5).max(7).optional(),
     /** Property to dissolve split polygon parts by before deduplicating labels. */
     dissolve_field: text(100).optional(),
     /** Whether district voters elect the seat ('district') or the whole unit votes ('whole_unit'). */
     voters: z.enum(['district', 'whole_unit']).optional(),
+    /** Optional list of office type IDs permitted to bind to this layer's districts. */
+    office_types: z.array(RefIdSchema.max(60)).min(1).max(20).optional(),
     /** Unit GEOIDs omitted from a multi-unit layer (for example, superseded county lines). */
     exclude_geoids: z
       .array(z.string().regex(/^\d{5,7}$/, 'not a unit GEOID'))
@@ -704,8 +710,18 @@ export const BoundarySourceSchema = z
     licence_text: text(2000),
     retrieved_on: IsoDateSchema,
     label_field: text(100),
+    /** Optional rule for extracting the district identifier from label_field before prefixing. */
+    label_extract: z.enum(['last_integer']).optional(),
+    /** Optional mapping from raw/extracted label values to canonical labels (e.g. '1' -> 'I'). */
+    label_map: z.record(text(60), text(60)).optional(),
     /** Written before each label when the layer holds only the number ('District ' + '3'). */
     label_prefix: text(40).optional(),
+    /** Skip individual features with missing labels or invalid polygons instead of rejecting the layer. */
+    skip_invalid_features: z.boolean().optional(),
+    /** Follow ArcGIS resultOffset pagination when a query hits the server's transfer limit. */
+    paginate: z.boolean().optional(),
+    /** Override the default 12% population deviation cap when a board intentionally has unequal seats. */
+    max_population_deviation_pct: z.number().min(1).max(100).optional(),
     format: z.enum(['geojson', 'tiger_cousub']),
   })
   .superRefine((entry, ctx) => {
@@ -2339,6 +2355,107 @@ export async function loadSpecialElections(
   return deepFreeze(rows);
 }
 
+export const WHOLE_UNIT_DISTRICTS_FILE = 'whole-unit-districts.yaml';
+
+export const WholeUnitDistrictEntrySchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    unit_geoid: z
+      .string()
+      .regex(/^\d{5,7}$/, 'not a five-to-seven-digit unit GEOID')
+      .optional(),
+    jurisdiction_key: SourceKeySchema.optional(),
+    office_type: RefIdSchema.max(60),
+    unit_name: text(200),
+    source_url: SafeUrlSchema,
+    verified_on: IsoDateSchema,
+    note: text(500).optional(),
+  })
+  .refine(
+    (entry) => entry.unit_geoid !== undefined || entry.jurisdiction_key !== undefined,
+    'set at least one of unit_geoid or jurisdiction_key',
+  );
+export type WholeUnitDistrictEntry = z.infer<typeof WholeUnitDistrictEntrySchema>;
+
+export const WholeUnitDistrictsFileSchema = z.array(WholeUnitDistrictEntrySchema).max(2000);
+
+/** Loads `<dir>/whole-unit-districts.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadWholeUnitDistricts(
+  dir: string = dataDir(),
+): Promise<readonly WholeUnitDistrictEntry[]> {
+  const path = join(dir, WHOLE_UNIT_DISTRICTS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, WholeUnitDistrictsFileSchema);
+  return deepFreeze(rows);
+}
+
+// --- data/winner-holds.yaml ---
+
+export const WINNER_HOLDS_FILE = 'winner-holds.yaml';
+
+export const WinnerHoldReasonSchema = z.enum([
+  'resigned',
+  'declined',
+  'ineligible',
+  'voided',
+  'disqualified',
+]);
+export type WinnerHoldReason = z.infer<typeof WinnerHoldReasonSchema>;
+
+export const WinnerHoldEntrySchema = z
+  .strictObject({
+    id: RegisterIdSchema,
+    state: StateCodeSchema,
+    office_slug: SlugSchema.optional(),
+    office_type_id: RefIdSchema.optional(),
+    district_key: SourceKeySchema.optional(),
+    winner_name: text(200),
+    election_date: CalendarDateSchema,
+    reason: WinnerHoldReasonSchema,
+    source_url: SafeUrlSchema,
+    quote: text(2000),
+    verified_on: CalendarDateSchema,
+    next_look: CalendarDateSchema,
+    notes: text(1000).nullable().default(null),
+  })
+  .refine(
+    (entry) => entry.office_slug !== undefined || entry.district_key !== undefined,
+    'set at least one of office_slug or district_key',
+  );
+export type WinnerHoldEntry = z.infer<typeof WinnerHoldEntrySchema>;
+
+export const WinnerHoldsFileSchema = z
+  .array(WinnerHoldEntrySchema)
+  .max(1000)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'id'],
+          message: 'duplicate winner hold id',
+        });
+      }
+      seen.add(row.id);
+    });
+  });
+export type WinnerHoldsFile = z.infer<typeof WinnerHoldsFileSchema>;
+
+/** Loads `<dir>/winner-holds.yaml`, or an empty list when absent; throws DataFileError on invalid entries. */
+export async function loadWinnerHolds(
+  dir: string = dataDir(),
+): Promise<readonly WinnerHoldEntry[]> {
+  const path = join(dir, WINNER_HOLDS_FILE);
+  if (!existsSync(path)) {
+    return Object.freeze([]);
+  }
+  const rows = await readYamlFile(path, WinnerHoldsFileSchema);
+  return deepFreeze(rows);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -2382,6 +2499,8 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     executiveActionIssues: loadExecutiveActionIssues,
     bundleWithholds: loadBundleWithholds,
     specialElections: loadSpecialElections,
+    wholeUnitDistricts: loadWholeUnitDistricts,
+    winnerHolds: loadWinnerHolds,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

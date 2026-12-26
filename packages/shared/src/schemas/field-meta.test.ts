@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { SOURCE_CADENCES } from '../freshness/source-cadences.ts';
 import { STORED_CHECK_LAG_HOURS } from '../freshness/targets.ts';
 import { FieldMetaSchema } from './common.ts';
-import { fieldMetaEntries, freshnessOf, toFieldMeta } from './field-meta.ts';
+import { fieldMetaEntries, freshnessOf, nameProofOf, toFieldMeta } from './field-meta.ts';
 import type { FieldMetaOptions } from './field-meta.ts';
 
 const ROW = {
@@ -52,8 +53,87 @@ describe('toFieldMeta', () => {
     expect(toFieldMeta(ROW, PAGES)).toEqual(META);
   });
 
+  it('says how often its source is checked, only of one source that is on time', () => {
+    const daily = { ...ROW, source_url: SOURCE_CADENCES.daily[0] };
+    const weekly = { ...ROW, source_url: SOURCE_CADENCES.weekly[0] };
+    const read = (row: unknown, hours = 1) => {
+      const meta = toFieldMeta(row, { ...PAGES, now: hoursAfter(ROW.checked_at, hours) });
+      return meta === null ? undefined : FieldMetaSchema.parse(meta);
+    };
+    expect(read(daily)?.cadence).toBe('daily');
+    expect(read(weekly)?.cadence).toBe('weekly');
+    // Late for its rhythm, though not yet past the target of a stored check.
+    expect(read(daily, 31)).toMatchObject({ stale: false });
+    expect(read(daily, 31)).not.toHaveProperty('cadence');
+    // Inside the rhythm, but past the target of its family: only the day is said.
+    expect(read(weekly, 150)).toMatchObject({ stale: true });
+    expect(read(weekly, 150)).not.toHaveProperty('cadence');
+    const second = { ...daily, second_source_url: 'https://example.test/second' };
+    expect(read(second)).not.toHaveProperty('cadence');
+    expect(read({ ...daily, confidence: 'low' })).not.toHaveProperty('cadence');
+    expect(read({ ...daily, checked_at: '2027-03-05T00:00:00.000Z' })).not.toHaveProperty(
+      'cadence',
+    );
+    const conflict = [{ value: '4', source_url: null, quote: null, checked_at: ROW.checked_at }];
+    expect(read({ ...daily, conflict })).not.toHaveProperty('cadence');
+    const name = (row: unknown) => {
+      const meta = read(row);
+      return meta === undefined ? undefined : nameProofOf(meta).cadence;
+    };
+    expect(name(daily)).toBe('daily');
+    expect(name(ROW)).toBeNull();
+  });
+
   it('a mapped entry parses as the wire FieldMeta', () => {
     expect(FieldMetaSchema.parse(toFieldMeta(ROW, PAGES))).toEqual(META);
+  });
+
+  it('the address of a source goes out only where it holds no personal data, escaped or not', () => {
+    const page = 'https://example.test/fixture-page';
+    const withheld = [
+      `${page}?by=jane@fixture.example`,
+      `${page}?by=jane%40fixture.example`,
+      `${page}?by=jane%2540fixture.example`,
+      `${page}?by=jane%252540fixture.example`,
+      `${page}?call=(555)%20555-0100`,
+      `${page}?at=12+Fixture+Lane`,
+    ];
+    for (const address of withheld) {
+      const meta = toFieldMeta(
+        {
+          ...ROW,
+          source_url: address,
+          second_source_url: address,
+          conflict: [{ value: 'b', source_url: address, quote: 'b', checked_at: ROW.checked_at }],
+        },
+        PAGES,
+      );
+      // The value is as sure as it was: only the address is kept back, and that is said.
+      expect(FieldMetaSchema.parse(meta), address).toMatchObject({
+        sourceUrl: null,
+        sourceWithheld: true,
+        confidence: 'high',
+        secondSourceUrl: null,
+        conflict: [{ value: 'b', sourceUrl: null, sourceWithheld: true }],
+      });
+    }
+    for (const address of [
+      `${page}?a=1%202&b=50%25`,
+      `${page}/%E2%80%93/%zz`,
+      `${page}/@council`,
+    ]) {
+      expect(toFieldMeta({ ...ROW, source_url: address }, PAGES)).toMatchObject({
+        sourceUrl: address,
+        confidence: 'high',
+      });
+      expect(toFieldMeta({ ...ROW, source_url: address }, PAGES)).not.toHaveProperty(
+        'sourceWithheld',
+      );
+    }
+    // A default has no source, which is another thing.
+    const none = toFieldMeta({ ...ROW, source_url: null, quote: null, confidence: 'low' }, PAGES);
+    expect(none).not.toHaveProperty('sourceWithheld');
+    expect(FieldMetaSchema.safeParse({ ...none, confidence: 'high' }).success).toBe(false);
   });
 
   it('an offset instant does not parse', () => {

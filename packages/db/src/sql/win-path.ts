@@ -987,8 +987,13 @@ export async function winBenchmarkRow(
 /** One person's period, as winPathIndustryRows reads it. */
 export type WinMoneyPeriodRef = { personId: string; scope: string; cycle: number };
 
-/** One line of a category breakdown, with its category's kind; kind null for a code the scheme lacks. */
-export type WinIndustryLine = { code: string; cents: number; kind: string | null };
+/** One line of a category breakdown, with its category's kind and name; both null for a code the scheme lacks. */
+export type WinIndustryLine = {
+  code: string;
+  cents: number;
+  kind: string | null;
+  name: string | null;
+};
 
 /** A money_category_breakdowns row of a person's period (D-946), as the money part reads it. */
 export type WinIndustryRow = {
@@ -1028,17 +1033,24 @@ function industryLinesOf(stored: unknown): WinIndustryLine[] {
     if (typeof entry !== 'object' || entry === null) {
       return [];
     }
-    const { code, cents: amount, kind } = entry as Record<string, unknown>;
+    const { code, cents: amount, kind, name } = entry as Record<string, unknown>;
     if (typeof code !== 'string' || typeof amount !== 'number') {
       return [];
     }
-    return [{ code, cents: amount, kind: typeof kind === 'string' ? kind : null }];
+    return [
+      {
+        code,
+        cents: amount,
+        kind: typeof kind === 'string' ? kind : null,
+        name: typeof name === 'string' ? name : null,
+      },
+    ];
   });
 }
 
 /**
  * The category breakdowns of each person's period (the donor category aggregates, D-946), at most one per
- * giver kind, individuals first, each line with its category's kind. One statement.
+ * giver kind, individuals first, each line with its category's kind and name. One statement.
  */
 export async function winPathIndustryRows(
   db: Db | Tx,
@@ -1062,7 +1074,8 @@ export async function winPathIndustryRows(
         select b.person_id, b.scope, b.cycle, b.givers, b.withheld,
                b.base_cents::float8 as base_cents,
                coalesce((select jsonb_agg(jsonb_build_object('code', l.v->>'code',
-                                                             'cents', l.v->'cents', 'kind', c.kind)
+                                                             'cents', l.v->'cents', 'kind', c.kind,
+                                                             'name', c.name)
                                           order by l.ord)
                          from jsonb_array_elements(b.lines) with ordinality as l(v, ord)
                          left join donor_categories c on c.code = l.v->>'code'), '[]'::jsonb) as lines,

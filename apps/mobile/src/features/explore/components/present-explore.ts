@@ -1,9 +1,16 @@
 // SCR-explore: the words and the component props the Explore screen draws from its view-model.
 // Pure: every function takes the translate function and, where a date is worded, the clock.
-import { ThumbnailCanvas, buildOfficeThumb, runAgainstAltText } from '@citizenrun/cards';
+import {
+  ThumbnailCanvas,
+  buildOfficeThumb,
+  nextVoteText,
+  openSeatText,
+  orderValueText,
+  runAgainstAltText,
+} from '@citizenrun/cards';
 import type { CanvasColors, CardContext, RunAgainstData } from '@citizenrun/cards';
 import { STATE_CODES, assertNever, formatNumber } from '@citizenrun/shared';
-import type { Issue, TFunction } from '@citizenrun/shared';
+import type { Issue, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';
@@ -15,8 +22,9 @@ import { presentMapPlaceOffice } from '@/ui/present/present-map-place-office';
 import { presentMapSheetOffice } from '@/ui/present/present-map-sheet-office';
 import { presentRowCard } from '@/ui/present/present-row-card';
 
-import { levelWord } from '../map/level-words';
+import { levelOffices, levelWord } from '../map/level-words';
 import { EXPLORE_KINDS } from '../view-models/explore.build';
+import type { SortGroup } from '../view-models/explore.build';
 import { PLACE_PREVIEW_ROWS } from '../view-models/place-offices.build';
 import type {
   ExploreFilters,
@@ -149,16 +157,79 @@ export function presentSortOption(sort: ExploreSort, hasIssues: boolean, t: TFun
   switch (sort) {
     case 'opportunity':
       return t('explore:sort.opportunity');
+    case 'overall':
+      return t('explore:sort.overall');
     case 'impact':
       return hasIssues ? t('explore:sort.impact') : t('explore:sort.impactSingle');
     case 'ease':
       return t('explore:sort.ease');
     case 'pay':
       return t('explore:sort.pay');
+    case 'pay_term':
+      return t('explore:sort.payTerm');
+    case 'pay_hourly':
+      return t('explore:sort.payHourly');
     case 'deadline':
       return t('explore:sort.deadline');
     default:
       return assertNever(sort);
+  }
+}
+
+/** The order in force in a word, for a button with no room for its name; null for the order a list starts in. */
+export function presentSortShort(sort: ExploreSort, t: TFunction): string | null {
+  switch (sort) {
+    case 'opportunity':
+      return null;
+    case 'overall':
+      return t('explore:sort.short.overall');
+    case 'impact':
+      return t('explore:sort.short.impact');
+    case 'ease':
+      return t('explore:sort.short.ease');
+    case 'pay':
+      return t('explore:sort.short.pay');
+    case 'pay_term':
+      return t('explore:sort.short.payTerm');
+    case 'pay_hourly':
+      return t('explore:sort.short.payHourly');
+    case 'deadline':
+      return t('explore:sort.short.deadline');
+    default:
+      return assertNever(sort);
+  }
+}
+
+/** What an order goes by, for the ones a name alone does not explain; null for the others. */
+export function presentSortHelp(sort: ExploreSort, t: TFunction): string | null {
+  switch (sort) {
+    case 'overall':
+      return t('explore:sort.overallHelp');
+    case 'pay_term':
+      return t('explore:sort.payTermHelp');
+    case 'pay_hourly':
+      return t('explore:sort.payHourlyHelp');
+    case 'opportunity':
+    case 'ease':
+    case 'impact':
+    case 'pay':
+    case 'deadline':
+      return null;
+    default:
+      return assertNever(sort);
+  }
+}
+
+export function presentSortGroup(group: SortGroup, t: TFunction): string {
+  switch (group) {
+    case 'match':
+      return t('explore:sort.groupMatch');
+    case 'pay':
+      return t('explore:sort.groupPay');
+    case 'dates':
+      return t('explore:sort.groupDates');
+    default:
+      return assertNever(group);
   }
 }
 
@@ -187,6 +258,34 @@ export function presentChips(
   ];
 }
 
+/** The value of the order in force. A row says the pay a year itself, known or not. */
+function rowOrderValue(
+  office: OfficeSummary,
+  sort: ExploreSort,
+  t: TFunction,
+  ctx: CardContext,
+): string | null {
+  return sort === 'pay' ? null : orderValueText(office, sort, t, ctx);
+}
+
+/**
+ * What a row says besides its pay and its dates: the day of its vote in a list of the votes to come, why
+ * its seat is open, and the value of the order in force.
+ */
+function rowFacts(
+  office: OfficeSummary,
+  sort: ExploreSort,
+  byVote: boolean,
+  t: TFunction,
+  ctx: CardContext,
+): string[] {
+  return [
+    byVote ? nextVoteText(office, t, ctx) : null,
+    openSeatText(office, t),
+    rowOrderValue(office, sort, t, ctx),
+  ].filter((part) => part !== null);
+}
+
 /**
  * An office as a cell of the grid, in both of its forms: the thumbnail, which the grid sizes, and
  * the row card it draws where a cell is too narrow for a canvas (D-521). The link is named by the
@@ -197,6 +296,10 @@ export function presentExploreCell(
   t: TFunction,
   ctx: CardContext,
   colors: CanvasColors,
+  /** The order the grid is in: the cell shows the value it goes by. */
+  sort: ExploreSort = 'opportunity',
+  /** The grid is of the votes to come: the cell says the day of its vote. */
+  byVote = false,
 ): ExploreGridCell {
   const { office } = entry;
   // An office that comes from a list has no stage result with it.
@@ -205,29 +308,45 @@ export function presentExploreCell(
     featuredPerson: office.featuredOfficeholder,
     lastResult: null,
   };
+  const value = rowOrderValue(office, sort, t, ctx);
+  const alt = runAgainstAltText(data, t, ctx);
+  const row = presentRowCard(office, t, ctx);
+  const facts = rowFacts(office, sort, byVote, t, ctx);
+  const vote = byVote ? nextVoteText(office, t, ctx) : null;
   return {
     kind: 'canvas',
     id: office.id,
     // The grid gives the thumbnail its cell's width.
     canvas: createElement(ThumbnailCanvas, {
-      model: buildOfficeThumb(data, t, ctx),
+      model: buildOfficeThumb(data, t, ctx, sort, byVote ? 'vote' : 'filing'),
       colors,
       width: 0,
     }),
-    altText: runAgainstAltText(data, t, ctx),
+    altText: [
+      alt,
+      ...(vote === null ? [] : [`${vote}.`]),
+      ...(value === null ? [] : [t('explore:sort.value', { value })]),
+    ].join(' '),
     href: entry.href,
-    row: { ...presentRowCard(office, t, ctx), href: entry.href, testID: EXPLORE_TEST_IDS.grid },
+    row: {
+      ...row,
+      lines: facts.length === 0 ? row.lines : [...row.lines, facts.join(BETWEEN)],
+      href: entry.href,
+      testID: EXPLORE_TEST_IDS.grid,
+    },
   };
 }
 
 /**
- * `presentExploreCell` for one language, day and theme, keeping each office's cell: an office that
+ * `presentExploreCell` for one language, day, theme and order, keeping each office's cell: an office that
  * is handed in again lays no text out again (D-178).
  */
 export function exploreCellPresenter(
   t: TFunction,
   ctx: CardContext,
   colors: CanvasColors,
+  sort: ExploreSort = 'opportunity',
+  byVote = false,
 ): (entry: OfficeEntry) => ExploreGridCell {
   const kept = new Map<string, { entry: OfficeEntry; cell: ExploreGridCell }>();
   return (entry) => {
@@ -240,7 +359,7 @@ export function exploreCellPresenter(
     ) {
       return before.cell;
     }
-    const cell = presentExploreCell(entry, t, ctx, colors);
+    const cell = presentExploreCell(entry, t, ctx, colors, sort, byVote);
     kept.set(office.id, { entry, cell });
     return cell;
   };
@@ -290,7 +409,16 @@ export function presentSheet(
     focusHeading,
   };
   const retryLabel = t('explore:map.retry');
-  const emptyWords = sheet.filtered ? t('explore:map.placeNoMatch') : t('explore:map.sheetEmpty');
+  const emptyWords = sheet.filtered
+    ? t('explore:map.placeNoMatch')
+    : sheet.level === null
+      ? t('explore:map.sheetEmpty')
+      : t('explore:map.placeNoLevel', { offices: levelOffices(sheet.level, t) });
+  // With one level chosen, every level is the way out of an empty place.
+  const everyLevel =
+    sheet.level === null
+      ? null
+      : { label: t('explore:map.showAllLevels'), onPress: sheet.onShowAllLevels };
 
   if (byLevel !== null) {
     const title = sheet.place?.name ?? null;
@@ -304,7 +432,15 @@ export function presentSheet(
       open: group.open,
       onToggle: group.onToggle,
       // The group's head says the level: a row needs no mark and no issue tile of its own.
-      offices: group.offices.map((entry) => presentMapPlaceOffice(entry.office, title, t, ctx)),
+      offices: group.offices.map((entry) =>
+        presentMapPlaceOffice(
+          entry.office,
+          title,
+          t,
+          ctx,
+          rowFacts(entry.office, sheet.sort, sheet.byVote, t, ctx),
+        ),
+      ),
       loading: group.loading,
       expected: Math.min(group.count, PLACE_PREVIEW_ROWS),
       failed: group.failed
@@ -347,12 +483,15 @@ export function presentSheet(
             ? 'empty'
             : 'ready',
       emptyText: byLevel.errorCode === null ? emptyWords : errorSentence(byLevel.errorCode, t),
-      retry: byLevel.status === 'error' ? { label: retryLabel, onPress: byLevel.onRetry } : null,
+      retry:
+        byLevel.status === 'error' ? { label: retryLabel, onPress: byLevel.onRetry } : everyLevel,
     };
   }
 
   const rows = offices.items.map((entry) => {
-    const row = presentMapSheetOffice(entry.office, t, ctx);
+    const plain = presentMapSheetOffice(entry.office, t, ctx);
+    const facts = rowFacts(entry.office, sheet.sort, sheet.byVote, t, ctx);
+    const row = { ...plain, line: [plain.line, ...facts].join(BETWEEN) };
     const level = { id: entry.office.level, label: levelWord(entry.office.level, t) };
     return colorBy.issueId === null
       ? { ...row, level }
@@ -386,9 +525,11 @@ export function presentSheet(
 
   // A smaller area is the only way out of one that is too large: the same request fails again.
   const retry =
-    errorCode === null || errorCode === 'area_too_large'
-      ? null
-      : { label: retryLabel, onPress: sheet.onRetry };
+    errorCode === null
+      ? everyLevel
+      : errorCode === 'area_too_large'
+        ? null
+        : { label: retryLabel, onPress: sheet.onRetry };
 
   return { ...shared, place, offices: rows, status, emptyText, retry };
 }

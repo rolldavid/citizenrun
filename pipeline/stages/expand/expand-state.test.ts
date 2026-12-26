@@ -786,6 +786,172 @@ describe('expandState', () => {
     ).toEqual(['parent_fallback:census:990010:zone-2', 'ward:9900010:zone-1']);
   });
 
+  it('keeps registered slugs when by-district offices upgrade from parent_fallback to ward boundaries', async () => {
+    const stage1 = zzStage1();
+    const edit = (t: StateTemplate) => {
+      const countyType = t.government_types.find((g) => g.kind === 'county');
+      const comm = countyType?.offices.find((o) => o.office_type === 'county-commission');
+      if (comm !== undefined) {
+        comm.seats = {
+          arrangement: 'by_district',
+          count: null,
+          district_count: {
+            value: 2,
+            source_url: 'https://example.test/law',
+            quote: 'Two districts.',
+            citation: 'Fixture Code § 1',
+          },
+          label_pattern: 'District {n}',
+        };
+      }
+    };
+    const before = await expandState(await input({ templateEdit: edit }));
+    const beforeSlugs = before.offices
+      .filter(
+        (o) => o.office_type_id === 'county-commission' && o.jurisdiction_key === 'census:990001',
+      )
+      .map((o) => [o.district_key, o.slug])
+      .sort();
+    expect(beforeSlugs).toEqual([
+      ['parent_fallback:census:990001:district-1', 'zz-fixture-county-board-of-commissioners'],
+      ['parent_fallback:census:990001:district-2', 'zz-fixture-county-board-of-commissioners-2'],
+    ]);
+    const registry = new Map(before.officeRefs.map((ref) => [ref.identity, ref.slug]));
+    const priorOffices = new Map(
+      before.offices.map((o) => [
+        o.slug,
+        {
+          jurisdiction_key: o.jurisdiction_key,
+          district_key: o.district_key,
+          office_type_id: o.office_type_id,
+          placeholder: o.placeholder,
+        },
+      ]),
+    );
+    const ward1: BDistrict = {
+      ...zzWard2().district,
+      source_key: 'ward:99001:district-1',
+      jurisdiction_key: 'census:990001',
+      name: 'District 1',
+    };
+    const ward2: BDistrict = {
+      ...zzWard2().district,
+      source_key: 'ward:99001:district-2',
+      jurisdiction_key: 'census:990001',
+      name: 'District 2',
+    };
+    const ward1Geom = { ...zzWard2().geometry, source_key: 'ward:99001:district-1' };
+    const ward2Geom = { ...zzWard2().geometry, source_key: 'ward:99001:district-2' };
+    const after = await expandState(
+      await input({
+        templateEdit: edit,
+        districts: [...stage1.districts, ward1, ward2],
+        geometry: new Map(
+          [...stage1.geometry, ward1Geom, ward2Geom].map((row) => [row.source_key, row]),
+        ),
+        assignSlugs: registrySlugAssigner(registry, { priorOffices }),
+      }),
+    );
+    const afterSlugs = after.offices
+      .filter(
+        (o) => o.office_type_id === 'county-commission' && o.jurisdiction_key === 'census:990001',
+      )
+      .map((o) => [o.district_key, o.slug])
+      .sort();
+    expect(afterSlugs).toEqual([
+      ['ward:99001:district-1', 'zz-fixture-county-board-of-commissioners'],
+      ['ward:99001:district-2', 'zz-fixture-county-board-of-commissioners-2'],
+    ]);
+  });
+
+  it('scopes ward boundaries by office type and marks whole-unit residency seats exact without changing keys', async () => {
+    const stage1 = zzStage1();
+    const countyWard: BDistrict = {
+      ...zzWard2().district,
+      source_key: 'ward:99001:district-1',
+      jurisdiction_key: 'census:990001',
+      name: 'District 1',
+    };
+    const countyWardGeom = { ...zzWard2().geometry, source_key: 'ward:99001:district-1' };
+    const edit = (t: StateTemplate) => {
+      const countyType = t.government_types.find((g) => g.kind === 'county');
+      const comm = countyType?.offices.find((o) => o.office_type === 'county-commission');
+      if (comm !== undefined && countyType !== undefined) {
+        comm.seats = {
+          arrangement: 'by_district',
+          count: null,
+          district_count: {
+            value: 2,
+            source_url: 'https://example.test/law',
+            quote: 'Two districts.',
+            citation: 'Fixture Code § 1',
+          },
+          label_pattern: 'District {n}',
+        };
+        countyType.offices.push({
+          ...structuredClone(comm),
+          key: 'justice-of-the-peace',
+          office_type: 'justice-of-the-peace',
+          title: '{jurisdiction} Justice of the Peace, {label}',
+        });
+      }
+    };
+    const scoped = await expandState(
+      await input({
+        templateEdit: edit,
+        districts: [...stage1.districts, countyWard],
+        geometry: new Map([...stage1.geometry, countyWardGeom].map((row) => [row.source_key, row])),
+        wardOfficeTypes: new Map([['99001', new Set(['county-commission'])]]),
+      }),
+    );
+    expect(
+      scoped.offices
+        .filter(
+          (o) => o.office_type_id === 'county-commission' && o.jurisdiction_key === 'census:990001',
+        )
+        .map((o) => o.district_key)
+        .sort(),
+    ).toEqual(['parent_fallback:census:990001:district-2', 'ward:99001:district-1']);
+    // Justice of the peace must NOT inherit the county-commission ward boundary.
+    expect(
+      scoped.offices
+        .filter(
+          (o) =>
+            o.office_type_id === 'justice-of-the-peace' && o.jurisdiction_key === 'census:990001',
+        )
+        .map((o) => o.district_key)
+        .sort(),
+    ).toEqual([
+      'parent_fallback:census:990001:district-1',
+      'parent_fallback:census:990001:district-2',
+    ]);
+
+    // Whole-unit residency seats keep their fallback keys, become exact, and emit no fallback rows.
+    const wholeUnit = await expandState(
+      await input({
+        templateEdit: edit,
+        districts: [...stage1.districts, countyWard],
+        geometry: new Map([...stage1.geometry, countyWardGeom].map((row) => [row.source_key, row])),
+        wholeUnitVoters: new Set(['99001|county-commission']),
+      }),
+    );
+    const d1Key = 'parent_fallback:census:990001:district-1';
+    expect(
+      wholeUnit.offices
+        .filter(
+          (o) => o.office_type_id === 'county-commission' && o.jurisdiction_key === 'census:990001',
+        )
+        .map((o) => o.district_key)
+        .sort(),
+    ).toEqual([d1Key, 'parent_fallback:census:990001:district-2']);
+    const d1 = wholeUnit.districts.find((d) => d.source_key === d1Key);
+    const d1Geom = wholeUnit.geometry.find((g) => g.source_key === d1Key);
+    expect(d1?.geometry_quality).toBe('exact');
+    expect(d1Geom?.lookup_wkb).not.toBeNull();
+    expect(d1Geom?.display_wkb).not.toBeNull();
+    expect(wholeUnit.districtFallbacks.filter((f) => f.district_key === d1Key)).toEqual([]);
+  });
+
   it('county pay comes from the rules', async () => {
     const out = await expandState(await input());
     const commission = office(out, 'zz-fixture-county-board-of-commissioners');

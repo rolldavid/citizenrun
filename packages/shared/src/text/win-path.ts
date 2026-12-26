@@ -414,7 +414,7 @@ function industriesSentence(
   t: TFunction,
 ): string | null {
   const items = industries.top.flatMap((item) => {
-    const name = names.get(item.code);
+    const name = item.name ?? names.get(item.code);
     return name === undefined
       ? []
       : [t('office:winPath.money.industryItem', { name, share: item.shareBp })];

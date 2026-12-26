@@ -1,3 +1,4 @@
+import { localDateTimeIn } from '@citizenrun/shared';
 import { focusManager } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { Context } from 'react';
@@ -13,6 +14,25 @@ export function msUntilNextLocalMidnight(now: Date): number {
 
 /** The next instant after `now` at which what a screen shows changes; null when none is known. */
 export type NextChange = (now: Date) => Date | null;
+
+// The longest day a clock change makes, and an hour more.
+const LONGEST_DAY = 26 * 3_600_000;
+
+/** The start of the next calendar day in a zone, to the millisecond. */
+export function nextDayIn(zone: string, now: Date): Date {
+  const today = localDateTimeIn(zone, now).date;
+  let before = now.getTime();
+  let after = before + LONGEST_DAY;
+  while (after - before > 1) {
+    const middle = Math.floor((before + after) / 2);
+    if (localDateTimeIn(zone, new Date(middle)).date === today) {
+      before = middle;
+    } else {
+      after = middle;
+    }
+  }
+  return new Date(after);
+}
 
 /**
  * The current time, refreshed at local midnight, whenever the app regains focus, and at each instant

@@ -49,6 +49,8 @@ function entryOf(point: ContactPointView, now: Date): OfficeContactEntry | null 
     key: `${point.ownerKind}:${point.kind}:${point.value}`,
     owner: point.ownerKind,
     desk: contactDeskName(point.desk),
+    // An older API sends no such key.
+    alsoElections: (point as Partial<ContactPointView>).alsoElections ?? false,
     mainLine: isMainContactDesk(point.desk),
     ...parts,
     sourceUrl: source.url,

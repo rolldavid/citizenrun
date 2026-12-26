@@ -28,8 +28,9 @@ export type OfficeFrame = {
   /** The box of the action card's rail, and the card's place on it. */
   rail: ViewStyle;
   card: ViewStyle;
-  /** The box of every block after the hero. */
+  /** The box of every block after the hero, and how wide those blocks are. */
   columns: ViewStyle;
+  columnsWidth: number;
 };
 
 /**
@@ -45,6 +46,7 @@ export function useOfficeFrame(): OfficeFrame {
   const spare =
     compact || wide ? 0 : Math.max(0, (layout.mainWidth - (size.officeContent + gutter * 2)) / 2);
   const reach = Math.max(gutter, spare);
+  const beside = size.actionCard + size.columnGap;
   const block: ViewStyle = {
     width: '100%',
     alignSelf: 'center',
@@ -66,8 +68,11 @@ export function useOfficeFrame(): OfficeFrame {
           ...block,
           marginTop: RAIL_RISE,
           paddingLeft: gutter,
-          paddingRight: gutter + size.actionCard + size.columnGap,
+          paddingRight: gutter + beside,
         }
       : {},
+    columnsWidth: wide
+      ? Math.min(layout.mainWidth - 2 * gutter, size.pageBlock) - beside
+      : layout.mainWidth - 2 * reach,
   };
 }

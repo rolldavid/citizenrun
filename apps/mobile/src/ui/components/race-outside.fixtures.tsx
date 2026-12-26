@@ -76,6 +76,12 @@ export const STATES = {
   notKnown: {
     ...HEAD,
     notKnown: 'Outside spending in this race is not known yet.',
+    coverageLink: {
+      text: 'Where campaign money is covered',
+      url: '/how-we-count#places',
+      inApp: true,
+      testID: 'gallery.race-outside-not-known-covered',
+    },
     totals: null,
     people: [],
     toggleTestID: 'gallery.race-outside-not-known-all',

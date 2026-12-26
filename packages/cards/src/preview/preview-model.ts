@@ -147,6 +147,8 @@ function statusLine(status: PersonInput['status'], office: string | null, t: TFu
       return t('cards:preview.holds', { office });
     case 'term_ended':
       return t('cards:preview.held', { office });
+    // Nobody is said to hold an office past the last day of their term.
+    case 'term_ran':
     case 'none':
       return t('cards:preview.publicRecords');
     default:

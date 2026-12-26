@@ -498,13 +498,38 @@ describe('useExploreViewModel', () => {
     });
     await until(() => requests('GET', '/v1/offices').at(-1)?.query.level === 'county');
     expect(dataOf(hook).activeFilterCount).toBe(1);
-    expect(propsOf(hook).level).toBe('county');
     expect(propsOf(hook).filter.level).toBe('county');
-    // The map's own control still moves it.
+  });
+
+  it('opens on All, and the buttons of the map and the filters hold one level', async () => {
+    const hook = await withMap();
+    expect(dataOf(hook).filters.level).toBeNull();
+    expect(propsOf(hook).filter.level).toBeNull();
+    expect(dataOf(hook).activeFilterCount).toBe(0);
+    // A button on the map narrows the list, its counts and the map.
     act(() => {
       propsOf(hook).onLevelChange('state');
     });
-    expect(propsOf(hook).level).toBe('state');
+    expect(dataOf(hook).filters.level).toBe('state');
+    expect(propsOf(hook).filter.level).toBe('state');
+    expect(dataOf(hook).activeFilterCount).toBe(1);
+    await until(() => requests('GET', '/v1/offices').at(-1)?.query.level === 'state');
+    // Another filter leaves it, and it leaves the others.
+    act(() => {
+      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, fitsDayJob: true });
+    });
+    act(() => {
+      dataOf(hook).onSelectLevel('special');
+    });
+    expect(dataOf(hook).filters).toMatchObject({ level: 'special', fitsDayJob: true });
+    expect(propsOf(hook).filter).toMatchObject({ level: 'special', fitsDayJob: true });
+    expect(dataOf(hook).activeFilterCount).toBe(2);
+    // Clearing the filters is All again, on the map too.
+    act(() => {
+      dataOf(hook).onClearFilters();
+    });
+    expect(propsOf(hook).filter.level).toBeNull();
+    expect(dataOf(hook).activeFilterCount).toBe(0);
   });
 
   it('counts the offices of the person’s districts for the heading of the mixed grid', async () => {
@@ -1020,16 +1045,36 @@ describe('useExploreViewModel', () => {
       districtId: TREASURER.district.id,
     });
     expect(propsOf(hook).cameraRequest).toMatchObject({ kind: 'bounds', maxZoom: 14 });
-    expect(propsOf(hook).level).toBe('county');
+    expect(propsOf(hook).filter.level).toBeNull();
     const props = { view: null, office: TREASURER.slug, mapRef: { current: handle } };
     hook.rerender(props);
     expect(propsOf(hook).cameraRequest).toBe(data.map.props?.cameraRequest);
     hook.rerender({ ...props, office: WARD_3.slug });
-    await until(() => propsOf(hook).level === 'local');
+    await until(() => propsOf(hook).selection?.districtId === WARD_3.district.id);
     expect(propsOf(hook).selection).toMatchObject({ districtId: WARD_3.district.id });
     expect(propsOf(hook).cameraRequest?.seq).toBeGreaterThan(
       data.map.props?.cameraRequest?.seq ?? 0,
     );
+  });
+
+  it('an office opened from a link keeps its own level and lifts any other', async () => {
+    useRoutes({
+      [`GET /v1/offices/${TREASURER.slug}`]: json(200, TREASURER),
+      [`GET /v1/offices/${WARD_3.slug}`]: json(200, WARD_3),
+    });
+    const hook = await withMap();
+    act(() => {
+      propsOf(hook).onLevelChange('county');
+    });
+    const props = { view: null, mapRef: { current: handle } };
+    hook.rerender({ ...props, office: TREASURER.slug });
+    await until(() => propsOf(hook).selection !== null);
+    expect(propsOf(hook).filter.level).toBe('county');
+    // A local office is not among the county's: every level shows again, in the filters too.
+    hook.rerender({ ...props, office: WARD_3.slug });
+    await until(() => propsOf(hook).filter.level === null);
+    expect(dataOf(hook).filters.level).toBeNull();
+    expect(propsOf(hook).selection).toMatchObject({ districtId: WARD_3.district.id });
   });
 
   it('clears the link once and can open the same office again', async () => {
@@ -1075,9 +1120,9 @@ describe('useExploreViewModel', () => {
     expect(dataOf(hook).mode).toBe('grid');
   });
 
-  it('opens on the local level for a viewer with districts', async () => {
+  it('opens on All, over the home area of a viewer with districts', async () => {
     const hook = await withMap({ me: fixtureMe({ location: WITH_PLACE }) });
-    expect(propsOf(hook).level).toBe('local');
+    expect(propsOf(hook).filter.level).toBeNull();
     // The map opens on the home area and marks nothing on it as the viewer's.
     expect(Object.keys(propsOf(hook))).not.toContain('viewerDistricts');
     expect(propsOf(hook).homeBounds).toEqual(HOME);
@@ -1087,7 +1132,7 @@ describe('useExploreViewModel', () => {
     queryClientFake.reset();
     stub.requests.length = 0;
     const without = await withMap({ me: fixtureMe() });
-    expect(propsOf(without).level).toBe('federal');
+    expect(propsOf(without).filter.level).toBeNull();
     expect(propsOf(without).homeBounds).toBeNull();
     expect(requests('GET', '/v1/me/districts')).toEqual([]);
   });
@@ -1220,7 +1265,7 @@ describe('useExploreViewModel', () => {
           officeCount: 5,
           matchCount: 1,
           officeSlug: null,
-          topType: 'city-council',
+          glyphType: 'city-council',
           level: 'local',
           sizeBucket: 'large',
         },
@@ -1383,36 +1428,48 @@ describe('useExploreViewModel', () => {
     });
   });
 
-  it('a change of the map level clears the selected place and closes its sheet', async () => {
+  it('a change of level keeps a county open and narrows its list, and closes what is of one level', async () => {
     const hook = await withMap();
-    const select = (): void => {
+    const county = COUNTY_SELECTION;
+    const select = (selection: MapSelection): void => {
       act(() => {
-        propsOf(hook).onSelectionChange(COUNTY_SELECTION, 'press');
+        propsOf(hook).onSelectionChange(selection, 'press');
       });
-      expect(propsOf(hook).selection).toMatchObject({ districtId: COUNTY_SELECTION.districtId });
+      expect(propsOf(hook).selection).toMatchObject({ districtId: selection.districtId });
     };
-    select();
+    select(county);
     act(() => {
       propsOf(hook).onLevelChange('state');
     });
-    expect(propsOf(hook)).toMatchObject({ level: 'state', selection: null, highlight: null });
-    expect(dataOf(hook).map.sheet).toBeNull();
+    expect(propsOf(hook).filter.level).toBe('state');
+    expect(propsOf(hook)).toMatchObject({ selection: county, highlight: null });
+    expect(dataOf(hook).map.sheet).toMatchObject({ level: 'state', filtered: false });
+    // The sheet itself leads back to every level, with the county still open.
+    act(() => {
+      dataOf(hook).map.sheet?.onShowAllLevels();
+    });
+    expect(dataOf(hook).filters.level).toBeNull();
+    expect(propsOf(hook).selection).toEqual(county);
+    expect(dataOf(hook).map.sheet?.level).toBeNull();
 
-    // A level chosen among the filters is the map's level too.
-    select();
+    // A district of one level goes with another level, chosen on the map or among the filters.
+    const court = { ...COUNTY_SELECTION, districtKind: 'court' };
+    select(court);
+    act(() => {
+      propsOf(hook).onLevelChange('county');
+    });
+    expect(propsOf(hook).selection).toEqual(court);
     act(() => {
       dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, level: 'federal' });
     });
-    expect(propsOf(hook)).toMatchObject({ level: 'federal', selection: null });
-    // The level the map already shows changes nothing there.
-    select();
+    expect(propsOf(hook)).toMatchObject({ selection: null, highlight: null });
+    expect(dataOf(hook).map.sheet).toBeNull();
+    // Another filter with the same level changes nothing there.
+    select(court);
     act(() => {
-      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, level: null });
+      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, fitsDayJob: true });
     });
-    act(() => {
-      dataOf(hook).onApplyFilters({ ...dataOf(hook).filters, level: 'federal' });
-    });
-    expect(propsOf(hook).selection).toMatchObject({ districtId: COUNTY_SELECTION.districtId });
+    expect(propsOf(hook).selection).toEqual(court);
   });
 
   it('a place chosen on the map while searching closes search, so its offices show', async () => {

@@ -64,6 +64,7 @@ export const DEPS: S10Deps = {
         ['sheriff', 'county'],
         ['city-council', 'local'],
         ['us-house', 'federal'],
+        ['state-house', 'state'],
         ['water-board', 'special'],
       ]),
     ),
@@ -172,8 +173,9 @@ export function fixtureRows() {
     office(SHERIFF, { office_type_id: 'sheriff', term_years: 4 }),
     office(COUNCIL_2, {
       office_type_id: 'city-council',
-      term_years: 2,
-      term_limit_terms: 2,
+      term_years: 1,
+      // One-year terms since the start of 2025: the third runs on TODAY.
+      term_limit_terms: 3,
       field_meta: {
         term_limit_terms: proof({ rule_citation: 'Fixture City Charter 2-1' }),
       },
@@ -282,6 +284,7 @@ export async function writeFilings(
   bucket: DataBucket,
   rows: readonly BFiling[],
   facts: readonly unknown[] = [],
+  parseErrors = 0,
 ): Promise<void> {
   const source = 'zz-list';
   const sorted = sortFilings(rows);
@@ -295,7 +298,7 @@ export async function writeFilings(
     fetched_at: LIST_FETCHED,
     rows: sorted.length,
     rows_sha256: rowsSha256(sorted),
-    parse_errors: 0,
+    parse_errors: parseErrors,
     raw_key: `raw/filings/${STATE}/2027-03-15/${source}/092900Z.csv`,
     raw_sha256: 'c'.repeat(64),
     etag: null,
@@ -335,7 +338,7 @@ export async function writeFilings(
 /** Seeds every input of the fixture state. */
 export async function seedDeriveInputs(
   bucket: DataBucket,
-  opts: { readonly stage8Facts?: readonly unknown[] } = {},
+  opts: { readonly stage8Facts?: readonly unknown[]; readonly listErrors?: number } = {},
 ): Promise<void> {
   const rows = fixtureRows();
   await writeOutput(bucket, 's02-known', {
@@ -363,6 +366,6 @@ export async function seedDeriveInputs(
     officeholders: rows.local.officeholders,
     vacancies: rows.local.vacancies,
   });
-  await writeFilings(bucket, rows.filings, opts.stage8Facts ?? []);
+  await writeFilings(bucket, rows.filings, opts.stage8Facts ?? [], opts.listErrors ?? 0);
   await writeClientState({ bucket }, cityState());
 }

@@ -185,7 +185,7 @@ describe('FieldProofSheet', () => {
     expect(STATES.computed.proof.ruleCitation).toBe('Fixture Code 12-4-101');
     expect(STATES.noSource.proof.sources[0]).toMatchObject({ url: null, quote: null });
     expect(STATES.noSource.proof.onReport).toBeNull();
-    expect(STATES.stale.proof.stale).toContain('longer ago than we aim for');
+    expect(STATES.stale.proof.sources[0].checked).toContain('not confirmed since');
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });

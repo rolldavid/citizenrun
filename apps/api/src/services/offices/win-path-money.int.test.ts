@@ -10,6 +10,7 @@ import {
   insertMoneyScope,
   insertMoneyWinBenchmark,
   insertOffice,
+  insertOfficeholder,
   insertPerson,
   insertRecordHold,
   insertRecordOverride,
@@ -24,7 +25,8 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { resetRecordContextCache } from '../records/context.ts';
+import { officeMoneyScopeOf } from '../funding/office-scope.ts';
+import { resetRecordContextCache, resolveRecordContext } from '../records/context.ts';
 import { turnRecordSwitches } from '../records/testing/record-fixture.ts';
 import { buildWinLineMoney, buildWinPathMoney, largestKindOf } from './win-path-money.ts';
 import type { HolderUpNextRef, WinPathMoneyInput } from './win-path-money.ts';
@@ -104,6 +106,7 @@ function input(
     state: o.state,
     officeTypeId,
     level: officeTypeId.startsWith('us-') ? 'federal' : 'state',
+    moneyScope: officeTypeId.startsWith('us-') ? 'federal' : o.state,
     holdersUpNext: holders,
     publicPage,
     now: now(),
@@ -300,22 +303,19 @@ describe('buildWinPathMoney', () => {
     const line = async () =>
       (
         await buildWinLineMoney(testApp.deps, {
-          offices: [{ officeId: o.id, state: o.state, officeTypeId: 'us-house', holder }],
+          offices: [
+            { officeId: o.id, state: o.state, officeTypeId: 'us-house', level: 'federal', holder },
+          ],
           publicPage: false,
           now: now(),
         })
       ).get(o.id);
     expect((await line())?.totalReceiptsCents).toBe(152_000_000);
     await insertRecordHold(db, { targetType: 'finance_link', targetKey: key, personId: p.id });
-    expect(await line()).toBeNull();
+    // The figures are on file and kept back: nothing is said, and never that they are not known.
+    expect(await line()).toBeUndefined();
     const part = await buildWinPathMoney(testApp.deps, input(o, 'us-house', [holder]));
-    expect(part.holders[0]?.kinds).toMatchObject({
-      totalReceiptsCents: null,
-      smallDonorsCents: null,
-      itemisedIndividualsCents: null,
-      committees: [],
-      partyCents: null,
-    });
+    expect(part).toMatchObject({ status: 'not_shown', holders: [] });
   });
 
   it('industries from the category breakdowns, top three by share', async () => {
@@ -330,9 +330,13 @@ describe('buildWinPathMoney', () => {
       d: 'naics-9104',
       e: 'st-fixture-status',
     };
-    await insertDonorCategory(db, { code: codes.a, kind: 'industry' });
-    await insertDonorCategory(db, { code: codes.b, kind: 'interest_group' });
-    await insertDonorCategory(db, { code: codes.c, kind: 'industry' });
+    await insertDonorCategory(db, { code: codes.a, kind: 'industry', name: 'Fixture trade A' });
+    await insertDonorCategory(db, {
+      code: codes.b,
+      kind: 'interest_group',
+      name: 'Fixture group B',
+    });
+    await insertDonorCategory(db, { code: codes.c, kind: 'industry', name: 'Fixture trade C' });
     await insertDonorCategory(db, { code: codes.d, kind: 'industry' });
     await insertDonorCategory(db, { code: codes.e, kind: 'status' });
     const breakdown = await insertMoneyCategoryBreakdown(db, {
@@ -363,9 +367,9 @@ describe('buildWinPathMoney', () => {
     );
     expect(part.holders[0]?.kinds?.industries).toEqual({
       top: [
-        { code: codes.c, kind: 'industry', shareBp: 3_000 },
-        { code: codes.a, kind: 'industry', shareBp: 2_400 },
-        { code: codes.b, kind: 'interest_group', shareBp: 1_100 },
+        { code: codes.c, kind: 'industry', name: 'Fixture trade C', shareBp: 3_000 },
+        { code: codes.a, kind: 'industry', name: 'Fixture trade A', shareBp: 2_400 },
+        { code: codes.b, kind: 'interest_group', name: 'Fixture group B', shareBp: 1_100 },
       ],
       classifiedShareBp: 8_000,
       proof: {
@@ -519,6 +523,103 @@ describe('buildWinPathMoney', () => {
     });
   });
 
+  it('a national office reads the federal money, on its page and its card line', async () => {
+    await fundingOn();
+    const o = await office('us-president');
+    const p = await person('Fixture Holder');
+    await w9Cycle(p);
+    const holder = holderOf(p, 'Fixture Holder');
+    const line = await buildWinLineMoney(testApp.deps, {
+      offices: [
+        {
+          officeId: o.id,
+          state: o.state,
+          officeTypeId: 'us-president',
+          level: 'federal',
+          holder,
+        },
+      ],
+      publicPage: false,
+      now: now(),
+    });
+    expect(line.get(o.id)?.totalReceiptsCents).toBe(152_000_000);
+    const part = await buildWinPathMoney(testApp.deps, input(o, 'us-president', [holder]));
+    expect(part).toMatchObject({ status: 'known', holders: [{ scope: 'federal' }] });
+  });
+
+  describe('a city or county office', () => {
+    async function council(filedFor: 'this office' | 'another office') {
+      const o = await office('city-council');
+      const other = await office('city-council');
+      await fundingOn(o.state);
+      await insertMoneyScope(db, {
+        scope: `${o.state}-TOWN`,
+        windowRule: 'latest_campaign',
+        ruleM: null,
+        officialHosts: ['town.example.test'],
+        stateSiteUrl: 'https://town.example.test/search',
+        cycles: [2026],
+        currentCycle: 2026,
+      });
+      const p = await person('Fixture Holder');
+      await insertOfficeholder(db, { officeId: o.id, personId: p.id });
+      await insertMoneyPersonCycle(db, {
+        person: p,
+        scope: `${o.state}-TOWN`,
+        cycle: 2026,
+        officeId: filedFor === 'this office' ? o.id : other.id,
+        windowFrom: '2023-01-01',
+        windowTo: '2026-12-31',
+        coverage: 'covered',
+        campaignReportFiled: true,
+        totalReceiptsCents: 9_000_000,
+      });
+      return { o, holder: holderOf(p, 'Fixture Holder') };
+    }
+
+    it('reads the city’s own money where a period of the office was filed there', async () => {
+      const { o, holder } = await council('this office');
+      const ctx = await resolveRecordContext(testApp.deps, now());
+      const ref = { id: o.id, level: 'local', state: o.state };
+      const moneyScope = await officeMoneyScopeOf(db, ctx, ref);
+      expect(moneyScope).toBe(`${o.state}-TOWN`);
+      const part = await buildWinPathMoney(testApp.deps, {
+        ...input(o, 'city-council', [holder]),
+        moneyScope,
+      });
+      expect(part).toMatchObject({
+        status: 'known',
+        checkUrl: 'https://town.example.test/search',
+        holders: [{ scope: moneyScope, kinds: { totalReceiptsCents: 9_000_000 } }],
+      });
+      const line = await buildWinLineMoney(testApp.deps, {
+        offices: [
+          {
+            officeId: o.id,
+            state: o.state,
+            officeTypeId: 'city-council',
+            level: 'local',
+            holder,
+          },
+        ],
+        publicPage: false,
+        now: now(),
+      });
+      expect(line.get(o.id)?.totalReceiptsCents).toBe(9_000_000);
+      const off = { ...ctx, switches: { ...ctx.switches, fundingOn: false } };
+      const read = await captureStatements(() => officeMoneyScopeOf(db, off, ref));
+      expect(read).toMatchObject({ result: o.state, statements: [] });
+    });
+
+    it('keeps its state’s where the period was filed for another office', async () => {
+      const { o } = await council('another office');
+      const ctx = await resolveRecordContext(testApp.deps, now());
+      expect(await officeMoneyScopeOf(db, ctx, { id: o.id, level: 'local', state: o.state })).toBe(
+        o.state,
+      );
+    });
+  });
+
   it('the benchmark falls back to national', async () => {
     await fundingOn();
     const o = await office('us-house');
@@ -592,6 +693,7 @@ describe('buildWinLineMoney', () => {
         officeId: o.id,
         state: o.state,
         officeTypeId: 'us-house',
+        level: 'federal' as const,
         holder: holderOf(p, `Fixture Holder ${String(index)}`),
       });
     }
@@ -657,9 +759,16 @@ describe('buildWinLineMoney', () => {
           officeId: other.id,
           state: other.state,
           officeTypeId: 'us-house',
+          level: 'federal',
           holder: holderOf(p, 'Fixture Uncovered'),
         },
-        { officeId: newId(), state: other.state, officeTypeId: 'us-house', holder: null },
+        {
+          officeId: newId(),
+          state: other.state,
+          officeTypeId: 'us-house',
+          level: 'federal',
+          holder: null,
+        },
       ],
       publicPage: true,
       now: now(),
@@ -698,6 +807,10 @@ describe('buildWinLineMoney', () => {
     };
     expect(largestKindOf(kinds)).toBe('party');
     expect(largestKindOf({ ...kinds, partyCents: 0, committees: [] })).toBe('individuals');
+    // Itemised gifts that are not known may be the largest part of the total.
+    const unknown = { ...kinds, itemisedIndividualsCents: null };
+    expect(largestKindOf({ ...unknown, totalReceiptsCents: 106 })).toBe('party');
+    expect(largestKindOf({ ...unknown, totalReceiptsCents: 107 })).toBeNull();
     expect(
       largestKindOf({
         ...kinds,

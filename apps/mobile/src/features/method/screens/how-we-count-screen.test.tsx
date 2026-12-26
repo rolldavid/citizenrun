@@ -69,12 +69,10 @@ const STATUS_ORDER = [
   'held',
   'partial',
 ] as const;
-/**
- * Every section of the page, in the page's order: the anchors an address may name, and the two
- * sections that say how donors are grouped and where executive actions are read.
- */
+/** Every section of the page, in the page's order: the anchors an address may name. */
 const PAGE_ANCHORS = [
   'money',
+  'places',
   'kinds',
   'numbers',
   'order',
@@ -96,6 +94,7 @@ const PAGE_ANCHORS = [
 /** The heading of each section, by its anchor. */
 const TITLES: Readonly<Record<(typeof PAGE_ANCHORS)[number], string>> = {
   money: 'What Funding shows',
+  places: 'Where campaign money is covered',
   kinds: 'The kinds of row',
   numbers: 'The numbers',
   order: 'Order and comparison',
@@ -116,6 +115,7 @@ const TITLES: Readonly<Record<(typeof PAGE_ANCHORS)[number], string>> = {
 };
 const MONEY_SECTIONS = [
   'money',
+  'places',
   'kinds',
   'numbers',
   'order',
@@ -141,18 +141,22 @@ type ReadyModel = Extract<HowWeCountViewModel, { status: 'ready' }>;
 type ReadyData = ReadyModel['data'];
 type Money = Extract<NonNullable<ReadyData['money']>, { status: 'ready' }>['data'];
 
-function frame(vm: HowWeCountViewModel): JSX.Element {
+function frame(vm: HowWeCountViewModel, now = NOW): JSX.Element {
   return (
-    <NowOverrideContext.Provider value={NOW}>
+    <NowOverrideContext.Provider value={now}>
       <HowWeCountScreenView vm={vm} />
     </NowOverrideContext.Provider>
   );
 }
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
-function draw(vm: HowWeCountViewModel, options: RenderWithProvidersOptions = {}): HTMLElement {
+function draw(
+  vm: HowWeCountViewModel,
+  options: RenderWithProvidersOptions = {},
+  now = NOW,
+): HTMLElement {
   cleanup();
-  renderWithProviders(frame(vm), options);
+  renderWithProviders(frame(vm, now), options);
   return screen.getByTestId('method.screen');
 }
 
@@ -231,6 +235,11 @@ function withMoney(vm: HowWeCountViewModel, money: Money): ReadyModel {
 
 function section(anchor: string): HTMLElement {
   return screen.getByTestId(`method.section-${anchor}`);
+}
+
+/** The title over a section's table. */
+function titleOf(anchor: string): string {
+  return within(section(anchor)).getByRole('heading', { level: 3 }).textContent;
 }
 
 /** The rows of a section's table, in the order drawn: table rows when wide, blocks on a phone. */
@@ -335,7 +344,9 @@ function expectNoDrawing(root: HTMLElement, name: string): void {
   ).toBeNull();
   for (const drawing of root.querySelectorAll<HTMLElement>('svg')) {
     expect(
-      drawing.closest('a, [role="button"], [role="link"], [role="status"], [role="alert"]'),
+      drawing.closest(
+        'a, [role="button"], [role="combobox"], [role="link"], [role="status"], [role="alert"]',
+      ),
       name,
     ).not.toBeNull();
   }
@@ -354,11 +365,11 @@ function numberSentences(thresholds: Money['thresholds']): string[] {
   const floor = money(thresholds.rowFloorCents);
   const share = (thresholds.typeBreakdownMinBp / 100).toFixed(1);
   return [
-    `A row of ${floor} or more shows its exact amount. A smaller amount is shown as under ${floor}.`,
+    `A row of ${floor} or more shows its exact amount. A smaller federal amount is shown as under ${floor}. A smaller state or local contribution is not listed.`,
     `No amount or count is shown for fewer than ${count(thresholds.smallGroup)} individuals.`,
     `A median among campaigns is printed only when ${count(thresholds.medianMinCampaigns)} or more campaigns have such a row.`,
-    `The short list holds the first ${count(thresholds.shortListDirectMax)} own contributions of ${money(thresholds.shortListDirectMinCents)} or more, every earmarked row, and every spending row of ${money(thresholds.shortListSpendingMinCents)} or more. Show all lists everything from ${floor}.`,
-    `Committee money is split by the FEC's committee types only when it is at least ${share}% of total receipts.`,
+    `The short list holds the first ${count(thresholds.shortListDirectMax)} contributions of ${money(thresholds.shortListDirectMinCents)} or more from a federal committee's own account, every earmarked row, and every spending row of ${money(thresholds.shortListSpendingMinCents)} or more. Show all lists everything from ${floor}. State and local contributions are always listed in full.`,
+    `Federal committee money is split by the FEC's committee types only when it is at least ${share}% of total receipts.`,
   ];
 }
 
@@ -377,6 +388,7 @@ describe('HowWeCountScreenView', () => {
       'howWeCountFull',
       'howWeCountLoading',
       'howWeCountLoggedOut',
+      'howWeCountLongLists',
       'howWeCountLongPhrases',
       'howWeCountMoney',
       'howWeCountMoneyOnly',
@@ -566,7 +578,7 @@ describe('HowWeCountScreenView', () => {
       expect(pages.textContent).toContain(money(cents));
     }
     expect(pages.textContent).toContain(
-      `every committee's row of ${money(sent.thresholds.rowFloorCents)} or more appears in Funding.`,
+      `every federal committee's row of ${money(sent.thresholds.rowFloorCents)} or more appears in Funding.`,
     );
 
     // Every figure doubled, and one period in place of two: the page says what it was sent.
@@ -604,7 +616,7 @@ describe('HowWeCountScreenView', () => {
     }
     expect(after.textContent).not.toContain(money(sent.ruleM.directCents));
     expect(after.textContent).toContain(
-      `every committee's row of ${money(doubled.thresholds.rowFloorCents)} or more appears in Funding.`,
+      `every federal committee's row of ${money(doubled.thresholds.rowFloorCents)} or more appears in Funding.`,
     );
 
     // The platforms are the ones sent, in their order, with the basis as written.
@@ -645,8 +657,8 @@ describe('HowWeCountScreenView', () => {
         for (const header of [
           'Meaning',
           'Rows',
-          'Committees today, contributions',
-          'Committees today, spending',
+          'Committees, contributions',
+          'Committees, spending',
         ]) {
           expect(within(block).getByText(header), name).toBeTruthy();
         }
@@ -660,21 +672,47 @@ describe('HowWeCountScreenView', () => {
       expect(blocks[6]?.textContent, width).toContain('Rows not shown');
     }
 
-    // The counts are those of the newest period that has any: an older period's are not drawn.
-    const older: Money = {
+    // The title says which period the counts are of, and that it is not over.
+    expect(titleOf('status')).toBe('Committees by status, 2025-26 so far');
+    expect(screen.queryByTestId('method.section-status-period')).toBeNull();
+  });
+
+  it('the status table opens on the newest period that has ended, and says which', () => {
+    setViewport(...COMPACT);
+    const sent = moneyOf(fixtures.howWeCountMoney);
+    const countsOf = (cycle: number, first: number): Money['filersByStatus'] =>
+      STATUS_ORDER.map((status, index) => ({
+        cycle,
+        line: 'line23' as const,
+        status,
+        count: first + index,
+      }));
+    const money: Money = {
       ...sent,
-      filersByStatus: [
-        ...sent.filersByStatus,
-        ...STATUS_ORDER.map((status) => ({
-          cycle: 2024,
-          line: 'line23' as const,
-          status,
-          count: 987_654,
-        })),
-      ],
+      filersByStatus: [...countsOf(2028, 0), ...countsOf(2026, 500), ...countsOf(2024, 700)],
     };
-    draw(withMoney(fixtures.howWeCountMoney, older));
-    expect(section('status').textContent).not.toContain(count(987_654));
+    const page = withMoney(fixtures.howWeCountMoney, money);
+
+    // On November 2, 2026 the 2025-26 period is not over.
+    draw(page);
+    expect(titleOf('status')).toBe('Committees by status, 2023-24');
+    expect(tableRows('status')[0]?.textContent).toContain('700');
+
+    // On January 1, 2027 the almost empty 2027-28 period has begun: the page opens 2025-26.
+    draw(page, {}, new Date('2027-01-01T00:00:00.000Z'));
+    expect(titleOf('status')).toBe('Committees by status, 2025-26');
+    expect(tableRows('status')[0]?.textContent).toContain('500');
+
+    // Another period is one tap away, named in the same way.
+    const periods = screen.getByTestId('method.section-status-period');
+    expect(
+      within(periods)
+        .getAllByRole('radio')
+        .map((each) => each.getAttribute('aria-label')),
+    ).toEqual(['2027-28 so far', '2025-26', '2023-24']);
+    fireEvent.click(within(periods).getByRole('radio', { name: '2023-24' }));
+    expect(titleOf('status')).toBe('Committees by status, 2023-24');
+    expect(tableRows('status')[0]?.textContent).toContain('700');
   });
 
   it('missing counts are not known yet', () => {
@@ -690,6 +728,8 @@ describe('HowWeCountScreenView', () => {
         expect(row.textContent).not.toMatch(/\d/u);
       }
     }
+    // The period is rule M's newest that has ended; no count of it is known.
+    expect(titleOf('status')).toBe('Committees by status, 2023-24');
 
     // One status with no row among rows that were sent: that one alone is not known yet.
     setViewport(...EXPANDED);
@@ -707,8 +747,8 @@ describe('HowWeCountScreenView', () => {
     ]);
     // The count that was sent stands beside its column's name, and the other is the tag alone.
     const held = rows[7] ?? document.body;
-    expect(held.textContent).toContain('Committees today, contributions 5');
-    expect(held.textContent.endsWith(`Committees today, spending ${UNKNOWN}`)).toBe(true);
+    expect(held.textContent).toContain('Committees, contributions 5');
+    expect(held.textContent.endsWith(`Committees, spending ${UNKNOWN}`)).toBe(true);
 
     // No platform sent: the section keeps its sentence and draws no table.
     draw(fixtures.howWeCountAllUnknown);
@@ -721,13 +761,13 @@ describe('HowWeCountScreenView', () => {
     draw(fixtures.howWeCountNotShownEmpty);
     expect(section('not-shown').textContent).toBe(
       'Committees whose rows are not shown' +
-        'Every committee read from its own filings matched its reported totals.',
+        'Every FEC committee read from its own filings matched its reported totals.',
     );
 
     draw(fixtures.howWeCountMoney);
-    const lines = words(section('not-shown'))
-      .map((node) => node.textContent)
-      .slice(1);
+    const [, period, ...lines] = words(section('not-shown')).map((node) => node.textContent);
+    // The lines stand under the period they are about.
+    expect(period).toBe('2025-26 so far');
     expect(lines).toHaveLength(3);
     expect(lines[0]).toContain('Fixture Committee A PAC');
     expect(lines[0]).toContain('12.4%');
@@ -736,7 +776,7 @@ describe('HowWeCountScreenView', () => {
     // The third was sent with no ratio and reads the sentence that states none.
     expect(lines[2]).toContain('Fixture Committee C Action Fund');
     expect(lines[2]).not.toContain('%');
-    expect(section('not-shown').textContent).not.toContain('Every committee read from');
+    expect(section('not-shown').textContent).not.toContain('Every FEC committee read from');
   });
 
   it('anchor focuses its heading', () => {
@@ -769,13 +809,13 @@ describe('HowWeCountScreenView', () => {
     }
   });
 
-  it('eighteen sections in order', () => {
+  it('nineteen sections in order', () => {
     setViewport(...EXPANDED);
     const root = draw(fixtures.howWeCountFull);
     expect(drawnSections(root)).toEqual(PAGE_ANCHORS.map((anchor) => `method.section-${anchor}`));
-    expect(drawnSections(root)).toHaveLength(18);
+    expect(drawnSections(root)).toHaveLength(19);
     // Every anchor an address may name has its section.
-    expect(PAGE_ANCHORS).toEqual(expect.arrayContaining([...METHOD_ANCHORS]));
+    expect([...PAGE_ANCHORS]).toEqual([...METHOD_ANCHORS]);
     // Each section's heading carries its anchor, so the page's address can name it.
     for (const anchor of PAGE_ANCHORS) {
       const heading = section(anchor).querySelector(`[id="${anchor}"]`);
@@ -853,8 +893,10 @@ describe('HowWeCountScreenView', () => {
     expect(sources.querySelector('[id="sources"]')).not.toBeNull();
     for (const said of [
       'by the employer and the occupation each contributor reported',
-      'An AI model proposes a group for the ones the rule cannot place',
-      'A group with fewer than five contributions is not shown.',
+      'by a code they filed with the FEC where there is one, or by a reviewed decision',
+      'An AI model proposes a group for the contributions the rule cannot place',
+      // Different people, not contributions: one person can give many times.
+      'A group of fewer than 5 different people is not shown.',
       'No individual is named',
       'The groups are updated when new filings are loaded.',
     ]) {
@@ -885,10 +927,8 @@ describe('HowWeCountScreenView', () => {
     expect(executive.compareDocumentPosition(section('coverage'))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    // Statements only: neither section holds a table, a figure or a control.
-    for (const part of [sources, executive]) {
-      expect(part.querySelector('[role="table"], [role="button"], a, svg, img')).toBeNull();
-    }
+    // Statements only: the section holds no table, figure or control.
+    expect(executive.querySelector('[role="table"], [role="button"], a, svg, img')).toBeNull();
     // Each is named in the contents list, and each goes with its part's switch.
     expect(screen.getByTestId('method.contents-sources').getAttribute('href')).toBe(
       '/how-we-count#sources',
@@ -908,6 +948,135 @@ describe('HowWeCountScreenView', () => {
       expect(document.activeElement?.getAttribute('id'), anchor).toBe(anchor);
       expect(document.activeElement?.textContent, anchor).toBe(TITLES[anchor]);
     }
+  });
+
+  it('a few sentences say what is counted, before the contents', () => {
+    setViewport(...COMPACT);
+    const said = (vm: HowWeCountViewModel): string => {
+      draw(vm);
+      return screen.getByTestId('method.summary').textContent;
+    };
+    const full = said(fixtures.howWeCountFull);
+    expect(full).toContain('Campaign money is what campaigns and committees reported');
+    expect(full).toContain('Votes are recorded floor votes.');
+    expect(full).toContain('It reads "not known yet".');
+    expect(
+      screen
+        .getByTestId('method.summary')
+        .compareDocumentPosition(screen.getByTestId('method.contents')),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // A part that is switched off is not spoken of.
+    expect(said(fixtures.howWeCountMoneyOnly)).not.toContain('Votes');
+    expect(said(fixtures.howWeCountRecordOnly)).not.toContain('Campaign money');
+  });
+
+  it('says what holds for federal money only, and what for state and local money', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.howWeCountMoney);
+    const said = (id: string): string => section(id).textContent;
+    expect(said('money')).toContain(
+      'reported to the Federal Election Commission and to state and local agencies',
+    );
+    expect(said('order')).toContain("state and local rows the donor's name");
+    expect(said('status')).toContain('This covers only committees that file with the FEC.');
+    expect(said('pages')).toContain('A committee that files with the FEC has a page here when');
+  });
+
+  it('the places: counted in words, and each list one tap away, 20 rows at a time', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.howWeCountMoney);
+    const places = section('places');
+    expect(places.textContent).toContain(
+      'Campaign money is loaded for the federal level, 29 states, the District of Columbia, and 2 cities and counties.',
+    );
+    expect(places.textContent).toContain('It is not known yet for 20 states.');
+    expect(places.textContent).toContain('It is not shown for North Carolina.');
+    expect(places.textContent).toContain('Money data was last loaded on Nov 20, 2026.');
+    expect(within(places).queryAllByRole('listitem')).toHaveLength(0);
+
+    fireEvent.click(screen.getByTestId('method.section-places-show-loaded'));
+    const loaded = screen.getByTestId('method.section-places-loaded');
+    expect(within(loaded).getAllByRole('listitem')).toHaveLength(20);
+    expect(screen.getByTestId('method.section-places-loaded-0').textContent).toContain(
+      '2 two-year periods, 2023-24 to 2025-26. Reports through Oct 15, 2026. Last checked Nov 20, 2026.',
+    );
+    // Both lists are open: their controls look alike and are told apart by name.
+    fireEvent.click(screen.getByTestId('method.section-places-show-missing'));
+    const named = ['loaded', 'missing'].map((list) => {
+      const more = screen.getByTestId(`method.section-places-${list}-more`);
+      expect(more.textContent).toBe('Show more');
+      return more.getAttribute('aria-label');
+    });
+    expect(named).toEqual([
+      'Show more: Places with money data',
+      'Show more: States without money data',
+    ]);
+    fireEvent.click(screen.getByTestId('method.section-places-loaded-more'));
+    expect(within(loaded).getAllByRole('listitem')).toHaveLength(33);
+    // The control is gone with the last row, and the first new row has the focus.
+    expect(screen.queryByTestId('method.section-places-loaded-more')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByTestId('method.section-places-loaded-20'));
+
+    const missing = screen.getByTestId('method.section-places-missing');
+    expect(within(missing).getAllByRole('listitem')).toHaveLength(20);
+    expect(screen.getByTestId('method.section-places-missing-0').textContent).toBe(
+      'AlabamaNot known yet. Official site: al.example.org.',
+    );
+    // Each name opens the state's official page outside the app.
+    const link = screen.getByTestId('method.section-places-missing-0-link');
+    expect(link.getAttribute('href')).toBe('https://al.example.org/campaign-money');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('an older answer has no places: no section and no link to one', () => {
+    setViewport(...COMPACT);
+    const { places: _left, ...older } = moneyOf(fixtures.howWeCountMoney);
+    draw(withMoney(fixtures.howWeCountMoney, older));
+    expect(screen.queryByTestId('method.section-places')).toBeNull();
+    expect(screen.queryByTestId('method.contents-places')).toBeNull();
+    expect(screen.getByTestId('method.section-kinds')).toBeTruthy();
+  });
+
+  it('the donor groups: how much was sorted, and each group with its official basis', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.howWeCountMoney);
+    const sorted = screen.getByTestId('method.section-sources-sorted');
+    expect(within(sorted).getByRole('heading', { level: 3 }).textContent).toBe(
+      'How much was sorted, 2023-24',
+    );
+    expect(sorted.textContent).toContain('61.5%');
+    expect(sorted.textContent).not.toContain('59%');
+    expect(screen.queryByTestId('method.section-sources-groups')).toBeNull();
+    fireEvent.click(screen.getByTestId('method.section-sources-show-groups'));
+    const groups = screen.getByTestId('method.section-sources-groups');
+    expect(within(groups).getAllByRole('listitem')).toHaveLength(20);
+    fireEvent.click(screen.getByTestId('method.section-sources-groups-more'));
+    expect(within(groups).getAllByRole('listitem')).toHaveLength(23);
+    expect(groups.textContent).toContain('Industry. Basis: code 11, industry-codes.example.org.');
+
+    // Nothing sorted yet is said, and no share is made up.
+    draw(fixtures.howWeCountAllUnknown);
+    expect(section('sources').textContent).toContain('How much was sorted is not known yet.');
+    expect(screen.queryByTestId('method.section-sources-show-groups')).toBeNull();
+  });
+
+  it('the committees not shown stand 20 at a time under their period', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.howWeCountLongLists);
+    const notShown = section('not-shown');
+    const periods = (): string[] =>
+      within(notShown)
+        .getAllByRole('heading', { level: 3 })
+        .map((each) => each.textContent);
+    const count = (): number => notShown.textContent.split('Fixture Committee').length - 1;
+    expect(count()).toBe(20);
+    expect(periods()).toEqual(['2025-26 so far']);
+    fireEvent.click(screen.getByTestId('method.section-not-shown-more'));
+    expect(count()).toBe(40);
+    expect(periods()).toEqual(['2025-26 so far', '2023-24']);
+    fireEvent.click(screen.getByTestId('method.section-not-shown-more'));
+    expect(count()).toBe(46);
+    expect(screen.queryByTestId('method.section-not-shown-more')).toBeNull();
   });
 
   it('the list opens on demand', () => {
@@ -1092,6 +1261,7 @@ describe('HowWeCountScreenView', () => {
     draw(withList(fixtures.howWeCountTopicOpen, { status: 'ready', onMore }));
     const more = screen.getByTestId(`method.topic-${TOPIC}-more`);
     expect(more.textContent).toBe('Show more');
+    expect(more.getAttribute('aria-label')).toMatch(/^Show more: ./u);
     fireEvent.click(more);
     expect(onMore).toHaveBeenCalledTimes(2);
     // The next page on its way: a row of lines under the rows, and no control.
@@ -1390,7 +1560,7 @@ describe('HowWeCountScreenView', () => {
     expect(section('corrections')).toBeTruthy();
     expect(
       within(within(loading).getByTestId('method.contents')).getAllByRole('link'),
-    ).toHaveLength(11);
+    ).toHaveLength(12);
 
     // Failed: what went wrong, and another try.
     const onRetry = vi.fn<() => void>();

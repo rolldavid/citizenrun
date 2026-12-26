@@ -158,6 +158,7 @@ describe('pipeline-base.yml', () => {
         'pay',
         'finance-links',
         'wards',
+        'wards-refresh',
         'websites',
       ],
       default: 'base',
@@ -181,6 +182,7 @@ describe('pipeline-base.yml', () => {
       'registration',
       'budgets',
       'websites',
+      'wards-refresh',
       'pay',
       'finance-links-plan',
       'finance-links',
@@ -199,6 +201,7 @@ describe('pipeline-base.yml', () => {
       registration: [MONTHLY, 'registration', 120],
       budgets: [MONTHLY, 'budgets', 300],
       websites: [MONTHLY, 'websites', 360],
+      'wards-refresh': [MONTHLY, 'wards-refresh', 180],
       pay: [PAY_DAILY, 'pay', 180],
       'finance-links-plan': [FINANCE_DAILY, 'finance-links', 15],
       'finance-links': [FINANCE_DAILY, 'finance-links', 180],
@@ -286,14 +289,15 @@ describe('pipeline-base.yml', () => {
     expect(job(base, 'wards')['timeout-minutes']).toBeGreaterThan(100);
   });
 
-  it('the base, base-us and lean jobs have the postgres service and no other job has a service', () => {
+  it('the base, base-us, lean and wards-refresh jobs have the postgres service and no other job has a service', () => {
     const services = job(base, 'base').services;
     expect(Object.keys(services ?? {})).toEqual(['postgres']);
     expect(services?.postgres?.image).toMatch(/^postgis\/postgis:17-3\.7@sha256:[0-9a-f]{64}$/);
     expect(job(base, 'lean').services).toEqual(services);
     expect(job(base, 'base-us').services).toEqual(services);
+    expect(job(base, 'wards-refresh').services).toEqual(services);
     for (const [id, entry] of Object.entries(base.jobs)) {
-      if (id !== 'base' && id !== 'lean' && id !== 'base-us') {
+      if (id !== 'base' && id !== 'lean' && id !== 'base-us' && id !== 'wards-refresh') {
         expect(entry.services, id).toBeUndefined();
       }
     }
@@ -336,6 +340,9 @@ describe('pipeline-base.yml', () => {
     expect(runs(base, 'pay')).toEqual(['pnpm run pipeline pay --state "$STATES" --fetch']);
     expect(runs(base, 'websites')).toEqual([
       'pnpm run pipeline base --state "${{ matrix.state }}" --part websites',
+    ]);
+    expect(runs(base, 'wards-refresh')).toEqual([
+      'pnpm run pipeline base --state "${{ matrix.state }}" --part wards',
     ]);
     expect(runs(base, 'finance-links')).toEqual([
       'pnpm run pipeline finance-reports --state "${{ matrix.state }}"',
@@ -424,7 +431,14 @@ describe('pipeline-base.yml', () => {
     const monthly = Object.entries(base.jobs)
       .filter(([, entry]) => holds(entry.if, { schedule: MONTHLY, name: 'schedule', command: '' }))
       .map(([id]) => id);
-    expect(monthly).toEqual(['plan', 'coops', 'registration', 'budgets', 'websites']);
+    expect(monthly).toEqual([
+      'plan',
+      'coops',
+      'registration',
+      'budgets',
+      'websites',
+      'wards-refresh',
+    ]);
     for (const id of ['registration', 'budgets']) {
       const entry = job(base, id);
       expect(entry.if, id).toContain(READY);
@@ -462,6 +476,9 @@ describe('pipeline-base.yml', () => {
     expect(runs(base, 'websites')).toEqual([
       'pnpm run pipeline base --state "${{ matrix.state }}" --part websites',
     ]);
+    expect(runs(base, 'wards-refresh')).toEqual([
+      'pnpm run pipeline base --state "${{ matrix.state }}" --part wards',
+    ]);
     // The base job's settings without its PostGIS service: step 10 sums no blocks.
     expect(websites.env).toEqual(job(base, 'base').env);
     expect(websites.services).toBeUndefined();
@@ -491,6 +508,45 @@ describe('pipeline-base.yml', () => {
     expect(holds(websites.if, { schedule: '', name: 'workflow_dispatch', command: 'base' })).toBe(
       false,
     );
+  });
+
+  it('the monthly job runs ward boundary refresh', () => {
+    const wardsRefresh = job(base, 'wards-refresh');
+    expect(wardsRefresh.needs).toBe('plan');
+    expect(wardsRefresh['runs-on']).toBe('ubuntu-24.04');
+    expect(wardsRefresh.environment).toBe('staging');
+    expect(wardsRefresh['timeout-minutes']).toBe(180);
+    expect(wardsRefresh.if).toContain(READY);
+    expect(wardsRefresh.if).toContain("needs.plan.outputs.states != '[]'");
+    expect(wardsRefresh.strategy).toEqual({
+      matrix: { state: '${{ fromJSON(needs.plan.outputs.states) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+    expect(runs(base, 'wards-refresh')).toEqual([
+      'pnpm run pipeline base --state "${{ matrix.state }}" --part wards',
+    ]);
+    expect(wardsRefresh.env).toEqual(job(base, 'base').env);
+    expect(wardsRefresh.services).toEqual(job(base, 'base').services);
+    for (const event of [
+      { schedule: MONTHLY, name: 'schedule', command: '' },
+      { schedule: '', name: 'workflow_dispatch', command: 'wards-refresh' },
+    ]) {
+      expect(holds(job(base, 'plan').if, event)).toBe(true);
+      expect(holds(wardsRefresh.if, event)).toBe(true);
+      expect(holds(job(base, 'base').if, event)).toBe(false);
+    }
+    const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'wards-refresh' };
+    expect(
+      Object.entries(base.jobs)
+        .filter(([, entry]) => holds(entry.if, dispatch))
+        .map(([id]) => id),
+    ).toEqual(['plan', 'wards-refresh']);
+    for (const cron of [YEARLY, DAILY, PAY_DAILY, FINANCE_DAILY]) {
+      expect(holds(wardsRefresh.if, { schedule: cron, name: 'schedule', command: '' }), cron).toBe(
+        false,
+      );
+    }
   });
 
   it('the pay cron runs the pay job and no other, and the pay job runs on nothing else', () => {
@@ -1463,13 +1519,13 @@ const SUBMIT_DAILY_CRON = '47 13 * * *';
 const SUBMIT_HOURLY_CRON = '47 0-12,14-23 * * *';
 /** The daily submit job: its own schedule or a dispatch of `ai-submit`, never the hourly one. */
 const SUBMIT_DAILY_IF = `${READY} && ${trigger(SUBMIT_DAILY_CRON, 'ai-submit')}`;
-/** The crawl matrix job, which also runs the forms change guard after the crawl (PIPE-forms). */
-const CRAWL_JOB = 'pipeline-crawl.yml crawl';
 /** The jobs that hand production's field-report exports to the correction loop (PIPE-promote). */
 const PULL_JOB = 'pipeline-crawl.yml field-reports-pull';
 const LOOP_JOB = 'pipeline-crawl.yml field-reports';
 /** The daily crawl's schedule, or a dispatch of the crawl command. */
 const CRAWL_TRIGGER = trigger('11 6 * * *', 'crawl');
+/** The daily filing forms schedule. */
+const FORMS_CRON = '23 22 * * *';
 /** The weekly browser collection's schedule (PIPE-collect). */
 const COLLECT_CRON = '37 2 * * 0';
 /** The weekly governing-body discovery's schedule (D-1017 B1). */
@@ -1536,6 +1592,7 @@ describe('the stage 6 workflows', () => {
   it('the crawl runs daily at 06:11 and the AI workflows at 13:47 and hourly at 17', () => {
     expect(crawl.on.schedule.map((entry) => entry.cron)).toEqual([
       '11 6 * * *',
+      FORMS_CRON,
       COLLECT_CRON,
       BODIES_CRON,
     ]);
@@ -1630,7 +1687,6 @@ describe('the stage 6 workflows', () => {
     expect(job(collect, 'ai-collect')['timeout-minutes']).toBe(50);
     expect(runs(crawl, 'crawl')).toEqual([
       'pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope "$CRAWL_SCOPE"',
-      'pnpm run pipeline forms --state "$STATE" --weekly',
     ]);
     expect(runs(submit, 'ai-submit')).toEqual([
       'pnpm run pipeline ai-submit --budget-minutes 75',
@@ -1691,11 +1747,10 @@ describe('the stage 6 workflows', () => {
       expect(entry.steps[1]?.uses, label).toBe('./.github/actions/setup');
       // The phrases-draft job also uploads its draft after the command; the daily submit job
       // submits the labels queue, then the minutes passes, the donor queue and the position
-      // summaries after the pages; the crawl job runs the forms change guard. The field-report
-      // jobs' artifact steps have their own case.
+      // summaries after the pages. The field-report jobs' artifact steps have their own case.
       if (label === PULL_JOB || label === LOOP_JOB) continue;
       expect(entry.steps.length, label).toBe(
-        label === SUBMIT_JOB ? 8 : label === PHRASES_JOB || label === CRAWL_JOB ? 4 : 3,
+        label === SUBMIT_JOB ? 8 : label === PHRASES_JOB ? 4 : 3,
       );
       expect(entry.steps[2]?.uses, label).toBeUndefined();
       expect(entry.steps[2]?.run, label).toMatch(/^(if .*; then )?pnpm run pipeline /);
@@ -2955,7 +3010,7 @@ describe('pipeline-results.yml', () => {
     }
   });
 
-  it('a scheduled run plans the states of its modes and money at 11 UTC every day; a dispatch picks its command', () => {
+  it('a scheduled run plans the states of its modes and money at 07 and 08 UTC every day; a dispatch picks its command', () => {
     expect(job(results, 'plan').outputs).toEqual({
       run_results: '${{ steps.plan.outputs.run_results }}',
       run_money: '${{ steps.plan.outputs.run_money }}',
@@ -2970,7 +3025,7 @@ describe('pipeline-results.yml', () => {
       FROM_YEAR: "${{ inputs.from_year || '2018' }}",
     });
     const planned = '[{"state":"NC","mode":"canvass"}]';
-    const monday = runResultsPlan('schedule', '', 'all', '1-11', planned);
+    const monday = runResultsPlan('schedule', '', 'all', '1-07', planned);
     expect(monday.args).toEqual([
       'run',
       'pipeline',
@@ -2987,9 +3042,16 @@ describe('pipeline-results.yml', () => {
     expect(monday.output).toBe(
       `run_results=true\nrun_money=true\nrun_history=false\nmatrix=${planned}\nbrowser_matrix=[]\nmoney_due=false\n`,
     );
-    // 11 UTC on any day: money for every finance state, the FEC files left to the stage's Monday.
-    expect(runResultsPlan('schedule', '', 'all', '3-11', planned).output).toBe(
+    // 07 and 08 UTC on any day: full money read (federal + state) plus retry hour.
+    expect(runResultsPlan('schedule', '', 'all', '3-07', planned).output).toBe(
       `run_results=true\nrun_money=true\nrun_history=false\nmatrix=${planned}\nbrowser_matrix=[]\nmoney_due=false\n`,
+    );
+    expect(runResultsPlan('schedule', '', 'all', '3-08', planned).output).toBe(
+      `run_results=true\nrun_money=true\nrun_history=false\nmatrix=${planned}\nbrowser_matrix=[]\nmoney_due=false\n`,
+    );
+    // 11 UTC on any day: due-only money check.
+    expect(runResultsPlan('schedule', '', 'all', '3-11', planned).output).toBe(
+      `run_results=true\nrun_money=true\nrun_history=false\nmatrix=${planned}\nbrowser_matrix=[]\nmoney_due=true\n`,
     );
     // Another hour: the planned states only, and no money.
     expect(runResultsPlan('schedule', '', 'all', '3-04', planned).output).toBe(
@@ -3033,8 +3095,9 @@ describe('pipeline-results.yml', () => {
     // The two money schedules are hours of the hourly cron, so the results job keeps every hour.
     expect(results.on.schedule.map((entry) => entry.cron)).toEqual(['37 * * * *']);
     const body = text('pipeline-results.yml');
-    expect(body).toContain('(37 11 * * *)');
-    expect(body).toContain('(37 2,5,8,14,17,20,23 * * *)');
+    expect(body).toContain('(37 7 * * *)');
+    expect(body).toContain('(37 8 * * *)');
+    expect(body).toContain('(37 2,5,11,14,17,20,23 * * *)');
     const planned = '[{"state":"NC","mode":"canvass"}]';
     const daily: string[] = [];
     const due: string[] = [];
@@ -3052,8 +3115,8 @@ describe('pipeline-results.yml', () => {
         if (money === 'false') expect(isDue, hh).toBe('false');
       }
     }
-    expect(daily).toEqual(['11']);
-    expect(due).toEqual(['02', '05', '08', '14', '17', '20', '23']);
+    expect(daily).toEqual(['07', '08']);
+    expect(due).toEqual(['02', '05', '11', '14', '17', '20', '23']);
     // A dispatch of money or all is never a deadline-window run.
     for (const command of ['all', 'money']) {
       expect(runResultsPlan('workflow_dispatch', command, 'NC', '3-14').output, command).toMatch(

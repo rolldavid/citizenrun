@@ -1,0 +1,462 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "5a486259-7864-4b25-a7a6-57e0f4e8b8b9",
+  "prevIds": [
+    "0aa3166a-394e-4c39-8a27-8fc8692908b7"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_level_order"
+      ],
+      "writes": [
+        "s|tbl|public.office_level_order",
+        "n|tbl|public.office_level_order",
+        "e|tbl|public.office_level_order",
+        "n|rel|public.office_level_order",
+        "n|type|public.office_level_order",
+        "n|rel|public.office_level_order_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_next_votes"
+      ],
+      "writes": [
+        "s|tbl|public.office_next_votes",
+        "n|tbl|public.office_next_votes",
+        "e|tbl|public.office_next_votes",
+        "n|rel|public.office_next_votes",
+        "n|type|public.office_next_votes",
+        "n|rel|public.office_next_votes_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "elections",
+        "elections_votes"
+      ],
+      "writes": [
+        "s|idx|public.elections_votes",
+        "n|idx|public.elections_votes",
+        "e|idx|public.elections_votes",
+        "n|rel|public.elections_votes"
+      ],
+      "reads": [
+        "n|tbl|public.elections",
+        "n|sch|public",
+        "n|col|public.elections.office_id",
+        "n|col|public.elections.election_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "office_level_order",
+        "office_level_order_office"
+      ],
+      "writes": [
+        "s|idx|public.office_level_order_office",
+        "n|idx|public.office_level_order_office",
+        "e|idx|public.office_level_order_office",
+        "n|rel|public.office_level_order_office"
+      ],
+      "reads": [
+        "n|tbl|public.office_level_order",
+        "n|sch|public",
+        "n|col|public.office_level_order.office_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "office_next_votes",
+        "office_next_votes_day"
+      ],
+      "writes": [
+        "s|idx|public.office_next_votes_day",
+        "n|idx|public.office_next_votes_day",
+        "e|idx|public.office_next_votes_day",
+        "n|rel|public.office_next_votes_day"
+      ],
+      "reads": [
+        "n|tbl|public.office_next_votes",
+        "n|sch|public",
+        "n|col|public.office_next_votes.vote_on",
+        "n|col|public.office_next_votes.office_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_level_order"
+      ],
+      "writes": [
+        "s|fk|public.office_level_order.office_level_order_office_id_fkey",
+        "n|fk|public.office_level_order.office_level_order_office_id_fkey",
+        "e|fk|public.office_level_order.office_level_order_office_id_fkey",
+        "n|con|public.office_level_order.office_level_order_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.office_level_order",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.office_level_order.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_next_votes"
+      ],
+      "writes": [
+        "s|fk|public.office_next_votes.office_next_votes_office_id_fkey",
+        "n|fk|public.office_next_votes.office_next_votes_office_id_fkey",
+        "e|fk|public.office_next_votes.office_next_votes_office_id_fkey",
+        "n|con|public.office_next_votes.office_next_votes_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.office_next_votes",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.office_next_votes.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "office_level_order",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "office_next_votes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_level_order",
+        "name": "level",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_level_order",
+        "name": "place",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_level_order",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_level_order",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_next_votes",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_next_votes",
+        "name": "vote_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_next_votes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "elections",
+        "name": "elections_votes",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "election_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null and \"kind\" in ('primary', 'general', 'primary_runoff', 'general_runoff', 'special') and jsonb_typeof(\"field_meta\" -> 'election_date') = 'object'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_level_order",
+        "name": "office_level_order_office",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_next_votes",
+        "name": "office_next_votes_day",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "vote_on",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_level_order",
+        "name": "office_level_order_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_next_votes",
+        "name": "office_next_votes_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_level_order",
+        "name": "office_level_order_pkey",
+        "columns": [
+          "level",
+          "place"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_next_votes",
+        "name": "office_next_votes_pkey",
+        "columns": [
+          "office_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_level_order",
+        "name": "office_level_order_place_check",
+        "value": "\"place\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_level_order",
+        "name": "office_level_order_level_check",
+        "value": "\"level\" in ('federal', 'state', 'county', 'local', 'special')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

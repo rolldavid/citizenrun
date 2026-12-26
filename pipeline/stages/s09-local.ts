@@ -2853,6 +2853,7 @@ import {
   TX_TEA_SCHOOL_BOARDS,
   readTxTeaSchoolBoards,
 } from '../sources/state-local-rosters/tx-tea-school-boards.ts';
+import { isTxStateManagedSchoolDistrict } from '../sources/tx-state-managed-school-districts.ts';
 import {
   MN_SOS_SCHOOL_BOARDS,
   mnDistrictNamesFromUnits,
@@ -4083,6 +4084,12 @@ export type RosterHolding = {
   readonly termEndedProof?: FieldMetaRow | null;
   /** The person's own page on the body's host (B4 `people.website`). */
   readonly website: string | null;
+  /** Leadership or role label reported by the source (e.g., `Vice Mayor`, `Council President`). */
+  readonly role?: string | null;
+  /** Source office title (e.g., `Mayor`, `City Council`), used to identify an extra presiding officer. */
+  readonly officeTitle?: string | null;
+  /** True when placed onto an undivided council via mayor fallback because no separate mayor office exists. */
+  readonly placedAsMayorFallback?: true;
 };
 
 const IsoDateSchema = z.iso.date();
@@ -5271,6 +5278,13 @@ export function placeDirectoryRows(input: {
       continue;
     }
     const unit = unitByKey.get(unitKey);
+    if (
+      unit?.kind === 'school_district' &&
+      isTxStateManagedSchoolDistrict({ state: unit.state, unitName: unit.name })
+    ) {
+      noteDrop(row, 'directory_out_of_scope');
+      continue;
+    }
     const unitOffices = officesByUnit.get(unitKey) ?? [];
     const kind = unit?.kind ?? 'city';
     const types = new Set(bodyTypes(kind, unitOffices));
@@ -5780,6 +5794,7 @@ export function placeDirectoryRows(input: {
     // Consolidated city-boroughs (`Mayor of Juneau`, `Mayor of Anchorage`) model their mayor under
     // `county-executive`; general-law towns without a separate `mayor` office seat the mayor on
     // their undivided non-placeholder at-large council.
+    let placedAsMayorFallback = false;
     if (
       'listed' in placement &&
       placement.listed === 'no_office' &&
@@ -5795,6 +5810,7 @@ export function placeDirectoryRows(input: {
       });
       if (fallbackMayor !== null) {
         placement = fallbackMayor;
+        placedAsMayorFallback = true;
       }
     }
     // Multi-seat governing bodies modeled on a single unlabeled office (including charter- or
@@ -6072,6 +6088,9 @@ export function placeDirectoryRows(input: {
               : proof,
           }),
       website: null,
+      ...(row.role ? { role: row.role } : {}),
+      ...(row.office_title ? { officeTitle: row.office_title } : {}),
+      ...(placedAsMayorFallback ? { placedAsMayorFallback: true as const } : {}),
     });
   }
   const zeroYields: RosterZeroYield[] = [];
@@ -6249,6 +6268,8 @@ export function bodyMemberHoldings(members: readonly BodyMemberRow[]): RosterHol
       sinceProof: since === null ? null : termProof,
       termEndProof: termEnd === null ? null : termProof,
       website: page !== null && hostName(page) === hostName(member.source_url) ? page : null,
+      ...(member.role === 'mayor' ? { role: 'Mayor' } : {}),
+      ...(member.title ? { officeTitle: member.title } : {}),
     };
   });
 }
@@ -6748,6 +6769,51 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   // a raised confidence level.
   const preConfirmMeta = new Map<string, FieldMetaRow>();
   const preConfirmHighBumped = new Set<string>();
+  const presidingKindByRow = new Map<string, 'mayor' | 'vice_mayor' | 'council_president'>();
+  const VICE_MAYOR_RE = /\b(?:vice|deputy)[-\s]+mayor\b/iu;
+  const MAYOR_PRO_TEM_RE = /\bmayor\s+pro[-\s]?tem(?:pore)?\b/iu;
+  const COUNCIL_PRESIDENT_RE =
+    /\b(?:council\s+president|president\s+of\s+(?:the\s+)?(?:(?:city|town|village|metro(?:politan)?)\s+)?council)\b/iu;
+  const MAYOR_AND_COUNCIL_RE =
+    /\bmayor\s*(?:&|and)\s*(?:(?:city|town|village|borough|municipal)\s+)?(?:council|board|alder|commission)/iu;
+  const presidingOfficerKind = (
+    holding: RosterHolding,
+  ): 'mayor' | 'vice_mayor' | 'council_president' | null => {
+    if (holding.placedAsMayorFallback === true) return 'mayor';
+    const fields = [holding.role ?? '', holding.officeTitle ?? ''];
+    for (const field of fields) {
+      const text = field.trim();
+      if (text === '') continue;
+      if (
+        /\bmayor\b/iu.test(text) &&
+        !VICE_MAYOR_RE.test(text) &&
+        !MAYOR_PRO_TEM_RE.test(text) &&
+        !MAYOR_AND_COUNCIL_RE.test(text)
+      ) {
+        return 'mayor';
+      }
+    }
+    for (const field of fields) {
+      const text = field.trim();
+      if (text !== '' && VICE_MAYOR_RE.test(text)) {
+        return 'vice_mayor';
+      }
+    }
+    for (const field of fields) {
+      const text = field.trim();
+      if (text !== '' && COUNCIL_PRESIDENT_RE.test(text)) {
+        return 'council_president';
+      }
+    }
+    return null;
+  };
+  const notePresidingKind = (sourceKey: string, holding: RosterHolding): void => {
+    const kind = presidingOfficerKind(holding);
+    if (kind === null) return;
+    if (kind === 'mayor' || !presidingKindByRow.has(sourceKey)) {
+      presidingKindByRow.set(sourceKey, kind);
+    }
+  };
 
   const confirm = (
     sourceKey: string,
@@ -7049,6 +7115,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     if (same.length > 0) {
       for (const row of same) {
         confirm(row.source_key, holding.proof.source_url ?? '', holding);
+        notePresidingKind(row.source_key, holding);
         recordListMember(holding.officeKey, listKey, listAuthority, {
           sourceKey: row.source_key,
           nameKey: key,
@@ -7115,6 +7182,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }),
     );
     index(holding.officeKey, sourceKey);
+    notePresidingKind(sourceKey, holding);
     recordListMember(holding.officeKey, listKey, listAuthority, {
       sourceKey,
       nameKey: key,
@@ -7311,6 +7379,50 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
               rejected = false;
               keepOnlyNameKeys = corroborated;
             }
+          }
+        }
+      }
+    }
+    if (rejected && !isPlaceholderBody && seats >= 2) {
+      // Presiding-officer holdback: the lists together name `seats + 1` people, and one of them is
+      // the mayor (else the only vice mayor or council president). The officer is held back unless a
+      // list of exactly `seats` names counts the officer as a member; then the two-list rule decides.
+      const liveRows = currentOn(office);
+      const lists = [...(officeLists.get(office)?.values() ?? [])];
+      if (liveRows.length === seats + 1) {
+        const ofKind = (mayor: boolean): BOfficeholder[] =>
+          liveRows.filter((row) => {
+            const kind = presidingKindByRow.get(row.source_key);
+            return kind !== undefined && (kind === 'mayor') === mayor;
+          });
+        const mayors = ofKind(true);
+        const candidates = mayors.length > 0 ? mayors : ofKind(false);
+        const extra = candidates.length === 1 ? candidates[0] : undefined;
+        const extraName = extra === undefined ? null : keyOf(extra.person_key);
+        const namedByListOf = (size: number): boolean =>
+          extraName !== null &&
+          lists.some((list) => list.members.size === size && list.members.has(extraName));
+        // That rule has no answer when two lists agree on more names than there are seats.
+        const agreed = liveRows.filter((row) => {
+          const nk = keyOf(row.person_key);
+          return nk !== null && lists.filter((list) => list.members.has(nk)).length >= 2;
+        }).length;
+        if (
+          extra !== undefined &&
+          extraName !== null &&
+          (!namedByListOf(seats) || agreed > seats)
+        ) {
+          rejected = false;
+          keepOnlyNameKeys = new Set(
+            liveRows
+              .filter((row) => row.source_key !== extra.source_key)
+              .map((row) => keyOf(row.person_key))
+              .filter((nk): nk is string => nk !== null),
+          );
+          if (!keys.has(extra.source_key)) {
+            rows.delete(extra.source_key);
+            current.get(office)?.delete(extra.source_key);
+            bump('roster_over_seats');
           }
         }
       }
@@ -7935,6 +8047,15 @@ async function runRosters(
     if (refBySlug.has(ref.slug)) duplicateKeys.add(ref.slug);
     else refBySlug.set(ref.slug, ref);
   }
+  const txStateManagedUnits = new Set(
+    units
+      .filter(
+        (u) =>
+          u.kind === 'school_district' &&
+          isTxStateManagedSchoolDistrict({ state: u.state, unitName: u.name }),
+      )
+      .map((u) => u.source_key),
+  );
   const schoolUnits = new Map<string, BJurisdiction | undefined>();
   for (const u of units)
     if (u.kind === 'school_district')
@@ -9298,7 +9419,7 @@ async function runRosters(
       });
     }
     const read = bodyFacts({
-      bodies: bodies.bodies,
+      bodies: bodies.bodies.filter((b) => !txStateManagedUnits.has(b.unit_key)),
       offices: bodyOffices,
       pages: bodies.pages,
       today: ctx.today,
@@ -9340,7 +9461,13 @@ async function runRosters(
     placeholderPageBodies,
   );
   add('', pages.counts);
-  appendAll(holdings, pages.holdings);
+  appendAll(
+    holdings,
+    pages.holdings.filter((h) => {
+      const unitKey = refBySlug.get(h.officeKey)?.jurisdiction_key;
+      return unitKey === undefined || !txStateManagedUnits.has(unitKey);
+    }),
+  );
   appendAll(rosterZeroYields, pages.zeroYields);
 
   // A separate daily queue keeps the paced fiscal-year reads from rerunning
@@ -9533,6 +9660,7 @@ async function runRosters(
           .map((h) => h.office_key),
         ...holdings.map((h) => h.officeKey),
       ]),
+      log: ctx.log,
     });
     counts['ak_councils_supplemental'] = found.length;
     appendAll(holdings, found);

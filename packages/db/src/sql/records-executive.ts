@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
-import { personTakenDown } from './civic.ts';
+import { personTakenDown } from './taken-down.ts';
 
 // The executive action reads of E-REC-12 and E-REC-13: a person's or an office's acts, newest
 // first then by key, one page per statement, each joined to its office, its holder when resolved

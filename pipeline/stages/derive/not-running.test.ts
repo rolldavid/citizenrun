@@ -21,6 +21,7 @@ function source(rows: readonly BFiling[], extra: Partial<FilingSourceView> = {})
     id: 'zz-list',
     covers: new Set(['federal', 'state', 'local']),
     full: true,
+    rowErrors: 0,
     url: LIST_URL,
     fetchedAt: LIST_FETCHED,
     rows,
@@ -47,7 +48,7 @@ function input(extra: Partial<NotRunningInput> = {}): NotRunningInput {
       ],
     ]),
     sources: [source([filing(COUNCIL_2, 'Avery', 'Chen')])],
-    stage8: new Set(),
+    unflagged: new Map(),
     ...extra,
   };
 }
@@ -178,6 +179,19 @@ describe('not running', () => {
     ).toEqual([true]);
   });
 
+  it('a list with a row nobody could read: null for one who is not on it, false for one who is', () => {
+    const listed = (rows: readonly BFiling[], rowErrors: number) =>
+      values({ sources: [source(rows, { rowErrors })] });
+    const others = [filing(COUNCIL_2, 'Avery', 'Chen')];
+    expect(listed(others, 0)).toEqual([true]);
+    expect(listed(others, 1)).toEqual([]);
+    expect(listed([filing(COUNCIL_2, 'Sam', 'Ortiz')], 1)).toEqual([false]);
+    // Any list of the level may hold the row that names them.
+    expect(
+      values({ sources: [source(others), source([], { id: 'zz-other', rowErrors: 1 })] }),
+    ).toEqual([]);
+  });
+
   it('a window still open: null', () => {
     expect(values({ tracks: [track(ELECTION_KEY, { closes_on: TODAY })] })).toEqual([]);
     expect(values({ tracks: [track(ELECTION_KEY, { closes_on: null })] })).toEqual([]);
@@ -194,7 +208,55 @@ describe('not running', () => {
     expect(values({ offices, holders: [{ ...HOLDER, seat_up_next: true }] })).toEqual([true]);
   });
 
-  it('an incumbency fact from stage 8 wins', () => {
-    expect(values({ stage8: new Set([HOLDER.source_key]) })).toEqual([]);
+  describe('a list that flags no incumbent for the seat', () => {
+    const FLAG = { url: 'https://example.test/zz/flags', checkedAt: '2027-03-15T09:29:00.000Z' };
+    const unflagged = new Map([[HOLDER.source_key, FLAG]]);
+    // A second list of the level is not full, so absence alone would say nothing.
+    const other = source([], { id: 'zz-other', full: false, url: null, fetchedAt: null });
+    const said = (rows: readonly BFiling[], extra: Partial<NotRunningInput> = {}) =>
+      notRunning(input({ unflagged, sources: [source(rows), other], ...extra })).facts;
+
+    it('says true with one list, and is worked out, never the word of a source', () => {
+      const [fact, ...rest] = said([filing(COUNCIL_2, 'Avery', 'Chen')]);
+      expect(rest).toEqual([]);
+      expect(fact?.value).toBe(true);
+      expect(FieldMetaRowSchema.parse(fact?.meta)).toEqual({
+        source_url: FLAG.url,
+        quote: null,
+        confidence: 'low',
+        checked_at: FLAG.checkedAt,
+        derived: { rule: 'no_filing_after_close', inputs: [ELECTION_KEY] },
+      });
+      expect(values({ sources: [source([filing(COUNCIL_2, 'Avery', 'Chen')]), other] })).toEqual(
+        [],
+      );
+    });
+
+    it("says nothing where the holder's last name is on the list, and false where the holder is", () => {
+      expect(
+        said([filing(COUNCIL_2, 'Avery', 'Chen'), filing('zz-other-office', 'Lou', 'Ortiz')]),
+      ).toEqual([]);
+      expect(said([filing(COUNCIL_2, 'Sam', 'Ortiz')]).map((fact) => fact.value)).toEqual([false]);
+    });
+
+    it('reads the names of a list whose last read failed too', () => {
+      const failed = source([filing(null, 'Lou', 'Ortiz')], { id: 'zz-other', full: false });
+      expect(said([], { sources: [source([filing(COUNCIL_2, 'Avery', 'Chen')]), failed] })).toEqual(
+        [],
+      );
+    });
+
+    it('says nothing where a row of the list could not be read', () => {
+      const rows = [filing(COUNCIL_2, 'Avery', 'Chen')];
+      expect(said([], { sources: [source(rows, { rowErrors: 1 }), other] })).toEqual([]);
+      // A list that does not name the seat takes nothing from the one that does.
+      expect(said([], { sources: [source(rows), { ...other, rowErrors: 1 }] })).toHaveLength(1);
+      const own = source([filing(COUNCIL_2, 'Sam', 'Ortiz')], { rowErrors: 1 });
+      expect(said([], { sources: [own, other] }).map((fact) => fact.value)).toEqual([false]);
+    });
+
+    it('says nothing without the rows of the seat to look through', () => {
+      expect(said([])).toEqual([]);
+    });
   });
 });
