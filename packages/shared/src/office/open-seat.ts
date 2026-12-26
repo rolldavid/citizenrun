@@ -8,6 +8,17 @@ import { isPastTermLimit } from './term-count.ts';
 /** Why the seat up next is known to be open. */
 export type OpenSeatReason = NonNullable<OfficeSummary['openSeat']>;
 
+/** Whether a source says that a seat is open, or a count of our own makes it likely. */
+export type OpenSeatCertainty = 'certain' | 'likely';
+
+/**
+ * How sure an open seat is: a source states a vacancy, while a term limit is counted here and a
+ * holder is only missing from the list of candidates. Every page takes its words from this.
+ */
+export function openSeatCertainty(reason: OpenSeatReason): OpenSeatCertainty {
+  return reason === 'vacant' ? 'certain' : 'likely';
+}
+
 /** How long after its election most terms begin at the latest, the middle of January after one in November. */
 export const TERM_BEGINS_WITHIN_DAYS = 75;
 

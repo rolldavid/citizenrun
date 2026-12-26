@@ -11,6 +11,7 @@ import {
   seatsNotKnown,
   sentOrNull,
   voteKindText,
+  openSeatCertainty,
 } from '@citizenrun/shared';
 import type {
   DealInput,
@@ -656,7 +657,11 @@ function easeWords(row: EaseRow, office: OfficeDetail, t: TFunction, ctx: CardCo
     case 'open_seat': {
       let sentence: string | null = null;
       if (known === 1) {
-        sentence = t('office:ease.input.openSeatYes');
+        // A seat that no source states to be open is never said to be.
+        sentence =
+          office.openSeat !== null && openSeatCertainty(office.openSeat) === 'certain'
+            ? t('office:ease.input.openSeatYes')
+            : t('office:ease.input.openSeatLikely');
       } else if (known === 0) {
         sentence = t('office:ease.input.openSeatNo');
       }

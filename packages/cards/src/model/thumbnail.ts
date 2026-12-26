@@ -3,6 +3,7 @@ import {
   formatDate,
   OFFICE_FAMILY_TINT,
   OFFICE_ILLUSTRATION_FAMILY,
+  openSeatCertainty,
 } from '@citizenrun/shared';
 import type { LevelId, OfficeSort, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { validOutline } from '../art/district-shape.tsx';
@@ -295,9 +296,16 @@ export function orderValueText(
 
 /** Why the seat is open, in the words of the picture's pill; null where it is not known to be. */
 export function openSeatText(office: OfficeSummary, t: TFunction): string | null {
-  switch (office.openSeat) {
-    case null:
-      return null;
+  const { openSeat } = office;
+  if (openSeat === null) return null;
+  const why = openSeatWhy(openSeat, t);
+  return openSeatCertainty(openSeat) === 'likely'
+    ? t('cards:thumb.likelyOpen', { why })
+    : t('cards:thumb.open', { why });
+}
+
+function openSeatWhy(openSeat: NonNullable<OfficeSummary['openSeat']>, t: TFunction): string {
+  switch (openSeat) {
     case 'vacant':
       return t('cards:thumb.openVacant');
     case 'term_limited':
@@ -305,7 +313,7 @@ export function openSeatText(office: OfficeSummary, t: TFunction): string | null
     case 'not_running':
       return t('cards:thumb.openNotRunning');
     default:
-      return assertNever(office.openSeat);
+      return assertNever(openSeat);
   }
 }
 

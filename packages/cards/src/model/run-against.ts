@@ -6,9 +6,16 @@ import {
   payMinimumSentence,
   seatsNotKnown,
   sentOrNull,
+  openSeatCertainty,
 } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
-import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
+import type {
+  OfficeSummary,
+  OpenSeatCertainty,
+  PersonSummary,
+  ResultView,
+  TFunction,
+} from '@citizenrun/shared';
 import { illustrationFor } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext, FeedCanvasOptions } from '../feed.ts';
@@ -91,7 +98,7 @@ const SOURCE_LINES_MAX = 2;
 
 /** The status of an office card, in the order the first that applies wins; null for none. */
 type Status =
-  | { kind: 'openSeat' }
+  | { kind: 'openSeat'; certainty: OpenSeatCertainty }
   | { kind: 'nobodyRan'; year: string }
   /** `oneSeat` false: the number of seats is not known, so the race was decided, not won (D-1111). */
   | { kind: 'wonBy'; count: number; oneSeat: boolean };
@@ -106,7 +113,7 @@ function statusOf(data: RunAgainstData): Status | null {
     return null;
   }
   if (data.office.openSeat !== null) {
-    return { kind: 'openSeat' };
+    return { kind: 'openSeat', certainty: openSeatCertainty(data.office.openSeat) };
   }
   const result = data.lastResult;
   if (result === null) {
@@ -131,7 +138,9 @@ function statusOf(data: RunAgainstData): Status | null {
 function stickerText(status: Status, t: TFunction): string {
   switch (status.kind) {
     case 'openSeat':
-      return t('cards:sticker.openSeat');
+      return status.certainty === 'likely'
+        ? t('cards:sticker.likelyOpenSeat')
+        : t('cards:sticker.openSeat');
     case 'nobodyRan':
       return t('cards:sticker.nobodyRan', { year: status.year });
     case 'wonBy':
@@ -225,6 +234,13 @@ function titleSentence(data: RunAgainstData, t: TFunction): string {
 
 /** The open seat and why it is one: known to be vacant, or left by its holder. */
 function openSeatSentence(reason: NonNullable<OfficeSummary['openSeat']>, t: TFunction): string {
+  const why = openSeatWhy(reason, t);
+  return openSeatCertainty(reason) === 'likely'
+    ? t('cards:alt.likelyOpenSeat', { why })
+    : t('cards:alt.openSeat', { why });
+}
+
+function openSeatWhy(reason: NonNullable<OfficeSummary['openSeat']>, t: TFunction): string {
   switch (reason) {
     case 'vacant':
       return t('cards:alt.openSeatVacant');

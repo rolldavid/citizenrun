@@ -462,7 +462,7 @@ function sectionsOf(
             choices={OPEN_STEPS.map(({ id, value }) => ({
               id,
               label: value
-                ? t('explore:filterOption.openSeatKnown')
+                ? t('explore:filterOption.openSeatLikely')
                 : t('explore:filterOption.any'),
             }))}
             selectedId={stepIdOf(OPEN_STEPS, filters.openSeat)}

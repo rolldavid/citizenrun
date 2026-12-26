@@ -33,9 +33,12 @@ export const cards = {
   },
   holder: {
     openSeat: 'Open seat',
-    // Both are worked out here: from who filed, and from the terms served.
-    notRunning: 'holder not listed to run',
+    likelyOpenSeat: 'Likely open seat',
+    // Both are worked out here: from who filed, and from the terms served. The hero has room for more.
+    notRunning: 'holder not on the list',
+    notRunningFull: 'holder not on the list of candidates',
     termLimited: 'term limit, by our count',
+    termLimitedFull: 'holder at the term limit, by our count',
     vacant: 'seat is vacant',
     since: 'holder since {{year}}',
     current: 'current holder',
@@ -101,10 +104,12 @@ export const cards = {
     termPayUnknown: 'Term pay not known yet',
     hourlyPayUnknown: 'Hourly pay not known yet',
     scoreUnknown: 'Not scored yet',
-    openVacant: 'Open: seat is vacant',
-    // The same two counts of ours as under `holder`, in the width of a picture's pill.
-    openTermLimited: 'Open, by our term count',
-    openNotRunning: 'Open: holder not listed',
+    open: 'Open: {{why}}',
+    likelyOpen: 'Likely open: {{why}}',
+    // Why, in the width of a picture's pill.
+    openVacant: 'seat is vacant',
+    openTermLimited: 'term limit',
+    openNotRunning: 'not on the list',
     candidate: 'Candidate',
     candidateLine: '{{office}} · {{place}}',
     daysDate_one: '{{count}} day · {{date}}',
@@ -171,6 +176,7 @@ export const cards = {
   },
   sticker: {
     openSeat: 'Open seat',
+    likelyOpenSeat: 'Likely open seat',
     nobodyRan: 'Nobody ran in {{year}}',
     wonBy_one: 'Won by {{count, number}} vote',
     wonBy_other: 'Won by {{count, number}} votes',
@@ -309,9 +315,11 @@ export const cards = {
   },
   alt: {
     title: '{{office}}, {{place}}.',
-    openSeatVacant: 'Open seat: it is vacant.',
-    openSeatTermLimited: 'Open seat: by our count, the holder has reached the term limit.',
-    openSeatNotRunning: 'Open seat: the holder is not on the list of candidates.',
+    openSeat: 'Open seat: {{why}}.',
+    likelyOpenSeat: 'Likely open seat: {{why}}.',
+    openSeatVacant: 'it is vacant',
+    openSeatTermLimited: 'by our count, the holder has reached the term limit',
+    openSeatNotRunning: 'the holder is not on the list of candidates',
     holderSince: 'Held by {{name}} since {{year}}.',
     holder: 'Held by {{name}}.',
     holderTermEnded: "{{name}}'s term ended, successor not confirmed.",

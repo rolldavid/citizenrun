@@ -391,13 +391,13 @@ describe('feed item checks', () => {
   it('the flag wins the one coral block', () => {
     const model = feedModelOf(FEED_RUN_AGAINST_FIXTURES.unpaidFlagWins);
     // The card has a status and may draw it, and its deadline is five days out.
-    expect(model.top.sticker).toBe('Open seat');
+    expect(model.top.sticker).toBe('Likely open seat');
     expect(model.facts[1]).toMatchObject({ value: '5', flag: true });
     const lines = feedLinesOf('unpaidFlagWins');
-    expect(lines).not.toContain('OPEN SEAT');
+    expect(lines).not.toContain('LIKELY OPEN SEAT');
     // The status stays where it always is, as the plain holder line.
-    expect(lines).toContain('Open seat');
-    expect(lines).toContain('holder not listed to run');
+    expect(lines).toContain('Likely open seat');
+    expect(lines).toContain('holder not on the list');
     expect(lines).toContain('$0');
   });
 

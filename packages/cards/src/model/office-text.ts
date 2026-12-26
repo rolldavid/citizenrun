@@ -5,6 +5,7 @@ import {
   partyLabel,
   sentOrNull,
   termRunOut,
+  openSeatCertainty,
 } from '@citizenrun/shared';
 import type { OfficeSummary, PartyLabel, TFunction } from '@citizenrun/shared';
 import { hasOfficeType } from '../art/illustration.ts';
@@ -135,12 +136,31 @@ export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardC
   }
 }
 
-function openSeatLine(openSeat: NonNullable<OfficeSummary['openSeat']>, t: TFunction): string {
+/** That a seat is open, or likely so, and why; the hero of a page has room for the whole reason. */
+export function openSeatLines(
+  openSeat: NonNullable<OfficeSummary['openSeat']>,
+  t: TFunction,
+  room: 'card' | 'hero',
+): { line1: string; line2: string } {
+  return {
+    line1:
+      openSeatCertainty(openSeat) === 'likely'
+        ? t('cards:holder.likelyOpenSeat')
+        : t('cards:holder.openSeat'),
+    line2: openSeatReason(openSeat, t, room === 'hero'),
+  };
+}
+
+function openSeatReason(
+  openSeat: NonNullable<OfficeSummary['openSeat']>,
+  t: TFunction,
+  full: boolean,
+): string {
   switch (openSeat) {
     case 'not_running':
-      return t('cards:holder.notRunning');
+      return full ? t('cards:holder.notRunningFull') : t('cards:holder.notRunning');
     case 'term_limited':
-      return t('cards:holder.termLimited');
+      return full ? t('cards:holder.termLimitedFull') : t('cards:holder.termLimited');
     case 'vacant':
       return t('cards:holder.vacant');
     default:
@@ -295,7 +315,7 @@ export function holderModel(
 ): OfficeTopModel['holder'] {
   const { office, featuredPerson } = data;
   if (office.openSeat !== null) {
-    return { line1: t('cards:holder.openSeat'), line2: openSeatLine(office.openSeat, t) };
+    return openSeatLines(office.openSeat, t, 'card');
   }
   if (featuredPerson === null) {
     return null;

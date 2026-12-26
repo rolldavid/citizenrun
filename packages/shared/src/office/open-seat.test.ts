@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ElectionView } from '../schemas/civic.ts';
 import { OPEN_SEAT_CASES } from '../testing/open-seat-cases.ts';
-import { choicesOf, holdsSeatUpNext, openSeatOf } from './open-seat.ts';
+import { choicesOf, holdsSeatUpNext, openSeatCertainty, openSeatOf } from './open-seat.ts';
 import type { OpenSeatHolder, OpenSeatOffice } from './open-seat.ts';
 
 const TODAY = '2027-03-05';
@@ -55,6 +55,12 @@ describe('openSeatOf', () => {
     expect(openSeatOf(SINGLE, [], TODAY)).toBeNull();
     expect(openSeatOf({ ...VACANT, vacantSeatsUpNext: 0 }, [HOLDER], TODAY)).toBeNull();
     expect(openSeatOf(SINGLE, [{ ...LIMITED, termLimited: false }], TODAY)).toBeNull();
+  });
+
+  it('is certain for a vacancy a source states, and likely for what is counted or missing', () => {
+    expect(openSeatCertainty('vacant')).toBe('certain');
+    expect(openSeatCertainty('term_limited')).toBe('likely');
+    expect(openSeatCertainty('not_running')).toBe('likely');
   });
 
   it('takes the word of a source on a term limit, however long the holder has served', () => {
