@@ -35,11 +35,30 @@ function ohCodeStop(code: string): string | null {
   return null;
 }
 
+export function ohCodeTermEnd(code: string): string | null {
+  if (code === 'CC') return '2028-12-31';
+  if (code === 'MC') return '2027-12-31';
+  if (code === 'CA' || code === 'P1') return '2027-02-08';
+  if (/^(?:CP[1-5]|DR1|J1)$/.test(code)) return '2026-12-31';
+  return null;
+}
+
 export function ohCourtPeriod(day: string, code?: string): boolean {
   if (day < '2026-12-21') return false;
   if (code === undefined) return day < '2029-01-01';
   const stop = ohCodeStop(code);
   return stop !== null && day < stop;
+}
+
+/** Active judicial term window plus the 60-day post-term-end hold window. */
+export function ohCourtHoldPeriod(day: string, code?: string, holdDays = 60): boolean {
+  if (ohCourtPeriod(day, code)) return true;
+  if (day < '2026-12-21') return false;
+  const termEnd = code === undefined ? '2028-12-31' : ohCodeTermEnd(code);
+  if (termEnd === null) return false;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${termEnd}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 const reviewed = {
   directory: '9f1824e0e796bda88eec4e4817c0c45839e68f7f6032c6375d34dd1cf60bc3d9',
@@ -60,7 +79,7 @@ const transition = new Set([
 
 export function ohJudge(county: string, court: string, code: string, full: string, day: string) {
   if (
-    !ohCourtPeriod(day, code) ||
+    !ohCourtHoldPeriod(day, code) ||
     transition.has(court) ||
     !/^[A-Za-z]+(?: [A-Za-z]+)* County$/.test(county) ||
     !/^[A-Za-z .-]+(?:Court|Court of Appeals)$/.test(court) ||
@@ -102,7 +121,7 @@ export function ohCourtRows(html: string, updates: string, day: string, expected
     .map((e) => words(u(e).text()))
     .filter(Boolean);
   if (
-    !ohCourtPeriod(day) ||
+    !ohCourtHoldPeriod(day) ||
     table.length !== 1 ||
     !tr.length ||
     table.find('[hidden],[aria-hidden=true]').length ||
@@ -159,7 +178,7 @@ export function ohCourtRows(html: string, updates: string, day: string, expected
 
   const rows: DirectoryRow[] = [];
   for (const [name = '', court = '', county = '', code = ''] of facts) {
-    if (!ohCourtPeriod(day, code)) continue;
+    if (!ohCourtHoldPeriod(day, code)) continue;
     if (named(county, court)) {
       excluded.add(court);
       continue;

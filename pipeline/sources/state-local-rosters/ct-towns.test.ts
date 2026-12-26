@@ -215,14 +215,44 @@ describe('Connecticut municipal registers', () => {
       }),
     ).toEqual([]);
   });
-  it('rejects altered proofs, retained rows, stale reads and the January registrar turnover', () => {
+  it('rejects altered proofs, retained rows without checks, stale reads, and holds registrars past January 6', () => {
     const f = fixture(),
       { read } = f;
-    for (const today of ['2026-12-19', '2027-11-01'])
+    for (const today of ['2026-12-19', '2027-12-31'])
       expect(ctHoldings({ ...f, today })).toEqual([]);
     expect(ctHoldings({ ...f, today: '2026-12-28' })).toHaveLength(3);
-    // January 6 registrar turnover drops both registrars while retaining the in-term town clerk.
-    expect(ctHoldings({ ...f, today: '2027-01-06' })).toHaveLength(1);
+    // January 6 registrar turnover holds both registrars for 60 days with termEndedOn while town clerk stays current.
+    const jan6 = ctHoldings({ ...f, today: '2027-01-06' });
+    expect(jan6).toHaveLength(3);
+    expect(jan6.find((h) => h.officeKey === clerk.key)?.termEndedOn).toBeUndefined();
+    expect(
+      jan6
+        .filter((h) => h.officeKey === registrar.key)
+        .every((h) => h.termEndedOn === '2027-01-05'),
+    ).toBe(true);
+    // Carried registrar rows after readCtTown returns not_found on Jan 6 also stay held through March 6.
+    const carriedJan6 = ctHoldings({
+      ...f,
+      today: '2027-03-06',
+      read: {
+        ...read,
+        read_at: '2027-03-06T09:00:00Z',
+        payload: {
+          ...read.payload,
+          outcomes: { [clerk.key]: 'ok', [registrar.key]: 'not_found' },
+          attempted_at: { [clerk.key]: checkedAt, [registrar.key]: '2027-03-06T09:00:00Z' },
+          retained_checks: { [registrar.key]: checkedAt },
+        },
+      },
+    });
+    expect(carriedJan6).toHaveLength(3);
+    expect(
+      carriedJan6
+        .filter((h) => h.officeKey === registrar.key)
+        .every((h) => h.carried === true && h.termEndedOn === '2027-01-05'),
+    ).toBe(true);
+    // Day 61 past 2027-01-05 (2027-03-07) expires registrars while keeping the in-term town clerk.
+    expect(ctHoldings({ ...f, today: '2027-03-07' }).map((h) => h.officeKey)).toEqual([clerk.key]);
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-05')).not.toBeNull();
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-01')).not.toBeNull();
     expect(ctOfficer(clerk, 'Sample', 'Avery Example', 'Elec', '2027-01-06')).not.toBeNull();

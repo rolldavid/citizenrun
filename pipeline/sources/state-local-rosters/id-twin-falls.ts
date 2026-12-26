@@ -101,8 +101,22 @@ const seats = new Map<string, { seat: string; district: string }>([
   ['Twin Falls 8', { seat: 'TF 08', district: 'tiger:vtd:16083832408' }],
   ['Twin Falls 9', { seat: 'TF 09', district: 'tiger:vtd:16083832409' }],
 ]);
+// Under Idaho Code §§ 34-624(1) and 34-601(1), precinct committeemen elected in May 2026
+// serve two-year terms until the eighth day after the May 16, 2028 primary (2028-05-24).
+export const TWIN_FALLS_TERM_END = '2028-05-23';
+
 export function twinFallsPeriod(day: string) {
-  return day >= asOf && day <= '2027-01-07';
+  return day >= asOf && day <= TWIN_FALLS_TERM_END;
+}
+
+/** Active two-year precinct term window plus the 60-day post-term-end hold window. */
+export function twinFallsHoldPeriod(day: string, holdDays = 60): boolean {
+  if (twinFallsPeriod(day)) return true;
+  if (day < asOf) return false;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${TWIN_FALLS_TERM_END}T00:00:00.000Z`)) /
+    86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 
 export function twinFallsListing(html: string) {
@@ -222,10 +236,10 @@ export function twinFallsUnit(
     row.body_name ||
     row.body_size ||
     row.meeting_schedule ||
-    !twinFallsPeriod(day) ||
+    !twinFallsHoldPeriod(day) ||
     !twinFallsPeriod(row.read_on) ||
     row.read_on > day ||
-    !(Date.parse(day) - Date.parse(row.read_on) <= 7 * 86400000) ||
+    (twinFallsPeriod(day) && !(Date.parse(day) - Date.parse(row.read_on) <= 7 * 86400000)) ||
     !twinFallsDistrict(row)
   )
     return null;

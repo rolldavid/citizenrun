@@ -4,7 +4,15 @@ import { officeRef } from '../../bundle/testing/rows.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
-import { TWIN_FALLS, twinFallsListing, twinFallsRows, readTwinFalls } from './id-twin-falls.ts';
+import {
+  TWIN_FALLS,
+  TWIN_FALLS_TERM_END,
+  readTwinFalls,
+  twinFallsHoldPeriod,
+  twinFallsListing,
+  twinFallsPeriod,
+  twinFallsRows,
+} from './id-twin-falls.ts';
 
 const day = '2026-12-20';
 const label = 'Republican-Party-Precinct-Committeemen-Updated-10-9-2026';
@@ -64,7 +72,14 @@ describe('Twin Falls October 2026 precinct register', () => {
       fixture + fixture,
     ])
       expect(twinFallsRows(change, day)).toBeNull();
-    for (const stale of ['2026-10-08', '2027-01-08'])
+    expect(twinFallsPeriod('2027-01-08')).toBe(true);
+    expect(twinFallsPeriod(TWIN_FALLS_TERM_END)).toBe(true);
+    expect(twinFallsPeriod('2028-05-24')).toBe(false);
+    expect(twinFallsHoldPeriod('2028-05-24')).toBe(true);
+    expect(twinFallsHoldPeriod('2028-07-22')).toBe(true);
+    expect(twinFallsHoldPeriod('2028-07-23')).toBe(false);
+    expect(twinFallsRows(fixture, '2027-01-08')).toHaveLength(44);
+    for (const stale of ['2026-10-08', '2028-05-24'])
       expect(twinFallsRows(fixture, stale)).toBeNull();
   });
   it('requires a unique exact expanded precinct, party, date and office without inferring a term', () => {
@@ -167,6 +182,41 @@ describe('Twin Falls October 2026 precinct register', () => {
           .holdings,
       ).toEqual([]);
     }
+    // Remains current in January 2027 and enters the 60-day hold after the May 2028 primary term end.
+    const jan8Row = twinFallsRows(fixture, '2027-01-08')?.[0];
+    const jan8Saved = jan8Row && directoryHolderOf(jan8Row);
+    if (!jan8Saved) throw Error('missing jan8 row');
+    expect(
+      placeDirectoryRows({
+        ...input,
+        rows: [jan8Saved],
+        today: '2027-01-08',
+        checkedAt: '2027-01-08T12:00:00Z',
+      }).holdings[0]?.termEndedOn,
+    ).toBeUndefined();
+    const may23Row = twinFallsRows(fixture, '2028-05-23')?.[0];
+    const may23Saved = may23Row && directoryHolderOf(may23Row);
+    if (!may23Saved) throw Error('missing may23 row');
+    const heldMay24 = placeDirectoryRows({
+      ...input,
+      rows: [may23Saved],
+      today: '2028-05-24',
+      checkedAt: '2028-05-24T12:00:00Z',
+      outcomes: { [TWIN_FALLS.key]: 'not_found' },
+      retainedChecks: { [TWIN_FALLS.key]: '2028-05-23T12:00:00Z' },
+    }).holdings;
+    expect(heldMay24).toHaveLength(1);
+    expect(heldMay24[0]?.termEndedOn).toBe('2028-05-23');
+    expect(
+      placeDirectoryRows({
+        ...input,
+        rows: [may23Saved],
+        today: '2028-07-23',
+        checkedAt: '2028-07-23T12:00:00Z',
+        outcomes: { [TWIN_FALLS.key]: 'not_found' },
+        retainedChecks: { [TWIN_FALLS.key]: '2028-05-23T12:00:00Z' },
+      }).holdings,
+    ).toEqual([]);
   });
   it('does not retry or cache a refusal', async () => {
     const bucket = createMemoryBucket();

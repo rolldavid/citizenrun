@@ -43,16 +43,70 @@ export const ksTownships = [
   },
 ] as const;
 type Source = (typeof ksTownships)[number];
-type Entry = { town: string; title: string; name: string; end: string | null };
+type Entry = {
+  town: string;
+  title: string;
+  name: string;
+  end: string | null;
+  asOf?: string | null;
+  revision?: string | null;
+  termHeading?: string | null;
+};
 type Page = readonly PdfItem[];
 const roles = ['Clerk', 'Treasurer', 'Trustee'];
 // Under K.S.A. 80-104, township clerks were on the 2026 ballot and take office on the
 // second Monday in January (2027-01-11, so prior terms run through 2027-01-10), while
 // trustees and treasurers (elected 2024) serve through January 2029.
-export function ksPeriod(day: string, title?: string): boolean {
+export const KS_CLERK_TERM_END = '2027-01-10';
+export const KS_CLERK_NEXT_TERM_START = '2027-01-11';
+export const KS_TRUSTEE_TERM_END = '2028-12-31';
+const KS_CLERK_NEXT_TERM_END = '2031-01-12';
+
+export type KsPeriodOptions = {
+  readonly termEnd?: string | null;
+  readonly asOf?: string | null;
+};
+
+/** True when a clerk row carries post-2027 term evidence or a revision date on/after 2027-01-11. */
+export function ksClerkUpdated(opts?: KsPeriodOptions): boolean {
+  const endYear = opts?.termEnd ? Number(opts.termEnd.slice(0, 4)) : NaN;
+  if (Number.isFinite(endYear) && endYear > 2027) return true;
+  if (opts?.asOf && opts.asOf >= KS_CLERK_NEXT_TERM_START) return true;
+  return false;
+}
+
+/** Statutory term end date for a Kansas township officer row. */
+export function ksTermEnd(title: string, opts?: KsPeriodOptions): string {
+  if (title === 'Clerk') {
+    return ksClerkUpdated(opts) ? KS_CLERK_NEXT_TERM_END : KS_CLERK_TERM_END;
+  }
+  return KS_TRUSTEE_TERM_END;
+}
+
+export function ksPeriod(day: string, title?: string, opts?: KsPeriodOptions): boolean {
   if (day < '2026-12-20') return false;
-  if (title === 'Clerk') return day <= '2027-01-10';
+  if (title === 'Clerk') {
+    if (ksClerkUpdated(opts))
+      return day >= KS_CLERK_NEXT_TERM_START && day <= KS_CLERK_NEXT_TERM_END;
+    return day <= KS_CLERK_TERM_END;
+  }
   return day < '2029-01-01';
+}
+
+/** Active term window plus the 60-day post-term-end hold window for pre-turnover lists. */
+export function ksHoldPeriod(
+  day: string,
+  title?: string,
+  opts?: KsPeriodOptions,
+  holdDays = 60,
+): boolean {
+  if (ksPeriod(day, title, opts)) return true;
+  if (day < '2026-12-20') return false;
+  if (title === 'Clerk' && ksClerkUpdated(opts) && day < KS_CLERK_NEXT_TERM_START) return false;
+  const stop = title === undefined ? KS_TRUSTEE_TERM_END : ksTermEnd(title, opts);
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${stop}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 
 function butler(pages: readonly Page[]) {
@@ -107,13 +161,49 @@ const miamiOffices = [
     end: '2027-01',
   },
 ];
-function miami(pages: readonly Page[]) {
+const MIAMI_CLERK_TERMS = [
+  { term: '4-Year Term: January 2023 – January 2027', end: '2027-01' },
+  { term: '4-Year Term: January 2027 – January 2031', end: '2031-01' },
+] as const;
+
+function parseMiamiRevision(text: string): string | null {
+  const m = /^Rev (\d{2})\.(\d{2})\.(20\d\d)$/u.exec(text);
+  if (!m?.[1] || !m[2] || !m[3]) return null;
+  const iso = `${m[3]}-${m[1]}-${m[2]}`;
+  const parsed = new Date(`${iso}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === iso
+    ? iso
+    : null;
+}
+
+function formatMiamiRevision(iso: string): string {
+  const [y, m, d] = iso.split('-');
+  return `Rev ${m ?? ''}.${d ?? ''}.${y ?? ''}`;
+}
+
+function miami(pages: readonly Page[], day: string) {
   const source = ksTownships[2];
   const first = pages[0];
   if (!first) return null;
   // The heading dates belong to the office, not the individual's start of service.
-  for (const { label, term } of miamiOffices) {
+  let clerkTerm: (typeof MIAMI_CLERK_TERMS)[number] | null = null;
+  for (const { title, label, term } of miamiOffices) {
     const matches = first.filter((c) => c.str === label);
+    if (title === 'Clerk') {
+      const matchedTerms = MIAMI_CLERK_TERMS.filter((candidate) => {
+        const terms = first.filter((c) => c.str === candidate.term);
+        return (
+          matches.length === 1 &&
+          terms.length === 1 &&
+          matches[0] !== undefined &&
+          terms[0] !== undefined &&
+          matches[0].y - 21 === terms[0].y
+        );
+      });
+      if (matchedTerms.length !== 1 || !matchedTerms[0]) return null;
+      clerkTerm = matchedTerms[0];
+      continue;
+    }
     const terms = first.filter((c) => c.str === term);
     if (
       matches.length !== 1 ||
@@ -124,10 +214,18 @@ function miami(pages: readonly Page[]) {
     )
       return null;
   }
+  if (!clerkTerm) return null;
   const entries: Entry[] = [];
   for (const page of pages) {
     if (!page.some((c) => c.x === 225 && c.str === source.heading)) break;
-    if (page.filter((c) => c.x === 499 && c.str === source.revision).length !== 1) return null;
+    const revCells = page.filter((c) => c.x === 499 && /^Rev \d{2}\.\d{2}\.20\d\d$/u.test(c.str));
+    if (revCells.length !== 1 || !revCells[0]) return null;
+    const revStr = revCells[0].str;
+    const revAsOf = parseMiamiRevision(revStr);
+    const validRev =
+      revStr === source.revision ||
+      (revAsOf !== null && revAsOf >= KS_CLERK_NEXT_TERM_START && revAsOf <= day);
+    if (!revAsOf || !validRev) return null;
     // Pages can contain both township and other boards. A different table's
     // treasurer has a different column and cannot form a township officer trio.
     const headings = page.filter((c) => c.x === 56).sort((a, b) => b.y - a.y);
@@ -144,11 +242,16 @@ function miami(pages: readonly Page[]) {
       for (const [j, field] of fields.entries()) {
         const names = page.filter((c) => c.y === field.y && c.x >= 180 && c.x <= 290);
         if (names.length > 1) return null;
+        const spec = miamiOffices[j];
+        const isClerk = spec?.title === 'Clerk';
         entries.push({
           town: h.str,
           title: field.str,
           name: words(names[0]?.str ?? ''),
-          end: miamiOffices[j]?.end ?? null,
+          end: isClerk ? clerkTerm.end : (spec?.end ?? null),
+          asOf: revAsOf,
+          revision: revStr,
+          termHeading: isClerk ? clerkTerm.term : (spec?.term ?? null),
         });
       }
     }
@@ -252,11 +355,39 @@ function douglasOthers(s: Source, html: string, day: string): DirectoryRow[] {
   return out;
 }
 
-export function ksOfficer(s: Source, { town, title, name, end }: Entry, day: string) {
+export function ksOfficer(
+  s: Source,
+  { town, title, name, end, asOf, revision, termHeading }: Entry,
+  day: string,
+) {
   const holder = holderName(name);
   const miamiOffice = miamiOffices.find((o) => o.title === title);
+  const resolvedAsOf = s.county === 'Miami' ? (asOf ?? s.asOf) : null;
+  const validMiamiAsOf =
+    s.county !== 'Miami' ||
+    resolvedAsOf === s.asOf ||
+    (resolvedAsOf !== null &&
+      /^\d{4}-\d{2}-\d{2}$/u.test(resolvedAsOf) &&
+      resolvedAsOf >= KS_CLERK_NEXT_TERM_START &&
+      resolvedAsOf <= day);
+  const validMiamiEnd =
+    s.county !== 'Miami' ||
+    (miamiOffice !== undefined &&
+      (end === miamiOffice.end ||
+        (title === 'Clerk' && end === '2031-01' && day >= KS_CLERK_NEXT_TERM_START)));
+  const validDouglasEnd =
+    s.county !== 'Douglas' ||
+    (title === 'Clerk'
+      ? end === '2026' ||
+        (day >= KS_CLERK_NEXT_TERM_START &&
+          end !== null &&
+          /^20\d\d$/u.test(end) &&
+          Number(end) > 2027 &&
+          Number(end) <= 2031)
+      : end === '2028');
+  const periodOpts: KsPeriodOptions = { termEnd: end, asOf: resolvedAsOf };
   if (
-    !ksPeriod(day, title) ||
+    !ksHoldPeriod(day, title, periodOpts) ||
     !roles.includes(title) ||
     !holder?.first ||
     !holder.last ||
@@ -267,13 +398,26 @@ export function ksOfficer(s: Source, { town, title, name, end }: Entry, day: str
       name,
     ) ||
     (s.county === 'Butler' && end !== null) ||
-    (s.county === 'Douglas' && end !== (title === 'Clerk' ? '2026' : '2028')) ||
-    (s.county === 'Miami' && (!miamiOffice || end !== miamiOffice.end))
+    !validDouglasEnd ||
+    !validMiamiEnd ||
+    !validMiamiAsOf
   )
     return null;
+  const resolvedMiamiTerm =
+    termHeading ??
+    (title === 'Clerk' && end === '2031-01'
+      ? MIAMI_CLERK_TERMS[1].term
+      : (miamiOffice?.term ?? ''));
+  const resolvedMiamiRevision =
+    revision ??
+    (s.county === 'Miami' && resolvedAsOf && resolvedAsOf !== s.asOf
+      ? formatMiamiRevision(resolvedAsOf)
+      : s.county === 'Miami'
+        ? s.revision
+        : '');
   const quote =
     s.county === 'Miami' && miamiOffice
-      ? [s.heading, miamiOffice.label, miamiOffice.term, town, title, name, s.revision]
+      ? [s.heading, miamiOffice.label, resolvedMiamiTerm, town, title, name, resolvedMiamiRevision]
       : s.county === 'Butler'
         ? ['2026', s.heading, town + ' Township', title, name]
         : [s.heading, town + ' Township', name, title, 'Term Expires: ' + String(end)];
@@ -283,7 +427,7 @@ export function ksOfficer(s: Source, { town, title, name, end }: Entry, day: str
     holder,
     officeTitle: title,
     termEnd: end,
-    asOf: s.county === 'Miami' ? s.asOf : null,
+    asOf: resolvedAsOf,
     readOn: day,
     sourceUrl: s.url,
     quote: quote.join(' … '),
@@ -307,7 +451,7 @@ export function parseKsTownships(
       : s.county === 'Butler'
         ? butler(data)
         : s.county === 'Miami'
-          ? miami(data)
+          ? miami(data, day)
           : null;
   if (!entries?.length) return bad;
   const groups = new Map<string, Entry[]>();

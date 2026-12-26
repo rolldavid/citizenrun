@@ -12,8 +12,11 @@ import { wikidataReceipts } from './local/wikidata-retention.ts';
 import { directoryCheck, directoryDetail, directorySchedule } from './local/directory-access.ts';
 import {
   CARRIED_DIRECTORY_OUTCOMES,
+  LOCAL_TERM_END_HOLD_DAYS,
+  evaluateLocalTermHold,
   isRosterReadKept,
   shouldKeepPreviousDirectoryRows,
+  type LocalTermHoldResult,
 } from './local/roster-retention.ts';
 import {
   BElectionSchema,
@@ -219,7 +222,12 @@ import {
   AR_COUNTY_TERM_END,
   readArkansas,
 } from '../sources/state-local-rosters/ar.ts';
-import { kySources, kyPeriod, readKentucky } from '../sources/state-local-rosters/ky.ts';
+import {
+  KY_COUNTY_TERM_END,
+  kyPeriod,
+  kySources,
+  readKentucky,
+} from '../sources/state-local-rosters/ky.ts';
 import { kentuckySeats } from './local/kentucky.ts';
 import {
   conservationDay,
@@ -809,6 +817,7 @@ import { idRegisters, idRegister, readIdParty } from '../sources/state-local-ros
 import { idPartySeats } from './local/id-party.ts';
 import {
   TWIN_FALLS,
+  TWIN_FALLS_TERM_END,
   readTwinFalls,
   twinFallsTitle,
   twinFallsDistrict,
@@ -1546,6 +1555,7 @@ import {
 } from '../sources/state-local-rosters/wa.ts';
 import {
   WI_CIRCUIT_CLERKS,
+  WI_CIRCUIT_TERM_END,
   readWisconsinCircuitClerks,
   wisconsinCircuitClerkTitle,
   inWisconsinCircuitPeriod,
@@ -3957,50 +3967,7 @@ export const ROSTER_REFRESH_DAYS = 1;
 export const ROSTER_KEEP_DAYS = 21;
 
 /** Days to hold a listed local holder past a printed or statutory term end until superseded. */
-export const LOCAL_TERM_END_HOLD_DAYS = 60;
-
-export type LocalTermHoldResult =
-  | { readonly status: 'current' }
-  | { readonly status: 'held'; readonly termEndedOn: string }
-  | { readonly status: 'expired' };
-
-function normalizeTermEndIso(termEnd: string): string | null {
-  if (/^\d{4}-\d{2}-\d{2}$/u.test(termEnd)) return termEnd;
-  const ym = /^(\d{4})-(\d{2})$/u.exec(termEnd);
-  if (ym !== null) {
-    const year = Number(ym[1]);
-    const month = Number(ym[2]);
-    if (month >= 1 && month <= 12) {
-      return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
-    }
-    return null;
-  }
-  if (/^\d{4}$/u.test(termEnd)) return `${termEnd}-12-31`;
-  return null;
-}
-
-/**
- * Evaluates whether a local holder's printed or statutory term end is still current,
- * within the shared 60-day turnover hold (setting `termEndedOn`), or expired.
- */
-export function evaluateLocalTermHold(
-  termEnd: string | null,
-  today: string,
-  holdDays: number = LOCAL_TERM_END_HOLD_DAYS,
-): LocalTermHoldResult {
-  if (termEnd === null) return { status: 'current' };
-  const endedOn = normalizeTermEndIso(termEnd);
-  if (endedOn === null) {
-    return termEnd < today.slice(0, termEnd.length) ? { status: 'expired' } : { status: 'current' };
-  }
-  if (endedOn >= today) return { status: 'current' };
-  const elapsed =
-    (Date.parse(`${today}T00:00:00.000Z`) - Date.parse(`${endedOn}T00:00:00.000Z`)) / 86_400_000;
-  if (elapsed <= holdDays) {
-    return { status: 'held', termEndedOn: endedOn };
-  }
-  return { status: 'expired' };
-}
+export { LOCAL_TERM_END_HOLD_DAYS, evaluateLocalTermHold, type LocalTermHoldResult };
 
 /** The office types a judge record can hold. */
 const JUDGE_TYPES: ReadonlySet<string> = new Set(['state-appellate-judge', 'trial-judge']);
@@ -5178,8 +5145,12 @@ export function placeDirectoryRows(input: {
               ? '53029'
               : committee?.fips);
     const districtKey = numbered?.district(row);
+    const twinFallsHeld =
+      row.directory === TWIN_FALLS.key &&
+      evaluateLocalTermHold(TWIN_FALLS_TERM_END, input.today).status === 'held' &&
+      status === 'not_found';
     if (
-      (texasPrecinct || row.directory === TWIN_FALLS.key) &&
+      (texasPrecinct || (row.directory === TWIN_FALLS.key && !twinFallsHeld)) &&
       (status !== 'ok' || checkedAt.slice(0, 10) !== row.read_on)
     ) {
       noteDrop(row, 'directory_out_of_scope');
@@ -5381,12 +5352,18 @@ export function placeDirectoryRows(input: {
       noteDrop(row, 'directory_out_of_scope');
       continue;
     }
-    if (
-      row.directory === WI_CIRCUIT_CLERKS.key &&
-      (unit?.state !== 'WI' || unit.kind !== 'county' || !inWisconsinCircuitScope(row, input.today))
-    ) {
-      noteDrop(row, 'directory_out_of_scope');
-      continue;
+    if (row.directory === WI_CIRCUIT_CLERKS.key) {
+      const wiHold = evaluateLocalTermHold(WI_CIRCUIT_TERM_END, input.today);
+      const wiInScope =
+        inWisconsinCircuitScope(row, input.today) ||
+        (wiHold.status === 'held' && inWisconsinCircuitScope(row, input.today, { held: true }));
+      if (unit?.state !== 'WI' || unit.kind !== 'county' || !wiInScope) {
+        noteDrop(row, 'directory_out_of_scope');
+        continue;
+      }
+      if (wiHold.status === 'held') {
+        periodHeldEndedOn = wiHold.termEndedOn;
+      }
     }
     if (
       row.directory === WI_COUNTY_OFFICERS.key &&
@@ -5457,6 +5434,32 @@ export function placeDirectoryRows(input: {
       const arHold = evaluateLocalTermHold(AR_COUNTY_TERM_END, input.today);
       if (arHold.status === 'held') {
         periodHeldEndedOn = arHold.termEndedOn;
+      }
+    }
+    if (kentucky?.has(row) === true) {
+      const kyHold = evaluateLocalTermHold(KY_COUNTY_TERM_END, input.today);
+      if (kyHold.status === 'held') {
+        periodHeldEndedOn = kyHold.termEndedOn;
+      }
+    }
+    const singleCountyTermEnd = singleCounty?.get(row)?.termEnd;
+    if (singleCountyTermEnd !== undefined) {
+      const scOrCaHold = evaluateLocalTermHold(singleCountyTermEnd, input.today);
+      if (scOrCaHold.status === 'held') {
+        periodHeldEndedOn = scOrCaHold.termEndedOn;
+      }
+    }
+    const kansasTermEnd = kansas?.get(row)?.termEnd;
+    if (kansasTermEnd !== undefined) {
+      const ksHold = evaluateLocalTermHold(kansasTermEnd, input.today);
+      if (ksHold.status === 'held') {
+        periodHeldEndedOn = ksHold.termEndedOn;
+      }
+    }
+    if (row.directory === TWIN_FALLS.key) {
+      const tfHold = evaluateLocalTermHold(TWIN_FALLS_TERM_END, input.today);
+      if (tfHold.status === 'held') {
+        periodHeldEndedOn = tfHold.termEndedOn;
       }
     }
     const titleFor = exactTitles.get(row.directory);
@@ -6533,6 +6536,86 @@ export function withoutContactData(holding: RosterHolding): RosterHolding | null
  * exceeding `seats` or raising confidence on the clash. Single overfull lists and conflicting
  * unsized placeholder bodies still reject their new rows (`over_seats`).
  */
+/**
+ * Resolves single-seat clashes between the Texas County Treasurers' Association directory
+ * (`tx-ctat-treasurers`) and the Texas Secretary of State county officers directory
+ * (`tx-sos-sheriffs-treasurers`) before `mergeRosterHolders`, so two differing names on the
+ * same treasurer seat do not cancel each other out and leave the county blank.
+ *
+ * When both directories agree on the normalized person name, both holdings are kept so the
+ * merge corroborates the holder. When they disagree, an agreeing third source breaks the tie;
+ * otherwise a fresh read beats a carried read, and the dedicated treasurers' association list
+ * wins over the slower-updating Secretary of State directory.
+ */
+export function resolveTexasCountyTreasurerHoldings<
+  T extends Pick<
+    RosterHolding,
+    'kind' | 'directory' | 'officeKey' | 'first' | 'last' | 'name' | 'carried'
+  >,
+>(holdings: readonly T[]): { readonly holdings: readonly T[]; readonly resolved: number } {
+  const ctatByOffice = new Map<string, T[]>();
+  const sosByOffice = new Map<string, T[]>();
+  const otherKeysByOffice = new Map<string, Set<string>>();
+
+  for (const holding of holdings) {
+    if (holding.kind === 'directory' && holding.directory === TX_CTAT_TREASURERS.key) {
+      const list = ctatByOffice.get(holding.officeKey) ?? [];
+      list.push(holding);
+      ctatByOffice.set(holding.officeKey, list);
+    } else if (holding.kind === 'directory' && holding.directory === TX_SOS_COUNTY_OFFICERS.key) {
+      const list = sosByOffice.get(holding.officeKey) ?? [];
+      list.push(holding);
+      sosByOffice.set(holding.officeKey, list);
+    } else {
+      const key = holderNameKey(holding.first, holding.last, holding.name);
+      if (key !== null) {
+        const keys = otherKeysByOffice.get(holding.officeKey) ?? new Set<string>();
+        keys.add(key);
+        otherKeysByOffice.set(holding.officeKey, keys);
+      }
+    }
+  }
+
+  const dropped = new Set<T>();
+  let resolved = 0;
+  for (const [officeKey, ctatList] of ctatByOffice) {
+    const sosList = sosByOffice.get(officeKey);
+    if (!sosList || ctatList.length !== 1 || sosList.length !== 1) continue;
+    const ctat = ctatList[0];
+    const sos = sosList[0];
+    if (!ctat || !sos) continue;
+    const ctatKey = holderNameKey(ctat.first, ctat.last, ctat.name);
+    const sosKey = holderNameKey(sos.first, sos.last, sos.name);
+    if (ctatKey === null || sosKey === null || ctatKey === sosKey) continue;
+
+    const others = otherKeysByOffice.get(officeKey);
+    const ctatCorroborated = others?.has(ctatKey) === true;
+    const sosCorroborated = others?.has(sosKey) === true;
+    const ctatCarried = ctat.carried === true;
+    const sosCarried = sos.carried === true;
+
+    let preferSos = false;
+    if (sosCorroborated && !ctatCorroborated) {
+      preferSos = true;
+    } else if (ctatCorroborated && !sosCorroborated) {
+      preferSos = false;
+    } else if (ctatCarried && !sosCarried) {
+      preferSos = true;
+    }
+
+    dropped.add(preferSos ? ctat : sos);
+    resolved += 1;
+  }
+
+  if (dropped.size === 0) {
+    return { holdings, resolved: 0 };
+  }
+  return {
+    holdings: holdings.filter((holding) => !dropped.has(holding)),
+    resolved,
+  };
+}
+
 export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const counts: Record<string, number> = {
     roster_new: 0,
@@ -9700,25 +9783,35 @@ async function runRosters(
     if (key !== null) derived.push({ officeKey: row.office_key, nameKey: key, sourceUrl: url });
   }
 
-  let mergeHoldings =
-    state === 'IA' || state === 'SC'
-      ? leagueFallback(holdings, officeholders, input.vacancies)
-      : state === 'WA'
-        ? waElectionFallback(holdings, officeholders, input.vacancies)
-        : state === 'TX'
-          ? txBatch4Fallback(
-              txPartyBatch3Fallback(
-                txCountyPartyFallback(
-                  txChairFallback(holdings, officeholders, input.vacancies),
-                  officeholders,
-                  input.vacancies,
-                ),
+  const txResolved =
+    state === 'TX'
+      ? resolveTexasCountyTreasurerHoldings(
+          txBatch4Fallback(
+            txPartyBatch3Fallback(
+              txCountyPartyFallback(
+                txChairFallback(holdings, officeholders, input.vacancies),
                 officeholders,
                 input.vacancies,
               ),
               officeholders,
               input.vacancies,
-            )
+            ),
+            officeholders,
+            input.vacancies,
+          ),
+        )
+      : null;
+  if (txResolved !== null && txResolved.resolved > 0) {
+    counts['tx_treasurer_clash_resolved'] = txResolved.resolved;
+  }
+
+  let mergeHoldings =
+    state === 'IA' || state === 'SC'
+      ? leagueFallback(holdings, officeholders, input.vacancies)
+      : state === 'WA'
+        ? waElectionFallback(holdings, officeholders, input.vacancies)
+        : txResolved !== null
+          ? txResolved.holdings
           : holdings;
 
   if (state === 'CA') {

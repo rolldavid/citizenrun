@@ -226,17 +226,28 @@ describe('Ohio Judicial Conference directory', () => {
     input.read.payload.attempted_at = { [key]: input.read.read_at };
     for (const row of input.read.payload.rows) row.read_on = '2026-12-30';
     expect(ohSeats({ ...input, now: new Date('2026-12-31') })).toHaveLength(3);
-    // Common Pleas (CP1) stops on 2027-01-01, while Court of Appeals (CA) stays current until Feb 9.
-    expect(ohSeats({ ...input, now: new Date('2027-01-02') }).map((h) => h.officeKey)).toEqual([
-      appeal.slug,
-    ]);
+    // Common Pleas (CP1) enters the 60-day term hold on 2027-01-01 while Court of Appeals (CA) stays current until Feb 9.
+    const jan2 = ohSeats({ ...input, now: new Date('2027-01-02') });
+    expect(jan2.map((h) => h.officeKey)).toEqual([trial.slug, trial.slug, appeal.slug]);
+    expect(
+      jan2.filter((h) => h.officeKey === trial.slug).every((h) => h.termEndedOn === '2026-12-31'),
+    ).toBe(true);
+    expect(jan2.find((h) => h.officeKey === appeal.slug)?.termEndedOn).toBeUndefined();
     input.read.read_at = '2027-02-08T10:00:00.000Z';
     input.read.payload.attempted_at = { [key]: input.read.read_at };
     for (const row of input.read.payload.rows) row.read_on = '2027-02-08';
+    const feb8 = ohSeats({ ...input, now: new Date('2027-02-08T12:00:00.000Z') });
+    expect(feb8.find((h) => h.officeKey === appeal.slug)?.termEndedOn).toBeUndefined();
     expect(
-      ohSeats({ ...input, now: new Date('2027-02-08T12:00:00.000Z') }).map((h) => h.officeKey),
-    ).toEqual([appeal.slug]);
-    expect(ohSeats({ ...input, now: new Date('2027-02-09T12:00:00.000Z') })).toHaveLength(0);
+      feb8.filter((h) => h.officeKey === trial.slug).every((h) => h.termEndedOn === '2026-12-31'),
+    ).toBe(true);
+    const feb9 = ohSeats({ ...input, now: new Date('2027-02-09T12:00:00.000Z') });
+    expect(feb9.find((h) => h.officeKey === appeal.slug)?.termEndedOn).toBe('2027-02-08');
+    // CP1 expires after 60 days (2027-03-02); CA stays held through 2027-04-09 and expires 2027-04-10.
+    const mar2 = ohSeats({ ...input, now: new Date('2027-03-02T12:00:00.000Z') });
+    expect(mar2.map((h) => h.officeKey)).toEqual([appeal.slug]);
+    expect(mar2[0]?.termEndedOn).toBe('2027-02-08');
+    expect(ohSeats({ ...input, now: new Date('2027-04-10T12:00:00.000Z') })).toHaveLength(0);
     // Municipal (MC), County (CC), and Probate (P1) follow their own statutory schedules.
     expect(ohCourtPeriod('2027-01-02', 'CP1')).toBe(false);
     expect(ohCourtPeriod('2027-01-02', 'DR1')).toBe(false);

@@ -223,18 +223,20 @@ it('holds missing, duplicated, changed or contested circuit assignments', () => 
     [],
   );
 });
-it('never re-dates a failed pass and stops 2026 divisions on Jan 1 while keeping 2024 divisions', () => {
+it('never re-dates a failed pass and holds 2026 divisions on Jan 1 while keeping 2024 divisions current', () => {
   const input = sample(),
     { read } = input;
   expect(arCircuitSeats({ ...input, now: new Date('2026-12-20') })).toEqual([]);
-  // Past day 7 within December keeps active divisions; Jan 1 turnover stops 2026 divisions.
+  // Past day 7 within December keeps active divisions; Jan 1 puts 2026 divisions into 60-day term hold.
   expect(arCircuitSeats({ ...input, now: new Date('2026-12-29') })).toHaveLength(8);
+  const jan1 = arCircuitSeats({ ...input, now: new Date('2027-01-01') });
+  expect(jan1).toHaveLength(8);
   expect(
-    arCircuitSeats({ ...input, now: new Date('2027-01-01') }).map((h) => [
-      h.officeKey,
-      h.seatLabel,
-    ]),
-  ).toEqual([[split.record.slug, 'Division 6']]);
+    jan1
+      .filter((h) => h.officeKey === regular.record.slug)
+      .every((h) => h.termEndedOn === '2026-12-31'),
+  ).toBe(true);
+  expect(jan1.find((h) => h.officeKey === split.record.slug)?.termEndedOn).toBeUndefined();
   const carried = arCircuitSeats({
     ...input,
     now: new Date('2026-12-29T12:00:00.000Z'),
@@ -258,7 +260,16 @@ it('never re-dates a failed pass and stops 2026 divisions on Jan 1 while keeping
   for (const row of lateDec.read.payload.rows) row.read_on = '2026-12-30';
   expect(arCircuitSeats({ ...lateDec, now: new Date('2026-12-31T12:00:00.000Z') })).toHaveLength(8);
   const jan2 = arCircuitSeats({ ...lateDec, now: new Date('2027-01-02T12:00:00.000Z') });
-  expect(jan2.map((h) => [h.officeKey, h.seatLabel])).toEqual([[split.record.slug, 'Division 6']]);
+  expect(jan2).toHaveLength(8);
+  expect(jan2.find((h) => h.officeKey === split.record.slug)?.termEndedOn).toBeUndefined();
+  expect(
+    jan2
+      .filter((h) => h.officeKey === regular.record.slug)
+      .every((h) => h.termEndedOn === '2026-12-31'),
+  ).toBe(true);
+  // On day 61 (2027-03-02), 2026-cycle divisions expire while 2024-cycle Division 6 stays current.
+  const mar2 = arCircuitSeats({ ...lateDec, now: new Date('2027-03-02T12:00:00.000Z') });
+  expect(mar2.map((h) => [h.officeKey, h.seatLabel])).toEqual([[split.record.slug, 'Division 6']]);
   for (const change of [
     { outcomes: { [key]: 'fetch_error' } },
     { attempted_at: {} },

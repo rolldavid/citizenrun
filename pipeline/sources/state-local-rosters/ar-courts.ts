@@ -28,6 +28,11 @@ const AR_2024_CIRCUIT_DIVISIONS = new Set([
   'Sixth Judicial Circuit|Division 17',
 ]);
 
+export function circuitTermEnd(circuit?: string, division?: string): string {
+  if (circuit === undefined || division === undefined) return '2030-12-31';
+  return AR_2024_CIRCUIT_DIVISIONS.has(circuit + '|' + division) ? '2030-12-31' : '2026-12-31';
+}
+
 export function circuitPeriod(day: string, circuit?: string, division?: string) {
   if (day < '2026-12-21') return false;
   if (circuit === undefined || division === undefined) return day < '2031-01-01';
@@ -35,6 +40,21 @@ export function circuitPeriod(day: string, circuit?: string, division?: string) 
     ? '2031-01-01'
     : '2027-01-01';
   return day < stop;
+}
+
+/** Active circuit term window plus the 60-day post-term-end hold window for saved rows. */
+export function circuitHoldPeriod(
+  day: string,
+  circuit?: string,
+  division?: string,
+  holdDays = 60,
+): boolean {
+  if (circuitPeriod(day, circuit, division)) return true;
+  if (day < '2026-12-21') return false;
+  const termEnd = circuitTermEnd(circuit, division);
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${termEnd}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 export function circuitJudge(
   county: string,

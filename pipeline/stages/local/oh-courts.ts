@@ -1,6 +1,11 @@
 import { nameKey, type BOffice, type BJurisdiction } from '@citizenrun/shared';
-import { resolveDirectoryCheck } from './roster-retention.ts';
-import { OH_COURTS, ohJudge, ohCourtPeriod } from '../../sources/state-local-rosters/oh-courts.ts';
+import { evaluateLocalTermHold, resolveDirectoryCheck } from './roster-retention.ts';
+import {
+  OH_COURTS,
+  ohCodeTermEnd,
+  ohCourtHoldPeriod,
+  ohJudge,
+} from '../../sources/state-local-rosters/oh-courts.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
@@ -172,8 +177,8 @@ export function ohSeats(input: Input): RosterHolding[] {
     read.state !== 'OH' ||
     read.source !== 'directories' ||
     check === null ||
-    !ohCourtPeriod(check.day) ||
-    !ohCourtPeriod(today)
+    !ohCourtHoldPeriod(check.day) ||
+    !ohCourtHoldPeriod(today)
   )
     return [];
   const { at, day } = check;
@@ -201,7 +206,8 @@ export function ohSeats(input: Input): RosterHolding[] {
     bad = new Set<string>();
   for (const row of payload.rows) {
     if (row.directory !== key || !row.office_title) continue;
-    if (!ohCourtPeriod(today, row.role ?? '')) continue;
+    const termEnd = ohCodeTermEnd(row.role ?? '');
+    if (termEnd === null || evaluateLocalTermHold(termEnd, today).status === 'expired') continue;
     const id = verified(row, day);
     if (!id) bad.add(row.office_title);
     else if (seen.has(id)) return [];
@@ -228,6 +234,13 @@ export function ohSeats(input: Input): RosterHolding[] {
       continue;
     for (const row of group) {
       if (!row.name) continue;
+      const proof = {
+        source_url: row.source_url,
+        quote: row.quote,
+        confidence: 'medium' as const,
+        checked_at: at,
+      };
+      const hold = evaluateLocalTermHold(ohCodeTermEnd(row.role ?? ''), today);
       out.push({
         kind: 'directory',
         ...(check.carried ? { carried: true as const } : {}),
@@ -240,15 +253,11 @@ export function ohSeats(input: Input): RosterHolding[] {
         seatLabel: null,
         since: null,
         termEnd: null,
+        ...(hold.status === 'held' ? { termEndedOn: hold.termEndedOn, termEndedProof: proof } : {}),
         sinceProof: null,
         termEndProof: null,
         website: null,
-        proof: {
-          source_url: row.source_url,
-          quote: row.quote,
-          confidence: 'medium',
-          checked_at: at,
-        },
+        proof,
       });
     }
   }

@@ -1,14 +1,15 @@
 import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey, type BOffice, type BJurisdiction } from '@citizenrun/shared';
 import {
+  ksHoldPeriod,
   ksOfficer,
-  ksPeriod,
+  ksTermEnd,
   ksTownships,
 } from '../../sources/state-local-rosters/ks-townships.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
-type Target = { slug: string; unit: string };
+type Target = { slug: string; unit: string; termEnd?: string };
 const countyKey = (fips: string, title: string) =>
   fips +
   '|' +
@@ -34,7 +35,7 @@ export function ksSeats(input: {
   readonly today: string;
 }) {
   const out = new Map<DirectoryHolder, Target>();
-  if (!input.refs || !input.records || !ksPeriod(input.today)) return out;
+  if (!input.refs || !input.records || !ksHoldPeriod(input.today)) return out;
   const units = new Map(
     input.units
       .filter((u) => u.kind === 'township' && u.state === 'KS' && u.census_active === true)
@@ -79,6 +80,7 @@ export function ksSeats(input: {
   const groups = new Map<Target, DirectoryHolder[]>();
   for (const row of input.rows) {
     const source = ksTownships.find((s) => s.key === row.directory);
+    const periodOpts = { termEnd: row.term_end, asOf: row.as_of ?? null };
     if (
       !source ||
       source.url !== row.source_url ||
@@ -95,8 +97,8 @@ export function ksSeats(input: {
       row.meeting_schedule !== null ||
       row.unit_site !== null ||
       row.body_page !== null ||
-      !ksPeriod(row.read_on, row.office_title) ||
-      !ksPeriod(input.today, row.office_title) ||
+      !ksHoldPeriod(row.read_on, row.office_title, periodOpts) ||
+      !ksHoldPeriod(input.today, row.office_title, periodOpts) ||
       row.read_on > input.today ||
       !isRosterReadKept(row.read_on, input.today)
     )
@@ -104,7 +106,13 @@ export function ksSeats(input: {
     const title = row.office_title;
     const evidence = ksOfficer(
       source,
-      { town: row.unit_name, title, name: row.name, end: row.term_end },
+      {
+        town: row.unit_name,
+        title,
+        name: row.name,
+        end: row.term_end,
+        asOf: row.as_of ?? null,
+      },
       row.read_on,
     );
     if (
@@ -137,7 +145,12 @@ export function ksSeats(input: {
     }
   for (const [group, rows] of groups) {
     const [row] = rows;
-    if (row && rows.length === 1 && !duplicate.has(key(group, row))) out.set(row, group);
+    if (row && rows.length === 1 && !duplicate.has(key(group, row))) {
+      const termEnd = row.office_title
+        ? ksTermEnd(row.office_title, { termEnd: row.term_end, asOf: row.as_of ?? null })
+        : undefined;
+      out.set(row, { ...group, ...(termEnd ? { termEnd } : {}) });
+    }
   }
   return out;
 }

@@ -42,8 +42,11 @@ const REVIEWED = '29ec4feda58aa17f21aeb5018eb8cd2f86bcb8147586ce6f4efdefe03da785
 const HELD = new Set(['Jackson', 'Monroe', 'Kewaunee', 'Langlade', 'Polk', 'Wood']);
 const ROLE = 'Clerk of Circuit Court';
 
+/** Wisconsin clerks of circuit court 2023-2026 term end (new terms begin Monday, 2027-01-04). */
+export const WI_CIRCUIT_TERM_END = '2027-01-03';
+
 export function inWisconsinCircuitPeriod(day: string): boolean {
-  return day >= '2026-12-18' && day < '2027-01-04';
+  return day >= '2026-12-18' && day <= WI_CIRCUIT_TERM_END;
 }
 
 export function wisconsinCircuitClerkTitle(county: string, role: string): string | null {
@@ -63,20 +66,22 @@ export function inWisconsinCircuitScope(
     readonly seat: string | null;
   },
   today: string,
+  opts: { readonly held?: boolean } = {},
 ): boolean {
-  const age = Date.parse(today) - Date.parse(row.read_on);
-  return (
+  const validShape =
     row.directory === WI_CIRCUIT_CLERKS.key &&
     row.source_url === WI_CIRCUIT_CLERKS.url &&
     row.unit_kind === 'county' &&
     row.seat === null &&
     row.office_title === ROLE &&
     wisconsinCircuitClerkTitle(row.unit_name, row.office_title) !== null &&
-    inWisconsinCircuitPeriod(row.read_on) &&
-    inWisconsinCircuitPeriod(today) &&
-    age >= 0 &&
-    age <= 7 * 86400000
-  );
+    inWisconsinCircuitPeriod(row.read_on);
+  if (!validShape) return false;
+  if (opts.held === true) {
+    return today >= row.read_on;
+  }
+  const age = Date.parse(today) - Date.parse(row.read_on);
+  return inWisconsinCircuitPeriod(today) && age >= 0 && age <= 7 * 86400000;
 }
 
 export function readWisconsinCircuitTable(

@@ -1,10 +1,12 @@
 import { nameKey, type BOffice } from '@citizenrun/shared';
-import { resolveDirectoryCheck } from './roster-retention.ts';
+import { evaluateLocalTermHold, resolveDirectoryCheck } from './roster-retention.ts';
 import { arCounties } from '../../sources/state-local-rosters/ar.ts';
 import {
   AR_CIRCUITS,
-  circuitPeriod,
+  circuitHoldPeriod,
   circuitJudge,
+  circuitPeriod,
+  circuitTermEnd,
 } from '../../sources/state-local-rosters/ar-courts.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -131,14 +133,20 @@ function bench(
   if (!counties.size || counties.size !== area.counties.length) return null;
   const active = new Map<string, string>();
   for (const [seat, slug] of offices) {
-    if (circuitPeriod(today, area.name, seat)) active.set(seat, slug);
+    if (evaluateLocalTermHold(circuitTermEnd(area.name, seat), today).status !== 'expired') {
+      active.set(seat, slug);
+    }
   }
   if (!active.size) return null;
   const members = new Map<string, DirectoryHolder>();
   const seen = new Set<string>();
   for (const row of rows) {
     if (row.body_name !== area.name && !counties.has(row.unit_name)) continue;
-    if (row.body_name === area.name && row.seat && !circuitPeriod(today, area.name, row.seat))
+    if (
+      row.body_name === area.name &&
+      row.seat &&
+      evaluateLocalTermHold(circuitTermEnd(area.name, row.seat), today).status === 'expired'
+    )
       continue;
     const key = verify(row, day);
     if (
@@ -174,7 +182,7 @@ export function arCircuitSeats(input: Input): RosterHolding[] {
     read.source !== 'directories' ||
     check === null ||
     !circuitPeriod(check.day) ||
-    !circuitPeriod(today)
+    !circuitHoldPeriod(today)
   )
     return [];
   const { at, day } = check;
@@ -210,6 +218,13 @@ export function arCircuitSeats(input: Input): RosterHolding[] {
     for (const [seat, row] of group) {
       const officeKey = offices.get(seat);
       if (!officeKey || !row.name || input.blocked.has(officeKey)) continue;
+      const proof = {
+        source_url: row.source_url,
+        quote: row.quote,
+        confidence: 'medium' as const,
+        checked_at: at,
+      };
+      const hold = evaluateLocalTermHold(circuitTermEnd(area.name, seat), today);
       result.push({
         kind: 'directory',
         ...(check.carried ? { carried: true as const } : {}),
@@ -222,15 +237,11 @@ export function arCircuitSeats(input: Input): RosterHolding[] {
         seatLabel: seat,
         since: null,
         termEnd: null,
+        ...(hold.status === 'held' ? { termEndedOn: hold.termEndedOn, termEndedProof: proof } : {}),
         sinceProof: null,
         termEndProof: null,
         website: null,
-        proof: {
-          source_url: row.source_url,
-          quote: row.quote,
-          confidence: 'medium',
-          checked_at: at,
-        },
+        proof,
       });
     }
   }

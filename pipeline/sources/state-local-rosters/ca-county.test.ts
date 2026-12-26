@@ -267,4 +267,59 @@ describe('California single county offices', () => {
     expect((await readCaCounty({ ...ctx, today: '2027-01-04' }, assessor)).kind).toBe('not_found');
     expect(calls).toEqual([sheriff.url, assessor.url, assessor.url]);
   });
+
+  it('holds saved assessors and sheriffs through the 60-day term hold past their statutory stop', () => {
+    const assessorFixture = fixture(assessor);
+    expect(
+      placeDirectoryRows({ ...assessorFixture.input, today: '2027-01-03' }).holdings[0]
+        ?.termEndedOn,
+    ).toBeUndefined();
+    const heldJan4 = placeDirectoryRows({
+      ...assessorFixture.input,
+      today: '2027-01-04',
+      checkedAt: '2027-01-04T11:00:00.000Z',
+      outcomes: { [assessor.key]: 'not_found' },
+      retainedChecks: { [assessor.key]: checkedAt },
+    }).holdings;
+    expect(heldJan4).toHaveLength(1);
+    expect(heldJan4[0]?.termEndedOn).toBe('2027-01-03');
+    expect(
+      placeDirectoryRows({
+        ...assessorFixture.input,
+        today: '2027-03-04',
+        checkedAt: '2027-03-04T11:00:00.000Z',
+        outcomes: { [assessor.key]: 'not_found' },
+        retainedChecks: { [assessor.key]: checkedAt },
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-03');
+    expect(
+      placeDirectoryRows({
+        ...assessorFixture.input,
+        today: '2027-03-05',
+        checkedAt: '2027-03-05T11:00:00.000Z',
+        outcomes: { [assessor.key]: 'not_found' },
+        retainedChecks: { [assessor.key]: checkedAt },
+      }).holdings,
+    ).toEqual([]);
+
+    const sheriffFixture = fixture(sheriff);
+    const heldMar1 = placeDirectoryRows({
+      ...sheriffFixture.input,
+      today: '2027-03-01',
+      checkedAt: '2027-03-01T11:00:00.000Z',
+      outcomes: { [sheriff.key]: 'not_found' },
+      retainedChecks: { [sheriff.key]: checkedAt },
+    }).holdings;
+    expect(heldMar1).toHaveLength(1);
+    expect(heldMar1[0]?.termEndedOn).toBe('2027-02-28');
+    expect(
+      placeDirectoryRows({
+        ...sheriffFixture.input,
+        today: '2027-04-30',
+        checkedAt: '2027-04-30T11:00:00.000Z',
+        outcomes: { [sheriff.key]: 'not_found' },
+        retainedChecks: { [sheriff.key]: checkedAt },
+      }).holdings,
+    ).toEqual([]);
+  });
 });

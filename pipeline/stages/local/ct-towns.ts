@@ -1,10 +1,12 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
-import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
+import { evaluateLocalTermHold, resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import {
   ctBooks,
+  ctDate,
+  ctHoldPeriod,
   ctOfficer,
   ctPeriod,
-  ctDate,
+  ctTermEnd,
   hasElection,
 } from '../../sources/state-local-rosters/ct-towns.ts';
 import type { RosterHolding } from '../s09-local.ts';
@@ -35,7 +37,7 @@ export function ctHoldings(input: {
   if (
     read.state !== 'CT' ||
     read.source !== 'directories' ||
-    !ctPeriod(today) ||
+    !ctHoldPeriod(today) ||
     read.read_at.slice(0, 10) > today
   )
     return [];
@@ -48,7 +50,7 @@ export function ctHoldings(input: {
   const out: RosterHolding[] = [];
   for (const book of ctBooks) {
     const check = resolveDirectoryCheckOnDay(read, book.key, today);
-    if (check === null || !ctPeriod(check.day, book) || !ctPeriod(today, book)) continue;
+    if (check === null || !ctPeriod(check.day, book) || !ctHoldPeriod(today, book)) continue;
     const { at, day } = check;
     const groups = new Map<string, DirectoryHolder[]>();
     for (const row of read.payload.rows) {
@@ -61,6 +63,8 @@ export function ctHoldings(input: {
     const registrar = size === 2;
     const title = registrar ? 'Registrar of voters' : 'Town clerk';
     for (const [town, rows] of groups) {
+      const hold = evaluateLocalTermHold(ctTermEnd(book, town), today);
+      if (hold.status === 'expired') continue;
       const u = towns.get(unitKey(town + ' town'));
       if (
         !u?.census_active ||
@@ -163,6 +167,12 @@ export function ctHoldings(input: {
           r.body_size
         )
           break;
+        const holdingProof = {
+          source_url: book.url,
+          quote: r.quote,
+          confidence: 'medium' as const,
+          checked_at: at,
+        };
         group.push({
           kind: 'directory',
           directory: r.directory,
@@ -176,10 +186,13 @@ export function ctHoldings(input: {
           seatLabel: null,
           since: null,
           termEnd: null,
+          ...(hold.status === 'held'
+            ? { termEndedOn: hold.termEndedOn, termEndedProof: holdingProof }
+            : {}),
           website: null,
           sinceProof: null,
           termEndProof: null,
-          proof: { source_url: book.url, quote: r.quote, confidence: 'medium', checked_at: at },
+          proof: holdingProof,
         });
       }
       if (group.length === size) {
