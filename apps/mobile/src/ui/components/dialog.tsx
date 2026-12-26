@@ -28,6 +28,8 @@ import { usePageOverlay } from './use-page-overlay';
 export type DialogProps = {
   open: boolean;
   onClose: () => void;
+  /** A press on the scrim, where it does another thing than Escape. Default `onClose`. */
+  onPressOutside?: () => void;
   /**
    * 'lg': a frame its children lay out. 'media': the same, sized to a 4:5 picture and a pane beside
    * it (`mediaDialogSize`).
@@ -192,6 +194,7 @@ export function usePresence(
 export function DialogFrame({
   open,
   onClose,
+  onPressOutside = onClose,
   size: sizeName = 'sm',
   title,
   body,
@@ -355,7 +358,7 @@ export function DialogFrame({
                 focusable={false}
                 onFocusChange={onScrimFocus}
                 testID={`${testID}-scrim`}
-                onPress={onClose}
+                onPress={onPressOutside}
               >
                 <View style={{ width: layout.width }} />
               </Pressable>
