@@ -24,6 +24,7 @@ import { getCoverage } from '../map/get-coverage.ts';
 import { createSingleFlight, createTileLru } from './tile-cache.ts';
 import { countTileBuild, readTileObject, writeTileObject } from './tile-store.ts';
 import { resolveTileVersion } from './tile-version.ts';
+import type { ResolvedTileVersion } from './tile-version.ts';
 
 // L-tile-serve (D-055, D-204, PB-26, PB-27, PB-49, PB-51): the version, the zoom gate, the
 // LRU, the bucket, then one build per key under the statement timeout, counted once and stored
@@ -43,7 +44,7 @@ export const TILE_BUILD_TIMEOUT_MS = 2_000; // L-tile-serve step 5: the API role
 export type TileInputs = {
   version: string;
   issues: readonly string[];
-  /** The moment the open seats of the tile are judged at. */
+  /** The moment the open seats of the tile are judged at: when its version was made. */
   now: Date;
   legend: MapLegend;
   maskStates: readonly string[] | null;
@@ -143,19 +144,22 @@ export function createTileServer(deps: Deps, options: TileServerOptions = {}): T
     });
   };
 
-  const inputsFor = async (req: TileRequest, version: string): Promise<TileInputs> => {
+  const inputsFor = async (
+    req: TileRequest,
+    { current: version, madeAt }: ResolvedTileVersion,
+  ): Promise<TileInputs> => {
     issues ??= await selectTileIssueIds(deps.db);
     const maskStates = req.layer === 'mask' ? maskStatesFor((await getCoverage(deps)).areas) : null;
-    return { version, issues, now: deps.clock.now(), legend: MAP_LEGEND, maskStates };
+    return { version, issues, now: madeAt, legend: MAP_LEGEND, maskStates };
   };
 
   // Step 5: one statement in a read-only transaction under the statement timeout, with JIT off (D-928).
   const build = async (
     req: TileRequest,
     layer: TileLayer,
-    version: string,
+    resolved: ResolvedTileVersion,
   ): Promise<Uint8Array | null> => {
-    const statement = buildSql(req, await inputsFor(req, version));
+    const statement = buildSql(req, await inputsFor(req, resolved));
     try {
       return await deps.db.transaction(
         async (tx) => {
@@ -217,7 +221,7 @@ export function createTileServer(deps: Deps, options: TileServerOptions = {}): T
             lru.set(cacheKey, stored);
             return stored;
           }
-          const mvt = await build(req, layer, resolved.current);
+          const mvt = await build(req, layer, resolved);
           const bytes =
             mvt === null || mvt.byteLength === 0 ? EMPTY : new Uint8Array(await gzip(mvt));
           lru.set(cacheKey, bytes);

@@ -9,8 +9,10 @@ import {
   idAt,
   insertDataBundle,
   insertDistrict,
+  insertElection,
   insertJurisdiction,
   insertOffice,
+  insertOfficeholder,
   insertTileVersion,
   insertTileWorld,
   listTestKeys,
@@ -243,6 +245,34 @@ describe('J-tiles.prewarm', () => {
       const keys = MapMetaSchema.shape.filterKeys.unwrap().parse(row?.keys);
       expect(keys.issues.length).toBeGreaterThan(0);
       expect(keys.profiles.length).toBeGreaterThan(0);
+    },
+  );
+
+  it(
+    'judges the open seats of its keys at the moment its version was made',
+    { timeout: RUN_TIMEOUT_MS },
+    async () => {
+      const db = getTestDb();
+      const [{ id: officeId } = { id: '' }] = await db.execute<{ id: string }>(
+        sql`select id from offices where retired_at is null and state <> 'US' order by id limit 1`,
+        'objects',
+      );
+      await insertOfficeholder(db, { officeId, notRunning: true, since: '2024-01-01' });
+      await insertElection(db, { officeId, kind: 'general', electionDate: '2027-11-02' });
+      const job = createTilesPrewarmJob({ zooms: [8] });
+      const openAt = async (at: string): Promise<number> => {
+        const clock = new FakeClock(new Date(at));
+        expect((await runJob(job, SCORE, { clock })).outcome).toBe('completed');
+        const [row] = await db.execute<{ keys: unknown; made: string }>(
+          sql`select filter_keys as keys, (extract(epoch from created_at) * 1000)::text as made
+              from tile_versions where status = 'current'`,
+          'objects',
+        );
+        expect(Number(row?.made)).toBe(clock.now().getTime());
+        return MapMetaSchema.shape.filterKeys.unwrap().parse(row?.keys).open?.length ?? -1;
+      };
+      expect(await openAt('2027-10-30T12:00:00Z')).toBe(1);
+      expect(await openAt('2027-11-04T12:00:00Z')).toBe(0);
     },
   );
 
