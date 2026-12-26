@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { IsoDateSchema } from '@citizenrun/shared';
 import { addDays } from '@citizenrun/rules';
 import { parse } from 'csv-parse/sync';
-import { bucketKeys } from '../lib/bucket.ts';
+import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema, readEditionRecord } from './dataset.ts';
 import type { EditionRecord } from './dataset.ts';
@@ -135,8 +135,14 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** The newest edition under datasets/dotgov-domains/ whose record lists the file and whose file is stored. */
-async function newestEdition(ctx: RunContext): Promise<StoredEdition | null> {
+/**
+ * The editions under datasets/dotgov-domains/ whose record lists the file and whose file is stored,
+ * the newest first. A record that cannot be read fails, unless `skipUnreadable` passes over it.
+ */
+async function* storedEditions(
+  ctx: RunContext,
+  skipUnreadable = false,
+): AsyncGenerator<StoredEdition> {
   const prefix = `datasets/${DOTGOV_DATASET}/`;
   const editions = new Set<string>();
   for await (const info of ctx.bucket.list(prefix)) {
@@ -144,25 +150,46 @@ async function newestEdition(ctx: RunContext): Promise<StoredEdition | null> {
     if (edition !== undefined && IsoDateSchema.safeParse(edition).success) editions.add(edition);
   }
   for (const edition of [...editions].sort(byteOrder).reverse()) {
-    const record = await readEditionRecord(ctx, DOTGOV_DATASET, edition);
+    let record: EditionRecord | null;
+    try {
+      record = await readEditionRecord(ctx, DOTGOV_DATASET, edition);
+    } catch (error) {
+      if (!skipUnreadable || !(error instanceof BucketJsonError)) throw error;
+      ctx.log.warn('bodies.dotgov_unreadable', { edition });
+      continue;
+    }
     if (record?.files.some((file) => file.name === DOTGOV_FILE) !== true) continue;
     const key = bucketKeys.dataset(DOTGOV_DATASET, edition, DOTGOV_FILE);
     if ((await ctx.bucket.head(key)) !== null) {
-      return { edition, key, sourceUrl: record.source_url, record };
+      yield { edition, key, sourceUrl: record.source_url, record };
     }
   }
+}
+
+async function newestEdition(ctx: RunContext): Promise<StoredEdition | null> {
+  for await (const stored of storedEditions(ctx)) return stored;
   return null;
 }
 
 /**
  * Body discovery is a reader of the monthly base job's verified directory. Never
  * start a competing download, use a stale result, or substitute a guessed host. `freshDays` is the
- * age at which a reader takes the directory as stale.
+ * age at which a reader takes the directory as stale. An edition that is not intact or cannot be read
+ * is passed over for the newest one before it that is, within the same age.
  */
 export async function storedUnitDomains(ctx: RunContext, freshDays = DOTGOV_FRESH_DAYS) {
-  const stored = await newestEdition(ctx);
-  if (!stored) return null;
-  const { record, edition, key } = stored;
+  for await (const stored of storedEditions(ctx, true)) {
+    const rows = await readIntact(ctx, stored, freshDays);
+    if (rows !== null) return { edition: stored.edition, rows };
+  }
+  return null;
+}
+
+async function readIntact(
+  ctx: RunContext,
+  { record, edition, key }: StoredEdition,
+  freshDays: number,
+): Promise<DotgovRow[] | null> {
   const [file] = record.files;
   const day = record.confirmed_on ?? record.downloaded_on;
   if (
@@ -190,12 +217,13 @@ export async function storedUnitDomains(ctx: RunContext, freshDays = DOTGOV_FRES
   )
     return null;
   try {
-    return { edition, rows: readDotgov(bytes, true) };
+    const rows = readDotgov(bytes, true);
+    if (rows.length > 0) return rows;
   } catch (error) {
     if (!(error instanceof DotgovFormatError)) throw error;
-    ctx.log.warn('bodies.dotgov_unreadable', { edition });
-    return null;
   }
+  ctx.log.warn('bodies.dotgov_unreadable', { edition });
+  return null;
 }
 
 const HTML = /^text\/html\b/i;

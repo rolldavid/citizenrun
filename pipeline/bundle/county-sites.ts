@@ -69,6 +69,7 @@ export async function withCountySites(
   const register = await storedUnitDomains(ctx, REGISTER_MAX_AGE_DAYS);
   if (register === null) ctx.log.warn('bundle.county_sites_no_register');
   const codes = register === null ? new Map<string, string>() : await countyCodes(ctx, editions);
+  if (register !== null && codes.size === 0) ctx.log.warn('bundle.county_sites_no_listing');
   const sites = countySites(jurisdictions, codes, register?.rows ?? []);
   let units = 0;
   const out = jurisdictions.map((unit) => {
