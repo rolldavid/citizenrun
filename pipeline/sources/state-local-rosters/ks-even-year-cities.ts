@@ -37,7 +37,22 @@ export const KS_LAB_2024_URL = 'https://www.ike-lab.com/complete_elex_2024_gen_o
 export const KS_EVEN_YEAR_CITIES_SOURCE: DirectorySource = {
   key: 'ks-even-year-cities',
   state: 'KS',
+  name: 'Kansas Even-Year City Election Winners (K.S.A. 25-21a01(h) 47 Cities)',
+  publisher: 'Kansas County Election Offices & Insight Kansas Election Lab',
   url: KS_LAB_2024_URL,
+  hosts: ['www.ike-lab.com'],
+  form: 'html',
+  cadence: 'monthly',
+  terms: {
+    decision: 'allow',
+    url: KS_LAB_2024_URL,
+    sentence:
+      'Public Kansas even-year city election results tables and official certified county canvass PDFs.',
+    readOn: '2026-12-25',
+  },
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'termStart', 'termEnd'],
+  notes:
+    'Reads November 2024 even-year city winners and certified November 2026 county canvass PDFs for the 47 Kansas cities electing city councils or mayors in even-numbered years, applying the statutory January 11 handover.',
 };
 
 /** Statutory handover date (second Monday in January 2027, K.S.A. 25-2120 & 25-313(b)). */
