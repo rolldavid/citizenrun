@@ -13,6 +13,7 @@ describe('Iowa bill history sources', () => {
     for (const [session, ga] of [
       ['2023-2024', '90'],
       ['2025-2026', '91'],
+      ['2027-2028', '92'],
     ] as const) {
       for (const kind of ['HF', 'SF', 'HJR', 'SJR', 'HCR', 'SCR', 'HR', 'SR']) {
         const identifier = kind + ' 640';
@@ -26,7 +27,7 @@ describe('Iowa bill history sources', () => {
         expect(sources[0]).toBe(raw);
       }
     }
-    expect(counts).toEqual({ bill_source_url_encoded: 16 });
+    expect(counts).toEqual({ bill_source_url_encoded: 24 });
   });
   it('keeps existing safe URLs first and leaves missing evidence missing', () => {
     const encoded = example.replace(' ', '%20');

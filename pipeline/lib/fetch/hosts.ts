@@ -80,19 +80,27 @@ export function assertPathAllowed(host: string, pathname: string): void {
   throw new ForbiddenHostError(DOCQUERY_HOST);
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 
-/** Daily refusal cooldowns so marked hosts are probed every day instead of waiting up to 30 days. */
-export const BLOCKED_RETRY_TIERS_MS: readonly number[] = [1 * DAY_MS];
+/** Refusal cooldown (20 hours) so a daily job starting slightly earlier the next day is never skipped. */
+export const BLOCKED_RETRY_MS = 20 * HOUR_MS;
 
-/** Maximum cooldown before a repeatedly blocked host is tried again from CI (1 day). */
-export const BLOCKED_RETRY_MS = 1 * DAY_MS;
+/** Refusal cooldown tiers before a marked host is probed again from CI (20 hours). */
+export const BLOCKED_RETRY_TIERS_MS: readonly number[] = [BLOCKED_RETRY_MS];
+
+/** Shorter refusal cooldown for Senate LIS so the 2-hourly Congress vote reader retries on its next run. */
+export const SENATE_REFUSAL_RETRY_MS = 90 * 60 * 1000;
+
+/** Per-host refusal cooldown overrides (lower-case hostname -> cooldown ms). */
+export const HOST_BLOCKED_RETRY_MS: Readonly<Record<string, number>> = {
+  'www.senate.gov': SENATE_REFUSAL_RETRY_MS,
+};
 
 /**
  * A host marked `blocked_from_ci` only for transient HTTP 429 rate limits (`repeated_429`) is
  * tried again from CI after a short cooldown rather than the refusal backoff window.
  */
-export const RATE_LIMIT_RETRY_MS = 6 * 60 * 60 * 1000;
+export const RATE_LIMIT_RETRY_MS = 6 * HOUR_MS;
 
 /**
  * Hosts confirmed to answer plain HTTP GET requests whose stale pre-reopen block marks should be
@@ -115,20 +123,13 @@ export const PLAIN_GET_REENABLED_BEFORE = '2026-12-25T00:00:00.000Z';
 
 const PLAIN_GET_REENABLED_SET: ReadonlySet<string> = new Set(PLAIN_GET_REENABLED_HOSTS);
 
-/**
- * Per-host refusal cooldown overrides for hosts whose temporary refusals clear within an hour
- * and are polled on a two-hour schedule (90 minutes ensures the next two-hour run can retry).
- */
-export const SENATE_BLOCKED_RETRY_MS = 90 * 60 * 1000;
-
-export const HOST_BLOCKED_RETRY_MS: Readonly<Record<string, number>> = {
-  'www.senate.gov': SENATE_BLOCKED_RETRY_MS,
-};
+/** Alias kept alongside SENATE_REFUSAL_RETRY_MS for callers using the blocked-retry name. */
+export const SENATE_BLOCKED_RETRY_MS = SENATE_REFUSAL_RETRY_MS;
 
 /**
  * Cooldown before a `blocked_from_ci` host is tried again from CI: 6 hours for transient rate
- * limits (`repeated_429`), a host-specific override when configured, and 1 day for refusals
- * (`challenge`, `first_request_403`).
+ * limits (`repeated_429`), a host-specific override when configured (90 minutes for Senate LIS
+ * `www.senate.gov`), and 20 hours for other refusals (`challenge`, `first_request_403`).
  */
 export function blockedRetryMs(
   reason: BlockReason | null,
@@ -246,8 +247,6 @@ export type SourceHostRules = {
 
 /** The share of a keyed API's published hourly limit the fetcher uses (D-981). */
 export const KEYED_API_LIMIT_SHARE = 0.9;
-
-const HOUR_MS = 60 * 60 * 1000;
 
 /**
  * The least time between two request starts to a keyed API's host, so that at most
@@ -435,9 +434,9 @@ export class HostRegistry {
   }
 
   /**
-   * Blocked and still within its cooldown: 1 day for refusals (`challenge`, `first_request_403`)
-   * and 6 hours for transient rate limits (`repeated_429`).
-   * After that one request is allowed and recorded.
+   * Blocked and still within its cooldown: 20 hours for general refusals (`challenge`,
+   * `first_request_403`), 90 minutes for `www.senate.gov`, and 6 hours for transient rate limits
+   * (`repeated_429`). After that one request is allowed and recorded.
    */
   isBlocked(host: string, nowMs: number): boolean {
     const found = this.entry(host);
