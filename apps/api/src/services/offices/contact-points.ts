@@ -3,6 +3,7 @@ import {
   CONTACT_POINTS_MAX,
   mayLinkContact,
   parseSafeUrl,
+  sendableAddress,
   SOURCE_URL_MAX,
 } from '@citizenrun/shared';
 import type { ContactPointView, OfficeSummary } from '@citizenrun/shared';
@@ -21,8 +22,13 @@ const LINK_KINDS: ReadonlySet<ContactPointView['kind']> = new Set([
   'contact_page',
 ]);
 
+/** A stored address an entry may carry; null where it is no safe link or holds personal data (D-084). */
+function linkOf(address: string): string | null {
+  return sendableAddress(parseSafeUrl(address, SOURCE_URL_MAX)?.url ?? null);
+}
+
 /**
- * The rows as the page shows them: a value once, under its nearest owner; a link only as a safe one;
+ * The rows as the page shows them: a value once, under its nearest owner; a link only as a safe one
  * at most CONTACT_POINTS_MAX. `rows` come nearest owner first.
  */
 export function contactPointViews(rows: readonly ContactPointView[]): ContactPointView[] {
@@ -30,11 +36,9 @@ export function contactPointViews(rows: readonly ContactPointView[]): ContactPoi
   const views: ContactPointView[] = [];
   for (const row of rows) {
     const key = `${row.kind} ${row.value.toLowerCase()}`;
-    const sourceUrl = parseSafeUrl(row.sourceUrl, SOURCE_URL_MAX)?.url;
-    const value = LINK_KINDS.has(row.kind)
-      ? parseSafeUrl(row.value, SOURCE_URL_MAX)?.url
-      : row.value;
-    if (seen.has(key) || sourceUrl === undefined || value === undefined) {
+    const sourceUrl = linkOf(row.sourceUrl);
+    const value = LINK_KINDS.has(row.kind) ? linkOf(row.value) : row.value;
+    if (seen.has(key) || sourceUrl === null || value === null) {
       continue;
     }
     seen.add(key);

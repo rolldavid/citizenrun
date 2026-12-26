@@ -1,6 +1,7 @@
 import { electionStandsAloneSql, officeSummaryRows, personTakenDown } from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
+  addressOf,
   BallotTrackSchema,
   civicId,
   displayPersonName,
@@ -14,6 +15,7 @@ import {
   localDateTimeIn,
   roundDiv,
   roundHalfAwayFromZero,
+  sendableAddress,
   toFieldMeta,
   toPartyLabel,
 } from '@citizenrun/shared';
@@ -180,7 +182,7 @@ function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
         : null,
     contested: row.lastResultContested,
     certified: row.lastResultCertified ?? false,
-    sourceUrl: row.lastResultSourceUrl,
+    sourceUrl: sendableAddress(row.lastResultSourceUrl),
     checkedAt: row.lastResultCheckedAt,
     ...turnoutOf(total, row),
   };
@@ -211,7 +213,7 @@ function turnoutOf(
     turnoutDenominator: denominator,
     turnoutAsOf: row.lastResultTurnoutAsOf,
     turnoutPopulationYear: row.lastResultTurnoutPopulationYear,
-    turnoutSourceUrl: row.lastResultTurnoutSourceUrl,
+    turnoutSourceUrl: sendableAddress(row.lastResultTurnoutSourceUrl),
     turnoutConflict:
       conflict === null
         ? null
@@ -219,7 +221,7 @@ function turnoutOf(
             registered: conflict.registered,
             basis: conflict.basis,
             asOf: conflict.asOf,
-            sourceUrl: conflict.sourceUrl,
+            sourceUrl: sendableAddress(conflict.sourceUrl),
           },
   };
 }
@@ -269,7 +271,7 @@ function electoralLastOf(
   let sourceUrl: string | null = null;
   let checkedAt: string | null = null;
   for (const contest of parsed.data) {
-    sourceUrl ??= contest.source_url;
+    sourceUrl ??= sendableAddress(contest.source_url);
     if (contest.checked_at !== null && (checkedAt === null || contest.checked_at > checkedAt)) {
       checkedAt = contest.checked_at;
     }
@@ -579,7 +581,7 @@ function toOfficeSummary(
       name: row.jurisdictionName,
       kind: row.jurisdictionKind,
       state: row.jurisdictionState,
-      website: row.jurisdictionWebsite,
+      website: sendableAddress(row.jurisdictionWebsite),
       timezone: zone,
     },
     district: {
@@ -925,7 +927,7 @@ function toFilingTrack(
     } else {
       // A column with no entry of its own shares the track's proof (T-filing_tracks).
       fieldMeta[wireKey] = {
-        sourceUrl: track.source_url,
+        ...addressOf(track.source_url),
         quote: track.quote,
         confidence: track.confidence,
         checkedAt: track.checked_at,
@@ -949,7 +951,7 @@ function toFilingTrack(
     signatures: track.signatures,
     whereToFile: track.where_to_file,
     basis: track.basis,
-    sourceUrl: track.source_url,
+    sourceUrl: sendableAddress(track.source_url),
     quote: track.quote,
     ruleCitation: track.rule_citation,
     confidence: track.confidence,
@@ -968,7 +970,7 @@ function toConflict(item: StoredConflict): NonNullable<ElectionView['deadlineCon
     },
     scraped: {
       value: item.scraped?.value ?? null,
-      sourceUrl: item.scraped?.source_url ?? null,
+      sourceUrl: sendableAddress(item.scraped?.source_url ?? null),
       quote: item.scraped?.quote ?? null,
       checkedAt: item.scraped?.checked_at ?? null,
     },
@@ -1187,7 +1189,7 @@ export async function loadResultViews(
               winner: candidate.winner,
             })),
       certified: row.certified,
-      sourceUrl: row.sourceUrl,
+      sourceUrl: sendableAddress(row.sourceUrl),
       checkedAt: row.checkedAt,
       retention: retentionOf(row),
     });
@@ -1322,7 +1324,7 @@ function toElectorContestView(
     candidates: electorCandidatesOf(row.candidates, ctx),
     certified: row.certified,
     ballotAccess: ballotAccessOf(row, ctx, now),
-    sourceUrl: row.sourceUrl,
+    sourceUrl: sendableAddress(row.sourceUrl),
     checkedAt: row.checkedAt,
     fieldMeta,
   };
@@ -1564,10 +1566,10 @@ export async function loadCandidacyViews(
       statusHistory: row.statusHistory.map((entry) => ({
         status: entry.status,
         on: entry.on,
-        sourceUrl: entry.source_url ?? null,
+        sourceUrl: sendableAddress(entry.source_url ?? null),
       })),
       filedOn: row.filedOn,
-      sourceUrl: row.sourceUrl,
+      sourceUrl: sendableAddress(row.sourceUrl),
       campaignLinks: candidacyLinks(links.get(row.personId), row.id),
     });
   }
@@ -1645,9 +1647,9 @@ export function toFinanceReportView(
     filedWith: row.filedWith,
     agencyName: row.agencyName,
     citation: row.citation,
-    sourceUrl: row.sourceUrl,
+    sourceUrl: sendableAddress(row.sourceUrl),
     quote: row.quote,
-    calendarSourceUrl: row.calendarSourceUrl,
+    calendarSourceUrl: sendableAddress(row.calendarSourceUrl),
     calendarAgrees: row.calendarAgrees,
     checkedAt: row.checkedAt,
     confidence: reportConfidence(row, ctx),
@@ -1749,8 +1751,9 @@ export function candidacyLinks(
  * CandidacyView.campaignLinks), ordered website, donate, volunteer, then by source kind. A donate or
  * volunteer link is left out unless `state_rules.candidate_tools` is on for the person's tools state
  * (L-person-resolve rule 4; D-095, R3); a person with no tools state has every tool off. A website is
- * always sent. The stored URL is served as it is and never fetched (rule 11). A person with no link
- * is left out of the map.
+ * always sent. The stored URL is served as it is and never fetched (rule 11); a link that has personal
+ * data in its own address, or in its source's, is left out (D-084). A person with no link is left out
+ * of the map.
  */
 export async function loadCampaignLinks(
   db: Db | Tx,
@@ -1807,6 +1810,9 @@ export async function loadCampaignLinks(
     'objects',
   );
   for (const row of rows) {
+    if (sendableAddress(row.url) === null || sendableAddress(row.sourceUrl) === null) {
+      continue;
+    }
     const list = result.get(row.personId) ?? [];
     result.set(row.personId, list);
     list.push({

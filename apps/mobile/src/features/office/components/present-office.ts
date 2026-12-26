@@ -67,6 +67,7 @@ import {
   deadlineDate,
   deadlineInputOfElection,
   formatList,
+  noAddressWords,
   isFromResult,
   issueShortName,
   presentDeadlineBlock,
@@ -545,12 +546,15 @@ export function plainProof(
   bind: FieldProofBind,
 ): FieldProofProps {
   const host = sourceDomain(input.sourceUrl);
+  // Only a default goes without a source, and it is never sure: a surer value has one that is kept back.
+  const withheld =
+    input.sourceUrl === null && input.confidence !== null && input.confidence !== 'low';
   return {
     label: input.label,
     value: input.value,
     sources: [
       {
-        publisher: host ?? t('common:proof.noSource'),
+        publisher: host ?? noAddressWords(withheld, t),
         url: host === null ? null : input.sourceUrl,
         quote: input.quote,
         checked:
@@ -2894,6 +2898,7 @@ function obligationRow(
       quote: report.quote,
       url: domain === null ? null : report.sourceUrl,
       domain,
+      withheld: report.sourceUrl === null,
     },
   ];
   // The agency's published calendar is the second source of the same day.

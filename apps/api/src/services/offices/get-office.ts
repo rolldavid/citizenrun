@@ -10,6 +10,7 @@ import {
   FieldMetaRowSchema,
   holdersUpNext,
   localDateTimeIn,
+  sendableAddress,
   WIN_MONEY_HOLDERS,
 } from '@citizenrun/shared';
 import type {
@@ -192,7 +193,7 @@ function populationSourceOf(stored: unknown, ctx: CivicReadContext): string | nu
 
 async function readPowers(db: Db, officeId: string): Promise<OfficeDetail['powers']> {
   // index: office_powers_pkey (office prefix), powers_pkey, issue_powers_power
-  return db.execute<OfficeDetail['powers'][number]>(
+  const rows = await db.execute<OfficeDetail['powers'][number]>(
     sql`select op.power_id as "powerId",
                p.name,
                p.description,
@@ -211,6 +212,7 @@ async function readPowers(db: Db, officeId: string): Promise<OfficeDetail['power
         order by op.relevance desc, p.name`,
     'objects',
   );
+  return rows.map((row) => ({ ...row, sourceUrl: sendableAddress(row.sourceUrl) }));
 }
 
 async function readIssueRelevance(
@@ -396,7 +398,7 @@ async function readOfficeholders(
         notRunning: row.notRunning,
         cashOnHandCents: row.cashOnHandCents,
         cashAsOf: row.cashAsOf,
-        cashSourceUrl: row.cashSourceUrl,
+        cashSourceUrl: sendableAddress(row.cashSourceUrl),
       },
     ];
   });

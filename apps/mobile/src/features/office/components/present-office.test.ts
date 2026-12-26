@@ -502,6 +502,21 @@ describe('what it controls, and the budget', () => {
     expect(page.openSources).not.toHaveBeenCalled();
   });
 
+  it('a power whose page has a kept back address has a source, and a default has none', () => {
+    const [first] = OFFICE.powers;
+    if (first === undefined) {
+      throw new Error('the fixture has a power');
+    }
+    const publisherOf = (confidence: 'high' | 'low'): string | undefined => {
+      const page = pageActions();
+      const office = officeWith({ powers: [{ ...first, sourceUrl: null, confidence }] });
+      presentControls(office, READY.issues, t, ctx, page)[0]?.onPress();
+      return vi.mocked(page.openProof).mock.calls[0]?.[0].sources[0]?.publisher;
+    };
+    expect(publisherOf('high')).toBe('Address not shown because it holds personal details');
+    expect(publisherOf('low')).toBe('A default value with no source yet');
+  });
+
   it('no powers', () => {
     const controls = presentControls(
       officeWith({ powers: [] }),
@@ -2692,6 +2707,21 @@ describe('what it takes to win, how to run and how to support', () => {
     if (first === undefined) {
       throw new Error('the fixture has no report');
     }
+    // A statute whose address is kept back is named, with no link.
+    presentRun(
+      { ...due.run, afterFiling: [{ ...first, sourceUrl: null, calendarSourceUrl: null }] },
+      due.office,
+      t,
+      ctx,
+      page,
+    ).afterFiling?.rows[0]?.onPress?.();
+    expect(page.openSources).toHaveBeenLastCalledWith(first.name, [
+      expect.objectContaining({
+        url: null,
+        withheld: true,
+        line: expect.stringContaining(first.citation) as string,
+      }),
+    ]);
     const disputed = presentRun(
       { ...due.run, afterFiling: [{ ...first, disputed: true }] },
       due.office,

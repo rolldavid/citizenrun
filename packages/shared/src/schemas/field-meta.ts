@@ -50,7 +50,7 @@ export function freshnessOf(
 }
 
 /** The address of a stored source as an entry sends it, with the mark of one that is kept back. */
-function addressOf(stored: string | null): Pick<FieldMeta, 'sourceUrl' | 'sourceWithheld'> {
+export function addressOf(stored: string | null): Pick<FieldMeta, 'sourceUrl' | 'sourceWithheld'> {
   const sourceUrl = sendableAddress(stored);
   return sourceUrl === null && stored !== null
     ? { sourceUrl, sourceWithheld: true }

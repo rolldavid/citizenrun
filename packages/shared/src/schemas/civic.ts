@@ -331,7 +331,8 @@ export const FinanceReportViewSchema = z
     filedWith: z.enum(['fec', 'state_agency', 'local_filing_officer']),
     agencyName: nullableText,
     citation: z.string(),
-    sourceUrl: z.string(),
+    /** null: the address holds personal data (D-084). */
+    sourceUrl: nullableText,
     quote: nullableText,
     calendarSourceUrl: nullableText,
     calendarAgrees: z.boolean().nullable(),
@@ -583,7 +584,8 @@ export const OfficeLastResultSchema = z
         registered: z.number().int(),
         basis: z.enum(['state_statistics', 'eavs']),
         asOf: IsoDateSchema,
-        sourceUrl: z.string(),
+        /** null: the address holds personal data (D-084). */
+        sourceUrl: nullableText,
       })
       .nullable(),
   })

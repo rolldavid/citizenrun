@@ -5203,7 +5203,10 @@
             "type": "string"
           },
           "sourceUrl": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "quote": {
             "type": [
@@ -12740,7 +12743,10 @@
                 "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
               },
               "sourceUrl": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
