@@ -1,0 +1,54 @@
+import type { DirectoryReader } from './types.ts';
+import { SC_DNR, readScDnr } from '../../../sources/state-local-rosters/sc-conservation.ts';
+import { SC_DIRECTORY, readScDirectory } from '../../../sources/state-local-rosters/sc-county.ts';
+import {
+  SC_DEMOCRATIC_CHAIRS,
+  readSouthCarolinaDemocraticChairs,
+} from '../../../sources/state-local-rosters/sc-party.ts';
+import {
+  SC_SPD_ELECTED_DIRECTORY,
+  readScSpdElectedDirectory,
+} from '../../../sources/state-local-rosters/sc-spd-directory.ts';
+import {
+  SC_SCSA_SHERIFFS,
+  readScScsaSheriffs,
+} from '../../../sources/state-local-rosters/sc-scsa-sheriffs.ts';
+import {
+  SC_SEC_WEBSITES,
+  readScSecWebsites,
+} from '../../../sources/state-local-rosters/sc-sec-websites.ts';
+import {
+  SC_SCCA_CORONERS,
+  readScSccaCoroners,
+} from '../../../sources/state-local-rosters/sc-scca-coroners.ts';
+import {
+  SC_SCATT_OFFICERS,
+  readScScattOfficers,
+} from '../../../sources/state-local-rosters/sc-scatt-officers.ts';
+import {
+  SC_SIC_SCHOOL_COUNCILS,
+  readScSchoolCouncils,
+} from '../../../sources/state-local-rosters/sc-school-councils.ts';
+import {
+  SC_CPC_SOLICITORS,
+  readScCpcSolicitors,
+} from '../../../sources/state-local-rosters/sc-cpc-solicitors.ts';
+
+export const READERS: readonly DirectoryReader[] = [
+  [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
+  [SC_DIRECTORY.key, readScDirectory],
+  [SC_DNR.key, readScDnr],
+  [SC_SCSA_SHERIFFS.key, readScScsaSheriffs],
+  [SC_SCCA_CORONERS.key, readScSccaCoroners],
+  [SC_SEC_WEBSITES.key, readScSecWebsites],
+  [SC_CPC_SOLICITORS.key, readScCpcSolicitors],
+  [SC_SCATT_OFFICERS.key, readScScattOfficers],
+  [SC_SPD_ELECTED_DIRECTORY.key, (ctx) => readScSpdElectedDirectory(ctx)],
+  [SC_SIC_SCHOOL_COUNCILS.key, (ctx) => readScSchoolCouncils(ctx)],
+];
+
+export const GATED_READERS: readonly string[] = [
+  SC_DEMOCRATIC_CHAIRS.key,
+  SC_DIRECTORY.key,
+  SC_DNR.key,
+];
