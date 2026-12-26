@@ -74,7 +74,8 @@ async function rulesOf(db: Db | Tx, bundleId: string | null, now: Date): Promise
 /**
  * The holders and candidates the bundle names for the offices of each unit that has a staged contact
  * point, so that no quote that names one is taken. They are compared with and never written. The
- * offices are the live ones when the load leaves the office file out (D-1135).
+ * offices are the live ones when the load leaves the office file out (D-1135). The candidates of the
+ * live results count too: a load takes a file that is short of results (`shrink:results`).
  */
 async function peopleOf(
   db: Db,
@@ -87,7 +88,10 @@ async function peopleOf(
           from offices o join jurisdictions j on j.id = o.jurisdiction_id`
     : sql`select o.source_key as office_key, o.data ->> 'jurisdiction_key' as unit
           from staging.bundle_rows o where o.bundle_id = ${b} and o.file = 'offices'`;
-  // index: bundle_rows_key; offices_source_key_key; jurisdictions_pkey
+  const candidates = (list: SQL): SQL => sql`jsonb_array_elements(
+            case when jsonb_typeof(${list}) = 'array' then ${list} else '[]'::jsonb end) as c (candidate)`;
+  // index: bundle_rows_key; offices_source_key_key; offices_pkey; jurisdictions_pkey;
+  // jurisdictions_source_key_key; results_contest_key
   const rows = await db.execute<{ unit: string; names: string[] }>(
     sql`with units as (
           select distinct case when r.data ->> 'owner_kind' = 'office'
@@ -109,16 +113,22 @@ async function peopleOf(
           union all
           select r.data ->> 'office_key', c.candidate ->> 'name'
           from staging.bundle_rows r
-          cross join lateral jsonb_array_elements(
-            case when jsonb_typeof(r.data -> 'candidates') = 'array' then r.data -> 'candidates'
-                 else '[]'::jsonb end) as c (candidate)
+          cross join lateral ${candidates(sql`r.data -> 'candidates'`)}
           where r.bundle_id = ${b} and r.file in ('results', 'elector_contests'))
-        select u.unit, array_agg(distinct n.name) as names
-        from named n
-        join (${offices}) o on o.office_key = n.office_key
-        join units u on u.unit = o.unit
+        select n.unit, array_agg(distinct n.name) as names
+        from (select u.unit, named.name
+              from named
+              join (${offices}) o on o.office_key = named.office_key
+              join units u on u.unit = o.unit
+              union all
+              select u.unit, c.candidate ->> 'name'
+              from units u
+              join jurisdictions j on j.source_key = u.unit
+              join offices lo on lo.jurisdiction_id = j.id
+              join results l on l.office_id = lo.id
+              cross join lateral ${candidates(sql`l.candidates`)}) n
         where n.name is not null
-        group by u.unit`,
+        group by n.unit`,
     'objects',
   );
   return new Map(rows.map(({ unit, names }) => [unit, names]));
