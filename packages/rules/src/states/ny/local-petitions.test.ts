@@ -232,6 +232,7 @@ describe('New York local opportunity to ballot plans', () => {
     'county-commission',
     'sheriff',
     'county-treasurer',
+    'county-row-other',
     'district-attorney',
   ])('makes the primary petition by party voters explicit for %s', (type) => {
     const plan = nyRules.runPlan(type, 'write_in', on);
