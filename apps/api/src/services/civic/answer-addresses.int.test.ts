@@ -356,7 +356,29 @@ async function world(): Promise<World> {
     },
   ]);
   const holder = await insertPerson(db, { name: 'Ada Lund', ...party });
-  await insertOfficeholder(db, { officeId: president.id, personId: holder.id });
+  await insertOfficeholder(db, {
+    officeId: president.id,
+    personId: holder.id,
+    notRunning: true,
+    fieldMeta: { not_running: proof('not-running') },
+  });
+
+  // An office whose last vote has no result yet: the day of the vote and the people of its ballot.
+  const council = await insertOffice(db, { seats: 1 });
+  const held = await insertElection(db, {
+    officeId: council.id,
+    kind: 'general',
+    electionDate: day(-10),
+    fieldMeta: { election_date: proof('held') },
+  });
+  const ran = await insertPerson(db, { name: 'Bo Ekwall', ...party });
+  await insertCandidacy(db, {
+    personId: ran.id,
+    electionId: held.id,
+    party: 'democratic',
+    status: 'on_ballot',
+    sourceUrl: `${SITE}/ballot-list`,
+  });
 
   // A judge kept in office, for a retention's own proof.
   const judge = await insertOffice(db, { officeTypeId: 'state-appellate-judge', seats: 1 });
@@ -372,7 +394,7 @@ async function world(): Promise<World> {
     checkedAt: CHECKED_AT,
   });
   return {
-    officeIds: [officeId, money.officeId, president.id, judge.id],
+    officeIds: [officeId, money.officeId, president.id, judge.id, council.id],
     personIds: [record.member.id, candidate.id],
   };
 }
@@ -526,6 +548,7 @@ describe('the addresses of an office answer and a person answer', () => {
       payAnnualCents: 5_000_000,
       fieldMeta: { payAnnualCents: { sourceUrl: null, sourceWithheld: true, confidence: 'high' } },
       nextElectionDetail: {
+        electionDateMeta: { sourceUrl: null, sourceWithheld: true },
         tracks: [
           {
             fieldMeta: {
@@ -538,6 +561,23 @@ describe('the addresses of an office answer and a person answer', () => {
       financeReports: [{ name: 'Fixture report', sourceUrl: null, confidence: 'high' }],
       lastResult: {
         turnoutConflict: { registered: expect.any(Number) as number, sourceUrl: null },
+      },
+    });
+    expect(office[2]).toMatchObject({
+      officeholders: [
+        { leaving: { reason: 'not_running', meta: { sourceUrl: null, sourceWithheld: true } } },
+      ],
+    });
+    expect(office[4]).toMatchObject({
+      lastBallot: {
+        electionDateMeta: { sourceUrl: null, sourceWithheld: true },
+        people: [
+          {
+            sourceUrl: null,
+            partyLabel: { sourceUrl: null },
+            person: { name: 'Bo Ekwall', partyLabel: { sourceUrl: null } },
+          },
+        ],
       },
     });
     // A link that cannot name its page, and a photo that must, are left out whole.
