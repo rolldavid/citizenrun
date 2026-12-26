@@ -29,16 +29,37 @@ export const SD_MANUAL: DirectorySource = {
 
 const EDITION = '03308809051609f272a11a56f30a193278f18eb03663e4ee7e0a26f3532c881d';
 
-// PDF creation date through the last day before the 2027 terms start:
-// county auditors take office on the first Monday in March (through 2027-02-28);
-// other 2026-cycle county officers take office on the first Monday in January (through 2027-01-03).
+// Statutory four-year cycles and term starts matching data/templates/sd/counties.yaml (SDCL 7-7-1, 7-7-1.1):
+// - Sheriff and Register of Deeds (2022/2026 cycle): terms start first Monday in January (through 2027-01-03).
+// - Auditor (2022/2026 cycle): term starts first Monday in March (through 2027-02-28).
+// - Treasurer, State's Attorney, and Coroner (2024/2028 cycle): serve through 2028-12-31.
+export const SD_MANUAL_MAX_STOP = '2028-12-31';
+
 export function southDakotaRoleStop(role?: string): string {
-  return role === 'Auditor' ? '2027-02-28' : '2027-01-03';
+  if (role === 'Auditor') return '2027-02-28';
+  if (
+    role === 'Treasurer' ||
+    role === 'States Attorney' ||
+    role === "State's Attorney" ||
+    role === 'Coroner'
+  )
+    return '2028-12-31';
+  return '2027-01-03';
 }
 
 export function inSouthDakotaManualPeriod(day: string, role?: string): boolean {
   if (day < '2025-12-02') return false;
-  return day <= (role === undefined ? '2027-02-28' : southDakotaRoleStop(role));
+  return day <= (role === undefined ? SD_MANUAL_MAX_STOP : southDakotaRoleStop(role));
+}
+
+/** Active term window plus the 60-day post-term-end hold window for saved or re-read rows. */
+export function inSouthDakotaManualHoldPeriod(day: string, role?: string, holdDays = 60): boolean {
+  if (inSouthDakotaManualPeriod(day, role)) return true;
+  if (day < '2025-12-02') return false;
+  const stop = role === undefined ? SD_MANUAL_MAX_STOP : southDakotaRoleStop(role);
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${stop}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 
 const titles = new Map([
@@ -161,7 +182,7 @@ export function readSouthDakotaPages(
     const rows = [...offices.values()];
     for (const [role, row] of offices) {
       if (
-        !inSouthDakotaManualPeriod(today, role) ||
+        !inSouthDakotaManualHoldPeriod(today, role) ||
         !southDakotaOfficeTitle(county, role) ||
         rows.some((other) => other !== row && other.holder?.full === row.holder?.full)
       ) {

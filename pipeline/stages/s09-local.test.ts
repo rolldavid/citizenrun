@@ -3306,6 +3306,137 @@ describe('stage 9 beside stage 9b (B4)', () => {
     }
     expect(mixedReelected.counts['roster_held_superseded']).toBe(2);
   });
+
+  it('clears term_ended_on for fresh official pages or dated directories, not undated directories', () => {
+    const bookProof = {
+      source_url: 'https://www.sos.fixture.gov/official-manual',
+      quote: 'Official Manual County Clerk Alex Rivera',
+      confidence: 'medium' as const,
+      checked_at: '2026-12-20T06:00:00.000Z',
+    };
+    const liveProof = {
+      source_url: 'https://clerks.fixture.org/directory',
+      quote: 'County Clerks Directory Alex Rivera',
+      confidence: 'medium' as const,
+      checked_at: '2027-01-02T06:00:00.000Z',
+    };
+    const staleProof = {
+      source_url: 'https://clerks.fixture.org/directory',
+      quote: 'County Clerks Directory Alex Rivera',
+      confidence: 'medium' as const,
+      checked_at: '2026-12-30T06:00:00.000Z',
+    };
+    const bookRow: RosterHolding = {
+      kind: 'directory',
+      directory: 'zz-manual-book',
+      officeKey: R_COUNCIL(1),
+      name: 'Alex Rivera',
+      first: 'Alex',
+      middle: null,
+      last: 'Rivera',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      termEndedOn: '2026-12-31',
+      proof: bookProof,
+      sinceProof: null,
+      termEndProof: null,
+      termEndedProof: bookProof,
+      website: null,
+    };
+    const liveBodyRow: RosterHolding = {
+      kind: 'body_page',
+      officeKey: R_COUNCIL(1),
+      name: 'Alex Rivera',
+      first: 'Alex',
+      middle: null,
+      last: 'Rivera',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      proof: liveProof,
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+    };
+    const undatedDirectoryRow: RosterHolding = {
+      ...liveBodyRow,
+      kind: 'directory',
+      directory: 'zz-live-clerks',
+    };
+
+    // Order 1: held book before fresh official page clears term_ended_on.
+    const bookFirst = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [bookRow, liveBodyRow],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(bookFirst.officeholders).toHaveLength(1);
+    expect(bookFirst.officeholders[0]?.term_ended_on ?? null).toBeNull();
+    expect(bookFirst.officeholders[0]?.field_meta['term_ended_on']).toBeUndefined();
+
+    // Order 2: fresh official page before held book also clears term_ended_on.
+    const liveFirst = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [liveBodyRow, bookRow],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(liveFirst.officeholders).toHaveLength(1);
+    expect(liveFirst.officeholders[0]?.term_ended_on ?? null).toBeNull();
+    expect(liveFirst.officeholders[0]?.field_meta['term_ended_on']).toBeUndefined();
+
+    // A directory with an explicit later termEnd still clears term_ended_on.
+    const datedDirectory = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        bookRow,
+        { ...undatedDirectoryRow, termEnd: '2030-12-31', termEndProof: liveProof },
+      ],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(datedDirectory.officeholders).toHaveLength(1);
+    expect(datedDirectory.officeholders[0]?.term_ended_on ?? null).toBeNull();
+
+    // An undated directory re-read after term end must NOT clear term_ended_on.
+    const undatedDirAfterBook = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [bookRow, undatedDirectoryRow],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(undatedDirAfterBook.officeholders).toHaveLength(1);
+    expect(undatedDirAfterBook.officeholders[0]?.term_ended_on).toBe('2026-12-31');
+
+    // Carried rows or rows read on or before the ended date must not clear the mark.
+    const carriedAfterBook = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [bookRow, { ...liveBodyRow, carried: true }],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(carriedAfterBook.officeholders).toHaveLength(1);
+    expect(carriedAfterBook.officeholders[0]?.term_ended_on).toBe('2026-12-31');
+
+    const preEndAfterBook = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [bookRow, { ...liveBodyRow, proof: staleProof }],
+      seats: new Map([[R_COUNCIL(1), 1]]),
+      derived: [],
+    });
+    expect(preEndAfterBook.officeholders).toHaveLength(1);
+    expect(preEndAfterBook.officeholders[0]?.term_ended_on).toBe('2026-12-31');
+  });
 });
 
 describe('contact values in roster holdings (D-084)', () => {
