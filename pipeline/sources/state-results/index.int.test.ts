@@ -530,6 +530,7 @@ describe('runStateResults', () => {
       'mi-sos-results',
       'mn-sos-results',
       'mo-sos-results',
+      'ms-sos-results',
       'mt-county-results',
       'mt-results',
       'nc-enrs',
