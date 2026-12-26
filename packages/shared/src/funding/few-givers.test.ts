@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fewGiversOf, passedOnShown, withoutFewGivers } from './few-givers.ts';
+import { fewGiversOf, namedGiftsSumShown, passedOnShown, withoutFewGivers } from './few-givers.ts';
 import type { PeriodFigures } from './few-givers.ts';
 
 const PERIOD: PeriodFigures = {
@@ -157,6 +157,35 @@ describe('passedOnShown', () => {
       },
     );
   const BOTH = { platforms: true, earmarked: true };
+
+  it('with an unknown number of elections a large difference still shows, a small one does not', () => {
+    const period = {
+      ...PERIOD,
+      ...NO_GIFTS,
+      electionsInCycle: null,
+      totalReceiptsCents: null,
+      individualItemisedCents: 150_000_000,
+    };
+    for (const cycle of [2026, 2028]) {
+      const shown = (platformCents: number, earmarkedCents: number) =>
+        passedOnShown({ ...period, cycle }, 'none', {
+          platformCents,
+          earmarkedCents,
+          listedCents: null,
+          giversWithheld: false,
+        });
+      expect(shown(100_000_000, 5_000_000), String(cycle)).toEqual(BOTH);
+      expect(shown(100_000_000, 45_000_000), String(cycle)).toEqual({
+        platforms: false,
+        earmarked: true,
+      });
+      // The sum of the named gifts stands by the same test.
+      const named = (baseCents: number) =>
+        namedGiftsSumShown({ ...period, cycle }, { baseCents, secondSourceCents: null });
+      expect(named(105_000_000), String(cycle)).toBe(true);
+      expect(named(145_000_000), String(cycle)).toBe(false);
+    }
+  });
 
   it('gives both where more than a few people gave directly', () => {
     expect(at(50_000_000 + FEW + 1, 40_000_000, 10_000_000)).toEqual(BOTH);

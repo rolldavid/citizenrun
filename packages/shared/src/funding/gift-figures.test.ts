@@ -64,10 +64,10 @@ describe('giftFigures', () => {
     const later = { ...STORED, through: '2026-09-30' };
     expect(giftFigures({ ...later, individualItemisedCents: null })).not.toBeNull();
     expect(giftFigures({ ...later, individualItemisedCents: 1, through: null })).not.toBeNull();
-    // Without the number of elections the federal test cannot be made.
-    expect(
-      giftFigures({ ...later, individualItemisedCents: 90_000_000, electionsInCycle: null }),
-    ).toBeNull();
+    // An unknown number of elections counts as four: 4 x 350,000 x 4.
+    const unknown = { ...later, electionsInCycle: null };
+    expect(giftFigures({ ...unknown, individualItemisedCents: 5_700_003 })).toBeNull();
+    expect(giftFigures({ ...unknown, individualItemisedCents: 5_700_004 })).not.toBeNull();
   });
 
   it('the fourth quarter of an election year is three reports', () => {
