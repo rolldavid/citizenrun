@@ -19,8 +19,7 @@ import type { StatusMap } from '../../status-map.ts';
  * election's qualified candidate) is `qualified`; F "Filed" and CC "Candidate for Convention" are
  * `filed`; W "Withdrawn" is `withdrawn`; R "Rejected" and DI "Declared Ineligible" are
  * `disqualified`; LP "Lost Primary" and LR "Lost Runoff" name an outcome, so they are `filed`:
- * `lost` comes only from certified results. D "Deceased" is not mapped: no status means it
- * (`isTxDeceased`).
+ * `lost` comes only from certified results. D "Deceased" is `withdrawn`: no longer running.
  */
 export const TX_SOS_STATUS: StatusMap = new Map([
   ['ip', 'on_ballot'],
@@ -28,6 +27,7 @@ export const TX_SOS_STATUS: StatusMap = new Map([
   ['f', 'filed'],
   ['cc', 'filed'],
   ['w', 'withdrawn'],
+  ['d', 'withdrawn'],
   ['r', 'disqualified'],
   ['di', 'disqualified'],
   ['lp', 'filed'],
@@ -47,7 +47,7 @@ const ADVANCING: ReadonlyMap<string, readonly ElectionKind[]> = new Map([
 /**
  * Declaration status codes, keyed lower-cased: A "ACCEPTED" adds nothing to the filing status; P
  * "PENDING" is `filed`; R "REJECTED" and DI "DECLARED INELIGIBLE" are `disqualified`; WDE
- * "WITHDREW" is `withdrawn`. D "DECEASED" is not mapped (`isTxDeceased`).
+ * "WITHDREW" and D "DECEASED" are `withdrawn`.
  */
 export const TX_SOS_DECLARATION_STATUS: ReadonlyMap<string, CandidacyStatusFromFiling | null> =
   new Map([
@@ -56,9 +56,10 @@ export const TX_SOS_DECLARATION_STATUS: ReadonlyMap<string, CandidacyStatusFromF
     ['r', 'disqualified'],
     ['di', 'disqualified'],
     ['wde', 'withdrawn'],
+    ['d', 'withdrawn'],
   ]);
 
-/** True when either code says that the candidate has died, which is no withdrawal. */
+/** True when either code says that the candidate has died. The row says no more than `withdrawn`. */
 export function isTxDeceased(filing: string | null, declaration: string | null): boolean {
   return [filing, declaration].some((code) => code?.trim().toLowerCase() === 'd');
 }

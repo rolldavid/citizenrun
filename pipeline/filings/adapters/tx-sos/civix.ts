@@ -29,12 +29,11 @@ import type {
   ParsedFiling,
   RawPart,
   RawSnapshot,
-  UnstatedFiling,
 } from '../../types.ts';
 import { parseTxElectionLabel } from '../tx-common/election-label.ts';
 import { resolveOffice } from './contest-map.ts';
 import { TX_SOS_SOURCE_ID, TX_STATE } from './export.ts';
-import { TX_SOS_PRESENCE_STATUS, isTxDeceased, txSosParty, txSosStatus } from './status-map.ts';
+import { isTxDeceased, txSosParty, txSosStatus } from './status-map.ts';
 
 /** The application's page, the list each row cites. */
 export const TX_SOS_LIST_URL =
@@ -212,7 +211,7 @@ type Read = {
   readonly row: AllowedFilingRow;
   readonly electionKind: ElectionKind;
   readonly officeHint: string | null;
-  /** Of a candidate who has died: no status is true of them, and the row's says nothing. */
+  /** Why the row is `withdrawn`, for `standing` alone. */
   readonly deceased: boolean;
   readonly candidateId: number;
 };
@@ -262,10 +261,9 @@ function readLine(
   }
   const filing = text(candidate['cdFilingStatus']);
   const declaration = text(candidate['cdDeclarationStatus']);
-  const deceased = isTxDeceased(filing, declaration);
   let status;
   try {
-    status = deceased ? TX_SOS_PRESENCE_STATUS : txSosStatus(filing, declaration, label.kind);
+    status = txSosStatus(filing, declaration, label.kind);
   } catch (error) {
     if (error instanceof UnmappedStatusError) {
       return null;
@@ -288,7 +286,7 @@ function readLine(
   const id = candidate['idCandidate'];
   return {
     row: draft,
-    deceased,
+    deceased: isTxDeceased(filing, declaration),
     candidateId: typeof id === 'number' ? id : -1,
     electionKind: label.kind,
     officeHint:
@@ -353,22 +351,11 @@ export function parseTxLists(raw: Uint8Array, parse: ParseContext): ParseResult 
     filings.set(key, before === undefined ? read : standing(before, read));
   }
   const rows: ParsedFiling[] = [];
-  const unstated: UnstatedFiling[] = [];
-  for (const { row, electionKind, officeHint, deceased } of filings.values()) {
-    if (deceased) {
-      unstated.push({
-        electionDate: row.election_date,
-        officeText: row.office_text,
-        rawName: row.name,
-        reason: 'deceased',
-      });
-    } else {
-      rows.push({ row, electionKind, officeHint, facts: [] });
-    }
+  for (const { row, electionKind, officeHint } of filings.values()) {
+    rows.push({ row, electionKind, officeHint, facts: [] });
   }
   return {
     rows,
-    unstated,
     errors,
     partyLabels: [...partyLabels].sort(byteOrder),
     statusLabels: [...statusLabels].sort(byteOrder),

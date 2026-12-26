@@ -122,17 +122,9 @@ describe('the Texas candidate-information interface', () => {
       expect(JSON.stringify(filing.row)).not.toContain('FIXTURE OCCUPATION');
     }
     expectNoPersonalData(result.rows);
-    // The deceased candidate has no status that is true of them; the general list's duplicate record is one filing.
+    // The general list's duplicate record is one filing.
     expect(result.errors).toBe(0);
-    expect(result.unstated).toEqual([
-      {
-        electionDate: '2026-11-03',
-        officeText: expect.any(String) as unknown,
-        rawName: 'DAVID PRZERACKI',
-        reason: 'deceased',
-      },
-    ]);
-    expect(result.rows).toHaveLength(15);
+    expect(result.rows).toHaveLength(16);
     expect(result.partyLabels).toEqual(['D', 'G', 'R', 'W']);
   });
 
@@ -162,8 +154,8 @@ describe('the Texas candidate-information interface', () => {
     expect(rowsOf('APRIL WILLIAMS MOORE')[0]?.row.status).toBe('disqualified');
     expect(rowsOf('ALFONSO O. SALAZAR')[0]?.row.status).toBe('on_ballot');
     expect(rowsOf('SEAN HUFFMAN')[0]?.row.status).toBe('on_ballot');
-    expect(rowsOf('DAVID PRZERACKI')).toHaveLength(0);
-    expect(() => txSosStatus('D', 'A', 'general')).toThrow(UnmappedStatusError);
+    expect(rowsOf('DAVID PRZERACKI').map(({ row }) => row.status)).toEqual(['withdrawn']);
+    expect(() => txSosStatus('XX', 'A', 'general')).toThrow(UnmappedStatusError);
     expect(() => txSosStatus('IP', 'XX', 'primary')).toThrow(UnmappedStatusError);
     expect(txSosStatus(null, null, 'general')).toBe('filed');
   });
@@ -236,20 +228,13 @@ describe('the Texas candidate-information interface', () => {
       ).toBe(1);
     });
 
-    it('counts a deceased candidate as read and gives them no status', () => {
-      const result = read(accepted, {
-        ...accepted,
-        idCandidate: 3,
-        cdDeclarationStatus: 'D',
-        dtFiled: '2025-12-03',
-      });
-      expect(result).toMatchObject({ rows: [], errors: 0 });
-      expect(result.unstated?.map(({ rawName, reason }) => [rawName, reason])).toEqual([
-        ['FIXTURE TESTCASE', 'deceased'],
-      ]);
-      // Whichever of the two records is the later one.
-      const died = { ...accepted, cdDeclarationStatus: 'D', dtFiled: '2025-11-01' };
-      expect(read(died, accepted)).toMatchObject({ rows: [], errors: 0 });
+    it('says of a deceased candidate that they run no more, whichever record is the later one', () => {
+      const died = { ...accepted, idCandidate: 3, cdDeclarationStatus: 'D' };
+      for (const dtFiled of ['2025-11-01', '2025-12-03']) {
+        const result = read(accepted, { ...died, dtFiled });
+        expect(result.errors).toBe(0);
+        expect(result.rows.map((filing) => filing.row.status)).toEqual(['withdrawn']);
+      }
       // A code the tables lack is still an error.
       expect(read({ ...accepted, cdFilingStatus: 'XX' })).toMatchObject({ rows: [], errors: 1 });
     });
