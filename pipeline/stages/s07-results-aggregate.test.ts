@@ -13,10 +13,14 @@ import { readSavedSample } from '../testing/saved-sample.ts';
 import {
   ContestTally,
   ModeCheck,
+  PRECINCT_FILE_COMPLETE_MIN_PCT,
+  StateFileFederalAccumulator,
+  assessStateFileCompleteness,
   buildContestResult,
   buildResult,
   dropDuplicateContests,
   dropSpecialsWonByRegularWinner,
+  markIncompleteFileContests,
   medslCandidateParty,
   medslKind,
   modeOutcome,
@@ -945,5 +949,186 @@ describe('modes', () => {
     const row = built(tally.input());
     expect(row.total_votes).toBe(135);
     expect(row.candidates).toEqual([{ name: 'Jane Doe', party: null, votes: 120, winner: true }]);
+  });
+});
+
+describe('precinct file completeness check', () => {
+  it('marks every contest of a state file under 98% — including district contests — without setting certified to false', () => {
+    const acc = new StateFileFederalAccumulator('IN', 2020);
+    // Simulate Indiana 2020 at ~71% of the official House Clerk presidential total (3,033,121).
+    for (let county = 1; county <= 72; county += 1) {
+      const fips = `18${String(county * 2 - 1).padStart(3, '0')}`;
+      acc.addRow({
+        dataverse: 'PRESIDENT',
+        stage: 'GEN',
+        special: false,
+        candidate: 'Candidate A',
+        votes: 17000,
+        precinctKey: `${fips}|${fips}|PCT 1`,
+      });
+      acc.addRow({
+        dataverse: 'PRESIDENT',
+        stage: 'GEN',
+        special: false,
+        candidate: 'Candidate B',
+        votes: 12900,
+        precinctKey: `${fips}|${fips}|PCT 1`,
+      });
+      acc.addRow({
+        dataverse: 'PRESIDENT',
+        stage: 'GEN',
+        special: false,
+        candidate: 'UNDERVOTES',
+        votes: 5000,
+        precinctKey: `${fips}|${fips}|PCT 1`,
+      });
+    }
+    const summary = acc.summary();
+    expect(summary.countyCount).toBe(72);
+    const assessment = assessStateFileCompleteness(summary, {
+      state: 'IN',
+      year: 2020,
+      contest: 'president',
+      totalVotes: 3033121,
+      voteBasis: 'candidates_and_writeins',
+      expectedCounties: 92,
+    });
+    expect(assessment).not.toBeNull();
+    expect(assessment?.complete).toBe(false);
+    expect(assessment?.sharePct).toBeLessThan(PRECINCT_FILE_COMPLETE_MIN_PCT);
+    expect(assessment?.countyCount).toBe(72);
+    expect(assessment?.expectedCounties).toBe(92);
+
+    const statewideGov: BuiltContest = {
+      row: built(
+        contest(
+          { 'Gov Winner': 1210000, 'Gov Challenger': 931697 },
+          { slug: 'in-governor-of-indiana', date: '2020-11-03' },
+        ),
+      ),
+      origin: {
+        year: 2020,
+        dataverse: 'STATE',
+        office: 'GOVERNOR',
+        district: 'STATEWIDE',
+        rows: 2,
+      },
+    };
+    const houseDistrict: BuiltContest = {
+      row: built(
+        contest(
+          { 'House Winner': 140000, 'House Challenger': 110000 },
+          { slug: 'in-us-representative-district-5', date: '2020-11-03' },
+        ),
+      ),
+      origin: { year: 2020, dataverse: 'HOUSE', office: 'US HOUSE', district: '005', rows: 2 },
+    };
+    const otherYearComplete: BuiltContest = {
+      row: built(
+        contest(
+          { 'Gov 2024': 1600000, 'Other 2024': 1300000 },
+          { slug: 'in-governor-of-indiana', date: '2024-11-05' },
+        ),
+      ),
+      origin: {
+        year: 2024,
+        dataverse: 'STATE',
+        office: 'GOVERNOR',
+        district: 'STATEWIDE',
+        rows: 2,
+      },
+    };
+
+    const applied = markIncompleteFileContests(
+      [statewideGov, houseDistrict, otherYearComplete],
+      assessment === null ? [] : [assessment],
+    );
+    expect(applied.marked).toBe(2);
+    expect(applied.incompleteYears).toEqual([2020]);
+
+    const [gov2020, house2020, gov2024] = applied.contests;
+    // Both statewide and district contests from the incomplete file hide numbers while keeping winners and certified: true.
+    for (const marked of [gov2020, house2020]) {
+      expect(marked?.row.certified).toBe(true);
+      expect(marked?.row.total_votes).toBeNull();
+      expect(marked?.row.winner_votes).toBeNull();
+      expect(marked?.row.margin_votes).toBeNull();
+      expect(marked?.row.candidates?.some((c) => c.winner)).toBe(true);
+    }
+    // Unaffected year stays intact.
+    expect(gov2024?.row.total_votes).toBe(2900000);
+    expect(gov2024?.row.winner_votes).toBe(1600000);
+    expect(gov2024?.row.margin_votes).toBe(300000);
+  });
+
+  it('compares the exact same contest and write-in basis on both sides and accepts files at or above 98%', () => {
+    const acc = new StateFileFederalAccumulator('ZZ', 2022);
+    acc.addRow({
+      dataverse: 'SENATE',
+      stage: 'GEN',
+      special: false,
+      candidate: 'Sen A',
+      votes: 500000,
+      precinctKey: '99001|99001|P1',
+    });
+    acc.addRow({
+      dataverse: 'SENATE',
+      stage: 'GEN',
+      special: false,
+      candidate: 'Sen B',
+      votes: 470000,
+      precinctKey: '99002|99002|P1',
+    });
+    acc.addRow({
+      dataverse: 'SENATE',
+      stage: 'GEN',
+      special: false,
+      candidate: 'WRITE-IN',
+      votes: 15000,
+      precinctKey: '99002|99002|P1',
+    });
+    acc.addRow({
+      dataverse: 'SENATE',
+      stage: 'GEN',
+      special: false,
+      candidate: 'BLANKS',
+      votes: 40000,
+      precinctKey: '99002|99002|P1',
+    });
+    const summary = acc.summary();
+
+    // Mismatched contest (benchmark is us_house, file only has us_senate) returns null.
+    expect(
+      assessStateFileCompleteness(summary, {
+        state: 'ZZ',
+        year: 2022,
+        contest: 'us_house',
+        totalVotes: 1000000,
+        voteBasis: 'candidates_only',
+      }),
+    ).toBeNull();
+
+    // candidates_only excludes write-ins (970,000 / 1,000,000 = 97% -> incomplete).
+    const candidatesOnly = assessStateFileCompleteness(summary, {
+      state: 'ZZ',
+      year: 2022,
+      contest: 'us_senate',
+      totalVotes: 1000000,
+      voteBasis: 'candidates_only',
+    });
+    expect(candidatesOnly?.fileVotes).toBe(970000);
+    expect(candidatesOnly?.complete).toBe(false);
+
+    // candidates_and_writeins includes aggregate write-ins (985,000 / 1,000,000 = 98.5% -> complete),
+    // while BLANKS remain excluded from both bases.
+    const withWriteins = assessStateFileCompleteness(summary, {
+      state: 'ZZ',
+      year: 2022,
+      contest: 'us_senate',
+      totalVotes: 1000000,
+      voteBasis: 'candidates_and_writeins',
+    });
+    expect(withWriteins?.fileVotes).toBe(985000);
+    expect(withWriteins?.complete).toBe(true);
   });
 });
