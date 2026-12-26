@@ -430,7 +430,7 @@ export async function fetchFlList(ctx: AdapterContext): Promise<RawSnapshot> {
         class: 'adapter',
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
-        body: flDownloadFormBody(electionId),
+        body: new TextEncoder().encode(flDownloadFormBody(electionId)),
         state: FL_STATE,
         purpose: `snapshot:${FL_SOURCE_ID}`,
       },

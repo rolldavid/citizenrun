@@ -192,7 +192,7 @@ describe('blocked hosts are marked, not evaded', () => {
 
     expect(blockedRetryMs('first_request_403', 1, 'www.senate.gov')).toBe(SENATE_BLOCKED_RETRY_MS);
     expect(blockedRetryMs('challenge', 3, 'WWW.SENATE.GOV')).toBe(SENATE_BLOCKED_RETRY_MS);
-    expect(blockedRetryMs('first_request_403', 1, 'example.gov')).toBe(DAY_MS);
+    expect(blockedRetryMs('first_request_403', 1, 'example.gov')).toBe(BLOCKED_RETRY_MS);
     expect(registry.isBlocked('www.senate.gov', T0 + SENATE_BLOCKED_RETRY_MS - 1)).toBe(true);
     expect(registry.isBlocked('www.senate.gov', T0 + SENATE_BLOCKED_RETRY_MS)).toBe(false);
     expect(registry.isBlocked('www.senate.gov', T0 + 2 * 60 * 60 * 1000)).toBe(false);

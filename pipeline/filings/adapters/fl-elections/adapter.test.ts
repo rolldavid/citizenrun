@@ -3,7 +3,9 @@ import { join } from 'node:path';
 import { AllowedFilingRowSchema, CandidacyStatusFromFilingSchema } from '@citizenrun/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { makeFetcher, removeStateDirs, robotsAnswer } from '../../../lib/fetch/test-fakes.ts';
-import type { Scripted, TransportRequest } from '../../../lib/fetch/test-fakes.ts';
+import type { Scripted } from '../../../lib/fetch/test-fakes.ts';
+import type { TransportRequest } from '../../../lib/fetch/transport.ts';
+import { loadEnv } from '../../../env.ts';
 import { createRunContext } from '../../../lib/runner.ts';
 import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
@@ -462,7 +464,13 @@ describe('the Florida adapter', () => {
       const bucket = createMemoryBucket();
       const { fetcher } = await makeFetcher({ handler, bucket });
       const run = createRunContext({
-        env: {},
+        env: loadEnv({
+          DATA_BUCKET: 'test',
+          DATA_ENDPOINT: 'https://test.invalid',
+          DATA_REGION: 'us-east-1',
+          DATA_ACCESS_KEY_ID: 'test',
+          DATA_SECRET_ACCESS_KEY: 'test',
+        }),
         now: new Date('2026-12-25T09:29:00.000Z'),
         bucket,
         fetcher,
@@ -507,7 +515,13 @@ describe('the Florida adapter', () => {
               },
       });
       const run = createRunContext({
-        env: {},
+        env: loadEnv({
+          DATA_BUCKET: 'test',
+          DATA_ENDPOINT: 'https://test.invalid',
+          DATA_REGION: 'us-east-1',
+          DATA_ACCESS_KEY_ID: 'test',
+          DATA_SECRET_ACCESS_KEY: 'test',
+        }),
         now: new Date('2026-12-25T09:29:00.000Z'),
         bucket,
         fetcher,
