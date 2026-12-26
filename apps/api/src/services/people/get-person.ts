@@ -233,7 +233,23 @@ function partisanMetaOf(row: SeatRow, input: { now: Date; ctx: CivicReadContext 
   return meta;
 }
 
-/** Every candidacy of the person, newest election first; none for an election after its government's last day (D-1111). */
+/**
+ * How far a race of the person came, first to last: of two on one day, the one they are on the ballot
+ * for stands before the one they left (D-1146).
+ */
+const RACE_ORDER: readonly CandidacyView['status'][] = [
+  'won',
+  'advanced',
+  'on_ballot',
+  'qualified',
+  'filed',
+  'committee_registered',
+  'lost',
+  'disqualified',
+  'withdrawn',
+];
+
+/** Every candidacy of the person, newest election first, then by RACE_ORDER and the later filing; none for an election after its government's last day (D-1111). */
 async function readCandidacies(
   db: Db,
   input: { personId: string; viewerId: string | null; now: Date; ctx: CivicReadContext },
@@ -244,7 +260,8 @@ async function readCandidacies(
         from candidacies c
         join elections e on e.id = c.election_id
         where c.person_id = ${input.personId}::uuid and ${electionStandsAloneSql('e')}
-        order by e.election_date desc, c.id`,
+        order by e.election_date desc, array_position(${sql.param(RACE_ORDER)}::text[], c.status),
+                 c.filed_on desc nulls last, c.id`,
     'objects',
   );
   const views = await loadCandidacyViews(db, {

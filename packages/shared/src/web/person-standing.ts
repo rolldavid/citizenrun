@@ -30,20 +30,24 @@ const STANDS: ReadonlySet<CandidacyStatus> = new Set([
 const ELECTION_DAY_MS = 36 * 60 * 60 * 1000;
 
 /**
- * The race the person stands in now: the newest candidacy, filed and not over, whose election has
- * not passed. A committee registration is no filing, and nobody runs in an election that was held.
+ * The race the person stands in now: of those they filed for and did not leave, whose election is not
+ * over, the next one (D-1146). A race that was lost or left, or a committee for a later year, does not
+ * hide it. A committee registration is no filing, and nobody runs in an election that was held.
  */
 export function currentRace<C extends { status: CandidacyStatus; electionDate: string }>(
-  /** Newest election first, as the person read sends them. */
+  /** In the person read's order, which decides between two races of one day. */
   person: { candidacies: readonly C[] },
   now: Date,
 ): C | null {
-  const [newest] = person.candidacies;
-  return newest !== undefined &&
-    STANDS.has(newest.status) &&
-    now.getTime() < Date.parse(newest.electionDate) + ELECTION_DAY_MS
-    ? newest
-    : null;
+  return person.candidacies.reduce<C | null>(
+    (next, race) =>
+      STANDS.has(race.status) &&
+      now.getTime() < Date.parse(race.electionDate) + ELECTION_DAY_MS &&
+      (next === null || race.electionDate < next.electionDate)
+        ? race
+        : next,
+    null,
+  );
 }
 
 function statusOfRace(status: CandidacyStatus): PersonStatus {

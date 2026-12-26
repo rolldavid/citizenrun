@@ -17,7 +17,7 @@ const seat = (office = 'held', termEndedOn: string | null = null) => ({
 });
 
 describe('currentRace', () => {
-  it('is the newest race that was filed and whose election is not over', () => {
+  it('is the race that was filed, not left, and whose election is not over', () => {
     for (const status of ['filed', 'qualified', 'on_ballot', 'advanced'] as const) {
       const run = race(status);
       expect(currentRace({ candidacies: [run] }, BEFORE), status).toBe(run);
@@ -33,8 +33,33 @@ describe('currentRace', () => {
       expect(currentRace({ candidacies: [race(status)] }, BEFORE), status).toBeNull();
     }
     expect(currentRace({ candidacies: [] }, BEFORE)).toBeNull();
-    // An older race never stands in for the newest.
-    expect(currentRace({ candidacies: [race('withdrawn'), race('filed')] }, BEFORE)).toBeNull();
+  });
+
+  it('is not hidden by a race the person left or a committee for a later year', () => {
+    const senate = race('on_ballot', 'Senate');
+    const left = race('withdrawn', 'House');
+    expect(currentRace({ candidacies: [left, senate] }, BEFORE)).toBe(senate);
+    const later = race('committee_registered', 'Governor', '2030-11-05');
+    expect(currentRace({ candidacies: [later, senate] }, BEFORE)).toBe(senate);
+    expect(personStanding({ candidacies: [later, left, senate], seats: [seat()] }, BEFORE)).toEqual(
+      {
+        status: 'filed',
+        office: 'Senate',
+        race: senate,
+      },
+    );
+    expect(personStanding({ candidacies: [later, senate], seats: [seat()] }, AFTER).status).toBe(
+      'holds',
+    );
+  });
+
+  it('is the next election of two, and the first given of one day', () => {
+    const next = race('filed', 'this year');
+    const later = race('filed', 'later', '2028-11-07');
+    expect(currentRace({ candidacies: [later, next] }, BEFORE)).toBe(next);
+    expect(currentRace({ candidacies: [later, next] }, AFTER)).toBe(later);
+    const sameDay = race('on_ballot', 'same day');
+    expect(currentRace({ candidacies: [sameDay, next] }, BEFORE)).toBe(sameDay);
   });
 
   it('lasts to the end of election day in the last place that votes', () => {
