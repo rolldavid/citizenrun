@@ -36,11 +36,13 @@ import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
 import { resolveContestMagnitude, resultSourceKey, tallyToResult } from './aggregate.ts';
+import { CA_NONPARTISAN_COUNTY_OFFICE_TYPES } from './ca-county.ts';
 import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
+import { civeraArchivesSource } from './civera-archives.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
-import { isCountyScopedSource, resolveResultContest } from './contest.ts';
+import { isCountyScopedSource, resolveResultContests } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { SOURCE as ctSotsResults } from './ct.ts';
 import { SOURCE as dcBoeResults } from './dc.ts';
@@ -153,6 +155,9 @@ export const ENHANCED_VOTING_STATES = [
 /** The states with county results adapters under data/results/table-adapters/ (`<st>-county-results`). */
 export const COUNTY_TABLE_STATES = ['CA'] as const satisfies readonly StateCode[];
 
+/** The states with public county ElectionStats / Civera archives (`civera-archives`). */
+export const CIVERA_ARCHIVE_STATES = ['CA'] as const satisfies readonly StateCode[];
+
 /** Each state's statewide sources: its official export or the reason none is read. */
 const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[]>>> = {
   AK: [akDoeResults],
@@ -252,13 +257,14 @@ function registered(source: StateResultsSource): StateResultsSource {
   };
 }
 
-/** A state's statewide sources, then its county adapters, county Clarity sites and Enhanced Voting sites. */
+/** A state's statewide sources, then its county adapters, county Clarity, Enhanced Voting and Civera archive sites. */
 function sourcesOf(state: StateCode): readonly StateResultsSource[] {
   const list: StateResultsSource[] = (STATEWIDE[state] ?? []).map(withGeneralDate);
   if (listed(COUNTY_TABLE_STATES, state))
     list.push({ ...countyTableSource(state), severalPerDate: true });
   if (listed(CLARITY_COUNTY_STATES, state)) list.push(claritySource(state, 'county'));
   if (listed(ENHANCED_VOTING_STATES, state)) list.push(enhancedVotingSource(state));
+  if (listed(CIVERA_ARCHIVE_STATES, state)) list.push(civeraArchivesSource(state));
   return Object.freeze(list.map(registered));
 }
 
@@ -688,6 +694,7 @@ function rowsOfDate(input: {
     item: ReadExport;
     tally: ReadExport['tallies'][number];
     contest: ResolvedResultContest;
+    ballotContestKey: string | null;
   }[] = [];
   const seen = emptyDateOffices();
   seen.president = isPresidentialDate(date);
@@ -704,9 +711,7 @@ function rowsOfDate(input: {
       });
     }
     for (const tally of expanded.tallies) {
-      counts.contests += 1;
-      bumpYear(input.years, date, 'contests');
-      const contest = resolveResultContest(
+      const contests = resolveResultContests(
         state,
         tally,
         date,
@@ -715,15 +720,23 @@ function rowsOfDate(input: {
         input.source,
         input.inventory,
       );
-      if (contest === null) {
+      if (contests.length === 0) {
+        counts.contests += 1;
+        bumpYear(input.years, date, 'contests');
         if (!tally.candidates.length && !tally.writeInTotal) counts.unplaced.empty++;
         else if (tally.candidates.every((c) => c.writeIn)) counts.unplaced.writeInOnly++;
         else counts.unplaced.unresolved++;
         counts.unmapped += 1;
         continue;
       }
-      resolved.push({ item, tally, contest });
-      noteOffice(seen, input.offices.get(contest.officeSlug), state);
+      const ballotContestKey =
+        contests.length > 1 ? `${item.stored.objectKey}|${tally.contestName}` : null;
+      for (const contest of contests) {
+        counts.contests += 1;
+        bumpYear(input.years, date, 'contests');
+        resolved.push({ item, tally, contest, ballotContestKey });
+        noteOffice(seen, input.offices.get(contest.officeSlug), state);
+      }
     }
   }
   const top = concurrentTopOffice(seen);
@@ -753,6 +766,7 @@ function rowsOfDate(input: {
         item: ReadExport;
         tally: ReadExport['tallies'][number];
         contest: ResolvedResultContest;
+        ballotContestKey: string | null;
       }[];
     }
   >();
@@ -786,6 +800,7 @@ function rowsOfDate(input: {
   const builtWithFile: {
     readonly fileKey: string;
     readonly scopeKey: string;
+    readonly contestKey: string;
     readonly row: BResult;
   }[] = [];
 
@@ -795,6 +810,7 @@ function rowsOfDate(input: {
     contest: ResolvedResultContest,
     certified: boolean,
     sourceUrl: string,
+    ballotContestKey: string | null = null,
   ): void => {
     const office = input.offices.get(contest.officeSlug);
     const unitCounties =
@@ -861,7 +877,12 @@ function rowsOfDate(input: {
           checked_at: ctx.now.toISOString(),
         });
         counts.mapped += 1;
-        builtWithFile.push({ fileKey, scopeKey, row });
+        builtWithFile.push({
+          fileKey,
+          scopeKey,
+          contestKey: ballotContestKey ?? row.office_key,
+          row,
+        });
         return;
       }
       counts.unplaced.unresolved += 1;
@@ -869,6 +890,13 @@ function rowsOfDate(input: {
       return;
     }
     counts.mapped += 1;
+    const requireMajority =
+      state === 'CA' &&
+      contest.kind === 'primary' &&
+      contest.party === null &&
+      office !== undefined &&
+      office.jurisdictionKey !== 'state:CA' &&
+      CA_NONPARTISAN_COUNTY_OFFICE_TYPES.has(office.officeTypeId);
     const built = tallyToResult({
       tally,
       officeSlug: contest.officeSlug,
@@ -881,6 +909,7 @@ function rowsOfDate(input: {
       certified,
       sourceUrl,
       checkedAt: ctx.now.toISOString(),
+      requireMajority,
     });
     if ('skipped' in built) {
       if (built.skipped === 'tie') counts.tie += 1;
@@ -893,7 +922,12 @@ function rowsOfDate(input: {
       bumpYear(input.years, date, 'skipped');
       return;
     }
-    builtWithFile.push({ fileKey, scopeKey, row: built });
+    builtWithFile.push({
+      fileKey,
+      scopeKey,
+      contestKey: ballotContestKey ?? built.office_key,
+      row: built,
+    });
   };
 
   // Multi-county shared districts on county-scoped sources: sum across every participating county
@@ -944,29 +978,41 @@ function rowsOfDate(input: {
   }
 
   const repeated = repeatedResults(date, ordinary);
-  for (const { item, tally, contest } of ordinary) {
+  for (const { item, tally, contest, ballotContestKey } of ordinary) {
     if (repeated(contest)) {
       counts.unplaced.sharedKey++;
       counts.unmapped++;
       continue;
     }
-    emitRow(item.stored.objectKey, tally, contest, canCertifyItem(item, contest), item.stored.url);
+    emitRow(
+      item.stored.objectKey,
+      tally,
+      contest,
+      canCertifyItem(item, contest),
+      item.stored.url,
+      ballotContestKey,
+    );
   }
 
   // Shared winner guard per stored export file: refuse any winner with a digit, `#`, `precinct`,
   // page furniture, or winning three or more distinct offices within the same county/jurisdiction scope.
   const byFile = new Map<
     string,
-    { readonly row: BResult; readonly scopeKey: string; readonly winners: readonly string[] }[]
+    {
+      readonly row: BResult;
+      readonly scopeKey: string;
+      readonly contestKey: string;
+      readonly winners: readonly string[];
+    }[]
   >();
-  for (const { fileKey, scopeKey, row } of builtWithFile) {
+  for (const { fileKey, scopeKey, contestKey, row } of builtWithFile) {
     const winners = (row.candidates ?? []).filter((c) => c.winner).map((c) => c.name);
     let list = byFile.get(fileKey);
     if (list === undefined) {
       list = [];
       byFile.set(fileKey, list);
     }
-    list.push({ row, scopeKey, winners });
+    list.push({ row, scopeKey, contestKey, winners });
   }
   const rows: BResult[] = [];
   let refusedSuspicious = 0;
@@ -974,7 +1020,7 @@ function rowsOfDate(input: {
   for (const entries of byFile.values()) {
     const repeatedByScope = repeatedScopedWinners(
       entries.map((entry) => ({
-        contestKey: entry.row.office_key,
+        contestKey: entry.contestKey,
         scopeKey: entry.scopeKey,
         winners: entry.winners,
       })),

@@ -61940,11 +61940,20 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: US
+  hosts:
+    [
+      pastresults.contracostavote.gov,
+      electionstats.sjgov.org,
+      electionstats.elections.yolocounty.gov,
+      pastelections.marincounty.gov,
+      humboldtca.elstats.civera.com,
+    ]
+  results_host: true
   fetch_class: adapter
-  notes: 'URL pattern: per public ElectionStats archive host. Supports v2 CSV downloads and v1 HTML search pages while rejecting staging hosts and non-candidate summary rows.'
+  notes: 'URL pattern: per public ElectionStats archive host (Contra Costa, San Joaquin, Yolo, Marin, and Humboldt counties in CA). Supports v2 CSV downloads and v1 HTML search pages while rejecting staging hosts and non-candidate summary rows. Respects a 1 request/day per-host rate limit because Contra Costa and Marin answer HTTP 429 on second downloads. Election-night reading: none is allowed.'
   cadence: on_publication
-  publication: { name: 'Certified ElectionStats archive update', every_days: 730 }
-  schedule: { none: 'Shared ElectionStats/Civera reader invoked by archive adapters.' }
+  publication: { name: 'Certified ElectionStats archive update', every_days: 365 }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
 
 - id: smartresults
   kind: crawl_host

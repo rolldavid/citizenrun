@@ -504,6 +504,7 @@ describe('runStateResults', () => {
       'ca-ceda-school-results',
       'ca-county-results',
       'ca-sos-results',
+      'civera-archives',
       'clarity-enr',
       'co-sos-results',
       'ct-sots-results',

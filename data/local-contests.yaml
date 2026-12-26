@@ -889,10 +889,159 @@
   district_from: district
   title: 'Board'
 
-# --- CA (county results: Enhanced Voting and the county table adapters name the seat in the office) ---
+# --- CA (county results: Enhanced Voting, county table adapters, and Civera archives) ---
+# Ordered per California county office title rules:
+# 1. Bare Controller, Treasurer, or Attorney General (with/without Nonpartisan Party) -> unplaced (state office).
+# 2. City, town, legislative, statewide executive, and district boards -> unplaced (not a county office).
+# 3. Superintendent of Schools (without "state") -> school-superintendent.
+# 4. Supervisor with a district number before or after (never Soil Conservation) -> county-commission.
+# 5. Superior Court -> trial-judge (whole county; office number is not a district).
+# 6. County row officers (assessor, recorder, auditor, tax collector, treasurer, clerk, sheriff,
+#    coroner, public administrator, district attorney); combined titles expand to all matching posts
+#    in ca-county.ts, and bare Treasurer is always excluded.
 - state: CA
   source: enhanced-voting
-  office_pattern: '^(?:County )?Board [Oo]f Supervisors(?:,? District | )(?<seat>\d{1,2})(?:st|nd|rd|th)?(?: District)?$'
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?!(?i:.*\bstate\b))(?i:.*\bsuperintendent of schools\b.*)$'
+  office_type_id: school-superintendent
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Superintendent of Schools'
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\b(?:board of supervisors|supervisors?|supervisorial)\b[^0-9]*(?:(?:district|dist\.?) (?:(?:no\.?|#) )?(?<seat>\d{1,2})|(?<seat>\d{1,2})(?:st|nd|rd|th)? (?:supervisorial )?(?:district|dist\.?)|(?<seat>\d{1,2})).*)$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'Board of Supervisors'
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*(?:(?:district|dist\.?) (?:(?:no\.?|#) )?(?<seat>\d{1,2})|(?<seat>\d{1,2})(?:st|nd|rd|th) (?:supervisorial )?(?:district|dist\.?)?)[ ,-]+(?:county )?(?:board of )?supervisors?\b.*)$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'Board of Supervisors'
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?!(?i:.*\bclerk\b))(?i:.*\bsuperior court\b.*)$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Superior Court Judge'
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bassessor\b.*)$'
+  office_type_id: county-assessor
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Assessor'
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bauditor\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Auditor'
+  match_title: true
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:(?:.*\bcounty\b.*\btreasurer\b.*|.*\btreasurer\b.*\btax collector\b.*|.*\b(?:auditor|assessor|clerk|recorder|coroner|sheriff|public administrator)\b.*\btreasurer\b.*))$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Treasurer'
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\btax collector\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Tax Collector'
+  match_title: true
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bclerk\b.*)$'
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk'
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\brecorder\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Recorder'
+  match_title: true
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bsheriff\b.*)$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bcoroner\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Coroner'
+  match_title: true
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bpublic administrator\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Public Administrator'
+  match_title: true
+- state: CA
+  source: enhanced-voting
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bdistrict attorney\b.*)$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'District Attorney'
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?!(?i:.*\bstate\b))(?i:.*\bsuperintendent of schools\b.*)$'
+  office_type_id: school-superintendent
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Superintendent of Schools'
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\b(?:board of supervisors|supervisors?|supervisorial)\b[^0-9]*(?:(?:district|dist\.?) (?:(?:no\.?|#) )?(?<seat>\d{1,2})|(?<seat>\d{1,2})(?:st|nd|rd|th)? (?:supervisorial )?(?:district|dist\.?)|(?<seat>\d{1,2})).*)$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: jurisdiction_name
@@ -901,13 +1050,117 @@
   title: 'Board of Supervisors'
 - state: CA
   source: ca-county-results
-  office_pattern: '^(?:MEMBER,? |Member,? )?(?:COUNTY |County )?(?:BOARD OF SUPERVISORS|Board [Oo]f Supervisors|SUPERVISOR|Supervisor),? (?:(?:DISTRICT|District|DIST\.?) (?:(?:NO\.?|No\.?) )?)?(?<seat>\d{1,2})(?:(?:ST|ND|RD|TH|st|nd|rd|th) (?:(?:SUPERVISORIAL |Supervisorial )?(?:DISTRICT|District)))?$'
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*(?:(?:district|dist\.?) (?:(?:no\.?|#) )?(?<seat>\d{1,2})|(?<seat>\d{1,2})(?:st|nd|rd|th) (?:supervisorial )?(?:district|dist\.?)?)[ ,-]+(?:county )?(?:board of )?supervisors?\b.*)$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: jurisdiction_name
   strip_words: [county]
   district_from: seat
   title: 'Board of Supervisors'
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?!(?i:.*\bclerk\b))(?i:.*\bsuperior court\b.*)$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Superior Court Judge'
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bassessor\b.*)$'
+  office_type_id: county-assessor
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Assessor'
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bauditor\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Auditor'
+  match_title: true
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:(?:.*\bcounty\b.*\btreasurer\b.*|.*\btreasurer\b.*\btax collector\b.*|.*\b(?:auditor|assessor|clerk|recorder|coroner|sheriff|public administrator)\b.*\btreasurer\b.*))$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Treasurer'
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\btax collector\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Tax Collector'
+  match_title: true
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bclerk\b.*)$'
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk'
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\brecorder\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Recorder'
+  match_title: true
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bsheriff\b.*)$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bcoroner\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Coroner'
+  match_title: true
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bpublic administrator\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Public Administrator'
+  match_title: true
+- state: CA
+  source: ca-county-results
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bdistrict attorney\b.*)$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'District Attorney'
 - state: CA
   source: ca-county-results
   office_pattern: '^Members?, City Council - (?<unit>.+)$'
@@ -917,6 +1170,137 @@
   strip_words: [city, town]
   district_from: none
   title: 'City Council'
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?!(?i:.*\bstate\b))(?i:.*\bsuperintendent of schools\b.*)$'
+  office_type_id: school-superintendent
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Superintendent of Schools'
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\b(?:board of supervisors|supervisors?|supervisorial)\b[^0-9]*(?:(?:district|dist\.?) (?:(?:no\.?|#) )?(?<seat>\d{1,2})|(?<seat>\d{1,2})(?:st|nd|rd|th)? (?:supervisorial )?(?:district|dist\.?)|(?<seat>\d{1,2})).*)$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'Board of Supervisors'
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*(?:(?:district|dist\.?) (?:(?:no\.?|#) )?(?<seat>\d{1,2})|(?<seat>\d{1,2})(?:st|nd|rd|th) (?:supervisorial )?(?:district|dist\.?)?)[ ,-]+(?:county )?(?:board of )?supervisors?\b.*)$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'Board of Supervisors'
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?!(?i:.*\bclerk\b))(?i:.*\bsuperior court\b.*)$'
+  office_type_id: trial-judge
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Superior Court Judge'
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bassessor\b.*)$'
+  office_type_id: county-assessor
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Assessor'
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bauditor\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Auditor'
+  match_title: true
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:(?:.*\bcounty\b.*\btreasurer\b.*|.*\btreasurer\b.*\btax collector\b.*|.*\b(?:auditor|assessor|clerk|recorder|coroner|sheriff|public administrator)\b.*\btreasurer\b.*))$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Treasurer'
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\btax collector\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Tax Collector'
+  match_title: true
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bclerk\b.*)$'
+  office_type_id: county-clerk
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Clerk'
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\brecorder\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Recorder'
+  match_title: true
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bsheriff\b.*)$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Sheriff'
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bcoroner\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Coroner'
+  match_title: true
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bpublic administrator\b.*)$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'Public Administrator'
+  match_title: true
+- state: CA
+  source: civera-archives
+  office_pattern: '^(?!(?i:.*\b(?:city|town|assembly|senator|governor|secretary|insurance|equalization|public instruction|soil|conservation|school district|college|water|fire|sanitary|hospital|transit|utility|board of (?:education|trustees|directors)|governing board)\b))(?i:.*\bdistrict attorney\b.*)$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: none
+  title: 'District Attorney'
 
 # --- AZ (MEDSL: office strings name the county) ---
 - state: AZ

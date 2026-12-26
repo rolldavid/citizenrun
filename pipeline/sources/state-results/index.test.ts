@@ -522,6 +522,7 @@ describe('the registered sources', () => {
       'ca-ceda-school-results',
       'ca-county-results',
       'enhanced-voting',
+      'civera-archives',
     ]);
     expect(STATE_RESULTS_SOURCES.IL?.map((s) => s.id)).toEqual([
       'il-sbe-results',
@@ -560,6 +561,7 @@ describe('the registered sources', () => {
           s.id === 'tx-sos-results' ||
           s.id === 'wi-wec-results' ||
           s.id === 'clarity-enr' ||
+          s.id === 'civera-archives' ||
           s.id === 'enhanced-voting' ||
           s.id.endsWith('-county-results');
         expect(s.severalPerDate === true, s.id).toBe(multiple);

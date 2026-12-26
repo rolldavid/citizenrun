@@ -70,7 +70,7 @@ import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
 import { resolveOffice as resolveWi } from './contest-maps/wi.ts';
 import { resolveOffice as resolveWv } from './contest-maps/wv.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
-import { resolveCaCounty } from './ca-county.ts';
+import { CA_COUNTY_SOURCE_IDS, isCaCountyRejected, resolveCaCountyContests } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
 import { resolveNycRecap } from './nyc.ts';
 import { resolvePaTownship } from './pa-township.ts';
@@ -112,6 +112,7 @@ export function isCountyScopedSource(
     source.countyScoped === true ||
     source.id === 'clarity-enr' ||
     source.id === 'enhanced-voting' ||
+    source.id === 'civera-archives' ||
     source.id.endsWith('-county-results')
   );
 }
@@ -642,11 +643,69 @@ function officeOf(
 }
 
 /**
+ * Resolves a tally into all target offices it fills (one for ordinary contests, or up to three for
+ * combined California county office titles like `Auditor-Controller-Treasurer-Tax Collector`).
+ */
+export function resolveResultContests(
+  state: ResultsState,
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source?: ResultContestSource,
+  inventory: InventoryResolveContext | null = null,
+): readonly ResolvedResultContest[] {
+  if (!tally.candidates.some((candidate) => !candidate.writeIn)) {
+    return [];
+  }
+  if (
+    state === 'CA' &&
+    source !== undefined &&
+    CA_COUNTY_SOURCE_IDS.has(source.id) &&
+    source.severalPerDate === true &&
+    inventory !== null
+  ) {
+    if (isCaCountyRejected(tally, electionDate, inventory)) {
+      return [];
+    }
+    const caContests = resolveCaCountyContests(tally, electionDate, parse, source, inventory);
+    if (caContests.length > 0) {
+      return caContests;
+    }
+  }
+  const single = resolveSingleResultContest(
+    state,
+    tally,
+    electionDate,
+    sourceUrl,
+    parse,
+    source,
+    inventory,
+  );
+  return single === null ? [] : [single];
+}
+
+/**
  * The office, kind, party and election key of a tally; null when the source's resolver places it
  * on no office or on a placeholder. `source` picks the resolver (absent: the state's filing contest
  * map); an `inventory` source needs `inventory`, and places nothing without it.
  */
 export function resolveResultContest(
+  state: ResultsState,
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+  source?: ResultContestSource,
+  inventory: InventoryResolveContext | null = null,
+): ResolvedResultContest | null {
+  return (
+    resolveResultContests(state, tally, electionDate, sourceUrl, parse, source, inventory)[0] ??
+    null
+  );
+}
+
+function resolveSingleResultContest(
   state: ResultsState,
   tally: ContestTally,
   electionDate: string,
@@ -721,14 +780,6 @@ export function resolveResultContest(
     inventory
   )
     return resolvePaTownship(tally, electionDate, sourceUrl, parse, inventory);
-  if (
-    officeSlug === null &&
-    state === 'CA' &&
-    (source?.id === 'ca-county-results' || source?.id === 'enhanced-voting') &&
-    source.severalPerDate === true &&
-    inventory
-  )
-    return resolveCaCounty(tally, electionDate, parse, source, inventory);
   // A placeholder office stands for a body whose seats are not known yet: no result is placed on it.
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;

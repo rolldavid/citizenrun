@@ -182,6 +182,13 @@ export function tallyToResult(input: {
   readonly certified: boolean;
   readonly sourceUrl: string;
   readonly checkedAt: string;
+  /**
+   * When true (e.g. California nonpartisan county primary under Cal. Elec. Code § 8140), a single-seat
+   * contest elects an outright winner only when the top candidate receives strictly more than half of
+   * all votes cast (`votes * 2 > total`); otherwise no candidate is marked winner and the race goes to
+   * the November runoff.
+   */
+  readonly requireMajority?: boolean;
 }): BResult | { readonly skipped: 'too_many_candidates' | 'tie' | 'unsplit_ticket' } {
   let effectiveTally = input.tally;
   if (isJointGovernorTicketContest(input.tally.contestName)) {
@@ -273,6 +280,41 @@ export function tallyToResult(input: {
   const isMnNonpartisanPrimary =
     input.officeSlug.startsWith('mn-') && input.kind === 'primary' && party === null;
   const winnerLimit = isMnNonpartisanPrimary ? magnitude * 2 : magnitude;
+
+  if (input.requireMajority === true && magnitude === 1) {
+    const leader = ranked[0];
+    const hasMajority = leader !== undefined && leader.votes > 0 && leader.votes * 2 > total;
+    if (!hasMajority) {
+      const listed = order
+        .filter((candidate) => !candidate.writeIn)
+        .map((candidate) => ({
+          name: candidate.name,
+          party: candidate.party,
+          votes: candidate.votes,
+          winner: false,
+        }));
+      if (listed.length > MAX_CANDIDATES) {
+        return { skipped: 'too_many_candidates' };
+      }
+      return BResultSchema.parse({
+        source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+        office_key: input.officeSlug,
+        election_key: input.electionKey,
+        election_date: input.electionDate,
+        kind: input.kind,
+        party,
+        turnout_class: input.turnoutClass,
+        total_votes: total,
+        winner_votes: null,
+        margin_votes: null,
+        contested: order.filter((candidate) => !candidate.writeIn).length > 1,
+        candidates: listed,
+        certified: input.certified,
+        source_url: input.sourceUrl,
+        checked_at: input.checkedAt,
+      });
+    }
+  }
 
   const last = ranked[winnerLimit - 1];
   const next = ranked[winnerLimit];

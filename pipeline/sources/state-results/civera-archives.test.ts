@@ -1,10 +1,22 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import type { PipelineEnv } from '../../env.ts';
+import type { ParseContext } from '../../filings/types.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { createRunContext } from '../../lib/runner.ts';
+import { foldUnitName } from '../../stages/contests/resolve.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { tallyToResult } from './aggregate.ts';
 import {
+  CA_CIVERA_ARCHIVES,
   CIVERA_PUBLIC_ARCHIVES,
   assertPublicCiveraHost,
   buildCiveraV1SearchUrl,
   buildCiveraV2DownloadUrl,
   buildCiveraV2SearchUrl,
+  civeraArchivesSource,
   classifyCiveraChoice,
   createCiveraArchiveSource,
   isCiveraJunkCandidate,
@@ -16,7 +28,9 @@ import {
   parseCiveraVendorCsv,
 } from './civera-archives.ts';
 import type { CiveraArchiveConfig } from './civera-archives.ts';
-import { statesCertified } from './store.ts';
+import { resolveResultContests } from './contest.ts';
+import type { InventoryResolveContext } from './contest.ts';
+import { ExportSidecarSchema, exportKey, statesCertified } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 
 const MARIN_V2: CiveraArchiveConfig = {
@@ -443,11 +457,388 @@ describe('civera-archives', () => {
       const v1Source = createCiveraArchiveSource(PEORIA_V1);
       expect(v1Source.state).toBe('IL');
       expect(v1Source.status).toBe('export');
+      expect(v1Source.severalPerDate).toBe(true);
+      expect(v1Source.countyScoped).toBe(true);
       const v1Parsed = await v1Source.parse(
         new TextEncoder().encode(SYNTHETIC_V1_HTML),
         '2025-04-01',
       );
       expect(v1Parsed.map((t) => t.contestName)).toEqual(['City Council Member']);
+    });
+  });
+
+  describe('CA 5-county archive repairs and vote-total winner determination', () => {
+    const YOLO_V2: CiveraArchiveConfig = {
+      tenant: 'yoloca',
+      state: 'CA',
+      jurisdiction: 'Yolo County',
+      host: 'electionstats.elections.yolocounty.gov',
+      version: 'v2',
+      newestElection: '2026-06-02',
+    };
+
+    const HUMBOLDT_V2: CiveraArchiveConfig = {
+      tenant: 'humboldtca',
+      state: 'CA',
+      jurisdiction: 'Humboldt County',
+      host: 'humboldtca.elstats.civera.com',
+      version: 'v2',
+      newestElection: '2026-11-03',
+    };
+
+    it('Repair 1: sets severalPerDate and countyScoped and covers all 5 CA county archives with 1-request/day rate limiting', async () => {
+      expect(CA_CIVERA_ARCHIVES.map((a) => a.tenant).sort()).toEqual([
+        'contracostaca',
+        'humboldtca',
+        'marinca',
+        'sanjoaquinca',
+        'yoloca',
+      ]);
+
+      const source = civeraArchivesSource('CA');
+      expect(source.id).toBe('civera-archives');
+      expect(source.state).toBe('CA');
+      expect(source.severalPerDate).toBe(true);
+      expect(source.countyScoped).toBe(true);
+      expect(createCiveraArchiveSource(MARIN_V2).severalPerDate).toBe(true);
+
+      // Rate-limit test: a host already fetched today is skipped, and a 429 on one host does not
+      // block downloading another county's CSV.
+      const bucket = createMemoryBucket();
+      const env: PipelineEnv = Object.freeze({
+        DATA_BUCKET: 'fixture',
+        DATA_ENDPOINT: 'http://localhost:8333',
+        DATA_REGION: 'us-east-1',
+        DATA_ACCESS_KEY_ID: 'fixture',
+        DATA_SECRET_ACCESS_KEY: 'fixture',
+        S3_FORCE_PATH_STYLE: true,
+        LOG_LEVEL: 'error',
+        PIPELINE_RUN_ID: 'fixture-run',
+        FEC_API_KEY: null,
+        PIPELINE_SCRATCH_URL: null,
+        ANTHROPIC_API_KEY: null,
+        AI_BUDGET_USD: null,
+        AI_LABELS_BUDGET_USD: null,
+        isCi: false,
+      });
+
+      // Pre-store Marin as already fetched today (2026-07-05) so Marin is not requested again.
+      const marinKey = exportKey(source, '2026-06-02', '2026-07-05', 'marinca-download_search.csv');
+      const marinBytes = new TextEncoder().encode(V2_CSV_26_HEADER + '\n');
+      const writtenMarin = await bucket.putBytes(marinKey, marinBytes, 'text/csv');
+      await bucket.putJson(
+        `${marinKey}.json`,
+        {
+          url: buildCiveraV2DownloadUrl(MARIN_V2, { eventIds: [1] }),
+          fetched_at: '2026-07-05T08:00:00.000Z',
+          sha256: writtenMarin.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: writtenMarin.bytes,
+        },
+        ExportSidecarSchema,
+      );
+
+      const requestedHosts: string[] = [];
+      const nextHtml = `<html><body><script id="__NEXT_DATA__">${JSON.stringify({
+        props: {
+          pageProps: {
+            suggestions: { events: [{ id: 10, name: '2026 Jun 02 - Primary Election' }] },
+          },
+        },
+      })}</script></body></html>`;
+      const fetcher: Fetcher = {
+        async fetch(req) {
+          const host = new URL(req.url).hostname;
+          requestedHosts.push(`fetch:${host}`);
+          // Contra Costa returns 429 on search/download; Yolo succeeds.
+          if (host === 'pastresults.contracostavote.gov') {
+            return { kind: 'error', status: 429, reason: 'http_status' };
+          }
+          const body = Buffer.from(nextHtml, 'utf8');
+          const sha256 = createHash('sha256').update(body).digest('hex');
+          const cacheKey = bucketKeys.rawCache(sha256, 'html');
+          await bucket.putBytes(cacheKey, body, 'text/html');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            sha256,
+            bytes: body.byteLength,
+            cacheKey,
+          };
+        },
+        async download(req, key) {
+          const host = new URL(req.url).hostname;
+          requestedHosts.push(`download:${host}`);
+          const bytes = new TextEncoder().encode(V2_CSV_26_HEADER + '\n');
+          const written = await bucket.putBytes(key, bytes, 'text/csv');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'text/csv',
+            etag: null,
+            lastModified: null,
+            sha256: written.sha256,
+            bytes: written.bytes,
+            cacheKey: key,
+          };
+        },
+        stream: () => Promise.reject(new Error('unused')),
+      };
+
+      const contraCosta = CA_CIVERA_ARCHIVES.find((a) => a.tenant === 'contracostaca');
+      if (contraCosta === undefined) throw new Error('missing contracostaca archive');
+      const subset = civeraArchivesSource('CA', [MARIN_V2, contraCosta, YOLO_V2]);
+      const ctx = createRunContext({
+        env,
+        now: new Date('2026-07-05T14:00:00.000Z'),
+        bucket,
+        fetcher,
+        log: captureLogger().log,
+      });
+
+      const stored = await subset.fetchDate(ctx, '2026-06-02', null);
+      expect(stored).not.toBeNull();
+      expect(stored?.url).toContain('electionstats.elections.yolocounty.gov');
+      // Marin was skipped completely because it already had a same-day fetch.
+      expect(requestedHosts).not.toContain('download:pastelections.marincounty.gov');
+      expect(requestedHosts).not.toContain('fetch:pastelections.marincounty.gov');
+      // A second fetchDate call in the same run must not download Yolo a second time.
+      const second = await subset.fetchDate(ctx, '2026-06-02', stored);
+      expect(second).toBeNull();
+      expect(
+        requestedHosts.filter((h) => h === 'download:electionstats.elections.yolocounty.gov'),
+      ).toHaveLength(1);
+    });
+
+    it('Repair 2: clears districtText for district_type County and folds supervisor district number into the title', () => {
+      const csv = [
+        V2_CSV_26_HEADER,
+        // Countywide office with district_type=County -> districtText MUST be null so resolveCaCounty accepts it!
+        '201,20,2026-06-02,Primary,,, ,60,Assessor-Recorder-County Clerk,,601,County,Marin County,1,Shelly Scott,,,1,County,Marin County,Total,true,1,1,Nonpartisan,62000',
+        // Supervisor contest with district number in district_name -> number folded into title and districtText=null!
+        '202,20,2026-06-02,Primary,,, ,61,County Supervisor,,602,District,District 3,2,Lucas Frerichs,,,1,County,Yolo County,Total,true,1,1,Nonpartisan,4200',
+        '202,20,2026-06-02,Primary,,, ,61,County Supervisor,,602,District,District 3,3,Maria Ortiz,,,1,County,Yolo County,Total,true,1,1,Nonpartisan,3500',
+        // Supervisor with ordinal district name
+        '203,20,2026-06-02,Primary,,, ,61,Board of Supervisors,,603,Supervisorial,4th District,4,Sam Patel,,,1,County,Yolo County,Total,true,1,1,Nonpartisan,9100',
+      ].join('\n');
+
+      const tallies = parseCiveraV2Csv(YOLO_V2, csv, { date: '2026-06-02' });
+      const assessor = tallies.find((t) => t.contestName === 'Assessor-Recorder-County Clerk');
+      expect(assessor?.districtText).toBeNull();
+
+      const sup3 = tallies.find((t) => t.contestName === 'County Supervisor, District 3');
+      expect(sup3).toBeDefined();
+      expect(sup3?.districtText).toBeNull();
+
+      const sup4 = tallies.find((t) => t.contestName === 'Board of Supervisors, District 4');
+      expect(sup4).toBeDefined();
+      expect(sup4?.districtText).toBeNull();
+
+      // Verify end-to-end resolution through resolveResultContests!
+      const yoloCounty = {
+        key: 'census:061130',
+        kind: 'county' as const,
+        name: 'Yolo County',
+        folded: foldUnitName('Yolo County', []),
+        countyGeoids: ['06113'],
+        active: true,
+      };
+      const parse: ParseContext = {
+        state: 'CA',
+        today: '2026-12-26',
+        checkedAt: '2026-12-26T00:00:00Z',
+        jurisdictions: [],
+        districts: [],
+        offices: [
+          {
+            slug: 'ca-yolo-sup-3',
+            title: 'Yolo County Board of Supervisors, District 3',
+            jurisdictionKey: yoloCounty.key,
+            districtKey: `parent_fallback:${yoloCounty.key}:district-3`,
+            officeTypeId: 'county-commission',
+            seats: 1,
+            placeholder: false,
+          },
+          {
+            slug: 'ca-yolo-assessor',
+            title: 'Yolo County Assessor',
+            jurisdictionKey: yoloCounty.key,
+            districtKey: 'tiger:county:06113',
+            officeTypeId: 'county-assessor',
+            seats: 1,
+            placeholder: false,
+          },
+          {
+            slug: 'ca-yolo-clerk',
+            title: 'Yolo County Clerk',
+            jurisdictionKey: yoloCounty.key,
+            districtKey: 'tiger:county:06113',
+            officeTypeId: 'county-clerk',
+            seats: 1,
+            placeholder: false,
+          },
+          {
+            slug: 'ca-yolo-recorder',
+            title: 'Yolo County Recorder',
+            jurisdictionKey: yoloCounty.key,
+            districtKey: 'tiger:county:06113',
+            officeTypeId: 'county-row-other',
+            seats: 1,
+            placeholder: false,
+          },
+        ],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      };
+      const inv: InventoryResolveContext = { rules: [], units: [yoloCounty], offices: [] };
+      const civeraSource = civeraArchivesSource('CA');
+
+      if (sup3 === undefined || assessor === undefined) {
+        throw new Error('missing expected CA county tallies');
+      }
+      expect(
+        resolveResultContests(
+          'CA',
+          sup3,
+          '2026-06-02',
+          'https://electionstats.elections.yolocounty.gov/api/download_search.csv',
+          parse,
+          civeraSource,
+          inv,
+        ),
+      ).toEqual([{ officeSlug: 'ca-yolo-sup-3', kind: 'primary', party: null, electionKey: null }]);
+
+      expect(
+        resolveResultContests(
+          'CA',
+          assessor,
+          '2026-06-02',
+          'https://electionstats.elections.yolocounty.gov/api/download_search.csv',
+          parse,
+          civeraSource,
+          inv,
+        ).map((r) => r.officeSlug),
+      ).toEqual(['ca-yolo-assessor', 'ca-yolo-recorder', 'ca-yolo-clerk']);
+    });
+
+    it('Repair 3: keeps a single-candidate contest when small counts are masked with * while dropping multi-candidate masked contests', () => {
+      const csv = [
+        V2_CSV_26_HEADER,
+        // Marin unopposed County Superintendent of Schools: lone candidate has numeric votes,
+        // while Write-Ins, Over Votes, and a tiny precinct are privacy-masked with `*`.
+        '301,30,2026-06-02,Primary,,, ,70,County Superintendent of Schools,,701,County,Marin County,1,John Carroll,,,1,Precinct,Pct 101,Total,true,1,1,Nonpartisan,48500',
+        '301,30,2026-06-02,Primary,,, ,70,County Superintendent of Schools,,701,County,Marin County,1,John Carroll,,,2,Precinct,Pct 102,Total,true,1,1,Nonpartisan,*',
+        '301,30,2026-06-02,Primary,,, ,70,County Superintendent of Schools,,701,County,Marin County,2,Write-Ins,,,1,Precinct,Pct 101,Total,false,1,,,*',
+        '301,30,2026-06-02,Primary,,, ,70,County Superintendent of Schools,,701,County,Marin County,3,Over Votes,,,1,Precinct,Pct 101,Total,false,1,,,*',
+        // Contested 2-candidate race where one candidate's votes are masked with `*` -> MUST still be dropped!
+        '302,30,2026-06-02,Primary,,, ,71,County Assessor,,702,County,Marin County,4,Candidate A,,,1,County,Marin County,Total,true,1,1,Nonpartisan,2000',
+        '302,30,2026-06-02,Primary,,, ,71,County Assessor,,702,County,Marin County,5,Candidate B,,,1,County,Marin County,Total,false,1,1,Nonpartisan,*',
+      ].join('\n');
+
+      const tallies = parseCiveraV2Csv(MARIN_V2, csv, { date: '2026-06-02' });
+      expect(tallies).toHaveLength(1);
+      expect(tallies[0]).toEqual({
+        contestName: 'County Superintendent of Schools',
+        jurisdictionText: 'Marin County',
+        districtText: null,
+        partyText: null,
+        electionLabel: 'Primary',
+        magnitude: 1,
+        candidates: [
+          { name: 'John Carroll', partyText: 'Nonpartisan', votes: 48500, writeIn: false },
+        ],
+        writeInTotal: 0,
+      });
+    });
+
+    it('Repair 4: determines winners strictly by vote total (ignoring per-precinct is_winner) and separates June majority wins from November runoffs (Yolo Supervisor 3)', () => {
+      // Yolo Supervisor District 3 (June 2, 2026): 3 candidates split the vote (42% / 35% / 23%),
+      // and Civera marks is_winner=true on ALL THREE candidates across different precincts!
+      const yoloSup3Csv = [
+        V2_CSV_26_HEADER,
+        '401,40,2026-06-02,Primary,,, ,80,County Supervisor,,801,District,District 3,1,Candidate Alpha,,,1,Precinct,Pct 1,Total,true,1,1,Nonpartisan,2200',
+        '401,40,2026-06-02,Primary,,, ,80,County Supervisor,,801,District,District 3,1,Candidate Alpha,,,2,Precinct,Pct 2,Total,false,1,1,Nonpartisan,2000',
+        '401,40,2026-06-02,Primary,,, ,80,County Supervisor,,801,District,District 3,2,Candidate Beta,,,1,Precinct,Pct 1,Total,false,1,1,Nonpartisan,1200',
+        '401,40,2026-06-02,Primary,,, ,80,County Supervisor,,801,District,District 3,2,Candidate Beta,,,2,Precinct,Pct 2,Total,true,1,1,Nonpartisan,2300',
+        '401,40,2026-06-02,Primary,,, ,80,County Supervisor,,801,District,District 3,3,Candidate Gamma,,,1,Precinct,Pct 1,Total,false,1,1,Nonpartisan,800',
+        '401,40,2026-06-02,Primary,,, ,80,County Supervisor,,801,District,District 3,3,Candidate Gamma,,,3,Precinct,Pct 3,Total,true,1,1,Nonpartisan,1500',
+      ].join('\n');
+
+      // Humboldt Auditor-Controller (June 2, 2026): winner gets 62% majority (>50%), while
+      // runner-up also carries is_winner=true in one precinct.
+      const humboldtMajorityCsv = [
+        V2_CSV_26_HEADER,
+        '402,41,2026-06-02,Primary,,, ,81,Auditor-Controller,,802,County,Humboldt County,1,Majority Winner,,,1,Precinct,Pct 1,Total,true,1,1,Nonpartisan,6200',
+        '402,41,2026-06-02,Primary,,, ,81,Auditor-Controller,,802,County,Humboldt County,2,Runner Up,,,1,Precinct,Pct 1,Total,false,1,1,Nonpartisan,2800',
+        '402,41,2026-06-02,Primary,,, ,81,Auditor-Controller,,802,County,Humboldt County,2,Runner Up,,,2,Precinct,Pct 2,Total,true,1,1,Nonpartisan,1000',
+      ].join('\n');
+
+      const [yoloTally] = parseCiveraV2Csv(YOLO_V2, yoloSup3Csv, { date: '2026-06-02' });
+      if (yoloTally === undefined) throw new Error('missing Yolo supervisor tally');
+      expect(yoloTally.candidates.every((c) => c.isWinner === undefined)).toBe(true);
+
+      const yoloResult = tallyToResult({
+        tally: yoloTally,
+        officeSlug: 'ca-yolo-sup-3',
+        electionDate: '2026-06-02',
+        kind: 'primary',
+        party: null,
+        magnitude: 1,
+        electionKey: null,
+        turnoutClass: 'primary',
+        certified: true,
+        sourceUrl: 'https://electionstats.elections.yolocounty.gov/api/download_search.csv',
+        checkedAt: '2026-07-10T00:00:00.000Z',
+        requireMajority: true,
+      });
+      expect('skipped' in yoloResult).toBe(false);
+      if ('skipped' in yoloResult) throw new Error('unexpected skip');
+      // 4200 / 10000 = 42% <= 50%: advances to November runoff, NO winner seated from June!
+      expect(yoloResult.total_votes).toBe(10000);
+      expect(yoloResult.winner_votes).toBeNull();
+      expect(yoloResult.margin_votes).toBeNull();
+      expect(yoloResult.contested).toBe(true);
+      expect(yoloResult.candidates).toEqual([
+        { name: 'Candidate Alpha', party: null, votes: 4200, winner: false },
+        { name: 'Candidate Beta', party: null, votes: 3500, winner: false },
+        { name: 'Candidate Gamma', party: null, votes: 2300, winner: false },
+      ]);
+
+      const [humboldtTally] = parseCiveraV2Csv(HUMBOLDT_V2, humboldtMajorityCsv, {
+        date: '2026-06-02',
+      });
+      if (humboldtTally === undefined) throw new Error('missing Humboldt auditor tally');
+      const humboldtResult = tallyToResult({
+        tally: humboldtTally,
+        officeSlug: 'ca-humboldt-auditor',
+        electionDate: '2026-06-02',
+        kind: 'primary',
+        party: null,
+        magnitude: 1,
+        electionKey: null,
+        turnoutClass: 'primary',
+        certified: true,
+        sourceUrl: 'https://humboldtca.elstats.civera.com/api/download_search.csv',
+        checkedAt: '2026-07-10T00:00:00.000Z',
+        requireMajority: true,
+      });
+      expect('skipped' in humboldtResult).toBe(false);
+      if ('skipped' in humboldtResult) throw new Error('unexpected skip');
+      // 6200 / 10000 = 62% > 50%: outright June majority win!
+      expect(humboldtResult.total_votes).toBe(10000);
+      expect(humboldtResult.winner_votes).toBe(6200);
+      expect(humboldtResult.margin_votes).toBe(2400);
+      expect(humboldtResult.candidates).toEqual([
+        { name: 'Majority Winner', party: null, votes: 6200, winner: true },
+        { name: 'Runner Up', party: null, votes: 3800, winner: false },
+      ]);
     });
   });
 });

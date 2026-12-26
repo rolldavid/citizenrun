@@ -17,7 +17,7 @@ import {
   fetchPage,
   sortTallies,
 } from './read.ts';
-import { downloadExport } from './store.ts';
+import { downloadExport, listStoredExports, verifiedAtOf } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
 
@@ -465,6 +465,22 @@ export const CIVERA_PUBLIC_ARCHIVES: readonly CiveraArchiveConfig[] = Object.fre
   },
 ]);
 
+const CA_CIVERA_TENANTS: ReadonlySet<string> = new Set([
+  'contracostaca',
+  'humboldtca',
+  'marinca',
+  'sanjoaquinca',
+  'yoloca',
+]);
+
+/** The five California county v2 ElectionStats archives wired into STATE_RESULTS_SOURCES.CA. */
+export const CA_CIVERA_ARCHIVES: readonly CiveraArchiveConfig[] = Object.freeze(
+  CIVERA_PUBLIC_ARCHIVES.filter(
+    (entry) =>
+      entry.state === 'CA' && entry.version === 'v2' && CA_CIVERA_TENANTS.has(entry.tenant),
+  ),
+);
+
 const KNOWN_TENANT_METADATA: ReadonlyMap<
   string,
   { readonly state: StateCode; readonly jurisdiction: string }
@@ -796,10 +812,31 @@ function deduplicateV2Rows(sourceId: string, rows: readonly CsvRow[]): readonly 
   return out;
 }
 
+const CIVERA_SUPERVISOR_OFFICE_RE = /\b(?:board of supervisors|supervisor(?:s|ial)?)\b/iu;
+const CIVERA_NON_COUNTY_SUPERVISOR_RE = /\b(?:soil|conservation|water|elections?)\b/iu;
+
+function extractSupervisorDistrictNumber(text: string): number | null {
+  const clean = text.trim();
+  if (clean === '') return null;
+  const distWord =
+    /(?:supervisorial\s+)?(?:district|dist\.?)\s*(?:no\.?\s*|#\s*)?(\d{1,2})\b/iu.exec(clean);
+  const ordinal = /\b(\d{1,2})(?:st|nd|rd|th)\s+(?:supervisorial\s+)?(?:district|dist\.?)\b/iu.exec(
+    clean,
+  );
+  const bare = /^(\d{1,2})$/u.exec(clean);
+  const raw = distWord?.[1] ?? ordinal?.[1] ?? bare?.[1];
+  if (raw === undefined) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 12 ? n : null;
+}
+
 /**
  * Parses a v2 ElectionStats CSV download into CitizenRun `ContestTally` records.
- * Supports both 26-column and 30-column schemas, deduplicates multi-parent division rows, drops
- * suppressed (`*`) counts and ballot questions, and strips all Civera junk candidate rows.
+ * Supports both 26-column and 30-column schemas, deduplicates multi-parent division rows, strips
+ * all Civera junk candidate rows, ignores per-precinct `is_winner` flags (winners are derived
+ * strictly from vote totals), omits district text for `district_type === 'County'`, folds
+ * supervisor district numbers into the contest title, and keeps single-candidate contests when
+ * small counts are privacy-masked with `*`.
  */
 export function parseCiveraV2Csv(
   archive: Pick<CiveraArchiveConfig, 'tenant' | 'jurisdiction' | 'host' | 'readsSeatCount'>,
@@ -866,14 +903,52 @@ export function parseCiveraV2Csv(
     if (first === undefined) continue;
 
     const summed = deduplicateV2Rows(sourceId, selectDivisionLevel(sourceId, contestRows));
-    if (summed.some((row) => csvCell(row, 'votes') === '*')) continue;
+    const nonJunk = summed.filter(
+      (row) => classifyCiveraChoice(csvCell(row, 'candidate_name')) !== 'junk',
+    );
+    const hasStar = nonJunk.some((row) => csvCell(row, 'votes') === '*');
+    if (hasStar) {
+      // Keep a single-candidate contest when small counts (e.g. write-ins or tiny precincts) are
+      // privacy-masked with `*`, provided the lone candidate carries positive numeric votes.
+      const distinctCandidates = new Set<string>();
+      let hasPositiveVotes = false;
+      for (const row of nonJunk) {
+        const name = csvCell(row, 'candidate_name');
+        if (classifyCiveraChoice(name) !== 'candidate') continue;
+        distinctCandidates.add(name.toUpperCase());
+        const rawVotes = csvCell(row, 'votes');
+        if (rawVotes !== '*' && rawVotes !== '') {
+          const parsed = countCell(sourceId, rawVotes);
+          if (parsed !== null && parsed > 0) hasPositiveVotes = true;
+        }
+      }
+      if (distinctCandidates.size !== 1 || !hasPositiveVotes) continue;
+    }
 
     const districtType = csvCell(first, 'district_type');
     const districtName = csvCell(first, 'district_name');
-    const districtText = districtType === 'State' ? null : districtName || null;
     const officeName = csvCell(first, 'office_name');
     const modifier = csvCell(first, 'office_modifier');
-    const contestTitle = modifier === '' ? officeName : `${officeName} ${modifier}`;
+    let contestTitle = modifier === '' ? officeName : `${officeName} ${modifier}`;
+    let districtText: string | null = /^(?:state|county)$/iu.test(districtType)
+      ? null
+      : districtName || null;
+
+    if (
+      CIVERA_SUPERVISOR_OFFICE_RE.test(contestTitle) &&
+      !CIVERA_NON_COUNTY_SUPERVISOR_RE.test(contestTitle)
+    ) {
+      const supDistrict = extractSupervisorDistrictNumber(districtName);
+      if (supDistrict !== null) {
+        if (
+          extractSupervisorDistrictNumber(contestTitle) === null &&
+          !/\b\d{1,2}\s*$/u.test(contestTitle)
+        ) {
+          contestTitle = `${contestTitle}, District ${String(supDistrict)}`;
+        }
+        districtText = null;
+      }
+    }
 
     const acc = new ContestAccumulator(contestTitle, {
       districtText,
@@ -881,10 +956,12 @@ export function parseCiveraV2Csv(
       electionLabel: csvCell(first, 'election_type') || null,
     });
 
-    for (const row of summed) {
+    for (const row of nonJunk) {
       const candidateName = csvCell(row, 'candidate_name');
       const role = classifyCiveraChoice(candidateName);
-      const votes = countCell(sourceId, row['votes']) ?? 0;
+      const rawVotes = csvCell(row, 'votes');
+      // Privacy-masked `*` cells in kept single-candidate contests contribute 0 rather than failing.
+      const votes = rawVotes === '*' ? 0 : (countCell(sourceId, rawVotes) ?? 0);
 
       if (role === 'junk') continue;
       if (role === 'unknown_candidate') {
@@ -902,6 +979,8 @@ export function parseCiveraV2Csv(
       }
 
       const rawSeats = readsSeatCount ? countCell(sourceId, row['number_seats']) : null;
+      // Intentionally ignore `is_winner`: Civera marks it per precinct (2-3 candidates per contest);
+      // winners are determined strictly from summed vote totals.
       acc.add({
         choice: candidateName,
         namedWriteIn: null,
@@ -1143,7 +1222,7 @@ export function parseCiveraV1Html(
  */
 export function createCiveraArchiveSource(archive: CiveraArchiveConfig): StateResultsSource {
   assertPublicCiveraHost(archive.host, archive.tenant);
-  const sourceId = `${archive.state.toLowerCase()}-county-results` as ResultsSourceId;
+  const sourceId: ResultsSourceId = 'civera-archives';
   const historyFrom = archive.historyFrom ?? DEFAULT_HISTORY_FROM;
 
   if (archive.version === 'v2') {
@@ -1153,8 +1232,10 @@ export function createCiveraArchiveSource(archive: CiveraArchiveConfig): StateRe
       state: archive.state,
       status: 'export',
       resolver: 'inventory',
+      severalPerDate: true,
+      countyScoped: true,
       certifiedLabel: null,
-      parserVersion: 1,
+      parserVersion: 2,
 
       async listDates(ctx: RunContext): Promise<readonly string[] | null> {
         const events = await runEvents(ctx);
@@ -1206,8 +1287,10 @@ export function createCiveraArchiveSource(archive: CiveraArchiveConfig): StateRe
     state: archive.state,
     status: 'export',
     resolver: 'inventory',
+    severalPerDate: true,
+    countyScoped: true,
     certifiedLabel: null,
-    parserVersion: 1,
+    parserVersion: 2,
 
     listDates(): Promise<readonly string[] | null> {
       return Promise.resolve(null);
@@ -1232,6 +1315,196 @@ export function createCiveraArchiveSource(archive: CiveraArchiveConfig): StateRe
       return Promise.resolve().then(() => parseCiveraV1Html(archive, decodeText(raw), { date }));
     },
   };
+
+  return source;
+}
+
+function archiveForStored(
+  archives: readonly CiveraArchiveConfig[],
+  stored: Pick<StoredExport, 'url' | 'objectKey'>,
+): CiveraArchiveConfig | null {
+  try {
+    const host = new URL(stored.url).hostname.toLowerCase();
+    const byHost = archives.find((a) => a.host.toLowerCase() === host);
+    if (byHost !== undefined) return byHost;
+  } catch {
+    // Fall through to objectKey tenant prefix match.
+  }
+  const file = stored.objectKey.split('/').at(-1)?.toLowerCase() ?? '';
+  return archives.find((a) => file.startsWith(`${a.tenant}-`)) ?? null;
+}
+
+/**
+ * Multi-county ElectionStats / Civera archive source (`civera-archives`) for a state.
+ * Sets `severalPerDate: true` and `countyScoped: true` so every county CSV resolves through the
+ * county resolver, enforces a 1-request-per-day per-host cap (Contra Costa and Marin return HTTP
+ * 429 on second downloads), and isolates per-host fetch failures so one rate-limited host never
+ * blocks the remaining counties.
+ */
+export function civeraArchivesSource(
+  state: StateCode,
+  archives: readonly CiveraArchiveConfig[] = state === 'CA'
+    ? CA_CIVERA_ARCHIVES
+    : CIVERA_PUBLIC_ARCHIVES.filter((entry) => entry.state === state),
+): StateResultsSource {
+  const validated = archives.map((archive) => {
+    assertPublicCiveraHost(archive.host, archive.tenant);
+    return archive;
+  });
+  const sourceId: ResultsSourceId = 'civera-archives';
+  const eventsByRun = new WeakMap<
+    RunContext,
+    Map<string, Promise<readonly CiveraArchiveEvent[] | null>>
+  >();
+  const downloadedHostsByRun = new WeakMap<RunContext, Set<string>>();
+
+  const source: StateResultsSource = {
+    id: sourceId,
+    state,
+    status: 'export',
+    resolver: 'inventory',
+    severalPerDate: true,
+    countyScoped: true,
+    certifiedLabel: null,
+    parserVersion: 2,
+
+    async listDates(ctx: RunContext): Promise<readonly string[] | null> {
+      const dates = new Set<string>();
+      for (const archive of validated) {
+        if (archive.version !== 'v2') continue;
+        const historyFrom = archive.historyFrom ?? DEFAULT_HISTORY_FROM;
+        try {
+          const events = await runArchiveEvents(ctx, archive);
+          if (events === null) continue;
+          for (const event of events) {
+            if (event.date >= historyFrom) dates.add(event.date);
+          }
+        } catch (error) {
+          if (error instanceof ResultsFetchError || error instanceof ResultsFormatError) continue;
+          throw error;
+        }
+      }
+      return dates.size === 0 ? null : [...dates].sort();
+    },
+
+    async fetchDate(
+      ctx: RunContext,
+      date: string,
+      previous: StoredExport | null,
+    ): Promise<StoredExport | null> {
+      const existing = await listStoredExports(ctx, source);
+      let seenHosts = downloadedHostsByRun.get(ctx);
+      if (seenHosts === undefined) {
+        seenHosts = new Set<string>();
+        downloadedHostsByRun.set(ctx, seenHosts);
+      }
+      let first: StoredExport | null = null;
+      let lastError: ResultsFetchError | ResultsFormatError | null = null;
+      let attempted = 0;
+      let succeeded = 0;
+
+      for (const archive of validated) {
+        if (archive.version !== 'v2') continue;
+        const hostKey = archive.host.toLowerCase();
+        // Enforce 1 download request per day per host (Contra Costa and Marin answer 429 on a 2nd download).
+        if (seenHosts.has(hostKey)) continue;
+        const hostStored = existing.filter((item) => archiveForStored([archive], item) !== null);
+        const alreadyFetchedToday = hostStored.some(
+          (item) => verifiedAtOf(item).slice(0, 10) >= ctx.today,
+        );
+        if (alreadyFetchedToday) continue;
+
+        const prevForHost =
+          hostStored
+            .filter((item) => item.date === date)
+            .sort((a, b) => (b.fetchedAt > a.fetchedAt ? 1 : -1))[0] ??
+          (previous !== null && archiveForStored([archive], previous) !== null ? previous : null);
+
+        try {
+          const events = await runArchiveEvents(ctx, archive);
+          if (events === null) continue;
+          const ids = events.filter((e) => e.date === date).map((e) => e.id);
+          if (ids.length === 0) continue;
+          attempted += 1;
+          seenHosts.add(hostKey);
+          const stored = await downloadExport(ctx, source, {
+            date,
+            url: buildCiveraV2DownloadUrl(archive, { eventIds: ids }),
+            fileName: `${archive.tenant}-download_search.csv`,
+            previous: prevForHost,
+          });
+          succeeded += 1;
+          first ??= stored;
+        } catch (error) {
+          if (error instanceof ResultsFetchError || error instanceof ResultsFormatError) {
+            lastError = error;
+            continue;
+          }
+          throw error;
+        }
+      }
+
+      if (attempted > 0 && succeeded === 0 && lastError !== null) {
+        throw lastError;
+      }
+      return first;
+    },
+
+    parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
+      const [only] = validated;
+      if (validated.length === 1 && only !== undefined) {
+        return Promise.resolve().then(() =>
+          only.version === 'v2'
+            ? parseCiveraV2Csv(only, decodeText(raw), { date })
+            : parseCiveraV1Html(only, decodeText(raw), { date }),
+        );
+      }
+      return Promise.reject(
+        new ResultsFormatError(
+          sourceId,
+          'parseStored is required for multi-county Civera archives',
+        ),
+      );
+    },
+
+    parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+      const archive = archiveForStored(validated, stored);
+      if (archive === null) {
+        return Promise.reject(
+          new ResultsFormatError(
+            sourceId,
+            'no configured Civera archive matches the stored export',
+          ),
+        );
+      }
+      return Promise.resolve().then(() =>
+        archive.version === 'v2'
+          ? parseCiveraV2Csv(archive, decodeText(raw), { date: stored.date })
+          : parseCiveraV1Html(archive, decodeText(raw), { date: stored.date }),
+      );
+    },
+  };
+
+  function runArchiveEvents(
+    ctx: RunContext,
+    archive: CiveraArchiveConfig,
+  ): Promise<readonly CiveraArchiveEvent[] | null> {
+    let byTenant = eventsByRun.get(ctx);
+    if (byTenant === undefined) {
+      byTenant = new Map();
+      eventsByRun.set(ctx, byTenant);
+    }
+    let pending = byTenant.get(archive.tenant);
+    if (pending === undefined) {
+      pending = fetchPage(ctx, source, buildCiveraV2SearchUrl(archive)).then((page) =>
+        page === null
+          ? null
+          : parseCiveraV2Events(`civera-${archive.tenant}`, decodeText(page.bytes)),
+      );
+      byTenant.set(archive.tenant, pending);
+    }
+    return pending;
+  }
 
   return source;
 }

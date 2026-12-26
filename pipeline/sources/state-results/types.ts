@@ -54,6 +54,7 @@ export type ResultsSourceId =
   | 'oh-sos-results'
   | 'pa-dos-results'
   | 'clarity-enr'
+  | 'civera-archives'
   | 'ca-sos-results'
   | 'ca-ceda-city-results'
   | 'ca-ceda-school-results'
