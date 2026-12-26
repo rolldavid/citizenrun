@@ -7,6 +7,7 @@ import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LEVEL_GLYPHS } from '@citizenrun/cards';
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
 import {
@@ -15,14 +16,29 @@ import {
   mapThemeTokens,
   portabilityProblems,
 } from '@citizenrun/shared';
-import type { BaseStyle, ThemeName } from '@citizenrun/shared';
+import type { BaseStyle, LevelId, ThemeName } from '@citizenrun/shared';
 import { z } from 'zod';
 import { stableJson } from '../src/services/map/stable-json.ts';
 
 export const SPREET_FLAGS = ['--sdf', '--unique', '--minify-index-file'] as const;
 
-/** MAP-sprite: the two shapes written beside the pin glyphs; not files of art/pins. */
-export const GENERATED_SHAPES: Readonly<Record<'map-dot' | 'map-box', string>> = Object.freeze({
+function levelSvg(id: LevelId): string {
+  const { d, rule } = LEVEL_GLYPHS[id];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="${d}" fill-rule="${rule}"/></svg>\n`;
+}
+
+/**
+ * MAP-sprite: the images written beside the pin glyphs; not files of art/pins. Two shapes, and each
+ * level's own glyph (D-1142), for a pin whose largest office is of another level.
+ */
+export const GENERATED_SHAPES: Readonly<
+  Record<'map-dot' | 'map-box' | `level-${LevelId}`, string>
+> = Object.freeze({
+  'level-federal': levelSvg('federal'),
+  'level-state': levelSvg('state'),
+  'level-county': levelSvg('county'),
+  'level-local': levelSvg('local'),
+  'level-special': levelSvg('special'),
   'map-dot':
     '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/></svg>\n',
   'map-box':
@@ -43,7 +59,7 @@ function byName(a: SpriteInput, b: SpriteInput): number {
   return a.name > b.name ? 1 : 0;
 }
 
-/** Every `*.svg` of the pin folder plus the two generated shapes, sorted by name in code-unit order. */
+/** Every `*.svg` of the pin folder plus the generated shapes, sorted by name in code-unit order. */
 export async function readSpriteInputs(pinsDir: string): Promise<SpriteInput[]> {
   const encoder = new TextEncoder();
   const inputs: SpriteInput[] = [];

@@ -1,3 +1,4 @@
+import { LEVEL_GLYPHS as SPRITE_GLYPHS } from '@citizenrun/cards';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -53,6 +54,10 @@ describe('LevelMark', () => {
     expect(new Set(drawings).size).toBe(5);
     expect(LEVEL_IDS.filter((id) => LEVEL_GLYPHS[id].rule === 'evenodd')).toEqual(['special']);
     for (const d of drawings) expect(d).not.toMatch(/\d\.\d{4,}/);
+  });
+
+  it('draws what the map’s own images of the levels are made from', () => {
+    expect(LEVEL_GLYPHS).toEqual(SPRITE_GLYPHS);
   });
 
   it('the heading size is the larger tile', () => {
