@@ -569,6 +569,7 @@ export async function loadOfficeDetail(
       }),
       buildWinPathRecord(deps, {
         officeId,
+        officeTypeId: summary.officeTypeId,
         holdersUpNext: holders,
         viewerIssueIds: winIssueIds(summary, issues),
         publicPage,

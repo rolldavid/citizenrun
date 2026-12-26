@@ -103,6 +103,11 @@ export function fixedStateOf(officeTypeId: string): 'no_recorded_votes' | 'docum
     : null;
 }
 
+/** Whether an office is of a kind that casts no recorded votes, so that none of its holder is missing. */
+export function castsNoRecordedVotes(officeTypeId: string): boolean {
+  return fixedStateOf(officeTypeId) === 'no_recorded_votes';
+}
+
 /**
  * The record state of a person: the first current `votes` body's member coverage (`no_votes_yet`
  * without a member row), else the first current body's own coverage (a fixed office joins as a

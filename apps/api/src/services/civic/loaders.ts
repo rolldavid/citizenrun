@@ -789,7 +789,11 @@ async function winLineItems(
   const [money, record] = await Promise.all([
     buildWinLineMoney(deps, { offices, publicPage, now: input.now }),
     buildWinLineRecord(deps, {
-      offices: offices.map(({ officeId, holder }) => ({ officeId, holder })),
+      offices: offices.map(({ officeId, officeTypeId, holder }) => ({
+        officeId,
+        officeTypeId,
+        holder,
+      })),
       viewerIssueIds,
       publicPage,
       now: input.now,

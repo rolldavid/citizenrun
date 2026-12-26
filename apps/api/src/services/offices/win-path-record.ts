@@ -27,6 +27,7 @@ import {
   familyLines,
   itemUrl,
   line,
+  castsNoRecordedVotes,
   recordShownForScope,
 } from '@citizenrun/shared/record';
 import type { FamilyLinesInput, RecordContext } from '@citizenrun/shared/record';
@@ -58,6 +59,7 @@ import type { HolderUpNextRef } from './win-path-money.ts';
 /** What buildWinPathRecord reads about the office and the viewer. */
 export type WinPathRecordInput = {
   officeId: string;
+  officeTypeId: string;
   holdersUpNext: readonly HolderUpNextRef[];
   viewerIssueIds: readonly string[];
   publicPage: boolean;
@@ -66,7 +68,7 @@ export type WinPathRecordInput = {
 
 /** What buildWinLineRecord reads about a page of offices and the viewer. */
 export type WinLineRecordInput = {
-  offices: readonly { officeId: string; holder: HolderUpNextRef | null }[];
+  offices: readonly { officeId: string; officeTypeId: string; holder: HolderUpNextRef | null }[];
   viewerIssueIds: readonly string[];
   publicPage: boolean;
   now: Date;
@@ -76,7 +78,8 @@ export type WinLineRecordInput = {
  * The record part of an office's win path: the featured or first holder up next on the viewer's
  * issues (starred first, then issues.sort; at most WIN_RECORD_TOPICS). `viewerIssueIds` is the
  * office's impactIssueId for no viewer or a public page (D-949). not_shown while the person's
- * Record section would not show (D-577).
+ * Record section would not show (D-577), and where an office that casts no recorded votes has
+ * nothing on file of its holder: it lacks nothing.
  */
 export type BuildWinPathRecord = (deps: Deps, input: WinPathRecordInput) => Promise<WinRecordPart>;
 
@@ -550,7 +553,11 @@ export const buildWinPathRecord: BuildWinPathRecord = async (deps, input) => {
   const { db } = deps;
   // A public page passes the issues of a logged-out read (the office's impactIssueId, D-949).
   const holder = input.holdersUpNext[0];
+  const nothingMissing = castsNoRecordedVotes(input.officeTypeId);
   if (holder === undefined) {
+    if (nothingMissing) {
+      return NOT_SHOWN;
+    }
     const office = (await winPathOffices(db, [input.officeId])).get(input.officeId);
     return {
       status: 'not_known',
@@ -603,6 +610,9 @@ export const buildWinPathRecord: BuildWinPathRecord = async (deps, input) => {
   const known = topics.some(
     (topic) => topic.listedCount > 0 || topic.latest.length > 0 || topic.ownWords !== null,
   );
+  if (!known && nothingMissing) {
+    return NOT_SHOWN;
+  }
   const bodyPage = view.bodies
     .map((shown) => httpsOrNull(shown.body.minutesUrl) ?? httpsOrNull(shown.body.sourceUrl))
     .find((url) => url !== null);
@@ -626,7 +636,7 @@ export const buildWinLineRecord: BuildWinLineRecord = async (deps, input) => {
   const { db } = deps;
   const items = new Map<string, OfficeWinLine['record']>();
   const offices = input.offices.flatMap((office) =>
-    office.holder === null ? [] : [{ officeId: office.officeId, holder: office.holder }],
+    office.holder === null ? [] : [{ ...office, holder: office.holder }],
   );
   // With records_on off nothing shows, and no record table is read.
   if (offices.length === 0 || !(await flagsOf(deps).isOn('records_on'))) {
@@ -676,10 +686,11 @@ export const buildWinLineRecord: BuildWinLineRecord = async (deps, input) => {
   });
   const changes = await changesFor(db, rows);
   const topicNames = topicNamesOf(await issueFamilies(db));
-  for (const { officeId, holder } of shownOffices) {
+  for (const { officeId, officeTypeId, holder } of shownOffices) {
     const item = recordItemOf(holder, issueOf.get(officeId) ?? null, rows, changes, topicNames);
-    // A held item shows nothing and is never "not known" (A1 notKnown, INV-82): out of the map.
-    if (item !== HELD) {
+    // A held item shows nothing and is never "not known" (A1 notKnown, INV-82): out of the map. So
+    // is an item of an office that casts no recorded votes.
+    if (item !== HELD && (item !== null || !castsNoRecordedVotes(officeTypeId))) {
       items.set(officeId, item);
     }
   }
