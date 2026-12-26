@@ -174,6 +174,8 @@ export const funding = {
       "Donors' contributions passed on through {{platform}}, a payment platform, as the campaign reported them: {{amountCents, money}} in {{giftCount, number}} gifts, {{averageCents, money}} on average, in {{cycle, cycle}}.",
     totals_conflict:
       "{{name}}'s campaign reports to {{agency}} list {{rowsCents, money}} in itemized contributions from {{from, date}} to {{to, date}}, while the same reports' summary pages state {{secondSourceCents, money}}. Both figures are shown as filed.",
+    totals_conflict_small:
+      "{{name}}'s campaign reports to {{agency}} list {{rowsCents, money}} in itemized contributions from {{from, date}} to {{to, date}}, while the same reports' summary pages state another total.",
     own_spending_heading:
       "What {{name}}'s campaign spent in {{cycle, cycle}}, as itemized in its reports: {{totalCents, money}}.",
     own_spending_line_one: '{{purposePhrase}}: {{cents, money}} in {{count, number}} payment.',
@@ -204,15 +206,16 @@ export const funding = {
     sources_classified: '{{classifiedBp, percent}} of itemized receipts could be classified.',
     sources_individuals: 'Named gifts to this committee: {{amountCents, money}}.',
     sources_committees: 'Contributions from committees: {{amountCents, money}}.',
-    sources_as_reported:
-      'The report summaries give {{amountCents, money}} for the same. Both figures are shown as filed.',
+    sources_individuals_campaign: 'Named gifts to the campaign: {{amountCents, money}}.',
+    sources_two_sums:
+      "The shares are of {{listedCents, money}} in named gifts, added up from the gifts the campaign's reports list. The campaign's own summary gives {{reportedCents, money}}.",
     sources_group: '{{group}}: {{shareBp, percent}}',
     sources_smaller: 'Smaller groups together: {{shareBp, percent}}',
     sources_unclassified: 'Not classified: {{shareBp, percent}}',
     sources_method: 'Grouped by employer and occupation; some with an AI model.',
     sources_committees_method:
       'Grouped by the kind of committee each one registered as; some by a person who checked it.',
-    sources_few: 'Fewer than five donors gave a named gift, so their industries are not shown.',
+    sources_few: 'Too few donors can be grouped by industry to show this.',
     sources_no_count:
       'The reports do not say how many donors gave, so their industries are not shown.',
     own_money: "{{name}}'s own money in the campaign, as reported. A loan may be paid back later.",
@@ -375,6 +378,8 @@ export const funding = {
       committeesOpen: 'See which kinds of committees gave',
       committeesClose: 'Hide which kinds of committees gave',
       committeesTitle: 'The committees that gave',
+      basisOpen: 'See what these are shares of',
+      basisClose: 'Hide what these are shares of',
     },
     campaign: {
       spent: 'Spent, itemized',
@@ -532,6 +537,7 @@ export const funding = {
       lobbyingYear: 'Year',
       lobbyingPay: 'Pay to lobbyists',
       lobbyingExpenses: 'Expenses',
+      lobbyingNotKnown: 'Not known yet',
       lobbyingConflict:
         '{{year}}: another list of the state gives {{amount}} for both together. Both figures are shown as filed.',
     },

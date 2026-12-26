@@ -47,6 +47,16 @@ export function mayBeFewGivers(r: {
     : r.cents <= STATE_FEW_GIVERS_CENTS;
 }
 
+/** Whether two sums of one period's gifts, taken from each other, leave what a few people may have given. */
+export function partFewGivers(
+  period: { scope: string; cycle: number; electionsInCycle: number | null },
+  aCents: number,
+  bCents: number,
+): boolean {
+  const cents = Math.abs(aCents - bCents);
+  return cents > 0 && mayBeFewGivers({ ...period, cents });
+}
+
 /** True when a count of people may be printed. */
 export function mayCountPeople(n: number): boolean {
   return n >= SMALL_GROUP_MIN;

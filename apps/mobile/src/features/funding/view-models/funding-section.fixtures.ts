@@ -988,6 +988,7 @@ export const fundingLobbying = sectionReady({
 
 const SOURCES = moneySources({
   baseCents: 184_220_000,
+  saidCents: 184_220_000,
   classifiedBp: 7200,
   groups: [
     { code: 'health', kind: 'industry', name: 'Health care', cents: 40_528_400, shareBp: 2200 },
@@ -1014,6 +1015,7 @@ export const fundingSources = sectionReady(readyWith(SOURCES));
 
 const FEW_CLASSIFIED = moneySources({
   baseCents: 184_220_000,
+  saidCents: 184_220_000,
   classifiedBp: 1800,
   groups: [
     {
@@ -1234,12 +1236,13 @@ export const fundingCampaignMoney: FundingSectionModel = sectionReady(
       {
         ...DEEP_PERIOD,
         ...SOURCES,
+        // The gifts listed come to more than the campaign's own summary, by more than a few people may give.
         sourceLines: {
           ...SOURCES.sourceLines,
-          lines: [
-            ...SOURCES.sourceLines.lines,
-            line('money.sources_as_reported', { amountCents: 190_005_000 }),
-          ],
+          basis: line('money.sources_two_sums', {
+            listedCents: 190_005_000,
+            reportedCents: 184_220_000,
+          }),
         },
         committeeSourceLines: COMMITTEE_SOURCES,
         sourcesWithheld: null,

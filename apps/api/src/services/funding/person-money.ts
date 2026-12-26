@@ -43,8 +43,10 @@ import {
   defaultPeriod,
   groupHeading,
   LIMITS_FOOTER,
+  namedGiftsSumShown,
   noneLineHeld,
   OUTSIDE_CHANNELS,
+  partFewGivers,
   periodLines,
   shortList,
   showAllQuery,
@@ -100,7 +102,7 @@ import type { ScopeFacts } from './scopes.ts';
 import { schemeOf, sourceLinesOf, sourcesWithheldLine, toMoneySources } from './sources.ts';
 import { periodSpendingOf } from './spending.ts';
 import type { OwnCommittee } from './spending.ts';
-import type { SchemeEntry } from './sources.ts';
+import type { AmountsShown, SchemeEntry } from './sources.ts';
 
 // E-FND-01: the Funding section of one person, from the stored rows minus holds and overrides,
 // with the race rule applied again at read time. Writes nothing; the statements per request are a
@@ -347,11 +349,13 @@ function groupsOf(
 /** A period's breakdowns by the givers' category, and what is said of each. */
 function sourcesOf(
   sources: MoneySources | null,
+  /** The sum of the named gifts that the period's own sentence gives; null with no such sentence. */
+  saidCents: number | null,
 ): Pick<MoneyPeriod, 'sources' | 'sourceLines' | 'committeeSourceLines' | 'sourcesWithheld'> {
   return {
     sources,
-    sourceLines: sourceLinesOf(sources, 'individuals'),
-    committeeSourceLines: sourceLinesOf(sources, 'committees'),
+    sourceLines: sourceLinesOf(sources, 'individuals', { subject: 'campaign', saidCents }),
+    committeeSourceLines: sourceLinesOf(sources, 'committees', { subject: 'campaign', saidCents }),
     sourcesWithheld: sourcesWithheldLine(sources),
   };
 }
@@ -411,7 +415,7 @@ function emptyPeriod(
       outside,
     ),
     platformTotals: [],
-    ...sourcesOf(null),
+    ...sourcesOf(null, null),
     ownMoney: null,
     summary: null,
     groups: rows.length === 0 ? [] : groupsOf(personName, sorted(rows), ['others']),
@@ -464,9 +468,10 @@ async function coveredPeriod(
     ? []
     : await categoryBreakdownsFor(tx, { personId: person.id, scope: FEDERAL, cycle });
   const sources = toMoneySources(
-    shownBreakdowns(sourceRows, input.fewGivers),
+    sourceRows,
     input.scheme,
     ctx.log,
+    giftAmountsShown(pc, input.fewGivers),
   );
   const ieKey = input.noneKeys.get(`${String(cycle)}|ie_none`) ?? null;
   const moneyKey = input.noneKeys.get(`${String(cycle)}|no_committee_money`) ?? null;
@@ -531,7 +536,7 @@ async function coveredPeriod(
     outsideChecked: outsideCheckedOf('covered', spendingThroughFrom(input.scope, cycle), outside),
     // L-35: period lines only, as periodLines returns them; never in a group or summed.
     platformTotals: lines.platformTotals,
-    ...sourcesOf(sources),
+    ...sourcesOf(sources, lines.individualsTotal === null ? null : pc.individualItemisedCents),
     ownMoney: ownMoneyOf(person.name, pc),
     summary: null,
     groups: groupsOf(person.name, sorted(built.rows)),
@@ -622,19 +627,24 @@ function totalsCheckOf(
     return null;
   }
   const rowsCents = pc.totalReceiptsCents;
-  const secondSourceCents = pc.secondSourceCents;
+  // Taken from each other the two sums may leave what a few people gave: then only one is given.
+  const parted =
+    rowsCents !== null &&
+    pc.secondSourceCents !== null &&
+    partFewGivers(pc, rowsCents, pc.secondSourceCents);
+  const secondSourceCents = parted ? null : pc.secondSourceCents;
   const conflictLine =
     agreement === 'conflict' &&
     facts.agency !== null &&
     pc.windowFrom !== null &&
     pc.windowTo !== null &&
     rowsCents !== null &&
-    secondSourceCents !== null
-      ? line('money.totals_conflict', {
+    pc.secondSourceCents !== null
+      ? line(parted ? 'money.totals_conflict_small' : 'money.totals_conflict', {
           name: person.name,
           agency: facts.agency,
           rowsCents,
-          secondSourceCents,
+          ...(parted ? {} : { secondSourceCents }),
           from: pc.windowFrom,
           to: pc.windowTo,
         })
@@ -667,6 +677,7 @@ async function coveredStatePeriod(
     sourceRows: readonly CategoryBreakdownRead[];
     changes: MoneyChanges;
     outside: OutsideSpending;
+    fewGivers: FewGivers;
     scope: ScopeFacts;
     scheme: ReadonlyMap<string, SchemeEntry>;
     spending: readonly SpendingLineRead[];
@@ -687,7 +698,12 @@ async function coveredStatePeriod(
     scope: input.scope,
     stateWindow: spendingSpanOf(pc, input.scope),
   });
-  const sources = toMoneySources(input.sourceRows, input.scheme, ctx.log);
+  const sources = toMoneySources(
+    input.sourceRows,
+    input.scheme,
+    ctx.log,
+    giftAmountsShown(pc, input.fewGivers),
+  );
   return {
     cycle,
     soFar: input.soFar,
@@ -709,7 +725,7 @@ async function coveredStatePeriod(
     outside: outsideWire(outside, person.name, pc, input.scope),
     outsideChecked: outsideCheckedOf('covered', spendingThroughFrom(input.scope, cycle), outside),
     platformTotals: [],
-    ...sourcesOf(sources),
+    ...sourcesOf(sources, null),
     // A state's file keeps the person's own money in its total and in no figure of its own.
     ownMoney: null,
     summary: stateSummaryOf(person, input.scope, pc),
@@ -842,16 +858,12 @@ type Kept = {
 };
 
 /**
- * A period's breakdowns by the givers' category, less the individuals' amounts where the period
- * leaves theirs out. A withheld row carries no amount and stays, because it says why.
+ * Whether a period's breakdown of the individuals' gifts gives amounts: not where the period leaves
+ * theirs out, and not beside another sum of the same gifts that would part a few people's from it.
+ * The shares stay: five people or more stand behind each.
  */
-function shownBreakdowns(
-  rows: readonly CategoryBreakdownRead[],
-  few: FewGivers,
-): CategoryBreakdownRead[] {
-  return few === 'none'
-    ? [...rows]
-    : rows.filter((row) => row.givers !== 'individuals' || row.withheld !== null);
+function giftAmountsShown(pc: MoneyPersonCycleRow, few: FewGivers): AmountsShown {
+  return (sums) => few === 'none' && namedGiftsSumShown(pc, sums);
 }
 
 /** The links of the kept periods that have a known reason for no report. */
@@ -1018,9 +1030,8 @@ async function statePeriods(
             soFar,
             links: linksByCycle.get(pc.cycle) ?? [],
             receipts: receiptsByCycle.get(pc.cycle) ?? [],
-            sourceRows: disputed.figures(pc)
-              ? []
-              : shownBreakdowns(sourcesByCycle.get(pc.cycle) ?? [], fewGivers(pc)),
+            sourceRows: disputed.figures(pc) ? [] : (sourcesByCycle.get(pc.cycle) ?? []),
+            fewGivers: fewGivers(pc),
             entities,
             changes,
             outside,

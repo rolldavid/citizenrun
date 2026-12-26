@@ -178,6 +178,8 @@ export type MoneySourcesShape = {
   groups: readonly { code: string; line: RenderedLine }[];
   /** How the groups were made; null where there are none. */
   method: RenderedLine | null;
+  /** What the shares are of, where the period says another sum of the same gifts. */
+  basis?: RenderedLine | null | undefined;
 };
 
 /**
@@ -191,6 +193,8 @@ export type MoneySourcesView = {
   columns: { group: string; share: string };
   /** A row with no share of its own keeps its whole sentence as its name. */
   groups: readonly { id: string; name: string; share: string | null }[];
+  /** What the shares are of, behind a control; null where the period says it itself. */
+  basis: { labels: { open: string; close: string }; text: string } | null;
   method: { text: string | null; label: string; href: string };
   receipt: { text: string; url: string } | null;
   testID: string;
@@ -228,7 +232,7 @@ type More = NonNullable<Group['more']>;
 const UNDER_REVIEW = 'money.under_review';
 const IE_NONE = 'money.ie_none';
 const IE_UNCHECKED = 'money.ie_unchecked';
-const SOURCES_INDIVIDUALS = 'money.sources_individuals';
+const SOURCES_INDIVIDUALS = 'money.sources_individuals_campaign';
 
 /** The ids of a period's parts that are no group. */
 const GIFTS_ID = 'funding.gifts';
@@ -1321,6 +1325,11 @@ export function presentMoneySources(
   if (sources.method !== null && method === null) {
     dropped += 1;
   }
+  const sent = sources.basis ?? null;
+  const basis = sent === null ? null : presentLine(sent, t);
+  if (sent !== null && basis === null) {
+    dropped += 1;
+  }
   if (lines.texts.length === 0 && groups.length === 0) {
     return { props: null, dropped };
   }
@@ -1334,6 +1343,16 @@ export function presentMoneySources(
       lines: lines.texts,
       columns: { group: t('funding:ui.sources.group'), share: t('funding:ui.sources.share') },
       groups,
+      basis:
+        basis === null
+          ? null
+          : {
+              labels: {
+                open: t('funding:ui.sources.basisOpen'),
+                close: t('funding:ui.sources.basisClose'),
+              },
+              text: basis,
+            },
       method: { text: method, label: t('funding:ui.sources.method'), href: bind.methodHref },
       receipt: receipt === null ? null : { text: receipt.text, url: bind.receipt?.sourceUrl ?? '' },
       testID: bind.testID,

@@ -234,10 +234,10 @@ describe('CommitteeScreenView', () => {
     expect(older.textContent).not.toContain('$4,150,000');
   });
 
-  it('gives the reason and no table where fewer than five donors gave, and no block without any', () => {
+  it('gives the reason and no table where too few donors can be grouped, and no block without any', () => {
     draw(fixtures.committeeFewDonors);
     const block = screen.getByTestId('committee.sources');
-    expect(block.textContent).toContain('Fewer than five donors gave a named gift');
+    expect(block.textContent).toContain('Too few donors can be grouped by industry to show this.');
     expect(screen.queryByTestId('committee.sources-table')).toBeNull();
     expect(screen.queryByTestId('committee.sources-period')).toBeNull();
     draw(fixtures.committeeReady);
@@ -252,7 +252,7 @@ describe('CommitteeScreenView', () => {
       expect(within(table).getByRole('columnheader', { name })).toBeTruthy();
     }
     expect(table.textContent).toContain('$182,500');
-    expect(table.textContent).toContain('not known yet');
+    expect(table.textContent).toContain('Not known yet');
   });
 
   it('opens with 20 transfers and brings more when asked, the first new one with the focus', () => {

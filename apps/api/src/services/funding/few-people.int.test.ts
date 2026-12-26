@@ -1,14 +1,17 @@
 import type { Db } from '@citizenrun/db';
 import { moneySpendingLines, moneySpendingPayees } from '@citizenrun/db/records';
 import {
+  insertDonorCategory,
   insertMoneyCategoryBreakdown,
+  insertMoneyFiler,
   insertMoneyPersonCycle,
   insertMoneyScope,
   insertOffice,
   insertPerson,
   insertRecordHold,
 } from '@citizenrun/db/testing';
-import { newId } from '@citizenrun/shared';
+import { CommitteeDetailSchema, newId } from '@citizenrun/shared';
+import type { PersonMoney } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -22,6 +25,7 @@ import {
   WORKED_CYCLE,
   insertCampaignLink,
   insertFundedPerson,
+  insertGiver,
   insertWorkedExamples,
   turnFundingOn,
 } from './testing/worked-examples.ts';
@@ -500,6 +504,206 @@ describe('what fewer than five people gave', () => {
   });
 });
 
+describe('what two people gave after the summary', () => {
+  /** Two late donors' gifts: in the sum of the listed gifts, and not yet in the campaign's summary. */
+  const LATE = 660_013;
+  const ITEMISED = 12_000_019;
+  const HEALTH = 5_000_111;
+
+  beforeEach(async () => {
+    await insertWorkedExamples(db);
+    await turnFundingOn(testApp);
+    await insertDonorCategory(db, { code: 'naics-62', sort: 10 });
+  });
+
+  /** Sixty people's gifts by industry, more than five in each: nothing is withheld. */
+  async function grouped(
+    slug: string,
+    o: { base: number; second?: number | null; itemised?: number | null; giftCents?: number },
+  ) {
+    const p = await funded(
+      { itemised: ITEMISED, small: 9_000_007, committees: 5_000_011, few: false },
+      slug,
+    );
+    if (o.itemised === null) {
+      await db.execute(
+        sql`update money_person_cycles set individual_itemised_cents = null
+            where person_id = ${p.person.id}::uuid`,
+      );
+    }
+    if (o.giftCents !== undefined) {
+      await db.execute(
+        sql`update money_person_cycles
+            set gift_donor_count = 60, gift_count = 100, gift_cents = ${o.giftCents}::bigint,
+                gift_median_cents = 100000, gift_through = through
+            where person_id = ${p.person.id}::uuid`,
+      );
+    }
+    const second = o.second === undefined ? ITEMISED : o.second;
+    await insertMoneyCategoryBreakdown(db, {
+      person: p.ref,
+      baseCents: o.base,
+      lines: [{ code: 'naics-62', cents: HEALTH }],
+      smallerCents: 1_000_003,
+      notClassifiedCents: o.base - HEALTH - 1_000_003,
+      agreement: second === null ? 'no_second_source' : 'conflict',
+      secondSourceCents: second,
+    });
+    return { p, answers: await answersOf(p) };
+  }
+
+  const sourcesIn = (answers: Record<string, unknown>) =>
+    (answers['person'] as PersonMoney).periods[0];
+
+  it.each([
+    ["the campaign's own summary", 'summary', { base: ITEMISED + LATE }],
+    ['a summary that says more', 'more', { base: ITEMISED - LATE }],
+    [
+      'the gift figures alone',
+      'gifts',
+      { base: ITEMISED + 90_000_000 + LATE, giftCents: ITEMISED + 90_000_000, second: null },
+    ],
+    [
+      'the second source alone',
+      'second',
+      { base: ITEMISED + 90_000_000 + LATE, second: ITEMISED + 90_000_000 },
+    ],
+    ['what the total leaves', 'rest', { base: ITEMISED + LATE, second: null, itemised: null }],
+  ])('is not between the listed gifts and %s', async (_other, slug, o) => {
+    const { answers } = await grouped(`fixture-late-${slug}`, o);
+    expectNothingToWorkOut(answers, { "the late donors' gifts": LATE });
+    const period = sourcesIn(answers);
+    const individuals = period?.sources?.individuals;
+    // Shares only: with an amount, a share of the same group would give the sum back.
+    expect(individuals).toMatchObject({
+      baseCents: null,
+      lines: [{ cents: null }],
+      smallerCents: null,
+      notClassifiedCents: null,
+      secondSourceCents: null,
+    });
+    expect(individuals?.lines[0]?.shareBp).toBe(Math.round((HEALTH / o.base) * 10_000));
+    expect(JSON.stringify(period?.sourceLines)).not.toMatch(/cents/i);
+    expect(period?.sourceLines?.groups.map((g) => g.code)).toEqual([
+      'naics-62',
+      'smaller',
+      'not_classified',
+    ]);
+    const said = JSON.stringify(answers);
+    for (const cents of [o.base, HEALTH, 1_000_003, o.base - HEALTH - 1_000_003]) {
+      expect(said).not.toContain(String(cents));
+    }
+  });
+
+  it('both sums stand where more than a few people must be between them, or nobody is', async () => {
+    const far = sourcesIn((await grouped('fixture-far', { base: ITEMISED + 9_000_000 })).answers);
+    expect(far?.sources?.individuals?.baseCents).toBe(ITEMISED + 9_000_000);
+    expect(far?.sourceLines?.basis).toEqual({
+      template: 'money.sources_two_sums',
+      values: { listedCents: ITEMISED + 9_000_000, reportedCents: ITEMISED },
+    });
+    const same = sourcesIn((await grouped('fixture-same', { base: ITEMISED })).answers);
+    expect(same?.sources?.individuals?.baseCents).toBe(ITEMISED);
+    expect(same?.sourceLines?.basis).toBeNull();
+    expect(same?.sourceLines?.lines.map((l) => l.template)).toEqual(['money.sources_classified']);
+  });
+
+  it('keeps the shares, and says no amount, where the small-donor money is of too few', async () => {
+    const p = await funded({
+      itemised: ITEMISED,
+      small: FEW_SMALL,
+      committees: 5_000_011,
+      few: false,
+    });
+    await insertMoneyCategoryBreakdown(db, {
+      person: p.ref,
+      baseCents: ITEMISED,
+      lines: [{ code: 'naics-62', cents: HEALTH }],
+      smallerCents: null,
+      notClassifiedCents: ITEMISED - HEALTH,
+    });
+    const answers = await answersOf(p);
+    expectNothingToWorkOut(answers, { 'small gifts': FEW_SMALL });
+    const period = sourcesIn(answers);
+    expect(period?.sources?.individuals).toMatchObject({ baseCents: null });
+    expect(period?.sourceLines).not.toBeNull();
+  });
+
+  it("is not between a person's page and the page of one of their two committees", async () => {
+    const p = await funded({
+      itemised: ITEMISED,
+      small: 9_000_007,
+      committees: 5_000_011,
+      few: false,
+    });
+    await insertCampaignLink(db, p.ref, {
+      fecId: AUTHORISED,
+      name: 'Fixture Victory, Inc.',
+      candidateId: 'H9ZZ07701',
+      group: 'house',
+      designation: 'A',
+    });
+    const entity = await insertGiver(db, {
+      fecId: PRINCIPAL,
+      name: 'Fixture for House',
+      type: 'Q', // a kind that has a page by its size; one of type H has it by a topic
+    });
+    const amounts = (base: number) => ({
+      baseCents: base,
+      lines: [{ code: 'naics-62', cents: HEALTH }],
+      smallerCents: null,
+      notClassifiedCents: base - HEALTH,
+    });
+    await insertMoneyCategoryBreakdown(db, { person: p.ref, ...amounts(ITEMISED) });
+    // The late donors gave to the other committee.
+    await insertMoneyCategoryBreakdown(db, {
+      entity: { id: entity.id, sourceKey: entity.sourceKey, fecCommitteeId: PRINCIPAL },
+      ...amounts(ITEMISED - LATE),
+    });
+    const committee = CommitteeDetailSchema.parse(
+      await okBody(await testApp.request.get(`/v1/committees/${PRINCIPAL}`)),
+    );
+    expect(committee.sources).toEqual([]);
+    expect(committee.sourceLines).toEqual([]);
+    const answers = { ...(await answersOf(p)), committee };
+    expect(sourcesIn(answers)?.sources?.individuals?.baseCents).toBe(ITEMISED);
+    expectNothingToWorkOut(answers, { "the late donors' gifts": LATE });
+  });
+
+  it("is not between a super PAC's listed gifts and its receipts from individuals", async () => {
+    const entity = await insertGiver(db, {
+      fecId: 'C99077009',
+      name: 'Fixture Forward Fund',
+      type: 'O',
+    });
+    await insertMoneyFiler(db, {
+      entity: { id: entity.id, sourceKey: entity.sourceKey },
+      receiptsCents: 40_000_037,
+      receiptsIndividualsCents: ITEMISED,
+      receiptsOrgsCents: 28_000_018,
+      receiptsIndividualContributors: 5,
+    });
+    await insertMoneyCategoryBreakdown(db, {
+      entity: { id: entity.id, sourceKey: entity.sourceKey, fecCommitteeId: 'C99077009' },
+      // No limit holds these gifts: two people may be behind any difference.
+      baseCents: ITEMISED + 90_000_000,
+      lines: [{ code: 'naics-62', cents: HEALTH }],
+      smallerCents: null,
+      notClassifiedCents: ITEMISED + 90_000_000 - HEALTH,
+    });
+    const page = CommitteeDetailSchema.parse(
+      await okBody(await testApp.request.get('/v1/committees/C99077009')),
+    );
+    expect(page.facts.map((f) => f.line.template)).toContain('money.receipts_mix');
+    expect(page.sources[0]?.individuals).toMatchObject({
+      baseCents: null,
+      lines: [{ cents: null }],
+    });
+    expect(JSON.stringify(page.sourceLines)).not.toMatch(/cents/i);
+    expect(page.sourceLines?.[0]?.individuals?.groups).toHaveLength(2);
+  });
+});
+
 describe("what a list says of a person's money", () => {
   const FEW = { itemised: FEW_GAVE, small: 2_222_333, committees: 5_000_011, few: true };
 
@@ -642,6 +846,35 @@ describe('a state campaign and a committee', () => {
     expect(few).not.toContain(String(FEW_GAVE));
     expect(await itemisedAt(FEW_GAVE, 5)).toContain('individualsBp');
     expect(await itemisedAt(2_800_001, null)).toContain('individualsBp');
+  });
+
+  it("a state's two sums of the same gifts are not both given where a few people may part them", async () => {
+    const m = await insertM16FundingFixture(db);
+    await turnFundingOn(testApp);
+    const checkAt = async (second: number) => {
+      await db.execute(
+        sql`update money_person_cycles
+            set total_receipts_cents = 90000001, second_source_cents = ${second}::bigint,
+                second_source_url = 'https://www.pdc.wa.gov/fixture-summary',
+                totals_agreement = 'conflict'
+            where person_id = ${m.waLegislator.id}::uuid and cycle = ${WORKED_CYCLE}`,
+      );
+      const money = (await okBody(
+        await testApp.request.get(`/v1/people/${m.waLegislator.id}/money?scope=WA`),
+      )) as PersonMoney;
+      return money.periods.find((each) => each.cycle === WORKED_CYCLE)?.totalsCheck;
+    };
+    const near = await checkAt(90_000_001 + FEW_GAVE);
+    expect(near).toMatchObject({
+      agreement: 'conflict',
+      secondSourceCents: null,
+      line: { template: 'money.totals_conflict_small' },
+    });
+    expect(JSON.stringify(near)).not.toContain(String(90_000_001 + FEW_GAVE));
+    expect(await checkAt(99_000_001)).toMatchObject({
+      secondSourceCents: 99_000_001,
+      line: { template: 'money.totals_conflict' },
+    });
   });
 
   it("a state answer gives nothing of a few people's away", async () => {

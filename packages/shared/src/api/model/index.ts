@@ -429,6 +429,7 @@ export * from './moneySourceBreakdownGivers.ts';
 export * from './moneySourceLine.ts';
 export * from './moneySourceLineKind.ts';
 export * from './moneySourceLines.ts';
+export * from './moneySourceLinesBasis.ts';
 export * from './moneySourceLinesGroupsItem.ts';
 export * from './moneySources.ts';
 export * from './moneySourcesIndividualsWithheld.ts';

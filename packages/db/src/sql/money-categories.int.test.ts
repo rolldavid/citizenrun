@@ -6,6 +6,7 @@ import {
   getTestDb,
   insertDonorCategory,
   insertDonorEntity,
+  insertFinanceFilerLink,
   insertMoneyCategoryBreakdown,
   insertMoneyScope,
   insertPerson,
@@ -133,6 +134,31 @@ describe('categoryBreakdownsForEntity', () => {
       [2026, 'committees', 'committee'],
       [2024, 'individuals', 'committee'],
     ]);
+  });
+
+  it("gives nothing of a period in which the committee is a person's own campaign committee", async () => {
+    const db = getTestDb();
+    const fecCommitteeId = 'C99088001';
+    const entity = await insertDonorEntity(db, { fecCommitteeId });
+    const ref = { id: entity.id, sourceKey: entity.sourceKey, fecCommitteeId };
+    await insertMoneyCategoryBreakdown(db, { entity: ref, cycle: 2024 });
+    await insertMoneyCategoryBreakdown(db, { entity: ref });
+    const cycles = async () =>
+      (await categoryBreakdownsForEntity(db, entity.id)).map((r) => r.cycle);
+    expect(await cycles()).toEqual([2026, 2024]);
+    const person = await insertPerson(db);
+    await insertFinanceFilerLink(db, {
+      person: { id: person.id, sourceKey: person.sourceKey },
+      cycle: 2026,
+      filerKind: 'fec_committee',
+      fecCommitteeId,
+      committeeName: 'Fixture for House',
+      fecCommitteeType: 'H',
+      fecDesignation: 'P',
+      linkKind: 'campaign',
+      campaignGroup: 'house',
+    });
+    expect(await cycles()).toEqual([2024]);
   });
 });
 

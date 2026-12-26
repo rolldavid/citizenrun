@@ -4,7 +4,7 @@
 import { roundDiv } from '../num/rounding.ts';
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
-import { mayBeFewGivers, mayCountPeople } from './small-group.ts';
+import { mayCountPeople, partFewGivers } from './small-group.ts';
 
 /** The stored figures of a period, as money_person_cycles holds them. */
 export type GiftFiguresInput = {
@@ -47,11 +47,9 @@ function partsFewGivers(i: GiftFiguresInput, giftCents: number, giftThrough: str
   if (i.individualItemisedCents === null || i.through === null) {
     return false;
   }
-  const cents = Math.abs(i.individualItemisedCents - giftCents);
   return (
     reportingPeriod(giftThrough, i.scope) !== reportingPeriod(i.through, i.scope) &&
-    cents > 0 &&
-    mayBeFewGivers({ ...i, cents })
+    partFewGivers(i, i.individualItemisedCents, giftCents)
   );
 }
 

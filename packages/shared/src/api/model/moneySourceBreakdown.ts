@@ -10,8 +10,11 @@ import type { MoneySourceLine } from './moneySourceLine.ts';
  */
 export type MoneySourceBreakdown = {
   givers: MoneySourceBreakdownGivers;
-  /** @minimum 0 */
-  baseCents: number;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  baseCents: number | null;
   /** @maxItems 64 */
   lines: MoneySourceLine[];
   /**
@@ -19,12 +22,24 @@ export type MoneySourceBreakdown = {
    * @nullable
    */
   smallerCents: number | null;
+  /**
+   * @minimum 0
+   * @maximum 10000
+   * @nullable
+   */
+  smallerShareBp: number | null;
   smallerIncludesNotClassified: boolean;
   /**
    * @minimum 0
    * @nullable
    */
   notClassifiedCents: number | null;
+  /**
+   * @minimum 0
+   * @maximum 10000
+   * @nullable
+   */
+  notClassifiedShareBp: number | null;
   /**
    * @minimum 0
    * @maximum 10000

@@ -44,6 +44,7 @@ export function MoneySources({
   lines,
   columns,
   groups,
+  basis,
   method,
   receipt,
   committees = null,
@@ -111,6 +112,13 @@ export function MoneySources({
           </Link>
         )}
       </View>
+      {basis === null ? null : (
+        <Disclosure labels={basis.labels} icon="info" testID={`${testID}-basis`}>
+          <Text role="body" selectable={true}>
+            {basis.text}
+          </Text>
+        </Disclosure>
+      )}
       {committees === null ? null : (
         <Disclosure labels={committees.labels} icon="layers" testID={`${testID}-committees`}>
           <MoneySources {...committees.view} />

@@ -142,16 +142,26 @@ export async function categoryBreakdownsFor(
   return rows.map(breakdownOf);
 }
 
-/** A committee's breakdowns in every scope and period: newest period first, then scope, individuals first. */
+/**
+ * A committee's breakdowns in every scope and period: newest period first, then scope, individuals
+ * first. Never of a period in which it is a person's own campaign committee: the person's page gives
+ * all their campaign committees together, and that sum less this one would be what another committee
+ * of theirs received, maybe from a few people (INV-75).
+ */
 export async function categoryBreakdownsForEntity(
   db: Db | Tx,
   entityId: string,
 ): Promise<CategoryBreakdownRead[]> {
-  // index: money_category_breakdowns_entity; donor_categories_pkey
+  // index: money_category_breakdowns_entity; donor_categories_pkey; donor_entities_pkey;
+  // finance_filer_links_committee
   const rows = await db.execute<CategoryBreakdownDbRow>(
     sql`select ${BREAKDOWN_COLUMNS}
         from money_category_breakdowns b
         where b.entity_id = ${entityId}::uuid
+          and not exists (select 1 from donor_entities e
+                          join finance_filer_links l
+                            on l.fec_committee_id = e.fec_committee_id and l.cycle = b.cycle
+                          where e.id = b.entity_id and l.link_kind = 'campaign')
         order by b.cycle desc, b.scope, b.givers desc, b.source_key`,
     'objects',
   );

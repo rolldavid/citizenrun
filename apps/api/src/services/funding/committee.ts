@@ -299,7 +299,20 @@ export async function buildCommitteeDetail(
       categoryBreakdownsForEntity(tx, entity.id),
       donorCategoryScheme(tx),
     ]);
-  const sources = committeeSources(sourceRows, schemeOf(schemeRows), ctx.log);
+  const mixed =
+    entity.fecCommitteeType !== null && MIX_COMMITTEE_TYPES.has(entity.fecCommitteeType);
+  const sources = committeeSources(
+    sourceRows,
+    schemeOf(schemeRows),
+    ctx.log,
+    ({ cycle, baseCents }) => {
+      // The receipts mix gives the individuals' part of these receipts, from another report. No limit
+      // holds what one person gives them, so any difference may be a few people's.
+      const filer = filers.find((f) => f.cycle === cycle);
+      const reported = mixed ? (filer?.receiptsIndividualsCents ?? null) : null;
+      return reported === null || reported === baseCents;
+    },
+  );
   const changes = await loadMoneyChanges(tx, {
     rowKeys: totals.map((r) => r.key),
     financeLinkKeys: totals.map((r) => r.linkKey),
@@ -327,7 +340,7 @@ export async function buildCommitteeDetail(
           },
         ];
   });
-  if (entity.fecCommitteeType !== null && MIX_COMMITTEE_TYPES.has(entity.fecCommitteeType)) {
+  if (mixed) {
     for (const filer of byPeriod) {
       const mix = receiptsMix(filer, name);
       if (mix !== null) {

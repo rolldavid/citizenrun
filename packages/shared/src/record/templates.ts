@@ -218,10 +218,12 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.own_money_none',
   'money.cash_on_hand',
   'money.sources_committees',
-  'money.sources_as_reported',
+  'money.sources_individuals_campaign',
+  'money.sources_two_sums',
   'money.sources_committees_method',
   'money.sources_few',
   'money.sources_no_count',
+  'money.totals_conflict_small',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -462,6 +464,8 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   // D-1120: only from the amount that proves five givers.
   'money.platform_total_gifts': ['platform', 'amountCents', 'giftCount', 'averageCents', 'cycle'],
   'money.totals_conflict': ['name', 'agency', 'rowsCents', 'secondSourceCents', 'from', 'to'],
+  // The same where the two sums, taken from each other, may leave what a few people gave.
+  'money.totals_conflict_small': ['name', 'agency', 'rowsCents', 'from', 'to'],
   // D-942 O-O: `purpose` is a SPENDING_PURPOSES code, rendered as its nested phrase.
   'money.own_spending_heading': ['name', 'cycle', 'totalCents'],
   'money.own_spending_line': OWN_SPENDING_LINE,
@@ -488,8 +492,9 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.sources_unclassified': SHARE_ONLY,
   'money.sources_method': NONE,
   'money.sources_committees': ['amountCents'],
-  // What the filers' own summaries give for the same gifts, where it is another amount.
-  'money.sources_as_reported': ['amountCents'],
+  'money.sources_individuals_campaign': ['amountCents'],
+  // Two sums of the same gifts: of the gifts listed, and of the campaign's own summary.
+  'money.sources_two_sums': ['listedCents', 'reportedCents'],
   'money.sources_committees_method': NONE,
   // Why no category of the gifts from individuals is given.
   'money.sources_few': NONE,

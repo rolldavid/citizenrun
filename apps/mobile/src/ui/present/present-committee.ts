@@ -132,7 +132,10 @@ function presentCommitteeLobbying(
   ctx: PresentCtx,
 ): CommitteePresentation['lobbying'] {
   const money = (cents: number | null): DisplayValue =>
-    cents === null ? UNKNOWN : known(formatMoney(cents, ctx.locale));
+    // In words of its own: the outlined tag has no room in a column this narrow at large text.
+    known(
+      cents === null ? t('funding:ui.committee.lobbyingNotKnown') : formatMoney(cents, ctx.locale),
+    );
   const byEmployer = new Map<string, { first: LobbyingYear; rows: LobbyingYear[] }>();
   for (const row of sent) {
     const key = `${row.scope}|${row.employerName}`;

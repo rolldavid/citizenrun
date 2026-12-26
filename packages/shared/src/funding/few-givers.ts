@@ -2,7 +2,9 @@
 // that may come from fewer than five people is left out together with other parts, or joined with one.
 import { OTHER_INCOME_MARGIN_CENTS } from './constants.ts';
 import { shownSmallDonorCents } from './small-donors.ts';
-import { mayBeFewGivers, mayCountPeople } from './small-group.ts';
+import { giftFigures } from './gift-figures.ts';
+import type { GiftFiguresInput } from './gift-figures.ts';
+import { mayBeFewGivers, mayCountPeople, partFewGivers } from './small-group.ts';
 
 /** The figures of a period the rule reads, as money_person_cycles holds them; a read may select fewer. */
 export type PeriodFigures = {
@@ -99,6 +101,45 @@ export function fewGiversOf(p: PeriodFigures, counted: CountedGivers): FewGivers
     return small > 0 && !smallHidden ? 'individuals' : 'individuals_and_own';
   }
   return smallHidden && onlyIndividualsLeft(p, small) ? 'individuals' : 'none';
+}
+
+/** What the parts of a period beside the itemised gifts leave of its total; null with one not known. */
+function leftForItemised(p: PeriodFigures): number | null {
+  const committees = committeeCents(p);
+  return p.totalReceiptsCents === null || committees === null
+    ? null
+    : p.totalReceiptsCents -
+        committees -
+        (p.candidateContributionsCents ?? 0) -
+        (p.candidateLoansCents ?? 0) -
+        (p.individualUnitemisedCents ?? 0);
+}
+
+/**
+ * Whether the sum of a period's named gifts, added up from the filings, may stand in an answer. The
+ * period has other sums of the same gifts, each read on its own day: the campaign's own summary, or
+ * what its total leaves for them, and the sum behind the gift figures, which is their count times
+ * their average. Where the sum differs from one of them by what a few people may have given, it may
+ * not, and nor may an amount of one group, whose share would give the sum back.
+ */
+export function namedGiftsSumShown(
+  p: PeriodFigures & GiftFiguresInput,
+  sums: { baseCents: number; secondSourceCents: number | null },
+): boolean {
+  const others = [
+    p.individualItemisedCents ?? leftForItemised(p),
+    sums.secondSourceCents,
+    giftFigures(p) === null ? null : p.giftCents,
+  ];
+  return !others.some(
+    (cents) =>
+      cents !== null &&
+      partFewGivers(
+        { scope: p.scope, cycle: p.cycle, electionsInCycle: p.electionsInCycle },
+        sums.baseCents,
+        cents,
+      ),
+  );
 }
 
 const ITEMISED = [

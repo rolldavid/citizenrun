@@ -247,7 +247,7 @@ describe('where a committee’s money comes from', () => {
     expect(sources?.periods[0]?.view.receipt?.url).toContain('fec.gov');
     // A committee can take money from companies: the reason never says "people".
     expect(sources?.periods[1]?.view.lines).toEqual([
-      'Fewer than five donors gave a named gift, so their industries are not shown.',
+      'Too few donors can be grouped by industry to show this.',
     ]);
     expect(sources?.periods[1]?.view.receipt).toBeNull();
   });
@@ -293,7 +293,7 @@ describe('what a committee’s organization reported to a state', () => {
     const [first] = lobbying?.employers ?? [];
     expect(first?.rows.map((row) => row.cells.year.text)).toEqual(['2026', '2025']);
     expect(first?.rows[0]?.cells.pay.text).toBe('$182,500');
-    expect(first?.rows[0]?.cells.expenses.text).toBeNull();
+    expect(first?.rows[0]?.cells.expenses.text).toBe('Not known yet');
     expect(first?.sources).toHaveLength(1);
     // Only the year the two lists differ in says so.
     expect(first?.notes).toEqual([

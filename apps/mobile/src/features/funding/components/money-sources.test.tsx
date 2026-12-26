@@ -45,6 +45,7 @@ const READY: MoneySourcesProps = {
     { id: 'environment', name: 'Environmental groups', share: '10.0%' },
     { id: 'not_classified', name: 'Not classified', share: '28.0%' },
   ],
+  basis: null,
   method: {
     text: 'Grouped by employer and occupation; some with an AI model.',
     label: 'How donors are grouped',

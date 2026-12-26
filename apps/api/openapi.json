@@ -9297,7 +9297,10 @@
             ]
           },
           "baseCents": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 0
           },
           "lines": {
@@ -9314,6 +9317,14 @@
             ],
             "minimum": 0
           },
+          "smallerShareBp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000
+          },
           "smallerIncludesNotClassified": {
             "type": "boolean"
           },
@@ -9323,6 +9334,14 @@
               "null"
             ],
             "minimum": 0
+          },
+          "notClassifiedShareBp": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 10000
           },
           "classifiedShareBp": {
             "type": [
@@ -9353,8 +9372,10 @@
           "baseCents",
           "lines",
           "smallerCents",
+          "smallerShareBp",
           "smallerIncludesNotClassified",
           "notClassifiedCents",
+          "notClassifiedShareBp",
           "classifiedShareBp",
           "agreement",
           "secondSourceCents"
@@ -9379,7 +9400,10 @@
             "type": "string"
           },
           "cents": {
-            "type": "integer",
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 0
           },
           "shareBp": {
@@ -9429,6 +9453,19 @@
           },
           "method": {
             "$ref": "#/components/schemas/RenderedLine"
+          },
+          "basis": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           }
         },
         "required": [
@@ -18704,10 +18741,12 @@
               "money.own_money_none",
               "money.cash_on_hand",
               "money.sources_committees",
-              "money.sources_as_reported",
+              "money.sources_individuals_campaign",
+              "money.sources_two_sums",
               "money.sources_committees_method",
               "money.sources_few",
               "money.sources_no_count",
+              "money.totals_conflict_small",
               "record.direction_line",
               "record.all_for",
               "record.all_against",

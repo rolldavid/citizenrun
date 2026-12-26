@@ -453,7 +453,8 @@ describe('FundingSectionScreenView', () => {
       'Where the money comes from',
     );
     expect(block.textContent).toContain('72.0% of itemized receipts could be classified.');
-    expect(block.textContent).toContain('Named gifts to this committee: $1,842,200.');
+    // The sum of the named gifts stands once, in the period's own sentence.
+    expect(block.textContent).not.toContain('$1,842,200');
     // The shares as sent, largest first as sent, the not-classified share last.
     const table = within(block).getByRole('table', { name: 'Where the money comes from' });
     const rows = within(table)
@@ -998,11 +999,14 @@ describe('FundingSectionScreenView', () => {
     expect(campaign.textContent).not.toContain('Cash on hand');
   });
 
-  it('calls the gifts by name what they are, with the amount the summaries give', () => {
+  it('gives one sum of the named gifts, and the other behind a control', () => {
     draw(fixtures.fundingCampaignMoney);
     const sources = screen.getByTestId('funding.sources');
-    expect(sources.textContent).toContain('Named gifts to this committee: $1,842,200.');
-    expect(sources.textContent).toContain('The report summaries give $1,900,050 for the same.');
+    expect(screen.getByTestId(SECTION).textContent).not.toContain('$1,900,050');
+    fireEvent.click(screen.getByTestId('funding.sources-basis'));
+    expect(sources.textContent).toContain(
+      "The shares are of $1,900,050 in named gifts, added up from the gifts the campaign's reports list. The campaign's own summary gives $1,842,200.",
+    );
     expect(screen.getByTestId(SECTION).textContent).not.toMatch(/gave \$[\d,]+ in total/u);
     // The committees that gave are a block of their own, behind a control.
     expect(sources.textContent).not.toContain('Labor unions');
@@ -1015,7 +1019,9 @@ describe('FundingSectionScreenView', () => {
   it('says why no industries are shown, and that the person put nothing in', () => {
     draw(fixtures.fundingFewGivers);
     const sources = screen.getByTestId('funding.sources');
-    expect(sources.textContent).toContain('Fewer than five donors gave a named gift');
+    expect(sources.textContent).toContain(
+      'Too few donors can be grouped by industry to show this.',
+    );
     expect(within(sources).queryByTestId('funding.sources-table')).toBeNull();
     expect(screen.getByTestId('funding.campaign-money').textContent).toBe(
       'Dana Fixture reported putting no money of their own into the campaign.',

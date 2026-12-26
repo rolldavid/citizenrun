@@ -251,6 +251,8 @@ export const MoneySourceLinesSchema = z
     lines: LinesSchema,
     groups: z.array(z.object({ code: z.string(), line: RenderedLineSchema })),
     method: RenderedLineSchema,
+    /** What the shares are of, where the period says another sum of the same gifts; one tap away. */
+    basis: RenderedLineSchema.nullable().optional(),
   })
   .meta({ id: 'MoneySourceLines' });
 export type MoneySourceLines = z.infer<typeof MoneySourceLinesSchema>;

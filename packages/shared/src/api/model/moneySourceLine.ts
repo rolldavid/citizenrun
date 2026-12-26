@@ -7,8 +7,11 @@ export interface MoneySourceLine {
   code: string;
   kind: MoneySourceLineKind;
   name: string;
-  /** @minimum 0 */
-  cents: number;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  cents: number | null;
   /**
    * @minimum 0
    * @maximum 10000

@@ -502,7 +502,7 @@ describe('presentFundingPeriod', () => {
       cycle: 2026,
     });
     const sources = (amountCents: number): NonNullable<MoneyPeriod['sourceLines']> => ({
-      lines: [line('money.sources_individuals', { amountCents })],
+      lines: [line('money.sources_individuals_campaign', { amountCents })],
     });
     // Both sent: both drawn, and the raised line says how far its reports run.
     expect(
@@ -1603,7 +1603,7 @@ describe('the money in depth', () => {
   const sources: MoneySourcesShape = {
     lines: [
       line('money.sources_classified', { classifiedBp: 7200 }),
-      line('money.sources_individuals', { amountCents: 184_220_000 }),
+      line('money.sources_individuals_campaign', { amountCents: 184_220_000 }),
     ],
     groups: [
       {
@@ -1870,8 +1870,9 @@ describe('the money in depth', () => {
     expect(props?.title).toBe('Where the money comes from');
     expect(props?.lines).toEqual([
       '72.0% of itemized receipts could be classified.',
-      'Named gifts to this committee: $1,842,200.',
+      'Named gifts to the campaign: $1,842,200.',
     ]);
+    expect(props?.basis).toBeNull();
     // One row per sent line in the order sent, the share that ends each sentence in its own
     // column exactly as the sentence words it; the not-classified share stands last as sent.
     expect(props?.groups).toEqual([
