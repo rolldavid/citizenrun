@@ -3647,7 +3647,7 @@ describe('pipeline-ops.yml', () => {
     expect(ops.name).toBe('pipeline-ops');
     expect(ops.on.schedule).toEqual([{ cron: '43 10 * * *' }]);
     expect(Object.keys(ops.on)).toEqual(['schedule', 'workflow_dispatch']);
-    expect(ops.permissions).toEqual({ contents: 'read', actions: 'read' });
+    expect(ops.permissions).toEqual({ contents: 'read' });
     expect(ops.concurrency).toEqual({
       group: 'pipeline-ops',
       'cancel-in-progress': false,
@@ -3888,7 +3888,7 @@ describe('pipeline-ops.yml', () => {
 
   it('the replay job holds no permission to dispatch and reads its inputs only through env', () => {
     const entry = ops.jobs.replay;
-    expect(ops.permissions).toEqual({ contents: 'read', actions: 'read' });
+    expect(ops.permissions).toEqual({ contents: 'read' });
     expect(entry?.environment).toBe('staging');
     expect(entry?.['runs-on']).toBe('ubuntu-24.04');
     expect(entry?.['timeout-minutes']).toBe(15);

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { makeFetcher } from '../../../lib/fetch/test-fakes.ts';
 import { userAgent } from '../../../lib/fetch/user-agent.ts';
 import { buildFilingRows } from '../../run.ts';
-import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import { FilingFormatError } from '../../types.ts';
 import type { ParseContext } from '../../types.ts';
 import {
@@ -540,6 +540,7 @@ describe('ok-filings adapter', () => {
     };
 
     const parsed = parseOkFilings(zip, ctxWithTrack);
+    expectNoPersonalData(parsed.rows);
     expect(parsed.errors).toBe(0);
     expect(parsed.withheld).toBe(2);
     expect(parsed.rows).toHaveLength(1);
