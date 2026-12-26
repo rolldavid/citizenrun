@@ -6841,17 +6841,16 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     }
     let next: BOfficeholder = { ...row, field_meta: meta };
     if (holding !== null) {
-      // When an official page or fresh non-carried directory read after a held member's term end
-      // still names that member, or a newer holding for the same member carries a later term end,
-      // clear the ended mark before over-seat resolution so a re-elected member is never dropped.
+      // When an official body/roster page read after a held member's term end still names that
+      // member, or a newer holding carries a later explicit term end, clear the ended mark before
+      // over-seat resolution so a re-elected member is not dropped. Undated directories are
+      // excluded so stale directory re-reads after turnover cannot clear an ended mark.
       const heldEndedOn = next.term_ended_on ?? null;
       if (
         heldEndedOn !== null &&
         (holding.termEndedOn ?? null) === null &&
         ((!holding.carried &&
-          (holding.kind === 'body_page' ||
-            holding.kind === 'roster_page' ||
-            holding.kind === 'directory') &&
+          (holding.kind === 'body_page' || holding.kind === 'roster_page') &&
           (holding.termEnd === null || holding.termEnd > heldEndedOn) &&
           holding.proof.checked_at.slice(0, 10) > heldEndedOn) ||
           (holding.termEnd !== null && holding.termEnd > heldEndedOn))
