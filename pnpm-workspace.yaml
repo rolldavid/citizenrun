@@ -63,8 +63,14 @@ engineStrict: true
 # release; the 4 line breaks both. The patch brings 4.1's linear removeSubsets() and its outermost-items getFeed() to
 # 3.2.2, so neither advisory applies here. Remove the patch and both audit entries once cheerio and css-select accept
 # domutils 4.
+#
+# react-native-reanimated: a field that takes the focus as its screen opens sends its event while Android attaches the
+# screen's views. The library mounted what React had waiting right there, and a view put in before the last one, such as
+# a form's button, left that one drawn but never updated. The patch waits for the next frame, as the library does during
+# a draw. Remove it once the library waits by itself.
 patchedDependencies:
   domutils@3.2.2: patches/domutils@3.2.2.patch
+  react-native-reanimated@4.7.1: patches/react-native-reanimated@4.7.1.patch
 
 auditConfig:
   ignoreGhsas:
