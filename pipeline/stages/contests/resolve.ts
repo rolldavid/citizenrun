@@ -661,6 +661,103 @@ function officeLabel(office: InventoryOfficeRef): string {
 /** The placing rule's office title, and whether a template office must carry it (`match_title`). */
 export type RuleTitle = { readonly text: string; readonly required: boolean };
 
+/** Report emitted when a placed contest's office words name a different role than the matched office title. */
+export type ContestTitleMismatch = {
+  readonly contestRole: string;
+  readonly officeRole: string;
+  readonly contestText: string;
+  readonly officeTitle: string;
+  readonly officeSlug: string;
+  readonly key: string;
+};
+
+const OFFICE_ROLE_PATTERNS: readonly (readonly [role: string, pattern: RegExp])[] = [
+  [
+    'council',
+    /\b(?:council(?:\s*(?:member|person|man|woman|or))?s?|alder(?:man|men|woman|women|person|persons)|select(?:man|men|woman|women|person|persons|board))\b/iu,
+  ],
+  ['supervisor', /\bsupervisors?\b/iu],
+  ['mayor', /\bmayors?\b/iu],
+  ['clerk', /\bclerks?\b/iu],
+  ['treasurer', /\btreasurers?\b/iu],
+  ['sheriff', /\bsheriffs?\b/iu],
+  ['assessor', /\bassessors?\b/iu],
+  ['auditor', /\bauditors?\b/iu],
+  ['coroner', /\bcoroners?\b/iu],
+  ['recorder', /\brecorders?\b/iu],
+  ['surveyor', /\bsurveyors?\b/iu],
+  ['constable', /\bconstables?\b/iu],
+  ['highway', /\b(?:(?:highway|road)\s+superintendents?|superintendents?\s+of\s+highways)\b/iu],
+  ['judge', /\b(?:judges?|justices?|magistrates?)\b/iu],
+  [
+    'prosecutor',
+    /\b(?:district|prosecuting|county|state(?:'s)?|commonwealth(?:'s)?)\s+attorneys?\b/iu,
+  ],
+  ['tax_collector', /\b(?:tax\s+collectors?|collectors?\s+of\s+taxes|receivers?\s+of\s+taxes)\b/iu],
+];
+
+/** Role pairs that frequently represent the same or combined office across state naming conventions. */
+const COMPATIBLE_ROLE_PAIRS: ReadonlySet<string> = new Set([
+  'assessor|tax_collector',
+  'auditor|clerk',
+  'auditor|recorder',
+  'auditor|treasurer',
+  'clerk|recorder',
+  'tax_collector|treasurer',
+]);
+
+function rolePairKey(a: string, b: string): string {
+  return a < b ? `${a}|${b}` : `${b}|${a}`;
+}
+
+function officeRolesOf(text: string): readonly string[] {
+  const roles: string[] = [];
+  for (const [role, pattern] of OFFICE_ROLE_PATTERNS) {
+    if (pattern.test(text)) {
+      roles.push(role);
+    }
+  }
+  return roles;
+}
+
+/**
+ * Checks whether a contest's office text names a different office role than the resolved office's
+ * title. Returns null when either text names no recognized role, when they share a role, or when
+ * the role pair is a known combined-office equivalence. Used in report mode so mismatches are
+ * surfaced without refusing valid matches.
+ */
+export function contestTitleWordMismatch(
+  contestText: string,
+  officeTitle: string | null | undefined,
+): { readonly contestRole: string; readonly officeRole: string } | null {
+  if (officeTitle === null || officeTitle === undefined || officeTitle.trim() === '') {
+    return null;
+  }
+  const contestRoles = officeRolesOf(contestText);
+  const officeRoles = officeRolesOf(officeTitle);
+  if (contestRoles.length === 0 || officeRoles.length === 0) {
+    return null;
+  }
+  for (const cRole of contestRoles) {
+    if (officeRoles.includes(cRole)) {
+      return null;
+    }
+  }
+  for (const cRole of contestRoles) {
+    for (const oRole of officeRoles) {
+      if (COMPATIBLE_ROLE_PAIRS.has(rolePairKey(cRole, oRole))) {
+        return null;
+      }
+    }
+  }
+  const [contestRole] = contestRoles;
+  const [officeRole] = officeRoles;
+  if (contestRole === undefined || officeRole === undefined) {
+    return null;
+  }
+  return { contestRole, officeRole };
+}
+
 /**
  * The office slug an inventory key resolves to in a state's offices: the stage 4 office made for
  * the key (identity contest:<key>), else the one template office of the same unit, type and seat
@@ -712,9 +809,14 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
     readonly units: readonly UnitIndexEntry[];
     readonly offices: readonly InventoryOfficeRef[];
     readonly state: string;
+    readonly onTitleMismatch?: (mismatch: ContestTitleMismatch) => void;
   },
 ):
-  | { readonly officeSlug: string; readonly key: string }
+  | {
+      readonly officeSlug: string;
+      readonly key: string;
+      readonly titleMismatch?: ContestTitleMismatch;
+    }
   | Unplaced<G>
   | { readonly reason: 'no_office' } {
   const placed = placeGroup(group, ctx.rules, ctx.units, ctx.state);
@@ -739,5 +841,23 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
     )
       return { reason: 'no_office' };
   }
-  return officeSlug === null ? { reason: 'no_office' } : { officeSlug, key: placed.key };
+  if (officeSlug === null) {
+    return { reason: 'no_office' };
+  }
+  const matched = ctx.offices.find((o) => o.slug === officeSlug);
+  const mismatch =
+    matched === undefined ? null : contestTitleWordMismatch(group.officeText, matched.title);
+  if (mismatch !== null && matched?.title !== undefined && matched.title !== null) {
+    const report: ContestTitleMismatch = {
+      contestRole: mismatch.contestRole,
+      officeRole: mismatch.officeRole,
+      contestText: group.officeText,
+      officeTitle: matched.title,
+      officeSlug,
+      key: placed.key,
+    };
+    ctx.onTitleMismatch?.(report);
+    return { officeSlug, key: placed.key, titleMismatch: report };
+  }
+  return { officeSlug, key: placed.key };
 }

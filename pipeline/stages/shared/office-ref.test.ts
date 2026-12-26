@@ -194,3 +194,18 @@ it('passes jurisdictionKey and districtKey for CO, MO and ND place-keyed rules',
     expect(ref.districtKey).toBe(municipal.district_key);
   }
 });
+
+it('passes jurisdictionKey for NY town offices without exposing unrelated districtKey', () => {
+  const nyTown: OfficeRefRow = {
+    ...ROW,
+    jurisdiction_kind: 'township',
+    jurisdiction_key: 'census:170911',
+    district_key: 'tiger:cousub:3606580258',
+    schedule: 'ny_muni_town',
+    track_set: 'ny_muni_partisan',
+    template_key: 'town-supervisor',
+  };
+  const ref = toRulesOfficeRef(nyTown, 'NY');
+  expect(ref.jurisdictionKey).toBe('census:170911');
+  expect(ref).not.toHaveProperty('districtKey');
+});

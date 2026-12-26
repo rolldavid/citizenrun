@@ -5,7 +5,12 @@
 // reported, never mapped by judgement. The aggregation is stage 7's own; only the lookup differs.
 import type { ContestTally } from './s07-results-aggregate.ts';
 import { resolveInventoryContest } from './contests/resolve.ts';
-import type { InventoryOfficeRef, PlaceableGroup, UnitIndexEntry } from './contests/resolve.ts';
+import type {
+  ContestTitleMismatch,
+  InventoryOfficeRef,
+  PlaceableGroup,
+  UnitIndexEntry,
+} from './contests/resolve.ts';
 import type { LocalContestRule } from './contests/rules.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import type { MedslLocalRow } from '../sources/medsl-local.ts';
@@ -16,6 +21,7 @@ export type LocalMapContext = {
   readonly rules: readonly LocalContestRule[];
   readonly units: readonly UnitIndexEntry[];
   readonly offices: readonly InventoryOfficeRef[];
+  readonly onTitleMismatch?: (mismatch: ContestTitleMismatch) => void;
 };
 
 /** Why a LOCAL row reaches no office: the rules do not place it, or no office stands for its place. */

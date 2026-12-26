@@ -5,6 +5,7 @@ import { kebab } from '@citizenrun/shared';
 import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { mnNovemberTownOfficeSchedule } from '@citizenrun/rules/states/mn/november-towns';
+import { nyTownOfficeOverride } from '@citizenrun/rules/states/ny/town-laws';
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { MS_JUDICIAL, mississippiSalary } from '../../pay/mississippi-salary.ts';
 import { OHIO_EXECUTIVE_STATUTE, ohioExecutiveSalary } from '../../pay/ohio-statutory.ts';
@@ -524,6 +525,10 @@ export function entryOffices(
     ctx.state === 'MN' && target.jurisdictionKind === 'township'
       ? mnNovemberTownOfficeSchedule(target.jurisdictionKey, entry.key, ctx.today)
       : null;
+  const nyTownLaw =
+    ctx.state === 'NY' && target.jurisdictionKind === 'township'
+      ? nyTownOfficeOverride(target.jurisdictionKey, entry.key, ctx.today)
+      : null;
 
   const make = (variant: {
     readonly districtKey: string;
@@ -536,7 +541,12 @@ export function entryOffices(
   }) => {
     const seats = mnTown?.seats ?? variant.seats;
     const bodySize = mnTown?.seats ?? entry.body_size?.value ?? null;
-    const termYears = mnTown !== null ? mnTown.termYears : (entry.term_years?.value ?? null);
+    const termYears =
+      mnTown !== null
+        ? mnTown.termYears
+        : nyTownLaw !== null
+          ? nyTownLaw.termYears
+          : (entry.term_years?.value ?? null);
     const stagger: OfficeRefRow['stagger'] =
       mnTown !== null ? mnTown.stagger.map((g) => ({ ...g })) : variant.stagger;
     const identity = officeIdentity(
@@ -635,6 +645,19 @@ export function entryOffices(
         };
       }
     }
+    if (nyTownLaw !== null) {
+      if (nyTownLaw.kind === 'appointed') {
+        delete fieldMeta['term_years'];
+      } else {
+        fieldMeta['term_years'] = {
+          source_url: nyTownLaw.law.sourceUrl,
+          quote: nyTownLaw.law.quote,
+          rule_citation: nyTownLaw.law.citation,
+          confidence: 'high',
+          checked_at: ctx.now.toISOString(),
+        };
+      }
+    }
     if (joined.columns.benefits === null) {
       delete fieldMeta['benefits'];
     }
@@ -672,7 +695,7 @@ export function entryOffices(
           joined.meta['pay_annual_cents']?.source_url,
         ),
       },
-      seatsUpNext: variant.seatsUpNext,
+      seatsUpNext: nyTownLaw?.kind === 'appointed' ? 'none' : variant.seatsUpNext,
       statewide: target.statewide,
       payConflicts: joined.conflicts,
       payYears: joined.years,
