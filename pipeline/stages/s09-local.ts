@@ -484,6 +484,15 @@ import {
   readNewYorkLocalityWebsites,
 } from '../sources/state-local-rosters/ny-websites.ts';
 import {
+  MUNIBIT_DIRECTORY_KEY,
+  isNyDec31RolloverBlocked,
+  munibitOfficeTitle,
+} from '../sources/munibit-directory.ts';
+import {
+  NY_STATE_LIBRARY_DISTRICTS,
+  readNyStateLibraryDistricts,
+} from '../sources/ny-libraries.ts';
+import {
   DE_LOCAL_WEBSITES,
   readDelawareLocalWebsites,
 } from '../sources/state-local-rosters/de-websites.ts';
@@ -4616,6 +4625,7 @@ const fallbackExactTitles = new Map<
   [MO_MCTA_TREASURERS.key, (unitName, role) => moMctaTreasurerTitle(unitName, role)],
   [MN_MINNEAPOLIS_COUNCIL.key, mnMinneapolisTitle],
   [OK_OKC_COUNCIL.key, okOkcTitle],
+  [MUNIBIT_DIRECTORY_KEY, munibitOfficeTitle],
 ]);
 
 /** Statewide judicial-circuit / prosecutorial-district directories whose offices live on `state:XX`. */
@@ -5766,7 +5776,14 @@ export function placeDirectoryRows(input: {
               ? resolveExactTitle()
               : placeMember(
                   { role, seat: effectiveSeat, title: row.office_title },
-                  bodyOffices,
+                  unit?.state === 'NY' &&
+                    kind === 'township' &&
+                    role === 'member' &&
+                    row.office_title !== null &&
+                    /\bcouncil/iu.test(row.office_title) &&
+                    unitOffices.some((o) => o.officeTypeId === 'city-council')
+                    ? unitOffices.filter((o) => o.officeTypeId === 'city-council')
+                    : bodyOffices,
                   unitOffices,
                 );
     // County/parish-labeled seats in multi-county or single-county conservation districts
@@ -5902,6 +5919,20 @@ export function placeDirectoryRows(input: {
       twinFallsOffice(input.refs, districtKey) !== placement.slug
     ) {
       noteDrop(row, 'directory_out_of_scope');
+      continue;
+    }
+    if (
+      unit?.state === 'NY' &&
+      isNyDec31RolloverBlocked({
+        state: unit.state,
+        officeTitle: row.office_title,
+        officeTypeId: unitOffices.find((o) => o.slug === placement.slug)?.officeTypeId ?? null,
+        readOn: row.read_on,
+        today: input.today,
+        termEnd: row.term_end,
+      })
+    ) {
+      noteDrop(row, 'not_current');
       continue;
     }
     bump('placed');
@@ -10728,6 +10759,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
     [NY_LOCALITY_WEBSITES.key, (ctx) => readNewYorkLocalityWebsites(ctx)],
+    [NY_STATE_LIBRARY_DISTRICTS.key, (ctx) => readNyStateLibraryDistricts(ctx)],
     [NY_PUBLIC_AUTHORITIES_WEBSITES.key, readNyAuthoritiesWebsites],
     [NYC_COUNCIL.key, readNycCouncil],
     [NYC_POLICYMAKERS.key, readNycPolicymakers],
