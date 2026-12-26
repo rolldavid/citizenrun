@@ -6497,6 +6497,13 @@
                   "type": "string"
                 },
                 "maxItems": 20000
+              },
+              "open": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20000
               }
             },
             "required": [
@@ -11113,6 +11120,18 @@
           "paySort": {
             "$ref": "#/components/schemas/PaySort"
           },
+          "termPayCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "effectiveHourlyCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -11510,18 +11529,6 @@
           "payChangeNote": {
             "type": [
               "string",
-              "null"
-            ]
-          },
-          "termPayCents": {
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "effectiveHourlyCents": {
-            "type": [
-              "integer",
               "null"
             ]
           },
@@ -12526,6 +12533,8 @@
           "payMinPeriod",
           "payMinAnnualCents",
           "paySort",
+          "termPayCents",
+          "effectiveHourlyCents",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -12568,8 +12577,6 @@
           "benefits",
           "meetingTimes",
           "payChangeNote",
-          "termPayCents",
-          "effectiveHourlyCents",
           "whereToFile",
           "bodyPageUrl",
           "contactUrl",
@@ -13058,6 +13065,18 @@
           "paySort": {
             "$ref": "#/components/schemas/PaySort"
           },
+          "termPayCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "effectiveHourlyCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -13304,6 +13323,9 @@
               "hoursPerWeek": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
+              "termYears": {
+                "$ref": "#/components/schemas/FieldMeta"
+              },
               "filingFeeCents": {
                 "$ref": "#/components/schemas/FieldMeta"
               },
@@ -13389,6 +13411,8 @@
           "payMinPeriod",
           "payMinAnnualCents",
           "paySort",
+          "termPayCents",
+          "effectiveHourlyCents",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -16664,6 +16688,9 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 100
+          },
+          "openSeat": {
+            "type": "boolean"
           },
           "q": {
             "type": "string",
@@ -27728,6 +27755,18 @@
             "required": false,
             "name": "minEase",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "openSeat",
+            "in": "query"
           }
         ],
         "responses": {
@@ -30940,6 +30979,18 @@
             },
             "required": false,
             "name": "minEase",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "openSeat",
             "in": "query"
           },
           {

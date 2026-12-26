@@ -8145,7 +8145,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/exploreSearchPeopleOnly',
     auth: 'none',
   },
-  // Three of the orders of the sort menu.
+  // The orders of the sort menu, and the seats known to be open.
   {
     id: 'explore-explore-sort-easiest',
     path: '/dev/screens/explore/exploreSortEasiest',
@@ -8164,6 +8164,31 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'explore-explore-sort-impact-no-issues',
     path: '/dev/screens/explore/exploreSortImpactNoIssues',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-overall',
+    path: '/dev/screens/explore/exploreSortOverall',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-pay-term',
+    path: '/dev/screens/explore/exploreSortPayTerm',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-pay-hourly',
+    path: '/dev/screens/explore/exploreSortPayHourly',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-open-seats',
+    path: '/dev/screens/explore/exploreOpenSeats',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-filters-open-seat',
+    path: '/dev/screens/explore/exploreFiltersOpenSeat',
     auth: 'none',
   },
   { id: 'activity-activity-social', path: '/dev/screens/activity/activitySocial', auth: 'none' },

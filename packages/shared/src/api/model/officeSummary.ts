@@ -68,6 +68,10 @@ export interface OfficeSummary {
   payMinAnnualCents: number | null;
   paySort: PaySort;
   /** @nullable */
+  termPayCents: number | null;
+  /** @nullable */
+  effectiveHourlyCents: number | null;
+  /** @nullable */
   hoursPerWeek: number | null;
   fitsDayJob: FitsDayJob | null;
   /** @nullable */

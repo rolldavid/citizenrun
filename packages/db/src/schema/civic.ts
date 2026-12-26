@@ -293,6 +293,10 @@ export const offices = pgTable(
         table.hoursPerWeek,
       )
       .where(sql`${table.retiredAt} is null and not ${table.placeholder}`),
+    // The few offices with a vacant seat, which the open-seat rule starts from.
+    index('offices_vacant')
+      .on(table.id)
+      .where(sql`${table.vacantSeatsUpNext} >= 1`),
   ],
 );
 

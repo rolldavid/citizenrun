@@ -70,6 +70,8 @@ export const LANDING_OFFICE_BASE: OfficeSummary = {
   payMinPeriod: null,
   payMinAnnualCents: null,
   paySort: { cents: 6120000, basis: 'annual' },
+  termPayCents: null,
+  effectiveHourlyCents: null,
   hoursPerWeek: 40,
   fitsDayJob: 'no',
   fullTime: true,

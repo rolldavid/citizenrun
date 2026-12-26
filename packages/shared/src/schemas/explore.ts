@@ -86,6 +86,8 @@ export const ListOfficesQuerySchema = z
     deadlineWithin: z.coerce.number().int().min(1).max(DEADLINE_WITHIN_MAX_DAYS).optional(),
     minImpact: z.coerce.number().int().min(0).max(SCORE_MAX).optional(),
     minEase: z.coerce.number().int().min(0).max(SCORE_MAX).optional(),
+    /** Only offices whose seat up next is known to be open (`OfficeSummary.openSeat` not null). */
+    openSeat: BooleanText.optional(),
     q: ListNameSchema.optional(),
     sort: OfficeSortSchema.default('opportunity'),
     cursor: OfficeListCursorTextSchema.optional(),
@@ -112,6 +114,7 @@ export const MapPlaceQuerySchema = ListOfficesQuerySchema.pick({
   deadlineWithin: true,
   minImpact: true,
   minEase: true,
+  openSeat: true,
 }).meta({ id: 'MapPlaceQuery' });
 
 export type MapPlaceQuery = z.infer<typeof MapPlaceQuerySchema>;
@@ -139,6 +142,8 @@ export type OfficeListQuery = {
   minImpact?: number;
   /** `ease` at least this. */
   minEase?: number;
+  /** Only offices whose seat up next is known to be open; `false` is no filter. */
+  openSeat?: boolean;
   q?: string;
   sort: OfficeSort;
   cursor?: string;
@@ -187,6 +192,7 @@ export function parseOfficeListQuery(raw: ListOfficesQuery): OfficeListQuery {
     ...(raw.deadlineWithin === undefined ? {} : { deadlineWithin: raw.deadlineWithin }),
     ...(raw.minImpact === undefined ? {} : { minImpact: raw.minImpact }),
     ...(raw.minEase === undefined ? {} : { minEase: raw.minEase }),
+    ...(raw.openSeat === undefined ? {} : { openSeat: raw.openSeat === 'true' }),
     ...(raw.q === undefined ? {} : { q: raw.q }),
     sort: raw.sort,
     ...(raw.cursor === undefined ? {} : { cursor: raw.cursor }),
@@ -270,6 +276,7 @@ export const QueryOfficesBodySchema = z
     deadlineWithin: z.number().int().min(1).max(DEADLINE_WITHIN_MAX_DAYS).optional(),
     minImpact: z.number().int().min(0).max(SCORE_MAX).optional(),
     minEase: z.number().int().min(0).max(SCORE_MAX).optional(),
+    openSeat: z.boolean().optional(),
     q: ListNameSchema.optional(),
     sort: OfficeSortSchema.default('opportunity'),
     cursor: OfficeListCursorTextSchema.optional(),
@@ -306,6 +313,7 @@ export function officeListQueryOfBody(body: QueryOfficesBody): {
     ...(body.deadlineWithin === undefined ? {} : { deadlineWithin: body.deadlineWithin }),
     ...(body.minImpact === undefined ? {} : { minImpact: body.minImpact }),
     ...(body.minEase === undefined ? {} : { minEase: body.minEase }),
+    ...(body.openSeat === undefined ? {} : { openSeat: body.openSeat }),
     ...(body.q === undefined ? {} : { q: body.q }),
     sort: body.sort,
     ...(body.cursor === undefined ? {} : { cursor: body.cursor }),

@@ -38,6 +38,7 @@ import type {
   ExplorePlaceGroup,
   ExploreReadyData,
   ExploreSearch,
+  ExploreSort,
   ExploreViewModel,
   ExploreVisitor,
 } from './explore.types';
@@ -324,10 +325,7 @@ function sortedBy(
 }
 
 /** The grid in one of the orders, with nothing filtered. */
-function sortedData(
-  sort: 'ease' | 'impact' | 'pay',
-  offices: readonly OfficeSummary[],
-): ExploreReadyData {
+function sortedData(sort: ExploreSort, offices: readonly OfficeSummary[]): ExploreReadyData {
   return {
     ...GRID_DATA,
     filters: { ...DEFAULT_EXPLORE_FILTERS, sort },
@@ -358,6 +356,7 @@ const MAP_PROPS: MapProps = {
     maxHours: null,
     minEase: null,
     deadlineWithin: null,
+    openSeat: false,
   },
   impactFilterSet: false,
   myIssuesSet: false,
@@ -489,6 +488,7 @@ const SHEET: ExploreMapSheet = {
   place: { name: 'Fixture County', officeCount: 6, position: 1, of: 6 },
   byLevel: null,
   filtered: false,
+  sort: 'opportunity',
   level: null,
   onShowAllLevels: noop,
   offices: {
@@ -897,6 +897,85 @@ export const exploreSortPay = ready(
     sortedBy((office) => office.paySort.cents, FIXTURE_EXPLORE_OFFICES.map(withPaySort)),
   ),
 ) satisfies ExploreViewModel;
+
+/** Offices whose value is known, the largest first, then the offices of which it is not known. */
+function knownFirst(
+  read: (office: OfficeSummary) => number | null,
+  offices: readonly OfficeSummary[],
+): readonly OfficeSummary[] {
+  return [...sortedBy(read, offices), ...offices.filter((office) => read(office) === null)];
+}
+
+const HOURLY_WEEKS = 52;
+
+/** The pay over a four-year term and by the hour, where the yearly pay is known. */
+function withPayRates(office: OfficeSummary): OfficeSummary {
+  const { payAnnualCents: annual, hoursPerWeek: hours } = office;
+  return {
+    ...office,
+    termPayCents: annual === null ? null : annual * 4,
+    effectiveHourlyCents:
+      annual === null || annual === 0 || hours === null
+        ? null
+        : Math.round(annual / (hours * HOURLY_WEEKS)),
+  };
+}
+
+// The other orders, with the offices of which the value is not known at the end.
+const PAID_OFFICES = FIXTURE_EXPLORE_OFFICES.map(withPayRates);
+export const exploreSortPayTerm = ready(
+  sortedData(
+    'pay_term',
+    knownFirst((office) => office.termPayCents, PAID_OFFICES),
+  ),
+) satisfies ExploreViewModel;
+
+export const exploreSortPayHourly = ready(
+  sortedData(
+    'pay_hourly',
+    knownFirst((office) => office.effectiveHourlyCents, PAID_OFFICES),
+  ),
+) satisfies ExploreViewModel;
+
+export const exploreSortOverall = ready(
+  sortedData(
+    'overall',
+    knownFirst(
+      (office) => office.overall,
+      FIXTURE_EXPLORE_OFFICES.map((office) => ({
+        ...office,
+        overall: office.opportunity === null ? null : Math.round(office.opportunity * 0.9),
+      })),
+    ),
+  ),
+) satisfies ExploreViewModel;
+
+const OPEN_REASONS = ['vacant', 'term_limited', 'not_running'] as const;
+
+/** Only offices whose seat is known to be open, one of each reason in turn. */
+export const exploreOpenSeats = ready({
+  ...GRID_DATA,
+  filters: { ...DEFAULT_EXPLORE_FILTERS, openSeat: true },
+  activeFilterCount: 1,
+  grid: {
+    ...GRID_DATA.grid,
+    items: cellsOf(
+      FIXTURE_EXPLORE_OFFICES.map((office, index) => ({
+        ...office,
+        openSeat: OPEN_REASONS[index % OPEN_REASONS.length] ?? null,
+      })),
+    ),
+    source: 'offices',
+  },
+  total: FIXTURE_EXPLORE_OFFICES.length,
+}) satisfies ExploreViewModel;
+
+/** The same filter in the open Filters, which says what it does not claim. */
+export const exploreFiltersOpenSeat = ready({
+  ...exploreOpenSeats.data,
+  filtersOpen: true,
+  pendingTotal: FIXTURE_EXPLORE_OFFICES.length,
+}) satisfies ExploreViewModel;
 
 // A viewer with no issues: the impact chip reads "Most impact" and Impact's single-issue rule applies.
 export const exploreSortImpactNoIssues = ready({

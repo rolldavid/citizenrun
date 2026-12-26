@@ -48,6 +48,7 @@ import {
   cameraPadding,
   decideCameraRequest,
   durationOf,
+  isSameView,
   legendLift,
   noticeRoom,
   regionAtOpen,
@@ -75,7 +76,7 @@ import { mapLevelTokens } from './level-tokens';
 import { useLevelPhrases } from './level-words';
 import { ATTRIBUTION_FULL_FROM, MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import type { MapSelection, MapViewport, OfficeMapProps } from './office-map.types';
-import { matchCountOf, matchLevelsOf } from './match-count';
+import { mapKnowsOpenSeats, matchCountOf, matchLevelsOf } from './match-count';
 import {
   PLACE_KINDS,
   buildNeighbourRing,
@@ -694,7 +695,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   };
 
   const onCameraIdle = (next: MapCamera): void => {
-    forgetView();
+    // The view is read again after every move. Until then what was said of it stands where it is the same.
+    if (camera === null || !isSameView(camera, next)) forgetView();
     // MAP-first-open-sequence: an idle before the flight, or the stale one of the opening camera,
     // is not a viewport.
     if (!firstOpen.idle(next)) return;
@@ -930,6 +932,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const empty = level !== null && emptyFor === filter && !loading && notice !== 'offline';
   const bordersLater = notice === 'zoomIn' && level !== null && selection === null && !empty;
   const promptShown = prompted && !empty;
+  const openNotOnMap = filter.openSeat && !mapKnowsOpenSeats(meta.filterKeys);
   const onlyLevel = Object.entries(filter).every(
     ([key, value]) => key === 'level' || value === null || value === false,
   );
@@ -1016,6 +1019,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               press(hit, 'press');
             }}
             onHover={onHover}
+            onMoveStart={forgetView}
             onCameraIdle={onCameraIdle}
             onSettled={() => {
               void onSettled();
@@ -1178,7 +1182,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               />
             </View>
           ) : null}
-          {promptShown || bordersLater || impactFilterSet || myIssuesSet ? (
+          {promptShown || bordersLater || impactFilterSet || myIssuesSet || openNotOnMap ? (
             <View
               // A drag that starts on the note moves the map under it.
               pointerEvents="none"
@@ -1206,6 +1210,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
                     : impactFilterSet
                       ? t('explore:map.impactNotOnMap')
                       : t('explore:map.myIssuesNotOnMap')}
+                </Text>
+              ) : null}
+              {openNotOnMap ? (
+                <Text role="caption" tone="secondary" testID="explore.map-open-note">
+                  {t('explore:map.openSeatNotOnMap')}
                 </Text>
               ) : null}
             </View>

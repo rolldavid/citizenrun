@@ -45,7 +45,14 @@ describe('term histories', () => {
         { personKey: 'bioguide:Z000001', termYears: 2, today: TODAY },
         sources({ congress: { members, checkedAt: CHECKED } }),
       ),
-    ).toEqual({ consecutive: 3, lifetime: 5, sourceUrl: LEGISLATORS_YAML_URL, checkedAt: CHECKED });
+    ).toEqual({
+      consecutive: 3,
+      lifetime: 5,
+      runStart: '2023-01-03',
+      shortRoles: 0,
+      sourceUrl: LEGISLATORS_YAML_URL,
+      checkedAt: CHECKED,
+    });
   });
 
   it('Legistar records of the main body count by their days; a chair record beside a member one counts once', () => {
@@ -64,8 +71,47 @@ describe('term histories', () => {
     expect(found).toEqual({
       consecutive: 2,
       lifetime: 2,
+      runStart: expect.any(String) as string,
+      shortRoles: 0,
       sourceUrl: CITY_RECORDS,
       checkedAt: CITY_PROCESSED,
+    });
+  });
+
+  it('a role shorter than half a term is counted, and named as short unless it is the present one', () => {
+    const id = 'ocd-person/00000000-0000-4000-8000-000000000001';
+    const role = (startDate: string | null, endDate: string | null) => ({
+      type: 'upper',
+      district: '23',
+      startDate,
+      endDate,
+    });
+    const read = (...roles: ReturnType<typeof role>[]) =>
+      termHistory(
+        { personKey: `openstates:${id}`, termYears: 4, today: '2026-12-26' },
+        sources({
+          openStates: {
+            people: new Map([[id, { id, state: 'ZZ', roles }]]),
+            checkedAt: CHECKED,
+          },
+        }),
+      );
+    expect(read(role('2025-01-06', null), role('2024-12-03', '2025-01-05'))).toMatchObject({
+      consecutive: 2,
+      runStart: '2024-12-03',
+      shortRoles: 1,
+    });
+    expect(read(role('2025-01-06', null))).toMatchObject({ consecutive: 1, shortRoles: 0 });
+    // Nothing says that a role with no first day was a whole term.
+    expect(read(role('2025-01-06', null), role(null, '2025-01-05'))).toMatchObject({
+      consecutive: 2,
+      runStart: null,
+      shortRoles: 1,
+    });
+    expect(read(role('2019-10-10', null))).toMatchObject({
+      consecutive: 2,
+      runStart: '2019-10-10',
+      shortRoles: 0,
     });
   });
 

@@ -942,6 +942,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           ),
           byLevel,
           filtered: Object.keys(sheetFilters).some((key) => key !== 'level'),
+          sort: filters.sort,
           level: filters.level,
           onShowAllLevels: () => {
             // The way out of an empty place: it stays open, whatever it is.

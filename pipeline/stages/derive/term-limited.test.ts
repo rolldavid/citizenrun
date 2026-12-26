@@ -14,8 +14,20 @@ const HOLDER = holder(COUNCIL_2, 'legistar:zz-city:201', { since: '2025-01-01' }
 const HISTORY_URL = 'https://webapi.legistar.com/v1/zz-city/Bodies/7/OfficeRecords';
 const CHECKED = '2027-03-19T03:00:00.000Z';
 
-function history(consecutive: number, lifetime: number): TermHistory {
-  return { consecutive, lifetime, sourceUrl: HISTORY_URL, checkedAt: CHECKED };
+function history(
+  consecutive: number,
+  lifetime: number,
+  run: Partial<Pick<TermHistory, 'runStart' | 'shortRoles'>> = {},
+): TermHistory {
+  return {
+    consecutive,
+    lifetime,
+    runStart: '2025-01-06',
+    shortRoles: 0,
+    sourceUrl: HISTORY_URL,
+    checkedAt: CHECKED,
+    ...run,
+  };
 }
 
 function input(found: TermHistory | null, extra: Partial<TermLimitedInput> = {}): TermLimitedInput {
@@ -30,6 +42,8 @@ function input(found: TermHistory | null, extra: Partial<TermLimitedInput> = {})
     ],
     holders: [HOLDER],
     history: () => found,
+    choiceDays: () => ['2026-11-03'],
+    termStarts: new Map(),
     ...extra,
   };
 }
@@ -57,6 +71,50 @@ describe('term-limited', () => {
     expect(values(history(1, 1))).toEqual([false]);
   });
 
+  it('counts no part of a term as a whole one', () => {
+    // Two-year terms after the elections of even years; today is in March 2027.
+    expect(values(history(2, 2, { runStart: '2025-01-14' }))).toEqual([true]);
+    expect(values(history(2, 2, { runStart: '2025-02-06' }))).toEqual([]);
+    expect(values(history(2, 2, { runStart: '2025-10-10' }))).toEqual([]);
+    expect(values(history(2, 2, { runStart: '2026-01-12' }))).toEqual([]);
+    // The whole terms after the part of one reach the limit alone.
+    expect(values(history(2, 2, { runStart: '2024-10-10' }))).toEqual([true]);
+    expect(values(history(3, 3, { runStart: '2023-10-10' }))).toEqual([true]);
+    // The next term counts from its first day.
+    expect(values(history(2, 2, { runStart: '2025-01-14' }), { today: '2026-12-26' })).toEqual([]);
+  });
+
+  it('seats filled in different years: the fewest terms any of them can have had', () => {
+    const four = (runStart: string) =>
+      values(history(2, 2, { runStart }), {
+        choiceDays: () => ['2024-11-05', '2026-11-03'],
+        offices: [office(COUNCIL_2, { term_years: 4, term_limit_terms: 2 })],
+      });
+    expect(four('2023-01-10')).toEqual([]);
+    expect(four('2019-01-08')).toEqual([true]);
+  });
+
+  it('when the run began, or when the terms of the seat begin, is not known: null', () => {
+    const run = history(2, 2, { runStart: '2025-01-14' });
+    expect(values({ ...run, runStart: null })).toEqual([]);
+    expect(values(run, { choiceDays: () => [] })).toEqual([]);
+    // One term more than the limit reaches it whenever the run began.
+    expect(values(history(3, 3), { choiceDays: () => [] })).toEqual([true]);
+    expect(values(history(3, 3, { shortRoles: 1 }), { choiceDays: () => [] })).toEqual([]);
+    expect(values(history(4, 4, { shortRoles: 1 }), { choiceDays: () => [] })).toEqual([true]);
+  });
+
+  it('goes by the cited first day of a term where there is one, a few days either way', () => {
+    const december = { month: 12, day: 1, nth_weekday: null, year_offset: 0 };
+    const cited = { termStarts: new Map([[COUNCIL_2, december]]) };
+    expect(values(history(2, 2, { runStart: '2024-12-01' }), cited)).toEqual([true]);
+    expect(values(history(2, 2, { runStart: '2024-12-15' }), cited)).toEqual([true]);
+    expect(values(history(2, 2, { runStart: '2024-12-16' }), cited)).toEqual([]);
+    expect(
+      values(history(2, 2, { runStart: '2024-12-01' }), { ...cited, today: '2026-11-30' }),
+    ).toEqual([]);
+  });
+
   it('lifetime at the limit but a break in between: null', () => {
     const out = termLimited(input(history(1, 2)), NOW);
     expect(out.facts).toEqual([]);
@@ -74,6 +132,8 @@ describe('term-limited', () => {
           offices: [office(HOUSE_1, { office_type_id: type, term_years: cited.value })],
           holders: [holder(HOUSE_1, 'bioguide:Z000001')],
           history: () => null,
+          choiceDays: () => [],
+          termStarts: new Map(),
         },
         NOW,
       );
@@ -135,6 +195,8 @@ describe('term-limited', () => {
     ).toEqual({
       consecutive: 3,
       lifetime: 3,
+      runStart: '2019-01-09',
+      shortRoles: 0,
       sourceUrl: OPENSTATES_PEOPLE_TARBALL,
       checkedAt: CHECKED,
     });

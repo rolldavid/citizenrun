@@ -60,6 +60,7 @@ export type ExploreListParams = Pick<
   | 'fitsDayJob'
   | 'maxHours'
   | 'deadlineWithin'
+  | 'openSeat'
   | 'minImpact'
   | 'minEase'
   | 'level'
@@ -77,7 +78,7 @@ function levelsIn(text: string): Level[] {
 
 /** Explore's filters as the body of E-EXP-02: what E-EXP-01 takes as text, in its own types. */
 export function officesBodyOf(params: ExploreListParams, zip: string): QueryOfficesBody {
-  const { issue, level, fitsDayJob, minPay, minImpact, minEase, ...same } = params;
+  const { issue, level, fitsDayJob, openSeat, minPay, minImpact, minEase, ...same } = params;
   return {
     ...same,
     ...(minPay == null ? {} : { minPay }),
@@ -86,6 +87,7 @@ export function officesBodyOf(params: ExploreListParams, zip: string): QueryOffi
     ...(issue === undefined ? {} : { issue: issue.split(',') }),
     ...(level === undefined ? {} : { level: levelsIn(level) }),
     ...(fitsDayJob === undefined ? {} : { fitsDayJob: fitsDayJob === 'true' }),
+    ...(openSeat === undefined ? {} : { openSeat: openSeat === 'true' }),
     zip,
   };
 }

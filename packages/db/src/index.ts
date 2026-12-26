@@ -128,7 +128,6 @@ export {
   officeListSetPage,
   officeSummaryRows,
   officesWithLiveRecords,
-  personTakenDown,
   PLACE_SET_MAX,
   placeOfficeCounts,
   SET_PATH_MAX,
@@ -151,6 +150,10 @@ export {
   governmentEndedOnSql,
   governmentEndSourceSql,
 } from './sql/ended-government.ts';
+export { personToolsStateSql, raceOrderSql, raceStoodInSql } from './sql/person-race.ts';
+export type { OpenSeatReason } from './sql/open-seat.ts';
+export { holderAwaitsChoiceSql, vacancyAwaitsChoiceSql } from './sql/open-seat.ts';
+export { personTakenDown } from './sql/taken-down.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
 export { listedNotificationSql } from './sql/listed-notifications.ts';
