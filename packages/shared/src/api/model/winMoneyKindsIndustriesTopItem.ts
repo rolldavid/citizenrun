@@ -6,6 +6,7 @@ import type { WinMoneyKindsIndustriesTopItemKind } from './winMoneyKindsIndustri
 export type WinMoneyKindsIndustriesTopItem = {
   code: string;
   kind: WinMoneyKindsIndustriesTopItemKind;
-  name?: string;
+  /** @nullable */
+  name: string | null;
   shareBp: number;
 };

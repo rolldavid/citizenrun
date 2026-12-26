@@ -1108,8 +1108,8 @@ export const WinMoneyKindsSchema = z
           z.object({
             code: z.string(),
             kind: z.enum(['industry', 'interest_group']),
-            /** The category's name; absent where the scheme no longer holds the code. */
-            name: z.string().optional(),
+            /** The category's name; null where the scheme no longer holds the code. */
+            name: nullableText,
             shareBp: z.number().int(),
           }),
         ),

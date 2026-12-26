@@ -387,8 +387,8 @@ describe('winPathSentences money', () => {
             ...KINDS,
             industries: {
               top: [
-                { code: 'naics-52', kind: 'industry', shareBp: 2_400 },
-                { code: 'ig-fixture', kind: 'interest_group', shareBp: 1_100 },
+                { code: 'naics-52', kind: 'industry', name: null, shareBp: 2_400 },
+                { code: 'ig-fixture', kind: 'interest_group', name: null, shareBp: 1_100 },
               ],
               classifiedShareBp: 7_200,
               proof: PROOF,
@@ -411,7 +411,7 @@ describe('winPathSentences money', () => {
     ).toBe(false);
     // The answer's own names need no list beside them.
     const named = JSON.parse(
-      JSON.stringify(path).replace('"code":"naics-52"', '"code":"naics-52","name":"Fixture trade"'),
+      JSON.stringify(path).replace('"industry","name":null', '"industry","name":"Fixture trade"'),
     ) as typeof path;
     expect(winPathSentences(named, ONE_SEAT, t, LOCALE).money).toContain(
       'Largest sources by industry or group: Fixture trade 24.0% (72.0% of itemised money classified).',
@@ -869,7 +869,7 @@ describe('the win path keys', () => {
                 { channel: 'ec', cents: 100 },
               ],
               industries: {
-                top: [{ code: 'naics-52', kind: 'industry', shareBp: 100 }],
+                top: [{ code: 'naics-52', kind: 'industry', name: null, shareBp: 100 }],
                 classifiedShareBp: 100,
                 proof: PROOF,
               },

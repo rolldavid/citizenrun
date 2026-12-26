@@ -22094,7 +22094,10 @@
                       ]
                     },
                     "name": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "shareBp": {
                       "type": "integer"
@@ -22103,6 +22106,7 @@
                   "required": [
                     "code",
                     "kind",
+                    "name",
                     "shareBp"
                   ]
                 }

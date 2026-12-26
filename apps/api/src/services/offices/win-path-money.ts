@@ -223,7 +223,7 @@ export function industriesOf(rows: readonly WinIndustryRow[]): WinMoneyKinds['in
             {
               code: line.code,
               kind,
-              ...(line.name === null ? {} : { name: line.name }),
+              name: line.name,
               shareBp: shareBp(line.cents, base),
             },
           ]
