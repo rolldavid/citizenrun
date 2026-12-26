@@ -636,6 +636,69 @@ describe('matchFilings', () => {
       expect(under.result.status).toBe('matched');
     });
 
+    /** A run at `now`, whose candidacies the database would otherwise date by its own clock. */
+    async function runAt(now: Date, rows: readonly BFiling[], approved = false) {
+      const before = await db.execute<{ id: string }>(sql`select id from candidacies`, 'objects');
+      const ran = await run(rows, { approved, now });
+      await db.execute(
+        sql`update candidacies set created_at = ${now.toISOString()}::timestamptz
+            where id <> all(${sql.param(before.map(({ id }) => id))}::uuid[])`,
+      );
+      return ran.result;
+    }
+    const hour = (n: number): Date => new Date(NOW.getTime() + n * 3_600_000);
+    const HELD = { status: 'held', holds: ['new_candidacies:ZZ'] };
+    const MATCHED = { status: 'matched', holds: [] };
+
+    it('the floor is of a day: 20 an hour are held in the second run', async () => {
+      expect(await runAt(hour(0), crowd(0, 20))).toMatchObject(MATCHED);
+      expect(await runAt(hour(1), crowd(20, 20))).toMatchObject(HELD);
+    });
+
+    it('a run that brings nothing new is not held, however many the day already has', async () => {
+      expect(await runAt(hour(0), crowd(0, 40), true)).toMatchObject(MATCHED);
+      // A reload of the edition writes its stats anew, without the approval.
+      await db.execute(sql`update data_bundles set stats = stats - 'match_approved'`);
+      expect(await runAt(hour(1), crowd(0, 40))).toMatchObject(MATCHED);
+      expect(await runAt(hour(2), crowd(40, 1))).toMatchObject(HELD);
+    });
+
+    it('the 26th of a day is held, and the next day starts anew at midnight in Pago Pago', async () => {
+      // Midnight in Pago Pago is 11:00 UTC.
+      expect(await runAt(new Date('2027-01-15T10:59:00Z'), crowd(0, 25))).toMatchObject(MATCHED);
+      expect(await runAt(new Date('2027-01-15T11:01:00Z'), crowd(25, 25))).toMatchObject(MATCHED);
+      expect(await runAt(new Date('2027-01-16T10:59:00Z'), crowd(50, 1))).toMatchObject(HELD);
+      expect(await runAt(new Date('2027-01-16T11:01:00Z'), crowd(50, 1))).toMatchObject(MATCHED);
+    });
+
+    it('what an admin approved does not count, so the next small run passes', async () => {
+      expect(await runAt(hour(0), crowd(0, 20))).toMatchObject(MATCHED);
+      expect(await runAt(hour(1), crowd(20, 20))).toMatchObject(HELD);
+      expect(await runAt(hour(2), crowd(20, 20), true)).toMatchObject(MATCHED);
+      expect(await runAt(hour(3), crowd(40, 5))).toMatchObject(MATCHED);
+      expect(await runAt(hour(4), crowd(45, 1))).toMatchObject(HELD);
+    });
+
+    it('the threshold of the average is of a day too, and today is no part of the average', async () => {
+      for (let i = 0; i < 70; i += 1) {
+        await insertCandidacy(db, {
+          electionId: zz.electionId,
+          createdAt: new Date(NOW.getTime() - 86_400_000),
+        });
+      }
+      // 10 a day until yesterday: 30 today, in however many runs.
+      expect(await runAt(hour(0), crowd(0, 20))).toMatchObject(MATCHED);
+      expect(await runAt(hour(1), crowd(20, 11))).toMatchObject(HELD);
+      expect(await runAt(hour(2), crowd(20, 10))).toMatchObject(MATCHED);
+    });
+
+    it('a candidacy an admin made counts towards no hold', async () => {
+      for (let i = 0; i < 25; i += 1) {
+        await insertCandidacy(db, { electionId: zz.electionId, createdAt: hour(-1) });
+      }
+      expect(await runAt(hour(0), crowd(0, 25))).toMatchObject(MATCHED);
+    });
+
     it('the stop on removals is as it was in a quiet state', async () => {
       await bulkCandidacies(40);
       const { result } = await run(runners(1, 20), {

@@ -12,6 +12,7 @@ import type {
   NicknamePairs,
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import { applyFilingDecision, FilingDecisionError } from './apply-filing-decision.ts';
@@ -89,10 +90,9 @@ const WITHDRAWN_SHARE_MAX = 0.02; // D-328
 const WITHDRAWN_ROWS_MAX = 10; // D-328
 const RECENT_DAYS = 7; // PIPE-loader-hold-revert
 const NEW_CANDIDACY_RATIO = 3; // PIPE-loader-hold-revert
-/** The new candidacies a state may always have: a quiet one's first are no sign of a bad list (D-1135). */
+/** The new candidacies a state may have in a day: a quiet one's first are no sign of a bad list (D-1135). */
 const NEW_CANDIDACIES_FLOOR = 25;
 const NOTICE_DELAY_SECONDS = 1800; // J-filings.match
-const DAY_MS = 86_400_000;
 
 type RunContext = {
   readonly bundleId: string;
@@ -613,14 +613,19 @@ async function recomputeStatuses(
 
 type StateBaseline = {
   readonly active: number;
+  /** Candidacies created in the 7 days before today. */
   readonly recent: number;
+  /** Those the editions of today created, but for the ones an admin approved. */
+  readonly today: number;
   readonly openWindows: number;
 };
 
-const NO_BASELINE: StateBaseline = { active: 0, recent: 0, openWindows: 0 };
+const NO_BASELINE: StateBaseline = { active: 0, recent: 0, today: 0, openWindows: 0 };
 
-// Each state's counts before any write: active candidacies, those created in the 7 days before now,
-// and the elections with a filing window open today. One statement for every state: a state's own
+// Each state's counts before any write: active candidacies, those created in the 7 days before today
+// and today itself, and the elections with a filing window open today. Today begins at the midnight
+// of DATE_ZONE; a candidacy an admin made, which no edition records, is not counted in it. One
+// statement for every state: a state's own
 // transaction is the only one that changes its counts, and one read per state would walk every
 // office, election and track of the state each time.
 async function stateBaselines(
@@ -631,25 +636,35 @@ async function stateBaselines(
   if (states.length === 0) {
     return new Map();
   }
-  const since = new Date(ctx.now.getTime() - RECENT_DAYS * DAY_MS);
   const list = sql`${sql.param([...states])}::text[]`;
   const active = sql`c.status = any(${sql.param([...ACTIVE_STATUSES])}::text[])`;
-  const recent = sql`(c.created_at >= ${since.toISOString()}::timestamptz
-                      and c.created_at < ${ctx.now.toISOString()}::timestamptz)`;
-  // index: elections_pkey; offices_pkey; filing_tracks_closes
+  const startOf = (days: number): SQL =>
+    sql`((${ctx.today}::date - ${days}::int)::timestamp at time zone ${DATE_ZONE})`;
+  const recent = sql`(c.created_at >= ${startOf(RECENT_DAYS)} and c.created_at < ${startOf(0)})`;
+  const isToday = sql`(c.created_at >= ${startOf(0)}
+                       and c.created_at < ${ctx.now.toISOString()}::timestamptz)`;
+  // index: elections_pkey; offices_pkey; filing_tracks_closes; bundle_changes_bundle
   const rows = await db.execute<{
     state: string;
     active: number;
     recent: number;
+    today: number;
     open_windows: number;
   }>(
-    sql`with held as (
+    sql`with made as materialized (
+          select (x.row_key ->> 'id')::uuid as id
+            from data_bundles b join bundle_changes x on x.bundle_id = b.id
+           where b.kind in ('full', 'filings')
+             and x.table_name = 'candidacies' and x.op = 'insert'
+             and not coalesce((b.stats ->> 'match_approved')::boolean, false)
+        ), held as (
           select o.state::text as state, count(*) filter (where ${active})::int as active,
-                 count(*) filter (where ${recent})::int as recent
+                 count(*) filter (where ${recent})::int as recent,
+                 count(*) filter (where ${isToday} and c.id in (select m.id from made m))::int as today
             from candidacies c
             join elections e on e.id = c.election_id
             join offices o on o.id = e.office_id
-           where ${active} or ${recent}
+           where ${active} or ${recent} or ${isToday}
            group by o.state
         ), windows as (
           select o.state::text as state, count(*)::int as open_windows
@@ -661,7 +676,7 @@ async function stateBaselines(
            group by o.state
         )
         select s.state, coalesce(h.active, 0) as active, coalesce(h.recent, 0) as recent,
-               coalesce(w.open_windows, 0) as open_windows
+               coalesce(h.today, 0) as today, coalesce(w.open_windows, 0) as open_windows
           from unnest(${list}) as s(state)
           left join held h on h.state = s.state
           left join windows w on w.state = s.state`,
@@ -670,7 +685,7 @@ async function stateBaselines(
   return new Map(
     rows.map((row) => [
       row.state,
-      { active: row.active, recent: row.recent, openWindows: row.open_windows },
+      { active: row.active, recent: row.recent, today: row.today, openWindows: row.open_windows },
     ]),
   );
 }
@@ -827,7 +842,8 @@ async function matchState(
     baseline.openWindows,
     NEW_CANDIDACIES_FLOOR,
   );
-  if (!ctx.approved && work.createdByMatch > ceiling) {
+  // The ceiling is that of a day, whichever of its terms it is, so many small runs share one.
+  if (!ctx.approved && work.createdByMatch > 0 && baseline.today + work.createdByMatch > ceiling) {
     throw new StateRollback('hold');
   }
   const notified = await enqueueNotices(tx, ctx, work.created, finalStatus, changes);
@@ -933,7 +949,14 @@ export async function matchFilings(
     await analyzeMatchedTables(db);
   }
   totals.results_closed = await closeFromResults(db, bundleId, { now: opts.now, today });
-  await recordOutcome(db, bundleId, { now: opts.now, holds, failedGates, totals, notified });
+  await recordOutcome(db, bundleId, {
+    now: opts.now,
+    approved: opts.approved,
+    holds,
+    failedGates,
+    totals,
+    notified,
+  });
   return {
     status: holds.length > 0 ? 'held' : 'matched',
     holds,
@@ -949,6 +972,7 @@ async function recordOutcome(
   bundleId: string,
   outcome: {
     now: Date;
+    approved: boolean;
     holds: readonly string[];
     failedGates: readonly string[];
     totals: MatchCounts;
@@ -986,6 +1010,7 @@ async function recordOutcome(
                   'notices', coalesce(stats -> 'notices', '{"deadline_changed": 0}'::jsonb)
                     || jsonb_build_object('new_candidacies', ${outcome.notified}::int),
                   'gates', coalesce(stats -> 'gates', '[]'::jsonb) || ${newGates})
+                  || ${outcome.approved ? '{"match_approved": true}' : '{}'}::jsonb
             where id = ${bundleId}::uuid`,
       );
     }
