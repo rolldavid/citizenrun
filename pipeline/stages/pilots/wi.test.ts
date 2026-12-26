@@ -541,28 +541,27 @@ describe('Wisconsin, the merged template', () => {
     );
     expect(elections(counties, MILWAUKEE_COUNTY, 'Milwaukee County Executive')).toEqual([]);
 
-    // A town's officers in odd years, nominated by caucus (8.05(1)(a)) or optional nomination
-    // papers due 5 p.m. first Tuesday in January (8.05(3)(a), (4)(a), 8.10(2)(a)).
+    // A town's officers in odd years, nominated by caucus (January 2 to January 21, 8.05(1)(a)).
     const municipal = capture('municipal');
     expect(elections(municipal, BARABOO_TOWN, 'Baraboo town Board Supervisor')).toEqual([
-      ['2027-04-06', 'general', null, ['nonpartisan:2027-01-05']],
-      ['2029-04-03', 'general', null, ['nonpartisan:2029-01-02']],
+      ['2027-04-06', 'general', null, ['nonpartisan:2027-01-21']],
+      ['2029-04-03', 'general', null, ['nonpartisan:2029-01-21']],
     ]);
     // Village trustees every year (61.20(1)); village officers in odd years, or in even years in
-    // a county of 750,000 or more (61.19); dual caucus / nomination papers routes apply.
+    // a county of 750,000 or more (61.19); statutory caucus window runs January 2 to January 21.
     expect(elections(municipal, LA_VALLE, 'La Valle village Board of Trustees')).toEqual([
-      ['2026-04-07', 'general', null, ['nonpartisan:2026-01-06']],
-      ['2027-04-06', 'general', null, ['nonpartisan:2027-01-05']],
-      ['2028-04-04', 'general', null, ['nonpartisan:2028-01-04']],
-      ['2029-04-03', 'general', null, ['nonpartisan:2029-01-02']],
+      ['2026-04-07', 'general', null, ['nonpartisan:2026-01-21']],
+      ['2027-04-06', 'general', null, ['nonpartisan:2027-01-21']],
+      ['2028-04-04', 'general', null, ['nonpartisan:2028-01-21']],
+      ['2029-04-03', 'general', null, ['nonpartisan:2029-01-21']],
     ]);
     expect(elections(municipal, LA_VALLE, 'La Valle village President')).toEqual([
-      ['2027-04-06', 'general', null, ['nonpartisan:2027-01-05']],
-      ['2029-04-03', 'general', null, ['nonpartisan:2029-01-02']],
+      ['2027-04-06', 'general', null, ['nonpartisan:2027-01-21']],
+      ['2029-04-03', 'general', null, ['nonpartisan:2029-01-21']],
     ]);
     expect(elections(municipal, SHOREWOOD, 'Shorewood village President')).toEqual([
-      ['2026-04-07', 'general', null, ['nonpartisan:2026-01-06']],
-      ['2028-04-04', 'general', null, ['nonpartisan:2028-01-04']],
+      ['2026-04-07', 'general', null, ['nonpartisan:2026-01-21']],
+      ['2028-04-04', 'general', null, ['nonpartisan:2028-01-21']],
     ]);
     // A city's council every spring with its papers; the spring primary is not an election here
     // (8.11(1)); no year for the mayor (D-923).

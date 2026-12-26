@@ -26,6 +26,7 @@ import {
   MN_MUNI_TOWN,
   MN_MUNI_TOWN_MARCH,
   MN_MUNI_WITH_PRIMARY,
+  mnCharterTermYears,
   mnMunicipalPart,
 } from './municipal.ts';
 import { MN_ODD_YEAR_CITIES } from './odd-year-cities.ts';
@@ -265,33 +266,23 @@ describe('Minnesota municipal family', () => {
     expect(contestsOf(unknownCharter, 2027)).toEqual([]);
   });
 
-  it('routes all 17 verified odd-year Minnesota cities to their exact 2027 or 2029 schedules by place code', () => {
-    expect(MN_ODD_YEAR_CITIES.size).toBe(17);
+  it('routes all 16 verified odd-year Minnesota cities to their exact 2027 or 2029 schedules by place code', () => {
+    expect(MN_ODD_YEAR_CITIES.size).toBe(16);
     const mayor2027: string[] = [];
     const mayor2029: string[] = [];
     const council2027: string[] = [];
     const council2029: string[] = [];
     for (const [fips, entry] of MN_ODD_YEAR_CITIES) {
       const districtKey = `tiger:place:27${fips}`;
-      const schedule = fips === '43000' || fips === '58000' ? MN_MUNI_CITY_CHARTER : MN_MUNI_CITY;
+      const schedule = fips === '43000' ? MN_MUNI_CITY_CHARTER : MN_MUNI_CITY;
       const mayor = office({
-        templateKey:
-          fips === '43000'
-            ? 'minneapolis-mayor'
-            : fips === '58000'
-              ? 'st-paul-mayor'
-              : 'city-mayor',
+        templateKey: fips === '43000' ? 'minneapolis-mayor' : 'city-mayor',
         officeTypeId: 'mayor',
         schedule,
         districtKey,
       });
       const council = office({
-        templateKey:
-          fips === '43000'
-            ? 'minneapolis-council'
-            : fips === '58000'
-              ? 'st-paul-council'
-              : 'city-council',
+        templateKey: fips === '43000' ? 'minneapolis-council' : 'city-council',
         officeTypeId: 'city-council',
         schedule,
         districtKey,
@@ -307,9 +298,59 @@ describe('Minnesota municipal family', () => {
       else if (contestsOf(council, 2029).length > 0) council2029.push(entry.city);
     }
     expect(mayor2027).toHaveLength(13);
-    expect(mayor2029.sort()).toEqual(['Minneapolis', 'Minnetonka', 'St. Paul', 'White Bear Lake']);
-    expect(council2027).toHaveLength(16);
+    expect(mayor2029.sort()).toEqual(['Minneapolis', 'Minnetonka', 'White Bear Lake']);
+    expect(council2027).toHaveLength(15);
     expect(council2029).toEqual(['Minneapolis']);
+    // St. Paul moved to presidential even years: sitting council and mayor run through end of 2028,
+    // next vote 2028-11-07, with no 2027 or 2029 elections.
+    const stPaulMayor = office({
+      templateKey: 'st-paul-mayor',
+      officeTypeId: 'mayor',
+      schedule: MN_MUNI_CITY_CHARTER,
+      districtKey: 'tiger:place:2758000',
+    });
+    const stPaulCouncil = office({
+      templateKey: 'st-paul-council',
+      officeTypeId: 'city-council',
+      schedule: MN_MUNI_CITY_CHARTER,
+      districtKey: 'tiger:place:2758000',
+    });
+    expect(contestsOf(stPaulMayor, 2025)).toEqual([['2025-11-04', 'general', null]]);
+    expect(contestsOf(stPaulMayor, 2027)).toEqual([]);
+    expect(contestsOf(stPaulMayor, 2028)).toEqual([['2028-11-07', 'general', null]]);
+    expect(contestsOf(stPaulMayor, 2029)).toEqual([]);
+    expect(contestsOf(stPaulCouncil, 2027)).toEqual([]);
+    expect(contestsOf(stPaulCouncil, 2028)).toEqual([['2028-11-07', 'general', null]]);
+    expect(contestsOf(stPaulCouncil, 2029)).toEqual([]);
+    expect(mnCharterTermYears(stPaulMayor, 2025, 4)).toBe(3);
+    expect(mnCharterTermYears(stPaulCouncil, 2023, 4)).toBe(5);
+    expect(mnCharterTermYears(stPaulCouncil, 2025, 4)).toBe(3);
+    expect(mnCharterTermYears(stPaulCouncil, 2028, 4)).toBe(4);
+    // St. Cloud wards elected in 2026 have 3-year terms under Charter § 2.10.
+    expect(
+      mnCharterTermYears(
+        {
+          state: 'MN',
+          jurisdictionKey: 'census:194666',
+          officeTypeId: 'city-council',
+          title: 'St. Cloud city Council Member, Ward 1',
+        },
+        2026,
+        4,
+      ),
+    ).toBe(3);
+    expect(
+      mnCharterTermYears(
+        {
+          state: 'MN',
+          jurisdictionKey: 'census:194666',
+          officeTypeId: 'city-council',
+          title: 'St. Cloud city Council Member At Large',
+        },
+        2024,
+        4,
+      ),
+    ).toBe(4);
     // St. Anthony (Stearns County, 2756698) keeps even years; St. Anthony (Hennepin/Ramsey, 2756680) votes 2027.
     const stAnthonyStearns = office({ districtKey: 'tiger:place:2756698' });
     const stAnthonyMetro = office({ districtKey: 'tiger:place:2756680' });

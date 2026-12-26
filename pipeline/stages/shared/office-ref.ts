@@ -130,6 +130,7 @@ export class OfficeRefUnscheduled extends Error {
 
 const PLACE_KEYED_RULES_STATES: ReadonlySet<string> = new Set([
   'CO',
+  'CT',
   'IL',
   'IN',
   'LA',

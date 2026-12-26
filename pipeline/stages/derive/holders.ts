@@ -2,6 +2,7 @@
 // Multi-seat boards stack active certified cohorts across staggered cycles; a certified winner
 // replaces a stale sourced holder only when a cited term-start rule exists, handover has arrived,
 // the sourced term ended, and the sourced evidence predates handover. Pure.
+import { mnCharterTermYears } from '@citizenrun/rules/states/mn/municipal';
 import {
   BOfficeholderSchema,
   BPersonAliasSchema,
@@ -1048,7 +1049,19 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           office.seats === 1
             ? (scheduledRegularDates.find((d) => d > candidateResult.election_date) ?? null)
             : null;
-        const claim = seatClaim(candidateResult, electing, rule, office.term_years, input.today, {
+        const effectiveTermYears = mnCharterTermYears(
+          {
+            state: officeState,
+            jurisdictionKey: office.jurisdiction_key,
+            districtKey: office.district_key,
+            officeTypeId: office.office_type_id,
+            title: office.title,
+            slug: office.slug,
+          },
+          cycleYearOf(candidateResult, electing),
+          office.term_years,
+        );
+        const claim = seatClaim(candidateResult, electing, rule, effectiveTermYears, input.today, {
           nextRegularElectionDate,
         });
         if (claim.state === 'elect') {

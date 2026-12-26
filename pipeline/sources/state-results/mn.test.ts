@@ -5,6 +5,7 @@ import { FIXTURE_LAYOUT } from '../../__fixtures__/state-results/mn/zz-layout.fi
 import { loadSources } from '../../lib/data-files.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import {
+  MN_ELECTION_DATES,
   MN_MEDIA_FILES,
   MN_RESULTS_LAYOUTS,
   SOURCE,
@@ -14,6 +15,7 @@ import {
   mnContestWinners,
   mnCountyName,
   mnDateFolderUrls,
+  mnExportFilesForDate,
   parseMnElectionFolder,
   parseMnMediaFile,
   parseMnPrecinctStats,
@@ -242,12 +244,56 @@ describe('mn-sos-results parse', () => {
 });
 
 describe('mn-sos-results source', () => {
-  it('ships with export status while listDates and fetchDate stay no-op stubs', async () => {
-    const { ctx, fetcher } = tableContext({});
+  it('lists November 2022–2026 and August election dates and fetches their static media files', async () => {
+    const localRow =
+      'MN;62;;5001;Council Member Ward 4 (City of St. Paul);58000;1001;Molly Coleman;;;NP;10;10;3200;58.18;5500\n';
+    const { ctx, fetcher } = tableContext({
+      'https://electionresultsfiles.sos.mn.gov/20250812/local.txt': new TextEncoder().encode(
+        localRow,
+      ),
+    });
     expect(SOURCE.status).toBe('export');
-    expect(await SOURCE.listDates(ctx)).toBeNull();
-    expect(await SOURCE.fetchDate(ctx, '2026-11-03', null)).toBeNull();
-    expect(fetcher.calls).toEqual([]);
+    expect(MN_ELECTION_DATES).toEqual([
+      '2022-08-09',
+      '2022-11-08',
+      '2023-08-08',
+      '2023-11-07',
+      '2024-08-13',
+      '2024-11-05',
+      '2025-08-12',
+      '2025-11-04',
+      '2026-08-11',
+      '2026-11-03',
+    ]);
+    expect(await SOURCE.listDates(ctx)).toEqual(
+      MN_ELECTION_DATES.filter((date) => date <= ctx.today),
+    );
+    expect(mnExportFilesForDate('2026-11-03')).toEqual([
+      'allracesbycounty.txt',
+      'local.txt',
+      'SDRace.txt',
+    ]);
+    expect(mnExportFilesForDate('2025-08-12')).toEqual([
+      'local.txt',
+      'cntyRaces.txt',
+      'SDRace.txt',
+    ]);
+    expect(SOURCE.expectedExportUrls?.('2025-08-12')).toEqual([
+      'https://electionresultsfiles.sos.mn.gov/20250812/local.txt',
+      'https://electionresultsfiles.sos.mn.gov/20250812/cntyRaces.txt',
+      'https://electionresultsfiles.sos.mn.gov/20250812/SDRace.txt',
+    ]);
+
+    const stored = await SOURCE.fetchDate(ctx, '2025-08-12', null);
+    expect(stored).not.toBeNull();
+    expect(stored?.url).toBe('https://electionresultsfiles.sos.mn.gov/20250812/local.txt');
+    expect(fetcher.calls.length).toBe(3);
+    if (stored !== null) {
+      const parsed = await SOURCE.parseStored?.(stored, new TextEncoder().encode(localRow));
+      expect(parsed?.map((t) => [t.contestName, t.districtText])).toEqual([
+        ['Council Member Ward 4 (City of St. Paul)', '58000'],
+      ]);
+    }
     expect(countingFetcher().calls()).toBe(0);
   });
 

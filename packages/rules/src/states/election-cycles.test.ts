@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { rulesFor } from '../index.ts';
 import type { OfficeRef } from '../types.ts';
-import { MN_NOVEMBER_TOWNS } from './mn/november-towns.ts';
+import {
+  MN_LIKELY_SIX_YEAR_SUPERVISOR_TOWNS,
+  MN_NOVEMBER_TOWNS,
+  MN_SIX_YEAR_SUPERVISOR_TOWNS,
+  mnNovemberTownOfficeSchedule,
+} from './mn/november-towns.ts';
 
 function baseOffice(overrides: Partial<OfficeRef>): OfficeRef {
   return {
@@ -48,7 +53,45 @@ describe('verified local election-year schedules', () => {
     // 112 to 98 days before 2028-11-07 -> July/August window, not January.
     expect(tracks?.[0]?.closesOn.value.slice(0, 7)).toBe('2028-08');
     // Expanded verified set of Minnesota November-even towns (Aitkin, Teien, Morristown, Nereson, Gentilly, etc.).
-    expect(MN_NOVEMBER_TOWNS.size).toBe(719);
+    expect(MN_NOVEMBER_TOWNS.size).toBe(721);
+    expect(MN_SIX_YEAR_SUPERVISOR_TOWNS.size).toBe(50);
+    expect(MN_LIKELY_SIX_YEAR_SUPERVISOR_TOWNS.size).toBe(23);
+    // Proven six-year board (Arveson township) gets 6-year staggered terms; likely six-year boards
+    // get null term length so sitting 2022 supervisors are not ended early.
+    expect(mnNovemberTownOfficeSchedule('census:128927', 'town-supervisors')).toMatchObject({
+      termYears: 6,
+      seats: 3,
+    });
+    for (const likelyKey of MN_LIKELY_SIX_YEAR_SUPERVISOR_TOWNS) {
+      expect(mnNovemberTownOfficeSchedule(likelyKey, 'town-supervisors')?.termYears).toBeNull();
+    }
+    // Adrian township clerk votes 2028 (4-year term), treasurer votes 2030 (4-year term).
+    expect(mnNovemberTownOfficeSchedule('census:168518', 'town-clerk')).toMatchObject({
+      termYears: 4,
+      stagger: [{ group: 'A', seats: 1, every: 4, first: 2024 }],
+    });
+    expect(mnNovemberTownOfficeSchedule('census:168518', 'town-treasurer')).toMatchObject({
+      termYears: 4,
+      stagger: [{ group: 'A', seats: 1, every: 4, first: 2026 }],
+    });
+    const adrianClerk = baseOffice({
+      state: 'MN',
+      templateKey: 'town-clerk',
+      officeTypeId: 'township-officer',
+      jurisdictionKind: 'township',
+      jurisdictionKey: 'census:168518',
+      schedule: 'mn_muni_town_march',
+      trackSet: 'mn_muni_town',
+    });
+    expect(mn?.contests({ office: adrianClerk, year: 2026 })).toEqual([]);
+    expect(mn?.contests({ office: adrianClerk, year: 2028 }).map((c) => c.date)).toEqual([
+      '2028-11-07',
+    ]);
+    const adrianTreasurer = { ...adrianClerk, templateKey: 'town-treasurer' };
+    expect(mn?.contests({ office: adrianTreasurer, year: 2028 })).toEqual([]);
+    expect(mn?.contests({ office: adrianTreasurer, year: 2030 }).map((c) => c.date)).toEqual([
+      '2030-11-05',
+    ]);
     for (const key of [
       'census:128796',
       'census:168047',

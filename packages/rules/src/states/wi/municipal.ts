@@ -268,6 +268,27 @@ export function townVillageFilingRoutes(
   };
 }
 
+function caucusTrack(contest: ContestRef): TrackOut {
+  const year = Number(contest.date.slice(0, 4));
+  const window = caucusWindow(year);
+  return {
+    track: 'nonpartisan',
+    opensOn: window.opensOn,
+    closesOn: window.closesOn,
+    closesTime: null,
+    petitionOpens: null,
+    petitionDue: null,
+    fee: computed({ kind: 'none' }, CAUCUS),
+    signatures: computed<SignatureRule>({ kind: 'none' }, CAUCUS),
+    alternatives: [],
+    whereToFile: computed(
+      'the town or village caucus (held between January 2 and January 21; check the municipal clerk for the caucus date or whether nomination papers are adopted)',
+      CAUCUS_WINDOW,
+    ),
+    withdrawalDeadline: null,
+  };
+}
+
 function filingTracks(
   input: { readonly office: OfficeRef; readonly contest: ContestRef },
   holidays: StateHolidays,
@@ -277,14 +298,10 @@ function filingTracks(
     case WI_MUNI_PAPERS:
       return contest.kind === 'general' ? [papersTrack(office, contest, holidays)] : [];
     case WI_MUNI_CAUCUS:
-      // Towns and villages nominate either by caucus (January 2 to 21, 8.05(1)(a)) or by
-      // nomination papers when adopted under 8.05(3)(a) or (4)(a), due at 5 p.m. on the first
-      // Tuesday in January (8.10(2)(a)). Expose the nomination-papers deadline track so candidates
-      // do not miss the earlier filing cutoff; the caucus window is exposed in caucusWindow,
-      // townVillageFilingRoutes, and the run plan.
-      return contest.kind === 'general'
-        ? [papersTrack(office, contest, holidays, TOWN_VILLAGE_PAPERS)]
-        : [];
+      // Towns and villages nominate by caucus (January 2 to January 21, Wis. Stat. 8.05(1)(a))
+      // unless they adopt nomination papers under 8.05(3)(a) or (4)(a). Expose the statutory
+      // caucus window as the default track; both routes are available via townVillageFilingRoutes.
+      return contest.kind === 'general' ? [caucusTrack(contest)] : [];
     default:
       throw new RangeError(`wi municipal: unknown track set ${office.trackSet}`);
   }
@@ -372,7 +389,11 @@ function runPlan(
   if (on < RUN_PLAN_FROM || !RUN_PLAN_OFFICE_TYPES.includes(officeTypeId)) {
     return null;
   }
-  if (track === null) {
+  if (
+    track === null ||
+    (track === 'nonpartisan' &&
+      (officeTypeId === 'township-board' || officeTypeId === 'township-officer'))
+  ) {
     return plan(true);
   }
   return track === 'nonpartisan' ? plan(false) : null;

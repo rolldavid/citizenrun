@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { decodeHtml } from '../crawlers/text-decode.ts';
 import {
   validateWebsite,
+  validateWebsiteWithHygiene,
   websiteOutcome,
   websiteRequestUrl,
 } from '../crawlers/website-validate.ts';
@@ -1796,16 +1797,25 @@ async function websiteStep(
     'units_website_from_nces',
     withWebsite.filter((unit) => unit.webAddress === null).length,
   );
+  const clearedForDiscovery = new Set<string>();
   await pool(withWebsite, WEBSITE_CONCURRENCY, async (unit) => {
     const nces = unit.webAddress === null ? unit.nces : null;
     const address = unit.webAddress ?? nces?.address ?? '';
     const freshMeta = (): FieldMetaRow => nces?.meta ?? websiteMeta(unit.pid6, address, checkedAt);
-    const verdict = await validateWebsite(ctx.fetcher, address, state);
+    const verdict = await validateWebsiteWithHygiene(
+      ctx.fetcher,
+      { webAddress: address, unitId: unit.pid6, state, kind: unit.kind },
+      state,
+      { bucket: ctx.bucket },
+    );
     const before = previous.get(unitKey(unit.pid6)) ?? null;
     const outcome = websiteOutcome(verdict, before?.url ?? null);
     coverage.add(outcome.counter);
     if (outcome.website === null) {
       websites.set(unit.pid6, null);
+      if (verdict.kind === 'invalid' && verdict.needsDiscovery === true) {
+        clearedForDiscovery.add(unit.pid6);
+      }
     } else if (outcome.kept && before !== null) {
       websites.set(unit.pid6, { url: outcome.website, meta: before.meta ?? freshMeta() });
     } else {
@@ -1813,8 +1823,17 @@ async function websiteStep(
     }
   });
 
-  const unlisted = input.units.filter((unit) => unit.webAddress === null && unit.nces === null);
+  const unlisted = input.units.filter(
+    (unit) =>
+      (unit.webAddress === null && unit.nces === null) || clearedForDiscovery.has(unit.pid6),
+  );
   if (unlisted.length === 0) return { websites, dotgovEdition: null };
+  const discoveryUnits =
+    clearedForDiscovery.size === 0
+      ? input.units
+      : input.units.map((unit) =>
+          clearedForDiscovery.has(unit.pid6) ? { ...unit, listed: false } : unit,
+        );
   const dotgov = await dotgovOnce(ctx);
   const wikidata = unlisted.some((unit) => wikidataCode(unit.feature) !== null)
     ? await wikidataSites(ctx, state)
@@ -1822,10 +1841,11 @@ async function websiteStep(
   const recorder = bodyRecorder(ctx.fetcher);
   const discovered = await discoverWebsites({
     state,
-    units: input.units,
+    units: discoveryUnits,
     dotgov: dotgov === null ? null : { sourceUrl: dotgov.edition.sourceUrl, rows: dotgov.rows },
     wikidata,
-    validate: (address) => validateWebsite(recorder.fetcher, address, state),
+    validate: (address) =>
+      validateWebsite(recorder.fetcher, address, state, { bucket: ctx.bucket }),
     fetchHome: async (address) => {
       const url = websiteRequestUrl(address);
       const found = url === null ? undefined : recorder.body(url);
