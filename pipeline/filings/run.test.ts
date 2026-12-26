@@ -745,6 +745,9 @@ describe('runFilings', () => {
         outcome: 'none',
         carried: { readAt: at(12), snapshot: { fetched_at: at(11) } },
       });
+      // The next snapshot of the same bytes is newer than the record of that read.
+      const last = await runAt(bucket, 14, [adapter(SOURCE, [LIST])]);
+      expect(last.carried).toMatchObject({ readAt: at(14), snapshot: { fetched_at: at(14) } });
     });
 
     it('stays with a dry run', async () => {

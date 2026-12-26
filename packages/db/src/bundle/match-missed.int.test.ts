@@ -93,6 +93,9 @@ describe('a filing the list no longer has', () => {
     await listed([ana], read(16, 12), load(16, 13));
     await listed([ana], read(16, 20), load(16, 21));
     expect(await stored(bo)).toEqual({ ...FILED, missed_at: read(16, 12) });
+    // Seventeen hours later it is still the same day where the day ends last.
+    await listed([ana], read(17, 5), load(17, 6));
+    expect(await stored(bo)).toEqual({ ...FILED, missed_at: read(16, 12) });
   });
 
   it('counts one read once, also when a full edition carries it on another day', async () => {
@@ -136,6 +139,10 @@ describe('a filing the list no longer has', () => {
     await listed([ana, bo, carl], read(16, 9), load(16, 12));
     await listed([ana, bo], read(16, 10), load(16, 13));
     expect(await stored(carl)).toEqual({ ...FILED, missed_at: read(16, 10) });
+    // The same for one that was known before.
+    await listed([ana, bo], read(17, 9), load(17, 12));
+    await listed([ana, carl], read(17, 10), load(17, 13));
+    expect(await stored(bo)).toEqual({ ...FILED, missed_at: read(17, 10) });
   });
 
   it('is not withdrawn by two reads less than twelve hours apart, on whichever days', async () => {
@@ -248,6 +255,10 @@ describe('the rows of a source that was not read in full', () => {
     expect((await stored(bo))?.status).toBe('withdrawn');
     await listed([ana, bo], read(18), load(18));
     expect(await stored(bo)).toEqual(FILED);
+    // A miss stays a miss.
+    await listed([ana], read(19), load(19));
+    await carried([ana, withdrew], read(20), load(20));
+    expect(await stored(bo)).toEqual({ status: 'withdrawn', gone: false, missed_at: read(19) });
   });
 
   it('bring nobody back either when they are not the rows the entry counts', async () => {
