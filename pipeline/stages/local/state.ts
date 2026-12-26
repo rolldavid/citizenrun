@@ -348,6 +348,28 @@ export async function snapshotAllRosterStates(
   return { copied, skipped, missing };
 }
 
+/** The immutable snapshot of `source` for `state` in `period`; null when absent or unreadable. */
+export async function readRosterSnapshot<T>(
+  ctx: Pick<RunContext, 'bucket' | 'log'>,
+  period: string,
+  state: string,
+  source: RosterSource,
+  payload: z.ZodType<T>,
+): Promise<RosterRead<T> | null> {
+  try {
+    return await ctx.bucket.getJson(
+      rosterSnapshotKey(period, state, source),
+      rosterReadSchema(payload),
+    );
+  } catch (error) {
+    if (error instanceof BucketJsonError) {
+      ctx.log.warn('local.roster_snapshot_unreadable', { state, source, period });
+      return null;
+    }
+    throw error;
+  }
+}
+
 /** The stored read of `source` for `state`; null when there is none or it does not parse. */
 export async function readRosterState<T>(
   ctx: Pick<RunContext, 'bucket' | 'log'>,

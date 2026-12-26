@@ -1019,11 +1019,13 @@ describe('RecordIssueScreenView', () => {
         body: null,
         focus: { param: 'vote', value: target.rollCallKey },
       });
-      const row = await screen.findByTestId('record.vote-1');
-      expect(row.textContent).toContain(target.measure.identifier);
+      // A refresh may draw the row again after it first appears: the one on the screen now counts.
       await waitFor(() => {
+        const row = screen.getByTestId('record.vote-1');
+        expect(row.textContent).toContain(target.measure.identifier);
         expect(document.activeElement).toBe(row);
       });
+      const row = screen.getByTestId('record.vote-1');
       expect(focus.mock.contexts.filter((node) => node === row)).toHaveLength(1);
       expect(
         api.requests
@@ -1086,11 +1088,13 @@ describe('RecordIssueScreenView', () => {
       ).toEqual([SENATE.key, SENATE.key, HOUSE.key]);
 
       release();
-      const row = await screen.findByTestId('record.vote-0');
-      expect(row.textContent).toContain(target.measure.identifier);
+      // A refresh may draw the row again after it first appears: the one on the screen now counts.
       await waitFor(() => {
+        const row = screen.getByTestId('record.vote-0');
+        expect(row.textContent).toContain(target.measure.identifier);
         expect(document.activeElement).toBe(row);
       });
+      const row = screen.getByTestId('record.vote-0');
       expect(focus.mock.contexts.filter((node) => node === row)).toHaveLength(1);
       expect(screen.getByTestId('record.issue-tabs-larger').getAttribute('aria-selected')).toBe(
         'true',

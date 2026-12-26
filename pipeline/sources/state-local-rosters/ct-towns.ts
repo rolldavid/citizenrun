@@ -40,12 +40,39 @@ export const ctBooks = [
 export type CtBook = (typeof ctBooks)[number];
 export const ctDate = '2026-09-22';
 // Registrars of voters elected in November 2026 take office January 6, 2027 (CGS § 9-190a).
-// Town clerks are elected in odd-numbered municipal years (May 2027 for Union, November 2027 otherwise).
+// Town clerks elected in odd-numbered municipal years take office July 1, 2027 in Union (May election)
+// and January 3, 2028 in November-election towns (CGS § 9-189).
+export const CT_REGISTRAR_TERM_END = '2027-01-05';
+export const CT_UNION_CLERK_TERM_END = '2027-06-30';
+export const CT_TOWN_CLERK_TERM_END = '2028-01-02';
+
+export function ctTermEnd(book: CtBook | string, town?: string): string {
+  const key = typeof book === 'string' ? book : book.key;
+  if (key === 'ct-sots-registrars') return CT_REGISTRAR_TERM_END;
+  if (town === 'Union') return CT_UNION_CLERK_TERM_END;
+  return CT_TOWN_CLERK_TERM_END;
+}
+
 export function ctPeriod(day: string, book?: CtBook | string): boolean {
   if (day < '2026-12-20') return false;
   const key = typeof book === 'string' ? book : book?.key;
-  if (key === 'ct-sots-registrars') return day < '2027-01-06';
-  return day < '2027-11-01';
+  if (key === 'ct-sots-registrars') return day <= CT_REGISTRAR_TERM_END;
+  return day <= CT_TOWN_CLERK_TERM_END;
+}
+
+/** Active term window plus the 60-day post-term-end hold window for saved rows. */
+export function ctHoldPeriod(
+  day: string,
+  book?: CtBook | string,
+  town?: string,
+  holdDays = 60,
+): boolean {
+  if (day < '2026-12-20') return false;
+  const termEnd = book === undefined ? CT_TOWN_CLERK_TERM_END : ctTermEnd(book, town);
+  if (day <= termEnd) return true;
+  const elapsed =
+    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${termEnd}T00:00:00.000Z`)) / 86_400_000;
+  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
 }
 export const isCtBook = (id: string) => ctBooks.some((b) => b.key === id);
 
@@ -63,7 +90,7 @@ export function ctOfficer(
   // Neither deputy registrars nor assistants have the listed registrar title.
   if (
     !ctPeriod(day, book) ||
-    (book.key === 'ct-sots-town-clerks' && town === 'Union' && day >= '2027-05-01') ||
+    (book.key === 'ct-sots-town-clerks' && town === 'Union' && day > CT_UNION_CLERK_TERM_END) ||
     !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(town) ||
     !(tag === 'Elec' || tag === 'Re-e' || (book.size === 2 && tag === 'Appo')) ||
     !holder?.first ||

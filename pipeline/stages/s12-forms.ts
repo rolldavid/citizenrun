@@ -280,6 +280,26 @@ export async function runForms(
         formId: entry.id,
         fileSha256Prefix: hashPrefix(record.sha256),
       });
+      for (const row of entryRows(state, entry)) {
+        rows.push(
+          BFormSchema.parse({
+            source_key: row.sourceKey,
+            state,
+            office_type_id: row.officeTypeId,
+            jurisdiction_key: entry.jurisdiction_key,
+            kind: entry.kind,
+            ballot_line: row.ballotLine,
+            title: entry.title,
+            source_url: row.sourceUrl,
+            asset: `../../${bucketKeys.asset('forms', record.sha256, 'pdf')}`,
+            sha256: record.sha256,
+            field_map: null,
+            status: 'link_only',
+            check_by_hand: true,
+            checked_at: record.checked_at,
+          }),
+        );
+      }
       continue;
     }
     const decided = await decideStatus(

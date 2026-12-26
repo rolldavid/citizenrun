@@ -106,7 +106,9 @@ it('rejects missing counties, changed roles, editions, expired dates and ambiguo
     '2026-12-17',
   ])
     expect(parseGaTax(table, bad, confirm, today).kind).toBe('format');
-  expect(parseGaTax(table, stamp, confirm, '2027-02-01').kind).toBe('format');
+  expect(parseGaTax(table, stamp, confirm, '2027-02-01').kind).toBe('ok');
+  expect(parseGaTax(table, stamp, confirm, '2028-12-31').kind).toBe('ok');
+  expect(parseGaTax(table, stamp, confirm, '2029-01-01').kind).toBe('format');
 });
 
 it('joins only exact county, template and role with original proof, withholding stale or failed receipts', () => {
