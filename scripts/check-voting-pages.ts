@@ -19,18 +19,13 @@ const VotingPagesSchema = z.array(
     checked_with: z.enum(['request', 'browser']),
     notes: z.string().min(1).optional(),
     not_for: z
-      .union([
-        z.strictObject({
-          offices: z.array(z.string()).min(1),
-          page: SafeUrlSchema,
-          says: z.string().trim().min(1),
-        }),
-        z.strictObject({
-          offices: z.array(z.string()).min(1),
-          reason: z.literal('not confirmed'),
-        }),
-      ])
+      .strictObject({
+        offices: z.array(z.string()).min(1),
+        page: SafeUrlSchema,
+        says: z.string().trim().min(1),
+      })
       .optional(),
+    not_confirmed: z.array(z.string()).min(1).optional(),
   }),
 );
 
@@ -39,11 +34,6 @@ export type VotingPageRow = z.infer<typeof VotingPagesSchema>[number];
 export function readVotingPages(): VotingPageRow[] {
   const path = join(repoRoot(), 'data/voting-pages.yaml');
   return VotingPagesSchema.parse(parse(readFileSync(path, 'utf8')));
-}
-
-/** The official page by which a state's page does not tell of some offices; null where none is named. */
-export function notForPageOf(notFor: VotingPageRow['not_for']): string | null {
-  return notFor !== undefined && 'page' in notFor ? notFor.page : null;
 }
 
 /** Whether an address is on one of the domains or under one. */
@@ -64,6 +54,10 @@ const FEW_WORDS = 600;
 /** The words of a page that asks whether a person is there. */
 const CAPTCHA =
   /captcha|perfdrive|cf-chl|just a moment|incapsula|access denied|are you (?:a )?human/iu;
+/** An address where a busy site keeps its visitors until it lets them in. */
+const WAITING_ROOM = /queue-it|waiting-?room|[/.]queue[/.]/iu;
+/** The path of a site's home page, in one of its languages or not. */
+const HOME = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/?)?(?:(?:index|home|default)(?:\.[a-z]+)?\/?)?$/iu;
 const HEADERS = { 'user-agent': 'Mozilla/5.0 (compatible; link-check)', accept: 'text/html,*/*' };
 
 /** An address without what does not name its page: case of the host, "www.", a last slash, a query. */
@@ -90,35 +84,38 @@ function failureOf(error: unknown): string {
   return error instanceof Error ? error.name : 'failed';
 }
 
-/** What one address answers. A redirect for good is a move; one for now is followed. */
-export async function checkPage(
+const isHome = (url: string): boolean => HOME.test(new URL(url).pathname);
+
+/**
+ * What one address answers. A redirect for good to another page is a move, and so is any to the site's
+ * home page or off the state's hosts; another one for now is followed.
+ */
+async function answerOf(
   url: string,
   hosts: readonly string[],
-  ask: Ask = fetch,
+  ask: Ask,
 ): Promise<Pick<PageCheck, 'state' | 'why'>> {
   let at = url;
   for (let hop = 0; hop <= MOST_HOPS; hop += 1) {
-    let response: Response;
-    try {
-      response = await ask(at, {
-        redirect: 'manual',
-        headers: HEADERS,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-    } catch (error) {
-      const why = failureOf(error);
-      return { state: why === 'ENOTFOUND' ? 'gone' : 'not checked', why };
-    }
+    const response = await ask(at, {
+      redirect: 'manual',
+      headers: HEADERS,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
     const { status } = response;
     const to = status >= 300 && status < 400 ? response.headers.get('location') : null;
     if (to !== null) {
       await response.body?.cancel();
       const next = new URL(to, at).toString();
-      const forGood = status === 301 || status === 308;
       if (CAPTCHA.test(next)) {
         return { state: 'not checked', why: 'asks for a person' };
       }
-      if ((forGood && pageOf(next) !== pageOf(at)) || !isUnder(next, hosts)) {
+      const inside = isUnder(next, hosts);
+      if (!inside && WAITING_ROOM.test(next)) {
+        return { state: 'not checked', why: 'a waiting room' };
+      }
+      const forGood = status === 301 || status === 308;
+      if (!inside || (forGood && pageOf(next) !== pageOf(at)) || (isHome(next) && !isHome(url))) {
         return { state: 'moved', why: `to ${next}` };
       }
       at = next;
@@ -136,6 +133,20 @@ export async function checkPage(
   return { state: 'not checked', why: 'too many redirects' };
 }
 
+/** What one address answers; a request or a page that breaks off says nothing, a host that is no more does. */
+export async function checkPage(
+  url: string,
+  hosts: readonly string[],
+  ask: Ask = fetch,
+): Promise<Pick<PageCheck, 'state' | 'why'>> {
+  try {
+    return await answerOf(url, hosts, ask);
+  } catch (error) {
+    const why = failureOf(error);
+    return { state: why === 'ENOTFOUND' ? 'gone' : 'not checked', why };
+  }
+}
+
 /** Every address of the file, each asked once, one after the other. */
 export async function checkVotingPages(
   rows: readonly VotingPageRow[],
@@ -145,7 +156,7 @@ export async function checkVotingPages(
   for (const { state, url, hosts, not_for: notFor } of rows) {
     for (const [address, name] of [
       [url, state],
-      [notForPageOf(notFor), `${state} not_for`],
+      [notFor?.page ?? null, `${state} not_for`],
     ] as const) {
       if (address === null) {
         continue;

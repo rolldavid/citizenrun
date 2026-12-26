@@ -11,7 +11,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
-import { isUnder, notForPageOf, readVotingPages } from './check-voting-pages.ts';
+import { isUnder, readVotingPages } from './check-voting-pages.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
 const OfficesSchema = z.array(z.object({ key: z.string(), state: z.string(), site: z.string() }));
@@ -65,9 +65,10 @@ describe('the pages that say where to vote', () => {
   it('the code leaves out the offices that a row names, each a known type', () => {
     expect(VOTING_PAGES_NOT_FOR).toEqual(
       Object.fromEntries(
-        pages.flatMap((page) =>
-          page.not_for === undefined ? [] : [[page.state, page.not_for.offices]],
-        ),
+        pages.flatMap(({ state, not_for: notFor, not_confirmed: notConfirmed }) => {
+          const offices = [...(notFor?.offices ?? []), ...(notConfirmed ?? [])];
+          return offices.length === 0 ? [] : [[state, offices]];
+        }),
       ),
     );
     const types = z
@@ -81,7 +82,7 @@ describe('the pages that say where to vote', () => {
 
   it("leads only to a domain of the row's own state", () => {
     for (const { state, url, hosts, not_for: notFor } of pages) {
-      for (const address of [url, notForPageOf(notFor)]) {
+      for (const address of [url, notFor?.page ?? null]) {
         expect(address === null || isUnder(address, hosts), `${state} ${String(address)}`).toBe(
           true,
         );

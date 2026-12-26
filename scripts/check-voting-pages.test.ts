@@ -60,6 +60,38 @@ describe('checkPage', () => {
     );
   });
 
+  it('takes a page that breaks off as not checked', async () => {
+    const broken: Answer = () =>
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.error(new TypeError('terminated', { cause: { code: 'ECONNRESET' } }));
+          },
+        }),
+      );
+    expect(await checkPage(URL_OF, HOSTS, site({ [URL_OF]: broken }))).toEqual({
+      state: 'not checked',
+      why: 'ECONNRESET',
+    });
+  });
+
+  it("calls a redirect to the site's home page a move, also one for now, unless home was asked", async () => {
+    for (const home of ['/', '/en-us/', '/index.html', '/Home']) {
+      const at = new URL(home, URL_OF).toString();
+      const answers = { [URL_OF]: answer(302, { location: home }), [at]: answer(200) };
+      expect(await stateOf(answers), home).toBe('moved');
+    }
+    const root = 'https://vote.example.gov/';
+    const start = 'https://vote.example.gov/home';
+    const asked = site({ [root]: answer(302, { location: '/home' }), [start]: answer(200) });
+    expect((await checkPage(root, HOSTS, asked)).state).toBe('there');
+  });
+
+  it('takes a waiting room outside the site as not checked', async () => {
+    const location = 'https://example.queue-it.net/?c=example&t=1';
+    expect(await stateOf({ [URL_OF]: answer(302, { location }) })).toBe('not checked');
+  });
+
   it('follows a redirect for now, and one that names the same page', async () => {
     const session = 'https://www.elections.example.gov/lookup?s=1';
     expect(

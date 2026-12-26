@@ -6,8 +6,8 @@
 # holds the two together, and every address to the State's own domains, which `hosts` lists.
 # `not_for` names the offices whose own body runs their vote, or whose vote falls on a day of its own that
 # the page does not tell of: they get no link. `says` is the sentence of the official page in `page`.
-# `reason: not confirmed` stands where no such sentence was found, nor one by which the page tells of
-# their vote.
+# `not_confirmed` names the offices of which no such sentence was found, nor one by which the page tells
+# of their vote: no link is better than a wrong one.
 - state: AK
   url: 'https://www.elections.alaska.gov/election-polls/'
   hosts: [alaska.gov]
@@ -85,6 +85,7 @@
   hosts: [hawaii.gov]
   checked_on: '2026-12-26'
   checked_with: request
+  not_confirmed: [city-officer]
 - state: IA
   url: 'https://apps.sos.iowa.gov/elections/voterreg/pollingplace/search.aspx'
   hosts: [iowa.gov]
@@ -125,19 +126,19 @@
   hosts: [state.ma.us]
   checked_on: '2026-12-26'
   checked_with: browser
-  not_for:
-    offices: [township-board, township-officer, city-council, city-officer, school-board]
-    reason: not confirmed
+  not_confirmed: [township-board, township-officer, city-council, city-officer, school-board]
 - state: MD
   url: 'https://elections.maryland.gov/voting/where.html'
   hosts: [maryland.gov]
   checked_on: '2026-12-26'
   checked_with: request
+  not_confirmed: [mayor, city-council, city-officer]
 - state: ME
   url: 'https://www.maine.gov/portal/government/edemocracy/voter_lookup.php'
   hosts: [maine.gov]
   checked_on: '2026-12-26'
   checked_with: browser
+  not_confirmed: [township-board, township-officer, city-council, city-officer, school-board]
 - state: MI
   url: 'https://www.michigan.gov/sos/elections/voting/vote-on-election-day'
   hosts: [michigan.gov]
@@ -269,6 +270,7 @@
     says: >-
       The school board shall select the date of the election by resolution no later than the
       first regular meeting after January first of each year.
+  not_confirmed: [mayor, city-council, city-officer, township-board, township-officer]
 - state: TN
   url: 'https://web.go-vote-tn.elections.tn.gov/'
   hosts: [tn.gov]
