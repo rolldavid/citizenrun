@@ -313,193 +313,197 @@ async function pulledFolder(
   return { dir, key };
 }
 
-// Each step goes on from the one before it, so the order is never shuffled.
-describe('the field-report correction loop end to end', { shuffle: false }, () => {
-  it('step 1: triage, the host rule, the fetch and one pass A entry at the head of the queue', async () => {
-    const result = await loop(at(1));
-    expect(result.newReports).toBe(3);
-    expect((await recordOf(R1)).status).toBe('queued');
-    const r2 = await recordOf(R2);
-    expect(r2.status).toBe('host_not_allowed');
-    expect(r2.url).toBeNull();
-    expect(r2.host).toBe('www.example.com');
-    expect((await recordOf(R3)).status).toBe('no_link');
-    // Only the admitted official host was requested: its robots file and the page.
-    expect(world.transport.requests.length).toBeGreaterThan(0);
-    expect(new Set(world.transport.requests.map((req) => req.host))).toEqual(new Set([GOV_HOST]));
-    expect(world.transport.pages(GOV_HOST).map((req) => req.url)).toEqual([GOV_URL]);
-    const entry = await onlyEntry();
-    expect(entry.pass).toBe('A');
-    expect(entry.urgency_days).toBe(0);
-    expect(entry.refs.map((ref) => [ref.ref, ref.kind, ref.key])).toEqual([
-      ['o1', 'office', world.office.slug],
-    ]);
-    expect(entry.fields).toEqual(['filing_fee']);
-  });
-
-  it('step 2: ai-submit and ai-collect send one request with no tools and write the findings', async () => {
-    const entry = await onlyEntry();
-    world.ai.script(customIdFor(entry), {
-      kind: 'findings',
-      findings: [{ field: 'o1.filing_fee', value: '75', quote: FEE_QUOTE }],
+// Each step and each group goes on from the one before it, so the order is never shuffled.
+describe('the field-report correction loop', { shuffle: false }, () => {
+  describe('end to end', { shuffle: false }, () => {
+    it('step 1: triage, the host rule, the fetch and one pass A entry at the head of the queue', async () => {
+      const result = await loop(at(1));
+      expect(result.newReports).toBe(3);
+      expect((await recordOf(R1)).status).toBe('queued');
+      const r2 = await recordOf(R2);
+      expect(r2.status).toBe('host_not_allowed');
+      expect(r2.url).toBeNull();
+      expect(r2.host).toBe('www.example.com');
+      expect((await recordOf(R3)).status).toBe('no_link');
+      // Only the admitted official host was requested: its robots file and the page.
+      expect(world.transport.requests.length).toBeGreaterThan(0);
+      expect(new Set(world.transport.requests.map((req) => req.host))).toEqual(new Set([GOV_HOST]));
+      expect(world.transport.pages(GOV_HOST).map((req) => req.url)).toEqual([GOV_URL]);
+      const entry = await onlyEntry();
+      expect(entry.pass).toBe('A');
+      expect(entry.urgency_days).toBe(0);
+      expect(entry.refs.map((ref) => [ref.ref, ref.kind, ref.key])).toEqual([
+        ['o1', 'office', world.office.slug],
+      ]);
+      expect(entry.fields).toEqual(['filing_fee']);
     });
-    world.clock.set(at(2).getTime());
-    const submitted = await runSubmit(context(at(2)), {
-      ai: world.ai,
-      budgetUsd: 42,
-      purpose: 'extract',
+
+    it('step 2: ai-submit and ai-collect send one request with no tools and write the findings', async () => {
+      const entry = await onlyEntry();
+      world.ai.script(customIdFor(entry), {
+        kind: 'findings',
+        findings: [{ field: 'o1.filing_fee', value: '75', quote: FEE_QUOTE }],
+      });
+      world.clock.set(at(2).getTime());
+      const submitted = await runSubmit(context(at(2)), {
+        ai: world.ai,
+        budgetUsd: 42,
+        purpose: 'extract',
+      });
+      expect(submitted.exitCode).toBe(0);
+      expect(submitted.batches).toHaveLength(1);
+      world.ai.endAllBatches();
+      world.clock.set(at(3).getTime());
+      const collected = await runCollect(context(at(3)), {
+        ai: world.ai,
+        budgetUsd: 42,
+        rebuildStates: () => Promise.resolve(),
+      });
+      expect(collected.exitCode).toBe(0);
+      expect(collected.items).toBe(1);
+      // The one request for the text: no tools, one office ref and only o1.filing_fee (D-286 rule 7).
+      const sent = world.ai.requests.filter(
+        (r) => r.via === 'batch' && r.key === customIdFor(entry),
+      );
+      expect(sent).toHaveLength(1);
+      const params = sent[0]?.params as Record<string, unknown>;
+      expect(params).not.toHaveProperty('tools');
+      const user = (sent[0]?.request.content ?? [])
+        .flatMap((block) => (block.type === 'text' ? [block.text] : []))
+        .join('\n');
+      const offices = /<offices>\n([\s\S]*?)\n<\/offices>/.exec(user)?.[1]?.split('\n') ?? [];
+      expect(offices.map((line) => line.split(':')[0])).toEqual(['o1']);
+      expect(user).not.toContain('<contests>');
+      const fields = /<fields>\n([\s\S]*?)\n<\/fields>/.exec(user)?.[1]?.split('\n') ?? [];
+      expect(fields.map((line) => line.split(':')[0])).toEqual(['o1.filing_fee']);
+      const findings = await readFindings(world.bucket, entry.text_sha256, 'A');
+      expect(findings).not.toBeNull();
+      expect(await world.bucket.head(bucketKeys.findings(entry.text_sha256, 'A'))).not.toBeNull();
     });
-    expect(submitted.exitCode).toBe(0);
-    expect(submitted.batches).toHaveLength(1);
-    world.ai.endAllBatches();
-    world.clock.set(at(3).getTime());
-    const collected = await runCollect(context(at(3)), {
-      ai: world.ai,
-      budgetUsd: 42,
-      rebuildStates: () => Promise.resolve(),
+
+    it('step 3: the loop turns the grounded finding into field_report evidence', async () => {
+      await loop(at(4));
+      const record = await recordOf(R1);
+      expect(record.status).toBe('supported');
+      expect(record.evidence).toHaveLength(1);
+      expect(record.evidence[0]).toMatchObject({
+        table: 'offices',
+        key: world.office.slug,
+        column: 'filing_fee_cents',
+        kind: 'field_report',
+        value: FEE_CENTS,
+        source_url: GOV_URL,
+        quote: FEE_QUOTE,
+      });
     });
-    expect(collected.exitCode).toBe(0);
-    expect(collected.items).toBe(1);
-    // The one request for the text: no tools, one office ref and only o1.filing_fee (D-286 rule 7).
-    const sent = world.ai.requests.filter((r) => r.via === 'batch' && r.key === customIdFor(entry));
-    expect(sent).toHaveLength(1);
-    const params = sent[0]?.params as Record<string, unknown>;
-    expect(params).not.toHaveProperty('tools');
-    const user = (sent[0]?.request.content ?? [])
-      .flatMap((block) => (block.type === 'text' ? [block.text] : []))
-      .join('\n');
-    const offices = /<offices>\n([\s\S]*?)\n<\/offices>/.exec(user)?.[1]?.split('\n') ?? [];
-    expect(offices.map((line) => line.split(':')[0])).toEqual(['o1']);
-    expect(user).not.toContain('<contests>');
-    const fields = /<fields>\n([\s\S]*?)\n<\/fields>/.exec(user)?.[1]?.split('\n') ?? [];
-    expect(fields.map((line) => line.split(':')[0])).toEqual(['o1.filing_fee']);
-    const findings = await readFindings(world.bucket, entry.text_sha256, 'A');
-    expect(findings).not.toBeNull();
-    expect(await world.bucket.head(bucketKeys.findings(entry.text_sha256, 'A'))).not.toBeNull();
-  });
 
-  it('step 3: the loop turns the grounded finding into field_report evidence', async () => {
-    await loop(at(4));
-    const record = await recordOf(R1);
-    expect(record.status).toBe('supported');
-    expect(record.evidence).toHaveLength(1);
-    expect(record.evidence[0]).toMatchObject({
-      table: 'offices',
-      key: world.office.slug,
-      column: 'filing_fee_cents',
-      kind: 'field_report',
-      value: FEE_CENTS,
-      source_url: GOV_URL,
-      quote: FEE_QUOTE,
+    it('step 4: the writer merges the evidence and lists R1 in field_report_resolutions', async () => {
+      const built = await runBundle(
+        context(at(5)),
+        { kind: 'full', dryRun: false, states: [] },
+        world.deps,
+      );
+      expect(built.status).toBe('published');
+      const version = await newestVersion(world.bucket);
+      const resolutions = await bundleRows(
+        world.bucket,
+        version,
+        'field_report_resolutions',
+        BFieldReportResolutionSchema,
+      );
+      expect(resolutions).toEqual([
+        {
+          source_key: R1,
+          report_id: R1,
+          office_key: world.office.slug,
+          field: 'filing_fee_cents',
+        },
+      ]);
+      const office = (await bundleRows(world.bucket, version, 'offices', BOfficeSchema)).find(
+        (row) => row.slug === world.office.slug,
+      );
+      expect(office?.filing_fee_cents).toBe(FEE_CENTS);
+    });
+
+    it('step 5: the loop settles R1 as resolved after the bundle built after its evidence', async () => {
+      await loop(at(6));
+      expect((await recordOf(R1)).status).toBe('resolved');
+      expect((await recordOf(R2)).status).toBe('host_not_allowed');
+      expect((await recordOf(R3)).status).toBe('no_link');
+    });
+
+    it('step 6: no object holds a user id or a message, and the loop logged no URL', async () => {
+      const scanned: string[] = [];
+      for await (const info of world.bucket.list('')) {
+        const bytes = await world.bucket.getBytes(info.key);
+        if (bytes === null) continue;
+        scanned.push(info.key);
+        const keys = jsonKeys(decode(bytes));
+        expect(keys.has('user_id'), info.key).toBe(false);
+        expect(keys.has('message'), info.key).toBe(false);
+      }
+      expect(scanned).toContain(FIELD_REPORT_STATE_KEY);
+      expect(scanned).toContain(bucketKeys.fieldReports(EXPORT_DATE, 'fixture-export-1'));
+      expect(world.logs.length).toBeGreaterThan(0);
+      for (const line of world.logs) {
+        expect(line.raw).not.toMatch(/https?:\/\//);
+        expect(line.raw).not.toContain(GOV_HOST);
+        expect(line.raw).not.toContain('www.example.com');
+      }
     });
   });
 
-  it('step 4: the writer merges the evidence and lists R1 in field_report_resolutions', async () => {
-    const built = await runBundle(
-      context(at(5)),
-      { kind: 'full', dryRun: false, states: [] },
-      world.deps,
-    );
-    expect(built.status).toBe('published');
-    const version = await newestVersion(world.bucket);
-    const resolutions = await bundleRows(
-      world.bucket,
-      version,
-      'field_report_resolutions',
-      BFieldReportResolutionSchema,
-    );
-    expect(resolutions).toEqual([
-      {
-        source_key: R1,
-        report_id: R1,
-        office_key: world.office.slug,
-        field: 'filing_fee_cents',
-      },
-    ]);
-    const office = (await bundleRows(world.bucket, version, 'offices', BOfficeSchema)).find(
-      (row) => row.slug === world.office.slug,
-    );
-    expect(office?.filing_fee_cents).toBe(FEE_CENTS);
-  });
+  describe('the exports of a pulled folder', { shuffle: false }, () => {
+    let pulled: { dir: string; key: string };
 
-  it('step 5: the loop settles R1 as resolved after the bundle built after its evidence', async () => {
-    await loop(at(6));
-    expect((await recordOf(R1)).status).toBe('resolved');
-    expect((await recordOf(R2)).status).toBe('host_not_allowed');
-    expect((await recordOf(R3)).status).toBe('no_link');
-  });
-
-  it('step 6: no object holds a user id or a message, and the loop logged no URL', async () => {
-    const scanned: string[] = [];
-    for await (const info of world.bucket.list('')) {
-      const bytes = await world.bucket.getBytes(info.key);
-      if (bytes === null) continue;
-      scanned.push(info.key);
-      const keys = jsonKeys(decode(bytes));
-      expect(keys.has('user_id'), info.key).toBe(false);
-      expect(keys.has('message'), info.key).toBe(false);
-    }
-    expect(scanned).toContain(FIELD_REPORT_STATE_KEY);
-    expect(scanned).toContain(bucketKeys.fieldReports(EXPORT_DATE, 'fixture-export-1'));
-    expect(world.logs.length).toBeGreaterThan(0);
-    for (const line of world.logs) {
-      expect(line.raw).not.toMatch(/https?:\/\//);
-      expect(line.raw).not.toContain(GOV_HOST);
-      expect(line.raw).not.toContain('www.example.com');
-    }
-  });
-});
-
-describe('the exports of a pulled folder', () => {
-  let pulled: { dir: string; key: string };
-
-  it('reads pulled exports', async () => {
-    pulled = await pulledFolder('pulled-export-1', [
-      { id: R4, url: OTHER_URL },
-      { id: R5, url: null },
-    ]);
-    const result = await loop(at(7), pulled.dir);
-    expect(result).toMatchObject({ exportsRead: 1, invalidRows: 0, newReports: 2 });
-    expect(await recordOf(R4)).toMatchObject({
-      status: 'host_not_allowed',
-      host: 'www.example.com',
-      url: null,
-      export_key: pulled.key,
+    it('reads pulled exports', async () => {
+      pulled = await pulledFolder('pulled-export-1', [
+        { id: R4, url: OTHER_URL },
+        { id: R5, url: null },
+      ]);
+      const result = await loop(at(7), pulled.dir);
+      expect(result).toMatchObject({ exportsRead: 1, invalidRows: 0, newReports: 2 });
+      expect(await recordOf(R4)).toMatchObject({
+        status: 'host_not_allowed',
+        host: 'www.example.com',
+        url: null,
+        export_key: pulled.key,
+      });
+      expect(await recordOf(R5)).toMatchObject({ status: 'no_link', export_key: pulled.key });
+      expect((await readFieldReportState(world.bucket))?.exports_read).toEqual([
+        bucketKeys.fieldReports(EXPORT_DATE, 'fixture-export-1'),
+        pulled.key,
+      ]);
+      // The pulled file is never copied into the home bucket.
+      expect(await world.bucket.head(pulled.key)).toBeNull();
     });
-    expect(await recordOf(R5)).toMatchObject({ status: 'no_link', export_key: pulled.key });
-    expect((await readFieldReportState(world.bucket))?.exports_read).toEqual([
-      bucketKeys.fieldReports(EXPORT_DATE, 'fixture-export-1'),
-      pulled.key,
-    ]);
-    // The pulled file is never copied into the home bucket.
-    expect(await world.bucket.head(pulled.key)).toBeNull();
-  });
 
-  it('skips report ids already handled', async () => {
-    const before = await recordOf(R1);
-    const second = await pulledFolder('pulled-export-2', [
-      { id: R1, url: OTHER_URL },
-      { id: R6, url: null },
-    ]);
-    const result = await loop(at(8), second.dir);
-    expect(result).toMatchObject({ exportsRead: 1, newReports: 1 });
-    expect(await recordOf(R1)).toEqual(before);
-    expect(await recordOf(R6)).toMatchObject({ status: 'no_link', export_key: second.key });
-  });
-
-  it('skips an export already read', async () => {
-    const before = await readFieldReportState(world.bucket);
-    const result = await loop(at(9), pulled.dir);
-    expect(result).toMatchObject({ exportsRead: 0, invalidRows: 0, newReports: 0 });
-    expect(await readFieldReportState(world.bucket)).toEqual(before);
-  });
-
-  it('refuses a folder without pull.json', async () => {
-    const before = await readFieldReportState(world.bucket);
-    const { dir } = await pulledFolder('pulled-export-3', [{ id: R6, url: null }], {
-      pullFile: false,
+    it('skips report ids already handled', async () => {
+      const before = await recordOf(R1);
+      const second = await pulledFolder('pulled-export-2', [
+        { id: R1, url: OTHER_URL },
+        { id: R6, url: null },
+      ]);
+      const result = await loop(at(8), second.dir);
+      expect(result).toMatchObject({ exportsRead: 1, newReports: 1 });
+      expect(await recordOf(R1)).toEqual(before);
+      expect(await recordOf(R6)).toMatchObject({ status: 'no_link', export_key: second.key });
     });
-    await expect(loop(at(10), dir)).rejects.toBeInstanceOf(FieldReportsFromError);
-    expect(await readFieldReportState(world.bucket)).toEqual(before);
+
+    it('skips an export already read', async () => {
+      const before = await readFieldReportState(world.bucket);
+      const result = await loop(at(9), pulled.dir);
+      expect(result).toMatchObject({ exportsRead: 0, invalidRows: 0, newReports: 0 });
+      expect(await readFieldReportState(world.bucket)).toEqual(before);
+    });
+
+    it('refuses a folder without pull.json', async () => {
+      const before = await readFieldReportState(world.bucket);
+      const { dir } = await pulledFolder('pulled-export-3', [{ id: R6, url: null }], {
+        pullFile: false,
+      });
+      await expect(loop(at(10), dir)).rejects.toBeInstanceOf(FieldReportsFromError);
+      expect(await readFieldReportState(world.bucket)).toEqual(before);
+    });
   });
 });
