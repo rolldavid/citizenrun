@@ -11,6 +11,7 @@ import {
   filingsReadOf,
 } from '@citizenrun/shared';
 import type { BFiling } from '@citizenrun/shared';
+import { CUT_LIST_READ } from '@citizenrun/shared/testing';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -265,6 +266,27 @@ describe('publishFilingsBundle', () => {
     });
     expect(JSON.stringify(manifest)).not.toContain('Main Street');
     expect(lines.map((line) => line.raw).join('\n')).not.toContain('Main Street');
+  });
+
+  it('says of a list with a row left out what the loader is tested with', async () => {
+    const bucket = await bucketWithLoader(3);
+    const list = source('ZZ', 'zz-list', ['Alpha One', 'Alpha Two', 'Alpha Three']);
+    const rows = list.rows.map((row, at) =>
+      at === 0 ? { ...row, raw: { ...row.raw, election_date: '2027-02-31' } } : row,
+    );
+    const [read] = CUT_LIST_READ.filing_sources;
+    const result = await publishFilingsBundle(
+      filingsRunContext({ bucket, now: '2027-01-16T06:00:00.000Z' }),
+      [{ ...list, rows, fetchedAt: read?.fetched_at ?? '' }],
+      R3,
+    );
+    expect(result.status).toBe('published');
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile('20270116T060000Z-filings', 'manifest.json'),
+      BundleManifestSchema,
+    );
+    expect(manifest?.filing_sources).toEqual(CUT_LIST_READ.filing_sources);
+    expect(manifest?.checks).toEqual(expect.arrayContaining(CUT_LIST_READ.checks));
   });
 
   it('a row whose election day does not exist is left out, and its source is not written as full', async () => {

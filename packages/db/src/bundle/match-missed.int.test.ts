@@ -617,6 +617,44 @@ describe('a corrected name', () => {
       expect(await candidates()).toEqual(shown('filed'));
     });
 
+    describe('on a list that is not written as a complete one', () => {
+      const SINCE = '2027-01-16T00:00:00.000Z';
+      const none = (rows: number, day: number): FilingSourceEntry => ({
+        ...fullSource(LIST, 'ZZ', rows, read(day)),
+        snapshot: 'none',
+        complete: false,
+      });
+      const cut = (rows: number, day: number): FilingSourceEntry => ({
+        ...none(rows, day),
+        incomplete: { since: SINCE, bad_rows: 1 },
+      });
+      const added = { name: 'Bob Quillfeather', status: 'filed' };
+
+      it('waits when rows of the list were left out, also after two complete reads', async () => {
+        const { result } = await edition([ana, bob], [cut(2, 16)], load(16));
+        expect(result.match).toMatchObject({ created: 0, gone: 0, queued: 1 });
+        for (const day of [17, 18]) {
+          await listed([ana, bob], read(day), load(day));
+          expect(await candidates()).toEqual(shown('filed'));
+        }
+      });
+
+      it('is a new candidate among the rows of an earlier edition, which lack nobody', async () => {
+        await edition([ana, bob], [none(2, 16)], load(16));
+        expect(await candidates()).toEqual([added, ...shown('filed')]);
+      });
+
+      it('is a new candidate too among other rows than the entry of a read list counts', async () => {
+        await edition([ana, bob], [{ ...cut(5, 16), snapshot: 'full' }], load(16));
+        expect(await candidates()).toHaveLength(3);
+      });
+
+      it('is a new candidate when only the list of another state had rows left out', async () => {
+        await edition([ana, bob], [none(2, 16), { ...cut(2, 16), state: 'ZY' }], load(16));
+        expect(await candidates()).toHaveLength(3);
+      });
+    });
+
     it('is a new candidate while the other is still listed, or no longer runs', async () => {
       await listed([ana, robert, bob], read(16), load(16));
       expect(await candidates()).toHaveLength(3);

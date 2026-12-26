@@ -37,7 +37,7 @@ import {
   FilingMatchReceiptSchema,
 } from '@citizenrun/shared';
 import type { BFiling, BundleManifest, JobPayload, LinearModelFile } from '@citizenrun/shared';
-import { FakeClock } from '@citizenrun/shared/testing';
+import { CUT_LIST_READ, FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { withCivicLock } from '../../lib/civic-lock.ts';
@@ -150,6 +150,7 @@ async function publish(
   rows: readonly BFiling[],
   sources?: BundleManifest['filing_sources'],
   reads: NonNullable<FixtureBundleInput['filingReads']> = {},
+  manifest: NonNullable<FixtureBundleInput['manifest']> = {},
 ): Promise<{ id: string; version: string }> {
   minute += 1;
   const version = fixtureVersion(`2027-01-15T07:${String(minute).padStart(2, '0')}:00Z`, 'filings');
@@ -159,6 +160,7 @@ async function publish(
     files: { filings: [...rows] },
     filingSources: sources ?? [fixtureFilingSource('zz-list', rows.length)],
     filingReads: reads,
+    manifest,
   });
   const id = await db.transaction((tx) => insertLoadingBundle(tx, { version, kind: 'filings' }));
   if (id === null) {
@@ -812,6 +814,46 @@ describe('J-filings.match', () => {
       ).id,
     );
     expect(await candidacyStatus(leaves.filing_key)).toBe('filed');
+  });
+
+  it('a changed first name on a list with a row left out waits for an admin (D-1147)', async () => {
+    const place = await seat();
+    const named = (first: string) =>
+      fixtureFilingRow({
+        officeHint: place.officeSlug,
+        raw: { name: `${first} Quillfeather`, first_name: first, last_name: 'Quillfeather' },
+      });
+    const [ana, bo] = [filing(place, 'Abernathy'), filing(place, 'Umberland')];
+    const [robert, bob] = [named('Robert'), named('Bob')];
+    const shown = async () => {
+      const rows = await db.execute<{ name: string; status: string }>(
+        sql`select p.name, c.status from candidacies c join people p on p.id = c.person_id
+            order by p.name`,
+        'objects',
+      );
+      return rows.map((row) => `${row.name} ${row.status}`);
+    };
+    const first = await publish([ana, bo, robert]);
+    await loadAndMatch(first.id);
+    const before = ['Fixture Abernathy filed', 'Fixture Umberland filed'];
+    expect(await shown()).toEqual([...before, 'Robert Quillfeather filed']);
+    // The second night leaves a row out, and the two after it have every row again.
+    const cut = await publish([ana, bob], [...CUT_LIST_READ.filing_sources], {}, CUT_LIST_READ);
+    await loadAndMatch(cut.id, 'new', DAY_2.load);
+    expect(await shown()).toEqual([...before, 'Robert Quillfeather filed']);
+    const DAY_4 = { read: '2027-01-18T05:00:00.000Z', load: new Date('2027-01-18T18:00:00Z') };
+    for (const day of [DAY_3, DAY_4]) {
+      const whole = await publish(
+        [ana, bo, bob],
+        [fixtureFilingSource('zz-list', 3, { fetchedAt: day.read })],
+      );
+      await loadAndMatch(whole.id, 'new', day.load);
+      expect(await shown()).toEqual([...before, 'Robert Quillfeather filed']);
+    }
+    expect(
+      await count(sql`select count(*)::int as n from unmatched_filings
+                      where filing_key = ${bob.filing_key} and reason = 'queue' and resolved_at is null`),
+    ).toBe(1);
   });
 
   describe('results close races', () => {

@@ -9,5 +9,6 @@ export { TOKENS_REFERENCE } from './tokens-reference.ts';
 export { EMAIL_MARK_CIRCLES } from '../design/email-mark.ts';
 export { BALLOT_TRACK_CASES } from './ballot-track-cases.ts';
 export type { BallotTrackCase } from './ballot-track-cases.ts';
+export { CUT_LIST_READ } from './cut-list-read.ts';
 export { NAME_PAIR_NICKNAMES, NAME_PAIRS } from '../names/__fixtures__/name-pairs.fixtures.ts';
 export type { NamePairFixture } from '../names/__fixtures__/name-pairs.fixtures.ts';

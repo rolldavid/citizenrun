@@ -232,6 +232,19 @@ function fullReadsOf(
   return { reads, differing };
 }
 
+/**
+ * The lists of the state that were read and have rows left out of the bundle (D-1147). They prove nobody
+ * gone; who they lack is only asked about. A list of a state that fell back does not say `incomplete`:
+ * its rows are of an earlier edition.
+ */
+function cutReadsOf(state: string, entries: readonly FilingSourceEntry[]): FullRead[] {
+  return entries.flatMap(({ source, state: of, snapshot, fetched_at: at, incomplete }) =>
+    of === state && snapshot === 'none' && at !== null && (incomplete ?? null) !== null
+      ? [{ source, at, complete: false, unstated: [] }]
+      : [],
+  );
+}
+
 // Rule 1 for every known key of the state at once: status, source_url and last_seen_at (the time of
 // the read, never that of its load) updated, gone_at and missed_at cleared, each recorded with the old
 // values. Suppressed keys are left alone, and so are a filing of a source that was not read in full and
@@ -1134,6 +1147,7 @@ async function matchState(
   rows: readonly StagedFiling[],
   fullSources: readonly FilingSourceEntry[],
   baseline: StateBaseline,
+  cut: readonly FullRead[],
 ): Promise<{
   counts: StateCounts;
   notified: number;
@@ -1159,7 +1173,7 @@ async function matchState(
         new Date(Math.min(Date.parse(at), ctx.now.getTime())),
       ]),
     ),
-    lacked: () => (lackedNow ??= lackedPeople(tx, ctx, state, reads)),
+    lacked: () => (lackedNow ??= lackedPeople(tx, ctx, state, [...reads, ...cut])),
   };
   const suppressed = await suppressedKeys(tx, ctx, state);
   const knownFilings = await updateKnownFilings(tx, ctx, state, reads);
@@ -1420,6 +1434,7 @@ export async function matchFilings(
           rowsByState.get(state) ?? [],
           [...(fullByState.get(state) ?? [])].sort((x, y) => byCode(x.source, y.source)),
           baselines.get(state) ?? NO_BASELINE,
+          cutReadsOf(state, sources),
         ),
       );
       totals.known += outcome.counts.known;
