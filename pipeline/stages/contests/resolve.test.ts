@@ -820,4 +820,100 @@ describe('resolveInventoryContest', () => {
       ),
     ).toMatchObject({ reason: 'label_unreadable' });
   });
+
+  it('refuses a namesake district in another county on a county-scoped result file unless the district crosses the county line', () => {
+    const orRule = rule({
+      state: 'OR',
+      source: 'or-county-results',
+      office_pattern: '^(?<unit>.+?) DIRECTOR$',
+      office_type_id: 'fire-district-board',
+      unit_kind: 'special_district',
+      unit_from: 'unit',
+      strip_words: [],
+      district_from: 'none',
+      title: 'Director',
+    });
+    const orUnits: readonly UnitIndexEntry[] = [
+      {
+        key: 'census:410001',
+        kind: 'county',
+        name: 'Columbia County',
+        folded: foldUnitName('Columbia County', []),
+        countyGeoids: ['41009'],
+        active: true,
+      },
+      {
+        key: 'census:410002',
+        kind: 'county',
+        name: 'Wasco County',
+        folded: foldUnitName('Wasco County', []),
+        countyGeoids: ['41065'],
+        active: true,
+      },
+      {
+        key: 'census:410500',
+        kind: 'special_district',
+        name: 'Columbia Rural Fire Protection District',
+        folded: foldUnitName('Columbia Rural Fire Protection District', []),
+        countyGeoids: ['41065'],
+        active: true,
+      },
+      {
+        key: 'census:410501',
+        kind: 'special_district',
+        name: 'Borderline Rural Fire Protection District',
+        folded: foldUnitName('Borderline Rural Fire Protection District', []),
+        countyGeoids: ['41009', '41065'],
+        active: true,
+      },
+    ];
+
+    // Columbia County (41009) file must NOT match Wasco County's (41065) namesake fire district.
+    expect(
+      placeGroup(
+        group({
+          source: 'or-county-results',
+          officeText: 'COLUMBIA RURAL FIRE PROTECTION DISTRICT DIRECTOR',
+          jurisdictionText: 'Columbia County',
+          countyFips: '41009',
+          countyScoped: true,
+        }),
+        [orRule],
+        orUnits,
+        'OR',
+      ),
+    ).toMatchObject({ reason: 'unit_not_found' });
+
+    // Wasco County (41065) file matches its own district normally.
+    expect(
+      placeGroup(
+        group({
+          source: 'or-county-results',
+          officeText: 'COLUMBIA RURAL FIRE PROTECTION DISTRICT DIRECTOR',
+          jurisdictionText: 'Wasco County',
+          countyFips: '41065',
+          countyScoped: true,
+        }),
+        [orRule],
+        orUnits,
+        'OR',
+      ),
+    ).toMatchObject({ unitKey: 'census:410500' });
+
+    // A cross-county district (41009 + 41065) IS accepted from either participating county.
+    expect(
+      placeGroup(
+        group({
+          source: 'or-county-results',
+          officeText: 'BORDERLINE RURAL FIRE PROTECTION DISTRICT DIRECTOR',
+          jurisdictionText: 'Columbia County',
+          countyFips: '41009',
+          countyScoped: true,
+        }),
+        [orRule],
+        orUnits,
+        'OR',
+      ),
+    ).toMatchObject({ unitKey: 'census:410501' });
+  });
 });

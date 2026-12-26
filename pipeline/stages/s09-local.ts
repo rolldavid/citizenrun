@@ -780,6 +780,7 @@ import {
   NV_CLARK_COMMISSION,
   readClarkCommission,
 } from '../sources/state-local-rosters/nv-clark-commission.ts';
+import { NV_DOUGLAS_GID_READERS } from '../sources/state-local-rosters/nv-douglas-gids.ts';
 import {
   GA_FULTON_COMMISSION,
   fultonCommissionOfficeTitle,
@@ -10715,6 +10716,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   NV: [
     [NV_CLARK_COMMISSION.key, readClarkCommission],
+    ...NV_DOUGLAS_GID_READERS,
     [NV_LAS_VEGAS_COUNCIL.key, readLasVegasCouncil],
     [NV_SCHOOL_WEBSITES.key, (ctx) => readNvSchoolWebsites(ctx)],
     [NV_NACO_OFFICIALS.key, (ctx) => readNvNacoOfficials(ctx)],

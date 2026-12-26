@@ -64041,3 +64041,99 @@
   notes: 'Read by the native roll-call parser dc-council. Paginated keyless JSON search endpoint returning member-level votes (including member-level voice vote positions) by Council Period.'
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: nv-douglas-unopposed-2026
+  kind: crawl_host
+  name: 'Douglas County 2026 Candidate Watch (Unopposed-Elected GID Trustees)'
+  publisher: 'Douglas County Clerk-Treasurer Elections Office'
+  url: https://cdnsm5-hosted.civiclive.com/UserFiles/Servers/Server_18102038/File/031326%20Douglas%20County%20Election%20Watch-Non%20Judicial-Web.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public Douglas County, Nevada election filing list and offices-up table; NRS 318.09523 declares unopposed GID candidates elected without appearing on the ballot.'
+  licence_spdx: null
+  attribution: 'Douglas County, Nevada'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NV
+  hosts: [cdnsm5-hosted.civiclive.com, cltr.douglascountynv.gov]
+  robots_decisions:
+    - {
+        url: 'https://cltr.douglascountynv.gov/elections/2026-election-information/2026-county-offices-up-for-election',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Streams the March 13, 2026 Douglas County non-judicial filing watch PDF and 2026 offices-up table in memory; reads only the left candidate name column (strictly dropping phone and email columns) and emits unopposed-elected GID trustees for terms starting January 4, 2027.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-douglas-oath-and-canvass
+  kind: crawl_host
+  name: 'Douglas County GID Swearing-In List (2025) and Certified Canvass (2026)'
+  publisher: 'Douglas County, Nevada'
+  url: https://www.douglascountynv.gov/news/recent-news/2025_douglas_county_official_swearing-_in_ceremony
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official Douglas County, Nevada swearing-in notice, certified November 2026 canvass abstract, and Kingsbury GID board roster; public government records streamed in memory with contact columns dropped.'
+  licence_spdx: null
+  attribution: 'Douglas County, Nevada'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NV
+  hosts: [www.douglascountynv.gov, cltr.douglascountynv.gov, www.kgid.org]
+  robots_decisions:
+    - {
+        url: 'https://www.douglascountynv.gov/news/recent-news/2025_douglas_county_official_swearing-_in_ceremony',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://cltr.douglascountynv.gov/UserFiles/Servers/Server_18102038/File/Elections/2026/26%20General%20Results/GE26%20Canvass%20Final%20Documents.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://www.kgid.org/board-members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Combines the January 2025 Douglas County swearing-in list (settling Kingsbury GID against kgid.org/board-members and holding Elk Point, Skyland, and Logan Creek 2025 terms ending January 4, 2027) with certified November 2026 canvass winners for contested GID boards; contact details are never parsed or retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-douglas-oath-2027
+  kind: crawl_host
+  name: 'Douglas County 2027 Oath of Office Swearing-In Roster'
+  publisher: 'Douglas County Clerk-Treasurer Elections Office'
+  url: https://cltr.douglascountynv.gov/elections/oath_of_office
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official Douglas County, Nevada Oath of Office page and county news announcements; public government records streamed in memory.'
+  licence_spdx: null
+  attribution: 'Douglas County, Nevada'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NV
+  hosts: [cltr.douglascountynv.gov, www.douglascountynv.gov]
+  robots_decisions:
+    - {
+        url: 'https://cltr.douglascountynv.gov/elections/oath_of_office',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+    - {
+        url: 'https://www.douglascountynv.gov/news',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-26,
+      }
+  fetch_class: adapter
+  notes: 'Daily hook checking the Douglas County Oath of Office page and news index for the January 4, 2027 swearing-in roster to confirm unopposed-elected GID trustees once posted.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
