@@ -2,7 +2,6 @@ import type { OfficeSummaryRow } from '@citizenrun/db';
 import { runPlanTemplate } from '@citizenrun/rules';
 import type {
   OfficeDetail,
-  OfficeLastResult,
   OfficeSummary,
   WinBallotPart,
   WinMoneyPart,
@@ -42,6 +41,8 @@ export type WinPathRow = Pick<
   | 'retentionTurnoutBasis'
   | 'retentionTurnoutDenominator'
   | 'retentionTurnoutSourceUrl'
+  | 'retentionTurnoutConflict'
+  | 'lastResultTurnoutConflict'
   | 'retentionTurnoutCheckedAt'
 >;
 
@@ -92,15 +93,14 @@ export function turnoutRateBp(ballots: number | null, base: number | null): numb
 }
 
 /**
- * The turnout of a last result that may be stated as a figure: null where a second official count of
- * the voters differs (OfficeLastResult.turnoutConflict), as a share of either would look exact.
+ * The turnout of a result that may be stated as a figure: null where a second official count of the
+ * voters differs, as a share of either would look exact.
  */
 export function statedTurnoutBp(
-  last: Pick<OfficeLastResult, 'totalVotes' | 'turnoutDenominator' | 'turnoutConflict'>,
+  ballots: number | null,
+  voters: { readonly denominator: number | null; readonly conflict: unknown },
 ): number | null {
-  return last.turnoutConflict === null
-    ? turnoutRateBp(last.totalVotes, last.turnoutDenominator)
-    : null;
+  return voters.conflict === null ? turnoutRateBp(ballots, voters.denominator) : null;
 }
 
 /** 100 x yes / (yes + no) to one decimal (L-rounding); null when either is null or both are 0. */
@@ -207,7 +207,10 @@ export function resultPart(input: {
   if (newer !== null) {
     const ballots = newer.totalVotes;
     const base = row.retentionTurnoutDenominator;
-    const rateBp = turnoutRateBp(ballots, base);
+    const rateBp = statedTurnoutBp(ballots, {
+      denominator: base,
+      conflict: row.retentionTurnoutConflict,
+    });
     if (
       ballots !== null &&
       base !== null &&
@@ -228,7 +231,10 @@ export function resultPart(input: {
   } else if (general !== null) {
     const ballots = general.totalVotes;
     const base = general.turnoutDenominator;
-    const rateBp = statedTurnoutBp(general);
+    const rateBp = statedTurnoutBp(ballots, {
+      denominator: base,
+      conflict: general.turnoutConflict,
+    });
     if (ballots !== null && base !== null && rateBp !== null && general.turnoutBasis !== null) {
       turnout = {
         ballots,

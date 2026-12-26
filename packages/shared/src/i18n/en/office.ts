@@ -234,8 +234,14 @@ export const office = {
     turnoutNotKnown: 'Turnout is not known yet for {{years}}.',
     turnoutNotKnownMany: 'Turnout is not known yet for {{number}} of these {{total}} results.',
     // Two official counts of the registered voters differ: no exact share is said.
-    turnoutDiffers:
+    turnoutAbout:
       'About {{rateBp, share}} of registered voters. Sources differ on how many there are.',
+    turnoutUnder:
+      'Under {{rateBp, share}} of registered voters. Sources differ on how many there are.',
+    turnoutBetween:
+      'Between {{low, share}} and {{high, share}} of registered voters. Sources differ on how many there are.',
+    turnoutUpTo:
+      'Up to {{high, share}} of registered voters. Sources differ on how many there are.',
     registeredVoters: '{{number}} registered voters',
     asOf: 'As of {{date}}',
     winnerParty: '{{name}}, {{party}}',
@@ -730,7 +736,8 @@ export const office = {
       deadlineUnknown: 'When filing closes',
       lean: 'How the district votes: {{lean}}.',
       leanUnknown: 'How the district votes',
-      turnout: 'Turnout used to estimate the votes to win: {{percent}}%.',
+      turnout: 'Turnout used to estimate the votes to win: about {{rateBp, share}}.',
+      turnoutUnder: 'Turnout used to estimate the votes to win: under {{rateBp, share}}.',
       turnoutUnknown: 'Turnout used to estimate the votes to win',
       cashAdvantage:
         "The holder's campaign cash is {{percent}}% of what winners here usually raise ({{amount}}).",

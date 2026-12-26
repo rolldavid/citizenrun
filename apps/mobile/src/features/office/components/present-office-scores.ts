@@ -2,6 +2,7 @@ import type { CardContext } from '@citizenrun/cards';
 import {
   assertNever,
   dealLine,
+  disputedTurnoutWords,
   formatDate,
   formatMoney,
   formatNumber,
@@ -10,6 +11,7 @@ import {
   resultPeople,
   seatsNotKnown,
   sentOrNull,
+  wholePercentBp,
   voteKindText,
   openSeatCertainty,
 } from '@citizenrun/shared';
@@ -321,8 +323,9 @@ function retentionWords(
 
 /** Turnout as a rate with what it is a rate of, in words: never a bare percentage (D-942 O-G). */
 function turnoutWords(turnout: NonNullable<ResultDepth['turnout']>, t: TFunction): string {
-  if (turnout.counts !== null) {
-    return t('office:results.turnoutDiffers', { rateBp: turnout.rateBp });
+  if (turnout.disputed !== null) {
+    const [first, second] = turnout.disputed.counts;
+    return disputedTurnoutWords(turnout.disputed.ballots, [first.registered, second.registered], t);
   }
   switch (turnout.basis) {
     case 'registered':
@@ -340,7 +343,7 @@ function turnoutSources(
   t: TFunction,
   ctx: CardContext,
 ): FieldProofProps['sources'] {
-  return (turnout?.counts ?? []).map(({ registered, asOf, sourceUrl }) => {
+  return (turnout?.disputed?.counts ?? []).map(({ registered, asOf, sourceUrl }) => {
     const host = sourceDomain(sourceUrl);
     return {
       publisher: host ?? noAddressWords(true, t),
@@ -544,7 +547,7 @@ export function presentResults(
         // With neither a source nor a name on file there is nothing to open.
         ...(result.sourceUrl === null &&
         (result.candidates ?? []).length === 0 &&
-        (turnout?.counts ?? null) === null
+        (turnout?.disputed ?? null) === null
           ? {}
           : {
               onPress: () => {
@@ -595,8 +598,11 @@ export function presentTurnoutNotKnown(
   depth: OfficeDepth = officeDepthOf(office),
 ): string | null {
   const total = office.results.length;
+  // The turnout of the newest vote to keep the holder stands with what it takes to win.
+  const { turnout, retention } = office.winPath.result;
+  const elsewhere = turnout === null ? null : (retention?.resultId ?? null);
   const without = office.results.filter(
-    (result) => (resultDepthOf(depth, result)?.turnout ?? null) === null,
+    (result) => result.id !== elsewhere && (resultDepthOf(depth, result)?.turnout ?? null) === null,
   );
   if (without.length === 0 || without.length === total) {
     return null;
@@ -799,12 +805,13 @@ function easeWords(row: EaseRow, office: OfficeDetail, t: TFunction, ctx: CardCo
     }
     case 'turnout':
       return {
+        // The base of an estimate: never said as if it were exact.
         sentence:
           known === null
             ? null
-            : t('office:ease.input.turnout', {
-                percent: formatNumber(known / 100, ctx.locale, 1),
-              }),
+            : wholePercentBp(known) === 0
+              ? t('office:ease.input.turnoutUnder', { rateBp: 100 })
+              : t('office:ease.input.turnout', { rateBp: wholePercentBp(known) }),
         unknownLabel: t('office:ease.input.turnoutUnknown'),
       };
     default:

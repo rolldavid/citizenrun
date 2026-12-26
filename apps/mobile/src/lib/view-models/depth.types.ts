@@ -80,16 +80,21 @@ export type HolderDepth = {
   retentionNext: string | null;
 };
 
+/** One official count of the registered voters. */
+export type VoterCount = { registered: number; asOf: string | null; sourceUrl: string | null };
+
 export type ResultDepth = {
   resultId: string;
-  turnout: {
-    rateBp: number;
-    basis: 'registered' | 'adults';
-    base: number;
-    baseYear: number | null;
-    /** Both counts of the registered voters where two official sources differ; null where they agree. */
-    counts: readonly { registered: number; asOf: string | null; sourceUrl: string | null }[] | null;
-  } | null;
+  turnout:
+    | ({ basis: 'registered' | 'adults'; base: number; baseYear: number | null } & (
+        | { rateBp: number; disputed: null }
+        /** Two official counts of the registered voters differ: there is no exact share. */
+        | {
+            rateBp: null;
+            disputed: { ballots: number; counts: readonly [VoterCount, VoterCount] };
+          }
+      ))
+    | null;
   retention: { yes: number | null; no: number | null; retained: boolean | null } | null;
   winnerParty: string | null;
   proof: Proof | null;

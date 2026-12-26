@@ -45,6 +45,8 @@ const ROW: WinPathRow = {
   retentionTurnoutBasis: null,
   retentionTurnoutDenominator: null,
   retentionTurnoutSourceUrl: null,
+  retentionTurnoutConflict: null,
+  lastResultTurnoutConflict: null,
   retentionTurnoutCheckedAt: null,
 };
 
@@ -382,6 +384,20 @@ describe('resultPart', () => {
       },
       turnout: { ballots: 90000, base: 200000, baseKind: 'adults', rateBp: 4500 },
     });
+    // Two counts of the voters that differ give no exact turnout.
+    const second = {
+      registered: 210000,
+      basis: 'eavs' as const,
+      asOf: '2024-10-18',
+      sourceUrl: 'https://example.test/fixture-eavs',
+      checkedAt: CHECKED,
+    };
+    expect(
+      resultPart({
+        summary: summary(),
+        row: { ...row, retentionTurnoutBasis: 'registered', retentionTurnoutConflict: second },
+      }).turnout,
+    ).toBeNull();
     // D-1049: the part carries the stored outcome as stored, a loss above 50% and none stated alike.
     for (const retained of [false, null]) {
       expect(

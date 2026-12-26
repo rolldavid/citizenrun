@@ -581,7 +581,10 @@ export const OfficeLastResultSchema = z
     certified: z.boolean(),
     sourceUrl: nullableText,
     checkedAt: InstantSchema.nullable(),
-    /** 100 x totalVotes / turnoutDenominator to one decimal (L-rounding); null when either is null or the denominator is 0. */
+    /**
+     * 100 x totalVotes / turnoutDenominator to one decimal (L-rounding); null when either is null, when
+     * the denominator is 0, and where turnoutConflict is not null: no exact share is stated then.
+     */
     turnoutRate: z.number().nullable(),
     /** registered: a district_registrations row; adults: districts.population_18 (D-942). */
     turnoutBasis: z.enum(['registered', 'adults']).nullable(),

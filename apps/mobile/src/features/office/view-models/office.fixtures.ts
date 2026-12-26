@@ -2919,6 +2919,7 @@ export const officeTurnoutConflict: OfficeViewModel = ready(
     ...DEPTH_OFFICE,
     lastResult: {
       ...LAST_RESULT_REGISTERED,
+      turnoutRate: null,
       turnoutConflict: {
         registered: 118240,
         basis: 'eavs',
@@ -2930,8 +2931,13 @@ export const officeTurnoutConflict: OfficeViewModel = ready(
 );
 
 const FILE_WITH =
-  'the county board of elections. For a district that lies in more than one county, file with the ' +
-  'board of the county that holds the most of its voters.';
+  'the county board of elections. Its office is on the first floor of the county building and is ' +
+  'open on weekdays from 8 a.m. to 5 p.m.';
+
+// The condition in its second sentence belongs to the first, so neither is said alone.
+const PAY_CHANGES =
+  'Effective Jan. 1, 2099, the pay rises to $60,000 a year. For a treasurer in a first term, the ' +
+  'rise starts a year later.';
 
 const NEAR_VOTE: ElectionView = {
   ...ELECTION,
@@ -2953,8 +2959,10 @@ export const officeFilingInWords: OfficeViewModel = ready(
     nextElectionDetail: NEAR_VOTE,
     upcomingElections: [NEAR_VOTE],
     whereToFile: FILE_WITH,
+    payChangeNote: PAY_CHANGES,
     fieldMeta: {
       ...DEPTH_OFFICE.fieldMeta,
+      payChangeNote: proof(PAY_SOURCE, PAY_CHANGES),
       // Read from a page that is checked every day, on time.
       whereToFile: { ...proof(FILING_SOURCE, FILE_WITH), cadence: 'daily' },
     },

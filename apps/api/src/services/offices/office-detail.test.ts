@@ -221,6 +221,8 @@ const WIN_ROW: WinPathRow & OfficeRankRow = {
   retentionTurnoutBasis: null,
   retentionTurnoutDenominator: null,
   retentionTurnoutSourceUrl: null,
+  retentionTurnoutConflict: null,
+  lastResultTurnoutConflict: null,
   retentionTurnoutCheckedAt: null,
 };
 
@@ -375,7 +377,7 @@ describe('buildOfficeDetail', () => {
       certified: true,
       sourceUrl: 'https://example.test/fixture-results',
       checkedAt: '2027-01-15T10:00:00.000Z',
-      turnoutRate: 40,
+      turnoutRate: null,
       turnoutBasis: 'registered',
       turnoutDenominator: 31000,
       turnoutAsOf: '2024-10-15',

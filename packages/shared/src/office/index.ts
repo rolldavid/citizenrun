@@ -1,4 +1,5 @@
 export * from './coming-votes.ts';
+export * from './disputed-turnout.ts';
 export * from './last-ballot.ts';
 export * from './money-scope.ts';
 export * from './next-vote.ts';

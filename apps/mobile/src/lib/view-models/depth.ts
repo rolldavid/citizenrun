@@ -158,36 +158,51 @@ function turnoutOf(result: ResultView, last: OfficeLastResult | null): ResultDep
   if (
     last === null ||
     last.resultId !== result.id ||
-    last.turnoutRate === null ||
     last.turnoutBasis === null ||
     last.turnoutDenominator === null
   ) {
     return null;
   }
-  return {
-    // turnoutRate is a percentage to one decimal; a basis point is a hundredth of one.
-    rateBp: Math.round(last.turnoutRate * 100),
+  const base = {
     basis: last.turnoutBasis,
     base: last.turnoutDenominator,
     baseYear:
       last.turnoutBasis === 'adults' ? last.turnoutPopulationYear : yearOf(last.turnoutAsOf),
-    // The second count is of registered voters: it disputes a share of them, and no share of adults.
-    counts:
-      last.turnoutConflict === null || last.turnoutBasis !== 'registered'
-        ? null
-        : [
-            {
-              registered: last.turnoutDenominator,
-              asOf: last.turnoutAsOf,
-              sourceUrl: last.turnoutSourceUrl,
-            },
-            {
-              registered: last.turnoutConflict.registered,
-              asOf: last.turnoutConflict.asOf,
-              sourceUrl: last.turnoutConflict.sourceUrl,
-            },
-          ],
   };
+  // The second count is of registered voters: it disputes a share of them, and no share of adults.
+  if (last.turnoutConflict !== null && last.turnoutBasis === 'registered') {
+    return last.totalVotes === null ||
+      last.turnoutDenominator <= 0 ||
+      last.turnoutConflict.registered <= 0
+      ? null
+      : {
+          ...base,
+          rateBp: null,
+          disputed: {
+            ballots: last.totalVotes,
+            counts: [
+              {
+                registered: last.turnoutDenominator,
+                asOf: last.turnoutAsOf,
+                sourceUrl: last.turnoutSourceUrl,
+              },
+              {
+                registered: last.turnoutConflict.registered,
+                asOf: last.turnoutConflict.asOf,
+                sourceUrl: last.turnoutConflict.sourceUrl,
+              },
+            ],
+          },
+        };
+  }
+  return last.turnoutRate === null
+    ? null
+    : {
+        ...base,
+        // turnoutRate is a percentage to one decimal; a basis point is a hundredth of one.
+        rateBp: Math.round(last.turnoutRate * 100),
+        disputed: null,
+      };
 }
 
 function resultDepthOf(result: ResultView, last: OfficeLastResult | null): ResultDepth {

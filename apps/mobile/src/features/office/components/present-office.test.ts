@@ -1516,6 +1516,52 @@ describe('the office in depth', () => {
     expect(plain?.columns.some((column) => column.id === 'turnout')).toBe(false);
   });
 
+  it('a vote to keep the holder is not named there while its turnout stands on the page', () => {
+    const [first] = DEPTH.office.results;
+    if (first === undefined) {
+      throw new Error('the fixture has results');
+    }
+    const kept = { ...first, id: 'kept', kind: 'retention' as const, electionDate: '2026-11-03' };
+    const lineOf = (rateBp: number | null) =>
+      presentTurnoutNotKnown(
+        {
+          ...DEPTH.office,
+          results: [kept, first],
+          winPath: {
+            ...DEPTH.office.winPath,
+            result: {
+              ...DEPTH.office.winPath.result,
+              retention: {
+                resultId: kept.id,
+                electionDate: kept.electionDate,
+                yesVotes: 4000,
+                noVotes: 2151,
+                yesPoints: 65,
+                certified: true,
+                retained: true,
+                proof: { sourceUrl: null, checkedAt: null },
+              },
+              turnout:
+                rateBp === null
+                  ? null
+                  : {
+                      ballots: 6151,
+                      base: 33000,
+                      baseKind: 'registered',
+                      rateBp,
+                      baseProof: { sourceUrl: null, checkedAt: null },
+                    },
+            },
+          },
+        },
+        t,
+        ctx,
+        { ...DEPTH.depth, results: DEPTH.depth.results.slice(0, 1) },
+      );
+    expect(lineOf(1864)).toBeNull();
+    expect(lineOf(null)).toBe('Turnout is not known yet for 2026.');
+  });
+
   it('turnout with two counts of the voters says that the sources differ, and no exact share', () => {
     const { office, depth } = dataOf(fixtures.officeTurnoutConflict);
     const page = pageActions();

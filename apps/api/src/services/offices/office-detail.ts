@@ -14,6 +14,7 @@ import {
   toFieldMeta,
   toPartyLabel,
   votingPageOf,
+  wholePercentBp,
 } from '@citizenrun/shared';
 import type {
   CandidacyView,
@@ -243,8 +244,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** `offices.ease_inputs` in camelCase; a stored value that fails its schema is a server fault, never a guess. */
-function easeInputsOf(stored: unknown): OfficeDetail['easeInputs'] {
+/**
+ * `offices.ease_inputs` in camelCase; a stored value that fails its schema is a server fault, never a
+ * guess. Where two official counts of the office's voters differ, a turnout measured over registered
+ * voters is sent as a whole percent, as its exact share would hide that.
+ */
+function easeInputsOf(stored: unknown, votersDisputed: boolean): OfficeDetail['easeInputs'] {
   if (stored === null || stored === undefined) {
     return null;
   }
@@ -254,7 +259,10 @@ function easeInputsOf(stored: unknown): OfficeDetail['easeInputs'] {
   }
   return parsed.data.map((item) => ({
     key: item.key,
-    value: item.value,
+    value:
+      votersDisputed && item.note === 'turnout_registered' && item.value !== null
+        ? wholePercentBp(item.value)
+        : item.value,
     known: item.known,
     sourceUrl: sendableAddress(item.source_url),
     checkedAt: item.checked_at,
@@ -540,7 +548,11 @@ export function buildOfficeDetail(
     }
   }
 
-  const easeInputs = easeInputsOf(row.easeInputs);
+  const { lastResultTurnoutConflict, retentionTurnoutConflict } = input.win.row;
+  const easeInputs = easeInputsOf(
+    row.easeInputs,
+    lastResultTurnoutConflict !== null || retentionTurnoutConflict !== null,
+  );
   const detail: Omit<OfficeDetail, 'winPath'> = {
     ...summary,
     officeTypeName: row.officeTypeName,
