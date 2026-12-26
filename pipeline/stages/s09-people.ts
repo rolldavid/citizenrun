@@ -11,6 +11,7 @@ import {
   looksPersonal,
   nameKey,
   nameKeyReadings,
+  pageAddressLooksPersonal,
   parseName,
 } from '@citizenrun/shared';
 import type {
@@ -21,7 +22,7 @@ import type {
   PhotoRecord,
 } from '@citizenrun/shared';
 import { z } from 'zod';
-import { contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
+import { contactFreeDateProof, contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import { FILINGS_STAGE, readSourceRows } from '../filings/state-files.ts';
@@ -664,8 +665,8 @@ async function localHeld(ctx: RunContext, state: string): Promise<LocalHeld> {
  * populates from CourtListener or a court directory, uncited stage 9 `roster:` and `wikidata:`
  * rows are left to stage 9b (D-315) so they never stack above seat capacity. Likewise, unmatched
  * `roster:` rows that would push a stage 9b-held office over its seat count are withheld.
- * A page quote holding a contact value keeps only its part before it that names the holder, and
- * with no such part the proof, and the term end it states, is not used (D-084).
+ * A page quote holding a contact value keeps only the holder's name, and with no such name the proof is
+ * not used; a term end keeps its page and its day without such a quote (D-084).
  */
 export function applyLocalRosters(input: {
   readonly state: string;
@@ -781,25 +782,27 @@ export function applyLocalRosters(input: {
       confidence: 'medium',
       checked_at: first.checked_at,
     });
-    const pageQuote = (page: HolderRow, quote: string): string | null =>
-      looksPersonal(page.url) ? null : contactFreeQuote(quote, page.name);
-    const personQuote = pageQuote(first, first.quote);
+    const personQuote = pageAddressLooksPersonal(first.url)
+      ? null
+      : contactFreeQuote(first.quote, first.name);
     const seatLabel = pages.find((page) => page.seat_label !== undefined)?.seat_label ?? null;
     const seat = seatLabel !== null && looksPersonal(seatLabel) ? null : seatLabel;
     const ended = pages.find((page) => page.term_end !== undefined);
-    const endQuote =
-      ended === undefined ? null : pageQuote(ended, ended.term_end_quote ?? ended.quote);
+    const endProof =
+      ended === undefined
+        ? null
+        : contactFreeDateProof({
+            source_url: ended.url,
+            quote: ended.term_end_quote ?? ended.quote,
+            confidence: 'medium',
+            checked_at: ended.checked_at,
+          });
     const termEnd =
-      ended?.term_end === undefined || endQuote === null ? null : termEndDate(ended.term_end);
+      ended?.term_end === undefined || endProof === null ? null : termEndDate(ended.term_end);
     const meta: Record<string, FieldMetaRow> = { ...row.field_meta };
     if (personQuote !== null) meta['person'] ??= proof(personQuote);
-    if (termEnd !== null && ended !== undefined && endQuote !== null && row.term_end === null) {
-      meta['term_end'] = {
-        source_url: ended.url,
-        quote: endQuote,
-        confidence: 'medium',
-        checked_at: ended.checked_at,
-      };
+    if (termEnd !== null && endProof !== null && row.term_end === null) {
+      meta['term_end'] = endProof;
     }
     if (seat !== null || termEnd !== null) detailed += 1;
     officeholders.push(

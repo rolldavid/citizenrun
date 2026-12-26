@@ -4,15 +4,8 @@
 // holder, or more than one, is counted and never placed by guess.
 import { HOLDER_DETAIL_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
-import {
-  EMAIL,
-  PHONE,
-  PO_BOX,
-  STREET_ADDRESS,
-  looksPersonal,
-  nameKey,
-  parseName,
-} from '@citizenrun/shared';
+import { looksPersonal, nameKey, pageAddressLooksPersonal, parseName } from '@citizenrun/shared';
+import type { FieldMetaRow } from '@citizenrun/shared';
 import type { FindingsFile } from './findings-file.ts';
 import { tightKey } from './grounding.ts';
 import type { LocalFindingsFile } from './local-findings-file.ts';
@@ -194,23 +187,41 @@ export function termEndDate(termEnd: string): string | null {
   return termEnd.length === 10 ? termEnd : null;
 }
 
-const CONTACT_PATTERNS = [STREET_ADDRESS, PO_BOX, PHONE, EMAIL] as const;
-/** Separators and spaces left at the end of a quote cut before a contact value. */
-const TRAILING_SEPARATORS = /[\s,;:|/()[\]–—•·-]+$/u;
+/** A run of letters, with the signs a name is written with. */
+const NAME_WORD = /[\p{L}\p{M}'’.-]+/gu;
+/** More words than a name has. */
+const NAME_WORDS_MAX = 12;
 
 /**
  * A quote naming the holder `name`, with no contact value in it (D-084): the quote as it is when it
- * holds no street address, post office box, phone number or email; otherwise its part before the
- * first one, when that part still names the holder as a whole. Null when no such part is left. The
- * part is cut from the quote, so it is still the page's own words.
+ * holds no street address, post office box, phone number or email; otherwise the holder's name alone,
+ * as the page writes it, since what stands beside a contact value may be a home that matches no
+ * pattern. Null when the quote does not write the name as a whole.
  */
 export function contactFreeQuote(quote: string, name: string): string | null {
   if (!looksPersonal(quote)) return quote;
-  const first = Math.min(
-    ...CONTACT_PATTERNS.map((pattern) => pattern.exec(quote)?.index ?? quote.length),
-  );
-  const head = quote.slice(0, first).replace(TRAILING_SEPARATORS, '');
-  return head !== '' && !looksPersonal(head) && namedHolder([name], head) !== null ? head : null;
+  const words = [...quote.matchAll(NAME_WORD)];
+  for (let size = 1; size <= Math.min(words.length, NAME_WORDS_MAX); size += 1) {
+    for (let at = 0; at + size <= words.length; at += 1) {
+      const last = words[at + size - 1];
+      const part = quote.slice(words[at]?.index, (last?.index ?? 0) + (last?.[0].length ?? 0));
+      if (!/\d/u.test(part) && namedHolder([name], part) !== null && !looksPersonal(part)) {
+        return part;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * The proof of a holder's date with no contact value in it (D-084): without its quote when that holds
+ * one, for the name alone states no date. The date, its page and its day stay; a proof without a quote
+ * is `low` by its schema. Null when the page's address holds a contact value.
+ */
+export function contactFreeDateProof(proof: FieldMetaRow): FieldMetaRow | null {
+  if (proof.source_url !== null && pageAddressLooksPersonal(proof.source_url)) return null;
+  if (proof.quote === null || !looksPersonal(proof.quote)) return proof;
+  return { ...proof, quote: null, confidence: 'low' };
 }
 
 // ---------------------------------------------------------------------------------------------

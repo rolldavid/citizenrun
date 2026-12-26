@@ -2211,6 +2211,64 @@ describe('stage 9 beside stage 9b (B4)', () => {
     expect(out.counts).toMatchObject({ roster_in_local: 1, roster_detailed: 1 });
   });
 
+  it('keeps a term end without the quote that holds a contact value beside it', () => {
+    const seat = R_COUNCIL(2);
+    const out = applyLocalRosters({
+      state: STATE,
+      built: {
+        people: [rosterPerson(seat, 'blake marrow', 'Blake Marrow')],
+        aliases: [],
+        officeholders: [rosterHolder(seat, 'blake marrow')],
+        committees: [],
+        committeeMemberships: [],
+        candidates: [],
+        counts: {},
+        conflicts: [],
+        partyEvidence: new Map(),
+      },
+      holderRows: [
+        holderRow('Blake Marrow', seat, {
+          quote: 'Blake Marrow, 1234 Old Mill Creek Ranch House Road, 555-010-0199',
+          term_end: '2029-01-04',
+          term_end_quote:
+            'Blake Marrow, 1234 Old Mill Creek Ranch House Road, 555-010-0199, to January 4, 2029',
+        }),
+      ],
+      officeRefs: [officeRef(seat, { jurisdiction_key: R_CITY, jurisdiction_kind: 'city' })],
+      local: new Map(),
+    });
+    expect(out.officeholders[0]).toMatchObject({
+      term_end: '2029-01-04',
+      field_meta: {
+        person: { quote: 'Blake Marrow', confidence: 'medium' },
+        term_end: { source_url: page, quote: null, confidence: 'low' },
+      },
+    });
+  });
+
+  it('takes no proof from a page whose address holds a phone number', () => {
+    const seat = R_COUNCIL(2);
+    const url = 'https://www.fixturecity.example.gov/staff/555-010-0199';
+    const out = applyLocalRosters({
+      state: STATE,
+      built: {
+        people: [rosterPerson(seat, 'blake marrow', 'Blake Marrow')],
+        aliases: [],
+        officeholders: [rosterHolder(seat, 'blake marrow')],
+        committees: [],
+        committeeMemberships: [],
+        candidates: [],
+        counts: {},
+        conflicts: [],
+        partyEvidence: new Map(),
+      },
+      holderRows: [holderRow('Blake Marrow', seat, { url, term_end: '2029-01-04' })],
+      officeRefs: [officeRef(seat, { jurisdiction_key: R_CITY, jurisdiction_kind: 'city' })],
+      local: new Map(),
+    });
+    expect(out.officeholders).toEqual([rosterHolder(seat, 'blake marrow')]);
+  });
+
   it('leaves a statewide roster holder stage 9b holds to it and keeps the other unchanged', () => {
     const court = (n: number) => `wa-fixture-court-of-appeals-division-${String(n)}`;
     const built: HoldersOutput = {
@@ -2250,7 +2308,7 @@ describe('stage 9 beside stage 9b (B4)', () => {
     expect(out.counts).toMatchObject({ roster_in_local: 1, roster_detailed: 0 });
   });
 
-  it('cuts a page quote before its contact value and uses none that cannot be cleared', () => {
+  it('keeps only the name of a page quote with a contact value, and a term end without its quote', () => {
     // Every name, address, number and email here is made up.
     const built: HoldersOutput = {
       people: [
@@ -2289,13 +2347,12 @@ describe('stage 9 beside stage 9b (B4)', () => {
       local: new Map(),
     });
     const quill = out.officeholders.find((row) => row.office_key === R_COUNCIL(1));
-    expect(quill?.field_meta['person']?.quote).toBe('Council Member Avery Quill');
-    // The term end's quote names the holder only after a phone number, so the term end is unused.
-    expect(quill?.term_end).toBeNull();
-    expect(quill?.field_meta['term_end']).toBeUndefined();
+    expect(quill?.field_meta['person']?.quote).toBe('Avery Quill');
+    expect(quill?.term_end).toBe('2029-01-04');
+    expect(quill?.field_meta['term_end']).toMatchObject({ quote: null, confidence: 'low' });
     expect(quill?.seat_label).toBe('District 1');
     const marrow = out.officeholders.find((row) => row.office_key === R_COUNCIL(2));
-    expect(marrow?.field_meta['person']).toBeUndefined();
+    expect(marrow?.field_meta['person']?.quote).toBe('Blake Marrow');
     const check = personalDataCheck({
       people: [...out.people],
       person_aliases: [...out.aliases],
@@ -3419,7 +3476,7 @@ describe('contact values in roster holdings (D-084)', () => {
     expect(withoutContactData(clean)).toBe(clean);
   });
 
-  it('cuts the quote before its contact value and leaves out a seat or page holding one', () => {
+  it('keeps only the name of a quote with a contact value and leaves out a seat or page holding one', () => {
     const out = withoutContactData(
       holding(R_COUNCIL(1), 'Town Clerk Avery Quill, P.O. Box 77, clerk@fixture.example.test', {
         seatLabel: 'Call 555-010-0199',
@@ -3429,15 +3486,17 @@ describe('contact values in roster holdings (D-084)', () => {
       }),
     );
     expect(out).toMatchObject({
-      proof: proofOf('Town Clerk Avery Quill'),
+      proof: proofOf('Avery Quill'),
       seatLabel: null,
       website: null,
       termEnd: '2029-01-04',
     });
   });
 
-  it('refuses a holding whose name or only proof holds a contact value, and drops such a date', () => {
-    expect(withoutContactData(holding(R_COUNCIL(1), 'Reach 555-010-0199: Avery Quill'))).toBeNull();
+  it('refuses a holding whose name holds a contact value or whose proof is one, and keeps such a date without its quote', () => {
+    expect(
+      withoutContactData(holding(R_COUNCIL(1), 'Clerk: clerk@fixture.example.test')),
+    ).toBeNull();
     expect(
       withoutContactData(
         holding(R_COUNCIL(1), 'Avery Quill', { name: 'Avery Quill 555-010-0199' }),
@@ -3446,10 +3505,48 @@ describe('contact values in roster holdings (D-084)', () => {
     const dated = withoutContactData(
       holding(R_COUNCIL(1), 'Town Clerk Avery Quill', {
         termEnd: '2029-01-04',
-        termEndProof: proofOf('Phone 555-010-0199; Avery Quill serves to January 4, 2029'),
+        termEndProof: proofOf(
+          'Avery Quill, 1234 Old Mill Creek Ranch House Road, 555-010-0199, to January 4, 2029',
+        ),
+        termEndedOn: '2025-01-04',
+        termEndedProof: proofOf('Phone 555-010-0199; ended January 4, 2025'),
       }),
     );
-    expect(dated).toMatchObject({ termEnd: null, termEndProof: null });
+    const bare = { ...proofOf(''), quote: null, confidence: 'low' };
+    expect(dated).toMatchObject({
+      termEnd: '2029-01-04',
+      termEndProof: bare,
+      termEndedOn: '2025-01-04',
+      termEndedProof: bare,
+    });
+  });
+
+  it('judges the address of a proof as the address of a page', () => {
+    const at = (path: string) =>
+      withoutContactData(
+        holding(R_COUNCIL(1), 'Town Clerk Avery Quill', {
+          proof: {
+            ...proofOf('Town Clerk Avery Quill'),
+            source_url: `https://www.fixturecity.example.gov/${path}`,
+          },
+        }),
+      );
+    // Digits of a page or a document are no phone number.
+    expect(at('Directory%202022-2026.pdf')).not.toBeNull();
+    expect(at('staff/5550100199')).not.toBeNull();
+    expect(at('staff/555-010-0199')).toBeNull();
+    expect(at('?to=clerk%40fixture.example.test')).toBeNull();
+    // A date whose only proof stands at such an address goes, and the holder stays.
+    const dated = withoutContactData(
+      holding(R_COUNCIL(1), 'Town Clerk Avery Quill', {
+        termEnd: '2029-01-04',
+        termEndProof: {
+          ...proofOf('Avery Quill, term ends January 4, 2029'),
+          source_url: 'https://www.fixturecity.example.gov/staff/555-010-0199',
+        },
+      }),
+    );
+    expect(dated).toMatchObject({ name: 'Avery Quill', termEnd: null, termEndProof: null });
   });
 
   it('merges only holdings whose rows pass the bundle personal-data check', () => {
@@ -3459,7 +3556,7 @@ describe('contact values in roster holdings (D-084)', () => {
       holdings: [
         holding(R_COUNCIL(1), 'Town Clerk Avery Quill'),
         holding(R_COUNCIL(2), 'Town Clerk Avery Quill (555) 010-0199'),
-        holding(R_COUNCIL(3), 'clerk@fixture.example.test or Avery Quill'),
+        holding(R_COUNCIL(3), 'clerk@fixture.example.test'),
       ],
       seats: new Map(),
       derived: [],

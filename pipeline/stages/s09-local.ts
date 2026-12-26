@@ -26,6 +26,7 @@ import {
   SafeUrlSchema,
   looksPersonal,
   nameKey,
+  pageAddressLooksPersonal,
   parseName,
   personSlug,
 } from '@citizenrun/shared';
@@ -45,7 +46,7 @@ import type { SiteCandidate } from '../crawl/bodies-discover.ts';
 import type { GoverningBodyRow } from '../crawl/registry-schema.ts';
 import { seatKey, seatLabelOf } from '../crawlers/parsers/bodies/index.ts';
 import { meetingClassesOf } from '../crawlers/parsers/bodies/sentences.ts';
-import { contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
+import { contactFreeDateProof, contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
@@ -6458,7 +6459,7 @@ export type RosterMergeOutput = {
 
 /** The proof with no contact value in its quote or address, or null when none can be kept. */
 function contactFreeProof(proof: FieldMetaRow, name: string): FieldMetaRow | null {
-  if (proof.source_url !== null && looksPersonal(proof.source_url)) return null;
+  if (proof.source_url !== null && pageAddressLooksPersonal(proof.source_url)) return null;
   if (proof.quote === null || !looksPersonal(proof.quote)) return proof;
   const quote = contactFreeQuote(proof.quote, name);
   return quote === null ? null : { ...proof, quote };
@@ -6467,8 +6468,8 @@ function contactFreeProof(proof: FieldMetaRow, name: string): FieldMetaRow | nul
 /**
  * A holding with no contact value in any string it gives the people and officeholders files
  * (D-084): a name that holds one refuses the holding; a seat label or member page that does is left
- * out; a quote keeps only its part before the first contact value, and when that part no longer
- * names the holder the person's proof refuses the holding and a date's proof drops the date.
+ * out; a person's quote with one keeps only the name, and refuses the holding when it does not write
+ * it; a date's proof loses such a quote and keeps the date.
  */
 export function withoutContactData(holding: RosterHolding): RosterHolding | null {
   const names = [holding.name, holding.first, holding.middle, holding.last, holding.suffix];
@@ -6482,13 +6483,12 @@ export function withoutContactData(holding: RosterHolding): RosterHolding | null
     (proof !== holding.proof || !proof.quote || !proof.source_url)
   )
     return null;
-  const sinceProof =
-    holding.sinceProof === null ? null : contactFreeProof(holding.sinceProof, holding.name);
+  const sinceProof = holding.sinceProof === null ? null : contactFreeDateProof(holding.sinceProof);
   const termEndProof =
-    holding.termEndProof === null ? null : contactFreeProof(holding.termEndProof, holding.name);
+    holding.termEndProof === null ? null : contactFreeDateProof(holding.termEndProof);
   const rawTermEndedProof = holding.termEndedProof ?? null;
   const termEndedProof =
-    rawTermEndedProof === null ? null : contactFreeProof(rawTermEndedProof, holding.name);
+    rawTermEndedProof === null ? null : contactFreeDateProof(rawTermEndedProof);
   const seatLabel =
     holding.seatLabel !== null && looksPersonal(holding.seatLabel) ? null : holding.seatLabel;
   const website =

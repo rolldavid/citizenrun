@@ -453,22 +453,28 @@ describe('contactFreeQuote', () => {
     expect(contactFreeQuote(quote, name)).toBe(quote);
   });
 
-  it('cuts a quote before the first contact value when the part still names the holder', () => {
+  it('keeps only the name of a quote with a contact value, as the page writes it', () => {
     const cases = [
-      'Town Clerk Avery Quill, 12 Fixture Court, Fixtureville',
-      'Town Clerk Avery Quill | P.O. Box 77 | Fixtureville',
-      'Town Clerk Avery Quill (555) 010-0199 clerk@fixture.example.test',
-      'Town Clerk Avery Quill - clerk@fixture.example.test',
-    ];
-    for (const quote of cases) {
-      expect(contactFreeQuote(quote, name), quote).toBe('Town Clerk Avery Quill');
+      // The house before the number matches no pattern, and is one to a reader.
+      ['Town Clerk Avery Quill, 1234 Old Mill Creek Ranch House Road, 555-010-0199', 'Avery Quill'],
+      ['1234 Old Mill Creek Ranch House Road, AVERY QUILL, 555-010-0199', 'AVERY QUILL'],
+      ['Town Clerk Avery Quill | P.O. Box 77 | Fixtureville', 'Avery Quill'],
+      ['Call 555-010-0199 to reach Avery Quill', 'Avery Quill'],
+      ['avery.quill@fixture.example.test Avery Quill', 'Avery Quill'],
+    ] as const;
+    for (const [quote, kept] of cases) {
+      expect(contactFreeQuote(quote, name), quote).toBe(kept);
     }
+    expect(contactFreeQuote("Ann O'Fixture-Lee, 555-010-0199", "Ann O'Fixture-Lee")).toBe(
+      "Ann O'Fixture-Lee",
+    );
   });
 
-  it('gives null when no part before the contact value names the holder', () => {
-    expect(contactFreeQuote('Call 555-010-0199 to reach Avery Quill', name)).toBeNull();
+  it('gives null when a quote with a contact value does not write the name as a whole', () => {
     expect(contactFreeQuote('Town Clerk: clerk@fixture.example.test', name)).toBeNull();
     expect(contactFreeQuote('Quill, Avery 555-010-0199', name)).toBeNull();
+    // Part of an address is not the page naming the holder.
+    expect(contactFreeQuote('Clerk: avery.quill@fixture.example.test', name)).toBeNull();
   });
 });
 
