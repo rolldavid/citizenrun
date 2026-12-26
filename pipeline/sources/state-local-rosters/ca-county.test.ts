@@ -217,7 +217,7 @@ describe('California single county offices', () => {
         { records: new Map([[o.slug, { ...o, title: 'Alameda County Clerk' }]]) },
       ])
         expect(placeDirectoryRows({ ...input, ...override }).holdings).toEqual([]);
-      expect(caCountyFact(s, r.quote.split(' … '), s.stop)).toBeNull();
+      expect(caCountyFact(s, r.quote.split(' … '), '2026-12-19')).toBeNull();
     }
     expect(caCountyFact(sheriff, [article, 'El Dorado', 'Sheriff', name], today)).toBeNull();
     expect(
@@ -260,15 +260,23 @@ describe('California single county offices', () => {
         cadence: 'weekly',
       });
       expect((await readCaCounty(ctx, s)).kind).toBe('ok');
-      expect((await readCaCounty({ ...ctx, today: s.stop }, s)).kind).toBe('not_found');
+      expect((await readCaCounty({ ...ctx, today: s.stop }, s)).kind).toBe('ok');
+      expect((await readCaCounty({ ...ctx, today: '2026-12-19' }, s)).kind).toBe('not_found');
     }
     expect(assessor.stop).toBe('2027-01-04');
     expect((await readCaCounty({ ...ctx, today: '2027-01-03' }, assessor)).kind).toBe('ok');
-    expect((await readCaCounty({ ...ctx, today: '2027-01-04' }, assessor)).kind).toBe('not_found');
-    expect(calls).toEqual([sheriff.url, assessor.url, assessor.url]);
+    expect((await readCaCounty({ ...ctx, today: '2027-01-10' }, assessor)).kind).toBe('ok');
+    expect(calls).toEqual([
+      sheriff.url,
+      sheriff.url,
+      assessor.url,
+      assessor.url,
+      assessor.url,
+      assessor.url,
+    ]);
   });
 
-  it('holds saved assessors and sheriffs through the 60-day term hold past their statutory stop', () => {
+  it('holds stale pre-turnover assessors through 60 days while promoting post-turnover dated pages immediately', () => {
     const assessorFixture = fixture(assessor);
     expect(
       placeDirectoryRows({ ...assessorFixture.input, today: '2027-01-03' }).holdings[0]
@@ -283,6 +291,43 @@ describe('California single county offices', () => {
     }).holdings;
     expect(heldJan4).toHaveLength(1);
     expect(heldJan4[0]?.termEndedOn).toBe('2027-01-03');
+    // Re-reading an unedited page (Last-Modified still Sep 1, 2026) on Jan 5 stays held and expires Mar 5.
+    const staleJan5Read = parseCaCounty(assessor, contacts(), lastModified, '2027-01-05');
+    if (staleJan5Read.kind !== 'ok' || !staleJan5Read.rows[0]) throw Error('missing stale jan5');
+    const staleJan5Row = directoryHolderOf(staleJan5Read.rows[0]);
+    if (!staleJan5Row) throw Error('missing stale jan5 holder');
+    expect(
+      placeDirectoryRows({
+        ...assessorFixture.input,
+        rows: [staleJan5Row],
+        today: '2027-01-05',
+        checkedAt: '2027-01-05T11:00:00.000Z',
+      }).holdings[0]?.termEndedOn,
+    ).toBe('2027-01-03');
+    expect(
+      placeDirectoryRows({
+        ...assessorFixture.input,
+        rows: [staleJan5Row],
+        today: '2027-03-05',
+        checkedAt: '2027-03-05T11:00:00.000Z',
+      }).holdings,
+    ).toEqual([]);
+    // A page with Last-Modified after term end (Jan 5, 2027) is immediately current and stays current past Mar 5.
+    const updatedModified = 'Tue, 05 Jan 2027 18:00:00 GMT';
+    for (const checkDay of ['2027-01-05', '2027-03-05'] as const) {
+      const freshRead = parseCaCounty(assessor, contacts(), updatedModified, checkDay);
+      if (freshRead.kind !== 'ok' || !freshRead.rows[0]) throw Error('missing fresh read');
+      const freshRow = directoryHolderOf(freshRead.rows[0]);
+      if (!freshRow) throw Error('missing fresh holder');
+      const seated = placeDirectoryRows({
+        ...assessorFixture.input,
+        rows: [freshRow],
+        today: checkDay,
+        checkedAt: `${checkDay}T11:00:00.000Z`,
+      }).holdings;
+      expect(seated, checkDay).toHaveLength(1);
+      expect(seated[0]?.termEndedOn, checkDay).toBeUndefined();
+    }
     expect(
       placeDirectoryRows({
         ...assessorFixture.input,

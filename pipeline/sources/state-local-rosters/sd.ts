@@ -205,12 +205,24 @@ export function readSouthDakotaPages(
   };
 }
 
-export async function readSouthDakotaManual(ctx: RunContext): Promise<DirectoryRead> {
+export async function readSouthDakotaManual(
+  ctx: RunContext,
+  parsePdf: (bytes: Uint8Array) => Promise<PdfItem[][]> = pdfItems,
+): Promise<DirectoryRead> {
   const { key: directory, url } = SD_MANUAL;
   if (!inSouthDakotaManualPeriod(ctx.today)) return { kind: 'not_found', directory, url };
   const body = await fetchBody(ctx, url, { class: 'adapter', state: 'SD', maxBytes: 16_000_000 });
   if (body.kind !== 'ok') return readFailure(directory, body);
-  if (body.finalUrl !== url || createHash('sha256').update(body.bytes).digest('hex') !== EDITION)
+  if (body.finalUrl !== url) return { kind: 'format', directory, url };
+  const digest = createHash('sha256').update(body.bytes).digest('hex');
+  if (digest !== EDITION) {
+    ctx.log.info('local.sd_manual_edition_changed', { directory, digest });
+  }
+  let pages: PdfItem[][];
+  try {
+    pages = await parsePdf(body.bytes);
+  } catch {
     return { kind: 'format', directory, url };
-  return readSouthDakotaPages(await pdfItems(body.bytes), ctx.today);
+  }
+  return readSouthDakotaPages(pages, ctx.today);
 }

@@ -192,7 +192,11 @@ function ocontoTownBoards(pages: Pages, day: string): DirectoryRead {
 export function parseWiTownBoards(pages: Pages, book: Book, day: string) {
   return book.county === 'Jackson' ? jacksonTownBoards(pages, day) : ocontoTownBoards(pages, day);
 }
-export async function readWiTownBoards(ctx: RunContext, book: Book): Promise<DirectoryRead> {
+export async function readWiTownBoards(
+  ctx: RunContext,
+  book: Book,
+  parsePdf: (bytes: Uint8Array) => Promise<PdfItem[][]> = pdfItems,
+): Promise<DirectoryRead> {
   const { key: directory, url, edition } = book;
   if (!wiTownBooks.includes(book) || !wiTownPeriod(ctx.today))
     return { kind: 'not_found', directory, url };
@@ -218,7 +222,15 @@ export async function readWiTownBoards(ctx: RunContext, book: Book): Promise<Dir
   if (result.aborted || result.status !== 200 || result.finalUrl !== url)
     return { kind: 'fetch_error', directory, url };
   const bytes = Buffer.concat(chunks);
-  if (createHash('sha256').update(bytes).digest('hex') !== edition)
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  if (digest !== edition) {
+    ctx.log.info('local.wi_towns_edition_changed', { directory, digest });
+  }
+  let pages: PdfItem[][];
+  try {
+    pages = await parsePdf(bytes);
+  } catch {
     return { kind: 'format', directory, url };
-  return parseWiTownBoards(await pdfItems(bytes), book, ctx.today);
+  }
+  return parseWiTownBoards(pages, book, ctx.today);
 }

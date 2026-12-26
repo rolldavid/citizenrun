@@ -93,7 +93,8 @@ export const ancProfiles: readonly Profile[] = Object.entries(counts).map(([id, 
 const urlOf = (id: string) => 'https://oanc.dc.gov/anc-profile/anc-' + id;
 export const ancTitle = (seat: string): string =>
   'Advisory Neighborhood Commissioner, Single Member District ' + seat;
-export const inAncPeriod = (day: string): boolean => day >= '2026-12-18' && day < '2027-01-02';
+export const DC_ANC_TERM_END = '2027-01-01';
+export const inAncPeriod = (day: string): boolean => day >= '2026-12-18';
 
 export function inAncScope(
   row: {
@@ -118,7 +119,13 @@ export function inAncScope(
     return today >= row.read_on;
   }
   const age = Date.parse(today) - Date.parse(row.read_on);
-  return inAncPeriod(today) && age >= 0 && age <= 7 * 86400000;
+  return (
+    inAncPeriod(today) &&
+    today <= DC_ANC_TERM_END &&
+    row.read_on <= DC_ANC_TERM_END &&
+    age >= 0 &&
+    age <= 7 * 86400000
+  );
 }
 
 function uniqueNames(rows: readonly DirectoryRow[]): DirectoryRow[] {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CARRIED_DIRECTORY_OUTCOMES,
   ROSTER_UNCONFIRMED_DAYS,
+  evaluateRosterTurnover,
   isRosterAgeUnconfirmed,
   isRosterReadKept,
   resolveDirectoryCheck,
@@ -289,5 +290,35 @@ describe('roster retention helpers', () => {
       holdings: sevenCarried,
     });
     expect(withUnlabeledVacancy.officeholders).toHaveLength(6);
+  });
+
+  it('evaluates statutory turnover by term end, post-term dating, 60-day hold, and expiry', () => {
+    expect(evaluateRosterTurnover({ termEnd: null, today: '2027-01-10' })).toEqual({
+      status: 'current',
+      reason: 'in_term',
+    });
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-01-03', asOf: '2026-09-01' }),
+    ).toEqual({ status: 'current', reason: 'in_term' });
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-01-04', asOf: '2026-09-01' }),
+    ).toEqual({ status: 'held', termEndedOn: '2027-01-03' });
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-03-04', asOf: null }),
+    ).toEqual({ status: 'held', termEndedOn: '2027-01-03' });
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-03-05', asOf: '2026-09-01' }),
+    ).toEqual({ status: 'expired' });
+    // An edition dated after term end is immediately current and stays current past day 60.
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-01-06', asOf: '2027-01-05' }),
+    ).toEqual({ status: 'current', reason: 'dated_after_term_end' });
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-03-10', asOf: '2027-01-05' }),
+    ).toEqual({ status: 'current', reason: 'dated_after_term_end' });
+    // A future asOf date cannot bypass the post-term hold.
+    expect(
+      evaluateRosterTurnover({ termEnd: '2027-01-03', today: '2027-01-04', asOf: '2027-01-05' }),
+    ).toEqual({ status: 'held', termEndedOn: '2027-01-03' });
   });
 });

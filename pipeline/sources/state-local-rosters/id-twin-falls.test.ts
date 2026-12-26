@@ -1,5 +1,7 @@
+import { Readable } from 'node:stream';
 import { BJurisdictionSchema } from '@citizenrun/shared';
 import { describe, it, expect } from 'vitest';
+import type { Fetcher } from '../../lib/fetch/types.ts';
 import { officeRef } from '../../bundle/testing/rows.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
@@ -309,5 +311,85 @@ describe('Twin Falls October 2026 precinct register', () => {
     expect((await readTwinFalls(ctx)).kind).toBe('refused');
     expect(calls).toBe(1);
     expect(bucket.keys()).toEqual([]);
+  });
+
+  it('accepts a valid docx served one byte longer when precinct labels and table form pass', async () => {
+    const crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      crcTable[n] = c >>> 0;
+    }
+    const crc32 = (buf: Buffer) => {
+      let c = 0xffffffff;
+      for (const byte of buf) c = (crcTable[(c ^ byte) & 0xff] ?? 0) ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    };
+    const buildZip = (fileName: string, content: Buffer) => {
+      const nameBuf = Buffer.from(fileName, 'utf8');
+      const crc = crc32(content);
+      const local = Buffer.alloc(30);
+      local.writeUInt32LE(0x04034b50, 0);
+      local.writeUInt16LE(20, 4);
+      local.writeUInt16LE(0, 6);
+      local.writeUInt16LE(0, 8);
+      local.writeUInt32LE(crc, 14);
+      local.writeUInt32LE(content.length, 18);
+      local.writeUInt32LE(content.length, 22);
+      local.writeUInt16LE(nameBuf.length, 26);
+      const central = Buffer.alloc(46);
+      central.writeUInt32LE(0x02014b50, 0);
+      central.writeUInt16LE(20, 4);
+      central.writeUInt16LE(20, 6);
+      central.writeUInt32LE(crc, 16);
+      central.writeUInt32LE(content.length, 20);
+      central.writeUInt32LE(content.length, 24);
+      central.writeUInt16LE(nameBuf.length, 28);
+      central.writeUInt32LE(0, 42);
+      const centralStart = local.length + nameBuf.length + content.length;
+      const centralSize = central.length + nameBuf.length;
+      const eocd = Buffer.alloc(22);
+      eocd.writeUInt32LE(0x06054b50, 0);
+      eocd.writeUInt16LE(1, 8);
+      eocd.writeUInt16LE(1, 10);
+      eocd.writeUInt32LE(centralSize, 12);
+      eocd.writeUInt32LE(centralStart, 16);
+      return Buffer.concat([local, nameBuf, content, central, nameBuf, eocd]);
+    };
+    const run = async (docxBytes: Buffer) => {
+      const bucket = createMemoryBucket();
+      const fetcher: Fetcher = {
+        ...fakeFetcher(bucket, {}),
+        async stream(req, consume) {
+          const payload = req.url === TWIN_FALLS.url ? Buffer.from(html) : docxBytes;
+          await consume(Readable.from([payload]), {
+            status: 200,
+            contentType: req.url === TWIN_FALLS.url ? 'text/html' : 'application/octet-stream',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: payload.length,
+          });
+          return {
+            kind: 'streamed',
+            bytes: payload.length,
+            finalUrl: req.url,
+            status: 200,
+            aborted: false,
+          };
+        },
+      };
+      return readTwinFalls(fixtureContext({ bucket, fetcher, now: new Date(`${day}T12:00:00Z`) }));
+    };
+    const xmlBase = `<w:document>${fixture}</w:document>`;
+    const base = await run(buildZip('word/document.xml', Buffer.from(xmlBase, 'utf8')));
+    const longer = await run(buildZip('word/document.xml', Buffer.from(xmlBase + ' ', 'utf8')));
+    expect(base.kind).toBe('ok');
+    expect(longer.kind).toBe('ok');
+    if (base.kind === 'ok' && longer.kind === 'ok') {
+      expect(longer.rows).toHaveLength(44);
+      expect(longer.rows).toEqual(base.rows);
+    }
+    expect((await run(Buffer.from('not-a-zip'))).kind).toBe('format');
   });
 });
