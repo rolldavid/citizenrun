@@ -511,8 +511,8 @@ export async function priorMembershipsOf(
   }));
 }
 
-/** One roll call of a person with one label of its measure, as the statement returns it. */
-export type LabelledVoteRow = {
+/** One roll call of a person: the vote, the roll call and its measure. */
+export type RollCallVoteRow = {
   option: MemberVoteOption;
   rollCallId: string;
   rollCallKey: string;
@@ -543,6 +543,10 @@ export type LabelledVoteRow = {
   identifier: string;
   title: string;
   measureUrl: string;
+};
+
+/** One roll call of a person with one label of its measure, as the statement returns it. */
+export type LabelledVoteRow = RollCallVoteRow & {
   labelId: string;
   labelVersionId: string;
   issueId: string;
@@ -561,7 +565,7 @@ export type LabelledVoteRow = {
   labelVersionCode: string;
 };
 
-type LabelledVoteDbRow = {
+type RollCallVoteDbRow = {
   option: MemberVoteOption;
   roll_call_id: string;
   roll_call_key: string;
@@ -569,9 +573,9 @@ type LabelledVoteDbRow = {
   vote_date: Date | string;
   motion_text: string;
   kind: RollCallKind;
-  yes_relation: LabelledVoteRow['yesRelation'];
+  yes_relation: RollCallVoteRow['yesRelation'];
   fast_track_statute: string | null;
-  contest: LabelledVoteRow['contest'];
+  contest: RollCallVoteRow['contest'];
   yes_count: number;
   no_count: number;
   present_count: number | null;
@@ -590,6 +594,9 @@ type LabelledVoteDbRow = {
   identifier: string;
   title: string;
   measure_url: string;
+};
+
+type LabelledVoteDbRow = RollCallVoteDbRow & {
   label_id: string;
   label_version_id: string;
   issue_id: string;
@@ -608,13 +615,23 @@ type LabelledVoteDbRow = {
   label_version_code: string;
 };
 
-type LabelledVotesQuery = { personId: string; bodyIds: readonly string[]; issueId: string | null };
+type LabelledVotesQuery = {
+  personId: string;
+  bodyIds: readonly string[];
+  issueId: string | null;
+  /** Only these roll calls; every one when left out. */
+  rollCallIds?: readonly string[];
+};
 
 /**
  * The rows both reads below share: a person's votes in the bodies, within an earlier membership's
  * days, on roll calls whose measure has a tagged or audited label that is not title-only.
  */
 function labelledVotesFrom(q: LabelledVotesQuery): SQL {
+  const only =
+    q.rollCallIds === undefined
+      ? sql``
+      : sql`and mv.roll_call_id = any(${sql.param([...q.rollCallIds])}::uuid[])`;
   return sql`from member_votes mv
         join roll_calls rc on rc.id = mv.roll_call_id
         left join record_body_members prior on prior.body_id = rc.body_id
@@ -627,7 +644,150 @@ function labelledVotesFrom(q: LabelledVotesQuery): SQL {
         where mv.person_id = ${q.personId}
           and rc.body_id = any(${sql.param([...q.bodyIds])}::uuid[])
           and (prior.body_id is null or rc.vote_date between prior.first_day and prior.last_day)
-          and (${q.issueId}::text is null or ml.issue_id = ${q.issueId}::text)`;
+          and (${q.issueId}::text is null or ml.issue_id = ${q.issueId}::text) ${only}`;
+}
+
+/**
+ * Whether a measure has a title of its own. Where the source gives none, the loaded row carries the
+ * measure's identifier in the title's place, so a title that only repeats it is no title.
+ */
+export function readableTitleSql(measureAlias: string): SQL {
+  const m = sql.identifier(measureAlias);
+  return sql`(btrim(${m}.title) <> '' and ${m}.title <> ${m}.identifier)`;
+}
+
+/** The columns of a roll call, its vote and its measure, for `rollCallVoteOf`. */
+const ROLL_CALL_VOTE_COLUMNS = sql`mv.option, rc.id as roll_call_id, rc.source_key as roll_call_key,
+               rc.body_id, rc.vote_date, rc.motion_text, rc.kind, rc.yes_relation,
+               rc.fast_track_statute, rc.contest, rc.yes_count, rc.no_count, rc.present_count,
+               rc.not_voting_count, rc.party_tallies, rc.result, rc.passed, rc.not_counted_reason,
+               rc.source_url as roll_call_url, rc.read_from, rc.source_quote,
+               rc.measure_version_id as voted_version_id,
+               m.id as measure_id, m.source_key as measure_key, m.slug as measure_slug,
+               m.identifier, m.title, m.source_url as measure_url`;
+
+function rollCallVoteOf(row: RollCallVoteDbRow): RollCallVoteRow {
+  return {
+    option: row.option,
+    rollCallId: row.roll_call_id,
+    rollCallKey: row.roll_call_key,
+    bodyId: row.body_id,
+    voteDate: dateText(row.vote_date) ?? '',
+    motionText: row.motion_text,
+    kind: row.kind,
+    yesRelation: row.yes_relation,
+    fastTrackStatute: row.fast_track_statute,
+    contest: row.contest,
+    yesCount: row.yes_count,
+    noCount: row.no_count,
+    presentCount: row.present_count,
+    notVotingCount: row.not_voting_count,
+    partyTallies: row.party_tallies,
+    result: row.result,
+    passed: row.passed,
+    notCountedReason: row.not_counted_reason,
+    rollCallUrl: row.roll_call_url,
+    readFrom: row.read_from,
+    sourceQuote: row.source_quote,
+    votedVersionId: row.voted_version_id,
+    measureId: row.measure_id,
+    measureKey: row.measure_key,
+    measureSlug: row.measure_slug,
+    identifier: row.identifier,
+    title: row.title,
+    measureUrl: row.measure_url,
+  };
+}
+
+/** A place in the list of all votes: a roll call's date and key. */
+export type VotePlace = { date: string; key: string };
+
+/**
+ * One stretch of all of a person's votes in the bodies, with or without a label: one row per roll
+ * call whose measure has a readable title, by vote date descending, then roll-call key ascending.
+ * `after` starts behind a place, `from` at it. Each body's roll calls are walked newest first and
+ * the person's vote is looked up on each, so a page reads about as many roll calls as it has rows
+ * however many votes the person has cast.
+ */
+export async function personVotesPage(
+  db: Db | Tx,
+  q: {
+    personId: string;
+    bodyIds: readonly string[];
+    after?: VotePlace | null;
+    from?: VotePlace | null;
+    limit: number;
+  },
+): Promise<RollCallVoteRow[]> {
+  if (q.bodyIds.length === 0) {
+    return [];
+  }
+  const place = q.after ?? q.from ?? null;
+  const compare = q.after ? sql`>` : sql`>=`;
+  const start =
+    place === null
+      ? sql``
+      : sql`and rc.vote_date <= ${place.date}::date
+            and (rc.vote_date < ${place.date}::date
+              or rc.source_key collate "C" ${compare} ${place.key})`;
+  // `offset 0` keeps the vote's lookup a step of the walk: joined freely, the planner reads every
+  // vote of the person and sorts them.
+  // index: roll_calls_body, member_votes_person, measures primary key, record_body_members_person
+  const rows = await db.execute<RollCallVoteDbRow>(
+    sql`select page.*
+        from unnest(${sql.param([...q.bodyIds])}::uuid[]) as shown(body_id)
+        left join record_body_members prior on prior.body_id = shown.body_id
+          and prior.person_id = ${q.personId}::uuid and not prior.is_current
+        cross join lateral (
+          select ${ROLL_CALL_VOTE_COLUMNS}
+          from roll_calls rc
+          left join lateral (
+            select v.option from member_votes v
+            where v.roll_call_id = rc.id and v.person_id = ${q.personId}::uuid
+            offset 0) mv on true
+          join measures m on m.id = rc.measure_id
+          where rc.body_id = shown.body_id and mv.option is not null
+            and rc.vote_date >= coalesce(prior.first_day, '-infinity'::date)
+            and rc.vote_date <= coalesce(prior.last_day, 'infinity'::date)
+            and ${readableTitleSql('m')} ${start}
+          order by rc.vote_date desc, rc.source_key collate "C"
+          limit ${q.limit}) page
+        order by page.vote_date desc, page.roll_call_key collate "C"
+        limit ${q.limit}`,
+    'objects',
+  );
+  return rows.map(rollCallVoteOf);
+}
+
+/** The place of a roll call in the list of all votes; null for an unknown key. */
+export async function rollCallPlace(db: Db | Tx, rollCallKey: string): Promise<VotePlace | null> {
+  // index: roll_calls_source_key_key
+  const [row] = await db.execute<{ vote_date: Date | string }>(
+    sql`select vote_date from roll_calls where source_key = ${rollCallKey}`,
+    'objects',
+  );
+  return row === undefined ? null : { date: dateText(row.vote_date) ?? '', key: rollCallKey };
+}
+
+/** Of the given person and body pairs, those with a stored vote, each as `<person id>|<body id>`. */
+export async function pairsWithVotes(
+  db: Db | Tx,
+  pairs: readonly { personId: string; bodyId: string }[],
+): Promise<Set<string>> {
+  if (pairs.length === 0) {
+    return new Set();
+  }
+  // index: member_votes_person, roll_calls primary key
+  const rows = await db.execute<{ person_id: string; body_id: string }>(
+    sql`select w.person_id, w.body_id
+        from unnest(${sql.param(pairs.map((pair) => pair.personId))}::uuid[],
+                    ${sql.param(pairs.map((pair) => pair.bodyId))}::uuid[]) as w(person_id, body_id)
+        where exists (select 1 from member_votes mv
+                      join roll_calls rc on rc.id = mv.roll_call_id
+                      where mv.person_id = w.person_id and rc.body_id = w.body_id)`,
+    'objects',
+  );
+  return new Set(rows.map((row) => `${row.person_id}|${row.body_id}`));
 }
 
 /** How many roll calls personLabelledVotes lists for the person, each counted once. */
@@ -660,14 +820,7 @@ export async function personLabelledVotes(
   }
   // index: member_votes_person, roll_calls primary key, measure_labels_measure, record_body_members_body_person_key
   const rows = await db.execute<LabelledVoteDbRow>(
-    sql`select mv.option, rc.id as roll_call_id, rc.source_key as roll_call_key, rc.body_id,
-               rc.vote_date, rc.motion_text, rc.kind, rc.yes_relation, rc.fast_track_statute,
-               rc.contest, rc.yes_count, rc.no_count, rc.present_count, rc.not_voting_count,
-               rc.party_tallies, rc.result, rc.passed, rc.not_counted_reason,
-               rc.source_url as roll_call_url, rc.read_from, rc.source_quote,
-               rc.measure_version_id as voted_version_id,
-               m.id as measure_id, m.source_key as measure_key, m.slug as measure_slug,
-               m.identifier, m.title, m.source_url as measure_url,
+    sql`select ${ROLL_CALL_VOTE_COLUMNS},
                ml.id as label_id, ml.measure_version_id as label_version_id, ml.issue_id,
                ml.family_id, f.source_key as family_key, f.sort as family_sort, ml.yes_means,
                ml.clean, ml.binding, ml.quote, ml.quote_source, ml.method, ml.status,
@@ -677,34 +830,7 @@ export async function personLabelledVotes(
     'objects',
   );
   return rows.map((row) => ({
-    option: row.option,
-    rollCallId: row.roll_call_id,
-    rollCallKey: row.roll_call_key,
-    bodyId: row.body_id,
-    voteDate: dateText(row.vote_date) ?? '',
-    motionText: row.motion_text,
-    kind: row.kind,
-    yesRelation: row.yes_relation,
-    fastTrackStatute: row.fast_track_statute,
-    contest: row.contest,
-    yesCount: row.yes_count,
-    noCount: row.no_count,
-    presentCount: row.present_count,
-    notVotingCount: row.not_voting_count,
-    partyTallies: row.party_tallies,
-    result: row.result,
-    passed: row.passed,
-    notCountedReason: row.not_counted_reason,
-    rollCallUrl: row.roll_call_url,
-    readFrom: row.read_from,
-    sourceQuote: row.source_quote,
-    votedVersionId: row.voted_version_id,
-    measureId: row.measure_id,
-    measureKey: row.measure_key,
-    measureSlug: row.measure_slug,
-    identifier: row.identifier,
-    title: row.title,
-    measureUrl: row.measure_url,
+    ...rollCallVoteOf(row),
     labelId: row.label_id,
     labelVersionId: row.label_version_id,
     issueId: row.issue_id,

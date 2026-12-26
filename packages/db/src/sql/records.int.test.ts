@@ -35,9 +35,12 @@ import {
   fixedSeatOfficesOf,
   issueFamilies,
   personExecutiveSummary,
+  pairsWithVotes,
   personLabelledVotes,
+  personVotesPage,
   priorMembershipsOf,
   recordBodies,
+  rollCallPlace,
   seatBodiesOf,
 } from './records.ts';
 
@@ -435,6 +438,103 @@ describe('labelled votes', () => {
       issueId: ISSUE_IDS[1],
     });
     expect(one.map((row) => row.issueId)).toEqual([ISSUE_IDS[1]]);
+  });
+});
+
+describe('all votes of a person', () => {
+  /** A vote of the person on a new measure with no label. */
+  async function plainVote(
+    db: Db,
+    body: Ref,
+    person: Ref,
+    o: { date: string; key: string; title?: string; identifier?: string },
+  ): Promise<void> {
+    const measure = await insertMeasure(db, {
+      bodyId: body.id,
+      ...(o.title === undefined ? {} : { title: o.title }),
+      ...(o.identifier === undefined ? {} : { identifier: o.identifier }),
+    });
+    const rollCall = await insertRollCall(db, {
+      body,
+      measure: refOf(measure),
+      measureVersionId: null,
+      notCountedReason: 'no_version',
+      sourceKey: o.key,
+      voteDate: o.date,
+    });
+    await insertMemberVote(db, {
+      rollCall: { id: rollCall.id, measureVersionId: null },
+      person,
+    });
+  }
+
+  it('pages newest first across bodies, by key on one day, with no label asked for', async () => {
+    const db = getTestDb();
+    const [one, two] = [refOf(await insertRecordBody(db)), refOf(await insertRecordBody(db))];
+    const person = refOf(await insertPerson(db));
+    await plainVote(db, one, person, { date: '2025-03-01', key: 'house:200:1:2' });
+    await plainVote(db, two, person, { date: '2025-03-01', key: 'house:200:1:1' });
+    await plainVote(db, one, person, { date: '2025-03-05', key: 'house:200:1:3' });
+    await plainVote(db, one, person, { date: '2025-02-01', key: 'house:200:1:9' });
+    const read = async (place: Partial<Parameters<typeof personVotesPage>[1]>) =>
+      (
+        await personVotesPage(db, {
+          personId: person.id,
+          bodyIds: [one.id, two.id],
+          limit: 10,
+          ...place,
+        })
+      ).map((row) => row.rollCallKey);
+    const all = ['house:200:1:3', 'house:200:1:1', 'house:200:1:2', 'house:200:1:9'];
+    expect(await read({})).toEqual(all);
+    expect(await read({ limit: 2 })).toEqual(all.slice(0, 2));
+    const place = await rollCallPlace(db, 'house:200:1:1');
+    expect(place).toEqual({ date: '2025-03-01', key: 'house:200:1:1' });
+    expect(await read({ after: place })).toEqual(all.slice(2));
+    expect(await read({ from: place })).toEqual(all.slice(1));
+    expect(await read({ bodyIds: [two.id] })).toEqual(['house:200:1:1']);
+    expect(await rollCallPlace(db, 'no-such-roll-call')).toBeNull();
+  });
+
+  it('keeps the days of an ended membership and leaves out a measure with no title', async () => {
+    const db = getTestDb();
+    const body = refOf(await insertRecordBody(db));
+    const person = refOf(await insertPerson(db));
+    await insertRecordBodyMember(db, {
+      body,
+      person,
+      firstDay: '2025-01-10',
+      lastDay: '2025-01-20',
+      isCurrent: false,
+    });
+    for (const [date, key] of [
+      ['2025-01-09', 'house:200:1:1'],
+      ['2025-01-10', 'house:200:1:2'],
+      ['2025-01-20', 'house:200:1:3'],
+      ['2025-01-21', 'house:200:1:4'],
+    ] as const) {
+      await plainVote(db, body, person, { date, key });
+    }
+    await plainVote(db, body, person, {
+      date: '2025-01-15',
+      key: 'house:200:1:5',
+      title: 'H.R. 5',
+      identifier: 'H.R. 5',
+    });
+    const rows = await personVotesPage(db, { personId: person.id, bodyIds: [body.id], limit: 10 });
+    expect(rows.map((row) => row.rollCallKey)).toEqual(['house:200:1:3', 'house:200:1:2']);
+  });
+
+  it('says which pairs of person and body have a stored vote', async () => {
+    const db = getTestDb();
+    const [one, two] = [refOf(await insertRecordBody(db)), refOf(await insertRecordBody(db))];
+    const person = refOf(await insertPerson(db));
+    await plainVote(db, one, person, { date: '2025-03-01', key: 'house:200:1:1' });
+    const pairs = [one, two].map((body) => ({ personId: person.id, bodyId: body.id }));
+    expect([...(await pairsWithVotes(db, pairs))]).toEqual([`${person.id}|${one.id}`]);
+    const counted = countingDb(db);
+    expect((await pairsWithVotes(counted.db, [])).size).toBe(0);
+    expect(counted.executes()).toBe(0);
   });
 });
 
