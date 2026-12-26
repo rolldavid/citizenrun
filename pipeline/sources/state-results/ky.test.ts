@@ -1,10 +1,17 @@
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
+import type { PipelineEnv } from '../../env.ts';
+import type { ParseContext } from '../../filings/types.ts';
 import { loadSources } from '../../lib/data-files.ts';
+import { NO_FETCHER, createRunContext } from '../../lib/runner.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixtures.ts';
+import { runStateResults } from './index.ts';
 import {
   SOURCE,
   SOURCE_IDS,
+  aggregateKyDateExports,
   kyPrimaryDay,
   kyYearPageUrl,
   mergeMultiCountyKyCityTallies,
@@ -16,7 +23,7 @@ import {
   parseKyYearPageLinks,
   selectKyCityWinners,
 } from './ky.ts';
-import { listStoredExports } from './store.ts';
+import { ExportSidecarSchema, exportKey, listStoredExports } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 
 type DrawCell = { readonly x: number; readonly y: number; readonly text: string };
@@ -625,6 +632,201 @@ describe('ky-sbe-results', () => {
       winners: [{ name: 'Alpha', votes: 400, writeIn: false }],
       tiedAtCutoff: true,
     });
+  });
+
+  it('wires multi-county city tally merging and winner selection into runStateResults and holds incomplete multi-county cities', async () => {
+    const whitleyRecapPdf = await syntheticKyPdf([
+      [
+        { x: 36, y: 560, text: 'OFFICIAL RECAPITULATION - WHITLEY COUNTY, KENTUCKY' },
+        { x: 36, y: 544, text: 'GENERAL ELECTION HELD ON NOVEMBER 3, 2026' },
+        { x: 36, y: 510, text: 'COUNTY JUDGE/EXECUTIVE (Vote for One)' },
+        { x: 36, y: 492, text: 'Pat Judge REP 4,100' },
+        { x: 36, y: 478, text: 'Sam Challenger DEM 2,000' },
+        { x: 36, y: 450, text: 'CITY COUNCIL City of Corbin (Vote for 2)' },
+        { x: 36, y: 432, text: 'Alpha Candidate 300' },
+        { x: 36, y: 418, text: 'Gamma Candidate 250' },
+        { x: 36, y: 404, text: 'Beta Candidate 200' },
+      ],
+    ]);
+    const knoxRecapPdf = await syntheticKyPdf([
+      [
+        { x: 36, y: 560, text: 'OFFICIAL RECAPITULATION - KNOX COUNTY, KENTUCKY' },
+        { x: 36, y: 544, text: 'GENERAL ELECTION HELD ON NOVEMBER 3, 2026' },
+        { x: 36, y: 450, text: 'CITY COUNCIL City of Corbin (Vote for 2)' },
+        { x: 36, y: 432, text: 'Alpha Candidate 100' },
+        { x: 36, y: 418, text: 'Beta Candidate 160' },
+        { x: 36, y: 404, text: 'Gamma Candidate 100' },
+      ],
+    ]);
+
+    const electionDate = '2026-11-03';
+    const bucket = createMemoryBucket();
+    const storeRecap = async (county: string, bytes: Uint8Array) => {
+      const slug = `recap-${county.toLowerCase()}.pdf`;
+      const key = exportKey(SOURCE, electionDate, '2026-11-25', slug);
+      const written = await bucket.putBytes(key, bytes, 'application/pdf');
+      await bucket.putJson(
+        `${key}.json`,
+        {
+          url: `https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/${county}.pdf`,
+          fetched_at: '2026-11-25T12:00:00.000Z',
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+
+    const env: PipelineEnv = Object.freeze({
+      DATA_BUCKET: 'fixture',
+      DATA_ENDPOINT: 'http://localhost:8333',
+      DATA_REGION: 'us-east-1',
+      DATA_ACCESS_KEY_ID: 'fixture',
+      DATA_SECRET_ACCESS_KEY: 'fixture',
+      S3_FORCE_PATH_STYLE: true,
+      LOG_LEVEL: 'error',
+      PIPELINE_RUN_ID: 'fixture-run',
+      FEC_API_KEY: null,
+      PIPELINE_SCRATCH_URL: null,
+      ANTHROPIC_API_KEY: null,
+      AI_BUDGET_USD: null,
+      AI_LABELS_BUDGET_USD: null,
+      isCi: false,
+    });
+    const parseContext: ParseContext = {
+      state: 'KY',
+      today: '2026-12-10',
+      jurisdictions: [
+        { key: 'census:21235', kind: 'county', name: 'Whitley County', parentKey: 'state:KY' },
+        { key: 'census:21121', kind: 'county', name: 'Knox County', parentKey: 'state:KY' },
+        { key: 'census:2117362', kind: 'city', name: 'Corbin city', parentKey: 'state:KY' },
+      ],
+      offices: [
+        {
+          slug: 'ky-whitley-county-judge-executive',
+          title: 'Whitley County Judge/Executive',
+          officeTypeId: 'county-executive',
+          jurisdictionKey: 'census:21235',
+          districtKey: null,
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ky-corbin-city-council',
+          title: 'Corbin City Council',
+          officeTypeId: 'city-council',
+          jurisdictionKey: 'census:2117362',
+          districtKey: null,
+          seats: 4,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          key: `ky-whitley-county-judge-executive|${electionDate}|general|`,
+          officeSlug: 'ky-whitley-county-judge-executive',
+          date: electionDate,
+          kind: 'general',
+          party: null,
+        },
+        {
+          key: `ky-corbin-city-council|${electionDate}|general|`,
+          officeSlug: 'ky-corbin-city-council',
+          date: electionDate,
+          kind: 'general',
+          party: null,
+        },
+      ],
+    };
+    const certificationByElectionKey = new Map<string, string>([
+      [`ky-whitley-county-judge-executive|${electionDate}|general|`, '2026-11-20'],
+      [`ky-corbin-city-council|${electionDate}|general|`, '2026-11-20'],
+    ]);
+    const makeCtx = () =>
+      createRunContext({
+        env,
+        now: new Date('2026-12-10T12:00:00.000Z'),
+        bucket,
+        fetcher: NO_FETCHER,
+        log: captureLogger().log,
+      });
+
+    // 1. Only Whitley County sheet present (Knox missing): Corbin MUST be held rather than
+    //    emitting a partial-county winner, while Whitley's county judge/executive still publishes.
+    await storeRecap('Whitley', whitleyRecapPdf);
+    const partialRun = await runStateResults(makeCtx(), 'KY', {
+      parseContext,
+      certificationByElectionKey,
+    });
+    expect(partialRun.rows.map((r) => r.office_key)).toEqual(['ky-whitley-county-judge-executive']);
+
+    // 2. Now Knox County sheet also arrives: Corbin totals sum across Whitley + Knox
+    //    (Alpha=400, Beta=360, Gamma=350 -> Beta flips Gamma for the 2nd seat!).
+    await storeRecap('Knox', knoxRecapPdf);
+    const completeRun = await runStateResults(makeCtx(), 'KY', {
+      parseContext,
+      certificationByElectionKey,
+    });
+    expect(completeRun.rows.map((r) => r.office_key).sort()).toEqual([
+      'ky-corbin-city-council',
+      'ky-whitley-county-judge-executive',
+    ]);
+    const corbin = completeRun.rows.find((r) => r.office_key === 'ky-corbin-city-council');
+    expect(corbin).toMatchObject({
+      total_votes: 1110,
+      winner_votes: 360,
+      margin_votes: 10,
+      certified: true,
+    });
+    expect(corbin?.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Alpha Candidate',
+      'Beta Candidate',
+    ]);
+
+    // Verify aggregateKyDateExports directly annotates merged winners without altering magnitude.
+    const whitleyTallies = (
+      await parseKyPdf(whitleyRecapPdf, { date: electionDate, county: 'Whitley' })
+    ).tallies;
+    const knoxTallies = (await parseKyPdf(knoxRecapPdf, { date: electionDate, county: 'Knox' }))
+      .tallies;
+    const aggregated = aggregateKyDateExports([
+      {
+        stored: {
+          date: electionDate,
+          objectKey: 'datasets/ky-sbe-results-20261103/2026-11-25/recap-whitley.pdf',
+          url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Whitley.pdf',
+          sha256: 'a'.repeat(64),
+          etag: null,
+          lastModified: null,
+          fetchedAt: '2026-11-25T12:00:00.000Z',
+        },
+        tallies: whitleyTallies,
+        certifiedStated: true,
+      },
+      {
+        stored: {
+          date: electionDate,
+          objectKey: 'datasets/ky-sbe-results-20261103/2026-11-25/recap-knox.pdf',
+          url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Knox.pdf',
+          sha256: 'b'.repeat(64),
+          etag: null,
+          lastModified: null,
+          fetchedAt: '2026-11-25T12:00:00.000Z',
+        },
+        tallies: knoxTallies,
+        certifiedStated: true,
+      },
+    ]);
+    const mergedCorbin = aggregated
+      .flatMap((e) => e.tallies)
+      .find((t) => t.contestName === 'CITY COUNCIL City of Corbin');
+    expect(mergedCorbin?.magnitude).toBe(2);
+    expect(mergedCorbin?.candidates.filter((c) => c.isWinner).map((c) => c.name)).toEqual([
+      'Alpha Candidate',
+      'Beta Candidate',
+    ]);
   });
 
   it('rejects non-PDF bytes', async () => {

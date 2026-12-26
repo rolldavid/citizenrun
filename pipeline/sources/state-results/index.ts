@@ -628,6 +628,38 @@ export function repeatedResults(date: string, rows: readonly { contest: Resolved
   return (contest: ResolvedResultContest) => repeated.has(key(contest));
 }
 
+/** Maps normalized multi-county city names to their expected county names from the unit inventory. */
+function expectedCountiesByCityOf(
+  inventory: InventoryResolveContext | null,
+): ReadonlyMap<string, readonly string[]> | undefined {
+  if (inventory === null || inventory.units.length === 0) return undefined;
+  const countyNameByFips = new Map<string, string>();
+  for (const unit of inventory.units) {
+    if (unit.kind === 'county' && unit.countyGeoids.length === 1 && unit.countyGeoids[0]) {
+      countyNameByFips.set(unit.countyGeoids[0], unit.name.replace(/\s+County$/iu, '').trim());
+    }
+  }
+  const byCity = new Map<string, readonly string[]>();
+  for (const unit of inventory.units) {
+    if (unit.kind !== 'city' || unit.countyGeoids.length < 2) continue;
+    const names = unit.countyGeoids
+      .map((geoid) => countyNameByFips.get(geoid))
+      .filter((name): name is string => name !== undefined && name !== '');
+    if (names.length >= 2) {
+      const cityKey = unit.name
+        .toLowerCase()
+        .replace(/^(?:the\s+)?city\s+of\s+/u, '')
+        .replace(/\s+city$/u, '')
+        .replace(/\s+/gu, ' ')
+        .trim();
+      if (cityKey !== '') {
+        byCity.set(cityKey, [...new Set(names)].sort());
+      }
+    }
+  }
+  return byCity.size === 0 ? undefined : byCity;
+}
+
 /** Rows of one election date's exports (one per county site of a several-per-date source). */
 function rowsOfDate(input: {
   readonly ctx: RunContext;
@@ -646,6 +678,14 @@ function rowsOfDate(input: {
 }): BResult[] {
   if (input.source.inventoryOnly) return [];
   const { ctx, state, date, parse, counts } = input;
+  const expectedCountiesByCity = expectedCountiesByCityOf(input.inventory);
+  const dateExports =
+    input.source.aggregateDateExports === undefined
+      ? input.exports
+      : input.source.aggregateDateExports(
+          input.exports,
+          expectedCountiesByCity === undefined ? undefined : { expectedCountiesByCity },
+        );
   const resolved: {
     item: ReadExport;
     tally: ReadExport['tallies'][number];
@@ -653,7 +693,7 @@ function rowsOfDate(input: {
   }[] = [];
   const seen = emptyDateOffices();
   seen.president = isPresidentialDate(date);
-  for (const item of input.exports) {
+  for (const item of dateExports) {
     const expanded = expandJointGovernorTallies(item.tallies);
     if (expanded.refused > 0) {
       counts.contests += expanded.refused;

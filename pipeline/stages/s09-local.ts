@@ -6728,6 +6728,18 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       if (next.seat_label === null && holding.seatLabel !== null) {
         next = { ...next, seat_label: holding.seatLabel };
       }
+      const safeSince = fullDate(holding.since);
+      if (
+        safeSince !== null &&
+        holding.sinceProof !== null &&
+        (next.since === null || safeSince > next.since)
+      ) {
+        next = {
+          ...next,
+          since: safeSince,
+          field_meta: { ...next.field_meta, since: holding.sinceProof },
+        };
+      }
       const safeTermEnd = fullDate(holding.termEnd);
       if (next.term_end === null && safeTermEnd !== null && holding.termEndProof !== null) {
         next = {
@@ -7228,6 +7240,162 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
               rejected = false;
               keepOnlyNameKeys = corroborated;
             }
+          }
+        }
+      }
+    }
+    if (rejected && !isPlaceholderBody && seats === 1) {
+      // Single-seat office with competing rows: when one official row carries a strictly newest
+      // verified term start (`since` with field_meta proof) and every competing row either began
+      // earlier or lacks a verified term start (and has no verified term end extending past the
+      // winner's term), keep the newer-term holder instead of blanking both. Genuine conflicts
+      // where neither row proves a newer term start fall through to the fail-closed hold below.
+      const remainingRows = currentOn(office);
+      const verifiedSinceOf = (row: BOfficeholder): string | null =>
+        row.since !== null && row.field_meta['since'] !== undefined ? row.since : null;
+      const verifiedTermEndOf = (row: BOfficeholder): string | null =>
+        row.term_end !== null && row.field_meta['term_end'] !== undefined ? row.term_end : null;
+      const isOfficialRow = (row: BOfficeholder): boolean =>
+        keys.has(row.source_key) ||
+        authorityOfPrior(row.field_meta['person']?.source_url ?? null) > 0;
+      const authorityOfRow = (row: BOfficeholder): number => {
+        const addedEntry = keys.get(row.source_key);
+        if (addedEntry !== undefined) return authorityOfKind(addedEntry.kind);
+        return authorityOfPrior(row.field_meta['person']?.source_url ?? null);
+      };
+      const withinHandoverWindow = (sinceDate: string, checkedDate: string): boolean => {
+        if (checkedDate === '' || checkedDate <= sinceDate) return true;
+        const sinceMs = Date.parse(`${sinceDate}T00:00:00.000Z`);
+        const checkedMs = Date.parse(`${checkedDate}T00:00:00.000Z`);
+        return Number.isFinite(sinceMs) && Number.isFinite(checkedMs)
+          ? checkedMs - sinceMs <= 60 * 86_400_000
+          : false;
+      };
+      const dated = remainingRows.filter((row) => verifiedSinceOf(row) !== null);
+      if (dated.length > 0) {
+        let latestSince = '';
+        for (const row of dated) {
+          const since = verifiedSinceOf(row);
+          if (since !== null && since > latestSince) latestSince = since;
+        }
+        const latestWinners = dated.filter((row) => verifiedSinceOf(row) === latestSince);
+        const winner = latestWinners.length === 1 ? latestWinners[0] : undefined;
+        if (winner !== undefined && isOfficialRow(winner)) {
+          const winnerAuthority = authorityOfRow(winner);
+          const winnerTermEnd = verifiedTermEndOf(winner);
+          const competing = remainingRows.filter((row) => row.source_key !== winner.source_key);
+          const allSuperseded =
+            competing.length > 0 &&
+            competing.every((other) => {
+              const otherSince = verifiedSinceOf(other);
+              if (otherSince !== null) return otherSince < latestSince;
+              if (authorityOfRow(other) > winnerAuthority) return false;
+              const otherCheckedDate = (other.field_meta['person']?.checked_at ?? '').slice(0, 10);
+              if (!withinHandoverWindow(latestSince, otherCheckedDate)) return false;
+              const otherTermEnd = verifiedTermEndOf(other);
+              if (otherTermEnd === null) return true;
+              if (otherTermEnd < latestSince) return true;
+              return winnerTermEnd !== null && otherTermEnd <= winnerTermEnd;
+            });
+          if (allSuperseded) {
+            resolvedClashOffices.add(office);
+            bump('roster_conflict_resolved');
+            const originalMeta = preConfirmMeta.get(winner.source_key);
+            if (originalMeta !== undefined) {
+              const keptRow = rows.get(winner.source_key);
+              if (keptRow !== undefined) {
+                rows.set(winner.source_key, {
+                  ...keptRow,
+                  field_meta: { ...keptRow.field_meta, person: originalMeta },
+                });
+              }
+              if (preConfirmHighBumped.has(winner.source_key)) {
+                counts['roster_high'] = Math.max(0, (counts['roster_high'] ?? 0) - 1);
+                preConfirmHighBumped.delete(winner.source_key);
+              }
+            }
+            const conflictEntries = competing
+              .map((dropped) => {
+                const person = people.get(dropped.person_key);
+                const proof = dropped.field_meta['person'];
+                if (person === undefined || proof === undefined) return null;
+                return {
+                  value: person.name.slice(0, 500),
+                  source_url: proof.source_url,
+                  quote: proof.quote,
+                  checked_at: proof.checked_at,
+                };
+              })
+              .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+              .slice(0, 5);
+            if (conflictEntries.length > 0) {
+              const targetRow = rows.get(winner.source_key);
+              const personMeta = targetRow?.field_meta['person'];
+              if (targetRow !== undefined && personMeta !== undefined) {
+                const mergedConflicts = [...(personMeta.conflict ?? []), ...conflictEntries].slice(
+                  0,
+                  5,
+                );
+                const candidate: BOfficeholder = {
+                  ...targetRow,
+                  field_meta: {
+                    ...targetRow.field_meta,
+                    person: { ...personMeta, conflict: mergedConflicts },
+                  },
+                };
+                if (BOfficeholderSchema.safeParse(candidate).success) {
+                  rows.set(winner.source_key, candidate);
+                }
+              }
+            }
+            for (const [key, { kind }] of keys) {
+              const row = rows.get(key);
+              if (row === undefined) continue;
+              const rowRejected = key !== winner.source_key;
+              const proof = row.field_meta['person'];
+              if (
+                !retained.has(key) &&
+                proof?.source_url?.startsWith('https://') &&
+                proof.checked_at
+              ) {
+                attempts.push({
+                  office,
+                  method: ATTEMPT_METHOD[kind],
+                  checked: proof.checked_at,
+                  digest: evidenceDigest(
+                    office,
+                    row.person_key,
+                    proof.source_url,
+                    proof.checked_at,
+                  ),
+                  rejected: rowRejected,
+                });
+              }
+              if (!rowRejected) continue;
+              rows.delete(key);
+              current.get(office)?.delete(key);
+              bump('roster_over_seats');
+              const person = people.get(row.person_key);
+              const url = row.field_meta['person']?.source_url;
+              if (person !== undefined && url !== undefined && url !== null) {
+                listed.push({
+                  source: kind,
+                  unit_key: null,
+                  office_key: office,
+                  name: person.name,
+                  seat_label: row.seat_label,
+                  reason: 'over_seats',
+                  source_url: url,
+                });
+              }
+            }
+            for (const dropped of competing) {
+              if (keys.has(dropped.source_key)) continue;
+              rows.delete(dropped.source_key);
+              current.get(office)?.delete(dropped.source_key);
+              bump('roster_over_seats');
+            }
+            continue;
           }
         }
       }

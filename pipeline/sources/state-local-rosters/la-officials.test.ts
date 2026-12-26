@@ -1,7 +1,12 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import { putRawSnapshot } from '../../filings/raw-snapshot.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
+import { writeXlsx } from '../../lib/xlsx.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { LA_RESULTS_HEADER, laResults, laWorkbookUrl } from '../state-results/la.ts';
+import { ExportSidecarSchema, exportKey, storedFileName } from '../state-results/store.ts';
 import {
   LA_LOCAL_OFFICIALS,
   LA_OFFICE_ENDPOINTS,
@@ -389,5 +394,156 @@ describe('la-officials', () => {
       'Incoming Unopposed',
       'Nov Majority Winner',
     ]);
+  });
+
+  it('wires certified workbook and unopposed autumn winners into readLaLocalOfficials end-to-end without duplicating workbook winners', async () => {
+    const bucket = createMemoryBucket();
+    const electionDate = '2026-11-03';
+    const workbookBytes = await writeXlsx([
+      {
+        name: 'Acadia',
+        rows: [
+          [null, LA_RESULTS_HEADER[0] ?? ''],
+          [null, LA_RESULTS_HEADER[1] ?? ''],
+          [null, `${LA_RESULTS_HEADER[2] ?? ''}${electionDate}`],
+          [],
+          ['Member of School Board -- District 2'],
+          [null, 'Nov Majority Winner (REP)', 'Runner Up (DEM)'],
+          ['Total Votes', 620, 380],
+          ['Precinct 1', 620, 380],
+          [],
+          ['Member of School Board -- District 3'],
+          [null, 'Plurality Leader (REP)', 'Second Place (DEM)', 'Third Place (IND)'],
+          ['Total Votes', 420, 350, 230],
+          ['Precinct 1', 420, 350, 230],
+          [],
+          ['Justice of the Peace -- Justice of the Peace Ward 2'],
+          [null, 'JP Workbook Winner (REP)', 'JP Runner Up (DEM)'],
+          ['Total Votes', 550, 400],
+          ['Precinct 1', 550, 400],
+        ],
+      },
+    ]);
+    const workbookUrl = laWorkbookUrl(electionDate);
+    const workbookKey = exportKey(
+      laResults,
+      electionDate,
+      '2026-11-20',
+      storedFileName('Election+Results+(11-03-2026).xlsx'),
+    );
+    const written = await bucket.putBytes(
+      workbookKey,
+      workbookBytes,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    await bucket.putJson(
+      `${workbookKey}.json`,
+      {
+        url: workbookUrl,
+        fetched_at: '2026-11-20T12:00:00.000Z',
+        sha256: written.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: written.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const parishSnapshotCsv = [
+      'PartUrl,PartLabel,ParishName,Election,OfficeTitle,OfficeTitleDescription,NumberToBeElected,BallotFirstName,BallotLastName,BallotSuffix,Party,Filed Date,Outcome',
+      'https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Export,11/03/2026,ACADIA,11/03/2026,Member of School Board,District 1,1,Incoming,Unopposed,,Republican,08/10/2026,Unopposed',
+      // Duplicate of a winner already emitted from the certified workbook: must NOT duplicate.
+      'https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Export,11/03/2026,ACADIA,11/03/2026,Member of School Board,District 2,1,Nov Majority,Winner,,Republican,08/10/2026,Unopposed',
+    ].join('\n');
+    await putRawSnapshot(bucket, {
+      state: 'LA',
+      source: 'la-parish',
+      now: new Date('2026-11-20T12:00:00.000Z'),
+      ext: 'csv',
+      body: Buffer.from(parishSnapshotCsv, 'utf8'),
+      url: 'https://voterportal.sos.la.gov/CandidateInquiry/ParishCandidate/Export',
+      status: 200,
+    });
+
+    const csvByUrl = new Map<string, string>([
+      [
+        endpointById('255_0').url,
+        [
+          CSV_HEADER,
+          'Member of School Board,District 1,Outgoing,Member,,10 Main St,Crowley,LA,70526,337-555-0100,Democrat,White,Male,12/31/2026,ACADIA ',
+          'Member of School Board,District 2,Sitting,Incumbent,,11 Main St,Crowley,LA,70526,337-555-0101,Republican,White,Female,12/31/2026,ACADIA ',
+        ].join('\n'),
+      ],
+      [
+        endpointById('265_0').url,
+        [
+          CSV_HEADER,
+          'Justice of the Peace,Justice of the Peace Ward 2,Outgoing,JP,,20 River Rd,Crowley,LA,70526,337-555-0191,Republican,White,Male,12/31/2026,ACADIA ',
+        ].join('\n'),
+      ],
+      [
+        endpointById('267_0').url,
+        [
+          CSV_HEADER,
+          'Constable,Justice of the Peace Ward 2,Sitting,Constable,,21 River Rd,Crowley,LA,70526,337-555-0192,Democrat,Black,Female,12/31/2026,ACADIA ',
+        ].join('\n'),
+      ],
+    ]);
+
+    const fetcher: Pick<Fetcher, 'stream'> = {
+      async stream(request, consumer) {
+        const body = csvByUrl.get(request.url) ?? `${CSV_HEADER}\n`;
+        const bytes = Buffer.from(body, 'utf8');
+        await consumer(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'text/csv',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: request.url,
+          status: 200,
+          bytes: bytes.length,
+          aborted: false,
+        };
+      },
+    };
+
+    // Before Jan 1 handover: sitting register incumbents stay and incoming winners are held out.
+    const dec31 = await readLaLocalOfficials({
+      today: '2026-12-31',
+      fetcher,
+      bucket,
+    } as unknown as RunContext);
+    expect(dec31.kind).toBe('ok');
+    if (dec31.kind === 'ok') {
+      expect(dec31.rows.map((r) => r.holder?.full).sort()).toEqual([
+        'Outgoing JP',
+        'Outgoing Member',
+        'Sitting Constable',
+        'Sitting Incumbent',
+      ]);
+    }
+
+    // On Jan 1 handover: certified workbook + unopposed winners cleanly replace outgoing terms
+    // without duplicating the workbook winner or seating the <50% plurality leader.
+    const jan1 = await readLaLocalOfficials({
+      today: '2027-01-01',
+      fetcher,
+      bucket,
+    } as unknown as RunContext);
+    expect(jan1.kind).toBe('ok');
+    if (jan1.kind === 'ok') {
+      expect(jan1.rows.map((r) => r.holder?.full).sort()).toEqual([
+        'Incoming Unopposed',
+        'JP Workbook Winner',
+        'Nov Majority Winner',
+        'Sitting Constable',
+      ]);
+      expect(jan1.rows.filter((r) => r.holder?.full === 'Nov Majority Winner')).toHaveLength(1);
+    }
   });
 });

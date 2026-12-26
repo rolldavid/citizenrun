@@ -838,6 +838,81 @@ export async function parseKyRecapPdf(
 }
 
 /**
+ * Known Kentucky municipalities whose boundaries span two or more counties. Used alongside the
+ * Census unit inventory so multi-county city contests are summed across all participating county
+ * recap sheets before ranking winners, and held whenever any county sheet is missing.
+ */
+export const KY_MULTI_COUNTY_CITIES: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  berea: ['Madison', 'Rockcastle'],
+  corbin: ['Knox', 'Whitley'],
+  corinth: ['Grant', 'Scott'],
+  crittenden: ['Grant', 'Kenton'],
+  eubank: ['Lincoln', 'Pulaski'],
+  germantown: ['Bracken', 'Mason'],
+  'junction city': ['Boyle', 'Lincoln'],
+  'lebanon junction': ['Bullitt', 'Hardin'],
+  'park city': ['Barren', 'Edmonson'],
+  pleasureville: ['Henry', 'Shelby'],
+  sadieville: ['Harrison', 'Scott'],
+  sardis: ['Mason', 'Robertson'],
+  sparta: ['Gallatin', 'Owen'],
+  walton: ['Boone', 'Kenton'],
+  'west point': ['Hardin', 'Meade'],
+  williamstown: ['Grant', 'Pendleton'],
+});
+
+function normalizeKyCounty(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/\s+county$/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function normalizeKyCityName(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/^(?:the\s+)?city\s+of\s+/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/** Extracts the normalized municipality name from a Kentucky city recap contest heading. */
+export function extractKyCityName(contestName: string): string | null {
+  const cleaned = contestName.replace(/\s+/gu, ' ').trim();
+  const cityOf =
+    /\b(?:the\s+)?city\s+of\s+([A-Za-z][A-Za-z.' -]{1,50}?)(?:\s+(?:mayor|city\s+council|city\s+commission(?:er)?s?|city\s+alderman|councilmember|council\s+member|board\s+of\s+commissioners?)|\s*[-–—,:]|$)/iu.exec(
+      cleaned,
+    )?.[1];
+  if (cityOf !== undefined) {
+    const norm = normalizeKyCityName(cityOf);
+    return norm === '' ? null : norm;
+  }
+  // Jefferson County style: `<CITY> MAYOR <CITY>` or `<CITY> COUNCILMEMBER <CITY>`
+  const jefferson =
+    /^([A-Za-z][A-Za-z.' -]{1,50}?)\s+(?:mayor|councilmember|city\s+council|city\s+commission(?:er)?s?)\s+\1$/iu.exec(
+      cleaned,
+    )?.[1];
+  if (jefferson !== undefined) {
+    const norm = normalizeKyCityName(jefferson);
+    return norm === '' ? null : norm;
+  }
+  return null;
+}
+
+function kyCityContestKey(tally: ContestTally): string {
+  return [
+    tally.contestName
+      .toLowerCase()
+      .replace(/[-–—,:]+/gu, ' ')
+      .replace(/\s+/gu, ' ')
+      .trim(),
+    tally.districtText?.toLowerCase().trim() ?? '',
+    tally.partyText ?? '',
+  ].join('\u0000');
+}
+
+/**
  * Merges multi-county Kentucky city contests (cities that span two county recap sheets) into a
  * single combined `ContestTally` per contest BEFORE ranking winners. Never modifies `magnitude`.
  */
@@ -847,11 +922,7 @@ export function mergeMultiCountyKyCityTallies(
   const byKey = new Map<string, ContestTally[]>();
   const order: string[] = [];
   for (const tally of tallies) {
-    const key = [
-      tally.contestName.toLowerCase().replace(/\s+/gu, ' ').trim(),
-      tally.districtText?.toLowerCase().trim() ?? '',
-      tally.partyText ?? '',
-    ].join('\u0000');
+    const key = kyCityContestKey(tally);
     let list = byKey.get(key);
     if (list === undefined) {
       list = [];
@@ -953,6 +1024,163 @@ export function selectKyCityWinners(
     });
   }
   return out;
+}
+
+type KyDateExport = {
+  readonly stored: StoredExport;
+  readonly tallies: readonly ContestTally[];
+  readonly certifiedStated: boolean;
+};
+
+function isKyRecapExport(stored: StoredExport): boolean {
+  return countyFromStoredUrl(stored.url) !== null || /(?:^|\/)recap-/iu.test(stored.objectKey);
+}
+
+function applyKyCityWinnerSelection(tallies: readonly ContestTally[]): readonly ContestTally[] {
+  const selections = selectKyCityWinners(tallies);
+  const byKey = new Map<string, KyCityWinnerSelection>();
+  for (const sel of selections) {
+    const k = `${sel.contestName.toLowerCase().replace(/\s+/gu, ' ').trim()}\u0000${(sel.jurisdictionText ?? '').toLowerCase()}`;
+    byKey.set(k, sel);
+  }
+  return tallies.map((tally) => {
+    const k = `${tally.contestName.toLowerCase().replace(/\s+/gu, ' ').trim()}\u0000${(tally.jurisdictionText ?? '').toLowerCase()}`;
+    const sel = byKey.get(k);
+    if (sel === undefined || sel.tiedAtCutoff) return tally;
+    const winnerNames = new Set(sel.winners.map((w) => w.name));
+    return {
+      ...tally,
+      candidates: tally.candidates.map((c) => ({
+        ...c,
+        isWinner: winnerNames.has(c.name),
+      })),
+    };
+  });
+}
+
+/**
+ * Day-level aggregation over all Kentucky exports for one election date:
+ * - Passes statewide certification PDFs and non-city county recap contests through unchanged.
+ * - For multi-county cities, checks that every expected county recap sheet contributed to the
+ *   contest; if any expected county sheet is missing, holds the city contest rather than emitting
+ *   a partial-county winner.
+ * - Sums complete multi-county city tallies across county sheets via `mergeMultiCountyKyCityTallies`
+ *   and ranks city winners via `selectKyCityWinners` without altering seat counts.
+ */
+export function aggregateKyDateExports(
+  exports: readonly KyDateExport[],
+  context?: {
+    readonly expectedCountiesByCity?: ReadonlyMap<string, readonly string[]>;
+  },
+): readonly KyDateExport[] {
+  const statewide: KyDateExport[] = [];
+  const recaps: KyDateExport[] = [];
+  for (const item of exports) {
+    if (isKyRecapExport(item.stored)) recaps.push(item);
+    else statewide.push(item);
+  }
+  if (recaps.length === 0) return exports;
+
+  const expectedByCity = new Map<string, readonly string[]>();
+  for (const [city, counties] of Object.entries(KY_MULTI_COUNTY_CITIES)) {
+    expectedByCity.set(normalizeKyCityName(city), counties);
+  }
+  if (context?.expectedCountiesByCity !== undefined) {
+    for (const [city, counties] of context.expectedCountiesByCity) {
+      if (counties.length >= 2) {
+        expectedByCity.set(normalizeKyCityName(city), counties);
+      }
+    }
+  }
+
+  type CityPart = {
+    readonly item: KyDateExport;
+    readonly county: string | null;
+    readonly tally: ContestTally;
+  };
+  const multiCountyGroups = new Map<string, CityPart[]>();
+  const multiCountyOrder: string[] = [];
+  const updatedRecaps: KyDateExport[] = [];
+
+  for (const item of recaps) {
+    const fallbackCounty = countyFromStoredUrl(item.stored.url);
+    const nonCityTallies: ContestTally[] = [];
+    const singleCountyCityTallies: ContestTally[] = [];
+
+    for (const tally of item.tallies) {
+      if (!RECAP_CITY_CONTEST.test(tally.contestName)) {
+        nonCityTallies.push(tally);
+        continue;
+      }
+      const cityName = extractKyCityName(tally.contestName);
+      const expected = cityName !== null ? expectedByCity.get(cityName) : undefined;
+      if (expected !== undefined && expected.length >= 2) {
+        const key = kyCityContestKey(tally);
+        let group = multiCountyGroups.get(key);
+        if (group === undefined) {
+          group = [];
+          multiCountyGroups.set(key, group);
+          multiCountyOrder.push(key);
+        }
+        group.push({
+          item,
+          county: tally.jurisdictionText ?? fallbackCounty,
+          tally,
+        });
+      } else {
+        singleCountyCityTallies.push(tally);
+      }
+    }
+
+    const annotatedSingleCities =
+      singleCountyCityTallies.length > 0 ? applyKyCityWinnerSelection(singleCountyCityTallies) : [];
+    const keptTallies = sortTallies([...nonCityTallies, ...annotatedSingleCities]);
+    if (keptTallies.length > 0) {
+      updatedRecaps.push({
+        stored: item.stored,
+        tallies: keptTallies,
+        certifiedStated: item.certifiedStated,
+      });
+    }
+  }
+
+  const mergedMultiCountyExports: KyDateExport[] = [];
+  for (const key of multiCountyOrder) {
+    const group = multiCountyGroups.get(key) ?? [];
+    const [firstPart] = group;
+    if (firstPart === undefined) continue;
+    const cityName = extractKyCityName(firstPart.tally.contestName);
+    const expected = cityName !== null ? expectedByCity.get(cityName) : undefined;
+    if (expected === undefined || expected.length < 2) continue;
+
+    const reportedCounties = new Set<string>();
+    for (const part of group) {
+      if (part.county !== null) {
+        const norm = normalizeKyCounty(part.county);
+        if (norm !== '') reportedCounties.add(norm);
+      }
+    }
+    const allCountiesPresent = expected.every((county) =>
+      reportedCounties.has(normalizeKyCounty(county)),
+    );
+    if (!allCountiesPresent) {
+      // Missing at least one county sheet for this multi-county city: hold instead of emitting a
+      // partial-county tally or winner.
+      continue;
+    }
+
+    const mergedTallies = mergeMultiCountyKyCityTallies(group.map((part) => part.tally));
+    const annotated = applyKyCityWinnerSelection(mergedTallies);
+    if (annotated.length > 0) {
+      mergedMultiCountyExports.push({
+        stored: firstPart.item.stored,
+        tallies: annotated,
+        certifiedStated: group.every((part) => part.item.certifiedStated),
+      });
+    }
+  }
+
+  return [...statewide, ...updatedRecaps, ...mergedMultiCountyExports];
 }
 
 /**
@@ -1374,5 +1602,9 @@ export const SOURCE: StateResultsSource = {
         county: countyFromStoredUrl(stored.url),
       })
     ).official;
+  },
+
+  aggregateDateExports(exports, context) {
+    return aggregateKyDateExports(exports, context);
   },
 };

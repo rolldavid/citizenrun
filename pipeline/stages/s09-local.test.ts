@@ -4157,6 +4157,172 @@ describe('contact values in roster holdings (D-084)', () => {
     expect(tied.counts['roster_over_seats']).toBe(2);
     expect(tied.counts['roster_high']).toBe(0);
   });
+
+  it('keeps the newer-term holder on a single-seat office when an older undated directory disagrees with a verified term start, while holding unexplained conflicts', () => {
+    const office = 'sc-abbeville-county-probate-judge';
+    const olderProof = {
+      source_url: 'https://www.sccounties.org/county/abbeville-county/directory',
+      quote: 'Abbeville County … Probate Judge … Outgoing Incumbent',
+      confidence: 'medium' as const,
+      checked_at: '2026-12-20T06:00:00.000Z',
+    };
+    const winnerProof = {
+      source_url: 'https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/',
+      quote: '2026 Statewide General Election … Probate Judge … Abbeville … Newer Winner … Elected',
+      confidence: 'medium' as const,
+      checked_at: '2027-01-05T06:00:00.000Z',
+    };
+
+    // Older undated directory row + newer elected-winner row with verified since: keeps newer winner.
+    const resolved = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(office, 'Outgoing Incumbent', {
+          kind: 'directory',
+          directory: 'sc-ac-counties',
+          name: 'Outgoing Incumbent',
+          first: 'Outgoing',
+          last: 'Incumbent',
+          since: null,
+          sinceProof: null,
+          proof: olderProof,
+        }),
+        holding(office, 'Newer Winner', {
+          kind: 'directory',
+          directory: 'sc-ec-winners',
+          name: 'Newer Winner',
+          first: 'Newer',
+          last: 'Winner',
+          since: '2027-01-05',
+          sinceProof: winnerProof,
+          termEnd: '2031-01-06',
+          termEndProof: winnerProof,
+          proof: winnerProof,
+        }),
+      ],
+      seats: new Map([[office, 1]]),
+      derived: [],
+    });
+    const peopleByKey = new Map(resolved.people.map((p) => [p.source_key, p.name]));
+    expect(resolved.officeholders).toHaveLength(1);
+    expect(peopleByKey.get(resolved.officeholders[0]?.person_key ?? '')).toBe('Newer Winner');
+    expect(resolved.officeholders[0]?.since).toBe('2027-01-05');
+    expect(resolved.officeholders[0]?.field_meta['person']?.confidence).toBe('medium');
+    expect(resolved.officeholders[0]?.field_meta['person']?.conflict).toEqual([
+      {
+        value: 'Outgoing Incumbent',
+        source_url: olderProof.source_url,
+        quote: olderProof.quote,
+        checked_at: olderProof.checked_at,
+      },
+    ]);
+    expect(resolved.counts['roster_conflict_resolved']).toBe(1);
+    expect(resolved.counts['roster_over_seats']).toBe(1);
+
+    // Two rows with verified since dates where one is strictly newer: later term start wins cleanly.
+    const earlierProof = {
+      ...olderProof,
+      quote: '2022 Statewide General Election … Probate Judge … Outgoing Incumbent',
+    };
+    const newerBeatsOlder = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(office, 'Outgoing Incumbent', {
+          kind: 'directory',
+          directory: 'sc-prior-dir',
+          name: 'Outgoing Incumbent',
+          first: 'Outgoing',
+          last: 'Incumbent',
+          since: '2023-01-03',
+          sinceProof: earlierProof,
+          proof: earlierProof,
+        }),
+        holding(office, 'Newer Winner', {
+          kind: 'directory',
+          directory: 'sc-ec-winners',
+          name: 'Newer Winner',
+          first: 'Newer',
+          last: 'Winner',
+          since: '2027-01-05',
+          sinceProof: winnerProof,
+          proof: winnerProof,
+        }),
+      ],
+      seats: new Map([[office, 1]]),
+      derived: [],
+    });
+    const newerPeople = new Map(newerBeatsOlder.people.map((p) => [p.source_key, p.name]));
+    expect(newerBeatsOlder.officeholders).toHaveLength(1);
+    expect(newerPeople.get(newerBeatsOlder.officeholders[0]?.person_key ?? '')).toBe(
+      'Newer Winner',
+    );
+
+    // Two disagreeing rows with identical verified since dates still fail closed without guessing.
+    const sameSinceConflict = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(office, 'Person Alpha', {
+          kind: 'directory',
+          directory: 'dir-a',
+          name: 'Person Alpha',
+          first: 'Person',
+          last: 'Alpha',
+          since: '2027-01-05',
+          sinceProof: olderProof,
+          proof: olderProof,
+        }),
+        holding(office, 'Person Beta', {
+          kind: 'directory',
+          directory: 'dir-b',
+          name: 'Person Beta',
+          first: 'Person',
+          last: 'Beta',
+          since: '2027-01-05',
+          sinceProof: winnerProof,
+          proof: winnerProof,
+        }),
+      ],
+      seats: new Map([[office, 1]]),
+      derived: [],
+    });
+    expect(sameSinceConflict.officeholders).toEqual([]);
+    expect(sameSinceConflict.counts['roster_over_seats']).toBe(2);
+
+    // Two disagreeing undated rows still fail closed without guessing.
+    const undatedConflict = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(office, 'Person Alpha', {
+          kind: 'directory',
+          directory: 'dir-a',
+          name: 'Person Alpha',
+          first: 'Person',
+          last: 'Alpha',
+          since: null,
+          sinceProof: null,
+          proof: olderProof,
+        }),
+        holding(office, 'Person Beta', {
+          kind: 'directory',
+          directory: 'dir-b',
+          name: 'Person Beta',
+          first: 'Person',
+          last: 'Beta',
+          since: null,
+          sinceProof: null,
+          proof: winnerProof,
+        }),
+      ],
+      seats: new Map([[office, 1]]),
+      derived: [],
+    });
+    expect(undatedConflict.officeholders).toEqual([]);
+    expect(undatedConflict.counts['roster_over_seats']).toBe(2);
+  });
 });
 
 describe('live cloud drop and matching leak fixes', () => {

@@ -585,17 +585,33 @@ function officeOf(
             ? found.officeSlug
             : null;
         }
-      } else if (state !== 'NC' && state !== 'WA' && state !== 'LA' && state !== 'VA') {
+      } else if (
+        state !== 'NC' &&
+        state !== 'WA' &&
+        state !== 'LA' &&
+        state !== 'VA' &&
+        source.id !== 'ky-sbe-results'
+      ) {
         return null;
       }
       // A contest the inventory does not place (or when no inventory context is passed for a
       // statewide source) goes to the state's results contest map, when the state has one. A county
       // site's export holds only its county's votes of such a contest, so a several-per-date
-      // source's is left unplaced.
-      const map = source.severalPerDate === true ? undefined : CONTEST_MAPS[state];
-      return map === undefined
-        ? null
-        : map(contestRow(state, tally, electionDate, sourceUrl), parse);
+      // source's is left unplaced — except `ky-sbe-results`, whose statewide PDF carries full
+      // statewide totals and whose county recaps merge/hold multi-county cities in
+      // `aggregateDateExports` before reaching contest resolution.
+      const isKySource = source.id === 'ky-sbe-results';
+      const map = source.severalPerDate === true && !isKySource ? undefined : CONTEST_MAPS[state];
+      if (map === undefined) return null;
+      const mapped = map(contestRow(state, tally, electionDate, sourceUrl), parse);
+      if (mapped === null) return null;
+      // Never let a single KY county recap sheet resolve a state-level (federal/statewide/
+      // legislative/appellate) contest that belongs to the statewide certification PDF.
+      if (isKySource && /recap/iu.test(sourceUrl)) {
+        const office = parse.offices.find((o) => o.slug === mapped);
+        if (office?.jurisdictionKey === 'state:KY') return null;
+      }
+      return mapped;
     }
     default:
       return assertNever(resolver);
