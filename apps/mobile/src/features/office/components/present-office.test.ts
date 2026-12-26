@@ -2861,19 +2861,18 @@ describe('what it takes to win, how to run and how to support', () => {
   it('the headline leads the block', () => {
     const win = presentWin(WIN, t, ctx, pageActions());
     expect(win?.headline.map((sentence) => sentence.text)).toEqual([
-      'Won by 1,903 votes (5.5 points) in 2024.',
       'Carol Wynn raised $152,000 for the 2025-26 race, the largest share from individuals who gave more than $200; winners here usually raise about $98,000.',
       'On Property taxes, Carol Wynn has 7 recorded votes, most recently yes on Res. 2026-31.',
-      'File by 5:00 pm Eastern on November 27, 2026.',
+    ]);
+    // The result and the deadline are said once, at a glance in their own parts, each with its proof.
+    const glance = win?.parts.filter(({ key }) => key === 'last_result' || key === 'ballot');
+    expect(glance?.map(({ summary, proof }) => [summary, proof !== null])).toEqual([
+      ['Won by 1,903 votes (5.5 points) in 2024.', true],
+      ['File by 5:00 pm Eastern on November 27, 2026.', true],
     ]);
     // A sentence whose part names a source and the day it was checked is one press from it. The
     // record's sentence rests on the measure's own page, which the record part lists when open.
-    expect(win?.headline.map((sentence) => sentence.proof !== null)).toEqual([
-      true,
-      true,
-      false,
-      true,
-    ]);
+    expect(win?.headline.map((sentence) => sentence.proof !== null)).toEqual([true, false]);
     expect(win?.parts.find((part) => part.key === 'record')?.links).toEqual([
       {
         label: 'Res. 2026-31',
@@ -2896,7 +2895,7 @@ describe('what it takes to win, how to run and how to support', () => {
   it('switched-off parts are absent', () => {
     const off = presentWin(dataOf(fixtures.officeWinSwitchedOff), t, ctx, pageActions());
     expect(off?.parts.map((part) => part.key)).toEqual(['last_result', 'votes_to_win', 'ballot']);
-    expect(off?.headline).toHaveLength(2);
+    expect(off?.headline).toEqual([]);
     expect(off?.partTestIDs).not.toHaveProperty('money');
     // Switched off is not unknown: nothing of the block says "not known yet".
     expect(off?.parts.every((part) => part.unknown === null)).toBe(true);

@@ -78,6 +78,13 @@ function filledWithoutFiling(office: OfficeDetail): boolean {
   return office.partySelection === 'caucus' || office.partySelection === 'party_meeting';
 }
 
+/** Where the page says that a holder has reached the term limit, none is looked for beside it. */
+function saysTermLimit(office: OfficeDetail): boolean {
+  return office.officeholders.some(
+    (holder) => sentOrNull(holder.leaving)?.reason === 'term_limited',
+  );
+}
+
 function paySection(office: OfficeDetail): OfficeSection {
   const amountHeld = office.payAmountCents !== null || office.payAnnualCents !== null;
   return section('pay', [
@@ -98,7 +105,11 @@ function paySection(office: OfficeDetail): OfficeSection {
     entry(office.effectiveHourlyCents !== null, 'effectiveHourlyCents', null),
     // Most offices have no pending change, so its absence is not a gap.
     entry(office.payChangeNote !== null, 'payChangeNote', null),
-    entry(office.termLimitTerms !== null, 'termLimitTerms', 'termLimit'),
+    entry(
+      office.termLimitTerms !== null,
+      'termLimitTerms',
+      saysTermLimit(office) ? null : 'termLimit',
+    ),
   ]);
 }
 

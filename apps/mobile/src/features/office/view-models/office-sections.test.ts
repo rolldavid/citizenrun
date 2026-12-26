@@ -16,6 +16,7 @@ import {
   officePayUpTo,
   officePresident,
   officeReady,
+  officeTermLimited,
   officeWinAllKnown,
   officeWinSwitchedOff,
 } from './office.fixtures';
@@ -119,6 +120,15 @@ describe('each section', () => {
       expect.arrayContaining(['filingDeadline', 'signaturesRequired', 'electionDate']),
     );
     expect(GAPS.byId.filing.missing).toEqual(['filingFee', 'whereToFile']);
+  });
+
+  it('looks for no term limit where the page says a holder has reached it', () => {
+    const [holder] = dataOf(officeTermLimited).office.officeholders;
+    const missing = (over: Partial<OfficeDetail>) =>
+      sectionsWith(officeTermLimited, { termLimitTerms: null, ...over }).byId.pay.missing;
+    expect(missing({})).not.toContain('termLimit');
+    if (holder === undefined) throw new Error('the fixture has a holder');
+    expect(missing({ officeholders: [{ ...holder, leaving: null }] })).toContain('termLimit');
   });
 
   it('names who can run once where no rule is on file, and never where the law asks nothing', () => {

@@ -3452,9 +3452,10 @@ describe('what it takes to win, how to run and how to support', () => {
       'office.win-part-record',
       'office.win-part-ballot',
     ]);
-    // The headline leads the card, before the first part.
+    // The headline leads the card, before the first part, and says nothing a part says at a glance.
     const headline = within(block).getByTestId('office.win-path-headline-1');
-    expect(headline.textContent).toBe('Won by 1,903 votes (5.5 points) in 2024.');
+    expect(headline.textContent).toContain('raised $152,000');
+    expect(block.textContent.split('Won by 1,903 votes')).toHaveLength(2);
     expect(follows(headline, screen.getByTestId('office.win-part-last_result'))).toBe(true);
 
     const money = screen.getByTestId('office.win-part-money');
