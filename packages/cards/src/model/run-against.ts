@@ -18,6 +18,7 @@ import { electoralVotesIn, moneyText, payUpTo } from './figures.ts';
 import { filingCount, isFarDeadline, officeFigures, officePay } from './office-facts.ts';
 import {
   electionLineText,
+  featuredTermIsOver,
   holderLine,
   holderModel,
   kickerModel,
@@ -192,7 +193,7 @@ export function buildRunAgainstModel(
       title: officeTitleText(office, t),
       place: placeText(office, t),
       electionLine: electionLineText(office, t, ctx),
-      holder: holderModel(data, t),
+      holder: holderModel(data, t, ctx),
       // Whether the sticker is drawn is the canvas's to decide; the model holds the text it may draw.
       sticker: options.stickerAllowed && status !== null ? stickerText(status, t) : null,
       // No photo of a person whose term ended: the canvas does not name them (D-1111).
@@ -226,7 +227,11 @@ function titleSentence(data: RunAgainstData, t: TFunction): string {
  * Sentence 2: the open seat or the holder, with the name as written; null when there is neither.
  * It names the holder's party exactly where the canvas's holder line does.
  */
-export function holderSentence(data: RunAgainstData, t: TFunction): string | null {
+export function holderSentence(
+  data: RunAgainstData,
+  t: TFunction,
+  ctx: Pick<CardContext, 'now'>,
+): string | null {
   const { office, featuredPerson } = data;
   if (office.openSeat !== null) {
     return t('cards:alt.openSeat');
@@ -238,13 +243,24 @@ export function holderSentence(data: RunAgainstData, t: TFunction): string | nul
   if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
     return t('cards:alt.holderTermEnded', { name });
   }
-  const party = holderLine(data, t)?.party ?? null;
+  const party = holderLine(data, t, ctx)?.party ?? null;
+  const over = featuredTermIsOver(office, ctx);
   if (office.featuredHolderSince === null) {
+    if (over) {
+      return party === null
+        ? t('cards:alt.holderLastKnown', { name })
+        : t('cards:alt.holderPartyLastKnown', { name, party });
+    }
     return party === null
       ? t('cards:alt.holder', { name })
       : t('cards:alt.holderParty', { name, party });
   }
   const year = office.featuredHolderSince.slice(0, 4);
+  if (over) {
+    return party === null
+      ? t('cards:alt.holderTook', { name, year })
+      : t('cards:alt.holderPartyTook', { name, party, year });
+  }
   return party === null
     ? t('cards:alt.holderSince', { name, year })
     : t('cards:alt.holderPartySince', { name, party, year });
@@ -365,7 +381,7 @@ export function altTextSentences(data: RunAgainstData, t: TFunction, ctx: CardCo
   if (endedOn !== null) {
     return [titleSentence(data, t), endedAltSentence(endedOn, t, ctx)];
   }
-  const holder = holderSentence(data, t);
+  const holder = holderSentence(data, t, ctx);
   const status = statusOf(data);
   const statusLine = status === null ? null : statusSentence(status, t);
   return [
