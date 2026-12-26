@@ -1774,21 +1774,21 @@
 - state: NY
   source: medsl
   office_pattern: '^(?:TOWN OF )?(?<unit>.+?),? TOWN COUNCIL(?: ?MEMBER|PERSON)?$'
-  office_type_id: township-board
+  office_type_id: city-council
   unit_kind: township
   unit_from: unit
   strip_words: [town]
   district_from: none
-  title: 'Town Board'
+  title: 'Town Council'
 - state: NY
   source: medsl
   office_pattern: '^TOWN OF (?<unit>.+?) COUNCIL MEMBER(?: TFV)?$'
-  office_type_id: township-board
+  office_type_id: city-council
   unit_kind: township
   unit_from: unit
   strip_words: [town]
   district_from: none
-  title: 'Town Board'
+  title: 'Town Council'
 - state: NY
   source: medsl
   office_pattern: '^(?:TOWN OF )?(?<unit>.+?),? TOWN CLERK$'

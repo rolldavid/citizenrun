@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ncDistrictText } from '../../filings/adapters/nc-sbe/contest-map.ts';
 import type { ContestGroup } from './inventory.ts';
 import {
+  contestTitleWordMismatch,
   foldUnitName,
   inventoryKey,
   inventoryOfficeSlug,
@@ -11,7 +12,7 @@ import {
   resolveInventoryContest,
   unitIndex,
 } from './resolve.ts';
-import type { InventoryOfficeRef, UnitIndexEntry } from './resolve.ts';
+import type { ContestTitleMismatch, InventoryOfficeRef, UnitIndexEntry } from './resolve.ts';
 import { loadLocalContestRules } from './rules.ts';
 import type { LocalContestRule } from './rules.ts';
 
@@ -1068,5 +1069,50 @@ describe('resolveInventoryContest', () => {
       key: 'LA|census:166054|county-row-other|ward-2-district-1',
       label: 'WARD 2, DISTRICT 1',
     });
+  });
+
+  it('reports role-word mismatches without refusing the match', () => {
+    expect(
+      contestTitleWordMismatch('CORNING TOWN COUNCIL MEMBER', 'Corning town Supervisor'),
+    ).toEqual({
+      contestRole: 'council',
+      officeRole: 'supervisor',
+    });
+    expect(
+      contestTitleWordMismatch('CORNING TOWN COUNCIL MEMBER', 'Corning town Council'),
+    ).toBeNull();
+    expect(
+      contestTitleWordMismatch('ADAMS COUNTY CLERK', 'Adams County Clerk-Recorder'),
+    ).toBeNull();
+    expect(contestTitleWordMismatch('ADAMS COUNTY RECORDER', 'Adams County Clerk')).toBeNull();
+    expect(contestTitleWordMismatch('FIXTURE TOWN BOARD', 'Fixture town Supervisor')).toBeNull();
+
+    const wrongTarget = office({
+      slug: 'zz-fixtureville-supervisor',
+      identity: 'census:900010|town-supervisor|tiger:cousub:9900100001',
+      office_type_id: 'city-council',
+      title: 'Fixtureville Supervisor',
+    });
+    const reported: ContestTitleMismatch[] = [];
+    const resolved = resolveInventoryContest(group({}), {
+      rules: RULES,
+      units: UNITS,
+      offices: [wrongTarget],
+      state: 'ZZ',
+      onTitleMismatch: (m) => reported.push(m),
+    });
+    expect(resolved).toEqual({
+      officeSlug: 'zz-fixtureville-supervisor',
+      key: 'ZZ|census:900010|city-council|all',
+      titleMismatch: {
+        contestRole: 'council',
+        officeRole: 'supervisor',
+        contestText: 'CITY OF FIXTUREVILLE COUNCIL',
+        officeTitle: 'Fixtureville Supervisor',
+        officeSlug: 'zz-fixtureville-supervisor',
+        key: 'ZZ|census:900010|city-council|all',
+      },
+    });
+    expect(reported).toHaveLength(1);
   });
 });

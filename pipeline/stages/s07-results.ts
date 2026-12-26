@@ -2121,7 +2121,23 @@ async function medslPart(
     pastFeatures,
     pastNames,
   });
-  const local = localOfficeLookup(inputs.local);
+  const titleMismatches = new Map<
+    string,
+    { readonly contestRole: string; readonly officeRole: string; readonly officeSlug: string }
+  >();
+  const local = localOfficeLookup({
+    ...inputs.local,
+    onTitleMismatch: (mismatch) => {
+      const id = `${mismatch.key}|${mismatch.officeSlug}|${mismatch.contestRole}|${mismatch.officeRole}`;
+      if (!titleMismatches.has(id)) {
+        titleMismatches.set(id, {
+          contestRole: mismatch.contestRole,
+          officeRole: mismatch.officeRole,
+          officeSlug: mismatch.officeSlug,
+        });
+      }
+    },
+  });
   const seats = new Map(refs.map((ref) => [ref.slug, ref.seats]));
 
   // 4 to 8. Rows per year, aggregated by contest.
@@ -2254,6 +2270,16 @@ async function medslPart(
     detail:
       yearsRead.size === 0 ? 'none' : MEDSL_YEARS.filter((year) => yearsRead.has(year)).join(','),
   });
+  if (titleMismatches.size > 0) {
+    bump(counts, 'local_title_mismatch', titleMismatches.size);
+    ctx.log.info('s07_results.local_title_mismatch', {
+      state,
+      mismatches: titleMismatches.size,
+      sample: [...titleMismatches.values()]
+        .slice(0, 10)
+        .map((m) => `${m.officeSlug}:${m.contestRole}!=${m.officeRole}`),
+    });
+  }
   if (yearsRead.size === 0) {
     // The state keeps its last good output.
     return { kind: 'failed', result: { files: [], checks, datasets } };
