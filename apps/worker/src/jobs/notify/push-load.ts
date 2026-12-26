@@ -5,9 +5,10 @@ import {
   personTakenDown,
   readAlertMoney,
   readAlertVotes,
+  readStandingNews,
   targetSchemaFor,
 } from '@citizenrun/db';
-import type { AlertSwitches, AlertVote, Db, NewsSummary } from '@citizenrun/db';
+import type { AlertSwitches, AlertVote, Db, StandingNews } from '@citizenrun/db';
 import {
   BRAND,
   displayPersonName,
@@ -134,18 +135,13 @@ function isPushedNotice(notice: string): notice is PushedNotice {
   return PUSHED_NOTICES.has(notice);
 }
 
-// The row's target read with its type's one schema (D-432); null when it fails, or when the row
-// cannot be pushed (an actor or a group missing, a links notice whose subject is not a person).
-/** The offices a row for many stands for, by the news it keeps (`NewsSummarySchema`). */
-function summaryOf(summary: NewsSummary | undefined): PushNewsSummary | null {
-  return summary === undefined
-    ? null
-    : {
-        officeCount: summary.office_count,
-        officeIds: [...new Set(summary.keys.map((key) => key.slice(0, key.indexOf(':'))))],
-      };
+/** What a push says of a row for many offices; one office left is told as itself. */
+function summaryOf({ officeCount, officeIds }: StandingNews): PushNewsSummary | null {
+  return officeCount > 1 ? { officeCount, officeIds } : null;
 }
 
+// The row's target read with its type's one schema (D-432); null when it fails, or when the row
+// cannot be pushed (an actor or a group missing, a links notice whose subject is not a person).
 function parseRow(row: StoredNotification): Parsed | null {
   switch (row.type) {
     case 'like':
@@ -313,7 +309,7 @@ function parseRow(row: StoredNotification): Parsed | null {
             id: row.id,
             officeId: target.data.id,
             electionDate: target.data.election_date,
-            summary: summaryOf(target.data.summary),
+            summary: null,
           }
         : null;
     }
@@ -326,7 +322,7 @@ function parseRow(row: StoredNotification): Parsed | null {
             officeId: target.data.id,
             personId: target.data.person_id,
             moreCount: target.data.more_count,
-            summary: summaryOf(target.data.summary),
+            summary: null,
           }
         : null;
     }
@@ -501,13 +497,17 @@ export async function loadPushRows(
   now: Date,
   flags: AlertSwitches | null = null,
 ): Promise<PushRow[]> {
+  const standing = await readStandingNews(db, rows);
   const parsed: Parsed[] = [];
   for (const row of [...rows].sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))) {
-    const read = parseRow(row);
+    const news = standing.get(row.id);
+    const read = parseRow(news === undefined ? row : { ...row, target: news.target });
     if (read === null) {
       log.warn('notify.push.target_invalid', { notificationId: row.id });
     } else {
-      parsed.push(read);
+      parsed.push(
+        news !== undefined && 'summary' in read ? { ...read, summary: summaryOf(news) } : read,
+      );
     }
   }
   const officeIds = [

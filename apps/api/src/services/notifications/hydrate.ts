@@ -11,6 +11,7 @@ import {
   posts,
   readAlertMoney,
   readAlertVotes,
+  readStandingNews,
   targetSchemaFor,
   users as usersTable,
   visibleComment,
@@ -501,6 +502,14 @@ export async function hydrateGroups(
     ),
     readActors(db, viewerId, groups),
   ]);
+  // A row for many offices speaks for those whose news still stands, and names the newest of them.
+  const standing = await readStandingNews(db, [...heads.values()]);
+  for (const [id, { target }] of standing) {
+    const head = heads.get(id);
+    if (head !== undefined) {
+      heads.set(id, { ...head, target });
+    }
+  }
   const officeIds: string[] = [];
   const declarationIds: string[] = [];
   const postIds: string[] = [];
@@ -907,7 +916,7 @@ export async function hydrateGroups(
           type: 'result_certified',
           office: officeRefOf(office),
           electionDate,
-          officeCount: parsed.data.summary?.office_count ?? 1,
+          officeCount: standing.get(head.id)?.officeCount ?? 1,
           sourceUrl: sendableAddress(resultSources.get(`${office.id}:${electionDate}`) ?? null),
         });
         break;
@@ -931,7 +940,7 @@ export async function hydrateGroups(
           person,
           since: day?.since ?? null,
           moreCount: parsed.data.more_count,
-          officeCount: parsed.data.summary?.office_count ?? 1,
+          officeCount: standing.get(head.id)?.officeCount ?? 1,
           sourceUrl: sendableAddress(day?.url ?? null),
         });
         break;

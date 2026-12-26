@@ -43,29 +43,38 @@ function commentShown(viewerId: string): SQL {
       and (${visibleComment(viewerId, lstC, lstCu)} or ${ownComment(viewerId, lstC)}))`;
 }
 
-/** The office still has a certified result of the target's election day: an undone load takes it away. */
-function resultStands(): SQL {
+/** What a row about an office tells of: the office, the person, and the election day as text. */
+type News = { office: SQL; person: SQL; day: SQL };
+
+const OWN_NEWS: News = {
+  office: targetId('id'),
+  person: targetId('person_id'),
+  day: sql`n.target ->> 'election_date'`,
+};
+
+/** The office still has a certified result of the election day: an undone load takes it away. */
+function resultStands(news: News): SQL {
   // index: results_contest_key
   return sql`exists (select 1 from results lst_r
-    where lst_r.office_id = ${targetId('id')} and lst_r.certified
-      and lst_r.election_date::text = n.target ->> 'election_date')`;
+    where lst_r.office_id = ${news.office} and lst_r.certified
+      and lst_r.election_date::text = ${news.day})`;
 }
 
 /**
- * The office still has a holder row of the target's person, or of whom they were merged into, whose
+ * The office still has a holder row of the person, or of whom they were merged into, whose
  * first day is not one long before the notice: a day corrected to years ago was no news.
  */
-function holderStands(): SQL {
+function holderStands(news: News): SQL {
   // index: people_pkey, officeholders_person
   return sql`exists (
     with recursive lst_holder(id, merged_into, hops) as (
-      select p.id, p.merged_into, 0 from people p where p.id = ${targetId('person_id')}
+      select p.id, p.merged_into, 0 from people p where p.id = ${news.person}
       union all
       select p.id, p.merged_into, c.hops + 1 from lst_holder c join people p on p.id = c.merged_into
       where c.hops < ${sql.raw(String(MAX_MERGE_HOPS))}
     )
     select 1 from lst_holder c join officeholders lst_h on lst_h.person_id = c.id
-    where lst_h.office_id = ${targetId('id')}
+    where lst_h.office_id = ${news.office}
       and (lst_h.since is null or lst_h.since >= (n.created_at - interval '90 days')::date))`;
 }
 
@@ -86,6 +95,45 @@ function personLive(id: SQL): SQL {
     select 1 from lst_chain lc
     where lc.merged_into is null and lc.retired_at is null and not lc.roster_only
       and not ${personTakenDown(sql`lc.id`)})`;
+}
+
+function resultNewsStands(news: News): SQL {
+  return sql`${officeLive(news.office)} and ${resultStands(news)}`;
+}
+
+function holderNewsStands(news: News): SQL {
+  return sql`${officeLive(news.office)} and ${personLive(news.person)} and ${holderStands(news)}`;
+}
+
+const SUMMARY_KEYS = sql`case when jsonb_typeof(n.target -> 'summary' -> 'keys') = 'array'
+  then n.target -> 'summary' -> 'keys' else '[]'::jsonb end`;
+
+function keyId(part: 1 | 2): SQL {
+  const text = sql`split_part(lst_k.key, ':', ${sql.raw(String(part))})`;
+  return sql`(case when ${text} ~ ${UUID_PATTERN} then ${text}::uuid end)`;
+}
+
+const KEY_NEWS: News = {
+  office: keyId(1),
+  person: keyId(2),
+  day: sql`split_part(lst_k.key, ':', 2)`,
+};
+
+/**
+ * The news a row `n` for many offices keeps (`NewsSummarySchema`) that still stands, the newest
+ * first, as `select key, place`; empty for a row of one office.
+ */
+export function standingNewsSql(): SQL {
+  // index: offices_pkey, results_contest_key, people_pkey, officeholders_person
+  return sql`(select lst_k.key, lst_k.place
+    from jsonb_array_elements_text(${SUMMARY_KEYS}) with ordinality as lst_k(key, place)
+    where case n.type when 'result_certified' then ${resultNewsStands(KEY_NEWS)}
+                      when 'holder_changed' then ${holderNewsStands(KEY_NEWS)} else false end)`;
+}
+
+/** The row's news stands; of a row for many offices, that of any of them. */
+function newsStands(own: SQL): SQL {
+  return sql`case when n.target ? 'summary' then exists ${standingNewsSql()} else ${own} end`;
 }
 
 /**
@@ -118,10 +166,9 @@ export function listedNotificationSql(viewerId: string): SQL {
       when n.type in ('new_filing', 'new_vote', 'new_money')
         then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
       when n.type = 'result_certified'
-        then ${officeLive(targetId('id'))} and ${resultStands()}
+        then ${newsStands(resultNewsStands(OWN_NEWS))}
       when n.type = 'holder_changed'
-        then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
-          and ${holderStands()}
+        then ${newsStands(holderNewsStands(OWN_NEWS))}
       when n.type = 'claim_prompt'
         then ${officeLive(targetId('office_id'))} and ${personLive(targetId('id'))}
       when n.type = 'claim_decision' then ${personLive(targetId('person_id'))}

@@ -1471,7 +1471,7 @@ async function tellFollowers(
   }
   // The offices told of only as a number, and those a person was not told of.
   if (counted + leftOut > 0) {
-    ctx.log.warn('notify.event.capped', { notifyEvent: 'office_news', type, counted, leftOut });
+    ctx.log.info('notify.event.capped', { notifyEvent: 'office_news', type, counted, leftOut });
   }
 }
 

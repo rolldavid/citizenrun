@@ -30,7 +30,7 @@ import {
 } from '@citizenrun/db/testing';
 import type { JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FakePush } from '../../testing/fakes/push.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
@@ -589,6 +589,8 @@ describe('office_news: certified results', () => {
       },
     });
     expect(cappedLines()).toEqual([{ counted: 12, leftOut: 0 }]);
+    const capped = captureLogs().lines.filter((line) => line.raw.includes('notify.event.capped'));
+    expect(capped.map((line) => line.parsed.level)).toEqual(['info']);
   });
 
   it('what one row counted is not told again by a later load, and new news is', async () => {
@@ -1115,7 +1117,10 @@ describe('office_news: evidence that a seat changed hands', () => {
   /** Ada Old leaves the file with no end day, and Ben New arrives. */
   async function replacedWithNoDay() {
     const { id: officeId } = await office();
-    const oldRow = await holder(officeId, await person('Ada', 'Old'), { since: '2022-12-05' });
+    const oldRow = await holder(officeId, await person('Ada', 'Old'), {
+      since: '2022-12-05',
+      fieldMeta: { since: proof({ checked_at: '2026-12-01T10:00:00.000Z' }) },
+    });
     await follower(officeId);
     await gone(oldRow);
     await holder(officeId, await person('Ben', 'New'), newTerm(), bundleId);
@@ -1445,5 +1450,39 @@ describe('office_news: the push', () => {
     });
     const [row] = await db.select().from(offices).where(eq(offices.id, officeId));
     expect(JSON.stringify(message)).not.toContain(row?.title ?? officeId);
+  });
+
+  it('a row for many offices says how many still stand when it is sent', async () => {
+    const db = getTestDb();
+    const { officeId, fan } = await resultScene();
+    await insertPushToken(db, { userId: fan, timezone: 'America/New_York' });
+    const newest = await certified(officeId, { electionDate: '2026-11-10' });
+    const others: string[] = [];
+    for (let n = 0; n < NEWS_PER_PERSON_MAX; n += 1) {
+      const more = (await office()).id;
+      await insertFollow(db, { followerId: fan, targetType: 'office', targetId: more });
+      await certified(more);
+      others.push(more);
+    }
+    await run();
+    await db.update(results).set({ certified: false }).where(eq(results.id, newest));
+    const again = () => db.update(notifications).set({ pushedAt: null });
+    expect(await push(fan, 'result_certified')).toMatchObject([
+      { body: 'Certified results for 5 offices you follow.' },
+    ]);
+    const [last = '', ...retired] = others;
+    await db.update(offices).set({ retiredAt: LOADED }).where(inArray(offices.id, retired));
+    await again();
+    const [row] = await db.select().from(offices).where(eq(offices.id, last));
+    expect(await push(fan, 'result_certified')).toMatchObject([
+      {
+        body: `The Nov 3, 2026 election for ${row?.title ?? ''} has certified results.`,
+        data: { url: `/office/${row?.slug ?? ''}?section=results` },
+      },
+    ]);
+    // Told as one office, it keeps a private run on it off the lock screen.
+    await insertDeclaration(db, { userId: fan, officeId: last });
+    await again();
+    expect(await push(fan, 'result_certified')).toEqual([]);
   });
 });
