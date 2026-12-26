@@ -135,7 +135,12 @@ export type YearEndOutcome = {
   readonly result: 'saved' | 'unchanged' | 'refused' | 'disallowed' | 'challenge' | 'error';
   readonly reason: string | null;
   readonly bytes: number | null;
+  /** True for linked files discovered via `recipe.follow` rather than top-level recipe URLs. */
+  readonly followed?: boolean;
 };
+
+/** Maximum allowed top-level page failures within a single multi-page entry before failing it. */
+export const MAX_ALLOWED_ENTRY_FAILURES = 3;
 
 /** Loads and validates `data/year-end-saves.yaml`. */
 export async function loadYearEndSaves(dir: string = dataDir()): Promise<YearEndSaveEntry[]> {
@@ -422,23 +427,41 @@ async function archiveOneUrl(
 }
 
 /**
- * Entries that failed completely: zero `saved`/`unchanged` parts and at least one
- * `error`, `refused`, `challenge`, or `disallowed` part. Sorted in byte order.
+ * Entries that failed:
+ * - zero `saved`/`unchanged` parts and at least one failed part;
+ * - any followed linked file failed (`followed: true` with non-saved/non-unchanged result); or
+ * - strictly more than `MAX_ALLOWED_ENTRY_FAILURES` parts failed in the entry.
+ * Sorted in byte order.
  */
 export function failedYearEndEntries(outcomes: readonly YearEndOutcome[]): string[] {
-  const byEntry = new Map<string, { succeeded: number; failed: number }>();
+  const byEntry = new Map<
+    string,
+    { succeeded: number; failed: number; followSucceeded: number; followFailed: number }
+  >();
   for (const outcome of outcomes) {
-    const counts = byEntry.get(outcome.entry) ?? { succeeded: 0, failed: 0 };
-    if (outcome.result === 'saved' || outcome.result === 'unchanged') {
+    const counts = byEntry.get(outcome.entry) ?? {
+      succeeded: 0,
+      failed: 0,
+      followSucceeded: 0,
+      followFailed: 0,
+    };
+    const ok = outcome.result === 'saved' || outcome.result === 'unchanged';
+    if (ok) {
       counts.succeeded += 1;
+      if (outcome.followed === true) counts.followSucceeded += 1;
     } else {
       counts.failed += 1;
+      if (outcome.followed === true) counts.followFailed += 1;
     }
     byEntry.set(outcome.entry, counts);
   }
   const failed: string[] = [];
   for (const [entry, counts] of byEntry) {
-    if (counts.succeeded === 0 && counts.failed > 0) {
+    if (
+      (counts.succeeded === 0 && counts.failed > 0) ||
+      counts.followFailed > 0 ||
+      counts.failed > MAX_ALLOWED_ENTRY_FAILURES
+    ) {
       failed.push(entry);
     }
   }
@@ -446,8 +469,8 @@ export function failedYearEndEntries(outcomes: readonly YearEndOutcome[]): strin
 }
 
 /**
- * Exit code for `year-end-snapshots`: 1 when any entry had zero saved/unchanged parts and at
- * least one error/refusal; 0 when every entry saved or verified at least one part (or none ran).
+ * Exit code for `year-end-snapshots`: 1 when any entry failed (zero saved/unchanged parts, any
+ * failed followed linked file, or excessive part failures); 0 otherwise.
  */
 export function yearEndExitCode(outcomes: readonly YearEndOutcome[]): 0 | 1 {
   return failedYearEndEntries(outcomes).length > 0 ? 1 : 0;
@@ -461,14 +484,36 @@ export function logYearEndEntrySummary(
   outcomes: readonly YearEndOutcome[],
 ): void {
   const counts: Record<string, number> = {};
+  let saved = 0;
+  let unchanged = 0;
+  let failed = 0;
+  let followSaved = 0;
+  let followFailed = 0;
   for (const outcome of outcomes) {
     counts[outcome.result] = (counts[outcome.result] ?? 0) + 1;
+    if (outcome.result === 'saved') {
+      saved += 1;
+      if (outcome.followed === true) followSaved += 1;
+    } else if (outcome.result === 'unchanged') {
+      unchanged += 1;
+      if (outcome.followed === true) followSaved += 1;
+    } else {
+      failed += 1;
+      if (outcome.followed === true) followFailed += 1;
+    }
   }
-  log.info('year_end_snapshot.entry_done', {
+  const entryFailed = failedYearEndEntries(outcomes).length > 0;
+  log[entryFailed ? 'warn' : 'info']('year_end_snapshot.entry_done', {
     entry,
     state,
     parts: outcomes.length,
     ...counts,
+    saved,
+    unchanged,
+    failed,
+    followSaved,
+    followFailed,
+    entryFailed,
   });
 }
 
@@ -568,6 +613,7 @@ export async function runYearEndSaves(
             result: 'refused',
             reason: 'host_refused_earlier',
             bytes: null,
+            followed: true,
           });
           continue;
         }
@@ -579,7 +625,7 @@ export async function runYearEndSaves(
             url: link,
             readBodyForFollow: false,
           });
-          entryOutcomes.push(res.outcome);
+          entryOutcomes.push({ ...res.outcome, followed: true });
           if (res.outcome.result === 'saved' || res.outcome.result === 'unchanged') {
             savedParts.add(part);
           }
@@ -594,6 +640,7 @@ export async function runYearEndSaves(
             result: 'error',
             reason: 'exception',
             bytes: null,
+            followed: true,
           });
         }
       }

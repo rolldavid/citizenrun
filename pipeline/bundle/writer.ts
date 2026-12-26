@@ -735,11 +735,19 @@ export async function runBundle(
     }
   }
   let read = await readInputs(ctx, baseScopes);
+  const nationFailures: string[] = [];
+  const addNationFailure = (reason: string): void => {
+    if (!nationFailures.includes(reason)) nationFailures.push(reason);
+  };
   const additiveHeldByState = new Map<string, Set<StageId>>();
   const recordHeldStageFiles = (heldList: readonly StageFileHeld[] | undefined): void => {
     for (const held of heldList ?? []) {
       if (held.kind === 'core') {
-        addStateFailure(held.state, `stage_file_held:${held.stage}:${held.file}`);
+        if (held.state === 'US') {
+          addNationFailure(`stage_file_held:${held.stage}:${held.file}`);
+        } else {
+          addStateFailure(held.state, `stage_file_held:${held.stage}:${held.file}`);
+        }
       } else {
         const set = additiveHeldByState.get(held.state) ?? new Set<StageId>();
         set.add(held.stage);
@@ -753,8 +761,8 @@ export async function runBundle(
     }
   };
   recordHeldStageFiles(read.heldStageFiles);
-  if (opts.kind !== 'full' && stateFailures.size > 0) {
-    return stop('checks_failed', flattenStateFailures());
+  if (opts.kind !== 'full' && (stateFailures.size > 0 || nationFailures.length > 0)) {
+    return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
   }
   // The known offices can refresh while the stage matrix runs. Recover or fall back per state.
   if (opts.kind === 'full') {
@@ -1008,7 +1016,7 @@ export async function runBundle(
   }
   // The nation's elector contests, kept against its offices and elections after step 4.
   const nationState = states.find((state) => state.state === inputs.nation?.state);
-  const electorContests = keepElectorContests(
+  let electorContests = keepElectorContests(
     assembled.electorContests,
     nationState?.rows ?? { offices: [], elections: [] },
   );
@@ -1026,51 +1034,87 @@ export async function runBundle(
   const fallenBackStates = new Set<string>();
   let nextFallbackHistory: StateFallbackHistory = { states: {} };
   let loadedAcceptedEdition: AcceptedEdition | null = null;
-  if (opts.kind === 'full' && stateFailures.size > 0) {
-    const policy = evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today);
-    if (!policy.allowed) {
+  if (opts.kind === 'full' && (stateFailures.size > 0 || nationFailures.length > 0)) {
+    const policy =
+      stateFailures.size > 0
+        ? evaluateFallbackPolicy(fallbackHistory, stateFailures, ctx.today)
+        : null;
+    if (policy !== null && !policy.allowed) {
       ctx.log.error('bundle.state_fallback_refused', {
         failedStates: [...stateFailures.keys()].sort(byteOrder),
         tooManyStates: policy.tooManyStates,
         exceededStates: [...policy.exceededStates],
       });
-      return stop('checks_failed', flattenStateFailures());
+      return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
     }
     const acceptedVer = acceptedFullVersion(acceptedLoads);
     if (acceptedVer === null) {
-      ctx.log.error('bundle.state_fallback_unavailable', {
-        failedStates: [...stateFailures.keys()].sort(byteOrder),
-        reason: acceptedLoads?.status ?? 'no_accepted_full',
-      });
-      return stop('checks_failed', flattenStateFailures());
+      if (stateFailures.size > 0) {
+        ctx.log.error('bundle.state_fallback_unavailable', {
+          failedStates: [...stateFailures.keys()].sort(byteOrder),
+          reason: acceptedLoads?.status ?? 'no_accepted_full',
+        });
+      }
+      if (nationFailures.length > 0) {
+        ctx.log.error('bundle.nation_fallback_unavailable', {
+          reasons: nationFailures,
+          reason: acceptedLoads?.status ?? 'no_accepted_full',
+        });
+      }
+      return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
     }
     if (acceptedLoads?.status === 'stale') {
       ctx.log.warn('bundle.state_fallback_stale_receipt', {
         acceptedVersion: acceptedVer,
-        failedStates: [...stateFailures.keys()].sort(byteOrder),
+        failedStates: [...stateFailures.keys(), ...(nationFailures.length > 0 ? ['US'] : [])].sort(
+          byteOrder,
+        ),
       });
     }
     const failedSet = new Set(stateFailures.keys());
-    const loaded = await readAcceptedEdition(ctx, acceptedVer, failedSet);
+    const fallbackScopes = new Set([...failedSet, ...(nationFailures.length > 0 ? ['US'] : [])]);
+    const loaded = await readAcceptedEdition(ctx, acceptedVer, fallbackScopes);
     if (!loaded.ok) {
-      ctx.log.error('bundle.state_fallback_unavailable', {
-        failedStates: [...failedSet].sort(byteOrder),
-        acceptedVersion: acceptedVer,
-        reason: loaded.reason,
-      });
-      return stop('checks_failed', flattenStateFailures());
+      if (stateFailures.size > 0) {
+        ctx.log.error('bundle.state_fallback_unavailable', {
+          failedStates: [...failedSet].sort(byteOrder),
+          acceptedVersion: acceptedVer,
+          reason: loaded.reason,
+        });
+      }
+      if (nationFailures.length > 0) {
+        ctx.log.error('bundle.nation_fallback_unavailable', {
+          reasons: nationFailures,
+          acceptedVersion: acceptedVer,
+          reason: loaded.reason,
+        });
+      }
+      return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
     }
     loadedAcceptedEdition = loaded.edition;
-    rows = applyStateFallbacks(rows, loaded.edition.rows, failedSet);
-    for (const state of failedSet) {
-      const geom = loaded.edition.geometry.get(state);
-      if (geom !== undefined) geometryByState.set(state, geom);
+    rows = applyStateFallbacks(rows, loaded.edition.rows, fallbackScopes);
+    for (const scope of fallbackScopes) {
+      const geom = loaded.edition.geometry.get(scope);
+      if (geom !== undefined) geometryByState.set(scope, geom);
     }
-    if (withFilings) {
+    if (withFilings && failedSet.size > 0) {
       filingRows = [
         ...filingRows.filter((row) => !failedSet.has(row.state)),
         ...loaded.edition.filings.filter((row) => failedSet.has(row.state)),
       ];
+    }
+    if (nationFailures.length > 0) {
+      electorContests = { contests: [...loaded.edition.electorContests], dropped: 0 };
+      ctx.log.warn('bundle.nation_fallback_used', {
+        state: 'US',
+        acceptedVersion: loaded.edition.version,
+        reasons: nationFailures,
+      });
+      checks.push({
+        name: 'nation_fallback_alarm:US',
+        passed: true,
+        detail: `warning version=${loaded.edition.version} reasons=${nationFailures.join(',')}`,
+      });
     }
     // Keep photo asset metadata for fallback people whose photos came from the accepted edition.
     const assetMap = new Map(bundleAssets.map((asset) => [asset.path, asset]));
@@ -1084,48 +1128,50 @@ export async function runBundle(
       }
     }
     bundleAssets = [...assetMap.values()].sort((a, b) => byteOrder(a.path, b.path));
-    // Exclude failed states' fresh office refs so broken runs cannot collide with registered slugs.
-    const failedJurisdictions = new Set(
-      inputs.states
-        .filter((s) => failedSet.has(s.state))
-        .flatMap((s) => [
-          ...s.base.jurisdictions.map((j) => j.source_key),
-          ...s.coops.jurisdictions.map((j) => j.source_key),
-          ...s.expand.jurisdictions.map((j) => j.source_key),
-        ]),
-    );
-    bundleOfficeRefs = new Map(
-      [...bundleOfficeRefs].filter(([, ref]) => !failedJurisdictions.has(ref.jurisdiction_key)),
-    );
-    nextFallbackHistory = policy.nextHistory;
-    const exceededSet = new Set(policy.exceededStates);
-    for (const state of [...failedSet].sort(byteOrder)) {
-      fallenBackStates.add(state);
-      const streak = policy.streaks.get(state) ?? 1;
-      const reasons = stateFailures.get(state) ?? [];
-      ctx.log.warn('bundle.state_fallback_used', {
-        state,
-        acceptedVersion: loaded.edition.version,
-        consecutiveDays: streak,
-        reasons,
-      });
-      checks.push({
-        name: `state_fallback:${state}`,
-        passed: true,
-        detail: `version=${loaded.edition.version} consecutive_days=${String(streak)} reasons=${reasons.join(',')}`,
-      });
-      if (exceededSet.has(state)) {
-        ctx.log.warn('bundle.state_fallback_streak_alarm', {
+    if (policy !== null) {
+      // Exclude failed states' fresh office refs so broken runs cannot collide with registered slugs.
+      const failedJurisdictions = new Set(
+        inputs.states
+          .filter((s) => failedSet.has(s.state))
+          .flatMap((s) => [
+            ...s.base.jurisdictions.map((j) => j.source_key),
+            ...s.coops.jurisdictions.map((j) => j.source_key),
+            ...s.expand.jurisdictions.map((j) => j.source_key),
+          ]),
+      );
+      bundleOfficeRefs = new Map(
+        [...bundleOfficeRefs].filter(([, ref]) => !failedJurisdictions.has(ref.jurisdiction_key)),
+      );
+      nextFallbackHistory = policy.nextHistory;
+      const exceededSet = new Set(policy.exceededStates);
+      for (const state of [...failedSet].sort(byteOrder)) {
+        fallenBackStates.add(state);
+        const streak = policy.streaks.get(state) ?? 1;
+        const reasons = stateFailures.get(state) ?? [];
+        ctx.log.warn('bundle.state_fallback_used', {
           state,
           acceptedVersion: loaded.edition.version,
           consecutiveDays: streak,
           reasons,
         });
         checks.push({
-          name: `state_fallback_alarm:${state}`,
+          name: `state_fallback:${state}`,
           passed: true,
-          detail: `warning consecutive_days=${String(streak)} version=${loaded.edition.version}`,
+          detail: `version=${loaded.edition.version} consecutive_days=${String(streak)} reasons=${reasons.join(',')}`,
         });
+        if (exceededSet.has(state)) {
+          ctx.log.warn('bundle.state_fallback_streak_alarm', {
+            state,
+            acceptedVersion: loaded.edition.version,
+            consecutiveDays: streak,
+            reasons,
+          });
+          checks.push({
+            name: `state_fallback_alarm:${state}`,
+            passed: true,
+            detail: `warning consecutive_days=${String(streak)} version=${loaded.edition.version}`,
+          });
+        }
       }
     }
   }
@@ -1137,28 +1183,43 @@ export async function runBundle(
       }
     }
     if (activeAdditiveHeld.size > 0) {
+      const flattenAdditiveHeld = (): string[] =>
+        [...activeAdditiveHeld.keys()]
+          .sort(byteOrder)
+          .flatMap((state) =>
+            [...(activeAdditiveHeld.get(state) ?? [])]
+              .sort(byteOrder)
+              .map((stage) => `stage_file_held:${state}:${stage}`),
+          );
       if (loadedAcceptedEdition === null) {
         const acceptedVer = acceptedFullVersion(acceptedLoads);
-        if (acceptedVer !== null) {
-          const loaded = await readAcceptedEdition(ctx, acceptedVer, new Set());
-          if (loaded.ok) loadedAcceptedEdition = loaded.edition;
-        }
-      }
-      if (loadedAcceptedEdition !== null) {
-        const applied = applyAdditiveFallbacks(
-          rows,
-          loadedAcceptedEdition.rows,
-          activeAdditiveHeld,
-        );
-        rows = applied.rows;
-        for (const item of applied.carried) {
-          ctx.log.warn('bundle.additive_stage_carried_forward', {
-            state: item.state,
-            stage: item.stage,
-            acceptedVersion: loadedAcceptedEdition.version,
-            count: item.count,
+        if (acceptedVer === null) {
+          ctx.log.error('bundle.additive_fallback_unavailable', {
+            heldStates: [...activeAdditiveHeld.keys()].sort(byteOrder),
+            reason: acceptedLoads?.status ?? 'no_accepted_full',
           });
+          return stop('checks_failed', flattenAdditiveHeld());
         }
+        const loaded = await readAcceptedEdition(ctx, acceptedVer, new Set());
+        if (!loaded.ok) {
+          ctx.log.error('bundle.additive_fallback_unavailable', {
+            heldStates: [...activeAdditiveHeld.keys()].sort(byteOrder),
+            acceptedVersion: acceptedVer,
+            reason: loaded.reason,
+          });
+          return stop('checks_failed', flattenAdditiveHeld());
+        }
+        loadedAcceptedEdition = loaded.edition;
+      }
+      const applied = applyAdditiveFallbacks(rows, loadedAcceptedEdition.rows, activeAdditiveHeld);
+      rows = applied.rows;
+      for (const item of applied.carried) {
+        ctx.log.warn('bundle.additive_stage_carried_forward', {
+          state: item.state,
+          stage: item.stage,
+          acceptedVersion: loadedAcceptedEdition.version,
+          count: item.count,
+        });
       }
     }
   }

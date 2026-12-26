@@ -13,6 +13,7 @@ import {
   BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
+  BElectorContestSchema,
   BFilingSchema,
   BFilingTrackSchema,
   BFinanceReportDeadlineSchema,
@@ -39,6 +40,7 @@ import type {
   BDistrictFallback,
   BDistrictRegistration,
   BElection,
+  BElectorContest,
   BFiling,
   BFilingTrack,
   BFinanceReportDeadline,
@@ -603,6 +605,7 @@ export type AcceptedEdition = {
   readonly manifest: BundleManifest;
   readonly rows: AssembledRows;
   readonly filings: readonly BFiling[];
+  readonly electorContests: readonly BElectorContest[];
   readonly geometry: ReadonlyMap<string, readonly BGeometry[]>;
   readonly photoAssets: ReadonlyMap<string, AssetRow>;
 };
@@ -626,8 +629,12 @@ async function readVerifiedBundleRows<T>(
     if (bytes === null || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
       return null;
     }
-    for await (const row of readNdjsonGz(Readable.from([Buffer.from(bytes)]), schema)) {
-      out.push(row);
+    try {
+      for await (const row of readNdjsonGz(Readable.from([Buffer.from(bytes)]), schema)) {
+        out.push(row);
+      }
+    } catch {
+      return null;
     }
   }
   return out;
@@ -656,6 +663,7 @@ export async function readAcceptedEdition(
   }
   const availableStates = new Set(manifest.states);
   for (const state of statesNeeded) {
+    if (state === 'US') continue;
     if (!availableStates.has(state)) {
       return { ok: false, reason: `accepted_missing_state:${state}` };
     }
@@ -721,13 +729,28 @@ export async function readAcceptedEdition(
     BFilingSchema,
   );
   if (filings === null) return { ok: false, reason: 'accepted_file_unverified:filings' };
+  const electorContests = await readVerifiedBundleRows(
+    ctx.bucket,
+    version,
+    manifest,
+    'elector_contests',
+    BElectorContestSchema,
+  );
+  if (electorContests === null) {
+    return { ok: false, reason: 'accepted_file_unverified:elector_contests' };
+  }
 
   const geometry = new Map<string, readonly BGeometry[]>();
   if (manifest.geometry_version !== null) {
-    const geomManifest = await ctx.bucket.getJson(
-      bucketKeys.bundleFile(manifest.geometry_version, MANIFEST_FILE),
-      BundleManifestSchema,
-    );
+    let geomManifest: BundleManifest | null;
+    try {
+      geomManifest = await ctx.bucket.getJson(
+        bucketKeys.bundleFile(manifest.geometry_version, MANIFEST_FILE),
+        BundleManifestSchema,
+      );
+    } catch {
+      return { ok: false, reason: 'accepted_geometry_manifest_unreadable' };
+    }
     if (geomManifest === null) {
       return { ok: false, reason: 'accepted_geometry_manifest_missing' };
     }
@@ -741,8 +764,15 @@ export async function readAcceptedEdition(
         return { ok: false, reason: `accepted_geometry_unverified:${state}` };
       }
       const list: BGeometry[] = [];
-      for await (const row of readNdjsonGz(Readable.from([Buffer.from(bytes)]), BGeometrySchema)) {
-        list.push(row);
+      try {
+        for await (const row of readNdjsonGz(
+          Readable.from([Buffer.from(bytes)]),
+          BGeometrySchema,
+        )) {
+          list.push(row);
+        }
+      } catch {
+        return { ok: false, reason: `accepted_geometry_unverified:${state}` };
       }
       geometry.set(state, list);
     }
@@ -764,6 +794,6 @@ export async function readAcceptedEdition(
 
   return {
     ok: true,
-    edition: { version, manifest, rows, filings, geometry, photoAssets },
+    edition: { version, manifest, rows, filings, electorContests, geometry, photoAssets },
   };
 }

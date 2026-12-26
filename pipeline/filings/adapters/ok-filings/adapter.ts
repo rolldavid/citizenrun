@@ -18,6 +18,8 @@ import type { AllowedFilingRow, CandidacyStatusFromFiling, ElectionKind } from '
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
+import { readInMemory } from '../../../lib/fetch/recipes/json-export.ts';
+import type { Fetcher } from '../../../lib/fetch/types.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type {
   AdapterContext,
@@ -397,7 +399,7 @@ function inferOkElection(
   filedOn: string,
   typeDescription: string,
   parse: ParseContext,
-): { readonly date: string; readonly kind: ElectionKind } {
+): { readonly date: string; readonly kind: ElectionKind } | null {
   const kind: ElectionKind = /\bspecial\b/iu.test(typeDescription)
     ? 'special'
     : /\bprimary\b/iu.test(typeDescription)
@@ -418,24 +420,28 @@ function inferOkElection(
     }
   }
 
+  // Only regular (non-special) statutory local filing windows have fixed calendar dates
+  // (Nov–Dec -> next year's February primary / April general; Jan–Feb -> same year's April general).
+  // Special elections and March–October filings without a matching filing track are omitted and
+  // counted instead of inventing an election date.
   const year = Number(filedOn.slice(0, 4));
   const month = Number(filedOn.slice(5, 7));
-  if (month >= 11) {
-    return {
-      date: kind === 'primary' ? secondTuesdayOfFebruary(year + 1) : firstTuesdayOfApril(year + 1),
-      kind,
-    };
+  if (kind !== 'special') {
+    if (month >= 11) {
+      return {
+        date:
+          kind === 'primary' ? secondTuesdayOfFebruary(year + 1) : firstTuesdayOfApril(year + 1),
+        kind,
+      };
+    }
+    if (month <= 2) {
+      return {
+        date: firstTuesdayOfApril(year),
+        kind,
+      };
+    }
   }
-  if (month <= 2) {
-    return {
-      date: firstTuesdayOfApril(year),
-      kind,
-    };
-  }
-  return {
-    date: addDays(filedOn, 60),
-    kind,
-  };
+  return null;
 }
 
 function mapOkRemovalStatus(removalDate: string, removalReason: string): CandidacyStatusFromFiling {
@@ -567,11 +573,18 @@ export function parseOkFilings(raw: Uint8Array, parse: ParseContext): ParseResul
   }
 
   let errors = parseErrors;
+  let withheld = 0;
   const statusLabels = new Set<string>();
   const seen = new Map<string, string>();
   const rows: ParsedFiling[] = [];
 
   for (const rec of records) {
+    const election = inferOkElection(rec.filingDate, rec.typeDescription, parse);
+    if (election === null) {
+      withheld += 1;
+      continue;
+    }
+
     const status = mapOkRemovalStatus(rec.removalDate ?? '', rec.removalReason);
     if (rec.removalReason !== '') {
       statusLabels.add(rec.removalReason);
@@ -588,7 +601,6 @@ export function parseOkFilings(raw: Uint8Array, parse: ParseContext): ParseResul
         : rec.filingCounty !== '' && rec.filingCounty.toLowerCase() !== 'state'
           ? `${rec.filingCounty} County`
           : 'Oklahoma';
-    const election = inferOkElection(rec.filingDate, rec.typeDescription, parse);
 
     const row: AllowedFilingRow = {
       name: rec.candidateName,
@@ -634,6 +646,7 @@ export function parseOkFilings(raw: Uint8Array, parse: ParseContext): ParseResul
     errors,
     partyLabels: [],
     statusLabels: [...statusLabels].sort(byteOrder),
+    ...(withheld > 0 ? { withheld } : {}),
   };
 }
 
@@ -827,18 +840,23 @@ export type OkFilingsSession = {
 
 export type OkFilingsFetchDeps = {
   readonly session?: OkFilingsSession;
-  /** Optional `fetch` override for `createOkFilingsCookieSession` in unit tests. */
-  readonly fetchImpl?: typeof globalThis.fetch;
+  /** Optional shared `Fetcher` override for unit tests; defaults to `ctx.run.fetcher`. */
+  readonly fetcher?: Pick<Fetcher, 'stream'>;
   /** Number of days back from today to request in `/ViewCandidates/<range>/99/all` (default 45). */
   readonly lookbackDays?: number;
 };
 
 /** Extracts `name=value` cookie pairs from `Set-Cookie` headers without persisting or logging them. */
-export function extractSessionCookies(headers: Headers): string {
-  const raw =
-    typeof headers.getSetCookie === 'function'
-      ? headers.getSetCookie()
-      : (headers.get('set-cookie')?.split(/,(?=\s*[^;=,\s]+=)/u) ?? []);
+export function extractSessionCookies(input: Headers | readonly string[]): string {
+  let raw: readonly string[];
+  if (input instanceof Headers) {
+    raw =
+      typeof input.getSetCookie === 'function'
+        ? input.getSetCookie()
+        : (input.get('set-cookie')?.split(/,(?=\s*[^;=,\s]+=)/u) ?? []);
+  } else {
+    raw = input;
+  }
   const pairs: string[] = [];
   for (const header of raw) {
     const first = header.split(';', 1)[0]?.trim() ?? '';
@@ -849,85 +867,97 @@ export function extractSessionCookies(headers: Headers): string {
   return pairs.join('; ');
 }
 
+function mapFetcherFailure(
+  label: string,
+  result:
+    | { readonly kind: 'challenge'; readonly status: number }
+    | { readonly kind: 'disallowed'; readonly reason: string }
+    | { readonly kind: 'not_modified' }
+    | { readonly kind: 'error'; readonly status: number | null; readonly reason: string },
+): Error {
+  if (result.kind === 'challenge') {
+    return new FilingFetchError('challenge', `${label} returned http_${String(result.status)}`);
+  }
+  if (result.kind === 'disallowed') {
+    return new FilingFetchError('disallowed', `${label} disallowed (${result.reason})`);
+  }
+  if (result.kind === 'error' && result.reason === 'too_large') {
+    return new FilingFormatError('Oklahoma extract zip exceeds maximum size');
+  }
+  const detail =
+    result.kind === 'error'
+      ? result.status !== null
+        ? `http_${String(result.status)}`
+        : result.reason
+      : 'not_modified';
+  return new FilingFetchError('fetch_failed', `${label} returned ${detail}`);
+}
+
 /**
- * Default in-memory cookie-preserving HTTP session for `filings.okelections.gov`:
- * opens `/ViewCandidates/<range>/99/all`, captures its ephemeral session cookie in memory,
- * and immediately sends it to `/Home/GetExtractWithOffice/EAC/all` (which returns 500 without it).
+ * Default in-memory cookie-preserving HTTP session for `filings.okelections.gov` built on the
+ * shared pipeline fetcher (preserving brand User-Agent, rate limits, host registry, and policy
+ * guards): opens `/ViewCandidates/<range>/99/all` via `stream()`, captures its ephemeral session
+ * cookie in memory, and sends it to `/Home/GetExtractWithOffice/EAC/all` via `sessionCookie`.
  * Cookies are never logged or written to disk.
  */
-export function createOkFilingsCookieSession(
-  opts: { readonly fetchImpl?: typeof globalThis.fetch; readonly userAgent?: string } = {},
-): OkFilingsSession {
-  const fetchFn = opts.fetchImpl ?? globalThis.fetch;
-  const ua = opts.userAgent ?? 'OpenSeats-Pipeline/1.0 (+https://openseats.us)';
+export function createOkFilingsCookieSession(fetcher: Pick<Fetcher, 'stream'>): OkFilingsSession {
   return {
     async downloadExtractZip({ viewUrl, extractUrl }): Promise<Uint8Array> {
-      const viewRes = await fetchFn(viewUrl, {
-        method: 'GET',
-        redirect: 'follow',
-        headers: {
-          'User-Agent': ua,
-          Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+      let cookieHeader = '';
+      const viewRes = await fetcher.stream(
+        {
+          url: viewUrl,
+          class: 'adapter',
+          method: 'GET',
+          state: OK_FILINGS_STATE,
+          transientStream: true,
+          maxBytes: 5_000_000,
+          headers: {
+            Accept: 'text/html,application/xhtml+xml,*/*;q=0.8',
+          },
         },
-      });
-      if (viewRes.status === 403 || viewRes.status === 429) {
-        throw new FilingFetchError(
-          'challenge',
-          `view page returned http_${String(viewRes.status)}`,
-        );
+        (body, meta) => {
+          cookieHeader = extractSessionCookies(meta.setCookies ?? []);
+          body.resume();
+          return Promise.resolve('abort');
+        },
+      );
+      if (viewRes.kind !== 'streamed') {
+        throw mapFetcherFailure('view page', viewRes);
       }
-      if (!viewRes.ok) {
-        throw new FilingFetchError(
-          'fetch_failed',
-          `view page returned http_${String(viewRes.status)}`,
-        );
-      }
-      const cookieHeader = extractSessionCookies(viewRes.headers);
-      // Drain/cancel the view body cleanly before requesting the extract.
-      await viewRes.body?.cancel();
 
-      const extractHeaders: Record<string, string> = {
-        'User-Agent': ua,
-        Accept: 'application/zip,text/csv,application/octet-stream,*/*;q=0.8',
-        Referer: viewUrl,
-      };
-      if (cookieHeader !== '') {
-        extractHeaders['Cookie'] = cookieHeader;
+      const extractRes = await readInMemory(
+        fetcher,
+        {
+          url: extractUrl,
+          class: 'adapter',
+          method: 'GET',
+          state: OK_FILINGS_STATE,
+          transientStream: true,
+          headers: {
+            Accept: 'application/zip,text/csv,application/octet-stream,*/*;q=0.8',
+            Referer: viewUrl,
+          },
+          ...(cookieHeader !== '' ? { sessionCookie: cookieHeader } : {}),
+        },
+        OK_ZIP_MAX_BYTES,
+      );
+      if (extractRes.kind !== 'read') {
+        throw mapFetcherFailure('extract zip', extractRes);
       }
-      const extractRes = await fetchFn(extractUrl, {
-        method: 'GET',
-        redirect: 'follow',
-        headers: extractHeaders,
-      });
-      if (extractRes.status === 403 || extractRes.status === 429) {
-        throw new FilingFetchError(
-          'challenge',
-          `extract zip returned http_${String(extractRes.status)}`,
-        );
-      }
-      if (!extractRes.ok) {
-        throw new FilingFetchError(
-          'fetch_failed',
-          `extract zip returned http_${String(extractRes.status)}`,
-        );
-      }
-      const contentLength = Number(extractRes.headers.get('content-length') ?? '0');
-      if (Number.isFinite(contentLength) && contentLength > OK_ZIP_MAX_BYTES) {
+      if (extractRes.bytes.byteLength > OK_ZIP_MAX_BYTES) {
         throw new FilingFormatError('Oklahoma extract zip exceeds maximum size');
       }
-      const buffer = new Uint8Array(await extractRes.arrayBuffer());
-      if (buffer.byteLength > OK_ZIP_MAX_BYTES) {
-        throw new FilingFormatError('Oklahoma extract zip exceeds maximum size');
-      }
-      return buffer;
+      return extractRes.bytes;
     },
   };
 }
 
 /**
- * Fetches Oklahoma's candidate filing extract ZIP over plain HTTP: opens the date-range page to
- * obtain session cookies, downloads `/Home/GetExtractWithOffice/EAC/all`, strips all PII and
- * voter-registration party codes in memory, and writes the allow-listed combined snapshot.
+ * Fetches Oklahoma's candidate filing extract ZIP through the shared fetcher: opens the date-range
+ * page to obtain ephemeral session cookies, downloads `/Home/GetExtractWithOffice/EAC/all`, strips
+ * all PII and voter-registration party codes in memory, and writes the allow-listed combined
+ * snapshot.
  */
 export async function fetchOkFilings(
   ctx: AdapterContext,
@@ -937,9 +967,7 @@ export async function fetchOkFilings(
   const fromDate = addDays(ctx.run.today, -lookbackDays);
   const viewUrl = okViewCandidatesUrl(fromDate, ctx.run.today);
 
-  const session =
-    deps.session ??
-    createOkFilingsCookieSession(deps.fetchImpl === undefined ? {} : { fetchImpl: deps.fetchImpl });
+  const session = deps.session ?? createOkFilingsCookieSession(deps.fetcher ?? ctx.run.fetcher);
 
   let zipBytes: Uint8Array;
   try {

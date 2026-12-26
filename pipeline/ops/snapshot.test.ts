@@ -187,4 +187,28 @@ describe('the ops snapshot', () => {
     ).toBe(true);
     expect(snapshotLines(result).some((line) => line.startsWith('job alarms: '))).toBe(true);
   });
+
+  it('reports job alarms as not checked once when GitHub returns 403 instead of emitting false alarms', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const result = await runOpsSnapshot(fixtureContext(bucket, { now: NOW, log }), {
+      repoRoot: repoRoot(),
+      actionsFetch: () =>
+        Promise.resolve({
+          ok: false,
+          status: 403,
+          json: () => Promise.resolve({ message: 'Forbidden' }),
+        }),
+    });
+    expect(result.jobAlarms).toEqual([]);
+    expect(result.jobAlarmsStatus).toBe('not_checked');
+    expect(result.jobAlarmsNotCheckedReason).toBe('http_403');
+    expect(lines.filter((l) => l.parsed.event === 'ops_snapshot.job_alarm')).toHaveLength(0);
+    expect(
+      lines.filter((l) => l.parsed.event === 'ops_snapshot.job_alarms_not_checked'),
+    ).toHaveLength(1);
+    expect(snapshotLines(result).filter((line) => line === 'job alarms: not checked')).toHaveLength(
+      1,
+    );
+  });
 });

@@ -283,4 +283,57 @@ describe('Fetcher.stream', () => {
     );
     expect(result).toEqual({ kind: 'error', status: 200, reason: 'too_large' });
   });
+
+  it('exposes Set-Cookie on StreamMeta and sends sessionCookie only to the same host', async () => {
+    const { fetcher, transport } = await makeFetcher({
+      handler: (req) => {
+        const u = new URL(req.url);
+        if (u.pathname === '/robots.txt') return { status: 404 };
+        if (u.pathname === '/start') {
+          return {
+            status: 200,
+            headers: { 'set-cookie': 'ASP.NET_SessionId=ephemeral123; path=/; HttpOnly' },
+            body: 'ok',
+          };
+        }
+        if (u.pathname === '/redir') {
+          return { status: 302, headers: { location: 'https://other.example.test/target' } };
+        }
+        return { status: 200, body: 'done' };
+      },
+    });
+    const cookiesSeen: string[] = [];
+    await fetcher.stream({ url: `https://${HOST}/start`, class: 'adapter' }, (_body, meta) => {
+      cookiesSeen.push(...(meta.setCookies ?? []));
+      return Promise.resolve('abort');
+    });
+    expect(cookiesSeen).toEqual(['ASP.NET_SessionId=ephemeral123; path=/; HttpOnly']);
+
+    await fetcher.stream(
+      {
+        url: `https://${HOST}/download`,
+        class: 'adapter',
+        sessionCookie: 'ASP.NET_SessionId=ephemeral123',
+      },
+      () => Promise.resolve('done'),
+    );
+    expect(transport.pages(HOST).at(-1)?.headers['Cookie']).toBe('ASP.NET_SessionId=ephemeral123');
+
+    await fetcher.stream(
+      {
+        url: `https://${HOST}/redir`,
+        class: 'adapter',
+        sessionCookie: 'ASP.NET_SessionId=ephemeral123',
+      },
+      () => Promise.resolve('done'),
+    );
+    expect(transport.pages('other.example.test')[0]?.headers['Cookie']).toBeUndefined();
+
+    await expect(
+      fetcher.stream(
+        { url: `https://${HOST}/download`, class: 'adapter', sessionCookie: 'a=b\r\nX-Bad: 1' },
+        () => Promise.resolve('done'),
+      ),
+    ).rejects.toThrow(FetchRequestError);
+  });
 });

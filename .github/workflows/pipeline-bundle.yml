@@ -204,15 +204,19 @@ jobs:
           NY_OPENLEG_API_KEY: ${{ github.ref == 'refs/heads/main' && contains(format(',{0},', matrix.group), ',NY,') && secrets.NY_OPENLEG_API_KEY || '' }}
         run: pnpm run pipeline templates --state "$GROUP"
       - if: ${{ !cancelled() }}
+        timeout-minutes: 60
         env:
           GROUP: ${{ matrix.group }}
-        run: |
-          pnpm run pipeline expand --state "$GROUP" && failed=0 || failed=1
-          pnpm run pipeline deadlines --state "$GROUP" || failed=1
-          exit "$failed"
+        run: pnpm run pipeline expand --state "$GROUP"
+      - if: ${{ !cancelled() }}
+        timeout-minutes: 35
+        env:
+          GROUP: ${{ matrix.group }}
+        run: pnpm run pipeline deadlines --state "$GROUP"
       # A state whose derivation fails keeps its last good derived output; the bundle goes on (D-945).
       - if: ${{ !cancelled() }}
         continue-on-error: true
+        timeout-minutes: 15
         env:
           GROUP: ${{ matrix.group }}
         run: pnpm run pipeline derive --state "$GROUP"

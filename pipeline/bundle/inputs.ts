@@ -480,6 +480,10 @@ async function readState(
     readonly deadlines: StateInputs['deadlines'];
     readonly people: StateInputs['people'];
     readonly local: NonNullable<StateInputs['local']>;
+    readonly derive: NonNullable<StateInputs['derive']>;
+    readonly extractFacts: readonly Fact[];
+    readonly notices: readonly NoticeRow[];
+    readonly extraction: ExtractionCounts | null;
     readonly blockedHosts: readonly string[];
   };
 
@@ -492,6 +496,8 @@ async function readState(
     const deadlines = await stageReader(ctx, 's05-deadlines', state);
     const people = await stageReader(ctx, 's09-people', state);
     const local = await stageReader(ctx, 's09-local', state);
+    const derive = await stageReader(ctx, 's10-derive', state);
+    const extract = await stageReader(ctx, 's06-extract', state);
     const districts = await base.rows('districts', BDistrictSchema);
     const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
     const quotes = await templates.rows(S03_FILES.quotes, QuoteRowSchema);
@@ -592,6 +598,16 @@ async function readState(
         assets: await local.rows('assets', AssetRowSchema),
         directory_funnel: await readOptionalDirectoryFunnel(ctx, local, state),
       },
+      derive: {
+        meta: derive.meta,
+        people: await derive.rows(S10_DERIVE_FILES.people, BPersonSchema),
+        person_aliases: await derive.rows(S10_DERIVE_FILES.personAliases, BPersonAliasSchema),
+        officeholders: await derive.rows(S10_DERIVE_FILES.officeholders, BOfficeholderSchema),
+        facts: await derive.rows(S10_DERIVE_FILES.facts, DerivedFactSchema),
+      },
+      extractFacts: await extract.rows(S06_EXTRACT_FILES.facts, FactSchema),
+      notices: await extract.rows(S06_EXTRACT_FILES.notices, NoticeRowSchema),
+      extraction: extractionCounts(extract.meta),
       blockedHosts: [...hosts].sort(byteOrder),
     };
   } catch (error) {
@@ -600,8 +616,6 @@ async function readState(
     return { input: null, held };
   }
 
-  const derive = await stageReader(ctx, 's10-derive', state);
-  const extract = await stageReader(ctx, 's06-extract', state);
   const results = await stageReader(ctx, 's07-results', state);
   const money = await stageReader(ctx, 's07-money', state);
   const lean = await stageReader(ctx, 's11-lean', state);
@@ -611,24 +625,6 @@ async function readState(
   const campaignLinks = await stageReader(ctx, 's08-campaign-links', state);
   const contactPoints = await stageReader(ctx, CONTACT_POINTS_STAGE, state);
 
-  const deriveInput = await readAdditive<NonNullable<StateInputs['derive']>>(
-    async () => ({
-      meta: derive.meta,
-      people: await derive.rows(S10_DERIVE_FILES.people, BPersonSchema),
-      person_aliases: await derive.rows(S10_DERIVE_FILES.personAliases, BPersonAliasSchema),
-      officeholders: await derive.rows(S10_DERIVE_FILES.officeholders, BOfficeholderSchema),
-      facts: await derive.rows(S10_DERIVE_FILES.facts, DerivedFactSchema),
-    }),
-    { meta: null, people: [], person_aliases: [], officeholders: [], facts: [] },
-  );
-  const extractInput = await readAdditive(
-    async () => ({
-      extractFacts: await extract.rows(S06_EXTRACT_FILES.facts, FactSchema),
-      notices: await extract.rows(S06_EXTRACT_FILES.notices, NoticeRowSchema),
-      extraction: extractionCounts(extract.meta),
-    }),
-    { extractFacts: [] as readonly Fact[], notices: [] as readonly NoticeRow[], extraction: null },
-  );
   const resultsInput = await readAdditive<NonNullable<StateInputs['results']>>(
     async () => ({ meta: results.meta, results: await results.rows('results', BResultSchema) }),
     { meta: null, results: [] },
@@ -686,10 +682,6 @@ async function readState(
     input: {
       state,
       ...core,
-      derive: deriveInput,
-      extractFacts: extractInput.extractFacts,
-      notices: extractInput.notices,
-      extraction: extractInput.extraction,
       results: resultsInput,
       money: moneyInput,
       lean: leanInput,
@@ -796,87 +788,107 @@ export async function readRecordActivity(
 }
 
 /**
- * The nation's inputs (D-943): null unless stage 1's complete `US` output holds the `nation` row.
+ * The nation's inputs (D-943): null unless stage 1's complete `US` output holds the `nation` row,
+ * or when a nation stage file fails validation (recorded via `onHeld` so the bundle falls back to
+ * the last accepted edition's nation rows).
  * Stage 1's `US` coverage counters (the ZIP centroids') are not the nation's, so they are left out.
  */
-export async function readNation(ctx: RunContext): Promise<NationInputs | null> {
-  const base = await stageReader(ctx, 's01-base', NATION);
-  if (base.meta === null) return null;
-  const jurisdictions = (await base.rows('jurisdictions', BJurisdictionSchema)).filter(
-    (row) => row.kind === 'nation',
-  );
-  if (jurisdictions.length === 0) return null;
-  const keys = new Set(jurisdictions.map((row) => row.source_key));
-  const districts = (await base.rows('districts', BDistrictSchema)).filter((row) =>
-    keys.has(row.jurisdiction_key),
-  );
-  const districtKeys = new Set(districts.map((row) => row.source_key));
-  const known = await stageReader(ctx, 's02-known', NATION);
-  const people = await stageReader(ctx, 's09-people', NATION);
-  const results = await stageReader(ctx, 's07-results', NATION);
-  return {
-    state: NATION,
-    fips: null,
-    base: {
-      meta: base.meta,
-      failure: await newestFailure(ctx, 's01-base', NATION),
-      jurisdictions,
-      districts,
-      district_fallbacks: [],
-      geometry: (await base.rows('geometry', BGeometrySchema)).filter((row) =>
-        districtKeys.has(row.source_key),
-      ),
-      coverage: [],
-    },
-    known: {
-      meta: known.meta,
-      offices: await known.rows('offices', BOfficeSchema),
-      office_powers: await known.rows('office_powers', BOfficePowerSchema),
-      people: await known.rows('people', BPersonSchema),
-      officeholders: await known.rows('officeholders', BOfficeholderSchema),
-      office_refs: [],
-      elections: await known.rows('elections', BElectionSchema),
-    },
-    coops: {
-      meta: null,
-      jurisdictions: [],
-      districts: [],
-      district_fallbacks: [],
-      geometry: [],
-      offices: [],
-      office_powers: [],
-      people: [],
-      officeholders: [],
-      office_refs: [],
-      facts: [],
-    },
-    templates: { meta: null, failure: null, output: null, quotes: [] },
-    expand: {
-      meta: null,
-      offices: [],
-      office_powers: [],
-      elections: [],
-      jurisdictions: [],
-      districts: [],
-      district_fallbacks: [],
-      geometry: [],
-      office_refs: [],
-    },
-    deadlines: { meta: null, filing_tracks: [], facts: [] },
-    people: {
-      meta: people.meta,
-      people: await people.rows('people', BPersonSchema),
-      person_aliases: await people.rows('person_aliases', BPersonAliasSchema),
-      officeholders: await people.rows('officeholders', BOfficeholderSchema),
-      assets: await people.rows('assets', AssetRowSchema),
-    },
-    blockedHosts: [],
-    electorContests: await known.rows('elector_contests', BElectorContestSchema),
-    electorResults: {
-      meta: results.meta,
-      rows: await results.rows('elector_results', BElectorContestSchema),
-    },
-  };
+export async function readNation(
+  ctx: RunContext,
+  onHeld?: (entry: StageFileHeld) => void,
+): Promise<NationInputs | null> {
+  try {
+    const base = await stageReader(ctx, 's01-base', NATION);
+    if (base.meta === null) return null;
+    const jurisdictions = (await base.rows('jurisdictions', BJurisdictionSchema)).filter(
+      (row) => row.kind === 'nation',
+    );
+    if (jurisdictions.length === 0) return null;
+    const keys = new Set(jurisdictions.map((row) => row.source_key));
+    const districts = (await base.rows('districts', BDistrictSchema)).filter((row) =>
+      keys.has(row.jurisdiction_key),
+    );
+    const districtKeys = new Set(districts.map((row) => row.source_key));
+    const known = await stageReader(ctx, 's02-known', NATION);
+    const people = await stageReader(ctx, 's09-people', NATION);
+    const results = await stageReader(ctx, 's07-results', NATION);
+    return {
+      state: NATION,
+      fips: null,
+      base: {
+        meta: base.meta,
+        failure: await newestFailure(ctx, 's01-base', NATION),
+        jurisdictions,
+        districts,
+        district_fallbacks: [],
+        geometry: (await base.rows('geometry', BGeometrySchema)).filter((row) =>
+          districtKeys.has(row.source_key),
+        ),
+        coverage: [],
+      },
+      known: {
+        meta: known.meta,
+        offices: await known.rows('offices', BOfficeSchema),
+        office_powers: await known.rows('office_powers', BOfficePowerSchema),
+        people: await known.rows('people', BPersonSchema),
+        officeholders: await known.rows('officeholders', BOfficeholderSchema),
+        office_refs: [],
+        elections: await known.rows('elections', BElectionSchema),
+      },
+      coops: {
+        meta: null,
+        jurisdictions: [],
+        districts: [],
+        district_fallbacks: [],
+        geometry: [],
+        offices: [],
+        office_powers: [],
+        people: [],
+        officeholders: [],
+        office_refs: [],
+        facts: [],
+      },
+      templates: { meta: null, failure: null, output: null, quotes: [] },
+      expand: {
+        meta: null,
+        offices: [],
+        office_powers: [],
+        elections: [],
+        jurisdictions: [],
+        districts: [],
+        district_fallbacks: [],
+        geometry: [],
+        office_refs: [],
+      },
+      deadlines: { meta: null, filing_tracks: [], facts: [] },
+      people: {
+        meta: people.meta,
+        people: await people.rows('people', BPersonSchema),
+        person_aliases: await people.rows('person_aliases', BPersonAliasSchema),
+        officeholders: await people.rows('officeholders', BOfficeholderSchema),
+        assets: await people.rows('assets', AssetRowSchema),
+      },
+      blockedHosts: [],
+      electorContests: await known.rows('elector_contests', BElectorContestSchema),
+      electorResults: {
+        meta: results.meta,
+        rows: await results.rows('elector_results', BElectorContestSchema),
+      },
+    };
+  } catch (error) {
+    if (!(error instanceof StageFileInvalid)) throw error;
+    const entry: StageFileHeld = {
+      state: NATION,
+      stage: error.stage,
+      file: error.file,
+      lineNumber: error.lineNumber,
+      message: error.message,
+      kind: 'core',
+    };
+    ctx.log.warn('bundle.stage_file_held', entry);
+    onHeld?.(entry);
+    return null;
+  }
 }
 
 /**
@@ -920,6 +932,7 @@ export async function readInputs(
   }
   const zip = await stageReader(ctx, 's01-base', 'US');
   const given = await stageReader(ctx, 's09-people', 'US');
+  const nation = await readNation(ctx, (entry) => heldStageFiles.push(entry));
   return {
     states: read,
     missing,
@@ -933,7 +946,7 @@ export async function readInputs(
     powerPhrases: await loadPowerPhrases(),
     searchSynonyms: await loadSearchSynonyms(),
     parties: await loadParties(),
-    nation: await readNation(ctx),
+    nation,
     powers: (await loadPowers()).map((power) => ({ id: power.id, issues: power.issues })),
     records: await readRecordActivity(ctx, [NATION, ...read.map((state) => state.state)]),
     ...(heldStageFiles.length > 0 ? { heldStageFiles } : {}),

@@ -3941,6 +3941,7 @@ const opsSnapshotCommand: Command = {
     if (!args.dryRun && summaryPath && ctx.env.GITHUB_JOB === 'ops') {
       const report = await deliverySummary(ctx.bucket, result.snapshot, {
         jobAlarms,
+        jobAlarmsNotChecked: result.jobAlarmsStatus === 'not_checked',
         aiSubmitAlarm: result.aiSubmitAlarm ?? null,
       });
       appendFileSync(summaryPath, report.markdown);
@@ -3965,6 +3966,9 @@ const opsSnapshotCommand: Command = {
           '::warning title=Office inventory::No publication available for crawl priorities',
         );
       }
+    }
+    if (result.jobAlarmsStatus === 'not_checked') {
+      console.warn('::warning title=Job alarms::not checked');
     }
     for (const alarm of jobAlarms) {
       console.error('::error title=Job alarm::' + formatJobAlarm(alarm));

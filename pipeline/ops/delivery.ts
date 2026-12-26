@@ -185,6 +185,7 @@ export async function deliverySummary(
     readonly clock?: () => Date;
     readonly withholds?: readonly BundleWithhold[];
     readonly jobAlarms?: readonly WorkflowJobHealth[];
+    readonly jobAlarmsNotChecked?: boolean;
     readonly aiSubmitAlarm?: DailySubmitAlarm | null;
   } = {},
 ): Promise<{ markdown: string; warnings: string[] }> {
@@ -374,7 +375,10 @@ export async function deliverySummary(
     } else warnings.push('Coverage edition is missing or inconsistent');
   } else warnings.push('Office coverage is unmeasured');
   const jobAlarms = opts.jobAlarms ?? [];
-  if (jobAlarms.length > 0) {
+  if (opts.jobAlarmsNotChecked === true) {
+    warnings.push('Job alarms · not checked');
+    lines.push('', '### Job alarms', '', '- not checked');
+  } else if (jobAlarms.length > 0) {
     lines.push('', '### Job alarms', '');
     for (const alarm of jobAlarms) {
       const text = formatJobAlarm(alarm);

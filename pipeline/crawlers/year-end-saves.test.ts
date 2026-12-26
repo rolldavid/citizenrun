@@ -244,4 +244,105 @@ describe('year-end volatile pages & PA county election-board snapshots', () => {
     expect(failedYearEndEntries(someFailed)).toEqual(['entry-c', 'entry-z']);
     expect(yearEndExitCode(someFailed)).toBe(1);
   });
+
+  it('marks an entry failed and exits non-zero when followed linked files fail even if list pages save, and logs per-entry counts', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const pdfLinks = Array.from(
+      { length: 5 },
+      (_, idx) => `<a href="/eo-${String(idx + 1)}.pdf">EO ${String(idx + 1)}</a>`,
+    ).join('');
+    const entry: YearEndSaveEntry = {
+      entry: 'nm-governor-orders',
+      state: 'NM',
+      windows: [{ from: '2026-12-26', to: '2027-01-31' }],
+      recipe: {
+        kind: 'get_list',
+        urls: [
+          'https://orders.example.gov/api/list.json',
+          'https://orders.example.gov/executive-orders/',
+        ],
+        follow: '\\.pdf(?:\\?|$)',
+        max_follow: 20,
+      },
+    };
+    const fetcher = makeStubFetcher(bucket, (url) => {
+      if (url.endsWith('.json')) {
+        return { kind: 'ok', body: '{"orders":[1,2,3,4,5]}', contentType: 'application/json' };
+      }
+      if (url.endsWith('/executive-orders/')) {
+        return { kind: 'ok', body: pdfLinks, contentType: 'text/html' };
+      }
+      return { kind: 'error', status: 500, reason: 'http_status' };
+    });
+
+    const ctx = createRunContext({
+      env: { ...TEST_ENV, PIPELINE_RUN_ID: 'run-follow-fail' },
+      bucket,
+      fetcher,
+      log,
+      now: new Date('2026-12-26T06:13:00.000Z'),
+    });
+    const outcomes = await runYearEndSaves(ctx, [entry], { states: 'all' });
+    expect(failedYearEndEntries(outcomes)).toEqual(['nm-governor-orders']);
+    expect(yearEndExitCode(outcomes)).toBe(1);
+
+    const summary = lines.find((line) => line.parsed.event === 'year_end_snapshot.entry_done');
+    expect(summary?.parsed).toMatchObject({
+      entry: 'nm-governor-orders',
+      state: 'NM',
+      parts: 7,
+      saved: 2,
+      failed: 5,
+      followSaved: 0,
+      followFailed: 5,
+      entryFailed: true,
+    });
+
+    // Excessive top-level failures (>3) also fail an entry even when some pages save.
+    const manyTopLevelFailures: YearEndOutcome[] = [
+      {
+        entry: 'pa-county-results',
+        state: 'PA',
+        part: '1',
+        result: 'saved',
+        reason: null,
+        bytes: 10,
+      },
+      {
+        entry: 'pa-county-results',
+        state: 'PA',
+        part: '2',
+        result: 'error',
+        reason: '500',
+        bytes: null,
+      },
+      {
+        entry: 'pa-county-results',
+        state: 'PA',
+        part: '3',
+        result: 'error',
+        reason: '500',
+        bytes: null,
+      },
+      {
+        entry: 'pa-county-results',
+        state: 'PA',
+        part: '4',
+        result: 'error',
+        reason: '500',
+        bytes: null,
+      },
+      {
+        entry: 'pa-county-results',
+        state: 'PA',
+        part: '5',
+        result: 'error',
+        reason: '500',
+        bytes: null,
+      },
+    ];
+    expect(failedYearEndEntries(manyTopLevelFailures)).toEqual(['pa-county-results']);
+    expect(yearEndExitCode(manyTopLevelFailures)).toBe(1);
+  });
 });

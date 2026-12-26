@@ -313,6 +313,85 @@ export const DEFAULT_MONITORED_JOBS: readonly MonitoredJobSpec[] = [
     maxAgeHours: null,
   },
   { workflow: 'pipeline-bundle.yml', job: 'bundle', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-results.yml', job: 'plan', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  {
+    workflow: 'pipeline-results.yml',
+    job: 'results',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  {
+    workflow: 'pipeline-results.yml',
+    job: 'browser-exports',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  { workflow: 'pipeline-results.yml', job: 'money', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-base.yml', job: 'plan', maxAgeHours: null },
+  {
+    workflow: 'pipeline-base.yml',
+    job: 'base',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  { workflow: 'pipeline-base.yml', job: 'base-us', maxAgeHours: null },
+  {
+    workflow: 'pipeline-base.yml',
+    job: 'lean',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  { workflow: 'pipeline-base.yml', job: 'known', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-base.yml', job: 'people', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-base.yml', job: 'housekeeping', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-base.yml', job: 'local-cycles', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-base.yml', job: 'contacts', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-base.yml', job: 'coops', maxAgeHours: null },
+  { workflow: 'pipeline-base.yml', job: 'registration', maxAgeHours: null },
+  { workflow: 'pipeline-base.yml', job: 'budgets', maxAgeHours: null },
+  {
+    workflow: 'pipeline-base.yml',
+    job: 'websites',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  {
+    workflow: 'pipeline-base.yml',
+    job: 'wards-refresh',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  { workflow: 'pipeline-base.yml', job: 'pay', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  {
+    workflow: 'pipeline-base.yml',
+    job: 'finance-links-plan',
+    maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
+  },
+  {
+    workflow: 'pipeline-base.yml',
+    job: 'finance-links',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  {
+    workflow: 'pipeline-records-daily.yml',
+    job: 'congress',
+    maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
+  },
+  {
+    workflow: 'pipeline-records-daily.yml',
+    job: 'states-plan',
+    maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
+  },
+  {
+    workflow: 'pipeline-records-daily.yml',
+    job: 'states',
+    perMatrixItem: true,
+    maxAgeHours: null,
+  },
+  { workflow: 'pipeline-records-daily.yml', job: 'states-build', maxAgeHours: null },
+  { workflow: 'pipeline-records-daily.yml', job: 'local', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-records-daily.yml', job: 'promote', maxAgeHours: null },
 ];
 
 export type JobAlarmReason = 'never_succeeded' | 'stale' | 'cancelled' | 'timed_out' | 'failed';
@@ -538,9 +617,26 @@ export type GitHubActionsFetch = (
   init: { headers: Record<string, string> },
 ) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
 
+/** Raised when GitHub Actions workflow runs or jobs cannot be read (e.g. HTTP 403 or invalid payload). */
+export class WorkflowJobsNotCheckedError extends Error {
+  override readonly name = 'WorkflowJobsNotCheckedError';
+  readonly workflow: string;
+  readonly status: number | null;
+  readonly reason: string;
+
+  constructor(workflow: string, status: number | null, reason: string) {
+    super(`workflow job alarms not checked (${workflow}: ${reason})`);
+    this.workflow = workflow;
+    this.status = status;
+    this.reason = reason;
+  }
+}
+
 /**
  * Fetches recent workflow runs and their individual jobs from the GitHub Actions REST API.
- * Requires `actions: read` permission on `GITHUB_TOKEN`.
+ * Requires `actions: read` permission on `GITHUB_TOKEN`. Throws `WorkflowJobsNotCheckedError`
+ * when any workflow's run list or job list cannot be read so callers report "not checked" once
+ * instead of emitting false `never_succeeded` alarms.
  */
 export async function fetchGitHubWorkflowJobs(input: {
   readonly repository: string;
@@ -563,18 +659,46 @@ export async function fetchGitHubWorkflowJobs(input: {
   for (const workflow of [...new Set(input.workflows)].sort()) {
     const runsUrl = `https://api.github.com/repos/${input.repository}/actions/workflows/${encodeURIComponent(workflow)}/runs?per_page=100`;
     const runsRes = await fetcher(runsUrl, { headers });
-    if (!runsRes.ok) continue;
-    const parsedRuns = ActionsRunsResponseSchema.safeParse(await runsRes.json());
-    if (!parsedRuns.success) continue;
+    if (!runsRes.ok) {
+      throw new WorkflowJobsNotCheckedError(
+        workflow,
+        runsRes.status,
+        `http_${String(runsRes.status)}`,
+      );
+    }
+    let runsBody: unknown;
+    try {
+      runsBody = await runsRes.json();
+    } catch {
+      throw new WorkflowJobsNotCheckedError(workflow, runsRes.status, 'invalid_json');
+    }
+    const parsedRuns = ActionsRunsResponseSchema.safeParse(runsBody);
+    if (!parsedRuns.success) {
+      throw new WorkflowJobsNotCheckedError(workflow, runsRes.status, 'invalid_runs_payload');
+    }
 
     for (const run of parsedRuns.data.workflow_runs) {
       const createdMs = Date.parse(run.created_at);
       if (!Number.isNaN(createdMs) && createdMs < cutoffMs) continue;
       const jobsUrl = `https://api.github.com/repos/${input.repository}/actions/runs/${String(run.id)}/jobs?per_page=100`;
       const jobsRes = await fetcher(jobsUrl, { headers });
-      if (!jobsRes.ok) continue;
-      const parsedJobs = ActionsJobsResponseSchema.safeParse(await jobsRes.json());
-      if (!parsedJobs.success) continue;
+      if (!jobsRes.ok) {
+        throw new WorkflowJobsNotCheckedError(
+          workflow,
+          jobsRes.status,
+          `jobs_http_${String(jobsRes.status)}`,
+        );
+      }
+      let jobsBody: unknown;
+      try {
+        jobsBody = await jobsRes.json();
+      } catch {
+        throw new WorkflowJobsNotCheckedError(workflow, jobsRes.status, 'jobs_invalid_json');
+      }
+      const parsedJobs = ActionsJobsResponseSchema.safeParse(jobsBody);
+      if (!parsedJobs.success) {
+        throw new WorkflowJobsNotCheckedError(workflow, jobsRes.status, 'invalid_jobs_payload');
+      }
       for (const job of parsedJobs.data.jobs) {
         out.push({
           workflow,

@@ -36,6 +36,7 @@ import type { CrawlHostCounts, FetchQueueCounts } from './blockers.ts';
 import { coverageRows } from './coverage-rows.ts';
 import {
   DEFAULT_MONITORED_JOBS,
+  WorkflowJobsNotCheckedError,
   evaluateWorkflowJobAlarms,
   fetchGitHubWorkflowJobs,
 } from './job-alarms.ts';
@@ -76,6 +77,10 @@ export type OpsSnapshotResult = {
   readonly skippedBlockers: number;
   /** Firing workflow job-level alarms evaluated from GitHub Actions runs, if queried. */
   readonly jobAlarms?: readonly WorkflowJobHealth[];
+  /** Whether workflow job alarms were checked, skipped (no GitHub credentials), or could not be checked. */
+  readonly jobAlarmsStatus?: 'checked' | 'not_checked' | 'skipped';
+  /** Reason workflow job alarms were not checked (e.g. `http_403`), when `jobAlarmsStatus === 'not_checked'`. */
+  readonly jobAlarmsNotCheckedReason?: string | null;
   /** Daily non-urgent ai-submit freshness check from recent run records. */
   readonly aiSubmitAlarm?: DailySubmitAlarm;
 };
@@ -357,6 +362,8 @@ export async function runOpsSnapshot(
   const ghToken = ctx.env.GITHUB_TOKEN?.trim() ?? '';
   const ghRepo = ctx.env.GITHUB_REPOSITORY?.trim() ?? '';
   let jobAlarms: readonly WorkflowJobHealth[] = [];
+  let jobAlarmsStatus: 'checked' | 'not_checked' | 'skipped' = 'skipped';
+  let jobAlarmsNotCheckedReason: string | null = null;
   if ((ghToken !== '' && ghRepo !== '') || opts.actionsFetch !== undefined) {
     try {
       const workflows = [...new Set(DEFAULT_MONITORED_JOBS.map((spec) => spec.workflow))];
@@ -369,6 +376,7 @@ export async function runOpsSnapshot(
       });
       const evaluated = evaluateWorkflowJobAlarms({ jobs: observed, now: ctx.now });
       jobAlarms = evaluated.alarms;
+      jobAlarmsStatus = 'checked';
       for (const alarm of evaluated.alarms) {
         ctx.log.warn('ops_snapshot.job_alarm', {
           workflow: alarm.workflow,
@@ -381,8 +389,17 @@ export async function runOpsSnapshot(
           thresholdHours: alarm.thresholdHours,
         });
       }
-    } catch {
-      ctx.log.warn('ops_snapshot.job_alarm_unavailable', {});
+    } catch (error) {
+      jobAlarms = [];
+      jobAlarmsStatus = 'not_checked';
+      jobAlarmsNotCheckedReason =
+        error instanceof WorkflowJobsNotCheckedError ? error.reason : 'fetch_error';
+      ctx.log.warn('ops_snapshot.job_alarms_not_checked', {
+        reason: jobAlarmsNotCheckedReason,
+        ...(error instanceof WorkflowJobsNotCheckedError
+          ? { workflow: error.workflow, status: error.status }
+          : {}),
+      });
     }
   }
   const keys = { dated: bucketKeys.opsSnapshot(opsStamp(ctx.now)), latest: bucketKeys.opsLatest() };
@@ -399,11 +416,21 @@ export async function runOpsSnapshot(
     missingReader: byKind.missing_reader,
     unreachable: byKind.unreachable,
     coverageStates: snapshot.coverage?.states.length ?? null,
-    jobAlarms: jobAlarms.length,
+    jobAlarms: jobAlarmsStatus === 'not_checked' ? null : jobAlarms.length,
+    jobAlarmsStatus,
     bytes,
     dryRun: ctx.bucket.dryRun,
   });
-  return { snapshot, bytes, keys, skippedBlockers, jobAlarms, aiSubmitAlarm: submitAlarm };
+  return {
+    snapshot,
+    bytes,
+    keys,
+    skippedBlockers,
+    jobAlarms,
+    jobAlarmsStatus,
+    jobAlarmsNotCheckedReason,
+    aiSubmitAlarm: submitAlarm,
+  };
 }
 
 function blockerCounts(snapshot: OpsSnapshot): Record<BlockerKind, number> {
@@ -427,8 +454,10 @@ export function snapshotLines(result: OpsSnapshotResult): string[] {
     `coverage states: ${snapshot.coverage === null ? 'not known yet' : String(snapshot.coverage.states.length)}`,
     `owner saves: ${snapshot.owner_saves === null ? 'not known yet' : String(snapshot.owner_saves.saves.length)}`,
     `snapshot: ${String(result.bytes)} bytes`,
-    ...(result.jobAlarms === undefined || result.jobAlarms.length === 0
-      ? []
-      : [`job alarms: ${String(result.jobAlarms.length)}`]),
+    ...(result.jobAlarmsStatus === 'not_checked'
+      ? ['job alarms: not checked']
+      : result.jobAlarms === undefined || result.jobAlarms.length === 0
+        ? []
+        : [`job alarms: ${String(result.jobAlarms.length)}`]),
   ];
 }

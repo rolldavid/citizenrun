@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { repoRoot } from '../lib/paths.ts';
 import {
   DEFAULT_MONITORED_JOBS,
+  WorkflowJobsNotCheckedError,
   evaluateKnownFailureAlarms,
   evaluateWorkflowJobAlarms,
   fetchGitHubWorkflowJobs,
@@ -254,6 +255,100 @@ describe('workflow job-level alarms', () => {
     expect(requested).toHaveLength(2);
     expect(observations).toHaveLength(1);
     expect(observations[0]?.jobName).toBe('ai-submit');
+  });
+
+  it('monitors pipeline-results, pipeline-base, and pipeline-records-daily and alarms when their jobs fail', () => {
+    const workflows = new Set(DEFAULT_MONITORED_JOBS.map((spec) => spec.workflow));
+    expect(workflows.has('pipeline-results.yml')).toBe(true);
+    expect(workflows.has('pipeline-base.yml')).toBe(true);
+    expect(workflows.has('pipeline-records-daily.yml')).toBe(true);
+
+    const subset = DEFAULT_MONITORED_JOBS.filter(
+      (spec) =>
+        (spec.workflow === 'pipeline-results.yml' && spec.job === 'results') ||
+        (spec.workflow === 'pipeline-base.yml' && spec.job === 'known') ||
+        (spec.workflow === 'pipeline-records-daily.yml' && spec.job === 'congress'),
+    );
+    expect(subset).toHaveLength(3);
+
+    const evaluated = evaluateWorkflowJobAlarms({
+      specs: subset,
+      now: NOW,
+      jobs: [
+        {
+          workflow: 'pipeline-results.yml',
+          runId: 701,
+          event: 'schedule',
+          jobName: 'results (TX, weekly)',
+          status: 'completed',
+          conclusion: 'failure',
+          startedAt: '2026-12-26T09:37:00.000Z',
+          completedAt: '2026-12-26T09:55:00.000Z',
+        },
+        {
+          workflow: 'pipeline-base.yml',
+          runId: 702,
+          event: 'schedule',
+          jobName: 'known',
+          status: 'completed',
+          conclusion: 'failure',
+          startedAt: '2026-12-26T05:41:00.000Z',
+          completedAt: '2026-12-26T06:00:00.000Z',
+        },
+        {
+          workflow: 'pipeline-records-daily.yml',
+          runId: 703,
+          event: 'schedule',
+          jobName: 'congress',
+          status: 'completed',
+          conclusion: 'timed_out',
+          startedAt: '2026-12-26T07:23:00.000Z',
+          completedAt: '2026-12-26T09:18:00.000Z',
+        },
+      ],
+    });
+    expect(evaluated.alarms.map((a) => `${a.workflow}:${a.jobName}:${a.reason}`)).toEqual([
+      'pipeline-results.yml:results (TX, weekly):failed',
+      'pipeline-base.yml:known:failed',
+      'pipeline-records-daily.yml:congress:timed_out',
+    ]);
+  });
+
+  it('throws WorkflowJobsNotCheckedError on GitHub HTTP 403 or unreadable run list instead of returning empty', async () => {
+    let calls = 0;
+    await expect(
+      fetchGitHubWorkflowJobs({
+        repository: 'example/repo',
+        token: 'bad-token',
+        workflows: ['pipeline-ai-submit.yml', 'pipeline-results.yml'],
+        now: NOW,
+        fetchImpl: () => {
+          calls += 1;
+          return Promise.resolve({
+            ok: false,
+            status: 403,
+            json: () => Promise.resolve({ message: 'Resource not accessible by integration' }),
+          });
+        },
+      }),
+    ).rejects.toThrow(WorkflowJobsNotCheckedError);
+    // Stops immediately on the first refused run list instead of hammering every workflow.
+    expect(calls).toBe(1);
+
+    await expect(
+      fetchGitHubWorkflowJobs({
+        repository: 'example/repo',
+        token: 'good-token',
+        workflows: ['pipeline-results.yml'],
+        now: NOW,
+        fetchImpl: () =>
+          Promise.resolve({
+            ok: true,
+            status: 200,
+            json: () => Promise.resolve({ unexpected: true }),
+          }),
+      }),
+    ).rejects.toThrow(WorkflowJobsNotCheckedError);
   });
 });
 

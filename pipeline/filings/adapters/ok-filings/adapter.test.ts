@@ -1,6 +1,8 @@
 import { deflateRawSync } from 'node:zlib';
-import { BFilingSchema, filingRowLooksPersonal } from '@citizenrun/shared';
+import { BFilingSchema, BRAND, filingRowLooksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { makeFetcher } from '../../../lib/fetch/test-fakes.ts';
+import { userAgent } from '../../../lib/fetch/user-agent.ts';
 import { buildFilingRows } from '../../run.ts';
 import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import { FilingFormatError } from '../../types.ts';
@@ -382,49 +384,169 @@ describe('ok-filings adapter', () => {
     );
   });
 
-  it('carries ephemeral session cookies from the 45-day view page to the extract download', async () => {
+  it('carries ephemeral session cookies through the shared fetcher using the brand User-Agent', async () => {
     const zip = makeSingleEntryZip('extract.csv', sampleOkCsv());
-    const calls: { url: string; cookie: string | null; referer: string | null }[] = [];
-    const session = createOkFilingsCookieSession({
-      fetchImpl: (input, init) => {
-        const url =
-          typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
-        const headers = new Headers(init?.headers);
-        calls.push({ url, cookie: headers.get('cookie'), referer: headers.get('referer') });
-        if (url.includes('/ViewCandidates/')) {
-          return Promise.resolve(
-            new Response('<html>ok</html>', {
-              status: 200,
-              headers: {
-                'set-cookie': 'ASP.NET_SessionId=session123; path=/; HttpOnly; SameSite=Lax',
-              },
-            }),
-          );
+    const calls: {
+      url: string;
+      cookie: string | null;
+      referer: string | null;
+      ua: string | null;
+    }[] = [];
+    const { fetcher } = await makeFetcher({
+      handler: (req) => {
+        const u = new URL(req.url);
+        if (u.pathname === '/robots.txt') return { status: 404 };
+        calls.push({
+          url: req.url,
+          cookie: req.headers['Cookie'] ?? null,
+          referer: req.headers['Referer'] ?? null,
+          ua: req.headers['User-Agent'] ?? null,
+        });
+        if (req.url.includes('/ViewCandidates/')) {
+          return {
+            status: 200,
+            headers: {
+              'content-type': 'text/html',
+              'set-cookie': 'ASP.NET_SessionId=session123; path=/; HttpOnly; SameSite=Lax',
+            },
+            body: '<html>ok</html>',
+          };
         }
         // Without the session cookie, Oklahoma's endpoint responds 500.
-        if (headers.get('cookie') !== 'ASP.NET_SessionId=session123') {
-          return Promise.resolve(new Response('Server Error', { status: 500 }));
+        if (req.headers['Cookie'] !== 'ASP.NET_SessionId=session123') {
+          return { status: 500, body: 'Server Error' };
         }
-        return Promise.resolve(new Response(zip, { status: 200 }));
+        return { status: 200, headers: { 'content-type': 'application/zip' }, body: zip };
       },
     });
 
-    const adapter = createOkFilings({ session });
+    const adapter = createOkFilings({ session: createOkFilingsCookieSession(fetcher) });
     const bucket = memoryBucket();
-    const run = filingsRunContext({ bucket, now: '2026-12-26T12:00:00.000Z' });
+    const run = { ...filingsRunContext({ bucket, now: '2026-12-26T12:00:00.000Z' }), fetcher };
     const snapshot = await adapter.fetch({ run, parse: parseCtx(), previous: null });
     expect(snapshot).not.toBeNull();
+    const expectedUa = userAgent('0.0.0');
+    expect(expectedUa).toContain(BRAND.displayName);
+    expect(expectedUa).not.toContain('OpenSeats');
     expect(calls).toEqual([
       {
         url: 'https://filings.okelections.gov/ViewCandidates/2026111120261226/99/all',
         cookie: null,
         referer: null,
+        ua: expectedUa,
       },
       {
         url: OK_FILINGS_EXTRACT_URL,
         cookie: 'ASP.NET_SessionId=session123',
         referer: 'https://filings.okelections.gov/ViewCandidates/2026111120261226/99/all',
+        ua: expectedUa,
       },
     ]);
+
+    // Also works directly via ctx.run.fetcher without passing a custom session.
+    const defaultAdapter = createOkFilings();
+    const snapshot2 = await defaultAdapter.fetch({ run, parse: parseCtx(), previous: null });
+    expect(snapshot2).not.toBeNull();
+  });
+
+  it('omits and counts filings when no filing window or fixed election date matches instead of inventing +60 days', () => {
+    const csv =
+      [
+        csvLine(RAW_OK_HEADER),
+        // June 2027 special filing with no matching filing track -> must be omitted, NOT given 2027-08-08.
+        csvLine([
+          'Oklahoma',
+          '01',
+          '06/09/2027 10:00:00 AM',
+          'Special',
+          'COUN',
+          'DEM',
+          'Ward 1',
+          'City of Norman',
+          '',
+          '',
+          'Jordan',
+          '',
+          'Patel',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // April 2027 regular filing with no matching filing track -> must be omitted, NOT given 2027-06-13.
+        csvLine([
+          'Tulsa',
+          '01',
+          '04/14/2027 09:00:00 AM',
+          'Regular',
+          'COUN',
+          'REP',
+          'Ward 3',
+          'City of Broken Arrow',
+          '',
+          '',
+          'Morgan',
+          '',
+          'Lee',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+        // April 2027 filing that DOES match an explicit filing track -> kept with the track's election date.
+        csvLine([
+          'Oklahoma',
+          '01',
+          '04/05/2027 09:00:00 AM',
+          'Primary',
+          'COUN',
+          'DEM',
+          'Ward 4',
+          'City of Oklahoma City',
+          '',
+          '',
+          'Sam',
+          '',
+          'Rivera',
+          '',
+          '',
+          '',
+          '',
+          '',
+        ]),
+      ].join('\r\n') + '\r\n';
+    const zip = makeSingleEntryZip('unmatched.csv', csv);
+
+    const ctxWithTrack: ParseContext = {
+      ...parseCtx(),
+      elections: [
+        {
+          key: 'ok-elec-1',
+          officeSlug: 'ok-okc-ward-4',
+          date: '2027-06-15',
+          kind: 'primary',
+          party: null,
+        },
+      ],
+      tracks: [
+        {
+          electionKey: 'ok-elec-1',
+          opensOn: '2027-04-04',
+          closesOn: '2027-04-06',
+        },
+      ],
+    };
+
+    const parsed = parseOkFilings(zip, ctxWithTrack);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.withheld).toBe(2);
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.rows[0]?.row).toMatchObject({
+      name: 'Rivera, Sam',
+      filed_on: '2027-04-05',
+      election_date: '2027-06-15',
+    });
   });
 });
