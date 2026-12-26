@@ -49408,12 +49408,12 @@
 
 - id: nd-ndaco-commissioners
   kind: crawl_host
-  name: 'North Dakota Association of Counties County Commissioners Directory'
+  name: 'North Dakota Association of Counties County Officials Directory'
   publisher: 'North Dakota Association of Counties (NDACo)'
-  url: https://www.ndaco.org/?id=682&form_id=31&view_id=15&12%5Bcomparator%5D=like-contains&12%5Bvalue%5D=Commission&16%5Bcomparator%5D=LIKE&16%5Bvalue%5D=Current&action=Update+Parameters
+  url: https://www.ndaco.org/?id=682&form_id=31&view_id=15&12%5Bcomparator%5D=like-contains&12%5Bvalue%5D=&16%5Bcomparator%5D=LIKE&16%5Bvalue%5D=Current&action=Update+Parameters
   terms_url: https://www.ndaco.org/disclaimer/
   terms_read_on: 2026-12-23
-  basis: 'Public directory of sitting elected North Dakota county commissioners (N.D.C.C. ch. 11-11) published by NDACo. The NDACo disclaimer states no restriction on automated reading or reuse of published public official listings.'
+  basis: 'Public directory of sitting elected North Dakota county officials (N.D.C.C. chs. 11-10, 11-11) published by NDACo. The NDACo disclaimer states no restriction on automated reading or reuse of published public official listings.'
   licence_spdx: null
   attribution: 'North Dakota Association of Counties (NDACo)'
   robots_checked_on: 2026-12-23
@@ -49428,7 +49428,7 @@
         checked_on: 2026-12-23,
       }
   fetch_class: adapter
-  notes: 'Verified 2026-12-23: robots.txt on www.ndaco.org answered 200 with Allow: /. Single-request HTML directory of sitting County Commissioners (Chair, Vice Chair, Commissioner) across all 53 North Dakota counties (233 holders, droppedContact: 0); addresses, PO boxes, phones, and emails are dropped at parse.'
+  notes: 'Verified 2026-12-23: robots.txt on www.ndaco.org answered 200 with Allow: /. Single-request HTML directory of current elected North Dakota county commissioners and county officers (including combined posts) across all 53 counties; addresses, PO boxes, phones, and emails are dropped at parse. Post-handover rows are held until verified against certified November 2026 winners (Dec 7 commissioners, Jan 1 sheriff/state''s attorney/recorder/clerk, Apr 1 auditor, May 1 treasurer).'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
