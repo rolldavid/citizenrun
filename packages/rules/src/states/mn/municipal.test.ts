@@ -29,6 +29,7 @@ import {
   mnCharterTermYears,
   mnMunicipalPart,
 } from './municipal.ts';
+import { MN_NOVEMBER_TOWN_SCHEDULES } from './november-towns.ts';
 import { MN_ODD_YEAR_CITIES } from './odd-year-cities.ts';
 
 // The family runs alone with the federal holidays (D-951): every date its fixtures hold is a
@@ -266,8 +267,9 @@ describe('Minnesota municipal family', () => {
     expect(contestsOf(unknownCharter, 2027)).toEqual([]);
   });
 
-  it('routes all 16 verified odd-year Minnesota cities to their exact 2027 or 2029 schedules by place code', () => {
-    expect(MN_ODD_YEAR_CITIES.size).toBe(16);
+  it('routes all 15 verified odd-year Minnesota cities to their exact 2027 or 2029 schedules by place code', () => {
+    expect(MN_ODD_YEAR_CITIES.size).toBe(15);
+    expect(MN_ODD_YEAR_CITIES.has('30140')).toBe(false);
     const mayor2027: string[] = [];
     const mayor2029: string[] = [];
     const council2027: string[] = [];
@@ -297,10 +299,37 @@ describe('Minnesota municipal family', () => {
       if (contestsOf(council, 2027).length > 0) council2027.push(entry.city);
       else if (contestsOf(council, 2029).length > 0) council2029.push(entry.city);
     }
-    expect(mayor2027).toHaveLength(13);
+    expect(mayor2027).toHaveLength(12);
     expect(mayor2029.sort()).toEqual(['Minneapolis', 'Minnetonka', 'White Bear Lake']);
-    expect(council2027).toHaveLength(15);
+    expect(council2027).toHaveLength(14);
     expect(council2029).toEqual(['Minneapolis']);
+    // Hopkins voters approved moving city elections to even years and four-year mayoral terms in
+    // November 2025; emit no contest (including no November 2027 vote) until Ordinance 2025-1231
+    // is read.
+    for (const hopkins of [
+      office({
+        templateKey: 'city-mayor',
+        officeTypeId: 'mayor',
+        jurisdictionKey: 'census:194571',
+        districtKey: 'tiger:place:2730140',
+      }),
+      office({
+        templateKey: 'city-council',
+        officeTypeId: 'city-council',
+        jurisdictionKey: 'census:194571',
+        districtKey: 'tiger:place:2730140',
+      }),
+      office({
+        templateKey: 'city-mayor',
+        officeTypeId: 'mayor',
+        districtKey: 'tiger:place:2730140',
+        schedule: MN_MUNI_CITY_CHARTER,
+      }),
+    ]) {
+      for (const year of [2026, 2027, 2028, 2029, 2030]) {
+        expect(contestsOf(hopkins, year), `${hopkins.templateKey} ${String(year)}`).toEqual([]);
+      }
+    }
     // St. Paul moved to presidential even years: sitting council and mayor run through end of 2028,
     // next vote 2028-11-07, with no 2027 or 2029 elections.
     const stPaulMayor = office({
@@ -465,6 +494,54 @@ describe('Minnesota municipal family', () => {
     expect(contestsOf(stAnthonyStearns, 2027)).toEqual([]);
     expect(contestsOf(stAnthonyMetro, 2027)).toEqual([['2027-11-02', 'general', null]]);
     expect(contestsOf(stAnthonyMetro, 2028)).toEqual([]);
+  });
+
+  it('returns no contest for November town clerk or treasurer offices whose firstYear is null', () => {
+    let nullClerks = 0;
+    let nullTreasurers = 0;
+    for (const [jurisdictionKey, schedule] of MN_NOVEMBER_TOWN_SCHEDULES) {
+      if (schedule.clerkFirstYear === null) {
+        nullClerks += 1;
+        const clerk = office({
+          templateKey: 'town-clerk',
+          officeTypeId: 'township-officer',
+          jurisdictionKind: 'township',
+          jurisdictionKey,
+          schedule: MN_MUNI_TOWN_MARCH,
+          trackSet: MN_MUNI_TOWN,
+        });
+        expect(contestsOf(clerk, 2028), `${jurisdictionKey} clerk 2028`).toEqual([]);
+        expect(contestsOf(clerk, 2030), `${jurisdictionKey} clerk 2030`).toEqual([]);
+      }
+      if (schedule.treasurerFirstYear === null) {
+        nullTreasurers += 1;
+        const treasurer = office({
+          templateKey: 'town-treasurer',
+          officeTypeId: 'township-officer',
+          jurisdictionKind: 'township',
+          jurisdictionKey,
+          schedule: MN_MUNI_TOWN_MARCH,
+          trackSet: MN_MUNI_TOWN,
+        });
+        expect(contestsOf(treasurer, 2028), `${jurisdictionKey} treasurer 2028`).toEqual([]);
+        expect(contestsOf(treasurer, 2030), `${jurisdictionKey} treasurer 2030`).toEqual([]);
+      }
+    }
+    expect(nullClerks + nullTreasurers).toBe(366);
+    // A November town present in MN_NOVEMBER_TOWNS without a checked clerk/treasurer schedule also
+    // gets no clerk or treasurer contests.
+    for (const templateKey of ['town-clerk', 'town-treasurer'] as const) {
+      const unknownCycle = office({
+        templateKey,
+        officeTypeId: 'township-officer',
+        jurisdictionKind: 'township',
+        jurisdictionKey: 'census:211366',
+        schedule: MN_MUNI_TOWN_MARCH,
+        trackSet: MN_MUNI_TOWN,
+      });
+      expect(contestsOf(unknownCycle, 2028), templateKey).toEqual([]);
+      expect(contestsOf(unknownCycle, 2030), templateKey).toEqual([]);
+    }
   });
 
   it('shows the March default and alternative November calendar where the filing dates are sourced', () => {

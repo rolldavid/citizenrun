@@ -31,7 +31,6 @@ export const MN_ODD_YEAR_CITIES: ReadonlyMap<string, OddYearCitySchedule> = new 
   ['17000', { city: 'Duluth', mayor: EVERY_4_FROM_2023, council: EVERY_ODD_FROM_2023 }],
   ['20420', { city: 'Falcon Heights', mayor: EVERY_4_FROM_2023, council: EVERY_ODD_FROM_2023 }],
   ['24308', { city: 'Golden Valley', mayor: EVERY_4_FROM_2023, council: EVERY_ODD_FROM_2023 }],
-  ['30140', { city: 'Hopkins', mayor: EVERY_ODD_FROM_2023, council: EVERY_ODD_FROM_2023 }],
   ['37322', { city: 'Lino Lakes', mayor: EVERY_ODD_FROM_2023, council: EVERY_ODD_FROM_2023 }],
   ['39428', { city: 'Mahtomedi', mayor: EVERY_4_FROM_2023, council: EVERY_ODD_FROM_2023 }],
   ['43000', { city: 'Minneapolis', mayor: EVERY_4_FROM_2025, council: EVERY_4_FROM_2025 }],
@@ -64,7 +63,7 @@ export function mnOddYearPlaceFips(office: OfficeRef): string | null {
   return CHARTER_TEMPLATE_FIPS[office.templateKey] ?? null;
 }
 
-/** Returns the verified odd-year cycle for an office in one of the 16 odd-year cities, or null. */
+/** Returns the verified odd-year cycle for an office in one of the 15 odd-year cities, or null. */
 export function mnOddYearOfficeCycle(office: OfficeRef): OddYearCycle | null {
   const fips = mnOddYearPlaceFips(office);
   if (fips === null) {

@@ -133,8 +133,11 @@ const ST_CLOUD_CHARTER_PRIMARY = cite(
 
 const ST_PAUL_JURISDICTION_KEY = 'census:167605';
 const ST_CLOUD_JURISDICTION_KEY = 'census:194666';
+const HOPKINS_JURISDICTION_KEY = 'census:194571';
 const ST_CLOUD_DISTRICT_RE =
   /^(?:tiger:place:2756896|ward:2756896:|parent_fallback:census:194666:)/u;
+const HOPKINS_DISTRICT_RE =
+  /^(?:tiger:place:2730140|ward:2730140:|parent_fallback:census:194571:)/u;
 const WARD_KEY_RE = /(?:^|:)ward-\d+(?:$|:)|\bward\b/iu;
 
 function officeDistrictKey(office: Pick<OfficeRef, 'districtKey'>): string | undefined {
@@ -169,6 +172,21 @@ function isStCloudOffice(
     return true;
   }
   return office.slug?.startsWith('mn-st-cloud-') ?? false;
+}
+
+function isHopkinsOffice(
+  office: Pick<OfficeRef, 'jurisdictionKey' | 'districtKey'> & {
+    readonly slug?: string | null;
+  },
+): boolean {
+  if (office.jurisdictionKey === HOPKINS_JURISDICTION_KEY) {
+    return true;
+  }
+  const districtKey = officeDistrictKey(office);
+  if (districtKey !== undefined && HOPKINS_DISTRICT_RE.test(districtKey)) {
+    return true;
+  }
+  return office.slug?.startsWith('mn-hopkins-') ?? false;
 }
 
 function isStCloudWardOffice(office: {
@@ -361,6 +379,12 @@ function contests(input: {
       if (isStCloudOffice(input.office)) {
         return stCloudContests(input.office, year, false);
       }
+      if (isHopkinsOffice(input.office)) {
+        // Hopkins voters moved city elections from odd years to even years and adopted four-year
+        // mayoral terms on 2025-11-04; hold election dates as unknown until Ordinance 2025-1231 is
+        // read so no unconfirmed November 2027 or transition-year vote is emitted.
+        return [];
+      }
       const oddCycle = mnOddYearOfficeCycle(input.office);
       if (oddCycle !== null) {
         return inOddYearCycle(oddCycle, year) ? [cityOddGeneral(year)] : [];
@@ -370,6 +394,9 @@ function contests(input: {
     case MN_MUNI_CITY_WITH_PRIMARY:
       if (isStCloudOffice(input.office)) {
         return stCloudContests(input.office, year, true);
+      }
+      if (isHopkinsOffice(input.office)) {
+        return [];
       }
       return isEvenYear(year)
         ? [
@@ -389,6 +416,9 @@ function contests(input: {
       }
       if (isStCloudOffice(input.office)) {
         return stCloudContests(input.office, year, false);
+      }
+      if (isHopkinsOffice(input.office)) {
+        return [];
       }
       const oddCycle = mnOddYearOfficeCycle(input.office);
       if (oddCycle !== null) {
@@ -411,15 +441,15 @@ function contests(input: {
           return [];
         }
         const schedule = MN_NOVEMBER_TOWN_SCHEDULES.get(input.office.jurisdictionKey);
-        if (input.office.templateKey === 'town-clerk' && schedule?.clerkFirstYear != null) {
-          if ((year - schedule.clerkFirstYear) % 4 !== 0) {
+        if (input.office.templateKey === 'town-clerk') {
+          if (schedule?.clerkFirstYear == null || (year - schedule.clerkFirstYear) % 4 !== 0) {
             return [];
           }
-        } else if (
-          input.office.templateKey === 'town-treasurer' &&
-          schedule?.treasurerFirstYear != null
-        ) {
-          if ((year - schedule.treasurerFirstYear) % 4 !== 0) {
+        } else if (input.office.templateKey === 'town-treasurer') {
+          if (
+            schedule?.treasurerFirstYear == null ||
+            (year - schedule.treasurerFirstYear) % 4 !== 0
+          ) {
             return [];
           }
         }

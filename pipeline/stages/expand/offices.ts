@@ -522,7 +522,7 @@ export function entryOffices(
 
   const mnTown =
     ctx.state === 'MN' && target.jurisdictionKind === 'township'
-      ? mnNovemberTownOfficeSchedule(target.jurisdictionKey, entry.key)
+      ? mnNovemberTownOfficeSchedule(target.jurisdictionKey, entry.key, ctx.today)
       : null;
 
   const make = (variant: {
