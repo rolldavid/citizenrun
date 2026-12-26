@@ -61827,6 +61827,25 @@
   cadence: monthly
   schedule: { none: 'Read by the audit-roster adapters; scheduled batch rollout pending.' }
 
+- id: ne-auditor-reports
+  kind: crawl_host
+  name: 'Nebraska Auditor of Public Accounts Audit and Waiver Filings'
+  publisher: 'Nebraska Auditor of Public Accounts'
+  url: https://www.nebraska.gov/auditor/reports/index.cgi
+  terms_url: https://auditors.nebraska.gov/
+  terms_read_on: 2026-12-26
+  basis: 'Public audit and audit waiver filings of Nebraska political subdivisions published online by the Nebraska Auditor of Public Accounts. Extracts elected Sanitary and Improvement District trustee schedules and Village Audit Waiver board records while stripping contact PII in memory.'
+  licence_spdx: null
+  attribution: 'Nebraska Auditor of Public Accounts'
+  robots_checked_on: 2026-12-26
+  ci_status: unknown
+  state: NE
+  hosts: [www.nebraska.gov, auditors.nebraska.gov]
+  fetch_class: adapter
+  notes: 'Posts type=audit queries to the Nebraska Auditor report index for Sanitary Improvement Districts and Cities and Villages, inspects first pages for Village Audit Waiver Request Forms regardless of initial Audit vs Waiver classification, gates village board seating to minutes after the first December meeting, and strips contact fields in memory.'
+  cadence: weekly
+  schedule: { none: 'Read by the audit-roster adapters; scheduled batch rollout pending.' }
+
 - id: wa-filing-fee
   kind: dataset
   name: 'Washington Scheduled Races Filing-Fee Salary Schedule'
