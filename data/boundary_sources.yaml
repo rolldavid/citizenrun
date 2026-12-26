@@ -5,11 +5,11 @@
   unit_prefix_length: 5
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/1/query?where=STATE%3D%2705%27+AND+LSADC%3D%2728%27&outFields=GEOID%2CNAME&returnGeometry=true&outSR=4326&f=geojson
   publisher: U.S. Census Bureau
   licence_text: Copyright protection is not available for any work of the United States Government (Title 17 U.S.C., Section 105).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: NAME
   label_extract: last_integer
   label_prefix: 'District '
@@ -28,11 +28,11 @@
   county_geoid: '04015'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://mcgis.mohave.gov/arcgis/rest/services/BOUNDARIES/MapServer/0/query?where=1%3D1&outFields=APRVD_DIST&returnGeometry=true&outSR=4326&f=geojson
   publisher: Mohave County
   licence_text: Published by Mohave County GIS on its public map server (mcgis.mohave.gov, BOUNDARIES layer 0).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: APRVD_DIST
   label_extract: last_integer
   label_prefix: 'District '
@@ -59,11 +59,11 @@
   county_geoid: '04025'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services1.arcgis.com/BajuNXbtZNiBKFkx/arcgis/rest/services/Supervisor_Districts_for_Yavapai_County/FeatureServer/8/query?where=1%3D1&outFields=SUPER_DIST&returnGeometry=true&outSR=4326&f=geojson
   publisher: Yavapai County
   licence_text: Published by Yavapai County GIS as public open data (Supervisor_Districts_for_Yavapai_County).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: SUPER_DIST
   label_extract: last_integer
   label_prefix: 'District '
@@ -81,11 +81,11 @@
   county_geoid: '06043'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services2.arcgis.com/wEula7SYiezXcdRv/arcgis/rest/services/Option_5_FINAL_PUBLIC/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Mariposa County
   licence_text: Published by Mariposa County as public open data (adopted supervisorial districts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'District '
@@ -94,11 +94,11 @@
   county_geoid: '06055'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://gis.napacounty.gov/arcgis/rest/services/Hosted/Supervisor_Districts_2022/FeatureServer/0/query?where=1%3D1&outFields=sup_dist&returnGeometry=true&outSR=4326&f=geojson
   publisher: Napa County
   licence_text: Published by Napa County GIS on its public map server (gis.napacounty.gov, Supervisor_Districts_2022).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: sup_dist
   label_extract: last_integer
   label_prefix: 'District '
@@ -107,11 +107,11 @@
   county_geoid: '06057'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://maps.nevadacountyca.gov/arcgis/rest/services/web_public/Open_Data_Layers_Nevada_County_2/FeatureServer/1300/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Nevada County
   licence_text: Published by Nevada County GIS on its public open data map server (maps.nevadacountyca.gov).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'District '
@@ -150,11 +150,11 @@
     Vista: '0682996'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://geo.sandag.org/server/rest/services/Hosted/Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=district%2Cjur_name&returnGeometry=true&outSR=4326&f=geojson
   publisher: SanGIS / SANDAG
   licence_text: Open Data Commons Public Domain Dedication and License (https://opendefinition.org/licenses/odc-pddl/), published by SanGIS and SANDAG.
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: district
   label_extract: last_integer
   format: geojson
@@ -171,11 +171,11 @@
   county_geoid: '06095'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services8.arcgis.com/yZMpWjUY470LlO5I/arcgis/rest/services/board_of_supervisors_districts/FeatureServer/0/query?where=1%3D1&outFields=district&returnGeometry=true&outSR=4326&f=geojson
   publisher: Solano County
   licence_text: Published by Solano County GIS as public open data (board_of_supervisors_districts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: district
   label_extract: last_integer
   label_prefix: 'District '
@@ -184,11 +184,11 @@
   county_geoid: '06097'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://socogis.sonomacounty.ca.gov/map/rest/services/BASEPublic/Supervisorial_Districts/FeatureServer/0/query?where=1%3D1&outFields=SupNum&returnGeometry=true&outSR=4326&f=geojson
   publisher: Sonoma County
   licence_text: Published by Sonoma County GIS on its public map server (socogis.sonomacounty.ca.gov).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: SupNum
   label_extract: last_integer
   label_prefix: 'District '
@@ -197,11 +197,11 @@
   county_geoid: '06099'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services.arcgis.com/EeYBJFxLdUojipYa/arcgis/rest/services/Supervisorial_Districts_AGOL/FeatureServer/8/query?where=1%3D1&outFields=district&returnGeometry=true&outSR=4326&f=geojson
   publisher: Stanislaus County
   licence_text: Published by Stanislaus County GIS as public open data (Supervisorial_Districts_AGOL).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: district
   label_extract: last_integer
   label_prefix: 'District '
@@ -210,11 +210,11 @@
   county_geoid: '06105'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services3.arcgis.com/0eM7UddbVXXqAFAr/arcgis/rest/services/Supervisorial_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Trinity County
   licence_text: Published by Trinity County GIS as public open data (Supervisorial_Districts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'District '
@@ -223,8 +223,7 @@
   place_geoid: '0820000'
   url: https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_ADMN_COUNCILDIST_A/FeatureServer/3/query?where=DIST_NUM%20IS%20NOT%20NULL&outFields=DIST_NUM&f=geojson
   publisher: City and County of Denver
-  licence_text: USE CONSTRAINTS — The City and County of Denver is not responsible and shall not be liable to any user or recipient for damages of any kind arising out of the use of data or information provided by the City and County of Denver, including the installation of the data or information, its use, or the results obtained from its use. ANY DATA OR INFORMATION PROVIDED BY THE City and County of Denver IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, AND THE RECIPIENT HEREBY WAIVES ANY AND ALL SUCH WARRANTIES, INCLUDING, BUT NOT LIMITED TO, ANY WARANTY AS TO THE ACCURACY OR COMPLETENESS OF THE INFORMATION AND THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. Data or information provided by the City and County of Denver shall be used and relied upon only at the user's sole risk, and the user agrees to indemnify and hold harmless the City and County of Denver, its officials, officers and employees from any liability arising out
-    of the use, reproduction or dissemination of the data/information provided. NOT FOR ENGINEERING PURPOSES.
+  licence_text: USE CONSTRAINTS — The City and County of Denver is not responsible and shall not be liable to any user or recipient for damages of any kind arising out of the use of data or information provided by the City and County of Denver, including the installation of the data or information, its use, or the results obtained from its use. ANY DATA OR INFORMATION PROVIDED BY THE City and County of Denver IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, AND THE RECIPIENT HEREBY WAIVES ANY AND ALL SUCH WARRANTIES, INCLUDING, BUT NOT LIMITED TO, ANY WARANTY AS TO THE ACCURACY OR COMPLETENESS OF THE INFORMATION AND THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. Data or information provided by the City and County of Denver shall be used and relied upon only at the user's sole risk, and the user agrees to indemnify and hold harmless the City and County of Denver, its officials, officers and employees from any liability arising out of the use, reproduction or dissemination of the data/information provided. NOT FOR ENGINEERING PURPOSES.
   retrieved_on: 2026-12-08
   label_field: DIST_NUM
   label_prefix: 'District '
@@ -241,11 +240,11 @@
   county_geoid: '12073'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://intervector.leoncountyfl.gov/intervector/rest/services/MapServices/SOE_DistrictsCurrent_D_WM/MapServer/1/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Leon County
   licence_text: Published by Leon County GIS on its public map server (intervector.leoncountyfl.gov).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'District '
@@ -281,11 +280,11 @@
   place_geoid: '1571550'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://geodata.hawaii.gov/arcgis/rest/services/AdminBnd/MapServer/11/query?where=1%3D1&outFields=distnumber&returnGeometry=true&outSR=4326&f=geojson
   publisher: State of Hawaii Statewide GIS Program
   licence_text: Published by the State of Hawaii Office of Planning and Sustainable Development Statewide GIS Program (geodata.hawaii.gov).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: distnumber
   label_extract: last_integer
   label_map:
@@ -331,8 +330,7 @@
   place_geoid: '1718563'
   url: https://gis.cityofdanville.org/arcgis/rest/services/Hosted/Ward_Boundaries/FeatureServer/2/query?where=1%3D1&outFields=*&f=geojson
   publisher: Danville city
-  licence_text: 'IMPORTANT: Carefully read the following City of Danville (“City”) Terms and Conditions for use before accessing this data or application. By using this resource, you indicate your acceptance of these Terms and Conditions. NO WARRANTY: The City provides this geographic information system (GIS) data and associated applications “as is.” The City makes no guarantee or warranty regarding the accuracy, completeness, reliability, or timeliness of the information contained herein. The City further makes no warranties, either expressed or implied, including without limitation, warranties of merchantability or fitness for a particular purpose. The burden of determining fitness for use lies entirely with the user. Although this data has been processed successfully on City systems, no warranty is made regarding use on any other system, nor does distribution constitute or imply such warranty. LIMITATION OF LIABILITY: In no event shall the City of Danville be liable for any direct, indirect,
-    incidental, consequential, special, or tort damages of any kind, including but not limited to loss of profits or losses arising out of the use of or reliance upon this geographic data or application. ACCESSIBILITY NOTICE (ADA COMPLIANCE EFFORTS): The City of Danville is committed to providing access to information and services for individuals with disabilities in accordance with the Americans with Disabilities Act (ADA) and applicable federal and state accessibility standards. Every effort is made to ensure that this data, maps, and associated applications are accessible and usable by the widest possible audience. If you experience difficulty accessing this information or require assistance, please contact the City of Danville to request reasonable accommodations.'
+  licence_text: 'IMPORTANT: Carefully read the following City of Danville (“City”) Terms and Conditions for use before accessing this data or application. By using this resource, you indicate your acceptance of these Terms and Conditions. NO WARRANTY: The City provides this geographic information system (GIS) data and associated applications “as is.” The City makes no guarantee or warranty regarding the accuracy, completeness, reliability, or timeliness of the information contained herein. The City further makes no warranties, either expressed or implied, including without limitation, warranties of merchantability or fitness for a particular purpose. The burden of determining fitness for use lies entirely with the user. Although this data has been processed successfully on City systems, no warranty is made regarding use on any other system, nor does distribution constitute or imply such warranty. LIMITATION OF LIABILITY: In no event shall the City of Danville be liable for any direct, indirect, incidental, consequential, special, or tort damages of any kind, including but not limited to loss of profits or losses arising out of the use of or reliance upon this geographic data or application. ACCESSIBILITY NOTICE (ADA COMPLIANCE EFFORTS): The City of Danville is committed to providing access to information and services for individuals with disabilities in accordance with the Americans with Disabilities Act (ADA) and applicable federal and state accessibility standards. Every effort is made to ensure that this data, maps, and associated applications are accessible and usable by the widest possible audience. If you experience difficulty accessing this information or require assistance, please contact the City of Danville to request reasonable accommodations.'
   retrieved_on: 2026-12-15
   label_field: ward_id
   format: geojson
@@ -347,11 +345,11 @@
     Wood Dale: '1782985'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services.arcgis.com/neJvtQ4PXvnQ86MJ/arcgis/rest/services/Wards/FeatureServer/0/query?where=1%3D1&outFields=Ward%2CCITY&returnGeometry=true&outSR=4326&f=geojson
   publisher: DuPage County GIS
   licence_text: Published by DuPage County GIS as public open data (municipal wards layer).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: Ward
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -360,11 +358,11 @@
   place_geoid: '1728326'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services1.arcgis.com/T5ar9pn3YeFZ47Wh/arcgis/rest/services/Galesburg_City_Council_Wards/FeatureServer/0/query?where=1%3D1&outFields=WARD&returnGeometry=true&outSR=4326&f=geojson
   publisher: City of Galesburg
   licence_text: Published by the City of Galesburg GIS as public open data (Galesburg_City_Council_Wards).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: WARD
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -379,11 +377,11 @@
     Troy: '1776199'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services.arcgis.com/Z0kKj2K728ngqqrp/arcgis/rest/services/MadCo_Wards/FeatureServer/40/query?where=1%3D1&outFields=WARD%2CMUNCIPAL&returnGeometry=true&outSR=4326&f=geojson
   publisher: Madison County GIS
   licence_text: Published by Madison County GIS as public open data (MadCo_Wards).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: WARD
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -392,11 +390,11 @@
   place_geoid: '1748333'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services6.arcgis.com/z8UuifZkerkF2dpG/arcgis/rest/services/Mendota_Wards/FeatureServer/0/query?where=1%3D1&outFields=Ward_Name&returnGeometry=true&outSR=4326&f=geojson
   publisher: City of Mendota
   licence_text: Published by the City of Mendota GIS as public open data (Mendota_Wards).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: Ward_Name
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -410,11 +408,11 @@
   dissolve_field: WARD
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services.arcgis.com/AZVIEb4WFZST2UYx/arcgis/rest/services/Wards/FeatureServer/0/query?where=1%3D1&outFields=WARD%2CMUNICIPALITY&returnGeometry=true&outSR=4326&f=geojson
   publisher: Monroe County GIS
   licence_text: Published by Monroe County GIS as public open data (municipal wards layer).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: WARD
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -423,11 +421,11 @@
   place_geoid: '1755249'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services.arcgis.com/K8hCj4l2z1EMabnx/arcgis/rest/services/CouncilWards/FeatureServer/1/query?where=1%3D1&outFields=Ward&returnGeometry=true&outSR=4326&f=geojson
   publisher: City of O'Fallon
   licence_text: Published by the City of O'Fallon GIS as public open data (CouncilWards).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: Ward
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -436,11 +434,11 @@
   place_geoid: '1762367'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services3.arcgis.com/BXTAaNPMn1VANOeH/arcgis/rest/services/Web_Voting_Data/FeatureServer/0/query?where=1%3D1&outFields=Ward&returnGeometry=true&outSR=4326&f=geojson
   publisher: City of Quincy / Adams County GIS
   licence_text: Published by the City of Quincy and Adams County GIS as public open data (Web_Voting_Data).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: Ward
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -449,11 +447,11 @@
   place_geoid: '1772000'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services.arcgis.com/XqG0RpqsNfIBGGb2/arcgis/rest/services/Springfield_Wards_2022/FeatureServer/4/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: City of Springfield
   licence_text: Published by the City of Springfield GIS as public open data (Springfield_Wards_2022).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -515,11 +513,11 @@
   county_geoid: '24013'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services.arcgis.com/Uf0DiYpD9NOFO5YH/arcgis/rest/services/CommissionerDistricts/FeatureServer/0/query?where=1%3D1&outFields=COMMDIST&returnGeometry=true&outSR=4326&f=geojson
   publisher: Carroll County
   licence_text: Published by Carroll County GIS as public open data (CommissionerDistricts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: COMMDIST
   label_extract: last_integer
   label_prefix: 'District '
@@ -528,11 +526,11 @@
   county_geoid: '24019'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services7.arcgis.com/yqhlYKSnzjiOzQig/arcgis/rest/services/Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=District&returnGeometry=true&outSR=4326&f=geojson
   publisher: Dorchester County
   licence_text: Published by Dorchester County GIS as public open data (Council_Districts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: District
   label_extract: last_integer
   label_prefix: 'District '
@@ -541,11 +539,11 @@
   county_geoid: '24025'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services.arcgis.com/q8r0H9SbF6PzNpYE/arcgis/rest/services/CouncilmanicDistricts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Harford County
   licence_text: Published by Harford County GIS as public open data (CouncilmanicDistricts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_prefix: 'District '
   format: geojson
@@ -589,18 +587,18 @@
   state_fips: '28'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   exclude_geoids:
-  - '28001'
-  - '28027'
-  - '28051'
-  - '28109'
-  - '28119'
-  - '28157'
+    - '28001'
+    - '28027'
+    - '28051'
+    - '28109'
+    - '28119'
+    - '28157'
   url: https://www2.census.gov/geo/tiger/TIGER2025/COUSUB/tl_2025_28_cousub.zip
   publisher: U.S. Census Bureau
   licence_text: Copyright protection is not available for any work of the United States Government (Title 17 U.S.C., Section 105).
-  retrieved_on: '2026-12-24'
+  retrieved_on: 2026-12-24
   label_field: NAME
   label_prefix: 'District '
   format: tiger_cousub
@@ -626,8 +624,7 @@
   place_geoid: '3755000'
   url: https://maps.raleighnc.gov/arcgis/rest/services/Boundaries/MapServer/2/query?where=1%3D1&outFields=*&f=geojson
   publisher: City of Raleigh
-  licence_text: Open Raleigh Data Policy By using data made available through this site, the user agrees to all the conditions stated in the following paragraphs as well as the terms and conditions described under the City of Raleigh Open Data Privacy Policy. THE CITY OF RALEIGH MAKES NO REPRESENTATIONS OR WARRANTY AS TO THE COMPLETENESS, ACCURACY, TIMELINESS, OR CONTENT OF ANY DATA MADE AVAILABLE THROUGH THIS SITE. THE CITY OF RALEIGH EXPRESSLY DISCLAIMS ALL WARRANTIES, WHETHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTIES OF MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE. While the City will take care to refrain from changes to the data format or schemas, there may be an occasional need to change the data format or schema as the data is modified and/or updates or addendums to the data are completed. It is understood that the information contained in the site is being used at one's own risk. Right to Modify and/or Discontinue Feeds The City of Raleigh reserves the right to
-    modify and/or discontinue providing any or all of the data feeds at any time and to require the termination of any and all displaying, distributing or otherwise using any or all of the data for any reason including, without limitation, violation of any provision of these Terms of Use. Terms of Use and Moderation Disclaimer Communications made through data.raleighnc.gov will in no way constitute a legal or official notice to the City of Raleigh or its departments or any official or employee of the City of Raleigh for any purpose. Use of the data.raleighnc.gov website constitutes acceptance of this policy. Any information posted here may be considered a public record and may be subject to disclosure to third parties. The City reserves the right to amend these terms of service at any time and without further notice.
+  licence_text: Open Raleigh Data Policy By using data made available through this site, the user agrees to all the conditions stated in the following paragraphs as well as the terms and conditions described under the City of Raleigh Open Data Privacy Policy. THE CITY OF RALEIGH MAKES NO REPRESENTATIONS OR WARRANTY AS TO THE COMPLETENESS, ACCURACY, TIMELINESS, OR CONTENT OF ANY DATA MADE AVAILABLE THROUGH THIS SITE. THE CITY OF RALEIGH EXPRESSLY DISCLAIMS ALL WARRANTIES, WHETHER EXPRESS OR IMPLIED, INCLUDING ANY IMPLIED WARRANTIES OF MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE. While the City will take care to refrain from changes to the data format or schemas, there may be an occasional need to change the data format or schema as the data is modified and/or updates or addendums to the data are completed. It is understood that the information contained in the site is being used at one's own risk. Right to Modify and/or Discontinue Feeds The City of Raleigh reserves the right to modify and/or discontinue providing any or all of the data feeds at any time and to require the termination of any and all displaying, distributing or otherwise using any or all of the data for any reason including, without limitation, violation of any provision of these Terms of Use. Terms of Use and Moderation Disclaimer Communications made through data.raleighnc.gov will in no way constitute a legal or official notice to the City of Raleigh or its departments or any official or employee of the City of Raleigh for any purpose. Use of the data.raleighnc.gov website constitutes acceptance of this policy. Any information posted here may be considered a public record and may be subject to disclosure to third parties. The City reserves the right to amend these terms of service at any time and without further notice.
   retrieved_on: 2026-12-15
   label_field: COUNCIL_DIST
   label_prefix: 'District '
@@ -636,11 +633,11 @@
   county_geoid: '31029'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services9.arcgis.com/XISawr0U7jqoU5BB/arcgis/rest/services/CHASE_COUNTY_COMMISSIONER_DISTRICTS_(2021)/FeatureServer/0/query?where=1%3D1&outFields=CC_CC_Dist&returnGeometry=true&outSR=4326&f=geojson
   publisher: Chase County
   licence_text: Published by Chase County GIS as public open data (CHASE_COUNTY_COMMISSIONER_DISTRICTS).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: CC_CC_Dist
   label_extract: last_integer
   label_prefix: 'District '
@@ -722,11 +719,11 @@
   dissolve_field: Ward
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services7.arcgis.com/xAZ5HDwCCCLi4H6z/arcgis/rest/services/Community_Overview_WFL1/FeatureServer/3/query?where=1%3D1&outFields=Ward&returnGeometry=true&outSR=4326&f=geojson
   publisher: City of Athens
   licence_text: Published by the City of Athens GIS as public open data (Community_Overview_WFL1).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: Ward
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -735,11 +732,11 @@
   place_geoid: '3905424'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services6.arcgis.com/7dg74tDVCouCPxRV/arcgis/rest/services/Community_Overview_WFL1/FeatureServer/0/query?where=1%3D1&outFields=Ward&returnGeometry=true&outSR=4326&f=geojson
   publisher: City of Belpre
   licence_text: Published by the City of Belpre GIS as public open data (Community_Overview_WFL1).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: Ward
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -757,11 +754,11 @@
   dissolve_field: COUNCILWAR
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services2.arcgis.com/nmiTqKBr781zgH63/arcgis/rest/services/Community_Overview_WFL1_view/FeatureServer/4/query?where=1%3D1&outFields=COUNCILWAR&returnGeometry=true&outSR=4326&f=geojson
   publisher: City of Marietta
   licence_text: Published by the City of Marietta GIS as public open data (Community_Overview_WFL1_view).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: COUNCILWAR
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -770,11 +767,11 @@
   place_geoid: '3966390'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services8.arcgis.com/QlQfuGsHeA2I8MDz/arcgis/rest/services/Ward_Districts/FeatureServer/106/query?where=1%3D1&outFields=WARD&returnGeometry=true&outSR=4326&f=geojson
   publisher: City of Reynoldsburg
   licence_text: Published by the City of Reynoldsburg GIS as public open data (Ward_Districts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: WARD
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -783,11 +780,11 @@
   place_geoid: '3972088'
   voters: district
   office_types:
-  - city-council
+    - city-council
   url: https://services5.arcgis.com/ok1NQhIMdVb5Y5Ee/arcgis/rest/services/Wards/FeatureServer/0/query?where=CITY%3D%27Sheffield+Lake%27&outFields=WARD&returnGeometry=true&outSR=4326&f=geojson
   publisher: Lorain County GIS
   licence_text: Published by Lorain County GIS as public open data (municipal wards layer).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: WARD
   label_extract: last_integer
   label_prefix: 'Ward '
@@ -876,11 +873,11 @@
   county_geoid: '48021'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services3.arcgis.com/wdTkTU0MdZbNBEZy/arcgis/rest/services/Commissioner_Precincts/FeatureServer/0/query?where=1%3D1&outFields=precinct&returnGeometry=true&outSR=4326&f=geojson
   publisher: Bastrop County
   licence_text: Published by Bastrop County GIS as public open data (Commissioner_Precincts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: precinct
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -889,11 +886,11 @@
   county_geoid: '48041'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services6.arcgis.com/kwWQdJIo4j5U65h4/arcgis/rest/services/Commissioner_Precinct_Boundary/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Brazos County
   licence_text: Published by Brazos County GIS as public open data (Commissioner_Precinct_Boundary).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -902,11 +899,11 @@
   county_geoid: '48091'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://cceo.co.comal.tx.us/arcgissrv/rest/services/DataPortal/CommissionerPrecinctsOpenData/MapServer/0/query?where=1%3D1&outFields=Precinct&returnGeometry=true&outSR=4326&f=geojson
   publisher: Comal County
   licence_text: Published by Comal County GIS on its public open data map server (cceo.co.comal.tx.us).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: Precinct
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -915,11 +912,11 @@
   county_geoid: '48099'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services6.arcgis.com/bRCQlwH4ROCI4sNr/arcgis/rest/services/Commissioner_Precincts/FeatureServer/0/query?where=1%3D1&outFields=PREC&returnGeometry=true&outSR=4326&f=geojson
   publisher: Coryell County
   licence_text: Published by Coryell County GIS as public open data (Commissioner_Precincts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: PREC
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -951,11 +948,11 @@
   dissolve_field: PRECINCT
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services1.arcgis.com/z3DZ2dwxv2tyH8pc/arcgis/rest/services/DETCOG_Regional_Commissioner_Precincts/FeatureServer/50/query?where=1%3D1&outFields=PRECINCT%2CCounty&returnGeometry=true&outSR=4326&f=geojson
   publisher: Deep East Texas Council of Governments
   licence_text: Published by the Deep East Texas Council of Governments (DETCOG) GIS as public open data.
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: PRECINCT
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -964,11 +961,11 @@
   county_geoid: '48131'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services8.arcgis.com/RAxb9SOLfINbVMkC/arcgis/rest/services/DuvalCADAdditionalData/FeatureServer/0/query?where=1%3D1&outFields=Zone&returnGeometry=true&outSR=4326&f=geojson
   publisher: Duval County Appraisal District
   licence_text: Published by the Duval County Appraisal District GIS as public open data.
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: Zone
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -977,11 +974,11 @@
   county_geoid: '48135'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services6.arcgis.com/96XBo0KviQ3nV6zg/arcgis/rest/services/County_District_view/FeatureServer/183/query?where=1%3D1&outFields=DISTRICTID&returnGeometry=true&outSR=4326&f=geojson
   publisher: Ector County
   licence_text: Published by Ector County GIS as public open data (County_District_view).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICTID
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -998,11 +995,11 @@
   dissolve_field: district
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services2.arcgis.com/L4ywDaHbEfVZyfpl/arcgis/rest/services/ArcGISHub_OpenData/FeatureServer/7/query?where=1%3D1&outFields=district%2Ccounty&returnGeometry=true&outSR=4326&f=geojson
   publisher: East Texas Council of Governments / City of Longview GIS
   licence_text: Published as regional public open data (ArcGISHub_OpenData commissioner precincts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: district
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1011,11 +1008,11 @@
   county_geoid: '48201'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services5.arcgis.com/oEdRtWCoaDLok1qF/arcgis/rest/services/Commissioner_Precincts/FeatureServer/0/query?where=1%3D1&outFields=PCT_NO&returnGeometry=true&outSR=4326&f=geojson
   publisher: Harris County
   licence_text: Published by Harris County GIS as public open data (Commissioner_Precincts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: PCT_NO
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1024,11 +1021,11 @@
   county_geoid: '48209'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services5.arcgis.com/bVphnK8rPe5MHUSr/arcgis/rest/services/HaysCountyCommissionerPrecincts/FeatureServer/0/query?where=1%3D1&outFields=CommPrcnt&returnGeometry=true&outSR=4326&f=geojson
   publisher: Hays County
   licence_text: Published by Hays County GIS as public open data (HaysCountyCommissionerPrecincts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: CommPrcnt
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1051,11 +1048,11 @@
   dissolve_field: Precinct
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services1.arcgis.com/Z6SBWLWGRRejblAA/arcgis/rest/services/HGAC_Commissioner_Precincts/FeatureServer/0/query?where=1%3D1&outFields=Precinct%2CCounty&returnGeometry=true&outSR=4326&f=geojson
   publisher: Houston-Galveston Area Council
   licence_text: Published by the Houston-Galveston Area Council (H-GAC) GIS as public open data.
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: Precinct
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1064,11 +1061,11 @@
   county_geoid: '48219'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services6.arcgis.com/PaxwrMmTVp4WH7Xr/arcgis/rest/services/HockleyCADAdditionalLayers/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Hockley County Appraisal District
   licence_text: Published by the Hockley County Appraisal District GIS as public open data.
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1077,11 +1074,11 @@
   county_geoid: '48245'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services9.arcgis.com/8unrK7v2V1eGBGS7/arcgis/rest/services/Jefferson_proposal_A_10_14_21/FeatureServer/1/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Jefferson County
   licence_text: Published by Jefferson County GIS as public open data (adopted commissioner precincts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1090,11 +1087,11 @@
   county_geoid: '48259'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services2.arcgis.com/KenzhPpScXZWWBrv/arcgis/rest/services/Kendall_Adopted_Districts_2021copy/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Kendall County
   licence_text: Published by Kendall County GIS as public open data (adopted commissioner precincts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1103,11 +1100,11 @@
   county_geoid: '48265'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services1.arcgis.com/Ijqs2ihddUy84otW/arcgis/rest/services/Kerr_County_Commissioner_Precincts_2022/FeatureServer/0/query?where=1%3D1&outFields=precinct&returnGeometry=true&outSR=4326&f=geojson
   publisher: Kerr County
   licence_text: Published by Kerr County GIS as public open data (Kerr_County_Commissioner_Precincts_2022).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: precinct
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1116,11 +1113,11 @@
   county_geoid: '48299'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services7.arcgis.com/xLvkBeK1kglh7jqX/arcgis/rest/services/COUNTY_COMMISSIONERS_PRECINCTS/FeatureServer/4/query?where=1%3D1&outFields=CC_PRECINCT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Llano County
   licence_text: Published by Llano County GIS as public open data (COUNTY_COMMISSIONERS_PRECINCTS; requests only district identifier).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: CC_PRECINCT
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1129,11 +1126,11 @@
   county_geoid: '48325'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services6.arcgis.com/j94FvPaik4etwHFk/arcgis/rest/services/MedinaCADWebService/FeatureServer/6/query?where=1%3D1&outFields=PctNum&returnGeometry=true&outSR=4326&f=geojson
   publisher: Medina County Appraisal District
   licence_text: Published by the Medina County Appraisal District GIS as public open data.
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: PctNum
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1142,11 +1139,11 @@
   county_geoid: '48355'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services8.arcgis.com/h0bEXJ7LV0I7c5vq/arcgis/rest/services/Commissioner_Precinct/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Nueces County
   licence_text: Published by Nueces County GIS as public open data (Commissioner_Precinct).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1155,11 +1152,11 @@
   county_geoid: '48439'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://mapit.tarrantcounty.com/arcgis/rest/services/Dynamic/CommissionerPrecinct/MapServer/0/query?where=1%3D1&outFields=District_1&returnGeometry=true&outSR=4326&f=geojson
   publisher: Tarrant County
   licence_text: Published by Tarrant County GIS on its public map server (mapit.tarrantcounty.com).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: District_1
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1168,11 +1165,11 @@
   county_geoid: '48441'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services6.arcgis.com/iBFmWI3dYPQqS1KF/arcgis/rest/services/Boundaries_and_Precincts/FeatureServer/1/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Taylor County
   licence_text: Published by Taylor County GIS as public open data (Boundaries_and_Precincts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1181,11 +1178,11 @@
   county_geoid: '48449'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services5.arcgis.com/33odzvCca0xzxvGO/arcgis/rest/services/TitusCADAdditonalLayers/FeatureServer/0/query?where=1%3D1&outFields=Precinct&returnGeometry=true&outSR=4326&f=geojson
   publisher: Titus County Appraisal District
   licence_text: Published by the Titus County Appraisal District GIS as public open data.
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: Precinct
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1194,11 +1191,11 @@
   county_geoid: '48453'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services1.arcgis.com/HGcSYZ5bvjRswoCb/arcgis/rest/services/Commissioner_Precincts/FeatureServer/1/query?where=1%3D1&outFields=DISTRICT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Travis County
   licence_text: Published by Travis County GIS as public open data (Commissioner_Precincts).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: DISTRICT
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1207,11 +1204,11 @@
   county_geoid: '48469'
   voters: district
   office_types:
-  - county-commission
+    - county-commission
   url: https://services7.arcgis.com/xLvkBeK1kglh7jqX/arcgis/rest/services/VICTORIA_CO_COMMISSIONER_PRECINCTS/FeatureServer/5/query?where=1%3D1&outFields=CC_PRECINCT&returnGeometry=true&outSR=4326&f=geojson
   publisher: Victoria County
   licence_text: Published by Victoria County GIS as public open data (VICTORIA_CO_COMMISSIONER_PRECINCTS).
-  retrieved_on: '2026-12-25'
+  retrieved_on: 2026-12-25
   label_field: CC_PRECINCT
   label_extract: last_integer
   label_prefix: 'Precinct '
@@ -1238,8 +1235,7 @@
   place_geoid: '5182000'
   url: https://services2.arcgis.com/CyVvlIiUfRBmMQuu/arcgis/rest/services/2022_City_Council_Districts_Map/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
   publisher: City of Virginia Beach
-  licence_text: 'DISCLAIMER: The data is provided “as is” and the City of Virginia Beach expressly disclaims all warranties, UCC, and otherwise, express or implied including particular purpose, and further expressly disclaims responsibility for all incidental, consequential or special damages arising out of or in connection with the use or performance of the data. The user acknowledges the disclaimer of warranty and waives all warranties expressed or implied and waives any right of claim for damages incidental, consequential or special, arising out of or in connection with the use or performance of the data. CAUTION: this map represents approximate locations and values; it is subject to mapping projection and compilation error(s). Property information is compiled from recorded plats and best fit to base mapping products using Virginia State Plane NAD 1983 coordinate system, with a minimum target accuracy of +/- 2-5 feet. This mapping product is not a legal survey and therefore cannot be
-    used to determine private/public property locations, for engineering/construction site design or for final flood zone determinations. This map is for informational purposes only.'
+  licence_text: 'DISCLAIMER: The data is provided “as is” and the City of Virginia Beach expressly disclaims all warranties, UCC, and otherwise, express or implied including particular purpose, and further expressly disclaims responsibility for all incidental, consequential or special damages arising out of or in connection with the use or performance of the data. The user acknowledges the disclaimer of warranty and waives all warranties expressed or implied and waives any right of claim for damages incidental, consequential or special, arising out of or in connection with the use or performance of the data. CAUTION: this map represents approximate locations and values; it is subject to mapping projection and compilation error(s). Property information is compiled from recorded plats and best fit to base mapping products using Virginia State Plane NAD 1983 coordinate system, with a minimum target accuracy of +/- 2-5 feet. This mapping product is not a legal survey and therefore cannot be used to determine private/public property locations, for engineering/construction site design or for final flood zone determinations. This map is for informational purposes only.'
   retrieved_on: 2026-11-28
   label_field: District
   label_prefix: 'District '

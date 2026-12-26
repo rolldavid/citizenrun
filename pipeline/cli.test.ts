@@ -796,7 +796,7 @@ describe('the command line', () => {
     expect(await main(['--help'], deps)).toBe(0);
     const help = printed.join('\n');
     expect(help).toContain(
-      '  base [--state <ST,ST|all|US>] [--dry-run] [--plan-out <path>] [--refresh budgets] [--part websites]',
+      '  base [--state <ST,ST|all|US>] [--dry-run] [--plan-out <path>] [--refresh budgets] [--part websites|wards]',
     );
     expect(help).toContain('  known [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]\n');
   });
