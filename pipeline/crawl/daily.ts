@@ -45,7 +45,7 @@ import {
   CRAWL_WINDOW_MINUTES,
   CrawlPlanSchema,
   MAX_SHARDS,
-  SHARD_MINUTES,
+  SHARD_PLAN_MINUTES,
   crawlPlanKey,
   domainOfUrl,
   domainOwners,
@@ -278,7 +278,11 @@ export async function makeDayPlan(
   const stats = indexStats(await readAllIndexRows(ctx.bucket));
   return planShards(
     inventories,
-    { maxShards: MAX_SHARDS, shardMinutes: SHARD_MINUTES, windowMinutes: CRAWL_WINDOW_MINUTES },
+    {
+      maxShards: MAX_SHARDS,
+      shardMinutes: SHARD_PLAN_MINUTES,
+      windowMinutes: CRAWL_WINDOW_MINUTES,
+    },
     { day: ctx.today, oldestChecked: stats.oldestChecked, watchedPages: stats.watchedPages },
   );
 }
