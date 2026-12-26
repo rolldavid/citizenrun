@@ -2273,8 +2273,9 @@ export async function refreshWards(
   if (stateEntries.some((entry) => entry.format === 'tiger_cousub')) {
     const cousubKey = await ensureLayerFile(ctx, tigerLayer('cousub'), fips);
     if (cousubKey !== null) {
-      cousubFeatures = (await withTemp(ctx, cousubKey, (path) => readLayer(path, 'cousub')))
-        .features;
+      cousubFeatures = (
+        await withTemp(ctx, cousubKey, (path) => readLayer(path, 'cousub', { stateFips: fips }))
+      ).features;
     }
   }
   const wards = await buildWardDistricts(ctx, {
