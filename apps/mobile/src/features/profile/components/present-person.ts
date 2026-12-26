@@ -7,7 +7,7 @@ import {
   termRunOut,
   sentOrNull,
 } from '@citizenrun/shared';
-import type { CandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
+import type { PersonCandidacyView, PersonDetail, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
@@ -98,6 +98,8 @@ export type PresentedCandidacy = {
   officeTitle: string;
   officeHref: string;
   electionLine: string;
+  /** The way to the office's results, where they list this race's; null where they do not. */
+  results: { href: string; text: string; label: string } | null;
   steps: readonly FilingTimelineStep[];
   source: { href: string; domain: string } | null;
 };
@@ -197,7 +199,7 @@ export function presentPersonPartyProof(
 }
 
 /** The office the header names, and whether the person runs for it. */
-export type PersonOffice = { office: CandidacyView['office']; running: boolean };
+export type PersonOffice = { office: PersonCandidacyView['office']; running: boolean };
 
 /**
  * The one office a person's header and its row beside the page name: the one they run for now, else
@@ -331,20 +333,29 @@ export function presentPersonOrigin(data: PersonReadyData, t: TFunction): string
  * drawn: no step is added and no date is worked out.
  */
 export function presentCandidacy(
-  candidacy: CandidacyView,
+  candidacy: PersonCandidacyView,
   t: TFunction,
   ctx: PresentCtx,
 ): PresentedCandidacy {
   const source =
     candidacy.sourceUrl === null ? null : parseSafeUrl(candidacy.sourceUrl, SOURCE_URL_MAX);
+  const officeHref = `/office/${candidacy.office.slug}`;
+  // Each date is the calendar date as the list writes it, with its weekday: no date is built.
+  const date = formatDate(candidacy.electionDate, ctx.locale, 'weekday');
   return {
     id: candidacy.id,
     officeTitle: candidacy.office.title,
-    officeHref: `/office/${candidacy.office.slug}`,
-    // Each date is the calendar date as the list writes it, with its weekday: no date is built.
-    electionLine: t('profile:timeline.election', {
-      date: formatDate(candidacy.electionDate, ctx.locale, 'weekday'),
-    }),
+    officeHref,
+    electionLine: t('profile:timeline.election', { date }),
+    results:
+      sentOrNull(candidacy.resultOnFile) === true
+        ? {
+            // The office's page, opened at its results (06b section 7.1).
+            href: `${officeHref}?section=results`,
+            text: t('profile:timeline.results'),
+            label: t('profile:timeline.resultsOf', { office: candidacy.office.title, date }),
+          }
+        : null,
     steps: candidacy.statusHistory.map((entry) => ({
       status: entry.status,
       label: timelineStatusLabel(entry.status, t),

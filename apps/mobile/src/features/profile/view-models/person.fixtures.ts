@@ -5,7 +5,7 @@ import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
 import type { ViewerIssue } from '@/lib/view-models/win.types';
 import type {
-  CandidacyView,
+  PersonCandidacyView,
   FieldMeta,
   OfficeRef,
   PersonDetail,
@@ -74,6 +74,7 @@ const DEPUTY: OfficeRef = {
 
 const TREASURER_SEAT: Seat = {
   office: TREASURER,
+  jurisdictionKind: 'county',
   seatLabel: null,
   since: '2019-01-01',
   until: null,
@@ -89,6 +90,7 @@ const TREASURER_SEAT: Seat = {
 
 const DEPUTY_SEAT: Seat = {
   office: DEPUTY,
+  jurisdictionKind: 'county',
   seatLabel: null,
   since: '2015-01-01',
   until: '2018-12-31',
@@ -180,8 +182,8 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     funding: null,
     positions: positionsOf(person.positions, FIXTURE_VIEWER_ISSUES),
     support: supportLinksOf(person),
-    // The posts block is not drawn until its first page answers.
-    posts: null,
+    // No post tags the person, as with most officials: the page opens on its first tab with something.
+    posts: pagedOf([]),
     onRetryPosts: null,
     share: noop,
     shareMenu: fixtureShareMenu(),
@@ -576,7 +578,7 @@ const COMMISSIONER: OfficeRef = {
   retiredAt: null,
 };
 
-type Candidacy = CandidacyView;
+type Candidacy = PersonCandidacyView;
 
 const ELECTION_IDS: Readonly<Record<string, string>> = {
   '2027-11-02': '01890000-0000-7000-8000-000000000401',
@@ -607,6 +609,7 @@ function candidacy(input: {
   electionKind: Candidacy['electionKind'];
   history: Candidacy['statusHistory'];
   sourceUrl: string | null;
+  resultOnFile?: boolean;
 }): Candidacy {
   const last = input.history[input.history.length - 1];
   const filed = input.history.find((step) => step.status === 'filed');
@@ -625,6 +628,7 @@ function candidacy(input: {
     filedOn: filed?.on ?? null,
     sourceUrl: input.sourceUrl,
     campaignLinks: [],
+    resultOnFile: input.resultOnFile ?? false,
   };
 }
 
@@ -718,6 +722,7 @@ const DANA_BASE: PersonDetail = {
   seats: [
     {
       office: COUNCIL,
+      jurisdictionKind: 'city',
       seatLabel: null,
       since: '2024-01-01',
       until: null,
@@ -779,6 +784,7 @@ const DANA: PersonDetail = {
         { status: 'lost', on: '2022-11-08', sourceUrl: null },
       ],
       sourceUrl: null,
+      resultOnFile: true,
     }),
   ],
 };
@@ -1138,6 +1144,7 @@ export const personNonpartisanJudge: PersonViewModel = ready(
       seats: [
         {
           office: APPEALS_COURT,
+          jurisdictionKind: 'state',
           seatLabel: null,
           since: '2014-01-06',
           until: null,
@@ -1253,6 +1260,7 @@ export const personPresident: PersonViewModel = ready(
       seats: [
         {
           office: PRESIDENT,
+          jurisdictionKind: 'nation',
           seatLabel: null,
           since: '2025-01-20',
           until: null,

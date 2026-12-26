@@ -487,7 +487,7 @@ export const common = {
     tabs: { withCount: '{{label}}, {{count}}' },
     notification: { withAge: '{{text}} {{age}}', pinned: 'Pinned. {{text}}' },
     avatar: { label: 'Photo of {{name}}' },
-    badge: { overflow: '99+' },
+    badge: { overflow: '99+', atLeast: '{{count}}+' },
     issueGrid: { star: 'Star {{name}}' },
     confidence: { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' },
     record: {

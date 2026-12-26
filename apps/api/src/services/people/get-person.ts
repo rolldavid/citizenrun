@@ -14,7 +14,14 @@ import {
   sendableAddress,
   toFieldMeta,
 } from '@citizenrun/shared';
-import type { CandidacyView, PartyLabel, PersonDetail, UserSummary } from '@citizenrun/shared';
+import type {
+  CandidacyView,
+  JurisdictionKind,
+  PartyLabel,
+  PersonCandidacyView,
+  PersonDetail,
+  UserSummary,
+} from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
@@ -27,6 +34,7 @@ import { GOVERNMENT_SITES_SQL, ownSitesSql } from '../civic/own-site.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { candidateToolsOn } from '../help/candidate-tools.ts';
 import { helpAvailability } from '../help/eligibility.ts';
+import { listedResultsSql } from '../offices/listed-results.ts';
 import {
   holderNameProof,
   officeholderFieldMeta,
@@ -83,6 +91,7 @@ type SeatRow = {
   title: string;
   state: string;
   jurisdictionName: string;
+  jurisdictionKind: JurisdictionKind;
   retiredAt: string | null;
   partisan: boolean | null;
   /** officeholders.field_meta as stored: the proof of the seat's dates. */
@@ -166,6 +175,7 @@ async function readSeats(
                o.title,
                o.state::text as state,
                j.name as "jurisdictionName",
+               j.kind as "jurisdictionKind",
                to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
                o.partisan,
                o.field_meta -> 'partisan' as "partisanMeta",
@@ -188,6 +198,7 @@ async function readSeats(
       jurisdictionName: row.jurisdictionName,
       retiredAt: row.retiredAt,
     },
+    jurisdictionKind: row.jurisdictionKind,
     seatLabel: row.seatLabel,
     since: row.since,
     until: row.until,
@@ -280,10 +291,14 @@ const RACE_ORDER: readonly CandidacyView['status'][] = [
 async function readCandidacies(
   db: Db,
   input: { personId: string; viewerId: string | null; now: Date; ctx: CivicReadContext },
-): Promise<CandidacyView[]> {
+): Promise<PersonCandidacyView[]> {
   // index: candidacies_person_election_key (person prefix), elections_pkey
-  const rows = await db.execute<{ id: string }>(
-    sql`select c.id
+  const rows = await db.execute<{ id: string; resultOnFile: boolean }>(
+    sql`select c.id,
+               exists (select 1
+                       from (${listedResultsSql(sql`e.office_id`)}) listed
+                       where listed.election_date = e.election_date and listed.kind = e.kind
+                         and listed.party is not distinct from e.party) as "resultOnFile"
         from candidacies c
         join elections e on e.id = c.election_id
         where c.person_id = ${input.personId}::uuid and ${electionStandsAloneSql('e')}
@@ -299,7 +314,7 @@ async function readCandidacies(
   });
   return rows.flatMap((row) => {
     const view = views.get(row.id);
-    return view === undefined ? [] : [view];
+    return view === undefined ? [] : [{ ...view, resultOnFile: row.resultOnFile }];
   });
 }
 

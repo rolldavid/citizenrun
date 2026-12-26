@@ -12,6 +12,7 @@ import { officeImageMeta } from '../og.ts';
 import type { OfficeImageMeta } from '../og.ts';
 import { hasUpperCase, pageContextOf } from './context.ts';
 import { endedNotice, heroImg, officeFacts, officialLinks } from './hero-format.ts';
+import { officeStructuredData } from './structured-data.ts';
 
 const LOCALE = 'en-US';
 const SHARE_WIDTH = 1080;
@@ -144,6 +145,11 @@ export async function officePage(
     // The light WebP: the source a browser takes from the picture unless its scheme is dark.
     preloadSrc: image === null ? null : shareSrc(detail.id, 'light', image.shareLightHash, 'webp'),
     data: buildPublicPageData({ route: 'office', slug: detail.slug, data: detail }),
+    structuredData: officeStructuredData(detail, {
+      url: meta.canonicalUrl,
+      origin: ctx.origin,
+      now,
+    }),
     noindexHeader: false,
   });
 }

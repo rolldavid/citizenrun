@@ -175,6 +175,8 @@ export const profile = {
   },
   timeline: {
     election: 'Election on {{date}}',
+    results: 'See the results',
+    resultsOf: 'See the results for {{office}}, {{date}}',
     source: 'Source: {{domain}}',
     menu: 'More about this filing',
     reportMatch: 'Report a wrong match',

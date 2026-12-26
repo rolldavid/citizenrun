@@ -1,5 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
+import { useLayoutEffect } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -218,9 +219,17 @@ export function RecordSectionScreenView({ vm }: { vm: RecordSectionModel }): JSX
  */
 export function RecordSectionForPerson({
   person,
+  onAnswered,
 }: {
   person: RecordSectionPerson;
+  /** Called before the answer is seen: whether the section has come, or failed or is not sent. */
+  onAnswered?: (came: boolean) => void;
 }): JSX.Element | null {
   const model = useRecordSection({ ...person, shown: true, focus: null });
+  const answered = model?.status !== 'loading';
+  const came = model?.status === 'ready';
+  useLayoutEffect(() => {
+    if (answered) onAnswered?.(came);
+  }, [answered, came, onAnswered]);
   return <RecordSectionBlock model={model} />;
 }

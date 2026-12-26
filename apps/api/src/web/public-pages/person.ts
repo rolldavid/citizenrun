@@ -20,6 +20,7 @@ import {
   sourceDomain,
   timelineLine,
 } from './hero-format.ts';
+import { personStructuredData } from './structured-data.ts';
 
 /** The seats a government's end closed that the subtitle speaks of: those of its office, or any where it names none. */
 function closedSeats(detail: PersonDetail, office: OfficeRef | null): PersonDetail['seats'] {
@@ -200,6 +201,11 @@ export async function personPage(
     hero,
     preloadSrc: figure?.src ?? null,
     data: buildPublicPageData({ route: 'person', slug: detail.slug, data: detail }),
+    structuredData: personStructuredData(detail, {
+      url: meta.canonicalUrl,
+      origin: ctx.origin,
+      now,
+    }),
     noindexHeader: false,
   });
 }

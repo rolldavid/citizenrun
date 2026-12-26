@@ -322,8 +322,8 @@ describe("a person's page fixtures", () => {
       items: [],
       status: 'end',
     });
-    // The page before its posts answer draws no posts block.
-    expect(personData(personFixtures.personOfficeholder).posts).toBeNull();
+    // No post tags the person of the other states either.
+    expect(personData(personFixtures.personOfficeholder).posts?.items).toEqual([]);
   });
 
   it('the report sheet and the share menu', () => {
