@@ -2,6 +2,8 @@
 // escaped HTML fragments, or plain text the caller escapes.
 import {
   assertNever,
+  comingVoteLine,
+  comingVotesOf,
   contactLinkLabel,
   dealLine,
   formatDate,
@@ -9,6 +11,7 @@ import {
   formatMoney,
   formatNumber,
   isAbout,
+  localDateTimeIn,
   officePlace,
   partyLabel,
   payMinimum,
@@ -16,6 +19,8 @@ import {
   holdersNotKnownText,
   seatsNotKnown,
   termRunOut,
+  outcomeOnFile,
+  wereOnBallot,
 } from '@citizenrun/shared';
 import type {
   CandidacyStatus,
@@ -118,28 +123,21 @@ function payFact(detail: OfficeDetail, t: TFunction): string {
   return parts.join(' ');
 }
 
-function electionFact(detail: OfficeDetail, t: TFunction): string {
-  const election = detail.nextElection;
-  if (election === null) {
-    return escapeHtml(t('common:ui.closing.none'));
+/** The next vote: its kind and day, the same rule and words as the app's page, with its source. */
+function nextVoteFact(detail: OfficeDetail, t: TFunction, now: Date): string {
+  const today = localDateTimeIn(detail.jurisdiction.timezone, now).date;
+  const [vote] = comingVotesOf(detail.upcomingElections, today, detail.endedOn);
+  if (vote === undefined) {
+    return escapeHtml(
+      detail.filingStatus === 'no_election' ? t('common:ui.closing.none') : t('common:notKnownYet'),
+    );
   }
-  const date = formatDate(election.electionDate, LOCALE, 'long');
-  switch (election.kind) {
-    case 'primary':
-      return escapeHtml(t('office:publicPage.electionPrimary', { date }));
-    case 'primary_runoff':
-      return escapeHtml(t('office:publicPage.electionPrimaryRunoff', { date }));
-    case 'general':
-      return escapeHtml(t('office:publicPage.electionGeneral', { date }));
-    case 'general_runoff':
-      return escapeHtml(t('office:publicPage.electionGeneralRunoff', { date }));
-    case 'special':
-      return escapeHtml(t('office:publicPage.electionSpecial', { date }));
-    case 'retention':
-      return escapeHtml(t('office:publicPage.electionRetention', { date }));
-    default:
-      return assertNever(election.kind);
-  }
+  const line = escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'));
+  const url = vote.election.electionDateMeta?.sourceUrl ?? null;
+  const domain = url === null ? null : sourceDomain(url);
+  return url === null || domain === null
+    ? line
+    : `${line} ${heroLink(url, domain, 'os-hero__source')}`;
 }
 
 function confidenceWord(confidence: 'high' | 'medium' | 'low', t: TFunction): string {
@@ -339,8 +337,33 @@ function holderText(
     : t('office:publicPage.holderTermRan', { name, date: formatDate(ran.on, LOCALE, 'medium') });
 }
 
+/** The people of the last ballot while its result is not known, by name; no row for none. */
+function lastBallotFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
+  const { lastBallot } = detail;
+  if (lastBallot === null) {
+    return [];
+  }
+  const said = {
+    date: formatDate(lastBallot.electionDate, LOCALE, 'long'),
+    names: lastBallot.people.map(({ person }) => person.name).join(', '),
+  };
+  return [
+    {
+      term: wereOnBallot(lastBallot)
+        ? t('office:lastBallot.onBallot')
+        : t('office:lastBallot.filed'),
+      definition: escapeHtml(
+        outcomeOnFile(lastBallot)
+          ? t('office:publicPage.lastBallotNoCount', said)
+          : t('office:publicPage.lastBallot', said),
+      ),
+    },
+  ];
+}
+
 /**
- * The eight facts of the office hero, in 03e section 10.3's order. Officeholders and filed
+ * The eight facts of the office hero, in 03e section 10.3's order, then the last ballot while its
+ * result is not known. Officeholders and filed
  * candidates are people from public records; no user is ever named here (INV-56). An office whose
  * government has ended has one: who held it last (D-1111).
  */
@@ -366,7 +389,7 @@ export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): Offi
   );
   return [
     { term: t('office:publicPage.factPay'), definition: payFact(detail, t) },
-    { term: t('office:publicPage.factNextElection'), definition: electionFact(detail, t) },
+    { term: t('office:publicPage.factNextVote'), definition: nextVoteFact(detail, t, now) },
     { term: t('office:publicPage.factDeadline'), definition: deadlineFact(detail, t) },
     { term: t('office:publicPage.factFee'), definition: feeFact(detail, t) },
     { term: t('office:publicPage.factSignatures'), definition: signaturesFact(detail, t) },
@@ -384,6 +407,7 @@ export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): Offi
         candidates.length > 0 ? candidates.join(', ') : t('office:publicPage.noneFiled'),
       ),
     },
+    ...lastBallotFact(detail, t),
   ];
 }
 

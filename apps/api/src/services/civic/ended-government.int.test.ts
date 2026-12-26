@@ -369,7 +369,7 @@ describe('an office whose government has ended', () => {
     expect(html).toMatch(/<meta name="robots" content="noindex/);
     const hero = /<div id="os-hero"[\s\S]*?<\/section><\/div>/.exec(html)?.[0] ?? '';
     expect(hero).not.toBe('');
-    for (const offer of ['Filing deadline', 'Filing fee', 'Next election', 'Where to file']) {
+    for (const offer of ['Filing deadline', 'Filing fee', 'Next vote', 'Where to file']) {
       expect(hero, offer).not.toContain(offer);
     }
     const description = /<meta property="og:description" content="([^"]*)"/.exec(html)?.[1] ?? '';

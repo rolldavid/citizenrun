@@ -30,6 +30,7 @@ vi.mock('@/ui/components/mini-map-still', () => ({
     openLabel: 'the open label',
   }),
 }));
+vi.mock('./office-result-people', () => ({ OfficeResultPeople: (): null => null }));
 vi.mock('./office-result-year', () => ({
   OfficeResultYear: (): null => null,
   OfficeResultWords: (): null => null,
@@ -174,7 +175,7 @@ describe('past results', () => {
     expect(page.openProof).toHaveBeenCalledTimes(1);
     expect(page.openProof).toHaveBeenCalledWith(
       expect.objectContaining({
-        label: '2024 general',
+        label: 'General election, November 5, 2024',
         value: 'Fixture Holder, Democratic',
         sources: [
           expect.objectContaining({
@@ -279,6 +280,26 @@ describe('how the district votes', () => {
 });
 
 describe('what Ease is worked out from', () => {
+  it('says a seat is open only where a source states it, else that it likely is', () => {
+    const said = (openSeat: OfficeDetail['openSeat']) =>
+      presentEaseInputs(
+        {
+          ...OFFICE,
+          openSeat,
+          easeInputs: (OFFICE.easeInputs ?? []).map((row) =>
+            row.key === 'open_seat' ? { ...row, known: true, value: 1 } : row,
+          ),
+        },
+        t,
+        ctx,
+      ).find((input) => input.id === 'open_seat')?.sentence;
+    expect(said('vacant')).toBe('A seat up next is open.');
+    // The scores are older than the answer where it no longer calls the seat open.
+    for (const openSeat of ['term_limited', 'not_running', null] as const) {
+      expect(said(openSeat), String(openSeat)).toBe('A seat up next is likely open.');
+    }
+  });
+
   it('ease inputs', () => {
     const inputs = presentEaseInputs(OFFICE, t, ctx);
     expect(inputs.map((input) => input.id)).toEqual([

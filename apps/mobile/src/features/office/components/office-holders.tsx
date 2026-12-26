@@ -33,7 +33,8 @@ const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
 /**
  * Block 10: who holds the office now, every person the same row card: the party as a word in a
  * neutral tag, the year the holder took the seat and the day the term ends (D-944). Under a holder
- * who next faces a vote to be kept, the line that says so; under a holder whose name, dates or
+ * who next faces a vote to be kept, the line that says so, and under one who has reached the term
+ * limit or is not running, the line that says that over its source; under a holder whose name, dates or
  * party have a source, the row that names it and opens their footing. A source that several
  * holders share is said once, under them all (D-1140). Under a holder, their votes and money as
  * far as each is known, by one rule for everyone, and once under them all of how many they are not
@@ -90,7 +91,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         label={ended ? t('office:section.holdersLast') : t('office:section.holders')}
       />
       <View style={ROWS}>
-        {holders.map(({ person: row, retention }, index) => {
+        {holders.map(({ person: row, retention, leaving }, index) => {
           const source = sources.own[index] ?? null;
           const reported = cash[index] ?? null;
           const holder = data.officeholders[index]?.holder;
@@ -105,6 +106,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
                   </Text>
                 </View>
               )}
+              {leaving === null ? null : <SourceLink {...leaving} />}
               {source === null ? null : <SourceLink {...source} />}
               {holder === undefined ? null : (
                 <TrackRecordBlock

@@ -1093,6 +1093,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
       seatUpNext: null,
       termLimited: null,
       notRunning: null,
+      leaving: null,
       cashOnHandCents: null,
       cashAsOf: null,
       cashSourceUrl: null,
@@ -1107,6 +1108,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   ],
   holdersNotKnown: 0,
   incomingWinners: null,
+  lastBallot: null,
   raceOutside: {
     status: 'not_known',
     candidates: [],

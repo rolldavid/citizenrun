@@ -1131,6 +1131,8 @@ export const WinMoneyKindsSchema = z
           z.object({
             code: z.string(),
             kind: z.enum(['industry', 'interest_group']),
+            /** The category's name; null where the scheme no longer holds the code. */
+            name: nullableText,
             shareBp: z.number().int(),
           }),
         ),
@@ -1148,7 +1150,7 @@ export const WinMoneyHolderSchema = z
   .object({
     personId: z.uuid(),
     name: z.string(),
-    /** 'federal' or a state code. */
+    /** 'federal', a state code or a local scope of a state. */
     scope: z.string(),
     cycle: z.number().int(),
     through: nullableDate,
@@ -1518,6 +1520,13 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       seatUpNext: z.boolean().nullable(),
       termLimited: z.boolean().nullable(),
       notRunning: z.boolean().nullable(),
+      /**
+       * Why this holder is not in the next race for their seat, with its proof. Null where nothing says
+       * so, and once voters have chosen who follows: never "they run".
+       */
+      leaving: z
+        .object({ reason: z.enum(['term_limited', 'not_running']), meta: FieldMetaSchema })
+        .nullable(),
       cashOnHandCents: nullableInt,
       cashAsOf: nullableDate,
       cashSourceUrl: nullableText,
@@ -1545,6 +1554,32 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       electionDate: IsoDateSchema,
       sourceUrl: nullableText,
       checkedAt: InstantSchema.nullable(),
+    })
+    .nullable(),
+  /**
+   * The people of the office's newest past ballot while no result of it is on file, by party and name;
+   * null when there are none, or no source states the day. A status of `won`, `lost` or `advanced` is
+   * no result and is never worded as one here.
+   */
+  lastBallot: z
+    .object({
+      electionDate: IsoDateSchema,
+      electionDateMeta: FieldMetaSchema,
+      /** At most 60. */
+      people: z.array(
+        z.object({
+          candidacyId: z.uuid(),
+          person: PersonSummarySchema,
+          party: nullableText,
+          partyLabel: PartyLabelSchema,
+          /** The party whose primary it was; null for any other election. */
+          electionParty: nullableText,
+          status: CandidacyStatusSchema,
+          sourceUrl: nullableText,
+          checkedAt: InstantSchema.nullable(),
+        }),
+      ),
+      peopleCount: z.number().int().min(1),
     })
     .nullable(),
   boardControl: z

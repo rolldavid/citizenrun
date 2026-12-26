@@ -33,6 +33,7 @@ import type { OfficeDetailImpactMode } from './officeDetailImpactMode.ts';
 import type { OfficeDetailIncomingWinners } from './officeDetailIncomingWinners.ts';
 import type { OfficeDetailIssueRelevanceItem } from './officeDetailIssueRelevanceItem.ts';
 import type { OfficeDetailIssuesItem } from './officeDetailIssuesItem.ts';
+import type { OfficeDetailLastBallot } from './officeDetailLastBallot.ts';
 import type { OfficeDetailLean } from './officeDetailLean.ts';
 import type { OfficeDetailNextElection } from './officeDetailNextElection.ts';
 import type { OfficeDetailOfficeholdersItem } from './officeDetailOfficeholdersItem.ts';
@@ -220,6 +221,8 @@ export interface OfficeDetail {
   holdersNotKnown: number;
   /** @nullable */
   incomingWinners: OfficeDetailIncomingWinners;
+  /** @nullable */
+  lastBallot: OfficeDetailLastBallot;
   /** @nullable */
   boardControl: OfficeDetailBoardControl;
   candidates: OfficeCandidateView[];

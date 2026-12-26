@@ -6,9 +6,16 @@ import {
   payMinimumSentence,
   seatsNotKnown,
   sentOrNull,
+  openSeatCertainty,
 } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
-import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
+import type {
+  OfficeSummary,
+  OpenSeatCertainty,
+  PersonSummary,
+  ResultView,
+  TFunction,
+} from '@citizenrun/shared';
 import { illustrationFor } from '../art/illustration.ts';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext, FeedCanvasOptions } from '../feed.ts';
@@ -18,6 +25,7 @@ import { electoralVotesIn, moneyText, payUpTo } from './figures.ts';
 import { filingCount, isFarDeadline, officeFigures, officePay } from './office-facts.ts';
 import {
   electionLineText,
+  featuredTermIsOver,
   holderLine,
   holderModel,
   kickerModel,
@@ -90,7 +98,7 @@ const SOURCE_LINES_MAX = 2;
 
 /** The status of an office card, in the order the first that applies wins; null for none. */
 type Status =
-  | { kind: 'openSeat' }
+  | { kind: 'openSeat'; certainty: OpenSeatCertainty }
   | { kind: 'nobodyRan'; year: string }
   /** `oneSeat` false: the number of seats is not known, so the race was decided, not won (D-1111). */
   | { kind: 'wonBy'; count: number; oneSeat: boolean };
@@ -105,7 +113,7 @@ function statusOf(data: RunAgainstData): Status | null {
     return null;
   }
   if (data.office.openSeat !== null) {
-    return { kind: 'openSeat' };
+    return { kind: 'openSeat', certainty: openSeatCertainty(data.office.openSeat) };
   }
   const result = data.lastResult;
   if (result === null) {
@@ -130,7 +138,9 @@ function statusOf(data: RunAgainstData): Status | null {
 function stickerText(status: Status, t: TFunction): string {
   switch (status.kind) {
     case 'openSeat':
-      return t('cards:sticker.openSeat');
+      return status.certainty === 'likely'
+        ? t('cards:sticker.likelyOpenSeat')
+        : t('cards:sticker.openSeat');
     case 'nobodyRan':
       return t('cards:sticker.nobodyRan', { year: status.year });
     case 'wonBy':
@@ -192,7 +202,7 @@ export function buildRunAgainstModel(
       title: officeTitleText(office, t),
       place: placeText(office, t),
       electionLine: electionLineText(office, t, ctx),
-      holder: holderModel(data, t),
+      holder: holderModel(data, t, ctx),
       // Whether the sticker is drawn is the canvas's to decide; the model holds the text it may draw.
       sticker: options.stickerAllowed && status !== null ? stickerText(status, t) : null,
       // No photo of a person whose term ended: the canvas does not name them (D-1111).
@@ -224,6 +234,13 @@ function titleSentence(data: RunAgainstData, t: TFunction): string {
 
 /** The open seat and why it is one: known to be vacant, or left by its holder. */
 function openSeatSentence(reason: NonNullable<OfficeSummary['openSeat']>, t: TFunction): string {
+  const why = openSeatWhy(reason, t);
+  return openSeatCertainty(reason) === 'likely'
+    ? t('cards:alt.likelyOpenSeat', { why })
+    : t('cards:alt.openSeat', { why });
+}
+
+function openSeatWhy(reason: NonNullable<OfficeSummary['openSeat']>, t: TFunction): string {
   switch (reason) {
     case 'vacant':
       return t('cards:alt.openSeatVacant');
@@ -240,7 +257,11 @@ function openSeatSentence(reason: NonNullable<OfficeSummary['openSeat']>, t: TFu
  * Sentence 2: the open seat or the holder, with the name as written; null when there is neither.
  * It names the holder's party exactly where the canvas's holder line does.
  */
-export function holderSentence(data: RunAgainstData, t: TFunction): string | null {
+export function holderSentence(
+  data: RunAgainstData,
+  t: TFunction,
+  ctx: Pick<CardContext, 'now'>,
+): string | null {
   const { office, featuredPerson } = data;
   if (office.openSeat !== null) {
     return openSeatSentence(office.openSeat, t);
@@ -252,13 +273,24 @@ export function holderSentence(data: RunAgainstData, t: TFunction): string | nul
   if (sentOrNull(office.featuredHolderTermEndedOn) !== null) {
     return t('cards:alt.holderTermEnded', { name });
   }
-  const party = holderLine(data, t)?.party ?? null;
+  const party = holderLine(data, t, ctx)?.party ?? null;
+  const over = featuredTermIsOver(office, ctx);
   if (office.featuredHolderSince === null) {
+    if (over) {
+      return party === null
+        ? t('cards:alt.holderLastKnown', { name })
+        : t('cards:alt.holderPartyLastKnown', { name, party });
+    }
     return party === null
       ? t('cards:alt.holder', { name })
       : t('cards:alt.holderParty', { name, party });
   }
   const year = office.featuredHolderSince.slice(0, 4);
+  if (over) {
+    return party === null
+      ? t('cards:alt.holderTook', { name, year })
+      : t('cards:alt.holderPartyTook', { name, party, year });
+  }
   return party === null
     ? t('cards:alt.holderSince', { name, year })
     : t('cards:alt.holderPartySince', { name, party, year });
@@ -379,7 +411,7 @@ export function altTextSentences(data: RunAgainstData, t: TFunction, ctx: CardCo
   if (endedOn !== null) {
     return [titleSentence(data, t), endedAltSentence(endedOn, t, ctx)];
   }
-  const holder = holderSentence(data, t);
+  const holder = holderSentence(data, t, ctx);
   const status = statusOf(data);
   const statusLine = status === null ? null : statusSentence(status, t);
   return [

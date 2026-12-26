@@ -271,6 +271,7 @@ export const officeDetailFixture: OfficeDetail = {
   officeholders: [],
   holdersNotKnown: 0,
   incomingWinners: null,
+  lastBallot: null,
   raceOutside: {
     status: 'not_known',
     candidates: [],
@@ -312,6 +313,7 @@ export function holderFixture(person: PersonSummary): OfficeDetail['officeholder
     seatUpNext: null,
     termLimited: null,
     notRunning: null,
+    leaving: null,
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,

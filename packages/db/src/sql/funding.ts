@@ -420,6 +420,37 @@ export async function moneyScopeRows(
   return new Map(rows.map((row) => [row.scope, row]));
 }
 
+/**
+ * The newest period of each given scope that a holder of, or a candidate for, an office filed for that
+ * office, by office id. One statement, by the people of the offices: the periods have no index by office.
+ */
+export async function officeLocalPeriods(
+  db: Db | Tx,
+  input: { officeIds: readonly string[]; scopes: readonly string[] },
+): Promise<Map<string, { scope: string; cycle: number }[]>> {
+  const out = new Map<string, { scope: string; cycle: number }[]>();
+  if (input.officeIds.length === 0 || input.scopes.length === 0) {
+    return out;
+  }
+  // index: officeholders_office, elections_contest_key, candidacies_election, money_person_cycles_person_key
+  const rows = await db.execute<{ office_id: string; scope: string; cycle: number }>(
+    sql`with o as (select unnest(${sql.param([...new Set(input.officeIds)])}::uuid[]) as id),
+             p as (select o.id, oh.person_id from o join officeholders oh on oh.office_id = o.id
+                   union
+                   select o.id, c.person_id from o join elections e on e.office_id = o.id
+                     join candidacies c on c.election_id = e.id)
+        select p.id as office_id, m.scope, max(m.cycle)::int as cycle
+        from p join money_person_cycles m on m.person_id = p.person_id and m.office_id = p.id
+        where m.scope = any(${sql.param([...input.scopes])}::text[])
+        group by p.id, m.scope`,
+    'objects',
+  );
+  for (const { office_id: id, scope, cycle } of rows) {
+    out.set(id, [...(out.get(id) ?? []), { scope, cycle }]);
+  }
+  return out;
+}
+
 /** The federal money scope, or null before a money bundle is loaded. */
 export async function federalScope(db: Db | Tx): Promise<MoneyScopeRow | null> {
   return moneyScopeRow(db, 'federal');

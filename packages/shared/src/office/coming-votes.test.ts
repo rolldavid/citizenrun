@@ -1,0 +1,95 @@
+import { describe, expect, it } from 'vitest';
+import { englishT } from '../i18n/format/english-t.fixtures.ts';
+import type { ElectionView } from '../schemas/civic.ts';
+import { comingVoteLine, comingVotesOf } from './coming-votes.ts';
+import { nextVoteOf } from './next-vote.ts';
+
+const TODAY = '2027-03-05';
+const META: NonNullable<ElectionView['electionDateMeta']> = {
+  sourceUrl: 'https://elections.example.test/calendar',
+  quote: 'The election is held on that day.',
+  confidence: 'high',
+  checkedAt: '2027-02-01T12:00:00.000Z',
+  ruleCitation: null,
+  asOf: '2027-02-01',
+  stale: false,
+  secondSourceUrl: null,
+  conflict: null,
+};
+const WORKED_OUT = {
+  ...META,
+  quote: null,
+  confidence: 'low' as const,
+  derived: { rule: 'result_cycle' as const, inputCount: 1 },
+};
+
+const vote = (
+  electionDate: string,
+  kind: ElectionView['kind'],
+  values: Partial<Pick<ElectionView, 'electionDateMeta' | 'candidatesCount'>> = {},
+) => ({ electionDate, kind, electionDateMeta: META, candidatesCount: 0, ...values });
+
+const t = englishT();
+const lines = (elections: Parameters<typeof comingVotesOf>[0], endedOn: string | null = null) =>
+  comingVotesOf(elections, TODAY, endedOn).map((each) => comingVoteLine(each, t, 'en', 'medium'));
+
+describe('comingVotesOf', () => {
+  it('is every vote from today on, the soonest first, each day and kind once', () => {
+    expect(
+      lines([
+        vote('2027-11-02', 'general'),
+        vote('2027-05-04', 'primary'),
+        vote('2027-05-04', 'primary'),
+        vote('2027-03-04', 'special'),
+        vote(TODAY, 'special'),
+      ]),
+    ).toEqual([
+      'Special election, Mar 5, 2027',
+      'Primary, May 4, 2027',
+      'General election, Nov 2, 2027',
+    ]);
+    expect(comingVotesOf([], TODAY)).toEqual([]);
+  });
+
+  it('names a vote to keep the holder as one, and puts it after a race of the same day', () => {
+    expect(lines([vote('2027-05-04', 'retention'), vote('2027-11-02', 'general')])).toEqual([
+      'Retention vote, May 4, 2027',
+      'General election, Nov 2, 2027',
+    ]);
+    expect(lines([vote('2027-11-02', 'retention'), vote('2027-11-02', 'general')])[0]).toBe(
+      'General election, Nov 2, 2027',
+    );
+  });
+
+  it('says a day that was worked out as expected, never as a fact', () => {
+    expect(lines([vote('2027-11-02', 'general', { electionDateMeta: WORKED_OUT })])).toEqual([
+      'General election, expected Nov 2, 2027',
+    ]);
+  });
+
+  it('says a runoff nobody is in yet as one that may not be held', () => {
+    const runoff = vote('2027-06-15', 'primary_runoff');
+    expect(lines([runoff])).toEqual(['Primary runoff if one is needed, Jun 15, 2027']);
+    // One party's runoff is certain: the day is held.
+    expect(lines([runoff, vote('2027-06-15', 'primary_runoff', { candidatesCount: 2 })])).toEqual([
+      'Primary runoff, Jun 15, 2027',
+    ]);
+    expect(lines([vote('2027-12-01', 'general_runoff')])).toEqual([
+      'Runoff if one is needed, Dec 1, 2027',
+    ]);
+  });
+
+  it('leaves out a day with no source, and a vote after the last day of the government', () => {
+    expect(lines([vote('2027-05-04', 'retention', { electionDateMeta: null })])).toEqual([]);
+    expect(lines([vote('2027-11-02', 'retention')], '2027-06-30')).toEqual([]);
+  });
+
+  it('starts with the next vote wherever a race comes first', () => {
+    const elections = [
+      vote('2027-05-04', 'special'),
+      vote('2027-05-04', 'primary'),
+      vote('2027-11-02', 'retention'),
+    ];
+    expect(comingVotesOf(elections, TODAY)[0]?.election).toBe(nextVoteOf(elections, TODAY));
+  });
+});

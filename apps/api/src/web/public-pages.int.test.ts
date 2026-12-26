@@ -50,7 +50,7 @@ const NOINDEX_META = '<meta name="robots" content="noindex">';
 const INDEX_META = '<meta name="robots" content="index">';
 const FACT_TERMS = [
   'Pay',
-  'Next election',
+  'Next vote',
   'Filing deadline',
   'Filing fee',
   'Signatures required',

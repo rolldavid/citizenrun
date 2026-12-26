@@ -13,6 +13,7 @@ import type {
   OfficeSectionId,
   OfficeSections,
 } from './office.types';
+import { officeComingVotes } from './office-votes';
 
 // What the office page holds and what it does not, section by section. The screen draws the known
 // facts, names the missing ones once under them, and names the sections with nothing once at the
@@ -77,6 +78,13 @@ function filledWithoutFiling(office: OfficeDetail): boolean {
   return office.partySelection === 'caucus' || office.partySelection === 'party_meeting';
 }
 
+/** Where the page says that a holder has reached the term limit, none is looked for beside it. */
+function saysTermLimit(office: OfficeDetail): boolean {
+  return office.officeholders.some(
+    (holder) => sentOrNull(holder.leaving)?.reason === 'term_limited',
+  );
+}
+
 function paySection(office: OfficeDetail): OfficeSection {
   const amountHeld = office.payAmountCents !== null || office.payAnnualCents !== null;
   return section('pay', [
@@ -97,22 +105,37 @@ function paySection(office: OfficeDetail): OfficeSection {
     entry(office.effectiveHourlyCents !== null, 'effectiveHourlyCents', null),
     // Most offices have no pending change, so its absence is not a gap.
     entry(office.payChangeNote !== null, 'payChangeNote', null),
-    entry(office.termLimitTerms !== null, 'termLimitTerms', 'termLimit'),
+    entry(
+      office.termLimitTerms !== null,
+      'termLimitTerms',
+      saysTermLimit(office) ? null : 'termLimit',
+    ),
   ]);
 }
 
-function filingSection(office: OfficeDetail, run: RunDepth): OfficeSection {
+function filingSection(office: OfficeDetail, run: RunDepth, now: Date): OfficeSection {
   // With no election there is no window to know, and a seat filled at a meeting never has one.
   const hasWindow = office.filingStatus !== 'no_election' && !filledWithoutFiling(office);
   const closesOn = (office.nextElectionDetail?.filingDeadline ?? null) !== null;
   return section('filing', [
     entry(office.partySelection !== null, 'partySelection', null),
-    entry(hasWindow && closesOn, 'filingDeadline', hasWindow ? 'filingDeadline' : null),
+    // Of a window that has closed no day is still looked for.
+    entry(
+      hasWindow && closesOn,
+      'filingDeadline',
+      hasWindow && office.filingStatus !== 'closed' ? 'filingDeadline' : null,
+    ),
     entry(office.filingFeeCents !== null, 'filingFeeCents', 'filingFee'),
     entry(office.signaturesRequired !== null, 'signaturesRequired', 'signatures'),
     entry(office.whereToFile !== null, 'whereToFile', 'whereToFile'),
+    // An empty list is known: nothing is asked of a person. It is not a gap, and nothing is said.
     entry(
-      office.nextElection !== null,
+      (office.eligibility?.length ?? 0) > 0,
+      'eligibility',
+      office.eligibility === null ? 'whoCanRun' : null,
+    ),
+    entry(
+      officeComingVotes(office, now).length > 0,
       'electionDate',
       office.filingStatus === 'no_election' ? null : 'electionDay',
     ),
@@ -255,15 +278,17 @@ export function officeSectionsOf(input: {
   depth: OfficeDepth;
   win: WinFacts;
   run: RunDepth;
+  /** The time the days of the coming votes are read at. */
+  now: Date;
 }): OfficeSections {
-  const { office, depth, win, run } = input;
+  const { office, depth, win, run, now } = input;
   if (sentOrNull(office.endedOn) !== null) {
     return endedSectionsOf(office);
   }
   const byId: Readonly<Record<OfficeSectionId, OfficeSection>> = {
     holders: holdersSection(office),
     pay: paySection(office),
-    filing: filingSection(office, run),
+    filing: filingSection(office, run, now),
     lean: leanSection(office),
     results: resultsSection(office),
     win: winSection(win),

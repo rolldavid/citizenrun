@@ -47,6 +47,7 @@ export { CardCanvas } from './templates/card-canvas.tsx';
 export { ThumbnailCanvas } from './templates/thumbnail.tsx';
 export { CandidateThumbnailCanvas } from './templates/thumbnail-candidate.tsx';
 export type { CandidateThumbnailCanvasProps } from './templates/thumbnail-candidate.tsx';
+export { openSeatLines } from './model/office-text.ts';
 export { buildOfficeThumb, openSeatText, orderValueText } from './model/thumbnail.ts';
 export { orderValueOf } from './model/order-value.ts';
 export type { OrderValue } from './model/order-value.ts';

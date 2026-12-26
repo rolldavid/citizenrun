@@ -12,6 +12,8 @@ import {
   stateRecord,
 } from './zz-derive.fixtures.ts';
 
+const COUNCIL = { officeTypeId: 'city-council', bothChambers: false };
+const SENATE = { officeTypeId: 'state-senate', bothChambers: false };
 const CHECKED = '2027-01-05T00:00:00.000Z';
 
 function rep(start: string, end: string, district = 1): CongressTerm {
@@ -42,14 +44,16 @@ describe('term histories', () => {
     ]);
     expect(
       termHistory(
-        { personKey: 'bioguide:Z000001', termYears: 2, today: TODAY },
+        { personKey: 'bioguide:Z000001', termYears: 2, today: TODAY, ...COUNCIL },
         sources({ congress: { members, checkedAt: CHECKED } }),
       ),
     ).toEqual({
       consecutive: 3,
       lifetime: 5,
       runStart: '2023-01-03',
+      firstServed: '2015-01-06',
       shortRoles: 0,
+      seats: [],
       sourceUrl: LEGISLATORS_YAML_URL,
       checkedAt: CHECKED,
     });
@@ -64,21 +68,24 @@ describe('term histories', () => {
         { ...stateRecord('201', 'Sam Ortiz', '2023-02-01', '2023-03-01'), memberType: 'Staff' },
       ],
     };
-    const found = termHistory(
-      { personKey: 'legistar:zz-city:201', termYears: 2, today: TODAY },
-      sources({ legistar: new Map([['zz-city', state]]) }),
-    );
+    const asked = { personKey: 'legistar:zz-city:201', termYears: 2, today: TODAY, ...COUNCIL };
+    const legistar = sources({ legistar: new Map([['zz-city', state]]) });
+    const found = termHistory(asked, legistar);
     expect(found).toEqual({
       consecutive: 2,
       lifetime: 2,
       runStart: expect.any(String) as string,
+      firstServed: expect.any(String) as string,
       shortRoles: 0,
+      seats: [],
       sourceUrl: CITY_RECORDS,
       checkedAt: CITY_PROCESSED,
     });
+    // The present term may run on for longer than the days served.
+    expect(termHistory({ ...asked, termEnd: '2030-12-31' }, legistar)?.lifetime).toBe(3);
   });
 
-  it('a role shorter than half a term is counted, and named as short unless it is the present one', () => {
+  it('counts the days in the chamber once, and a time with no first day as short', () => {
     const id = 'ocd-person/00000000-0000-4000-8000-000000000001';
     const role = (startDate: string | null, endDate: string | null) => ({
       type: 'upper',
@@ -88,7 +95,7 @@ describe('term histories', () => {
     });
     const read = (...roles: ReturnType<typeof role>[]) =>
       termHistory(
-        { personKey: `openstates:${id}`, termYears: 4, today: '2026-12-26' },
+        { personKey: `openstates:${id}`, termYears: 4, today: '2026-12-26', ...SENATE },
         sources({
           openStates: {
             people: new Map([[id, { id, state: 'ZZ', roles }]]),
@@ -97,9 +104,22 @@ describe('term histories', () => {
         }),
       );
     expect(read(role('2025-01-06', null), role('2024-12-03', '2025-01-05'))).toMatchObject({
-      consecutive: 2,
+      consecutive: 1,
       runStart: '2024-12-03',
-      shortRoles: 1,
+      shortRoles: 0,
+    });
+    // The same time under two district numbers.
+    expect(
+      read(
+        { ...role('2017-01-10', '2025-01-05'), district: '24' },
+        role('2017-01-10', '2025-01-04'),
+        role('2025-01-06', null),
+      ),
+    ).toMatchObject({
+      consecutive: 2,
+      lifetime: 3,
+      runStart: '2017-01-10',
+      seats: [{ districts: ['23', '24'], from: '2017-01-10', until: null }],
     });
     expect(read(role('2025-01-06', null))).toMatchObject({ consecutive: 1, shortRoles: 0 });
     // Nothing says that a role with no first day was a whole term.
@@ -122,7 +142,7 @@ describe('term histories', () => {
       processed_at: CITY_PROCESSED,
       records: [stateRecord('201', 'Sam Ortiz', '2021-01-01', '2024-12-31')],
     };
-    const holder = { personKey: 'legistar:zz-city:201', termYears: 2, today: TODAY };
+    const holder = { personKey: 'legistar:zz-city:201', termYears: 2, today: TODAY, ...COUNCIL };
     expect(termHistory(holder, sources({ legistar: new Map([['zz-city', state]]) }))).toBeNull();
     expect(
       termHistory(

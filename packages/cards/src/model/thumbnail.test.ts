@@ -134,9 +134,12 @@ describe('buildOfficeThumb', () => {
     const openOf = (openSeat: OfficeSummary['openSeat']): string | null =>
       thumbOf(dataWith({ openSeat })).open;
     expect(openOf('vacant')).toBe('Open: seat is vacant');
-    expect(openOf('term_limited')).toBe('Open: term limit reached');
-    expect(openOf('not_running')).toBe('Open: holder not running');
+    expect(openOf('term_limited')).toBe('Likely open: term limit');
+    expect(openOf('not_running')).toBe('Likely open: not on the list');
     expect(openOf(null)).toBeNull();
+    for (const openSeat of ['vacant', 'term_limited', 'not_running'] as const) {
+      expect(thumbFitProblems(thumbOf(dataWith({ openSeat }))), openSeat).toEqual([]);
+    }
   });
 
   describe('the value of the order the grid is in', () => {
@@ -522,7 +525,7 @@ describe('buildOfficeThumb', () => {
         true,
       );
     }
-    expect(Object.keys(cards.thumb)).toHaveLength(27);
+    expect(Object.keys(cards.thumb)).toHaveLength(29);
   });
 });
 

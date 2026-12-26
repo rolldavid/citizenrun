@@ -23,7 +23,7 @@ export type Proof = {
 
 /** How a derived value was worked out (D-942 O-A): the rule as sent, and the kind it reads as. */
 export type DerivedFrom = {
-  kind: 'result' | 'term_length' | 'candidate_list';
+  kind: 'result' | 'term_count' | 'candidate_list';
   rule: DerivedRule;
   /** The year of the result or candidate list it was read from; null when the API does not say. */
   year: number | null;

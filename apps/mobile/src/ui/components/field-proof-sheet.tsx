@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -20,6 +20,8 @@ export type FieldProofProps = {
   label: string;
   /** The value as shown, with "about" or "up to" where the tile has it. */
   value: string;
+  /** What stands behind the value, drawn between it and its sources: everyone who ran in a result. */
+  body?: ReactNode;
   sources: readonly {
     /** The source's host, or the words that say a default has no source yet. */
     publisher: string;
@@ -106,6 +108,7 @@ export function FieldProofSheet({ proof, testID }: FieldProofSheetProps): JSX.El
               {shown.value}
             </Text>
           </View>
+          {shown.body ?? null}
           {shown.derived === null ? null : (
             <View style={PART}>
               <Text role="body">{shown.derived}</Text>

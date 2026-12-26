@@ -1,4 +1,5 @@
 import { seatsNotKnown, sentOrNull } from '@citizenrun/shared';
+import type { OfficeSectionAddress } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -17,6 +18,7 @@ import { OfficeElectoral } from '@/features/office/components/office-electoral';
 import { OfficeFiling } from '@/features/office/components/office-filing';
 import { OfficeFirstFacts, OfficeHero } from '@/features/office/components/office-hero';
 import { OfficeHolders } from '@/features/office/components/office-holders';
+import { OfficeLastBallot } from '@/features/office/components/office-last-ballot';
 import { OfficeLinks } from '@/features/office/components/office-links';
 import { OfficeLean } from '@/features/office/components/office-lean';
 import { StillCollecting } from '@/features/office/components/office-missing';
@@ -37,6 +39,7 @@ import type { OfficeBlockId } from '@/features/office/components/present-office'
 import { hasDeal, presentLean } from '@/features/office/components/present-office-scores';
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
 import { useOfficeT } from '@/features/office/components/use-office-t';
+import { useSectionLanding } from '@/features/office/components/use-section-landing';
 import type { OfficeSectionId, OfficeViewModel } from '@/features/office/view-models/office.types';
 import { NudgeSlot } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
@@ -61,6 +64,8 @@ type ReadyOffice = Extract<OfficeViewModel, { status: 'ready' }>;
 const FILL: ViewStyle = { flex: 1 };
 const CONTENT: ViewStyle = { paddingBottom: space.x12 };
 const SECTION: ViewStyle = { paddingTop: space.x6 };
+// A section that takes focus from code is no control, so it draws no ring of its own; what is in it does.
+const FOCUS_TARGET: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 // The nudge that follows a follow stands under the card and travels with it.
 const UNDER_CARD: ViewStyle = { gap: space.x4 };
 // On a phone and a tablet the same nudge is a row of its own a step over the bar of actions. The
@@ -96,7 +101,7 @@ function Block({ id, enter, style, onPlace, children, target }: BlockProps): JSX
       {target === undefined ? (
         children
       ) : (
-        <View ref={target} tabIndex={-1}>
+        <View ref={target} tabIndex={-1} style={FOCUS_TARGET}>
           {children}
         </View>
       )}
@@ -138,12 +143,23 @@ type PageScrollProps = {
   inside: ViewStyle;
   /** The places of the children that stay at the top as the page scrolls; null for none. */
   pinned: number[] | null;
+  /** The person moves the page themselves. */
+  onTaken: () => void;
   children: ReactNode;
 };
 
 /** The page's scroll area. It tells the screen how far it has scrolled, for the hero at its top. */
-function PageScroll({ scrollRef, area, inside, pinned, children }: PageScrollProps): JSX.Element {
+function PageScroll({
+  scrollRef,
+  area,
+  inside,
+  pinned,
+  onTaken,
+  children,
+}: PageScrollProps): JSX.Element {
   const told = useScreenScrollProps(scrollRef);
+  // The web's page is moved with a wheel, the keys and its scrollbar too; a phone's hears none of these.
+  const wheelKeysAndPointer = { onWheel: onTaken, onKeyDown: onTaken, onPointerDown: onTaken };
   return (
     <ScrollView
       ref={scrollRef}
@@ -151,6 +167,9 @@ function PageScroll({ scrollRef, area, inside, pinned, children }: PageScrollPro
       contentContainerStyle={[CONTENT, inside]}
       keyboardShouldPersistTaps="handled"
       {...(told ?? {})}
+      onScrollBeginDrag={onTaken}
+      onTouchStart={onTaken}
+      {...wheelKeysAndPointer}
       {...(pinned === null ? {} : { stickyHeaderIndices: pinned })}
       showsVerticalScrollIndicator={false}
     >
@@ -170,11 +189,14 @@ function PageScroll({ scrollRef, area, inside, pinned, children }: PageScrollPro
 export function OfficePage({
   vm,
   heroKey,
+  section,
   onBack,
 }: {
   vm: ReadyOffice;
   /** The key the page shares with the cards that open it; null on no route of an office. */
   heroKey: string | null;
+  /** The section the page opens at; null for its top. */
+  section: OfficeSectionAddress | null;
   /** The way back of the bar on the hero. */
   onBack: () => void;
 }): JSX.Element {
@@ -195,6 +217,8 @@ export function OfficePage({
   // Where the blocks after the hero start in the scroll area: each says where it stands among them.
   const columnsTop = useRef(0);
   const win = useRef<ViewInstance>(null);
+  // The section the page's address can name.
+  const landing = useRef<ViewInstance>(null);
 
   const scrollToBlock = useCallback((id: OfficeBlockId): void => {
     const y = tops.current.get(id);
@@ -203,9 +227,23 @@ export function OfficePage({
       scrollRef.current?.scrollTo({ x: 0, y: columnsTop.current + y, animated: false });
     }
   }, []);
-  const place = useCallback((id: OfficeBlockId, y: number): void => {
-    tops.current.set(id, y);
-  }, []);
+  const land = useCallback(
+    (id: OfficeBlockId, first: boolean): boolean => {
+      if (!tops.current.has(id)) return false;
+      if (first && landing.current !== null) focusTarget(landing.current);
+      scrollToBlock(id);
+      return true;
+    },
+    [scrollToBlock],
+  );
+  const { onPlaced, onTaken } = useSectionLanding(section, land);
+  const place = useCallback(
+    (id: OfficeBlockId, y: number): void => {
+      tops.current.set(id, y);
+      onPlaced();
+    },
+    [onPlaced],
+  );
 
   // The panels of the effort section. The page holds which are open: the deal's sentences and the
   // action card's meters open one from elsewhere on the page.
@@ -233,6 +271,8 @@ export function OfficePage({
   /** A section is drawn where the page holds one of its facts. */
   const holds = (id: OfficeSectionId): boolean => byId[id].known.length > 0;
   const hasWin = holds('win');
+  // While the last vote has no result, its ballot is the newest fact: it stands above older results.
+  const hasLastBallot = sentOrNull(office.lastBallot) !== null;
   const race = raceOutsideOf(office);
   // Nobody filed is a fact only once the filing window is known.
   const hasRunning =
@@ -304,6 +344,7 @@ export function OfficePage({
           area={frame.area}
           inside={frame.inside}
           pinned={pinned ? RAIL_INDEX : null}
+          onTaken={onTaken}
         >
           {hero}
           {rail}
@@ -312,6 +353,7 @@ export function OfficePage({
             style={columns}
             onLayout={(event: LayoutChangeEvent) => {
               columnsTop.current = event.nativeEvent.layout.y;
+              onPlaced();
             }}
           >
             <Block id="facts" enter={1} onPlace={place}>
@@ -344,8 +386,18 @@ export function OfficePage({
                 <OfficeLean lean={lean} t={t} />
               </Block>
             )}
+            {hasLastBallot ? (
+              <Block id="lastBallot" target={landing} style={SECTION} onPlace={place}>
+                <OfficeLastBallot {...block} />
+              </Block>
+            ) : null}
             {holds('results') ? (
-              <Block id="results" style={SECTION} onPlace={place}>
+              <Block
+                id="results"
+                {...(hasLastBallot ? {} : { target: landing })}
+                style={SECTION}
+                onPlace={place}
+              >
                 <OfficeResults {...block} />
               </Block>
             ) : null}

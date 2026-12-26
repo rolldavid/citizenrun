@@ -1,3 +1,9 @@
+import {
+  ANY_TERM_BEGINS_WITHIN_DAYS,
+  DAYS_PER_YEAR,
+  TERM_BEGINS_WITHIN_DAYS,
+  TURNOVER_SLACK_DAYS,
+} from '@citizenrun/shared';
 import type { OpenSeatReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -33,6 +39,25 @@ function lastChoiceSql(today: SQL): SQL {
        and r.kind in ('general', 'general_runoff', 'special')))`;
 }
 
+/**
+ * One row `last`: the day of the last choice, and the cited first day of the terms it filled, null
+ * unless every result of the day has one. The fences have each worked out once and not at each mention.
+ */
+function lastSql(today: SQL): SQL {
+  // index: results_contest_key (office_id prefix)
+  return sql`(select held.day, (
+      select case when count(*) = count(r.takes_office_on) then max(r.takes_office_on) end
+      from results r
+      where r.office_id = o.id and r.election_date = held.day
+        and r.kind in ('general', 'general_runoff', 'special')) as began
+    from (select ${lastChoiceSql(today)} as day offset 0) held offset 0) last`;
+}
+
+/** Whether `day` is known to be later than the terms of the row `last` began (the shared isAfterTurnover). */
+const isAfterTurnoverSql = (day: SQL): SQL =>
+  sql`${day} > case when last.began is null then last.day + ${ANY_TERM_BEGINS_WITHIN_DAYS}::int
+                    else greatest(last.day + ${TERM_BEGINS_WITHIN_DAYS}::int, last.began + ${TURNOVER_SLACK_DAYS}::int) end`;
+
 /** The elections of the office `o` still to come that put someone in it. */
 function choicesToComeSql(today: SQL): SQL {
   // index: elections_contest_key (office_id prefix)
@@ -66,7 +91,7 @@ function wonSql(person: SQL, day: SQL): SQL {
 /**
  * Whether voters are known not to have chosen yet who follows the holder in the row `holder` of the
  * office `o`, on `now`: the shared awaitsChoice. Every reader of a holder's term limit, or of their
- * not running, asks this first. The fence has the last choice worked out once and not at each mention.
+ * not running, asks this first.
  */
 export function holderAwaitsChoiceSql(holder: string, now: Date): SQL {
   const h = sql.identifier(holder);
@@ -75,21 +100,34 @@ export function holderAwaitsChoiceSql(holder: string, now: Date): SQL {
       when ${h}.term_end is not null then
         ${h}.term_end > ${today}
         and coalesce((select min(e.election_date) ${choicesToComeSql(today)}) <= ${h}.term_end,
-                     last.day is null)
-      else last.day is null or coalesce(${h}.since > last.day, false)
+                     last.day is null and ${h}.term_end > ${today} + ${ANY_TERM_BEGINS_WITHIN_DAYS}::int)
+      else coalesce(${isAfterTurnoverSql(sql`${h}.since`)}, false)
            or ${wonSql(sql`${h}.person_id`, sql`last.day`)} end
-    from (select ${lastChoiceSql(today)} as day offset 0) last)`;
+    from ${lastSql(today)})`;
 }
 
-/** The same of the vacant seat of the office `o`: the shared vacancyAwaitsChoice. */
+/**
+ * Whether what the row `holder` of the office `o` says of a term limit stands on `now`: the word of a
+ * source does, and a count of our own unless the holder is past the limit (the shared
+ * isPastTermLimit). Every reader of a holder's term limit asks this too.
+ */
+export function termLimitStandsSql(holder: string, now: Date): SQL {
+  const h = sql.identifier(holder);
+  const today = officeTodaySql(sql`j.timezone`, now);
+  return sql`(${h}.field_meta #> '{term_limited,derived}' is null
+    or coalesce(greatest(1, round((${today} - ${h}.since) / (nullif(o.term_years, 0) * ${DAYS_PER_YEAR}::numeric)))
+                <= o.term_limit_terms, true))`;
+}
+
+/** Whether voters have not chosen yet who fills the vacant seat of the office `o`: the shared vacancyAwaitsChoice. */
 export function vacancyAwaitsChoiceSql(now: Date): SQL {
   const today = officeTodaySql(sql`j.timezone`, now);
   // index: officeholders_office
-  return sql`(select last.day is null
-      or coalesce((select e.kind = 'special' ${choicesToComeSql(today)}
+  return sql`(select coalesce((select e.kind = 'special' ${choicesToComeSql(today)}
                    order by e.election_date, (e.kind = 'special') desc limit 1), false)
-      or exists (select 1 from officeholders lh where lh.office_id = o.id and lh.until > last.day)
-    from (select ${lastChoiceSql(today)} as day offset 0) last)`;
+      or exists (select 1 from officeholders lh
+                 where lh.office_id = o.id and ${isAfterTurnoverSql(sql`lh.until`)})
+    from ${lastSql(today)})`;
 }
 
 /** A holder of the office `o` whose word opens its seat: named, in the seat up next and still in their term. */
@@ -116,7 +154,7 @@ export function openSeatSql(now: Date): SQL {
     sql`exists (select 1 from officeholders oh where ${says} and ${holderUpNext(now)})`;
   return sql`(case when (${ended}) is not null then null
                    when coalesce(o.vacant_seats_up_next, 0) >= 1 and ${vacancyAwaitsChoiceSql(now)} then 'vacant'
-                   when ${holder(sql`oh.term_limited`)} then 'term_limited'
+                   when ${holder(sql`oh.term_limited and ${termLimitStandsSql('oh', now)}`)} then 'term_limited'
                    when ${holder(sql`oh.not_running`)} then 'not_running' end)`;
 }
 

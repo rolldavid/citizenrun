@@ -60,6 +60,7 @@ import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './offi
 // SCR-office-slug's states. Every office, place and person here is invented: the County Treasurer
 // of Fixture Wren County in the state ZZ, its holder Carol Wynn and the candidates Dana Okafor and
 // Luis Marrero. The screens render them at 2026-11-15T17:00:00.000Z, so day counts stay fixed.
+const OFFICE_NOW = new Date('2026-11-15T17:00:00.000Z');
 
 const noop = (): void => undefined;
 
@@ -112,9 +113,6 @@ const LOW_NO_LINK: FieldMeta = {
   conflict: null,
 };
 
-/** The instant the fixture people's labels are read at; none has a dated source. */
-const FIXTURE_PARTY_NOW = new Date('2026-11-15T17:00:00.000Z');
-
 function person(id: string, slug: string, name: string, party: string | null): PersonSummary {
   return {
     id,
@@ -127,7 +125,7 @@ function person(id: string, slug: string, name: string, party: string | null): P
       officePartisan: undefined,
       names: new Map(),
       proof: { sourceUrl: null, checkedAt: null, conflict: false },
-      now: FIXTURE_PARTY_NOW,
+      now: OFFICE_NOW,
     }),
     photo: null,
     photoCredit: null,
@@ -185,6 +183,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     seatUpNext: true,
     termLimited: null,
     notRunning: null,
+    leaving: null,
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,
@@ -481,7 +480,29 @@ const OFFICE: OfficeDetail = {
   contactPoints: null,
   whereToFile: 'File in person at the county clerk.',
   partySelection: null,
-  eligibility: null,
+  eligibility: [
+    {
+      kind: 'min_age',
+      value: '18',
+      quote: 'A person elected to a county office must be at least 18 years of age.',
+      sourceUrl: CODE_SOURCE,
+      confidence: 'medium',
+    },
+    {
+      kind: 'residency',
+      value: 'resident of the county for one year before the election',
+      quote: 'and must have resided in the county for one year before the election.',
+      sourceUrl: CODE_SOURCE,
+      confidence: 'medium',
+    },
+    {
+      kind: 'other',
+      value: 'bonded before taking office',
+      quote: 'The treasurer shall give bond before entering on the duties of the office.',
+      sourceUrl: CODE_SOURCE,
+      confidence: 'low',
+    },
+  ],
   budget: {
     cents: 8400000000,
     year: 2024,
@@ -590,6 +611,7 @@ const OFFICE: OfficeDetail = {
   officeholders: [CAROL_HOLDER],
   holdersNotKnown: 0,
   incomingWinners: null,
+  lastBallot: null,
   raceOutside: {
     status: 'not_known',
     candidates: [],
@@ -640,7 +662,7 @@ const OFFICE: OfficeDetail = {
 const DECLARATION_ID = '01890000-0000-7000-8000-000000000141';
 const CRUZ_PERSON_ID = '01890000-0000-7000-8000-000000000142';
 /** Noon in New York on the day the fixtures are written for. */
-const FIXTURE_DAY = Date.parse('2026-11-15T17:00:00.000Z');
+const FIXTURE_DAY = OFFICE_NOW.getTime();
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The same time of day, this many days before the fixture day. */
@@ -717,6 +739,7 @@ const officeReadyData: OfficeReadyData = {
     depth: officeDepth,
     win: officeWinPath.win,
     run: officeWinPath.run,
+    now: OFFICE_NOW,
   }),
   actions: {
     ...runStateFor(OFFICE, true),
@@ -799,13 +822,14 @@ function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewM
       // The depth facts, the win block and the rows' positions and links are always those of the
       // fixture's own office, as the page builds them.
       depth,
-      contact: officeContactOf(data.office, FIXTURE_PARTY_NOW),
+      contact: officeContactOf(data.office, OFFICE_NOW),
       ...winPath,
       sections: officeSectionsOf({
         office: data.office,
         depth,
         win: winPath.win,
         run: winPath.run,
+        now: OFFICE_NOW,
       }),
       where,
       actions: { ...data.actions, ...runStateFor(data.office, true) },
@@ -1046,6 +1070,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     filingFeeCents: null,
     signaturesRequired: null,
     whereToFile: null,
+    eligibility: null,
     electorateCount: null,
     seatsKnown: true,
     headlineIssueId: null,
@@ -1114,6 +1139,7 @@ export const officeGaps: OfficeViewModel = ready({
     seatsUpNext: null,
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     boardControl: { seats: 1, bodySize: null, seatsUpNext: null, majority: null, partySplit: null },
     budget: { cents: null, year: null, meta: null },
     powers: [],
@@ -1370,6 +1396,7 @@ export const officeBoard: OfficeViewModel = ready({
     seatsUpNext: 3,
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     boardControl: {
       seats: 1,
       bodySize: 7,
@@ -1396,6 +1423,7 @@ export const officeSeatsNotKnown: OfficeViewModel = ready({
     seatsUpNext: 3,
     holdersNotKnown: 0,
     incomingWinners: null,
+    lastBallot: null,
     boardControl: {
       seats: null,
       bodySize: 7,
@@ -2032,6 +2060,72 @@ export const officeCandidates: OfficeViewModel = ready(
   withCandidates(FOUR_FILED, 4, [AMES_RUNNING]),
 );
 
+/** A person of the ballot of November 3, 2026. */
+function ranOnBallot(
+  n: number,
+  name: string,
+  party: string,
+): NonNullable<OfficeDetail['lastBallot']>['people'][number] {
+  const { id, person: who } = filedCandidacy(n, fixtureCandidate(n, name), 'on_ballot', null, []);
+  return {
+    candidacyId: id,
+    person: who,
+    party,
+    partyLabel: {
+      kind: 'party',
+      key: party,
+      name: null,
+      lines: [],
+      sourceUrl: FILINGS_SOURCE,
+      asOf: '2026-10-20',
+      stale: false,
+      conflict: false,
+    },
+    electionParty: null,
+    status: 'on_ballot',
+    sourceUrl: FILINGS_SOURCE,
+    checkedAt: '2026-10-20T08:00:00.000Z',
+  };
+}
+
+// Twelve days after the vote: filing has closed, no result is on file, and a runoff may follow.
+export const officeLastBallot: OfficeViewModel = ready(
+  withOffice({
+    ...NO_ELECTION,
+    filingStatus: 'closed',
+    partisan: true,
+    upcomingElections: [
+      {
+        ...ELECTION,
+        id: '01890000-0000-7000-8000-000000000190',
+        kind: 'general_runoff',
+        electionDate: '2026-12-01',
+        electionDateMeta: proof(
+          FILING_SOURCE,
+          'A runoff, where one is needed, is December 1, 2026.',
+        ),
+        filingOpens: null,
+        filingDeadline: null,
+        filingStatus: 'closed',
+        tracks: [],
+      },
+    ],
+    lastBallot: {
+      electionDate: '2026-11-03',
+      electionDateMeta: proof(FILING_SOURCE, 'The general election is November 3, 2026.'),
+      people: [
+        ranOnBallot(71, 'Fixture Candidate Abbott', 'republican'),
+        ranOnBallot(72, 'Fixture Candidate Boyd', 'democratic'),
+        ranOnBallot(73, 'Fixture Candidate Cole', 'libertarian'),
+        ranOnBallot(74, 'Fixture Candidate Dunn', 'independent'),
+        ranOnBallot(75, 'Fixture Candidate Ennis', 'democratic'),
+        ranOnBallot(76, 'Fixture Candidate Frye', 'republican'),
+      ],
+      peopleCount: 6,
+    },
+  }),
+);
+
 export const officeCandidatesCommittee: OfficeViewModel = ready(
   withCandidates([PARK_COMMITTEE], 1),
 );
@@ -2611,12 +2705,34 @@ export const officeDerivedFacts: OfficeViewModel = ready(
       termEnd: '2029-01-01',
       termEndedOn: null,
       notRunning: true,
+      leaving: { reason: 'not_running', meta: derivedProof('no_filing_after_close') },
       fieldMeta: { since: derivedProof('result_winner'), termEnd: derivedProof('result_cycle') },
     }),
     featuredHolderSince: '2025-01-06',
     featuredHolderTermEnd: '2029-01-01',
     featuredHolderTermEndedOn: null,
     openSeat: 'not_running',
+  }),
+);
+
+const TERM_LIMIT_LAW = proof(
+  'https://example.test/fixture-code-12-4',
+  'No person may serve more than two consecutive terms as county treasurer.',
+);
+
+// By our count the holder has served as many terms as the law allows.
+export const officeTermLimited: OfficeViewModel = ready(
+  depthData({
+    ...withDepthHolder({
+      termLimited: true,
+      leaving: {
+        reason: 'term_limited',
+        meta: { ...derivedProof('term_count'), ruleCitation: 'Fixture Code § 12-4' },
+      },
+    }),
+    openSeat: 'term_limited',
+    termLimitTerms: 2,
+    fieldMeta: { ...DEPTH_OFFICE.fieldMeta, termLimitTerms: TERM_LIMIT_LAW },
   }),
 );
 

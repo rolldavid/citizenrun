@@ -22,6 +22,7 @@ const WIDE: ReadonlySet<string> = new Set([
   'payMaxCents',
   'payChangeNote',
   'whereToFile',
+  'eligibility',
   'cashOnHandCents',
 ]);
 
@@ -38,6 +39,7 @@ const ICONS: Readonly<Record<string, IconName>> = {
   filingFeeCents: 'coins',
   signaturesRequired: 'edit',
   whereToFile: 'pin',
+  eligibility: 'check',
   electionDate: 'calendar',
   seatsUpNext: 'people',
   costToRunCents: 'coins',
@@ -75,13 +77,13 @@ const CAPTION: ViewStyle = { marginTop: space.x1 };
 export function FactGrid({ rows }: { rows: readonly Fact[] }): JSX.Element {
   return (
     <FactTiles>
-      {rows.map(({ key, mark, proof, ...row }) => (
+      {rows.map(({ key, line, mark, proof, ...row }) => (
         <FactTile
           key={key}
           {...row}
           icon={ICONS[key] ?? null}
           valueRole="heading"
-          line={null}
+          line={line ?? null}
           mark={mark ?? null}
           proof={proof ?? null}
           form={WIDE.has(key) ? 'wide' : 'plain'}

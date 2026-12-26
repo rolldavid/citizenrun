@@ -403,7 +403,7 @@ export const common = {
     derived: {
       result: 'Worked out from the {{year}} result.',
       resultUndated: 'Worked out from an election result.',
-      termLength: 'Worked out from the term length set by law.',
+      termCount: 'Worked out by counting the terms served against the limit set by law.',
       candidateList: 'Worked out from the {{year}} candidate list.',
       candidateListUndated: 'Worked out from the candidate list.',
     },
@@ -424,7 +424,7 @@ export const common = {
     derived: {
       result: 'From the {{year}} result.',
       resultUndated: 'From an election result.',
-      termLength: 'From the term length.',
+      termCount: 'From the terms served.',
       candidateList: 'From the {{year}} candidate list.',
       candidateListUndated: 'From the candidate list.',
     },

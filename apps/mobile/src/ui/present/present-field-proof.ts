@@ -57,8 +57,8 @@ function derivedWords(from: DerivedFrom, t: TFunction): string {
       return from.year === null
         ? t('common:proof.derived.resultUndated')
         : t('common:proof.derived.result', { year: String(from.year) });
-    case 'term_length':
-      return t('common:proof.derived.termLength');
+    case 'term_count':
+      return t('common:proof.derived.termCount');
     case 'candidate_list':
       return from.year === null
         ? t('common:proof.derived.candidateListUndated')
@@ -75,8 +75,8 @@ function derivedMark(from: DerivedFrom, t: TFunction): string {
       return from.year === null
         ? t('common:mark.derived.resultUndated')
         : t('common:mark.derived.result', { year: String(from.year) });
-    case 'term_length':
-      return t('common:mark.derived.termLength');
+    case 'term_count':
+      return t('common:mark.derived.termCount');
     case 'candidate_list':
       return from.year === null
         ? t('common:mark.derived.candidateListUndated')
